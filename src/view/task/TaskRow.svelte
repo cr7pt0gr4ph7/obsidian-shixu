@@ -343,7 +343,8 @@
   {@attach drag && expanded && drag.subtaskArea(t.id)}
   {@attach drag && drag.task(t.id, depth === 0 ? inlineDropList : undefined)}
   {@attach drag && depth === 0 && contextDate && dayIds?.includes(t.id) && drag.dayReorder(t.id, dayIds, contextDate)}
-  {@attach drag && drag.subtaskDrop(t.id, depth > 0)}
+  {@attach drag && drag.subtaskDrop(t.id, depth > 0, depth === 0 && (!!inlineDropList || !!(contextDate && dayIds?.includes(t.id))))}
+  {@attach drag && depth === 0 && drag.dropHints(t.id)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div

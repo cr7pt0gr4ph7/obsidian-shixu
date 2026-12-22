@@ -77,20 +77,62 @@ function onOwnLine(row: HTMLElement, ev: DragEvent): boolean {
 }
 
 /**
- * Whether a drop at this point of task row `taskId` makes the dragged task (or the dragged batch selection) subtasks
- * of that task (nestUnder): "dropRightHalfNests" applies on this device, the row is a top-level task's, the pointer is
- * on the right half of its own line, and the drag is not one of subtasks only (those join a row's task on its whole
- * line, see subtaskDropTarget) nor the task itself or a selection that holds it. The other targets of the row (list
- * and day order) leave such a drop to subtaskDropTarget
+ * Whether "dropRightHalfNests" applies on this device: the line of a top-level task row is then split in two halves,
+ * "Insert as top-level task" on the left and "Insert as sub-task" on the right (see dropHints)
+ */
+// @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+function splitRows(ctx: ShixuViewContext): boolean {
+  return platformChoiceApplies(ctx.store.getSettings().dropRightHalfNests, Platform.isMobile);
+}
+
+/** The tasks being dragged: the dragged batch selection, or the one dragged task */
+function draggedIds(ctx: ShixuViewContext): string[] {
+  return ctx.draggingGroup ?? (ctx.draggingTaskId ? [ctx.draggingTaskId] : []);
+}
+
+/** Whether the dragged tasks can go under or next to task `taskId`: it is none of them and not inside one of them */
+function fitsAt(ctx: ShixuViewContext, taskId: string): boolean {
+  const dragged = draggedIds(ctx);
+  return (
+    dragged.length > 0 &&
+    dragged.every((id) => {
+      const hit = ctx.store.find(id);
+      return id !== taskId && !!hit && !findTask(hit.task.children, taskId);
+    })
+  );
+}
+
+/** The half of the task row `row` the pointer is on: "sub" on the right half of the whole row, else "top" */
+function rowHalf(row: HTMLElement, ev: DragEvent): "top" | "sub" {
+  const box = row.getBoundingClientRect();
+  return ev.clientX > box.left + box.width / 2 ? "sub" : "top";
+}
+
+/** Whether the row of task `taskId` is split in halves for this drag: the setting applies, it is a top-level task, and the dragged tasks fit there */
+function splitsRow(ctx: ShixuViewContext, taskId: string): boolean {
+  return splitRows(ctx) && !ctx.store.parentOf(taskId) && fitsAt(ctx, taskId);
+}
+
+/**
+ * Whether a drop at this point of task row `taskId` makes the dragged tasks (a single task or a batch selection, top-level
+ * tasks and subtasks) the last subtasks of that task (nestUnder): the row is split (splitsRow), and the pointer is on
+ * the right half of the row, on its own line. In the rest of the row's right half, its subtask area, they land between
+ * two of its subtasks (subtaskArea), which makes them subtasks too. The other targets of the row (list and day order)
+ * leave such a drop to subtaskDropTarget
  */
 // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
 function nestsHere(ctx: ShixuViewContext, taskId: string, row: HTMLElement, ev: DragEvent): boolean {
-  if (!platformChoiceApplies(ctx.store.getSettings().dropRightHalfNests, Platform.isMobile)) return false;
-  const dragged = ctx.draggingGroup ?? (ctx.draggingTaskId ? [ctx.draggingTaskId] : []);
-  if (!dragged.length || dragged.includes(taskId) || subtaskDrag(ctx) || !onOwnLine(row, ev)) return false;
-  if (ctx.store.parentOf(taskId)) return false;
-  const box = (row.querySelector(":scope > .sx-task-line") ?? row).getBoundingClientRect();
-  return ev.clientX > box.left + box.width / 2;
+  return splitsRow(ctx, taskId) && onOwnLine(row, ev) && rowHalf(row, ev) === "sub";
+}
+
+/**
+ * Whether dragged subtasks (a single one, or a batch selection of nothing but subtasks) dropped at this point of task row
+ * `taskId` become top-level tasks before that task: the row is split and the pointer is on the left half of its own
+ * line. Dragged top-level tasks there keep the row's own meaning (list or day order, or the card around the row)
+ */
+// @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
+function topLevelHere(ctx: ShixuViewContext, taskId: string, row: HTMLElement, ev: DragEvent): boolean {
+  return subtaskDrag(ctx) && splitsRow(ctx, taskId) && onOwnLine(row, ev) && rowHalf(row, ev) === "top";
 }
 
 /** Make the dragged task (or batch selection) the last subtasks of the top-level task `parentId`, and show them there */
@@ -102,6 +144,22 @@ async function nestUnder(ctx: ShixuViewContext, parentId: string) {
   if (done) ctx.expandedDoneSubs.add(parentId);
   if (group) return void runBatchOn(ctx, group, (sel) => ctx.store.nestTasks(sel, parentId), undefined, ON_BOARD);
   await ctx.store.nestTasks(ids, parentId);
+}
+
+/**
+ * Make the dragged subtasks (or batch selection) top-level tasks right before the top-level task `beforeId`, in its list:
+ * the left half of a split row on a board without a list or day order of its own (matrix, "Waiting", ...)
+ */
+function liftBefore(ctx: ShixuViewContext, beforeId: string) {
+  const listName = ctx.store.find(beforeId)?.list.name;
+  if (!listName) return;
+  if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, beforeId);
+  const draggedId = ctx.draggingTaskId!;
+  void (async () => {
+    await ensureManualSort(ctx);
+    reportMove(ctx.store, draggedId, listName, "drag");
+    await ctx.store.moveTask(draggedId, listName, beforeId);
+  })();
 }
 
 /** Refuse the drop here, and keep the targets around this one from taking it (and showing a mark) */
@@ -150,6 +208,7 @@ function startDrag(ctx: ShixuViewContext, taskId: string) {
 }
 
 function endDrag(ctx: ShixuViewContext) {
+  hideDropHints();
   ctx.draggingTaskId = null;
   ctx.draggingGroup = null;
   ctx.contentEl.querySelectorAll(".sx-task.is-dragging").forEach((el) => el.classList.remove("is-dragging"));
@@ -184,12 +243,7 @@ function subtaskDrag(ctx: ShixuViewContext): boolean {
  * `taskId`: they are subtasks, `taskId` is none of them and not inside one of them
  */
 function subtasksFit(ctx: ShixuViewContext, taskId: string): boolean {
-  const dragged = ctx.draggingGroup ?? (ctx.draggingTaskId ? [ctx.draggingTaskId] : []);
-  if (!dragged.length || !subtaskDrag(ctx)) return false;
-  return dragged.every((id) => {
-    const hit = ctx.store.find(id);
-    return id !== taskId && !!hit && !findTask(hit.task.children, taskId);
-  });
+  return subtaskDrag(ctx) && fitsAt(ctx, taskId);
 }
 
 /**
@@ -247,14 +301,18 @@ export function dropGroupInList(
   })();
 }
 
-/** Drop a dragged batch selection in a day card before `beforeId` (null: at the end): rescheduled and placed in the day's order */
-function dropGroupInDay(ctx: ShixuViewContext, group: string[], dateStr: string, dayIds: string[], beforeId: string | null) {
+/**
+ * Drop a dragged batch selection in a day card before `beforeId` (null: at the end): rescheduled and placed in the day's
+ * order. `toTopLevel` (the left half of a split row): its subtasks become top-level tasks, after a confirmation
+ */
+function dropGroupInDay(ctx: ShixuViewContext, group: string[], dateStr: string, dayIds: string[], beforeId: string | null, toTopLevel = false) {
   void (async () => {
+    if (toTopLevel && !(await confirmSubtasksToTopLevel(ctx, group))) return;
     await ensureManualSort(ctx);
     await runBatchOn(
       ctx,
       group,
-      (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId),
+      (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId, { toTopLevel }),
       (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }),
       { ...ON_BOARD, action: { action: "reschedule", value: rescheduleValue(dateStr) } }
     );
@@ -279,8 +337,8 @@ async function ensureManualSort(ctx: ShixuViewContext) {
 
 /** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */
 // @tg: implements:: [[openspec:task-rows#Dragging tasks]] {reviewed: "fp:4292912d2bf7"}
-// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:4292912d2bf7"}
-// @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:47b95df010cd"}
+// @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:c39b353511e0"}
+// @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:c39b353511e0"}
 export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((row, on) => {
@@ -311,10 +369,15 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       clearDropMarks(ctx);
     });
     if (inlineListName) {
-      // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget)
+      // A dragged subtask dropped on a row becomes a subtask of that row's task (subtaskDropTarget), except on the left
+      // half of a split row, where it becomes a top-level task before it (topLevelHere)
+      const takes = (ev: DragEvent) =>
+        ctx.draggingTaskId !== taskId &&
+        onOwnLine(row, ev) &&
+        (!subtaskDrag(ctx) || topLevelHere(ctx, taskId, row, ev)) &&
+        !nestsHere(ctx, taskId, row, ev);
       on("dragover", (ev) => {
-        if (!ev.dataTransfer?.types.includes(TASK) || subtaskDrag(ctx) || ctx.draggingTaskId === taskId || !onOwnLine(row, ev)) return;
-        if (nestsHere(ctx, taskId, row, ev)) return;
+        if (!ev.dataTransfer?.types.includes(TASK) || !takes(ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         markDrop(ctx, row, "is-drop-before");
@@ -323,7 +386,7 @@ export function taskDrag(ctx: ShixuViewContext, taskId: string, inlineListName?:
       on("drop", (ev) => {
         row.classList.remove(...MARKS);
         const draggedId = ev.dataTransfer?.getData(TASK);
-        if (!draggedId || draggedId === taskId || subtaskDrag(ctx) || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return;
+        if (!draggedId || draggedId === taskId || !takes(ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
         if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, inlineListName, taskId);
@@ -475,18 +538,20 @@ export function dateDropTarget(ctx: ShixuViewContext, dateStr: string, dayIds?: 
  * reordered; a task of another day (or a shelved one) is also rescheduled to `dateStr`, in one undo step. Subtasks
  * are left to subtaskDropTarget
  */
-// @tg: implements:: [[openspec:task-operations#Manual order within a day]]
+// @tg: implements:: [[openspec:task-operations#Manual order within a day]] {reviewed: "fp:fe16a5a432f4"}
 export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: string[], dateStr: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
-  // Open top-level tasks only: day orders number a day's open tasks, and a dropped completed task is left to the card
-  const accepts = () => {
+  // Open top-level tasks only: day orders number a day's open tasks, and a dropped completed task is left to the card.
+  // Subtasks only on the left half of a split row, where they become top-level tasks of the day (topLevelHere)
+  const accepts = (row: HTMLElement, ev: DragEvent) => {
     const dragged = ctx.draggingTaskId;
-    if (!dragged || dragged === taskId || subtaskDrag(ctx)) return false;
+    if (!dragged || dragged === taskId || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return false;
+    if (subtaskDrag(ctx)) return topLevelHere(ctx, taskId, row, ev);
     return !!ctx.draggingGroup || dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {
-      if (!accepts() || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return;
+      if (!accepts(row, ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
       markDrop(ctx, row, "is-drop-before");
@@ -494,22 +559,26 @@ export function dayReorderTarget(ctx: ShixuViewContext, taskId: string, dayIds: 
     on("dragleave", (ev) => unmarkOnLeave(row, ev));
     on("drop", (ev) => {
       row.classList.remove(...MARKS);
-      if (!accepts() || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return;
+      if (!accepts(row, ev)) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
-      if (ctx.draggingGroup) return dropGroupInDay(ctx, ctx.draggingGroup, dateStr, dayIds, taskId);
+      // On a split row the line's left half means "Insert as top-level task": subtasks of the selection are lifted
+      if (ctx.draggingGroup) return dropGroupInDay(ctx, ctx.draggingGroup, dateStr, dayIds, taskId, splitRows(ctx));
       if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, taskId);
-      else void rescheduleBefore(ctx, dayIds, draggedId, taskId, dateStr);
+      else void rescheduleBefore(ctx, dayIds, draggedId, taskId, dateStr, !!ctx.store.parentOf(draggedId));
     });
   });
 }
 
-/** Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order (null: at its end) */
-async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], draggedId: string, beforeId: string | null, dateStr: string) {
+/**
+ * Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order (null: at its end);
+ * `toTopLevel`: a subtask becomes a top-level task first
+ */
+async function rescheduleBefore(ctx: ShixuViewContext, dayIds: string[], draggedId: string, beforeId: string | null, dateStr: string, toTopLevel = false) {
   await ensureManualSort(ctx);
   reportReschedule(ctx.store, draggedId, dateStr, "drag");
-  if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId)) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
+  if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId, { toTopLevel })) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
   else ctx.refresh();
 }
 
@@ -602,13 +671,14 @@ async function reorderWithinDay(ctx: ShixuViewContext, dayIds: string[], dragged
 
 /**
  * The subtasks of an expanded task row: while the pointer is in the row but outside its own line (and not on a subtask
- * row that takes the drop itself), a dragged subtask lands between two of the shown subtasks: before the first one
- * whose middle is below the pointer, or after the last one. Never the row itself. A dragged top-level task has no place
- * there and is refused, so the rows and cards around don't take it either. The row's other drop targets only take
+ * row that takes the drop itself), a dragged task (a subtask or a top-level task, which becomes a subtask there) lands
+ * between two of the shown subtasks: before the first one whose middle is below the pointer, or after the last one.
+ * Never the row itself, so the rows and cards around don't take it either. The row's other drop targets only take
  * events from its line while it shows subtasks (onOwnLine)
  */
 // @tg: implements:: [[openspec:task-rows#Drop indicators]]
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
+// @tg: implements:: [[openspec:task-operations#Dropping a task among subtasks]]
 export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   const childRows = (row: HTMLElement) =>
@@ -627,13 +697,9 @@ export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<H
     on("dragover", (ev) => {
       const dragged = ctx.draggingTaskId;
       if (!dragged || dragged === taskId || !inArea(row, ev)) return;
-      if (!subtaskDrag(ctx)) {
-        ev.stopImmediatePropagation();
-        return refuse(ctx, ev);
-      }
       // Inside its own subtasks: left to the dragged row above, which shows its own line. A dragged selection has no
       // place among the subtasks of one of its tasks
-      if (!subtasksFit(ctx, taskId)) {
+      if (!fitsAt(ctx, taskId)) {
         if (!ctx.draggingGroup) return;
         ev.stopImmediatePropagation();
         return refuse(ctx, ev);
@@ -650,7 +716,7 @@ export function subtaskArea(ctx: ShixuViewContext, taskId: string): Attachment<H
     });
     on("drop", (ev) => {
       const dragged = ctx.draggingTaskId;
-      if (!dragged || dragged === taskId || !inArea(row, ev) || !subtasksFit(ctx, taskId)) return;
+      if (!dragged || dragged === taskId || !inArea(row, ev) || !fitsAt(ctx, taskId)) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
       const { before } = slot(row, ev.clientY);
@@ -677,17 +743,22 @@ function subtaskSlot(row: HTMLElement, y: number): { next: HTMLElement | null; a
 }
 
 /**
- * Task row, as a drop target for a dragged subtask: a subtask row places it before that subtask
- * (in the same or another parent), a top-level row appends it to that task's subtasks. Top-level tasks are left to
- * the other targets (list and day order, rescheduling, moving to a list), except on the right half of a top-level
- * row's line, where they become its last subtasks (nestsHere)
+ * Task row, as a drop target for a dragged task: a subtask row places it before or after that subtask (in the same or
+ * another parent; a top-level task becomes a subtask there), a top-level row appends a dragged subtask to that task's
+ * subtasks. Top-level tasks are left to the other targets (list and day order, rescheduling, moving to a list).
+ * A split row (splitsRow) instead appends any dragged task on the right half of its line (nestsHere), and on the left
+ * half makes dragged subtasks top-level tasks before it (topLevelHere): `placesTopLevel` rows (list and day rows) do
+ * that themselves, on other rows this target moves them before the task in its list
  */
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]] {reviewed: "fp:6e4445a46f45"}
 // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
-export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean): Attachment<HTMLElement> | undefined {
+// @tg: implements:: [[openspec:task-operations#Dropping a task among subtasks]]
+export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubtask: boolean, placesTopLevel = false): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
-  // Not into its own subtasks, nor into a dragged selected task's
-  const accepts = () => subtasksFit(ctx, taskId);
+  // Not into its own subtasks, nor into a dragged selected task's. Subtask rows take top-level tasks too
+  const accepts = () => (isSubtask ? fitsAt(ctx, taskId) : subtasksFit(ctx, taskId));
+  /** The left half of a split row without a target of its own for top-level tasks: before the task in its list */
+  const liftsHere = (row: HTMLElement, ev: DragEvent) => !isSubtask && !placesTopLevel && topLevelHere(ctx, taskId, row, ev);
   return listeners((row, on) => {
     on("dragover", (ev) => {
       // The right half of a top-level task's line: the dragged task would become its last subtask
@@ -696,6 +767,13 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
         ev.stopPropagation();
         return markDrop(ctx, row, "is-drop-into");
       }
+      if (liftsHere(row, ev)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return markDrop(ctx, row, "is-drop-before");
+      }
+      // The left half of a split list or day row: left to the row's own target
+      if (!isSubtask && topLevelHere(ctx, taskId, row, ev)) return;
       if (!accepts() || !onOwnLine(row, ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
@@ -714,6 +792,12 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
         ev.stopPropagation();
         return void nestUnder(ctx, taskId);
       }
+      if (liftsHere(row, ev)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return liftBefore(ctx, taskId);
+      }
+      if (!isSubtask && topLevelHere(ctx, taskId, row, ev)) return;
       if (!accepts() || !onOwnLine(row, ev)) return;
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
@@ -776,7 +860,7 @@ const FROM_DAY = "text/shixu-from-day";
  * A chip, bar or event of the timeline: draggable, carrying the day it is dragged from (`fromDay`, read when the drag
  * starts: a bar asks which of its days was pressed). Nothing is draggable on touch devices
  */
-// @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+// @tg: implements:: [[openspec:planning-boards#Timeline drops]] {reviewed: "fp:fe5079f28ee6"}
 export function timelineDrag(ctx: ShixuViewContext, taskId: string, fromDay: () => string | null): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((el, on) => {
@@ -791,6 +875,7 @@ export function timelineDrag(ctx: ShixuViewContext, taskId: string, fromDay: () 
       el.classList.add("is-dragging");
     });
     on("dragend", () => {
+      hideDropHints();
       ctx.draggingTaskId = null;
       el.classList.remove("is-dragging");
       clearDropMarks(ctx);
@@ -835,4 +920,81 @@ export function timelineDropTarget(ctx: ShixuViewContext, day: string, hour: num
       });
     });
   });
+}
+
+/** The overlay of drop hints, while one is shown, and the row it is shown over */
+let hints: { el: HTMLElement; row: HTMLElement } | null = null;
+
+/**
+ * Show the two drop hints over the line of the split task row `row`: "Insert as top-level task" over its left half
+ * and "Insert as sub-task" over its right half, the one under the pointer (`side`) highlighted. The overlay is
+ * positioned over the line in the view's root element and ignores the pointer, so the row still gets the drag events
+ */
+// @tg: implements:: [[openspec:task-rows#Drop area hints]] {reviewed: "fp:d24c91e4d5bf"}
+function showDropHints(ctx: ShixuViewContext, row: HTMLElement, line: HTMLElement, side: "top" | "sub") {
+  if (hints?.row !== row || !hints.el.isConnected) {
+    hideDropHints();
+    const doc = ctx.contentEl.ownerDocument;
+    const el = doc.createElement("div");
+    el.className = "sx-drop-hints";
+    for (const [cls, key] of [["is-top", "view.dropHintTopLevel"], ["is-sub", "view.dropHintSubtask"]] as const) {
+      const half = doc.createElement("div");
+      half.className = `sx-drop-hint ${cls}`;
+      half.textContent = tr(key);
+      el.appendChild(half);
+    }
+    ctx.contentEl.appendChild(el);
+    hints = { el, row };
+  }
+  const rowBox = row.getBoundingClientRect();
+  const lineBox = line.getBoundingClientRect();
+  const el = hints.el;
+  Object.assign(el.style, { left: `${rowBox.left}px`, top: `${lineBox.top}px`, width: `${rowBox.width}px`, height: `${lineBox.height}px` });
+  // An ancestor of the view can be the containing block of `position: fixed` (seen in Obsidian: the overlay landed a
+  // line too low and too far right), so correct by where the overlay actually is
+  const at = el.getBoundingClientRect();
+  if (at.left !== rowBox.left || at.top !== lineBox.top) {
+    el.style.left = `${2 * rowBox.left - at.left}px`;
+    el.style.top = `${2 * lineBox.top - at.top}px`;
+  }
+  hints.el.children[0].classList.toggle("is-active", side === "top");
+  hints.el.children[1].classList.toggle("is-active", side === "sub");
+}
+
+/** Remove the drop hints (of `row` only, when given) */
+function hideDropHints(row?: HTMLElement) {
+  if (!hints || (row && hints.row !== row)) return;
+  hints.el.remove();
+  hints = null;
+}
+
+/**
+ * Drop hints of a top-level task row: while a task is dragged over the row's own line (`.sx-task-line`, not the rest
+ * of the row) and the row is split for that drag (splitsRow), the two hints are shown over the line. Capture
+ * listeners, so targets inside the row that stop the event don't keep them from following the pointer
+ */
+// @tg: implements:: [[openspec:task-rows#Drop area hints]]
+export function dropHints(ctx: ShixuViewContext, taskId: string): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
+  return (row) => {
+    const over = (ev: DragEvent) => {
+      const line = row.querySelector<HTMLElement>(":scope > .sx-task-line");
+      const onLine = !!line && line.contains(ev.target as Node);
+      if (line && onLine && ev.dataTransfer?.types.includes(TASK) && splitsRow(ctx, taskId)) showDropHints(ctx, row, line, rowHalf(row, ev));
+      else hideDropHints(row);
+    };
+    const leave = (ev: DragEvent) => {
+      if (!row.contains(ev.relatedTarget as Node | null)) hideDropHints(row);
+    };
+    const drop = () => hideDropHints(row);
+    row.addEventListener("dragover", over, true);
+    row.addEventListener("dragleave", leave, true);
+    row.addEventListener("drop", drop, true);
+    return () => {
+      row.removeEventListener("dragover", over, true);
+      row.removeEventListener("dragleave", leave, true);
+      row.removeEventListener("drop", drop, true);
+      hideDropHints(row);
+    };
+  };
 }

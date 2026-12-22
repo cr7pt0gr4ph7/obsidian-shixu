@@ -906,7 +906,7 @@ describe("task operations", () => {
     it("leaves a dropped subtask to the subtask order", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] p 📅 2026-12-06\n  - [ ] s" }, settings: { daySpan: 3 } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
-      await h.drag(h.row("s"), h.row("a"));
+      await h.drag(h.row("s"), h.row("a"), { x: 100 });
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  - [ ] s", "- [ ] p 📅 2026-12-06"]);
     });
   });
@@ -941,7 +941,7 @@ describe("task operations", () => {
     it("appends a subtask dropped on a task row of another list and expands that task", async () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a\n    > note", Work: "- [ ] q 📅 2026-12-05" } });
       await expand(h, "p");
-      await h.drag(h.row("a"), h.row("q"));
+      await h.drag(h.row("a"), h.row("q"), { x: 100 });
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05"]);
       expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05", "  - [ ] a", "    > note"]);
       expect(h.titles(h.row("q"))).toEqual(["a"]);
@@ -952,7 +952,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [x] a\n- [ ] q 📅 2026-12-05\n  - [ ] x" } });
       await expand(h, "p");
       await h.click(h.$(".sx-sub-done-toggle", h.row("p"))!);
-      await h.drag(h.row("a"), h.row("q"));
+      await h.drag(h.row("a"), h.row("q"), { x: 100 });
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "- [ ] q 📅 2026-12-05", "  - [ ] x", "  - [x] a"]);
       expect(h.titles(h.row("q"))).toEqual(["x", "a"]);
     });
@@ -975,7 +975,7 @@ describe("task operations", () => {
       await expand(h, "p");
       await h.drag(h.row("b"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "  - [ ] a", "- [ ] q"]);
-      await h.drag(h.row("a"), h.row("q"));
+      await h.drag(h.row("a"), h.row("q"), { x: 100 });
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "- [ ] q", "  - [ ] a"]);
       expect(h.titles(h.row("q"))).toEqual(["a"]);
     });
@@ -1013,7 +1013,7 @@ describe("task operations", () => {
     it("undoes a subtask move in one step", async () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a", Work: "- [ ] q 📅 2026-12-05" } });
       await expand(h, "p");
-      await h.drag(h.row("a"), h.row("q"));
+      await h.drag(h.row("a"), h.row("q"), { x: 100 });
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] a"]);
       expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05"]);
@@ -1115,6 +1115,108 @@ describe("task operations", () => {
       await h.click(h.$(".sx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p"]);
       expect(h.lines("Work")).toEqual(["- [ ] q"]);
+    });
+  });
+
+  describe("both halves of a task's line", () => {
+    const list = { defaultSection: "all" as const };
+    const RIGHT = { x: 100 };
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Anywhere on the right half]]
+    it("nests a task dropped anywhere on the right half of a task row, not only on its line", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: list });
+      await h.drag(h.row("q"), h.row("p"), RIGHT);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on the left half]]
+    it("makes a subtask dropped on the left half of a task's line a top-level task before it", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n- [ ] q" }, settings: list });
+      await expand(h, "p");
+      await h.drag(h.row("a"), line(h.row("q")));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "- [ ] a", "- [ ] q"]);
+      expect(h.modals).toHaveLength(0);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on the left half in My day]]
+    it("makes a subtask a top-level task of the day on the left half of a day card's row", async () => {
+      const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-06\n  - [ ] a\n- [ ] q 📅 2026-12-05" }, settings: { daySpan: 3 } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), line(h.row("q")));
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-06", "- [ ] a 📅 2026-12-05 [order::1]", "- [ ] q 📅 2026-12-05 [order::2]"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-06", "  - [ ] a", "- [ ] q 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on the left half]]
+    it("makes a subtask a top-level task before a matrix row in that row's list", async () => {
+      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n  - [ ] a", Work: "- [ ] q [important::yes]" }, settings: { defaultSection: "matrix" } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), line(h.row("q")));
+      expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]"]);
+      expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] q [important::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on the left half]]
+    it("asks before a dragged selection of subtasks becomes top-level tasks on the left half", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: list });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(line(h.row("b")));
+      await h.drag(h.row("a"), line(h.row("q")));
+      expect(h.modal.titleEl.textContent).toBe("Turn subtasks into top-level tasks?");
+      await h.click(h.button("Turn subtasks into top-level tasks", h.modal.contentEl));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "- [ ] a", "- [ ] b", "- [ ] q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Setting off]]
+    it("keeps a subtask dropped anywhere on a task's line a subtask where the setting is off", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n- [ ] q" }, settings: { ...list, dropRightHalfNests: "off" } });
+      await expand(h, "p");
+      await h.drag(h.row("a"), line(h.row("q")));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "- [ ] q", "  - [ ] a"]);
+    });
+  });
+
+  describe("dropping a task among subtasks", () => {
+    const list = { defaultSection: "all" as const };
+    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+
+    // @tg: verifies:: [[openspec:task-operations#Dropping a task among subtasks#Top-level task on a subtask]]
+    it("places a top-level task before or after the subtask it is dropped on", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n  - [ ] y\n- [ ] q\n  > note\n- [ ] r" }, settings: list });
+      await expand(h, "p");
+      await h.drag(h.row("q"), line(h.row("y")));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] q", "    > note", "  - [ ] y", "- [ ] r"]);
+      // The lower half of a subtask's line: after it (jsdom boxes are at 0 with no height, so y = 1 is below the middle)
+      const drag = await h.dragAcross(h.row("r"), [line(h.row("x")), 1]);
+      await drag.drop();
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] r", "  - [ ] q", "    > note", "  - [ ] y"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dropping a task among subtasks#From another list]]
+    it("moves a top-level task of another list among the subtasks and undoes it in one step", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x", Work: "- [ ] w\n- [ ] v" }, settings: list });
+      await expand(h, "p");
+      await h.drag(h.row("w"), line(h.row("x")));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] w", "  - [ ] x"]);
+      expect(h.lines("Work")).toEqual(["- [ ] v"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] v"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Dropping a task among subtasks#Not among its own subtasks]]
+    it("does not drop a task among its own subtasks", async () => {
+      const md = "- [ ] p\n  - [ ] x\n  - [ ] y";
+      const h = await setup({ files: { Home: md }, settings: list });
+      await expand(h, "p");
+      const writes = h.vault.writes.length;
+      await h.drag(h.row("p"), line(h.row("y")));
+      expect(h.lines("Home")).toEqual(md.split("\n"));
+      expect(h.vault.writes.length).toBe(writes);
     });
   });
 

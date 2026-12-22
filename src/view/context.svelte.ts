@@ -17,7 +17,7 @@ import type { LogDay } from "../history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, setBatchMode, type BatchRange } from "./task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
-import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
+import { dayReorderTarget, dropHints, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
 import { addViewMenuItems, batchTaskMenu } from "./task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "../focus/timer";
@@ -576,7 +576,8 @@ export class ShixuViewContext extends TaskHost {
       task: (id, inlineDropList) => taskDrag(this, id, inlineDropList),
       subtaskArea: (id) => subtaskArea(this, id),
       dayReorder: (id, dayIds, date) => dayReorderTarget(this, id, dayIds, date),
-      subtaskDrop: (id, isSubtask) => subtaskDropTarget(this, id, isSubtask),
+      subtaskDrop: (id, isSubtask, placesTopLevel) => subtaskDropTarget(this, id, isSubtask, placesTopLevel),
+      dropHints: (id) => dropHints(this, id),
     };
     return this.drag;
   }

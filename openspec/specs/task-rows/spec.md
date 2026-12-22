@@ -387,7 +387,8 @@ offer it.
 On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
 list sections and columns, rows and end zones of list boards, day cards and calendar days, schedule
 hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
-where it would become a top-level task. While a task is dragged over a
+where it would become a top-level task, except on the left half of a top-level task's line (see
+task-operations "Making a task a subtask by drag and drop"). While a task is dragged over a
 target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled on touch devices.
 In batch mode rows SHALL stay draggable; a selected row drags the whole selection (see "Dragging a batch
 selection").
@@ -431,10 +432,10 @@ still takes a drop on the card as a whole. A dragged subtask SHALL be refused in
 the rows.
 
 In the same way, within a task row that shows its subtasks but outside the row's own line, a dragged
-subtask SHALL always land between two of the shown subtasks, never on the task itself: before the first
-subtask whose middle is below the pointer, or after the last one, at the end of the task's subtasks.
-On a subtask's own line, the upper half SHALL place a dragged subtask before it and the lower half
-after it. A dragged top-level task SHALL be refused there, and not taken by the row or card around.
+task (a subtask, or a top-level task, see task-operations "Dropping a task among subtasks") SHALL always
+land between two of the shown subtasks, never on the task itself: before the first subtask whose middle
+is below the pointer, or after the last one, at the end of the task's subtasks. On a subtask's own line,
+the upper half SHALL place a dragged task before it and the lower half after it.
 
 #### Scenario: Subtask over another day card
 - **GIVEN** "My day" with today's task `A` with the subtask `a` and tomorrow's task `C` with the subtask `c`, both expanded
@@ -485,8 +486,10 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 
 #### Scenario: Top-level task among subtasks
 - **GIVEN** the expanded task `p` with the subtask `x`
-- **WHEN** the user drags the top-level task `q` over the subtasks of `p`
-- **THEN** nothing is marked, and dropping it there changes nothing
+- **WHEN** the user drags the top-level task `q` over the subtasks of `p`, below `x`
+- **THEN** a line is shown below `x`
+- **WHEN** the user drops it there
+- **THEN** `q` is the last subtask of `p`
 
 #### Scenario: Refused place
 - **WHEN** the user drags a subtask over the list `Home` in the sidebar
@@ -495,6 +498,38 @@ after it. A dragged top-level task SHALL be refused there, and not taken by the 
 #### Scenario: Memo category
 - **WHEN** the user drags a memo over the category "Ideas"
 - **THEN** "Ideas" is highlighted until the memo leaves it
+
+### Requirement: Drop area hints
+
+While a task (or a batch selection) is dragged over the own line of a top-level task row that is split for
+that drag (see task-operations "Making a task a subtask by drag and drop"), two hints SHALL be shown over
+that line: "Insert as top-level task" over its left half and "Insert as sub-task" over its right half, the
+one under the pointer highlighted. They SHALL be shown only while the pointer is on the line
+(`.sx-task-line`), not over the rest of the row such as its shown subtasks, and not over a subtask's line,
+the dragged task's own line, or a line where the setting does not apply. They SHALL NOT keep the row from
+taking the drop, and SHALL go away when the pointer leaves the line, and when the task is dropped or the
+drag is cancelled.
+
+#### Scenario: Hints over the hovered line
+- **GIVEN** the list `Home` shows the tasks `p` and `q`
+- **WHEN** the user drags `q` over the left half of the line of `p`, then over its right half
+- **THEN** "Insert as top-level task" and "Insert as sub-task" are shown over the line, first the former highlighted, then the latter
+- **WHEN** the user drops `q` there
+- **THEN** the hints go away and `q` is the last subtask of `p`
+
+#### Scenario: Only over the line
+- **GIVEN** the expanded task `p` with the subtask `x`, and the task `q`
+- **WHEN** the user drags `q` over the subtasks of `p`, over the line of `x`, or over its own line
+- **THEN** no hints are shown
+
+#### Scenario: Dragged subtask
+- **WHEN** the user drags the subtask `x` over the line of the task `q`
+- **THEN** both hints are shown, "Insert as top-level task" highlighted on the left half
+
+#### Scenario: No hints where the setting is off
+- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
+- **WHEN** the user drags a task over another task's line
+- **THEN** no hints are shown
 
 ### Requirement: Batch mode
 
@@ -798,9 +833,12 @@ more, the first 5 SHALL be listed and then "and N more", which shows the full li
 offer "Turn subtasks into top-level tasks" (focused, so Enter chooses it) and "Cancel", and a checkbox "Do not ask
 in the future". "Cancel", Escape or closing the dialog SHALL change nothing and leave batch mode and the selection
 as they are. Going ahead with the checkbox checked SHALL turn off the setting "Ask before dragged subtasks become
-top-level tasks" (see settings, "Customizations"); while it is off the dialog SHALL NOT be shown. On a task row
-that takes subtasks (see "Dragging tasks"), a selection of nothing but subtasks SHALL be dropped as subtasks, as
-a single subtask is; a selection with a top-level task SHALL NOT be dropped there.
+top-level tasks" (see settings, "Customizations"); while it is off the dialog SHALL NOT be shown. The same
+dialog SHALL ask before a selection dropped on the left half of a top-level task's line turns subtasks into
+top-level tasks (see task-operations "Making a task a subtask by drag and drop"). On a task row that takes
+subtasks (see "Dragging tasks"), a selection of nothing but subtasks SHALL be dropped as subtasks, as a single
+subtask is; on a subtask row and among the shown subtasks of a task, a selection with top-level tasks SHALL be
+too (see task-operations "Dropping a task among subtasks").
 
 #### Scenario: Drag the selection to another list
 - **GIVEN** batch mode in the list board with the tasks `a` and `c` of `Home` selected and `b` not
