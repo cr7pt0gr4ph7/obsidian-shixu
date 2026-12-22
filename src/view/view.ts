@@ -9,6 +9,7 @@ import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
 import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
+import { watchMenus } from "./menuWatch";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
@@ -111,6 +112,8 @@ export class ShixuView extends ItemView {
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
+    const menus = (this.ctx.menuWatch = watchMenus(this.contentEl.ownerDocument));
+    this.register(() => menus.stop());
     // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
     // Hotkeys change only in Obsidian's settings: look them up again when the view becomes active
     this.ctx.refreshHotkeys();

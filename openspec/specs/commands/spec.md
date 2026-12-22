@@ -131,7 +131,12 @@ bound hotkeys to commands.
 "Search tasks" SHALL open the Shixu view as the section commands do and focus the header's search
 box with its text selected; in the phone layout it SHALL open the search first. The shown section
 SHALL stay, except in "Memos", "Goals" and "Statistics", which have no task search: there the view SHALL
-switch to "All".
+switch to "All". In "Recently deleted" and "Activity" it SHALL focus the section's own search.
+
+#### Scenario: Search in Activity
+- **GIVEN** the Shixu view shows "Activity"
+- **WHEN** the user runs "Search tasks"
+- **THEN** the view still shows "Activity" with the focus in its search box
 
 #### Scenario: Search from a note
 - **GIVEN** a note is the active tab and the Shixu view is open on "All" in a background tab

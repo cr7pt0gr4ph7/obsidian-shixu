@@ -264,9 +264,12 @@
 }
 
 .sx-stats-actions {
+  flex-wrap: wrap;
 }
 
 .sx-stats-card-head {
+  // Tabs that don't fit beside the title go below it
+  flex-wrap: wrap;
   justify-content: space-between;
   margin-bottom: 10px;
 }

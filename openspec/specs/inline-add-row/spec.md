@@ -17,7 +17,8 @@ below the column's tasks, so it stays visible while the column is scrolled. At r
 be muted text without a field, also on cards without tasks. On a card without tasks the line SHALL
 take the place of "No tasks": "No tasks" SHALL be shown only where the line is not. The line SHALL NOT be shown in a
 collapsed section or card, in batch mode, in the "All" column of the kanban layout, or on the other
-boards. Its tooltip SHALL be "Add task (Shift+N)".
+boards. Its tooltip SHALL be "Add task (Shift+N)" (see today-panel "Adding tasks in the Today
+panel" for the panel's line).
 
 #### Scenario: Line in a list section
 - **GIVEN** the list `Home` has two open tasks and one completed task

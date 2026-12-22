@@ -277,7 +277,10 @@
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    // The cards are as wide as the calendar above: the room for their shadows is outside, and a scrollbar takes none
+    margin-inline: -2px;
     padding: 2px 2px 96px !important;
+    scrollbar-width: none;
     position: relative;
   }
 }

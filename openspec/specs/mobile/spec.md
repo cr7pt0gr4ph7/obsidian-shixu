@@ -17,7 +17,8 @@ main-view "Header stays on one line", judged at the width it has beside the side
 SHALL become the drawer only when, in addition, the view is at most 760 pixels wide; otherwise it
 stays beside the board and the phone header shows no menu button. Both SHALL return to the desktop
 layout together once the header fits beside the sidebar again. The rest of the view's phone
-styles (boards, task groups and the detail drawer) SHALL apply whenever the view is at most 760
+styles (boards, their filter bar, task groups and the detail drawer) SHALL apply whenever the view is
+at most 760
 pixels wide, in a window of any width, so a Shixu view placed in a sidebar or a narrow pane looks as
 it does on a phone. Dialogs SHALL keep following the window width; task rows follow their own width
 (see task-rows).
@@ -33,7 +34,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 #### Scenario: Search button
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps the search button
-- **THEN** the search box is shown
+- **THEN** the search box is shown over the board
 
 #### Scenario: Backdrop closes the drawer
 - **GIVEN** the sidebar drawer is open on a phone
@@ -72,6 +73,11 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **WHEN** "My day" is shown
 - **THEN** the header is the phone header, the sidebar is a drawer and the day cards are laid out as on a phone 320 pixels wide
 
+#### Scenario: Filter bar in a narrow view
+- **GIVEN** the window is 1400 pixels wide and the Shixu view is 400 pixels wide
+- **WHEN** "All" is shown
+- **THEN** its filter bar is a single line that scrolls sideways, as on a phone
+
 #### Scenario: Detail drawer in a narrow view
 - **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
 - **WHEN** the user clicks a task
@@ -94,7 +100,8 @@ groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My da
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
 planning-boards "Fit my day button"), "Paste" where tasks can be pasted (see task-clipboard "Clipboard
 controls") and undo; first of all, while a focus session exists, its entries (see "Focus timer on
-phones"). In the board layout of "My day" and "My week" the menu SHALL offer neither
+phones"). The chosen day span and an active "Completed only" SHALL have the menu's check mark. A
+`⋯` button whose menu would be empty SHALL NOT be shown. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
 #### Scenario: Daily report on a phone
@@ -111,7 +118,16 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My month
 - **WHEN** the user opens `⋯` in "My month" on a phone
-- **THEN** the menu offers "Previous month", "Back to this month", "Next month", "Completed only" and "Copy monthly report"
+- **THEN** the menu offers "Previous month", "Back to this month", "Next month", "Completed only", "Copy monthly report" and "Change sort (current: …)"
+
+#### Scenario: Chosen entry in the menu
+- **GIVEN** "My day" shows 3 days on a phone
+- **WHEN** the user opens `⋯`
+- **THEN** "3 days" has the check mark, and "Today only" and "7 days" have none
+
+#### Scenario: Nothing in the menu
+- **GIVEN** "Recently deleted" is empty on a phone and there is nothing to undo
+- **THEN** the header shows no `⋯` button
 
 #### Scenario: Batch mode from the menu
 - **GIVEN** "All" is shown on a phone
@@ -190,6 +206,11 @@ kept visible above the mobile toolbar.
 - **WHEN** the user taps "‹ Back" in the drawer
 - **THEN** pending edits are saved and the drawer closes
 
+#### Scenario: Long subtask in a narrow drawer
+- **GIVEN** the view is 390 pixels wide and a task has a subtask whose title is longer than the drawer
+- **WHEN** the task is open in the drawer
+- **THEN** the title is cut off, the subtask's `×` is in view and the drawer does not scroll sideways
+
 #### Scenario: Full screen drawer
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps a task
@@ -198,8 +219,8 @@ kept visible above the mobile toolbar.
 ### Requirement: Focus timer on phones
 
 On phones the focus chip SHALL be a bar of its own below the header, with the time, the title and the
-"Pause" or "Resume" and "Stop" buttons. The `⋯` menu SHALL offer "Pause focus" or "Resume focus" and
-"Stop focus" while a session exists. "Start focus" SHALL be reached through the long-press menu of a
+"Pause" or "Resume" and "Stop" buttons. The `⋯` menu of the task boards SHALL offer "Pause focus" or
+"Resume focus" and "Stop focus" while a session exists. "Start focus" SHALL be reached through the long-press menu of a
 task and the detail drawer. No status bar item and no system notification SHALL be shown.
 
 #### Scenario: Bar below the header

@@ -498,6 +498,10 @@ The view handles its own keys while it has focus: `N` new task, Shift+`N` the "A
 
 Escape cancels a pending cut before it leaves batch mode. Cut, copy and paste come as clipboard events, not keys ([[decisions#Clipboard events instead of key handlers]]).
 
+An Escape that closes a menu does nothing else: Obsidian's menus are gone before the view sees the key, so [[src/view/menuWatch.ts#watchMenus]] notes menus leaving the document. In "Memos", "Recently deleted" and "Activity" Escape clears the section's own search.
+
+A task shown on several cards is one step for `↑`/`↓`, and Space is left to a focused button or progress bar.
+
 When no element has the focus (after opening the view by a command, or when the focused checkbox of a task that completing it hid goes away), keys reach only the document; while the view is the active tab, a document listener hands them to the same shortcuts.
 
 Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
@@ -525,7 +529,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | Control | Fixed key | Command |
 | --- | --- | --- |
 | `+` button | `N` | `view-new-task` |
-| search box, phone search button | `/` | `search-tasks` |
+| search box, phone search button | `/` | `search-tasks`; not in "Memos" and "Goals", which the command leaves for "All" |
 | "Undo" | Ctrl+Z | `view-undo` |
 | "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
 | "Hide completed" toggle | – | `view-toggle-hide-completed` |
@@ -584,9 +588,11 @@ The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "�
 
 Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
 
-In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.sx-narrow-view` on the view's container set by [[src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, their filter bar, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.sx-narrow-view` on the view's container set by [[src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
 
-The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap.
+The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap. The header's backdrop filter makes it a stacking context, so it has a z-index between the detail drawer and the sidebar drawer; without it, what opens below the search box would lie under the board, also on desktop.
+
+The day span and "Completed only" are checked entries of the `⋯` menu; the button is hidden when its menu would be empty, as in an empty "Recently deleted".
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks, lists, kanban columns, contexts and memos is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
 

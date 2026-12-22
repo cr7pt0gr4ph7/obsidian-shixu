@@ -193,11 +193,12 @@
     ev.preventDefault();
   }
 
-  const tips = {
-    line: withShortcut(tr("view.addTask"), "Shift+N"),
+  const tips = $derived({
+    // The Today panel has no Shift+N
+    line: withShortcut(tr("view.addTask"), ctx.hasAddRowKey() ? "Shift+N" : null),
     expand: withShortcut(tr("view.openInNewTask"), "Alt+Enter"),
     send: withShortcut(tr("view.addTask"), "Enter"),
-  };
+  });
 </script>
 
 {#if open}

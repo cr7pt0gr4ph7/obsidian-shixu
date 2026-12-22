@@ -8,6 +8,7 @@ import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "../parser/dates";
 import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
+import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
 import { TaskNode, TaskStore } from "../store";
 import { inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
@@ -105,6 +106,8 @@ export class ShixuViewContext extends TaskHost {
   /** Whether the sidebar is a drawer (the phone layout), as the header's layout fit last found */
   railDrawer = $state(false);
   mobileSearchOpen = $state(false);
+  /** Follows Obsidian's menus while the view is open, for Escape */
+  menuWatch: MenuWatch | null = null;
   expandedQuad: string | null = $state(null);
   quadListFilter: string = $state(""); // "" = 全部清单
   quadDateFilter: QuadDateFilter = $state("all");
@@ -528,6 +531,11 @@ export class ShixuViewContext extends TaskHost {
   }
 
   // ---------- Row host ----------
+
+  /** Shift+N opens an "Add task" field of this view (see keyboard.ts) */
+  hasAddRowKey(): boolean {
+    return true;
+  }
 
   isBatchMode(): boolean {
     return this.batchMode;

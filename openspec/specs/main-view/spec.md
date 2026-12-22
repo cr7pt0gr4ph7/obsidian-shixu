@@ -169,7 +169,8 @@ shown (completed tasks, tags, deadline-only tasks or list names) and gray otherw
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
 "Show lists". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
-possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls.
+possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls. What opens below
+the search box SHALL lie over the board.
 
 #### Scenario: Statistics header
 - **WHEN** "Statistics" is shown
@@ -359,6 +360,7 @@ active query.
 - **GIVEN** the view has focus and no text field is focused
 - **WHEN** the user presses `/`
 - **THEN** the search box gets focus
+- **AND** in the phone header, where the box is hidden until it is used, it is shown
 
 #### Scenario: Query pill
 - **GIVEN** "My day" is shown
@@ -641,9 +643,10 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
-previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode; Alt+`↑`/`↓` move the
+previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode, and
+stop once at a task that is shown in several places, at the first of them; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
-selected task; `F` starts focus on the selected open task, or pauses and resumes the session if that
+selected task, except on a focused button or another control that uses the key itself; `F` starts focus on the selected open task, or pauses and resumes the session if that
 task is the focused one (see focus-timer "Starting focus"); Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
 completing it hid), the plugin SHALL handle these keys as well. Keys typed with an input method editor
@@ -664,6 +667,16 @@ SHALL be ignored.
 - **THEN** the first visible task is selected and opened in the detail drawer
 - **WHEN** the user presses `↑`
 - **THEN** the last visible task is selected again
+
+#### Scenario: Task shown on several days
+- **GIVEN** "My day" shows a task on today's and on tomorrow's card, followed by other tasks of tomorrow
+- **WHEN** the user presses `↓` repeatedly
+- **THEN** each task is selected once, down to the last one, before the first is selected again
+
+#### Scenario: Space on the day progress bar
+- **GIVEN** an open task is selected and today's progress bar in "My day" has the focus
+- **WHEN** the user presses Space
+- **THEN** the list of completed tasks is shown and the selected task stays open
 
 #### Scenario: Complete with Space
 - **GIVEN** an open task is selected
@@ -741,8 +754,9 @@ theme. A control focused by a click SHALL NOT be marked.
 Escape SHALL, in this order of precedence: leave a focused text
 field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
 close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
-While the view is the active tab, Escape SHALL NOT make
-Obsidian switch to another tab.
+In "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
+menu is open, Escape SHALL close the menu and do nothing else. While the view is the active tab,
+Escape SHALL NOT make Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
 - **GIVEN** a task is open in the detail drawer and no field has focus
@@ -780,6 +794,18 @@ Obsidian switch to another tab.
 - **THEN** the row of a is no longer dimmed, a stays in its list and the drawer stays open
 - **WHEN** the user presses Escape again
 - **THEN** the drawer closes
+
+#### Scenario: Escape closes a menu only
+- **GIVEN** batch mode is on with two tasks selected, a search is entered and the menu of a task is open
+- **WHEN** the user presses Escape
+- **THEN** the menu closes, and batch mode, the selection and the search are unchanged
+- **WHEN** the user presses Escape again
+- **THEN** batch mode ends
+
+#### Scenario: Escape clears the search of a section
+- **GIVEN** no field has focus and "Memos", "Recently deleted" or "Activity" is shown with a search entered
+- **WHEN** the user presses Escape
+- **THEN** that search is cleared
 
 ### Requirement: Context defaults for new tasks
 
@@ -849,7 +875,9 @@ SHALL move the schedule's current-time line.
 
 When the view redraws after a change, it SHALL keep the scroll positions of the board, its columns,
 the detail drawer (for the same task), the memo list and the sidebar, and SHALL return focus to the
-same control of the detail drawer or sidebar search box, with the same text selection.
+same control of the detail drawer or sidebar search box, with the same text selection. When another
+section or list is shown, the board SHALL start at its top, except where a board scrolls to today or
+the current time by itself.
 
 #### Scenario: Add a tag in the drawer
 - **GIVEN** the detail drawer is scrolled to the tags
@@ -860,6 +888,11 @@ same control of the detail drawer or sidebar search box, with the same text sele
 - **GIVEN** "All" is shown in the kanban layout with the board and the `Work` column scrolled
 - **WHEN** the user completes a task
 - **THEN** the board and the `Work` column keep their scroll positions
+
+#### Scenario: Another section starts at the top
+- **GIVEN** "All" is scrolled down
+- **WHEN** the user opens "Unscheduled"
+- **THEN** its board is shown from the top
 
 #### Scenario: Memo list and sidebar keep their scroll
 - **GIVEN** the memo list and the sidebar are scrolled down
@@ -988,7 +1021,10 @@ or alone if the control has no fixed key: the `+` button ("New task in current s
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
 layout switch of "All", "My day" and "My week" ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
-daily report"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
+daily report"). The search box of "Recently deleted" and "Activity" and the "Undo" button of the
+sections without tasks SHALL name them as well. In "Memos" and "Goals" the search box SHALL name only
+`/`, since "Search tasks" leaves these sections for "All". The hotkey SHALL be written
+with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not
 make the user's hotkeys available, only the fixed keys SHALL be named.
@@ -1014,6 +1050,10 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 #### Scenario: User hotkey after the fixed key
 - **GIVEN** the user bound Alt+N to "Shixu: New task in current section" and Ctrl+Shift+F to "Shixu: Search tasks"
 - **THEN** the tooltip of the header's `+` button is "New task (N, Alt+N)" and the search box has the tooltip "Search (/, Ctrl+Shift+F)"
+
+#### Scenario: Search box in the other sections
+- **GIVEN** the user bound Ctrl+Shift+F to "Shixu: Search tasks"
+- **THEN** the search box has the tooltip "Search (/, Ctrl+Shift+F)" in "Recently deleted" and "Activity", and "Search (/)" in "Memos" and "Goals"
 
 #### Scenario: User hotkey on a control without a fixed key
 - **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode"

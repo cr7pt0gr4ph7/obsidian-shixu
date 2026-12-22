@@ -701,6 +701,8 @@ $task-two-rows-max: 480px;
   }
   input[type="text"] {
     flex: 1;
+    // Shorter than its text rather than wider than a narrow drawer
+    min-width: 0;
     border: none;
     background: transparent;
     color: var(--sx-title-ink);

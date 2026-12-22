@@ -37,6 +37,10 @@
   background: rgba(245, 245, 247, 0.80);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  // The backdrop filter makes the header a stacking context: without a z-index, the search box of the phone header and
+  // the list below the search box would lie under the board. Above the detail drawer (480), below the sidebar drawer
+  position: relative;
+  z-index: 485;
   border-bottom: 1px solid rgba(0, 0, 0, 0.055);
   .theme-dark & {
     background: rgba(20, 21, 24, 0.80);
@@ -148,7 +152,7 @@
     background: rgba(20, 21, 24, 0.72);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
-  @include phone {
+  @include view-phone {
     // The filter bar likewise supports smooth single-row horizontal scrolling
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
@@ -474,9 +478,11 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  // Not as wide as the longest list or goal name
+  min-width: 0;
+  // Not as wide as the longest list or goal name, and not wider than the bar
   select {
-    max-width: 160px;
+    max-width: min(160px, 100%);
+    min-width: 0;
     text-overflow: ellipsis;
   }
 }
@@ -693,4 +699,18 @@
   white-space: nowrap;
   color: var(--sx-primary);
   background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+}
+
+// In a narrow card header the chip gives way before the card's name, and both before the buttons
+.sx-root :is(.sx-list-sec-head, .sx-col-head):has(> .sx-batch-chip) > .sx-col-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sx-root :is(.sx-list-sec-head, .sx-col-head, .sx-day-card-head) > .sx-batch-chip {
+  flex: 0 99999 auto;
+  min-width: 24px;
+  margin-left: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

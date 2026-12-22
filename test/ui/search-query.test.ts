@@ -344,6 +344,14 @@ describe("search query", () => {
       expect(h.titles()).toEqual(["in"]);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Search operator list]]
+    it("is no Tab stop, although it scrolls", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      search(h).focus();
+      await h.advance(0);
+      expect(operatorList(h)!.getAttribute("tabindex")).toBe("-1");
+    });
+
     // @tg: verifies:: [[openspec:main-view#Search operator list#On a phone]]
     it("shows the list after tapping the search button on a phone", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, width: 400, coarse: true, settings: { defaultSection: "list" } });

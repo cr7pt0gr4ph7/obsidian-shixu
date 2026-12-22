@@ -76,6 +76,10 @@
   });
   const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && !isHistorySection(ctx.section));
 
+  /** Whether the `⋯` menu of "Recently deleted" or "Activity" has an entry (see openMobileMoreMenu()) */
+  // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {confidence: partial}
+  const historyActions = $derived(info.canUndo || (ctx.section === "deleted" ? ctx.deletedEntries.length > 0 : logHasEntries(ctx)));
+
   // @tg: implements:: [[openspec:main-view#Header search and toggles]]
   function setHistoryQuery(v: string) {
     ctx.historyQuery = v;
@@ -293,7 +297,7 @@
       {/if}
     {/if}
     {#if isHistorySection(ctx.section) && info.canUndo}
-      {@render iconBtn("sx-btn sx-undo-btn sx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
+      {@render iconBtn("sx-btn sx-undo-btn sx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
     {/if}
     {#if isTaskView}
       {#if ctx.section !== "schedule"}
@@ -410,7 +414,7 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
-      <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} query note={memoNote} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query note={memoNote} />
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
       <!-- svelte-ignore a11y_consider_explicit_label -->
@@ -423,7 +427,7 @@
       ></button>
       <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if info.canUndo}
-        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z"))}
+        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
       {/if}
       {@render iconBtn("sx-btn sx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
     {:else if isHistorySection(ctx.section)}
@@ -431,18 +435,21 @@
       <button
         class="sx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.historyQuery}
-        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+        {@attach tooltip(withShortcut(tr("view.search"), "/", cmd("search-tasks")))}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="sx-mobile-more-btn"
-        {@attach tooltip(tr("view.moreOptions"))}
-        onclick={(ev) => openMobileMoreMenu(ctx, ev)}
-        {@attach icon("ellipsis")}
-      ></button>
+      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} />
+      <!-- Only with something in its menu -->
+      {#if historyActions}
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button
+          class="sx-mobile-more-btn"
+          {@attach tooltip(tr("view.moreOptions"))}
+          onclick={(ev) => openMobileMoreMenu(ctx, ev)}
+          {@attach icon("ellipsis")}
+        ></button>
+      {/if}
     {/if}
   </div>
 </div>

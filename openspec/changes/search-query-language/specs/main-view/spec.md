@@ -185,11 +185,12 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 
 ### Requirement: Escape key
 
-Escape SHALL, in this order of precedence: close the operator list of the search box, leave a
-focused text field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
+Escape SHALL, in this order of precedence: close the operator list of the search box, leave a focused
+text field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
 close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
-While the view is the active tab, Escape SHALL NOT make
-Obsidian switch to another tab.
+In "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
+menu is open, Escape SHALL close the menu and do nothing else. While the view is the active tab,
+Escape SHALL NOT make Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
 - **GIVEN** a task is open in the detail drawer and no field has focus
@@ -227,6 +228,18 @@ Obsidian switch to another tab.
 - **THEN** the row of a is no longer dimmed, a stays in its list and the drawer stays open
 - **WHEN** the user presses Escape again
 - **THEN** the drawer closes
+
+#### Scenario: Escape closes a menu only
+- **GIVEN** batch mode is on with two tasks selected, a search is entered and the menu of a task is open
+- **WHEN** the user presses Escape
+- **THEN** the menu closes, and batch mode, the selection and the search are unchanged
+- **WHEN** the user presses Escape again
+- **THEN** batch mode ends
+
+#### Scenario: Escape clears the search of a section
+- **GIVEN** no field has focus and "Memos", "Recently deleted" or "Activity" is shown with a search entered
+- **WHEN** the user presses Escape
+- **THEN** that search is cleared
 
 #### Scenario: Escape closes the operator list first
 - **GIVEN** the search box is empty and focused, and its operator list is shown
@@ -291,7 +304,8 @@ language, ending in a "Syntax help" entry. Choosing an operator, with a click, a
 arrow keys and Enter, SHALL write its name and colon into the box and keep the focus there.
 "Syntax help" SHALL open the search syntax documentation. The list SHALL close when the box holds
 text, loses focus, or on Escape. It SHALL NOT be shown in "Memos". While an input method editor is
-composing, Enter and the arrow keys SHALL be left to it.
+composing, Enter and the arrow keys SHALL be left to it. Tab in the box SHALL go to the control after the
+box, not into the list.
 
 #### Scenario: List of operators
 - **GIVEN** the interface is English and "All" is shown
