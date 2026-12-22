@@ -119,7 +119,7 @@ The title is what remains of the line after the plugin has removed every attribu
 - defines:: [[openspec:task-file-format#Block ids at the end of task lines]]
 - defines:: [[openspec:task-file-format#Block ids written on request]]
 
-The plugin writes a block id only when a script asks for one ([[api#Task reference]]); see [[decisions#Block ids only on request]].
+The plugin writes a block id only when a script asks for one ([[api#Task reference]]) or the user picks a task without one as a blocker ([[data-model#Blocker]]); see [[decisions#Block ids only on request]] and [[decisions#Block ids only on blockers]].
 
 ### Top-level task
 

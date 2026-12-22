@@ -231,7 +231,7 @@ accepted and normalized to two digits; a one-digit hour SHALL be normalized to t
 A repeat rule of the standard form `every [N] day|weekday|week|month|year[s]` SHALL be read
 case-insensitively and stored in lower case. Any other text after `🔁` SHALL be kept verbatim as
 a custom rule, up to the next attribute marker (`➕`, `🛫`, `📅`, `⏳`, `⏰`, `✅`, `❌`, `⏫`, `🔺`,
-`[`) or tag (a `#` that starts a tag, see "Tag recognition").
+`🗓️`, `⛔`, `🎯`, `🔗`, `📑`, `[`) or tag (a `#` that starts a tag, see "Tag recognition").
 
 #### Scenario: Standard rule
 - **WHEN** the plugin reads `- [ ] a 🔁 Every 2 Weeks`
@@ -478,7 +478,8 @@ When saving a list the plugin SHALL write each task as
 date, the date with the selected date emoji, the `🗓️` deadline, `⏰` time, `🔁` repeat rule, important, urgent,
 shelved, the proposed time marker, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
 waiting fields (see "Goal field", task-dependencies and waiting-for), `[estimate::…]` and `[spent::…]` (see
-"Time fields"; each only when more than zero), and `✅` completion date (`❌` for failed tasks). Note lines SHALL be written as `> text` at the task's content column, and subtasks
+"Time fields"; each only when more than zero), its links (unless one follows a subtask; see task-links
+"Links among subtasks"), and `✅` completion date (`❌` for failed tasks). A block id comes last (see "Block ids at the end of task lines"). Note lines SHALL be written as `> text` at the task's content column, and subtasks
 SHALL be indented per level as chosen in "Subtask indentation", notes before subtasks.
 
 #### Scenario: Round trip
@@ -550,7 +551,9 @@ line, after all attributes. The next occurrence of a repeating task SHALL NOT ge
 
 ### Requirement: Block ids written on request
 
-The plugin SHALL NOT add a block id to a task line on its own. When a script asks for one (see
+The plugin SHALL add a block id to a task line in two cases only: when a script pins the task, and
+when the user chooses a task without one as a blocker (see task-dependencies "Choosing blockers";
+that block id is six characters long, without the prefix `sx-`). When a script asks for one (see
 plugin-api "Pinning a task") and the task line has none, the plugin SHALL write a block id of the
 form `^sx-` followed by six lower-case letters or digits that no other block of the file uses, last
 on the task's line after all attributes, and SHALL change nothing else in the file. From then on the
@@ -569,7 +572,7 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 
 #### Scenario: Never without a request
 - **GIVEN** a list file whose task lines have no block ids
-- **WHEN** the user adds, edits, completes, moves and reorders tasks in the view
+- **WHEN** the user adds, edits, completes, moves and reorders tasks in the view, without choosing a blocker
 - **THEN** no task line of the file has a block id
 
 #### Scenario: Unique in the file
@@ -583,10 +586,12 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 
 ### Requirement: Configurable field names
 
-The names used for the important, urgent, shelved, proposed, postponed, order, estimate and spent fields and the word for "yes" SHALL
+The names used for the important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting,
+since, estimate, spent and link fields and the word for "yes" SHALL
 be configurable. When reading, the plugin SHALL recognize for each field its configured name and its
-built-in English name (`important`, `urgent`, `shelved`, `proposed`, `postponed`, `order`, `estimate`, `spent`) and Chinese name
-(`重要`, `紧急`, `搁置`, `建议`, `顺延`, `排序`, `预计`, `耗时`), case-insensitively, except built-in names that are configured for another field: a
+built-in English name (`important`, `urgent`, `shelved`, `proposed`, `postponed`, `order`, `goal`, `blockedBy`,
+`waiting`, `since`, `estimate`, `spent`, `link`) and Chinese name
+(`重要`, `紧急`, `搁置`, `建议`, `顺延`, `排序`, `目标`, `受阻于`, `等待`, `始于`, `预计`, `耗时`, `链接`), case-insensitively, except built-in names that are configured for another field: a
 configured name SHALL only be recognized for the field it is configured for.
 
 #### Scenario: Built-in names are always read
@@ -757,7 +762,7 @@ the `⏳` date SHALL be read as the task's deadline (the Tasks plugin rewrites `
 ### Requirement: Space after date emojis
 
 With the setting "Space after date emojis" on (the default), the plugin SHALL write a space
-between `➕`, `🛫`, the date emoji, `⏰`, `✅` or `❌` and the value (`📅 2026-12-05`); with it off,
+between `➕`, `🛫`, the date emoji, `🗓️`, `⏰`, `✅` or `❌` and the value (`📅 2026-12-05`); with it off,
 none (`📅2026-12-05`). Both forms SHALL always be recognized.
 
 #### Scenario: Compact writing

@@ -132,9 +132,16 @@ describe("inline add row", () => {
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Other boards]]
-    it.each(["Matrix", "Schedule", "My month", "Unscheduled", "Recurring"])("shows no line on %s", async (board) => {
+    it.each(["Matrix", "Schedule", "My month", "Unscheduled", "Recurring", "Waiting for"])("shows no line on %s", async (board) => {
       const h = await setup({ files: { Home: "- [ ] h\n- [ ] r 🔁 every day 📅 2026-12-05" } });
       await h.click(h.railItem(board));
+      expect(line(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:inline-add-row#Add task line#Other boards]]
+    it.each(["day", "week"])("shows no line in the board layout of the section %s", async (defaultSection) => {
+      const h = await setup({ files: { Home: "- [ ] h 📅 2026-12-05" }, settings: { defaultSection, dayLayout: "board", weekLayout: "board" } });
+      expect(h.$(".sx-tlb")).not.toBeNull();
       expect(line(h)).toBeNull();
     });
 

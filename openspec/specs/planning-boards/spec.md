@@ -15,8 +15,9 @@ a later or equal date SHALL appear on every day from the start date to the date;
 start date SHALL appear on its start date. A task with a deadline (`🗓️`) but neither a date nor a
 start date (a deadline-only task) SHALL appear on the day of its deadline; the deadline of a task
 that has a date or a start date SHALL NOT place it on any day. On today, open tasks with a date
-before today, and open deadline-only tasks whose deadline is before today, SHALL also appear,
-except day-off tasks (see "Days off").
+before today, and open deadline-only tasks whose deadline is before today, SHALL also appear in "My
+day", "My week", "Schedule" and the Today panel, except day-off tasks (see "Days off"); "My month"
+SHALL list them on their own days only (see "My month day stream").
 
 #### Scenario: Multi-day task
 - **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10`
@@ -33,6 +34,10 @@ except day-off tasks (see "Days off").
 #### Scenario: Overdue tasks on today
 - **GIVEN** today is 2026-12-18, an open task dated 2026-12-15 and a completed task dated 2026-12-15
 - **THEN** the open task appears on today's card in "My day" and the completed task does not
+
+#### Scenario: Overdue tasks in My month
+- **GIVEN** today is 2026-12-18 and an open task dated 2026-12-15
+- **THEN** "My month" lists it on December 15 and not on December 18
 
 #### Scenario: Overdue tasks only on today
 - **GIVEN** today is 2026-12-18 and an open task dated 2026-12-15
@@ -165,7 +170,8 @@ after a group for rows that match no rule, and no change to the order of the tas
 
 While any top-level task is shelved, "My day" and "My week" SHALL show a collapsible card "Shelved
 tasks" below their day cards, with the number of open shelved tasks and every shelved task whatever its date (also
-undated ones), sorted by the current sort mode, filtered by the search and "Hide completed", and
+undated ones), sorted by the current sort mode, filtered like the day cards by the search, the tag,
+list and goal filters, the chosen context and "Hide completed", and
 with group headers while "Groups" is on, like a day card.
 Shelved tasks SHALL NOT appear on the day cards of "My day" and "My week"; other boards show them as
 usual. Collapsing the card in one of the two boards collapses it in the other.

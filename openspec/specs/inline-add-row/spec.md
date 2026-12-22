@@ -64,7 +64,7 @@ boards. Its tooltip SHALL be "Add task (Shift+N)".
 - **THEN** no "Add task" line is shown
 
 #### Scenario: Other boards
-- **WHEN** "Matrix", "Schedule", "My month", "Unscheduled" or "Recurring" is shown
+- **WHEN** "Matrix", "Schedule", "My month", "Unscheduled", "Recurring", "Waiting for" or the board layout of "My day" or "My week" is shown
 - **THEN** no "Add task" line is shown
 
 ### Requirement: Opening the field

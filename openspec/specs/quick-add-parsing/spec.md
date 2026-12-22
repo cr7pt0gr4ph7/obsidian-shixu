@@ -458,7 +458,7 @@ remove both from the title:
 A deadline keyword without a date directly next to it SHALL stay in the title. A date without a
 deadline keyword SHALL be the task's date as before, so one text MAY give both. A text with only a
 deadline SHALL give a task with that deadline and no date of its own; where the task is created with
-a default date (see task-lifecycle context defaults: the shown day, a day card, an hour slot), it
+a default date (see main-view "Context defaults for new tasks": the shown day, a day card, an hour slot), it
 keeps that date. A time SHALL belong to the task, not to the deadline. The live preview SHALL show
 a chip `🗓️` with the relative date for a recognized deadline, and each language's keyword help in the
 settings SHALL list its deadline keywords.

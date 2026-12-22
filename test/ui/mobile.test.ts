@@ -259,6 +259,17 @@ describe("mobile", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Deadline-only tasks from the menu]]
+    it("shows and hides the deadline-only tasks of Unscheduled", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🗓️ 2026-12-31" }, ...PHONE, settings: { defaultSection: "unscheduled" } });
+      expect(h.queryByText(".sx-task-title", "a")).toBeNull();
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Show deadline-only tasks");
+      expect(h.row("a")).not.toBeNull();
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Hide deadline-only tasks");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]
     it("offers week navigation in My week", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "week" } });

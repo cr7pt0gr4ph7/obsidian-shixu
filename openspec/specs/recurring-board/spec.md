@@ -11,8 +11,10 @@ Defines the "Recurring" section: repeating tasks in columns by their rule.
 "Recurring" SHALL show the top-level repeating tasks in columns "Daily", "Every weekday", "Weekly",
 "Monthly", "Yearly" (only when it has tasks) and "Custom" (every other rule, including
 intervals such as `every 2 weeks`). Each column SHALL show its number of open tasks; all but "Custom"
-SHALL have a `+` button that opens "New task" with today's date and that rule. The search and "Hide
-completed" apply; a search does not show tasks that "Hide completed" hides.
+SHALL have a `+` button that opens "New task" with today's date and that rule. The search, the tag,
+list and goal filters and the chosen context apply as on every task board (see main-view "Search",
+"Tag filter", "List filter" and "Goal filter", and contexts "Chosen context narrows every board"), and
+so does "Hide completed"; a search does not show tasks that "Hide completed" hides.
 
 #### Scenario: Interval rule
 - **WHEN** a task repeats `every 2 weeks`

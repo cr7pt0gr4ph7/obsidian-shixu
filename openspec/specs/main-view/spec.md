@@ -154,15 +154,17 @@ date navigation (see the boards), the list/board layout switch ("All", "My day" 
 ### Requirement: Header search and toggles
 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
-three icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
-and the lists button (`list`, only in "My day", "My week" and "My month", whose rows name their
+"Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
+lists button (`folder`, like the icon before a row's list name; only in "My day", "My week" and "My month", whose rows name their
 list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
-shown (completed tasks, tags or list names) and gray otherwise; the border stays the same, and
+shown (completed tasks, tags, deadline-only tasks or list names) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
-completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists". "Memos" SHALL only show its own
-search box and "Statistics" none of these controls.
+completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
+"Show lists". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
+possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls.
 
 #### Scenario: Statistics header
 - **WHEN** "Statistics" is shown
@@ -235,8 +237,8 @@ their tooltip.
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,
 important, urgent, normal, then by date, earliest first with undated last, then by time, earliest
 first with untimed last), "Date first" (open first, then by date, earliest first with undated last,
-then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day" and
-"My week" by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
+then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day",
+"My week", the all-day area of "Schedule" and the Today panel by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
 "Default sort order".
 
 #### Scenario: Cycle the sort mode
@@ -272,8 +274,8 @@ then by priority, highest first, then by time, earliest first with untimed last)
 ### Requirement: Hide completed tasks
 
 "Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
-groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring"; on
-by default) and planning boards ("My day", "My week"; on by default). While a search query is
+groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring",
+"Waiting for", which lists open tasks only; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
 entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
 regardless; a tag filter or quick filter SHALL NOT have this effect.
 
@@ -969,7 +971,7 @@ bound to that command in Obsidian's Hotkeys settings, after the fixed key and se
 or alone if the control has no fixed key: the `+` button ("New task in current section"), the search
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
-layout switch ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
+layout switch of "All", "My day" and "My week" ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
 daily report"). The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not

@@ -555,6 +555,15 @@ describe("planning boards", () => {
       expect(text(card.querySelector(".sx-col-count"))).toBe("Free");
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Overdue tasks in My month]]
+    it("lists an overdue task on its own day only", async () => {
+      const h = await setup({ files: { Home: "- [ ] late 📅 2026-12-02" }, settings: { autoPostpone: false } });
+      await h.click(h.railItem("My month"));
+      const card = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
+      expect(h.$$(".sx-task-title", card("2026-12-02")).map(text)).toEqual(["late"]);
+      expect(h.$$(".sx-task-title", card("2026-12-05"))).toHaveLength(0);
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#My month day stream]]
     it("lists days with tasks and the days around the selected one, with done/open badges", async () => {
       const h = await setup({
