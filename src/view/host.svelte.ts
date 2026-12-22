@@ -26,7 +26,10 @@ export interface RowDrag {
   task(id: string, inlineDropList?: string): Attachment<HTMLElement> | undefined;
   subtaskArea(id: string): Attachment<HTMLElement> | undefined;
   dayReorder(id: string, dayIds: string[], date: string): Attachment<HTMLElement> | undefined;
-  subtaskDrop(id: string, isSubtask: boolean): Attachment<HTMLElement> | undefined;
+  /** `placesTopLevel`: the row places dropped top-level tasks itself (a list or day row) */
+  subtaskDrop(id: string, isSubtask: boolean, placesTopLevel?: boolean): Attachment<HTMLElement> | undefined;
+  /** The drop hints shown over a top-level row's line while a task is dragged over it */
+  dropHints(id: string): Attachment<HTMLElement> | undefined;
 }
 
 // @tg: implements:: [[decisions#Row host instead of the view context]] {reviewed: "fp:016368db719d"}

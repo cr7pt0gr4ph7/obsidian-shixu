@@ -683,22 +683,23 @@ describe("task rows", () => {
       const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s1\n  - [ ] s2\n  - [ ] s3\n- [ ] q\n  - [ ] r" }));
       await expand(h, "p");
       await select(h, "s1", "s3");
-      await h.drag(h.row("s3"), line(h.row("q")));
+      await h.drag(h.row("s3"), line(h.row("q")), { x: 100 });
       expect(h.modals).toHaveLength(0);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s2", "- [ ] q", "  - [ ] r", "  - [ ] s1", "  - [ ] s3"]);
       expect(h.ctx.batchMode).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection]]
-    it("does not drop a selection with a top-level task on a task's subtasks", async () => {
+    // @tg: verifies:: [[openspec:task-operations#Dropping a task among subtasks#Selection among subtasks]]
+    it("places a selection with a top-level task before the subtask it is dropped on", async () => {
       const h = await setup(opts({ Home: "- [ ] p\n  - [ ] s\n- [ ] b\n- [ ] q\n  - [ ] r" }));
       await expand(h, "p");
       await expand(h, "q");
       await select(h, "s", "b");
       const drag = await h.dragAcross(h.row("s"), line(h.row("r")));
-      expect(h.$$(".is-drop-before, .is-drop-after, .is-drop-into")).toEqual([]);
+      expect(h.$$(".is-drop-before, .is-drop-after, .is-drop-into").map((el) => el.dataset.id)).toEqual([h.row("r").dataset.id]);
       await drag.drop();
-      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] b", "- [ ] q", "  - [ ] r"]);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "- [ ] q", "  - [ ] s", "  - [ ] b", "  - [ ] r"]);
+      expect(h.ctx.batchMode).toBe(true);
     });
   });
 
@@ -728,7 +729,7 @@ describe("task rows", () => {
       let drag = await h.dragAcross(h.row("a"), card(h, "Today"), h.row("A"), tomorrow, line(c));
       expect(marks(h)).toEqual(["c:is-drop-before"]);
       await drag.cancel();
-      drag = await h.dragAcross(h.row("a"), tomorrow, line(c), line(C));
+      drag = await h.dragAcross(h.row("a"), tomorrow, line(c), [line(C), 0, 100]);
       expect(marks(h)).toEqual(["C:is-drop-into"]);
       await drag.cancel();
       drag = await h.dragAcross(h.row("a"), line(c), tomorrow.querySelector(".sx-day-card-head")!);
@@ -797,9 +798,9 @@ describe("task rows", () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] q" }, settings: { defaultSection: "matrix" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
       const q4 = h.$(".sx-quad-card.q4")!;
-      const drag = await h.dragAcross(h.row("s"), q4, line(h.row("q")));
+      const drag = await h.dragAcross(h.row("s"), q4, [line(h.row("q")), 0, 100]);
       expect(marks(h)).toEqual(["q:is-drop-into"]);
-      await h.dragAcross(h.row("s"), line(h.row("q")), q4);
+      await h.dragAcross(h.row("s"), [line(h.row("q")), 0, 100], q4);
       expect(marks(h)).toEqual(["sx-quad-card:is-drag-over"]);
       await drag.cancel();
     });
@@ -926,15 +927,69 @@ describe("task rows", () => {
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "  - [ ] s", "- [ ] q"]);
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Between subtasks]]
-    it("refuses a top-level task among the subtasks of an expanded task", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Drop indicators#Top-level task among subtasks]]
+    it("places a top-level task between the subtasks of an expanded task", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".sx-chevron", h.row("p"))!);
-      const before = h.file("Home");
       const drag = await h.dragAcross(h.row("q"), [h.row("p"), 150]);
-      expect(marks(h)).toEqual([]);
+      expect(marks(h)).toEqual(["x:is-drop-after"]);
       await drag.drop();
-      expect(h.file("Home")).toBe(before);
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] q"]);
+      expect(h.titles(h.row("p"))).toEqual(["x", "q"]);
+    });
+
+    describe("drop area hints", () => {
+      /** Labels of the shown drop hints, the highlighted one in brackets */
+      const hints = (h: Harness) => h.$$(".sx-drop-hints .sx-drop-hint").map((el) => (el.classList.contains("is-active") ? `[${text(el)}]` : text(el)));
+      const TOP = "Insert as top-level task";
+      const SUB = "Insert as sub-task";
+
+      // @tg: verifies:: [[openspec:task-rows#Drop area hints#Hints over the hovered line]]
+      it("shows both hints over the hovered line and highlights the half under the pointer", async () => {
+        const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "all" } });
+        const p = line(h.row("p"));
+        const drag = await h.dragAcross(h.row("q"), [p, 0, 0]);
+        expect(hints(h)).toEqual([`[${TOP}]`, SUB]);
+        await drag.cancel();
+        const right = await h.dragAcross(h.row("q"), [p, 0, 0], [p, 0, 100]);
+        expect(hints(h)).toEqual([TOP, `[${SUB}]`]);
+        await right.drop();
+        expect(hints(h)).toEqual([]);
+        expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] q"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Drop area hints#Only over the line]]
+      it("shows no hints over the subtasks of an expanded task, a subtask's line or the dragged task's own line", async () => {
+        const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "all" } });
+        await h.click(h.$(".sx-chevron", h.row("p"))!);
+        let drag = await h.dragAcross(h.row("q"), line(h.row("p")), [h.row("p"), 150]);
+        expect(hints(h)).toEqual([]);
+        await drag.cancel();
+        drag = await h.dragAcross(h.row("q"), line(h.row("x")));
+        expect(hints(h)).toEqual([]);
+        await drag.cancel();
+        drag = await h.dragAcross(h.row("q"), line(h.row("q")));
+        expect(hints(h)).toEqual([]);
+        await drag.cancel();
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Drop area hints#Dragged subtask]]
+      it("shows the hints for a dragged subtask too", async () => {
+        const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "all" } });
+        await h.click(h.$(".sx-chevron", h.row("p"))!);
+        const drag = await h.dragAcross(h.row("x"), line(h.row("q")));
+        expect(hints(h)).toEqual([`[${TOP}]`, SUB]);
+        await drag.cancel();
+        expect(hints(h)).toEqual([]);
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Drop area hints#No hints where the setting is off]]
+      it("shows no hints where the setting does not apply", async () => {
+        const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "all", dropRightHalfNests: "off" } });
+        const drag = await h.dragAcross(h.row("q"), line(h.row("p")));
+        expect(hints(h)).toEqual([]);
+        await drag.cancel();
+      });
     });
 
     // @tg: verifies:: [[openspec:task-rows#Drop indicators#Refused place]]

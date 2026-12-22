@@ -396,9 +396,10 @@ tasks", with a description, as a toggle (on by default). Where it is on, droppin
 subtasks would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do
 not ask in the future" turns it off. After it, the section SHALL offer "Drop on the right half of a task to
 make it a subtask", with a description, as a selector with the same four choices, saved the same way ("On" by
-default). Where it is on, a top-level task dropped on the right half of another top-level task's line becomes
-its last subtask (see task-operations, "Making a task a subtask by drag and drop"); elsewhere the whole line
-reorders or moves it. Changes SHALL be saved immediately and
+default). Where it is on, the row of a top-level task is split while a task is dragged over it: a task dropped
+on its right half becomes its subtask, and a subtask dropped on the left half of its line becomes a top-level
+task (see task-operations, "Making a task a subtask by drag and drop", and task-rows, "Drop area hints");
+elsewhere the whole line reorders or moves a top-level task and nests a subtask. Changes SHALL be saved immediately and
 apply to an open view.
 
 #### Scenario: Customizations section

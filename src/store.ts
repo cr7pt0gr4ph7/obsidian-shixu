@@ -3436,9 +3436,10 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Move the subtask `id` under the task `parentId`, before its subtask `beforeId` (at the end of its subtasks if
-   * `beforeId` is empty). The parent can be in the same task, another task or another list; the subtask keeps its
-   * own subtasks and note. Refused for top-level tasks and when the parent is the subtask itself or lies inside it.
+   * Move the task `id` under the task `parentId`, before its subtask `beforeId` (at the end of its subtasks if
+   * `beforeId` is empty). The parent can be in the same task, another task or another list; the task keeps its
+   * own subtasks and note. A top-level task becomes a subtask this way (a drop among the subtasks of a task). Refused
+   * when the parent is the task itself or lies inside it.
    */
   // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]]
   async moveSubtask(id: string, parentId: string, beforeId: string | null): Promise<boolean> {
@@ -3447,7 +3448,7 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     const target = this.find(parentId);
     const from = this.parentOf(id);
-    if (!hit || !target || !from) return false;
+    if (!hit || !target) return false;
     if (findTask(hit.task.children, parentId)) return false;
     const siblings = target.task.children;
     if (beforeId && !siblings.some((c) => c.id === beforeId)) return false;
@@ -3596,10 +3597,11 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
   /**
    * Reschedule a task to `dateStr` as `postpone` does, and place it in that day's manual order before `beforeId`
-   * (`dayIds`: the day's open tasks in display order, without the task). Undoable in one step
+   * (`dayIds`: the day's open tasks in display order, without the task). With `toTopLevel` a subtask first becomes a
+   * top-level task right after the top-level task it belongs to. Undoable in one step
    */
   // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
-  async rescheduleIntoDay(id: string, dateStr: string, dayIds: string[], beforeId: string | null): Promise<boolean> {
+  async rescheduleIntoDay(id: string, dateStr: string, dayIds: string[], beforeId: string | null, { toTopLevel = false }: { toTopLevel?: boolean } = {}): Promise<boolean> {
     const hit = this.find(id);
     if (!hit || id === beforeId) return false;
     const ids = dayIds.filter((x) => x !== id);
@@ -3615,6 +3617,7 @@ export class TaskStore extends Events {
     const affected = [...new Set([hit.list, ...changes.map((c) => c.list)])];
     const undo = this.pushUndo(tr("undo.reschedule", { title: hit.task.title }), affected);
     const before = { due: hit.task.due, postponed: hit.task.postponed || 0 };
+    if (toTopLevel) this.liftToTopLevel(hit.list, hit.task);
     rescheduleTask(hit.task, dateStr);
     this.log(rescheduleDraft(hit.list, hit.task, before), undo);
     for (const c of changes) c.task.order = c.order;
@@ -4727,9 +4730,9 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Drag and drop of a batch selection of subtasks: the subtasks among `ids` that are not inside another of them
-   * (in the order of `ids`) move under the task `parentId`, before its subtask `beforeId` (at the end when empty).
-   * Refused (0) when one of them is a top-level task, or when the parent is one of them or inside one. One undo step
+   * Drag and drop of a batch selection among the subtasks of a task: the tasks among `ids` that are not inside another
+   * of them (in the order of `ids`, top-level tasks too) move under the task `parentId`, before its subtask `beforeId`
+   * (at the end when empty). Refused (0) when the parent is one of them or inside one. One undo step
    */
   // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
   // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
@@ -4738,7 +4741,7 @@ export class TaskStore extends Events {
     const target = this.find(parentId);
     const hits = this.outermostHits(ids);
     if (!target || !hits.length) return 0;
-    if (hits.some((h) => !this.parentOf(h.task.id) || h.task === target.task || findTask(h.task.children, parentId))) return 0;
+    if (hits.some((h) => h.task === target.task || findTask(h.task.children, parentId))) return 0;
     const siblings = target.task.children;
     if (beforeId && !siblings.some((c) => c.id === beforeId)) return 0;
     const moving = hits.map((h) => h.task);
@@ -4790,20 +4793,37 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /** Make the subtask `task` of `list` a top-level task, right after the top-level task it belongs to (no undo step) */
+  private liftToTopLevel(list: ListInfo, task: TaskNode) {
+    const top = list.tasks.find((t) => t === task || !!findTask(t.children, task.id));
+    if (!top || top === task) return;
+    detachTask(list.tasks, task.id);
+    list.tasks.splice(list.tasks.indexOf(top) + 1, 0, task);
+  }
+
   /**
    * Drag and drop of a batch selection onto a day card: the tasks among `ids` that are not inside another of them get
    * the date `dateStr` as `postpone` gives it, except those already in `dayIds` (the day's open tasks in display order).
    * Those and the other open top-level tasks among them are then placed in the day's manual order before `beforeId`
-   * (null: at the end), in the order of `ids`. One undo step; returns how many tasks were rescheduled, or -1 when only
-   * the order changed (0: nothing changed)
+   * (null: at the end), in the order of `ids`. With `toTopLevel` the subtasks among them first become top-level tasks
+   * right after the top-level tasks they belong to. One undo step; returns how many tasks were rescheduled, or -1 when
+   * only the order changed (0: nothing changed)
    */
   // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
-  async batchRescheduleIntoDay(ids: string[], dateStr: string, dayIds: string[], beforeId: string | null): Promise<number> {
+  async batchRescheduleIntoDay(
+    ids: string[],
+    dateStr: string,
+    dayIds: string[],
+    beforeId: string | null,
+    { toTopLevel = false }: { toTopLevel?: boolean } = {}
+  ): Promise<number> {
     this.releaseHolds();
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     const resched = hits.filter((h) => !dayIds.includes(h.task.id));
-    const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && h.list.tasks.includes(h.task))).map((h) => h.task.id);
+    // With `toTopLevel` subtasks are top-level tasks of the day afterwards, so they get a place in its order too
+    const topLevel = (h: { list: ListInfo; task: TaskNode }) => toTopLevel || h.list.tasks.includes(h.task);
+    const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && topLevel(h))).map((h) => h.task.id);
     const set = new Set(ordered);
     const i = beforeId ? dayIds.indexOf(beforeId) : -1;
     const anchor = i >= 0 ? (dayIds.slice(i).find((x) => !set.has(x)) ?? null) : null;
@@ -4819,6 +4839,8 @@ export class TaskStore extends Events {
     if (!resched.length && !changes.length) return 0;
     const affected = [...new Set([...resched.map((h) => h.list), ...changes.map((c) => c.list)])];
     this.pushUndo(resched.length ? tr("undo.rescheduleTasks", { count: resched.length }) : tr("undo.reorderTasks", { count: ordered.length }), affected);
+    // Backwards, so subtasks lifted after the same top-level task keep their order
+    if (toTopLevel) for (const h of [...hits].reverse()) this.liftToTopLevel(h.list, h.task);
     for (const h of resched) rescheduleTask(h.task, dateStr);
     for (const c of changes) c.task.order = c.order;
     for (const l of affected) await this.persist(l, false);

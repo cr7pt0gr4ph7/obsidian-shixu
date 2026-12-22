@@ -1,6 +1,3 @@
----
-status: deferred
----
 ## Why
 
 Inside an expanded task, away from the task's own line, a dragged subtask always lands between two of
@@ -10,8 +7,7 @@ dragged into the same place is refused: nothing is marked and a drop does nothin
 another task; the user has to cut the line in the note, or create the subtask anew.
 
 A drop between subtasks already says where the task would go, so it could make the dragged task a
-subtask of that parent at that position. This proposal records that; it is open and nothing in it
-is decided.
+subtask of that parent at that position.
 
 ## What Changes
 
@@ -27,26 +23,22 @@ is decided.
   marked" to the new placement; task-operations "Manual order of subtasks" gets a sentence and a
   scenario for top-level tasks.
 
-## Open questions
+## Decisions on the former open questions
 
-- **Attributes that only top-level tasks use:** the day order `[order::n]`, `shelved`, the date that
-  puts it into "My day". Keep them on the subtask (they come back if it becomes a top-level task
-  again), or drop them, or ask?
-- **Repeating tasks:** should a task with a repeat rule be refused, or keep the rule as a subtask?
-- **Accidental drops:** an expanded task in a list is a large area; turning a task into a subtask is
-  a bigger change than reordering. Is the drop line enough, or does it need a notice ("Moved under
-  …") with undo, or a modifier key?
-- **Collapsed tasks:** whether a drop on a collapsed task's line should also nest the task (it
-  currently reorders or moves it), or stay as it is.
-- **Counts:** the task stops being counted in sidebar badges, card counts and statistics, which
-  count top-level tasks only; whether that needs any hint.
+- **Attributes that only top-level tasks use** (day order, shelf, date): kept on the subtask, as for a
+  subtask moved by drag and drop; they take effect again if it becomes a top-level task again.
+- **Repeating tasks:** not refused; the subtask keeps its repeat rule.
+- **Accidental drops:** the drop line is enough; the move is one undo step.
+- **Collapsed tasks:** a drop on the right half of a collapsed task's line nests the task, see the
+  change `drop-area-hints` (task-operations "Making a task a subtask by drag and drop").
+- **Counts:** no hint; the task is counted as a subtask from then on, like any other.
 
 ## Impact
 
 - `src/view/task/dragDrop.ts` (`subtaskArea`, `subtaskDropTarget`) and the drop tests in
   `test/ui/task-rows.test.ts` and `test/ui/task-operations.test.ts`.
-- `TaskStore.moveSubtask` in `src/store.ts` already moves a task under another parent; it may need
-  to clear top-level attributes depending on the answer above.
-- Specs: task-rows "Drop indicators", task-operations "Manual order of subtasks".
+- `TaskStore.moveSubtask` and `TaskStore.batchMoveSubtasks` in `src/store.ts` take top-level tasks too.
+- Specs: task-rows "Drop indicators" and "Dragging a batch selection", task-operations "Manual order of
+  subtasks" and the new "Dropping a task among subtasks".
 - `lat.md/decisions.md` ("One drop mark, on the innermost target") and `lat.md/task-lifecycle.md`
   ("Moving and reordering").

@@ -500,16 +500,19 @@ whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manu
 
 On every board, a dragged subtask dropped onto another subtask SHALL be placed before it (on the upper
 half of its line) or after it (on the lower half), under that subtask's parent, and a subtask dropped onto
-a task row's line SHALL become the last subtask of that task. Dropped elsewhere among a task's shown
-subtasks, it SHALL be placed between two of them (see task-rows "Drop indicators").
+a top-level task row's line SHALL become the last subtask of that task: on the right half of the line
+where "Drop on the right half of a task to make it a subtask" applies (the left half then makes it a
+top-level task, see "Making a task a subtask by drag and drop"), else on the whole line. Dropped elsewhere
+among a task's shown subtasks, it SHALL be placed between two of them (see task-rows "Drop indicators").
 The parent can be the same task, another task or a task in another list; the subtask keeps its own
 subtasks, note and attributes. The parent it lands in SHALL be expanded, and for a completed subtask
 also the parent's completed subtasks. A subtask SHALL NOT be dropped into its own subtasks, and the
 move SHALL be undoable in one step. Top-level tasks dropped on rows keep their list and day order
 behavior, except on the right half of a top-level task's line (see "Making a task a subtask by drag and
-drop"). A subtask SHALL NOT become a top-level task by drag and drop: list rows, end zones, list
-sections, kanban columns and lists in the sidebar SHALL NOT accept it (the task menu and the
-drawer's list selector still move it to a list).
+drop") and among the shown subtasks of a task (see "Dropping a task among subtasks"). A subtask SHALL NOT
+become a top-level task by drag and drop, except on the left half of a top-level task's line: end zones,
+list sections, kanban columns, card bodies and lists in the sidebar SHALL NOT accept it (the task menu and
+the drawer's list selector still move it to a list).
 
 #### Scenario: Reorder subtasks of a task
 - **GIVEN** today's task p with the subtasks a, b, c
@@ -554,19 +557,40 @@ drawer's list selector still move it to a list).
 ### Requirement: Making a task a subtask by drag and drop
 
 On every board, where "Drop on the right half of a task to make it a subtask" applies (see settings
-"Customizations"), a top-level task dropped on the right half of another top-level task's line SHALL
-become the last subtask of that task, with its own subtasks, note and attributes, also when that task
-is in another list. The left half of the line SHALL keep its current meaning (reordering within a list
-or day, moving to a list or rescheduling, or the card or quadrant around the row). The task it lands in
-SHALL be expanded, and for a completed task also its completed subtasks. A dragged batch selection
-SHALL be moved the same way, in display order, unless it holds the task under the pointer. A task SHALL
-NOT be dropped into itself, and the move SHALL be undoable in one step. Where the setting does not
-apply, the whole line keeps its current meaning.
+"Customizations"), the row of a top-level task SHALL be split in two halves while another task is dragged
+over it (see task-rows "Drop area hints"). A task (a top-level task or a subtask) dropped anywhere on the
+right half of the row SHALL become a subtask of that task, with its own subtasks, note and attributes,
+also when that task is in another list: on the row's own line its last subtask, and among the row's shown
+subtasks at the place marked there (see "Dropping a task among subtasks"). On the left half of the row's
+line, a top-level task SHALL keep the line's current meaning (reordering within a list or day, moving to a
+list or rescheduling, or the card or quadrant around the row), and a subtask SHALL become a top-level task
+right before that task: in that task's list on a list board, in its own list right after the top-level
+task it belonged to on a day card (rescheduled to that day and placed in the day's order), and in that
+task's list on other boards. The task a task lands in SHALL be expanded, and for a completed task also its
+completed subtasks. A dragged batch selection SHALL be moved the same way, in display order, unless it holds
+the task under the pointer; before its subtasks become top-level tasks, the dialog of task-rows "Dragging a
+batch selection" SHALL ask. A task SHALL NOT be dropped into itself, and the move SHALL be undoable in one
+step. Where the setting does not apply, the row is not split and the whole line keeps its current meaning.
 
 #### Scenario: Drop on the right half
 - **GIVEN** the list `Home` shows the tasks p with the subtask a, and q with a note
 - **WHEN** the user drags q onto the right half of p's line
 - **THEN** `Home.md` lists p with the subtasks a and q, q keeps its note, and p is expanded
+
+#### Scenario: Anywhere on the right half
+- **GIVEN** the list `Home` shows the tasks p and q
+- **WHEN** the user drags q onto the right half of p's row, outside its line
+- **THEN** q is the last subtask of p
+
+#### Scenario: Subtask on the left half
+- **GIVEN** the list `Home` shows p with the subtask a, and q
+- **WHEN** the user drags a onto the left half of q's line
+- **THEN** a is a top-level task right before q, and no dialog is shown
+
+#### Scenario: Subtask on the left half in My day
+- **GIVEN** "My day" shows today's task q and tomorrow's task p with the subtask a, all in `Home`
+- **WHEN** the user drags a onto the left half of q's line
+- **THEN** a is a top-level task right after p in `Home.md`, due today and placed before q in today's order
 
 #### Scenario: Drop on the left half
 - **GIVEN** the list `Home` shows the tasks p and q
@@ -587,11 +611,44 @@ apply, the whole line keeps its current meaning.
 - **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
 - **WHEN** the user drags q onto the right half of p's line in a list
 - **THEN** q is placed before p and stays a top-level task
+- **WHEN** the user drags a subtask onto the left half of p's line
+- **THEN** it becomes the last subtask of p
 
 #### Scenario: Undo nesting a task
 - **GIVEN** a task was made a subtask by a drop on the right half of another task
 - **WHEN** the user undoes the last action
 - **THEN** both tasks are top-level tasks in their previous places again
+
+### Requirement: Dropping a task among subtasks
+
+On every board, a top-level task dragged among the shown subtasks of an expanded task SHALL be placed there
+as a dragged subtask is (see "Manual order of subtasks" and task-rows "Drop indicators"): on a subtask's
+line before it (upper half) or after it (lower half), and elsewhere in the expanded task outside its own
+line between two of the shown subtasks. It SHALL become a subtask of that task at the marked place, with its
+own subtasks, note and attributes (also a day order, a shelf or a date, which take effect again if it
+becomes a top-level task again), also when the task is in another list. The task SHALL be expanded, as for a
+moved subtask, and the move SHALL be undoable in one step. A dragged batch selection with top-level tasks
+SHALL be placed there the same way. A task SHALL NOT be dropped among its own subtasks.
+
+#### Scenario: Top-level task on a subtask
+- **GIVEN** the list `Home` shows p with the subtasks x and y, expanded, and the task q with a note
+- **WHEN** the user drags q onto the upper half of y's line
+- **THEN** p's subtasks are x, q and y, and q keeps its note
+
+#### Scenario: From another list
+- **GIVEN** the expanded task p in `Home` with the subtask x, and the task w in `Work`
+- **WHEN** the user drags w onto x
+- **THEN** w is written before x under p in `Home.md` and removed from `Work.md`; undo puts it back in one step
+
+#### Scenario: Selection among subtasks
+- **GIVEN** batch mode with the subtask s of p and the top-level task b selected, and the expanded task q with the subtask r
+- **WHEN** the user drags s onto the upper half of r's line
+- **THEN** q's subtasks are s, b and r, and batch mode stays on
+
+#### Scenario: Not among its own subtasks
+- **GIVEN** the expanded task p with the subtasks x and y
+- **WHEN** the user drags p onto y
+- **THEN** nothing changes
 
 ### Requirement: Moving a subtask to a new task
 
