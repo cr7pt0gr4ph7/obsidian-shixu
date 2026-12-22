@@ -1,13 +1,15 @@
 <script lang="ts">
   // Sidebar "My contexts": named sets of tags, then "Unassigned"; clicking one chooses it, which narrows every board to its tasks
   import { tr } from "../../i18n";
-  import { contextTagsLabel, inNoContext, nextContextSort, type ContextSort } from "../../contexts";
+  import { CONTEXT_SORTS, contextTagsLabel, inNoContext } from "../../contexts";
+  import type { RailSort } from "../../sidebarSort";
   import type { ShixuViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { openContextDialog } from "./menus";
   import { isRailGroupCollapsed } from "./rail";
   import RailContextItem from "./RailContextItem.svelte";
   import RailGroupHead from "./RailGroupHead.svelte";
+  import RailSortButton from "./RailSortButton.svelte";
   import RailUnassignedItem from "./RailUnassignedItem.svelte";
 
   // @tg: implements:: [[openspec:contexts#My contexts group]] {reviewed: "fp:77eea2c7dfe9"}
@@ -31,17 +33,9 @@
     };
   });
 
-  /** The toggle in the heading shows the current order; a click switches to the next one */
-  const SORTS: Record<ContextSort, { icon: string; tip: () => string }> = {
-    manual: { icon: "arrow-down-m", tip: () => tr("view.contextSortManual") },
-    name: { icon: "arrow-down-a-z", tip: () => tr("view.contextSortName") },
-    count: { icon: "arrow-down-1-0", tip: () => tr("view.contextSortCount") },
-  };
-
   // @tg: implements:: [[openspec:contexts#Context sort order]]
-  async function toggleSort() {
-    const st = ctx.store.getSettings();
-    st.contextSort = nextContextSort(st.contextSort ?? "manual");
+  async function setSort(sort: RailSort) {
+    ctx.store.getSettings().contextSort = sort;
     await ctx.saveSettings();
     ctx.refresh();
   }
@@ -56,14 +50,7 @@
 <RailGroupHead {ctx} key="contexts" label={tr("view.myContexts")}>
   <div class="sx-rail-group-actions">
     {#if info.items.length}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="sx-rail-plus sx-rail-context-sort"
-        data-sort={info.sort}
-        {@attach tooltip(SORTS[info.sort].tip(), { placement: "top" })}
-        onclick={toggleSort}
-        {@attach icon(SORTS[info.sort].icon)}
-      ></button>
+      <RailSortButton sort={info.sort} sorts={CONTEXT_SORTS} cls="sx-rail-context-sort" onchange={setSort} />
     {/if}
     <!-- svelte-ignore a11y_consider_explicit_label -->
     <button class="sx-rail-plus" {@attach tooltip(tr("view.newContext"), { placement: "top" })} onclick={() => openContextDialog(ctx, null)} {@attach icon("plus")}></button>

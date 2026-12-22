@@ -2,6 +2,8 @@
   // "Tags": shown flat or as a tree, filtered by the input in the search box
   import { tr } from "../../i18n";
   import type { ShixuViewContext } from "../context.svelte";
+  import { sortItems } from "../../sidebarSort";
+  import type { TaskNode } from "../../store";
   import { railSearchMatches } from "./rail";
   import RailNoMatch from "./RailNoMatch.svelte";
   import RailTagItem from "./RailTagItem.svelte";
@@ -26,7 +28,42 @@
     void ctx.rev;
     return ctx.store.getSettings().tagTreeView === true;
   });
-  const matched = $derived(allTags.filter((t) => railSearchMatches(ctx, "tags", t.tag)));
+  const sort = $derived.by(() => {
+    void ctx.rev;
+    return ctx.store.getSettings().tagSort ?? "count";
+  });
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  const matched = $derived(
+    sortItems(
+      allTags.filter((t) => railSearchMatches(ctx, "tags", t.tag)),
+      sort,
+      (t) => t.tag,
+      (t) => t.count,
+      true,
+    ),
+  );
+
+  /**
+   * Tree display sorted by task count: the open tasks at or below each tag path, a task with several tags of one
+   * group counted once. Taken over all tags, so a search doesn't change the order.
+   */
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  const totals = $derived.by(() => {
+    if (!treeOn || sort !== "count") return null;
+    void ctx.rev;
+    const below = new Map<string, Set<TaskNode>>();
+    for (const [tag, tasks] of ctx.openTasksByTag()) {
+      let path = "";
+      for (const seg of tag.split("/")) {
+        if (!seg) continue;
+        path = path ? `${path}/${seg}` : seg;
+        let set = below.get(path);
+        if (!set) below.set(path, (set = new Set()));
+        for (const t of tasks) set.add(t);
+      }
+    }
+    return new Map([...below].map(([path, set]) => [path, set.size]));
+  });
 
   /**
    * Tree display: layered by #parent/child path. In tree mode while searching, keep the parent tags
@@ -57,10 +94,15 @@
     return root;
   });
 
-  // Within one level, tags without children come first and groups with children after (consistent with the list tree)
+  /**
+   * Within one level, tags without children come first and groups with children after (consistent with the list
+   * tree); each part by name, or by the open tasks at or below it (then by name)
+   */
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
   const ordered = (node: TagNode) => {
     const kids = [...node.children.values()];
-    return [...kids.filter((c) => !c.children.size), ...kids.filter((c) => c.children.size)];
+    const order = (nodes: TagNode[]) => sortItems(nodes, sort, (c) => c.name, (c) => totals?.get(c.path) ?? 0, true);
+    return [...order(kids.filter((c) => !c.children.size)), ...order(kids.filter((c) => c.children.size))];
   };
   const isCollapsed = (path: string) => !ctx.railSearch.tags.query && ctx.collapsedTagGroups.has(path);
 

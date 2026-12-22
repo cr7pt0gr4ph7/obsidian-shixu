@@ -423,6 +423,11 @@ export class ShixuViewContext extends TaskHost {
     return this.activeChoice() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
   }
 
+  /** The open tasks and subtasks with each tag, inside the chosen context or "Unassigned" (see `TaskStore.openTasksByTag`) */
+  openTasksByTag(): Map<string, TaskNode[]> {
+    return this.activeChoice() ? this.store.openTasksByTag((t) => this.inActiveContext(t)) : this.store.openTasksByTag();
+  }
+
   /**
    * The contexts in the order "My contexts" shows them (see `contextSort`), each with its own open top-level task
    * count, which does not depend on what is chosen

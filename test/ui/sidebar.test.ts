@@ -221,9 +221,9 @@ describe("sidebar", () => {
       await h.click(h.railItem("Home").querySelector(".sx-rail-more")!);
       expect(h.menu.titles()).toContain("Delete list");
 
-      // The group header has buttons for search, tree display and "New list"
+      // The group header has buttons for search, tree display, the sort order and "New list"
       const head = h.byText(".sx-rail-group-row", "My lists");
-      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Collapse", "Search", "View as tree", "New list"]);
+      expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Collapse", "Search", "View as tree", "Order: manual. Click to sort by name", "New list"]);
     });
 
     // @tg: verifies:: [[openspec:sidebar#My lists]]
@@ -322,14 +322,15 @@ describe("sidebar", () => {
     });
 
     // @tg: verifies:: [[openspec:sidebar#My lists#Group header buttons]]
-    it("has a search, a tree display and a New list button in the heading of My lists", async () => {
+    it("has a search, a tree display, a sort and a New list button in the heading of My lists", async () => {
       const h = await setup({ files: { Home: "" } });
       const head = h.byText(".sx-rail-group-row", "My lists");
       const actions = h.$$(".sx-rail-group-actions button", head);
-      expect(actions.map((b) => b.getAttribute("aria-label"))).toEqual(["Search", "View as tree", "New list"]);
+      expect(actions.map((b) => b.getAttribute("aria-label"))).toEqual(["Search", "View as tree", "Order: manual. Click to sort by name", "New list"]);
       expect(actions[0].classList).toContain("sx-rail-search-toggle");
       expect(actions[1].classList).toContain("sx-rail-tree-toggle");
-      await h.click(actions[2]);
+      expect(actions[2].classList).toContain("sx-rail-list-sort");
+      await h.click(actions[3]);
       expect(h.modal.titleEl.textContent).toBe("New list");
     });
   });
@@ -527,6 +528,98 @@ describe("sidebar", () => {
       const h = await setup({ files: { Home: "- [ ] a #project/a\n- [ ] b #project/b" }, settings: { tagTreeView: false } });
       expect(tags(h)).toEqual(["project/a", "project/b"]);
       expect(h.$(".sx-rail-tags .sx-rail-tag-group")).toBeNull();
+    });
+  });
+
+  describe("list and tag sort order", () => {
+    const listSort = (h: Harness) => h.$(".sx-rail-list-sort")!;
+    const tagSort = (h: Harness) => h.$(".sx-rail-tag-sort")!;
+    const sortIcon = (el: HTMLElement) => el.querySelector("[data-icon]")?.getAttribute("data-icon") ?? el.dataset.icon;
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#Cycle through the list orders]]
+    it("cycles My lists manual → by name → by task count → manual", async () => {
+      const h = await setup({ files: { Work: "- [ ] a", errands: "", Home: "- [ ] b\n- [ ] c" }, settings: { listOrder: ["Work", "errands", "Home"] } });
+      expect(lists(h)).toEqual(["Work", "errands", "Home"]);
+      await h.click(listSort(h));
+      expect(h.saved.listSort).toBe("name");
+      expect(lists(h)).toEqual(["errands", "Home", "Work"]);
+      expect([sortIcon(listSort(h)), listSort(h).getAttribute("aria-label")]).toEqual(["arrow-down-a-z", "Order: by name. Click to sort by task count"]);
+      await h.click(listSort(h));
+      expect(h.saved.listSort).toBe("count");
+      expect(lists(h)).toEqual(["Home", "Work", "errands"]);
+      expect([sortIcon(listSort(h)), listSort(h).getAttribute("aria-label")]).toEqual(["arrow-down-1-0", "Order: by task count. Click for the manual order"]);
+      await h.click(listSort(h));
+      expect(h.saved.listSort).toBe("manual");
+      expect(lists(h)).toEqual(["Work", "errands", "Home"]);
+      expect(sortIcon(listSort(h))).toBe("arrow-down-m");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#Switch the tag order]]
+    it("switches Tags between by task count and by name", async () => {
+      const h = await setup({ files: { Home: "- [ ] one #b\n- [ ] two #a\n- [ ] three #c\n- [ ] four #c" } });
+      expect(tags(h)).toEqual(["c", "a", "b"]);
+      expect([sortIcon(tagSort(h)), tagSort(h).getAttribute("aria-label")]).toEqual(["arrow-down-1-0", "Order: by task count. Click to sort by name"]);
+      await h.click(tagSort(h));
+      expect(h.saved.tagSort).toBe("name");
+      expect(tags(h)).toEqual(["a", "b", "c"]);
+      expect(tagSort(h).getAttribute("aria-label")).toBe("Order: by name. Click to sort by task count");
+      await h.click(tagSort(h));
+      expect(h.saved.tagSort).toBe("count");
+      expect(tags(h)).toEqual(["c", "a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#Orders kept after a restart]]
+    it("keeps both orders after a restart, and All keeps the manual list order", async () => {
+      const h = await setup({ files: { b: "- [ ] x #z", A: "- [ ] y #y\n- [ ] w #y", c: "" }, settings: { listOrder: ["c", "b", "A"] } });
+      await h.click(listSort(h));
+      await h.click(tagSort(h));
+      await h.restart();
+      expect(lists(h)).toEqual(["A", "b", "c"]);
+      expect(tags(h)).toEqual(["y", "z"]);
+      expect(h.saved.listOrder ?? ["c", "b", "A"]).toEqual(["c", "b", "A"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#No list dragging in a sorted order]]
+    it("does not drag lists in a sorted order but still takes dropped tasks", async () => {
+      const h = await setup({ files: { A: "- [ ] a1", B: "- [ ] b1\n- [ ] b2", C: "" }, settings: { listSort: "count" } });
+      expect(lists(h)).toEqual(["B", "A", "C"]);
+      expect(listItem(h, "A").getAttribute("draggable")).toBeNull();
+      await h.drag(listItem(h, "C"), listItem(h, "B"));
+      expect(lists(h)).toEqual(["B", "A", "C"]);
+      await h.click(h.railItem("All"));
+      await h.drag(h.row("a1"), listItem(h, "C"));
+      expect(h.lines("C")).toEqual(["- [ ] a1"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#Folders by task count]]
+    it("sorts folders by the open tasks of all lists below them", async () => {
+      const h = await setup({
+        files: { "A/x": "- [ ] 1", "B/y": "- [ ] 2", "B/z": "- [ ] 3", C: "" },
+        settings: { listOrder: ["A/x", "B/y", "B/z", "C"], listTreeView: true, listSort: "count" },
+      });
+      expect(lists(h)).toEqual(["C", "B", "y", "z", "A", "x"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#Folders by name]]
+    it("sorts lists and folders of each level by name", async () => {
+      const h = await setup({ files: { "b/x": "", "A/y": "", c: "", B: "" }, settings: { listOrder: ["b/x", "A/y", "c", "B"], listTreeView: true, listSort: "name" } });
+      expect(lists(h)).toEqual(["B", "c", "A", "y", "b", "x"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order#Tag groups count each task once]]
+    it("counts a task with several tags of one group once for that group", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] t1 #area/x #area/y\n- [ ] t2 #area/x\n- [ ] t3 #project/a\n- [ ] t4 #project/b\n- [ ] t5 #project/a" },
+        settings: { tagTreeView: true },
+      });
+      expect(h.$$(".sx-rail-tags .sx-rail-tag-group").map(label)).toEqual(["project", "area"]);
+      expect(tags(h)).toEqual(["project", "a", "b", "area", "x", "y"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#List and tag sort order]]
+    it("sorts tags and groups of each level by name in tree display", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #zeta\n- [ ] b #beta/q\n- [ ] c #beta/p\n- [ ] d #Alpha/r\n- [ ] e #beta/q" }, settings: { tagTreeView: true, tagSort: "name" } });
+      expect(tags(h)).toEqual(["zeta", "Alpha", "r", "beta", "p", "q"]);
     });
   });
 

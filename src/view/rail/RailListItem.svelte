@@ -18,7 +18,8 @@
     label,
     depth,
     group = "lists",
-  }: { ctx: ShixuViewContext; list: ListInfo; label: string; depth: number; group?: RailGroupKey } = $props();
+    reorderable = true,
+  }: { ctx: ShixuViewContext; list: ListInfo; label: string; depth: number; group?: RailGroupKey; reorderable?: boolean } = $props();
 
   let row: HTMLElement;
   let dragging = $state(false);
@@ -51,8 +52,8 @@
   // @tg: implements:: [[openspec:task-rows#Drop indicators]]
   function ondragover(ev: DragEvent) {
     if (ev.dataTransfer?.types.includes("text/shixu-col")) {
-      // Dropped on itself a list keeps its place: no mark
-      if (ctx.draggingListName === list.name) return;
+      // Dropped on itself a list keeps its place, and in a sorted "My lists" no list is moved: no mark
+      if (ctx.draggingListName === list.name || !reorderable) return;
       ev.preventDefault();
       dropBefore = true;
     } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !refusesTopLevelDrop(ctx)) {
@@ -64,7 +65,7 @@
   async function ondrop(ev: DragEvent) {
     dropBefore = dragOver = false;
     const fromList = ev.dataTransfer?.getData("text/shixu-col");
-    if (fromList && fromList !== list.name) {
+    if (fromList && fromList !== list.name && reorderable) {
       ev.preventDefault();
       await ctx.store.reorderList(fromList, list.name);
       return;
@@ -115,7 +116,7 @@
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
   {@attach tooltip(depth > 0 ? list.name : undefined, { placement: "right" })}
-  draggable="true"
+  draggable={reorderable ? "true" : undefined}
   {ondragstart}
   {ondragend}
   {ondragover}
