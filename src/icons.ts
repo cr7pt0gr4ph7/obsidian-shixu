@@ -130,7 +130,7 @@ export const SOURCE_LINK: IconNode = [
  * Every icon the plugin names in `setIcon()`, the `icon` attachment, `MenuItem.setIcon()`, `addRibbonIcon()` and its
  * section, board and list icon tables, by the name the code uses. `test/icons.test.ts` checks that no name is missing
  */
-// @tg: implements:: [[decisions#Bundled Lucide icons]]
+// @tg: implements:: [[decisions#Bundled Lucide icons]] {reviewed: "fp:1c785e93b306"}
 export const BUNDLED_ICONS: Record<string, IconNode> = {
   archive: Archive,
   "archive-restore": ArchiveRestore,

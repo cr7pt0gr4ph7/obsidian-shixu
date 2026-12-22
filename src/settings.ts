@@ -91,8 +91,8 @@ export const LEGACY_FIELD_NAMES: FieldNames = {
   yes: "是",
 };
 /** Built-in English field names */
-// @tg: implements:: [[openspec:task-dependencies#Blocked-by field name]] {reviewed: "fp:0434b65cefc0"}
-// @tg: implements:: [[openspec:waiting-for#Waiting field names]] {reviewed: "fp:0434b65cefc0"}
+// @tg: implements:: [[openspec:task-dependencies#Blocked-by field name]] {reviewed: "fp:24fb4178406b"}
+// @tg: implements:: [[openspec:waiting-for#Waiting field names]] {reviewed: "fp:24fb4178406b"}
 export const ENGLISH_FIELD_NAMES: FieldNames = {
   important: "important",
   urgent: "urgent",

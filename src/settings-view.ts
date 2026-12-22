@@ -264,11 +264,11 @@ export class ShixuSettingTab extends PluginSettingTab {
   /** Before Obsidian 1.13: the ids of the pages that lead to the one shown by `display()`; empty on the tab's main page */
   private compatPath: string[] = [];
 
-  // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:0cba24551f69"}
   // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:d9eaa6c83cb8"}
-  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:d9eaa6c83cb8"}
-  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:d9eaa6c83cb8"}
-  // @tg: implements:: [[openspec:settings#Date emoji hint for deadlines]]
+  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:0cba24551f69"}
+  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:0cba24551f69"}
+  // @tg: implements:: [[openspec:settings#Date emoji hint for deadlines]] {reviewed: "fp:0cba24551f69"}
   getSettingDefinitions(): SettingDefinitionItem[] {
     return [
       {
@@ -502,7 +502,7 @@ export class ShixuSettingTab extends PluginSettingTab {
    * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
    * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
    */
-  // @tg: implements:: [[openspec:settings#Markdown field settings]]
+  // @tg: implements:: [[openspec:settings#Markdown field settings]] {reviewed: "fp:422772dee762"}
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [

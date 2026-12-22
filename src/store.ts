@@ -820,7 +820,7 @@ function readTaskLinks(text: string): { links: TaskLink[]; rest: string; text: s
 }
 
 /** The links of a line that is a list item without a checkbox and with nothing but links; null for other lines */
-// @tg: implements:: [[openspec:task-links#Links among subtasks]]
+// @tg: implements:: [[openspec:task-links#Links among subtasks]] {reviewed: "fp:3d417199cb1f"}
 function parseLinkLine(line: string): TaskLink[] | null {
   const m = /^\s*-\s+(?!\[[ xX-]\](?:\s|$))(.*)$/.exec(line);
   if (!m) return null;
@@ -3078,8 +3078,8 @@ export class TaskStore extends Events {
    * tags from both are combined. A top-level task also gets the list's defaults for new tasks, unless the caller
    * applied them already: the default date if nothing else gives a date, and the default tags.
    */
-  // @tg: implements:: [[openspec:task-operations#Adding a task]]
-  // @tg: implements:: [[openspec:task-operations#List defaults apply to new top-level tasks only]]
+  // @tg: implements:: [[openspec:task-operations#Adding a task]] {reviewed: "fp:95814fe8b8a5"}
+  // @tg: implements:: [[openspec:task-operations#List defaults apply to new top-level tasks only]] {reviewed: "fp:95814fe8b8a5"}
   async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults, literal = false): Promise<string | null> {
     this.releaseHolds();
     const list = this.list(listName);
@@ -3130,7 +3130,7 @@ export class TaskStore extends Events {
       seenLinks.add(l.target);
       node.links.push({ type: l.type, target: l.target, after: [] });
     }
-    // @tg: implements:: [[openspec:task-file-format#Block ids written on request]]
+    // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:1ee7128a56bc"}
     if (defaults?.withBlockId) node.blockId = this.freshBlockId(list);
     for (const sub of defaults?.subtasks || []) {
       if (!sub.title.trim()) continue;
@@ -3257,7 +3257,7 @@ export class TaskStore extends Events {
    * Give a task a block id (`sx-` and six lower-case letters or digits that no block of its file uses), written last on
    * its line, as one undo step. Returns the task's block id; a task that has one keeps it and nothing is written
    */
-  // @tg: implements:: [[openspec:task-file-format#Block ids written on request]]
+  // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:ff931ddbdcd0"}
   async pin(id: string): Promise<string | null> {
     this.releaseHolds();
     const hit = this.find(id);
@@ -3419,7 +3419,7 @@ export class TaskStore extends Events {
     else list.tasks.push(...nodes);
     await this.persist(list);
     await this.deleted.remove([entry]).catch(() => 0);
-    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]] {reviewed: "fp:e2af0cad7912"}
+    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]] {reviewed: "fp:1ee7128a56bc"}
     undo.onUndo = [() => this.deleted.putBack([entry])];
     this.log({ kind: "restore", title: nodes[0].title, count: null, fields: { list: name }, tasks: [] }, undo);
     return { list: name, created };
@@ -3966,11 +3966,11 @@ export class TaskStore extends Events {
    * - A cut task is not pasted after itself or into its own subtasks. New tasks without a created date get today's
    *   when "Set created date" is on.
    */
-  // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]]
-  // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
-  // @tg: implements:: [[openspec:task-clipboard#Paste target]]
-  // @tg: implements:: [[openspec:task-clipboard#Paste position]]
-  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]] {reviewed: "fp:7cbafe7e44a7"}
+  // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]] {reviewed: "fp:7cbafe7e44a7"}
+  // @tg: implements:: [[openspec:task-clipboard#Paste target]] {reviewed: "fp:7cbafe7e44a7"}
+  // @tg: implements:: [[openspec:task-clipboard#Paste position]] {reviewed: "fp:7cbafe7e44a7"}
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]] {reviewed: "fp:7cbafe7e44a7"}
   async pasteTasks(spec: PasteSpec): Promise<string[]> {
     this.releaseHolds();
     const anchor = spec.afterId ? this.find(spec.afterId) : null;

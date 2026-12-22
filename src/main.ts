@@ -113,24 +113,24 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:aac0fb08aa52"}
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
     // The deleted tasks file or the activity log could not be written; the change itself was made
-    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
+    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(this.store.on("keep-failed", () => new Notice(tr("history.notKept"))));
-    // @tg: implements:: [[openspec:activity-log#Logging changes]]
+    // @tg: implements:: [[openspec:activity-log#Logging changes]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(this.store.on("log-failed", () => new Notice(tr("history.logFailed"))));
 
-    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:56f06a359b3f"}
+    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(
       this.store.on("unblocked", (titles: string[]) =>
         new Notice(titles.length === 1 ? tr("common.unblockedOne", { title: titles[0] }) : tr("common.unblockedMany", { count: titles.length }))
       )
     );
     // A note outside the lists that a blocker link leads into changed: its task may be completed or reopened now
-    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:56f06a359b3f"}
+    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:abd58840c1ea"}
     const metadataCache = (this.app as { metadataCache?: { on?(name: "changed", cb: (file: TAbstractFile) => unknown): EventRef } }).metadataCache;
     if (metadataCache?.on) {
       this.registerEvent(
@@ -156,7 +156,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
     });
-    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:aac0fb08aa52"}
+    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:abd58840c1ea"}
     this.registerDomEvent(this.ribbonEl, "contextmenu", (ev: MouseEvent) => {
       ev.preventDefault();
       const menu = new Menu();
@@ -188,7 +188,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
       // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
-      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:bc3b17deb040"}
+      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:abd58840c1ea"}
       const inGoalFolder = isInFolder(file.path, this.store.goalFolder) || (oldPath ? isInFolder(oldPath, this.store.goalFolder) : false);
       if (!inTaskFolder && !inMemoFolder && !inGoalFolder) return;
       this.scheduleReload(inTaskFolder || inGoalFolder);
@@ -645,7 +645,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     const prev = this.currentDay;
     this.currentDay = cur;
     // The skips of "What now?" are forgotten with the day they were made on
-    // @tg: implements:: [[openspec:what-now#Skips are remembered]]
+    // @tg: implements:: [[openspec:what-now#Skips are remembered]] {reviewed: "fp:abd58840c1ea"}
     if (this.settings.whatNowSkips.day !== cur) {
       const had = this.settings.whatNowSkips.skips.length > 0;
       this.settings.whatNowSkips = { day: cur, skips: [] };
@@ -708,7 +708,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
    * Open the view (see `activate`) and show a section, the section of a list, or a task: its list's section with the
    * task selected in the detail drawer and its parent tasks expanded. Resolves once the view shows it
    */
-  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]]
+  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]] {reviewed: "fp:e8a050f06411"}
   // @tg: implements:: [[openspec:obsidian-links#Opening from a link]]
   async showInView(target: { section?: Section; list?: string; taskId?: string; tag?: string }) {
     const view = await this.activate(target.section);

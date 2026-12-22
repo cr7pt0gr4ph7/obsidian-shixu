@@ -61,9 +61,9 @@
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
 
-  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:48e78e02856a"}
-  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:8be926af6add"}
-  // @tg: implements:: [[openspec:new-task-dialog#List defaults in the dialog]]
+  // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:581789dca9ae"}
+  // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:581789dca9ae"}
+  // @tg: implements:: [[openspec:new-task-dialog#List defaults in the dialog]] {reviewed: "fp:581789dca9ae"}
   let {
     app,
     store,
@@ -113,10 +113,10 @@
   // Text in the subtask input, kept while the section is collapsed and the input is gone
   let subDraft = $state("");
   // The dialog opens without subtasks, so the section starts collapsed
-  // @tg: implements:: [[openspec:new-task-dialog#Collapsible subtasks section]]
+  // @tg: implements:: [[openspec:new-task-dialog#Collapsible subtasks section]] {reviewed: "fp:581789dca9ae"}
   let subsCollapsed = $state(true);
 
-  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:48e78e02856a"}
+  // @tg: implements:: [[openspec:new-task-dialog#Subtasks in the dialog]] {reviewed: "fp:581789dca9ae"}
   function onAddSubKey(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter" || ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();
@@ -217,7 +217,7 @@
   let start = $state(initial.startDateStr ?? "");
   let time = $state(initial.timeStr || "");
   // The date presets don't change the deadline
-  // @tg: implements:: [[openspec:new-task-dialog#Deadline in the dialog]]
+  // @tg: implements:: [[openspec:new-task-dialog#Deadline in the dialog]] {reviewed: "fp:581789dca9ae"}
   let deadline = $state(initial.deadlineStr ?? "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
@@ -272,13 +272,13 @@
   // ---------- Goals ----------
 
   // Linked to the task when it is created; "New goal" creates the goal note at once
-  // @tg: implements:: [[openspec:goals#Goals in the new task dialog]]
+  // @tg: implements:: [[openspec:goals#Goals in the new task dialog]] {reviewed: "fp:581789dca9ae"}
   let goals: Goal[] = $state([...(initial.goals ?? [])]);
 
   // ---------- Submitting ----------
 
   let submitting = false;
-  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:48e78e02856a"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keep open]] {reviewed: "fp:581789dca9ae"}
   // Off whenever the dialog opens
   let keepOpen = $state(false);
 
@@ -380,14 +380,14 @@
   });
 
   // Tooltips of the buttons name their shortcuts
-  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:48e78e02856a"}
+  // @tg: implements:: [[openspec:new-task-dialog#Shortcuts in tooltips]] {reviewed: "fp:581789dca9ae"}
   const tips = {
     cancel: withShortcut(tr("common.cancel"), "Esc"),
     createAsDone: withShortcut(tr("modal.createAsDone"), presetDone ? "Mod+Enter" : "Mod+Shift+Enter"),
     create: presetDone ? tr("modal.createTask") : withShortcut(tr("modal.createTask"), "Mod+Enter"),
   };
 
-  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:48e78e02856a"}
+  // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:581789dca9ae"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
     if (ev.key === "Escape") {
