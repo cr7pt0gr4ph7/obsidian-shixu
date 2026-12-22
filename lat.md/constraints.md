@@ -20,6 +20,7 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[decisions#A cut changes nothing until it is pasted]] {strength: must}
 - constrains:: [[openspec:focus-timer#Recording spent time]] {strength: must, note: "the list in memory can be stale when a session ends"}
 - constrains:: [[openspec:focus-timer#Finding the focused task]] {strength: must}
+- constrains:: [[openspec:planning-boards#Timetable preview]] {strength: must, note: "an open preview is computed again from the re-read lists"}
 
 ## Obsidian tag syntax
 
@@ -103,6 +104,7 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:statistics-and-reports#Year heatmap]] {strength: must}
 - constrains:: [[openspec:statistics-and-reports#Log selection]] {strength: must}
 - constrains:: [[openspec:mobile#Focus timer on phones]] {strength: must}
+- constrains:: [[openspec:planning-boards#Adjusting the timetable preview]] {strength: must, note: "every adjustment is also a menu item; the bar fits 360 pixels"}
 
 ## System clipboard access
 

@@ -8,6 +8,7 @@ import type { ShixuViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
+import { fitButtonState, openTimetable } from "../boards/timetable";
 
 export function sortLabel(ctx: ShixuViewContext): string {
   const m = ctx.sortMode();
@@ -127,7 +128,10 @@ export function movePlan(ctx: ShixuViewContext, delta: number | null) {
 
 /** Move the schedule board by `delta` days, or back to today when `delta` is null */
 export function moveSchedule(ctx: ShixuViewContext, delta: number | null) {
-  ctx.scheduleOffset = delta === null ? 0 : ctx.scheduleOffset + delta;
+  const offset = delta === null ? 0 : ctx.scheduleOffset + delta;
+  // A preview belongs to its day
+  if (offset !== ctx.scheduleOffset) ctx.timetable = null;
+  ctx.scheduleOffset = offset;
   ctx.render();
 }
 
@@ -205,6 +209,7 @@ export async function copyYearReview(ctx: ShixuViewContext, year: number) {
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 // @tg: implements:: [[openspec:mobile#Focus timer on phones]] {confidence: partial}
+// @tg: implements:: [[openspec:planning-boards#Fit my day button]]
 export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
   const menu = new Menu();
 
@@ -254,6 +259,15 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     menu.addItem((m) => m.setTitle(tr("common.previousDay")).setIcon("chevron-left").onClick(() => moveSchedule(ctx, -1)));
     menu.addItem((m) => m.setTitle(tr("common.backToToday")).setIcon("clock").onClick(() => moveSchedule(ctx, null)));
     menu.addItem((m) => m.setTitle(tr("common.nextDay")).setIcon("chevron-right").onClick(() => moveSchedule(ctx, 1)));
+    menu.addSeparator();
+    const fit = fitButtonState(ctx);
+    menu.addItem((m) =>
+      m
+        .setTitle(fit.label)
+        .setIcon("wand-sparkles")
+        .setDisabled(!!fit.disabled)
+        .onClick(() => void openTimetable(ctx))
+    );
   }
 
   if (ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "stats") {

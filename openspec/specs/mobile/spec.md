@@ -89,7 +89,8 @@ back to today, this week or this month / next), the day span and daily report ("
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
-"My month") and undo.
+"My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
+planning-boards "Fit my day button") and undo.
 
 #### Scenario: Daily report on a phone
 - **WHEN** the user opens `⋯` in "My day" and chooses "Copy daily report"
@@ -116,6 +117,16 @@ groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My da
 - **GIVEN** "All" is shown on a phone
 - **WHEN** the user chooses "Show groups" in `⋯`
 - **THEN** group headers are shown, and the menu then offers "Hide groups"
+
+#### Scenario: Fit my day from the menu
+- **GIVEN** "Schedule" shows today on a phone, with an open task without a time
+- **WHEN** the user chooses "Fit my day" in `⋯`
+- **THEN** the timetable preview opens
+
+#### Scenario: Fit my day unavailable
+- **GIVEN** "Schedule" shows a day before today on a phone
+- **WHEN** the user opens `⋯`
+- **THEN** "Fit my day" is disabled
 
 ### Requirement: Touch gestures
 

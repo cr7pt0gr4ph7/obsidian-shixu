@@ -10,8 +10,8 @@ const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since" };
 const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于" };
 const EN_TIME = { estimate: "estimate", spent: "spent" };
 const ZH_TIME = { estimate: "预计", spent: "耗时" };
-const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
-const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, ...ZH_TIME, yes: "是" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
+const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", proposed: "建议", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, ...ZH_TIME, yes: "是" };
 
 /** Open the plugin's settings tab, attached to the document; with `page`, on that page of it (e.g. "Field names") */
 function settingsTab(h: Harness, page?: string) {
@@ -364,10 +364,78 @@ describe("settings", () => {
     });
   });
 
+  describe("day planning", () => {
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Day planning section]]
+    it("follows General with the working hours, the task length and the break", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(t.headings().slice(0, 2)).toEqual(["General", "Day planning"]);
+      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length", "Break between tasks"]);
+      expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
+      expect(t.input("Default task length").value).toBe("30");
+      expect(t.input("Break between tasks").value).toBe("10");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
+    it("saves working hours in the normal form when the input is left", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Working hours"), "8:00-16:00");
+      expect(h.saved.workingHours).toBe("08:00-16:00");
+      expect(t.input("Working hours").value).toBe("08:00-16:00");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Invalid working hours]]
+    it.each(["9-25", "14:00-12:00", "09:00-13:00, 12:00-18:00"])("rejects %j with a notice and keeps the previous value", async (value) => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Working hours"), value);
+      expect(h.notices.at(-1)).toMatch(/^Working hours are periods like 09:00-12:30/);
+      expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
+      expect(h.settings.workingHours).toBe("09:00-12:30, 14:00-18:00");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Empty means default]]
+    it("restores the default working hours when the input is cleared", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { workingHours: "08:00-16:00" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Working hours"), "");
+      expect(h.saved.workingHours).toBe("09:00-12:30, 14:00-18:00");
+      expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Length out of range]]
+    it("rejects a task length out of range with a notice naming the range", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      await h.change(t.input("Default task length"), "0");
+      expect(h.notices.at(-1)).toBe("Enter whole minutes from 5 to 240");
+      expect(t.input("Default task length").value).toBe("30");
+      expect(h.settings.defaultTaskMinutes).toBe(30);
+      await h.change(t.input("Default task length"), "45");
+      expect(h.saved.defaultTaskMinutes).toBe(45);
+      await h.change(t.input("Break between tasks"), "61");
+      expect(h.notices.at(-1)).toBe("Enter whole minutes from 0 to 60");
+      await h.change(t.input("Break between tasks"), "0");
+      expect(h.saved.breakMinutes).toBe(0);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Settings do not touch files]]
+    it("does not change list files", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]" }, settings: { autoPostpone: false } });
+      const before = h.file("Home");
+      const t = settingsTab(h);
+      await h.change(t.input("Working hours"), "13:00-17:00");
+      await h.change(t.input("Default task length"), "60");
+      expect(h.saved.workingHours).toBe("13:00-17:00");
+      expect(h.file("Home")).toBe(before);
+    });
+  });
+
   describe("Markdown settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
     it("restores the field names of the interface language after confirmation", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", shelved: "beiseite", postponed: "verschoben", order: "reihe", yes: "ja" } } });
+      const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", shelved: "beiseite", proposed: "vorschlag", postponed: "verschoben", order: "reihe", yes: "ja" } } });
       const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain("important");
@@ -439,7 +507,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
-      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Value for yes"]);
+      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Value for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
       expect(t.headings()).toContain("General");
@@ -454,6 +522,8 @@ describe("settings", () => {
       const fields: [string, string, string][] = [
         ["Important field", "important", "重要"],
         ["Urgent field", "urgent", "紧急"],
+        ["Shelved field", "shelved", "搁置"],
+        ["Proposed time field", "proposed", "建议"],
         ["Postponed days field", "postponed", "顺延"],
         ["Order field", "order", "排序"],
         ["Value for yes", "yes", "是"],
@@ -1043,8 +1113,8 @@ describe("settings", () => {
       ]);
       expect(select.value).toBe("desktop");
       expect(h.settings.batchClickSelectsOnly).toBe("desktop");
-      // between General and Markdown settings; help stays last
-      expect(t.headings().slice(0, 6)).toEqual(["General", "Customizations", "Motivation", "Task groups", "Today panel and status bar", "Markdown settings"]);
+      // between Day planning and Markdown settings; help stays last
+      expect(t.headings().slice(0, 7)).toEqual(["General", "Day planning", "Customizations", "Motivation", "Task groups", "Today panel and status bar", "Markdown settings"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 
@@ -1364,7 +1434,7 @@ describe("settings", () => {
         folder: "Work/Tasks",
         memoFolder: "Work/Notes",
         goalFolder: "Work/Goals",
-        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", yes: "y" },
+        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", yes: "y" },
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
         focusLogFile: "Work/Focus.md",
@@ -1465,7 +1535,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Initial field names]]
     it("treats invalid saved names as unsaved and fills them from the built-in set", async () => {
-      const h = await setup({ files: {}, rawData: { fieldNames: { important: "a::b", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" } } });
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "a::b", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", yes: "yes" } } });
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);
     });
   });
@@ -1492,21 +1562,27 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Custom word for yes]]
     it("adds order in an English interface when the word for yes is custom", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "prio", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", postponed: "delay", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", proposed: "proposed", postponed: "delay", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Filled-in name already taken]]
     it("adds 排序 when order is already the important field name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "order", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", postponed: "delay", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", proposed: "proposed", postponed: "delay", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Settings saved before the proposed field]]
+    it("adds 建议 and keeps the other names", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { important: "重要", urgent: "紧急", shelved: "搁置", postponed: "顺延", order: "排序", yes: "是" } } });
+      expect(h.saved.fieldNames).toEqual(ZH_FIELDS);
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names]]
     it("uses the interface language for a custom yes word and the other set for a clashing name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "wichtig", yes: "ja" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "ja" });
+      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "ja" });
       const c = await setup({ files: {}, rawData: { fieldNames: { important: "order", yes: "yes" } } });
-      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" });
+      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" });
     });
   });
 
@@ -1565,7 +1641,7 @@ describe("settings", () => {
     it("comes after Customizations and Motivation", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(t.headings().slice(0, 4)).toEqual(["General", "Customizations", "Motivation", "Task groups"]);
+      expect(t.headings().slice(0, 5)).toEqual(["General", "Day planning", "Customizations", "Motivation", "Task groups"]);
       // Without rules, the list says what a rule does above "Add group"
       expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
       expect(t.el.textContent).toContain("Add a header with the tasks it groups.");
@@ -1680,6 +1756,7 @@ describe("settings", () => {
       const defs = definitions(h);
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
+        "group:Day planning",
         "group:Customizations",
         "group:Motivation",
         "group:Task groups",

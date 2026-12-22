@@ -732,3 +732,39 @@ export function subtaskDropTarget(ctx: ShixuViewContext, taskId: string, isSubta
     });
   });
 }
+
+const BLOCK = "text/shixu-block";
+
+/** A block of the "Fit my day" preview, dragged with a mouse to an hour row (no dragging on touch devices) */
+// @tg: implements:: [[openspec:planning-boards#Adjusting the timetable preview]]
+export function blockDrag(taskId: string): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
+  return listeners((el, on) => {
+    el.draggable = true;
+    on("dragstart", (ev) => {
+      ev.stopPropagation();
+      ev.dataTransfer?.setData(BLOCK, taskId);
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      el.classList.add("is-dragging");
+    });
+    on("dragend", () => el.classList.remove("is-dragging"));
+  });
+}
+
+/** An hour row that takes a dropped block of the preview: marked while one is dragged over it */
+export function blockDropZone(ctx: ShixuViewContext, drop: (taskId: string) => void): Attachment<HTMLElement> {
+  return listeners((el, on) => {
+    on("dragover", (ev) => {
+      if (!ev.dataTransfer?.types.includes(BLOCK)) return;
+      ev.preventDefault();
+      markDrop(ctx, el, "is-drag-over");
+    });
+    on("drop", (ev) => {
+      const taskId = ev.dataTransfer?.getData(BLOCK);
+      if (!taskId) return;
+      el.classList.remove(...MARKS);
+      ev.preventDefault();
+      drop(taskId);
+    });
+  });
+}

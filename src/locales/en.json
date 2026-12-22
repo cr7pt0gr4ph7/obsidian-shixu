@@ -212,7 +212,8 @@
       "since": "since",
       "waiting": "waiting",
       "estimate": "estimate",
-      "spent": "spent"
+      "spent": "spent",
+      "proposed": "proposed"
     },
     "memoFolder": "Shixu/Memos",
     "taskFolder": "Shixu/Tasks",
@@ -643,7 +644,19 @@
     "dailyGoalDesc": "The number of tasks to complete each day. Today's card in \"My day\" shows a ring that closes when the goal is reached, \"My month\" marks the days that reached it and \"Statistics\" names the goal streak. Top-level tasks count on the day they are completed; past days follow the goal as it is set now.",
     "dailyGoalOff": "Off",
     "dailyGoalCount_one": "{{count}} task a day",
-    "dailyGoalCount_other": "{{count}} tasks a day"
+    "dailyGoalCount_other": "{{count}} tasks a day",
+    "dayPlanning": "Day planning",
+    "dayPlanningDesc": "How \"Fit my day\" on the Schedule board proposes times. Changing these settings does not change any file.",
+    "workingHours": "Working hours",
+    "workingHoursDesc": "Periods in which \"Fit my day\" proposes times, separated by commas, e.g. <code>09:00-12:30, 14:00-18:00</code>. Empty means the default.",
+    "workingHoursInvalid": "Working hours are periods like 09:00-12:30, separated by commas; each must end after it starts, and they must not overlap",
+    "defaultTaskMinutes": "Default task length",
+    "defaultTaskMinutesDesc": "Minutes planned for each task, from 5 to 240.",
+    "breakMinutes": "Break between tasks",
+    "breakMinutesDesc": "Minutes left free after each task before the next proposed one, from 0 to 60.",
+    "minutesInvalid": "Enter whole minutes from {{min}} to {{max}}",
+    "fieldProposed": "Proposed time field",
+    "fieldProposedDesc": "Marks a time proposed by \"Fit my day\": \"Re-fit\" plans it again, and it is removed when the task's date changes. Written as <code>[name::yes]</code>."
   },
   "stats": {
     "chartTitle": {
@@ -853,7 +866,9 @@
     "waiting": "mark \"{{title}}\" as waiting",
     "answerReceived": "end the waiting of \"{{title}}\"",
     "followUp": "follow up on \"{{title}}\"",
-    "recordFocus": "record focus on \"{{title}}\""
+    "recordFocus": "record focus on \"{{title}}\"",
+    "fitMyDay_one": "fit my day ({{count}} task)",
+    "fitMyDay_other": "fit my day ({{count}} tasks)"
   },
   "view": {
     "activeDays_one": "{{count}} active day",
@@ -1160,7 +1175,32 @@
     "invalidDuration": "Enter a time such as 45m, 1h30m or 3 pomodoros",
     "plannedTime": "{{time}} planned",
     "heatmapGoalSuffix": " · goal reached",
-    "heatmapGoalLegend": "Goal reached"
+    "heatmapGoalLegend": "Goal reached",
+    "fitMyDay": "Fit my day",
+    "refit": "Re-fit",
+    "refitFromNow": "Re-fit from now",
+    "fitMyDayDesc": "Propose times for the tasks without a time, in the order of the board, in the free parts of the working hours",
+    "fitPastDay": "Days before today cannot be planned",
+    "fitNothing": "No tasks without a time",
+    "fitPreviewOpen": "A proposal is open",
+    "fitProposal_one": "Proposal: {{count}} task",
+    "fitProposal_other": "Proposal: {{count}} tasks",
+    "fitNotFitCount_one": "{{count}} did not fit",
+    "fitNotFitCount_other": "{{count}} did not fit",
+    "fitApply": "Apply",
+    "fitDiscard": "Discard",
+    "didNotFit": "Did not fit",
+    "fitMoveToTomorrow": "Move to tomorrow",
+    "scheduledTasks_one": "Scheduled {{count}} task",
+    "scheduledTasks_other": "Scheduled {{count}} tasks",
+    "blockEarlier": "Earlier",
+    "blockLater": "Later",
+    "blockMorning": "Morning",
+    "blockAfternoon": "Afternoon",
+    "blockNotToday": "Not today",
+    "blockMenu": "Move in the proposal",
+    "blockRemove": "Remove from the proposal",
+    "proposedTime": "Proposed time"
   },
   "goals": {
     "days_one": "{{count}} day",

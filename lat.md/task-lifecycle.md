@@ -80,7 +80,10 @@ Completing or failing the task of a running focus session ends the session and a
 
 Giving a task another date: from the task menu, the drawer's quick date buttons, a drop on a day, a task of a day, a calendar day or an hour slot, or a batch action. Moving later adds to the postponed counter; moving earlier resets it.
 
+Every one of them removes a [[data-model#Task dates#Proposed time]] together with its mark; a chosen time stays. A drop on an hour slot sets a time of the user's choice, so it keeps the time it sets and only drops the mark.
+
 - defines:: [[openspec:task-operations#Postponed counter on rescheduling]]
+- defines:: [[openspec:task-operations#Proposed times belong to their day]]
 - defines:: [[openspec:task-detail#Quick date buttons]]
 - defines:: [[openspec:planning-boards#Schedule interactions]]
 
@@ -98,7 +101,7 @@ Shelved, blocked and waiting tasks keep their date: a task that could not be don
 
 Day-off tasks keep their dates, and days off are not added to a moved task's counter ([[decisions#Days off are not postponed days]]).
 
-It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
+It runs in the plugin, so it does not need the view to be open, and a notice says how many tasks were moved. It is on by default and can be turned off in the settings. It is not an undo step. A proposed time of a moved task is removed with its mark, also outside the undo history, since the user did not choose it; a chosen time stays. See [[decisions#Auto-postpone overdue tasks]] and [[decisions#Day rollover in the plugin]].
 
 Because the plugin postpones overdue tasks as it starts, an overdue repeating task already has today's date when it is completed, so its next occurrence is counted from today, not from its old date. The recurrence spec's scenarios for overdue tasks hold only with auto-postpone off.
 
@@ -261,6 +264,10 @@ The list figures written by a save are part of that save's file text, so undoing
 A run of keyboard moves of the same tasks is one step: the step keeps the snapshots taken before the first move and gains the files later moves touch ([[decisions#A run of keyboard moves is one undo step]]).
 
 - defines:: [[openspec:task-operations#Undo of keyboard moves]]
+
+"Apply" of a "Fit my day" preview is one step for all its tasks and lists, labeled "fit my day (N tasks)"; "Move to tomorrow" for the tasks that did not fit is a step of its own, so undoing "Apply" never moves dates and undoing the move never touches times ([[src/store.ts#TaskStore#applyTimetable]]).
+
+- defines:: [[openspec:task-operations#Applying a proposed timetable]]
 
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]

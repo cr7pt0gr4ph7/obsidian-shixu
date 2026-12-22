@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { flushSync } from "svelte";
 import type { Harness } from "./harness";
-import { settle, setup, text } from "./harness";
+import { TASKS, settle, setup, text } from "./harness";
 import type { TaskContext } from "../../src/contexts";
 
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
@@ -613,7 +613,8 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] untimed 📅 2026-12-05\n- [ ] timed 📅 2026-12-05 ⏰ 10:00" } });
       await h.click(h.railItem("Schedule"));
       const allDay = h.$(".sx-timeline-allday")!;
-      expect(text(allDay.querySelector(".sx-timeline-allday-head"))).toBe("All day / no time1");
+      expect(text(allDay.querySelector(".sx-timeline-allday-head > span"))).toBe("All day / no time");
+      expect(text(allDay.querySelector(".sx-timeline-allday-head .sx-col-count"))).toBe("1");
       expect(h.titles(allDay)).toEqual(["untimed"]);
     });
 
@@ -1204,6 +1205,436 @@ describe("planning boards: motivation", () => {
       expect(marker(hmCell(h, 3))).toBeNull();
       expect(hmCell(h, 3).getAttribute("aria-label")).toBe("2026-12-03: 3 done, 0 open");
       expect(h.$(".sx-hm-leg-goal")).toBeNull();
+    });
+  });
+});
+
+// ---------- "Fit my day" ----------
+
+const DAY = "2026-12-21";
+const fitBtn = (h: Harness) => h.$(".sx-fit-btn")!;
+const fitDisabled = (h: Harness) => fitBtn(h).getAttribute("aria-disabled") === "true";
+/** The blocks of the preview as `HH:MM–HH:MM title`, in document order */
+const blocks = (h: Harness) => h.$$(".sx-tl-block").map((b) => `${text(b.querySelector(".sx-tl-time"))} ${text(b.querySelector(".sx-tl-title"))}`);
+const block = (h: Harness, title: string) => h.$$(".sx-tl-block").find((b) => text(b.querySelector(".sx-tl-title")) === title)!;
+const notFit = (h: Harness) => h.$$(".sx-fit-notfit-item").map(text);
+const rowTitles = (row: Element) => [...row.querySelectorAll(".sx-tl-event:not(.sx-tl-block)")].map((e) => text(e.querySelector(".sx-tl-title")));
+
+/** Open "Schedule" on `now` (default 2026-12-21 08:40) with the list Home */
+async function schedule(home: string, opts: { now?: string; settings?: Record<string, unknown>; files?: Record<string, string>; coarse?: boolean } = {}) {
+  const h = await setup({ files: { Home: home, ...(opts.files ?? {}) }, now: opts.now ?? `${DAY}T08:40`, settings: opts.settings, coarse: opts.coarse });
+  await h.click(h.railItem("Schedule"));
+  return h;
+}
+
+const FIXED_DAY = [
+  "- [ ] Standup 📅 2026-12-21 ⏰ 09:30",
+  "- [ ] Report 📅 2026-12-21 [important::yes] [urgent::yes]",
+  "- [ ] Review 📅 2026-12-21 [important::yes]",
+  "- [ ] Call 📅 2026-12-21 [urgent::yes]",
+  "- [ ] Email 📅 2026-12-21",
+  "- [ ] Tidy 📅 2026-12-21",
+].join("\n");
+
+describe("fit my day", () => {
+  describe("fit my day button", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Button on the board]]
+    it("shows Fit my day in the head of All day / no time", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21");
+      expect(fitBtn(h).closest(".sx-timeline-allday-head")).not.toBeNull();
+      expect(text(fitBtn(h))).toBe("Fit my day");
+      expect(fitDisabled(h)).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Re-fit on today]]
+    it("reads Re-fit from now on today with a proposed time", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]");
+      expect(text(fitBtn(h))).toBe("Re-fit from now");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Re-fit on another day]]
+    it("reads Re-fit on another day with a proposed time", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-22 ⏰ 10:10 [proposed::yes]");
+      expect(text(fitBtn(h))).toBe("Fit my day");
+      await h.click(navBtn(h, "›"));
+      expect(text(fitBtn(h))).toBe("Re-fit");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Nothing to place]]
+    it("is disabled with a tooltip when every open task has a chosen time", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 ⏰ 10:00\n- [x] b 📅 2026-12-21 ✅ 2026-12-21");
+      expect(fitDisabled(h)).toBe(true);
+      expect(fitBtn(h).getAttribute("aria-label")).toBe("No tasks without a time");
+      await h.click(fitBtn(h));
+      expect(h.$(".sx-fit-bar")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Past day]]
+    it("is disabled on a day before today", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-20\n- [ ] b 📅 2026-12-21", { settings: { autoPostpone: false } });
+      await h.click(navBtn(h, "‹"));
+      expect(fitDisabled(h)).toBe(true);
+      expect(fitBtn(h).getAttribute("aria-label")).toBe("Days before today cannot be planned");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Fit my day button]]
+    it("is disabled while a preview is open", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(fitDisabled(h)).toBe(true);
+      expect(fitBtn(h).getAttribute("aria-label")).toBe("A proposal is open");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview]]
+    it("drops a preview left open over midnight", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-22", { now: `${DAY}T23:50`, settings: { workingHours: "" } });
+      await h.click(fitBtn(h));
+      expect(h.$(".sx-fit-bar")).not.toBeNull();
+      await h.advance(20 * 60 * 1000);
+      expect(text(h.$(".sx-timeline-date"))).toContain("2026-12-22");
+      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(fitDisabled(h)).toBe(false);
+    });
+  });
+
+  describe("timetable placement rule", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#A day around a fixed task]]
+    it("proposes a day around a fixed task in the order of Priority first", async () => {
+      const h = await schedule(FIXED_DAY);
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 Report", "10:10–10:40 Review", "10:50–11:20 Call", "11:30–12:00 Email", "14:00–14:30 Tidy"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Manual order decides]]
+    it("takes the tasks in the day's manual order", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 [order::2]\n- [ ] b 📅 2026-12-21 [order::1]", { settings: { sortMode: "manual" } });
+      expect(h.titles(h.$(".sx-timeline-allday")!)).toEqual(["b", "a"]);
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 b", "09:40–10:10 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Completed timed task is not busy]]
+    it("does not count a completed timed task as busy", async () => {
+      const h = await schedule("- [x] Standup 📅 2026-12-21 ⏰ 09:30 ✅ 2026-12-21\n- [ ] a 📅 2026-12-21", { now: `${DAY}T09:30` });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:30–10:00 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Tasks left out]]
+    it("leaves out shelved tasks and multi-day tasks that end after the day", async () => {
+      const h = await schedule("- [ ] s 📅 2026-12-21 [shelved::yes]\n- [ ] m 🛫 2026-12-20 📅 2026-12-23\n- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+      expect(h.$(".sx-fit-notfit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Blocked and waiting tasks left out]]
+    it("leaves out blocked and waiting tasks", async () => {
+      const h = await schedule("", {
+        files: { Work: "- [ ] a 📅 2026-12-21 ^a1\n- [ ] b 📅 2026-12-21 [blockedBy::[[Work#^a1]]]\n- [ ] c 📅 2026-12-21 [waiting::[[Alice]]] [since::2026-12-20]" },
+      });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+      expect(h.$(".sx-fit-notfit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule]]
+    it("does not count the proposed time of a blocked task as busy", async () => {
+      const h = await schedule("", {
+        files: { Work: "- [ ] a 📅 2026-12-21 ^a1\n- [ ] b 📅 2026-12-21 ⏰ 09:00 [proposed::yes] [blockedBy::[[Work#^a1]]]" },
+      });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Last day of a multi-day task]]
+    it("places a multi-day task on its last day", async () => {
+      const h = await schedule("- [ ] m 🛫 2026-12-20 📅 2026-12-23", { now: "2026-12-23T08:00" });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 m"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Hidden fixed task stays busy]]
+    it("keeps a fixed task busy while a search hides it", async () => {
+      const h = await schedule("- [ ] Standup 📅 2026-12-21 ⏰ 09:30\n- [ ] task one 📅 2026-12-21\n- [ ] task two 📅 2026-12-21", { now: `${DAY}T09:20` });
+      h.ctx.query = "task";
+      await settle();
+      expect(h.$$(".sx-tl-event:not(.sx-tl-block)")).toHaveLength(0);
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["10:10–10:40 task one", "10:50–11:20 task two"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Re-fit keeps chosen times]]
+    it("plans proposed times again from now around chosen times", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-21 ⏰ 15:00\n- [ ] c 📅 2026-12-21", { now: `${DAY}T14:00` });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["14:00–14:30 a", "15:40–16:10 c"]);
+      expect(rowTitles(tlRow(h, "15:00"))).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
+    it("uses the saved working hours, task length and break", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T07:00`, settings: { workingHours: "08:00-16:00", defaultTaskMinutes: 45, breakMinutes: 0 } });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["08:00–08:45 a", "08:45–09:30 b"]);
+    });
+  });
+
+  describe("timetable preview", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Preview after the button]]
+    it("shows dashed blocks sorted with the events and a bar with Apply and Discard", async () => {
+      const h = await schedule(FIXED_DAY);
+      await h.click(fitBtn(h));
+      const row = tlRow(h, "09:00");
+      expect([...row.querySelectorAll(".sx-tl-event")].map((e) => text(e.querySelector(".sx-tl-time")) + " " + text(e.querySelector(".sx-tl-title")))).toEqual([
+        "09:00–09:30 Report",
+        "09:30 Standup",
+      ]);
+      expect(row.querySelector(".sx-tl-block")!.classList).toContain("sx-tl-event");
+      expect(text(h.$(".sx-fit-summary"))).toBe("Proposal: 5 tasks");
+      expect(h.$(".sx-fit-apply")).not.toBeNull();
+      expect(h.$(".sx-fit-discard")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview]]
+    it("shows a block in its list's color", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21", { settings: { listColors: { Home: "green" } } });
+      await h.click(fitBtn(h));
+      expect(block(h, "a").classList).toContain("c-green");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Nothing is written before Apply]]
+    it("writes nothing and adds no undo step before Apply", async () => {
+      const h = await schedule(FIXED_DAY);
+      const before = h.file("Home");
+      await h.click(fitBtn(h));
+      expect(h.file("Home")).toBe(before);
+      expect(h.$(".sx-undo-btn")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Discard]]
+    it("closes without a change on Discard", async () => {
+      const h = await schedule(FIXED_DAY);
+      const before = h.file("Home");
+      await h.click(fitBtn(h));
+      await h.click(h.$(".sx-fit-discard")!);
+      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(blocks(h)).toEqual([]);
+      expect(h.file("Home")).toBe(before);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Bar with tasks that did not fit]]
+    it("counts the tasks that did not fit in the bar", async () => {
+      const lines = ["a", "b", "c", "d", "e"].map((x) => `- [ ] ${x} 📅 2026-12-21`).join("\n");
+      const h = await schedule(lines, { settings: { workingHours: "09:00-11:30" } });
+      await h.click(fitBtn(h));
+      expect(text(h.$(".sx-fit-summary"))).toBe("Proposal: 4 tasks, 1 did not fit");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Leaving the day]]
+    it("closes when another day or section is shown", async () => {
+      const h = await schedule(FIXED_DAY);
+      const before = h.file("Home");
+      await h.click(fitBtn(h));
+      await h.click(navBtn(h, "›"));
+      await h.click(navBtn(h, "Today"));
+      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(blocks(h)).toEqual([]);
+      await h.click(fitBtn(h));
+      await h.click(h.railItem("My day"));
+      await h.click(h.railItem("Schedule"));
+      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(h.file("Home")).toBe(before);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#File changed during the preview]]
+    it("computes the proposal again when a list file changes", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a", "09:40–10:10 b"]);
+      await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21\n");
+      await h.advance(300);
+      expect(blocks(h)).toEqual(["09:00–09:30 b"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview]]
+    it("keeps a moved block in place when a list file changes", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Afternoon");
+      await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21\n- [ ] c 📅 2026-12-21\n");
+      await h.advance(300);
+      expect(blocks(h)).toEqual(["09:00–09:30 b", "09:40–10:10 c", "14:00–14:30 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Re-fit shows each task once]]
+    it("shows a task planned again only as its block", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]", { now: `${DAY}T14:00` });
+      expect(rowTitles(tlRow(h, "10:00"))).toEqual(["a"]);
+      await h.click(fitBtn(h));
+      expect(rowTitles(tlRow(h, "10:00"))).toEqual([]);
+      expect(blocks(h)).toEqual(["14:00–14:30 a"]);
+      expect(tlRow(h, "14:00").querySelector(".sx-tl-block")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Early block]]
+    it("shows a block before 07:00 in the 07:00 row", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21", { now: `${DAY}T05:00`, settings: { workingHours: "06:00-12:00" } });
+      await h.click(fitBtn(h));
+      expect(text(tlRow(h, "07:00").querySelector(".sx-tl-block .sx-tl-time"))).toBe("06:00–06:30");
+    });
+  });
+
+  describe("adjusting the timetable preview", () => {
+    const ABC = "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21\n- [ ] c 📅 2026-12-21";
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Drag a block to an hour]]
+    it("places a block dragged to an hour there and the others around it", async () => {
+      const h = await schedule(ABC);
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 a", "09:40–10:10 b", "10:20–10:50 c"]);
+      await h.drag(block(h, "c"), tlRow(h, "09:00").querySelector(".sx-tl-slot")!);
+      expect(blocks(h)).toEqual(["09:00–09:30 c", "09:40–10:10 a", "10:20–10:50 b"]);
+      // a drop on an hour moves the block only; nothing is written
+      expect(h.lines("Home")).toEqual(ABC.split("\n"));
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Outside the working hours]]
+    it("places a block dragged to 19:00 there, outside the working hours", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      await h.drag(block(h, "a"), tlRow(h, "19:00").querySelector(".sx-tl-slot")!);
+      expect(blocks(h)).toEqual(["19:00–19:30 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Remove a block]]
+    it("removes a block with ✕ and keeps its task in All day / no time", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".sx-tl-block-remove")!);
+      expect(blocks(h)).toEqual(["09:00–09:30 b"]);
+      expect(h.titles(h.$(".sx-timeline-allday")!)).toContain("a");
+      expect(h.$(".sx-fit-notfit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Afternoon]]
+    it("moves a block to the afternoon from its menu", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      expect(h.menu.items.map((i) => i.title)).toEqual(["Earlier", "Later", "Morning", "Afternoon", "Not today"]);
+      await h.chooseMenu("Afternoon");
+      expect(blocks(h)).toEqual(["14:00–14:30 a"]);
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Morning");
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Later]]
+    it("moves a block one hour later or earlier from its menu", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Later");
+      expect(blocks(h)).toEqual(["10:00–10:30 a"]);
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Later");
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Earlier");
+      expect(blocks(h)).toEqual(["10:00–10:30 a"]);
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Not today");
+      expect(blocks(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Tap on a touch device]]
+    it("opens the block's menu on a tap on a touch device", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21", { coarse: true });
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".sx-tl-title")!);
+      expect(h.menu.items.map((i) => i.title)).toEqual(["Earlier", "Later", "Morning", "Afternoon", "Not today"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#No dragging on touch]]
+    it("does not drag blocks on a touch device", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21", { coarse: true });
+      await h.click(fitBtn(h));
+      expect(block(h, "a").draggable).toBe(false);
+      await h.drag(block(h, "a"), tlRow(h, "19:00").querySelector(".sx-tl-slot")!);
+      expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Moved block without room]]
+    it("lists a moved block without room under Did not fit", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21", { settings: { workingHours: "09:00-12:00" } });
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.chooseMenu("Afternoon");
+      expect(blocks(h)).toEqual([]);
+      expect(notFit(h)).toEqual(["a"]);
+    });
+  });
+
+  describe("tasks that did not fit", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Tasks that did not fit#List of tasks that did not fit]]
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Day is full]]
+    it("lists the tasks that did not fit with Move to tomorrow", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T17:20` });
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["17:20–17:50 a"]);
+      expect(text(h.$(".sx-fit-notfit-head > span"))).toBe("Did not fit");
+      expect(notFit(h)).toEqual(["b"]);
+      expect(text(h.$(".sx-fit-tomorrow"))).toBe("Move to tomorrow");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks that did not fit#Move to tomorrow]]
+    it("moves them to the next day and keeps the preview open", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T17:20` });
+      await h.click(fitBtn(h));
+      await h.click(h.$(".sx-fit-tomorrow")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-22 [postponed::1]"]);
+      expect(blocks(h)).toEqual(["17:20–17:50 a"]);
+      expect(h.$(".sx-fit-notfit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks that did not fit#Undo the move only]]
+    it("undoes Apply and the move in separate steps", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T17:20` });
+      await h.click(fitBtn(h));
+      await h.click(h.$(".sx-fit-tomorrow")!);
+      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 17:20 [proposed::yes]", "- [ ] b 📅 2026-12-22 [postponed::1]"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-22 [postponed::1]"]);
+      await h.click(h.$(".sx-undo-btn")!);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-21"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks that did not fit#Everything fits]]
+    it("shows no list when everything fits", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(h.$(".sx-fit-notfit")).toBeNull();
+      expect(text(h.$(".sx-fit-summary"))).toBe("Proposal: 1 task");
+    });
+  });
+
+  describe("events with a proposed time", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Events with a proposed time#Proposed event]]
+    it("shows a proposed time with a dashed outline and a tooltip", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]");
+      const ev = tlRow(h, "10:00").querySelector(".sx-tl-event")!;
+      expect(ev.classList).toContain("is-proposed");
+      expect(ev.getAttribute("aria-label")).toBe("Proposed time");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Events with a proposed time#Chosen time]]
+    it("shows a chosen time without the dashed outline", async () => {
+      const h = await schedule("- [ ] b 📅 2026-12-21 ⏰ 15:00");
+      const ev = tlRow(h, "15:00").querySelector(".sx-tl-event")!;
+      expect(ev.classList).not.toContain("is-proposed");
+      expect(ev.hasAttribute("aria-label")).toBe(false);
     });
   });
 });

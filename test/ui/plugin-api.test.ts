@@ -383,6 +383,16 @@ describe("plugin API", () => {
       expect(h.lines("Work")).toEqual(["- [ ] Call Anna"]);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day]]
+    it("treats proposed times like the view: a new date drops one, a time set keeps only the time", async () => {
+      const { h, api } = await start({
+        files: { Work: "- [ ] a 📅 2026-12-05 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-05 ⏰ 11:10 [proposed::yes]" },
+      });
+      await api.update("Work#a", { date: "2026-12-06" });
+      await api.update("Work#b", { time: "14:00" });
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]", "- [ ] b 📅 2026-12-05 ⏰ 14:00"]);
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Move to another list]]
     it("moves a task to the end of another list", async () => {
       const { h, api } = await start({ files: { Inbox: "- [ ] Call Anna", Work: "- [ ] Report" } });

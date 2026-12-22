@@ -28,6 +28,8 @@ export interface TaskNode {
   urgent: boolean;
   /** Set aside in the "Shelved tasks" card of My day (`📑` / `[shelved::yes]`), regardless of its date */
   shelved: boolean;
+  /** The time was proposed by "Fit my day" (`[proposed::yes]`, only with a time): it belongs to its day and may be planned again */
+  proposed: boolean;
   completedAt: string | null;
   postponed: number;
   /** Manual sort index in the day view (`[order::3]`); null for tasks that were never drag-sorted */
@@ -169,7 +171,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g };
+let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -231,6 +233,7 @@ function buildFieldRegexes() {
     important: new RegExp(`\\[(?:${names("important")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     urgent: new RegExp(`\\[(?:${names("urgent")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     shelved: new RegExp(`\\[(?:${names("shelved")})::\\s*(?:${yes})\\s*\\]`, "gi"),
+    proposed: new RegExp(`\\[(?:${names("proposed")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     postponed: new RegExp(`\\[(?:${names("postponed")})::\\s*(\\d+)\\s*\\]`, "i"),
     order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
     // The value: text without brackets and wikilinks, e.g. `[[Ship v2]]`, `[[A]], [[B]]` or `Ship v2`
@@ -345,6 +348,7 @@ export function blankNode(): TaskNode {
     important: false,
     urgent: false,
     shelved: false,
+    proposed: false,
     completedAt: null,
     postponed: 0,
     order: null,
@@ -535,6 +539,7 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 // @tg: implements:: [[decisions#Waiting is a field, not a status]] {reviewed: "fp:0ed15f9d74aa"}
 // @tg: implements:: [[openspec:task-file-format#Time fields]] {confidence: partial}
 // @tg: implements:: [[decisions#Time fields as inline fields]]
+// @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -566,6 +571,7 @@ export function parseTaskLine(line: string): TaskNode | null {
   if (stripped(EMOJI_RE.urgent)) node.urgent = true;
   node.shelved = stripped(fieldRe.shelved);
   if (stripped(EMOJI_RE.shelved)) node.shelved = true;
+  node.proposed = stripped(fieldRe.proposed);
 
   const pm = fieldRe.postponed.exec(rest);
   if (pm) {
@@ -620,6 +626,8 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.time = tm[1].padStart(5, "0");
     rest = rest.replace(tm[0], "");
   }
+  // The proposed marker only means something with a time
+  if (!node.time) node.proposed = false;
 
   const rmStd = /🔁\s*(every\s+(?:\d+\s+)?(?:day|weekday|week|month|year)s?)\b/i.exec(rest);
   if (rmStd) {
@@ -774,6 +782,7 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
 // @tg: implements:: [[openspec:task-dependencies#Writing blocked-by links]] {reviewed: "fp:6277ba992c08"}
 // @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:6277ba992c08"}
+// @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
   let s = `${pad}- [${t.status}] ${t.title}`;
@@ -789,6 +798,8 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
   if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
   if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
+  // No emoji form: always a field, and only with a time
+  if (t.proposed && t.time) s += ` [${fieldNames.proposed}::${fieldNames.yes}]`;
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
   for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
@@ -1433,6 +1444,18 @@ export const LIST_ICONS = translatedTable<{ id: string; label: string }>(() => [
   { id: "layers", label: tr("icon.layers") },
 ]);
 
+/**
+ * A proposed time belongs to its day: when the task's date changes to `newDue`, the time is removed with its marker.
+ * A time the user chose stays.
+ */
+// @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
+export function dropProposedTime(t: TaskNode, newDue: string | null) {
+  if (t.proposed && newDue !== t.due) {
+    t.time = null;
+    t.proposed = false;
+  }
+}
+
 const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "每周", "每月", "每年", "自定义"]);
 
 /**
@@ -1441,6 +1464,7 @@ const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "�
  */
 function rescheduleTask(t: TaskNode, dateStr: string) {
   const now = today();
+  dropProposedTime(t, dateStr);
   if (t.shelved && t.due === dateStr) {
     t.shelved = false;
   } else if (t.due && dateStr > t.due) {
@@ -1473,8 +1497,17 @@ function countPostponed(t: TaskNode, due: string | null) {
   }
 }
 
-/** Apply an edit to a task: a new date counts as postponed by the days it moves the task later; an empty title is ignored */
+/**
+ * Apply an edit to a task: a new date counts as postponed by the days it moves the task later; an empty title is
+ * ignored. A time set by hand is the user's (the proposed marker goes); a date change without a time drops a proposed time
+ */
+// @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
 function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
+  if (patch.time !== undefined) {
+    if (patch.proposed === undefined) patch = { ...patch, proposed: false };
+  } else if (patch.due !== undefined) {
+    dropProposedTime(t, patch.due);
+  }
   if (patch.due !== undefined) countPostponed(t, patch.due);
   if (patch.title !== undefined && !patch.title.trim()) {
     delete patch.title;
@@ -1594,8 +1627,8 @@ export class TaskStore extends Events {
     return !!p.block && ids.has(p.block.toLowerCase()) && this.deps.resolvePath(p.path, source.path) === target.path;
   }
 
-  /** Whether a task is blocked or waiting, which keeps it out of automatic postponing */
-  private onHold(t: TaskNode): boolean {
+  /** Whether a task is blocked or waiting, which keeps it out of automatic postponing and of "Fit my day" */
+  onHold(t: TaskNode): boolean {
     return isWaiting(t) || this.deps.isBlocked(t);
   }
 
@@ -2335,6 +2368,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   // @tg: implements:: [[decisions#Blocked and waiting tasks keep their date]]
+  // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
   async applyAutoPostpone(): Promise<number> {
     this.releaseHolds();
     const now = today();
@@ -2348,6 +2382,7 @@ export class TaskStore extends Events {
         if (t.status === " " && !t.shelved && t.due && t.due < now && !this.onHold(t) && !(parent === null && isDayOffTask(t, tag))) {
           const days = postponedDays(t.due, now, daysOff);
           t.postponed = (t.postponed || 0) + days;
+          dropProposedTime(t, now);
           t.due = now;
           changed = true;
           totalCount++;
@@ -2382,6 +2417,7 @@ export class TaskStore extends Events {
         if (overdue(t, parent) && t.due) {
           const days = overdueDays(t.due, now);
           t.postponed = (t.postponed || 0) + days;
+          dropProposedTime(t, now);
           t.due = now;
           count++;
         }
@@ -2799,6 +2835,7 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Editing a task]]
   // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
+  // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
   async update(id: string, patch: Partial<TaskNode>, emit = true) {
     this.releaseHolds();
     const hit = this.find(id);
@@ -2816,6 +2853,7 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Editing a task]]
   // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
+  // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
   async edit(id: string, patch: Partial<TaskNode>, targetList?: string): Promise<boolean> {
     this.releaseHolds();
     const hit = this.find(id);
@@ -2829,6 +2867,12 @@ export class TaskStore extends Events {
     const label = moves && !changed.length ? tr("undo.move", { title: t.title, targetName: target.name }) : tr("undo.edit", { title: t.title });
     this.pushUndo(label, moves ? [hit.list, target] : [hit.list]);
     if (changed.includes("due")) countPostponed(t, patch.due ?? null);
+    // As in the view: a time set is the user's, a new date without one drops a proposed time
+    if (changed.includes("time")) {
+      if (!changed.includes("proposed")) t.proposed = false;
+    } else if (changed.includes("due")) {
+      dropProposedTime(t, patch.due ?? null);
+    }
     for (const k of changed) (t as unknown as Record<string, unknown>)[k] = patch[k];
     if (moves) {
       const detached = detachTask(hit.list.tasks, id);
@@ -3100,6 +3144,7 @@ export class TaskStore extends Events {
       important: parent.important,
       urgent: parent.urgent,
       shelved: parent.shelved,
+      proposed: parent.proposed,
       completedAt: parent.completedAt,
       postponed: parent.postponed,
       order: parent.order,
@@ -3501,7 +3546,8 @@ export class TaskStore extends Events {
       createdAt,
       title: t.title,
       due: next,
-      time: t.time,
+      // A proposed time belongs to its day
+      time: t.proposed ? null : t.time,
       repeat: t.repeat,
       important: t.important,
       urgent: t.urgent,
@@ -4036,6 +4082,7 @@ export class TaskStore extends Events {
         continue;
       }
       t.shelved = false;
+      dropProposedTime(t, dateStr);
       if (t.due && dateStr > t.due) t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
       else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) t.postponed = 0;
       t.due = dateStr;
@@ -4043,6 +4090,36 @@ export class TaskStore extends Events {
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
+  }
+
+  /**
+   * Apply a timetable preview: each task in `times` gets that time (`HH:MM`) marked as proposed, each task in `clear`
+   * loses its proposed time. Dates, postponed counts and manual order stay. One undo step; returns how many tasks got
+   * a time
+   */
+  // @tg: implements:: [[openspec:task-operations#Applying a proposed timetable]]
+  async applyTimetable(times: Map<string, string>, clear: string[]): Promise<number> {
+    this.releaseHolds();
+    const timed = [...times].map(([id, time]) => ({ hit: this.find(id), time })).filter((x) => !!x.hit && x.hit.task.status === " ");
+    const cleared = clear
+      .filter((id) => !times.has(id))
+      .map((id) => this.find(id))
+      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.proposed);
+    const hits = [...timed.map((x) => x.hit!), ...cleared];
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(tr("undo.fitMyDay", { count: timed.length }), affected);
+    for (const { hit, time } of timed) {
+      hit!.task.time = time;
+      hit!.task.proposed = true;
+    }
+    for (const h of cleared) {
+      h.task.time = null;
+      h.task.proposed = false;
+    }
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return timed.length;
   }
 
   /** Put top-level tasks on the shelf of My day or take them off it; every other attribute, the date included, stays as it is */

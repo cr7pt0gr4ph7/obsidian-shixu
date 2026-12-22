@@ -5,6 +5,7 @@ import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
 import type { RailSort } from "./sidebarSort";
+import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "./planning";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -44,6 +45,8 @@ export interface FieldNames {
   important: string;
   urgent: string;
   shelved: string;
+  /** Marks a time proposed by "Fit my day" (`[proposed::yes]`) */
+  proposed: string;
   postponed: string;
   order: string;
   /** The inline field that links a task to a goal, `[goal::[[Ship v2]]]` */
@@ -66,6 +69,7 @@ export const LEGACY_FIELD_NAMES: FieldNames = {
   important: "重要",
   urgent: "紧急",
   shelved: "搁置",
+  proposed: "建议",
   postponed: "顺延",
   order: "排序",
   goal: "目标",
@@ -83,6 +87,7 @@ export const ENGLISH_FIELD_NAMES: FieldNames = {
   important: "important",
   urgent: "urgent",
   shelved: "shelved",
+  proposed: "proposed",
   postponed: "postponed",
   order: "order",
   goal: "goal",
@@ -94,7 +99,7 @@ export const ENGLISH_FIELD_NAMES: FieldNames = {
   yes: "yes",
 };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent"] as const;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 
@@ -203,6 +208,12 @@ export interface ShixuSettings {
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
   sortMode: SortMode;
   autoPostpone: boolean;
+  /** "Fit my day": working periods, e.g. `09:00-12:30, 14:00-18:00` (see `parseWorkingHours`) */
+  workingHours: string;
+  /** "Fit my day": length in minutes of every task without a length */
+  defaultTaskMinutes: number;
+  /** "Fit my day": minutes left free after every block before the next proposed block */
+  breakMinutes: number;
   listOrder: string[];
   listColors: Record<string, string>;
   listIcons: Record<string, string>;
@@ -365,6 +376,7 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
       important: tr("defaults.fields.important"),
       urgent: tr("defaults.fields.urgent"),
       shelved: tr("defaults.fields.shelved"),
+      proposed: tr("defaults.fields.proposed"),
       postponed: tr("defaults.fields.postponed"),
       order: tr("defaults.fields.order"),
       goal: tr("defaults.fields.goal"),
@@ -395,6 +407,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   hideDoneByView: { tasks: true, plan: true, month: false },
   sortMode: "smart",
   autoPostpone: true,
+  workingHours: DEFAULT_WORKING_HOURS,
+  defaultTaskMinutes: DEFAULT_TASK_MINUTES,
+  breakMinutes: DEFAULT_BREAK_MINUTES,
   listOrder: DEFAULT_LIST_ORDER,
   listColors: {},
   listIcons: {},

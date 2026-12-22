@@ -253,14 +253,14 @@ describe("configurable Markdown field names", () => {
   });
 
   it("supports custom field names", () => {
-    setFieldNames({ important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", yes: "ja" });
+    setFieldNames({ important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", yes: "ja" });
     const line = parse("- [ ] A [prio:: ja] [urgent::true] [delay::2]");
     expect(line).toMatchObject({ important: true, urgent: true, postponed: 2, title: "A" });
     expect(serializeTask(line)).toBe("- [ ] A [prio::ja] [rush::ja] [delay::2]");
   });
 
   it("does not treat values other than yes as a flag", () => {
-    setFieldNames({ important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", yes: "ja" });
+    setFieldNames({ important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", yes: "ja" });
     const line = parse("- [ ] B [prio::nein]");
     expect(line.important).toBeFalsy();
     expect(line.title).toBe("B [prio::nein]");
@@ -288,7 +288,7 @@ describe("configurable Markdown field names", () => {
   });
 
   it("does not let a built-in name of one field shadow another field", () => {
-    setFieldNames({ important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", yes: "ja" });
+    setFieldNames({ important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", yes: "ja" });
     expect(recognizedFieldNames("urgent")).toEqual(["rush", "紧急", "urgent"]);
     expect(recognizedFieldNames("order")).toEqual(["pos", "排序", "order"]);
   });
@@ -322,7 +322,7 @@ describe("configurable Markdown field names", () => {
 });
 
 describe("day view manual sort field [order::n]", () => {
-  const custom = { important: "prio", urgent: "rush", shelved: "aside", postponed: "delay", order: "pos", yes: "ja" };
+  const custom = { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", yes: "ja" };
 
   it("uses a custom order field name", () => {
     setFieldNames(custom);

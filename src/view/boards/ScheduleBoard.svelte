@@ -12,16 +12,38 @@
   import SelectAll from "../task/SelectAll.svelte";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
   import BatchChip from "../task/BatchChip.svelte";
-  import { taskDrag, taskDropZone } from "../task/dragDrop";
+  import { blockDrag, blockDropZone, taskDrag, taskDropZone } from "../task/dragDrop";
   import { runBatchOn } from "../task/batchSelect";
   import { matchesQuery } from "../filters";
+  import { icon, tooltip } from "../attach";
+  import { isCoarsePointer } from "../mobile";
+  import { sortDayRows } from "./days";
+  import {
+    applyTimetable,
+    blockRange,
+    computeTimetable,
+    discardTimetable,
+    fitButtonState,
+    moveBlock,
+    moveNotFitToNextDay,
+    openBlockMenu,
+    openTimetable,
+    proposalSummary,
+    removeBlock,
+    type TimetableBlock,
+  } from "./timetable";
 
   // @tg: implements:: [[openspec:planning-boards#Schedule timeline]] {reviewed: "fp:2b62e96564fc"}
   // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
 
-  type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string };
+  type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string; proposed: boolean };
+  /** An event or a block of the preview in an hour row */
+  type Item = { kind: "event"; key: string; sort: string; row: Row } | { kind: "block"; key: string; sort: string; block: TimetableBlock; color: string; range: string };
 
+  // Events and the blocks of an open preview by hour; an event with a proposed time is shown dashed
+  // @tg: implements:: [[openspec:planning-boards#Events with a proposed time]]
+  // @tg: implements:: [[openspec:planning-boards#Timetable preview]]
   const data = $derived.by(() => {
     void ctx.rev;
     const todayStr = today();
@@ -29,22 +51,33 @@
     const dStr = fmtDate(dateObj);
     const isToday = dStr === todayStr;
     const hideDone = ctx.hideDone();
+    const proposal = computeTimetable(ctx);
     const allDay: { list: ListInfo; task: TaskNode }[] = [];
-    const byHour = new Map<number, Row[]>();
+    const byHour = new Map<number, Item[]>();
+    const clampHour = (h: number) => Math.max(7, Math.min(23, h));
+    const push = (h: number, item: Item) => {
+      if (!byHour.has(h)) byHour.set(h, []);
+      byHour.get(h)?.push(item);
+    };
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
         if (hideDone && t.status !== " ") continue;
         if (!matchesQuery(ctx, t, l.name, false)) continue;
         const matchDay = taskCoversDate(t, dStr) || (isToday && t.due && t.due < dStr && t.status === " ");
         if (!matchDay) continue;
-        if (t.time) {
-          const h = Math.max(7, Math.min(23, Number(t.time.split(":")[0]) || 9));
-          if (!byHour.has(h)) byHour.set(h, []);
-          byHour.get(h)?.push({ list: l, task: t, color: ctx.store.colorOf(l.name), status: t.status, time: t.time, title: t.title });
+        // While a preview plans a task again, its proposed time is shown only as its block
+        if (t.time && !proposal?.planned.has(t.id)) {
+          const h = clampHour(Number(t.time.split(":")[0]) || 9);
+          const row = { list: l, task: t, color: ctx.store.colorOf(l.name), status: t.status, time: t.time, title: t.title, proposed: t.proposed };
+          push(h, { kind: "event", key: t.id, sort: t.time, row });
         } else {
           allDay.push({ list: l, task: t });
         }
       }
+    }
+    for (const b of proposal?.blocks ?? []) {
+      const range = blockRange(b);
+      push(clampHour(Math.floor(b.start / 60)), { kind: "block", key: `block:${b.task.id}`, sort: range, block: b, color: ctx.store.colorOf(b.list.name), range });
     }
     const now = new Date();
     const hours = [];
@@ -53,15 +86,17 @@
         h,
         label: `${pad(h)}:00`,
         isNow: isToday && h === now.getHours(),
-        items: (byHour.get(h) || []).sort((a, b) => (a.time || "").localeCompare(b.time || "")),
+        items: (byHour.get(h) || []).sort((a, b) => a.sort.localeCompare(b.sort)),
       });
     }
     return {
       dStr,
       title: `${dStr} ${weekdayShort(dateObj.getDay())}${isToday ? tr("common.todaySuffix") : ""}`,
-      allDay: ctx.sortRows(allDay),
+      allDay: sortDayRows(ctx, allDay),
       hours,
       nowTop: `${Math.round((now.getMinutes() / 60) * 100)}%`,
+      proposal,
+      fit: fitButtonState(ctx),
     };
   });
 
@@ -98,17 +133,74 @@
     ctx.selectedId = id;
   }
 
-  reportBoardTasks(() => ctx, () => [...data.allDay, ...data.hours.flatMap((h) => h.items)]);
+  function fitMyDay(ev: MouseEvent) {
+    ev.stopPropagation();
+    openTimetable(ctx);
+  }
+
+  // A tap on a block opens its menu on touch devices; with a mouse a click opens the task like an event
+  // @tg: implements:: [[openspec:planning-boards#Adjusting the timetable preview]]
+  function onBlockClick(ev: MouseEvent, b: TimetableBlock) {
+    ev.stopPropagation();
+    if (isCoarsePointer()) openBlockMenu(ctx, b, ev);
+    else ctx.selectedId = b.task.id;
+  }
+
+  function onBlockMenu(ev: MouseEvent, b: TimetableBlock) {
+    ev.stopPropagation();
+    openBlockMenu(ctx, b, ev);
+  }
+
+  function onBlockRemove(ev: MouseEvent, id: string) {
+    ev.stopPropagation();
+    removeBlock(ctx, id);
+  }
+
+  reportBoardTasks(
+    () => ctx,
+    () => [...data.allDay, ...data.hours.flatMap((h) => h.items.flatMap((i) => (i.kind === "event" ? [i.row] : [])))]
+  );
 </script>
 
 <div class="sx-timeline-wrap" data-scroll-key="schedule:timeline">
   <div class="sx-timeline-datebar"><span class="sx-timeline-date">{data.title}</span></div>
+
+  {#if data.proposal}
+    <!-- "Fit my day" preview: nothing is written until "Apply" -->
+    <div class="sx-fit-bar" role="region" aria-label={tr("view.fitMyDay")}>
+      <span class="sx-fit-summary">{proposalSummary(data.proposal)}</span>
+      <span class="sx-fit-actions">
+        <button class="sx-btn sx-btn-xs sx-fit-discard" onclick={() => discardTimetable(ctx)}>{tr("view.fitDiscard")}</button>
+        <button class="sx-btn-primary sx-fit-apply" onclick={() => void applyTimetable(ctx)}>{tr("view.fitApply")}</button>
+      </span>
+    </div>
+    {#if data.proposal.notFit.length}
+      <div class="sx-fit-notfit">
+        <div class="sx-fit-notfit-head">
+          <span>{tr("view.didNotFit")}</span>
+          <button class="sx-btn sx-btn-xs sx-fit-tomorrow" onclick={() => void moveNotFitToNextDay(ctx)}>{tr("view.fitMoveToTomorrow")}</button>
+        </div>
+        <ul class="sx-fit-notfit-list">
+          {#each data.proposal.notFit as r (r.task.id)}
+            <li class="sx-fit-notfit-item {listColorClass(ctx.store.colorOf(r.list.name))}" style:--sx-c={listColorVar(ctx.store.colorOf(r.list.name))}>{r.task.title}</li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
+  {/if}
 
   <!-- All-day / no specific time (can be dragged to an hour slot below to set the time) -->
   <div class="sx-timeline-allday">
     <div class="sx-timeline-allday-head">
       <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
       <span>{tr("view.allDayNoTime")}</span><ColCount n={data.allDay.length} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
+      <button
+        class="sx-btn sx-btn-xs sx-fit-btn"
+        class:is-disabled={!!data.fit.disabled}
+        aria-disabled={!!data.fit.disabled}
+        onclick={(ev) => (data.fit.disabled ? ev.stopPropagation() : fitMyDay(ev))}
+        {@attach tooltip(data.fit.disabled ?? tr("view.fitMyDayDesc"))}
+      >{data.fit.label}</button>
     </div>
     {#if data.allDay.length}
       <div class="sx-timeline-allday-body">
@@ -127,15 +219,43 @@
         <div
           class="sx-tl-slot"
           {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, hour.label))}
+          {@attach data.proposal && blockDropZone(ctx, (taskId) => moveBlock(ctx, taskId, { hour: hour.h }))}
           onclick={(ev) => onSlotClick(ev, hour.label)}
         >
           {#if hour.isNow}<div class="sx-tl-nowline" style:top={data.nowTop}></div>{/if}
-          {#each hour.items as r (r.task.id)}
-            <div class="sx-tl-event {listColorClass(r.color)}" style:--sx-c={listColorVar(r.color)} class:is-done={r.status !== " "} onclick={(ev) => select(ev, r.task.id)} {@attach taskDrag(ctx, r.task.id)}>
-              <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
-              <span class="sx-tl-time">{r.time || hour.label}</span>
-              <span class="sx-tl-title">{r.title}</span>
-            </div>
+          {#each hour.items as item (item.key)}
+            {#if item.kind === "event"}
+              {@const r = item.row}
+              <div
+                class="sx-tl-event {listColorClass(r.color)}"
+                style:--sx-c={listColorVar(r.color)}
+                class:is-done={r.status !== " "}
+                class:is-proposed={r.proposed}
+                onclick={(ev) => select(ev, r.task.id)}
+                {@attach taskDrag(ctx, r.task.id)}
+                {@attach r.proposed && tooltip(tr("view.proposedTime"))}
+              >
+                <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
+                <span class="sx-tl-time">{r.time || hour.label}</span>
+                <span class="sx-tl-title">{r.title}</span>
+              </div>
+            {:else}
+              {@const b = item.block}
+              <!-- A proposed block of the preview: drag it (mouse) or use its menu; ✕ takes it out of the proposal -->
+              <div
+                class="sx-tl-event sx-tl-block {listColorClass(item.color)}"
+                style:--sx-c={listColorVar(item.color)}
+                data-task-id={b.task.id}
+                onclick={(ev) => onBlockClick(ev, b)}
+                {@attach blockDrag(b.task.id)}
+              >
+                <span class="sx-tl-time">{item.range}</span>
+                <span class="sx-tl-title">{b.task.title}</span>
+                <!-- svelte-ignore a11y_consider_explicit_label (the tooltip attachment sets aria-label) -->
+                <button class="clickable-icon sx-tl-block-menu" {@attach tooltip(tr("view.blockMenu"))} onclick={(ev) => onBlockMenu(ev, b)} {@attach icon("ellipsis")}></button>
+                <button class="clickable-icon sx-tl-block-remove" onclick={(ev) => onBlockRemove(ev, b.task.id)} {@attach tooltip(tr("view.blockRemove"))}>✕</button>
+              </div>
+            {/if}
           {/each}
         </div>
       </div>

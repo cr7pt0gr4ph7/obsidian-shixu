@@ -7,7 +7,7 @@ import { TASKS, setup, text } from "./harness";
 
 /** The All view, showing completed tasks; overdue dates are kept as they are written */
 const ALL = { defaultSection: "all" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", yes: "yes" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", yes: "yes" };
 /** A filler task: completing it makes the plugin save its list */
 const FILLER = "zz";
 
@@ -788,6 +788,41 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Shelved marker#Shelved emoji]]
     it("writes 📑 after urgent with emoji shorthands on", async () => {
       expect(await roundTrip("- [ ] a [shelved::yes] [urgent::yes]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a 🔺 📑"]);
+    });
+  });
+
+  describe("proposed time marker", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Proposed time marker#Round trip of a proposed time]]
+    it("reads a proposed time and writes the line unchanged", async () => {
+      const h = await boot("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]");
+      expect(task(h, "a")).toMatchObject({ time: "10:10", proposed: true, title: "a" });
+      expect(await roundTrip("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Proposed time marker#Marker with emoji shorthands]]
+    it("writes the marker as a field with emoji shorthands on", async () => {
+      expect(await roundTrip("- [ ] a ⏰ 10:10 [important::yes] [proposed::yes]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a ⏰ 10:10 ⏫ [proposed::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Proposed time marker#Marker without a time]]
+    it("ignores and drops the marker on a task without a time", async () => {
+      const h = await boot("- [ ] a 📅 2026-12-21 [proposed::yes]");
+      expect(task(h, "a")).toMatchObject({ time: null, proposed: false, title: "a" });
+      expect(await roundTrip("- [ ] a 📅 2026-12-21 [proposed::yes]")).toEqual(["- [ ] a 📅 2026-12-21"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Proposed time marker#Position of the marker]]
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines]]
+    it("writes the marker after shelved and before the postponed count", async () => {
+      expect(await roundTrip("- [ ] a [order::3] [proposed::yes] [postponed::2] [shelved::yes] ⏰ 10:10")).toEqual([
+        "- [ ] a ⏰ 10:10 [shelved::yes] [proposed::yes] [postponed::2] [order::3]",
+      ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Proposed field under a configured name]]
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes]]
+    it("reads the built-in Chinese name and writes the configured one", async () => {
+      expect(await roundTrip("- [ ] a ⏰ 10:10 [建议::是]", { settings: { fieldNames: { ...EN_FIELDS, proposed: "auto", yes: "y" } } })).toEqual(["- [ ] a ⏰ 10:10 [auto::y]"]);
     });
   });
 

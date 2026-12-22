@@ -207,7 +207,8 @@
       "since": "始于",
       "waiting": "等待",
       "estimate": "预计",
-      "spent": "耗时"
+      "spent": "耗时",
+      "proposed": "建议"
     },
     "memoFolder": "时序/备忘录",
     "taskFolder": "时序/事项",
@@ -629,7 +630,19 @@
     "dailyGoal": "每日目标",
     "dailyGoalDesc": "每天要完成的事项数。“我的一天”中今天的卡片会显示一个圆环，达成目标时闭合；“我的一月”会标记达成目标的日子；“统计复盘”会显示连续达成目标的天数。顶层事项按完成当天计算；过去的日子按当前设置的目标判断。",
     "dailyGoalOff": "关闭",
-    "dailyGoalCount_other": "每天完成 {{count}} 项"
+    "dailyGoalCount_other": "每天完成 {{count}} 项",
+    "dayPlanning": "日程安排",
+    "dayPlanningDesc": "日程面板的“安排今天”如何建议时间。修改这些设置不会改动任何文件。",
+    "workingHours": "工作时间",
+    "workingHoursDesc": "“安排今天”在其中建议时间的时段，用逗号分隔，例如 <code>09:00-12:30, 14:00-18:00</code>。留空即默认值。",
+    "workingHoursInvalid": "工作时间应为 09:00-12:30 这样的时段，用逗号分隔；每段的结束须晚于开始，且各段不得重叠",
+    "defaultTaskMinutes": "默认事项时长",
+    "defaultTaskMinutesDesc": "每条事项安排的分钟数，5 到 240。",
+    "breakMinutes": "事项间休息",
+    "breakMinutesDesc": "每条事项之后、下一条建议事项之前留出的分钟数，0 到 60。",
+    "minutesInvalid": "请输入 {{min}} 到 {{max}} 之间的整数分钟",
+    "fieldProposed": "建议时间字段",
+    "fieldProposedDesc": "标记由“安排今天”建议的时间：“重新安排”会再次规划它，事项日期改变时会将其移除。写作 <code>[name::是]</code>。"
   },
   "stats": {
     "chartTitle": {
@@ -819,7 +832,8 @@
     "waiting": "将「{{title}}」标记为等待中",
     "answerReceived": "结束「{{title}}」的等待",
     "followUp": "跟进「{{title}}」",
-    "recordFocus": "记录「{{title}}」的专注时间"
+    "recordFocus": "记录「{{title}}」的专注时间",
+    "fitMyDay_other": "安排今天（{{count}} 条事项）"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -1098,7 +1112,29 @@
     "invalidDuration": "请输入时长，例如 45m、1h30m 或 3 个番茄",
     "plannedTime": "计划 {{time}}",
     "heatmapGoalSuffix": " · 达成目标",
-    "heatmapGoalLegend": "达成目标"
+    "heatmapGoalLegend": "达成目标",
+    "fitMyDay": "安排今天",
+    "refit": "重新安排",
+    "refitFromNow": "从现在重新安排",
+    "fitMyDayDesc": "按面板顺序，在工作时间的空闲时段为没有时间的事项建议时间",
+    "fitPastDay": "无法安排今天之前的日子",
+    "fitNothing": "没有未定时间的事项",
+    "fitPreviewOpen": "已有一个建议方案",
+    "fitProposal_other": "建议：{{count}} 条事项",
+    "fitNotFitCount_other": "{{count}} 条排不下",
+    "fitApply": "应用",
+    "fitDiscard": "放弃",
+    "didNotFit": "排不下",
+    "fitMoveToTomorrow": "移到明天",
+    "scheduledTasks_other": "已安排 {{count}} 条事项",
+    "blockEarlier": "提前",
+    "blockLater": "推后",
+    "blockMorning": "上午",
+    "blockAfternoon": "下午",
+    "blockNotToday": "今天不做",
+    "blockMenu": "在建议中移动",
+    "blockRemove": "从建议中移除",
+    "proposedTime": "建议时间"
   },
   "goals": {
     "days_one": "{{count}} 天",
