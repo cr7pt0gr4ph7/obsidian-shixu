@@ -1,0 +1,107 @@
+// Helpers of the day and week boards: the tasks of a day and their manual order
+<<<<<<<
+import type { ListInfo, TaskNode } from "../../store";
+import { rowsOnDay, sortForDay } from "../../today";
+import type { TaskHost } from "../host.svelte";
+=======
+import { isDayOffTask, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
+>>>>>>>
+import type { ShixuViewContext } from "../context.svelte";
+import type { ResetOrder } from "../widgets";
+import { matchesQuery } from "../filters";
+
+<<<<<<<
+/**
+ * All top-level tasks covering a given day (today additionally includes overdue incomplete tasks), unaffected by search and "hide completed".
+ * With `skipShelved` (My day, My week), shelved tasks are left out: they are shown in the "Shelved tasks" card instead.
+ */
+// @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
+export function rowsForDay(ctx: ShixuViewContext, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {
+  const rows: { list: ListInfo; task: TaskNode }[] = [];
+  for (const l of ctx.store.lists) {
+    for (const t of l.tasks) {
+      if (skipShelved && t.shelved) continue;
+      if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
+      else if (isToday && t.due && t.due < d && t.status === " " && !ctx.store.isDayOffTask(t)) rows.push({ list: l, task: t });
+    }
+  }
+  return rows;
+=======
+/** All top-level tasks covering a given day, see `rowsOnDay` */
+export function rowsForDay(ctx: { store: { lists: ListInfo[] } }, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {
+  return rowsOnDay(ctx.store.lists, d, isToday, skipShelved);
+>>>>>>>
+}
+
+/** Day view sort: by the `[order::n]` field in manual sort mode, otherwise by the current sort mode */
+export function sortDayRows<T extends { task: TaskNode }>(ctx: TaskHost, rows: T[]): T[] {
+  return sortForDay(rows, ctx.sortMode());
+}
+
+/** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
+export function dayOrderIds(ctx: ShixuViewContext, d: string, isToday: boolean, skipShelved = false): string[] {
+  return sortDayRows(ctx, rowsForDay(ctx, d, isToday, skipShelved).filter((r) => r.task.status === " ")).map((r) => r.task.id);
+}
+
+/** Reset-order options for the header of the day card of `d` */
+// @tg: implements:: [[openspec:task-operations#Shared day order and reset]]
+export function dayResetOrder(ctx: ShixuViewContext, d: string, isToday: boolean, skipShelved = false): ResetOrder {
+  const ids = rowsForDay(ctx, d, isToday, skipShelved)
+    .filter((r) => r.task.order !== null && r.task.order !== undefined)
+    .map((r) => r.task.id);
+  return { enabled: ids.length > 0, onReset: () => void ctx.store.clearOrder(ids) };
+}
+
+/** Shelved top-level tasks of all lists, whatever their date, unaffected by search and "hide completed" */
+// @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
+export function shelvedRows(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
+  const rows: { list: ListInfo; task: TaskNode }[] = [];
+  for (const l of ctx.store.lists) for (const t of l.tasks) if (t.shelved) rows.push({ list: l, task: t });
+  return rows;
+}
+
+/** The rows the "Shelved tasks" card lists: shelved tasks matching the search and the tag and list filters, by "hide completed" */
+// @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
+export function visibleShelvedRows(ctx: ShixuViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
+  const hideDone = ctx.hideDone();
+  return all.filter((r) => matchesQuery(ctx, r.task, r.list.name, false) && (!hideDone || r.task.status === " "));
+}
+
+/** What a day's tasks amount to, without day-off tasks (markers of a free day, not work) */
+export interface DayCounts {
+  /** Completed tasks */
+  done: number;
+  /** Failed tasks */
+  failed: number;
+  /** Open tasks that end on the day or before it: they keep the day open */
+  openEnds: number;
+  /** Open multi-day tasks whose date is after the day: they don't keep the day open before their last day */
+  openContinues: number;
+}
+
+/** Counts of the rows of day `d` (see `DayCounts`); `dayOffTag` is the day-off tag of the settings */
+// @tg: implements:: [[openspec:planning-boards#Day progress bar]]
+// @tg: implements:: [[openspec:planning-boards#Days off]]
+export function dayCounts(rows: Iterable<{ task: TaskNode }>, d: string, dayOffTag: string): DayCounts {
+  const out: DayCounts = { done: 0, failed: 0, openEnds: 0, openContinues: 0 };
+  for (const { task: t } of rows) {
+    if (isDayOffTask(t, dayOffTag)) continue;
+    if (t.status === "x") out.done++;
+    else if (t.status === "-") out.failed++;
+    else if (t.startDate && t.due && t.due > d) out.openContinues++;
+    else out.openEnds++;
+  }
+  return out;
+}
+
+/**
+ * Whether today is complete, and with how many completed tasks: at least one top-level task on today is completed and
+ * none that ends today is open. Looks at the whole day: not at the search, the filters, the chosen context or "Hide
+ * completed"; shelved tasks and day-off tasks don't count. Returns the number of completed tasks, or 0 while today is
+ * not complete.
+ */
+// @tg: implements:: [[openspec:planning-boards#Day complete]]
+export function dayCompleteCount(ctx: ShixuViewContext, todayStr: string): number {
+  const c = dayCounts(rowsForDay(ctx, todayStr, true, true), todayStr, ctx.store.dayOffTag());
+  return c.done > 0 && c.openEnds === 0 ? c.done : 0;
+}
