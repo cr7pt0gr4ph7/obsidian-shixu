@@ -948,7 +948,15 @@ function showDropHints(ctx: ShixuViewContext, row: HTMLElement, line: HTMLElemen
   }
   const rowBox = row.getBoundingClientRect();
   const lineBox = line.getBoundingClientRect();
-  Object.assign(hints.el.style, { left: `${rowBox.left}px`, top: `${lineBox.top}px`, width: `${rowBox.width}px`, height: `${lineBox.height}px` });
+  const el = hints.el;
+  Object.assign(el.style, { left: `${rowBox.left}px`, top: `${lineBox.top}px`, width: `${rowBox.width}px`, height: `${lineBox.height}px` });
+  // An ancestor of the view can be the containing block of `position: fixed` (seen in Obsidian: the overlay landed a
+  // line too low and too far right), so correct by where the overlay actually is
+  const at = el.getBoundingClientRect();
+  if (at.left !== rowBox.left || at.top !== lineBox.top) {
+    el.style.left = `${2 * rowBox.left - at.left}px`;
+    el.style.top = `${2 * lineBox.top - at.top}px`;
+  }
   hints.el.children[0].classList.toggle("is-active", side === "top");
   hints.el.children[1].classList.toggle("is-active", side === "sub");
 }

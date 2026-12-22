@@ -258,3 +258,12 @@ Obsidian removes a plugin's folder when the plugin is uninstalled, and Obsidian 
 - constrains:: [[openspec:recently-deleted#Deleted tasks file]] {strength: must}
 - constrains:: [[openspec:settings#History settings]] {strength: must, note: "the path descriptions say so"}
 - constrains:: [[openspec:activity-log#Activity log file]] {strength: must}
+
+## Fixed overlays are not placed against the window
+
+In Obsidian an ancestor of the view can be the containing block of `position: fixed` elements, so such an element placed with window coordinates lands offset. Source: Obsidian workspace layout.
+
+The drop area hints are placed with the row's window coordinates and then shifted by the difference between where they should be and where they landed.
+
+- constrains:: [[openspec:task-rows#Drop area hints]] {strength: must, source: "Obsidian workspace"}
+- constrains:: [[src/view/task/dragDrop.ts#showDropHints]] {strength: must}
