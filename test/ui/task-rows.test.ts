@@ -139,6 +139,9 @@ describe("task rows", () => {
       expect(h.$(".sx-task-tag", h.row("a"))).toBeNull();
       await h.click(h.$(".sx-mobile-more-btn")!);
       expect(h.menu.titles()).toContain("Show tags");
+      // The icon of the header button
+      expect(listsBtn(h).getAttribute("data-icon")).toBe("folder");
+      expect(h.menuItem("Hide lists").icon).toBe("folder");
       await h.chooseMenu("Hide lists");
       expect(h.$(".sx-task-list", h.row("a"))).toBeNull();
     });

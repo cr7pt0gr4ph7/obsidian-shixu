@@ -59,8 +59,8 @@ active query as it was typed.
 ### Requirement: Hide completed tasks
 
 "Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
-groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring"; on
-by default) and planning boards ("My day", "My week"; on by default). While the search
+groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring",
+"Waiting for", which lists open tasks only; on by default) and planning boards ("My day", "My week"; on by default). While the search
 query looks for text or asks for closed tasks, the list boards, "Unscheduled" and "Matrix" SHALL show
 completed and failed tasks regardless. A query looks for text when it contains a word, a phrase or a
 regular expression other than as the value of `list:`, `file:`, `path:`, `context:` or `repeat:`; it asks for
@@ -186,8 +186,9 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 ### Requirement: Escape key
 
 Escape SHALL, in this order of precedence: close the operator list of the search box, leave a
-focused text field, leave the zoomed matrix quadrant, leave batch mode, close the detail drawer (saving pending
-edits), or clear the search and tag filter. While the view is the active tab, Escape SHALL NOT make
+focused text field, leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
+close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
+While the view is the active tab, Escape SHALL NOT make
 Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
@@ -210,10 +211,22 @@ Obsidian switch to another tab.
 - **WHEN** the user presses Escape
 - **THEN** batch mode ends, the selection is cleared and the search is unchanged
 
+#### Scenario: Escape closes the drawer before leaving batch mode
+- **GIVEN** batch mode is on with two tasks selected and "Edit details" opened one of them in the detail drawer
+- **WHEN** the user presses Escape
+- **THEN** the drawer closes and batch mode and the selection stay; a second Escape leaves batch mode
+
 #### Scenario: Escape clears the filters
 - **GIVEN** no field has focus, the drawer is closed, the search holds `invoice` and the tag `#billing` is active
 - **WHEN** the user presses Escape
 - **THEN** the search and the tag filter are cleared
+
+#### Scenario: Escape cancels a cut first
+- **GIVEN** no field has focus, the user cut the task a, and another task is open in the detail drawer
+- **WHEN** the user presses Escape
+- **THEN** the row of a is no longer dimmed, a stays in its list and the drawer stays open
+- **WHEN** the user presses Escape again
+- **THEN** the drawer closes
 
 #### Scenario: Escape closes the operator list first
 - **GIVEN** the search box is empty and focused, and its operator list is shown

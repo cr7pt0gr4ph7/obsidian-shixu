@@ -1487,6 +1487,13 @@ describe("deadline input", () => {
     expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11"]);
   });
 
+  // @tg: verifies:: [[openspec:task-detail#Deadline input#Labels in Chinese]]
+  it("labels the date and the deadline differently in Chinese", async () => {
+    const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, lang: "zh" });
+    await open(h, "a");
+    expect(h.$$(".sx-add-field-cap", h.$(".sx-prop-date", d(h))!).map(text).slice(1, 3)).toEqual(["日期", "截止日期"]);
+  });
+
   // @tg: verifies:: [[openspec:task-detail#Deadline input#Deadline on an undated task]]
   it("gives an undated task only a deadline", async () => {
     const h = await boot("- [ ] Tax return");

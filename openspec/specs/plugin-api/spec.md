@@ -332,7 +332,7 @@ unchanged without writing the file.
 
 `open(target)` SHALL make the Shixu view the active, focused tab, opening it if needed (see
 main-view "Opening the view"), and show: for `{ section }` that section, named `all`, `matrix`,
-`schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month` or `stats`; for `{ list }`
+`schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals` or `stats`; for `{ list }`
 the section of that list; for `{ task }` the section of the task's list with the task selected and
 shown in the detail drawer, its parent expanded if it is a subtask. Without an argument it SHALL
 only open the view. It SHALL return a promise that resolves once the view shows the target. An

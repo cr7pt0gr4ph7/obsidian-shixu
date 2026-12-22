@@ -119,7 +119,7 @@ The title is what remains of the line after the plugin has removed every attribu
 - defines:: [[openspec:task-file-format#Block ids at the end of task lines]]
 - defines:: [[openspec:task-file-format#Block ids written on request]]
 
-The plugin writes a block id only when a script asks for one ([[api#Task reference]]); see [[decisions#Block ids only on request]].
+The plugin writes a block id only when a script asks for one ([[api#Task reference]]) or the user picks a task without one as a blocker ([[data-model#Blocker]]); see [[decisions#Block ids only on request]] and [[decisions#Block ids only on blockers]].
 
 ### Top-level task
 
@@ -179,6 +179,8 @@ A task with a deadline but neither a date nor a start date is a deadline-only ta
 Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a deadline" days before it or when the date is after it, and reading "Overdue N days" once it has passed ([[decisions#Deadline shown as a row mark only]]). A repeating task's next occurrence keeps the distance between date and deadline ([[decisions#Repeats keep the distance to the deadline]]).
 
 With `⏳` selected, a `📅` next to the `⏳` date is read as the deadline, since the Tasks plugin writes the deadline that way ([[decisions#Due emoji beside the scheduled emoji is the deadline]]).
+
+The two are labelled apart in every interface language: "Due date" and "Deadline" in English, "日期" and "截止日期" in Chinese, where "截止日期" is only ever the deadline.
 
 - defines:: [[openspec:task-file-format#Deadline attribute]]
 - defines:: [[openspec:task-operations#Deadline-only tasks]]

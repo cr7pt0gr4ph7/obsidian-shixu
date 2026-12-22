@@ -316,7 +316,7 @@ describe("statistics and reports", () => {
         "Ⅰ Important & urgent: 1 (25%)",
         "Ⅱ Important, not urgent: 1 (25%)",
         "Ⅲ Urgent, not important: 0 (0%)",
-        "Ⅳ Neither: 2 (50%)",
+        "Ⅳ Neither important nor urgent: 2 (50%)",
       ]);
       expect(h.byText(".sx-stats-tabs .sx-seg-btn", "Lists").classList).toContain("is-on");
       expect(h.$$(".sx-completed-by .sx-list-stat-name").map(text)).toEqual(["Home", "Old"]);

@@ -482,6 +482,11 @@ describe("plugin API", () => {
       expect(h.app.workspace.activeLeaf).toBe(h.leaf);
       expect(h.ctx.section).toBe("matrix");
       expect(h.railItem("Matrix").classList).toContain("is-active");
+      for (const section of ["waiting", "goals"] as const) {
+        await api.open({ section });
+        await settle();
+        expect(h.ctx.section).toBe(section);
+      }
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Opening the view from a script#Open a list]]

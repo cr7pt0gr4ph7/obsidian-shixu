@@ -156,7 +156,7 @@ the tallest.
 
 ### Requirement: Quadrant distribution and list progress
 
-A card SHALL show the open tasks per quadrant as a stacked bar and as counts with percentages. The
+A card SHALL show the open tasks per quadrant, named as in "Matrix" (see matrix-board "Quadrants"), as a stacked bar and as counts with percentages. The
 tab "Lists" of the "Completed by" card SHALL list each list with its icon, a progress bar (tasks
 completed in the shown period / (those + open tasks), or 100% if the list has no open task and only
 completed tasks outside the period) and "open / done in the period / done in total" counts.

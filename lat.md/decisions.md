@@ -1934,7 +1934,7 @@ Patching the hotkey manager's save function to learn about changes: more private
 
 Command ids never change once released. New ids take a prefix: `open-*` opens a section or panel, `view-*` acts on the view, `task-*` on the selected task, `report-*` copies a report.
 
-The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) keep their names.
+The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) keep their names, and so do `update-list-figures` and `create-list-dashboard`, which were added without a prefix.
 
 Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-list` (`task-move-to-list`). Later features add their commands under the same prefixes. A test compares the registered ids with a fixture, so renaming one fails it.
 
@@ -2574,7 +2574,7 @@ Ids are assigned when the files are read and change after outside edits, so they
 
 ## Block ids only on request
 
-The plugin writes a block id (`^sx-` and six characters) into a task line only when a script calls `pin` for that task; it never adds one on its own.
+The plugin writes a block id (`^sx-` and six characters) into a task line only when a script calls `pin` for that task. The one other case is [[decisions#Block ids only on blockers]].
 
 The rejected option of [[decisions#Task identity from content]], an id in every task line, stays rejected: ids appear only on lines a script or the user asked for, short and last on the line. A pin is an undo step, because undo restores file snapshots and would otherwise drop it.
 
