@@ -84,6 +84,8 @@ The quick-add keywords are tables per parsing language; the date words among the
 
 Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
+Before any of this, [[src/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
+
 Code: [[src/parser/quickAdd.ts#parseSmartInput]], [[src/parser/dateWords.ts#resolveDayWord]], [[src/parser/dateWords.ts#resolveWeekday]], [[src/parser/dates.ts#nextOccurrence]], [[src/parser/dates.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].

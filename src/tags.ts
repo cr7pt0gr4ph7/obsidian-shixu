@@ -1,3 +1,5 @@
+import { maskLinks } from "./links";
+
 /**
  * #tag recognition rules, consistent with Obsidian itself.
  *
@@ -33,13 +35,17 @@ export function firstTagIndex(text: string): number {
 
 /**
  * Extract and remove #tags from the text, returning the remaining text (whitespace not collapsed).
- * Invalid ones (e.g. purely numeric `#123`) are left as is.
+ * Invalid ones (e.g. purely numeric `#123`) and links (e.g. `[[Note #Heading]]`) are left as is.
  */
 // @tg: implements:: [[openspec:task-file-format#Tag recognition]]
 export function extractTags(text: string, tags: string[]): string {
-  return text.replace(TAG_IN_TEXT_RE, (whole: string, lead: string, tag: string) => {
-    if (NUMERIC_RE.test(tag)) return whole;
-    if (!tags.includes(tag)) tags.push(tag);
-    return lead + " ";
-  });
+  if (!text.includes("#")) return text;
+  const { masked, unmask } = maskLinks(text);
+  return unmask(
+    masked.replace(TAG_IN_TEXT_RE, (whole: string, lead: string, tag: string) => {
+      if (NUMERIC_RE.test(tag)) return whole;
+      if (!tags.includes(tag)) tags.push(tag);
+      return lead + " ";
+    })
+  );
 }

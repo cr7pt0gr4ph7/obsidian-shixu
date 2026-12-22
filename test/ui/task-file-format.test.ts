@@ -380,6 +380,12 @@ describe("task file format", () => {
       const h = await boot("- [ ] #urgent call");
       expect(allTasks(h)[0].tags).toEqual(["urgent"]);
     });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#`#` inside a link]]
+    it("does not take tags out of links", async () => {
+      const h = await boot("- [ ] a [[Note #Heading]] [b #c](https://example.com) #tag");
+      expect(allTasks(h)[0]).toMatchObject({ title: "a [[Note #Heading]] [b #c](https://example.com)", tags: ["tag"] });
+    });
   });
 
   describe("subtasks and note lines", () => {
