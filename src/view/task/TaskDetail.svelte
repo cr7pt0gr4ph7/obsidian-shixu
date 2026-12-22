@@ -23,6 +23,7 @@
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
+  import CompleteNotePopover from "./CompleteNotePopover.svelte";
   import TaskDeps from "./TaskDeps.svelte";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { goalChips } from "../goalChips";
@@ -111,6 +112,11 @@
 
   /** Save and close: blur the current input first to trigger its change/blur save (markDone: also complete the task) */
   function saveAndClose(markDone: boolean) {
+    // Ctrl/Cmd+Enter in the "Complete with note" popover arrives here from the view's Scope: it completes with the note
+    if (notePopover) {
+      notePopover.commit();
+      return;
+    }
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.contains(active) && active.matches("input, textarea")) active.blur();
     void ctx.flushPendingEdits().then(async () => {
@@ -558,19 +564,27 @@
     new Notice(tr("common.deleted"));
   }
 
-  // ---------- Completing on another day ----------
+  // ---------- Completing with a note or on another day ----------
 
-  /** The "Complete" button, the anchor of the "Completed on..." popover; set while the popover is open */
-  let completedOnAnchor = $state<HTMLElement | null>(null);
+  /** The open popover of the "Complete" button's menu, with that button as its anchor */
+  let completePopover = $state<{ kind: "date" | "note"; anchor: HTMLElement } | null>(null);
+  let notePopover = $state<CompleteNotePopover>();
 
-  /** Right-click menu of "Complete" (open tasks only): complete yesterday, or on a date picked in a popover */
-  // @tg: implements:: [[openspec:task-detail#Completing on another day]] {reviewed: "fp:0fe0ff040c4d"}
+  /** Right-click menu of "Complete" (open tasks only): complete with a note, yesterday, or on a date picked in a popover */
+  // @tg: implements:: [[openspec:task-detail#Completing on another day]]
+  // @tg: implements:: [[openspec:task-detail#Completing with a note]]
   function openCompleteMenu(ev: MouseEvent) {
     if (task.status !== " ") return;
     ev.preventDefault();
     ev.stopPropagation();
     const button = ev.currentTarget as HTMLElement;
     const menu = new Menu();
+    menu.addItem((m) =>
+      m
+        .setTitle(tr("view.completeWithNote"))
+        .setIcon("message-square-text")
+        .onClick(() => (completePopover = { kind: "note", anchor: button }))
+    );
     menu.addItem((m) =>
       m
         .setTitle(tr("view.completedYesterday"))
@@ -581,22 +595,31 @@
       m
         .setTitle(tr("view.completedOnMenu"))
         .setIcon("calendar-check")
-        .onClick(() => (completedOnAnchor = button))
+        .onClick(() => (completePopover = { kind: "date", anchor: button }))
     );
     menu.showAtMouseEvent(ev);
   }
 
   function completeOn(date: string) {
-    completedOnAnchor = null;
+    completePopover = null;
     if (task.status === " ") {
       reportToggle(ctx.store, task.id, "drawer");
       void ctx.store.toggle(task.id, false, date);
     }
   }
 
-  function cancelCompletedOn() {
-    const anchor = completedOnAnchor;
-    completedOnAnchor = null;
+  /** Complete with the note of the popover; a title or note still being edited is saved first, since the note is added to it */
+  async function completeWithNote(note: string, date: string) {
+    completePopover = null;
+    await flushAll();
+    if (task.status !== " ") return;
+    reportToggle(ctx.store, task.id, "drawer");
+    await ctx.store.completeWithNote(task.id, note, date);
+  }
+
+  function cancelCompletePopover() {
+    const anchor = completePopover?.anchor;
+    completePopover = null;
     if (anchor?.isConnected && document.activeElement?.closest(".sx-completed-on")) anchor.focus();
   }
 
@@ -921,12 +944,14 @@
   </div>
 </div>
 
-{#if completedOnAnchor && t.status === " "}
+{#if completePopover?.kind === "note" && t.status === " "}
+  <CompleteNotePopover bind:this={notePopover} anchor={completePopover.anchor} onCommit={completeWithNote} onCancel={cancelCompletePopover} />
+{:else if completePopover && t.status === " "}
   <CompletedOnPopover
-    anchor={completedOnAnchor}
+    anchor={completePopover.anchor}
     initial={fmtDate(addDays(new Date(), -1))}
     max={today()}
     onCommit={completeOn}
-    onCancel={cancelCompletedOn}
+    onCancel={cancelCompletePopover}
   />
 {/if}

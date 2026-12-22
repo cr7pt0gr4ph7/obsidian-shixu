@@ -1,0 +1,105 @@
+<script lang="ts">
+  /**
+   * Floating popover of the detail drawer's "Complete with note" menu entry: a text field for the completion note, pills
+   * for the completion date and "Complete" and "Cancel". It is placed above the anchor (the footer's "Complete" button).
+   * Enter completes the task and Shift+Enter starts a new line; on mobile, whose keyboards have no Shift+Enter, Enter
+   * starts a new line. Ctrl/Cmd+Enter always completes. Escape, "Cancel" or a click outside closes the popover.
+   */
+  import { Platform } from "obsidian";
+  import { tr } from "../../i18n";
+  import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "../../parser/dates";
+  import { autoSize } from "../controls/autoSize";
+  import PillGroup from "../controls/PillGroup.svelte";
+  import { isImeEvent } from "../ime";
+  import { placeAbove } from "./completePopover";
+
+  // @tg: implements:: [[openspec:task-detail#Completing with a note]]
+  let {
+    anchor,
+    onCommit,
+    onCancel,
+  }: { anchor: HTMLElement; onCommit: (note: string, date: string) => void; onCancel: () => void } = $props();
+
+  // Names the dialog by its visible label: Obsidian would show an aria-label as a tooltip over the whole popover
+  const uid = $props.id();
+  const now = today();
+  const yesterday = fmtDate(addDays(parseDateOrToday(now), -1));
+  let note = $state("");
+  let date = $state(now);
+  const selected = $derived(date === now ? 0 : date === yesterday ? 1 : 2);
+  // The last pill names the date picked with it
+  const pills = $derived([
+    { label: tr("common.today") },
+    { label: tr("date.yesterday") },
+    { key: "date", label: selected === 2 ? humanDate(date, now) : tr("view.pickDate") },
+  ]);
+  let picker: HTMLInputElement;
+
+  function onPill(i: number) {
+    if (i === 0) date = now;
+    else if (i === 1) date = yesterday;
+    else openPicker();
+  }
+
+  /** Open the system date picker; the date changes only once one is picked */
+  function openPicker() {
+    picker.value = date;
+    try {
+      if (typeof picker.showPicker === "function") {
+        picker.showPicker();
+        return;
+      }
+    } catch {
+      // showPicker can refuse (e.g. outside a user gesture); fall back to a click
+    }
+    picker.focus();
+    picker.click();
+  }
+
+  function onPicked() {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(picker.value) && picker.value <= now) date = picker.value;
+  }
+
+  export function commit() {
+    onCommit(note, date);
+  }
+
+  function onkeydown(ev: KeyboardEvent) {
+    if (isImeEvent(ev)) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onCancel();
+    } else if (ev.key === "Enter") {
+      // The view must not act on Enter; on a button it presses the button
+      ev.stopPropagation();
+      const mod = ev.ctrlKey || ev.metaKey;
+      const plain = ev.target instanceof HTMLTextAreaElement && !ev.shiftKey && !ev.altKey && !Platform.isMobile;
+      if (!mod && !plain) return;
+      ev.preventDefault();
+      commit();
+    }
+  }
+</script>
+
+<div
+  class="sx-popover sx-completed-on sx-complete-note"
+  role="dialog"
+  tabindex="-1"
+  aria-labelledby="{uid}-label"
+  {onkeydown}
+  {@attach placeAbove(anchor, () => onCancel())}
+>
+  <label class="sx-popover-label">
+    <span id="{uid}-label">{tr("view.completionNote")}</span>
+    <textarea rows="1" placeholder={Platform.isMobile ? "" : tr("view.completionNoteHint")} bind:value={note} {@attach autoSize(34, 160, note)}></textarea>
+  </label>
+  <div class="sx-complete-note-dates">
+    <PillGroup {pills} {selected} onSelect={onPill} />
+    <input class="sx-complete-note-picker" type="date" tabindex="-1" aria-hidden="true" max={now} bind:this={picker} onchange={onPicked} />
+  </div>
+  <div class="sx-popover-btns">
+    <button class="sx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
+    <button class="sx-btn-primary" onclick={commit}>{tr("common.complete")}</button>
+  </div>
+</div>

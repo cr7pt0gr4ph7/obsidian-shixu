@@ -551,8 +551,8 @@ without confirmation and closes the drawer).
 
 ### Requirement: Completing on another day
 
-Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Completed
-yesterday" and "Completed on…". "Completed yesterday" SHALL complete the task with yesterday's
+Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Complete with
+note" (see "Completing with a note"), "Completed yesterday" and "Completed on…". "Completed yesterday" SHALL complete the task with yesterday's
 date as its completion date. "Completed on…" SHALL open a popover above the button with a date
 field (yesterday by default, no later than today), "Complete" and "Cancel". Committing the popover
 with "Complete" or Enter SHALL complete the task with the entered date; Escape, "Cancel" or a click
@@ -578,12 +578,48 @@ when it is completed today. "Reopen" SHALL have no such menu.
 - **WHEN** the user enters 2026-12-06 in the "Completed on…" popover
 - **THEN** its "Complete" button is disabled
 
+### Requirement: Completing with a note
+
+"Complete with note" in the menu of the footer's "Complete" button SHALL open a popover above the
+button with a focused text field, the pills "Today" (selected at first), "Yesterday" and "Date…", and
+"Complete" and "Cancel". "Date…" SHALL open the system's date picker at once, with no date after
+today; picking a date SHALL select the pill, which then shows that date, and closing the picker
+without a choice SHALL keep the selected date. "Complete" SHALL save pending edits and complete the
+task on the selected date with the entered note (see task-operations "Completing with a note");
+without a note it SHALL just complete the task. Ctrl/Cmd+Enter SHALL do the same, and so SHALL Enter
+in the text field, where Shift+Enter starts a new line; on mobile Enter SHALL start a new line.
+Escape, "Cancel" or a click outside SHALL close the popover without changing the task.
+
+#### Scenario: Complete with a one-line note
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Complete" on `- [ ] Call Anna`, chooses "Complete with note", types `no answer` and presses Enter
+- **THEN** the line becomes `- [x] Call Anna -> no answer ✅ 2026-12-05` and the drawer stays open
+
+#### Scenario: Completed yesterday with a note
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user types `no answer` in the popover of `- [ ] Call Anna`, clicks "Yesterday" and then "Complete"
+- **THEN** the line becomes `- [x] Call Anna -> no answer ✅ 2026-12-04`
+
+#### Scenario: Picked date with a note
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user clicks "Date…" in the popover, picks 2026-11-28 and clicks "Complete"
+- **THEN** the date picker opened with the click, and the task is completed on 2026-11-28
+
+#### Scenario: Pending edits are kept
+- **GIVEN** the user has just typed `agenda` in the task's note
+- **WHEN** they complete the task with a completion note of several lines
+- **THEN** the task's note has `agenda` followed by the completion note
+
+#### Scenario: Cancel the note popover
+- **WHEN** the user types a note in the popover and presses Escape
+- **THEN** the popover closes, the task stays open and unchanged, and the drawer stays open
+
 ### Requirement: Details dialog
 
 Outside the Shixu view (from the Today panel) the plugin SHALL show a task's details in an Obsidian
 dialog with the content of the detail drawer: the same fields, sections, footer
-buttons, keys and saving rules as the detail drawer ("List selector" to "Completing on another
-day"). The dialog SHALL close with its close button, a click outside it and Escape (when no field of
+buttons, keys and saving rules as the detail drawer ("List selector" to "Completing with a
+note"). The dialog SHALL close with its close button, a click outside it and Escape (when no field of
 it handles Escape first), saving pending edits first; Ctrl/Cmd+Enter SHALL save and close it and
 Ctrl/Cmd+Shift+Enter SHALL save, complete and close it, as in the drawer; the footer's "Complete" button
 completes the task and leaves the dialog open, as in the drawer. "Delete" and a task that

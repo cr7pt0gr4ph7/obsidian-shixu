@@ -1340,6 +1340,33 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 - motivated_by:: [[data-model#Task dates]] {weight: primary, note: "the completion date is one of the task's dates"}
 - -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the footer has no room for a menu button; the menu only offers shortcuts for what editing the file can do"}
 
+## Completion note in the title or the note
+
+"Complete with note" keeps what came of a task with the task: a single line goes to the end of its title (`Call Anna -> no answer`), several lines go to its note as a paragraph starting with `✅`.
+
+Both are plain Markdown that other editors show as they are, so no new field is needed. A short outcome is visible in every row and report from the title; a longer one would make the title unreadable. The store adds the note after it made a repeating task's next occurrence, so that one starts without it, and its duplicate check ignores a completion note in the title.
+
+<option outcome="chosen">
+
+Title for one line, note for several.
+
+</option>
+
+<option outcome="rejected">
+
+An inline field such as `[outcome::...]`: hidden in the plugin's rows until something shows it, and it cannot hold several lines.
+
+</option>
+
+<consequence kind="bad">
+
+The title changes with a one-line note, so what finds a task by its title (the plugin API, a revert in Activity) no longer finds it by the former one, and reopening the task keeps the note in the title.
+
+</consequence>
+
+- motivated_by:: [[data-model#Task#Note]] {weight: primary, note: "a note is the place for text of several lines"}
+- motivated_by:: [[decisions#Next occurrence as a new copy]] {weight: secondary, note: "the completed task stays as history, so its text can record the outcome"}
+
 ## Subtask chevron next to the title
 
 A task row's subtask count and chevron are one button right after the title (`0/2 ›`), highlighted as a whole on hover.

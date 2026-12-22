@@ -792,6 +792,72 @@
   }
 }
 
+// "Complete with note" popover: like the one above, with a growing text field and date pills
+.sx-complete-note {
+  width: 300px;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    height: var(--sx-ta-h, 34px);
+    min-height: 34px;
+    overflow-y: hidden;
+    &.is-overflow {
+      overflow-y: auto;
+    }
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.45;
+    resize: none;
+    color: var(--text-normal);
+  }
+  .sx-complete-note-dates {
+    position: relative;
+  }
+  .sx-add-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+  button.sx-add-pill {
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    box-shadow: none;
+    background-color: #f4f5f7;
+    color: #4b5563;
+    .theme-dark & {
+      background-color: #2f333d;
+      color: #cbd5e1;
+    }
+    &.is-on,
+    .theme-dark &.is-on {
+      background-color: rgba(0, 113, 227, 0.14);
+      color: #0071e3;
+    }
+    .theme-dark &.is-on {
+      color: #60a5fa;
+    }
+    &:focus-visible {
+      @include focus-glow;
+    }
+  }
+  // Only the anchor of the system date picker, below the "Date..." pill
+  input.sx-complete-note-picker {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 // "Blocked by", "Blocks" and "Waiting for" in the drawer: chips that open what they name, with a remove button
 .sx-detail .sx-detail-deps {
   display: flex;

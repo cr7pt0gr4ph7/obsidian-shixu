@@ -1,6 +1,8 @@
 <script lang="ts" module>
   export interface Pill {
     label: string;
+    /** Identifies the pill while its label changes; the label by default */
+    key?: string;
     /** Extra classes of the pill button, e.g. "sx-pri-pill is-q1" */
     cls?: string;
     /** Show a colored dot before the label (priority pills) */
@@ -78,7 +80,7 @@
 <!-- The key presses come from the pills inside -->
 <!-- svelte-ignore a11y_interactive_supports_focus -->
 <div class={cls} role="radiogroup" {onkeydown}>
-  {#each pills as p, i (p.label)}
+  {#each pills as p, i (p.key ?? p.label)}
     <button
       bind:this={buttons[i]}
       class="sx-add-pill {p.cls ?? ''}"
