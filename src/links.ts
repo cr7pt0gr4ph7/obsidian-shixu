@@ -38,6 +38,38 @@ export const TASK_LINK_SRC = `(?:\\[\\[[^\\[\\]\\n]+\\]\\]|\\[[^\\[\\]\\n]*\\]\\
 const WHOLE_LINK_RE = new RegExp(`^${TASK_LINK_SRC}$`, "iu");
 const MD_LINK_RE = /^\[([^[\]\n]*)\]\((.+)\)$/;
 
+/** Stands for one link in masked text: an invisible character that is no whitespace and ends a #tag, as `[` does */
+const LINK_MASK = "\u2063";
+/** The text of a Markdown link (may hold one more pair of brackets) and its target (`url`, `<url with spaces>`, with an optional title) */
+const MD_LABEL_SRC = "\\[(?:\\\\.|[^\\[\\]\\\\\\n]|\\[[^\\[\\]\\n]*\\])*\\]";
+const MD_TARGET_SRC = "\\([ \\t]*(?:<[^<>\\n]*>|(?:[^\\s()<>]|\\([^\\s()]*\\))*)(?:[ \\t]+(?:\"[^\"\\n]*\"|'[^'\\n]*'))?[ \\t]*\\)";
+/** Any link in running text: a wikilink, a Markdown link to anything, or an address with any scheme (also `obsidian://`) */
+const LINK_IN_TEXT_RE = new RegExp(
+  `\\[\\[[^\\[\\]\\n]+\\]\\]|${MD_LABEL_SRC}${MD_TARGET_SRC}|\\b[a-z][a-z0-9+.-]*:\\/\\/[^\\s\\[\\]<>]+|${LINK_MASK}`,
+  "gi"
+);
+
+/**
+ * `text` with every link replaced by one character, so that what reads words from it cannot see into a link, and a
+ * function that puts the links back. The masked text may lose words, but its links must keep their order.
+ */
+// @tg: implements:: [[openspec:quick-add-parsing#Links in the text]]
+export function maskLinks(text: string): { masked: string; unmask: (s: string) => string } {
+  const links: string[] = [];
+  // The mask character itself is masked too, so one that was typed does not shift the links
+  const masked = text.replace(LINK_IN_TEXT_RE, (link) => {
+    links.push(link);
+    return LINK_MASK;
+  });
+  return {
+    masked,
+    unmask: (s) => {
+      let i = 0;
+      return s.replaceAll(LINK_MASK, () => links[i++] ?? "");
+    },
+  };
+}
+
 /** The links in a field's value, in their order */
 export function linksIn(value: string): string[] {
   return value.match(new RegExp(TASK_LINK_SRC, "giu")) ?? [];

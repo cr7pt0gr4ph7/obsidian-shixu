@@ -34,12 +34,15 @@ Weekday names take a prefix: `this friday` / `本周五` / `diesen Freitag` is t
 
 `每周一` or `every monday` makes a weekly task on that weekday: it sets the rule `every week` and the date to the next such weekday, today included.
 
+Links stay in the title untouched, and only the text around them is parsed: `Call [[Plan 12/9 review|plan]] tomorrow` is dated tomorrow, not December 9. See [[decisions#Links are opaque to quick add and tags]].
+
 - defines:: [[openspec:quick-add-parsing#Recognized languages]]
 - defines:: [[openspec:quick-add-parsing#Whole-word keywords]]
 - defines:: [[openspec:quick-add-parsing#Title fallback]]
 - defines:: [[openspec:quick-add-parsing#Live preview]]
 - defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
 - defines:: [[openspec:quick-add-parsing#German keywords and formats]]
+- defines:: [[openspec:quick-add-parsing#Links in the text]]
 
 ### Context defaults
 
