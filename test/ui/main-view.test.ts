@@ -1520,6 +1520,46 @@ describe("main view", () => {
     });
   });
 
+  describe("keyboard shortcuts on shared boards", () => {
+    const opened = (h: Harness) => (h.$(".sx-detail .sx-detail-title") as HTMLTextAreaElement | null)?.value;
+
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Task shown on several days]]
+    it("walks once through a task shown on several day cards", async () => {
+      const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-05 📅 2026-12-06\n- [ ] last 📅 2026-12-06" } });
+      expect(h.$$(".sx-day-card .sx-task").length).toBe(3);
+      h.root.focus();
+      const seen = [];
+      for (let i = 0; i < 3; i++) {
+        await h.press("ArrowDown", {}, h.root);
+        seen.push(opened(h));
+      }
+      expect(seen).toEqual(["trip", "last", "trip"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Space on the day progress bar]]
+    it("leaves Space to a focused progress bar", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] b 📅 2026-12-05 ✅ 2026-12-05" } });
+      h.root.focus();
+      await h.press("ArrowDown", {}, h.root);
+      expect(opened(h)).toBe("a");
+      const bar = h.$(".sx-day-progress")!;
+      await h.press(" ", {}, bar);
+      expect(bar.getAttribute("aria-expanded")).toBe("true");
+      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-05");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Search#Focus with slash]]
+    it("shows and focuses the search box of the phone header on /", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, coarse: true, width: 400 });
+      const wrap = () => h.$(".sx-header .sx-search-wrap")!;
+      expect(css(wrap()).display).toBe("none");
+      h.root.focus();
+      await h.press("/", {}, h.root);
+      expect(css(wrap()).display).not.toBe("none");
+      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+    });
+  });
+
   describe("keyboard shortcuts with Alt", () => {
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#Alt with an arrow key does not select]]
     it("moves the selected task with Alt+Down instead of selecting the next one", async () => {
@@ -1569,6 +1609,36 @@ describe("main view", () => {
       await h.press("Escape");
       await h.advance(0);
       expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape closes a menu only]]
+    it("ends nothing when it closes an open menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      const menu = document.body.appendChild(document.createElement("div"));
+      menu.className = "menu";
+      await settle();
+      // As Obsidian's menus do: gone on Escape before the view sees the key, and the key goes on
+      window.addEventListener("keydown", () => menu.remove(), { capture: true, once: true });
+      await h.press("Escape", {}, h.root);
+      expect(menu.isConnected).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      await h.press("Escape", {}, h.root);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape clears the search of a section]]
+    it("clears the search of Memos, Recently deleted and Activity", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", "Shixu/Memos/One.md": "1" } });
+      for (const label of ["Memos", "Recently deleted", "Activity"]) {
+        await h.click(h.railItem(label));
+        const box = () => h.$(".sx-header .sx-search") as HTMLInputElement;
+        await h.type(box(), "one");
+        await h.blur(box());
+        h.root.focus();
+        await h.press("Escape", {}, h.root);
+        expect([label, box().value]).toEqual([label, ""]);
+      }
     });
 
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape in a field]]
@@ -1877,6 +1947,14 @@ describe("main view", () => {
       expect(h.board.scrollLeft).toBe(120);
       expect(h.board.scrollTop).toBe(30);
       expect(h.$("[data-scroll-key='col:Work']")!.scrollTop).toBe(80);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Stable scroll and focus#Another section starts at the top]]
+    it("shows another section from its top", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
+      h.board.scrollTop = 900;
+      await h.click(h.railItem("Unscheduled"));
+      expect(h.board.scrollTop).toBe(0);
     });
 
     // @tg: verifies:: [[openspec:main-view#Stable scroll and focus#Memo list and sidebar keep their scroll]]

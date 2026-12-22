@@ -126,6 +126,15 @@
     target?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
   }
 
+  // Another section or list starts at its top: every board is shown in the same scrolling element
+  // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {confidence: partial}
+  $effect(() => {
+    void ctx.section;
+    void ctx.activeListName;
+    board.scrollTop = 0;
+    board.scrollLeft = 0;
+  });
+
   /** Scroll requested by date navigation: the month's selected day, today's day card or the current hour */
   $effect(() => {
     void ctx.rev;

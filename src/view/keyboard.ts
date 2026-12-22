@@ -3,6 +3,8 @@ import { reportToggle } from "./hints/report";
 import type { ShixuViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
+import { focusSearch } from "./header/actions";
+import { isHistorySection } from "./sections";
 import { endCut } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
 
@@ -29,6 +31,8 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   }
 
   if (ev.key === "Escape") {
+    // The Escape that closes a menu does nothing else
+    if (ctx.menuWatch?.closing()) return;
     // While the tag suggestion list is open, Escape only closes the list
     if (ev.defaultPrevented || target?.classList.contains("is-suggesting")) return;
     if (inInput) {
@@ -47,6 +51,12 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     } else if (ctx.batchMode) {
       setBatchMode(ctx, false);
       ctx.render();
+    } else if (ctx.section === "memos" && ctx.memoQuery) {
+      ctx.memoQuery = "";
+      ctx.render();
+    } else if (isHistorySection(ctx.section) && ctx.historyQuery) {
+      ctx.historyQuery = "";
+      ctx.render();
     } else if (ctx.query || ctx.filters.length) {
       ctx.query = "";
       ctx.filters = [];
@@ -58,11 +68,9 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   if (inInput) return;
 
   if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
-    const search = ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search");
-    if (search) {
+    if (ctx.contentEl.querySelector(".sx-header .sx-search")) {
       ev.preventDefault();
-      search.focus();
-      search.select();
+      focusSearch(ctx);
     }
     return;
   }
@@ -119,7 +127,8 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
     return;
   }
 
-  if (ev.key === " " && ctx.selectedId && target?.tagName !== "BUTTON") {
+  // Space on a focused control (a button, or an element with a button's role such as the day's progress bar) is its own
+  if (ev.key === " " && ctx.selectedId && !ev.defaultPrevented && !target?.closest('button, [role="button"]')) {
     ev.preventDefault();
     reportToggle(ctx.store, ctx.selectedId, "key");
     void ctx.store.toggle(ctx.selectedId);
@@ -143,13 +152,16 @@ export function openAddRowForSelection(ctx: ShixuViewContext): boolean {
 
 /**
  * The tasks ↑ and ↓ step through, in order: the task rows of the board, or in the timeline its chips, bars and events
- * day by day (each day's "All day" strip first, then its hours), each task once
+ * day by day (each day's "All day" strip first, then its hours). Each task once, at its first place: a task shown
+ * several times (a multi-day task, one waiting for two people) has one selection, so later copies would lead back
  */
 // @tg: implements:: [[openspec:planning-boards#Timeline clicks]]
+// @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {confidence: partial}
 function navigableTasks(root: HTMLElement): HTMLElement[] {
   const timeline = root.querySelector(".sx-tlb");
-  if (!timeline) return [...root.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
-  const items = [...timeline.querySelectorAll<HTMLElement>(".sx-tlb-item[data-id]")].sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder));
+  const items = timeline
+    ? [...timeline.querySelectorAll<HTMLElement>(".sx-tlb-item[data-id]")].sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder))
+    : [...root.querySelectorAll<HTMLElement>(".sx-task[data-id]")];
   const seen = new Set<string>();
   return items.filter((el) => {
     const id = el.dataset.id!;

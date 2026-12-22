@@ -494,6 +494,10 @@ The view handles its own keys while it has focus: `N` new task, Shift+`N` the "A
 
 Escape cancels a pending cut before it leaves batch mode. Cut, copy and paste come as clipboard events, not keys ([[decisions#Clipboard events instead of key handlers]]).
 
+An Escape that closes a menu does nothing else: Obsidian's menus are gone before the view sees the key, so [[src/view/menuWatch.ts#watchMenus]] notes menus leaving the document. In "Memos", "Recently deleted" and "Activity" Escape clears the section's own search.
+
+A task shown on several cards is one step for `↑`/`↓`, and Space is left to a focused button or progress bar.
+
 When no element has the focus (after opening the view by a command, or when the focused checkbox of a task that completing it hid goes away), keys reach only the document; while the view is the active tab, a document listener hands them to the same shortcuts.
 
 Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
