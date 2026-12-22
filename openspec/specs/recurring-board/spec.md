@@ -11,8 +11,10 @@ Defines the "Recurring" section: repeating tasks in columns by their rule.
 "Recurring" SHALL show the top-level repeating tasks in columns "Daily", "Every weekday", "Weekly",
 "Monthly", "Yearly" (only when it has tasks) and "Custom" (every other rule, including
 intervals such as `every 2 weeks`). Each column SHALL show its number of open tasks; all but "Custom"
-SHALL have a `+` button that opens "New task" with today's date and that rule. The search and "Hide
-completed" apply; a search does not show tasks that "Hide completed" hides.
+SHALL have a `+` button that opens "New task" with today's date and that rule. The search, the tag,
+list and goal filters and the chosen context apply as on every task board (see main-view "Search",
+"Tag filter", "List filter" and "Goal filter", and contexts "Chosen context narrows every board"), and
+so does "Hide completed"; a search does not show tasks that "Hide completed" hides.
 
 #### Scenario: Interval rule
 - **WHEN** a task repeats `every 2 weeks`
@@ -61,3 +63,20 @@ completed" apply; a search does not show tasks that "Hide completed" hides.
 #### Scenario: Subtasks with repeat rules
 - **GIVEN** a task without a repeat rule with the subtask `- [ ] b 🔁 every day`
 - **THEN** `b` is not shown in "Recurring"
+
+### Requirement: Dragging in Recurring
+
+The rows of "Recurring" SHALL be draggable to the lists in the sidebar and onto other rows, which take them as
+subtasks (see task-operations "Manual order of subtasks" and "Making a task a subtask by drag and drop"). The
+columns group tasks by their rule and have no order of their own, so their headings, their bodies and the gaps
+between rows SHALL refuse a dragged task, without a mark; the rule is changed in the detail drawer.
+
+#### Scenario: Drop on another column
+- **GIVEN** the daily task `a` and the weekly task `b`
+- **WHEN** the user drags `a` over the heading and the body of the column "Weekly"
+- **THEN** nothing is marked, and dropping it there changes nothing
+
+#### Scenario: Drop on a sidebar list
+- **GIVEN** the daily task `a` in `Home`
+- **WHEN** the user drags it onto the list `Work` in the sidebar
+- **THEN** it is moved to `Work` and stays in the column "Daily"

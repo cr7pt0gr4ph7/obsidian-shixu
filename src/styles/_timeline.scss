@@ -86,8 +86,11 @@
 
 .sx-tlb-head {
   display: flex;
+  // Where a part of the title doesn't fit beside the count and `+`, they go below it
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  align-content: center;
+  gap: 2px 6px;
   min-width: 0;
   padding: 8px 8px 8px 10px;
   border-left: 1px solid var(--sx-tlb-line);
@@ -99,16 +102,11 @@
   }
 }
 
-// Up to two lines, so that weekday and date fit a narrow column next to the count and `+`
+// In a narrow column it breaks, but only between its parts (TimelineBoard.svelte): "In 2 days ·" and "Dec 24 Thu"
 .sx-tlb-head-title {
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  min-width: min-content;
   line-height: 1.25;
-  overflow-wrap: anywhere;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--sx-title-ink);
@@ -271,9 +269,6 @@
   &.is-dragging {
     opacity: 0.4;
   }
-  &:focus-visible {
-    @include focus-glow;
-  }
 }
 
 .sx-root .sx-tlb-item > button.sx-circle {
@@ -371,6 +366,10 @@
     border-bottom-right-radius: 0;
   }
   > .sx-tlb-title {
+    pointer-events: none;
+  }
+  // The strip's days below a bar take a dragged task
+  .is-task-dragged & {
     pointer-events: none;
   }
 }

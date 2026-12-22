@@ -157,6 +157,14 @@ describe("localization", () => {
       expect(h.vault.text(`${TASKS}/Home.md`)).toMatch(/^- \[ \] b/m);
     });
 
+    // @tg: verifies:: [[openspec:localization#Language setting#Pane titles]]
+    it("changes the title in the pane's header with the language", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = languageSetting(h);
+      await h.change(t.select(), "zh");
+      expect((h.view as unknown as { titleEl: HTMLElement }).titleEl.textContent).toBe("时序");
+    });
+
     // @tg: verifies:: [[openspec:localization#Language setting#Chosen language after a restart]]
     it("starts in the chosen language", async () => {
       const h = await setup({ files: { Home: "" }, settings: { language: "zh" } });

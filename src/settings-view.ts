@@ -470,6 +470,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       name: tr("settings.listFiguresActions"),
       desc: tr("settings.listFiguresActionsDesc"),
       render: (setting) => {
+        setting.setClass("sx-list-figures-actions");
         const on = this.plugin.settings.listFiguresInFrontmatter === true;
         setting.addButton((b) =>
           b
@@ -495,9 +496,6 @@ export class ShixuSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Markdown field settings]]
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
-    const defaultList = [defaults.important, defaults.urgent, defaults.shelved, defaults.proposed, defaults.postponed, defaults.blockedBy, defaults.waiting, defaults.since, defaults.estimate, defaults.spent, defaults.link, defaults.yes, ...LIST_PROPERTY_KEYS.map((k) => DEFAULT_SETTINGS[k])].join(
-      tr("common.listSeparator")
-    );
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
       { key: "important", name: tr("settings.fieldImportant"), desc: trHtml("settings.fieldImportantDesc") },
       { key: "urgent", name: tr("settings.fieldUrgent"), desc: trHtml("settings.fieldUrgentDesc") },
@@ -532,6 +530,9 @@ export class ShixuSettingTab extends PluginSettingTab {
       { key: "target", name: tr("settings.goalTarget"), desc: trHtml("settings.goalTargetDesc") },
       { key: "unit", name: tr("settings.goalUnit"), desc: trHtml("settings.goalUnitDesc") },
     ];
+    // Every name the reset restores ("goal" is both a task field and a list property)
+    const defaultNames = [...rows.map((r) => defaults[r.key]), defaults.goal, ...goalRows.map((r) => DEFAULT_SETTINGS.goalNames[r.key]), ...props.map((p) => DEFAULT_SETTINGS[p.key])];
+    const defaultList = [...new Set(defaultNames)].join(tr("common.listSeparator"));
     const defaultsDesc = (desc: DocumentFragment, en: string, zh: string) => html`${html.fragment(desc)} ${html.fragment(trHtml("settings.fieldDefaults", { en, zh }))}`;
     return {
       type: "page",
@@ -1063,12 +1064,15 @@ export class ShixuSettingTab extends PluginSettingTab {
             setting.setClass("sx-rest-days");
             weekdays.forEach((name, i) => {
               const day = (i + 1) % 7;
-              setting.controlEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
+              // One element per day, so that a line never ends between a name and its toggle
+              const dayEl = setting.controlEl.createSpan({ cls: "sx-rest-day" });
+              dayEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
               setting.addToggle((toggle) => {
                 toggle
                   .setValue((this.plugin.settings.restDays || []).includes(day))
                   .setTooltip(name)
                   .onChange((on) => void this.setRestDay(day, on));
+                dayEl.appendChild(toggle.toggleEl);
               });
             });
           },

@@ -652,9 +652,11 @@ Drag and drop listeners are added and removed directly instead of through an `Ab
 
 ## Two-row task rows by row width
 
-A task row moves its meta information below the title when the row itself is at most 480 pixels wide, not only when the window is phone sized.
+A task row moves its meta information below the title when the row itself is at most 480 pixels wide, or when both don't fit beside each other, not only when the window is phone sized.
 
 On a wide window a Kanban column or a narrow board still holds rows of about 300 pixels. With the tags and date kept on the title's line and never shrunk, the title was squeezed to a few characters per line. Each `.sx-task` is a CSS size container, and a container query applies the same two-row grid the phone layout uses, so it also follows subtask indentation. Rows are always block children of their board, so the containment never changes their width.
+
+In a wider row many tags, a long list name and a date could still squeeze the title to one letter per line. The line is therefore a wrapping flex box in which the title asks for its own width, up to 40% of the row (`40cqw` of the same container): if the meta information doesn't fit beside that, it wraps below the title. A row with a short title, or with little meta information, stays on one line.
 
 <option outcome="rejected">
 
@@ -664,7 +666,7 @@ A container on each board body (column, card, quadrant): fewer containers, but e
 
 <option outcome="rejected">
 
-Let the meta information shrink and wrap on the title's line: rows get uneven heights and the meta still takes width from the title.
+Let the meta information shrink and wrap on the title's line: the meta still takes width from the title. It moves below the title as a whole instead.
 
 </option>
 
@@ -1934,7 +1936,7 @@ Patching the hotkey manager's save function to learn about changes: more private
 
 Command ids never change once released. New ids take a prefix: `open-*` opens a section or panel, `view-*` acts on the view, `task-*` on the selected task, `report-*` copies a report.
 
-The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) keep their names.
+The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) keep their names, and so do `update-list-figures` and `create-list-dashboard`, which were added without a prefix.
 
 Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-list` (`task-move-to-list`). Later features add their commands under the same prefixes. A test compares the registered ids with a fixture, so renaming one fails it.
 
@@ -2574,7 +2576,7 @@ Ids are assigned when the files are read and change after outside edits, so they
 
 ## Block ids only on request
 
-The plugin writes a block id (`^sx-` and six characters) into a task line only when a script calls `pin` for that task; it never adds one on its own.
+The plugin writes a block id (`^sx-` and six characters) into a task line only when a script calls `pin` for that task. The one other case is [[decisions#Block ids only on blockers]].
 
 The rejected option of [[decisions#Task identity from content]], an id in every task line, stays rejected: ids appear only on lines a script or the user asked for, short and last on the line. A pin is an undo step, because undo restores file snapshots and would otherwise drop it.
 
@@ -3536,7 +3538,9 @@ Days are level-2 headings, oldest first, and entries follow in the order of the 
 
 Every store operation that pushes an undo step also logs its change after making it: the kind, the tasks and the values before and after.
 
-The undo step keeps that description, so that undoing it can be logged as "Undone: …". Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
+An operation names the kind and the tasks in its call of [[src/store.ts#TaskStore#pushUndo]], which compares the tasks before and after the change and logs it. Operations that record more (a completion's next occurrence) log by hand. A test reads the store's source and fails when an operation does neither.
+
+The undo step keeps that description, so that undoing it can be logged as "Undone: …". A run of keyboard moves shares one step: a change equal to the last one logged for it is not logged again, and the step keeps the first, which its label names. Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
 
 The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[src/history/describe.ts#phraseOf]]).
 

@@ -365,6 +365,26 @@ describe("commands", () => {
       expect(h.railLabels().filter((l) => l !== "Recently deleted" && l !== "Activity").slice(0, 12)).toEqual(seen);
     });
 
+    // @tg: verifies:: [[openspec:commands#Section cycling#Recently deleted is not in the cycle]]
+    it("skips Recently deleted, and starts over from it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "waiting" } });
+      await h.runCommand("Next section");
+      expect(title(h)).toBe("Memos");
+      await h.click(h.railItem("Recently deleted"));
+      await h.runCommand("Next section");
+      expect(title(h)).toBe("All");
+    });
+
+    // @tg: verifies:: [[openspec:commands#Section cycling#Activity is not in the cycle]]
+    it("skips Activity, and starts over from it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "stats" } });
+      await h.runCommand("Next section");
+      expect(title(h)).toBe("All");
+      await h.click(h.railItem("Activity"));
+      await h.runCommand("Previous section");
+      expect(title(h)).toBe("Statistics");
+    });
+
     // @tg: verifies:: [[openspec:commands#Section cycling#From a list]]
     it.each([
       ["Next section", "All"],

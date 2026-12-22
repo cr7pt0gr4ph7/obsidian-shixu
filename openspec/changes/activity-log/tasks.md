@@ -22,6 +22,9 @@
       [[openspec:activity-log#Reverting a logged change]].
 - [x] 2.4 Add the dialog for reverting automatic postponing. Verify: tests for
       [[openspec:activity-log#Reverting automatic postponing]].
+- [x] 2.5 Log the undoable changes that were left out (plugin API, timeline and batch drops, keyboard
+      moves, paste, blockers, waiting, links, goals, focus time, "Fit my day"). Verify: tests for
+      "Every undoable change" and "Run of keyboard moves", and the check in `test/history.test.ts`.
 
 ## 3. View and settings
 

@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { flushSync } from "svelte";
 import type { Harness } from "./harness";
-import { TASKS, settle, setup, text } from "./harness";
+import { css, TASKS, settle, setup, text } from "./harness";
 import type { TaskContext } from "../../src/contexts";
 
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
@@ -555,6 +555,15 @@ describe("planning boards", () => {
       expect(text(card.querySelector(".sx-col-count"))).toBe("Free");
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Overdue tasks in My month]]
+    it("lists an overdue task on its own day only", async () => {
+      const h = await setup({ files: { Home: "- [ ] late 📅 2026-12-02" }, settings: { autoPostpone: false } });
+      await h.click(h.railItem("My month"));
+      const card = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
+      expect(h.$$(".sx-task-title", card("2026-12-02")).map(text)).toEqual(["late"]);
+      expect(h.$$(".sx-task-title", card("2026-12-05"))).toHaveLength(0);
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#My month day stream]]
     it("lists days with tasks and the days around the selected one, with done/open badges", async () => {
       const h = await setup({
@@ -808,7 +817,7 @@ describe("planning boards", () => {
         "Wed · Dec 16",
         "Thu · Dec 17",
         "Fri · Dec 18",
-        "Sat · Dec 19 (today)",
+        "Sat · Dec 19",
         "Sun · Dec 20",
       ]);
       expect(h.$$(".sx-tlb-head.is-today").map((c) => c.dataset.date)).toEqual(["2026-12-19"]);
@@ -819,6 +828,8 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Column headings of My day]]
     it("heads the columns of My day Today, Tomorrow and In 2 days with their dates", async () => {
       const h = await setup({ files: { Home: "" }, settings: DAY_BOARD, now: "2026-12-19T10:00" });
+      // A line may end only between the label and the date
+      expect(tlHead(h, "2026-12-21").querySelector(".sx-tlb-head-title")!.textContent!.split(" ")).toEqual(["In\u00a02\u00a0days\u00a0·", "Dec\u00a021\u00a0Mon"]);
       expect(tlHeads(h).map((c) => text(c.querySelector(".sx-tlb-head-title")))).toEqual(["Today · Dec 19 Sat", "Tomorrow · Dec 20 Sun", "In 2 days · Dec 21 Mon"]);
     });
 
@@ -1185,6 +1196,24 @@ describe("planning boards", () => {
       bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-15']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
       await h.drag(bar, tlStrip(h, "2026-12-17"));
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-16 📅 2026-12-18/);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Dropping a multi-day task in the timeline#Drop on its own bar]]
+    it("lets the pointer through the bars to the strip's days while a task is dragged", async () => {
+      const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-14 📅 2026-12-16" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T08:00", width: 1300 });
+      const bar = tlBar(h, "Trip")!;
+      expect(css(bar).pointerEvents).not.toBe("none");
+      bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-14']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      const drag = await h.dragAcross(bar, tlStrip(h, "2026-12-15"));
+      await vi.advanceTimersByTimeAsync(1);
+      await settle();
+      expect(css(bar).pointerEvents).toBe("none");
+      expect(tlStrip(h, "2026-12-15").classList).toContain("is-drag-over");
+      await drag.drop();
+      await vi.advanceTimersByTimeAsync(1);
+      await settle();
+      expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-15 📅 2026-12-17/);
+      expect(css(tlBar(h, "Trip")!).pointerEvents).not.toBe("none");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Dropping a multi-day task in the timeline#Timed multi-day task]]

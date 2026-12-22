@@ -274,6 +274,17 @@ describe("mobile", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Deadline-only tasks from the menu]]
+    it("shows and hides the deadline-only tasks of Unscheduled", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🗓️ 2026-12-31" }, ...PHONE, settings: { defaultSection: "unscheduled" } });
+      expect(h.queryByText(".sx-task-title", "a")).toBeNull();
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.chooseMenu("Show deadline-only tasks");
+      expect(h.row("a")).not.toBeNull();
+      await h.click(h.$(".sx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Hide deadline-only tasks");
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]
     it("offers week navigation in My week", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "week" } });
@@ -500,6 +511,17 @@ describe("mobile", () => {
       expect(matrix.row("w").draggable).toBe(false);
       await matrix.drag(matrix.row("w"), matrix.$(".sx-quad-card.q1")!);
       expect(matrix.lines("Work")).toEqual(["- [ ] w 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Touch gestures#No dragging of sidebar entries on touch]]
+    it("doesn't drag lists, contexts, kanban columns and memos on a touch device", async () => {
+      const contexts = [{ name: "At work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "layers" }];
+      const h = await setup({ files: { Home: "- [ ] h", Work: "", "Shixu/Memos/Note.md": "x" }, ...PHONE, settings: { defaultSection: "all", boardLayout: "kanban", contexts } });
+      expect(h.railItem("Home").draggable).toBe(false);
+      expect(h.railItem("At work").draggable).toBe(false);
+      for (const head of h.$$<HTMLElement>(".sx-col[data-list] .sx-col-head")) expect(head.draggable).toBe(false);
+      await h.click(h.railItem("Memos"));
+      expect(h.$$<HTMLElement>(".sx-memo-item").map((m) => m.draggable)).toEqual([false]);
     });
 
     // @tg: verifies:: [[openspec:mobile#Touch gestures]]

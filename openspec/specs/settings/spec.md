@@ -11,9 +11,10 @@ interface language.
 ### Requirement: General settings
 
 The settings tab SHALL offer under "General": "Language" (the interface language, see localization),
-"Default view" (the section shown when the view opens), "Task folder", "Memo folder", "Default sort
-order" ("Priority first", "Date first", "Manual"), "Auto-postpone overdue tasks" (on by default) and
-"Show usage hints" (see "Usage hint settings").
+"Default view" (the section shown when the view opens), "Task folder", "Memo folder", "Goal folder" (see
+"Goal folder setting"), "Mark goals as neglected after" (see "Neglected goals setting"), "Default sort
+order" ("Priority first", "Date first", "Manual"), "Auto-postpone overdue tasks" (on by default), "Warn
+before a deadline" (see "Deadline warning setting") and "Show usage hints" (see "Usage hint settings").
 Changes SHALL be saved immediately; a changed sort order SHALL update an open view.
 
 #### Scenario: Change the default view
@@ -22,7 +23,7 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Task folder", "Memo folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks" and "Show usage hints"
+- **THEN** "General" offers "Language", "Default view", "Task folder", "Memo folder", "Goal folder", "Mark goals as neglected after", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks", "Warn before a deadline" and "Show usage hints"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
@@ -193,9 +194,11 @@ open view.
 the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
-proposed, postponed, order, estimate and spent fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
-and the names of the list icon, list color, list default date and list default tags frontmatter
-properties under "List properties" (see "List property names"),
+proposed, postponed, order, blocked-by, waiting, since, estimate, spent and link fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
+the names of the goal field, the goal properties and the state words under "Goals" (see "Goal field and
+property name settings"), and the names of the list icon, list color, list goal, list default date and
+list default tags frontmatter properties under "List properties" (see "List property names" and "List
+goal property name"),
 with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Field names link
@@ -209,18 +212,18 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Open and leave the field names
 - **WHEN** the user clicks "Field names"
-- **THEN** only the page "Field names" is shown, with "Task fields" and "List properties"
+- **THEN** only the page "Field names" is shown, with "Task fields", "Goals" and "List properties"
 - **WHEN** the user goes back
 - **THEN** the other settings are shown again
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
-- **THEN** the field names of the interface language and the property names `icon`, `color`,
-  `default-date` and `default-tags` are restored
+- **THEN** the confirmation lists every name it restores, and the field names and goal names of the interface
+  language and the list property names `icon`, `color`, `goal`, `default-date` and `default-tags` are restored
 
 #### Scenario: Field inputs
 - **WHEN** the user opens "Field names"
-- **THEN** there are inputs for the important, urgent, shelved, proposed time, postponed days, order, estimate and spent fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
+- **THEN** there are inputs for the important, urgent, shelved, proposed time, postponed days, order, blocked-by, waiting, since, estimate, spent and link fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
 
 #### Scenario: Rename a field
 - **WHEN** the user sets the important field name to `prio` and leaves the input
@@ -233,7 +236,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: List property inputs
 - **WHEN** the user opens "Field names"
-- **THEN** "List properties" has inputs for the list icon, list color, list default date and list
+- **THEN** "List properties" has inputs for the list icon, list color, list goal, list default date and list
   default tags property names, and the description of the default date property lists the values
   `today`, `tomorrow`, `in N days` and the weekday names
 
@@ -602,8 +605,8 @@ languages turned off) SHALL be kept.
 
 ### Requirement: List property names
 
-The list icon, list color, list default date and list default tags property names SHALL default to
-`icon`, `color`, `default-date` and `default-tags` in every interface language. Only the configured
+The list icon, list color, list goal, list default date and list default tags property names SHALL
+default to `icon`, `color`, `goal`, `default-date` and `default-tags` in every interface language. Only the configured
 property names SHALL be read; changing them SHALL NOT rewrite existing files. A property name SHALL
 be committed when the input is left; empty means the default. Names containing `:` or a line break,
 starting with `#` or `-`, or equal to another list property name (case-insensitive) SHALL be
@@ -701,9 +704,9 @@ changed settings file that cannot be read SHALL leave the current settings in pl
 values picked for settings missing from the changed file SHALL NOT be saved.
 
 #### Scenario: Synced sort order
-- **GIVEN** the view is open with "Smart" sort order
-- **WHEN** the settings file changes to "By time" sort order
-- **THEN** the view sorts tasks by time without a restart
+- **GIVEN** the view is open with the sort order "Priority first"
+- **WHEN** the settings file changes the sort order to "Date first"
+- **THEN** the view sorts tasks by date without a restart
 
 #### Scenario: Synced task folder
 - **GIVEN** the view is open on the lists of the task folder `Tasks`
@@ -726,9 +729,9 @@ values picked for settings missing from the changed file SHALL NOT be saved.
 - **THEN** the tab shows the new default view
 
 #### Scenario: Unreadable change
-- **GIVEN** the sort order is "By time"
+- **GIVEN** the sort order is "Date first"
 - **WHEN** the settings file changes but cannot be read
-- **THEN** the sort order stays "By time" and nothing is saved
+- **THEN** the sort order stays "Date first" and nothing is saved
 
 ### Requirement: Today panel and status bar settings
 
@@ -819,7 +822,7 @@ from the new folder, and no file SHALL be moved or rewritten.
 
 ### Requirement: Goal field and property name settings
 
-"Markdown fields" SHALL offer, after the task field names: the name of the goal field; the names of
+"Field names" SHALL offer, after the task fields, under "Goals": the name of the goal field; the names of
 the goal properties for the period, the start date, the end date and the state; directly under the
 state property the three state words for active, reached and dropped; and the names of the target and
 unit properties. Each description SHALL list the English and Chinese defaults. "Reset to defaults"
@@ -836,11 +839,11 @@ with the new names the next time the plugin saves that line or property.
 
 #### Scenario: Inputs
 - **GIVEN** the interface is English
-- **WHEN** the user opens "Markdown fields"
-- **THEN** after the order field and the value for yes there are inputs for the goal field, the period, start, end and state properties, the words for active, reached and dropped, and the target and unit properties, the goal field described with "Default: goal (English), 目标 (Chinese)."
+- **WHEN** the user opens "Field names"
+- **THEN** after the task fields, which end with the value for yes, there are inputs for the goal field, the period, start, end and state properties, the words for active, reached and dropped, and the target and unit properties, the goal field described with "Default: goal (English), 目标 (Chinese)."
 
 #### Scenario: State words under the state property
-- **WHEN** the user opens "Markdown fields"
+- **WHEN** the user opens "Field names"
 - **THEN** the inputs for the words for active, reached and dropped follow the state property input directly, before the target property
 
 #### Scenario: Rename the goal field
@@ -934,7 +937,7 @@ restored.
 
 ### Requirement: List goal property name
 
-"Markdown fields" SHALL offer the name of the list goal property after the list icon and list color
+"Field names" SHALL offer the name of the list goal property after the list icon and list color
 property names. It SHALL default to `goal` in every interface language and follow the rules of "List
 property names": only the configured name is read, a change rewrites no file, empty means the
 default, and a name containing `:` or a line break, starting with `#` or `-`, or equal to the icon or
@@ -1124,5 +1127,5 @@ and the deadline of a task as its due date, so "⏳ Scheduled date" is the choic
 also use the Tasks plugin.
 
 #### Scenario: Hint shown
-- **WHEN** the user opens "Markdown fields"
-- **THEN** the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** under "Markdown settings" the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin

@@ -343,7 +343,7 @@
   {@attach drag && expanded && drag.subtaskArea(t.id)}
   {@attach drag && drag.task(t.id, depth === 0 ? inlineDropList : undefined)}
   {@attach drag && depth === 0 && contextDate && dayIds?.includes(t.id) && drag.dayReorder(t.id, dayIds, contextDate)}
-  {@attach drag && drag.subtaskDrop(t.id, depth > 0)}
+  {@attach drag && drag.subtaskDrop(t.id, depth > 0 || !!parentTitle)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
@@ -371,6 +371,7 @@
         class:is-popping={popping}
         class:is-focused={focused}
         style:--sx-c={listColorVar(color)}
+        aria-label={open ? tr("common.complete") : tr("common.reopen")}
         onclick={toggleDone}
         oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
     {/if}

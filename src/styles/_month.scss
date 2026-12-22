@@ -265,9 +265,12 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-right: 4px;
-  padding-bottom: 120px;
+  // Reaches into the gap at its left and the board's padding at its right, so that its edges don't cut off the shadows
+  // of the day cards
+  margin: 0 calc(var(--scrollbar-width) - 20px) 0 -16px;
+  padding: 0 calc(24px - var(--scrollbar-width)) 120px 16px;
   @include view-phone {
+    margin: 0 !important;
     overflow: visible !important;
     flex: 1 !important;
     min-height: 0 !important;

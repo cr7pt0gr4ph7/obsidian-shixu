@@ -43,6 +43,7 @@ known name and time. Deleted tasks should be kept for a while and be restorable 
 - `main-view`: "Sections" gains "Recently deleted"; "Header" and "Header search and toggles"
   describe its header (title, "Empty", search box).
 - `sidebar`: "Section entries and counts" and "Section counts" gain the entry and its badge.
+- `commands`: "Section cycling" leaves "Recently deleted" out.
 - `task-operations`: "Undo" covers restoring a deleted task and updates "Recently deleted".
 - `settings`: new requirement "History settings".
 - `mobile`: new requirement "Recently deleted on phones".
@@ -90,4 +91,4 @@ known name and time. Deleted tasks should be kept for a while and be restorable 
   [[openspec:memos#Memo files and categories]], [[openspec:main-view#Sections]],
   [[openspec:main-view#Header]], [[openspec:main-view#Header search and toggles]],
   [[openspec:sidebar#Section entries and counts]], [[openspec:sidebar#Section counts]],
-  [[openspec:task-operations#Undo]].
+  [[openspec:commands#Section cycling]], [[openspec:task-operations#Undo]].

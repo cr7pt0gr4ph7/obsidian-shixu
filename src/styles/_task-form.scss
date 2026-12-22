@@ -69,6 +69,10 @@
     color: #f8fafc;
     border-bottom-color: rgba(255, 255, 255, 0.07) !important;
   }
+  &:focus,
+  .theme-dark &:focus {
+    border-bottom-color: var(--sx-primary) !important;
+  }
 }
 
 @include phone {

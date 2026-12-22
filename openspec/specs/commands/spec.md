@@ -30,6 +30,8 @@ working.
 | `open-recurring` | Open Recurring |
 | `open-memos` | Open Memos |
 | `quick-add` | Quick add task |
+| `update-list-figures` | Update list figures |
+| `create-list-dashboard` | Create list dashboard |
 | `search-tasks` | Search tasks |
 | `copy-daily-report` | Copy daily report |
 | `report-copy-weekly` | Copy weekly report |
@@ -85,7 +87,9 @@ working.
 ### Requirement: Command availability
 
 The commands whose id starts with `open`, and "Quick add task", "Search tasks" and the report
-commands SHALL be available everywhere in Obsidian. The commands whose id starts with `view-` SHALL
+commands SHALL be available everywhere in Obsidian, and so SHALL "Update list figures" and "Create list
+dashboard" while the setting "Write list figures to frontmatter" is on (see list-figures "Figures in
+all lists" and "List dashboard"). The commands whose id starts with `view-` SHALL
 be available only while the Shixu view is the active tab; those whose id starts with `task-` only
 while the Shixu view is the active tab and a task is selected, that is, shown in the detail drawer
 (for batch mode see "Task commands in batch mode"). The commands whose id starts with `focus-` SHALL be
@@ -175,11 +179,11 @@ notices as the report buttons (see statistics-and-reports).
 While the Shixu view is the active tab, these commands SHALL act like the control named:
 "New task in current section" like the header's `+` button; "Toggle hide completed" like the "Hide
 completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch between list and board
-layout" like the layout switch of "All"; "Undo last change" like the "Undo" button; "Toggle
+layout" like the layout switch of "All", "My day" and "My week"; "Undo last change" like the "Undo" button; "Toggle
 sidebar" as sidebar "Hiding the sidebar" describes. A command whose control the shown section does
 not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos", "Goals" and "Statistics",
 "Toggle batch mode" in "My month", "Schedule", "Memos", "Goals" and "Statistics", "Switch between list and
-board layout" outside "All", and "Undo last change" while there is nothing to undo.
+board layout" outside "All", "My day" and "My week", and "Undo last change" while there is nothing to undo.
 
 #### Scenario: New task with section defaults
 - **GIVEN** the Shixu view is the active tab and shows "My day"

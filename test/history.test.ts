@@ -1,4 +1,5 @@
 // Unit tests for the codecs of the deleted tasks file and the activity log (src/history)
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { daysLeft, isExpired, normalizeFilePath, toRetention } from "../src/history/file";
 import { entriesOf, formatEntry, insertEntry, parseDeletedFile, serializeDeletedFile } from "../src/history/deleted";
@@ -146,6 +147,18 @@ describe("history files", () => {
       [entry({ kind: "delete-list", title: "Old", fields: { tasks: "3" } }), null],
     ] as const)("knows what Revert sets back (%#)", (e, kind) => {
       expect(revertKind(e)).toBe(kind);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Logging changes#Every undoable change]]
+    it("has no store operation that adds an undo step without logging its change", () => {
+      const source = readFileSync("src/store.ts", "utf8");
+      const methods = source.split(/\n {2}}\n/).filter((m) => m.includes("this.pushUndo("));
+      expect(methods.length).toBeGreaterThan(30);
+      const silent = methods
+        // A call of `this.log`, or a change (`{ kind: … }`) given to each `pushUndo`
+        .filter((m) => !m.includes("this.log(") && m.split("this.pushUndo(").slice(1).some((call) => !call.slice(0, call.indexOf(";\n")).includes("{ kind")))
+        .map((m) => /(?:async|private) (?:async )?(\w+)\(/.exec(m)?.[1]);
+      expect(silent).toEqual([]);
     });
   });
 });

@@ -3,7 +3,8 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-task.is-dragging {
+// Its content only: over the row itself the line above it is shown at full strength
+.sx-task.is-dragging > * {
   opacity: 0.4;
 }
 
@@ -19,7 +20,7 @@
     left: 8px;
     right: 8px;
     top: -2px;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -35,7 +36,7 @@
     left: 8px;
     right: 8px;
     bottom: -2px;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -51,7 +52,7 @@
     left: 16px;
     right: 16px;
     top: 4px;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -90,7 +91,9 @@
   align-items: center;
   min-height: 44px;
   padding: 9px 14px;
-  gap: 11px;
+  gap: 3px 11px;
+  // Meta information that doesn't fit beside the title goes below it, see `.sx-task-title` below
+  flex-wrap: wrap;
   // Boards mount hundreds of rows at once: skip layout and paint of the rows outside the viewport. Most rows are
   // one line high, so the placeholder size is close; once a row was shown, `auto` keeps its measured size.
   // Nothing in a row draws outside it: drop markers are on `.sx-task`, the phone's larger tap target stays inside
@@ -393,6 +396,12 @@ $task-two-rows-max: 480px;
 }
 
 .sx-task-title {
+  // The room a title keeps beside the meta information: its own width, up to 40% of the row (`cqw`: the row is a size
+  // container). The browser wraps the meta information below the title when they need more. Once laid out, the
+  // minimum outweighs the maximum, so the title still fills all the room there is
+  // @tg: implements:: [[decisions#Two-row task rows by row width]]
+  max-width: 40cqw;
+  min-width: 100%;
   word-break: break-word;
   display: flex;
   align-items: center;
@@ -498,7 +507,9 @@ $task-two-rows-max: 480px;
   // axis, balancing left and right
   margin-top: 0;
   margin-left: auto;
-  flex-shrink: 0;
+  // Only a line of its own can be too narrow for it: it then wraps
+  flex: 0 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -592,7 +603,7 @@ $task-two-rows-max: 480px;
     left: 8px;
     right: 8px;
     top: 0;
-    height: 2.5px;
+    height: 3px;
     border-radius: 999px;
     background: var(--sx-primary);
     z-index: 5;
@@ -789,8 +800,10 @@ $task-two-rows-max: 480px;
 
 .sx-list-stat-row {
   display: flex;
+  // The counts go on a line of their own below the name and bar: beside them they don't fit half a board
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
 }
 
 .sx-list-stat-left {
@@ -811,7 +824,8 @@ $task-two-rows-max: 480px;
 }
 
 .sx-list-stat-track {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 60px;
   height: 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--sx-muted) 14%, transparent);
@@ -825,14 +839,10 @@ $task-two-rows-max: 480px;
 }
 
 .sx-list-stat-meta {
-  width: 155px;
-  flex: 0 0 155px;
-  text-align: right;
+  flex: 1 0 100%;
   font-size: 12px;
   color: var(--sx-meta-ink);
   @include view-phone {
-    width: auto !important;
-    flex: 0 0 auto !important;
     font-size: 11px !important;
   }
 }
@@ -861,6 +871,26 @@ $task-two-rows-max: 480px;
   &.is-drag-over {
     @include drop-highlight;
   }
+  // A dragged list lands before or after this one: a line in the middle of the gap, outside the clipped card. The tinted
+  // heading shows which section is meant while its far edge is scrolled out of view
+  &.is-drop-before,
+  &.is-drop-after {
+    position: relative;
+    overflow: visible;
+    > .sx-list-sec-head {
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
+      background: color-mix(in srgb, var(--sx-primary) 10%, var(--sx-card));
+    }
+  }
+  &.is-drop-before::before {
+    @include drop-line;
+    top: -10px;
+  }
+  &.is-drop-after::after {
+    @include drop-line;
+    bottom: -10px;
+  }
   .theme-dark & {
     @include card-surface-dark;
   }
@@ -879,7 +909,10 @@ $task-two-rows-max: 480px;
   cursor: pointer;
   // Align card padding with the header's left/right baselines
   padding: 13px 16px 10px;
+  // As high as a heading with buttons, also without them
+  min-height: 48px;
   @include view-phone {
+    min-height: 44px;
     padding: 11px 12px 8px !important;
     -webkit-tap-highlight-color: transparent;
     @include no-select;
@@ -1169,7 +1202,7 @@ $task-two-rows-max: 480px;
 }
 
 .sx-root .sx-task-text {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -1271,6 +1304,10 @@ $task-two-rows-max: 480px;
 
 // The "Waiting for" board: one card per person; the cards stack in one column, as wide as the board
 .sx-root .sx-waiting-card-head {
+  // The task count follows the name instead of standing at the right end
+  .sx-col-name {
+    flex: 0 1 auto;
+  }
   .sx-waiting-person {
     color: inherit;
     text-decoration: none;

@@ -107,6 +107,8 @@
       await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { due: data.dStr, time: hourStr }), (n) => tr("view.scheduledTasksFor", { count: n, hourStr }), { keepBatch: true });
       return;
     }
+    const t = ctx.store.find(taskId)?.task;
+    if (t && t.due === data.dStr && t.time === hourStr && !t.proposed) return;
     await ctx.store.update(taskId, { due: data.dStr, time: hourStr });
     new Notice(tr("view.scheduledFor", { hourStr }));
   }
@@ -235,7 +237,7 @@
                 {@attach taskDrag(ctx, r.task.id)}
                 {@attach r.proposed && tooltip(tr("view.proposedTime"))}
               >
-                <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
+                <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
                 <span class="sx-tl-time">{r.time || hour.label}</span>
                 <span class="sx-tl-title">{r.title}</span>
               </div>

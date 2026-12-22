@@ -279,14 +279,14 @@
         "title": "1. New tasks and quick syntax",
         "items": [
           "Click the \"+\" button in any view header or card (or press N) to open the \"New task\" dialog and set date, time, priority, list, repeat, tags and note in one place",
-          "The title field also understands #tags, dates (tomorrow, next friday, 12/9, 2026-12-09), times (15:30, 3pm), repeats (daily, every 2 weeks) and priority (important, urgent), e.g. \"tomorrow 3pm Submit proposal #project important\". Choose the recognized languages under \"Quick add parsing\"."
+          "The title field also understands #tags, dates (tomorrow, next friday, 12/9, 2026-12-09), times (15:30, 3pm), repeats (daily, every 2 weeks), priority (important, urgent) and deadlines (due friday), e.g. \"tomorrow 3pm Submit proposal #project important\". Choose the recognized languages under \"Quick add parsing\"."
         ]
       },
       {
         "title": "2. Tag filters and full-history search",
         "items": [
           "All #tags are listed at the bottom of the sidebar (on mobile, in the ☰ drawer at the top left); click one to filter tasks across lists",
-          "The search box at the top (shortcut /) searches the full history, including completed and open tasks (title, note, #tags and list name)"
+          "The search box at the top (shortcut /) searches the full history, including completed and open tasks (title, note, #tags and list name). It also understands operators such as tag:#work or is:important; click the empty box for the list"
         ]
       },
       {
@@ -294,7 +294,7 @@
         "items": [
           "Click the circle: complete / reopen. Right-click or long-press a task: mark failed, reschedule, move to list, delete. Double-click the title: rename in place",
           "Click a list icon or open the list menu to pick one of 16 icons and 12 colors; on desktop, drag lists in the sidebar to reorder them",
-          "N new task | / search | ↑/↓ select task | Alt + ↑/↓ move task | Space complete/reopen | Ctrl/Cmd + X/C/V cut, copy, paste tasks | Ctrl/Cmd + Z undo (multi-step) | Esc cancel a cut, close drawer or clear search"
+          "N new task | Shift + N add a task in a card | / search | ↑/↓ select task | Alt + ↑/↓ move task | Space complete/reopen | F start or pause focus | Ctrl/Cmd + X/C/V cut, copy, paste tasks | Ctrl/Cmd + Z undo (multi-step) | Esc cancel a cut, close drawer or clear search"
         ]
       }
     ]
@@ -487,13 +487,13 @@
     "fieldOrder": "Order field",
     "fieldOrderDesc": "Position of a task within a day in \"My day\" and \"My week\" with manual sorting, updated when you drag tasks within a day. Written as <code>[name::2]</code>.",
     "fieldPostponed": "Postponed days field",
-    "fieldPostponedDesc": "How many days an overdue task has been auto-postponed. Written as <code>[name::3]</code>.",
+    "fieldPostponedDesc": "How many days a task has been postponed, automatically or by moving it to a later date. Written as <code>[name::3]</code>.",
     "fieldShelved": "Shelved field",
     "fieldShelvedDesc": "Marks a task as shelved: it is shown in the \"Shelved tasks\" card of My day instead of on its day. Written as <code>[name::yes]</code>.",
     "fieldUrgent": "Urgent field",
     "fieldUrgentDesc": "Marks a task as urgent (matrix quadrants Ⅰ and Ⅲ). Written as <code>[name::yes]</code>.",
     "fieldYes": "Value for yes",
-    "fieldYesDesc": "Value written for the important and urgent fields, e.g. <code>[important::yes]</code>. <code>true</code>, <code>yes</code>, <code>1</code> and <code>是</code> are always recognized when reading.",
+    "fieldYesDesc": "Value written for the important, urgent, shelved and proposed time fields, e.g. <code>[important::yes]</code>. <code>true</code>, <code>yes</code>, <code>1</code> and <code>是</code> are always recognized when reading.",
     "fieldsDesc": "Names of the inline fields written into task lines, e.g. <code>[important::yes]</code>. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it. When reading, the names configured here and the built-in English and Chinese names are recognized, so lines that still use a previous custom name lose their flag.",
     "fieldsHeading": "Markdown settings",
     "fieldsReset": "Reset field names to defaults",
@@ -517,7 +517,7 @@
     "groupsHeading": "Task groups",
     "helpQuickSyntax": "Help & quick syntax",
     "insertSpaceAfterDateEmoji": "Space after date emojis",
-    "insertSpaceAfterDateEmojiDesc": "Writes dates as <code>📅 2026-12-05</code> instead of <code>📅2026-12-05</code> (also for ➕, 🛫, ⏰, ✅ and ❌). Changing this does not rewrite existing files: a list is written in the new form only when the plugin next saves it. Both forms are always recognized when reading.",
+    "insertSpaceAfterDateEmojiDesc": "Writes dates as <code>📅 2026-12-05</code> instead of <code>📅2026-12-05</code> (also for ➕, 🛫, 🗓️, ⏰, ✅ and ❌). Changing this does not rewrite existing files: a list is written in the new form only when the plugin next saves it. Both forms are always recognized when reading.",
     "language": "Language",
     "languageDesc": "The language of this plugin's interface. Folders and field names you already use stay as they are.",
     "languageObsidian": "Same as Obsidian ({{language}})",
@@ -759,7 +759,7 @@
     "quadrant1": "Ⅰ Important & urgent",
     "quadrant2": "Ⅱ Important, not urgent",
     "quadrant3": "Ⅲ Urgent, not important",
-    "quadrant4": "Ⅳ Neither",
+    "quadrant4": "Ⅳ Neither important nor urgent",
     "quadrantCount": "{{count}} ({{pct}}%)",
     "quadrantTooltip": "{{name}}: {{count}}",
     "quarterLabel": "Q{{q}} {{year}}",
@@ -901,10 +901,10 @@
     "paste": "paste \"{{title}}\"",
     "pasteTasks_one": "paste {{count}} task",
     "pasteTasks_other": "paste {{count}} tasks",
-    "linkListGoals": "Link list \"{{list}}\" to goals",
-    "editGoal": "Edit goal \"{{name}}\"",
-    "linkGoalTasks_one": "Link {{count}} task to \"{{name}}\"",
-    "linkGoalTasks_other": "Link {{count}} tasks to \"{{name}}\"",
+    "linkListGoals": "link list \"{{list}}\" to goals",
+    "editGoal": "edit goal \"{{name}}\"",
+    "linkGoalTasks_one": "link {{count}} task to \"{{name}}\"",
+    "linkGoalTasks_other": "link {{count}} tasks to \"{{name}}\"",
     "addBlocker": "add a blocker to \"{{title}}\"",
     "removeBlocker": "remove a blocker of \"{{title}}\"",
     "addLink": "add a link to \"{{title}}\"",
@@ -1459,6 +1459,31 @@
     "deleteTasks_other": "Deleted {{count}} tasks",
     "moveSubtask": "Moved \"{{title}}\" under \"{{parent}}\"",
     "moveToNewTask": "Moved \"{{title}}\" to a new task",
+    "editTasks_one": "Edited {{count}} task",
+    "editTasks_other": "Edited {{count}} tasks",
+    "reorderTasks_one": "Reordered {{count}} task",
+    "reorderTasks_other": "Reordered {{count}} tasks",
+    "moveSubtaskTasks_one": "Moved {{count}} task under \"{{parent}}\"",
+    "moveSubtaskTasks_other": "Moved {{count}} tasks under \"{{parent}}\"",
+    "paste": "Pasted \"{{title}}\"",
+    "pasteTasks_one": "Pasted {{count}} task",
+    "pasteTasks_other": "Pasted {{count}} tasks",
+    "addBlocker": "Added a blocker to \"{{title}}\"",
+    "removeBlocker": "Removed a blocker of \"{{title}}\"",
+    "waiting": "Marked \"{{title}}\" as waiting",
+    "answerReceived": "Ended the waiting of \"{{title}}\"",
+    "followUp": "Followed up on \"{{title}}\"",
+    "addLink": "Added a link to \"{{title}}\"",
+    "removeLink": "Removed a link from \"{{title}}\"",
+    "convertToLink": "Converted \"{{title}}\" to a link",
+    "convertToSubtask": "Converted a link of \"{{title}}\" to a subtask",
+    "pin": "Gave \"{{title}}\" a block id",
+    "recordFocus": "Recorded focus on \"{{title}}\"",
+    "fitMyDay_one": "Fit my day: {{count}} task",
+    "fitMyDay_other": "Fit my day: {{count}} tasks",
+    "linkGoal_one": "Linked {{count}} task to \"{{goal}}\"",
+    "linkGoal_other": "Linked {{count}} tasks to \"{{goal}}\"",
+    "linkListGoals": "Changed the goals of list \"{{title}}\"",
     "autopostpone_one": "Auto-postponed {{count}} task to today",
     "autopostpone_other": "Auto-postponed {{count}} tasks to today",
     "postponeOverdue_one": "Postponed {{count}} overdue task to today",
@@ -1482,8 +1507,8 @@
     "cleared": "Activity log cleared",
     "revertDone_one": "Reverted {{count}} task",
     "revertDone_other": "Reverted {{count}} tasks",
-    "revertPartly_one": "Reverted {{reverted}} tasks, {{count}} not found or changed since",
-    "revertPartly_other": "Reverted {{reverted}} tasks, {{count}} not found or changed since",
+    "revertPartly_one": "Reverted {{count}} task, {{missed}} not found or changed since",
+    "revertPartly_other": "Reverted {{count}} tasks, {{missed}} not found or changed since",
     "revertNone_one": "Nothing reverted: {{count}} task not found or changed since",
     "revertNone_other": "Nothing reverted: {{count}} tasks not found or changed since",
     "notFound": "Task not found: \"{{title}}\"",

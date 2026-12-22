@@ -4,14 +4,18 @@
 
 The plugin SHALL add an entry to the activity log for every change it makes to tasks and lists:
 adding, editing, completing, failing, reopening, rescheduling, moving, reordering, resetting the
-order, shelving, unshelving and deleting a task, every batch action, automatic postponing,
+order, shelving, unshelving, pasting and deleting a task, changing its blockers, people waited for,
+links and goals, recording focus time, "Fit my day", every batch action, automatic postponing,
 restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list,
-undo, and "Revert". A batch action and one run of automatic postponing SHALL each be one entry that
-lists the changed tasks. An entry SHALL record the time, the kind of change, the task's title and
+changing a list's goals, undo, and "Revert". It SHALL NOT matter how the change was made: from a menu, by
+drag and drop, with the keyboard or through the plugin API. A batch action and one run of automatic
+postponing SHALL each be one entry that lists the changed tasks. Of a selection moved to another list,
+the entry SHALL NOT list tasks that were in that list already. A run of keyboard moves that is one undo
+step SHALL be logged without repeating the same entry, and its undo SHALL be one entry. An entry SHALL record the time, the kind of change, the task's title and
 list, and for a changed date, status or list the value before and after (for a date also the
 postponed count before and after). Removing deleted tasks for good SHALL be logged with the number
-of tasks only. Changes made outside the plugin, changes to settings, memos, list appearance, list
-order and favorites SHALL NOT be logged. With the setting "Keep activity log" set to "Off" nothing
+of tasks only. Changes made outside the plugin, changes to settings, memos, goal notes, list
+appearance, list order and favorites SHALL NOT be logged. With the setting "Keep activity log" set to "Off" nothing
 SHALL be logged. A change SHALL succeed even if the log cannot be written.
 
 #### Scenario: Completing a task
@@ -36,6 +40,16 @@ SHALL be logged. A change SHALL succeed even if the log cannot be written.
 - **GIVEN** the user completed `a`
 - **WHEN** the user presses Ctrl+Z
 - **THEN** "Activity" shows the entry `Undone: complete "a"` above the entry of the completion
+
+#### Scenario: Every undoable change
+- **GIVEN** a change to a task or list that the header's "Undo" can take back, such as a drop in the timeline, a paste, a new blocker or a status set through the plugin API
+- **WHEN** the user makes the change, undoes it and opens "Activity"
+- **THEN** it shows an entry that names the change, and above it the entry `Undone: …` with the same change
+
+#### Scenario: Run of keyboard moves
+- **GIVEN** the user moved `a` down twice in the list `Home` and then on into the list `Work` with the keyboard, as one undo step
+- **WHEN** the user undoes the step
+- **THEN** "Activity" shows, newest first, `Undone: reorder "a"`, `Moved "a" to Work` and `Reordered "a"`
 
 #### Scenario: Emptying Recently deleted
 - **WHEN** the user empties "Recently deleted" with 5 tasks
@@ -179,7 +193,7 @@ Entries for a changed date (rescheduling, postponing, automatic postponing and t
 "Today" and "Tomorrow"), a changed status (completing, failing, reopening and the batch action
 "Complete"; not for a repeating task that got a next occurrence) and a changed list (moving and the
 batch action "Move to") SHALL offer "Revert", also after a restart. "Revert" SHALL set the date
-together with the postponed count, the status or the list of each task of the entry back to the
+together with the postponed count (and the start date, if it moved with the date), the status or the list of each task of the entry back to the
 logged value before the change. A task SHALL only be changed if the list named by the entry holds a
 task with the logged title that still has the logged value after the change; other tasks SHALL be
 left as they are. The notice SHALL state how many tasks were reverted and how many were not found
@@ -205,6 +219,16 @@ entries SHALL NOT offer "Revert".
 - **GIVEN** an entry for four tasks moved to tomorrow, one of which was deleted afterwards
 - **WHEN** the user clicks "Revert"
 - **THEN** three tasks get their previous dates and the notice reads "Reverted 3 tasks, 1 not found or changed since"
+
+#### Scenario: One of two tasks is gone
+- **GIVEN** an entry for two tasks moved to `Work`, one of which was deleted afterwards
+- **WHEN** the user clicks "Revert"
+- **THEN** the notice reads "Reverted 1 task, 1 not found or changed since"
+
+#### Scenario: Revert a multi-day task
+- **GIVEN** the user dragged `a 🛫 2026-12-10 📅 2026-12-12` in the timeline to 2026-12-22
+- **WHEN** the user clicks "Revert" on the entry
+- **THEN** the task's line has `🛫 2026-12-10 📅 2026-12-12` again and no postponed count
 
 #### Scenario: Revert a completion
 - **GIVEN** the entry `Completed "a"` and `a` is still completed

@@ -176,8 +176,8 @@ error (`invalid`).
 `tasks(query?)` SHALL return a promise of the tasks that match every filter given in `query`: `list`
 (a list name), `tag` (a tag of the task itself, with or without `#`), `status` (`"open"`, `"done"`, `"failed"` or
 `"any"`; `"open"` if not given), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
-`{ from, to }`: tasks whose date, or range from start date to date, covers a day of it),
-`unscheduled` (`true`: tasks with neither date nor start date), `important`, `urgent` and `shelved`
+`{ from, to }`: tasks whose date, or range from start date to date, covers a day of it; for a deadline-only task,
+its deadline), `unscheduled` (`true`: tasks with neither date, start date nor deadline), `important`, `urgent` and `shelved`
 (booleans), and `text` (text contained, ignoring case, in the task's own title, note, tags or list name,
 not in its subtasks). The result SHALL hold top-level tasks only,
 each with its subtasks, in the sidebar's list order and then the order in the file. With
@@ -211,6 +211,13 @@ does not exist SHALL be an error (`unknown-list`).
 - **WHEN** a script awaits `api.tasks({ unscheduled: true })`
 - **THEN** the result holds only `A`
 
+#### Scenario: Deadline-only task
+- **GIVEN** today is 2026-12-05, `A` has only the deadline 2026-12-05 and `B` is dated 2026-12-08 with the deadline 2026-12-05
+- **WHEN** a script awaits `api.tasks({ date: "today" })`
+- **THEN** the result holds only `A`
+- **WHEN** it awaits `api.tasks({ unscheduled: true })`
+- **THEN** the result holds neither
+
 #### Scenario: Completed in a list
 - **GIVEN** `Work` holds the open task `A` and the completed task `B`
 - **WHEN** a script awaits `api.tasks({ list: "Work", status: "done" })`
@@ -239,7 +246,8 @@ change the given fields of `title`, `list`, `date`, `startDate`, `time`, `repeat
 `urgent`, `shelved`, `tags` and `note`, where `null` removes a date, time or repeat rule and `list`
 moves the task to the end of that list. `remove(ref)` SHALL delete the task with its subtasks and
 note. Each call SHALL behave like the same change made in the view (see task-operations): a
-completed repeating task spawns its next occurrence, a changed date follows the postponed counter's
+completed repeating task spawns its next occurrence, completing or failing the focused task ends its focus
+session, a notice names tasks that are no longer blocked, a changed date follows the postponed counter's
 rules, and the call is one undo step. Each function SHALL return a promise of the task's object
 after the change (`remove`: of nothing). A task that is already in the asked state SHALL be returned
 unchanged without writing the file. An unknown field or a malformed value in `changes` SHALL be an
@@ -249,6 +257,16 @@ error (`invalid`) and SHALL change nothing.
 - **GIVEN** today is 2026-12-05 and `Work.md` holds `- [ ] Pay rent`
 - **WHEN** a script awaits `api.complete("Work#Pay rent")`
 - **THEN** the line reads `- [x] Pay rent ✅ 2026-12-05` and the result has `status: "done"` and `completedAt: "2026-12-05"`
+
+#### Scenario: Complete the focused task
+- **GIVEN** today is 2026-12-05 and a focus session on `- [ ] Pay rent` in `Work` has run for 18 minutes
+- **WHEN** a script awaits `api.complete("Work#Pay rent")`
+- **THEN** the line is `- [x] Pay rent [spent::18m] ✅ 2026-12-05`, no session is running, and one undo restores the line
+
+#### Scenario: Complete a blocker
+- **GIVEN** `Book payment` is blocked only by the open task `Send invoice`
+- **WHEN** a script completes `Send invoice`
+- **THEN** a notice says "Book payment is now unblocked"
 
 #### Scenario: Reopen
 - **GIVEN** the completed task `Pay rent`
@@ -332,7 +350,7 @@ unchanged without writing the file.
 
 `open(target)` SHALL make the Shixu view the active, focused tab, opening it if needed (see
 main-view "Opening the view"), and show: for `{ section }` that section, named `all`, `matrix`,
-`schedule`, `unscheduled`, `recurring`, `memos`, `day`, `week`, `month` or `stats`; for `{ list }`
+`schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals` or `stats`; for `{ list }`
 the section of that list; for `{ task }` the section of the task's list with the task selected and
 shown in the detail drawer, its parent expanded if it is a subtask. Without an argument it SHALL
 only open the view. It SHALL return a promise that resolves once the view shows the target. An

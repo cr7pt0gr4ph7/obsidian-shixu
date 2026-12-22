@@ -95,12 +95,13 @@ back to today, this week or this month / next), the day span and daily report ("
 layout" or "List layout" ("My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Show
+deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
-planning-boards "Fit my day button"), "Show deadline-only tasks" / "Hide deadline-only tasks"
-("Unscheduled"), "Paste" while tasks can be pasted and undo. The chosen day span and an active
-"Completed only" SHALL have the menu's check mark. A `⋯` button whose menu would be empty SHALL NOT be
-shown. In the board layout of "My day" and "My week" the menu SHALL offer neither
+planning-boards "Fit my day button"), "Paste" where tasks can be pasted (see task-clipboard "Clipboard
+controls") and undo; first of all, while a focus session exists, its entries (see "Focus timer on
+phones"). The chosen day span and an active "Completed only" SHALL have the menu's check mark. A
+`⋯` button whose menu would be empty SHALL NOT be shown. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
 #### Scenario: Daily report on a phone
@@ -133,6 +134,11 @@ batch mode nor the groups entry.
 - **WHEN** the user chooses "Batch edit" in `⋯`
 - **THEN** batch mode starts, and the menu then offers "Exit batch mode"
 
+#### Scenario: Deadline-only tasks from the menu
+- **GIVEN** "Unscheduled" is shown on a phone and the list `Home` holds `- [ ] a 🗓️ 2026-12-31`
+- **WHEN** the user chooses "Show deadline-only tasks" in `⋯`
+- **THEN** `a` is shown, and the menu then offers "Hide deadline-only tasks"
+
 #### Scenario: Groups from the menu
 - **GIVEN** "All" is shown on a phone
 - **WHEN** the user chooses "Show groups" in `⋯`
@@ -157,7 +163,8 @@ batch mode nor the groups entry.
 
 On touch devices, swiping the sidebar drawer to the left SHALL close it and swiping the detail drawer
 to the right SHALL close it (horizontal movement over 65 pixels and clearly larger than vertical);
-long-pressing a task SHALL open its menu; dragging tasks SHALL be disabled.
+long-pressing a task SHALL open its menu; dragging tasks, lists, kanban columns, contexts and memos
+SHALL be disabled (their menus, and a memo's "Move to category" selector, move them instead).
 
 #### Scenario: Vertical scroll is not a swipe
 - **WHEN** the user scrolls the detail drawer vertically
@@ -185,6 +192,10 @@ long-pressing a task SHALL open its menu; dragging tasks SHALL be disabled.
 - **GIVEN** a touch device
 - **WHEN** the user presses and moves a task row
 - **THEN** the task is not dragged to another list, day or quadrant
+
+#### Scenario: No dragging of sidebar entries on touch
+- **GIVEN** a touch device, the lists and contexts in their manual order
+- **THEN** the lists and contexts of the sidebar, the kanban column headers and the memos cannot be dragged
 
 ### Requirement: Detail drawer on phones
 

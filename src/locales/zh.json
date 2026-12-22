@@ -100,7 +100,7 @@
     "delete": "删除",
     "deleteList": "删除清单",
     "deleted": "已删除",
-    "dueDate": "截止日期",
+    "dueDate": "日期",
     "durationDays": "持续 {{days}} 天",
     "expand": "展开",
     "favorites": "收藏",
@@ -171,7 +171,7 @@
     "exists": "{{name}} 已存在",
     "lastDone": "最近完成",
     "list": "清单",
-    "nextDue": "最近截止",
+    "nextDue": "最早日期",
     "open": "未完成",
     "overdue": "已过期",
     "pathPlaceholder": "Bases 文件的路径",
@@ -269,14 +269,14 @@
         "title": "1. 新建事项与自然语言语法",
         "items": [
           "点击任意视图表头或卡片右侧「＋」按钮（或按快捷键 N），即可打开「新建事项」弹窗，一站式设置日期、时间、四象限、清单、重复、标签与备注",
-          "弹窗标题栏同时支持自然语言解析：如「明天下午3点 提交方案 #项目 重要」「每天早上8点 吃药」；可在「快捷输入解析」中选择识别的语言"
+          "弹窗标题栏同时支持自然语言解析：如「明天下午3点 提交方案 #项目 重要」「每天早上8点 吃药」；「截止周五」设置截止日期；可在「快捷输入解析」中选择识别的语言"
         ]
       },
       {
         "title": "2. 标签筛选与全量历史搜索",
         "items": [
           "左侧导航栏底部（手机端在左上角 ☰ 抽屉中）集中展示所有 #标签，点击即可跨清单筛选对应事项",
-          "顶部搜索框（快捷键 /）自动进行全量历史检索，输入关键词即可命中并展开所有历史已完成与待办事项（支持标题、备注、#标签与清单名）"
+          "顶部搜索框（快捷键 /）自动进行全量历史检索，输入关键词即可命中并展开所有历史已完成与待办事项（支持标题、备注、#标签与清单名）；还支持 tag:#工作、is:important 等搜索运算符，点击空搜索框可查看列表"
         ]
       },
       {
@@ -284,7 +284,7 @@
         "items": [
           "单击圆圈：完成 / 重新打开；右键或手机长按任务行：标记失败、快捷改期、移动清单、删除；双击标题：原地改名",
           "点击左侧清单图标或清单菜单：自定义 16 种图标与 12 种主题色；PC 端拖拽侧边栏清单可自由调整排序",
-          "N 新建事项 ｜ / 全局搜索 ｜ ↑/↓ 切换任务 ｜ Alt + ↑/↓ 移动任务 ｜ Space 完成/重开 ｜ Ctrl/Cmd + X/C/V 剪切、复制、粘贴事项 ｜ Ctrl/Cmd + Z 多步撤销 ｜ Esc 取消剪切、关闭抽屉或清空搜索"
+          "N 新建事项 ｜ Shift + N 在卡片中添加事项 ｜ / 全局搜索 ｜ ↑/↓ 切换任务 ｜ Alt + ↑/↓ 移动任务 ｜ Space 完成/重开 ｜ F 专注计时 ｜ Ctrl/Cmd + X/C/V 剪切、复制、粘贴事项 ｜ Ctrl/Cmd + Z 多步撤销 ｜ Esc 取消剪切、关闭抽屉或清空搜索"
         ]
       }
     ]
@@ -448,7 +448,7 @@
     "customizationsDesc": "调整视图对鼠标和键盘操作的响应方式。",
     "dayEmoji": "日期 emoji",
     "dayEmojiDesc": "写在任务日期（准备处理任务的那一天）前的 emoji，如 <code>📅 2026-12-09</code>。截止日期总是写作 <code>🗓️</code>，如 <code>📅 2026-12-09 🗓️ 2026-12-11</code>。选 📅 时，Tasks 插件会把日期和截止日期都当作到期日期读取，因此若库中也使用 Tasks 插件，请选择 ⏳ 计划日期。读取时两者均识别；同一行同时出现时，以此处所选为准，另一个作为标题的一部分保留；但选 ⏳ 时，旁边的 📅 会被读作截止日期。已有文件只会在插件下次保存时以新 emoji 写入。",
-    "dayEmojiDue": "📅 截止日期",
+    "dayEmojiDue": "📅 到期日期",
     "dayEmojiScheduled": "⏳ 计划日期",
     "subtaskIndent": "子任务缩进",
     "subtaskIndentDesc": "写在每一层子任务前的缩进，如任务下的 <code>- [ ] 子任务</code>。读取时任何缩进均能识别。更改此项不会重写已有文件：清单仅在插件下次保存时按新缩进写入。",
@@ -473,13 +473,13 @@
     "fieldOrder": "“排序”字段名",
     "fieldOrderDesc": "手动排序时事项在「我的一天」与「我的一周」当天中的位置，在当天内拖拽事项时自动更新。写作 <code>[字段名::2]</code>。",
     "fieldPostponed": "“顺延天数”字段名",
-    "fieldPostponedDesc": "过期事项已被自动顺延的天数，写作 <code>[字段名::3]</code>。",
+    "fieldPostponedDesc": "事项被推迟的天数，包括自动顺延和手动改到更晚的日期。写作 <code>[字段名::3]</code>。",
     "fieldShelved": "“搁置”字段名",
     "fieldShelvedDesc": "标记事项为搁置：它显示在“我的一天”的“搁置的事项”卡片中，而不在它的日期上。写作 <code>[字段名::是]</code>。",
     "fieldUrgent": "“紧急”字段名",
     "fieldUrgentDesc": "标记事项为紧急（四象限 Ⅰ、Ⅲ），写作 <code>[字段名::是]</code>。",
     "fieldYes": "“是”的写法",
-    "fieldYesDesc": "“重要”“紧急”字段写入的值，如 <code>[重要::是]</code>。读取时始终识别 <code>true</code>、<code>yes</code>、<code>1</code> 与 <code>是</code>。",
+    "fieldYesDesc": "“重要”“紧急”“搁置”“建议时间”字段写入的值，如 <code>[重要::是]</code>。读取时始终识别 <code>true</code>、<code>yes</code>、<code>1</code> 与 <code>是</code>。",
     "fieldsDesc": "写入任务行的行内字段名，如 <code>[重要::是]</code>。修改字段名不会重写现有文件：清单在插件下次保存时才使用新字段名。读取时识别此处设置的字段名以及内置的中英文字段名，因此仍使用旧的自定义字段名的行将不再被识别为已标记。",
     "fieldsHeading": "Markdown 设置",
     "fieldsReset": "恢复默认字段名",
@@ -503,7 +503,7 @@
     "groupsHeading": "任务分组",
     "helpQuickSyntax": "使用帮助与快捷语法",
     "insertSpaceAfterDateEmoji": "日期 emoji 后加空格",
-    "insertSpaceAfterDateEmojiDesc": "写入日期时使用 <code>📅 2026-12-05</code> 而不是 <code>📅2026-12-05</code>（➕、🛫、⏰、✅、❌ 同理）。更改此项不会重写已有文件：清单仅在插件下次保存时按新格式写入。读取时两种写法始终都能识别。",
+    "insertSpaceAfterDateEmojiDesc": "写入日期时使用 <code>📅 2026-12-05</code> 而不是 <code>📅2026-12-05</code>（➕、🛫、🗓️、⏰、✅、❌ 同理）。更改此项不会重写已有文件：清单仅在插件下次保存时按新格式写入。读取时两种写法始终都能识别。",
     "language": "语言",
     "languageDesc": "插件界面的语言。已在使用的文件夹和字段名保持不变。",
     "languageObsidian": "跟随 Obsidian（{{language}}）",
@@ -540,13 +540,13 @@
     "quirksHeading": "怪癖与变通",
     "setCreatedDate": "新建任务时写入创建日期",
     "setCreatedDateDesc": "开启后，新建任务时会写入创建日期，位于其他日期之前，如 <code>➕ 2026-02-08</code>。重复任务自动生成的下一次任务同样适用。已有任务不会被修改。",
-    "sortOrderDesc": "重要优先：先重要紧急后到期日；时间优先：先到期日后重要紧急；手动排序：按拖拽顺序排列",
+    "sortOrderDesc": "重要优先：先重要紧急后日期；时间优先：先日期后重要紧急；手动排序：按拖拽顺序排列",
     "stableSuggestPopups": "保持建议弹窗位置不变",
     "stableSuggestPopupsDesc": "在开启的设备上，在带有建议的输入框（清单、标签、文件夹）中输入时，弹窗保持在打开时所在的输入框上方或下方，水平位置也不变；只有放不下时才会移动。在其他设备上由 Obsidian 每次按键都重新放置弹窗，因此弹窗可能从输入框上方跳到下方。",
     "storeListAppearanceInFrontmatter": "在 frontmatter 中保存清单外观",
     "storeListAppearanceInFrontmatterDesc": "将在“图标与颜色”中选择的颜色和图标写入清单文件的 frontmatter（使用上方的属性名），复制、同步或重命名文件时随之保留，并从中读取。关闭后只保存在插件设置中，不会因此修改清单文件，清单文件中的图标和颜色属性也会被忽略。切换此选项不会重写或迁移已有的值。新事项的默认值（{{defaultDate}}、{{defaultTags}}）无论此选项开关都始终保存在清单文件中。",
     "listFiguresInFrontmatter": "将清单统计写入 frontmatter",
-    "listFiguresInFrontmatterDesc": "在每个清单文件中以 <code>shixu_…</code> 属性保存未完成和已完成事项数、进度、最近截止日期和最近完成日期，供 Bases 和 Dataview 使用。在时序中修改清单时更新，手动编辑文件时不更新；手动修改的值会被覆盖。",
+    "listFiguresInFrontmatterDesc": "在每个清单文件中以 <code>shixu_…</code> 属性保存未完成和已完成事项数、进度、未完成事项的最早日期和最近完成日期，供 Bases 和 Dataview 使用。在时序中修改清单时更新，手动编辑文件时不更新；手动修改的值会被覆盖。",
     "listFiguresActions": "所有清单的统计",
     "listFiguresActionsDesc": "将当前统计写入每个清单文件、从每个清单文件中移除统计，或创建一个显示各清单及其统计的 Bases 文件。只修改每个文件中的统计行。",
     "listFiguresUpdate": "更新所有清单",
@@ -1376,6 +1376,25 @@
     "deleteTasks_other": "删除了 {{count}} 条事项",
     "moveSubtask": "将「{{title}}」移到「{{parent}}」下",
     "moveToNewTask": "将「{{title}}」移为新事项",
+    "editTasks_other": "编辑了 {{count}} 条事项",
+    "reorderTasks_other": "调整了 {{count}} 条事项的顺序",
+    "moveSubtaskTasks_other": "将 {{count}} 条事项移到「{{parent}}」下",
+    "paste": "粘贴了「{{title}}」",
+    "pasteTasks_other": "粘贴了 {{count}} 条事项",
+    "addBlocker": "为「{{title}}」添加了阻塞事项",
+    "removeBlocker": "移除了「{{title}}」的阻塞事项",
+    "waiting": "将「{{title}}」标记为等待中",
+    "answerReceived": "结束了「{{title}}」的等待",
+    "followUp": "跟进了「{{title}}」",
+    "addLink": "为「{{title}}」添加了链接",
+    "removeLink": "移除了「{{title}}」的链接",
+    "convertToLink": "将「{{title}}」转换为链接",
+    "convertToSubtask": "将「{{title}}」的链接转换为子任务",
+    "pin": "为「{{title}}」添加了块 ID",
+    "recordFocus": "记录了「{{title}}」的专注时间",
+    "fitMyDay_other": "安排今天：{{count}} 条事项",
+    "linkGoal_other": "将 {{count}} 条事项关联到「{{goal}}」",
+    "linkListGoals": "更改了清单「{{title}}」关联的目标",
     "autopostpone_other": "自动将 {{count}} 条事项顺延到今天",
     "postponeOverdue_other": "将 {{count}} 条过期事项顺延到今天",
     "purge_other": "永久移除了 {{count}} 条已删除的事项",
@@ -1394,7 +1413,7 @@
     "confirmClear": "移除活动记录中的所有条目？此操作无法撤销。",
     "cleared": "活动记录已清空",
     "revertDone_other": "已还原 {{count}} 条事项",
-    "revertPartly_other": "已还原 {{reverted}} 条事项，{{count}} 条未找到或已被更改",
+    "revertPartly_other": "已还原 {{count}} 条事项，{{missed}} 条未找到或已被更改",
     "revertNone_other": "未还原：{{count}} 条事项未找到或已被更改",
     "notFound": "未找到事项：「{{title}}」",
     "listNotFound": "未找到清单：「{{title}}」",

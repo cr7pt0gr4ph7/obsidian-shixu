@@ -106,6 +106,8 @@
   height: min(720px, 90vh);
   padding: 0;
   overflow: hidden;
+  // Obsidian's close button (`.modal-close-button` in older versions)
+  > .modal-header-button,
   .modal-close-button {
     // The details have a close button of their own
     display: none;

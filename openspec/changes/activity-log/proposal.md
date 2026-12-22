@@ -37,12 +37,14 @@ common changes be reverted after a restart, and also answers "what did I do toda
 - `main-view`: "Sections" gains "Activity"; "Header" and "Header search and toggles" describe its
   header (title, "Clear log", search box).
 - `sidebar`: "Section entries and counts" and "Section counts" gain the entry, without a badge.
+- `commands`: "Section cycling" leaves "Activity" out.
 - `settings`: "History settings" gains "Keep activity log" and "Activity log file".
 
 ## Impact
 
-- Builds on the change `recently-deleted-tasks`: the deltas for `main-view`, `sidebar` and
-  `settings` are written against the specs as they are after that change, and the two files share
+- Builds on the change `recently-deleted-tasks`: the deltas for `main-view`, `sidebar`,
+  `commands` and `settings` are written against the specs as they are after that change, so that one
+  has to be archived first, and the two files share
   the code for a Markdown file in the plugin folder.
 - Code: `pushUndo` and its callers in `src/store.ts` (every undoable action already passes through
   it with a label), `applyAutoPostpone`, `undo`, the list operations; a new module for the log
@@ -76,4 +78,5 @@ common changes be reverted after a restart, and also answers "what did I do toda
   [[openspec:activity-log#Reverting automatic postponing]], [[openspec:activity-log#Clearing the log]].
 - Requirements modified: [[openspec:main-view#Sections]], [[openspec:main-view#Header]],
   [[openspec:main-view#Header search and toggles]], [[openspec:sidebar#Section entries and counts]],
-  [[openspec:sidebar#Section counts]], [[openspec:settings#History settings]].
+  [[openspec:sidebar#Section counts]], [[openspec:commands#Section cycling]],
+  [[openspec:settings#History settings]].

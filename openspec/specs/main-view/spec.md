@@ -98,7 +98,8 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
 appearance", and its name; for "My month": the month and year) and, depending on the section:
-date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
+date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
+day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
 (`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In the board layout of
@@ -108,6 +109,10 @@ date navigation (see the boards), the list/board layout switch ("All", "My day" 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
 - **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
+
+#### Scenario: Names of the date buttons
+- **WHEN** "My day", "My week", "My month" or "Schedule" is shown
+- **THEN** the tooltips of ‹ and › are "Previous day" and "Next day", "Previous week" and "Next week", "Previous month" and "Next month", or "Previous day" and "Next day", respectively
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
@@ -154,16 +159,18 @@ date navigation (see the boards), the list/board layout switch ("All", "My day" 
 ### Requirement: Header search and toggles
 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
-three icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
-and the lists button (`list`, only in "My day", "My week" and "My month", whose rows name their
+"Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
+lists button (`folder`, like the icon before a row's list name; only in "My day", "My week" and "My month", whose rows name their
 list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
-shown (completed tasks, tags or list names) and gray otherwise; the border stays the same, and
+shown (completed tasks, tags, deadline-only tasks or list names) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
-completed", "Hide tags" / "Show tags", "Hide lists" / "Show lists". "Memos" SHALL only show its own
-search box and "Statistics" none of these controls. What opens below the search box SHALL lie over the
-board.
+completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
+"Show lists". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
+possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls. What opens below
+the search box SHALL lie over the board.
 
 #### Scenario: Statistics header
 - **WHEN** "Statistics" is shown
@@ -236,8 +243,8 @@ their tooltip.
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,
 important, urgent, normal, then by date, earliest first with undated last, then by time, earliest
 first with untimed last), "Date first" (open first, then by date, earliest first with undated last,
-then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day" and
-"My week" by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
+then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day",
+"My week", the all-day area of "Schedule" and the Today panel by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
 "Default sort order".
 
 #### Scenario: Cycle the sort mode
@@ -273,8 +280,8 @@ then by priority, highest first, then by time, earliest first with untimed last)
 ### Requirement: Hide completed tasks
 
 "Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
-groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring"; on
-by default) and planning boards ("My day", "My week"; on by default). While a search query is
+groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring",
+"Waiting for", which lists open tasks only; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
 entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
 regardless; a tag filter or quick filter SHALL NOT have this effect.
 
@@ -731,6 +738,17 @@ SHALL be ignored.
 - **WHEN** the user presses `F`
 - **THEN** nothing happens
 
+### Requirement: Visible keyboard focus
+
+Every button, link, select, checkbox and other control of the plugin's views and dialogs that has the
+keyboard focus SHALL be marked with an outline or a glow in the accent color, in the light and the dark
+theme. A control focused by a click SHALL NOT be marked.
+
+#### Scenario: Focused controls
+- **GIVEN** "All" shows a list with a task
+- **WHEN** the user moves the focus with Tab to a header button, the `+` of the list or the task's completion circle
+- **THEN** that control has an outline in the accent color
+
 ### Requirement: Escape key
 
 Escape SHALL, in this order of precedence: leave a focused text
@@ -1002,7 +1020,7 @@ bound to that command in Obsidian's Hotkeys settings, after the fixed key and se
 or alone if the control has no fixed key: the `+` button ("New task in current section"), the search
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
-layout switch ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
+layout switch of "All", "My day" and "My week" ("Switch between list and board layout") and the "Report" button of "My day" ("Copy
 daily report"). The search box of "Recently deleted" and "Activity" and the "Undo" button of the
 sections without tasks SHALL name them as well. In "Memos" and "Goals" the search box SHALL name only
 `/`, since "Search tasks" leaves these sections for "All". The hotkey SHALL be written

@@ -90,6 +90,21 @@
     return pressedDay && spanned.includes(pressedDay) ? pressedDay : spanned[0];
   }
 
+  /** A day's title that breaks only after " ·", so that a narrow column keeps the date in one piece */
+  function headTitle(title: string): string {
+    return title
+      .split(" · ")
+      .map((part) => part.replaceAll(" ", "\u00a0"))
+      .join("\u00a0· ");
+  }
+
+  /**
+   * While a task is dragged the bars let the pointer through to the days of the strip below them, which take the drop.
+   * Set right after the drag has started: a dragged element that stops taking the pointer any earlier ends the drag
+   */
+  // @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+  let dragging = $state(false);
+
   /** Mark the whole day of the strip while a task is dragged over its chips */
   const stripLayer = (i: number) => (el: HTMLElement) => el.parentElement?.querySelector<HTMLElement>(`:scope > .sx-tlb-strip-day[data-col="${i}"]`) ?? null;
 </script>
@@ -99,6 +114,7 @@
     class="sx-circle {listColorClass(it.color)}"
     class:is-popping={isPopping(it.id)}
     style:--sx-c={listColorVar(it.color)}
+    aria-label={it.status === " " ? tr("common.complete") : tr("common.reopen")}
     onclick={(ev) => toggle(ev, it.id)}
   >{it.status === "x" || isPopping(it.id) ? "✓" : it.status === "-" ? "✕" : ""}</button>
   {#if showTime && it.time}<span class="sx-tlb-time">{it.time}</span>{/if}
@@ -128,14 +144,23 @@
   </div>
 {/snippet}
 
-<div class="sx-tlb" style:--sx-tlb-days={days.length} data-scroll-key="plan:timeline">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="sx-tlb"
+  class:is-task-dragged={dragging}
+  style:--sx-tlb-days={days.length}
+  data-scroll-key="plan:timeline"
+  ondragstartcapture={() => window.setTimeout(() => (dragging = true))}
+  ondragendcapture={() => window.setTimeout(() => (dragging = false))}
+  ondropcapture={() => window.setTimeout(() => (dragging = false))}
+>
   <div class="sx-tlb-grid" style:grid-template-columns="var(--sx-tlb-label-w) {cols}">
     <div class="sx-tlb-corner"></div>
     {#each days as day (day.d)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="sx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={(ev) => openSectionMenu(ev, onAdd)}>
-        <span class="sx-tlb-head-title">{day.title}</span>
+        <span class="sx-tlb-head-title">{headTitle(day.title)}</span>
         <ColCount n={day.open} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} />
       </div>

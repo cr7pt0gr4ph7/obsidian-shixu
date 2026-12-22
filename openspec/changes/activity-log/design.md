@@ -43,9 +43,11 @@ through `app.vault.adapter`.
    - *Rejected:* a sentence for people plus a JSON record for the plugin. Two things to keep in step.
 3. **Entries are appended; days and lines are in time order.** Appending merges best when two
    devices write the same file. The section reverses the order for display.
-4. **Logging hooks into `pushUndo` and four other places.** Each action passes a structured
-   description (kind, tasks, values before and after) instead of only a label; the undo label is
-   derived from it. Auto-postpone, list operations, undo and revert log directly.
+4. **Logging hooks into `pushUndo` and four other places.** An action names the kind of change and
+   its tasks when it adds its undo step; `pushUndo` compares the tasks before and after the change
+   and logs the values. Actions with values of their own (a completion's next occurrence, the number
+   of a list's tasks) log by hand. Auto-postpone, list operations, undo and revert log directly. A
+   test reads the store's source and fails for an operation that adds an undo step and logs nothing.
 5. **"Revert" is a narrow set of inverse operations with a guard.** Only date (with the postponed
    count), status and list are reverted, each by an existing store operation. A task is touched
    only when it is found by list and title and still has the logged value after the change.

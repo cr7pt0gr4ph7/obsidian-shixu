@@ -15,8 +15,9 @@ a later or equal date SHALL appear on every day from the start date to the date;
 start date SHALL appear on its start date. A task with a deadline (`🗓️`) but neither a date nor a
 start date (a deadline-only task) SHALL appear on the day of its deadline; the deadline of a task
 that has a date or a start date SHALL NOT place it on any day. On today, open tasks with a date
-before today, and open deadline-only tasks whose deadline is before today, SHALL also appear,
-except day-off tasks (see "Days off").
+before today, and open deadline-only tasks whose deadline is before today, SHALL also appear in "My
+day", "My week", "Schedule" and the Today panel, except day-off tasks (see "Days off"); "My month"
+SHALL list them on their own days only (see "My month day stream").
 
 #### Scenario: Multi-day task
 - **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10`
@@ -33,6 +34,10 @@ except day-off tasks (see "Days off").
 #### Scenario: Overdue tasks on today
 - **GIVEN** today is 2026-12-18, an open task dated 2026-12-15 and a completed task dated 2026-12-15
 - **THEN** the open task appears on today's card in "My day" and the completed task does not
+
+#### Scenario: Overdue tasks in My month
+- **GIVEN** today is 2026-12-18 and an open task dated 2026-12-15
+- **THEN** "My month" lists it on December 15 and not on December 18
 
 #### Scenario: Overdue tasks only on today
 - **GIVEN** today is 2026-12-18 and an open task dated 2026-12-15
@@ -122,7 +127,9 @@ current sort mode.
 ### Requirement: Day cards
 
 In "My day", cards after the first SHALL be collapsible. Each card SHALL be a drop target: tasks from
-other days are rescheduled to it, tasks of the same day are moved to its end.
+other days are rescheduled to it. A task dropped on the card's header SHALL be moved to the end of the day
+if it is on that day already; in the card's body it SHALL be placed where the line shows (see task-rows
+"Drop indicators").
 
 #### Scenario: Drop on a later day
 - **WHEN** the user drops a task of today on the card of tomorrow
@@ -139,7 +146,7 @@ other days are rescheduled to it, tasks of the same day are moved to its end.
 
 #### Scenario: Drop on the same day
 - **GIVEN** the tasks `A` and `B` on today, in this order
-- **WHEN** the user drops `A` on today's card
+- **WHEN** the user drops `A` on the header of today's card
 - **THEN** `A` is moved after `B`
 
 #### Scenario: Reschedule notice
@@ -165,7 +172,8 @@ after a group for rows that match no rule, and no change to the order of the tas
 
 While any top-level task is shelved, "My day" and "My week" SHALL show a collapsible card "Shelved
 tasks" below their day cards, with the number of open shelved tasks and every shelved task whatever its date (also
-undated ones), sorted by the current sort mode, filtered by the search and "Hide completed", and
+undated ones), sorted by the current sort mode, filtered like the day cards by the search, the tag,
+list and goal filters, the chosen context and "Hide completed", and
 with group headers while "Groups" is on, like a day card.
 Shelved tasks SHALL NOT appear on the day cards of "My day" and "My week"; other boards show them as
 usual. Collapsing the card in one of the two boards collapses it in the other.
@@ -411,7 +419,7 @@ Selecting a day SHALL scroll its card to the middle of the stream without scroll
 ### Requirement: Month reports and drops
 
 Days in the calendar and day cards in the stream SHALL accept dropped tasks, which are rescheduled to
-that day. The header's "Report" button SHALL copy the shown month's report (see
+that day; a task that has the date already SHALL stay unchanged. The header's "Report" button SHALL copy the shown month's report (see
 statistics-and-reports).
 
 #### Scenario: Drop on a calendar day
@@ -1155,7 +1163,8 @@ layout SHALL end batch mode.
 
 In the board layout the plugin SHALL show one column per day, side by side, under a heading with the
 day's label (in "My day" the date with "Today", "Tomorrow" or "In 2 days" where it applies, in "My
-week" weekday and date), the number of the day's open tasks and a `+` button for a new task on that
+week" weekday and date; a heading too wide for its column SHALL break between label or weekday and
+date, never within them), the number of the day's open tasks and a `+` button for a new task on that
 day. Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
 strip") and one row per hour from 07:00 to 23:00 with the hour's label on the left (see "Timeline
 hours"). Which task is shown on which day SHALL follow "Tasks on a day", without shelved tasks. The
@@ -1329,7 +1338,8 @@ opens the same menu.
 ### Requirement: Timeline drops
 
 In the board layout chips, bars and events SHALL be draggable, and every hour of every day and every
-day's part of the "All day" strip SHALL be a drop target. Dropping a task on an hour SHALL set its
+day's part of the "All day" strip SHALL be a drop target, also where a multi-day bar lies over it: the
+day under the pointer takes the task, not the bar. Dropping a task on an hour SHALL set its
 date to that day and its time to the full hour; a task whose time is already in that hour SHALL keep
 its minutes. Dropping a task on a day's "All day" strip SHALL set its date to that day and remove
 its time. The postponed count SHALL change as for a drop on a day card (task-operations
@@ -1380,6 +1390,11 @@ by the same number of days. Its time SHALL change as in "Timeline drops".
 - **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
 - **WHEN** the user drags it from Tuesday's column to Thursday's "All day" strip
 - **THEN** the task reads `🛫 2026-12-16 📅 2026-12-18`
+
+#### Scenario: Drop on its own bar
+- **GIVEN** the bar `Trip 🛫 2026-12-14 📅 2026-12-16`
+- **WHEN** the user drags it from Monday's column to Tuesday's, where the bar itself lies
+- **THEN** Tuesday's "All day" strip is marked, and dropping it there makes the task read `🛫 2026-12-15 📅 2026-12-17`
 
 #### Scenario: Timed multi-day task
 - **GIVEN** the task `Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00`

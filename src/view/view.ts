@@ -13,6 +13,7 @@ import { watchMenus } from "./menuWatch";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
+import { updateViewTitles } from "./widgets";
 import type { FocusTimer } from "../focus/timer";
 
 export const VIEW_TYPE_SHIXU = "shixu-view";
@@ -205,8 +206,7 @@ export class ShixuView extends ItemView {
     // After mounting, as in onOpen: component handlers run first
     this.contentEl.addEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
-    // The tab's title (getDisplayText); `updateHeader` is not in Obsidian's public API, so only if it exists
-    (this.leaf as { updateHeader?: () => void }).updateHeader?.();
+    updateViewTitles(this);
   }
 
   /** Save unsaved edits of the detail drawer and memo editor, then unmount the Svelte app */
