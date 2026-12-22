@@ -307,9 +307,9 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 
 Every change the plugin makes to tasks and lists is added to the [[data-model#Activity log]]; a batch action and one run of auto-postpone are one entry each.
 
-That is each undoable task change, auto-postpone, restoring and removing deleted tasks, creating, renaming and deleting lists, undo and "Revert".
+That is each undoable change to a task or list, whether made in the view, with the keyboard or through the plugin API, auto-postpone, restoring and removing deleted tasks, creating, renaming and deleting lists, undo and "Revert".
 
-Changes made outside the plugin, and changes to settings, memos, list appearance, list order and favorites, are not logged; with "Keep activity log" set to "Off" nothing is. See [[decisions#Activity log next to the undo steps]] and [[decisions#The log never blocks a change]].
+Changes made outside the plugin, and changes to settings, memos, goal notes, list appearance, list order and favorites, are not logged; with "Keep activity log" set to "Off" nothing is. See [[decisions#Activity log next to the undo steps]] and [[decisions#The log never blocks a change]].
 
 - defines:: [[openspec:activity-log#Logging changes]]
 

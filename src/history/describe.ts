@@ -25,6 +25,10 @@ export function entryCount(e: LogEntry): number {
   return e.count ?? (e.tasks.length || 1);
 }
 
+/** Kinds whose phrase and sentence need the title only (`undo.addBlocker`, `activity.addBlocker`) */
+const TITLE_KINDS = new Set(["add-blocker", "remove-blocker", "waiting", "answer-received", "follow-up", "add-link", "remove-link", "convert-to-link", "convert-to-subtask", "pin", "record-focus"]);
+const camel = (kind: string) => kind.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+
 const t = tr as (key: string, options?: Record<string, unknown>) => string;
 
 /**
@@ -38,7 +42,9 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
     case "add":
       return t("undo.add", { title });
     case "edit":
-      return t("undo.edit", { title });
+      return one ? t("undo.edit", { title }) : t("undo.editTasks", { count: n });
+    case "paste":
+      return one ? t("undo.paste", { title }) : t("undo.pasteTasks", { count: n });
     case "complete":
       return one ? t("undo.complete", { title }) : t("undo.completeTasks", { count: n });
     case "fail":
@@ -50,7 +56,7 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
     case "move":
       return one ? t("undo.move", { title, targetName: fields.to }) : t("undo.moveTasks", { count: n, targetName: fields.to });
     case "reorder":
-      return t("undo.reorder", { title });
+      return one ? t("undo.reorder", { title }) : t("undo.reorderTasks", { count: n });
     case "reset-order":
       return t("undo.resetOrder", { count: n });
     case "shelve":
@@ -60,7 +66,7 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
     case "delete":
       return one ? t("undo.delete", { title }) : t("undo.deleteTasks", { count: n });
     case "move-subtask":
-      return t("undo.moveSubtask", { title, parent: fields.parent });
+      return one ? t("undo.moveSubtask", { title, parent: fields.parent }) : t("undo.moveSubtasks", { count: n, parent: fields.parent });
     case "move-to-new-task":
       return t("undo.moveToNewTask", { title });
     case "postpone-overdue":
@@ -69,7 +75,14 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
       return t("undo.autoPostpone", { count: n });
     case "restore":
       return t("undo.restore", { title });
+    case "link-goal":
+      return t("undo.linkGoalTasks", { count: n, name: fields.goal });
+    case "link-list-goals":
+      return t("undo.linkListGoals", { list: title });
+    case "fit-my-day":
+      return t("undo.fitMyDay", { count: n });
     default:
+      if (one && TITLE_KINDS.has(kind)) return t(`undo.${camel(kind)}`, { title });
       return one ? `${kind} "${title}"` : `${kind} ${n}`;
   }
 }
@@ -105,11 +118,18 @@ export function describeEntry(e: LogEntry): string {
     case "reschedule":
       return one ? t("activity.reschedule", { title }) : t("activity.rescheduleTasks", { count, to: f.to });
     case "move-subtask":
-      return t("activity.moveSubtask", { title, parent: f.parent });
+      return one ? t("activity.moveSubtask", { title, parent: f.parent }) : t("activity.moveSubtaskTasks", { count, parent: f.parent });
     case "reset-order":
       return t("activity.resetOrder", { count });
+    case "link-goal":
+      return t("activity.linkGoal", { count, goal: f.goal });
+    case "link-list-goals":
+      return t("activity.linkListGoals", { title });
+    case "fit-my-day":
+      return t("activity.fitMyDay", { count });
     case "add":
     case "edit":
+    case "paste":
     case "complete":
     case "fail":
     case "reopen":
@@ -118,10 +138,11 @@ export function describeEntry(e: LogEntry): string {
     case "unshelve":
     case "delete":
     case "move-to-new-task": {
-      const key = e.kind.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+      const key = camel(e.kind);
       return one ? t(`activity.${key}`, { title }) : t(`activity.${key}Tasks`, { count });
     }
     default:
+      if (one && TITLE_KINDS.has(e.kind)) return t(`activity.${camel(e.kind)}`, { title });
       return one ? `${e.kind} "${title}"` : `${e.kind} (${count})`;
   }
 }

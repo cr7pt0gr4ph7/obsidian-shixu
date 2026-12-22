@@ -106,7 +106,7 @@ export function openFromLog(ctx: ShixuViewContext, entry: LogEntry, rec: LogTask
     ctx.setSection("deleted");
     return;
   }
-  if (kind === "add-list" || kind === "rename-list") {
+  if (kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
     if (!ctx.store.list(rec.title)) {
       new Notice(t("activity.listNotFound", { title: rec.title }));
       return;
