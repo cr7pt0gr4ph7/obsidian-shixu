@@ -29,6 +29,7 @@
     toggleBatchMode,
     toggleBoardLayout,
     hasBatchButton,
+    togglePlanLayout,
     hasTaskGroups,
     toggleGroupTasks,
     toggleRowTags,
@@ -52,6 +53,9 @@
     return {
       list: l ? { name: l.name, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) } : null,
       layout: ctx.boardLayout(),
+      planBoard: ctx.planBoard(),
+      hasGroups: hasTaskGroups(ctx),
+      hasBatch: hasBatchButton(ctx),
       daySpan: ctx.daySpan(),
       sortLabel: sortLabel(ctx),
       hideDone: ctx.hideDone(),
@@ -197,6 +201,17 @@
   <button class={cls} {@attach tooltip(title)} {onclick} data-hint-target={hintTarget}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
 {/snippet}
 
+<!-- The layout switch of "My day" and "My week": same label, icon and tooltip as the one of "All" -->
+{#snippet planLayoutBtn()}
+  {@render iconBtn(
+    "sx-btn sx-plan-layout-btn",
+    info.planBoard ? "list" : "columns",
+    info.planBoard ? tr("view.listLayout") : tr("view.board"),
+    () => void togglePlanLayout(ctx),
+    withShortcut(tr("view.switchBetweenListAndBoard"), null, cmd("view-switch-layout"))
+  )}
+{/snippet}
+
 <div class="sx-header" bind:this={headerEl}>
   <div class="sx-title-wrap">
     <!-- svelte-ignore a11y_consider_explicit_label -->
@@ -246,11 +261,13 @@
           </button>
         {/each}
       </div>
+      {@render planLayoutBtn()}
       {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
       {@render navBtn("›", () => movePlan(ctx, 7))}
+      {@render planLayoutBtn()}
     {:else if ctx.section === "schedule"}
       {@render navBtn("‹", () => moveSchedule(ctx, -1))}
       {@render navBtn(tr("common.today"), () => moveSchedule(ctx, null))}
@@ -267,7 +284,7 @@
           compact >= 1 ? tr("view.changeSortCurrent", { sort: info.sortLabel }) : undefined
         )}
       {/if}
-      {#if hasTaskGroups(ctx)}
+      {#if info.hasGroups}
         {@render iconBtn(
           "sx-btn sx-groups-btn sx-collapsible" + (info.groupTasks ? " is-active-btn" : ""),
           "group",
@@ -285,7 +302,7 @@
           withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo"))
         )}
       {/if}
-      {#if hasBatchButton(ctx)}
+      {#if info.hasBatch}
         {@render iconBtn(
           "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
           "check-square",

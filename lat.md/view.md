@@ -67,6 +67,25 @@ The first card of "My day" has a progress bar of its day. Its total leaves out f
 
 Today's card can carry three quiet additions from the settings' "Motivation" section, all looking at the whole day whatever is filtered or chosen: the line "Day complete · N done" at the top of its body while nothing that ends today is open and something is done ([[decisions#A finished day is derived, not stored]]); from 18:00 the line "N-day streak · complete a task today to keep it" while a streak of 3 days or more would end without a completion today; and with a daily goal, a ring next to the open count that closes with a check mark at the goal ([[decisions#Daily goal as a number of completions]]). "My month" marks the days that reached the goal with a dot on top of the unchanged heatmap shading. Day-off tasks ([[data-model#Task dates#Day off]]) are shown as rows but count in none of these figures.
 
+#### Timeline layout
+
+"My day" and "My week" each have a list layout (the day cards) and a board layout, the timeline: the same days as columns, an "All day" strip and one row per hour from 07:00 to 23:00.
+
+The header's layout switch chooses between them per board (`dayLayout`, `weekLayout`, see [[settings#Settings#View preferences]]); date navigation and day spans keep their meaning. `TimelineBoard.svelte` renders one CSS grid shared by both boards; [[src/view/boards/timeline.ts#buildTimeline]] places the tasks of each day into bars, chips and hours (hours by [[src/view/boards/timeline.ts#placeInHours]]; "Schedule" keeps its own placement, which also lays out the "Fit my day" blocks). Untimed multi-day tasks are bars across their columns, the strip shows three chips per day before "+n more", and today's column has a line at the current minute, moved by the view's minute tick (`ctx.clock`). Hour cells and strip days are drop targets ([[src/view/task/dragDrop.ts#timelineDropTarget]]) that call [[src/store.ts#TaskStore#dropInTimeline]]. The shelf card and "Matches in other views" stay below the grid. See [[decisions#Timeline as the board layout of My day and My week]].
+
+- defines:: [[openspec:planning-boards#Planning board layouts]]
+- defines:: [[openspec:planning-boards#Timeline columns]]
+- defines:: [[openspec:planning-boards#All-day strip]]
+- defines:: [[openspec:planning-boards#Multi-day bars]]
+- defines:: [[openspec:planning-boards#Timeline hours]]
+- defines:: [[openspec:planning-boards#Current time in the timeline]]
+- defines:: [[openspec:planning-boards#Timeline clicks]]
+- defines:: [[openspec:planning-boards#Task menu in the timeline]]
+- defines:: [[openspec:planning-boards#Timeline drops]]
+- defines:: [[openspec:planning-boards#Dropping a multi-day task in the timeline]]
+- defines:: [[openspec:planning-boards#Shelf in the board layout]]
+- defines:: [[openspec:planning-boards#Timeline in narrow panes]]
+
 Why headers never reorder tasks: [[decisions#Group headers follow the row order]].
 
 ### Planning boards
@@ -231,7 +250,7 @@ The bar above the board: the section title and the controls that apply to it, su
 
 The search box is `src/view/header/SearchBox.svelte`; its problem line and operator list hang below it, so the header keeps its height ([[src/view/header/searchQuery.ts#shownProblem]]).
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)" is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
 ### View toggles
 
@@ -522,6 +541,8 @@ On touch devices long-press opens the task menu, swipes close drawers, and dragg
 
 The focus chip becomes a bar of its own below the header, and the `⋯` menu gets "Pause focus" or "Resume focus" and "Stop focus" while a session exists. Phones get no status bar item and no system notification; see [[constraints#No background execution on phones]].
 In "Schedule" the `⋯` menu offers "Fit my day" (or "Re-fit", "Re-fit from now") with the board button's label and disabled state, both from `fitButtonState` in `src/view/boards/timetable.ts`.
+
+In "My day" and "My week" the `⋯` menu offers "Board layout" or "List layout"; in the board layout it offers neither batch mode nor groups. The timeline keeps its layout on phones and scrolls sideways with the hour labels in place.
 
 The "Add task" line is shown on phones too; its field gets a send button, since there is no Shift or Alt key to rely on, and is scrolled above the on-screen keyboard when it gets the focus. The view's containers clip their overflow instead of hiding it, so the keyboard can't scroll them out of sight; see [[constraints#On-screen keyboard scrolls clipped containers]].
 

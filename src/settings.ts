@@ -33,6 +33,8 @@ export function platformChoiceApplies(choice: PlatformChoice, mobile: boolean): 
   return choice === "on" || choice === (mobile ? "mobile" : "desktop");
 }
 export type BoardLayout = "list" | "kanban";
+/** Layout of "My day" and "My week": the stack of day cards, or the timeline of day columns and hours */
+export type PlanLayout = "list" | "board";
 
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
 export type DayEmoji = "📅" | "⏳";
@@ -218,6 +220,10 @@ export interface ShixuSettings {
   listColors: Record<string, string>;
   listIcons: Record<string, string>;
   boardLayout: BoardLayout;
+  /** Layout of "My day" (header button "Board" / "List") */
+  dayLayout: PlanLayout;
+  /** Layout of "My week" (header button "Board" / "List") */
+  weekLayout: PlanLayout;
   listTreeView: boolean;
   tagTreeView: boolean;
   daySpan: 1 | 3 | 7;
@@ -414,6 +420,8 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   listColors: {},
   listIcons: {},
   boardLayout: "list",
+  dayLayout: "list",
+  weekLayout: "list",
   listTreeView: false,
   tagTreeView: false,
   daySpan: 3,

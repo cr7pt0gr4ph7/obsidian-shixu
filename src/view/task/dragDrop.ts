@@ -768,3 +768,71 @@ export function blockDropZone(ctx: ShixuViewContext, drop: (taskId: string) => v
     });
   });
 }
+
+/** Drag data: the day column a task was dragged from in the timeline (see dropInTimeline) */
+const FROM_DAY = "text/shixu-from-day";
+
+/**
+ * A chip, bar or event of the timeline: draggable, carrying the day it is dragged from (`fromDay`, read when the drag
+ * starts: a bar asks which of its days was pressed). Nothing is draggable on touch devices
+ */
+// @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+export function timelineDrag(ctx: ShixuViewContext, taskId: string, fromDay: () => string | null): Attachment<HTMLElement> | undefined {
+  if (isCoarsePointer()) return undefined;
+  return listeners((el, on) => {
+    el.draggable = true;
+    on("dragstart", (ev) => {
+      ev.stopPropagation();
+      ev.dataTransfer?.setData(TASK, taskId);
+      const day = fromDay();
+      if (day) ev.dataTransfer?.setData(FROM_DAY, day);
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
+      ctx.draggingTaskId = taskId;
+      el.classList.add("is-dragging");
+    });
+    on("dragend", () => {
+      ctx.draggingTaskId = null;
+      el.classList.remove("is-dragging");
+      clearDropMarks(ctx);
+    });
+    return () => {
+      el.draggable = false;
+    };
+  });
+}
+
+/**
+ * An hour of a day in the timeline (`hour`), or the day's part of the "All day" strip (`hour` null): a dropped
+ * top-level task is moved there (see TaskStore.dropInTimeline) and a notice names the new day and time. `markEl`
+ * picks the element that shows the drop mark (default: the target itself)
+ */
+// @tg: implements:: [[openspec:planning-boards#Timeline drops]]
+// @tg: implements:: [[openspec:planning-boards#Shelf in the board layout]]
+export function timelineDropTarget(ctx: ShixuViewContext, day: string, hour: number | null, markEl?: (el: HTMLElement) => HTMLElement | null): Attachment<HTMLElement> {
+  return listeners((el, on) => {
+    const target = () => markEl?.(el) ?? el;
+    on("dragover", (ev) => {
+      if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      markDrop(ctx, target(), "is-drag-over");
+    });
+    on("dragleave", (ev) => {
+      if (!el.contains(ev.relatedTarget as Node | null)) target().classList.remove(...MARKS);
+    });
+    on("drop", (ev) => {
+      clearDropMarks(ctx);
+      const taskId = ev.dataTransfer?.getData(TASK);
+      if (!taskId || draggingSubtask(ctx)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const fromDay = ev.dataTransfer?.getData(FROM_DAY) || null;
+      void ctx.store.dropInTimeline(taskId, day, hour, fromDay).then((changed) => {
+        if (!changed) return;
+        const time = ctx.store.find(taskId)?.task.time;
+        const date = humanDate(day);
+        new Notice(time ? tr("view.rescheduledToTime", { date, time }) : tr("view.rescheduledTo", { date }));
+      });
+    });
+  });
+}

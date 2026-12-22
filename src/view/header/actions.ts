@@ -46,6 +46,8 @@ export function hasHideCompletedToggle(ctx: ShixuViewContext): boolean {
 
 /** Sections whose header has the "Batch" button */
 export function hasBatchButton(ctx: ShixuViewContext): boolean {
+  // The timeline has no batch mode (see "Planning board layouts")
+  if (ctx.planBoard()) return false;
   return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats";
 }
 
@@ -55,8 +57,27 @@ export function toggleBatchMode(ctx: ShixuViewContext) {
   ctx.render();
 }
 
-/** Sections whose boards are made of task groups, where the "Groups" toggle has an effect */
+/**
+ * Switch the shown planning board ("My day" or "My week") between the list and the board layout, saved for that
+ * board. The board layout has no batch mode: switching to it ends batch mode
+ */
+// @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
+export async function togglePlanLayout(ctx: ShixuViewContext) {
+  if (ctx.section !== "day" && ctx.section !== "week") return;
+  const next = ctx.planBoard() ? "list" : "board";
+  const st = ctx.store.getSettings();
+  if (ctx.section === "day") st.dayLayout = next;
+  else st.weekLayout = next;
+  if (next === "board" && ctx.batchMode) setBatchMode(ctx, false);
+  // Opening the timeline scrolls to today and the current hour, as opening the board does
+  ctx.needScrollToToday = true;
+  await ctx.saveSettings();
+  ctx.render();
+}
+
+/** Sections whose boards are made of task groups, where the "Groups" toggle has an effect (not the timeline) */
 export function hasTaskGroups(ctx: ShixuViewContext): boolean {
+  if (ctx.planBoard()) return false;
   switch (ctx.section) {
     case "all":
     case "single-list":
@@ -96,6 +117,7 @@ export async function toggleRowLists(ctx: ShixuViewContext) {
 /** Switch "All" between the list and the board (kanban) layout */
 // @tg: implements:: [[openspec:list-boards#Layout switch]]
 export async function toggleBoardLayout(ctx: ShixuViewContext) {
+  if (ctx.section === "day" || ctx.section === "week") return togglePlanLayout(ctx);
   ctx.store.getSettings().boardLayout = ctx.boardLayout() === "list" ? "kanban" : "list";
   await ctx.saveSettings();
   ctx.render();
@@ -205,6 +227,18 @@ export async function copyYearReview(ctx: ShixuViewContext, year: number) {
   }
 }
 
+/** "Board layout" / "List layout" in the mobile menu of "My day" and "My week" */
+// @tg: implements:: [[openspec:mobile#Mobile overflow menu]]
+function addLayoutItem(menu: Menu, ctx: ShixuViewContext) {
+  const board = ctx.planBoard();
+  menu.addItem((m) =>
+    m
+      .setTitle(board ? tr("view.listLayoutMenu") : tr("view.boardLayout"))
+      .setIcon(board ? "list" : "columns")
+      .onClick(() => void togglePlanLayout(ctx))
+  );
+}
+
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
@@ -238,11 +272,14 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
       menu.addItem((m) => m.setTitle((ctx.daySpan() === sp ? "✓ " : "") + lbl).onClick(() => setDaySpan(ctx, sp)));
     }
     menu.addSeparator();
+    addLayoutItem(menu, ctx);
     menu.addItem((m) => m.setTitle(tr("common.copyDailyReport")).setIcon("copy").onClick(() => copyDailyReport(ctx.store, tr("view.dailyReportCopied"))));
   } else if (ctx.section === "week") {
     menu.addItem((m) => m.setTitle(tr("view.previousWeek")).setIcon("chevron-left").onClick(() => movePlan(ctx, -7)));
     menu.addItem((m) => m.setTitle(tr("view.backToThisWeek")).setIcon("calendar-days").onClick(() => movePlan(ctx, null)));
     menu.addItem((m) => m.setTitle(tr("view.nextWeekMenu")).setIcon("chevron-right").onClick(() => movePlan(ctx, 7)));
+    menu.addSeparator();
+    addLayoutItem(menu, ctx);
   } else if (ctx.section === "month") {
     menu.addItem((m) => m.setTitle(tr("view.previousMonth")).setIcon("chevron-left").onClick(() => moveMonth(ctx, -1)));
     menu.addItem((m) => m.setTitle(tr("view.backToThisMonth")).setIcon("calendar").onClick(() => moveMonth(ctx, null)));
@@ -277,7 +314,9 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
     );
     if (ctx.section !== "schedule") {
       menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
-      menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
+      if (!ctx.planBoard()) {
+        menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
+      }
     }
   }
   if (ctx.section !== "memos" && ctx.section !== "stats") {

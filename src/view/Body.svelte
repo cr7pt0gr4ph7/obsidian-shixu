@@ -34,7 +34,13 @@
     return ctx.boardLayout() === "kanban" && !noPinnedLists(ctx);
   });
 
+  const timeline = $derived.by(() => {
+    void ctx.rev;
+    return ctx.planBoard();
+  });
+
   const boardClass = $derived.by(() => {
+    if (timeline) return "sx-timeline-board";
     switch (ctx.section) {
       case "all":
         return kanban ? "" : "sx-single-col-board";
@@ -106,6 +112,15 @@
     board.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 
+  /**
+   * Scroll the timeline to today's column and the current hour (or only to today's column outside the hours shown)
+   */
+  // @tg: implements:: [[openspec:planning-boards#Current time in the timeline]]
+  function scrollTimelineToNow() {
+    const target = board.querySelector<HTMLElement>(".sx-tlb-cell.is-now") ?? board.querySelector<HTMLElement>(".sx-tlb-head.is-today");
+    target?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+  }
+
   /** Scroll requested by date navigation: the month's selected day, today's day card or the current hour */
   $effect(() => {
     void ctx.rev;
@@ -126,7 +141,8 @@
       }
       if ((section === "day" || section === "week") && todayCard) {
         ctx.needScrollToToday = false;
-        scrollTodayIntoView();
+        if (timeline) scrollTimelineToNow();
+        else scrollTodayIntoView();
       }
       if (section === "schedule" && schedule) {
         ctx.needScrollScheduleToNow = false;

@@ -1355,6 +1355,19 @@ describe("settings", () => {
       expect(h.$(".sx-list-section")).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:settings#View preferences#Planning board layouts survive a restart]]
+    it("keeps the board layout of My week and the list layout of My day after a restart", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
+      expect(h.settings.dayLayout).toBe("list");
+      expect(h.settings.weekLayout).toBe("list");
+      await h.click(h.button("Board", h.header));
+      await h.restart();
+      expect(h.$(".sx-tlb")).not.toBeNull();
+      await h.click(h.railItem("My day"));
+      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$$(".sx-day-card")).toHaveLength(3);
+    });
+
     // @tg: verifies:: [[openspec:settings#View preferences#Sidebar preferences survive a restart]]
     it("keeps the sidebar width, tree display, list order, the appearance of Work and favorites after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a #urgent", Work: "", "Area/Plan": "" } });

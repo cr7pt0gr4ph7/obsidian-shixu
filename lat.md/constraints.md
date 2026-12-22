@@ -106,6 +106,8 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:mobile#Focus timer on phones]] {strength: must}
 - constrains:: [[openspec:planning-boards#Adjusting the timetable preview]] {strength: must, note: "every adjustment is also a menu item; the bar fits 360 pixels"}
 
+- constrains:: [[openspec:planning-boards#Timeline drops]] {strength: must}
+- constrains:: [[openspec:planning-boards#Timeline in narrow panes]] {strength: must}
 ## System clipboard access
 
 A web view may read the clipboard freely only inside a `paste` event. Reading it from a menu click needs the asynchronous clipboard API, which can be refused and, on iOS, asks the user. Source: the Clipboard API and the mobile web views.

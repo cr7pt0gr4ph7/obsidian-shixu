@@ -22,6 +22,7 @@
   import ShelfCard from "./ShelfCard.svelte";
   import { completionsByDay, streakFrom, streakRules } from "../../stats";
   import { untrack } from "svelte";
+  import TimelineBoard from "./TimelineBoard.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -124,6 +125,13 @@
     return out;
   });
 
+  // The board layout shows the same days as a timeline (see "Planning board layouts")
+  // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
+  const timeline = $derived.by(() => {
+    void ctx.rev;
+    return ctx.planBoard();
+  });
+
   // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:c93bcee09629"}
   function toggleCollapsed(d: string) {
     const key = `day:${d}`;
@@ -146,6 +154,9 @@
   reportBoardTasks(() => ctx, () => [...days.flatMap((d) => [...d.rows, ...d.doneRows]), ...visibleShelvedRows(ctx)]);
 </script>
 
+{#if timeline}
+  <TimelineBoard {ctx} {days} />
+{:else}
 <div class="sx-stream-wrap" data-scroll-key="day:stack">
   {#each days as day (day.d)}
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
@@ -245,3 +256,4 @@
   <ShelfCard {ctx} />
   <OtherMatches {ctx} />
 </div>
+{/if}

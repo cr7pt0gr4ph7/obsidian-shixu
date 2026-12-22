@@ -98,14 +98,16 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
 appearance", and its name; for "My month": the month and year) and, depending on the section:
-date navigation (see the boards), the list/board layout switch ("All"), report buttons ("My day",
+date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
-(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule").
+(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In the board layout of
+"My day" and "My week" (see planning-boards "Planning board layouts") the header SHALL show neither
+"Batch" nor "Groups".
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
 
 #### Scenario: Undo button
 - **WHEN** the user completes a task
@@ -133,6 +135,21 @@ date navigation (see the boards), the list/board layout switch ("All"), report b
 #### Scenario: No Undo button without undo
 - **GIVEN** nothing can be undone
 - **THEN** the header shows no "Undo" button
+
+#### Scenario: Header of My day in the board layout
+- **WHEN** "My day" is shown in the board layout
+- **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch reading "List", "Report", the sort button, the search box, the "Hide completed", tags and lists buttons and `+`, but no "Batch" and no "Groups"
+
+#### Scenario: Header of My week
+- **WHEN** "My week" is shown in the list layout
+- **THEN** the header has ‹, "This week", ›, the layout switch reading "Board", the sort button, "Groups" and "Batch"
+- **WHEN** the user clicks "Board"
+- **THEN** the layout switch reads "List" and "Batch" and "Groups" are no longer shown
+
+#### Scenario: Groups choice is kept
+- **GIVEN** "Groups" is on in the list layout of "My week"
+- **WHEN** the user switches to the board layout and back
+- **THEN** "Groups" is still on
 
 ### Requirement: Header search and toggles
 
