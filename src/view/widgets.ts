@@ -1,7 +1,17 @@
 // Small building blocks shared by the boards
-import { Menu, Platform, setIcon } from "obsidian";
+import { Menu, Platform, setIcon, type ItemView } from "obsidian";
 import { tr } from "../i18n";
 import { withShortcut } from "./shortcuts";
+
+/**
+ * Shows the view's title (getDisplayText) again on its tab and in its own header, after a change of the language.
+ * Neither is in Obsidian's public API, so only if they exist
+ */
+// @tg: implements:: [[openspec:localization#Language setting]]
+export function updateViewTitles(view: ItemView) {
+  (view.leaf as { updateHeader?: () => void }).updateHeader?.();
+  (view as { titleEl?: HTMLElement }).titleEl?.setText(view.getDisplayText());
+}
 
 export interface ResetOrder {
   /** Whether any task of the day has a manual order */

@@ -39,7 +39,8 @@ after restarting Obsidian.
 
 The "Language" setting SHALL offer "Same as Obsidian", followed in parentheses by the language that
 stands for, and every interface language under its own name ("English", "中文") whatever the
-interface language. A chosen language SHALL apply at once to open Shixu views, the settings tab, the
+interface language. A chosen language SHALL apply at once to open Shixu views and Today panels,
+including the titles of their tabs and panes, the settings tab, the
 commands and the ribbon button, and SHALL be kept after restarting Obsidian. Changing it SHALL NOT
 change the saved folders, field names or quick-add languages.
 
@@ -52,6 +53,11 @@ change the saved folders, field names or quick-add languages.
 - **GIVEN** Obsidian is set to English and the Shixu view is open on "My day"
 - **WHEN** the user sets "Language" to "中文"
 - **THEN** the open view is titled "我的一天", the settings tab's first heading is "基础设置" and the command to open the view is named "打开任务面板", without reopening or restarting anything
+
+#### Scenario: Pane titles
+- **GIVEN** Obsidian is set to English and the Shixu view is open
+- **WHEN** the user sets "Language" to "中文"
+- **THEN** the title in the header of the view's pane reads "时序"
 
 #### Scenario: Chosen language after a restart
 - **GIVEN** Obsidian is set to English and "Language" is "中文"
