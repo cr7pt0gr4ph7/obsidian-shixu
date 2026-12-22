@@ -15,7 +15,7 @@ before any fix; only file paths were adjusted.
 
 The screenshots the reports name are in [`shots/`](shots/). They show made-up data.
 
-**[DECISIONS.md](DECISIONS.md) lists the product choices, split into resolved and remaining ones.**
+**[DECISIONS.md](DECISIONS.md) lists the product choices, split into resolved and remaining ones. [REMAINING.md](REMAINING.md) shows the remaining ones with pictures.**
 
 ## How to read them
 

@@ -87,6 +87,8 @@ Asked for with the answer above, not confirmed yet. What a drop on the left half
 
 ## Remaining
 
+**[REMAINING.md](REMAINING.md) shows each of these with its options and a picture.**
+
 ### Skipped: ignore for now
 
 | ID | Question |
