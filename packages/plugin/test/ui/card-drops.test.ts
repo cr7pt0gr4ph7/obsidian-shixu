@@ -207,6 +207,39 @@ describe("dropping on days", () => {
     expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-06", "  - [ ] s", "- [ ] q 📅 2026-12-05"]);
   });
 
+  // @tg: verifies:: [[openspec:planning-boards#Day cards#Drop on the same day]]
+  it("moves a task dropped on the header of its own day to the end of the day", async () => {
+    const h = await board("day", { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" });
+    const today = day(h, "2026-12-05");
+    expect(h.titles(today)).toEqual(["a", "b"]);
+    await h.drag(h.row("a"), head(today));
+    expect(h.titles(day(h, "2026-12-05"))).toEqual(["b", "a"]);
+    expect(h.file("Home")).toContain("a 📅 2026-12-05");
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Day cards#Reschedule notice]]
+  it("names the new date of a task dropped on another day card", async () => {
+    const h = await board("day", { Home: "- [ ] a 📅 2026-12-05" }, { daySpan: 3 });
+    await h.drag(h.row("a"), head(day(h, "2026-12-06")));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]"]);
+    expect(h.notices.at(-1)).toBe("Rescheduled to Tomorrow");
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#My week#Drop in My week]]
+  it("reschedules a task dropped on another day of My week", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-14" }, now: "2026-12-14T10:00", settings: { defaultSection: "week", autoPostpone: false } });
+    await h.drag(h.row("a"), head(day(h, "2026-12-16")));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-16 [postponed::2]"]);
+    expect(h.titles(day(h, "2026-12-16"))).toEqual(["a"]);
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Month reports and drops#Drop on a stream card]]
+  it("reschedules a task dropped on a day card of the month's stream", async () => {
+    const h = await board("month", { Home: "- [ ] a 📅 2026-12-10\n- [ ] b 📅 2026-12-21" });
+    await h.drag(h.row("a"), head(h.$('.qx-month-day-card[data-date="2026-12-21"]')!));
+    expect(h.file("Home")).toContain("a 📅 2026-12-21");
+  });
+
   // @tg: verifies:: [[openspec:planning-boards#Day cards#Subtask on a day card]]
   it("makes a subtask dropped on a day card's header a top-level task of that day", async () => {
     const h = await board("day", { Home: "- [ ] p 📅 2026-12-05\n  - [ ] s" }, { daySpan: 3 });
@@ -292,6 +325,14 @@ describe("dropping in Schedule", () => {
     expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
     expect(h.titles(area)).toEqual(["a"]);
     expect(h.notices.at(-1)).toBe("Rescheduled to Today");
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Drop notice and full hour]]
+  it("gives a task dropped on another hour the full hour", async () => {
+    const h = await board("schedule", files("- [ ] a 📅 2026-12-05 ⏰ 09:20"));
+    await h.drag(event(h, "a"), slot(h, 16));
+    expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 ⏰ 16:00"]);
+    expect(h.notices.at(-1)).toBe("Scheduled for 16:00");
   });
 
   // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Same hour keeps the minutes]]
@@ -411,6 +452,39 @@ describe("dropping on goals", () => {
       const over = await h.dragAcross(row("a"), old);
       expect(marked(h)).toEqual([]);
       await over.cancel();
+    }
+  });
+});
+
+describe("dragging rows", () => {
+  // @tg: verifies:: [[openspec:task-rows#Dragging tasks#Dragging in batch mode]]
+  it("is possible in batch mode too", async () => {
+    const h = await board("all", { Home: "- [ ] a\n- [ ] b" });
+    expect(h.row("a").draggable).toBe(true);
+    await h.click(h.button("Batch", h.header));
+    expect(h.row("a").draggable).toBe(true);
+  });
+
+  // One place per kind of target; "Recurring", "Waiting for" and goal cards, and what each drop changes, are tested above
+  // @tg: verifies:: [[openspec:task-rows#Dragging tasks#Drop targets]]
+  it.each<[string, SetupOptions["settings"], [name: string, selector: string][]]>([
+    ["all", {}, [["a list section", '.qx-list-section[data-list="Work"]'], ["the end of a list", '.qx-list-section[data-list="Work"] .qx-addrow'], ["a list in the sidebar", "Work"], ["a tag in the sidebar", "work"], ["My day in the sidebar", "My day"]]],
+    ["all", { boardLayout: "kanban" }, [["a list column", '.qx-col[data-list="Work"]']]],
+    ["day", { daySpan: 3 }, [["a day card", '.qx-day-card[data-date="2026-12-06"] .qx-day-card-head'], ["the shelf", ".qx-shelf-card"]]],
+    ["month", {}, [["a calendar day", '.qx-hm-cell[data-date="2026-12-21"]']]],
+    ["week", { weekLayout: "board" }, [["a heading of the timeline", '.qx-tlb-head[data-date="2026-12-04"]'], ["the All day strip of the timeline", '.qx-tlb-chips[data-date="2026-12-04"]']]],
+    ["schedule", {}, [["an hour", '.qx-tl-slot[data-hour="14"]'], ["the area without a time", ".qx-timeline-allday-head"]]],
+    ["matrix", {}, [["a quadrant", ".qx-quad-card"]]],
+  ])("takes a task on the targets of %s %o", async (section, settings, targets) => {
+    const h = await board(section, { Home: "- [ ] a 📅 2026-12-05\n- [ ] s [shelved::yes]", Work: "- [ ] w #work" }, settings);
+    for (const [name, where] of targets) {
+      const target = where.startsWith(".") ? h.$(where) : h.railItem(where);
+      expect(target, name).toBeTruthy();
+      const row = section === "week" ? h.$(".qx-tlb-item")! : h.row("a");
+      const drag = await h.dragAcross(row, target!);
+      expect(marked(h).length, name).toBeGreaterThan(0);
+      await drag.cancel();
+      expect(marked(h), name).toEqual([]);
     }
   });
 });

@@ -168,6 +168,7 @@ describe("list boards", () => {
     const KANBAN = { ...ALL, boardLayout: "kanban" as const };
 
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#Reorder columns]]
+    // @tg: verifies:: [[openspec:task-lists#List order#Drag a kanban column header]]
     it("places a dragged column before the target, in the board and in the sidebar", async () => {
       const h = await setup({ files: { A: "", B: "", C: "" }, settings: KANBAN });
       expect(columns(h)).toEqual(["A", "B", "C"]);

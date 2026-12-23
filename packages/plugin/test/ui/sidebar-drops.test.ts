@@ -9,6 +9,19 @@ const fav = (h: Harness, kind: "list" | "tag", name: string) => h.$(`[data-rail-
 const favorites = (h: Harness) => h.$$('[data-rail-key^="favorites:"]').map((el) => el.dataset.railKey!.replace(/^favorites:\w+:/, ""));
 
 describe("dropping tasks on the sidebar", () => {
+  // @tg: verifies:: [[openspec:task-rows#Dragging tasks#Drop target highlight]]
+  it("highlights a list until the task leaves it or is dropped", async () => {
+    const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
+    const away = await h.dragAcross(h.row("a"), h.railItem("Work"), h.railItem("Statistics"));
+    expect(h.railItem("Work").classList).not.toContain("is-drag-over");
+    await away.cancel();
+    const drag = await h.dragAcross(h.row("a"), h.railItem("Work"));
+    expect(h.railItem("Work").classList).toContain("is-drag-over");
+    await drag.drop();
+    expect(h.railItem("Work").classList).not.toContain("is-drag-over");
+    expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a"]);
+  });
+
   // @tg: verifies:: [[openspec:sidebar#Dropping tasks on tags and My day#Drop on a tag]]
   it("adds the tag and leaves the task and a subtask where they are", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n  - [ ] s\n- [ ] b #work" }, settings: { defaultSection: "all" } });
