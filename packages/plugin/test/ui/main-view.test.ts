@@ -184,8 +184,8 @@ describe("main view", () => {
         "My day",
         "My week",
         "My month",
-        "Goals",
         "Statistics",
+        "Goals",
         "Activity",
       ]);
       expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["Home", "Work"]);
@@ -205,8 +205,8 @@ describe("main view", () => {
       expect(groups).toEqual({
         Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Recently deleted"],
         Notes: ["Memos"],
-        Planning: ["My day", "My week", "My month", "Goals"],
-        Insights: ["Statistics", "Activity"],
+        Planning: ["My day", "My week", "My month"],
+        Insights: ["Statistics", "Goals", "Activity"],
       });
     });
 

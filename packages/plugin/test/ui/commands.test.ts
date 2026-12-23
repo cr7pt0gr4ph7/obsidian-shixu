@@ -352,11 +352,11 @@ describe("commands", () => {
 
     // @tg: verifies:: [[openspec:commands#Section cycling#Wrap around]]
     it("wraps around at the ends", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "stats" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "goals" } });
       await h.runCommand("Next section");
       expect(title(h)).toBe("All");
       await h.runCommand("Previous section");
-      expect(title(h)).toBe("Statistics");
+      expect(title(h)).toBe("Goals");
     });
 
     // @tg: verifies:: [[openspec:commands#Section cycling]]
@@ -367,7 +367,7 @@ describe("commands", () => {
         await h.runCommand("Next section");
         seen.push(h.ctx.section === "month" ? "My month" : title(h));
       }
-      expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My week", "My month", "Goals", "Statistics"]);
+      expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My week", "My month", "Statistics", "Goals"]);
       // "Recently deleted" and "Activity" are in the sidebar but not in the cycle
       expect(h.railLabels().filter((l) => l !== "Recently deleted" && l !== "Activity").slice(0, 12)).toEqual(seen);
     });
@@ -384,18 +384,18 @@ describe("commands", () => {
 
     // @tg: verifies:: [[openspec:commands#Section cycling#Activity is not in the cycle]]
     it("skips Activity, and starts over from it", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "stats" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "goals" } });
       await h.runCommand("Next section");
       expect(title(h)).toBe("All");
       await h.click(h.railItem("Activity"));
       await h.runCommand("Previous section");
-      expect(title(h)).toBe("Statistics");
+      expect(title(h)).toBe("Goals");
     });
 
     // @tg: verifies:: [[openspec:commands#Section cycling#From a list]]
     it.each([
       ["Next section", "All"],
-      ["Previous section", "Statistics"],
+      ["Previous section", "Goals"],
     ])("%s from a list shows %s", async (command, section) => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: ALL });
       await h.click(h.railItem("Home"));

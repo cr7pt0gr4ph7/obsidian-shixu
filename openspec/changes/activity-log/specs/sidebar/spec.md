@@ -10,7 +10,7 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 #### Scenario: Group headings
 - **WHEN** the sidebar is shown
-- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted" are listed under Tasks, "Memos" under Notes, "My day", "My week", "My month" and "Goals" under Planning, and "Statistics" and "Activity" under Insights
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics", "Goals" and "Activity" under Insights
 
 #### Scenario: Open Goals
 - **WHEN** the user clicks "Goals"
