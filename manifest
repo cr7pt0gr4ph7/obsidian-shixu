@@ -1,4 +1,4 @@
 base 3417cbe52f35ff304d7980a022346c2963d66958
 options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0 resolve_limits=1m/30/1 fix_limits=2m/60/3
-pr 136 07eccc6ae80ae5128726d4f04d4364020f5b53cb
+pr 136 92f89ba36ddebbca5e0f4032e638636c5b885aaf
 pr 137 5eda97f071813102783657939006b7ea2de2cbd4
