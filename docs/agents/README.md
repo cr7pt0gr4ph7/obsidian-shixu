@@ -12,6 +12,8 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`svelte-views.md`](svelte-views.md) | You change the main view on a branch where it is written in Svelte. |
 | [`obsidian-notices.md`](obsidian-notices.md) | You want a link or button (e.g. "Undo") in an Obsidian `Notice`. |
 | [`performance.md`](performance.md) | The view feels slow: measure an interaction in real Obsidian, profile it and make it faster. |
+| [`duplicate-code.md`](duplicate-code.md) | You look for duplicated code, or want to know where a helper is written more than once. |
+| [`near-duplicates.cjs`](near-duplicates.cjs) | Script for `duplicate-code.md`. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
 | [`conventional-commits.md`](conventional-commits.md) | You write a commit message. |
@@ -215,6 +217,19 @@ What it covers:
   tests.
 - **Report and cleanup:** what to tell the user, and what to keep out of the
   repository.
+
+## Duplicated code
+
+[`duplicate-code.md`](duplicate-code.md) records how to search the whole repository for duplicated and nearly
+duplicated code, and what a search of `v2` found on 2026-12-23.
+
+What it covers:
+
+- **Tools:** `jscpd` for copied text, styles and markup, and [`near-duplicates.cjs`](near-duplicates.cjs) for the same
+  code with other names; which other tool was no help.
+- **Findings** by area: the task store, types, small helpers, suggestion inputs, view code, settings, styles, tests.
+- **Alike on purpose:** fixtures, translations and tables that should stay as they are.
+- **Pitfalls** when removing a duplicate: small differences between the copies, `@tg:` comments, undo and log calls.
 
 ## Translating code comments on the `translated` branch
 
