@@ -16,6 +16,34 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
 | [`conventional-commits.md`](conventional-commits.md) | You write a commit message. |
 
+<a id="where-the-plugin-is"></a>
+## Where the plugin is
+
+Since [cr7pt0gr4ph7/obsidian-shixu#135](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/135)
+the repository is an npm workspace and the plugin is the package `packages/plugin/`.
+Branches without that change have the plugin in the repository root. Check with
+`ls packages/plugin`.
+
+- **Paths:** `src/`, `test/`, `main.js`, `styles.css`, `esbuild.config.mjs` and
+  `vitest.config.mts` in these guides are relative to the plugin's folder:
+  `packages/plugin/` in the workspace, the root on older branches. `docs/`,
+  `lat.md/`, `openspec/`, `tools/`, `versions.json`, `package-lock.json` and
+  `node_modules/` are in the root on every branch.
+- **Commands:** run `npm ci`, `npm run build`, `npm run check` and `npm test` in the
+  root on every branch; the workspace forwards them to the plugin. Arguments go
+  after `--`, with paths relative to the plugin's folder: `npm test -- test/store.test.ts`.
+- **Build output:** the workspace build writes `main.js`, `styles.css` and a copy of
+  `manifest.json` to `packages/plugin/`. Edit only the `manifest.json` in the root.
+- **Scripts that work on both:** the guides set the plugin's folder first and then use `$P`:
+
+  ```bash
+  P=packages/plugin; [ -d $P ] || P=.
+  ```
+
+- **Rebasing older work:** git follows the renames of existing files, but a file your
+  branch adds under `src/` or `test/` can stay in the root. Move it to `packages/plugin/`,
+  and write `[[packages/plugin/src/...]]` in links in `lat.md/`.
+
 ## Running and writing the unit tests
 
 [`unit-tests.md`](unit-tests.md) covers the unit tests that run in Node against

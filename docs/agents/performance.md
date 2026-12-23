@@ -57,15 +57,19 @@ its files in its own folder:
 
 ```bash
 git worktree add /tmp/obs/v2src origin/v2
-(cd /tmp/obs/v2src && npm ci && node esbuild.config.mjs production)
-mkdir -p /tmp/obs/builds/v2 && cp /tmp/obs/v2src/{main.js,styles.css,manifest.json} /tmp/obs/builds/v2/
+P=/tmp/obs/v2src/packages/plugin; [ -d $P ] || P=/tmp/obs/v2src
+(cd /tmp/obs/v2src && npm ci && cd $P && node esbuild.config.mjs production)
+mkdir -p /tmp/obs/builds/v2 && cp $P/{main.js,styles.css,manifest.json} /tmp/obs/builds/v2/
 ```
 
 and after every change on your branch:
 
 ```bash
-npm run build && mkdir -p /tmp/obs/builds/<step> && cp main.js styles.css manifest.json /tmp/obs/builds/<step>/
+P=packages/plugin; [ -d $P ] || P=.
+npm run build && mkdir -p /tmp/obs/builds/<step> && cp $P/{main.js,styles.css,manifest.json} /tmp/obs/builds/<step>/
 ```
+
+`$P` is the plugin's folder, see [Where the plugin is](README.md#where-the-plugin-is).
 
 Name the folders after the steps (`base`, `A`, `B`, ...), so you can measure an
 older step again when the numbers look odd. `main.js` and `styles.css` are build
@@ -160,8 +164,9 @@ Profile an unminified build, so functions have names. Build one without
 touching the config file in git:
 
 ```bash
-sed 's/minify: prod,/minify: false,/' esbuild.config.mjs > esb-prof.tmp.mjs
-node esb-prof.tmp.mjs production && rm esb-prof.tmp.mjs
+P=packages/plugin; [ -d $P ] || P=.
+(cd $P && sed 's/minify: prod,/minify: false,/' esbuild.config.mjs > esb-prof.tmp.mjs
+node esb-prof.tmp.mjs production; rm esb-prof.tmp.mjs)
 ```
 
 Then record a profile over a few round trips via a CDP session:

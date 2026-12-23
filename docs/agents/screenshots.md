@@ -24,12 +24,19 @@ as both branches have the same `package-lock.json`:
 
 ```bash
 B=/tmp/obs/builds; mkdir -p $B/before $B/after
-npm run build && cp main.js styles.css manifest.json $B/after/
+out() { [ -d packages/plugin ] && echo packages/plugin || echo .; }   # where the build output is
+npm run build && cp $(out)/{main.js,styles.css,manifest.json} $B/after/
 git fetch origin v2
 git worktree add --detach /tmp/obs/v2 origin/v2
 ln -s "$PWD/node_modules" /tmp/obs/v2/node_modules
-(cd /tmp/obs/v2 && npm run build && cp main.js styles.css manifest.json $B/before/)
+(cd /tmp/obs/v2 && npm run build && cp $(out)/{main.js,styles.css,manifest.json} $B/before/)
 ```
+
+`out` is evaluated in each checkout, so the two branches can have different layouts
+(see [Where the plugin is](README.md#where-the-plugin-is)). If the lockfiles differ, as
+between a branch with the npm workspace and one without, or if one package of the
+workspace imports another, run `npm ci` in the second worktree instead of linking
+`node_modules`: the links between packages in it lead back to the first checkout.
 
 ## 3. Start Obsidian once
 

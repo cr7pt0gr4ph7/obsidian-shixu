@@ -27,6 +27,10 @@ npm ci
 npm run build
 ```
 
+Run both in the repository root. On branches with the npm workspace the output is in
+`packages/plugin/`, on older ones in the root; see
+[Where the plugin is](README.md#where-the-plugin-is).
+
 `package-lock.json` should resolve packages from `registry.npmjs.org`; branches
 based on `claude/v2-split-files` already do. Older branches (`main`, `staging`,
 `v2` and branches made from them) still point at `registry.npmmirror.com`, which
@@ -42,8 +46,8 @@ Don't commit a lockfile changed by this install. See
 registry a branch uses.
 
 Type check. On some branches (e.g. `staging`) `npm run build` already runs
-`tsc -noEmit -skipLibCheck` first; check the `build` script in `package.json`.
-Where it doesn't:
+`tsc -noEmit -skipLibCheck` first; check the `build` script in the plugin's
+`package.json`. Branches with the Svelte view use `npm run check` instead. Where it doesn't:
 
 ```bash
 npx -y -p typescript@5 tsc --noEmit -p .
@@ -72,7 +76,8 @@ Use a throwaway vault, never a vault of the user's.
 V=/tmp/obs/vault
 mkdir -p "$V/.obsidian/plugins/shixu" "$V/时序/事项"
 echo '["shixu"]' > "$V/.obsidian/community-plugins.json"
-cp main.js styles.css manifest.json "$V/.obsidian/plugins/shixu/"
+P=packages/plugin; [ -d $P ] || P=.
+cp $P/main.js $P/styles.css $P/manifest.json "$V/.obsidian/plugins/shixu/"
 ```
 
 - `时序/事项` is the plugin's default task folder (`folder` in its settings). The
@@ -216,7 +221,8 @@ The command ids are in `src/main.ts` (`shixu:open`, `shixu:open-list`,
 After `npm run build`, copy the files and reload the whole window:
 
 ```bash
-cp main.js styles.css manifest.json /tmp/obs/vault/.obsidian/plugins/shixu/
+P=packages/plugin; [ -d $P ] || P=.
+cp $P/main.js $P/styles.css $P/manifest.json /tmp/obs/vault/.obsidian/plugins/shixu/
 ```
 
 ```js

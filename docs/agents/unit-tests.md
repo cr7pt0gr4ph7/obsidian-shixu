@@ -6,6 +6,10 @@ and need to run or extend the unit tests. The tests run in Node against the
 source modules, with a small stub in place of the `obsidian` package. For checks
 in the real app, see [`testing-in-obsidian.md`](testing-in-obsidian.md).
 
+Paths such as `src/` and `test/` are relative to the plugin's folder, which is
+`packages/plugin/` on branches with the npm workspace. Run the commands in the
+repository root. See [Where the plugin is](README.md#where-the-plugin-is).
+
 ## 1. Which test setup does the branch use?
 
 There are two setups, depending on the branch:
@@ -21,7 +25,8 @@ There are two setups, depending on the branch:
 Check with:
 
 ```bash
-grep '"test' package.json; ls test
+P=packages/plugin; [ -d $P ] || P=.
+grep '"test' $P/package.json; ls $P/test
 ```
 
 ## 2. Install dependencies
@@ -62,16 +67,19 @@ npm test
 This runs every test once and exits non-zero on failure. Useful variants:
 
 ```bash
-npx vitest run test/store.test.ts
+npm test -- test/store.test.ts
 ```
 
 ```bash
-npx vitest run -t "emoji shorthands"
+npm test -- -t "emoji shorthands"
 ```
 
 ```bash
 npm run test:watch
 ```
+
+These work in the repository root on every Vitest branch. In the workspace, `npx vitest`
+works only inside `packages/plugin/`: the root has no Vitest config.
 
 `-t` matches against the `describe` and `it` names. Run `npm run build` as well
 when you change `src/`: Vitest doesn't type check, the build does (`tsc`, or
@@ -130,7 +138,9 @@ Compare failures with the base branch before blaming your change.
   `test/obsidian-stub.ts`; otherwise the import is `undefined` at runtime.
 - **Language.** Test names are in English. Chinese input and expected output
   stay Chinese.
-- **Adding dev dependencies.** Install them from `registry.npmjs.org`, and keep
+- **Adding dev dependencies.** In the workspace, add them to the plugin, not to the
+  root: `npm install -D <package> --workspace packages/plugin`.
+  Install them from `registry.npmjs.org`, and keep
   the new lockfile entries pointing there. Don't rewrite them to
   `registry.npmmirror.com`. On a branch whose lockfile still uses the mirror
   (section 2), ask the user whether to switch the whole lockfile first, so it

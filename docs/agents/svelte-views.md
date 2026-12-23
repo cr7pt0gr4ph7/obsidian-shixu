@@ -6,6 +6,9 @@ for `src/view/ShixuApp.svelte`). On older branches the view is built with
 Obsidian's DOM helpers (`createDiv`, `setText`, ...) and re-rendered from scratch
 by `render()`; none of this applies there.
 
+Paths are relative to the plugin's folder, which is `packages/plugin/` on branches with the
+npm workspace; see [Where the plugin is](README.md#where-the-plugin-is).
+
 What is Svelte and what isn't:
 
 | Part | How it is built |
