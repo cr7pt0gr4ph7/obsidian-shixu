@@ -16,4 +16,4 @@
 </script>
 
 <!-- svelte-ignore a11y_consider_explicit_label -->
-<button class="sx-rail-plus sx-rail-sort {cls}" data-sort={sort} {@attach tooltip(tip, { placement: "top" })} onclick={() => onchange(nextSort(sorts, sort))} {@attach icon(ICONS[sort].icon)}></button>
+<button class="qx-rail-plus qx-rail-sort {cls}" data-sort={sort} {@attach tooltip(tip, { placement: "top" })} onclick={() => onchange(nextSort(sorts, sort))} {@attach icon(ICONS[sort].icon)}></button>

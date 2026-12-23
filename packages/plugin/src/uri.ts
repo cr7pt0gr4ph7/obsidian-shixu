@@ -1,4 +1,4 @@
-// `obsidian://shixu?…` links: opening a section, a list, a task or a tag filter, and adding a task from quick-add text,
+// `obsidian://quiet-tasks?…` links: opening a section, a list, a task or a tag filter, and adding a task from quick-add text,
 // for phone shortcuts, launchers and bookmarklets. The parameters mirror the plugin API's `open()` and `addTask()`.
 // Any app or web page can open such a link, so a link only adds a task without the "New task" dialog when the user
 // turned that on, and the first adding link asks.
@@ -6,7 +6,7 @@ import { Notice, type App } from "obsidian";
 import { tr } from "./i18n";
 import { linkFromText } from "./links";
 import { defaultListName, resolveTaskRef } from "./entry";
-import type { ShixuSettings } from "./settings";
+import type { QxSettings } from "./settings";
 import type { TaskStore } from "./store";
 import { AddTaskModal } from "./view/modals/addTask";
 import { ConfirmModal } from "./view/modals/confirm";
@@ -16,7 +16,7 @@ import { SECTION_NAMES, type Section, type SectionName } from "./view/sections";
 export interface LinkHost {
   app: App;
   store: TaskStore;
-  settings: ShixuSettings;
+  settings: QxSettings;
   saveSettings(): Promise<void>;
   ensureTasksLoaded(): Promise<void>;
   /** Open the view and show a section, a list or a task, with a tag filter */
@@ -54,9 +54,9 @@ export function cleanLinkTarget(link: string | undefined): string | null {
   return null;
 }
 
-/** Handle an `obsidian://shixu` link with its (URL-decoded) parameters */
+/** Handle an `obsidian://quiet-tasks` link with its (URL-decoded) parameters */
 // @tg: implements:: [[openspec:obsidian-links#Link action]]
-export async function handleShixuLink(host: LinkHost, params: Record<string, string | undefined>) {
+export async function handleQxLink(host: LinkHost, params: Record<string, string | undefined>) {
   await host.ensureTasksLoaded();
   if (params.add !== undefined) return addFromLink(host, params);
   return openFromLink(host, params);

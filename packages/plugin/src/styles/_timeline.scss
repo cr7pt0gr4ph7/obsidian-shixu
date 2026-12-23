@@ -9,7 +9,7 @@
 // @tg: implements:: [[openspec:planning-boards#Timeline in narrow panes]]
 // The board has no padding here: sticky cells stick to the edges of the scroll container's padding box minus its
 // padding, so scrolled content would show in the padding. The timeline pads itself instead
-.sx-board.sx-timeline-board {
+.qx-board.qx-timeline-board {
   display: block;
   overflow: auto;
   padding: 0 !important;
@@ -23,68 +23,68 @@
 
 // As wide as the board, or as wide as the day columns need: the board then scrolls sideways, and the shelf below the
 // grid stays in place (sticky) across that whole width
-.sx-tlb {
-  --sx-tlb-label-w: 52px;
-  --sx-tlb-col-min: 120px;
-  --sx-tlb-pad-x: 24px;
-  --sx-tlb-line: color-mix(in srgb, var(--sx-border) 65%, transparent);
+.qx-tlb {
+  --qx-tlb-label-w: 52px;
+  --qx-tlb-col-min: 120px;
+  --qx-tlb-pad-x: 24px;
+  --qx-tlb-line: color-mix(in srgb, var(--qx-border) 65%, transparent);
   box-sizing: border-box;
-  width: max(100%, calc(var(--sx-tlb-label-w) + var(--sx-tlb-days, 7) * var(--sx-tlb-col-min) + 2 * var(--sx-tlb-pad-x)));
+  width: max(100%, calc(var(--qx-tlb-label-w) + var(--qx-tlb-days, 7) * var(--qx-tlb-col-min) + 2 * var(--qx-tlb-pad-x)));
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: calc(14px + var(--sx-filterbar-h, 0px)) var(--sx-tlb-pad-x) 28px;
+  padding: calc(14px + var(--qx-filterbar-h, 0px)) var(--qx-tlb-pad-x) 28px;
   @include view-phone {
-    --sx-tlb-label-w: 44px;
-    --sx-tlb-pad-x: 10px;
+    --qx-tlb-label-w: 44px;
+    --qx-tlb-pad-x: 10px;
     padding-bottom: 96px;
   }
 }
 
-.sx-tlb-grid {
+.qx-tlb-grid {
   display: grid;
   @include card-surface;
   border-radius: 14px;
-  background: var(--sx-card);
+  background: var(--qx-card);
   .theme-dark & {
     @include card-surface-dark;
   }
 }
 
 // Sticky cells need an opaque background
-.sx-tlb-corner,
-.sx-tlb-head,
-.sx-tlb-strip-label,
-.sx-tlb-label {
-  background: var(--sx-card);
+.qx-tlb-corner,
+.qx-tlb-head,
+.qx-tlb-strip-label,
+.qx-tlb-label {
+  background: var(--qx-card);
   .theme-dark & {
     background: #1e2028;
   }
 }
 
-.sx-tlb-corner,
-.sx-tlb-head {
+.qx-tlb-corner,
+.qx-tlb-head {
   position: sticky;
-  top: var(--sx-filterbar-h, 0px);
+  top: var(--qx-filterbar-h, 0px);
   z-index: 6;
-  border-bottom: 1px solid var(--sx-border);
+  border-bottom: 1px solid var(--qx-border);
 }
 
-.sx-tlb-corner,
-.sx-tlb-strip-label,
-.sx-tlb-label {
+.qx-tlb-corner,
+.qx-tlb-strip-label,
+.qx-tlb-label {
   position: sticky;
   left: 0;
   z-index: 5;
-  border-right: 1px solid var(--sx-tlb-line);
+  border-right: 1px solid var(--qx-tlb-line);
 }
 
-.sx-tlb-corner {
+.qx-tlb-corner {
   z-index: 7;
   border-top-left-radius: 14px;
 }
 
-.sx-tlb-head {
+.qx-tlb-head {
   display: flex;
   // Where a part of the title doesn't fit beside the count and `+`, they go below it
   flex-wrap: wrap;
@@ -93,17 +93,17 @@
   gap: 2px 6px;
   min-width: 0;
   padding: 8px 8px 8px 10px;
-  border-left: 1px solid var(--sx-tlb-line);
+  border-left: 1px solid var(--qx-tlb-line);
   &.is-today {
-    box-shadow: inset 0 -2px 0 var(--sx-primary);
-    .sx-tlb-head-title {
-      color: var(--sx-primary);
+    box-shadow: inset 0 -2px 0 var(--qx-primary);
+    .qx-tlb-head-title {
+      color: var(--qx-primary);
     }
   }
 }
 
 // The `⋯` button lies over the count on hover or focus, left of the `+`, so it takes no width from the title
-.sx-root .sx-tlb-head > button.sx-sec-more-btn:not(.clickable-icon) {
+.qx-root .qx-tlb-head > button.qx-sec-more-btn:not(.clickable-icon) {
   position: absolute;
   right: 34px;
   opacity: 0;
@@ -114,35 +114,35 @@
   }
 }
 
-.sx-root .sx-tlb-head:hover > button.sx-sec-more-btn:not(.clickable-icon),
-.sx-root .sx-tlb-head:focus-within > button.sx-sec-more-btn:not(.clickable-icon) {
+.qx-root .qx-tlb-head:hover > button.qx-sec-more-btn:not(.clickable-icon),
+.qx-root .qx-tlb-head:focus-within > button.qx-sec-more-btn:not(.clickable-icon) {
   opacity: 1;
 }
 
 // In a narrow column it breaks, but only between its parts (TimelineBoard.svelte): "In 2 days ·" and "Dec 24 Thu"
-.sx-tlb-head-title {
+.qx-tlb-head-title {
   flex: 1;
   min-width: min-content;
   line-height: 1.25;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
 }
 
-.sx-tlb-strip-label {
+.qx-tlb-strip-label {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
   padding: 7px 6px 0 0;
   font-size: 10.5px;
-  color: var(--sx-meta-ink);
-  border-bottom: 1px solid var(--sx-border);
+  color: var(--qx-meta-ink);
+  border-bottom: 1px solid var(--qx-border);
   text-align: right;
 }
 
-.sx-root button.sx-tlb-less,
-.sx-root button.sx-tlb-more-chips {
+.qx-root button.qx-tlb-less,
+.qx-root button.qx-tlb-more-chips {
   height: auto;
   min-height: 0;
   padding: 1px 4px;
@@ -150,7 +150,7 @@
   border: none;
   box-shadow: none;
   background: transparent;
-  color: var(--sx-primary);
+  color: var(--qx-primary);
   font-size: 11px;
   cursor: pointer;
   &:hover {
@@ -159,31 +159,31 @@
 }
 
 // The strip is a grid of its own with the same day columns, so bars can span several of them
-.sx-tlb-strip {
+.qx-tlb-strip {
   grid-column: 2 / -1;
   display: grid;
   grid-auto-rows: auto;
-  border-bottom: 1px solid var(--sx-border);
+  border-bottom: 1px solid var(--qx-border);
   min-width: 0;
 }
 
-.sx-tlb-strip-day {
-  border-left: 1px solid var(--sx-tlb-line);
+.qx-tlb-strip-day {
+  border-left: 1px solid var(--qx-tlb-line);
   min-height: 34px;
   cursor: pointer;
   &.is-today {
-    background: color-mix(in srgb, var(--sx-primary) 4%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 4%, transparent);
   }
   &:hover {
-    background: color-mix(in srgb, var(--sx-primary) 5%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 5%, transparent);
   }
   &.is-drag-over {
-    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
   }
 }
 
 // Above the day's background, which takes clicks and drops on the empty part of the strip
-.sx-tlb-chips {
+.qx-tlb-chips {
   position: relative;
   z-index: 1;
   display: flex;
@@ -196,26 +196,26 @@
   > * {
     pointer-events: auto;
   }
-  > .sx-tlb-more-chips {
+  > .qx-tlb-more-chips {
     align-self: flex-start;
   }
 }
 
-.sx-tlb-label {
+.qx-tlb-label {
   padding: 4px 6px 0 0;
   text-align: right;
   font-size: 11px;
   font-family: var(--font-monospace, monospace);
-  color: var(--sx-meta-ink);
-  border-bottom: 1px solid var(--sx-tlb-line);
+  color: var(--qx-meta-ink);
+  border-bottom: 1px solid var(--qx-tlb-line);
   user-select: none;
   &.is-now-hour {
-    color: var(--sx-red);
+    color: var(--qx-red);
     font-weight: 700;
   }
 }
 
-.sx-tlb-cell {
+.qx-tlb-cell {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -223,26 +223,26 @@
   min-width: 0;
   min-height: 40px;
   padding: 4px 5px;
-  border-left: 1px solid var(--sx-tlb-line);
-  border-bottom: 1px solid var(--sx-tlb-line);
+  border-left: 1px solid var(--qx-tlb-line);
+  border-bottom: 1px solid var(--qx-tlb-line);
   cursor: pointer;
   &.is-today {
-    background: color-mix(in srgb, var(--sx-primary) 3%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 3%, transparent);
   }
   &:hover {
-    background: color-mix(in srgb, var(--sx-primary) 5%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 5%, transparent);
   }
   &.is-drag-over {
-    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
   }
 }
 
-.sx-tlb-nowline {
+.qx-tlb-nowline {
   position: absolute;
   left: 0;
   right: 0;
   height: 1.5px;
-  background: var(--sx-red);
+  background: var(--qx-red);
   pointer-events: none;
   z-index: 4;
   &::before {
@@ -253,12 +253,12 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--sx-red);
+    background: var(--qx-red);
   }
 }
 
 // Chips, bars and events: circle, (time,) title on one line, in the list's color
-.sx-tlb-item {
+.qx-tlb-item {
   position: relative;
   z-index: 2;
   display: flex;
@@ -267,20 +267,20 @@
   min-width: 0;
   padding: 3px 6px;
   border-radius: 6px;
-  border-left: 3px solid var(--sx-c, var(--sx-primary));
-  background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 11%, var(--sx-card));
+  border-left: 3px solid var(--qx-c, var(--qx-primary));
+  background: color-mix(in srgb, var(--qx-c, var(--qx-primary)) 11%, var(--qx-card));
   font-size: 12px;
   line-height: 1.3;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
   cursor: pointer;
   &.is-done {
     opacity: 0.55;
-    .sx-tlb-title {
+    .qx-tlb-title {
       text-decoration: line-through;
     }
   }
   &.is-selected {
-    outline: 2px solid var(--sx-primary);
+    outline: 2px solid var(--qx-primary);
     outline-offset: -1px;
   }
   &.is-dragging {
@@ -288,7 +288,7 @@
   }
 }
 
-.sx-root .sx-tlb-item > button.sx-circle {
+.qx-root .qx-tlb-item > button.qx-circle {
   width: 13px;
   height: 13px;
   min-width: 13px;
@@ -300,19 +300,19 @@
   z-index: 2;
 }
 
-.sx-root .sx-tlb-item.is-done > button.sx-circle:not(.clickable-icon) {
-  background-color: var(--sx-c, var(--sx-primary));
+.qx-root .qx-tlb-item.is-done > button.qx-circle:not(.clickable-icon) {
+  background-color: var(--qx-c, var(--qx-primary));
   color: #fff;
 }
 
-.sx-tlb-time {
+.qx-tlb-time {
   flex: none;
   font-family: var(--font-monospace, monospace);
   font-size: 10.5px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
 }
 
-.sx-tlb-title {
+.qx-tlb-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -322,7 +322,7 @@
 
 // The `⋯` button: an overlay at the item's right end on hover or focus, as on task rows
 // @tg: implements:: [[decisions#Menu button for every context menu]]
-.sx-root button.sx-tlb-more {
+.qx-root button.qx-tlb-more {
   position: absolute;
   top: 50%;
   right: 3px;
@@ -356,23 +356,23 @@
   }
 }
 
-.sx-root .sx-tl-event:hover > button.sx-tlb-more,
-.sx-root .sx-tl-event:focus-within > button.sx-tlb-more,
-.sx-root .sx-tlb-item:hover > button.sx-tlb-more,
-.sx-root .sx-tlb-item:focus-within > button.sx-tlb-more {
+.qx-root .qx-tl-event:hover > button.qx-tlb-more,
+.qx-root .qx-tl-event:focus-within > button.qx-tlb-more,
+.qx-root .qx-tlb-item:hover > button.qx-tlb-more,
+.qx-root .qx-tlb-item:focus-within > button.qx-tlb-more {
   opacity: 1;
 }
 
 @include phone {
-  .sx-root .sx-tl-event > button.sx-tlb-more,
-  .sx-root .sx-tlb-item > button.sx-tlb-more {
+  .qx-root .qx-tl-event > button.qx-tlb-more,
+  .qx-root .qx-tlb-item > button.qx-tlb-more {
     display: none !important;
   }
 }
 
 // A bar spans the columns of its days, at the top of the strip; its days are transparent targets that tell which
 // day a drag starts from
-.sx-tlb-bar {
+.qx-tlb-bar {
   margin: 4px 5px 0;
   z-index: 2;
   &.continues-before {
@@ -385,7 +385,7 @@
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
   }
-  > .sx-tlb-title {
+  > .qx-tlb-title {
     pointer-events: none;
   }
   // The strip's days below a bar take a dragged task
@@ -394,29 +394,29 @@
   }
 }
 
-.sx-tlb-bar-days {
+.qx-tlb-bar-days {
   position: absolute;
   inset: 0;
   display: flex;
   z-index: 1;
-  > .sx-tlb-bar-day {
+  > .qx-tlb-bar-day {
     flex: 1;
   }
 }
 
-.sx-tlb-cont {
+.qx-tlb-cont {
   flex: none;
   position: relative;
   z-index: 2;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   font-weight: 700;
 }
 
 // Shelf and "Matches in other views" below the grid: as wide as the board, kept in place while the grid scrolls sideways
-.sx-tlb-below {
+.qx-tlb-below {
   position: sticky;
-  left: var(--sx-tlb-pad-x);
-  width: calc(100cqw - 2 * var(--sx-tlb-pad-x));
+  left: var(--qx-tlb-pad-x);
+  width: calc(100cqw - 2 * var(--qx-tlb-pad-x));
   display: flex;
   flex-direction: column;
   gap: 14px;

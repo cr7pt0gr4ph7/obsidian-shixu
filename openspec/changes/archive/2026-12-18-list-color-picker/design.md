@@ -3,7 +3,7 @@
 `ListAppearanceModal` (`src/view/modals/appearance.ts`) renders a preview, a grid of 12 color
 swatches (class `c-<name>`) and a grid of 16 icons, and calls `setListAppearance(name, color, icon)`
 on "Apply". After `list-appearance-in-frontmatter`, a color may also be a hex value, shown through an
-inline `--sx-c`, and the dialog shows an existing hex color as an extra selected swatch.
+inline `--qx-c`, and the dialog shows an existing hex color as an extra selected swatch.
 
 ## Goals / Non-Goals
 

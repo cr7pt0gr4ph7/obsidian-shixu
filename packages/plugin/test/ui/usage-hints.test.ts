@@ -5,10 +5,10 @@ import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 /** The hint card shown in the view, if any */
-const card = (h: Harness) => h.$(".sx-hint-in-view .sx-hint-card");
-const dialogCard = (h: Harness) => h.modal.modalEl.querySelector<HTMLElement>(".sx-hint-card");
+const card = (h: Harness) => h.$(".qx-hint-in-view .qx-hint-card");
+const dialogCard = (h: Harness) => h.modal.modalEl.querySelector<HTMLElement>(".qx-hint-card");
 
 /** Choose an item of a task's menu */
 async function menu(h: Harness, title: string, ...path: string[]) {
@@ -46,7 +46,7 @@ describe("usage hints", () => {
       await threeTomorrows(h, ["a", "b"]);
       expect(card(h)).toBeNull();
       await menu(h, "c", "Move to tomorrow");
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(
         "Tip: to apply “Tomorrow” to several tasks at once, click “Batch” in the header, select the tasks and choose the action once."
       );
       expect([...card(h)!.querySelectorAll("button")].map(text)).toEqual(["Show me", "Don't show again", "Got it", ""]);
@@ -58,7 +58,7 @@ describe("usage hints", () => {
       await h.click(h.button("Batch"));
       await h.click(line(h.row("x")));
       await h.click(line(h.row("y")));
-      await h.click(h.button("Complete", h.$(".sx-batchbar")!));
+      await h.click(h.button("Complete", h.$(".qx-batchbar")!));
       await threeTomorrows(h);
       expect(card(h)?.dataset.hintId).toBe("batch-actions");
     });
@@ -74,7 +74,7 @@ describe("usage hints", () => {
     it("names Delete after three tasks were deleted from their menus", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       for (const t of ["a", "b", "c"]) await menu(h, t, "Delete");
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(
         "Tip: to apply “Delete” to several tasks at once, click “Batch” in the header, select the tasks and choose the action once."
       );
     });
@@ -90,8 +90,8 @@ describe("usage hints", () => {
     it("names Tomorrow after three tasks were dragged onto it in the timeline", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "day", dayLayout: "board", daySpan: 3 } });
       for (const t of ["a", "b", "c"]) {
-        const chip = h.$$(".sx-tlb-chip").find((el) => text(el.querySelector(".sx-tlb-title")) === t)!;
-        await h.drag(chip, h.$(".sx-tlb-strip-day[data-date='2026-12-06']")!);
+        const chip = h.$$(".qx-tlb-chip").find((el) => text(el.querySelector(".qx-tlb-title")) === t)!;
+        await h.drag(chip, h.$(".qx-tlb-strip-day[data-date='2026-12-06']")!);
       }
       expect(text(card(h))).toContain("Tomorrow");
     });
@@ -108,7 +108,7 @@ describe("usage hints", () => {
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Checking circles doesn't count]]
     it("doesn't count tasks checked with their circles", async () => {
       const h = await setup({ files: THREE, settings: ALL });
-      for (const t of ["a", "b", "c"]) await h.click(h.$(".sx-circle", h.row(t))!);
+      for (const t of ["a", "b", "c"]) await h.click(h.$(".qx-circle", h.row(t))!);
       expect(card(h)).toBeNull();
     });
 
@@ -126,8 +126,8 @@ describe("usage hints", () => {
     it("counts tasks with the same title as different tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] test\n- [ ] test\n- [ ] test\n- [ ] other" }, settings: ALL });
       for (let i = 0; i < 3; i++) await menu(h, "test", "Delete");
-      expect(h.$$(".sx-task .sx-title-text").map(text)).toEqual(["other"]);
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toContain("to apply “Delete” to several tasks");
+      expect(h.$$(".qx-task .qx-title-text").map(text)).toEqual(["other"]);
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toContain("to apply “Delete” to several tasks");
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Undo breaks the series]]
@@ -164,7 +164,7 @@ describe("usage hints", () => {
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Batch in the ⋯ menu]]
     it("names the ⋯ menu when the header has moved Batch there", async () => {
       const h = await setup({ files: THREE, settings: ALL });
-      h.$(".sx-header")!.classList.add("sx-cmp-more");
+      h.$(".qx-header")!.classList.add("qx-cmp-more");
       await threeTomorrows(h);
       expect(text(card(h))).toContain("choose “Batch edit” in the ⋯ menu");
     });
@@ -173,7 +173,7 @@ describe("usage hints", () => {
     it("names Mark failed after three tasks were marked failed one by one", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       for (const t of ["a", "b", "c"]) await menu(h, t, "Mark failed");
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toContain("to apply “Mark failed” to several tasks");
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toContain("to apply “Mark failed” to several tasks");
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Changes batch mode doesn't offer]]
@@ -201,10 +201,10 @@ describe("usage hints", () => {
       await threeTomorrows(h);
       const batch = h.button("Batch");
       await h.click(h.button("Show me", card(h)!));
-      expect(batch.classList.contains("sx-hint-pulse")).toBe(true);
+      expect(batch.classList.contains("qx-hint-pulse")).toBe(true);
       expect(card(h)).not.toBeNull();
       await h.advance(2000);
-      expect(batch.classList.contains("sx-hint-pulse")).toBe(false);
+      expect(batch.classList.contains("qx-hint-pulse")).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Hint card#Got it]]
@@ -244,7 +244,7 @@ describe("usage hints", () => {
     it("starts its text with a bold Tip:", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       await threeTomorrows(h);
-      const tip = card(h)!.querySelector(".sx-hint-text strong");
+      const tip = card(h)!.querySelector(".qx-hint-text strong");
       expect(text(tip)).toBe("Tip:");
       expect(tip!.previousSibling).toBeNull();
     });
@@ -253,7 +253,7 @@ describe("usage hints", () => {
     it("starts its text with a bold 提示： in Chinese, without a space after it", async () => {
       const h = await setup({ files: THREE, settings: ALL, lang: "zh" });
       for (const t of ["a", "b", "c"]) await menu(h, t, "改期到明天");
-      const tip = card(h)!.querySelector(".sx-hint-text strong");
+      const tip = card(h)!.querySelector(".qx-hint-text strong");
       expect(text(tip)).toBe("提示：");
       expect(tip!.nextSibling!.textContent!.startsWith("要把")).toBe(true);
     });
@@ -262,7 +262,7 @@ describe("usage hints", () => {
     it("closes with its close button like Got it", async () => {
       const h = await setup({ files: THREE, settings: ALL });
       await threeTomorrows(h);
-      await h.click(card(h)!.querySelector(".sx-hint-close")!);
+      await h.click(card(h)!.querySelector(".qx-hint-close")!);
       expect(card(h)).toBeNull();
       expect(h.saved.hints.state["batch-actions"].disabled).toBeUndefined();
     });
@@ -339,9 +339,9 @@ describe("usage hints", () => {
 
   describe("keep open hint", () => {
     async function createInDialog(h: Harness, title: string) {
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       await h.advance(30);
-      await h.type(h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
+      await h.type(h.modal.contentEl.querySelector(".qx-add-title-inp") as HTMLInputElement, title);
       await h.click(h.button("Create task", h.modal.contentEl));
     }
 
@@ -351,12 +351,12 @@ describe("usage hints", () => {
       await createInDialog(h, "one");
       await createInDialog(h, "two");
       expect(h.modals).toHaveLength(0);
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       const hint = dialogCard(h)!;
-      expect(text(hint.querySelector(".sx-hint-text"))).toBe("Tip: turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.");
-      const host = hint.closest(".sx-hint-host")!;
+      expect(text(hint.querySelector(".qx-hint-text"))).toBe("Tip: turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.");
+      const host = hint.closest(".qx-hint-host")!;
       expect(host.previousElementSibling).toBeNull();
-      expect(host.nextElementSibling!.classList.contains("sx-add-editor-card")).toBe(true);
+      expect(host.nextElementSibling!.classList.contains("qx-add-editor-card")).toBe(true);
       expect(card(h)).toBeNull();
     });
 
@@ -365,9 +365,9 @@ describe("usage hints", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await createInDialog(h, "one");
       await createInDialog(h, "two");
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       await h.click(h.button("Show me", dialogCard(h)!));
-      expect(h.modal.contentEl.querySelector(".sx-add-keep-open")!.classList.contains("sx-hint-pulse")).toBe(true);
+      expect(h.modal.contentEl.querySelector(".qx-add-keep-open")!.classList.contains("qx-hint-pulse")).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Hint card#Show me again]]
@@ -375,25 +375,25 @@ describe("usage hints", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await createInDialog(h, "one");
       await createInDialog(h, "two");
-      await h.click(h.$(".sx-header-add")!);
-      const toggle = h.modal.contentEl.querySelector<HTMLElement>(".sx-add-keep-open")!;
+      await h.click(h.$(".qx-header-add")!);
+      const toggle = h.modal.contentEl.querySelector<HTMLElement>(".qx-add-keep-open")!;
       await h.click(h.button("Show me", dialogCard(h)!));
       await h.advance(1500);
       // Re-adding a class that is still set would not replay the CSS animation: it has to go away first
       const states: boolean[] = [];
       const observer = new MutationObserver((records) => {
-        for (const r of records) states.push(r.oldValue?.includes("sx-hint-pulse") ?? false);
+        for (const r of records) states.push(r.oldValue?.includes("qx-hint-pulse") ?? false);
       });
       observer.observe(toggle, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
       await h.click(h.button("Show me", dialogCard(h)!));
       const records = observer.takeRecords();
       observer.disconnect();
-      expect([...states, ...records.map((r) => r.oldValue?.includes("sx-hint-pulse") ?? false)]).toEqual([true, false]);
-      expect(toggle.classList.contains("sx-hint-pulse")).toBe(true);
+      expect([...states, ...records.map((r) => r.oldValue?.includes("qx-hint-pulse") ?? false)]).toEqual([true, false]);
+      expect(toggle.classList.contains("qx-hint-pulse")).toBe(true);
       await h.advance(1500);
-      expect(toggle.classList.contains("sx-hint-pulse")).toBe(true);
+      expect(toggle.classList.contains("qx-hint-pulse")).toBe(true);
       await h.advance(600);
-      expect(toggle.classList.contains("sx-hint-pulse")).toBe(false);
+      expect(toggle.classList.contains("qx-hint-pulse")).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Keep open hint#Turning Keep open on closes the hint]]
@@ -401,8 +401,8 @@ describe("usage hints", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await createInDialog(h, "one");
       await createInDialog(h, "two");
-      await h.click(h.$(".sx-header-add")!);
-      await h.click(h.modal.contentEl.querySelector(".sx-add-keep-open")!);
+      await h.click(h.$(".qx-header-add")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-add-keep-open")!);
       expect(dialogCard(h)).toBeNull();
       expect(h.saved.hints.state["new-task-keep-open"].disabled).toBe("known");
     });
@@ -413,7 +413,7 @@ describe("usage hints", () => {
       await createInDialog(h, "one");
       await createInDialog(h, "two");
       await h.advance(5 * 60_000);
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(dialogCard(h)).toBeNull();
     });
 
@@ -421,9 +421,9 @@ describe("usage hints", () => {
     it("doesn't appear after the dialog was closed without a task", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await createInDialog(h, "one");
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       await h.click(h.button("Cancel", h.modal.contentEl));
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(dialogCard(h)).toBeNull();
     });
 
@@ -433,7 +433,7 @@ describe("usage hints", () => {
       await createInDialog(h, "one");
       await createInDialog(h, "two");
       await menu(h, "x", "Move to tomorrow");
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(dialogCard(h)).toBeNull();
     });
 
@@ -451,23 +451,23 @@ describe("usage hints", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await createInDialog(h, "one");
       await createInDialog(h, "two");
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(dialogCard(h)).not.toBeNull();
       await h.click(h.button("Cancel", h.modal.contentEl));
       expect(h.modals).toHaveLength(0);
-      expect(document.querySelector(".sx-hint-card")).toBeNull();
+      expect(document.querySelector(".qx-hint-card")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Known features retire hints#Keep open user never sees the keep-open hint]]
     it("never appears again for a user who turned Keep open on, also after a restart", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-header-add")!);
-      await h.click(h.modal.contentEl.querySelector(".sx-add-keep-open")!);
+      await h.click(h.$(".qx-header-add")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-add-keep-open")!);
       await h.click(h.button("Cancel", h.modal.contentEl));
       await h.restart();
       await createInDialog(h, "one");
       await createInDialog(h, "two");
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(dialogCard(h)).toBeNull();
       expect(h.plugin.hints.status("new-task-keep-open")).toMatchObject({ enabled: false, disabledBy: "system", shown: "never" });
     });
@@ -475,13 +475,13 @@ describe("usage hints", () => {
     // @tg: verifies:: [[openspec:usage-hints#Known features retire hints#Known while hints are off]]
     it("is retired by Keep open turned on while hints are off", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...ALL, hints: { enabled: false, state: {} } } });
-      await h.click(h.$(".sx-header-add")!);
-      await h.click(h.modal.contentEl.querySelector(".sx-add-keep-open")!);
+      await h.click(h.$(".qx-header-add")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-add-keep-open")!);
       await h.click(h.button("Cancel", h.modal.contentEl));
       h.plugin.hints.setEnabled(true);
       await createInDialog(h, "one");
       await createInDialog(h, "two");
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(dialogCard(h)).toBeNull();
     });
   });
@@ -496,7 +496,7 @@ describe("usage hints", () => {
       for (const n of ["Work", "Home", "Reading", "Work", "Home", "L5", "Work"]) await h.click(h.railItem(n));
       expect(card(h)).toBeNull();
       await h.click(h.railItem("Home"));
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(
         "Tip: you often switch between “Work” and “Home”. Pin them to “My favorites” (right-click → Pin to favorites) to keep them at the top of the sidebar."
       );
     });
@@ -588,7 +588,7 @@ describe("usage hints", () => {
       const h = await setup({ files: THREE, settings: { ...ALL, hints: { enabled: true, state: { "batch-actions": { disabled: "user", shownCount: 1 } } } } });
       await h.click(settingsTab(h).reset);
       expect(h.modal.titleEl.textContent).toBe("Reset hints?");
-      expect(text(h.modal.contentEl.querySelector(".sx-modal-msg"))).toBe("Hints you dismissed or turned off will be shown again when they apply.");
+      expect(text(h.modal.contentEl.querySelector(".qx-modal-msg"))).toBe("Hints you dismissed or turned off will be shown again when they apply.");
       await h.click(h.button("Reset", h.modal.contentEl));
       expect(h.saved.hints).toEqual({ enabled: true, state: {} });
       await threeTomorrows(h);
@@ -622,7 +622,7 @@ describe("usage hints", () => {
     async function tapCircles(h: Harness, titles: string[], gapMs = 0) {
       for (const [i, t] of titles.entries()) {
         if (i && gapMs) await h.advance(gapMs);
-        await h.click(h.$(".sx-circle", h.row(t))!);
+        await h.click(h.$(".qx-circle", h.row(t))!);
       }
     }
     const swipe = (h: Harness, title: string, dx: number) => h.swipe(line(h.row(title)), [{ x: 200, y: 100 }, { x: 200 + dx, y: 100 }]);
@@ -633,7 +633,7 @@ describe("usage hints", () => {
       await tapCircles(h, ["a", "b"], 30_000);
       expect(card(h)).toBeNull();
       await tapCircles(h, ["c"]);
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(SWIPE_TEXT);
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(SWIPE_TEXT);
       expect([...card(h)!.querySelectorAll("button")].map(text)).not.toContain("Show me");
     });
 
@@ -656,7 +656,7 @@ describe("usage hints", () => {
     it("closes the shown swipe hint when a swipe tray is opened", async () => {
       const h = await setup({ files: FIVE, coarse: true });
       await tapCircles(h, ["a", "b", "c"]);
-      expect(text(card(h)!.querySelector(".sx-hint-text"))).toBe(SWIPE_TEXT);
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(SWIPE_TEXT);
       await swipe(h, "d", -80);
       expect(card(h)).toBeNull();
     });

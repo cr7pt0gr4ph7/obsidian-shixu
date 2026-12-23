@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the left sidebar of the Shixu view: the section entries with their counts, "My
+Defines the left sidebar of the Quiet Tasks view: the section entries with their counts, "My
 favorites", "My lists" and "Tags" groups with search, tree display and collapsing, and the
 sidebar's width.
 
@@ -438,7 +438,7 @@ plugin's tab.
 
 #### Scenario: Open the settings
 - **WHEN** the user clicks the gear button
-- **THEN** the Shixu settings tab opens
+- **THEN** the Quiet Tasks settings tab opens
 
 #### Scenario: Always visible
 - **GIVEN** the sidebar is scrolled to the end of a long list of tags
@@ -453,7 +453,7 @@ the sidebar is hidden across restarts. In the phone layout the command SHALL ins
 the sidebar drawer, and the remembered state SHALL have no effect.
 
 #### Scenario: Hide and show on desktop
-- **GIVEN** the Shixu view is the active tab in the desktop layout
+- **GIVEN** the Quiet Tasks view is the active tab in the desktop layout
 - **WHEN** the user runs "Toggle sidebar"
 - **THEN** the sidebar is hidden and the board uses the full width
 - **WHEN** the user runs "Toggle sidebar" again

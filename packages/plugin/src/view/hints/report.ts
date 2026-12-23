@@ -4,7 +4,7 @@
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { hintEvents } from "../../hints/index";
 import type { ChangeVia, NavVia, TaskChange } from "../../hints/events";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import type { TaskStore } from "../../store";
 
 /** A new date as the batch actions name it: `today`, `tomorrow`, `week` (in seven days) or another `date` */
@@ -38,7 +38,7 @@ export function reportMove(store: TaskStore, taskId: string, target: string, via
 }
 
 /** Choosing a list or a tag, with the number of lists and tags the sidebar offers */
-export function reportNav(ctx: ShixuViewContext, kind: "list" | "tag", name: string, via: NavVia) {
+export function reportNav(ctx: QxViewContext, kind: "list" | "tag", name: string, via: NavVia) {
   const pinned = kind === "list" ? ctx.store.isListPinned(name) : ctx.store.isTagPinned(name);
   const available = ctx.store.lists.length + ctx.allTags().length;
   hintEvents.trigger("nav.selected", { kind, name, pinned, via, available });

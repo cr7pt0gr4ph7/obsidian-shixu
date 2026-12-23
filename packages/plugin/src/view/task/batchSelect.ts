@@ -7,7 +7,7 @@ import type { TaskChange } from "../../hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "../../settings";
 import type { TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */
 export interface BatchRange {
@@ -27,7 +27,7 @@ export function batchMods(ev: MouseEvent, checkbox = false): BatchClickMods {
 
 /** Whether `el` is the row of a subtask */
 function isSubtaskRow(el: HTMLElement): boolean {
-  return el.classList.contains("sx-is-subtask");
+  return el.classList.contains("qx-is-subtask");
 }
 
 /** Which rows a range takes in: only top-level rows, only subtasks, or both */
@@ -41,9 +41,9 @@ function rangeKind(a: HTMLElement, b: HTMLElement): RangeKind {
 }
 
 /** Shown rows with a batch checkbox of the given kind, in display order */
-function batchRows(ctx: ShixuViewContext, kind: RangeKind): HTMLElement[] {
-  return [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].filter(
-    (el) => el.querySelector(":scope > .sx-task-line > .sx-batch-chk") && (kind === "all" || (kind === "sub") === isSubtaskRow(el)),
+function batchRows(ctx: QxViewContext, kind: RangeKind): HTMLElement[] {
+  return [...ctx.contentEl.querySelectorAll<HTMLElement>(".qx-task[data-id]")].filter(
+    (el) => el.querySelector(":scope > .qx-task-line > .qx-batch-chk") && (kind === "all" || (kind === "sub") === isSubtaskRow(el)),
   );
 }
 
@@ -62,7 +62,7 @@ export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number,
   const cx = b.left + b.width / 2;
   const cy = b.top + b.height / 2;
   const half = Math.max(cx - line.left, b.width / 2);
-  const title = lineEl.querySelector(".sx-title-text")?.getBoundingClientRect();
+  const title = lineEl.querySelector(".qx-title-text")?.getBoundingClientRect();
   const next = box.nextElementSibling?.getBoundingClientRect();
   const right =
     CHECKBOX_AREA_OVERLAP +
@@ -71,7 +71,7 @@ export function inCheckboxArea(lineEl: HTMLElement, box: HTMLElement, x: number,
 }
 
 /** Make the selection exactly `ids`, touching only rows whose state changes */
-function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
+function setSelection(ctx: QxViewContext, ids: Set<string>) {
   const sel = ctx.batchSelectionForEdit();
   for (const id of [...sel]) if (!ids.has(id)) sel.delete(id);
   for (const id of ids) if (!sel.has(id)) sel.add(id);
@@ -93,10 +93,10 @@ function setSelection(ctx: ShixuViewContext, ids: Set<string>) {
  */
 // @tg: implements:: [[openspec:task-rows#Batch range selection]]
 // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
-export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
+export function batchClick(ctx: QxViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
   const anchor = ctx.batchRange?.anchor;
   if (mods.shift && anchor) {
-    const anchorEl = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].find((el) => el.dataset.id === anchor);
+    const anchorEl = [...ctx.contentEl.querySelectorAll<HTMLElement>(".qx-task[data-id]")].find((el) => el.dataset.id === anchor);
     const rows = batchRows(ctx, anchorEl ? rangeKind(anchorEl, rowEl) : "all");
     const from = rows.findIndex((el) => el.dataset.id === anchor);
     const to = rows.indexOf(rowEl);
@@ -132,7 +132,7 @@ export function batchClick(ctx: ShixuViewContext, id: string, rowEl: HTMLElement
  */
 // @tg: implements:: [[openspec:task-detail#Opening and closing]]
 // @tg: implements:: [[openspec:task-rows#Batch selection per view]]
-export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
+export function setBatchMode(ctx: QxViewContext, on: boolean) {
   if (on && !ctx.batchMode) hintEvents.trigger("batch.entered", {});
   if (on && ctx.selectedId) ctx.closeDetail();
   ctx.batchMode = on;
@@ -142,7 +142,7 @@ export function setBatchMode(ctx: ShixuViewContext, on: boolean) {
 }
 
 /** How many of `tasks` and their subtasks, at any depth, are in the current view's batch selection */
-export function selectedInTrees(ctx: ShixuViewContext, tasks: readonly TaskNode[]): number {
+export function selectedInTrees(ctx: QxViewContext, tasks: readonly TaskNode[]): number {
   const sel = ctx.batchIds;
   let n = 0;
   const walk = (t: TaskNode) => {
@@ -162,7 +162,7 @@ export function selectedInTrees(ctx: ShixuViewContext, tasks: readonly TaskNode[
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
 // @tg: implements:: [[openspec:task-rows#Global batch selection]]
-export function batchSelection(ctx: ShixuViewContext): string[] {
+export function batchSelection(ctx: QxViewContext): string[] {
   const sel = ctx.batchIds;
   const board = ctx.globalBatchSelection ? null : ctx.boardTaskIds;
   if ((!board && !ctx.globalBatchSelection) || !sel.size) return [];
@@ -181,7 +181,7 @@ export function batchSelection(ctx: ShixuViewContext): string[] {
  * becomes the anchor of later Shift+Clicks
  */
 // @tg: implements:: [[openspec:task-rows#Enter batch mode with Shift+click]]
-export function enterBatchWith(ctx: ShixuViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
+export function enterBatchWith(ctx: QxViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
   setBatchMode(ctx, true);
   batchClick(ctx, id, rowEl, { ...mods, shift: false });
   ctx.render();
@@ -195,7 +195,7 @@ export type BatchAction = { action: TaskChange; value?: string };
  * the batch bar and by the task menu of a selected row.
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
-export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) {
+export async function runBatch(ctx: QxViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) {
   await runBatchOn(ctx, batchSelection(ctx), fn, msg, { action });
 }
 
@@ -205,7 +205,7 @@ export async function runBatch(ctx: ShixuViewContext, fn: (ids: string[]) => Pro
  * `action`, if given, is reported to the usage hints
  */
 export async function runBatchOn(
-  ctx: ShixuViewContext,
+  ctx: QxViewContext,
   ids: string[],
   fn: (ids: string[]) => Promise<number>,
   msg?: (n: number) => string,
@@ -228,7 +228,7 @@ export async function runBatchOn(
  * and so is at least one other task. With the task selected alone, the usual menu for that task is shown.
  */
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
-export function menuActsOnBatch(ctx: ShixuViewContext, id: string): boolean {
+export function menuActsOnBatch(ctx: QxViewContext, id: string): boolean {
   if (!ctx.batchMode || !ctx.batchIds.has(id)) return false;
   const ids = batchSelection(ctx);
   return ids.length > 1 && ids.includes(id);

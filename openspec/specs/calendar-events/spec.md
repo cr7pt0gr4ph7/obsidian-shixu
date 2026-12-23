@@ -68,7 +68,7 @@ still be saved.
 
 ### Requirement: Refreshing feeds
 
-The plugin SHALL refresh every enabled feed when it starts, every 30 minutes while a Shixu view is
+The plugin SHALL refresh every enabled feed when it starts, every 30 minutes while a Quiet Tasks view is
 open, when the window becomes visible again and the last refresh is more than 30 minutes old, and
 when the user runs the command "Refresh calendars" or clicks "Refresh" in the "Calendars" section.
 A feed from a vault file SHALL be read again when the file changes. A refresh SHALL NOT delay the
@@ -86,11 +86,11 @@ first display of a board.
 
 #### Scenario: Back after a pause
 - **GIVEN** the feeds were refreshed 45 minutes ago and Obsidian was in the background since
-- **WHEN** the user returns to Obsidian with the Shixu view open
+- **WHEN** the user returns to Obsidian with the Quiet Tasks view open
 - **THEN** the feeds are refreshed
 
 #### Scenario: Board shown first
-- **WHEN** the Shixu view opens on "My day" while feeds are being fetched
+- **WHEN** the Quiet Tasks view opens on "My day" while feeds are being fetched
 - **THEN** the tasks are shown at once, and the events appear when they are ready
 
 ### Requirement: Event cache
@@ -257,11 +257,11 @@ changes.
 
 ### Requirement: Events from the plugin's own export
 
-An event whose identifier ends with `@shixu-tasks` (written by the plugin's own task export) SHALL
+An event whose identifier ends with `@quiet-tasks` (written by the plugin's own task export) SHALL
 NOT be shown, so that a task never appears a second time as an event.
 
 #### Scenario: Own export as a feed
-- **GIVEN** a feed whose file holds an event with the identifier `a1b2c3@shixu-tasks` and an event with another identifier
+- **GIVEN** a feed whose file holds an event with the identifier `a1b2c3@quiet-tasks` and an event with another identifier
 - **THEN** only the second event is shown
 
 ### Requirement: Event appearance

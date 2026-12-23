@@ -9,7 +9,7 @@ import { TodayPanelContext } from "./context.svelte";
 import TodayPanel from "./TodayPanel.svelte";
 import type { FocusTimer } from "../../focus/timer";
 
-export const VIEW_TYPE_TODAY = "shixu-today";
+export const VIEW_TYPE_TODAY = "quiet-tasks-today";
 
 // @tg: implements:: [[openspec:today-panel#Today panel stays up to date]]
 // @tg: implements:: [[decisions#Today panel as a second view type]]
@@ -27,13 +27,13 @@ export class TodayPanelView extends ItemView {
   ) {
     super(leaf);
     this.ctx = new TodayPanelContext(this.app, this.contentEl, store, saveSettings, openMyDay, focus);
-    // The "Add task" line's keys, which Obsidian's keymap would take otherwise (as in the Shixu view): Ctrl/Cmd+Enter adds
+    // The "Add task" line's keys, which Obsidian's keymap would take otherwise (as in the Quiet Tasks view): Ctrl/Cmd+Enter adds
     // the task (with Shift as completed), Alt+Enter hands it over to the "New task" dialog. No other shortcut of the
-    // Shixu view acts here.
+    // Quiet Tasks view acts here.
     this.scope = new Scope(this.app.scope);
     const inAddRow = () => {
       const active = document.activeElement;
-      return active instanceof HTMLElement && active.classList.contains("sx-addrow-input") && this.contentEl.contains(active);
+      return active instanceof HTMLElement && active.classList.contains("qx-addrow-input") && this.contentEl.contains(active);
     };
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev) || !this.ctx.addRowSubmit || !inAddRow()) return;
@@ -66,7 +66,7 @@ export class TodayPanelView extends ItemView {
     this.registerEvent(this.ctx.store.on("day-change", () => this.ctx.refresh()));
     await this.loadTasks();
     this.contentEl.empty();
-    this.contentEl.classList.add("sx-root", "sx-today-root");
+    this.contentEl.classList.add("qx-root", "qx-today-root");
     this.app_ = mount(TodayPanel, { target: this.contentEl, props: { ctx: this.ctx } });
   }
 

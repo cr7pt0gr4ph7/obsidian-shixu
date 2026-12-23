@@ -13,7 +13,7 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 - **THEN** "Daily goal" under "Motivation" has a description and "Off" is chosen
 
 #### Scenario: Set a goal
-- **GIVEN** the Shixu view is open on "My day" and 1 task was completed today
+- **GIVEN** the Quiet Tasks view is open on "My day" and 1 task was completed today
 - **WHEN** the user sets "Daily goal" to "3 tasks a day"
 - **THEN** today's card shows the ring with "Daily goal: 1 of 3 done" without reopening the view, and the goal is still 3 after a restart
 

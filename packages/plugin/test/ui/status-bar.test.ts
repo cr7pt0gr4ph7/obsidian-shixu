@@ -27,7 +27,7 @@ const isPanelOpen = (h: Harness) => h.panelLeaf !== null;
 describe("status bar", () => {
   describe("today's progress", () => {
     // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Count]]
-    // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Without any Shixu view]]
+    // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Without any Quiet Tasks view]]
     it("reads done/total today once the lists are loaded, without any view open", async () => {
       const h = await boot({ Home: EIGHT });
       expect(h.app.workspace.leaves).toHaveLength(0);
@@ -82,14 +82,14 @@ describe("status bar", () => {
       const h = await boot({ Home: EIGHT });
       const tip = h.statusBar!.getAttribute("aria-label");
       await h.openView();
-      expect(tip).toBe(h.$(".sx-day-progress")!.getAttribute("aria-label"));
+      expect(tip).toBe(h.$(".qx-day-progress")!.getAttribute("aria-label"));
     });
 
     it("adds no item on phones", async () => {
       Platform.isMobile = true;
       try {
         const h = await boot({ Home: EIGHT });
-        expect(h.app.__statusBar!.querySelector(".sx-status-bar")).toBeNull();
+        expect(h.app.__statusBar!.querySelector(".qx-status-bar")).toBeNull();
       } finally {
         Platform.isMobile = false;
       }
@@ -163,14 +163,14 @@ describe("status bar", () => {
     it("counts a task completed in the Today panel", async () => {
       const h = await boot({ Home: EIGHT });
       await h.openPanel();
-      await h.click(h.row("o1", h.panelRoot).querySelector(".sx-circle")!);
+      await h.click(h.row("o1", h.panelRoot).querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(h.statusText).toBe("4/8 today");
     });
 
     it("follows a change of the list file outside the plugin", async () => {
       const h = await boot({ Home: open("a") });
-      await h.vault.modify(h.vault.getAbstractFileByPath("Shixu/Tasks/Home.md") as never, `# Home\n\n${open("a")}\n${done("b")}\n`);
+      await h.vault.modify(h.vault.getAbstractFileByPath("Projects/Tasks/Home.md") as never, `# Home\n\n${open("a")}\n${done("b")}\n`);
       await h.advance(500);
       expect(h.statusText).toBe("1/2 today");
     });
@@ -183,7 +183,7 @@ describe("status bar", () => {
       expect(h.statusText).toBe("0/2 today");
     });
 
-    it("follows the context chosen in the Shixu view and the interface language", async () => {
+    it("follows the context chosen in the Quiet Tasks view and the interface language", async () => {
       const h = await boot({ Home: [open("a #work"), open("b")].join("\n") }, { settings: { contexts: [WORK] } });
       await h.openView();
       expect(h.statusText).toBe("0/2 today");
@@ -197,7 +197,7 @@ describe("status bar", () => {
   describe("clicking", () => {
     // @tg: verifies:: [[openspec:status-bar#Clicking the status bar item#Click opens the panel]]
     it("opens the Today panel in the right sidebar by default", async () => {
-      const h = await boot({ Home: EIGHT }, { rawData: { folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" } });
+      const h = await boot({ Home: EIGHT }, { rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos" } });
       expect(h.settings.statusBarClick).toBe("panel");
       await h.click(h.statusBar!);
       expect(h.panelLeaf!.side).toBe("right");

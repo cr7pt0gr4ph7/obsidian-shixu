@@ -1,5 +1,5 @@
 {
-  "name": "shixu",
+  "name": "quiet-tasks",
   "private": true,
   "workspaces": [
     "packages/*"

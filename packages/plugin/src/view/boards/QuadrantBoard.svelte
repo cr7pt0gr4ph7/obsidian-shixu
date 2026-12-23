@@ -5,7 +5,7 @@
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
   import type { ListInfo, TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon, tooltip } from "../attach";
   import ColCount from "../ColCount.svelte";
@@ -23,7 +23,7 @@
 
   // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:f0a0002da807"}
   // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:f0a0002da807"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const QUADS: { title: string; idx: string; cls: string; test: (t: TaskNode) => boolean; imp: boolean; urg: boolean }[] = [
     { title: tr("common.importantUrgent"), idx: "Ⅰ", cls: "q1", imp: true, urg: true, test: (t) => t.important && t.urgent },
@@ -70,31 +70,31 @@
   reportBoardTasks(() => ctx, () => quads.flatMap((q) => q.rows));
 </script>
 
-<div class="sx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
+<div class="qx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
     {@const quadIdx = QUADS.indexOf(q)}
     {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, () => add(q), undefined, () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }))}
-    <div class="sx-quad-card {q.cls}" data-quad={quadIdx} {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
+    <div class="qx-quad-card {q.cls}" data-quad={quadIdx} {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-quad-head" oncontextmenu={onMenu}>
+      <div class="qx-quad-head" oncontextmenu={onMenu}>
         {#if ctx.batchMode}
           <SelectAll {ctx} ids={rows.map((r) => r.task.id)} showEmpty />
         {:else}
-          <span class="sx-quad-idx">{q.idx}</span>
+          <span class="qx-quad-idx">{q.idx}</span>
         {/if}
-        <span class="sx-quad-title" {@attach tooltip(q.title)}>{q.title}</span>
+        <span class="qx-quad-title" {@attach tooltip(q.title)}>{q.title}</span>
         <ColCount n={open} />
         <BatchChip {ctx} tasks={rows.map((r) => r.task)} />
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} onMore={onMenu} />
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
-          class="sx-icon-btn sx-quad-zoom"
+          class="qx-icon-btn qx-quad-zoom"
           {@attach tooltip(ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant"))}
           onclick={() => (ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls)}
           {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
         ></button>
       </div>
-      <div class="sx-quad-body" data-scroll-key="quad:{q.cls}">
+      <div class="qx-quad-body" data-scroll-key="quad:{q.cls}">
         {#each rows as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} />
         {:else}

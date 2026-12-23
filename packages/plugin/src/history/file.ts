@@ -47,7 +47,7 @@ export function normalizeFilePath(input: string): string {
   return /\.md$/i.test(p) ? p : `${p}.md`;
 }
 
-/** The plugin's own folder inside Obsidian's configuration folder, e.g. `.obsidian/plugins/shixu` */
+/** The plugin's own folder inside Obsidian's configuration folder, e.g. `.obsidian/plugins/quiet-tasks` */
 export function pluginFolder(app: App, manifest: { id: string; dir?: string }): string {
   if (manifest.dir) return normalizePath(manifest.dir);
   const configDir = (app.vault as { configDir?: string }).configDir || ".obsidian";

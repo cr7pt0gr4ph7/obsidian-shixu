@@ -10,7 +10,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 #### Scenario: Rename the property
 - **GIVEN** `Website.md` has `goal: "[[Ship v2]]"`
-- **WHEN** the user sets the list goal property name to `shixu-goal`
+- **WHEN** the user sets the list goal property name to `qx-goal`
 - **THEN** the list `Website` is linked to no goal and the file is not changed
 
 #### Scenario: Name used by another property

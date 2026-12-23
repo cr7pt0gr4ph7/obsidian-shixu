@@ -49,7 +49,7 @@ const descriptions = new WeakSet<SettingDefinition>();
  * own. Obsidian 1.13 and later show it as a row of the group (styled by `cls`); `renderSettingDefinitions` shows it
  * below the group's heading, like `new Setting(...).setHeading().setDesc(...)`.
  */
-export function groupDescription(desc: string | DocumentFragment, cls = "sx-group-description"): SettingDefinition {
+export function groupDescription(desc: string | DocumentFragment, cls = "qx-group-description"): SettingDefinition {
   const def: SettingDefinition = {
     id: "description",
     // Obsidian skips definitions without a name, control, render or action
@@ -137,13 +137,13 @@ export function renderSettingDefinitions(
     if (openPage) {
       // The whole row is the link, like Obsidian's own page entries; the button makes it reachable by keyboard, and its
       // click bubbles to the row
-      const link = new Setting(containerEl).setName(page.name).setClass("sx-settings-page-link");
+      const link = new Setting(containerEl).setName(page.name).setClass("qx-settings-page-link");
       link.settingEl.dataset.page = pageId(page);
       if (page.desc) link.setDesc(page.desc);
       const value = typeof page.displayValue === "function" ? page.displayValue() : page.displayValue;
       if (value) {
         const valueEl = link.controlEl.appendChild(containerEl.ownerDocument.createElement("span"));
-        valueEl.className = "sx-settings-page-value";
+        valueEl.className = "qx-settings-page-value";
         valueEl.textContent = value;
       }
       link.addButton((b) => b.setIcon("chevron-right").setTooltip(page.name).setClass("clickable-icon"));
@@ -223,10 +223,10 @@ export function renderSettingPages(store: ControlStore, containerEl: HTMLElement
   const ids = trail.map(pageId);
   const page = trail[trail.length - 1];
   if (page) {
-    const header = new Setting(containerEl).setName(page.name).setHeading().setClass("sx-settings-page-header");
+    const header = new Setting(containerEl).setName(page.name).setHeading().setClass("qx-settings-page-header");
     const back = containerEl.ownerDocument.createElement("button");
     back.type = "button";
-    back.className = "clickable-icon sx-settings-back";
+    back.className = "clickable-icon qx-settings-back";
     back.setAttribute("aria-label", options.back);
     setIcon(back, "chevron-left");
     back.addEventListener("click", () => options.navigate(ids.slice(0, -1)));

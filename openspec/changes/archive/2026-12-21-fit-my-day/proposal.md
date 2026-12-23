@@ -59,11 +59,11 @@ None.
   (`src/main.ts`); the mobile `⋯` menu; English and Chinese texts.
 - Users' files: a task line gains `⏰ HH:MM [proposed::yes]` only when the user presses "Apply".
   Files are not rewritten when a setting changes.
-- lat.md sections this change touches: [[view#The Shixu view#Section#Planning boards]],
+- lat.md sections this change touches: [[view#The Quiet Tasks view#Section#Planning boards]],
   [[task-lifecycle#Task lifecycle#Rescheduling]],
   [[task-lifecycle#Task lifecycle#Rescheduling#Auto-postpone]], [[task-lifecycle#Task lifecycle#Undo]],
   [[data-model#Data model#Task dates]], [[settings#Settings and language#Settings]] and
-  [[view#The Shixu view#Phone layout]].
+  [[view#The Quiet Tasks view#Phone layout]].
 - Decisions that bind the area: [[decisions#Plain Markdown as the only data store]] (the plan is
   kept in the task lines, not in plugin data), [[decisions#Configurable field names]],
   [[decisions#Tasks plugin emoji syntax with inline fields]], [[decisions#Undo by file snapshots]],

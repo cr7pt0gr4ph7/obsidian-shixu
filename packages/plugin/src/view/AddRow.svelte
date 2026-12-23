@@ -203,11 +203,11 @@
 
 {#if open}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="sx-addrow is-open" data-card={cardKey} bind:this={rowEl} onfocusout={onFocusOut}>
-    <div class="sx-addrow-box">
-      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
+  <div class="qx-addrow is-open" data-card={cardKey} bind:this={rowEl} onfocusout={onFocusOut}>
+    <div class="qx-addrow-box">
+      <span class="qx-quickadd-ic" {@attach icon("plus")}></span>
       <input
-        class="sx-addrow-input"
+        class="qx-addrow-input"
         type="text"
         placeholder={tr("view.addTask")}
         {@attach tooltip(tr("view.addTask"), { placement: "top" })}
@@ -219,8 +219,8 @@
       />
       {#if !list && targetList}
         <input
-          class="sx-addrow-list {listColorClass(chipColor)}"
-          style:--sx-c={listColorVar(chipColor)}
+          class="qx-addrow-list {listColorClass(chipColor)}"
+          style:--qx-c={listColorVar(chipColor)}
           type="text"
           {@attach tooltip(tr("view.changeList"), { placement: "top" })}
           value={targetList}
@@ -230,14 +230,14 @@
         />
       {/if}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-addrow-btn sx-addrow-send clickable-icon" {@attach tooltip(tips.send, { placement: "top" })} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
+      <button class="qx-addrow-btn qx-addrow-send clickable-icon" {@attach tooltip(tips.send, { placement: "top" })} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-addrow-btn sx-addrow-expand clickable-icon" {@attach tooltip(tips.expand, { placement: "top" })} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
+      <button class="qx-addrow-btn qx-addrow-expand clickable-icon" {@attach tooltip(tips.expand, { placement: "top" })} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
     </div>
     <SmartPreview {text} />
   </div>
 {:else}
-  <button class="sx-addrow" data-card={cardKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(cardKey)}>
-    <span class="sx-addrow-ic" {@attach icon("plus")}></span><span class="sx-addrow-label">{tr("view.addTask")}</span>
+  <button class="qx-addrow" data-card={cardKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(cardKey)}>
+    <span class="qx-addrow-ic" {@attach icon("plus")}></span><span class="qx-addrow-label">{tr("view.addTask")}</span>
   </button>
 {/if}

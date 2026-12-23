@@ -97,15 +97,15 @@ export class GoalSuggest extends StableInputSuggest<GoalChoice> {
   }
 
   renderSuggestion(choice: GoalChoice, el: HTMLElement) {
-    el.addClass("sx-goal-suggestion");
+    el.addClass("qx-goal-suggestion");
     if (!choice.goal) {
-      el.addClass("sx-goal-suggestion-new");
-      setIcon(el.createSpan({ cls: "sx-goal-suggestion-ic" }), "plus");
+      el.addClass("qx-goal-suggestion-new");
+      setIcon(el.createSpan({ cls: "qx-goal-suggestion-ic" }), "plus");
       el.createSpan({ text: tr("goals.newGoal") });
-      if (choice.name) el.createSpan({ cls: "sx-goal-suggestion-name", text: choice.name });
+      if (choice.name) el.createSpan({ cls: "qx-goal-suggestion-name", text: choice.name });
       return;
     }
-    setIcon(el.createSpan({ cls: "sx-goal-suggestion-ic" }), "target");
+    setIcon(el.createSpan({ cls: "qx-goal-suggestion-ic" }), "target");
     el.createSpan({ text: choice.goal.name });
   }
 

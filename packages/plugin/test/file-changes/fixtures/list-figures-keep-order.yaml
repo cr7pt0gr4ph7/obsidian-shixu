@@ -9,10 +9,10 @@ files:
   Work.md:
     before: |
       ---
-      shixu_done: 4
+      tasks-done: 4
       # my comment
       aliases: [Job]
-      shixu_open: 7
+      tasks-open: 7
       ---
       # Work
 
@@ -29,13 +29,13 @@ files:
       - [ ] g
     after: |
       ---
-      shixu_done: 4
+      tasks-done: 4
       # my comment
       aliases: [Job]
-      shixu_open: 8
-      shixu_progress: 33
-      shixu_next_due:
-      shixu_last_done:
+      tasks-open: 8
+      tasks-progress: 33
+      tasks-next-due:
+      tasks-last-done:
       ---
       # Work
 

@@ -39,7 +39,7 @@ export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: 
       // MenuItem has no tooltip API; its element is the undocumented `dom` property
       const dom = (m as unknown as { dom?: HTMLElement }).dom;
       if (dom && !resetOrder.enabled) {
-        dom.addClass("sx-menu-item-hint");
+        dom.addClass("qx-menu-item-hint");
         dom.setAttribute("aria-label", tr("view.noManuallyOrderedTasks"));
         dom.setAttribute("data-tooltip-position", "right");
       }

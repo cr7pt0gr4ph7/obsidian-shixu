@@ -18,11 +18,11 @@ function boot(files: Record<string, string>, opts: SetupOptions = {}) {
 /** Read `content` in the list Home, save Home through the view, and return its task lines */
 async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
   const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  await h.click(h.$(".qx-circle", h.row(FILLER))!);
   return h.lines("Home").filter((l) => !l.includes(FILLER));
 }
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 /** The task titled `title` in any list, subtasks included */
 function task(h: Harness, title: string): TaskNode {
@@ -34,21 +34,21 @@ function task(h: Harness, title: string): TaskNode {
 }
 
 const blocked = (h: Harness, title: string) => h.store.deps.isBlocked(task(h, title));
-const lock = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".sx-meta-lock");
+const lock = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".qx-meta-lock");
 const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
-const suggestionTitles = () => suggestions().map((e) => text(e.querySelector(".sx-task-suggestion-title")));
+const suggestionTitles = () => suggestions().map((e) => text(e.querySelector(".qx-task-suggestion-title")));
 
 /** Open "Blocked by…" for the task `title` and show the suggestions */
 async function openBlockedBy(h: Harness, title: string): Promise<HTMLInputElement> {
   await h.contextmenu(line(h.row(title)));
   await h.chooseMenu("Blocked by…");
-  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".sx-blocker-input")!;
+  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".qx-blocker-input")!;
   await h.type(input, "");
   return input;
 }
 
 async function pickSuggestion(h: Harness, title: string) {
-  const item = suggestions().find((e) => text(e.querySelector(".sx-task-suggestion-title")) === title);
+  const item = suggestions().find((e) => text(e.querySelector(".qx-task-suggestion-title")) === title);
   if (!item) throw new Error(`No suggestion "${title}" (have: ${suggestionTitles().join(", ")})`);
   item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
   await h.advance(0);
@@ -59,8 +59,8 @@ async function openDrawer(h: Harness, title: string) {
   return h.detail!;
 }
 
-const chips = (root: Element, sel: string) => [...root.querySelectorAll<HTMLElement>(`${sel} .sx-dep-chip`)];
-const chipLabels = (root: Element, sel: string) => chips(root, sel).map((c) => text(c.querySelector(".sx-dep-chip-label")));
+const chips = (root: Element, sel: string) => [...root.querySelectorAll<HTMLElement>(`${sel} .qx-dep-chip`)];
+const chipLabels = (root: Element, sel: string) => chips(root, sel).map((c) => text(c.querySelector(".qx-dep-chip-label")));
 
 describe("task dependencies", () => {
   describe("blocked-by links in a task line", () => {
@@ -118,7 +118,7 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Writing blocked-by links#Position on the line]]
     it("writes the blockers after the order field and before the completion date and the block id", async () => {
       const h = await boot({ Home: "- [ ] b [blockedBy::[[Work#^inv1]]] [order::2] ^b1" });
-      await h.click(h.$(".sx-circle", h.row("b"))!);
+      await h.click(h.$(".qx-circle", h.row("b"))!);
       expect(h.lines("Home")).toEqual(["- [x] b [order::2] [blockedBy::[[Work#^inv1]]] ✅ 2026-12-05 ^b1"]);
     });
   });
@@ -203,7 +203,7 @@ describe("task dependencies", () => {
       const h = await boot({ Work: "- [ ] a ^a1\n- [ ] p\n  - [ ] s [blockedBy::[[Work#^a1]]]" });
       expect(blocked(h, "s")).toBe(true);
       expect(blocked(h, "p")).toBe(false);
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       expect(lock(h, "s")).not.toBeNull();
       expect(lock(h, "p")).toBeNull();
     });
@@ -227,7 +227,7 @@ describe("task dependencies", () => {
     it("makes a task actionable once its blocker is completed", async () => {
       const h = await boot({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]" });
       expect(h.store.deps.isActionable(task(h, "b"))).toBe(false);
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.store.deps.isActionable(task(h, "b"))).toBe(true);
     });
   });
@@ -267,7 +267,7 @@ describe("task dependencies", () => {
       const h = await boot({ Home: "- [ ] c", Work: "- [ ] a\n- [ ] b" }, { settings: { listOrder: ["Home", "Work"] } });
       await openBlockedBy(h, "a");
       expect(suggestionTitles()).toEqual(["b", "c"]);
-      expect(text(suggestions()[1].querySelector(".sx-task-suggestion-list"))).toBe("Home");
+      expect(text(suggestions()[1].querySelector(".qx-task-suggestion-list"))).toBe("Home");
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Choosing blockers#No circular choice]]
@@ -287,7 +287,7 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Choosing blockers#Blocker for a subtask]]
     it("lets a subtask be blocked, without offering its parent", async () => {
       const h = await boot({ Work: "- [ ] p\n  - [ ] s\n- [ ] a" });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await openBlockedBy(h, "s");
       expect(suggestionTitles()).toEqual(["a"]);
       await pickSuggestion(h, "a");
@@ -300,7 +300,7 @@ describe("task dependencies", () => {
       await openBlockedBy(h, "b");
       await pickSuggestion(h, "Find the key");
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] Find the key \^[a-z0-9]{6}$/);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] Find the key"]);
       expect(h.lines("Work")).toEqual(["- [ ] b"]);
     });
@@ -321,19 +321,19 @@ describe("task dependencies", () => {
     it("lists the blockers as chips, completed ones struck through and unknown ones as not found", async () => {
       const h = await boot(FILES);
       const d = await openDrawer(h, "b");
-      expect(chipLabels(d, ".sx-deps-blockers")).toEqual(["a", "c", "Work#^gone"]);
-      const [a, c, gone] = chips(d, ".sx-deps-blockers");
+      expect(chipLabels(d, ".qx-deps-blockers")).toEqual(["a", "c", "Work#^gone"]);
+      const [a, c, gone] = chips(d, ".qx-deps-blockers");
       expect(a.classList).not.toContain("is-done");
       expect(c.classList).toContain("is-done");
-      expect(text(gone.querySelector(".sx-dep-chip-note"))).toBe("Not found");
-      expect(d.querySelector(".sx-deps-blockers .sx-blocker-input")).not.toBeNull();
+      expect(text(gone.querySelector(".qx-dep-chip-note"))).toBe("Not found");
+      expect(d.querySelector(".qx-deps-blockers .qx-blocker-input")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Blockers in the detail drawer#Remove a blocker]]
     it("removes a blocker with its × button, and the blocker keeps its block id", async () => {
       const h = await boot(FILES);
       const d = await openDrawer(h, "b");
-      await h.click(chips(d, ".sx-deps-blockers")[0].querySelector(".sx-dep-rm")!);
+      await h.click(chips(d, ".qx-deps-blockers")[0].querySelector(".qx-dep-rm")!);
       expect(h.lines("Work")).toEqual(["- [ ] a ^a1", "- [x] c ✅ 2026-12-05 ^c1", "- [ ] b [blockedBy::[[Work#^c1]], [[Work#^gone]]]"]);
     });
 
@@ -341,16 +341,16 @@ describe("task dependencies", () => {
     it("shows the blocker in the drawer when its chip is clicked", async () => {
       const h = await boot(FILES);
       const d = await openDrawer(h, "b");
-      await h.click(chips(d, ".sx-deps-blockers")[0].querySelector(".sx-dep-chip-label")!);
-      expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("a");
+      await h.click(chips(d, ".qx-deps-blockers")[0].querySelector(".qx-dep-chip-label")!);
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("a");
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Blockers in the detail drawer#Open a blocker in a note]]
     it("opens a blocker in a note at its line", async () => {
       const h = await boot({ "Move.md": "# Move\n\n- [ ] Sign the lease ^lease\n", Work: "- [ ] b [blockedBy::[[Move#^lease]]]" });
       const d = await openDrawer(h, "b");
-      expect(chipLabels(d, ".sx-deps-blockers")).toEqual(["Sign the lease"]);
-      await h.click(chips(h.detail!, ".sx-deps-blockers")[0].querySelector(".sx-dep-chip-label")!);
+      expect(chipLabels(d, ".qx-deps-blockers")).toEqual(["Sign the lease"]);
+      await h.click(chips(h.detail!, ".qx-deps-blockers")[0].querySelector(".qx-dep-chip-label")!);
       const opened = h.app.workspace.leaves.flatMap((l) => l.opened);
       expect(opened).toContainEqual({ path: "Move.md", state: { active: true, eState: { line: 2 } } });
     });
@@ -359,33 +359,33 @@ describe("task dependencies", () => {
     it("shows the tasks a task blocks in a row Blocks", async () => {
       const h = await boot({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]" });
       const d = await openDrawer(h, "a");
-      expect(chipLabels(d, ".sx-deps-blocks")).toEqual(["b"]);
-      expect(chips(d, ".sx-deps-blockers")).toEqual([]);
-      expect(d.querySelector(".sx-deps-blockers .sx-blocker-input")).not.toBeNull();
-      await h.click(chips(d, ".sx-deps-blocks")[0].querySelector(".sx-dep-chip-label")!);
-      expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
+      expect(chipLabels(d, ".qx-deps-blocks")).toEqual(["b"]);
+      expect(chips(d, ".qx-deps-blockers")).toEqual([]);
+      expect(d.querySelector(".qx-deps-blockers .qx-blocker-input")).not.toBeNull();
+      await h.click(chips(d, ".qx-deps-blocks")[0].querySelector(".qx-dep-chip-label")!);
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Blockers in the detail drawer#Circular blockers are named]]
     it("marks a blocker that is blocked by the task as circular", async () => {
       const h = await boot({ Work: "- [ ] a [blockedBy::[[Work#^b1]]] ^a1\n- [ ] b [blockedBy::[[Work#^a1]]] ^b1" });
       const d = await openDrawer(h, "a");
-      expect(text(chips(d, ".sx-deps-blockers")[0])).toContain("Circular");
+      expect(text(chips(d, ".qx-deps-blockers")[0])).toContain("Circular");
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Blockers in the detail drawer]]
     it("adds a blocker from the drawer's input and shows the rows of a completed task without it", async () => {
       const h = await boot({ Work: "- [ ] a\n- [ ] b\n- [x] c [blockedBy::[[Work#^x1]]] ✅ 2026-12-05\n- [ ] d ^x1" });
       let d = await openDrawer(h, "b");
-      await h.type(d.querySelector<HTMLInputElement>(".sx-blocker-input")!, "");
+      await h.type(d.querySelector<HTMLInputElement>(".qx-blocker-input")!, "");
       await pickSuggestion(h, "a");
       expect(h.lines("Work")[1]).toMatch(/^- \[ \] b \[blockedBy::\[\[Work#\^[a-z0-9]{6}\]\]\]$/);
-      expect(chipLabels(h.detail!, ".sx-deps-blockers")).toEqual(["a"]);
-      await h.click(h.$(".sx-done-head")!);
+      expect(chipLabels(h.detail!, ".qx-deps-blockers")).toEqual(["a"]);
+      await h.click(h.$(".qx-done-head")!);
       d = await openDrawer(h, "c");
-      expect(chipLabels(d, ".sx-deps-blockers")).toEqual(["d"]);
-      expect(d.querySelector(".sx-blocker-input")).toBeNull();
-      expect(d.querySelector(".sx-dep-rm")).toBeNull();
+      expect(chipLabels(d, ".qx-deps-blockers")).toEqual(["d"]);
+      expect(d.querySelector(".qx-blocker-input")).toBeNull();
+      expect(d.querySelector(".qx-dep-rm")).toBeNull();
     });
   });
 
@@ -393,8 +393,8 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Lock mark on blocked rows#Lock on a blocked row]]
     it("shows a lock with the titles of the open blockers at the start of the meta", async () => {
       const h = await boot({ Work: "- [ ] Send invoice ^inv1\n- [ ] Book payment 📅 2026-12-07 [blockedBy::[[Work#^inv1]]]" });
-      const meta = line(h.row("Book payment")).querySelector(".sx-task-meta")!;
-      expect(meta.firstElementChild?.classList).toContain("sx-meta-lock");
+      const meta = line(h.row("Book payment")).querySelector(".qx-task-meta")!;
+      expect(meta.firstElementChild?.classList).toContain("qx-meta-lock");
       expect(lock(h, "Book payment")!.getAttribute("aria-label")).toBe("Blocked by Send invoice");
       expect(lock(h, "Send invoice")).toBeNull();
     });
@@ -402,14 +402,14 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Lock mark on blocked rows#Lock disappears]]
     it("removes the lock once the blocker is completed", async () => {
       const h = await boot({ Work: "- [ ] Send invoice ^inv1\n- [ ] Book payment [blockedBy::[[Work#^inv1]]]" });
-      await h.click(h.$(".sx-circle", h.row("Send invoice"))!);
+      await h.click(h.$(".qx-circle", h.row("Send invoice"))!);
       expect(lock(h, "Book payment")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Lock mark on blocked rows#Completing a blocked task]]
     it("completes a blocked task from its circle without a question", async () => {
       const h = await boot({ Work: "- [ ] Send invoice ^inv1\n- [ ] Book payment [blockedBy::[[Work#^inv1]]]" });
-      await h.click(h.$(".sx-circle", h.row("Book payment"))!);
+      await h.click(h.$(".qx-circle", h.row("Book payment"))!);
       expect(h.modals).toHaveLength(0);
       expect(h.lines("Work")[1]).toBe("- [x] Book payment [blockedBy::[[Work#^inv1]]] ✅ 2026-12-05");
     });
@@ -427,7 +427,7 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Notice when a task is unblocked#Last blocker completed]]
     it("says which task is unblocked when its last blocker is completed", async () => {
       const h = await boot(FILES);
-      await h.click(h.$(".sx-circle", h.row("Send invoice"))!);
+      await h.click(h.$(".qx-circle", h.row("Send invoice"))!);
       expect(h.notices).toContain("Book payment is now unblocked");
     });
 
@@ -442,14 +442,14 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Notice when a task is unblocked#Another blocker is still open]]
     it("says nothing while another blocker is open", async () => {
       const h = await boot({ Work: "- [ ] Send invoice ^inv1\n- [ ] Find the key ^key\n- [ ] Book payment [blockedBy::[[Work#^inv1]], [[Work#^key]]]" });
-      await h.click(h.$(".sx-circle", h.row("Send invoice"))!);
+      await h.click(h.$(".qx-circle", h.row("Send invoice"))!);
       expect(h.notices.filter((n) => n.includes("unblocked"))).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:task-dependencies#Notice when a task is unblocked#Several tasks unblocked]]
     it("counts the tasks when several are unblocked", async () => {
       const h = await boot({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]\n- [ ] c [blockedBy::[[Work#^a1]]]" });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.notices).toContain("2 tasks are now unblocked");
     });
 
@@ -469,7 +469,7 @@ describe("task dependencies", () => {
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Delete");
       expect(h.lines("Work")).toEqual(["- [ ] b"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Work")).toEqual(["- [ ] a ^a1", "- [ ] b [blockedBy::[[Work#^a1]]]"]);
     });
 
@@ -491,7 +491,7 @@ describe("task dependencies", () => {
       expect(h.lines("Work")).toEqual(["- [ ] b [blockedBy::[[Home#^a1]]]"]);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] a ^a1"]);
       expect(blocked(h, "b")).toBe(true);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Work")).toEqual(["- [ ] a ^a1", "- [ ] b [blockedBy::[[Work#^a1]]]"]);
     });
 
@@ -526,7 +526,7 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated#Next occurrence without blockers]]
     it("starts the next occurrence of a repeating task without blockers", async () => {
       const h = await boot({ Work: "- [x] a ✅ 2026-12-04 ^a1\n- [ ] Report 📅 2026-12-05 🔁 every week [blockedBy::[[Work#^a1]]]" });
-      await h.click(h.$(".sx-circle", h.row("Report"))!);
+      await h.click(h.$(".qx-circle", h.row("Report"))!);
       expect(h.lines("Work")).toEqual([
         "- [x] a ✅ 2026-12-04 ^a1",
         "- [x] Report 📅 2026-12-05 🔁 every week [blockedBy::[[Work#^a1]]] ✅ 2026-12-05",
@@ -537,11 +537,11 @@ describe("task dependencies", () => {
     // @tg: verifies:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated#Completed blocker stays linked]]
     it("leaves the links to a completed blocker, so reopening it blocks again", async () => {
       const h = await boot({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]" });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Work")[1]).toBe("- [ ] b [blockedBy::[[Work#^a1]]]");
       expect(blocked(h, "b")).toBe(false);
-      await h.click(h.$(".sx-done-head")!);
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-done-head")!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Work")[1]).toBe("- [ ] b [blockedBy::[[Work#^a1]]]");
       expect(blocked(h, "b")).toBe(true);
     });
@@ -572,27 +572,27 @@ describe("blocked and waiting tasks on the boards", () => {
   // @tg: verifies:: [[openspec:list-boards#Quick filters#Actionable filter]]
   it("shows only actionable tasks with the quick filter Actionable", async () => {
     const h = await boot({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]\n- [ ] c [waiting::[[Alice]]]\n- [x] d ✅ 2026-12-05" });
-    await h.click(h.byText(".sx-filter-pill", "Actionable"));
+    await h.click(h.byText(".qx-filter-pill", "Actionable"));
     expect(h.titles(h.board)).toEqual(["a"]);
   });
 
   describe("actionable filter in the matrix", () => {
     const FILES = { Work: "- [ ] a ⏫ ^a1\n- [ ] b ⏫ [blockedBy::[[Work#^a1]]]\n- [ ] c ⏫ [waiting::[[Alice]]]\n- [ ] e ⏫ 📅 2026-12-09" };
-    const quadrant = (h: Harness) => h.titles(h.$(".sx-quad-card.q2")!);
+    const quadrant = (h: Harness) => h.titles(h.$(".qx-quad-card.q2")!);
 
     // @tg: verifies:: [[openspec:matrix-board#Actionable filter in the matrix#Hide blocked and waiting tasks]]
     it("hides blocked and waiting tasks while Actionable is on", async () => {
       const h = await boot(FILES, { settings: { defaultSection: "quadrant" } });
       expect(quadrant(h)).toEqual(expect.arrayContaining(["a", "b", "c"]));
-      await h.click(h.byText(".sx-filter-pill", "Actionable"));
+      await h.click(h.byText(".qx-filter-pill", "Actionable"));
       expect(quadrant(h).sort()).toEqual(["a", "e"]);
     });
 
     // @tg: verifies:: [[openspec:matrix-board#Actionable filter in the matrix#Together with a date pill]]
     it("combines with a date pill", async () => {
       const h = await boot({ Work: `${FILES.Work}\n- [ ] f ⏫ 📅 2026-12-05` }, { settings: { defaultSection: "quadrant" } });
-      await h.click(h.byText(".sx-filter-pill", "Actionable"));
-      await h.click(h.byText(".sx-filter-pill", "Today"));
+      await h.click(h.byText(".qx-filter-pill", "Actionable"));
+      await h.click(h.byText(".qx-filter-pill", "Today"));
       expect(quadrant(h)).toEqual(["f"]);
     });
 
@@ -600,11 +600,11 @@ describe("blocked and waiting tasks on the boards", () => {
     it("counts as a matrix filter that Reset turns off", async () => {
       const h = await boot(FILES, { settings: { defaultSection: "quadrant" } });
       expect(h.queryByText("button", "Reset")).toBeNull();
-      await h.click(h.byText(".sx-filter-pill", "Actionable"));
-      expect(h.byText(".sx-filter-pill", "Actionable").classList).toContain("is-active");
-      expect(text(h.$(".sx-quad-match-cnt"))).toMatch(/2/);
+      await h.click(h.byText(".qx-filter-pill", "Actionable"));
+      expect(h.byText(".qx-filter-pill", "Actionable").classList).toContain("is-active");
+      expect(text(h.$(".qx-quad-match-cnt"))).toMatch(/2/);
       await h.click(h.button("Reset"));
-      expect(h.byText(".sx-filter-pill", "Actionable").classList).not.toContain("is-active");
+      expect(h.byText(".qx-filter-pill", "Actionable").classList).not.toContain("is-active");
       expect(quadrant(h)).toEqual(expect.arrayContaining(["a", "b", "c", "e"]));
     });
   });
@@ -612,12 +612,12 @@ describe("blocked and waiting tasks on the boards", () => {
   // @tg: verifies:: [[openspec:sidebar#Section counts#My day counts actionable tasks only]]
   it("counts only actionable tasks in the badge of My day", async () => {
     const h = await boot({ Work: "- [ ] a 📅 2026-12-05 ^a1\n- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]\n- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]" });
-    expect(text(h.railItem("My day").querySelector(".sx-rail-badge"))).toBe("1");
+    expect(text(h.railItem("My day").querySelector(".qx-rail-badge"))).toBe("1");
   });
 
   // @tg: verifies:: [[openspec:main-view#Sections#Sidebar groups]]
   it("lists Waiting for under Tasks", async () => {
     const h = await boot({ Work: "- [ ] a" });
-    expect(h.railLabels(".sx-rail-item").slice(0, 6)).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"]);
+    expect(h.railLabels(".qx-rail-item").slice(0, 6)).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"]);
   });
 });

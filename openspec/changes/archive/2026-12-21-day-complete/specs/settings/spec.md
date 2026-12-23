@@ -13,7 +13,7 @@ and apply to an open view.
 - **THEN** a "Motivation" heading with a description, between "Customizations" and "Markdown fields", offers 'Show "Day complete"', which has a description and is on
 
 #### Scenario: Turning the line off
-- **GIVEN** the Shixu view is open on "My day" and today's card shows "Day complete · 2 done"
+- **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
 - **WHEN** the user turns 'Show "Day complete"' off
 - **THEN** the line is no longer shown, and the toggle is still off after a restart
 

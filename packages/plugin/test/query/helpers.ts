@@ -11,10 +11,10 @@ export interface TestList {
   tasks: TaskNode[];
 }
 
-/** Lists from `{ name: "- [ ] task lines" }`; a name with a `/` is a vault path (`Shixu/Projects/Alpha.md`) */
+/** Lists from `{ name: "- [ ] task lines" }`; a name with a `/` is a vault path (`Lists/Projects/Alpha.md`) */
 export function lists(files: Record<string, string>): TestList[] {
   return Object.entries(files).map(([key, text]) => {
-    const path = key.includes("/") ? key : `Shixu/Tasks/${key}.md`;
+    const path = key.includes("/") ? key : `Projects/Tasks/${key}.md`;
     const name = path.split("/").pop()!.replace(/\.md$/, "");
     return { name, path, tasks: parseMarkdown(text, name) };
   });

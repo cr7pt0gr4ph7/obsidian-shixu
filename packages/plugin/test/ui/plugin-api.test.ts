@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/plugin-api/spec.md: the API object that other plugins and scripts reach through
-// `app.plugins.plugins["shixu"].api`, against the real plugin, store and view in the fake Obsidian
+// `app.plugins.plugins["quiet-tasks"].api`, against the real plugin, store and view in the fake Obsidian
 import { describe, expect, it, vi } from "vitest";
-import ShixuPlugin from "../../src/main";
-import type { ShixuApi, ShixuTask } from "../../src/api";
+import QxPlugin from "../../src/main";
+import type { QxApi, QxTask } from "../../src/api";
 import { setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
-async function start(opts: SetupOptions = {}): Promise<{ h: Harness; api: ShixuApi }> {
+async function start(opts: SetupOptions = {}): Promise<{ h: Harness; api: QxApi }> {
   const h = await setup({ settings: { defaultSection: "all" }, ...opts });
   return { h, api: h.plugin.api };
 }
@@ -24,7 +24,7 @@ async function codeOf(p: Promise<unknown>): Promise<string> {
   throw new Error("The promise was not rejected");
 }
 
-const titles = (ts: ShixuTask[]) => ts.map((t) => t.title);
+const titles = (ts: QxTask[]) => ts.map((t) => t.title);
 
 describe("plugin API", () => {
   describe("API object", () => {
@@ -96,7 +96,7 @@ describe("plugin API", () => {
     it("returns copies that neither follow nor change the task", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Pay rent" } });
       const t = (await api.get("Work#Pay rent"))!;
-      await h.click(h.$(".sx-circle", h.row("Pay rent"))!);
+      await h.click(h.$(".qx-circle", h.row("Pay rent"))!);
       expect(h.lines("Work")[0]).toBe("- [x] Pay rent ✅ 2026-12-05");
       expect(t.status).toBe("open");
       t.title = "x";
@@ -111,8 +111,8 @@ describe("plugin API", () => {
     it("refers to a task by block id across a rename and a restart", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Review the plan ^review" } });
       expect((await api.get("Work#Review the plan"))!.ref).toBe("Work#^review");
-      await h.dblclick(h.$(".sx-title-text", h.row("Review the plan"))!);
-      const input = h.$(".sx-inline-edit") as HTMLInputElement;
+      await h.dblclick(h.$(".qx-title-text", h.row("Review the plan"))!);
+      const input = h.$(".qx-inline-edit") as HTMLInputElement;
       input.value = "Review the Q1 plan";
       await h.press("Enter", {}, input);
       await h.restart();
@@ -215,10 +215,10 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Inbox: "", Work: "" }, settings: { listOrder: ["Inbox", "Work"], defaultSection: "all" } });
       expect((await api.addTask("First")).list).toBe("Inbox");
       // The user adds a task to Work in the view
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       const m = h.modal.contentEl;
-      await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, "Work");
-      await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "Report");
+      await h.change(m.querySelector(".qx-field-list") as HTMLInputElement, "Work");
+      await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, "Report");
       await h.click(h.button("Create task", m));
       expect(h.lines("Work")).toEqual(["- [ ] Report"]);
       expect((await api.addTask("Call Anna")).list).toBe("Work");
@@ -463,9 +463,9 @@ describe("plugin API", () => {
     it("gives a task a block id that survives renaming", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Call Anna" } });
       const { ref } = await api.pin("Work#Call Anna");
-      expect(ref).toMatch(/^Work#\^sx-[a-z0-9]{6}$/);
-      await h.dblclick(h.$(".sx-title-text", h.row("Call Anna"))!);
-      const input = h.$(".sx-inline-edit") as HTMLInputElement;
+      expect(ref).toMatch(/^Work#\^qx-[a-z0-9]{6}$/);
+      await h.dblclick(h.$(".qx-title-text", h.row("Call Anna"))!);
+      const input = h.$(".qx-inline-edit") as HTMLInputElement;
       input.value = "Call Anna back";
       await h.press("Enter", {}, input);
       expect((await api.get(ref))!.title).toBe("Call Anna back");
@@ -483,18 +483,18 @@ describe("plugin API", () => {
 
     // @tg: verifies:: [[openspec:plugin-api#Pinning a task#Pinned task moved to another list]]
     it("follows a pinned task to another list", async () => {
-      const { h, api } = await start({ files: { Inbox: "- [ ] Call Anna ^sx-k3m9q2", Work: "" } });
+      const { h, api } = await start({ files: { Inbox: "- [ ] Call Anna ^qx-k3m9q2", Work: "" } });
       await h.contextmenu(line(h.row("Call Anna")));
       await h.chooseMenu("Move to list", "Work");
-      expect((await api.get("Work#^sx-k3m9q2"))!.ref).toBe("Work#^sx-k3m9q2");
-      expect(await api.get("Inbox#^sx-k3m9q2")).toBeNull();
+      expect((await api.get("Work#^qx-k3m9q2"))!.ref).toBe("Work#^qx-k3m9q2");
+      expect(await api.get("Inbox#^qx-k3m9q2")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Pinning a task#Undo a pin]]
     it("can be undone in the view", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Call Anna" } });
       await api.pin("Work#Call Anna");
-      expect(h.lines("Work")[0]).toMatch(/\^sx-/);
+      expect(h.lines("Work")[0]).toMatch(/\^qx-/);
       await h.press("z", { ctrl: true }, h.root);
       expect(h.lines("Work")).toEqual(["- [ ] Call Anna"]);
     });
@@ -535,7 +535,7 @@ describe("plugin API", () => {
       await settle();
       expect(h.ctx.section).toBe("single-list");
       expect(h.ctx.activeListName).toBe("Home");
-      expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Pay rent");
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Pay rent");
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Opening the view from a script#Open a subtask]]
@@ -544,7 +544,7 @@ describe("plugin API", () => {
       await api.open({ task: "Home#Book flight" });
       await settle();
       expect(h.titles()).toEqual(["Trip", "Book flight"]);
-      expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Book flight");
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Book flight");
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Opening the view from a script#Unknown section]]
@@ -563,7 +563,7 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Work: "- [ ] Pay rent" } });
       const cb = vi.fn();
       api.on("change", cb);
-      await h.click(h.$(".sx-circle", h.row("Pay rent"))!);
+      await h.click(h.$(".qx-circle", h.row("Pay rent"))!);
       await h.advance(1000);
       expect(cb).toHaveBeenCalledTimes(1);
       expect(cb).toHaveBeenCalledWith();
@@ -589,7 +589,7 @@ describe("plugin API", () => {
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c", "d", "e"]) await h.click(line(h.row(t)));
       expect(cb).not.toHaveBeenCalled();
-      await h.click(h.button("Complete", h.$(".sx-batchbar")!));
+      await h.click(h.button("Complete", h.$(".qx-batchbar")!));
       await h.advance(1000);
       expect(h.lines("Work").every((l) => l.startsWith("- [x]"))).toBe(true);
       expect(cb).toHaveBeenCalledTimes(1);
@@ -601,7 +601,7 @@ describe("plugin API", () => {
       const cb = vi.fn();
       const off = api.on("change", cb);
       off();
-      await h.click(h.$(".sx-circle", h.row("Pay rent"))!);
+      await h.click(h.$(".qx-circle", h.row("Pay rent"))!);
       await h.advance(1000);
       expect(cb).not.toHaveBeenCalled();
     });
@@ -667,8 +667,8 @@ describe("plugin API", () => {
     // @tg: verifies:: [[openspec:plugin-api#Shared state with the view#View change is returned by the API]]
     it("returns a change made in the view", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Call Anna" } });
-      await h.dblclick(h.$(".sx-title-text", h.row("Call Anna"))!);
-      const input = h.$(".sx-inline-edit") as HTMLInputElement;
+      await h.dblclick(h.$(".qx-title-text", h.row("Call Anna"))!);
+      const input = h.$(".qx-inline-edit") as HTMLInputElement;
       input.value = "Call Anna back";
       await h.press("Enter", {}, input);
       expect(titles(await api.tasks({ text: "back" }))).toEqual(["Call Anna back"]);
@@ -682,7 +682,7 @@ describe("plugin API", () => {
       h.plugin.onunload();
       h.plugin.unload();
       // Enable: a new instance of the plugin
-      h.plugin = new ShixuPlugin(h.app as never, { id: "shixu" } as never);
+      h.plugin = new QxPlugin(h.app as never, { id: "quiet-tasks" } as never);
       await h.plugin.onload();
       await settle();
       await h.plugin.api.addTask("Call Anna", { list: "Work" });

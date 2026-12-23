@@ -1,27 +1,27 @@
-// UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Shixu view
+// UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Quiet Tasks view
 // and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
 import { vi } from "vitest";
 import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, type FakeEditor } from "obsidian";
-import ShixuPlugin from "../../src/main";
+import QxPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
-import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
-import { ShixuView, VIEW_TYPE_SHIXU } from "../../src/view/view";
+import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, QxSettings } from "../../src/settings";
+import { QxView, VIEW_TYPE_QX } from "../../src/view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "../../src/view/panel/view";
 import { FakeApp, FakeLeaf } from "./app";
 import { clipboard, installDom, media, setViewWidth } from "./dom";
 
 export const NOW = "2026-12-05"; // a Saturday
-export const TASKS = "Shixu/Tasks";
-export const MEMOS = "Shixu/Memos";
-export const GOALS = "Shixu/Goals";
+export const TASKS = "Projects/Tasks";
+export const MEMOS = "Projects/Memos";
+export const GOALS = "Projects/Goals";
 
 export interface SetupOptions {
-  /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Shixu/Tasks/Lists.base`) are kept */
+  /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Projects/Tasks/Lists.base`) are kept */
   files?: Record<string, string>;
   /** Folders that exist without files */
   folders?: string[];
   /** Saved settings (data.json); merged over sensible English defaults unless `rawData` is set */
-  settings?: Partial<ShixuSettings> & Record<string, unknown>;
+  settings?: Partial<QxSettings> & Record<string, unknown>;
   /** Use exactly this as data.json (undefined: no settings file) */
   rawData?: unknown;
   /** The settings file exists but cannot be read (loading it throws) */
@@ -47,7 +47,7 @@ export interface SetupOptions {
   responses?: Record<string, string | { status: number; text: string } | (() => { status: number; text: string } | Promise<{ status: number; text: string }>)>;
 }
 
-export const BASE_SETTINGS: Partial<ShixuSettings> = {
+export const BASE_SETTINGS: Partial<QxSettings> = {
   folder: TASKS,
   memoFolder: MEMOS,
   goalFolder: GOALS,
@@ -59,7 +59,7 @@ export const BASE_SETTINGS: Partial<ShixuSettings> = {
   batchClickSelectsOnly: "off",
   // The expected list files indent subtasks by two spaces, the default before this setting existed
   subtaskIndent: "2-spaces",
-  focusLogFile: "Shixu/Focus log.md",
+  focusLogFile: "Projects/Focus log.md",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */
@@ -73,7 +73,7 @@ export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: bool
 
 export class Harness {
   app: FakeApp;
-  plugin!: ShixuPlugin;
+  plugin!: QxPlugin;
   data: { value: unknown; saves: number };
 
   constructor(data: { value: unknown; saves: number }) {
@@ -101,11 +101,11 @@ export class Harness {
     return clipboard;
   }
   get leaf(): FakeLeaf | null {
-    return this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)[0] ?? null;
+    return this.app.workspace.getLeavesOfType(VIEW_TYPE_QX)[0] ?? null;
   }
-  get view(): ShixuView {
+  get view(): QxView {
     const v = this.leaf?.view;
-    if (!(v instanceof ShixuView)) throw new Error("The Shixu view is not open");
+    if (!(v instanceof QxView)) throw new Error("The Quiet Tasks view is not open");
     return v;
   }
   get ctx() {
@@ -133,7 +133,7 @@ export class Harness {
   }
   /** The plugin's status bar item, or null when there is none or it is hidden */
   get statusBar(): HTMLElement | null {
-    const el = this.app.__statusBar?.querySelector<HTMLElement>(".sx-status-bar") ?? null;
+    const el = this.app.__statusBar?.querySelector<HTMLElement>(".qx-status-bar") ?? null;
     return el && el.style.display !== "none" ? el : null;
   }
   /** The text of the status bar item ("" when there is no item) */
@@ -226,7 +226,7 @@ export class Harness {
     app.__localStorage = this.app.__localStorage;
     app.secretStorage = this.app.secretStorage;
     this.app = app;
-    this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
+    this.plugin = new QxPlugin(app as never, { id: "quiet-tasks" } as never);
     await this.plugin.onload();
     if (open) await this.openView();
   }
@@ -334,24 +334,24 @@ export class Harness {
       return null;
     }
   }
-  /** Header buttons and other `.sx-btn`s by label */
+  /** Header buttons and other `.qx-btn`s by label */
   button(text: string | RegExp, root: ParentNode = this.root): HTMLElement {
     return this.byText("button", text, root);
   }
   /** Sidebar entry (section, list, tag) by its label */
   railItem(label: string): HTMLElement {
-    const items = this.$$(".sx-rail .sx-rail-item");
-    const hit = items.find((el) => el.querySelector(".sx-rail-label")?.textContent === label);
-    if (!hit) throw new Error(`No sidebar entry "${label}" (have: ${items.map((e) => e.querySelector(".sx-rail-label")?.textContent).join(", ")})`);
+    const items = this.$$(".qx-rail .qx-rail-item");
+    const hit = items.find((el) => el.querySelector(".qx-rail-label")?.textContent === label);
+    if (!hit) throw new Error(`No sidebar entry "${label}" (have: ${items.map((e) => e.querySelector(".qx-rail-label")?.textContent).join(", ")})`);
     return hit;
   }
-  railLabels(selector = ".sx-rail-item"): string[] {
-    return this.$$(`.sx-rail ${selector}`).map((el) => el.querySelector(".sx-rail-label")?.textContent ?? "");
+  railLabels(selector = ".qx-rail-item"): string[] {
+    return this.$$(`.qx-rail ${selector}`).map((el) => el.querySelector(".qx-rail-label")?.textContent ?? "");
   }
   /** Task row by title (first match) */
   row(title: string, root: ParentNode = this.root): HTMLElement {
-    const rows = this.$$(".sx-task", root);
-    const hit = rows.find((r) => r.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent === title);
+    const rows = this.$$(".qx-task", root);
+    const hit = rows.find((r) => r.querySelector(":scope > .qx-task-line .qx-title-text")?.textContent === title);
     if (!hit) throw new Error(`No task row "${title}" (have: ${this.titles(root).join(", ")})`);
     return hit;
   }
@@ -364,18 +364,18 @@ export class Harness {
   }
   /** Titles of all task rows in document order */
   titles(root: ParentNode = this.root): string[] {
-    return this.$$(".sx-task", root).map((r) => r.querySelector(":scope > .sx-task-line .sx-title-text")?.textContent ?? "");
+    return this.$$(".qx-task", root).map((r) => r.querySelector(":scope > .qx-task-line .qx-title-text")?.textContent ?? "");
   }
   get board(): HTMLElement {
-    return this.$(".sx-board")!;
+    return this.$(".qx-board")!;
   }
   get header(): HTMLElement {
-    return this.$(".sx-header")!;
+    return this.$(".qx-header")!;
   }
   get detail(): HTMLElement | null {
-    return this.$(".sx-detail");
+    return this.$(".qx-detail");
   }
-  /** Content of a file in the task folder (`Home` → `Shixu/Tasks/Home.md`) or at a full path */
+  /** Content of a file in the task folder (`Home` → `Projects/Tasks/Home.md`) or at a full path */
   file(nameOrPath: string): string | undefined {
     return this.vault.text(nameOrPath.endsWith(".md") ? nameOrPath : `${TASKS}/${nameOrPath}.md`);
   }
@@ -640,7 +640,7 @@ export class Harness {
 
   /** The newest undo notice (an Obsidian notice with an "Undo" button) that is still shown, or null */
   get undoNotice(): (Notice & { messageEl: HTMLElement }) | null {
-    const n = [...Notice.instances].reverse().find((x) => !x.hidden && x.messageEl?.querySelector(".sx-undo-notice-btn"));
+    const n = [...Notice.instances].reverse().find((x) => !x.hidden && x.messageEl?.querySelector(".qx-undo-notice-btn"));
     return (n as (Notice & { messageEl: HTMLElement }) | undefined) ?? null;
   }
 }
@@ -696,7 +696,7 @@ async function teardown() {
   vi.useRealTimers();
 }
 
-/** Boot the plugin with the given vault and settings, and (by default) open the Shixu view */
+/** Boot the plugin with the given vault and settings, and (by default) open the Quiet Tasks view */
 export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   installDom();
   await teardown();
@@ -728,7 +728,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
     };
   }
   if (opts.hotkeys === null) h.app.hotkeyManager = null;
-  for (const [id, keys] of Object.entries(opts.hotkeys ?? {})) h.app.hotkeyManager!.bind(`shixu:${id}`, ...keys);
+  for (const [id, keys] of Object.entries(opts.hotkeys ?? {})) h.app.hotkeyManager!.bind(`quiet-tasks:${id}`, ...keys);
   for (const f of opts.folders ?? []) h.vault.seedFolder(f);
   for (const [name, content] of Object.entries(opts.files ?? {})) {
     // A full path with another extension (e.g. a `.base` file) is seeded as it is
@@ -760,7 +760,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
     );
   }
 
-  h.plugin = new ShixuPlugin(h.app as never, { id: "shixu" } as never);
+  h.plugin = new QxPlugin(h.app as never, { id: "quiet-tasks" } as never);
   await h.plugin.onload();
   if (opts.open !== false) await h.openView();
   return h;

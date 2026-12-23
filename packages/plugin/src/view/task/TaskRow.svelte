@@ -149,7 +149,7 @@
   // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:60624bb9ea8c"}
   // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:60624bb9ea8c"}
   // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]] {reviewed: "fp:60624bb9ea8c"}
-  // A click selects the task (the detail drawer) or, in batch mode or with Shift in the Shixu view, toggles it in the
+  // A click selects the task (the detail drawer) or, in batch mode or with Shift in the Quiet Tasks view, toggles it in the
   // batch selection; the Today panel opens the details dialog (see the row host)
   function onLineClick(ev: MouseEvent) {
     ctx.rowClick(t.id, rowEl, ev);
@@ -281,7 +281,7 @@
     // Already finished by a key (the field is removed, which blurs it), or another row of the same task has the field
     if (ctx.newTaskDraft?.id !== t.id) return;
     const next = ev.relatedTarget as HTMLElement | null;
-    if (next?.classList.contains("sx-newtask-input")) return;
+    if (next?.classList.contains("qx-newtask-input")) return;
     void ctx.finishNewTaskDraft(true, (ev.currentTarget as HTMLInputElement).value);
   }
 
@@ -327,7 +327,7 @@
 <!-- A goal chip filters the boards to its goal like a tag chip; a chip of an unknown goal doesn't -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 {#snippet goalChipList()}{#each goals as g (g.key)}<span
-      class="sx-task-goal"
+      class="qx-task-goal"
       class:is-dim={g.dim}
       class:is-static={!filters}
       class:is-negating={filters && ctx.negating() && !!g.goal}
@@ -339,7 +339,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-  class="sx-task {depth > 0 ? `sx-is-subtask sx-depth-${Math.min(depth, 4)}` : ''} {pr && open ? `sx-p${pr}` : ''}"
+  class="qx-task {depth > 0 ? `qx-is-subtask qx-depth-${Math.min(depth, 4)}` : ''} {pr && open ? `qx-p${pr}` : ''}"
   class:is-done={!open}
   class:is-fail={t.status === "-"}
   class:is-selected={selected}
@@ -356,7 +356,7 @@
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="sx-task-line"
+    class="qx-task-line"
     bind:this={lineEl}
     onclick={onLineClick}
     onmousedown={onLineMouseDown}
@@ -368,29 +368,29 @@
   >
     {#if batchRow}
       <input
-        class="sx-batch-chk {listColorClass(color)}"
-        class:sx-list-fill={batchFill}
-        style:--sx-c={listColorVar(color)}
+        class="qx-batch-chk {listColorClass(color)}"
+        class:qx-list-fill={batchFill}
+        style:--qx-c={listColorVar(color)}
         type="checkbox"
         checked={ctx.inBatch(t.id)}
         onclick={onBatchCheckboxClick}
       />
     {:else}
       <button
-        class="sx-circle {listColorClass(color)}"
+        class="qx-circle {listColorClass(color)}"
         class:is-popping={popping}
         class:is-focused={focused}
-        style:--sx-c={listColorVar(color)}
+        style:--qx-c={listColorVar(color)}
         aria-label={open ? tr("common.complete") : tr("common.reopen")}
         onclick={toggleDone}
         oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
     {/if}
 
-    <div class="sx-task-text">
-      <div class="sx-task-title">
+    <div class="qx-task-text">
+      <div class="qx-task-title">
         {#if draft}
           <input
-            class="sx-inline-edit sx-newtask-input"
+            class="qx-inline-edit qx-newtask-input"
             type="text"
             value=""
             placeholder={draft.placeholder}
@@ -401,7 +401,7 @@
           />
         {:else if editing}
           <input
-            class="sx-inline-edit"
+            class="qx-inline-edit"
             type="text"
             value={t.title}
             onclick={(ev) => ev.stopPropagation()}
@@ -410,19 +410,19 @@
             {@attach editInput}
           />
         {:else}
-          <span class="sx-title-text" ondblclick={startEdit}
+          <span class="qx-title-text" ondblclick={startEdit}
             >{#if t.title.includes("[[")}<LinkedText text={t.title} onOpenLink={(link) => ctx.openWikiLink(link)} />{:else}{t.title}{/if}</span
           >
         {/if}
         {#if t.children.length}
           <!-- The subtask count and the chevron are one button right after the title, highlighted together on hover -->
           <button
-            class="sx-chevron"
+            class="qx-chevron"
             class:is-open={expanded}
             {@attach tooltip(expanded ? tr("common.collapse") : tr("common.expand"))}
             onclick={toggleExpanded}
-            ><span class="sx-task-prog">{doneChildren.length}/{t.children.length}</span><span
-              class="sx-chevron-icon"
+            ><span class="qx-task-prog">{doneChildren.length}/{t.children.length}</span><span
+              class="qx-chevron-icon"
               {@attach icon(expanded ? "chevron-down" : "chevron-right")}
             ></span></button
           >
@@ -434,15 +434,15 @@
     <!-- Symmetric single-row layout: all secondary info is right-aligned, so all task rows have exactly the same height -->
     {#if hasMeta}
       <!-- No whitespace between the parts: they are inline -->
-      <div class="sx-task-meta">
-        {#if lockTip}<span class="sx-meta-lock" {@attach tooltip(lockTip)} {@attach icon("lock")}></span>{/if}{#if waitingText}<span
-            class="sx-meta-waiting"><span class="sx-meta-waiting-ic" {@attach icon("hourglass")}></span>{waitingText}</span
-          >{/if}{#if parentTitle}<span class="sx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="sx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#each linkMarks as l (l.type)}<span
-              class="sx-meta-link-ic"
+      <div class="qx-task-meta">
+        {#if lockTip}<span class="qx-meta-lock" {@attach tooltip(lockTip)} {@attach icon("lock")}></span>{/if}{#if waitingText}<span
+            class="qx-meta-waiting"><span class="qx-meta-waiting-ic" {@attach icon("hourglass")}></span>{waitingText}</span
+          >{/if}{#if parentTitle}<span class="qx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="qx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#each linkMarks as l (l.type)}<span
+              class="qx-meta-link-ic"
               {@attach tooltip(l.tip)}
               {@attach icon(l.icon)}
             ></span>{/each}{#if open}{#each tags as tg (tg)}<span
-              class="sx-task-tag"
+              class="qx-task-tag"
               class:is-static={!filters}
               class:is-negating={filters && ctx.negating()}
               {@attach filters && tooltip(tr(ctx.negating() ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg }))}
@@ -450,23 +450,23 @@
               onmousedown={filters ? onFilterMouseDown : undefined}
               onclick={filters ? (ev) => filterBy(ev, "tag", tg) : undefined}>#{tg}</span
             >{/each}{@render goalChipList()}{#if showList}<span
-              class="sx-task-list"
+              class="qx-task-list"
               class:is-static={!filters}
               class:is-negating={filters && ctx.negating()}
               {@attach filters && tooltip(tr(ctx.negating() ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name }))}
               onmouseenter={filters ? trackNegate : undefined}
               onmousedown={filters ? onFilterMouseDown : undefined}
               onclick={filters ? (ev) => filterBy(ev, "list", list.name) : undefined}>{list.name}</span
-            >{/if}{#if meta.repeat}<span class="sx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
+            >{/if}{#if meta.repeat}<span class="qx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
             >{/if}{#if meta.deadline}<span
-              class="sx-meta-deadline"
+              class="qx-meta-deadline"
               class:is-warn={meta.deadline.state === "warn"}
               class:is-overdue={meta.deadline.state === "overdue"}
               {@attach tooltip(meta.deadline.tip)}>{meta.deadline.text}</span
-            >{/if}{#if meta.postponed > 0}<span class="sx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span
+            >{/if}{#if meta.postponed > 0}<span class="qx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span
             >{meta.completed}</span
-          >{/if}{#if meta.time}<span class="sx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
+          >{/if}{#if meta.time}<span class="qx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
       </div>
     {/if}
 
@@ -474,7 +474,7 @@
          CSS mask rather than setIcon(), to keep the setup per row cheap -->
     {#if !editing && !draft}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu}></button>
+      <button class="qx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu}></button>
     {/if}
   </div>
 
@@ -484,8 +484,8 @@
     {/each}
     {#if doneChildren.length}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="sx-sub-done-toggle sx-depth-{Math.min(depth + 1, 4)}" onclick={toggleDoneSubs}>
-        <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+      <div class="qx-sub-done-toggle qx-depth-{Math.min(depth + 1, 4)}" onclick={toggleDoneSubs}>
+        <span class="qx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
         <span>{tr("common.completedSubtasks", { n: doneChildren.length })}</span>
       </div>
       {#if showDoneSubs}

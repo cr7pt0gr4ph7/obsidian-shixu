@@ -54,48 +54,48 @@ working.
 | `task-open-in-file` | Open selected task in its file |
 
 #### Scenario: Commands in the palette
-- **GIVEN** the Shixu view is the active tab and a task is shown in the detail drawer
-- **WHEN** the user opens the command palette and types `Shixu`
-- **THEN** the palette offers "Shixu: Complete or reopen selected task" and "Shixu: Next section" among the plugin's commands
+- **GIVEN** the Quiet Tasks view is the active tab and a task is shown in the detail drawer
+- **WHEN** the user opens the command palette and types `Quiet Tasks`
+- **THEN** the palette offers "Quiet Tasks: Complete or reopen selected task" and "Quiet Tasks: Next section" among the plugin's commands
 
 #### Scenario: No default hotkeys
 - **GIVEN** a new installation
-- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Shixu`
+- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Quiet Tasks`
 - **THEN** every command of the plugin is listed without a hotkey
 
 #### Scenario: A bound hotkey survives an update
-- **GIVEN** the user bound Alt+T to "Shixu: Move selected task to tomorrow"
+- **GIVEN** the user bound Alt+T to "Quiet Tasks: Move selected task to tomorrow"
 - **WHEN** the plugin is updated to a later version
 - **THEN** Alt+T still moves the selected task to tomorrow
 
 #### Scenario: Chinese names
 - **GIVEN** the interface is Chinese
-- **THEN** the command palette offers "Shixu: 下一个视图" and "Shixu: 完成或重新打开所选事项"
+- **THEN** the command palette offers "Quiet Tasks: 下一个视图" and "Quiet Tasks: 完成或重新打开所选事项"
 
 ### Requirement: Command availability
 
 The commands whose id starts with `open`, and "Quick add task", "Search tasks" and the report
 commands SHALL be available everywhere in Obsidian. The commands whose id starts with `view-` SHALL
-be available only while the Shixu view is the active tab; those whose id starts with `task-` only
-while the Shixu view is the active tab and a task is selected, that is, shown in the detail drawer
+be available only while the Quiet Tasks view is the active tab; those whose id starts with `task-` only
+while the Quiet Tasks view is the active tab and a task is selected, that is, shown in the detail drawer
 (for batch mode see "Task commands in batch mode"). A command that is not available SHALL NOT be
 offered in the command palette and its hotkey SHALL do nothing in the plugin. The view's fixed keys
 (see main-view "Keyboard shortcuts" and "Escape key") SHALL keep working whether or not the user
 bound hotkeys to commands.
 
 #### Scenario: Task command without a selected task
-- **GIVEN** the Shixu view is the active tab and no task is selected
+- **GIVEN** the Quiet Tasks view is the active tab and no task is selected
 - **WHEN** the user opens the command palette
-- **THEN** "Shixu: Delete selected task" is not offered and "Shixu: Next section" is
+- **THEN** "Quiet Tasks: Delete selected task" is not offered and "Quiet Tasks: Next section" is
 
 #### Scenario: View command in a note
-- **GIVEN** the Shixu view is open in a background tab with a task selected, and a note is the active tab
+- **GIVEN** the Quiet Tasks view is open in a background tab with a task selected, and a note is the active tab
 - **WHEN** the user presses the hotkey bound to "Move selected task to tomorrow"
 - **THEN** the task is not changed
 
 #### Scenario: Available from the command palette
-- **GIVEN** the Shixu view is the active tab and a task is selected
-- **WHEN** the user opens the command palette and runs "Shixu: Toggle important on selected task"
+- **GIVEN** the Quiet Tasks view is the active tab and a task is selected
+- **WHEN** the user opens the command palette and runs "Quiet Tasks: Toggle important on selected task"
 - **THEN** the selected task's important flag changes
 
 #### Scenario: Fixed keys keep working
@@ -112,23 +112,23 @@ bound hotkeys to commands.
 
 ### Requirement: Search tasks command
 
-"Search tasks" SHALL open the Shixu view as the section commands do and focus the header's search
+"Search tasks" SHALL open the Quiet Tasks view as the section commands do and focus the header's search
 box with its text selected; in the phone layout it SHALL open the search first. The shown section
 SHALL stay, except in "Memos" and "Statistics", which have no task search: there the view SHALL
 switch to "All".
 
 #### Scenario: Search from a note
-- **GIVEN** a note is the active tab and the Shixu view is open on "All" in a background tab
+- **GIVEN** a note is the active tab and the Quiet Tasks view is open on "All" in a background tab
 - **WHEN** the user runs "Search tasks"
-- **THEN** the Shixu view becomes the active tab, still shows "All", and the search box has the focus
+- **THEN** the Quiet Tasks view becomes the active tab, still shows "All", and the search box has the focus
 
 #### Scenario: View not open
-- **GIVEN** no Shixu view is open and "Default view" is "My day"
+- **GIVEN** no Quiet Tasks view is open and "Default view" is "My day"
 - **WHEN** the user runs "Search tasks"
 - **THEN** the view opens on "My day" with the focus in the search box
 
 #### Scenario: In Statistics
-- **GIVEN** the Shixu view shows "Statistics", which has no search box
+- **GIVEN** the Quiet Tasks view shows "Statistics", which has no search box
 - **WHEN** the user runs "Search tasks"
 - **THEN** the view shows "All" with the focus in the search box
 
@@ -149,13 +149,13 @@ notices as the report buttons (see statistics-and-reports).
 - **THEN** the clipboard holds the report headed `## Monthly report · Dec 2026`
 
 #### Scenario: View never opened
-- **GIVEN** Obsidian was just started and the Shixu view was not opened
+- **GIVEN** Obsidian was just started and the Quiet Tasks view was not opened
 - **WHEN** the user runs "Copy weekly report"
 - **THEN** the lists are loaded first and the report lists this week's completed tasks
 
 ### Requirement: View commands
 
-While the Shixu view is the active tab, these commands SHALL act like the control named:
+While the Quiet Tasks view is the active tab, these commands SHALL act like the control named:
 "New task in current section" like the header's `+` button; "Toggle hide completed" like the "Hide
 completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch between list and board
 layout" like the layout switch of "All"; "Undo last change" like the "Undo" button; "Toggle
@@ -165,7 +165,7 @@ not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos" 
 board layout" outside "All", and "Undo last change" while there is nothing to undo.
 
 #### Scenario: New task with section defaults
-- **GIVEN** the Shixu view is the active tab and shows "My day"
+- **GIVEN** the Quiet Tasks view is the active tab and shows "My day"
 - **WHEN** the user runs "New task in current section"
 - **THEN** "New task" opens with today's date
 

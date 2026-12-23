@@ -25,11 +25,11 @@ async function startObsidianWith(language: string | null): Promise<typeof import
 
 /** Create a task in the new task dialog, optionally choosing a priority pill */
 async function addTask(h: Harness, title: string, create: string, priority?: string) {
-  await h.click(h.$(".sx-header-add")!);
+  await h.click(h.$(".qx-header-add")!);
   await h.advance(30);
   const m = h.modal.contentEl;
-  await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
-  if (priority) await h.click(h.byText(".sx-pri-pill", priority, m));
+  await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, title);
+  if (priority) await h.click(h.byText(".qx-pri-pill", priority, m));
   await h.click(h.button(create, m));
 }
 
@@ -89,7 +89,7 @@ describe("localization", () => {
       expect(i18n.lang()).toBe("zh");
       // The harness sets the language it is given (English by default), so pass the detected one
       const h = await harness.setup({ files: { Home: "" }, lang: i18n.lang() });
-      expect(harness.text(h.$(".sx-title"))).toBe("我的一天");
+      expect(harness.text(h.$(".qx-title"))).toBe("我的一天");
       expect(h.railLabels()).toContain("我的一天");
       await h.closeView();
     });
@@ -99,23 +99,23 @@ describe("localization", () => {
       const harness = await startObsidianWith("en");
       const i18n = await import("../../src/i18n");
       const h = await harness.setup({ files: { Home: "" }, lang: i18n.lang() });
-      expect(harness.text(h.$(".sx-title"))).toBe("My day");
+      expect(harness.text(h.$(".qx-title"))).toBe("My day");
 
       // Switching Obsidian's language changes neither the open view, a reopened view nor a reloaded plugin
       localStorage.setItem("language", "zh");
       await h.closeView();
       await h.openView();
-      expect(harness.text(h.$(".sx-title"))).toBe("My day");
+      expect(harness.text(h.$(".qx-title"))).toBe("My day");
       await h.restart();
       expect(i18n.lang()).toBe("en");
-      expect(harness.text(h.$(".sx-title"))).toBe("My day");
+      expect(harness.text(h.$(".qx-title"))).toBe("My day");
       await h.closeView();
 
       // Restarting Obsidian loads the modules again
       const restarted = await startObsidianWith("zh");
       const i18n2 = await import("../../src/i18n");
       const h2 = await restarted.setup({ files: { Home: "" }, lang: i18n2.lang() });
-      expect(restarted.text(h2.$(".sx-title"))).toBe("我的一天");
+      expect(restarted.text(h2.$(".qx-title"))).toBe("我的一天");
       await h2.closeView();
     });
 
@@ -141,11 +141,11 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Language setting#Choose Chinese]]
     it("shows the open view, the settings tab and the commands in Chinese right after choosing 中文", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09" } });
-      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(text(h.$(".qx-title"))).toBe("My day");
       const t = languageSetting(h);
       await h.change(t.select(), "zh");
       expect(h.saved.language).toBe("zh");
-      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(text(h.$(".qx-title"))).toBe("我的一天");
       expect(h.railLabels()).toContain("我的一周");
       expect(h.root.textContent).toContain("12月6日 周日");
       expect(t.firstHeading()).toBe("基础设置");
@@ -162,26 +162,26 @@ describe("localization", () => {
       const h = await setup({ files: { Home: "" } });
       const t = languageSetting(h);
       await h.change(t.select(), "zh");
-      expect((h.view as unknown as { titleEl: HTMLElement }).titleEl.textContent).toBe("时序");
+      expect((h.view as unknown as { titleEl: HTMLElement }).titleEl.textContent).toBe("Quiet Tasks");
     });
 
     // @tg: verifies:: [[openspec:localization#Language setting#Chosen language after a restart]]
     it("starts in the chosen language", async () => {
       const h = await setup({ files: { Home: "" }, settings: { language: "zh" } });
-      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(text(h.$(".qx-title"))).toBe("我的一天");
       expect(h.command("open").name).toBe("打开任务面板");
       await h.restart();
-      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(text(h.$(".qx-title"))).toBe("我的一天");
     });
 
     // @tg: verifies:: [[openspec:localization#Language setting#Choose English in a Chinese Obsidian]]
     it("shows the interface in English after choosing English in a Chinese Obsidian", async () => {
       const h = await setup({ files: { Home: "" }, lang: "zh" });
-      expect(text(h.$(".sx-title"))).toBe("我的一天");
+      expect(text(h.$(".qx-title"))).toBe("我的一天");
       const t = languageSetting(h);
       expect(t.options()[0]).toBe("跟随 Obsidian（中文）");
       await h.change(t.select(), "en");
-      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(text(h.$(".qx-title"))).toBe("My day");
       expect(t.firstHeading()).toBe("General");
     });
 
@@ -192,7 +192,7 @@ describe("localization", () => {
       expect(t.options()[0]).toBe("跟随 Obsidian（English）");
       await h.change(t.select(), "obsidian");
       expect(h.saved.language).toBe("obsidian");
-      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(text(h.$(".qx-title"))).toBe("My day");
       expect(h.command("open").name).toBe("Open task panel");
     });
 
@@ -208,7 +208,7 @@ describe("localization", () => {
 
     it("ignores a saved language that is not supported", async () => {
       const h = await setup({ files: { Home: "" }, settings: { language: "fr" as never } });
-      expect(text(h.$(".sx-title"))).toBe("My day");
+      expect(text(h.$(".qx-title"))).toBe("My day");
       expect(languageSetting(h).select().value).toBe("obsidian");
     });
   });
@@ -217,19 +217,19 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Complete translations#English plural]]
     it("shows 1 task and 2 tasks in English", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "matrix" } });
-      await h.change(h.$(".sx-quad-date-input") as HTMLInputElement, "2026-12-05");
-      expect(text(h.$(".sx-quad-match-cnt"))).toBe("2 tasks");
-      await h.click(h.byText(".sx-filter-pill", "No date"));
-      expect(text(h.$(".sx-quad-match-cnt"))).toBe("1 task");
+      await h.change(h.$(".qx-quad-date-input") as HTMLInputElement, "2026-12-05");
+      expect(text(h.$(".qx-quad-match-cnt"))).toBe("2 tasks");
+      await h.click(h.byText(".qx-filter-pill", "No date"));
+      expect(text(h.$(".qx-quad-match-cnt"))).toBe("1 task");
     });
 
     // @tg: verifies:: [[openspec:localization#Complete translations#Chinese count]]
     it("shows 共 1 项 and 共 2 项 in Chinese", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c" }, settings: { defaultSection: "matrix" }, lang: "zh" });
-      await h.change(h.$(".sx-quad-date-input") as HTMLInputElement, "2026-12-05");
-      expect(text(h.$(".sx-quad-match-cnt"))).toBe("共 2 项");
-      await h.click(h.byText(".sx-filter-pill", "无日期"));
-      expect(text(h.$(".sx-quad-match-cnt"))).toBe("共 1 项");
+      await h.change(h.$(".qx-quad-date-input") as HTMLInputElement, "2026-12-05");
+      expect(text(h.$(".qx-quad-match-cnt"))).toBe("共 2 项");
+      await h.click(h.byText(".qx-filter-pill", "无日期"));
+      expect(text(h.$(".qx-quad-match-cnt"))).toBe("共 1 项");
     });
 
     // @tg: verifies:: [[openspec:localization#Complete translations]]
@@ -241,7 +241,7 @@ describe("localization", () => {
       expect([...zh].filter((k) => !en.has(k))).toEqual([]);
 
       const h = await setup({ files: { "<b>x</b>": "- [ ] a" }, settings: { defaultSection: "all" } });
-      await h.contextmenu(h.$(".sx-list-sec-head")!);
+      await h.contextmenu(h.$(".qx-list-sec-head")!);
       await h.chooseMenu("Delete list");
       expect(h.modal.contentEl.textContent).toContain('Delete the list "<b>x</b>" and its 1 task?');
       expect(h.modal.contentEl.querySelector("b")).toBeNull();
@@ -266,7 +266,7 @@ describe("localization", () => {
       for (const section of ["day", "plan", "month", "list", "quadrant", "memo", "stats", "recurring", "unscheduled"]) {
         const h = await setup({ files, settings: { defaultSection: section }, lang });
         const row = h.queryRow("a");
-        if (row) await h.click(row.querySelector(".sx-title-text")!);
+        if (row) await h.click(row.querySelector(".qx-title-text")!);
         const shown = h.root.textContent ?? "";
         expect(keys.filter((k) => shown.includes(k)), `section ${section}`).toEqual([]);
       }
@@ -277,34 +277,34 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults#Chinese month title]]
     it("titles My month for December 2026 2026年12月 in Chinese", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "month" }, lang: "zh" });
-      expect(text(h.$(".sx-title"))).toBe("2026年12月");
+      expect(text(h.$(".qx-title"))).toBe("2026年12月");
     });
 
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults#English month title]]
     it("titles My month for December 2026 Dec 2026 in English", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "month" } });
-      expect(text(h.$(".sx-title"))).toBe("Dec 2026");
+      expect(text(h.$(".qx-title"))).toBe("Dec 2026");
     });
 
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults#English defaults]]
-    it("uses Shixu/Tasks, Shixu/Memos, [important::yes] and Inbox in a new English vault", async () => {
+    it("uses Projects/Tasks, Projects/Memos, [important::yes] and Inbox in a new English vault", async () => {
       const harness = await startObsidianWith(null);
       const h = await harness.setup({ rawData: undefined });
-      expect(h.saved).toMatchObject({ folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" });
+      expect(h.saved).toMatchObject({ folder: "Projects/Tasks", memoFolder: "Projects/Memos" });
       expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
       await addTask(h, "a", "Create task", "Important");
-      expect(h.vault.text("Shixu/Tasks/Inbox.md")).toMatch(/^- \[ \] a .*\[important::yes\]$/m);
+      expect(h.vault.text("Projects/Tasks/Inbox.md")).toMatch(/^- \[ \] a .*\[important::yes\]$/m);
       await h.closeView();
     });
 
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults#Chinese defaults]]
-    it("uses 时序/事项, 时序/备忘录, [重要::是] and 收件箱 in a new Chinese vault", async () => {
+    it("uses Quiet Tasks/事项, Quiet Tasks/备忘录, [重要::是] and 收件箱 in a new Chinese vault", async () => {
       const harness = await startObsidianWith("zh-CN");
       const h = await harness.setup({ rawData: undefined, lang: "zh" });
-      expect(h.saved).toMatchObject({ folder: "时序/事项", memoFolder: "时序/备忘录" });
+      expect(h.saved).toMatchObject({ folder: "Quiet Tasks/事项", memoFolder: "Quiet Tasks/备忘录" });
       expect(h.store.lists.map((l) => l.name)).toEqual(["收件箱"]);
       await addTask(h, "a", "创建事项", "重要");
-      expect(h.vault.text("时序/事项/收件箱.md")).toMatch(/^- \[ \] a .*\[重要::是\]$/m);
+      expect(h.vault.text("Quiet Tasks/事项/收件箱.md")).toMatch(/^- \[ \] a .*\[重要::是\]$/m);
       await h.closeView();
     });
 
@@ -316,20 +316,20 @@ describe("localization", () => {
       // Weekday names are computed when the modules load, so start Obsidian in that language
       const harness = await startObsidianWith(lang);
       const h = await harness.setup({ files: { Home: "" }, settings: { daySpan: 7 }, lang });
-      expect(h.$$(".sx-day-card-title").map(harness.text)[4]).toBe(title);
+      expect(h.$$(".qx-day-card-title").map(harness.text)[4]).toBe(title);
       await h.closeView();
     });
 
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults]]
     it("formats dates in the interface language and names the placeholder inbox", async () => {
       const en = await setup({ files: { Home: "" }, settings: { daySpan: 7 } });
-      expect(en.$$(".sx-day-card-title").map(text)[4]).toBe("Dec 9 Wed");
+      expect(en.$$(".qx-day-card-title").map(text)[4]).toBe("Dec 9 Wed");
       const zh = await setup({ files: {}, settings: { daySpan: 7 }, lang: "zh" });
-      expect(zh.$$(".sx-day-card-title").map(text)[4]).toMatch(/^12月9日/);
+      expect(zh.$$(".qx-day-card-title").map(text)[4]).toMatch(/^12月9日/);
       expect(zh.store.lists.map((l) => l.name)).toEqual(["收件箱"]);
       const en2 = await setup({ files: {} });
       expect(en2.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
-      expect(en2.saved.folder).toBe("Shixu/Tasks");
+      expect(en2.saved.folder).toBe("Projects/Tasks");
     });
   });
 
@@ -337,19 +337,19 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Language-aware text measures#English word count]]
     it("counts Buy milk today as 3 words in English", async () => {
       const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "Buy milk today" }, settings: { defaultSection: "memos" } });
-      expect(text(h.$(".sx-memo-status"))).toBe("3 words · Synced");
+      expect(text(h.$(".qx-memo-status"))).toBe("3 words · Synced");
     });
 
     // @tg: verifies:: [[openspec:localization#Language-aware text measures#Chinese character count]]
     it("counts 买 牛奶 今天 as 5 characters in Chinese", async () => {
       const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "买 牛奶 今天" }, settings: { defaultSection: "memos" }, lang: "zh" });
-      expect(text(h.$(".sx-memo-status"))).toBe("5 字 · 已同步");
+      expect(text(h.$(".qx-memo-status"))).toBe("5 字 · 已同步");
     });
 
     // @tg: verifies:: [[openspec:localization#Language-aware text measures]]
     it("ignores line breaks when counting Chinese characters", async () => {
       const h = await setup({ files: { Home: "", [`${MEMOS}/m.md`]: "买 牛奶\n今天" }, settings: { defaultSection: "memos" }, lang: "zh" });
-      expect(text(h.$(".sx-memo-status"))).toBe("5 字 · 已同步");
+      expect(text(h.$(".qx-memo-status"))).toBe("5 字 · 已同步");
     });
   });
 });

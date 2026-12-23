@@ -55,8 +55,8 @@ None.
 
 - Code: `packages/plugin/src/view/boards/ScheduleBoard.svelte`, the event row of `calendar-events`, drag and drop
   (`packages/plugin/src/view/task/dragDrop`), styles.
-- Docs: [[lat.md/view#The Shixu view#Section#Planning boards]],
-  [[lat.md/view#The Shixu view#Phone layout]].
+- Docs: [[lat.md/view#The Quiet Tasks view#Section#Planning boards]],
+  [[lat.md/view#The Quiet Tasks view#Phone layout]].
 - Decisions that bind the area: the decision "An event sits in the row of its start hour" that
   `calendar-events` records would be superseded;
   [[lat.md/decisions#Decisions#Plain Markdown as the only data store]] and

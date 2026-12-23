@@ -5,12 +5,12 @@ import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const REPEAT_VALUES = ["", "every day", "every weekday", "every week", "every month", "every year"];
 const REPEAT_LABELS = ["No repeat", "Daily", "Every weekday", "Weekly", "Monthly", "Yearly"];
 
 /** The repeat rule shown in the meta line of a task row, without the ↻ icon */
-const shownRule = (h: Harness, title: string) => text(h.$(".sx-meta-rep", h.row(title))).replace(/^↻\s*/, "");
+const shownRule = (h: Harness, title: string) => text(h.$(".qx-meta-rep", h.row(title))).replace(/^↻\s*/, "");
 
 /** The repeat selector of the detail drawer, after opening the task */
 async function drawerRepeat(h: Harness, title: string) {
@@ -26,7 +26,7 @@ async function drawerRepeat(h: Harness, title: string) {
  */
 async function completeAndGetNext(task: string, now?: string) {
   const h = await setup({ files: { Home: `- [ ] ${task}` }, settings: { ...ALL, autoPostpone: false }, now });
-  await h.click(h.$(".sx-circle", h.row(task.split(" ")[0]))!);
+  await h.click(h.$(".qx-circle", h.row(task.split(" ")[0]))!);
   const open = h.lines("Home").filter((l) => l.startsWith("- [ ] "));
   expect(open).toHaveLength(1);
   return open[0];
@@ -46,9 +46,9 @@ describe("recurrence", () => {
     // @tg: verifies:: [[openspec:recurrence#Standard repeat rules#Options in the dialog]]
     it("offers No repeat and the five single-period rules in New task and in the drawer of a task without a rule", async () => {
       const h = await setup({ files: { Home: "- [ ] plain" }, settings: ALL });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       await h.advance(30);
-      const dialog = [...(h.modal.contentEl.querySelector(".sx-field-repeat") as HTMLSelectElement).options];
+      const dialog = [...(h.modal.contentEl.querySelector(".qx-field-repeat") as HTMLSelectElement).options];
       expect(dialog.map((o) => o.value)).toEqual(REPEAT_VALUES);
       expect(dialog.map((o) => o.text)).toEqual(REPEAT_LABELS);
       h.modal.close();
@@ -68,8 +68,8 @@ describe("recurrence", () => {
       expect(shownRule(h, "wd")).toBe("Every 3 weekdays");
       expect(shownRule(h, "mo")).toBe("Every 2 months");
 
-      await h.click(h.$(".sx-circle", h.row("wd"))!);
-      await h.click(h.$(".sx-circle", h.row("mo"))!);
+      await h.click(h.$(".qx-circle", h.row("wd"))!);
+      await h.click(h.$(".qx-circle", h.row("mo"))!);
       const open = h.lines("Home").filter((l) => l.startsWith("- [ ] "));
       expect(open).toEqual(["- [ ] wd 📅 2026-12-09 🔁 every 3 weekdays", "- [ ] mo 📅 2027-02-10 🔁 every 2 months"]);
     });

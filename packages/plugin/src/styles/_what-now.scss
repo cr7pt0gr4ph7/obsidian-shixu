@@ -2,10 +2,10 @@
 @use "breakpoints" as *;
 
 // The header button: icon and label, the label goes from the first collapse step on; it stays in the `⋯` step
-.sx-root .sx-header {
-  &.sx-cmp-btns .sx-whatnow-btn {
+.qx-root .qx-header {
+  &.qx-cmp-btns .qx-whatnow-btn {
     padding: 0 8px;
-    .sx-btn-label {
+    .qx-btn-label {
       display: none;
     }
   }
@@ -13,17 +13,17 @@
 
 // On phones the button is the first entry of the `⋯` menu, where the header has one
 @include phone-header {
-  .sx-header-right:has(.sx-mobile-more-btn) .sx-whatnow-btn {
+  .qx-header-right:has(.qx-mobile-more-btn) .qx-whatnow-btn {
     display: none !important;
   }
 }
 
-.sx-root:has(> .sx-whatnow) {
+.qx-root:has(> .qx-whatnow) {
   position: relative;
 }
 
 // The screen: a calm layer over the sidebar, the header, the focus chip, the board and the batch bar
-.sx-root > .sx-whatnow {
+.qx-root > .qx-whatnow {
   position: absolute;
   inset: 0;
   // Above the header (485), its popovers and the sidebar drawer of phones (500)
@@ -33,25 +33,25 @@
   align-items: center;
   gap: 14px;
   padding: 18px 24px 24px;
-  background: var(--sx-bg);
+  background: var(--qx-bg);
   overflow: hidden;
 }
 
-.sx-whatnow {
-  .sx-wn-top {
+.qx-whatnow {
+  .qx-wn-top {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
     max-width: 640px;
   }
-  .sx-wn-heading {
+  .qx-wn-heading {
     flex: 1;
     font-size: 13px;
     font-weight: 600;
-    color: var(--sx-muted);
+    color: var(--qx-muted);
   }
-  .sx-wn-chips {
+  .qx-wn-chips {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -59,42 +59,42 @@
     width: 100%;
     max-width: 640px;
   }
-  .sx-wn-chip {
+  .qx-wn-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     height: 26px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid var(--sx-border);
-    background: var(--sx-card);
+    border: 1px solid var(--qx-border);
+    background: var(--qx-card);
     color: var(--text-normal);
     font-size: 12px;
     cursor: pointer;
     box-shadow: none;
     white-space: nowrap;
     &.is-on {
-      border-color: var(--sx-primary);
-      background: var(--sx-primary-soft);
-      color: var(--sx-primary);
+      border-color: var(--qx-primary);
+      background: var(--qx-primary-soft);
+      color: var(--qx-primary);
     }
   }
-  .sx-wn-context.is-on {
-    border-color: var(--sx-c, var(--sx-primary));
-    color: var(--sx-c, var(--sx-primary));
+  .qx-wn-context.is-on {
+    border-color: var(--qx-c, var(--qx-primary));
+    color: var(--qx-c, var(--qx-primary));
   }
-  .sx-wn-chip-ic svg {
+  .qx-wn-chip-ic svg {
     width: 13px;
     height: 13px;
   }
-  .sx-wn-chip-sep {
+  .qx-wn-chip-sep {
     width: 1px;
     height: 16px;
     margin: 0 4px;
-    background: var(--sx-border);
+    background: var(--qx-border);
   }
   // The card: its content scrolls, its buttons stay at the bottom
-  .sx-wn-card {
+  .qx-wn-card {
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -104,50 +104,50 @@
     max-height: 100%;
     padding: 28px 28px 20px;
     border-radius: 16px;
-    background: var(--sx-card);
+    background: var(--qx-card);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 30px rgba(0, 0, 0, 0.06);
   }
-  .sx-wn-scroll {
+  .qx-wn-scroll {
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-height: 0;
     overflow-y: auto;
   }
-  .sx-wn-title {
+  .qx-wn-title {
     font-size: 24px;
     font-weight: 650;
     line-height: 1.3;
-    color: var(--sx-title-ink);
+    color: var(--qx-title-ink);
     overflow-wrap: anywhere;
   }
-  .sx-wn-why {
+  .qx-wn-why {
     font-size: 14px;
-    color: var(--sx-primary);
+    color: var(--qx-primary);
   }
-  .sx-wn-meta {
+  .qx-wn-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     font-size: 12px;
-    color: var(--sx-muted);
+    color: var(--qx-muted);
   }
-  .sx-wn-list {
-    color: var(--sx-c, var(--sx-muted));
+  .qx-wn-list {
+    color: var(--qx-c, var(--qx-muted));
   }
-  .sx-wn-time.is-over {
+  .qx-wn-time.is-over {
     color: var(--text-error);
   }
-  .sx-wn-note {
+  .qx-wn-note {
     white-space: pre-wrap;
     font-size: 13px;
     line-height: 1.55;
     color: var(--text-normal);
     padding: 10px 12px;
     border-radius: 10px;
-    background: var(--sx-bg);
+    background: var(--qx-bg);
   }
-  .sx-wn-subtasks {
+  .qx-wn-subtasks {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -155,28 +155,28 @@
     flex-direction: column;
     gap: 6px;
   }
-  .sx-wn-subtask {
+  .qx-wn-subtask {
     display: flex;
     align-items: center;
     gap: 8px;
     font-size: 14px;
-    &.is-done .sx-wn-subtask-title {
-      color: var(--sx-muted);
+    &.is-done .qx-wn-subtask-title {
+      color: var(--qx-muted);
       text-decoration: line-through;
     }
-    &.is-next .sx-wn-subtask-title {
+    &.is-next .qx-wn-subtask-title {
       font-weight: 600;
     }
   }
-  .sx-wn-next {
+  .qx-wn-next {
     padding: 0 7px;
     border-radius: 999px;
     font-size: 11px;
     line-height: 18px;
-    color: var(--sx-primary);
-    background: var(--sx-primary-soft);
+    color: var(--qx-primary);
+    background: var(--qx-primary-soft);
   }
-  .sx-wn-completed-toggle {
+  .qx-wn-completed-toggle {
     align-self: flex-start;
     height: auto;
     padding: 2px 0;
@@ -184,41 +184,41 @@
     background: none;
     box-shadow: none;
     font-size: 12px;
-    color: var(--sx-muted);
+    color: var(--qx-muted);
     cursor: pointer;
   }
-  .sx-wn-bottom {
+  .qx-wn-bottom {
     display: flex;
     flex-direction: column;
     gap: 10px;
     flex-shrink: 0;
   }
-  .sx-wn-focus .sx-focus-chip {
+  .qx-wn-focus .qx-focus-chip {
     margin: 0;
   }
-  .sx-wn-actions {
+  .qx-wn-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
   }
-  .sx-wn-message {
+  .qx-wn-message {
     font-size: 18px;
     font-weight: 600;
-    color: var(--sx-title-ink);
+    color: var(--qx-title-ink);
   }
-  .sx-btn-ic svg {
+  .qx-btn-ic svg {
     width: 15px;
     height: 15px;
   }
-  .sx-btn {
+  .qx-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
   }
   // The drawer opened from the screen floats above it, as over a board
-  > .sx-detail {
+  > .qx-detail {
     position: absolute;
     top: 0;
     right: 0;
@@ -232,32 +232,32 @@
 
 // Phones: "‹ Back" at the top, the chips on one row that scrolls sideways, the buttons above the mobile toolbar
 @include view-phone {
-  .sx-root > .sx-whatnow {
+  .qx-root > .qx-whatnow {
     gap: 10px;
     padding: 10px 12px calc(74px + env(safe-area-inset-bottom, 0px));
   }
-  .sx-whatnow {
-    .sx-wn-chips {
+  .qx-whatnow {
+    .qx-wn-chips {
       flex-wrap: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .sx-wn-card {
+    .qx-wn-card {
       flex: 1;
       padding: 18px 16px 14px;
     }
-    .sx-wn-title {
+    .qx-wn-title {
       font-size: 21px;
     }
-    .sx-wn-actions {
+    .qx-wn-actions {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      .sx-btn {
+      .qx-btn {
         justify-content: center;
         height: 40px;
       }
     }
-    .sx-wn-back {
+    .qx-wn-back {
       font-size: 15px;
     }
   }

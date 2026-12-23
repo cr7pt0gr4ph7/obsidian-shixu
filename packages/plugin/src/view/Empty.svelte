@@ -4,7 +4,7 @@
   let { text, icon = "check-circle-2" }: { text: string; icon?: string } = $props();
 </script>
 
-<div class="sx-empty">
-  <div class="sx-empty-ic" {@attach iconAttach(icon)}></div>
-  <div class="sx-empty-text">{text}</div>
+<div class="qx-empty">
+  <div class="qx-empty-ic" {@attach iconAttach(icon)}></div>
+  <div class="qx-empty-text">{text}</div>
 </div>

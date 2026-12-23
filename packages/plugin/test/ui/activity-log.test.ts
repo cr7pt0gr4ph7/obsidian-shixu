@@ -6,16 +6,16 @@ import { Harness, setup, text } from "./harness";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, openSection } from "./history";
 
 const LIST = { defaultSection: "list", autoPostpone: false };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const log = (h: Harness, path = DEFAULT_LOG) => historyFile(h, path) ?? "";
 
 const openActivity = (h: Harness) => openSection(h, "Activity");
-const entries = (h: Harness) => h.$$(".sx-log-entry");
+const entries = (h: Harness) => h.$$(".qx-log-entry");
 /** "HH:MM sentence" of each entry shown, in order */
-const entryTexts = (h: Harness) => entries(h).map((e) => `${text(e.querySelector(".sx-log-time"))} ${text(e.querySelector(".sx-log-text"))}`);
+const entryTexts = (h: Harness) => entries(h).map((e) => `${text(e.querySelector(".qx-log-time"))} ${text(e.querySelector(".qx-log-text"))}`);
 function entry(h: Harness, sentence: string | RegExp): HTMLElement {
   const hit = entries(h).find((e) => {
-    const t = text(e.querySelector(".sx-log-text"));
+    const t = text(e.querySelector(".qx-log-text"));
     return typeof sentence === "string" ? t === sentence : sentence.test(t);
   });
   if (!hit) throw new Error(`No entry ${sentence} (have: ${entryTexts(h).join(" | ")})`);
@@ -45,7 +45,7 @@ const id = (h: Harness, title: string) => {
 };
 
 async function complete(h: Harness, title: string) {
-  await h.click(line(h.row(title)).querySelector(".sx-circle")!);
+  await h.click(line(h.row(title)).querySelector(".qx-circle")!);
   await flush(h);
 }
 
@@ -63,21 +63,21 @@ describe("activity log", () => {
       const h = await setup({ files: { Work: "- [ ] Send invoice" }, settings: LIST, now: "2026-12-20T14:02" });
       await complete(h, "Send invoice");
       await openActivity(h);
-      const day = h.$(".sx-history-day")!;
+      const day = h.$(".qx-history-day")!;
       expect(day.dataset.day).toBe("2026-12-20");
       expect(entryTexts(h)).toEqual(['14:02 Completed "Send invoice"']);
-      expect(text(entry(h, 'Completed "Send invoice"').querySelector(".sx-history-list"))).toBe("Work");
+      expect(text(entry(h, 'Completed "Send invoice"').querySelector(".qx-history-list"))).toBe("Work");
     });
 
     // @tg: verifies:: [[openspec:activity-log#Logging changes#Batch action]]
     it("logs a batch move of twelve tasks as one entry that expands to them", async () => {
       const titles = Array.from({ length: 12 }, (_, i) => `t${i + 1}`);
       const h = await setup({ files: { Home: titles.map((t) => `- [ ] ${t}`).join("\n"), Work: "" }, settings: LIST });
-      await batch(h, titles, () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work"));
+      await batch(h, titles, () => h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Work"));
       await openActivity(h);
       expect(entryTexts(h).map((t) => t.slice(6))).toEqual(["Moved 12 tasks to Work"]);
-      await h.click(entry(h, "Moved 12 tasks to Work").querySelector(".sx-log-toggle")!);
-      expect(h.$$(".sx-log-task .sx-log-open").map(text)).toEqual(titles);
+      await h.click(entry(h, "Moved 12 tasks to Work").querySelector(".qx-log-toggle")!);
+      expect(h.$$(".qx-log-task .qx-log-open").map(text)).toEqual(titles);
     });
 
     // @tg: verifies:: [[openspec:activity-log#Logging changes#Automatic postponing]]
@@ -90,8 +90,8 @@ describe("activity log", () => {
       await flush(h);
       await openActivity(h);
       expect(entryTexts(h)).toEqual(["09:00 Auto-postponed 4 tasks to today"]);
-      await h.click(h.$(".sx-log-toggle")!);
-      expect(h.$$(".sx-log-task .sx-log-change").map(text)).toEqual(Array(4).fill("2026-12-18 → 2026-12-20"));
+      await h.click(h.$(".qx-log-toggle")!);
+      expect(h.$$(".qx-log-task .qx-log-change").map(text)).toEqual(Array(4).fill("2026-12-18 → 2026-12-20"));
     });
 
     // @tg: verifies:: [[openspec:activity-log#Logging changes#Deleting a list]]
@@ -109,7 +109,7 @@ describe("activity log", () => {
     it("logs undo above the change it undid", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: LIST });
       await complete(h, "a");
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       await flush(h);
       await openActivity(h);
       expect(entryTexts(h).map((t) => t.slice(6))).toEqual(['Undone: complete "a"', 'Completed "a"']);
@@ -133,7 +133,7 @@ describe("activity log", () => {
     // @tg: verifies:: [[openspec:activity-log#Logging changes#Edit in the editor]]
     it("logs nothing for a change made in the editor", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: LIST });
-      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] a 📅 2026-12-09\n");
+      await h.vault.externalModify("Projects/Tasks/Home.md", "# Home\n\n- [ ] a 📅 2026-12-09\n");
       await h.advance(500);
       await openActivity(h);
       expect(entries(h)).toHaveLength(0);
@@ -185,7 +185,7 @@ describe("activity log", () => {
           files: {
             Home: "- [ ] a 📅 2026-12-10\n- [ ] b\n- [ ] full [blockedBy::[[Work#^w1]]] [waiting::Bob] [since::2026-12-01] [link::[[Note]]]\n  - [ ] [[Sub]]\n  - [ ] s2",
             Work: "- [ ] w ^w1",
-            "Shixu/Goals/Ship.md": "",
+            "Projects/Goals/Ship.md": "",
           },
           settings: LIST,
         });
@@ -256,7 +256,7 @@ describe("activity log", () => {
     // @tg: verifies:: [[openspec:activity-log#Activity log file#Lines of a batch action]]
     it("writes a batch move as an entry with nested task lines", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "" }, settings: LIST, now: "2026-12-05T09:15" });
-      await batch(h, ["a", "b"], () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work"));
+      await batch(h, ["a", "b"], () => h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Work"));
       expect(log(h)).toContain('- 09:15 move 2 tasks [to:: Work]\n  - "a" [from:: Home]\n  - "b" [from:: Home]\n');
     });
 
@@ -315,7 +315,7 @@ describe("activity log", () => {
         '# Activity log\n\n## 2025-01-10\n\n- 09:00 add "old" [list:: Home]\n'
       );
       await openActivity(h);
-      expect(h.$$(".sx-history-day").map((d) => d.dataset.day)).toEqual(["2025-01-10"]);
+      expect(h.$$(".qx-history-day").map((d) => d.dataset.day)).toEqual(["2025-01-10"]);
     });
   });
 
@@ -327,7 +327,7 @@ describe("activity log", () => {
         '# Activity log\n\n## 2026-12-19\n\n- 09:00 complete "c" [list:: Home]\n\n## 2026-12-20\n\n- 09:00 complete "a" [list:: Home]\n- 10:00 complete "b" [list:: Home]\n'
       );
       await openActivity(h);
-      expect(h.$$(".sx-history-day").map((d) => d.dataset.day)).toEqual(["2026-12-20", "2026-12-19"]);
+      expect(h.$$(".qx-history-day").map((d) => d.dataset.day)).toEqual(["2026-12-20", "2026-12-19"]);
       expect(entryTexts(h)).toEqual(['10:00 Completed "b"', '09:00 Completed "a"', '09:00 Completed "c"']);
     });
 
@@ -336,11 +336,11 @@ describe("activity log", () => {
       const tasks = Array.from({ length: 12 }, (_, i) => `  - "t${i}" [from:: ${i % 2 ? "Home" : "Inbox"}]`).join("\n");
       const h = await withLog({}, `# Activity log\n\n## 2026-12-05\n\n- 09:00 move 12 tasks [to:: Work]\n${tasks}\n`);
       await openActivity(h);
-      expect(h.$$(".sx-log-task")).toHaveLength(0);
-      await h.click(h.$(".sx-log-toggle")!);
-      expect(h.$$(".sx-log-task")).toHaveLength(12);
-      expect(text(h.$$(".sx-log-task")[0].querySelector(".sx-log-change"))).toBe("from Inbox");
-      expect(text(h.$$(".sx-log-task")[1].querySelector(".sx-log-change"))).toBe("from Home");
+      expect(h.$$(".qx-log-task")).toHaveLength(0);
+      await h.click(h.$(".qx-log-toggle")!);
+      expect(h.$$(".qx-log-task")).toHaveLength(12);
+      expect(text(h.$$(".qx-log-task")[0].querySelector(".qx-log-change"))).toBe("from Inbox");
+      expect(text(h.$$(".qx-log-task")[1].querySelector(".qx-log-change"))).toBe("from Home");
     });
 
     // @tg: verifies:: [[openspec:activity-log#Activity section#Search]]
@@ -350,7 +350,7 @@ describe("activity log", () => {
         '# Activity log\n\n## 2026-12-05\n\n- 08:00 add "Buy milk" [list:: Home]\n- 09:00 complete "Send invoice" [list:: Work]\n- 10:00 delete 2 tasks\n  - "Invoice Kim" [list:: Work]\n  - "x" [list:: Work]\n'
       );
       await openActivity(h);
-      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, "invoice");
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, "invoice");
       expect(entryTexts(h)).toEqual(["10:00 Deleted 2 tasks", '09:00 Completed "Send invoice"']);
     });
 
@@ -358,13 +358,13 @@ describe("activity log", () => {
     it("says that changes made in the plugin appear here", async () => {
       const h = await setup();
       await openActivity(h);
-      expect(text(h.$(".sx-empty"))).toBe("Changes made in the plugin appear here.");
+      expect(text(h.$(".qx-empty"))).toBe("Changes made in the plugin appear here.");
     });
 
     // @tg: verifies:: [[openspec:activity-log#Activity section#Entry logged by another device]]
     it("lists an entry a sync tool added while another section was shown", async () => {
-      const h = await setup({ settings: { activityLogFile: "Shixu/Log.md" }, files: { "Shixu/Log.md": "# Activity log\n" } });
-      h.vault.setSilently("Shixu/Log.md", '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "synced" [list:: Home]\n');
+      const h = await setup({ settings: { activityLogFile: "Projects/Log.md" }, files: { "Projects/Log.md": "# Activity log\n" } });
+      h.vault.setSilently("Projects/Log.md", '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "synced" [list:: Home]\n');
       await openActivity(h);
       expect(entryTexts(h)).toEqual(['09:00 Added "synced"']);
     });
@@ -378,7 +378,7 @@ describe("activity log", () => {
         '# Activity log\n\n## 2026-12-05\n\n- 09:00 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]\n'
       );
       await openActivity(h);
-      await h.click(entry(h, 'Rescheduled "Send invoice"').querySelector(".sx-log-open")!);
+      await h.click(entry(h, 'Rescheduled "Send invoice"').querySelector(".qx-log-open")!);
       expect(h.detail).not.toBeNull();
       expect((h.detail!.querySelector("[data-focus-key=title]") as HTMLInputElement | HTMLTextAreaElement)?.value ?? text(h.detail)).toContain("Send invoice");
     });
@@ -387,7 +387,7 @@ describe("activity log", () => {
     it("says that a renamed task was not found", async () => {
       const h = await withLog({ files: { Home: "- [x] b ✅ 2026-12-05" } }, '# Activity log\n\n## 2026-12-05\n\n- 09:00 complete "a" [list:: Home] [from:: open] [to:: done]\n');
       await openActivity(h);
-      await h.click(entry(h, 'Completed "a"').querySelector(".sx-log-open")!);
+      await h.click(entry(h, 'Completed "a"').querySelector(".qx-log-open")!);
       expect(h.detail).toBeNull();
       expect(h.notices.at(-1)).toBe('Task not found: "a"');
     });
@@ -396,8 +396,8 @@ describe("activity log", () => {
     it("shows Recently deleted for a deleted task", async () => {
       const h = await withLog({}, '# Activity log\n\n## 2026-12-05\n\n- 09:00 delete "a" [list:: Home]\n');
       await openActivity(h);
-      await h.click(entry(h, 'Deleted "a"').querySelector(".sx-log-open")!);
-      expect(text(h.$(".sx-title"))).toBe("Recently deleted");
+      await h.click(entry(h, 'Deleted "a"').querySelector(".qx-log-open")!);
+      expect(text(h.$(".qx-title"))).toBe("Recently deleted");
     });
   });
 
@@ -419,7 +419,7 @@ describe("activity log", () => {
     // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a batch move]]
     it("moves each task back to the list it came from", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Inbox: "- [ ] c", Work: "- [ ] w" }, settings: LIST });
-      await batch(h, ["a", "c"], () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work"));
+      await batch(h, ["a", "c"], () => h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Work"));
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a", "- [ ] c"]);
       await openActivity(h);
       await h.click(h.byText("button", "Revert", entry(h, "Moved 2 tasks to Work")));
@@ -509,8 +509,8 @@ describe("activity log", () => {
       await h.click(h.byText("button", "Revert", entry(h, 'Rescheduled "a"')));
       await flush(h);
       expect(entryTexts(h)[0].slice(6)).toBe('Reverted: reschedule "a"');
-      expect(h.$(".sx-header .sx-undo-btn")).not.toBeNull();
-      await h.click(h.$(".sx-header .sx-undo-btn")!);
+      expect(h.$(".qx-header .qx-undo-btn")).not.toBeNull();
+      await h.click(h.$(".qx-header .qx-undo-btn")!);
       await flush(h);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 [postponed::3]"]);
     });
@@ -523,7 +523,7 @@ describe("activity log", () => {
       );
       await openActivity(h);
       expect(entryTexts(h).map((t) => t.slice(6))).toEqual(['Deleted list "Old" (3 tasks)', 'Deleted "a"', 'Edited "a"', 'Added "a"']);
-      expect(h.$$(".sx-revert-btn")).toHaveLength(0);
+      expect(h.$$(".qx-revert-btn")).toHaveLength(0);
     });
   });
 
@@ -572,7 +572,7 @@ describe("activity log", () => {
       await flush(h);
       expect(entries(h)).toHaveLength(0);
       expect(log(h)).not.toMatch(/^- /m);
-      expect(h.queryByText(".sx-header button", "Clear log")).toBeNull();
+      expect(h.queryByText(".qx-header button", "Clear log")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:activity-log#Clearing the log#Cancel]]

@@ -7,14 +7,14 @@ files:
   Home.md:
     before: |
       ---
-      shixu_open: 1
+      tasks-open: 1
       ---
       # Home
 
       - [ ] a
     after: |
       ---
-      shixu_open: 1
+      tasks-open: 1
       ---
       # Home
 

@@ -10,8 +10,8 @@ changes made to list files outside the plugin.
 
 ### Requirement: List discovery
 
-Every Markdown file in the task folder (setting "Task folder", default `Shixu/Tasks`, or
-`时序/事项` with a Chinese interface; `/` means the vault root) and in all of its subfolders SHALL be
+Every Markdown file in the task folder (setting "Task folder", default `Projects/Tasks`, or
+`Quiet Tasks/事项` with a Chinese interface; `/` means the vault root) and in all of its subfolders SHALL be
 a list. Files inside the memo folder SHALL NOT be lists when the memo folder lies inside the task
 folder. A list's name SHALL be the file path relative to the task folder without the `.md`
 extension, so lists in subfolders carry the path (`Work/Projects`).
@@ -26,11 +26,11 @@ extension, so lists in subfolders carry the path (`Work/Projects`).
 
 #### Scenario: Default task folder
 - **GIVEN** the setting "Task folder" was never changed and the interface is English
-- **THEN** the lists are read from `Shixu/Tasks`
+- **THEN** the lists are read from `Projects/Tasks`
 
 #### Scenario: Chinese default task folder
 - **GIVEN** the setting "Task folder" was never changed and the interface is Chinese
-- **THEN** the lists are read from `时序/事项`
+- **THEN** the lists are read from `Quiet Tasks/事项`
 
 #### Scenario: Vault root as task folder
 - **GIVEN** the task folder is `/` and the vault contains `Inbox.md` and `Work/Projects.md`
@@ -373,12 +373,12 @@ once per 250 ms burst of changes. Changes the plugin wrote itself in the last 1.
 trigger a re-read.
 
 #### Scenario: Edit a list file in the editor
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user adds `- [ ] New` to a list file in the Markdown editor
 - **THEN** the task appears in the view shortly after
 
 #### Scenario: File deleted outside the plugin
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user deletes a list file in Obsidian's file explorer
 - **THEN** the list disappears from the view
 
@@ -434,7 +434,7 @@ change that were written SHALL stay as they are.
 #### Scenario: Changed outside the plugin
 - **GIVEN** the user completed a task and its list file is not written yet
 - **WHEN** another app adds a line to the file before the write
-- **THEN** the file keeps the other app's text, the view shows the file as it is (the task open), and a notice says the list was changed outside Shixu
+- **THEN** the file keeps the other app's text, the view shows the file as it is (the task open), and a notice says the list was changed outside Quiet Tasks
 
 #### Scenario: Only the failed list
 - **WHEN** a batch action changes the lists A and B and only the write of B fails
@@ -493,7 +493,7 @@ instead.
 - **THEN** the list gets an automatic color and the frontmatter line stays unchanged
 
 #### Scenario: Edited outside the plugin
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user changes `icon: star` to `icon: rocket` in the list file in the editor
 - **THEN** the list shows the rocket icon shortly after
 
@@ -582,8 +582,8 @@ goals "Goal notes"), and files in the task folder SHALL NOT be goals when the ta
 the goal folder.
 
 #### Scenario: Goal folder inside the task folder
-- **GIVEN** the task folder is `Shixu` and the goal folder is `Shixu/Goals`
-- **THEN** `Shixu/Goals/Ship v2.md` is a goal and not a list, while `Shixu/Work.md` is a list
+- **GIVEN** the task folder is `Projects` and the goal folder is `Projects/Goals`
+- **THEN** `Projects/Goals/Ship v2.md` is a goal and not a list, while `Projects/Work.md` is a list
 
 #### Scenario: Task folder inside the goal folder
 - **GIVEN** the goal folder is `Planning` and the task folder is `Planning/Tasks`
@@ -696,7 +696,7 @@ that are not valid tags SHALL be ignored, and the plugin SHALL NOT change the fi
 - **THEN** the list has only the default tag `#out`
 
 #### Scenario: Defaults edited outside the plugin
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user changes `default-date: today` to `default-date: tomorrow` in the list file in the editor
 - **THEN** the next new task in that list is preset with tomorrow's date
 
@@ -816,11 +816,11 @@ The file set as the focus log (see settings "Focus settings") SHALL NOT be a lis
 inside the task folder: it SHALL NOT appear in the sidebar and its lines SHALL NOT be tasks.
 
 #### Scenario: Focus log inside the task folder
-- **GIVEN** the task folder is `/` and the focus log is `Shixu/Focus log.md`
+- **GIVEN** the task folder is `/` and the focus log is `Projects/Focus log.md`
 - **WHEN** the plugin reads the lists
-- **THEN** there is no list `Shixu/Focus log` and no task from its lines
+- **THEN** there is no list `Projects/Focus log` and no task from its lines
 
 #### Scenario: Another file of that name
-- **GIVEN** the task folder is `Shixu/Tasks` and the focus log is `Shixu/Focus log.md`
-- **WHEN** the vault contains `Shixu/Tasks/Focus log.md`
+- **GIVEN** the task folder is `Projects/Tasks` and the focus log is `Projects/Focus log.md`
+- **WHEN** the vault contains `Projects/Tasks/Focus log.md`
 - **THEN** `Focus log` is a list like any other

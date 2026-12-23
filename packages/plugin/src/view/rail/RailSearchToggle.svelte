@@ -1,11 +1,11 @@
 <script lang="ts">
   // Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter)
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
-  let { ctx, key }: { ctx: ShixuViewContext; key: "lists" | "tags" } = $props();
+  let { ctx, key }: { ctx: QxViewContext; key: "lists" | "tags" } = $props();
 
   const state = $derived(ctx.railSearch[key]);
   const collapsed = $derived.by(() => {
@@ -23,14 +23,14 @@
     if (state.open && collapsed) await setRailGroupCollapsed(ctx, key, false);
     ctx.render();
     if (state.open) {
-      ctx.contentEl.querySelector<HTMLInputElement>(`.sx-rail-search[data-rail-search="${key}"] input`)?.focus();
+      ctx.contentEl.querySelector<HTMLInputElement>(`.qx-rail-search[data-rail-search="${key}"] input`)?.focus();
     }
   }
 </script>
 
 <!-- svelte-ignore a11y_consider_explicit_label -->
 <button
-  class="sx-rail-plus sx-rail-search-toggle"
+  class="qx-rail-plus qx-rail-search-toggle"
   class:is-active={shown}
   {@attach tooltip(tr("view.search"), { placement: "top" })}
   aria-pressed={shown}

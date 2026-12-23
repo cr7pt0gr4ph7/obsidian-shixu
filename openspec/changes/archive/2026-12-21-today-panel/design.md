@@ -1,6 +1,6 @@
 ## Context
 
-The plugin's interface is one Obsidian view, [[view#Shixu view]], whose components all receive one
+The plugin's interface is one Obsidian view, [[view#Quiet Tasks view]], whose components all receive one
 reactive context object ([[architecture#View]]). That object holds about sixty fields: the section,
 the search and filters, the selection, batch mode, per-board state. A task row and its helpers read
 about fifteen of them: the store, the revision counter, the selected task, the expanded subtasks,
@@ -35,31 +35,31 @@ follow the window width through a media query. Task rows follow their own width.
 
 ### Today panel as a second view type
 
-The Today panel is its own Obsidian view type, registered beside the Shixu view, with its own small
-root component. It is not a second instance of the Shixu view and not a section of it.
+The Today panel is its own Obsidian view type, registered beside the Quiet Tasks view, with its own small
+root component. It is not a second instance of the Quiet Tasks view and not a section of it.
 
 [[decisions#One view with sections]] rejected one view per board because the sidebar, filters, sort
 mode, undo and the detail drawer would be duplicated. The panel duplicates none of them: it has no
 sidebar, search or filters, the sort mode is a shared setting, undo belongs to the store, and
-details open in a dialog. "Only one Shixu view" stays true; the decision is amended to name the
+details open in a dialog. "Only one Quiet Tasks view" stays true; the decision is amended to name the
 panel as the one other view.
 
 <option outcome="rejected">
 
-The Shixu view dragged into a sidebar: it is the whole application in 300 pixels (header, section
+The Quiet Tasks view dragged into a sidebar: it is the whole application in 300 pixels (header, section
 drawer, every board), and since only one exists it would leave the main tab.
 
 </option>
 
 <option outcome="rejected">
 
-A second Shixu view locked to "My day": two contexts with their own filters, selection and Escape
+A second Quiet Tasks view locked to "My day": two contexts with their own filters, selection and Escape
 handling, which is what [[decisions#One view with sections]] avoids.
 
 </option>
 
 - motivated_by:: [[decisions#One view with sections]] {weight: primary}
-- motivated_by:: [[view#Shixu view]]
+- motivated_by:: [[view#Quiet Tasks view]]
 
 ### Row host instead of the view context
 

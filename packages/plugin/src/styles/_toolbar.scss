@@ -3,19 +3,19 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-main {
+.qx-main {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.sx-main,
-.sx-body {
+.qx-main,
+.qx-body {
   background: transparent !important;
 }
 
-.sx-main {
+.qx-main {
   @include phone {
     height: 100% !important;
     min-height: 0 !important;
@@ -26,7 +26,7 @@
   }
 }
 
-.sx-header {
+.qx-header {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -54,18 +54,18 @@
 }
 
 @include phone {
-  .sx-filterbar {
+  .qx-filterbar {
     @include no-select;
   }
 }
 
-.sx-header {
+.qx-header {
   @include phone-header-self {
     @include no-select;
   }
 }
 
-.sx-header {
+.qx-header {
   @include phone-header-self {
     // Ultra-compact single top bar (only 48px high, giving 85%+ of the screen back to tasks!)
     height: 48px !important;
@@ -76,7 +76,7 @@
   }
 }
 
-.sx-title-wrap {
+.qx-title-wrap {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -90,10 +90,10 @@
   }
 }
 
-.sx-title {
+.qx-title {
   font-size: 16.5px;
   font-weight: 700;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
   letter-spacing: -0.2px;
   @include phone-header-desc {
     font-size: 17px !important;
@@ -104,7 +104,7 @@
   }
 }
 
-.sx-header-right {
+.qx-header-right {
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -123,7 +123,7 @@
 
 // The filter bar lies over the top of the board, which pads its content by the bar's height: showing or hiding
 // the bar doesn't move a scrolled board, and the board's content scrolls under the translucent bar
-.sx-filterbar-overlay {
+.qx-filterbar-overlay {
   position: absolute;
   top: 0;
   left: 0;
@@ -136,7 +136,7 @@
   }
 }
 
-.sx-filterbar {
+.qx-filterbar {
   // Lightweight filter bar (quiet and low-noise, not visually dominant)
   display: flex;
   align-items: center;
@@ -169,7 +169,7 @@
   }
 }
 
-.sx-root button.sx-filter-pill {
+.qx-root button.qx-filter-pill {
   height: 24px;
   min-height: 24px;
   padding: 0 10px;
@@ -177,16 +177,16 @@
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.12s ease;
   &:hover {
     color: var(--text-normal);
-    background: var(--sx-hover);
+    background: var(--qx-hover);
   }
   &.is-active {
-    background: color-mix(in srgb, var(--sx-primary) 13%, transparent);
+    background: color-mix(in srgb, var(--qx-primary) 13%, transparent);
     font-weight: 600;
   }
   &:not(.clickable-icon) {
@@ -194,23 +194,23 @@
     background-color: transparent;
   }
   &.is-active:not(.clickable-icon) {
-    background-color: var(--sx-primary-soft);
-    color: var(--sx-primary);
+    background-color: var(--qx-primary-soft);
+    color: var(--qx-primary);
   }
   &.is-active.is-negated:not(.clickable-icon) {
     // A negative filter (`-#tag`, `-List`)
     background-color: rgba(239, 68, 68, 0.08);
-    color: var(--sx-red);
+    color: var(--qx-red);
   }
-  &.sx-filter-reset:not(.clickable-icon) {
+  &.qx-filter-reset:not(.clickable-icon) {
     background-color: rgba(239, 68, 68, 0.08);
-    color: var(--sx-red);
+    color: var(--qx-red);
   }
 }
 
 // "Remove all filters" at the start of the filter bar: a faint filter icon that turns into a "remove filters"
 // icon on hover, while there is a filter to remove
-.sx-root button.sx-filter-clear-all {
+.qx-root button.qx-filter-clear-all {
   // Both icons share one grid cell and only their visibility changes on hover, so the icon doesn't shift
   display: inline-grid;
   place-items: center;
@@ -231,22 +231,22 @@
     cursor: default;
     opacity: 0.45;
   }
-  .sx-filter-clear-idle,
-  .sx-filter-clear-hover {
+  .qx-filter-clear-idle,
+  .qx-filter-clear-hover {
     grid-area: 1 / 1;
     display: flex;
   }
-  .sx-filter-clear-hover {
+  .qx-filter-clear-hover {
     visibility: hidden;
   }
   &:hover:not(:disabled) {
     opacity: 1;
-    color: var(--sx-red);
-    background: var(--sx-hover);
-    .sx-filter-clear-idle {
+    color: var(--qx-red);
+    background: var(--qx-hover);
+    .qx-filter-clear-idle {
       visibility: hidden;
     }
-    .sx-filter-clear-hover {
+    .qx-filter-clear-hover {
       visibility: visible;
     }
   }
@@ -256,71 +256,71 @@
   }
 }
 
-.sx-root .sx-filter-pill {
+.qx-root .qx-filter-pill {
   font-size: 12px;
   color: #78808f;
 }
 
-.sx-root .sx-filter-pill:hover {
+.qx-root .qx-filter-pill:hover {
   color: #27272a;
 }
 
-.theme-dark .sx-root .sx-filter-pill {
+.theme-dark .qx-root .qx-filter-pill {
   color: #7d8597;
 }
 
-.theme-dark .sx-root .sx-filter-pill:hover {
+.theme-dark .qx-root .qx-filter-pill:hover {
   color: #e2e8f0;
 }
 
-.sx-filter-sep {
+.qx-filter-sep {
   width: 1px;
   height: 14px;
-  background: var(--sx-border);
+  background: var(--qx-border);
   margin: 0 4px;
 }
 
-.sx-root button.sx-filter-tag {
-  color: var(--sx-meta-ink);
+.qx-root button.qx-filter-tag {
+  color: var(--qx-meta-ink);
 }
 
-.sx-body {
+.qx-body {
   flex: 1;
   display: flex;
   min-height: 0;
   position: relative;
   @include phone {
     min-height: 0 !important;
-    // Never scrollable, like `.sx-main`
+    // Never scrollable, like `.qx-main`
     overflow: clip !important;
   }
 }
 
-.sx-chip-q1 {
-  background: color-mix(in srgb, var(--sx-red) 14%, transparent);
-  color: var(--sx-red);
+.qx-chip-q1 {
+  background: color-mix(in srgb, var(--qx-red) 14%, transparent);
+  color: var(--qx-red);
 }
 
-.sx-chip-q2 {
-  background: color-mix(in srgb, var(--sx-orange) 16%, transparent);
+.qx-chip-q2 {
+  background: color-mix(in srgb, var(--qx-orange) 16%, transparent);
   color: #d97706;
 }
 
-.sx-chip-q3 {
+.qx-chip-q3 {
   background: rgba(37, 99, 235, 0.12);
   color: #2563eb;
 }
 
-.sx-chip-tag {
+.qx-chip-tag {
   background: color-mix(in srgb, #6366f1 14%, transparent);
   color: #6366f1;
 }
 
 // Row checkboxes, and the "select all" checkbox in card headers. A row's checkbox takes exactly the place of
-// the completion circle (17px, no margin), so rows don't shift when batch mode is toggled. `.sx-root input`
+// the completion circle (17px, no margin), so rows don't shift when batch mode is toggled. `.qx-root input`
 // outweighs Obsidian's `input[type=checkbox]` rule, which adds a right margin.
-.sx-root input.sx-batch-chk,
-.sx-root input.sx-batch-all {
+.qx-root input.qx-batch-chk,
+.qx-root input.qx-batch-all {
   width: 17px;
   height: 17px;
   min-width: 17px;
@@ -331,38 +331,38 @@
 
 // Obsidian draws checkboxes itself and fills them with `--checkbox-color`, its own accent color by default. The rows'
 // batch checkboxes have a setting for their color (below)
-.sx-root input[type="checkbox"]:not(.sx-batch-chk) {
-  --checkbox-color: var(--sx-primary);
-  --checkbox-color-hover: var(--sx-primary-hover);
+.qx-root input[type="checkbox"]:not(.qx-batch-chk) {
+  --checkbox-color: var(--qx-primary);
+  --checkbox-color-hover: var(--qx-primary-hover);
 }
 
 // A row checkbox is drawn in its task's list color, like the completion circle it replaces (a failed task's in
 // the gray of its circle): its border while unchecked, and, with the "batchCheckboxListColor" setting on for this
-// device (`.sx-list-fill`), its fill and border while checked; otherwise a checked one keeps Obsidian's accent
+// device (`.qx-list-fill`), its fill and border while checked; otherwise a checked one keeps Obsidian's accent
 // color. Obsidian fills a checked box with `--checkbox-color` (`--checkbox-color-hover` while hovered).
-.sx-root input.sx-batch-chk {
-  --sx-chk-ink: var(--sx-c, var(--sx-green));
+.qx-root input.qx-batch-chk {
+  --qx-chk-ink: var(--qx-c, var(--qx-green));
 }
 
-.sx-root .sx-task.is-fail input.sx-batch-chk {
-  --sx-chk-ink: var(--sx-meta-ink);
+.qx-root .qx-task.is-fail input.qx-batch-chk {
+  --qx-chk-ink: var(--qx-meta-ink);
 }
 
-.sx-root input.sx-batch-chk:not(:checked) {
-  border-color: var(--sx-chk-ink);
+.qx-root input.qx-batch-chk:not(:checked) {
+  border-color: var(--qx-chk-ink);
 }
 
-.sx-root input.sx-batch-chk.sx-list-fill {
-  --checkbox-color: var(--sx-chk-ink);
-  --checkbox-color-hover: color-mix(in srgb, var(--sx-chk-ink) 85%, black);
+.qx-root input.qx-batch-chk.qx-list-fill {
+  --checkbox-color: var(--qx-chk-ink);
+  --checkbox-color-hover: color-mix(in srgb, var(--qx-chk-ink) 85%, black);
 }
 
 // Partly selected card. Obsidian draws checkboxes itself (`appearance: none`) and has no style for this state:
 // fill the box like a checked one and draw a dash instead of the check mark
-.sx-root input.sx-batch-all:indeterminate {
+.qx-root input.qx-batch-all:indeterminate {
   position: relative;
-  background-color: var(--checkbox-color, var(--sx-primary));
-  border-color: var(--checkbox-color, var(--sx-primary));
+  background-color: var(--checkbox-color, var(--qx-primary));
+  border-color: var(--checkbox-color, var(--qx-primary));
 
   &::after {
     content: "";
@@ -380,42 +380,42 @@
 }
 
 // An empty matrix quadrant has nothing to select
-.sx-root input.sx-batch-all:disabled {
+.qx-root input.qx-batch-all:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
 // Line the header checkbox up with the row checkboxes below it: the offset is the card body's padding plus the
 // row's own padding (14px), minus the header's padding
-.sx-root .sx-day-card-head > input.sx-batch-all,
-.sx-root .sx-list-sec-head > input.sx-batch-all {
+.qx-root .qx-day-card-head > input.qx-batch-all,
+.qx-root .qx-list-sec-head > input.qx-batch-all {
   margin-left: 11px;
 }
 
-.sx-root .sx-col-head > input.sx-batch-all,
-.sx-root .sx-timeline-allday-head > input.sx-batch-all {
+.qx-root .qx-col-head > input.qx-batch-all,
+.qx-root .qx-timeline-allday-head > input.qx-batch-all {
   margin-left: 9px;
 }
 
-.sx-root .sx-quad-head > input.sx-batch-all {
+.qx-root .qx-quad-head > input.qx-batch-all {
   margin-left: 7px;
 }
 
 // Leave as much room after the header checkbox as a row leaves between its checkbox and the title
-// (`--sx-batch-space`): the headers' own 8px gap plus this margin. The all-day header has no gap and spreads its
+// (`--qx-batch-space`): the headers' own 8px gap plus this margin. The all-day header has no gap and spreads its
 // parts apart, so the label after the checkbox takes the free space instead.
-.sx-root {
-  --sx-batch-space: 11px;
+.qx-root {
+  --qx-batch-space: 11px;
 }
 
-.sx-root input.sx-batch-all {
-  margin-right: calc(var(--sx-batch-space) - 8px);
+.qx-root input.qx-batch-all {
+  margin-right: calc(var(--qx-batch-space) - 8px);
   // The checkbox is taller than the header text: keep the header (and the rows below it) from growing
   margin-block: -4px;
 }
 
-.sx-root .sx-timeline-allday-head > input.sx-batch-all {
-  margin-right: var(--sx-batch-space);
+.qx-root .qx-timeline-allday-head > input.qx-batch-all {
+  margin-right: var(--qx-batch-space);
 
   & + * {
     margin-right: auto;
@@ -423,7 +423,7 @@
 }
 
 @include phone {
-  .sx-root .sx-task-line > input.sx-batch-chk {
+  .qx-root .qx-task-line > input.qx-batch-chk {
     grid-column: 1;
     grid-row: 1;
     width: 20px;
@@ -431,11 +431,11 @@
   }
 
   // Same size and position as the row checkboxes, whose cards and rows have smaller paddings on phones
-  .sx-root {
-    --sx-batch-space: 12px;
+  .qx-root {
+    --qx-batch-space: 12px;
   }
 
-  .sx-root input.sx-batch-all {
+  .qx-root input.qx-batch-all {
     width: 20px;
     height: 20px;
     min-width: 20px;
@@ -443,37 +443,37 @@
     margin-block: -6px;
   }
 
-  .sx-root .sx-day-card-head > input.sx-batch-all,
-  .sx-root .sx-list-sec-head > input.sx-batch-all {
+  .qx-root .qx-day-card-head > input.qx-batch-all,
+  .qx-root .qx-list-sec-head > input.qx-batch-all {
     margin-left: 8px;
   }
 
-  .sx-root .sx-col-head > input.sx-batch-all,
-  .sx-root .sx-timeline-allday-head > input.sx-batch-all,
-  .sx-root .sx-quad-head > input.sx-batch-all {
+  .qx-root .qx-col-head > input.qx-batch-all,
+  .qx-root .qx-timeline-allday-head > input.qx-batch-all,
+  .qx-root .qx-quad-head > input.qx-batch-all {
     margin-left: 6px;
   }
 }
 
-.sx-batchbar {
+.qx-batchbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 9px 20px;
-  background: var(--sx-card);
-  border-top: 1px solid var(--sx-primary);
+  background: var(--qx-card);
+  border-top: 1px solid var(--qx-primary);
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
   flex-wrap: wrap;
 }
 
-.sx-batch-count {
+.qx-batch-count {
   font-size: 13px;
   font-weight: 600;
-  color: var(--sx-primary);
+  color: var(--qx-primary);
 }
 
-.sx-batch-acts {
+.qx-batch-acts {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -487,11 +487,11 @@
   }
 }
 
-.sx-root button.sx-filter-reset {
-  color: var(--sx-red);
+.qx-root button.qx-filter-reset {
+  color: var(--qx-red);
 }
 
-.sx-root button.sx-header-add:not(.clickable-icon) {
+.qx-root button.qx-header-add:not(.clickable-icon) {
   // "+" at the right of headers and "+" in card titles: minimal, restrained raised buttons
   width: 28px;
   height: 28px;
@@ -523,25 +523,25 @@
   }
 }
 
-.sx-root button.sx-header-add svg {
+.qx-root button.qx-header-add svg {
   width: 15px;
   height: 15px;
 }
 
 @include phone-header {
-  button.sx-header-add:not(.clickable-icon) {
+  button.qx-header-add:not(.clickable-icon) {
     width: 32px !important;
     height: 32px !important;
   }
 }
 
-.sx-mobile-menu-btn,
-.sx-mobile-search-btn {
+.qx-mobile-menu-btn,
+.qx-mobile-search-btn {
   display: none !important;
 }
 
 @include rail-drawer-header {
-  button.sx-mobile-menu-btn:not(.clickable-icon) {
+  button.qx-mobile-menu-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -562,7 +562,7 @@
 }
 
 @include phone-header {
-  button.sx-mobile-search-btn:not(.clickable-icon) {
+  button.qx-mobile-search-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -575,11 +575,11 @@
     color: #4b5563 !important;
     box-shadow: none !important;
   }
-  button.sx-mobile-search-btn.is-on {
+  button.qx-mobile-search-btn.is-on {
     background-color: rgba(0, 113, 227, 0.12) !important;
     color: #0071e3 !important;
   }
-  button.sx-mobile-search-btn {
+  button.qx-mobile-search-btn {
     .theme-dark & {
       background-color: rgba(255, 255, 255, 0.08) !important;
       color: #cbd5e1 !important;
@@ -587,13 +587,13 @@
   }
 }
 
-.sx-mobile-back-btn,
-.sx-mobile-more-btn {
+.qx-mobile-back-btn,
+.qx-mobile-more-btn {
   display: none !important;
 }
 
 @include header-more {
-  button.sx-mobile-more-btn:not(.clickable-icon) {
+  button.qx-mobile-more-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
@@ -606,7 +606,7 @@
     color: #4b5563 !important;
     box-shadow: none !important;
   }
-  button.sx-mobile-more-btn {
+  button.qx-mobile-more-btn {
     .theme-dark & {
       background-color: rgba(255, 255, 255, 0.08) !important;
       color: #cbd5e1 !important;
@@ -615,19 +615,19 @@
 }
 
 // Collapse steps that keep the header on one line, set by fitLayout() (src/view/header/fit.ts)
-.sx-root .sx-header {
+.qx-root .qx-header {
   // measureHeader(): the header on one line at its natural width, whatever room it has
-  &.sx-header-measure {
+  &.qx-header-measure {
     flex-wrap: nowrap !important;
     width: max-content !important;
     max-width: none !important;
   }
   // "Hide completed", tags and lists: icon buttons next to the search box
-  .sx-view-toggles {
+  .qx-view-toggles {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    button.sx-btn {
+    button.qx-btn {
       display: inline-flex;
       padding: 0 7px;
       svg {
@@ -645,50 +645,50 @@
       // While what the button controls is shown, only the icon is blue (no border or background)
       &.is-on,
       &.is-on:hover {
-        color: var(--sx-primary);
+        color: var(--qx-primary);
         .theme-dark & {
-          color: var(--sx-primary);
+          color: var(--qx-primary);
         }
       }
     }
   }
-  &.sx-cmp-btns .sx-collapsible {
+  &.qx-cmp-btns .qx-collapsible {
     padding: 0 8px;
-    .sx-btn-label {
+    .qx-btn-label {
       display: none;
     }
   }
   // The `⋯` button takes over the rest; the search box, date navigation, day spans and layout switch stay
-  &.sx-cmp-more {
-    .sx-collapsible,
-    .sx-view-toggles,
-    .sx-month-done-toggle {
+  &.qx-cmp-more {
+    .qx-collapsible,
+    .qx-view-toggles,
+    .qx-month-done-toggle {
       display: none !important;
     }
   }
   // Outside the phone header `⋯` has the size of the other header buttons, so the header keeps its height
-  &.sx-cmp-more:not(.sx-cmp-phone) button.sx-mobile-more-btn:not(.clickable-icon) {
+  &.qx-cmp-more:not(.qx-cmp-phone) button.qx-mobile-more-btn:not(.clickable-icon) {
     width: 28px;
     height: 28px;
   }
-  &.sx-cmp-span {
-    .sx-seg-long {
+  &.qx-cmp-span {
+    .qx-seg-long {
       display: none;
     }
     // The short label ("1", "3", "7") is drawn from data-short, so it stays out of the button's text
-    .sx-seg-btn::after {
+    .qx-seg-btn::after {
       content: attr(data-short);
     }
   }
   @include phone-header-self {
-    .sx-view-toggles {
+    .qx-view-toggles {
       display: none !important;
     }
   }
 }
 
 // Batch mode: "N tasks selected" chip in a card header or a task row with selected subtasks
-.sx-root .sx-batch-chip {
+.qx-root .qx-batch-chip {
   flex-shrink: 0;
   margin-left: 6px;
   padding: 0 6px;
@@ -697,17 +697,17 @@
   font-weight: 600;
   line-height: 16px;
   white-space: nowrap;
-  color: var(--sx-primary);
-  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
+  color: var(--qx-primary);
+  background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
 }
 
 // In a narrow card header the chip gives way before the card's name, and both before the buttons
-.sx-root :is(.sx-list-sec-head, .sx-col-head):has(> .sx-batch-chip) > .sx-col-name {
+.qx-root :is(.qx-list-sec-head, .qx-col-head):has(> .qx-batch-chip) > .qx-col-name {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-.sx-root :is(.sx-list-sec-head, .sx-col-head, .sx-day-card-head) > .sx-batch-chip {
+.qx-root :is(.qx-list-sec-head, .qx-col-head, .qx-day-card-head) > .qx-batch-chip {
   flex: 0 99999 auto;
   min-width: 24px;
   margin-left: 0;

@@ -3,14 +3,14 @@ import { normalizePath, Notice, TFile, TFolder } from "obsidian";
 import { tr } from "../../i18n";
 import { TextPromptModal } from "../modals/prompt";
 import { getFolder, isRootFolder } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
 export const UNCATEGORIZED = "未分类";
 
 /** Memo categories: memos in the root folder go under the internal key UNCATEGORIZED (see categoryLabel for the display name) */
 // @tg: implements:: [[openspec:memos#Memo files and categories]]
-export function memoCategory(ctx: ShixuViewContext, f: TFile): string {
+export function memoCategory(ctx: QxViewContext, f: TFile): string {
   return f.parent?.path === ctx.store.memoFolder ? UNCATEGORIZED : f.parent?.name || UNCATEGORIZED;
 }
 
@@ -20,7 +20,7 @@ export function categoryLabel(c: string): string {
 
 /** All categories: those of the memos and the (possibly empty) subfolders, "Uncategorized" last */
 // @tg: implements:: [[openspec:memos#Memo categories]]
-export function memoCategories(ctx: ShixuViewContext, files: TFile[]): string[] {
+export function memoCategories(ctx: QxViewContext, files: TFile[]): string[] {
   const names = new Set<string>(files.map((f) => memoCategory(ctx, f)));
   const rootFolder = getFolder(ctx.app.vault, ctx.store.memoFolder);
   if (rootFolder) {
@@ -32,7 +32,7 @@ export function memoCategories(ctx: ShixuViewContext, files: TFile[]): string[] 
 }
 
 /** Save pending edits of the open memo */
-export async function flushMemo(ctx: ShixuViewContext) {
+export async function flushMemo(ctx: QxViewContext) {
   if (ctx.pendingMemoFlush) {
     const fn = ctx.pendingMemoFlush;
     ctx.pendingMemoFlush = null;
@@ -41,7 +41,7 @@ export async function flushMemo(ctx: ShixuViewContext) {
 }
 
 /** Move a memo to a category folder (created if needed); returns the new path */
-export async function moveMemo(ctx: ShixuViewContext, f: TFile, category: string): Promise<string> {
+export async function moveMemo(ctx: QxViewContext, f: TFile, category: string): Promise<string> {
   const folder = ctx.store.memoFolder;
   const dir = category === UNCATEGORIZED ? folder : `${folder}/${category}`;
   const target = normalizePath(`${dir}/${f.name}`);
@@ -53,7 +53,7 @@ export async function moveMemo(ctx: ShixuViewContext, f: TFile, category: string
 }
 
 // @tg: implements:: [[openspec:memos#Creating memos and categories]]
-export function promptNewCategory(ctx: ShixuViewContext) {
+export function promptNewCategory(ctx: QxViewContext) {
   new TextPromptModal(ctx.app, {
     title: tr("view.newMemoCategory"),
     onSubmit: async (name) => {
@@ -67,7 +67,7 @@ export function promptNewCategory(ctx: ShixuViewContext) {
 }
 
 // @tg: implements:: [[openspec:memos#Creating memos and categories]] {reviewed: "fp:bf58f78d353f"}
-export function promptNewMemo(ctx: ShixuViewContext) {
+export function promptNewMemo(ctx: QxViewContext) {
   const folder = ctx.store.memoFolder;
   const dir = ctx.memoFolder === null || ctx.memoFolder === UNCATEGORIZED ? folder : `${folder}/${ctx.memoFolder}`;
   new TextPromptModal(ctx.app, {

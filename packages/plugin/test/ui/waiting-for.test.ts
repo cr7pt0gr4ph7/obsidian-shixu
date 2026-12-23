@@ -18,11 +18,11 @@ function boot(files: Record<string, string>, opts: SetupOptions = {}) {
 /** Read `content` in the list Home, save Home through the view, and return its task lines */
 async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
   const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  await h.click(h.$(".qx-circle", h.row(FILLER))!);
   return h.lines("Home").filter((l) => !l.includes(FILLER));
 }
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 function task(h: Harness, title: string): TaskNode {
   let hit: TaskNode | null = null;
@@ -33,10 +33,10 @@ function task(h: Harness, title: string): TaskNode {
 }
 
 const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
-const suggestionNames = () => suggestions().map((e) => text(e.querySelector(".sx-person-suggestion-name")));
+const suggestionNames = () => suggestions().map((e) => text(e.querySelector(".qx-person-suggestion-name")));
 
 async function pick(h: Harness, name: string) {
-  const item = suggestions().find((e) => text(e.querySelector(".sx-person-suggestion-name")) === name);
+  const item = suggestions().find((e) => text(e.querySelector(".qx-person-suggestion-name")) === name);
   if (!item) throw new Error(`No suggestion "${name}" (have: ${suggestionNames().join(", ")})`);
   item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
   await h.advance(0);
@@ -46,7 +46,7 @@ async function pick(h: Harness, name: string) {
 async function openWaitingFor(h: Harness, title: string, typed = ""): Promise<HTMLInputElement> {
   await h.contextmenu(line(h.row(title)));
   await h.chooseMenu("Waiting for…");
-  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".sx-person-input")!;
+  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".qx-person-input")!;
   await h.type(input, typed);
   return input;
 }
@@ -56,11 +56,11 @@ async function openDrawer(h: Harness, title: string) {
   return h.detail!;
 }
 
-const mark = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".sx-meta-waiting");
+const mark = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".qx-meta-waiting");
 const WAITING = { defaultSection: "waiting" as const };
-const cards = (h: Harness) => h.$$(".sx-waiting-card");
-const heading = (card: HTMLElement) => text(card.querySelector(".sx-waiting-card-head"));
-const people = (d: HTMLElement) => [...d.querySelectorAll<HTMLElement>(".sx-deps-people .sx-dep-chip-label")].map((e) => text(e));
+const cards = (h: Harness) => h.$$(".qx-waiting-card");
+const heading = (card: HTMLElement) => text(card.querySelector(".qx-waiting-card-head"));
+const people = (d: HTMLElement) => [...d.querySelectorAll<HTMLElement>(".qx-deps-people .qx-dep-chip-label")].map((e) => text(e));
 
 describe("waiting for", () => {
   describe("waiting fields in a task line", () => {
@@ -95,8 +95,8 @@ describe("waiting for", () => {
       const lines = ["- [ ] Job [since::2020-01-01]", "- [ ] a [waiting::] [since::2026-12-10]"];
       const h = await boot({ Home: `${lines.join("\n")}\n- [ ] ${FILLER}` });
       expect(h.titles().slice(0, 2)).toEqual(["Job [since::2020-01-01]", "a [waiting::] [since::2026-12-10]"]);
-      expect(h.$$(".sx-meta-waiting")).toEqual([]);
-      await h.click(h.$(".sx-circle", h.row(FILLER))!);
+      expect(h.$$(".qx-meta-waiting")).toEqual([]);
+      await h.click(h.$(".qx-circle", h.row(FILLER))!);
       expect(h.lines("Home").slice(0, 2)).toEqual(lines);
     });
 
@@ -105,9 +105,9 @@ describe("waiting for", () => {
       const l = "- [x] a [waiting::[[Alice]]] ✅ 2026-12-12";
       const h = await boot({ Home: `${l}\n- [ ] ${FILLER}` });
       expect(h.store.deps.isActionable(task(h, "a"))).toBe(false);
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       expect(mark(h, "a")).toBeNull();
-      await h.click(h.$(".sx-circle", h.row(FILLER))!);
+      await h.click(h.$(".qx-circle", h.row(FILLER))!);
       expect(h.lines("Home")[0]).toBe(l);
     });
   });
@@ -212,7 +212,7 @@ describe("waiting for", () => {
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Follow up", "Next week");
       expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-26 [waiting::Bob] [since::2026-12-10]"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
     });
 
@@ -222,7 +222,7 @@ describe("waiting for", () => {
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Answer received");
       expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-20"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-20 [waiting::[[Alice]], Bob] [since::2026-12-10]"]);
     });
   });
@@ -235,9 +235,9 @@ describe("waiting for", () => {
       const h = await boot(FILES);
       const d = await openDrawer(h, "a");
       expect(people(d)).toEqual(["Alice", "Bob"]);
-      expect(d.querySelector<HTMLInputElement>(".sx-since-input")!.value).toBe("2026-12-10");
-      expect(d.querySelector(".sx-answer-btn")).not.toBeNull();
-      await h.click(d.querySelector(".sx-deps-people .sx-dep-chip-label")!);
+      expect(d.querySelector<HTMLInputElement>(".qx-since-input")!.value).toBe("2026-12-10");
+      expect(d.querySelector(".qx-answer-btn")).not.toBeNull();
+      await h.click(d.querySelector(".qx-deps-people .qx-dep-chip-label")!);
       expect(h.app.workspace.leaves.flatMap((l) => l.opened.map((o) => o.path))).toContain("Alice.md");
     });
 
@@ -245,7 +245,7 @@ describe("waiting for", () => {
     it("saves a changed since date", async () => {
       const h = await boot(FILES);
       const d = await openDrawer(h, "a");
-      await h.change(d.querySelector<HTMLInputElement>(".sx-since-input")!, "2026-12-08");
+      await h.change(d.querySelector<HTMLInputElement>(".qx-since-input")!, "2026-12-08");
       expect(h.lines("Work")[0]).toContain("[since::2026-12-08]");
     });
 
@@ -253,7 +253,7 @@ describe("waiting for", () => {
     it("removes one person with the chip's × button", async () => {
       const h = await boot(FILES);
       const d = await openDrawer(h, "a");
-      await h.click(d.querySelectorAll(".sx-deps-people .sx-dep-rm")[1]);
+      await h.click(d.querySelectorAll(".qx-deps-people .qx-dep-rm")[1]);
       expect(h.lines("Work")).toEqual(["- [ ] a [waiting::[[Alice]]] [since::2026-12-10]"]);
     });
 
@@ -261,10 +261,10 @@ describe("waiting for", () => {
     it("removes the since date with the last person", async () => {
       const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]" });
       const d = await openDrawer(h, "a");
-      await h.click(d.querySelector(".sx-deps-people .sx-dep-rm")!);
+      await h.click(d.querySelector(".qx-deps-people .qx-dep-rm")!);
       expect(h.lines("Work")).toEqual(["- [ ] a"]);
-      expect(h.detail!.querySelector(".sx-since-input")).toBeNull();
-      expect(h.detail!.querySelector(".sx-answer-btn")).toBeNull();
+      expect(h.detail!.querySelector(".qx-since-input")).toBeNull();
+      expect(h.detail!.querySelector(".qx-answer-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Task that does not wait]]
@@ -272,10 +272,10 @@ describe("waiting for", () => {
       const h = await boot({ Work: "- [ ] a" }, { now: "2026-12-10T10:00" });
       const d = await openDrawer(h, "a");
       expect(people(d)).toEqual([]);
-      expect(d.querySelector(".sx-deps-people .sx-person-input")).not.toBeNull();
-      expect(d.querySelector(".sx-since-input")).toBeNull();
-      await h.type(d.querySelector<HTMLInputElement>(".sx-person-input")!, "Bob");
-      await h.press("Enter", {}, d.querySelector<HTMLInputElement>(".sx-person-input")!);
+      expect(d.querySelector(".qx-deps-people .qx-person-input")).not.toBeNull();
+      expect(d.querySelector(".qx-since-input")).toBeNull();
+      await h.type(d.querySelector<HTMLInputElement>(".qx-person-input")!, "Bob");
+      await h.press("Enter", {}, d.querySelector<HTMLInputElement>(".qx-person-input")!);
       expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
       expect(h.detail).not.toBeNull();
     });
@@ -285,7 +285,7 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting mark on rows#Mark with age]]
     it("shows an hourglass with the person and the days waited", async () => {
       const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]\n- [ ] b [waiting::Bob] [since::2026-12-19]" }, { now: "2026-12-19T10:00" });
-      expect(mark(h, "a")!.querySelector(".sx-meta-waiting-ic")!.getAttribute("data-icon")).toBe("hourglass");
+      expect(mark(h, "a")!.querySelector(".qx-meta-waiting-ic")!.getAttribute("data-icon")).toBe("hourglass");
       expect(text(mark(h, "a"))).toBe("Alice · 9 d");
       expect(text(mark(h, "b"))).toBe("Bob · today");
     });
@@ -299,7 +299,7 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting mark on rows#Completed task]]
     it("shows no mark on a completed task", async () => {
       const h = await boot({ Work: "- [x] a [waiting::[[Alice]]] ✅ 2026-12-12" });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       expect(mark(h, "a")).toBeNull();
     });
   });
@@ -322,7 +322,7 @@ describe("waiting for", () => {
       const h = await boot({ Work: "- [ ] Trip\n  - [ ] Ask for leave [waiting::Bob] [since::2026-12-18]" }, { now: "2026-12-19T10:00", settings: WAITING });
       expect(cards(h).map(heading)).toEqual(["Bob · 1 task · oldest 1 day"]);
       expect(h.titles(cards(h)[0])).toEqual(["Ask for leave"]);
-      expect(text(line(h.row("Ask for leave")).querySelector(".sx-meta-parent"))).toBe("Trip");
+      expect(text(line(h.row("Ask for leave")).querySelector(".qx-meta-parent"))).toBe("Trip");
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Completed tasks are left out]]
@@ -334,7 +334,7 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Open the person's note]]
     it("opens the person's note from the card's heading", async () => {
       const h = await boot({ "People/Alice.md": "", Work: "- [ ] a [waiting::[[Alice]]]" }, { settings: WAITING });
-      await h.click(cards(h)[0].querySelector("a.sx-waiting-person")!);
+      await h.click(cards(h)[0].querySelector("a.qx-waiting-person")!);
       expect(h.app.workspace.leaves.flatMap((l) => l.opened.map((o) => o.path))).toContain("People/Alice.md");
     });
 
@@ -347,7 +347,7 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Nobody to wait for]]
     it("explains how to mark a task as waiting when nobody is waited for", async () => {
       const h = await boot({ Work: "- [ ] a" }, { settings: WAITING });
-      expect(text(h.$(".sx-empty"))).toContain('"Waiting for…" in a task\'s menu');
+      expect(text(h.$(".qx-empty"))).toContain('"Waiting for…" in a task\'s menu');
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Answer received on the board]]
@@ -361,7 +361,7 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board]]
     it("applies the search and the list filter", async () => {
       const h = await boot({ Work: "- [ ] report [waiting::Bob]", Home: "- [ ] keys [waiting::Carol]" }, { settings: WAITING });
-      await h.type(h.$(".sx-search") as HTMLInputElement, "keys");
+      await h.type(h.$(".qx-search") as HTMLInputElement, "keys");
       expect(cards(h).map(heading)).toEqual(["Carol · 1 task"]);
     });
   });
@@ -370,13 +370,13 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board on phones#One column]]
     it("stacks the cards in one column, opened from the sidebar drawer", async () => {
       const h = await setup({ files: { Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-01]\n- [ ] b [waiting::Bob]" }, coarse: true, width: 400 });
-      await h.click(h.$(".sx-mobile-menu-btn")!);
+      await h.click(h.$(".qx-mobile-menu-btn")!);
       await h.click(h.railItem("Waiting for"));
-      expect(text(h.$(".sx-header .sx-title"))).toBe("Waiting for");
-      const wrap = h.$(".sx-waiting-board")!;
+      expect(text(h.$(".qx-header .qx-title"))).toBe("Waiting for");
+      const wrap = h.$(".qx-waiting-board")!;
       expect(css(wrap).flexDirection).toBe("column");
       expect(css(wrap).width).toBe("100%");
-      expect(cards(h).map((c) => text(c.querySelector(".sx-waiting-person")))).toEqual(["Alice", "Bob"]);
+      expect(cards(h).map((c) => text(c.querySelector(".qx-waiting-person")))).toEqual(["Alice", "Bob"]);
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board on phones#Follow up by long-press]]
@@ -404,7 +404,7 @@ describe("waiting tasks elsewhere", () => {
   // @tg: verifies:: [[openspec:sidebar#Section counts#Count of Waiting for]]
   it("counts open waiting tasks and subtasks in the badge of Waiting for", async () => {
     const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]]\n- [ ] p\n  - [ ] s [waiting::Bob]\n- [x] d [waiting::[[Alice]]] ✅ 2026-12-05" });
-    expect(text(h.railItem("Waiting for").querySelector(".sx-rail-badge"))).toBe("2");
+    expect(text(h.railItem("Waiting for").querySelector(".qx-rail-badge"))).toBe("2");
   });
 
   // @tg: verifies:: [[openspec:sidebar#Section entries and counts#Group headings]]
@@ -437,7 +437,7 @@ describe("dragging in waiting for", () => {
     const h = await boot({ Work: "- [ ] a [waiting::Alice]\n- [ ] b [waiting::Bob]" }, { settings: WAITING });
     const before = h.file("Work");
     const bob = cards(h).find((c) => c.dataset.person !== cards(h)[0].dataset.person)!;
-    const drag = await h.dragAcross(h.row("a"), bob.querySelector(".sx-list-sec-head")!);
+    const drag = await h.dragAcross(h.row("a"), bob.querySelector(".qx-list-sec-head")!);
     expect(marked(h)).toEqual([]);
     await drag.drop();
     expect(h.file("Work")).toBe(before);
@@ -449,9 +449,9 @@ describe("batch mode in Waiting for", () => {
   it("selects every task of a person with the checkbox in the heading", async () => {
     const h = await boot({ Home: "- [ ] a [waiting::Alice]\n- [ ] t\n  - [ ] b [waiting::Alice]\n- [ ] c [waiting::Bob]" }, { settings: { defaultSection: "waiting" } });
     await h.click(h.button("Batch", h.header));
-    const card = h.$$(".sx-waiting-card").find((c) => text(c).includes("Alice"))!;
-    await h.click(card.querySelector<HTMLElement>(".sx-waiting-card-head input[type=checkbox]")!);
-    expect(text(h.$(".sx-batch-count"))).toBe("2 selected");
-    expect(text(card.querySelector(".sx-waiting-card-head .sx-batch-chip"))).toBe("2 tasks selected");
+    const card = h.$$(".qx-waiting-card").find((c) => text(c).includes("Alice"))!;
+    await h.click(card.querySelector<HTMLElement>(".qx-waiting-card-head input[type=checkbox]")!);
+    expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+    expect(text(card.querySelector(".qx-waiting-card-head .qx-batch-chip"))).toBe("2 tasks selected");
   });
 });

@@ -12,7 +12,7 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["open-schedule", "Open schedule timeline"],
   ["open-stats", "Open statistics & review"],
   ["quick-add", "Quick add task"],
-  ["capture-selection", "Add to Shixu"],
+  ["capture-selection", "Add to Quiet Tasks"],
   ["capture-note", "Add task about this note"],
   ["update-list-figures", "Update list figures"],
   ["create-list-dashboard", "Create list dashboard"],

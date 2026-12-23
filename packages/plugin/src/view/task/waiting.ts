@@ -3,7 +3,7 @@ import { tr } from "../../i18n";
 import { today } from "../../parser/dates";
 import { isWaiting, personOf, waitingDays, type Person } from "../../dependencies";
 import { walkTasks, type ListInfo, type TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 
 /** The people a task waits for, each once */
@@ -49,7 +49,7 @@ export interface WaitingCard {
  */
 // @tg: implements:: [[openspec:waiting-for#Waiting for board]]
 export function waitingCards(
-  ctx: ShixuViewContext,
+  ctx: QxViewContext,
   accept: (task: TaskNode, list: ListInfo, top: TaskNode) => boolean = () => true
 ): WaitingCard[] {
   const now = today();
@@ -77,7 +77,7 @@ export function waitingCards(
 /** Open waiting tasks and subtasks in every list (within the chosen context) */
 // @tg: implements:: [[openspec:sidebar#Section counts]]
 // @tg: implements:: [[decisions#Waiting for counts subtasks]]
-export function waitingCount(ctx: ShixuViewContext): number {
+export function waitingCount(ctx: QxViewContext): number {
   let n = 0;
   for (const l of ctx.store.lists) {
     for (const top of l.tasks) {

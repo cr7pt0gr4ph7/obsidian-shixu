@@ -98,18 +98,18 @@ export class ListSuggest extends StableInputSuggest<ListChoice> {
   }
 
   renderSuggestion(choice: ListChoice, el: HTMLElement) {
-    el.addClass("sx-list-suggestion");
+    el.addClass("qx-list-suggestion");
     if (choice.isNew) {
-      el.addClass("sx-list-suggestion-new");
-      setIcon(el.createSpan({ cls: "sx-list-suggestion-ic" }), "plus");
+      el.addClass("qx-list-suggestion-new");
+      setIcon(el.createSpan({ cls: "qx-list-suggestion-ic" }), "plus");
       el.createSpan({ text: tr("common.newList") });
-      if (choice.name) el.createSpan({ cls: "sx-list-suggestion-name", text: choice.name });
+      if (choice.name) el.createSpan({ cls: "qx-list-suggestion-name", text: choice.name });
       return;
     }
     const color = this.store.colorOf(choice.name);
-    const ic = el.createSpan({ cls: `sx-list-ic sx-list-ic-sm ${listColorClass(color)}` });
+    const ic = el.createSpan({ cls: `qx-list-ic qx-list-ic-sm ${listColorClass(color)}` });
     const cssColor = listColorVar(color);
-    if (cssColor) ic.style.setProperty("--sx-c", cssColor);
+    if (cssColor) ic.style.setProperty("--qx-c", cssColor);
     setIcon(ic, this.store.iconOf(choice.name));
     el.createSpan({ text: choice.name });
   }

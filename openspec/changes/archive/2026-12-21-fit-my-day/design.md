@@ -61,7 +61,7 @@ focus timer) and calendar events from feeds. This change must work without them.
    is needed to say what comes first.
    - Rejected: a saved pin per task (`[part::morning]`). It needs a field, a drawer control and
      quick-add words for a wish that the preview's "Morning" / "Afternoon" already serves per day.
-   - motivated_by: [[view#The Shixu view#Sort mode]], [[data-model#Data model#Manual order]].
+   - motivated_by: [[view#The Quiet Tasks view#Sort mode]], [[data-model#Data model#Manual order]].
 
 4. **First fit, whole tasks, one break rule.** In order, each task takes the earliest start, on a
    5-minute step, at which its whole length lies inside one working period and free time. After

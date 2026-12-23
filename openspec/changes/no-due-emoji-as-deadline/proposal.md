@@ -23,7 +23,7 @@ nothing in it is decided.
 
 - A deadline edited in the Tasks plugin then becomes title text (`Report 📅 2026-12-11`) until fixed by
   hand. Is that acceptable, or does it need a hint in the row or a one-click fix?
-- Lines already converted the other way need nothing: Shixu writes `🗓️`.
+- Lines already converted the other way need nothing: Quiet Tasks writes `🗓️`.
 - Should the description of "Date emoji" then warn that editing tasks with a deadline in the Tasks
   plugin loses the deadline for both emoji choices?
 

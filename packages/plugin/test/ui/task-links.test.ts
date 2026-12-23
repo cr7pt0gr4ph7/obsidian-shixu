@@ -16,11 +16,11 @@ const boot = (files: Record<string, string>, opts: SetupOptions = {}) => setup({
 /** Read `content` in the list Home, save Home through the view, and return its task lines */
 async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
   const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  await h.click(h.$(".qx-circle", h.row(FILLER))!);
   return h.lines("Home").filter((l) => !l.includes(FILLER));
 }
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const first = (h: Harness): TaskNode => h.store.list("Home")!.tasks[0];
 const targets = (t: TaskNode) => t.links.map((l) => l.target);
 const d = (h: Harness) => h.detail!;
@@ -29,13 +29,13 @@ async function open(h: Harness, title = "a") {
   await h.click(line(h.row(title)));
 }
 /** The rows of the open subtasks and links: titles of subtasks, labels of links */
-const rows = (h: Harness) => h.$$(".sx-subtask", h.$(".sx-sub-list", d(h))!);
-const names = (h: Harness) => rows(h).map((r) => r.querySelector<HTMLInputElement>("input[type=text]")?.value ?? text(r.querySelector(".sx-link-label")));
+const rows = (h: Harness) => h.$$(".qx-subtask", h.$(".qx-sub-list", d(h))!);
+const names = (h: Harness) => rows(h).map((r) => r.querySelector<HTMLInputElement>("input[type=text]")?.value ?? text(r.querySelector(".qx-link-label")));
 const rowOf = (h: Harness, name: string) => rows(h)[names(h).indexOf(name)];
-const mode = (h: Harness) => h.$(".sx-add-mode", d(h))!;
-const input = (h: Harness) => h.$(".sx-sub-add", d(h)) as HTMLInputElement;
+const mode = (h: Harness) => h.$(".qx-add-mode", d(h))!;
+const input = (h: Harness) => h.$(".qx-sub-add", d(h)) as HTMLInputElement;
 async function expand(h: Harness) {
-  const toggle = h.$(".sx-collapse-toggle", d(h))!;
+  const toggle = h.$(".qx-collapse-toggle", d(h))!;
   if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
 }
 async function linkMode(h: Harness) {
@@ -43,7 +43,7 @@ async function linkMode(h: Harness) {
   await h.click(mode(h));
 }
 const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
-const suggested = () => suggestions().map((e) => text(e.querySelector(".sx-link-suggestion-name")));
+const suggested = () => suggestions().map((e) => text(e.querySelector(".qx-link-suggestion-name")));
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -52,7 +52,7 @@ describe("task links", () => {
   it("shows the icon and tooltip of the link's type", async () => {
     const h = await boot({ Home: "- [ ] a [link::[[Plan]]]" });
     await open(h);
-    const ic = h.$(".sx-link-ic", rowOf(h, "Plan"))!;
+    const ic = h.$(".qx-link-ic", rowOf(h, "Plan"))!;
     expect(ic.getAttribute("aria-label")).toBe("Link");
     expect(ic.dataset.icon).toBe("link");
   });
@@ -137,7 +137,7 @@ describe("task links", () => {
     // @tg: verifies:: [[openspec:task-links#Links among subtasks#Next occurrence]]
     it("copies links to the next occurrence and to the clipboard at the same places", async () => {
       const h = await boot({ Home: "- [ ] a 📅 2026-12-05 🔁 every day\n  - [ ] s1\n  - [link::[[Plan]]]\n  - [ ] s2" });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home").slice(4)).toEqual(["- [ ] a 📅 2026-12-06 🔁 every day", "  - [ ] s1", "  - [link::[[Plan]]]", "  - [ ] s2"]);
     });
   });
@@ -157,7 +157,7 @@ describe("task links", () => {
     it("shows the number of links before the subtask count", async () => {
       const h = await boot({ Home: "- [ ] a [link::[[L1]], [[L2]]]\n  - [ ] s\n- [ ] b [link::[[L1]]]\n- [ ] c" });
       await open(h);
-      const badges = () => h.$$(".sx-detail-counts .sx-col-count", d(h));
+      const badges = () => h.$$(".qx-detail-counts .qx-col-count", d(h));
       expect(badges().map((b) => [text(b), b.getAttribute("aria-label")])).toEqual([["2", "2 links"], ["0/1", "1 task"]]);
       await open(h, "b");
       expect(badges().map((b) => b.getAttribute("aria-label"))).toEqual(["1 link"]);
@@ -170,9 +170,9 @@ describe("task links", () => {
       const h = await boot({ Home: "- [ ] a [link::[[Plan#Budget]], [Site](https://example.com)]" });
       const win = vi.spyOn(window, "open").mockReturnValue(null);
       await open(h);
-      await h.click(h.$(".sx-link-label", rowOf(h, "Plan#Budget"))!);
-      expect(h.app.workspace.openedLinks).toEqual([{ link: "Plan#Budget", source: "Shixu/Tasks/Home.md" }]);
-      await h.click(h.$(".sx-link-label", rowOf(h, "Site"))!);
+      await h.click(h.$(".qx-link-label", rowOf(h, "Plan#Budget"))!);
+      expect(h.app.workspace.openedLinks).toEqual([{ link: "Plan#Budget", source: "Projects/Tasks/Home.md" }]);
+      await h.click(h.$(".qx-link-label", rowOf(h, "Site"))!);
       expect(win).toHaveBeenCalledWith("https://example.com", "_blank");
     });
 
@@ -180,7 +180,7 @@ describe("task links", () => {
     it("removes a link with its x icon, as one undo step", async () => {
       const h = await boot({ Home: "- [ ] a [link::[[L1]], [[L2]]]" });
       await open(h);
-      await h.click(h.$(".sx-link-rm", rowOf(h, "L1"))!);
+      await h.click(h.$(".qx-link-rm", rowOf(h, "L1"))!);
       expect(h.lines("Home")).toEqual(["- [ ] a [link::[[L2]]]"]);
       await h.store.undo();
       expect(h.lines("Home")).toEqual(["- [ ] a [link::[[L1]], [[L2]]]"]);
@@ -193,7 +193,7 @@ describe("task links", () => {
       dragRow(rowOf(h, "Plan"), rowOf(h, "s"), { after: true });
       await h.advance(50);
       expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] s", "  - [link::[[Plan]]]"]);
-      h.$(".sx-link-label", rowOf(h, "Plan"))!.focus();
+      h.$(".qx-link-label", rowOf(h, "Plan"))!.focus();
       await h.press("ArrowUp", { alt: true });
       expect(h.lines("Home")).toEqual(["- [ ] a [link::[[Plan]]]", "  - [ ] s"]);
     });
@@ -300,26 +300,26 @@ describe("task links", () => {
     // @tg: verifies:: [[openspec:task-detail#Menu of a subtask row#Menu button of a subtask or link]]
     it("opens the menus of a subtask and a link from their ⋯ buttons", async () => {
       const h = await setup({ files: { Home: "- [ ] t [link::[[Plan]]]\n  - [ ] A" }, settings: { defaultSection: "all" } });
-      await h.click(h.row("t").querySelector<HTMLElement>(":scope > .sx-task-line")!);
-      const more = (sel: string) => h.$(`${sel} .sx-sub-more`, h.detail!)!;
-      expect(more(".sx-subtask").getAttribute("aria-label")).toBe("More options");
-      await h.click(more(".sx-subtask:not(.sx-link-row)"));
+      await h.click(h.row("t").querySelector<HTMLElement>(":scope > .qx-task-line")!);
+      const more = (sel: string) => h.$(`${sel} .qx-sub-more`, h.detail!)!;
+      expect(more(".qx-subtask").getAttribute("aria-label")).toBe("More options");
+      await h.click(more(".qx-subtask:not(.qx-link-row)"));
       expect(h.menu.titles()).toContain("Convert to link");
       h.menu.hide();
-      await h.click(more(".sx-link-row"));
+      await h.click(more(".qx-link-row"));
       expect(h.menu.titles()).toContain("Convert to subtask");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Menu of a subtask row#Long-press a subtask]]
     it("opens the task menu of a subtask on a long-press", async () => {
       const h = await setup({ files: { Home: "- [ ] t\n  - [ ] A" }, settings: { defaultSection: "all" }, coarse: true });
-      await h.click(h.row("t").querySelector<HTMLElement>(":scope > .sx-task-line")!);
-      await h.touch(h.$(".sx-subtask", h.detail!)!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      await h.click(h.row("t").querySelector<HTMLElement>(":scope > .qx-task-line")!);
+      await h.touch(h.$(".qx-subtask", h.detail!)!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
       expect(h.menu.titles()).toContain("Convert to link");
       h.menu.hide();
       const shown = vi.spyOn(Menu.prototype, "showAtPosition");
-      h.$(".sx-subtask input[type=text]", h.detail!)!.focus();
-      await h.touch(h.$(".sx-subtask", h.detail!)!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      h.$(".qx-subtask input[type=text]", h.detail!)!.focus();
+      await h.touch(h.$(".qx-subtask", h.detail!)!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
       expect(shown).not.toHaveBeenCalled();
       shown.mockRestore();
     });
@@ -342,15 +342,15 @@ describe("task links", () => {
     // @tg: verifies:: [[openspec:task-links#Link icon on rows#Link icon]]
     it("follows the note icon and names the links", async () => {
       const h = await boot({ Home: "- [ ] a [link::[[Plan|My plan]], https://example.com]\n  > note" });
-      const ic = h.$(".sx-meta-link-ic", line(h.row("a")))!;
+      const ic = h.$(".qx-meta-link-ic", line(h.row("a")))!;
       expect(ic.getAttribute("aria-label")).toBe("My plan\nhttps://example.com");
-      expect(ic.previousElementSibling?.className).toBe("sx-meta-note-ic");
+      expect(ic.previousElementSibling?.className).toBe("qx-meta-note-ic");
     });
 
     // @tg: verifies:: [[openspec:task-links#Link icon on rows#No links]]
     it("is missing without links", async () => {
       const h = await boot({ Home: "- [ ] a\n  > note" });
-      expect(h.$(".sx-meta-link-ic", h.row("a"))).toBeNull();
+      expect(h.$(".qx-meta-link-ic", h.row("a"))).toBeNull();
     });
   });
 });
@@ -361,17 +361,17 @@ describe("source links", () => {
     const h = await boot({ Home: "- [ ] Send the slides ↪️[[Meeting notes#Agenda]]" });
     await open(h, "Send the slides");
     expect(names(h)).toEqual(["Meeting notes#Agenda"]);
-    const ic = h.$(".sx-link-ic", rowOf(h, "Meeting notes#Agenda"))!;
+    const ic = h.$(".qx-link-ic", rowOf(h, "Meeting notes#Agenda"))!;
     expect(ic.dataset.icon).toBe("source-link");
     expect(ic.getAttribute("aria-label")).toBe("Source");
-    await h.click(h.$(".sx-link-label", rowOf(h, "Meeting notes#Agenda"))!);
-    expect(h.app.workspace.openedLinks).toEqual([{ link: "Meeting notes#Agenda", source: "Shixu/Tasks/Home.md" }]);
+    await h.click(h.$(".qx-link-label", rowOf(h, "Meeting notes#Agenda"))!);
+    expect(h.app.workspace.openedLinks).toEqual([{ link: "Meeting notes#Agenda", source: "Projects/Tasks/Home.md" }]);
   });
 
   // @tg: verifies:: [[openspec:task-links#Link types#Row icons per type]]
   it("shows one row icon per type", async () => {
     const h = await boot({ Home: "- [ ] a ↪️[[Meeting notes]] 🔗[[Plan]]" });
-    const icons = h.$$(".sx-meta-link-ic", line(h.row("a")));
+    const icons = h.$$(".qx-meta-link-ic", line(h.row("a")));
     expect(icons.map((ic) => [ic.dataset.icon, ic.getAttribute("aria-label")])).toEqual([
       ["source-link", "Meeting notes"],
       ["link", "Plan"],

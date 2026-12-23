@@ -4,7 +4,7 @@ import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 import type { ChangeVia } from "../../hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "../hints/report";
@@ -102,51 +102,51 @@ export function openInFile(ctx: TaskHost, id: string): Promise<void> {
 // and ends batch mode (`runBatch`)
 
 /** The selected tasks batch actions apply to */
-export function batchTasks(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
+export function batchTasks(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
   return batchSelection(ctx).map((id) => ctx.store.find(id)).filter((h) => !!h);
 }
 
-export function batchComplete(ctx: ShixuViewContext): Promise<void> {
+export function batchComplete(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" });
 }
 
-export function batchFail(ctx: ShixuViewContext): Promise<void> {
+export function batchFail(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchFail(ids), (n) => tr("view.failedTasks", { count: n }), { action: "fail" });
 }
 
-export function batchReopen(ctx: ShixuViewContext): Promise<void> {
+export function batchReopen(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchReopen(ids), (n) => tr("view.reopenedTasks", { count: n }), { action: "reopen" });
 }
 
 /** Move the selected tasks to `date` */
-function batchReschedule(ctx: ShixuViewContext, date: string, msg: (n: number) => string): Promise<void> {
+function batchReschedule(ctx: QxViewContext, date: string, msg: (n: number) => string): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchPostpone(ids, date), msg, { action: "reschedule", value: rescheduleValue(date) });
 }
 
-export function batchToToday(ctx: ShixuViewContext): Promise<void> {
+export function batchToToday(ctx: QxViewContext): Promise<void> {
   return batchReschedule(ctx, today(), (n) => tr("view.movedTasksToToday", { count: n }));
 }
 
-export function batchToTomorrow(ctx: ShixuViewContext): Promise<void> {
+export function batchToTomorrow(ctx: QxViewContext): Promise<void> {
   return batchReschedule(ctx, daysFromToday(1), (n) => tr("view.movedTasksToTomorrow", { count: n }));
 }
 
-export function batchPostponeOneWeek(ctx: ShixuViewContext): Promise<void> {
+export function batchPostponeOneWeek(ctx: QxViewContext): Promise<void> {
   return batchReschedule(ctx, daysFromToday(7), (n) => tr("view.postponedTasksOneWeek", { count: n }));
 }
 
 /** The selected top-level tasks: only they can be shelved */
-export function batchTopLevel(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
+export function batchTopLevel(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
   return batchTasks(ctx).filter((h) => h.list.tasks.includes(h.task));
 }
 
 /** Whether the selection can be shelved in the shown section: "My day" or "My week", with a top-level task selected */
-export function batchCanShelve(ctx: ShixuViewContext): boolean {
+export function batchCanShelve(ctx: QxViewContext): boolean {
   return (ctx.section === "day" || ctx.section === "week") && batchTopLevel(ctx).length > 0;
 }
 
 /** Shelve the selected top-level tasks, or take them off the shelf when all of them are shelved */
-export function batchToggleShelved(ctx: ShixuViewContext): Promise<void> {
+export function batchToggleShelved(ctx: QxViewContext): Promise<void> {
   const top = batchTopLevel(ctx);
   const shelve = !(top.length > 0 && top.every((h) => h.task.shelved));
   return runBatch(
@@ -157,13 +157,13 @@ export function batchToggleShelved(ctx: ShixuViewContext): Promise<void> {
   );
 }
 
-export function batchMoveToList(ctx: ShixuViewContext, listName: string): Promise<void> {
+export function batchMoveToList(ctx: QxViewContext, listName: string): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchMove(ids, listName), (n) => tr("view.movedTasksTo", { count: n, target: listName }), {
     action: "move",
     value: listName,
   });
 }
 
-export function batchDelete(ctx: ShixuViewContext): Promise<void> {
+export function batchDelete(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" });
 }

@@ -22,7 +22,7 @@
 - [x] 2.1 Resolve a reference (`id`, `<list>#^<block id>`, `<list>#<title>`, `{ list, title }`, a
       task object) to a task, with the "one match / one open match / ambiguous" rule.
       `@tg: implements:: [[openspec:plugin-api#Task references]]`.
-- [x] 2.2 Write a block id on request: `sx-` plus six characters, unique among the file's block ids
+- [x] 2.2 Write a block id on request: `qx-` plus six characters, unique among the file's block ids
       (also those outside the task section), as one undo step.
       `@tg: implements:: [[openspec:task-file-format#Block ids written on request]]`.
 - [x] 2.3 Make sure one event reaches listeners per change step, including after an outside edit was
@@ -54,7 +54,7 @@
 - [x] 3.8 `on("change")` with unsubscribe and guarded callbacks.
       `@tg: implements:: [[openspec:plugin-api#Change event]]`.
 - [x] 3.9 The error type with `code`. `@tg: implements:: [[openspec:plugin-api#Errors]]`.
-- [x] 3.10 Type declarations for script authors (`ShixuApi`, `ShixuTask`, `ShixuTaskQuery`, ...),
+- [x] 3.10 Type declarations for script authors (`QxApi`, `QxTask`, `QxTaskQuery`, ...),
       exported from `src/api.ts` and copied into the README's reference.
 
 ## 4. Tests

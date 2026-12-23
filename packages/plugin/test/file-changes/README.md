@@ -4,7 +4,7 @@ Each `.yaml` file in [`fixtures/`](fixtures/) describes one test of how the plug
 before, the changes to perform, and the list files after. [`file-changes.test.ts`](file-changes.test.ts) runs every
 fixture:
 
-1. It writes each file's `before` text into a fake vault, under the task folder (`Shixu/Tasks/` with the default
+1. It writes each file's `before` text into a fake vault, under the task folder (`Projects/Tasks/` with the default
    settings).
 2. It loads the vault into a real `TaskStore`, as the plugin does at startup.
 3. It performs each change by calling the store's public methods (`addTask`, `update`, `toggle`, `remove` or

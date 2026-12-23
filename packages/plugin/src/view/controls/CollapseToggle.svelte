@@ -35,7 +35,7 @@
   }
 </script>
 
-<button type="button" class="sx-collapse-toggle" aria-expanded={!collapsed} onclick={() => (collapsed = !collapsed)} {onkeydown}>
+<button type="button" class="qx-collapse-toggle" aria-expanded={!collapsed} onclick={() => (collapsed = !collapsed)} {onkeydown}>
   <span class={labelClass}>{label}</span>
-  <span class="sx-collapse-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+  <span class="qx-collapse-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
 </button>

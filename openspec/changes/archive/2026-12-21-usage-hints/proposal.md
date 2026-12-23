@@ -1,6 +1,6 @@
 ## Why
 
-Several features of Shixu save a lot of clicks but are easy to miss: batch mode, the "Keep open"
+Several features of Quiet Tasks save a lot of clicks but are easy to miss: batch mode, the "Keep open"
 toggle of the "New task" dialog and pinning lists and tags to "My favorites". Users who don't know
 them repeat the slow way many times. The plugin can see that pattern as it happens (the same change
 made to task after task, the dialog reopened for every task, the same few lists picked again and
@@ -10,7 +10,7 @@ again) and point to the faster way at that moment, once, without nagging users w
 
 - A usage hint system: a small, non-blocking hint card with a lightbulb icon, the hint text and the
   buttons "Got it" and "Don't show again" (plus "Show me" where the hint points at a button). It
-  appears in the Shixu view, or inside the dialog the hint is about.
+  appears in the Quiet Tasks view, or inside the dialog the hint is about.
 - Each hint watches what the user does and appears only when its pattern happens. Each hint also
   knows the signs that the user already uses the feature (e.g. they ran a batch action); once seen,
   the hint is retired for good, whether it was shown or not.
@@ -67,7 +67,7 @@ Implemented with the proposed answers; each is easy to change later.
   [[openspec:sidebar#My favorites]].
 - lat.md sections touched: [[settings#Settings and language#Settings]],
   [[task-lifecycle#Task lifecycle#Batch actions]], [[data-model#Data model#Favorites]],
-  [[view#The Shixu view#Sidebar]], [[architecture]]; a new section on usage hints in `view.md` and
+  [[view#The Quiet Tasks view#Sidebar]], [[architecture]]; a new section on usage hints in `view.md` and
   new decisions in `decisions.md`.
 - Decisions and constraints that bind the area: [[decisions#Plain Markdown as the only data store]]
   (hint statuses live in `data.json`, nothing in the vault); [[decisions#Settings tab from setting definitions]]

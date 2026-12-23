@@ -5,7 +5,7 @@
 // else draws an outline on them. Inset by default, so the scroll container around a card doesn't clip it
 // @tg: implements:: [[openspec:task-rows#Drop indicators]]
 @mixin drop-highlight($offset: -2px) {
-  outline: 2px solid var(--sx-primary) !important;
+  outline: 2px solid var(--qx-primary) !important;
   outline-offset: $offset;
 }
 
@@ -19,7 +19,7 @@
   right: 8px;
   height: 3px;
   border-radius: 999px;
-  background: var(--sx-primary);
+  background: var(--qx-primary);
   z-index: 5;
 }
 
@@ -106,6 +106,6 @@ $date-icon-room: 26px;
 // Unified soft glow focus indicator (pill groups, dropdowns, date/time and text inputs).
 @mixin focus-glow {
   outline: none !important;
-  border-color: var(--sx-focus-ring) !important;
-  box-shadow: var(--sx-focus-glow) !important;
+  border-color: var(--qx-focus-ring) !important;
+  box-shadow: var(--qx-focus-glow) !important;
 }

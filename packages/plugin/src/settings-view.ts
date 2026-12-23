@@ -48,7 +48,7 @@ import {
   parseMinutes,
   planningOptions,
 } from "./planning";
-import type ShixuPlugin from "./main";
+import type QxPlugin from "./main";
 import { normalizeFilePath, type Retention } from "./history/file";
 import { CalendarFeedModal } from "./view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "./calendar/feeds";
@@ -72,9 +72,9 @@ function trHtml(key: string, options?: Record<string, unknown>): DocumentFragmen
 /** Prefix of the control keys of the quick-add language toggles, e.g. `quickAddLang.en` */
 const QUICK_ADD_LANG_KEY = "quickAddLang.";
 
-export class ShixuSettingTab extends PluginSettingTab {
-  plugin: ShixuPlugin;
-  constructor(app: App, plugin: ShixuPlugin) {
+export class QxSettingTab extends PluginSettingTab {
+  plugin: QxPlugin;
+  constructor(app: App, plugin: QxPlugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
@@ -128,7 +128,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     },
     stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
     batchCheckboxListColor: () => this.plugin.store.trigger("update"),
-    // Open views clear their batch selection when they see the new scope (see `ShixuViewContext.refresh`)
+    // Open views clear their batch selection when they see the new scope (see `QxViewContext.refresh`)
     batchSelectionScope: () => this.plugin.store.trigger("update"),
     focusStatusBar: () => this.plugin.refreshFocusStatusBar(),
     showDayComplete: () => this.plugin.store.trigger("update"),
@@ -217,7 +217,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     containerEl.empty();
-    containerEl.addClass("sx-settings");
+    containerEl.addClass("qx-settings");
     this.cleanups = renderSettingPages(this, containerEl, this.getSettingDefinitions(), this.compatPath, {
       labels: { moveUp: tr("settings.groupMoveUp"), moveDown: tr("settings.groupMoveDown"), delete: tr("settings.groupDelete") },
       back: tr("settings.back"),
@@ -227,9 +227,9 @@ export class ShixuSettingTab extends PluginSettingTab {
         this.compatPath = path;
         this.display();
         // Keyboard users go on where they were: on the "Back" button of an opened page, or on the link of a closed one
-        const link = [...containerEl.querySelectorAll<HTMLElement>(".sx-settings-page-link")].find((el) => el.dataset.page === from[path.length]);
+        const link = [...containerEl.querySelectorAll<HTMLElement>(".qx-settings-page-link")].find((el) => el.dataset.page === from[path.length]);
         if (opened) containerEl.scrollTop = 0;
-        (opened ? containerEl.querySelector<HTMLElement>(".sx-settings-back") : link?.querySelector("button"))?.focus();
+        (opened ? containerEl.querySelector<HTMLElement>(".qx-settings-back") : link?.querySelector("button"))?.focus();
       },
     });
   }
@@ -344,7 +344,7 @@ export class ShixuSettingTab extends PluginSettingTab {
                 text.inputEl.type = "number";
                 text.inputEl.min = "0";
                 text.inputEl.max = "365";
-                text.inputEl.addClass("sx-neglect-days");
+                text.inputEl.addClass("qx-neglect-days");
                 text.setValue(String(this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays));
                 text.inputEl.addEventListener("change", () => void this.commitNeglectDays(text.inputEl));
               }),
@@ -373,7 +373,7 @@ export class ShixuSettingTab extends PluginSettingTab {
                 text.inputEl.type = "number";
                 text.inputEl.min = "0";
                 text.inputEl.max = "30";
-                text.inputEl.addClass("sx-deadline-warn-days");
+                text.inputEl.addClass("qx-deadline-warn-days");
                 text.setValue(String(this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays));
                 text.inputEl.addEventListener("change", () => void this.commitDeadlineWarnDays(text.inputEl));
               }),
@@ -409,10 +409,10 @@ export class ShixuSettingTab extends PluginSettingTab {
             render: (setting) => {
               // The help is one box spanning the row, in place of the row's name and controls
               setting.settingEl.empty();
-              setting.settingEl.addClass("sx-help-item");
-              const help = setting.settingEl.createDiv("sx-help-box");
+              setting.settingEl.addClass("qx-help-item");
+              const help = setting.settingEl.createDiv("qx-help-box");
               for (const sec of tr("help.sections", { returnObjects: true })) {
-                help.createDiv("sx-help-title").setText(sec.title);
+                help.createDiv("qx-help-title").setText(sec.title);
                 const ul = help.createEl("ul");
                 for (const it of sec.items) ul.createEl("li", { text: it });
               }
@@ -491,7 +491,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       name: tr("settings.listFiguresActions"),
       desc: tr("settings.listFiguresActionsDesc"),
       render: (setting) => {
-        setting.setClass("sx-list-figures-actions");
+        setting.setClass("qx-list-figures-actions");
         const on = this.plugin.settings.listFiguresInFrontmatter === true;
         setting.addButton((b) =>
           b
@@ -1033,18 +1033,18 @@ export class ShixuSettingTab extends PluginSettingTab {
       name: "",
       searchable: false,
       render: (setting) => {
-        setting.setClass("sx-duration-tag");
+        setting.setClass("qx-duration-tag");
         setting.settingEl.setAttr("role", "group");
         setting.settingEl.setAttr("aria-label", tr("settings.durationTagRow", { n: i + 1 }));
-        const hint = setting.settingEl.createDiv({ cls: "sx-group-hint sx-duration-hint" });
+        const hint = setting.settingEl.createDiv({ cls: "qx-group-hint qx-duration-hint" });
         const inputs: HTMLInputElement[] = [];
         // Every row is checked again: a change can make a later row a repeat, or stop it being one
         const showValidity = () => {
-          const rowsEls = this.containerEl.querySelectorAll<HTMLElement>(".sx-duration-tag");
+          const rowsEls = this.containerEl.querySelectorAll<HTMLElement>(".qx-duration-tag");
           rowsEls.forEach((el, k) => {
             const problem = k < rows.length ? durationTagProblem(rows, k) : null;
             el.querySelectorAll("input").forEach((input) => input.toggleClass("is-invalid", !!problem));
-            const h = el.querySelector(".sx-duration-hint");
+            const h = el.querySelector(".qx-duration-hint");
             h?.toggleClass("is-invalid", !!problem);
             if (h) h.textContent = problem ? problemText[problem] : "";
           });
@@ -1052,7 +1052,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         setting.addText((text) => {
           text.setPlaceholder(tr("settings.durationTagPlaceholder")).setValue(row.tag);
           text.inputEl.setAttr("aria-label", tr("settings.durationTag"));
-          text.inputEl.addClass("sx-duration-tag-input");
+          text.inputEl.addClass("qx-duration-tag-input");
           inputs.push(text.inputEl);
           const setTag = (v: string) => {
             row.tag = v;
@@ -1074,7 +1074,7 @@ export class ShixuSettingTab extends PluginSettingTab {
           text.inputEl.min = String(DURATION_TAG_MINUTES.min);
           text.inputEl.max = String(DURATION_TAG_MINUTES.max);
           text.inputEl.setAttr("aria-label", tr("settings.durationMinutes"));
-          text.inputEl.addClass("sx-duration-minutes-input");
+          text.inputEl.addClass("qx-duration-minutes-input");
           text.setValue(String(row.minutes));
           inputs.push(text.inputEl);
           text.onChange((v) => {
@@ -1124,7 +1124,7 @@ export class ShixuSettingTab extends PluginSettingTab {
           action: () => {
             rows.push({ tag: "", minutes: 15 });
             changed();
-            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".sx-duration-tag-input");
+            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".qx-duration-tag-input");
             inputs[inputs.length - 1]?.focus();
           },
         },
@@ -1210,12 +1210,12 @@ export class ShixuSettingTab extends PluginSettingTab {
           desc: tr("settings.restDaysDesc"),
           // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
           render: (setting) => {
-            setting.setClass("sx-rest-days");
+            setting.setClass("qx-rest-days");
             weekdays.forEach((name, i) => {
               const day = (i + 1) % 7;
               // One element per day, so that a line never ends between a name and its toggle
-              const dayEl = setting.controlEl.createSpan({ cls: "sx-rest-day" });
-              dayEl.createSpan({ cls: "sx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
+              const dayEl = setting.controlEl.createSpan({ cls: "qx-rest-day" });
+              dayEl.createSpan({ cls: "qx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
               setting.addToggle((toggle) => {
                 toggle
                   .setValue((this.plugin.settings.restDays || []).includes(day))
@@ -1340,13 +1340,13 @@ export class ShixuSettingTab extends PluginSettingTab {
       searchable: false,
       render: (row) => {
         // No visible name: the fields start at the left edge. Screen readers still hear the rule's number.
-        row.setClass("sx-group-rule");
+        row.setClass("qx-group-rule");
         row.settingEl.setAttr("role", "group");
         row.settingEl.setAttr("aria-label", tr("settings.groupRuleName", { n: i + 1 }));
         // The hint is a line of its own below the fields, always shown and only turned red for an unsupported match, so
         // the row keeps its layout. (Obsidian's own `.setting-item.is-invalid` would rewrap the controls, so the row itself
         // is never marked.)
-        const hint = row.settingEl.createDiv({ cls: "sx-group-hint", text: tr("settings.groupMatchHint") });
+        const hint = row.settingEl.createDiv({ cls: "qx-group-hint", text: tr("settings.groupMatchHint") });
         const showValidity = (input: HTMLInputElement) => {
           const bad = !!rule.match.trim() && !parseGroupMatch(rule.match);
           input.toggleClass("is-invalid", bad);
@@ -1355,7 +1355,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         row.addText((text) => {
           text.setPlaceholder(tr("settings.groupHeaderPlaceholder")).setValue(rule.header);
           text.inputEl.setAttr("aria-label", tr("settings.groupHeader"));
-          text.inputEl.addClass("sx-group-header-input");
+          text.inputEl.addClass("qx-group-header-input");
           text.onChange((v) => {
             rule.header = v;
             this.saveGroupingRules();
@@ -1364,7 +1364,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         row.addText((text) => {
           text.setPlaceholder(tr("settings.groupMatchPlaceholder")).setValue(rule.match);
           text.inputEl.setAttr("aria-label", tr("settings.groupMatch"));
-          text.inputEl.addClass("sx-group-match-input");
+          text.inputEl.addClass("qx-group-match-input");
           const setMatch = (v: string) => {
             rule.match = v;
             showValidity(text.inputEl);
@@ -1417,7 +1417,7 @@ export class ShixuSettingTab extends PluginSettingTab {
           action: () => {
             rules.push({ enabled: true, header: "", match: "" });
             changed();
-            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".sx-group-header-input");
+            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".qx-group-header-input");
             inputs[inputs.length - 1]?.focus();
           },
         },
@@ -1480,7 +1480,7 @@ export class ShixuSettingTab extends PluginSettingTab {
   /** Show the feeds' status again after a refresh, if the tab is open */
   refreshCalendarStatus() {
     if (!this.containerEl.isConnected) return;
-    for (const el of this.containerEl.querySelectorAll<HTMLElement>(".sx-feed-status")) {
+    for (const el of this.containerEl.querySelectorAll<HTMLElement>(".qx-feed-status")) {
       const feed = this.plugin.settings.calendarFeeds.find((f) => f.id === el.dataset.feed);
       if (!feed) continue;
       const st = this.feedStatus(feed);
@@ -1505,10 +1505,10 @@ export class ShixuSettingTab extends PluginSettingTab {
       name: "",
       searchable: false,
       render: (row) => {
-        row.setClass("sx-feed-row");
+        row.setClass("qx-feed-row");
         row.settingEl.setAttr("role", "group");
         row.settingEl.setAttr("aria-label", feed.name || tr("calendar.unnamed"));
-        const status = row.settingEl.createDiv({ cls: "sx-feed-status" });
+        const status = row.settingEl.createDiv({ cls: "qx-feed-status" });
         status.dataset.feed = feed.id;
         const st = this.feedStatus(feed);
         status.setText(st.text);
@@ -1516,7 +1516,7 @@ export class ShixuSettingTab extends PluginSettingTab {
         row.addText((text) => {
           text.setPlaceholder(tr("calendar.namePlaceholder")).setValue(feed.name);
           text.inputEl.setAttr("aria-label", tr("calendar.name"));
-          text.inputEl.addClass("sx-feed-name-input");
+          text.inputEl.addClass("qx-feed-name-input");
           text.onChange((v) => {
             feed.name = v;
             this.saveFeeds();
@@ -1525,10 +1525,10 @@ export class ShixuSettingTab extends PluginSettingTab {
         // The source: only the host of an address, the path of a vault file, or the address this device lacks
         const source = this.plugin.calendar.sourceOf(feed);
         const shown = source === null ? tr("calendar.noAddress") : sourceKind(source) === "url" ? hostOf(source) : source;
-        row.controlEl.createSpan({ cls: "sx-feed-source-text", text: shown });
+        row.controlEl.createSpan({ cls: "qx-feed-source-text", text: shown });
         row.addButton((button) => {
           button.setButtonText(source === null && feed.secret ? tr("calendar.enterAddressButton") : tr("calendar.changeSource"));
-          button.buttonEl.addClass("sx-feed-change");
+          button.buttonEl.addClass("qx-feed-change");
           button.onClick(() => {
             new CalendarFeedModal(this.app, {
               title: tr("calendar.changeSourceTitle", { name: feed.name || tr("calendar.unnamed") }),
@@ -1543,7 +1543,7 @@ export class ShixuSettingTab extends PluginSettingTab {
             }).open();
           });
         });
-        const color = row.controlEl.createEl("input", { cls: "sx-feed-color", type: "color" });
+        const color = row.controlEl.createEl("input", { cls: "qx-feed-color", type: "color" });
         color.value = feed.color;
         color.setAttr("aria-label", tr("calendar.color"));
         color.addEventListener("change", () => {
@@ -1663,7 +1663,7 @@ export class ShixuSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "Capture": adding tasks from `obsidian://shixu` links without the dialog, and "Replace selection with link" */
+  /** "Capture": adding tasks from `obsidian://quiet-tasks` links without the dialog, and "Replace selection with link" */
   // @tg: implements:: [[openspec:settings#Capture settings]]
   private captureDefinitions(): SettingDefinitionGroup {
     return {

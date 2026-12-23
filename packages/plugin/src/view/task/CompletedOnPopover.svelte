@@ -40,19 +40,19 @@
 </script>
 
 <div
-  class="sx-popover sx-completed-on"
+  class="qx-popover qx-completed-on"
   role="dialog"
   tabindex="-1"
   aria-label={tr("view.completedOnTitle")}
   {onkeydown}
   {@attach placeAbove(anchor, () => onCancel())}
 >
-  <label class="sx-popover-label">
+  <label class="qx-popover-label">
     <span>{tr("view.completedOnTitle")}</span>
-    <input class="sx-field-date" type="date" {max} bind:value aria-invalid={!valid} />
+    <input class="qx-field-date" type="date" {max} bind:value aria-invalid={!valid} />
   </label>
-  <div class="sx-popover-btns">
-    <button class="sx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
-    <button class="sx-btn-primary" disabled={!valid} onclick={commit}>{tr("common.complete")}</button>
+  <div class="qx-popover-btns">
+    <button class="qx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
+    <button class="qx-btn-primary" disabled={!valid} onclick={commit}>{tr("common.complete")}</button>
   </div>
 </div>

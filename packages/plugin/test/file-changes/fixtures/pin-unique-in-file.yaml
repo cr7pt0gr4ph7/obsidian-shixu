@@ -12,17 +12,17 @@ files:
     before: |
       # Work
 
-      A paragraph ^sx-k3m9q2
+      A paragraph ^qx-k3m9q2
 
       - [ ] Pay rent
       - [ ] Call Anna
     after: |
       # Work
 
-      A paragraph ^sx-k3m9q2
+      A paragraph ^qx-k3m9q2
 
-      - [ ] Pay rent ^sx-a1b2c3
-      - [ ] Call Anna ^sx-x7y8z9
+      - [ ] Pay rent ^qx-a1b2c3
+      - [ ] Call Anna ^qx-x7y8z9
 tasks:
   before:
     Work.md:
@@ -31,6 +31,6 @@ tasks:
   after:
     Work.md:
       - title: Pay rent
-        blockId: sx-a1b2c3
+        blockId: qx-a1b2c3
       - title: Call Anna
-        blockId: sx-x7y8z9
+        blockId: qx-x7y8z9

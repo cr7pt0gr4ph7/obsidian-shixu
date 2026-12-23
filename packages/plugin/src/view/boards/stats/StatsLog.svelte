@@ -5,35 +5,35 @@
   import { tr } from "../../../i18n";
   import { selectionLabel, type StatsData } from "../../../stats";
   import { tooltip } from "../../attach";
-  import { STATS_LOG_PAGE, type ShixuViewContext } from "../../context.svelte";
+  import { STATS_LOG_PAGE, type QxViewContext } from "../../context.svelte";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Completed log]]
   // @tg: implements:: [[openspec:statistics-and-reports#Log selection]]
   // @tg: implements:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
-  let { ctx, s }: { ctx: ShixuViewContext; s: StatsData } = $props();
+  let { ctx, s }: { ctx: QxViewContext; s: StatsData } = $props();
 
   const shown = $derived(s.log.reduce((n, d) => n + d.items.length, 0));
   const pill = $derived(ctx.statsSelection ? `${selectionLabel(ctx.statsSelection)} ×` : "");
 </script>
 
-<div class="sx-stats-card sx-log-card">
-  <div class="sx-stats-card-head">
-    <div class="sx-stats-card-title">{tr("stats.completedLog")}</div>
+<div class="qx-stats-card qx-log-card">
+  <div class="qx-stats-card-head">
+    <div class="qx-stats-card-title">{tr("stats.completedLog")}</div>
     {#if pill}
-      <button class="sx-filter-pill is-active sx-log-pill" {@attach tooltip(tr("view.removeFilterTip", { filter: pill.slice(0, -2) }))} onclick={() => (ctx.statsSelection = null)}
+      <button class="qx-filter-pill is-active qx-log-pill" {@attach tooltip(tr("view.removeFilterTip", { filter: pill.slice(0, -2) }))} onclick={() => (ctx.statsSelection = null)}
         >{pill}</button
       >
     {/if}
   </div>
   {#if s.log.length}
-    <div class="sx-done-log">
+    <div class="qx-done-log">
       {#each s.log as day (day.date)}
-        <div class="sx-done-log-day">
-          <div class="sx-done-log-date">{day.label}</div>
-          <div class="sx-done-log-items">
+        <div class="qx-done-log-day">
+          <div class="qx-done-log-date">{day.label}</div>
+          <div class="qx-done-log-items">
             {#each day.items as it (it.id)}
-              <button class="sx-done-log-row" onclick={() => (ctx.selectedId = it.id)}
-                ><span class="sx-done-log-check {listColorClass(it.color)}" style:--sx-c={listColorVar(it.color)}>✓</span><span class="sx-done-log-title">{it.title}</span></button
+              <button class="qx-done-log-row" onclick={() => (ctx.selectedId = it.id)}
+                ><span class="qx-done-log-check {listColorClass(it.color)}" style:--qx-c={listColorVar(it.color)}>✓</span><span class="qx-done-log-title">{it.title}</span></button
               >
             {/each}
           </div>
@@ -41,9 +41,9 @@
       {/each}
     </div>
     {#if shown < s.logTotal}
-      <button class="sx-btn sx-log-more" onclick={() => (ctx.statsLogLimit += STATS_LOG_PAGE)}>{tr("stats.showMore", { count: STATS_LOG_PAGE })}</button>
+      <button class="qx-btn qx-log-more" onclick={() => (ctx.statsLogLimit += STATS_LOG_PAGE)}>{tr("stats.showMore", { count: STATS_LOG_PAGE })}</button>
     {/if}
   {:else}
-    <div class="sx-empty sx-empty-compact">{tr("stats.nothingInPeriod")}</div>
+    <div class="qx-empty qx-empty-compact">{tr("stats.nothingInPeriod")}</div>
   {/if}
 </div>

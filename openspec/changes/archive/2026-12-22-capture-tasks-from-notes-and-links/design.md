@@ -13,7 +13,7 @@ editor or file menu entries and no `obsidian://` handler.
 
 - Turn text of a note into a task, or several, in one step, keeping the way back to the note.
 - Optionally leave a link to the task in the note in place of the text.
-- Let anything that can open a URL open Shixu or add a task, without letting a web page write into the
+- Let anything that can open a URL open Quiet Tasks or add a task, without letting a web page write into the
   vault behind the user's back.
 
 **Non-Goals:**
@@ -50,7 +50,7 @@ editor or file menu entries and no `obsidian://` handler.
    replacement is `[[<list link>#^<id>|<title>]]`, the same `List#^id` form as API references
    ([[decisions#Task references by block id or title]]). A selected list item keeps its marker and
    indentation and loses its checkbox, so the task isn't counted twice by the Tasks plugin.
-   - The note's change is made in the editor, so Ctrl+Z in the note undoes it; Shixu's undo step only
+   - The note's change is made in the editor, so Ctrl+Z in the note undoes it; Quiet Tasks' undo step only
      covers the list file ([[decisions#Undo by file snapshots]]).
 
 4. **Two or more list items are added at once after the list picker.** Each top-level item becomes a

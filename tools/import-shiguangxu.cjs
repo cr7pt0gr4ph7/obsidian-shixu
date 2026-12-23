@@ -1,4 +1,4 @@
-// Shiguangxu exported JSON → Shixu Markdown
+// Shiguangxu exported JSON → Quiet Tasks Markdown
 // Usage: node tools/import-shiguangxu.cjs <exportDir> <vaultPath>
 const fs = require("fs");
 const path = require("path");

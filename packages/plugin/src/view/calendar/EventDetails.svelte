@@ -1,7 +1,7 @@
 <script lang="ts">
   // The details of a calendar event: a small panel next to the event (across the screen on phones) with its title,
   // date and time, location, calendar and the beginning of its description, and "Create task". Read-only.
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { tr } from "../../i18n";
   import { pad, parseDateOrToday, weekdayShort } from "../../parser/dates";
   import { icon, tooltip } from "../attach";
@@ -10,7 +10,7 @@
 
   // @tg: implements:: [[openspec:calendar-events#Event details]]
   // @tg: implements:: [[openspec:calendar-events#Events on phones]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const open = $derived(ctx.eventDetails);
   let panel = $state<HTMLElement>();
@@ -58,7 +58,7 @@
     if (!panel || !position || !open) return;
     if (measuredFor === open.event.key) return;
     // Phones place the panel with CSS (`!important`)
-    if (getComputedStyle(panel).getPropertyValue("--sx-ev-placed").trim() === "css") return;
+    if (getComputedStyle(panel).getPropertyValue("--qx-ev-placed").trim() === "css") return;
     const r = panel.getBoundingClientRect();
     if (!r.width && !r.height) return; // no layout (hidden, or a DOM without one)
     measuredFor = open.event.key;
@@ -109,19 +109,19 @@
 
 {#if open && position}
   {@const e = open.event}
-  <div class="sx-event-details" role="dialog" aria-label={e.title} bind:this={panel} style:top={position.top} style:left={position.left} style:--sx-ev={e.color}>
-    <div class="sx-event-details-head">
-      <span class="sx-event-details-ic" {@attach icon("calendar")}></span>
-      <span class="sx-event-details-title">{e.title}</span>
+  <div class="qx-event-details" role="dialog" aria-label={e.title} bind:this={panel} style:top={position.top} style:left={position.left} style:--qx-ev={e.color}>
+    <div class="qx-event-details-head">
+      <span class="qx-event-details-ic" {@attach icon("calendar")}></span>
+      <span class="qx-event-details-title">{e.title}</span>
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="clickable-icon sx-event-details-close" {@attach tooltip(tr("calendar.close"))} onclick={close} {@attach icon("x")}></button>
+      <button class="clickable-icon qx-event-details-close" {@attach tooltip(tr("calendar.close"))} onclick={close} {@attach icon("x")}></button>
     </div>
-    <div class="sx-event-details-when">{when(e)}</div>
-    {#if e.location}<div class="sx-event-details-location"><span class="sx-event-details-row-ic" {@attach icon("map-pin")}></span><span>{e.location}</span></div>{/if}
-    <div class="sx-event-details-feed"><span class="sx-event-details-dot"></span><span>{e.feedName}</span></div>
-    {#if description}<div class="sx-event-details-desc">{description}</div>{/if}
-    <div class="sx-event-details-actions">
-      <button class="mod-cta sx-event-create-task" onclick={() => createTaskFromEvent(ctx, e)}>{tr("calendar.createTask")}</button>
+    <div class="qx-event-details-when">{when(e)}</div>
+    {#if e.location}<div class="qx-event-details-location"><span class="qx-event-details-row-ic" {@attach icon("map-pin")}></span><span>{e.location}</span></div>{/if}
+    <div class="qx-event-details-feed"><span class="qx-event-details-dot"></span><span>{e.feedName}</span></div>
+    {#if description}<div class="qx-event-details-desc">{description}</div>{/if}
+    <div class="qx-event-details-actions">
+      <button class="mod-cta qx-event-create-task" onclick={() => createTaskFromEvent(ctx, e)}>{tr("calendar.createTask")}</button>
     </div>
   </div>
 {/if}

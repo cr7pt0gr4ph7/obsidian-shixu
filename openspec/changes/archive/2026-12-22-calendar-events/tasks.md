@@ -5,7 +5,7 @@
       80 KB. (Done: it grew by about 117 KB, ical.js included.)
 - [x] 1.2 Add `src/calendar/events.ts`: read a feed's text into events (title, start, end, all-day,
       location, description, status, identifier), skip unreadable events, cancelled events and
-      identifiers ending in `@shixu-tasks`. Verify: unit tests for "Events on a day", "Events from
+      identifiers ending in `@quiet-tasks`. Verify: unit tests for "Events on a day", "Events from
       the plugin's own export" and the scenario "Unreadable event".
 - [x] 1.3 Occurrences on a day: timed, all-day, multi-day and across midnight, recurring events with
       excluded and moved occurrences, expanded only for the days asked for. Verify: unit tests for

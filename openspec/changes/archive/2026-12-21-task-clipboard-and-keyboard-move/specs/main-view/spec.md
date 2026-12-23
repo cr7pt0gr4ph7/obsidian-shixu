@@ -82,7 +82,7 @@ Obsidian switch to another tab.
 #### Scenario: Escape closes the drawer
 - **GIVEN** a task is open in the detail drawer and no field has focus
 - **WHEN** the user presses Escape
-- **THEN** pending edits are saved, the drawer closes and the Shixu tab stays active
+- **THEN** pending edits are saved, the drawer closes and the Quiet Tasks tab stays active
 
 #### Scenario: Escape in a field
 - **GIVEN** the search box has focus

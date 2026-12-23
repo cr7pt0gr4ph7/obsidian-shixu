@@ -56,9 +56,9 @@ user applies list defaults (see task-lists "Writing the list defaults").
 - **THEN** the file reads `# Home`, an empty line, `- [ ] a`, an empty line, `Later:` and `- [ ] b`
 
 #### Scenario: Frontmatter with list figures
-- **GIVEN** "Write list figures to frontmatter" is on and the frontmatter of `Work.md` is `---` / `icon: briefcase` / `shixu_open: 1` / `---`
+- **GIVEN** "Write list figures to frontmatter" is on and the frontmatter of `Work.md` is `---` / `icon: briefcase` / `tasks-open: 1` / `---`
 - **WHEN** the plugin saves the list after a change
-- **THEN** the line `icon: briefcase` is unchanged, `shixu_open:` has the current value in its place and the four missing figures follow it
+- **THEN** the line `icon: briefcase` is unchanged, `tasks-open:` has the current value in its place and the four missing figures follow it
 
 #### Scenario: Default properties are kept on save
 - **GIVEN** the list file `Errands.md` has `default-date: today` and a block-style `default-tags` list in its frontmatter
@@ -559,16 +559,16 @@ line, after all attributes. The next occurrence of a repeating task SHALL NOT ge
 The plugin SHALL add a block id to a task line in three cases only: when a script pins the task, when the user
 creates a task with "Replace selection with link" (see task-capture "Replace selection with link"), and
 when the user chooses a task without one as a blocker (see task-dependencies "Choosing blockers";
-that block id is six characters long, without the prefix `sx-`). When a script asks for one (see
+that block id is six characters long, without the prefix `qx-`). When a script asks for one (see
 plugin-api "Pinning a task") or a selection is replaced, and the task line has none, the plugin SHALL write a block id of the
-form `^sx-` followed by six lower-case letters or digits that no other block of the file uses, last
+form `^qx-` followed by six lower-case letters or digits that no other block of the file uses, last
 on the task's line after all attributes, and SHALL change nothing else in the file. From then on the
 block id SHALL be kept like any other (see "Block ids at the end of task lines").
 
 #### Scenario: Block id added on request
 - **GIVEN** the list file `Work.md` holds `- [ ] Pay rent 📅 2026-12-07`
 - **WHEN** a script pins the task `Pay rent`
-- **THEN** the line reads `- [ ] Pay rent 📅 2026-12-07 ^sx-` followed by six lower-case letters or digits
+- **THEN** the line reads `- [ ] Pay rent 📅 2026-12-07 ^qx-` followed by six lower-case letters or digits
 - **AND** no other line of `Work.md` has changed
 
 #### Scenario: Existing block id is kept
@@ -586,14 +586,14 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 - **THEN** their block ids differ
 
 #### Scenario: Kept when the task is edited
-- **GIVEN** a pinned task with the line `- [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2`
+- **GIVEN** a pinned task with the line `- [ ] Pay rent 📅 2026-12-07 ^qx-k3m9q2`
 - **WHEN** the user renames it to `Pay the rent` and completes it on 2026-12-07
-- **THEN** the line reads `- [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^sx-k3m9q2`
+- **THEN** the line reads `- [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^qx-k3m9q2`
 
 #### Scenario: Block id for a replaced selection
 - **GIVEN** "Replace selection with link" is on
 - **WHEN** the user captures `Send the slides` into `Work` without a source link
-- **THEN** `Work.md` gets `- [ ] Send the slides ^sx-` followed by six lower-case letters or digits
+- **THEN** `Work.md` gets `- [ ] Send the slides ^qx-` followed by six lower-case letters or digits
 
 #### Scenario: No block id without replacing
 - **GIVEN** "Replace selection with link" is off
@@ -896,7 +896,7 @@ adds SHALL use the link text Obsidian generates for the goal note.
 
 #### Scenario: Path and alias are kept
 - **GIVEN** emoji shorthands are off
-- **WHEN** the plugin reads and writes `- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]`
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune [goal::[[Projects/Goals/2027/Read 12 books|Books]]]`
 - **THEN** the line is written unchanged
 
 #### Scenario: Chinese field name
@@ -977,7 +977,7 @@ reading.
 
 #### Scenario: Path and alias are kept
 - **GIVEN** emoji shorthands are on
-- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]`
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🎯[[Projects/Goals/2027/Read 12 books|Books]]`
 - **THEN** the line is written unchanged
 
 #### Scenario: Before the completion date and the block id

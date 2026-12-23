@@ -26,8 +26,8 @@ const setup = (md: string) => {
 describe("TaskDetail", () => {
   it("shows the task's fields", () => {
     const { container } = setup("- [ ] Plan trip 📅 2026-12-20 ⏰ 09:30 #travel\n  > Book hotel\n  - [ ] Flights\n");
-    expect(container.querySelector<HTMLTextAreaElement>("textarea.sx-detail-title")!.value).toBe("Plan trip");
-    expect(container.querySelector<HTMLTextAreaElement>("textarea.sx-detail-note")!.value).toBe("Book hotel");
+    expect(container.querySelector<HTMLTextAreaElement>("textarea.qx-detail-title")!.value).toBe("Plan trip");
+    expect(container.querySelector<HTMLTextAreaElement>("textarea.qx-detail-note")!.value).toBe("Book hotel");
     expect(container.querySelector<HTMLInputElement>('input[data-focus-key="due"]')!.value).toBe("2026-12-20");
     expect(container.querySelector<HTMLInputElement>('input[data-focus-key="time"]')!.value).toBe("09:30");
     expect(container.textContent).toContain("travel");
@@ -36,7 +36,7 @@ describe("TaskDetail", () => {
 
   it("saves a changed title", async () => {
     const { container, updates } = setup("- [ ] Old\n");
-    const title = container.querySelector<HTMLTextAreaElement>("textarea.sx-detail-title")!;
+    const title = container.querySelector<HTMLTextAreaElement>("textarea.qx-detail-title")!;
     title.value = "New";
     await fireEvent.change(title);
     expect(updates).toEqual([["Inbox:0", { title: "New" }]]);
@@ -44,7 +44,7 @@ describe("TaskDetail", () => {
 
   it("restores an emptied title instead of saving it", async () => {
     const { container, updates } = setup("- [ ] Keep\n");
-    const title = container.querySelector<HTMLTextAreaElement>("textarea.sx-detail-title")!;
+    const title = container.querySelector<HTMLTextAreaElement>("textarea.qx-detail-title")!;
     title.value = "  ";
     await fireEvent.change(title);
     expect(updates).toEqual([]);
@@ -53,7 +53,7 @@ describe("TaskDetail", () => {
 
   it("sets the priority with the pills and follows the update", async () => {
     const { container, updates } = setup("- [ ] Task\n");
-    const pills = [...container.querySelectorAll<HTMLElement>(".sx-pri-pill")];
+    const pills = [...container.querySelectorAll<HTMLElement>(".qx-pri-pill")];
     expect(pills[3].getAttribute("aria-checked")).toBe("true");
     await fireEvent.click(pills[0]);
     expect(updates).toEqual([["Inbox:0", { important: true, urgent: true }]]);
@@ -63,8 +63,8 @@ describe("TaskDetail", () => {
 
   it("adds a subtask with Enter and clears the input", async () => {
     const { container, added } = setup("- [ ] Task\n");
-    await fireEvent.click(container.querySelector(".sx-collapse-toggle")!);
-    const input = container.querySelector<HTMLInputElement>(".sx-sub-add")!;
+    await fireEvent.click(container.querySelector(".qx-collapse-toggle")!);
+    const input = container.querySelector<HTMLInputElement>(".qx-sub-add")!;
     input.value = "Step one";
     await fireEvent.keyDown(input, { key: "Enter" });
     expect(added).toEqual(["Step one"]);
@@ -74,39 +74,39 @@ describe("TaskDetail", () => {
   // @tg: verifies:: [[openspec:task-detail#Collapsible subtasks section#Task without subtasks]]
   it("starts with the subtasks collapsed for a task without subtasks", async () => {
     const { container } = setup("- [ ] Task\n");
-    const toggle = container.querySelector<HTMLElement>(".sx-collapse-toggle")!;
+    const toggle = container.querySelector<HTMLElement>(".qx-collapse-toggle")!;
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(container.querySelector(".sx-sub-add")).toBeNull();
-    expect(container.querySelector(".sx-detail-subhead .sx-col-count")).toBeNull();
+    expect(container.querySelector(".qx-sub-add")).toBeNull();
+    expect(container.querySelector(".qx-detail-subhead .qx-col-count")).toBeNull();
     await fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(container.querySelector(".sx-sub-add")).not.toBeNull();
+    expect(container.querySelector(".qx-sub-add")).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:task-detail#Collapsible subtasks section#Collapse a task's subtasks]]
   it("starts expanded for a task with subtasks, and keeps the count when collapsed", async () => {
     const { container } = setup("- [ ] Task\n  - [ ] A\n  - [x] B\n");
-    const toggle = container.querySelector<HTMLElement>(".sx-collapse-toggle")!;
+    const toggle = container.querySelector<HTMLElement>(".qx-collapse-toggle")!;
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
-    expect(container.querySelectorAll(".sx-subtask")).toHaveLength(1);
-    expect(container.querySelector(".sx-sub-done-detail")).not.toBeNull();
+    expect(container.querySelectorAll(".qx-subtask")).toHaveLength(1);
+    expect(container.querySelector(".qx-sub-done-detail")).not.toBeNull();
     await fireEvent.click(toggle);
-    expect(container.querySelectorAll(".sx-subtask")).toHaveLength(0);
-    expect(container.querySelector(".sx-sub-done-detail")).toBeNull();
-    expect(container.querySelector(".sx-sub-add")).toBeNull();
-    expect(container.querySelector(".sx-detail-subhead .sx-col-count")!.textContent).toBe("1/2");
+    expect(container.querySelectorAll(".qx-subtask")).toHaveLength(0);
+    expect(container.querySelector(".qx-sub-done-detail")).toBeNull();
+    expect(container.querySelector(".qx-sub-add")).toBeNull();
+    expect(container.querySelector(".qx-detail-subhead .qx-col-count")!.textContent).toBe("1/2");
   });
 
   // @tg: verifies:: [[openspec:task-detail#Collapsible subtasks section#Type on the heading]]
   it("expands the subtasks and types into their input when a key is typed on the heading", async () => {
     const { container, added } = setup("- [ ] Task\n");
-    const toggle = container.querySelector<HTMLElement>(".sx-collapse-toggle")!;
+    const toggle = container.querySelector<HTMLElement>(".qx-collapse-toggle")!;
     toggle.focus();
     await fireEvent.keyDown(toggle, { key: " " });
     await fireEvent.keyDown(toggle, { key: "Tab", shiftKey: true });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     await fireEvent.keyDown(toggle, { key: "x" });
-    const input = container.querySelector<HTMLInputElement>(".sx-sub-add")!;
+    const input = container.querySelector<HTMLInputElement>(".qx-sub-add")!;
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(input);
     expect(input.value).toBe("x");

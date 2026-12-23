@@ -7,7 +7,7 @@ import { Platform } from "obsidian";
 import { buildMonthlyMarkdownReport } from "../../src/stats";
 import { css, Harness, SetupOptions, setup, text } from "./harness";
 
-const LOG = "Shixu/Focus log.md";
+const LOG = "Projects/Focus log.md";
 const MIN = 60_000;
 const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
 /** A filler task: completing it makes the plugin save its list */
@@ -20,13 +20,13 @@ function boot(files: Record<string, string>, opts: SetupOptions = {}) {
 /** Read `content` as the list Home, save it through the view and return its task lines without the filler */
 async function roundTrip(content: string, opts: SetupOptions = {}): Promise<{ h: Harness; lines: string[] }> {
   const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  await h.click(h.$(".qx-circle", h.row(FILLER))!);
   return { h, lines: h.lines("Home").filter((l) => !l.includes(FILLER)) };
 }
 
-const line = (h: Harness, title: string) => h.row(title).querySelector(":scope > .sx-task-line")!;
-const meta = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .sx-task-line .sx-meta-time");
-const chip = (h: Harness) => text(h.$(".sx-focus-chip"));
+const line = (h: Harness, title: string) => h.row(title).querySelector(":scope > .qx-task-line")!;
+const meta = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .qx-task-line .qx-meta-time");
+const chip = (h: Harness) => text(h.$(".qx-focus-chip"));
 const task = (h: Harness, title: string) => {
   for (const l of h.store.lists) {
     const stack = [...l.tasks];
@@ -55,7 +55,7 @@ function settingsTab(h: Harness, page?: string) {
   tab.hide();
   tab.display();
   const el = tab.containerEl;
-  if (page) [...el.querySelectorAll<HTMLElement>(".sx-settings-page-link")].find((x) => text(x.querySelector(".setting-item-name")) === page)!.click();
+  if (page) [...el.querySelectorAll<HTMLElement>(".qx-settings-page-link")].find((x) => text(x.querySelector(".setting-item-name")) === page)!.click();
   const setting = (name: string) => {
     const s = [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
     if (!s) throw new Error(`No setting "${name}"`);
@@ -159,7 +159,7 @@ describe("time on task rows", () => {
   it("adds up the time of subtasks", async () => {
     const h = await boot({ Home: "- [ ] p [spent::10m]\n  - [ ] c [spent::20m] [estimate::30m]\n  - [ ] d [estimate::1h]" });
     expect(text(meta(h, "p"))).toBe("30m / 1h30m");
-    await h.click(h.$(".sx-chevron", h.row("p"))!);
+    await h.click(h.$(".qx-chevron", h.row("p"))!);
     expect(text(meta(h, "c"))).toBe("20m / 30m");
   });
 
@@ -172,7 +172,7 @@ describe("time on task rows", () => {
   // @tg: verifies:: [[openspec:task-rows#Time on rows]]
   it("shows the time of completed tasks too", async () => {
     const h = await boot({ Home: "- [x] a [spent::45m] ✅ 2026-12-01" });
-    await h.click(h.$(".sx-done-head")!);
+    await h.click(h.$(".qx-done-head")!);
     expect(text(meta(h, "a"))).toBe("45m");
   });
 });
@@ -182,12 +182,12 @@ describe("focus marker on rows", () => {
   it("marks the focused task's row on every board and no other row", async () => {
     const h = await boot({ Home: "- [ ] Write report 📅 2026-12-05\n- [ ] other 📅 2026-12-05" });
     await startFocus(h, "Write report");
-    const marked = () => h.$$(".sx-circle.is-focused").map((c) => text(c.closest(".sx-task")!.querySelector(".sx-title-text")));
+    const marked = () => h.$$(".qx-circle.is-focused").map((c) => text(c.closest(".qx-task")!.querySelector(".qx-title-text")));
     expect(marked()).toEqual(["Write report"]);
     h.ctx.setSection("day");
     await h.advance(0);
     expect(marked()).toEqual(["Write report"]);
-    expect(h.$(".sx-circle.is-focused", h.row("Write report"))!.textContent).toBe("");
+    expect(h.$(".qx-circle.is-focused", h.row("Write report"))!.textContent).toBe("");
   });
 
   // @tg: verifies:: [[openspec:task-rows#Focus marker on rows#Focused subtask in a collapsed row]]
@@ -195,16 +195,16 @@ describe("focus marker on rows", () => {
     const h = await boot({ Home: "- [ ] Write report\n  - [ ] Outline" });
     await h.plugin.focus.start(task(h, "Outline").id);
     await h.advance(0);
-    expect(h.$(".sx-circle.is-focused", h.row("Write report"))).not.toBeNull();
+    expect(h.$(".qx-circle.is-focused", h.row("Write report"))).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:task-rows#Focus marker on rows#Marker removed]]
   it("removes the marker when the session is stopped", async () => {
     const h = await boot({ Home: "- [ ] Write report" });
     await startFocus(h, "Write report");
-    expect(h.$(".sx-circle.is-focused")).not.toBeNull();
+    expect(h.$(".qx-circle.is-focused")).not.toBeNull();
     await h.runCommand("Stop focus");
-    expect(h.$(".sx-circle.is-focused")).toBeNull();
+    expect(h.$(".qx-circle.is-focused")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:task-rows#Task menu#Menu of the focused task]]
@@ -226,7 +226,7 @@ describe("time in the drawer", () => {
   it("saves an estimate when the input is left", async () => {
     const h = await boot({ Home: "- [ ] Write report" });
     const d = await openDrawer(h, "Write report");
-    await h.change(d.querySelector<HTMLInputElement>(".sx-field-estimate")!, "2h");
+    await h.change(d.querySelector<HTMLInputElement>(".qx-field-estimate")!, "2h");
     expect(h.lines("Home")).toEqual(["- [ ] Write report [estimate::2h]"]);
   });
 
@@ -234,7 +234,7 @@ describe("time in the drawer", () => {
   it("converts pomodoros with the focus length", async () => {
     const h = await boot({ Home: "- [ ] a" });
     const d = await openDrawer(h, "a");
-    const input = d.querySelector<HTMLInputElement>(".sx-field-estimate")!;
+    const input = d.querySelector<HTMLInputElement>(".qx-field-estimate")!;
     await h.change(input, "3 pomodoros");
     expect(h.lines("Home")).toEqual(["- [ ] a [estimate::1h15m]"]);
     expect(input.value).toBe("1h15m");
@@ -246,7 +246,7 @@ describe("time in the drawer", () => {
   it("corrects the spent time", async () => {
     const h = await boot({ Home: "- [ ] a [spent::1h30m]" });
     const d = await openDrawer(h, "a");
-    const input = d.querySelector<HTMLInputElement>(".sx-field-spent")!;
+    const input = d.querySelector<HTMLInputElement>(".qx-field-spent")!;
     expect(input.value).toBe("1h30m");
     await h.change(input, "1h");
     expect(h.lines("Home")).toEqual(["- [ ] a [spent::1h]"]);
@@ -256,7 +256,7 @@ describe("time in the drawer", () => {
   it("removes the field when the input is emptied", async () => {
     const h = await boot({ Home: "- [ ] a [estimate::2h]" });
     const d = await openDrawer(h, "a");
-    await h.change(d.querySelector<HTMLInputElement>(".sx-field-estimate")!, "");
+    await h.change(d.querySelector<HTMLInputElement>(".qx-field-estimate")!, "");
     expect(h.lines("Home")).toEqual(["- [ ] a"]);
   });
 
@@ -264,7 +264,7 @@ describe("time in the drawer", () => {
   it("rejects a value that is not a duration", async () => {
     const h = await boot({ Home: "- [ ] a [estimate::2h]" });
     const d = await openDrawer(h, "a");
-    const input = d.querySelector<HTMLInputElement>(".sx-field-estimate")!;
+    const input = d.querySelector<HTMLInputElement>(".qx-field-estimate")!;
     await h.change(input, "soon");
     expect(h.notices).toContain("Enter a time such as 45m, 1h30m or 3 pomodoros");
     expect(input.value).toBe("2h");
@@ -275,8 +275,8 @@ describe("time in the drawer", () => {
   it("shows the total with subtasks beside the task's own value", async () => {
     const h = await boot({ Home: "- [ ] p [spent::10m]\n  - [ ] c [spent::20m]" });
     const d = await openDrawer(h, "p");
-    expect(d.querySelector<HTMLInputElement>(".sx-field-spent")!.value).toBe("10m");
-    expect(text(d.querySelector(".sx-detail-time-total"))).toBe("30m with subtasks");
+    expect(d.querySelector<HTMLInputElement>(".qx-field-spent")!.value).toBe("10m");
+    expect(text(d.querySelector(".qx-detail-time-total"))).toBe("30m with subtasks");
   });
 });
 
@@ -285,16 +285,16 @@ describe("focus controls in the drawer", () => {
   it("starts a session with Start focus and then shows its time with Pause and Stop", async () => {
     const h = await boot({ Home: "- [ ] Write report" });
     const d = await openDrawer(h, "Write report");
-    const start = d.querySelector<HTMLElement>(".sx-focus-start")!;
+    const start = d.querySelector<HTMLElement>(".qx-focus-start")!;
     expect(start.getAttribute("aria-label")).toBe("Start focus (F)");
     await h.click(start);
     expect(h.plugin.focus.taskId).toBe(task(h, "Write report").id);
-    expect(text(d.querySelector(".sx-detail-focus-clock"))).toBe("25:00");
-    expect(d.querySelector(".sx-focus-pause")!.getAttribute("aria-label")).toBe("Pause (F)");
-    expect(d.querySelector(".sx-focus-stop")).not.toBeNull();
-    expect(d.querySelector(".sx-focus-start")).toBeNull();
+    expect(text(d.querySelector(".qx-detail-focus-clock"))).toBe("25:00");
+    expect(d.querySelector(".qx-focus-pause")!.getAttribute("aria-label")).toBe("Pause (F)");
+    expect(d.querySelector(".qx-focus-stop")).not.toBeNull();
+    expect(d.querySelector(".qx-focus-start")).toBeNull();
     await h.advance(MIN);
-    expect(text(d.querySelector(".sx-detail-focus-clock"))).toBe("24:00");
+    expect(text(d.querySelector(".qx-detail-focus-clock"))).toBe("24:00");
   });
 
   // @tg: verifies:: [[openspec:task-detail#Focus controls in the drawer#Another task is focused]]
@@ -302,27 +302,27 @@ describe("focus controls in the drawer", () => {
     const h = await boot({ Home: "- [ ] Write report\n- [ ] Call bank" });
     await startFocus(h, "Write report");
     const d = await openDrawer(h, "Call bank");
-    expect(d.querySelector(".sx-focus-start")).not.toBeNull();
-    expect(d.querySelector(".sx-focus-pause")).toBeNull();
+    expect(d.querySelector(".qx-focus-start")).not.toBeNull();
+    expect(d.querySelector(".qx-focus-pause")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:task-detail#Focus controls in the drawer#Completed task]]
   it("shows the times of a completed task and no Start focus", async () => {
     const h = await boot({ Home: "- [x] a [estimate::1h] [spent::50m] ✅ 2026-12-01" });
-    await h.click(h.$(".sx-done-head")!);
+    await h.click(h.$(".qx-done-head")!);
     const d = await openDrawer(h, "a");
-    expect(d.querySelector<HTMLInputElement>(".sx-field-estimate")!.value).toBe("1h");
-    expect(d.querySelector<HTMLInputElement>(".sx-field-spent")!.value).toBe("50m");
-    expect(d.querySelector(".sx-focus-start")).toBeNull();
+    expect(d.querySelector<HTMLInputElement>(".qx-field-estimate")!.value).toBe("1h");
+    expect(d.querySelector<HTMLInputElement>(".qx-field-spent")!.value).toBe("50m");
+    expect(d.querySelector(".qx-focus-start")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:task-detail#Focus controls in the drawer#Spent time after a session]]
   it("shows the new spent time after a session ends", async () => {
     const h = await boot({ Home: "- [ ] Write report [spent::1h10m]" });
     const d = await openDrawer(h, "Write report");
-    await h.click(d.querySelector<HTMLElement>(".sx-focus-start")!);
+    await h.click(d.querySelector<HTMLElement>(".qx-focus-start")!);
     await h.advance(25 * MIN);
-    expect(h.detail!.querySelector<HTMLInputElement>(".sx-field-spent")!.value).toBe("1h35m");
+    expect(h.detail!.querySelector<HTMLInputElement>(".qx-field-spent")!.value).toBe("1h35m");
   });
 });
 
@@ -330,7 +330,7 @@ describe("time fields when tasks are copied or moved", () => {
   // @tg: verifies:: [[openspec:task-operations#Time fields when tasks are copied or moved#Next occurrence]]
   it("keeps the estimate and drops the spent time in the next occurrence", async () => {
     const h = await boot({ Work: "- [ ] Review 📅 2026-12-19 🔁 every week [estimate::1h] [spent::50m]" }, { now: "2026-12-19T10:00" });
-    await h.click(h.$(".sx-circle", h.row("Review"))!);
+    await h.click(h.$(".qx-circle", h.row("Review"))!);
     expect(h.lines("Work")).toContain("- [x] Review 📅 2026-12-19 🔁 every week [estimate::1h] [spent::50m] ✅ 2026-12-19");
     expect(h.lines("Work")).toContain("- [ ] Review 📅 2026-12-26 🔁 every week [estimate::1h]");
   });
@@ -338,7 +338,7 @@ describe("time fields when tasks are copied or moved", () => {
   // @tg: verifies:: [[openspec:task-operations#Time fields when tasks are copied or moved]]
   it("keeps the estimates of subtasks in the next occurrence", async () => {
     const h = await boot({ Work: "- [ ] Review 📅 2026-12-19 🔁 every week\n  - [ ] Read [estimate::30m] [spent::20m]" }, { now: "2026-12-19T10:00" });
-    await h.click(h.$(".sx-circle", h.row("Review"))!);
+    await h.click(h.$(".qx-circle", h.row("Review"))!);
     expect(h.lines("Work").filter((l) => l.includes("Read"))).toEqual(["  - [ ] Read [estimate::30m] [spent::20m]", "  - [ ] Read [estimate::30m]"]);
   });
 
@@ -379,39 +379,39 @@ describe("focus chip in the header", () => {
     h.ctx.setSection("quadrant");
     await h.advance(0);
     expect(chip(h)).toBe("18:42 · Write report Pause Stop");
-    expect(h.$(".sx-focus-chip")!.previousElementSibling!.classList).toContain("sx-header");
+    expect(h.$(".qx-focus-chip")!.previousElementSibling!.classList).toContain("qx-header");
   });
 
   // @tg: verifies:: [[openspec:main-view#Focus chip in the header#Open the focused task]]
   it("opens the focused task in the drawer from the chip's title", async () => {
     const h = await boot({ Home: "- [ ] Write report\n- [ ] other" });
     await startFocus(h, "Write report");
-    await h.click(h.$(".sx-focus-chip .sx-focus-text")!);
-    expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Write report");
+    await h.click(h.$(".qx-focus-chip .qx-focus-text")!);
+    expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Write report");
   });
 
   // @tg: verifies:: [[openspec:main-view#Focus chip in the header#Pause from the chip]]
   it("pauses from the chip, whose button then reads Resume", async () => {
     const h = await boot({ Home: "- [ ] Write report" });
     await startFocus(h, "Write report");
-    await h.click(h.$(".sx-focus-chip .sx-focus-pause")!);
+    await h.click(h.$(".qx-focus-chip .qx-focus-pause")!);
     expect(h.plugin.focus.display()!.paused).toBe(true);
-    expect(text(h.$(".sx-focus-chip .sx-focus-pause"))).toBe("Resume");
+    expect(text(h.$(".qx-focus-chip .qx-focus-pause"))).toBe("Resume");
   });
 
   // @tg: verifies:: [[openspec:main-view#Focus chip in the header#No chip while idle]]
   it("shows no chip while idle", async () => {
     const h = await boot({ Home: "- [ ] Write report" });
-    expect(h.$(".sx-focus-chip")).toBeNull();
+    expect(h.$(".qx-focus-chip")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Focus chip in the header]]
   it("names F in the pause button's tooltip while the focused task is selected", async () => {
     const h = await boot({ Home: "- [ ] Write report" });
     await startFocus(h, "Write report");
-    expect(h.$(".sx-focus-chip .sx-focus-pause")!.getAttribute("aria-label")).toBe("Pause");
+    expect(h.$(".qx-focus-chip .qx-focus-pause")!.getAttribute("aria-label")).toBe("Pause");
     await h.click(line(h, "Write report"));
-    expect(h.$(".sx-focus-chip .sx-focus-pause")!.getAttribute("aria-label")).toBe("Pause (F)");
+    expect(h.$(".qx-focus-chip .qx-focus-pause")!.getAttribute("aria-label")).toBe("Pause (F)");
   });
 });
 
@@ -438,7 +438,7 @@ describe("the F key", () => {
   // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#F on a completed task]]
   it("does nothing on a completed task", async () => {
     const h = await boot({ Home: "- [x] a ✅ 2026-12-01" });
-    await h.click(h.$(".sx-done-head")!);
+    await h.click(h.$(".qx-done-head")!);
     await h.click(line(h, "a"));
     await h.press("f", {}, h.root);
     expect(h.plugin.focus.active).toBe(false);
@@ -448,7 +448,7 @@ describe("the F key", () => {
   it("types f into a text field", async () => {
     const h = await boot({ Home: "- [ ] a" });
     await h.click(line(h, "a"));
-    await h.press("f", {}, h.$(".sx-detail-title")!);
+    await h.press("f", {}, h.$(".qx-detail-title")!);
     expect(h.plugin.focus.active).toBe(false);
   });
 });
@@ -471,7 +471,7 @@ describe("focus timer on phones", () => {
       const headerBefore = h.header.innerHTML;
       await h.plugin.focus.start(task(h, "Write report").id);
       await h.advance(0);
-      const bar = h.$(".sx-focus-chip")!;
+      const bar = h.$(".qx-focus-chip")!;
       expect(text(bar)).toBe("25:00 · Write report Pause Stop");
       expect(h.header.contains(bar)).toBe(false);
       expect(bar.previousElementSibling).toBe(h.header);
@@ -486,7 +486,7 @@ describe("focus timer on phones", () => {
     await phone({ Home: "- [ ] Write report" }, async (h) => {
       await h.plugin.focus.start(task(h, "Write report").id);
       await h.advance(4 * MIN);
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       expect(h.menu.titles().filter(Boolean).slice(0, 3)).toEqual(["What now?", "Pause focus", "Stop focus"]);
       await h.chooseMenu("Stop focus");
       expect(h.plugin.focus.active).toBe(false);
@@ -506,7 +506,7 @@ describe("focus timer on phones", () => {
   // @tg: verifies:: [[openspec:mobile#Focus timer on phones#Menu while idle]]
   it("has no focus entries in the ⋯ menu while idle", async () => {
     await phone({ Home: "- [ ] Write report" }, async (h) => {
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       expect(h.menu.titles().filter((t) => /focus/i.test(t))).toEqual([]);
     });
   });
@@ -514,7 +514,7 @@ describe("focus timer on phones", () => {
 
 describe("planned time of a day", () => {
   const DAY = { ...ALL, defaultSection: "day" as const };
-  const planned = (h: Harness) => text(h.$(".sx-day-card.is-today .sx-day-planned"));
+  const planned = (h: Harness) => text(h.$(".qx-day-card.is-today .qx-day-planned"));
 
   // @tg: verifies:: [[openspec:planning-boards#Planned time of a day#Sum of the estimates]]
   it("adds up the estimates of the day's open tasks", async () => {
@@ -525,7 +525,7 @@ describe("planned time of a day", () => {
   // @tg: verifies:: [[openspec:planning-boards#Planned time of a day#No estimates]]
   it("shows nothing without estimates", async () => {
     const h = await boot({ Home: "- [ ] a 📅 2026-12-19" }, { now: "2026-12-19T09:00", settings: DAY });
-    expect(h.$(".sx-day-card.is-today .sx-day-planned")).toBeNull();
+    expect(h.$(".qx-day-card.is-today .qx-day-planned")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:planning-boards#Planned time of a day#Completed tasks do not count]]
@@ -550,8 +550,8 @@ describe("planned time of a day", () => {
 describe("focused time in statistics and reports", () => {
   const STATS = { ...ALL, defaultSection: "stats" as const };
   const SAT = { now: "2026-12-19T18:00" };
-  const card = (h: Harness) => h.$(".sx-focus-stats");
-  const rows = (el: Element | null) => [...(el?.querySelectorAll(".sx-focus-stat-row") ?? [])].map((r) => [...r.children].map((c) => text(c)).join(" "));
+  const card = (h: Harness) => h.$(".qx-focus-stats");
+  const rows = (el: Element | null) => [...(el?.querySelectorAll(".qx-focus-stat-row") ?? [])].map((r) => [...r.children].map((c) => text(c)).join(" "));
 
   // @tg: verifies:: [[openspec:statistics-and-reports#Focused time in statistics#Today and this week]]
   it("shows the time focused today, this week and last week", async () => {
@@ -564,17 +564,17 @@ describe("focused time in statistics and reports", () => {
       "- 2026-12-10 10:00 1h [[Work]] c",
     ].join("\n");
     const h = await boot({ Work: "- [ ] a", [LOG]: log }, { ...SAT, settings: STATS });
-    expect(text(card(h)!.querySelector(".sx-focus-stat-today .sx-focus-stat-val"))).toBe("1h15m");
-    expect(text(card(h)!.querySelector(".sx-focus-stat-week .sx-focus-stat-val"))).toBe("3h15m");
-    expect(text(card(h)!.querySelector(".sx-focus-stat-week .sx-focus-stat-sub"))).toBe("Last week: 1h");
+    expect(text(card(h)!.querySelector(".qx-focus-stat-today .qx-focus-stat-val"))).toBe("1h15m");
+    expect(text(card(h)!.querySelector(".qx-focus-stat-week .qx-focus-stat-val"))).toBe("3h15m");
+    expect(text(card(h)!.querySelector(".qx-focus-stat-week .qx-focus-stat-sub"))).toBe("Last week: 1h");
   });
 
   // @tg: verifies:: [[openspec:statistics-and-reports#Focused time in statistics#Per list and tag]]
   it("lists the last 30 days per list and per tag, longest first", async () => {
     const log = "# Focus log\n\n- 2026-12-19 09:00 25m [[Work]] Write report [tags::client, deep]\n- 2026-12-18 10:00 1h [[Home]] Taxes\n";
     const h = await boot({ Work: "- [ ] a", [LOG]: log }, { ...SAT, settings: STATS });
-    expect(rows(card(h)!.querySelector(".sx-focus-by-list"))).toEqual(["Home 1h", "Work 25m"]);
-    expect(rows(card(h)!.querySelector(".sx-focus-by-tag"))).toEqual(["No tag 1h", "#client 25m", "#deep 25m"]);
+    expect(rows(card(h)!.querySelector(".qx-focus-by-list"))).toEqual(["Home 1h", "Work 25m"]);
+    expect(rows(card(h)!.querySelector(".qx-focus-by-tag"))).toEqual(["No tag 1h", "#client 25m", "#deep 25m"]);
   });
 
   // @tg: verifies:: [[openspec:statistics-and-reports#Focused time in statistics#No sessions yet]]
@@ -587,8 +587,8 @@ describe("focused time in statistics and reports", () => {
   it("counts subtask sessions for their list without changing the completed count", async () => {
     const log = "# Focus log\n\n- 2026-12-19 09:00 25m [[Work]] Write report › Outline\n";
     const h = await boot({ Work: "- [ ] Write report\n  - [ ] Outline", [LOG]: log }, { ...SAT, settings: STATS });
-    expect(rows(card(h)!.querySelector(".sx-focus-by-list"))).toEqual(["Work 25m"]);
-    expect(text(h.$$(".sx-kpi-card")[0].querySelector(".sx-kpi-val"))).toBe("0");
+    expect(rows(card(h)!.querySelector(".qx-focus-by-list"))).toEqual(["Work 25m"]);
+    expect(text(h.$$(".qx-kpi-card")[0].querySelector(".qx-kpi-val"))).toBe("0");
   });
 
   // @tg: verifies:: [[openspec:statistics-and-reports#Focused time in reports#Daily report with focused time]]
@@ -697,9 +697,9 @@ describe("focus settings", () => {
   });
 
   // @tg: verifies:: [[openspec:settings#Focus log file setting#New vault]]
-  it("saves Shixu/Focus log.md in a new English vault without creating the file", async () => {
+  it("saves Projects/Focus log.md in a new English vault without creating the file", async () => {
     const h = await setup({ files: {}, rawData: undefined, open: false });
-    expect(h.saved.focusLogFile).toBe("Shixu/Focus log.md");
+    expect(h.saved.focusLogFile).toBe("Projects/Focus log.md");
     expect(h.vault.has(LOG)).toBe(false);
   });
 
@@ -714,13 +714,13 @@ describe("focus settings", () => {
   it("adds .md to a new path, leaves the old file alone and counts only the new one", async () => {
     const log = "# Focus log\n\n- 2026-12-05 08:00 25m [[Home]] a\n- 2026-12-05 09:00 25m [[Home]] a\n- 2026-12-05 09:30 25m [[Home]] a\n";
     const h = await boot({ Home: "- [ ] a", [LOG]: log }, { settings: { ...ALL, defaultSection: "stats" } });
-    expect(h.$(".sx-focus-stats")).not.toBeNull();
+    expect(h.$(".qx-focus-stats")).not.toBeNull();
     const t = settingsTab(h);
     await h.change(t.input("Focus log file"), "Journal/Focus");
     expect(h.settings.focusLogFile).toBe("Journal/Focus.md");
     expect(t.input("Focus log file").value).toBe("Journal/Focus.md");
     expect(h.vault.text(LOG)).toBe(log);
-    expect(h.$(".sx-focus-stats")).toBeNull();
+    expect(h.$(".qx-focus-stats")).toBeNull();
     await h.change(t.input("Focus log file"), "");
     expect(h.settings.focusLogFile).toBe(LOG);
   });
@@ -731,7 +731,7 @@ describe("focus settings", () => {
     const t = settingsTab(h, "Field names");
     await h.change(t.input("Spent time field"), "used");
     const d = await openDrawer(h, "a");
-    await h.change(d.querySelector<HTMLInputElement>(".sx-field-spent")!, "25m");
+    await h.change(d.querySelector<HTMLInputElement>(".qx-field-spent")!, "25m");
     expect(h.lines("Home")).toEqual(["- [ ] a [used::25m]"]);
   });
 

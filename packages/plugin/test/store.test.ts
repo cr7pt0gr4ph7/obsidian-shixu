@@ -678,7 +678,7 @@ describe("list appearance in the frontmatter", () => {
     expect(listColorValue(value)).toBe(expected);
   });
 
-  it("gives hex colors an inline --sx-c and theme colors a class", () => {
+  it("gives hex colors an inline --qx-c and theme colors a class", () => {
     expect([listColorClass("teal"), listColorVar("teal")]).toEqual(["c-teal", undefined]);
     expect([listColorClass("#2563eb"), listColorVar("#2563eb")]).toEqual(["", "#2563eb"]);
   });

@@ -3,7 +3,7 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-month-day-card {
+.qx-month-day-card {
   flex: 0 0 auto;
   overflow: hidden;
   &.is-drag-over {
@@ -21,7 +21,7 @@
   }
 }
 
-.sx-month-split {
+.qx-month-split {
   display: flex;
   gap: 16px;
   width: 100%;
@@ -42,7 +42,7 @@
   }
 }
 
-.sx-hm-panel {
+.qx-hm-panel {
   width: 316px;
   flex: 0 0 316px;
   padding: 16px;
@@ -56,24 +56,24 @@
   }
 }
 
-.sx-hm-panel,
-.sx-month-day-card {
+.qx-hm-panel,
+.qx-month-day-card {
   @include card-surface;
 }
 
-.theme-dark .sx-hm-panel,
-.theme-dark .sx-month-day-card {
+.theme-dark .qx-hm-panel,
+.theme-dark .qx-month-day-card {
   @include card-surface-dark;
 }
 
 @include view-phone {
-  .sx-hm-panel,
-  .sx-month-day-card {
+  .qx-hm-panel,
+  .qx-month-day-card {
     border-radius: 14px !important;
   }
 }
 
-.sx-hm-panel {
+.qx-hm-panel {
   @include view-phone {
     width: 100% !important;
     flex: 0 0 auto !important;
@@ -82,7 +82,7 @@
   }
 }
 
-.sx-hm-summary {
+.qx-hm-summary {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -94,24 +94,24 @@
   }
 }
 
-.sx-hm-stat {
+.qx-hm-stat {
   font-size: 15px;
   font-weight: 700;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
   @include view-phone {
     font-size: 13.5px !important;
   }
 }
 
-.sx-hm-stat-sub {
+.qx-hm-stat-sub {
   font-size: 11.5px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   @include view-phone {
     font-size: 11px !important;
   }
 }
 
-.sx-hm-grid {
+.qx-hm-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
@@ -120,15 +120,15 @@
   }
 }
 
-.sx-hm-wd {
+.qx-hm-wd {
   text-align: center;
   font-size: 11px;
   font-weight: 600;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   padding-bottom: 4px;
 }
 
-.sx-hm-cell {
+.qx-hm-cell {
   aspect-ratio: 1 / 1;
   border-radius: 8px;
   display: flex;
@@ -148,10 +148,10 @@
     cursor: default;
   }
   &.is-today {
-    box-shadow: inset 0 0 0 1.5px var(--sx-primary);
+    box-shadow: inset 0 0 0 1.5px var(--qx-primary);
   }
   &.is-selected {
-    box-shadow: 0 0 0 2px var(--sx-card), 0 0 0 4px #16a34a;
+    box-shadow: 0 0 0 2px var(--qx-card), 0 0 0 4px #16a34a;
     z-index: 2;
   }
   // Just outside the cell, where the selected day has its ring
@@ -169,81 +169,81 @@
 }
 
 .hm-0,
-.sx-root .sx-yhm-cell.hm-0 {
+.qx-root .qx-yhm-cell.hm-0 {
   // 5-level green completion heatmap scale
-  background: var(--sx-bg);
-  color: var(--sx-title-ink);
+  background: var(--qx-bg);
+  color: var(--qx-title-ink);
 }
 
 .hm-1,
-.sx-root .sx-yhm-cell.hm-1 {
+.qx-root .qx-yhm-cell.hm-1 {
   background: rgba(34, 197, 94, 0.2);
   color: #14532d;
 }
 
 .hm-2,
-.sx-root .sx-yhm-cell.hm-2 {
+.qx-root .qx-yhm-cell.hm-2 {
   background: rgba(34, 197, 94, 0.42);
   color: #14532d;
 }
 
 .hm-3,
-.sx-root .sx-yhm-cell.hm-3 {
+.qx-root .qx-yhm-cell.hm-3 {
   background: rgba(22, 163, 74, 0.68);
   color: #ffffff;
 }
 
 .hm-4,
-.sx-root .sx-yhm-cell.hm-4 {
+.qx-root .qx-yhm-cell.hm-4 {
   background: #15803d;
   color: #ffffff;
 }
 
 .theme-dark .hm-1,
-.theme-dark .sx-root .sx-yhm-cell.hm-1 {
+.theme-dark .qx-root .qx-yhm-cell.hm-1 {
   color: #bbf7d0;
   background: rgba(34, 197, 94, 0.24);
 }
 
 .theme-dark .hm-2,
-.theme-dark .sx-root .sx-yhm-cell.hm-2 {
+.theme-dark .qx-root .qx-yhm-cell.hm-2 {
   color: #dcfce7;
   background: rgba(34, 197, 94, 0.44);
 }
 
 .theme-dark .hm-3,
-.theme-dark .sx-root .sx-yhm-cell.hm-3 {
+.theme-dark .qx-root .qx-yhm-cell.hm-3 {
   color: #ffffff;
   background: rgba(34, 197, 94, 0.68);
 }
 
 .theme-dark .hm-4,
-.theme-dark .sx-root .sx-yhm-cell.hm-4 {
+.theme-dark .qx-root .qx-yhm-cell.hm-4 {
   color: #ffffff;
   background: #16a34a;
 }
 
-.sx-hm-open-dot {
+.qx-hm-open-dot {
   position: absolute;
   bottom: 4px;
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--sx-primary);
+  background: var(--qx-primary);
 }
 
-.hm-3 .sx-hm-open-dot,
-.hm-4 .sx-hm-open-dot {
+.hm-3 .qx-hm-open-dot,
+.hm-4 .qx-hm-open-dot {
   background: rgba(255, 255, 255, 0.85);
 }
 
-.sx-hm-legend {
+.qx-hm-legend {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
   font-size: 11px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   padding-top: 2px;
   @include view-phone {
     margin-top: 6px !important;
@@ -251,14 +251,14 @@
   }
 }
 
-.sx-hm-leg-box {
+.qx-hm-leg-box {
   width: 12px;
   height: 12px;
   border-radius: 3px;
   display: inline-block;
 }
 
-.sx-month-stream {
+.qx-month-stream {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
@@ -285,7 +285,7 @@
   }
 }
 
-.sx-hm-mobile-nav {
+.qx-hm-mobile-nav {
   display: none !important;
   @include view-phone {
     display: inline-flex !important;
@@ -295,12 +295,12 @@
 }
 
 @include view-phone {
-  .sx-hm-sum-left {
+  .qx-hm-sum-left {
     display: flex;
     align-items: baseline;
     gap: 8px;
   }
-  .sx-root button.sx-hm-mnav-btn:not(.clickable-icon) {
+  .qx-root button.qx-hm-mnav-btn:not(.clickable-icon) {
     height: 24px;
     padding: 0 8px;
     border-radius: 7px;
@@ -310,14 +310,14 @@
     font-size: 12px;
     box-shadow: none !important;
   }
-  .theme-dark .sx-root button.sx-hm-mnav-btn {
+  .theme-dark .qx-root button.qx-hm-mnav-btn {
     background-color: #272a33 !important;
     color: #cbd5e1 !important;
   }
 }
 
 // Daily goal reached: a small dot in the cell's top right corner, on top of the unchanged shading
-.sx-hm-goal-dot {
+.qx-hm-goal-dot {
   position: absolute;
   top: 3px;
   right: 3px;
@@ -325,19 +325,19 @@
   height: 5px;
   border-radius: 50%;
   background: #d97706;
-  box-shadow: 0 0 0 1px var(--sx-card);
+  box-shadow: 0 0 0 1px var(--qx-card);
 }
 
-.sx-hm-leg-goal {
+.qx-hm-leg-goal {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin-left: 6px;
-  .sx-hm-leg-box {
+  .qx-hm-leg-box {
     position: relative;
-    background: color-mix(in srgb, var(--sx-muted) 12%, transparent);
+    background: color-mix(in srgb, var(--qx-muted) 12%, transparent);
   }
-  .sx-hm-goal-dot {
+  .qx-hm-goal-dot {
     top: 1px;
     right: 1px;
   }

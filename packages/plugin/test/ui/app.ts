@@ -1,5 +1,5 @@
 // A fake Obsidian `App` for the UI tests: an in-memory vault, the file manager, and a workspace with leaves
-// that host the real ShixuView. Only what the plugin calls is implemented.
+// that host the real QxView. Only what the plugin calls is implemented.
 import { Events, MarkdownView, normalizePath, Scope, TAbstractFile, TFile, TFolder, View } from "obsidian";
 
 /** Whether a path lies in a hidden folder (one whose name starts with a dot), which the vault does not index */
@@ -490,7 +490,7 @@ export interface FakeHotkey {
 
 /**
  * Obsidian's hotkey manager (`app.hotkeyManager`, not public API): `customKeys` holds the hotkeys the user bound in the
- * Hotkeys settings by full command id (`shixu:view-new-task`); `getHotkeys` returns them, or undefined when the user
+ * Hotkeys settings by full command id (`quiet-tasks:view-new-task`); `getHotkeys` returns them, or undefined when the user
  * never changed the command's hotkeys
  */
 export class FakeHotkeyManager {

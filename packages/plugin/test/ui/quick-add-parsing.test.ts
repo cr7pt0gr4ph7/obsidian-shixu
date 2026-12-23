@@ -6,9 +6,9 @@ import { BASE_SETTINGS, setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
 const m = (h: Harness) => h.modal.contentEl;
-const titleInput = (h: Harness) => m(h).querySelector(".sx-add-title-inp") as HTMLInputElement;
-const preview = (h: Harness) => m(h).querySelector(".sx-smart-preview") as HTMLElement;
-const chips = (h: Harness) => [...preview(h).querySelectorAll(".sx-smart-chip")].map(text);
+const titleInput = (h: Harness) => m(h).querySelector(".qx-add-title-inp") as HTMLInputElement;
+const preview = (h: Harness) => m(h).querySelector(".qx-smart-preview") as HTMLElement;
+const chips = (h: Harness) => [...preview(h).querySelectorAll(".qx-smart-chip")].map(text);
 
 /** Boot with an empty list "Home" in the All view; `langs` sets the enabled quick-add languages */
 function boot(langs: ("zh" | "en" | "de")[] = ["zh", "en"], opts: SetupOptions = {}) {
@@ -16,7 +16,7 @@ function boot(langs: ("zh" | "en" | "de")[] = ["zh", "en"], opts: SetupOptions =
 }
 
 async function openDialog(h: Harness) {
-  await h.click(h.$(".sx-header-add")!);
+  await h.click(h.$(".qx-header-add")!);
   await h.advance(30);
 }
 
@@ -485,7 +485,7 @@ describe("quick add parsing", () => {
       const h = await boot();
       await openDialog(h);
       await h.type(titleInput(h), "Standup daily important");
-      expect(preview(h).classList).not.toContain("sx-hidden");
+      expect(preview(h).classList).not.toContain("qx-hidden");
       expect(chips(h)).toEqual(["🔁 Daily", "Important"]);
     });
 
@@ -494,9 +494,9 @@ describe("quick add parsing", () => {
       const h = await boot();
       await openDialog(h);
       await h.type(titleInput(h), "Report tomorrow");
-      expect(preview(h).classList).not.toContain("sx-hidden");
+      expect(preview(h).classList).not.toContain("qx-hidden");
       await h.type(titleInput(h), "Buy bread");
-      expect(preview(h).classList).toContain("sx-hidden");
+      expect(preview(h).classList).toContain("qx-hidden");
       expect(chips(h)).toEqual([]);
     });
   });
@@ -612,9 +612,9 @@ describe("deadlines in quick add", () => {
   // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Deadline on a day card]]
   it("keeps the day of a day card as the date", async () => {
     const h = await boot(["zh", "en"], { settings: { defaultSection: "week" } });
-    await h.click(h.byText(".sx-header button", "›"));
-    const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 7"))!;
-    await h.click(h.$$(".sx-sec-add-btn", card).at(-1)!);
+    await h.click(h.byText(".qx-header button", "›"));
+    const card = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 7"))!;
+    await h.click(h.$$(".qx-sec-add-btn", card).at(-1)!);
     await h.type(titleInput(h), "Report due friday");
     await h.click(h.button("Create task", m(h)));
     expect(h.store.list("Home")!.tasks[0]).toMatchObject({ title: "Report", due: "2026-12-07", deadline: "2026-12-11" });
@@ -657,7 +657,7 @@ describe("links in quick add", () => {
     const h = await boot();
     await openDialog(h);
     await h.type(titleInput(h), "Call [[Plan 12/9 #work review|plan]]");
-    expect(preview(h).classList).toContain("sx-hidden");
+    expect(preview(h).classList).toContain("qx-hidden");
     await h.type(titleInput(h), "Call [[Plan 12/9 #work review|plan]] tomorrow #home");
     expect(chips(h)).toEqual(["📅 Tomorrow", "#home"]);
     await h.click(h.button("Create task", m(h)));

@@ -41,7 +41,7 @@
 ## 3. Hidden sidebar
 
 - [x] 3.1 Add the setting `sidebarHidden` (default off) to `src/settings.ts` and load it in
-      `src/main.ts`; hide the sidebar and show the edge handle in `ShixuApp.svelte` and the styles;
+      `src/main.ts`; hide the sidebar and show the edge handle in `QxApp.svelte` and the styles;
       ignore the setting in the phone layout, where the command toggles `mobileNavOpen`.
       `@tg: implements:: [[openspec:sidebar#Hiding the sidebar]]`.
 
@@ -65,7 +65,7 @@
 - [x] 5.2 lat.md: add a section "Commands" to `lat.md/view.md` (or a new `commands.md`) with
       `- defines::` edges to the requirements of `commands`, and list `commands` in the file's
       `openspec:` frontmatter; update [[architecture#Architecture#Plugin entry]],
-      [[view#The Shixu view#Keyboard]] and the sidebar section.
+      [[view#The Quiet Tasks view#Keyboard]] and the sidebar section.
 - [x] 5.3 Record the decisions in `lat.md/decisions.md` (`type: Decision`): "Commands are available
       only where they act" (motivated_by [[constraints#Obsidian keymap runs first]]), "Fixed keys
       stay next to commands", "Task commands act on the batch selection", "Stable command ids with

@@ -16,7 +16,7 @@ checked at a glance.
 
 - The text in the search box is colored by its parts while the user types: operator names, values,
   quoted phrases, regular expressions, `OR`, the `-` of an excluded term, and matching parentheses.
-- A term that cannot be read (an unknown date, a broken regular expression, an operator Shixu does
+- A term that cannot be read (an unknown date, a broken regular expression, an operator Quiet Tasks does
   not support) is underlined in the box, at the place of the mistake.
 - Typing, selecting, pasting, undo and the `×` button work as in a plain text field, and the box
   keeps its size and its place in the header, on phones too.
@@ -43,8 +43,8 @@ None.
 - Code: `packages/plugin/src/view/header/SearchBox.svelte` (a plain `<input>` cannot color its text: this needs a
   colored layer behind a transparent input, or an editable element), the query module that
   `search-query-language` adds, styles for the colors in both themes.
-- Docs: [[lat.md/view#The Shixu view#Header]], [[lat.md/view#The Shixu view#Filters]],
-  [[lat.md/view#The Shixu view#Phone layout]].
+- Docs: [[lat.md/view#The Quiet Tasks view#Header]], [[lat.md/view#The Quiet Tasks view#Filters]],
+  [[lat.md/view#The Quiet Tasks view#Phone layout]].
 - Constraints that bind the area: [[lat.md/constraints#Constraints#Input method editors]] (the box
   must not disturb a running composition; this is the main risk of replacing the plain input) and
   [[lat.md/constraints#Constraints#Touch devices and small screens]].

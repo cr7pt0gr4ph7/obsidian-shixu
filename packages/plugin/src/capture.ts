@@ -1,4 +1,4 @@
-// Capturing tasks from the text of a note ("Add to Shixu", "Add task about this note"): what the selected text becomes
+// Capturing tasks from the text of a note ("Add to Quiet Tasks", "Add task about this note"): what the selected text becomes
 // in the "New task" dialog, the tasks of a selection of several list items, the source link back to the note and the
 // link that replaces the selection. Pure functions over text; the editor and the dialog are wired in `captureUi.ts`.
 import { today } from "./parser/dates";

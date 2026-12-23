@@ -4,7 +4,7 @@ status: deferred
 ## Why
 
 With "Write list figures to frontmatter" on (change `list-figures-in-frontmatter`), the plugin
-updates a list's `shixu_…` properties only when it saves that list itself. After the user edits
+updates a list's `tasks-…` properties only when it saves that list itself. After the user edits
 tasks by hand in the Markdown editor, or another tool changes the file, the figures are outdated
 until the list's next change in the plugin or until the user runs "Update list figures". A Bases
 dashboard of a user who mostly works in the editor is therefore often wrong.
@@ -22,7 +22,7 @@ decision on the risks below.
   when the user leaves it.
 - The plugin still writes nothing on load alone, at midnight or when a setting changes, and nothing
   when the figures already match.
-- Possibly a second option next to the toggle ("Also update after edits outside Shixu"), so that
+- Possibly a second option next to the toggle ("Also update after edits outside Quiet Tasks"), so that
   users who sync with Git or have had conflicts can keep the first change's behavior.
 
 ## Why it is not part of the first change

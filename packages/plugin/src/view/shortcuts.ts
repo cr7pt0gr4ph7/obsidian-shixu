@@ -2,7 +2,7 @@
 import { Platform, type App } from "obsidian";
 
 /** The plugin's id (manifest.json): Obsidian keeps a command's hotkeys under `<plugin id>:<command id>` */
-export const PLUGIN_ID = "shixu";
+export const PLUGIN_ID = "quiet-tasks";
 
 /**
  * Key names of a shortcut as shown to the user. "Mod" is Ctrl, or Cmd on macOS; keys are joined with "+",

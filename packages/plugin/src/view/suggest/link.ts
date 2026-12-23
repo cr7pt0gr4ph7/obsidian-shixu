@@ -46,9 +46,9 @@ export class LinkSuggest extends PickerSuggest<LinkChoice> {
   }
 
   renderSuggestion(c: LinkChoice, el: HTMLElement) {
-    el.addClass("sx-link-suggestion");
-    el.createSpan({ cls: "sx-link-suggestion-name", text: c.label });
-    if (c.hint) el.createSpan({ cls: "sx-person-suggestion-hint", text: c.hint });
+    el.addClass("qx-link-suggestion");
+    el.createSpan({ cls: "qx-link-suggestion-name", text: c.label });
+    if (c.hint) el.createSpan({ cls: "qx-person-suggestion-hint", text: c.hint });
   }
 
   selectSuggestion(c: LinkChoice, evt: MouseEvent | KeyboardEvent) {

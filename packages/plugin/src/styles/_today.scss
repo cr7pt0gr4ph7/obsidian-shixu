@@ -4,14 +4,14 @@
 @use "mixins" as *;
 
 // The panel is a column: its header, then the day cards, which scroll
-.sx-root.sx-today-root {
-  // Also on phones, where `.sx-root` is a row
+.qx-root.qx-today-root {
+  // Also on phones, where `.qx-root` is a row
   flex-direction: column !important;
   overflow: hidden;
   padding: 0;
 }
 
-.sx-today-head {
+.qx-today-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -19,48 +19,48 @@
   gap: 6px;
   flex: 0 0 auto;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--sx-border);
+  border-bottom: 1px solid var(--qx-border);
 }
 
-.sx-today-spans {
+.qx-today-spans {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
   border-radius: 8px;
-  background: var(--sx-bg);
+  background: var(--qx-bg);
 }
 
-.sx-root button.sx-today-span,
-.sx-root button.sx-today-open {
+.qx-root button.qx-today-span,
+.qx-root button.qx-today-open {
   height: 24px;
   padding: 0 8px;
   border: none;
   border-radius: 6px;
   background: transparent;
   box-shadow: none;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
   font-size: 12px;
   cursor: pointer;
   &:hover {
     color: var(--text-normal);
-    background: var(--sx-hover);
+    background: var(--qx-hover);
   }
 }
 
-.sx-root button.sx-today-span.is-active {
-  background: var(--sx-card);
+.qx-root button.qx-today-span.is-active {
+  background: var(--qx-card);
   color: var(--text-normal);
   font-weight: 600;
-  box-shadow: var(--sx-shadow-sm);
+  box-shadow: var(--qx-shadow-sm);
 }
 
-.sx-root button.sx-today-open {
+.qx-root button.qx-today-open {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
 
-.sx-today-open-ic {
+.qx-today-open-ic {
   display: inline-flex;
   svg {
     width: 14px;
@@ -68,7 +68,7 @@
   }
 }
 
-.sx-today-cards {
+.qx-today-cards {
   @include contain-scroll;
   flex: 1 1 auto;
   min-height: 0;
@@ -80,27 +80,27 @@
 }
 
 // Narrow cards: tighter padding, as on phones
-.sx-root .sx-today-card {
+.qx-root .qx-today-card {
   border-radius: 12px;
-  .sx-day-card-head {
+  .qx-day-card-head {
     padding: 9px 10px 7px;
   }
-  .sx-day-card-body {
+  .qx-day-card-body {
     padding: 2px 4px 8px;
   }
-  .sx-day-progress {
+  .qx-day-progress {
     padding: 6px 10px;
   }
 }
 
-.sx-today-done-list {
+.qx-today-done-list {
   padding: 2px 4px 6px;
-  border-bottom: 1px solid var(--sx-border);
+  border-bottom: 1px solid var(--qx-border);
 }
 
 // ---------- Details dialog ----------
 
-.modal.sx-detail-modal {
+.modal.qx-detail-modal {
   width: 420px;
   max-width: 94vw;
   height: min(720px, 90vh);
@@ -124,11 +124,11 @@
   }
 }
 
-.sx-root.sx-detail-dialog {
+.qx-root.qx-detail-dialog {
   position: relative;
   height: 100%;
   background: transparent !important;
-  .sx-detail {
+  .qx-detail {
     width: 100%;
     flex: 1 1 auto;
     max-width: 100%;

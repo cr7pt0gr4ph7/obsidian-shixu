@@ -1,6 +1,6 @@
 // Inline “add task” box, used by the subtask input of the task detail drawer.
 
-.sx-quickadd-box {
+.qx-quickadd-box {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -8,16 +8,16 @@
   padding: 0 9px;
   border-radius: 8px;
   border: 1px solid transparent;
-  background: var(--sx-bg);
+  background: var(--qx-bg);
   cursor: text;
   transition: border-color 0.14s ease, background 0.14s ease;
   &:focus-within {
-    border-color: var(--sx-primary);
-    background: var(--sx-card);
+    border-color: var(--qx-primary);
+    background: var(--qx-card);
   }
 }
 
-.sx-root .sx-quickadd-box input {
+.qx-root .qx-quickadd-box input {
   flex: 1;
   min-width: 0;
   height: 26px;
@@ -26,16 +26,16 @@
   margin: 0;
   border: none;
   background: transparent;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
   font-size: 12.5px;
   box-shadow: none;
   outline: none;
 }
 
-.sx-quickadd-ic {
+.qx-quickadd-ic {
   display: flex;
   align-items: center;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   flex: 0 0 auto;
   pointer-events: none;
   svg {

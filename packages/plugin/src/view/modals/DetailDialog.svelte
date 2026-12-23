@@ -18,7 +18,7 @@
   });
 </script>
 
-<div class="sx-root sx-detail-dialog">
+<div class="qx-root qx-detail-dialog">
   {#if hit}
     {#key hit.task.id}
       <TaskDetail ctx={host} list={hit.list} task={hit.task} />

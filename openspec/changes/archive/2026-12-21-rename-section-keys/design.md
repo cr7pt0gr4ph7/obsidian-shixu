@@ -36,7 +36,7 @@ completed" is saved per group (`tasks`, `plan`, `month`), not per section.
    always means the old section.
    - *Alternative:* a settings version number with one-time migrations. More machinery than one
      string needs. Rejected.
-4. **Command ids stay.** Obsidian stores hotkeys by command id (`shixu:open-list`). Renaming the ids
+4. **Command ids stay.** Obsidian stores hotkeys by command id (`quiet-tasks:open-list`). Renaming the ids
    would silently drop the user's hotkeys. `more-commands` records the ids as stable.
 
 ## Constraints

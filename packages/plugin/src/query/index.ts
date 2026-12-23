@@ -8,4 +8,4 @@ export { withoutErrors, compileQuery, matches, matchesDeep, queryShowsClosed, ha
 export type { CompiledQuery, QueryTask, QueryList, MatchOptions, QueryContext, CompileOptions } from "./match";
 export { readDateValue, writeDateValue, resolveDateValue } from "./dateValue";
 export { queryTasks, createQueryApi } from "./api";
-export type { ShixuQueryApi, QueryableList } from "./api";
+export type { QxQueryApi, QueryableList } from "./api";

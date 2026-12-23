@@ -1,7 +1,7 @@
 ## Why
 
 The plugin's interface language always follows Obsidian's language. Users who run Obsidian in one
-language but want Shixu in another (e.g. an English Obsidian with Chinese task lists, or a Chinese
+language but want Quiet Tasks in another (e.g. an English Obsidian with Chinese task lists, or a Chinese
 Obsidian shared with English-speaking colleagues) have no way to change it.
 
 ## What Changes
@@ -10,7 +10,7 @@ Obsidian shared with English-speaking colleagues) have no way to change it.
   "Same as Obsidian", which shows the language that currently stands for in parentheses (e.g.
   "Same as Obsidian (English)"), and offers every interface language under its own name
   ("English", "中文").
-- A chosen language applies at once: open Shixu views, the settings tab, the commands and the ribbon
+- A chosen language applies at once: open Quiet Tasks views, the settings tab, the commands and the ribbon
   button are shown in it without reopening anything or restarting Obsidian. It is saved and applied
   again when the plugin loads.
 - Changing the language never changes saved folders, field names or quick-add languages.

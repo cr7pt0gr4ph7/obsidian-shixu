@@ -2,7 +2,7 @@
   // Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
   import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon, tooltip } from "../attach";
@@ -27,7 +27,7 @@
   import { boardEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   /** Figures of today that look at the whole day, whatever the search, filters, chosen context or "Hide completed" */
   const todayInfo = $derived.by(() => {
@@ -165,38 +165,38 @@
 {#if timeline}
   <TimelineBoard {ctx} {days} />
 {:else}
-<div class="sx-stream-wrap" data-scroll-key="day:stack">
+<div class="qx-stream-wrap" data-scroll-key="day:stack">
   {#each days as day (day.d)}
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
     {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
     {@const risk = day.isToday ? todayInfo.streakAtRisk : 0}
     {@const complete = day.isToday ? todayInfo.complete : 0}
-    <div class="sx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
+    <div class="qx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
-        class="sx-day-card-head"
+        class="qx-day-card-head"
         class:is-clickable={day.i > 0}
         onclick={day.i > 0 ? () => toggleCollapsed(day.d) : undefined}
         oncontextmenu={onMenu}
       >
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
-        {#if day.i > 0}<span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>{/if}
-        <span class="sx-day-card-title">{day.title}</span>
+        {#if day.i > 0}<span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>{/if}
+        <span class="qx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
-        {#if day.planned}<span class="sx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
+        {#if day.planned}<span class="qx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
         {#if day.isToday && todayInfo.goal > 0}
           {@const reached = todayInfo.doneToday >= todayInfo.goal}
-          <span class="sx-goal-ring" class:is-reached={reached} role="img" {@attach tooltip(goalLabel(todayInfo.doneToday, todayInfo.goal))}
+          <span class="qx-goal-ring" class:is-reached={reached} role="img" {@attach tooltip(goalLabel(todayInfo.doneToday, todayInfo.goal))}
             ><svg viewBox="0 0 20 20" aria-hidden="true"
-              ><circle class="sx-goal-ring-track" cx="10" cy="10" r="8" /><circle
-                class="sx-goal-ring-fill"
+              ><circle class="qx-goal-ring-track" cx="10" cy="10" r="8" /><circle
+                class="qx-goal-ring-fill"
                 cx="10"
                 cy="10"
                 r="8"
                 pathLength="100"
                 stroke-dasharray="{Math.round(Math.min(1, todayInfo.doneToday / todayInfo.goal) * 100)} 100"
-              />{#if reached}<path class="sx-goal-ring-check" d="M6.5 10.2l2.4 2.4 4.6-4.8" />{/if}</svg
+              />{#if reached}<path class="qx-goal-ring-check" d="M6.5 10.2l2.4 2.4 4.6-4.8" />{/if}</svg
             ></span
           >
         {/if}
@@ -208,7 +208,7 @@
 
       {#if day.i === 0 && day.hasProgress}
         <div
-          class="sx-day-progress is-clickable"
+          class="qx-day-progress is-clickable"
           class:is-expanded={ctx.dayProgressExpanded}
           role="button"
           tabindex="0"
@@ -217,15 +217,15 @@
           onclick={toggleProgress}
           onkeydown={onProgressKey}
         >
-          <div class="sx-day-progress-bar"><div class="sx-day-progress-fill" style:width="{day.pct}%"></div></div>
-          <span class="sx-day-progress-text">{day.done}/{day.total} ({day.pct}%)</span>
+          <div class="qx-day-progress-bar"><div class="qx-day-progress-fill" style:width="{day.pct}%"></div></div>
+          <span class="qx-day-progress-text">{day.done}/{day.total} ({day.pct}%)</span>
         </div>
-        <div class="sx-day-done-list" class:is-hidden={!ctx.dayProgressExpanded}>
+        <div class="qx-day-done-list" class:is-hidden={!ctx.dayProgressExpanded}>
           {#each day.doneRows as r (r.task.id)}
             {@const failed = r.task.status === "-"}
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
             <div
-              class="sx-day-done-item"
+              class="qx-day-done-item"
               class:is-fail={failed}
               class:is-selected={r.task.id === ctx.selectedId}
               onclick={(ev) => {
@@ -233,22 +233,22 @@
                 ctx.selectedId = r.task.id;
               }}
             >
-              <span class="sx-day-done-ic" {@attach icon(failed ? "x" : "check")}></span>
-              <span class="sx-day-done-title">{r.task.title}</span>
-              <span class="sx-day-done-list-name">{r.list.name}</span>
+              <span class="qx-day-done-ic" {@attach icon(failed ? "x" : "check")}></span>
+              <span class="qx-day-done-title">{r.task.title}</span>
+              <span class="qx-day-done-list-name">{r.list.name}</span>
             </div>
           {:else}
-            <div class="sx-day-done-empty">{tr("common.noCompletedTasks")}</div>
+            <div class="qx-day-done-empty">{tr("common.noCompletedTasks")}</div>
           {/each}
         </div>
       {/if}
 
       {#if !collapsed}
-        <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
-          {#if risk}<div class="sx-day-streak-risk"><span class="sx-day-streak-risk-ic" {@attach icon("flame")}></span><span>{tr("common.streakAtRisk", { count: risk })}</span></div>{/if}
-          {#if complete}<div class="sx-day-complete"
-              ><svg class="sx-day-complete-check" class:is-drawing={drawCheck} viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" pathLength="1" /></svg
-              ><span class="sx-day-complete-text">{tr("common.dayComplete", { count: complete })}</span></div
+        <div class="qx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+          {#if risk}<div class="qx-day-streak-risk"><span class="qx-day-streak-risk-ic" {@attach icon("flame")}></span><span>{tr("common.streakAtRisk", { count: risk })}</span></div>{/if}
+          {#if complete}<div class="qx-day-complete"
+              ><svg class="qx-day-complete-check" class:is-drawing={drawCheck} viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" pathLength="1" /></svg
+              ><span class="qx-day-complete-text">{tr("common.dayComplete", { count: complete })}</span></div
             >{/if}
           {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
           <DayRows

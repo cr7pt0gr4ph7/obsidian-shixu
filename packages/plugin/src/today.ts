@@ -3,7 +3,7 @@
 import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays } from "./parser/dates";
 import { tr } from "./i18n";
 import { matchesChoice, validChoice } from "./contexts";
-import type { ShixuSettings, SortMode } from "./settings";
+import type { QxSettings, SortMode } from "./settings";
 import { isDayOffTask, planDate, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "./store";
 
 export interface DayRow {
@@ -30,7 +30,7 @@ export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolea
 }
 
 /** The sort mode the settings choose */
-export function sortModeOf(settings: Pick<ShixuSettings, "sortMode">): SortMode {
+export function sortModeOf(settings: Pick<QxSettings, "sortMode">): SortMode {
   const m = settings.sortMode;
   return m === "time" || m === "manual" ? m : "smart";
 }
@@ -41,7 +41,7 @@ export function sortForDay<T extends { task: TaskNode }>(rows: T[], mode: SortMo
 }
 
 /** Whether a top-level task passes the choice in "My contexts" the settings hold */
-export function contextFilter(settings: Pick<ShixuSettings, "activeContext" | "contexts">): (t: TaskNode) => boolean {
+export function contextFilter(settings: Pick<QxSettings, "activeContext" | "contexts">): (t: TaskNode) => boolean {
   const contexts = settings.contexts || [];
   const choice = validChoice(settings.activeContext, contexts);
   return (t) => matchesChoice(t, choice, contexts);
@@ -141,7 +141,7 @@ export interface TodaySummary {
 // @tg: implements:: [[openspec:status-bar#Today's progress in the status bar]]
 // @tg: implements:: [[openspec:status-bar#Next timed task in the status bar]]
 // @tg: implements:: [[openspec:status-bar#Overdue tasks in the status bar]]
-export function todaySummary(lists: readonly ListInfo[], settings: ShixuSettings, todayStr: string, now: string): TodaySummary {
+export function todaySummary(lists: readonly ListInfo[], settings: QxSettings, todayStr: string, now: string): TodaySummary {
   const inContext = contextFilter(settings);
   const dayOffTag = settings.dayOffTag || "";
   const rows = rowsOnDay(lists, todayStr, true, true, dayOffTag).filter((r) => inContext(r.task));

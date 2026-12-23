@@ -32,7 +32,7 @@ action there is also no quick way back on a phone: undo sits two taps away in th
   1.5 times further sideways than vertically (the rule of the drawers); otherwise the board scrolls
   as today. Touches that start within 24 pixels of the left or right edge of the screen never
   start a swipe: they belong to Obsidian's sidebars and the system's back gesture.
-- **Where swipes work.** With a coarse pointer (phones and tablets), in the Shixu view, on task
+- **Where swipes work.** With a coarse pointer (phones and tablets), in the Quiet Tasks view, on task
   rows and subtask rows; a swipe acts on the row under the finger. Not in batch mode, not on
   boards that scroll sideways (the columns of "All" and "My week" in the wide layout), not on
   calendar entries of "My month" or tasks on a timeline, not in the today panel.

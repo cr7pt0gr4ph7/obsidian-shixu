@@ -51,7 +51,7 @@ cannot be written, the task SHALL still be deleted and the notice SHALL say that
 
 Deleted tasks SHALL be kept in one Markdown file, the deleted tasks file. Its path SHALL be the
 setting "Deleted tasks file"; while that setting is empty it SHALL be `deleted-tasks.md` in the
-plugin's own folder inside Obsidian's configuration folder (`.obsidian/plugins/shixu/deleted-tasks.md`
+plugin's own folder inside Obsidian's configuration folder (`.obsidian/plugins/quiet-tasks/deleted-tasks.md`
 in a vault with the default configuration folder). The file and its folder SHALL be created when the
 first task is kept. The file SHALL start with a level-1 heading, followed by one entry per deleted
 task, oldest first. An entry SHALL consist of a level-2 heading with the local date and time of the
@@ -63,7 +63,7 @@ The fence SHALL be longer than any run of backticks inside the block.
 #### Scenario: Default location
 - **GIVEN** the setting "Deleted tasks file" is empty and the vault's configuration folder is `.obsidian`
 - **WHEN** the user deletes a task
-- **THEN** the entry is written to `.obsidian/plugins/shixu/deleted-tasks.md`
+- **THEN** the entry is written to `.obsidian/plugins/quiet-tasks/deleted-tasks.md`
 
 #### Scenario: Entry of a task
 - **GIVEN** the list `Work` holds `- [ ] Send invoice 📅 2026-12-21` with the note `ask Kim` (written as `> ask Kim`) and the subtask `- [ ] Attach timesheet`
@@ -91,9 +91,9 @@ The fence SHALL be longer than any run of backticks inside the block.
 - **THEN** its entry is fenced with four backticks
 
 #### Scenario: File in the vault
-- **GIVEN** the setting "Deleted tasks file" is `Shixu/Deleted.md`
+- **GIVEN** the setting "Deleted tasks file" is `Projects/Deleted.md`
 - **WHEN** the user deletes a task
-- **THEN** the entry is written to `Shixu/Deleted.md`, creating the file and the folder `Shixu` if needed
+- **THEN** the entry is written to `Projects/Deleted.md`, creating the file and the folder `Projects` if needed
 
 #### Scenario: New file
 - **GIVEN** the deleted tasks file does not exist and the interface is English
@@ -280,7 +280,7 @@ be shown. A missing file SHALL mean that no task is kept. Changing the setting "
 SHALL NOT move or change the old file.
 
 #### Scenario: Entry removed in the editor
-- **GIVEN** the deleted tasks file is `Shixu/Deleted.md` and lists `a` and `b`
+- **GIVEN** the deleted tasks file is `Projects/Deleted.md` and lists `a` and `b`
 - **WHEN** the user removes the entry of `a` in the Markdown editor and opens "Recently deleted"
 - **THEN** only `b` is listed
 
@@ -300,5 +300,5 @@ SHALL NOT move or change the old file.
 
 #### Scenario: Path changed
 - **GIVEN** the default deleted tasks file holds two entries
-- **WHEN** the user sets "Deleted tasks file" to `Shixu/Deleted.md`
+- **WHEN** the user sets "Deleted tasks file" to `Projects/Deleted.md`
 - **THEN** the default file is unchanged and "Recently deleted" is empty until a task is deleted

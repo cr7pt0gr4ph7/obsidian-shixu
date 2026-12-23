@@ -89,53 +89,53 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sx-goal-form" onkeydown={onKey}>
+<div class="qx-goal-form" onkeydown={onKey}>
   {#if !initial}
-    <input class="sx-modal-input sx-goal-name-input" type="text" placeholder={tr("goals.namePlaceholder")} bind:value={name} />
+    <input class="qx-modal-input qx-goal-name-input" type="text" placeholder={tr("goals.namePlaceholder")} bind:value={name} />
   {/if}
 
-  <div class="sx-add-sec">
-    <div class="sx-add-sec-lbl">{tr("goals.period")}</div>
-    <PillGroup class="sx-add-pills sx-goal-kinds" pills={KINDS.map((k) => ({ label: k.label }))} selected={KINDS.findIndex((k) => k.key === kind)} onSelect={(i) => (kind = KINDS[i].key)} />
+  <div class="qx-add-sec">
+    <div class="qx-add-sec-lbl">{tr("goals.period")}</div>
+    <PillGroup class="qx-add-pills qx-goal-kinds" pills={KINDS.map((k) => ({ label: k.label }))} selected={KINDS.findIndex((k) => k.key === kind)} onSelect={(i) => (kind = KINDS[i].key)} />
     {#if kind === "year" || kind === "quarter" || kind === "month"}
-      <div class="sx-add-row sx-goal-period-row">
-        <select class="sx-add-field sx-goal-year" bind:value={year}>
+      <div class="qx-add-row qx-goal-period-row">
+        <select class="qx-add-field qx-goal-year" bind:value={year}>
           {#each years as y (y)}<option value={y}>{y}</option>{/each}
         </select>
         {#if kind === "quarter"}
-          <select class="sx-add-field sx-goal-quarter" bind:value={quarter}>
+          <select class="qx-add-field qx-goal-quarter" bind:value={quarter}>
             {#each [1, 2, 3, 4] as q (q)}<option value={q}>Q{q}</option>{/each}
           </select>
         {:else if kind === "month"}
-          <select class="sx-add-field sx-goal-month" bind:value={month}>
+          <select class="qx-add-field qx-goal-month" bind:value={month}>
             {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as m (m)}<option value={m}>{String(m).padStart(2, "0")}</option>{/each}
           </select>
         {/if}
       </div>
     {:else if kind === "custom"}
-      <div class="sx-add-row sx-goal-period-row">
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("goals.startDate")}</span>
-          <input class="sx-add-field sx-field-date sx-goal-start" type="date" bind:value={start} />
+      <div class="qx-add-row qx-goal-period-row">
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("goals.startDate")}</span>
+          <input class="qx-add-field qx-field-date qx-goal-start" type="date" bind:value={start} />
         </div>
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("goals.endDate")}</span>
-          <input class="sx-add-field sx-field-date sx-goal-end" type="date" bind:value={end} />
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("goals.endDate")}</span>
+          <input class="qx-add-field qx-field-date qx-goal-end" type="date" bind:value={end} />
         </div>
       </div>
     {/if}
   </div>
 
-  <div class="sx-add-sec">
-    <div class="sx-add-sec-lbl">{tr("goals.targetOptional")}</div>
-    <div class="sx-add-row">
-      <input class="sx-add-field sx-goal-target" type="text" inputmode="decimal" placeholder={tr("goals.targetPlaceholder")} bind:value={target} />
-      <input class="sx-add-field sx-goal-unit" type="text" placeholder={tr("goals.unitPlaceholder")} bind:value={unit} />
+  <div class="qx-add-sec">
+    <div class="qx-add-sec-lbl">{tr("goals.targetOptional")}</div>
+    <div class="qx-add-row">
+      <input class="qx-add-field qx-goal-target" type="text" inputmode="decimal" placeholder={tr("goals.targetPlaceholder")} bind:value={target} />
+      <input class="qx-add-field qx-goal-unit" type="text" placeholder={tr("goals.unitPlaceholder")} bind:value={unit} />
     </div>
   </div>
 
-  <div class="sx-modal-btns">
-    <button class="sx-btn" onclick={close}>{tr("common.cancel")}</button>
-    <button class="sx-btn-primary sx-goal-submit" onclick={() => void submit()}>{initial ? tr("goals.save") : tr("goals.create")}</button>
+  <div class="qx-modal-btns">
+    <button class="qx-btn" onclick={close}>{tr("common.cancel")}</button>
+    <button class="qx-btn-primary qx-goal-submit" onclick={() => void submit()}>{initial ? tr("goals.save") : tr("goals.create")}</button>
   </div>
 </div>

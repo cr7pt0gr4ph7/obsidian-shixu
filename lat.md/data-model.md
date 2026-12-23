@@ -4,7 +4,7 @@ openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figur
 ---
 # Data model
 
-The things Shixu manages and how each one appears in the vault. Every term here has one meaning across specs, code and tests.
+The things Quiet Tasks manages and how each one appears in the vault. Every term here has one meaning across specs, code and tests.
 
 All of it is plain Markdown in the user's vault; see [[decisions#Plain Markdown as the only data store]].
 
@@ -28,7 +28,7 @@ A list's color and icon as written in its file's frontmatter, e.g. `color: teal`
 
 This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
 
-A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/plugin/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--sx-c` ([[packages/plugin/src/store.ts#listColorClass]], [[packages/plugin/src/store.ts#listColorVar]]).
+A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/plugin/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--qx-c` ([[packages/plugin/src/store.ts#listColorClass]], [[packages/plugin/src/store.ts#listColorVar]]).
 
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
@@ -48,13 +48,13 @@ The swatch shows "+" until the custom color is selected, then a check mark, and 
 
 ### List figures
 
-Five computed properties in a list file's frontmatter (`shixu_open`, `shixu_done`, `shixu_progress`, `shixu_next_due`, `shixu_last_done`), counted over its top-level tasks for Bases and Dataview.
+Five computed properties in a list file's frontmatter (`tasks-open`, `tasks-done`, `tasks-progress`, `tasks-next-due`, `tasks-last-done`), counted over its top-level tasks for Bases and Dataview.
 
 They are written only while "Write list figures to frontmatter" is on.
 
 Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
 
-The list dashboard is a `.base` file the plugin writes once, on request ([[packages/plugin/src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `shixu_next_due` and `today()`.
+The list dashboard is a `.base` file the plugin writes once, on request ([[packages/plugin/src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `tasks-next-due` and `today()`.
 
 - defines:: [[openspec:list-figures#List figures]]
 - defines:: [[openspec:list-figures#Writing the list figures]]
@@ -99,7 +99,7 @@ Free text between a list file's heading and its first task line. It belongs to t
 
 ### Task folder
 
-The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Shixu/Tasks` (`时序/事项` in Chinese); `/` means the vault root.
+The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Projects/Tasks` (`Quiet Tasks/事项` in Chinese); `/` means the vault root.
 
 If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round. The [[data-model#Deleted tasks file]] and the [[data-model#Activity log]] are neither lists nor memos, wherever they lie.
 
@@ -408,7 +408,7 @@ The next occurrence of a repeating task keeps the estimate and starts with no sp
 
 A calendar the user subscribed to in the settings: a name, a source (an `https`, `http` or `webcal` address, or a `.ics` file in the vault), a color and an "Enabled" switch, saved in `calendarFeeds`.
 
-An address may be kept in Obsidian's secret storage instead, under the secret name `shixu-calendar-<id>` ([[decisions#Feed addresses where the user chooses]]). Code: [[packages/plugin/src/calendar/feeds.ts#CalendarFeed]], [[packages/plugin/src/calendar/feeds.ts#sourceKind]].
+An address may be kept in Obsidian's secret storage instead, under the secret name `quiet-tasks-calendar-<id>` ([[decisions#Feed addresses where the user chooses]]). Code: [[packages/plugin/src/calendar/feeds.ts#CalendarFeed]], [[packages/plugin/src/calendar/feeds.ts#sourceKind]].
 
 - defines:: [[openspec:calendar-events#Calendar feeds]]
 - defines:: [[openspec:calendar-events#Feed sources]]
@@ -417,7 +417,7 @@ An address may be kept in Obsidian's secret storage instead, under the secret na
 
 One occurrence of a feed's event on one day, read-only: title, location, description, start and end or an all-day range, shown on the planning boards in the feed's color but never a task.
 
-A recurring event yields one occurrence per day it happens; an event that spans days appears on each with its part of the time ("until 01:00") or as all-day for the days in between ([[packages/plugin/src/calendar/days.ts#eventsOnDay]]). Events whose identifier ends in `@shixu-tasks` are the plugin's own export and are skipped. See [[decisions#Calendar events are not tasks]].
+A recurring event yields one occurrence per day it happens; an event that spans days appears on each with its part of the time ("until 01:00") or as all-day for the days in between ([[packages/plugin/src/calendar/days.ts#eventsOnDay]]). Events whose identifier ends in `@quiet-tasks` are the plugin's own export and are skipped. See [[decisions#Calendar events are not tasks]].
 
 - defines:: [[openspec:calendar-events#Events on a day]]
 - defines:: [[openspec:calendar-events#Recurring events]]
@@ -439,7 +439,7 @@ At most one session or break exists on a device. It belongs to a task, kept as a
 
 ## Focus log
 
-A Markdown file of the vault (`Shixu/Focus log.md` by default) with one list line per recorded session: `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`.
+A Markdown file of the vault (`Projects/Focus log.md` by default) with one list line per recorded session: `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`.
 
 The plugin creates it with a heading and only ever appends to it; lines it cannot read are ignored and kept, so lines written by hand count too ([[packages/plugin/src/focus/log.ts#parseFocusLog]]). It is never a list, even inside the task folder. See [[decisions#Total on the task line, sessions in a focus log]].
 
@@ -458,7 +458,7 @@ Lists and tags the user pinned to the sidebar's "My favorites" group, kept in pi
 
 A free-form Markdown note in the memo folder, edited in the "Memos" section. Memos are not tasks and have no syntax of their own.
 
-The memo folder defaults to `Shixu/Memos` (`时序/备忘录` in Chinese).
+The memo folder defaults to `Projects/Memos` (`Quiet Tasks/备忘录` in Chinese).
 
 - defines:: [[openspec:memos#Memo files and categories]]
 
@@ -475,7 +475,7 @@ A memo moves by dragging it onto a category or with the "Move to category…" se
 
 The Markdown file that keeps tasks deleted in the plugin for "Recently deleted": one entry per task, with the time of deletion, its list, for a subtask its parent's title, and its lines in a code block.
 
-By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/shixu/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/history/deleted.ts]], [[packages/plugin/src/history/stores.ts#DeletedTasks]].
+By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/history/deleted.ts]], [[packages/plugin/src/history/stores.ts#DeletedTasks]].
 
 - defines:: [[openspec:recently-deleted#Deleted tasks file]]
 - defines:: [[openspec:recently-deleted#Retention period]]

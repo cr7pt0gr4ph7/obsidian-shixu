@@ -33,7 +33,7 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **THEN** "Auto-postpone overdue tasks" and "Swipe actions on task rows" are on
 
 #### Scenario: Sort order updates the open view
-- **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
+- **GIVEN** the Quiet Tasks view is open on "All" with the sort mode "Priority first"
 - **WHEN** the user sets "Default sort order" to "Date first"
 - **THEN** the open view is sorted "Date first" without reopening it
 
@@ -47,7 +47,7 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **THEN** "Swipe actions on task rows" is on
 
 #### Scenario: Swipe setting updates the open view
-- **GIVEN** a touch device with the Shixu view open
+- **GIVEN** a touch device with the Quiet Tasks view open
 - **WHEN** the user turns "Swipe actions on task rows" off and returns to the view
 - **THEN** swiping a row no longer completes the task, without reopening the view
 
@@ -139,35 +139,35 @@ empty input SHALL mean the default folder; `/` SHALL mean the vault root. After 
 SHALL be re-read from the new folder. Folders SHALL only be created when content is written there.
 
 #### Scenario: Move the task folder
-- **WHEN** the user types `Projects/Tasks` and leaves the field
-- **THEN** the lists are read from `Projects/Tasks` and no folder is created yet
+- **WHEN** the user types `Areas/Tasks` and leaves the field
+- **THEN** the lists are read from `Areas/Tasks` and no folder is created yet
 
 #### Scenario: Folder suggestions
-- **GIVEN** the vault has the folders `Projects` and `Projects/Tasks`
-- **WHEN** the user types `Proj` in "Task folder"
-- **THEN** both folders are suggested, and picking `Projects/Tasks` saves it
+- **GIVEN** the vault has the folders `Areas` and `Areas/Tasks`
+- **WHEN** the user types `Area` in "Task folder"
+- **THEN** both folders are suggested, and picking `Areas/Tasks` saves it
 
 #### Scenario: Half-typed folder is not used
-- **WHEN** the user types `Proj` in "Task folder" without leaving the field
+- **WHEN** the user types `Area` in "Task folder" without leaving the field
 - **THEN** the lists are still read from the previous folder
 
 #### Scenario: Save with Enter
-- **WHEN** the user types `Projects/Tasks` in "Task folder" and presses Enter
-- **THEN** the lists are read from `Projects/Tasks`
+- **WHEN** the user types `Areas/Tasks` in "Task folder" and presses Enter
+- **THEN** the lists are read from `Areas/Tasks`
 
 #### Scenario: Empty means the default
 - **GIVEN** the interface is English
 - **WHEN** the user clears "Memo folder" and leaves the field
-- **THEN** the memos are read from `Shixu/Memos`
+- **THEN** the memos are read from `Projects/Memos`
 
 #### Scenario: Vault root
 - **WHEN** the user enters `/` in "Memo folder" and leaves the field
 - **THEN** the Markdown files in the vault root and its subfolders are the memos
 
 #### Scenario: Folder created on write
-- **GIVEN** the task folder was changed to `Projects/Tasks`, which does not exist
+- **GIVEN** the task folder was changed to `Areas/Tasks`, which does not exist
 - **WHEN** the user creates a list
-- **THEN** the folder `Projects/Tasks` is created with the list file in it
+- **THEN** the folder `Areas/Tasks` is created with the list file in it
 
 ### Requirement: Grouping rule settings
 
@@ -224,7 +224,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 - **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
-- **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
+- **GIVEN** the important field name is `prio` and the list color property is `qx-color`
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** "Field names" shows "2 custom names"
 
@@ -433,7 +433,7 @@ apply to an open view.
 - **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
 
 #### Scenario: Turning on single selection by click
-- **GIVEN** the Shixu view is open in batch mode with two tasks selected
+- **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
 - **WHEN** the user sets "Click selects only one task in batch mode" to "On" and clicks a third task
 - **THEN** only the third task is selected, and the setting is still "On" after a restart
 
@@ -449,7 +449,7 @@ apply to an open view.
 - **THEN** "Animate checking a task" has a description and "On" is chosen
 
 #### Scenario: Turning off the checking animation
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user sets "Animate checking a task" to "Off" and checks a task with its circle
 - **THEN** the task is completed at once, and the setting is still "Off" after a restart
 
@@ -465,7 +465,7 @@ apply to an open view.
 - **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
 
 #### Scenario: Turning off the checkbox fill
-- **GIVEN** the Shixu view is open in batch mode
+- **GIVEN** the Quiet Tasks view is open in batch mode
 - **WHEN** the user sets "Fill checked batch checkboxes in the list color" to "Off" and checks a task
 - **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
 
@@ -495,15 +495,15 @@ following requirements describe and save it right away. Saved values SHALL NOT b
 NOT change them.
 
 #### Scenario: New English vault
-- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Shixu folders
+- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the folders `Shixu/Tasks` and `Shixu/Memos`, the English field names and both quick-add
+- **THEN** the folders `Projects/Tasks` and `Projects/Memos`, the English field names and both quick-add
   languages are saved
 
 #### Scenario: Unreadable settings file
-- **GIVEN** the settings file cannot be read, Obsidian is in English and the vault has no Shixu folders
+- **GIVEN** the settings file cannot be read, Obsidian is in English and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the folders `Shixu/Tasks` and `Shixu/Memos`, the English field names and both quick-add languages are saved
+- **THEN** the folders `Projects/Tasks` and `Projects/Memos`, the English field names and both quick-add languages are saved
 
 #### Scenario: Saved values are kept
 - **GIVEN** the settings file contains all folders, field names and quick-add languages
@@ -511,14 +511,14 @@ NOT change them.
 - **THEN** none of them is changed
 
 #### Scenario: Language change does not change saved values
-- **GIVEN** the plugin started once in English and saved `Shixu/Tasks`
+- **GIVEN** the plugin started once in English and saved `Projects/Tasks`
 - **WHEN** Obsidian is switched to Chinese and restarted
-- **THEN** the task folder stays `Shixu/Tasks`
+- **THEN** the task folder stays `Projects/Tasks`
 
 ### Requirement: Initial folders
 
 The initial "Task folder" / "Memo folder" SHALL be `时序/事项` / `时序/备忘录` if that folder exists in
-the vault, otherwise the default of the interface language (`Shixu/Tasks` / `Shixu/Memos` in English).
+the vault, otherwise the default of the interface language (`Projects/Tasks` / `Projects/Memos` in English).
 
 #### Scenario: Existing Chinese task folder
 - **GIVEN** there is no settings file and the vault contains `时序/事项`
@@ -526,20 +526,20 @@ the vault, otherwise the default of the interface language (`Shixu/Tasks` / `Shi
 - **THEN** "Task folder" is saved as `时序/事项` and the Chinese field names are saved
 
 #### Scenario: Saved folder is kept
-- **GIVEN** the settings file contains the task folder `Projects/Tasks` but no memo folder, and
+- **GIVEN** the settings file contains the task folder `Work/Tasks` but no memo folder, and
   Obsidian is in English
 - **WHEN** the plugin starts
-- **THEN** the task folder stays `Projects/Tasks` and the memo folder `Shixu/Memos` is saved
+- **THEN** the task folder stays `Work/Tasks` and the memo folder `Projects/Memos` is saved
 
 #### Scenario: New Chinese vault
-- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Shixu folders
+- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** "Task folder" is saved as `时序/事项` and "Memo folder" as `时序/备忘录`
+- **THEN** "Task folder" is saved as `Quiet Tasks/事项` and "Memo folder" as `Quiet Tasks/备忘录`
 
 #### Scenario: Existing Chinese memo folder in an English vault
 - **GIVEN** Obsidian is in English, there is no settings file and the vault contains `时序/备忘录` but not `时序/事项`
 - **WHEN** the plugin starts
-- **THEN** "Memo folder" is saved as `时序/备忘录` and "Task folder" as `Shixu/Tasks`
+- **THEN** "Memo folder" is saved as `时序/备忘录` and "Task folder" as `Projects/Tasks`
 
 ### Requirement: Initial field names
 
@@ -637,7 +637,7 @@ starting with `#` or `-`, or equal to another list property name (case-insensiti
 rejected with a notice and the previous value restored.
 
 #### Scenario: Rename the color property
-- **GIVEN** a list file has `color: teal` and the color property is renamed to `shixu-color`
+- **GIVEN** a list file has `color: teal` and the color property is renamed to `qx-color`
 - **THEN** the list no longer reads `color: teal` and the file is not changed
 
 #### Scenario: Name used by the other property
@@ -690,9 +690,9 @@ the frontmatter"); its description SHALL say so.
 
 "Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
 after "Store list appearance in frontmatter", with the description "Keeps the number of open and
-completed tasks, the progress, the next due date and the last completion date as `shixu_…`
+completed tasks, the progress, the next due date and the last completion date as `tasks-…`
 properties in each list file, for Bases and Dataview. They are updated when you change a list in
-Shixu, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
+Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
 "List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
 both disabled while the toggle is off, and "Remove from all lists" (see list-figures "Figures in all
 lists" and "List dashboard"). The toggle SHALL be independent of "Store list appearance in
@@ -702,7 +702,7 @@ frontmatter". Switching it SHALL NOT change a file unless the user confirms the 
 #### Scenario: Off by default
 - **GIVEN** a new installation
 - **WHEN** the user adds a task to the list `Home`
-- **THEN** `Home.md` has no property whose name starts with `shixu_`
+- **THEN** `Home.md` has no property whose name starts with `tasks-`
 
 #### Scenario: Buttons while off
 - **GIVEN** the toggle is off
@@ -734,8 +734,8 @@ values picked for settings missing from the changed file SHALL NOT be saved.
 
 #### Scenario: Synced task folder
 - **GIVEN** the view is open on the lists of the task folder `Tasks`
-- **WHEN** the task folder in the settings file changes to `Projects`
-- **THEN** the sidebar shows the lists in `Projects`
+- **WHEN** the task folder in the settings file changes to `Areas`
+- **THEN** the sidebar shows the lists in `Areas`
 
 #### Scenario: Synced field names
 - **GIVEN** a list has a task with `[wichtig:: ja]`
@@ -832,15 +832,15 @@ from the new folder, and no file SHALL be moved or rewritten.
 #### Scenario: Empty means the default
 - **GIVEN** the interface is English
 - **WHEN** the user clears "Goal folder" and leaves the field
-- **THEN** the goals are read from `Shixu/Goals`
+- **THEN** the goals are read from `Projects/Goals`
 
 #### Scenario: Same folder as the tasks
-- **GIVEN** the task folder is `Shixu/Tasks`
-- **WHEN** the user types `Shixu/Tasks` in "Goal folder" and leaves the field
+- **GIVEN** the task folder is `Projects/Tasks`
+- **WHEN** the user types `Projects/Tasks` in "Goal folder" and leaves the field
 - **THEN** a notice says the goal folder must differ from the task and memo folders, and the previous folder is restored
 
 #### Scenario: Links after moving the folder
-- **GIVEN** the task `- [ ] a [goal::[[Ship v2]]]` and the goal note `Shixu/Goals/Ship v2.md`
+- **GIVEN** the task `- [ ] a [goal::[[Ship v2]]]` and the goal note `Projects/Goals/Ship v2.md`
 - **WHEN** the user sets "Goal folder" to `Planning/Goals`, which holds no such note
 - **THEN** the list file is unchanged and the task shows `Ship v2` as an unknown goal
 
@@ -905,20 +905,20 @@ with the new names the next time the plugin saves that line or property.
 When the plugin starts and "Goal folder", the goal field name, a goal property name or a state word
 has no saved value, the plugin SHALL choose an initial value and save it right away (see "Initial
 values of unsaved settings"). The initial "Goal folder" SHALL be `时序/目标` if that folder or
-`时序/事项` exists in the vault, otherwise the default of the interface language (`Shixu/Goals` in
+`时序/事项` exists in the vault, otherwise the default of the interface language (`Projects/Goals` in
 English). The goal field name SHALL be completed like the other field names (see "Initial field
 names" and "Completing partly saved field names"). The goal property names and the state words SHALL
 be the Chinese ones if the goal field name is `目标` after that, otherwise the English ones.
 
 #### Scenario: New English vault
-- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Shixu folders
+- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the goal folder `Shixu/Goals`, the goal field name `goal`, the property names `period`, `start`, `end`, `state`, `target` and `unit` and the state words `active`, `reached` and `dropped` are saved
+- **THEN** the goal folder `Projects/Goals`, the goal field name `goal`, the property names `period`, `start`, `end`, `state`, `target` and `unit` and the state words `active`, `reached` and `dropped` are saved
 
 #### Scenario: New Chinese vault
-- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Shixu folders
+- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the goal folder `时序/目标`, the goal field name `目标`, the property names `周期`, `开始`, `结束`, `状态`, `目标值` and `单位` and the state words `进行中`, `已达成` and `已放弃` are saved
+- **THEN** the goal folder `Quiet Tasks/目标`, the goal field name `目标`, the property names `周期`, `开始`, `结束`, `状态`, `目标值` and `单位` and the state words `进行中`, `已达成` and `已放弃` are saved
 
 #### Scenario: Existing vault with Chinese field names
 - **GIVEN** Obsidian is in English, the saved field names are `重要`, `紧急`, `搁置`, `顺延`, `排序` and `是`, and the vault contains `时序/事项`
@@ -926,7 +926,7 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 - **THEN** the goal folder `时序/目标`, the goal field name `目标`, the Chinese property names and the Chinese state words are saved
 
 #### Scenario: Existing vault with English field names
-- **GIVEN** Obsidian is in Chinese, the saved field names are `important`, `urgent`, `shelved`, `postponed`, `order` and `yes`, and the task folder is saved as `Shixu/Tasks`
+- **GIVEN** Obsidian is in Chinese, the saved field names are `important`, `urgent`, `shelved`, `postponed`, `order` and `yes`, and the task folder is saved as `Projects/Tasks`
 - **WHEN** the plugin starts after the update
 - **THEN** the goal field name `goal`, the English property names and the English state words are saved
 
@@ -969,7 +969,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 #### Scenario: Rename the property
 - **GIVEN** `Website.md` has `goal: "[[Ship v2]]"`
-- **WHEN** the user sets the list goal property name to `shixu-goal`
+- **WHEN** the user sets the list goal property name to `qx-goal`
 - **THEN** the list `Website` is linked to no goal and the file is not changed
 
 #### Scenario: Name used by another property
@@ -1010,22 +1010,23 @@ SHALL rewrite no file.
 
 "Focus log file" SHALL be the vault path of the focus log, committed when the input is left. Its
 initial value SHALL be chosen and saved on first launch like the folders: `时序/专注记录.md` where
-the Chinese folders are used, otherwise `Shixu/Focus log.md`. A path SHALL be cleaned like a list
+the older Chinese folder `时序/事项` is used, otherwise the default of the interface language
+(`Projects/Focus log.md` in English, `Quiet Tasks/专注记录.md` in Chinese). A path SHALL be cleaned like a list
 name, get `.md` if it has no extension, and an empty input SHALL restore the initial value. Changing
 it SHALL NOT move or rewrite the old file; statistics SHALL read only the file set.
 
 #### Scenario: New vault
 - **GIVEN** Obsidian is in English and the plugin is started for the first time in a new vault
-- **THEN** "Focus log file" is `Shixu/Focus log.md` and the file does not exist yet
+- **THEN** "Focus log file" is `Projects/Focus log.md` and the file does not exist yet
 
 #### Scenario: Older installation
 - **GIVEN** the task folder was initially set to `时序/事项`
 - **THEN** "Focus log file" is `时序/专注记录.md`
 
 #### Scenario: Change the path
-- **GIVEN** `Shixu/Focus log.md` holds three sessions
+- **GIVEN** `Projects/Focus log.md` holds three sessions
 - **WHEN** the user sets "Focus log file" to `Journal/Focus`
-- **THEN** the setting is `Journal/Focus.md`, `Shixu/Focus log.md` is unchanged, and "Statistics" counts no session until one is recorded
+- **THEN** the setting is `Journal/Focus.md`, `Projects/Focus log.md` is unchanged, and "Statistics" counts no session until one is recorded
 
 ### Requirement: Motivation settings
 
@@ -1040,7 +1041,7 @@ and apply to an open view.
 - **THEN** a "Motivation" heading with a description, between "Customizations" and "Markdown settings", offers 'Show "Day complete"', which has a description and is on
 
 #### Scenario: Turning the line off
-- **GIVEN** the Shixu view is open on "My day" and today's card shows "Day complete · 2 done"
+- **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
 - **WHEN** the user turns 'Show "Day complete"' off
 - **THEN** the line is no longer shown, and the toggle is still off after a restart
 
@@ -1105,7 +1106,7 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 - **THEN** "Daily goal" under "Motivation" has a description and "Off" is chosen
 
 #### Scenario: Set a goal
-- **GIVEN** the Shixu view is open on "My day" and 1 task was completed today
+- **GIVEN** the Quiet Tasks view is open on "My day" and 1 task was completed today
 - **WHEN** the user sets "Daily goal" to "3 tasks a day"
 - **THEN** today's card shows the ring with "Daily goal: 1 of 3 done" without reopening the view, and the goal is still 3 after a restart
 

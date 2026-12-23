@@ -47,7 +47,7 @@ describe("links", () => {
   it("builds source and task links", () => {
     expect(sourceLink("Meeting notes", "Agenda")).toBe("[[Meeting notes#Agenda]]");
     expect(sourceLink("Meeting notes", null)).toBe("[[Meeting notes]]");
-    expect(taskLink("Tasks/Work", "sx-k3m9q2", "Pay rent")).toBe("[[Tasks/Work#^sx-k3m9q2|Pay rent]]");
+    expect(taskLink("Tasks/Work", "qx-k3m9q2", "Pay rent")).toBe("[[Tasks/Work#^qx-k3m9q2|Pay rent]]");
   });
 
   it("keeps the marker and indentation of a list item but not its checkbox", () => {

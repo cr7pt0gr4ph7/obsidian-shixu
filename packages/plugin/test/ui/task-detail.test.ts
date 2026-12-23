@@ -8,7 +8,7 @@ import { dragRow } from "../view/sortable";
 import { parseSmartInput } from "../../src/parser/quickAdd";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 async function open(h: Harness, title: string) {
   await h.click(line(h.row(title)));
@@ -18,7 +18,7 @@ async function open(h: Harness, title: string) {
 const d = (h: Harness) => h.detail!;
 /** Expand the "Subtasks" section, which starts collapsed for a task without subtasks */
 async function expandSubs(h: Harness) {
-  const toggle = h.$(".sx-collapse-toggle", d(h))!;
+  const toggle = h.$(".qx-collapse-toggle", d(h))!;
   if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
 }
 const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
@@ -32,7 +32,7 @@ describe("task detail", () => {
       await open(h, "a");
       const note = field<HTMLTextAreaElement>(h, "note");
       await h.type(note, "remember");
-      await h.click(h.$(".sx-drawer-backdrop")!);
+      await h.click(h.$(".qx-drawer-backdrop")!);
       expect(h.detail).toBeNull();
       expect(h.lines("Home")).toEqual(["- [ ] a", "  > remember"]);
     });
@@ -41,7 +41,7 @@ describe("task detail", () => {
     it("opens over the board and closes with the close button, Escape, Back and a swipe to the right", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await open(h, "a");
-      expect(h.$(".sx-board")).not.toBeNull();
+      expect(h.$(".qx-board")).not.toBeNull();
       await h.click(h.$("button[data-focus-key=close]", d(h))!);
       expect(h.detail).toBeNull();
 
@@ -54,7 +54,7 @@ describe("task detail", () => {
       expect(h.detail).toBeNull();
 
       await open(h, "a");
-      await h.click(h.$(".sx-mobile-back-btn", d(h))!);
+      await h.click(h.$(".qx-mobile-back-btn", d(h))!);
       expect(h.detail).toBeNull();
 
       await open(h, "a");
@@ -74,7 +74,7 @@ describe("task detail", () => {
       await h.click(h.button("Exit batch"));
 
       await open(h, "a");
-      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] b\n");
+      await h.vault.externalModify("Projects/Tasks/Home.md", "# Home\n\n- [ ] b\n");
       await h.advance(300);
       expect(h.detail).toBeNull();
     });
@@ -83,11 +83,11 @@ describe("task detail", () => {
     it("opens the drawer over the board, which keeps its width, when a row is clicked in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, width: 1200 });
       const style = (el: HTMLElement) => ({ flex: css(el).flex, width: css(el).width, position: css(el).position });
-      const before = style(h.$(".sx-board")!);
+      const before = style(h.$(".qx-board")!);
       await open(h, "a");
       expect(field<HTMLTextAreaElement>(h, "title").value).toBe("a");
       // The drawer floats above the board instead of taking a share of the row
-      const board = h.$(".sx-board")!;
+      const board = h.$(".qx-board")!;
       expect(d(h).parentElement).toBe(board.parentElement);
       expect(css(d(h)).position).toBe("absolute");
       expect(style(board)).toEqual(before);
@@ -108,7 +108,7 @@ describe("task detail", () => {
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       expect(h.detail).toBeNull();
-      expect(h.$(".sx-drawer-backdrop")).toBeNull();
+      expect(h.$(".qx-drawer-backdrop")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-detail#Opening and closing#Batch mode closes the drawer]]
@@ -169,7 +169,7 @@ describe("task detail", () => {
     it("closes when the task's line is removed from the list file in another editor", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await open(h, "a");
-      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] b\n");
+      await h.vault.externalModify("Projects/Tasks/Home.md", "# Home\n\n- [ ] b\n");
       await h.advance(300);
       expect(h.detail).toBeNull();
       expect(h.titles()).toEqual(["b"]);
@@ -197,22 +197,22 @@ describe("task detail", () => {
     it("shows the list pill in the list's color with its icon", async () => {
       const h = await setup({ files: { Work: "- [ ] report" }, settings: { ...ALL, listColors: { Work: "red" }, listIcons: { Work: "briefcase" } } });
       await open(h, "report");
-      const pill = h.$(".sx-detail-listpill", d(h))!;
+      const pill = h.$(".qx-detail-listpill", d(h))!;
       expect(pill.classList).toContain("c-red");
-      expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBe("briefcase");
+      expect(h.$(".qx-list-ic", pill)!.getAttribute("data-icon")).toBe("briefcase");
     });
 
     // @tg: verifies:: [[openspec:task-detail#List selector#List pill]]
     it("shows a red pill with the icon and name of the red list Work at the top left", async () => {
       const h = await setup({ files: { Work: "- [ ] report" }, settings: { ...ALL, listColors: { Work: "red" } } });
       await open(h, "report");
-      const head = h.$(".sx-detail-head", d(h))!;
-      const pill = h.$(".sx-detail-listpill", head)!;
+      const head = h.$(".qx-detail-head", d(h))!;
+      const pill = h.$(".qx-detail-listpill", head)!;
       // Only the mobile Back button (hidden on desktop) comes before the pill
-      expect([...head.children].slice(0, 2).map((c) => c.className.split(" ")[0])).toEqual(["sx-mobile-back-btn", "sx-detail-listpill"]);
+      expect([...head.children].slice(0, 2).map((c) => c.className.split(" ")[0])).toEqual(["qx-mobile-back-btn", "qx-detail-listpill"]);
       expect(pill.classList).toContain("c-red");
-      expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBe(h.store.iconOf("Work"));
-      expect(h.$(".sx-list-ic", pill)!.getAttribute("data-icon")).toBeTruthy();
+      expect(h.$(".qx-list-ic", pill)!.getAttribute("data-icon")).toBe(h.store.iconOf("Work"));
+      expect(h.$(".qx-list-ic", pill)!.getAttribute("data-icon")).toBeTruthy();
       expect((h.$("input", pill) as HTMLInputElement).value).toBe("Work");
     });
 
@@ -397,13 +397,13 @@ describe("task detail", () => {
       Object.defineProperty(title, "scrollHeight", { configurable: true, get: () => Math.ceil(title.value.length / 30) * 24 });
       Object.defineProperty(note, "scrollHeight", { configurable: true, get: () => note.value.split("\n").length * 22 });
       await h.type(title, "short");
-      expect(title.style.getPropertyValue("--sx-ta-h")).toBe("36px");
+      expect(title.style.getPropertyValue("--qx-ta-h")).toBe("36px");
       await h.type(title, "a long title ".repeat(8));
-      expect(title.style.getPropertyValue("--sx-ta-h")).toBe("96px");
+      expect(title.style.getPropertyValue("--qx-ta-h")).toBe("96px");
       await h.type(note, "one");
-      expect(note.style.getPropertyValue("--sx-ta-h")).toBe("38px");
+      expect(note.style.getPropertyValue("--qx-ta-h")).toBe("38px");
       await h.type(note, "one\ntwo\nthree\nfour\nfive");
-      expect(note.style.getPropertyValue("--sx-ta-h")).toBe("110px");
+      expect(note.style.getPropertyValue("--qx-ta-h")).toBe("110px");
     });
   });
 
@@ -429,30 +429,30 @@ describe("task detail", () => {
     it("completes, renames and deletes subtasks, hides completed ones behind a toggle and counts them", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s1\n  - [x] s2 ✅ 2026-12-01\n  - [ ] s3" }, settings: ALL });
       await open(h, "p");
-      expect(text(h.$(".sx-detail-subhead", d(h)))).toContain("1/3");
-      const subTitles = () => h.$$(".sx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
+      expect(text(h.$(".qx-detail-subhead", d(h)))).toContain("1/3");
+      const subTitles = () => h.$$(".qx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
       expect(subTitles()).toEqual(["s1", "s3"]);
-      expect(text(h.$(".sx-sub-done-toggle", d(h)))).toBe("Completed subtasks (1)");
-      await h.click(h.$(".sx-sub-done-toggle", d(h))!);
+      expect(text(h.$(".qx-sub-done-toggle", d(h)))).toBe("Completed subtasks (1)");
+      await h.click(h.$(".qx-sub-done-toggle", d(h))!);
       expect(subTitles()).toEqual(["s1", "s3", "s2"]);
 
-      await h.toggle(h.$$(".sx-subtask input[type=checkbox]", d(h))[0] as HTMLInputElement);
+      await h.toggle(h.$$(".qx-subtask input[type=checkbox]", d(h))[0] as HTMLInputElement);
       expect(h.lines("Home")[1]).toBe("  - [x] s1 ✅ 2026-12-05");
 
-      const s3 = h.$$(".sx-subtask input[type=text]", d(h)).find((i) => (i as HTMLInputElement).value === "s3") as HTMLInputElement;
+      const s3 = h.$$(".qx-subtask input[type=text]", d(h)).find((i) => (i as HTMLInputElement).value === "s3") as HTMLInputElement;
       await h.change(s3, "renamed");
-      const renamed = h.$$(".sx-subtask input[type=text]", d(h)).find((i) => (i as HTMLInputElement).value === "renamed") as HTMLInputElement;
+      const renamed = h.$$(".qx-subtask input[type=text]", d(h)).find((i) => (i as HTMLInputElement).value === "renamed") as HTMLInputElement;
       await h.change(renamed, "");
       expect(h.lines("Home")).toContain("  - [ ] renamed");
 
-      const row = h.$$(".sx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === "renamed")!;
+      const row = h.$$(".qx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === "renamed")!;
       await h.click(h.byText("button", "×", row));
       expect(h.lines("Home").some((l) => l.includes("renamed"))).toBe(false);
     });
 
-    const subTitles = (h: Harness) => h.$$(".sx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
+    const subTitles = (h: Harness) => h.$$(".qx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
     const sub = (h: Harness, title: string) => {
-      const row = h.$$(".sx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title);
+      const row = h.$$(".qx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title);
       if (!row) throw new Error(`No subtask "${title}" (have: ${subTitles(h).join(", ")})`);
       return {
         row,
@@ -460,13 +460,13 @@ describe("task detail", () => {
         title: row.querySelector("input[type=text]") as HTMLInputElement,
       };
     };
-    const doneToggle = (h: Harness) => h.$(".sx-sub-done-toggle", d(h))!;
+    const doneToggle = (h: Harness) => h.$(".qx-sub-done-toggle", d(h))!;
 
     // @tg: verifies:: [[openspec:task-detail#Subtasks in the drawer#Completed subtasks toggle]]
     it("counts done/total in the heading and hides completed subtasks behind a toggle", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] A\n  - [x] B ✅ 2026-12-01\n  - [x] C ✅ 2026-12-01" }, settings: ALL });
       await open(h, "p");
-      expect(text(h.$(".sx-detail-subhead", d(h)))).toContain("2/3");
+      expect(text(h.$(".qx-detail-subhead", d(h)))).toContain("2/3");
       expect(subTitles(h)).toEqual(["A"]);
       expect(text(doneToggle(h))).toBe("Completed subtasks (2)");
       await h.click(doneToggle(h));
@@ -520,8 +520,8 @@ describe("task detail", () => {
   });
 
   describe("reordering subtasks", () => {
-    const subTitles = (h: Harness) => h.$$(".sx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
-    const sub = (h: Harness, title: string) => h.$$(".sx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title)!;
+    const subTitles = (h: Harness) => h.$$(".qx-subtask input[type=text]", d(h)).map((i) => (i as HTMLInputElement).value);
+    const sub = (h: Harness, title: string) => h.$$(".qx-subtask", d(h)).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title)!;
     const ABC = { files: { Home: "- [ ] p\n  - [ ] A\n  - [ ] B\n  - [ ] C" }, settings: ALL };
 
     // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Drag a subtask]]
@@ -531,7 +531,7 @@ describe("task detail", () => {
       // A and B slide down one row to open a gap at the top
       expect(dragRow(sub(h, "C"), sub(h, "A")).slid).toEqual({ A: "translateY(30px)", B: "translateY(30px)" });
       await settle();
-      expect(h.$$(".sx-subtask", d(h)).map((r) => r.style.transform)).toEqual(["", "", ""]);
+      expect(h.$$(".qx-subtask", d(h)).map((r) => r.style.transform)).toEqual(["", "", ""]);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] C", "  - [ ] A", "  - [ ] B"]);
       expect(subTitles(h)).toEqual(["C", "A", "B"]);
       dragRow(sub(h, "C"), sub(h, "B"), { after: true });
@@ -571,7 +571,7 @@ describe("task detail", () => {
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
       expect(h.detail).not.toBeNull();
-      expect(h.$$(".sx-subtask", d(h)).map((r) => r.style.transform)).toEqual(["", "", ""]);
+      expect(h.$$(".qx-subtask", d(h)).map((r) => r.style.transform)).toEqual(["", "", ""]);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Reordering subtasks#Undo a reorder]]
@@ -582,7 +582,7 @@ describe("task detail", () => {
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] B", "  - [ ] C", "  - [ ] A"]);
       expect(h.store.lastUndoLabel).toBe('reorder "A"');
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] A", "  - [ ] B", "  - [ ] C"]);
     });
   });
@@ -607,16 +607,16 @@ describe("task detail", () => {
       expect(field(h, "due").value).toBe("2026-12-08");
       expect(field(h, "time").value).toBe("07:30");
       expect(field<HTMLSelectElement>(h, "repeat").value).toBe("every month");
-      expect(text(h.$(".sx-add-span-badge", d(h)))).toBe("3 days");
+      expect(text(h.$(".qx-add-span-badge", d(h)))).toBe("3 days");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Dates, time and repeat#Inputs]]
     it("shows the start date, due date and time inputs and the repeat selector", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      const card = h.$(".sx-prop-date", d(h))!;
+      const card = h.$(".qx-prop-date", d(h))!;
       // The caption reads "Start date (optional, multi-day)"; the spec's wording is the input's tooltip
-      expect(h.$$(".sx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Deadline", "Time", "Repeat"]);
+      expect(h.$$(".qx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Deadline", "Time", "Repeat"]);
       expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect([field(h, "start").type, field(h, "due").type, field(h, "time").type]).toEqual(["date", "date", "time"]);
       const rep = field<HTMLSelectElement>(h, "repeat");
@@ -629,7 +629,7 @@ describe("task detail", () => {
     it("shows 3 days for a task from 2026-12-08 to 2026-12-10", async () => {
       const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-08 📅 2026-12-10" }, settings: ALL });
       await open(h, "trip");
-      expect(text(h.$(".sx-add-span-badge", d(h)))).toBe("3 days");
+      expect(text(h.$(".qx-add-span-badge", d(h)))).toBe("3 days");
     });
   });
 
@@ -661,7 +661,7 @@ describe("task detail", () => {
       time.focus();
       await h.change(time, "18:00");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 🔁 every week"]);
-      await h.click(h.$(".sx-drawer-backdrop")!);
+      await h.click(h.$(".qx-drawer-backdrop")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 ⏰ 18:00 🔁 every week"]);
     });
 
@@ -720,15 +720,15 @@ describe("task detail", () => {
   });
 
   describe("quick date buttons", () => {
-    const quick = (h: Harness) => h.$$(".sx-detail-quick button", d(h));
+    const quick = (h: Harness) => h.$$(".qx-detail-quick button", d(h));
 
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons#Clear dates]]
     it("removes start date and date with Clear", async () => {
       const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-06 📅 2026-12-08" }, settings: ALL });
       await open(h, "trip");
-      await h.click(h.byText(".sx-detail-quick button", "Clear", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Clear", d(h)));
       expect(h.lines("Home")).toEqual(["- [ ] trip"]);
-      expect(h.queryByText(".sx-detail-quick button", "Clear", d(h))).toBeNull();
+      expect(h.queryByText(".qx-detail-quick button", "Clear", d(h))).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons]]
@@ -736,15 +736,15 @@ describe("task detail", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2027-01-31\n- [ ] b\n- [x] c ✅ 2026-12-01" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
       await open(h, "b");
       expect(quick(h).map(text)).toEqual(["Today", "Tomorrow", "Weekend", "Next week", "Next month"]);
-      await h.click(h.byText(".sx-detail-quick button", "Next week", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Next week", d(h)));
       expect(h.lines("Home")[1]).toBe("- [ ] b 📅 2026-12-12");
-      await h.click(h.byText(".sx-detail-quick button", "Tomorrow", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Tomorrow", d(h)));
       expect(h.lines("Home")[1]).toBe("- [ ] b 📅 2026-12-06");
       await open(h, "a");
       expect(quick(h).map(text)).toEqual(["Today", "Tomorrow", "Weekend", "Next week", "Next month", "Clear"]);
-      await h.click(h.byText(".sx-detail-quick button", "Today", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Today", d(h)));
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-05");
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await open(h, "c");
       expect(quick(h)).toHaveLength(0);
     });
@@ -753,7 +753,7 @@ describe("task detail", () => {
     it("moves to the coming Saturday with Weekend", async () => {
       const h = await setup({ files: { Home: "- [ ] fri\n- [ ] sat" }, settings: ALL, now: "2026-12-04T10:00" });
       await open(h, "fri");
-      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Weekend", d(h)));
       expect(h.lines("Home")[0]).toBe("- [ ] fri 📅 2026-12-05");
     });
 
@@ -761,7 +761,7 @@ describe("task detail", () => {
     it("keeps today with Weekend when today is Saturday 2026-12-05", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2026-12-05T10:00" });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Weekend", d(h)));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
     });
 
@@ -769,7 +769,7 @@ describe("task detail", () => {
     it("moves to the next Saturday with Weekend when today is Sunday 2026-12-06", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2026-12-06T10:00" });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Weekend", d(h)));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12"]);
     });
 
@@ -782,7 +782,7 @@ describe("task detail", () => {
     ])("agrees with the quick-add word weekend on a %s (%s → %s)", async (_name, day, sat) => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: `${day}T10:00` });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", "Weekend", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Weekend", d(h)));
       expect(h.lines("Home")).toEqual([`- [ ] a 📅 ${sat}`]);
       expect(parseSmartInput("a weekend", day).due).toBe(sat);
     });
@@ -791,7 +791,7 @@ describe("task detail", () => {
     it("moves to the same day next month, clamped to the month's last day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2027-01-31T10:00" });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", "Next month", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Next month", d(h)));
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2027-02-28");
     });
 
@@ -821,7 +821,7 @@ describe("task detail", () => {
     ])("moves the task to the right date with %s on Wednesday 2026-12-09", async (label, date) => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2026-12-09T10:00" });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", label, d(h)));
+      await h.click(h.byText(".qx-detail-quick button", label, d(h)));
       expect(h.lines("Home")).toEqual([`- [ ] a 📅 ${date}`]);
     });
 
@@ -829,7 +829,7 @@ describe("task detail", () => {
     it("moves the task to 2027-02-28 with Next month on 2027-01-31", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, now: "2027-01-31T10:00" });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", "Next month", d(h)));
+      await h.click(h.byText(".qx-detail-quick button", "Next month", d(h)));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2027-02-28"]);
     });
 
@@ -844,9 +844,9 @@ describe("task detail", () => {
     // @tg: verifies:: [[openspec:task-detail#Quick date buttons#Not for completed tasks]]
     it("shows no quick date buttons for a completed task", async () => {
       const h = await setup({ files: { Home: "- [x] c 📅 2026-12-01 ✅ 2026-12-01" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await open(h, "c");
-      expect(h.$(".sx-detail-quick", d(h))).toBeNull();
+      expect(h.$(".qx-detail-quick", d(h))).toBeNull();
       expect(quick(h)).toHaveLength(0);
     });
 
@@ -858,8 +858,8 @@ describe("task detail", () => {
     ])("reschedules a multi-day task with %s exactly like %s in the task menu", async (button, menuItem) => {
       const h = await setup({ files: { Home: "- [ ] a 🛫 2026-12-08 📅 2026-12-10\n- [ ] b 🛫 2026-12-08 📅 2026-12-10" }, settings: ALL, now: "2026-12-09T10:00" });
       await open(h, "a");
-      await h.click(h.byText(".sx-detail-quick button", button, d(h)));
-      await h.click(h.$(".sx-drawer-backdrop")!);
+      await h.click(h.byText(".qx-detail-quick button", button, d(h)));
+      await h.click(h.$(".qx-drawer-backdrop")!);
       await h.contextmenu(line(h.row("b")));
       await h.chooseMenu(menuItem);
       const [a, b] = h.lines("Home");
@@ -874,7 +874,7 @@ describe("task detail", () => {
     it("moves the focus with →, End and Home and keeps only one quick date button in the Tab order", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09" }, settings: ALL });
       await open(h, "a");
-      const today = h.byText(".sx-detail-quick button", "Today", d(h));
+      const today = h.byText(".qx-detail-quick button", "Today", d(h));
       today.focus();
       await h.press("ArrowRight", {}, today);
       expect(text(document.activeElement)).toBe("Tomorrow");
@@ -891,32 +891,32 @@ describe("task detail", () => {
     it("makes the task important and not urgent with the key 2", async () => {
       const h = await setup({ files: { Home: "- [ ] a [urgent::yes]" }, settings: ALL });
       await open(h, "a");
-      const pills = h.$$(".sx-pri-pill", d(h));
+      const pills = h.$$(".qx-pri-pill", d(h));
       pills[2].focus();
       await h.press("2", {}, pills[2]);
       expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]"]);
-      expect(h.$(".sx-pri-pill.is-active, .sx-pri-pill[aria-checked=true]", d(h))!.textContent).toContain("Important");
+      expect(h.$(".qx-pri-pill.is-active, .qx-pri-pill[aria-checked=true]", d(h))!.textContent).toContain("Important");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Priority and postponed badge]]
     it("shows four pills with the current one selected, saves a click, selects Normal with 0 and shows the postponed badge", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [important::yes] [urgent::yes] [postponed::3]" }, settings: ALL });
       await open(h, "a");
-      const labels = h.$$(".sx-pri-pill .sx-pill-label", d(h)).map(text);
+      const labels = h.$$(".qx-pri-pill .qx-pill-label", d(h)).map(text);
       expect(labels).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
-      expect(h.$$(".sx-pri-pill", d(h))[0].getAttribute("aria-checked")).toBe("true");
-      expect(text(h.$(".sx-detail-od-badge", d(h)))).toBe("Postponed 3 days");
-      await h.click(h.$$(".sx-pri-pill", d(h))[2]);
+      expect(h.$$(".qx-pri-pill", d(h))[0].getAttribute("aria-checked")).toBe("true");
+      expect(text(h.$(".qx-detail-od-badge", d(h)))).toBe("Postponed 3 days");
+      await h.click(h.$$(".qx-pri-pill", d(h))[2]);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [urgent::yes] [postponed::3]"]);
-      const p = h.$$(".sx-pri-pill", d(h))[2];
+      const p = h.$$(".qx-pri-pill", d(h))[2];
       p.focus();
       await h.press("0", {}, p);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [postponed::3]"]);
     });
 
-    const pills = (h: Harness) => h.$$(".sx-pri-pill", d(h));
-    const selected = (h: Harness) => pills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
-    const pill = (h: Harness, label: string) => pills(h).find((p) => text(p.querySelector(".sx-pill-label")) === label)!;
+    const pills = (h: Harness) => h.$$(".qx-pri-pill", d(h));
+    const selected = (h: Harness) => pills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".qx-pill-label")));
+    const pill = (h: Harness, label: string) => pills(h).find((p) => text(p.querySelector(".qx-pill-label")) === label)!;
 
     // @tg: verifies:: [[openspec:task-detail#Priority and postponed badge#Current priority selected]]
     it("selects Urgent for an urgent task that is not important", async () => {
@@ -966,14 +966,14 @@ describe("task detail", () => {
     it("shows Postponed 3 days for a task postponed three times", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18 [postponed::3]" }, settings: ALL });
       await open(h, "a");
-      expect(text(h.$(".sx-detail-od-badge", d(h)))).toBe("Postponed 3 days");
+      expect(text(h.$(".qx-detail-od-badge", d(h)))).toBe("Postponed 3 days");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Priority and postponed badge#No badge without postponing]]
     it("shows no postponed badge for a task that was never postponed", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18" }, settings: ALL });
       await open(h, "a");
-      expect(h.$(".sx-detail-od-badge", d(h))).toBeNull();
+      expect(h.$(".qx-detail-od-badge", d(h))).toBeNull();
     });
   });
 
@@ -1001,12 +1001,12 @@ describe("task detail", () => {
       inp.value = "old";
       await h.press("Enter", {}, inp);
       expect(h.lines("Home")).toEqual(["- [ ] a #old #new"]);
-      expect(h.$$(".sx-detail-tag-pill", d(h)).map((p) => text(p.querySelector("span")))).toEqual(["#old", "#new"]);
-      await h.click(h.$(".sx-detail-tag-pill .sx-tag-rm", d(h))!);
+      expect(h.$$(".qx-detail-tag-pill", d(h)).map((p) => text(p.querySelector("span")))).toEqual(["#old", "#new"]);
+      await h.click(h.$(".qx-detail-tag-pill .qx-tag-rm", d(h))!);
       expect(h.lines("Home")).toEqual(["- [ ] a #new"]);
     });
 
-    const tagPills = (h: Harness) => h.$$(".sx-detail-tag-pill", d(h)).map((p) => text(p.querySelector("span")));
+    const tagPills = (h: Harness) => h.$$(".qx-detail-tag-pill", d(h)).map((p) => text(p.querySelector("span")));
     const enterTag = async (h: Harness, value: string) => {
       const inp = field(h, "tag-input");
       await h.type(inp, value);
@@ -1026,8 +1026,8 @@ describe("task detail", () => {
     it("removes the tag whose × is clicked", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work #home" }, settings: ALL });
       await open(h, "a");
-      const work = h.$$(".sx-detail-tag-pill", d(h)).find((p) => text(p.querySelector("span")) === "#work")!;
-      await h.click(h.$(".sx-tag-rm", work)!);
+      const work = h.$$(".qx-detail-tag-pill", d(h)).find((p) => text(p.querySelector("span")) === "#work")!;
+      await h.click(h.$(".qx-tag-rm", work)!);
       expect(h.lines("Home")).toEqual(["- [ ] a #home"]);
       expect(tagPills(h)).toEqual(["#home"]);
     });
@@ -1272,18 +1272,18 @@ describe("task detail", () => {
       await open(h, "a");
       await h.click(h.button("Failed", d(h)));
       expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05"]);
-      expect(h.$$(".sx-detail-btns button", d(h)).map(text)).toEqual(["Reopen", "Open file", "Delete"]);
+      expect(h.$$(".qx-detail-btns button", d(h)).map(text)).toEqual(["Reopen", "Open file", "Delete"]);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Drawer footer]]
     it("completes, opens the file after saving and deletes without confirmation", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await open(h, "a");
-      expect(h.$$(".sx-detail-btns button", d(h)).map(text)).toEqual(["Complete", "Failed", "Open file", "Delete"]);
+      expect(h.$$(".qx-detail-btns button", d(h)).map(text)).toEqual(["Complete", "Failed", "Open file", "Delete"]);
       await h.type(field<HTMLTextAreaElement>(h, "note"), "saved first");
       await h.click(h.button("Open file", d(h)));
       expect(h.lines("Home")).toEqual(["- [ ] a", "  > saved first", "- [ ] b"]);
-      expect((h.app.workspace.activeLeaf!.view as unknown as { file: { path: string } }).file.path).toBe("Shixu/Tasks/Home.md");
+      expect((h.app.workspace.activeLeaf!.view as unknown as { file: { path: string } }).file.path).toBe("Projects/Tasks/Home.md");
 
       await h.openView();
       await open(h, "b");
@@ -1293,7 +1293,7 @@ describe("task detail", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a", "  > saved first"]);
     });
 
-    const footer = (h: Harness) => h.$$(".sx-detail-btns button", d(h)).map(text);
+    const footer = (h: Harness) => h.$$(".qx-detail-btns button", d(h)).map(text);
     const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
 
     // @tg: verifies:: [[openspec:task-detail#Drawer footer#Complete and reopen]]
@@ -1311,7 +1311,7 @@ describe("task detail", () => {
     // @tg: verifies:: [[openspec:task-detail#Drawer footer#No Failed for closed tasks]]
     it("offers no Failed for a completed task", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: SHOW_DONE });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await open(h, "a");
       expect(footer(h)).toEqual(["Reopen", "Open file", "Delete"]);
     });
@@ -1325,7 +1325,7 @@ describe("task detail", () => {
       expect(h.lines("Home")).toEqual(["- [ ] x", "- [ ] a", "  > saved first"]);
       const leaf = h.app.workspace.activeLeaf!;
       const view = leaf.view as unknown as { file: { path: string }; editor: { cursor: { line: number; ch: number } | null } };
-      expect(view.file.path).toBe("Shixu/Tasks/Home.md");
+      expect(view.file.path).toBe("Projects/Tasks/Home.md");
       // "# Home", an empty line, "- [ ] x", "- [ ] a": the task is on line 3 (counted from 0)
       expect(h.file("Home")!.split("\n")[3]).toBe("- [ ] a");
       expect(view.editor.cursor).toEqual({ line: 3, ch: 0 });
@@ -1349,8 +1349,8 @@ describe("task detail", () => {
       const note = Array.from({ length: 30 }, (_, i) => `  > note line ${i + 1}`).join("\n");
       const h = await setup({ files: { Home: `- [ ] a\n${note}\n${subs}` }, settings: ALL, width: 1200 });
       await open(h, "a");
-      const body = h.$(".sx-detail-body", d(h))!;
-      const btns = h.$(".sx-detail-btns", d(h))!;
+      const body = h.$(".qx-detail-body", d(h))!;
+      const btns = h.$(".qx-detail-btns", d(h))!;
       expect(btns.parentElement).toBe(d(h));
       expect(body.contains(btns)).toBe(false);
       expect(css(d(h)).display).toBe("flex");
@@ -1363,8 +1363,8 @@ describe("task detail", () => {
 
   describe("completing on another day", () => {
     const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
-    const footer = (h: Harness) => h.$$(".sx-detail-btns button", d(h)).map(text);
-    const popover = () => document.querySelector<HTMLElement>(".sx-completed-on");
+    const footer = (h: Harness) => h.$$(".qx-detail-btns button", d(h)).map(text);
+    const popover = () => document.querySelector<HTMLElement>(".qx-completed-on");
     const openPopover = async (h: Harness) => {
       await h.contextmenu(h.button("Complete", d(h)));
       await h.chooseMenu("Completed on…");
@@ -1443,7 +1443,7 @@ describe("task detail", () => {
     // @tg: verifies:: [[openspec:task-detail#Completing on another day]]
     it("has no menu on Reopen", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: SHOW_DONE });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await open(h, "a");
       await h.contextmenu(h.button("Reopen", d(h)));
       expect(() => h.menu).toThrow();
@@ -1452,8 +1452,8 @@ describe("task detail", () => {
 
   describe("completing with a note", () => {
     const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
-    const popover = () => document.querySelector<HTMLElement>(".sx-complete-note");
-    const pills = () => [...popover()!.querySelectorAll<HTMLElement>(".sx-add-pill")];
+    const popover = () => document.querySelector<HTMLElement>(".qx-complete-note");
+    const pills = () => [...popover()!.querySelectorAll<HTMLElement>(".qx-add-pill")];
     const selected = () => pills().filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p));
     /** Open the drawer of the task `title` and the popover; returns its text field */
     const openPopover = async (h: Harness, title = "Call Anna") => {
@@ -1576,7 +1576,7 @@ describe("task detail", () => {
     // @tg: verifies:: [[openspec:task-detail#Shortcuts in tooltips#No shortcut for Reopen]]
     it("names no shortcut on Reopen", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await open(h, "a");
       expect(text(field(h, "btn:done"))).toBe("Reopen");
       expect(field(h, "btn:done").title).toBe("");
@@ -1586,7 +1586,7 @@ describe("task detail", () => {
     it("names the number key of every priority pill", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
-      expect(h.$$(".sx-pri-pill", d(h)).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
+      expect(h.$$(".qx-pri-pill", d(h)).map((p) => p.getAttribute("aria-label"))).toEqual(["Important & urgent (1)", "Important (2)", "Urgent (3)", "Normal (0)"]);
     });
   });
 });
@@ -1606,7 +1606,7 @@ describe("deadline input", () => {
   it("labels the date and the deadline differently in Chinese", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, lang: "zh" });
     await open(h, "a");
-    expect(h.$$(".sx-add-field-cap", h.$(".sx-prop-date", d(h))!).map(text).slice(1, 3)).toEqual(["日期", "截止日期"]);
+    expect(h.$$(".qx-add-field-cap", h.$(".qx-prop-date", d(h))!).map(text).slice(1, 3)).toEqual(["日期", "截止日期"]);
   });
 
   // @tg: verifies:: [[openspec:task-detail#Deadline input#Deadline on an undated task]]
@@ -1632,14 +1632,14 @@ describe("deadline input", () => {
     await open(h, "Report");
     await h.click(h.button("Clear", d(h)));
     expect(h.lines("Home")).toEqual(["- [ ] Report 🗓️ 2026-12-11"]);
-    expect(h.queryByText(".sx-detail-quick button", "Clear", d(h))).toBeNull();
+    expect(h.queryByText(".qx-detail-quick button", "Clear", d(h))).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:task-detail#Deadline input#Quick date button on a deadline-only task]]
   it("gives a deadline-only task a date from a quick date button", async () => {
     const h = await boot("- [ ] Tax return 🗓️ 2026-12-31");
     await open(h, "Tax return");
-    expect(h.queryByText(".sx-detail-quick button", "Clear", d(h))).toBeNull();
+    expect(h.queryByText(".qx-detail-quick button", "Clear", d(h))).toBeNull();
     await h.click(h.button("Tomorrow", d(h)));
     expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-06 🗓️ 2026-12-31"]);
   });

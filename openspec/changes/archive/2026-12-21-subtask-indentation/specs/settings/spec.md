@@ -15,7 +15,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 - **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
-- **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
+- **GIVEN** the important field name is `prio` and the list color property is `qx-color`
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** "Field names" shows "2 custom names"
 

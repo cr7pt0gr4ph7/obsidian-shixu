@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Defines the list figures: computed properties (`shixu_open`, `shixu_done`, `shixu_progress`,
-`shixu_next_due`, `shixu_last_done`) that the plugin keeps in each list file's frontmatter while
+Defines the list figures: computed properties (`tasks-open`, `tasks-done`, `tasks-progress`,
+`tasks-next-due`, `tasks-last-done`) that the plugin keeps in each list file's frontmatter while
 "Write list figures to frontmatter" is on, when and how it writes them, updating and removing them in
 all lists, and the ready-made Bases dashboard of the lists.
 
@@ -15,14 +15,14 @@ names in every interface language:
 
 | Property | Value | Meaning |
 | --- | --- | --- |
-| `shixu_open` | whole number | open top-level tasks of the list |
-| `shixu_done` | whole number | completed top-level tasks of the list |
-| `shixu_progress` | whole number from 0 to 100 | `shixu_done` / (`shixu_open` + `shixu_done`) in percent, rounded; 0 if both are 0 |
-| `shixu_next_due` | date `YYYY-MM-DD`, or empty | the earliest date of an open top-level task that is not shelved; empty if there is none |
-| `shixu_last_done` | date `YYYY-MM-DD`, or empty | the latest completion date of a completed top-level task; empty if there is none |
+| `tasks-open` | whole number | open top-level tasks of the list |
+| `tasks-done` | whole number | completed top-level tasks of the list |
+| `tasks-progress` | whole number from 0 to 100 | `tasks-done` / (`tasks-open` + `tasks-done`) in percent, rounded; 0 if both are 0 |
+| `tasks-next-due` | date `YYYY-MM-DD`, or empty | the earliest date of an open top-level task that is not shelved; empty if there is none |
+| `tasks-last-done` | date `YYYY-MM-DD`, or empty | the latest completion date of a completed top-level task; empty if there is none |
 
 Subtasks and failed tasks SHALL NOT be counted. A date in the past SHALL be kept as
-`shixu_next_due` (the figures do not depend on today's date). The plugin SHALL NOT read the
+`tasks-next-due` (the figures do not depend on today's date). The plugin SHALL NOT read the
 figures: the tasks of the file are the only source of the list's state.
 
 #### Scenario: Figures of a list
@@ -36,25 +36,25 @@ figures: the tasks of the file are the only source of the list's state.
   - [x] e ✅ 2026-12-10
   - [-] f
   ```
-- **THEN** its figures are `shixu_open: 3`, `shixu_done: 2`, `shixu_progress: 40`,
-  `shixu_next_due: 2026-12-22` and `shixu_last_done: 2026-12-18`
+- **THEN** its figures are `tasks-open: 3`, `tasks-done: 2`, `tasks-progress: 40`,
+  `tasks-next-due: 2026-12-22` and `tasks-last-done: 2026-12-18`
 
 #### Scenario: Empty list
 - **GIVEN** a list without tasks
-- **THEN** its figures are `shixu_open: 0`, `shixu_done: 0`, `shixu_progress: 0`, `shixu_next_due:`
-  and `shixu_last_done:`
+- **THEN** its figures are `tasks-open: 0`, `tasks-done: 0`, `tasks-progress: 0`, `tasks-next-due:`
+  and `tasks-last-done:`
 
 #### Scenario: Overdue date is kept
 - **GIVEN** today is 2026-12-19, "Auto-postpone overdue tasks" is off and the only open task of a
   list is `- [ ] a 📅 2026-12-03`
-- **THEN** the list's `shixu_next_due` is `2026-12-03`
+- **THEN** the list's `tasks-next-due` is `2026-12-03`
 
 #### Scenario: Shelved task has no part in the next due date
 - **GIVEN** a list has the open tasks `- [ ] a 📅 2026-12-20 📑` and `- [ ] b 📅 2026-12-24`
-- **THEN** its figures are `shixu_open: 2` and `shixu_next_due: 2026-12-24`
+- **THEN** its figures are `tasks-open: 2` and `tasks-next-due: 2026-12-24`
 
 #### Scenario: Hand-edited figure is not read
-- **GIVEN** a list file has `shixu_open: 99` and 2 open tasks
+- **GIVEN** a list file has `tasks-open: 99` and 2 open tasks
 - **THEN** the view and the Statistics page show 2 open tasks for the list
 
 ### Requirement: Writing the list figures
@@ -63,7 +63,7 @@ While "Write list figures to frontmatter" is on (see settings "List figures sett
 the plugin saves a list file, and when it creates a new list file, it SHALL set the five figures in the file's frontmatter to the values
 of the list as saved, in the same write. An existing top-level line of a figure SHALL get the new
 value in its place; missing figures SHALL be added as the last lines of the frontmatter in the
-order `shixu_open`, `shixu_done`, `shixu_progress`, `shixu_next_due`, `shixu_last_done` (creating
+order `tasks-open`, `tasks-done`, `tasks-progress`, `tasks-next-due`, `tasks-last-done` (creating
 the frontmatter if the file has none); all other frontmatter lines SHALL stay unchanged. Saving the
 same list twice SHALL produce the same bytes.
 
@@ -77,11 +77,11 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
   ```
   ---
   icon: home
-  shixu_open: 2
-  shixu_done: 0
-  shixu_progress: 0
-  shixu_next_due: 2026-12-20
-  shixu_last_done:
+  tasks-open: 2
+  tasks-done: 0
+  tasks-progress: 0
+  tasks-next-due: 2026-12-20
+  tasks-last-done:
   ---
   # Home
 
@@ -93,11 +93,11 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
   ```
   ---
   icon: home
-  shixu_open: 1
-  shixu_done: 1
-  shixu_progress: 50
-  shixu_next_due: 2026-12-23
-  shixu_last_done: 2026-12-19
+  tasks-open: 1
+  tasks-done: 1
+  tasks-progress: 50
+  tasks-next-due: 2026-12-23
+  tasks-last-done: 2026-12-19
   ---
   ```
 
@@ -107,11 +107,11 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
 - **THEN** `Home.md` starts with
   ```
   ---
-  shixu_open: 1
-  shixu_done: 0
-  shixu_progress: 0
-  shixu_next_due:
-  shixu_last_done:
+  tasks-open: 1
+  tasks-done: 0
+  tasks-progress: 0
+  tasks-next-due:
+  tasks-last-done:
   ---
   # Home
   ```
@@ -122,11 +122,11 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
 - **THEN** `Errands.md` reads
   ```
   ---
-  shixu_open: 0
-  shixu_done: 0
-  shixu_progress: 0
-  shixu_next_due:
-  shixu_last_done:
+  tasks-open: 0
+  tasks-done: 0
+  tasks-progress: 0
+  tasks-next-due:
+  tasks-last-done:
   ---
   # Errands
   ```
@@ -135,35 +135,35 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
 - **GIVEN** the setting is on and the frontmatter of a list file is
   ```
   ---
-  shixu_done: 4
+  tasks-done: 4
   # my comment
   aliases: [Job]
-  shixu_open: 7
+  tasks-open: 7
   ---
   ```
 - **WHEN** the user adds a task to the list, which then has 8 open and 4 completed tasks, none with a date
 - **THEN** the frontmatter is
   ```
   ---
-  shixu_done: 4
+  tasks-done: 4
   # my comment
   aliases: [Job]
-  shixu_open: 8
-  shixu_progress: 33
-  shixu_next_due:
-  shixu_last_done:
+  tasks-open: 8
+  tasks-progress: 33
+  tasks-next-due:
+  tasks-last-done:
   ---
   ```
 
 #### Scenario: Hand-edited figure is overwritten
-- **GIVEN** the setting is on and the user changed `shixu_open: 2` to `shixu_open: 99` in the editor
+- **GIVEN** the setting is on and the user changed `tasks-open: 2` to `tasks-open: 99` in the editor
 - **WHEN** the user edits a task of that list in the plugin
-- **THEN** the file has `shixu_open: 2` again
+- **THEN** the file has `tasks-open: 2` again
 
 #### Scenario: Tasks edited outside the plugin
-- **GIVEN** the setting is on and `Home.md` has `shixu_open: 1`
+- **GIVEN** the setting is on and `Home.md` has `tasks-open: 1`
 - **WHEN** the user adds `- [ ] New` to `Home.md` in the Markdown editor
-- **THEN** the view shows the task `New` and the file still has `shixu_open: 1`
+- **THEN** the view shows the task `New` and the file still has `tasks-open: 1`
 - **AND** the next change to `Home` in the plugin writes the current figures
 
 #### Scenario: Date changes
@@ -172,9 +172,9 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
 - **THEN** no list file is written
 
 #### Scenario: Automatic postponing carries the figures
-- **GIVEN** the setting is on, "Auto-postpone overdue tasks" is on, today is 2026-12-20 and `Home.md` has the open task `- [ ] a 📅 2026-12-19` and `shixu_next_due: 2026-12-19`
+- **GIVEN** the setting is on, "Auto-postpone overdue tasks" is on, today is 2026-12-20 and `Home.md` has the open task `- [ ] a 📅 2026-12-19` and `tasks-next-due: 2026-12-19`
 - **WHEN** the view opens
-- **THEN** `Home.md` is written once, with the task dated 2026-12-20 and `shixu_next_due: 2026-12-20`
+- **THEN** `Home.md` is written once, with the task dated 2026-12-20 and `tasks-next-due: 2026-12-20`
 
 #### Scenario: Change arriving from another device
 - **GIVEN** the setting is on and another device completed a task in `Home.md` and wrote its figures
@@ -182,14 +182,14 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
 - **THEN** the plugin re-reads the lists and writes no file
 
 #### Scenario: Setting off
-- **GIVEN** the setting is off and `Home.md` has `shixu_open: 1`
+- **GIVEN** the setting is off and `Home.md` has `tasks-open: 1`
 - **WHEN** the user adds a task to `Home`
-- **THEN** the line `shixu_open: 1` is unchanged and no figure is added
+- **THEN** the line `tasks-open: 1` is unchanged and no figure is added
 
 #### Scenario: Undo restores the figures
-- **GIVEN** the setting is on and `Home.md` has `shixu_open: 2`
+- **GIVEN** the setting is on and `Home.md` has `tasks-open: 2`
 - **WHEN** the user completes a task of `Home` and then undoes
-- **THEN** `Home.md` has its previous content, with `shixu_open: 2`, and the undo history has one step fewer
+- **THEN** `Home.md` has its previous content, with `tasks-open: 2`, and the undo history has one step fewer
 
 ### Requirement: Figures in all lists
 
@@ -233,9 +233,9 @@ SHALL change no file. Neither action SHALL be added to the undo history.
 - **THEN** the frontmatter of `Home.md` is `---` / `icon: home` / `---` and `Work.md` starts with `# Work`
 
 #### Scenario: Turn off and keep
-- **GIVEN** `Home.md` has `shixu_open: 2`
+- **GIVEN** `Home.md` has `tasks-open: 2`
 - **WHEN** the user turns the setting off and chooses "Keep"
-- **THEN** `Home.md` is unchanged, and later changes to `Home` in the plugin leave `shixu_open: 2` as it is
+- **THEN** `Home.md` is unchanged, and later changes to `Home` in the plugin leave `tasks-open: 2` as it is
 
 #### Scenario: Command hidden while off
 - **GIVEN** the setting is off
@@ -269,7 +269,7 @@ any other time.
 - **THEN** `Dashboards/My lists.base` is created, with the folder `Dashboards` if it was missing
 
 #### Scenario: Overdue without a file change
-- **GIVEN** today is 2026-12-20 and `Home.md` has `shixu_next_due: 2026-12-19`
+- **GIVEN** today is 2026-12-20 and `Home.md` has `tasks-next-due: 2026-12-19`
 - **THEN** the dashboard shows `Home` as overdue although no file was written on 2026-12-20
 
 #### Scenario: Base file is not a list

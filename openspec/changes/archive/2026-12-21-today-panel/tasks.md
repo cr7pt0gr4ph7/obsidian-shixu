@@ -1,7 +1,7 @@
 ## 1. Row host
 
 - [x] 1.1 Define the row host interface next to `src/view/context.svelte.ts` and make
-      `ShixuViewContext` implement it with today's behavior. Verify: `npm run build` and the
+      `QxViewContext` implement it with today's behavior. Verify: `npm run build` and the
       existing tests pass unchanged.
 - [x] 1.2 Make `TaskRow`, `DayRows`, the task menu (`src/view/task/row.ts`), the drag helpers and
       `TaskDetail` take the host instead of the view context. Verify: the component tests of
@@ -9,7 +9,7 @@
 - [x] 1.3 Move the day helpers the panel and the status bar need (tasks on a day, day order, day
       progress counts, narrowing by the chosen context) to functions over the store and settings.
       Verify: unit tests for the counts, including failed, shelved, overdue and context cases.
-- [x] 1.4 Add plugin methods "open the Shixu view on a section" and "open the Today panel" as the
+- [x] 1.4 Add plugin methods "open the Quiet Tasks view on a section" and "open the Today panel" as the
       single entry points for commands, the ribbon menu and the status bar item.
 
 ## 2. Details dialog

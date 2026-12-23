@@ -4,7 +4,7 @@ openspec: [plugin-api]
 ---
 # Plugin API
 
-The functions other plugins and scripts call through `app.plugins.plugins["shixu"].api`, and the terms they share. The README's "API for Scripts" section is the user-facing reference.
+The functions other plugins and scripts call through `app.plugins.plugins["quiet-tasks"].api`, and the terms they share. The README's "API for Scripts" section is the user-facing reference.
 
 ## API object
 
@@ -21,7 +21,7 @@ Every change goes through a store operation the view also uses, so an API call w
 - defines:: [[openspec:plugin-api#Errors]]
 - defines:: [[openspec:plugin-api#Stability]]
 
-Code: [[packages/plugin/src/api.ts#createApi]], the plugin creates it in [[packages/plugin/src/main.ts#ShixuPlugin#onload]].
+Code: [[packages/plugin/src/api.ts#createApi]], the plugin creates it in [[packages/plugin/src/main.ts#QxPlugin#onload]].
 
 ## API task
 
@@ -59,4 +59,4 @@ The store counts such changes in its `revision`; the API delivers one call per s
 - defines:: [[openspec:plugin-api#Opening the view from a script]]
 - defines:: [[openspec:plugin-api#Shared state with the view]]
 
-Code: [[packages/plugin/src/main.ts#ShixuPlugin#showInView]], [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#showTask]]. The view, the commands and the API share one store: see [[decisions#One store for the view and the API]].
+Code: [[packages/plugin/src/main.ts#QxPlugin#showInView]], [[packages/plugin/src/view/context.svelte.ts#QxViewContext#showTask]]. The view, the commands and the API share one store: see [[decisions#One store for the view and the API]].

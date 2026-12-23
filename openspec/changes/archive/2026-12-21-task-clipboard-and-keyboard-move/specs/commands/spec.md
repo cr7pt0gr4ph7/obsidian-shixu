@@ -91,23 +91,23 @@ working.
 | `view-paste` | Paste tasks |
 
 #### Scenario: Commands in the palette
-- **GIVEN** the Shixu view is the active tab and a task is shown in the detail drawer
-- **WHEN** the user opens the command palette and types `Shixu`
-- **THEN** the palette offers "Shixu: Complete or reopen selected task" and "Shixu: Next section" among the plugin's commands
+- **GIVEN** the Quiet Tasks view is the active tab and a task is shown in the detail drawer
+- **WHEN** the user opens the command palette and types `Quiet Tasks`
+- **THEN** the palette offers "Quiet Tasks: Complete or reopen selected task" and "Quiet Tasks: Next section" among the plugin's commands
 
 #### Scenario: No default hotkeys
 - **GIVEN** a new installation
-- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Shixu`
+- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Quiet Tasks`
 - **THEN** every command of the plugin is listed without a hotkey
 
 #### Scenario: A bound hotkey survives an update
-- **GIVEN** the user bound Alt+T to "Shixu: Move selected task to tomorrow"
+- **GIVEN** the user bound Alt+T to "Quiet Tasks: Move selected task to tomorrow"
 - **WHEN** the plugin is updated to a later version
 - **THEN** Alt+T still moves the selected task to tomorrow
 
 #### Scenario: Chinese names
 - **GIVEN** the interface is Chinese
-- **THEN** the command palette offers "Shixu: 下一个视图" and "Shixu: 完成或重新打开所选事项"
+- **THEN** the command palette offers "Quiet Tasks: 下一个视图" and "Quiet Tasks: 完成或重新打开所选事项"
 
 ### Requirement: Task commands in batch mode
 

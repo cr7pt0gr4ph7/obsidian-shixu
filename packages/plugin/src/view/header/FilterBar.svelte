@@ -13,12 +13,12 @@
     type ViewFilter,
   } from "../filters";
   import { icon, tooltip } from "../attach";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
   import type { ContextChoice } from "../../contexts";
   import { isHistorySection } from "../sections";
 
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   // The "Favorites" list filter only makes sense in the "All" view
   const filters = $derived(QUICK_FILTERS.filter((f) => f.key !== "favorites" || ctx.section === "all"));
@@ -99,16 +99,16 @@
 
 {#if ctx.section === "all" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
-  <div class="sx-filterbar">
+  <div class="qx-filterbar">
     {@render clearAllButton()}
     {#each filters as f (f.key)}
-      <button class="sx-filter-pill" class:is-active={current === f.key && !ctx.filters.length} onclick={() => setQuick(f.key)}>{f.label}</button>
+      <button class="qx-filter-pill" class:is-active={current === f.key && !ctx.filters.length} onclick={() => setQuick(f.key)}>{f.label}</button>
     {/each}
     {#if tags.length}
-      <span class="sx-filter-sep"></span>
+      <span class="qx-filter-sep"></span>
       {#each tags as item (item.tag)}
         <button
-          class="sx-filter-pill sx-filter-tag"
+          class="qx-filter-pill qx-filter-tag"
           class:is-active={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false })}
           {@attach tooltip(hasFilter(ctx, { kind: "tag", value: item.tag, negated: false }) ? tr("view.removeFilterTip", { filter: `#${item.tag}` }) : undefined)}
           onclick={() => toggleTag(item.tag)}
@@ -118,10 +118,10 @@
       {/each}
     {/if}
     {#if contexts.length}
-      <span class="sx-filter-sep"></span>
+      <span class="qx-filter-sep"></span>
       {#each contexts as item (item.key)}
         <button
-          class="sx-filter-pill sx-filter-context"
+          class="qx-filter-pill qx-filter-context"
           class:is-active={item.active}
           {@attach tooltip(item.active ? tr("view.clearContext") : undefined)}
           onclick={() => toggleContext(item)}
@@ -131,20 +131,20 @@
       {/each}
     {/if}
     {#if extraFilters.length}
-      <span class="sx-filter-sep"></span>
+      <span class="qx-filter-sep"></span>
       {@render filterPills(extraFilters)}
     {/if}
   </div>
 {:else if ctx.section === "matrix"}
-  <div class="sx-filterbar sx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length}<span class="sx-filter-sep"></span>{@render filterPills(matrixExtra)}{/if}</div>
+  <div class="qx-filterbar qx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length}<span class="qx-filter-sep"></span>{@render filterPills(matrixExtra)}{/if}</div>
 {:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
        ("Statistics" applies the tag, list and goal filters but not the search) -->
-  <div class="sx-filterbar">
+  <div class="qx-filterbar">
     {@render clearAllButton()}
     {@render filterPills(ctx.filters)}
     {#if ctx.query && ctx.section !== "stats"}
-      <button class="sx-filter-pill is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
+      <button class="qx-filter-pill is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
     {/if}
   </div>
 {/if}
@@ -153,10 +153,10 @@
   <!-- Goal pills after the tag and list pills -->
   {#each [...list].sort((a, b) => (a.kind === "goal" ? 1 : 0) - (b.kind === "goal" ? 1 : 0)) as f (`${f.kind}:${f.negated}:${f.value}`)}
     <button
-      class="sx-filter-pill is-active"
-      class:sx-filter-tag={f.kind === "tag"}
-      class:sx-filter-list={f.kind === "list"}
-      class:sx-filter-goal={f.kind === "goal"}
+      class="qx-filter-pill is-active"
+      class:qx-filter-tag={f.kind === "tag"}
+      class:qx-filter-list={f.kind === "list"}
+      class:qx-filter-goal={f.kind === "goal"}
       class:is-negated={f.negated}
       {@attach tooltip(tr("view.removeFilterTip", { filter: filterLabel(f) }))}
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
@@ -168,12 +168,12 @@
 {#snippet clearAllButton()}
   <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
-    class="sx-filter-clear-all clickable-icon"
+    class="qx-filter-clear-all clickable-icon"
     disabled={!active}
     {@attach tooltip(active ? tr("view.removeAllFilters") : undefined)}
     onclick={clearAll}
   >
-    <span class="sx-filter-clear-idle" {@attach icon("filter")}></span>
-    <span class="sx-filter-clear-hover" {@attach icon("filter-x")}></span>
+    <span class="qx-filter-clear-idle" {@attach icon("filter")}></span>
+    <span class="qx-filter-clear-hover" {@attach icon("filter-x")}></span>
   </button>
 {/snippet}

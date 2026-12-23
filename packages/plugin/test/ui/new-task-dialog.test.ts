@@ -6,21 +6,21 @@ import { settle, setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
 const m = (h: Harness) => h.modal.contentEl;
-const title = (h: Harness) => m(h).querySelector(".sx-add-title-inp") as HTMLInputElement;
+const title = (h: Harness) => m(h).querySelector(".qx-add-title-inp") as HTMLInputElement;
 const dates = (h: Harness) => m(h).querySelectorAll<HTMLInputElement>("input[type=date]");
-const presets = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-add-pills")[0].querySelectorAll<HTMLElement>(".sx-add-pill")];
-const selectedPresets = (h: Harness) => presets(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
-const priPills = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-pri-pill")];
-const selectedPri = (h: Harness) => priPills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
-const tagInput = (h: Harness) => m(h).querySelector(".sx-add-tag-inp") as HTMLInputElement;
-const list = (h: Harness) => m(h).querySelector(".sx-field-list") as HTMLInputElement;
+const presets = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".qx-add-pills")[0].querySelectorAll<HTMLElement>(".qx-add-pill")];
+const selectedPresets = (h: Harness) => presets(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".qx-pill-label")));
+const priPills = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".qx-pri-pill")];
+const selectedPri = (h: Harness) => priPills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".qx-pill-label")));
+const tagInput = (h: Harness) => m(h).querySelector(".qx-add-tag-inp") as HTMLInputElement;
+const list = (h: Harness) => m(h).querySelector(".qx-field-list") as HTMLInputElement;
 
 const slot = (h: Harness, hour: string) =>
-  h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === hour)!.querySelector(".sx-tl-slot") as HTMLElement;
+  h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === hour)!.querySelector(".qx-tl-slot") as HTMLElement;
 const REPEAT_LABELS = ["No repeat", "Daily", "Every weekday", "Weekly", "Monthly", "Yearly"];
 
 async function openDialog(h: Harness) {
-  await h.click(h.$(".sx-header-add")!);
+  await h.click(h.$(".qx-header-add")!);
   await h.advance(30);
   return m(h);
 }
@@ -42,7 +42,7 @@ describe("new task dialog", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Title has focus]]
     it("focuses the title input when opened from the header +", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect(h.modal.titleEl.textContent).toBe("New task");
       await h.advance(30);
       expect(document.activeElement).toBe(title(h));
@@ -51,14 +51,14 @@ describe("new task dialog", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Empty title]]
     it("says what the empty title input is for", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       expect((title(h) as HTMLInputElement).placeholder).toBe("Title of the new task");
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Sidebar plus]]
     it("opens from the + in the sidebar", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-logo-add")!);
+      await h.click(h.$(".qx-logo-add")!);
       expect(h.modals).toHaveLength(1);
       expect(h.modal.titleEl.textContent).toBe("New task");
     });
@@ -66,7 +66,7 @@ describe("new task dialog", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#Menu item of a section]]
     it("opens with the list Home from the ⋯ menu of its section", async () => {
       const h = await setup({ files: { Alpha: "", Home: "" }, settings: ALL });
-      await h.contextmenu(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head")!);
+      await h.contextmenu(h.$(".qx-list-section[data-list='Home'] .qx-list-sec-head")!);
       await h.chooseMenu("New task");
       expect(h.modal.titleEl.textContent).toBe("New task");
       expect(list(h).value).toBe("Home");
@@ -93,31 +93,31 @@ describe("new task dialog", () => {
       expect(h.modals).toHaveLength(1);
       h.modal.close();
 
-      await h.click(h.$(".sx-logo-add")!);
+      await h.click(h.$(".qx-logo-add")!);
       expect(h.modals).toHaveLength(1);
       h.modal.close();
 
-      await h.contextmenu(h.$(".sx-list-sec-head")!);
+      await h.contextmenu(h.$(".qx-list-sec-head")!);
       await h.chooseMenu("New task");
       expect(h.modal.titleEl.textContent).toBe("New task");
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#From a note]]
-    it("opens from Add to Shixu with the line, a source link and the focus in the title", async () => {
+    it("opens from Add to Quiet Tasks with the line, a source link and the focus in the title", async () => {
       const h = await setup({ open: false, files: { Home: "" } });
       await h.openNote("Meeting notes.md", "Send the slides\n", { cursor: 0 });
-      await h.runCommand("Add to Shixu");
+      await h.runCommand("Add to Quiet Tasks");
       await h.advance(30);
       expect(h.modal.titleEl.textContent).toBe("New task from selection");
       expect(title(h).value).toBe("Send the slides");
-      expect([...m(h).querySelectorAll<HTMLElement>(".sx-add-link")].map((el) => el.dataset.target)).toEqual(["[[Meeting notes]]"]);
+      expect([...m(h).querySelectorAll<HTMLElement>(".qx-add-link")].map((el) => el.dataset.target)).toEqual(["[[Meeting notes]]"]);
       expect(document.activeElement).toBe(title(h));
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Opening the dialog#From a link]]
     it("opens from a link that adds a task", async () => {
       const h = await setup({ open: false, files: { Home: "" }, settings: { dialogs: { addingFromLinks: "ask" } } });
-      await h.openLink("obsidian://shixu?add=Buy%20milk");
+      await h.openLink("obsidian://quiet-tasks?add=Buy%20milk");
       expect(h.modal.titleEl.textContent).toBe("New task");
       expect(title(h).value).toBe("Buy milk");
     });
@@ -163,10 +163,10 @@ describe("new task dialog", () => {
     it("previews the date and time recognized in the title", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      const preview = m(h).querySelector(".sx-smart-preview")!;
-      expect(preview.classList).toContain("sx-hidden");
+      const preview = m(h).querySelector(".qx-smart-preview")!;
+      expect(preview.classList).toContain("qx-hidden");
       await h.type(title(h), "Call mom tomorrow 3pm");
-      expect(preview.classList).not.toContain("sx-hidden");
+      expect(preview.classList).not.toContain("qx-hidden");
       expect(text(preview)).toContain("Tomorrow");
       expect(text(preview)).toContain("15:00");
     });
@@ -175,25 +175,25 @@ describe("new task dialog", () => {
     it("grows the note field with its content", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      const note = m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement;
+      const note = m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement;
       // jsdom has no layout: let the content height follow the number of lines
       Object.defineProperty(note, "scrollHeight", { configurable: true, get: () => note.value.split("\n").length * 22 });
       await h.type(note, "one");
-      expect(note.style.getPropertyValue("--sx-ta-h")).toBe("34px");
+      expect(note.style.getPropertyValue("--qx-ta-h")).toBe("34px");
       await h.type(note, "one\ntwo\nthree\nfour");
-      expect(note.style.getPropertyValue("--sx-ta-h")).toBe("88px");
+      expect(note.style.getPropertyValue("--qx-ta-h")).toBe("88px");
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Inputs and priority pills]]
     it("shows the start date, due date and time inputs and the four priority pills", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      const caps = [...m(h).querySelectorAll(".sx-add-date-grid .sx-add-field-cap")].map((c) => text(c));
+      const caps = [...m(h).querySelectorAll(".qx-add-date-grid .qx-add-field-cap")].map((c) => text(c));
       // Start date, due date, deadline and time
       expect(caps).toHaveLength(4);
       expect(dates(h)).toHaveLength(3);
-      expect(m(h).querySelector(".sx-add-date-grid input[type=time]")).not.toBeNull();
-      expect(priPills(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
+      expect(m(h).querySelector(".qx-add-date-grid input[type=time]")).not.toBeNull();
+      expect(priPills(h).map((p) => text(p.querySelector(".qx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#List selector in the list's color]]
@@ -210,7 +210,7 @@ describe("new task dialog", () => {
     it("offers No repeat and every day, weekday, week, month and year", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      const options = [...(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement).options];
+      const options = [...(m(h).querySelector(".qx-field-repeat") as HTMLSelectElement).options];
       expect(options.map((o) => o.value)).toEqual(["", "every day", "every weekday", "every week", "every month", "every year"]);
       expect(options.map((o) => o.text)).toEqual(REPEAT_LABELS);
     });
@@ -230,16 +230,16 @@ describe("new task dialog", () => {
     it("has title with preview, note, presets, date and time inputs, priority, list, repeat and tags", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Work: "red" } } });
       await openDialog(h);
-      expect(presets(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Today", "Tomorrow", "In 2 days", "Next Monday", "No date"]);
+      expect(presets(h).map((p) => text(p.querySelector(".qx-pill-label")))).toEqual(["Today", "Tomorrow", "In 2 days", "Next Monday", "No date"]);
       expect(dates(h)).toHaveLength(3);
       expect(m(h).querySelector("input[type=time]")).not.toBeNull();
-      expect(priPills(h).map((p) => text(p.querySelector(".sx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
-      expect([...(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "every day", "every weekday", "every week", "every month", "every year"]);
-      expect(m(h).querySelector(".sx-add-note-inp")).not.toBeNull();
+      expect(priPills(h).map((p) => text(p.querySelector(".qx-pill-label")))).toEqual(["Important & urgent", "Important", "Urgent", "Normal"]);
+      expect([...(m(h).querySelector(".qx-field-repeat") as HTMLSelectElement).options].map((o) => o.value)).toEqual(["", "every day", "every weekday", "every week", "every month", "every year"]);
+      expect(m(h).querySelector(".qx-add-note-inp")).not.toBeNull();
 
       await h.type(title(h), "Call Anna tomorrow !!");
-      expect(m(h).querySelector(".sx-smart-preview")!.classList).not.toContain("sx-hidden");
-      expect(text(m(h).querySelector(".sx-smart-preview"))).toBe("📅 TomorrowImportant & urgent");
+      expect(m(h).querySelector(".qx-smart-preview")!.classList).not.toContain("qx-hidden");
+      expect(text(m(h).querySelector(".qx-smart-preview"))).toBe("📅 TomorrowImportant & urgent");
 
       await h.change(list(h), "Work");
       expect(list(h).classList).toContain("c-red");
@@ -338,7 +338,7 @@ describe("new task dialog", () => {
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Garden");
       await h.click(h.button("OK", h.modal.contentEl));
       expect(h.store.list("Garden")).toBeTruthy();
-      expect((dialog.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Garden");
+      expect((dialog.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Garden");
     });
   });
 
@@ -349,8 +349,8 @@ describe("new task dialog", () => {
       await openDialog(h);
       await h.change(dates(h)[0], "2026-12-08");
       await h.change(dates(h)[1], "2026-12-10");
-      const badge = m(h).querySelector(".sx-add-span-badge")!;
-      expect(badge.classList).not.toContain("sx-hidden");
+      const badge = m(h).querySelector(".qx-add-span-badge")!;
+      expect(badge.classList).not.toContain("qx-hidden");
       expect(text(badge)).toBe("3 days");
     });
 
@@ -383,7 +383,7 @@ describe("new task dialog", () => {
       await h.click(presets(h)[4]);
       expect(dates(h)[0].value).toBe("");
       expect(dates(h)[1].value).toBe("");
-      expect(m(h).querySelector(".sx-add-span-badge")!.classList).toContain("sx-hidden");
+      expect(m(h).querySelector(".qx-add-span-badge")!.classList).toContain("qx-hidden");
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Start date sets the due date]]
@@ -439,12 +439,12 @@ describe("new task dialog", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#From a day card]]
     it("presets the due date of a day card in My week", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
-      const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"));
+      const card = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 9"));
       // Dec 9 is in the next week of Saturday 2026-12-05
       expect(card).toBeUndefined();
-      await h.click(h.byText(".sx-header button", "›"));
-      const next = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 9"))!;
-      await h.click(h.$$(".sx-sec-add-btn", next).at(-1)!);
+      await h.click(h.byText(".qx-header button", "›"));
+      const next = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 9"))!;
+      await h.click(h.$$(".qx-sec-add-btn", next).at(-1)!);
       expect(dates(h)[1].value).toBe("2026-12-09");
       expect(selectedPresets(h)).toEqual([]);
     });
@@ -475,7 +475,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "- [ ] x #errand" }, settings: ALL });
       await h.click(h.railItem("errand"));
       await h.click(h.railItem("Matrix"));
-      await h.click(h.$(".sx-quad-card.q2 .sx-sec-add-btn")!);
+      await h.click(h.$(".qx-quad-card.q2 .qx-sec-add-btn")!);
       expect(selectedPri(h)).toEqual(["Important"]);
       expect(tagInput(h).value).toBe("#errand");
     });
@@ -492,7 +492,7 @@ describe("new task dialog", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context]]
     it("presets list, tag, time and priority, falls back to the first list and remembers the last list", async () => {
       const h = await setup({ files: { Alpha: "", Beta: "- [ ] x #t" }, settings: ALL });
-      await h.click(h.$(".sx-list-section[data-list='Beta'] .sx-sec-add-btn")!);
+      await h.click(h.$(".qx-list-section[data-list='Beta'] .qx-sec-add-btn")!);
       expect(list(h).value).toBe("Beta");
       await h.type(title(h), "one");
       await h.click(h.button("Create task", m(h)));
@@ -511,7 +511,7 @@ describe("new task dialog", () => {
 
       h.view.ctx.lastAddList = "Gone";
       await h.click(h.railItem("Matrix"));
-      await h.click(h.$(".sx-quad-card.q3 .sx-sec-add-btn")!);
+      await h.click(h.$(".qx-quad-card.q3 .qx-sec-add-btn")!);
       expect(list(h).value).toBe("Alpha");
       expect(selectedPri(h)).toEqual(["Urgent"]);
     });
@@ -567,7 +567,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "Read");
-      await h.type(m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement, "first\n\nsecond");
+      await h.type(m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement, "first\n\nsecond");
       await h.click(h.button("Create task", m(h)));
       expect(h.lines("Home")).toEqual(["- [ ] Read", "  > first", "  > second"]);
     });
@@ -577,7 +577,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "   ");
-      (m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement).focus();
+      (m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement).focus();
       await h.click(h.button("Create task", m(h)));
       expect(h.lines("Home")).toEqual([]);
       expect(h.modals).toHaveLength(1);
@@ -594,8 +594,8 @@ describe("new task dialog", () => {
 
       await h.type(title(h), "Pay rent every month");
       await h.change(tagInput(h), "a，b ##c");
-      await h.type(m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement, "line 1\n\n  \nline 2");
-      await h.change(m(h).querySelector(".sx-field-repeat") as HTMLSelectElement, "every week");
+      await h.type(m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement, "line 1\n\n  \nline 2");
+      await h.change(m(h).querySelector(".qx-field-repeat") as HTMLSelectElement, "every week");
       await h.click(h.button("Create task", m(h)));
       expect(h.lines("Home")).toEqual(["- [ ] Pay rent #a #b #c 🔁 every month", "  > line 1", "  > line 2"]);
     });
@@ -675,7 +675,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "Buy bread");
-      const note = m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement;
+      const note = m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement;
       const ev = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
       note.dispatchEvent(ev);
       await settle();
@@ -693,7 +693,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "Buy bread");
-      await h.press("Enter", mods, m(h).querySelector(".sx-add-note-inp"));
+      await h.press("Enter", mods, m(h).querySelector(".qx-add-note-inp"));
       expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
       expect(h.modals).toHaveLength(0);
     });
@@ -706,7 +706,7 @@ describe("new task dialog", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "Called the bank");
-      await h.press("Enter", mods, m(h).querySelector(".sx-add-note-inp"));
+      await h.press("Enter", mods, m(h).querySelector(".qx-add-note-inp"));
       expect(h.lines("Home")).toEqual(["- [x] Called the bank 📅 2026-12-05 ✅ 2026-12-05"]);
     });
 
@@ -742,7 +742,7 @@ describe("new task dialog", () => {
 
       await openDialog(h);
       await h.type(title(h), "two");
-      const note = m(h).querySelector(".sx-add-note-inp") as HTMLTextAreaElement;
+      const note = m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement;
       await h.press("Enter", {}, note);
       expect(h.modals).toHaveLength(1);
       await h.press("Enter", { ctrl: true }, note);
@@ -776,7 +776,7 @@ describe("new task dialog", () => {
     it("names the shortcuts of Cancel, Create as done and Create task", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
-      const btns = [...m(h).querySelectorAll<HTMLButtonElement>(".sx-add-btns button:not(.sx-add-keep-open)")];
+      const btns = [...m(h).querySelectorAll<HTMLButtonElement>(".qx-add-btns button:not(.qx-add-keep-open)")];
       expect(btns.map((b) => b.getAttribute("aria-label"))).toEqual(["Cancel (Esc)", "✓ Create as done (Ctrl+Shift+Enter)", "Create task (Ctrl+Enter)"]);
     });
 
@@ -792,20 +792,20 @@ describe("new task dialog", () => {
   describe("list defaults", () => {
     const NOW = "2026-12-18T10:00"; // a Friday
     const ERRANDS_TODAY = "---\ndefault-date: today\ndefault-tags: [out]\n---\n# Errands\n";
-    const files = (errands: string, more: Record<string, string> = {}) => ({ "Shixu/Tasks/Errands.md": errands, Home: "", ...more });
+    const files = (errands: string, more: Record<string, string> = {}) => ({ "Projects/Tasks/Errands.md": errands, Home: "", ...more });
     const due = (h: Harness) => dates(h)[1].value;
     const tasksOf = (h: Harness, name: string) => h.lines(name).filter((l) => l.startsWith("- "));
     /** Show the list in its own section, then press N */
     async function newTaskIn(h: Harness, name: string) {
-      await h.click(h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!);
+      await h.click(h.$(`.qx-rail-lists [data-rail-key="lists:list:${name}"]`)!);
       h.root.focus();
       await h.press("n", {}, h.root);
       await h.advance(30);
     }
     async function weekCardAdd(h: Harness, label: string) {
-      const find = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label));
-      if (!find()) await h.click(h.byText(".sx-header button", "›"));
-      await h.click(h.$$(".sx-sec-add-btn", find()!).at(-1)!);
+      const find = () => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(label));
+      if (!find()) await h.click(h.byText(".qx-header button", "›"));
+      await h.click(h.$$(".qx-sec-add-btn", find()!).at(-1)!);
     }
 
     describe("presets", () => {
@@ -867,7 +867,7 @@ describe("new task dialog", () => {
 
       // @tg: verifies:: [[openspec:new-task-dialog#List defaults in the dialog#Date set by the user is kept]]
       it("keeps 2026-12-24 set by the user when Work with default-date: tomorrow is chosen", async () => {
-        const h = await setup({ files: files(ERRANDS_TODAY, { "Shixu/Tasks/Work.md": "---\ndefault-date: tomorrow\n---\n# Work\n" }), settings: ALL, now: NOW });
+        const h = await setup({ files: files(ERRANDS_TODAY, { "Projects/Tasks/Work.md": "---\ndefault-date: tomorrow\n---\n# Work\n" }), settings: ALL, now: NOW });
         h.ctx.lastAddList = "Errands";
         await openDialog(h);
         await h.change(dates(h)[1], "2026-12-24");
@@ -891,7 +891,7 @@ describe("new task dialog", () => {
         const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
         h.ctx.lastAddList = "Errands";
         await openDialog(h);
-        await h.click(presets(h).find((p) => text(p.querySelector(".sx-pill-label")) === "No date")!);
+        await h.click(presets(h).find((p) => text(p.querySelector(".qx-pill-label")) === "No date")!);
         await h.type(tagInput(h), "");
         await h.type(title(h), "Buy stamps");
         await h.click(h.button("Create task", m(h)));
@@ -941,7 +941,7 @@ describe("new task dialog", () => {
         const h = await setup({ files: files(ERRANDS_TODAY), settings: ALL, now: NOW });
         h.ctx.lastAddList = "Errands";
         await openDialog(h);
-        await h.click(m(h).querySelector(".sx-add-keep-open")!);
+        await h.click(m(h).querySelector(".qx-add-keep-open")!);
         await h.type(title(h), "one");
         await h.click(h.button("Create task", m(h)));
         expect(h.modals).toHaveLength(1);
@@ -955,11 +955,11 @@ describe("new task dialog", () => {
 });
 
 describe("deadline in the dialog", () => {
-  const deadline = (h: Harness) => m(h).querySelector(".sx-field-deadline") as HTMLInputElement;
+  const deadline = (h: Harness) => m(h).querySelector(".qx-field-deadline") as HTMLInputElement;
   async function create(h: Harness, t: string, preset: string | null, dl: string) {
     await openDialog(h);
     await h.type(title(h), t);
-    if (preset) await h.click(presets(h).find((p) => text(p.querySelector(".sx-pill-label")) === preset)!);
+    if (preset) await h.click(presets(h).find((p) => text(p.querySelector(".qx-pill-label")) === preset)!);
     await h.change(deadline(h), dl);
     await h.click(h.button("Create task", m(h)));
   }

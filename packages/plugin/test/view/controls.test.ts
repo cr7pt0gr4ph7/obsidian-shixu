@@ -21,12 +21,12 @@ const setup = (selected: number) => {
 describe("PillGroup", () => {
   it("renders the pills with the selection, labels and dots", () => {
     const { buttons, container } = setup(1);
-    expect(container.querySelector("[role=radiogroup]")?.className).toBe("sx-add-pills");
+    expect(container.querySelector("[role=radiogroup]")?.className).toBe("qx-add-pills");
     expect(buttons().map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
     expect(buttons().map((b) => b.tabIndex)).toEqual([-1, 0, -1]);
     expect(buttons()[1].className).toContain("is-q2");
-    expect(buttons()[1].querySelector(".sx-pri-dot")).toBeTruthy();
-    expect(buttons()[0].querySelector(".sx-pill-label")?.getAttribute("data-text")).toBe("One");
+    expect(buttons()[1].querySelector(".qx-pri-dot")).toBeTruthy();
+    expect(buttons()[0].querySelector(".qx-pill-label")?.getAttribute("data-text")).toBe("One");
   });
 
   it("makes the first pill the Tab stop without a selection", () => {
@@ -56,16 +56,16 @@ describe("SmartPreview", () => {
     setLang("en");
     setQuickAddLanguages(["en"]);
     const r = render(SmartPreview, { props: { text: "" } });
-    const box = r.container.querySelector(".sx-smart-preview")!;
-    expect(box.classList.contains("sx-hidden")).toBe(true);
+    const box = r.container.querySelector(".qx-smart-preview")!;
+    expect(box.classList.contains("qx-hidden")).toBe(true);
     await r.rerender({ text: "Buy milk" });
-    expect(box.classList.contains("sx-hidden")).toBe(true);
+    expect(box.classList.contains("qx-hidden")).toBe(true);
     await r.rerender({ text: "Buy milk tomorrow 9am #shop" });
-    expect(box.classList.contains("sx-hidden")).toBe(false);
-    expect([...box.querySelectorAll(".sx-smart-chip")].map((c) => c.className.replace("sx-smart-chip ", ""))).toEqual([
-      "sx-chip-date",
-      "sx-chip-time",
-      "sx-chip-tag",
+    expect(box.classList.contains("qx-hidden")).toBe(false);
+    expect([...box.querySelectorAll(".qx-smart-chip")].map((c) => c.className.replace("qx-smart-chip ", ""))).toEqual([
+      "qx-chip-date",
+      "qx-chip-time",
+      "qx-chip-tag",
     ]);
     expect(box.textContent).toContain("#shop");
   });

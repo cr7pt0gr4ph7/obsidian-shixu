@@ -4,14 +4,14 @@
 
 The plugin SHALL NOT add a block id to a task line on its own. When a script asks for one (see
 plugin-api "Pinning a task") and the task line has none, the plugin SHALL write a block id of the
-form `^sx-` followed by six lower-case letters or digits that no other block of the file uses, last
+form `^qx-` followed by six lower-case letters or digits that no other block of the file uses, last
 on the task's line after all attributes, and SHALL change nothing else in the file. From then on the
 block id SHALL be kept like any other (see "Block ids at the end of task lines").
 
 #### Scenario: Block id added on request
 - **GIVEN** the list file `Work.md` holds `- [ ] Pay rent 📅 2026-12-07`
 - **WHEN** a script pins the task `Pay rent`
-- **THEN** the line reads `- [ ] Pay rent 📅 2026-12-07 ^sx-` followed by six lower-case letters or digits
+- **THEN** the line reads `- [ ] Pay rent 📅 2026-12-07 ^qx-` followed by six lower-case letters or digits
 - **AND** no other line of `Work.md` has changed
 
 #### Scenario: Existing block id is kept
@@ -29,6 +29,6 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 - **THEN** their block ids differ
 
 #### Scenario: Kept when the task is edited
-- **GIVEN** a pinned task with the line `- [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2`
+- **GIVEN** a pinned task with the line `- [ ] Pay rent 📅 2026-12-07 ^qx-k3m9q2`
 - **WHEN** the user renames it to `Pay the rent` and completes it on 2026-12-07
-- **THEN** the line reads `- [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^sx-k3m9q2`
+- **THEN** the line reads `- [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^qx-k3m9q2`

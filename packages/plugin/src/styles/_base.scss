@@ -1,26 +1,26 @@
-// Root container: design tokens (CSS custom properties), light/dark canvas and global resets for `.sx-root`.
+// Root container: design tokens (CSS custom properties), light/dark canvas and global resets for `.qx-root`.
 
 @use "breakpoints" as *;
 
-.sx-root {
+.qx-root {
   // Design tokens. Neutral canvas: no colourful gradients, easy on the eyes over years of use.
-  --sx-primary: #0071e3;
-  --sx-primary-hover: #295de0;
-  --sx-primary-soft: rgba(0, 113, 227, 0.09);
-  --sx-bg: var(--background-secondary);
-  --sx-card: var(--background-primary);
-  --sx-border: var(--background-modifier-border);
-  --sx-hover: var(--background-modifier-hover);
-  --sx-muted: var(--text-muted);
-  --sx-faint: var(--text-faint);
-  --sx-title-ink: #111827;
-  --sx-meta-ink: #9ca3af;
-  --sx-red: #ef4444;
-  --sx-orange: #f59e0b;
-  --sx-green: #22c55e;
-  --sx-radius: 12px;
-  --sx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.035), 0 1px 3px rgba(0, 0, 0, 0.025);
-  --sx-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --qx-primary: #0071e3;
+  --qx-primary-hover: #295de0;
+  --qx-primary-soft: rgba(0, 113, 227, 0.09);
+  --qx-bg: var(--background-secondary);
+  --qx-card: var(--background-primary);
+  --qx-border: var(--background-modifier-border);
+  --qx-hover: var(--background-modifier-hover);
+  --qx-muted: var(--text-muted);
+  --qx-faint: var(--text-faint);
+  --qx-title-ink: #111827;
+  --qx-meta-ink: #9ca3af;
+  --qx-red: #ef4444;
+  --qx-orange: #f59e0b;
+  --qx-green: #22c55e;
+  --qx-radius: 12px;
+  --qx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.035), 0 1px 3px rgba(0, 0, 0, 0.025);
+  --qx-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
   display: flex;
   height: 100%;
   width: 100%;
@@ -29,15 +29,15 @@
   background: #f5f5f7 !important;
   overflow: hidden;
   outline: none;
-  &.sx-rail-drawer {
+  &.qx-rail-drawer {
     position: relative;
   }
   @include phone {
     // Normal vertical flow, so the Obsidian Mobile floating toolbar doesn't cover the bottom bar.
-    // Drawers are positioned relative to .sx-root, right below the Obsidian top bar (not under the status bar).
+    // Drawers are positioned relative to .qx-root, right below the Obsidian top bar (not under the status bar).
     flex-direction: row !important;
     position: relative;
-    // Clipped, never scrollable: see `.sx-main` in _toolbar.scss. Obsidian's `.view-content` would make it `auto`.
+    // Clipped, never scrollable: see `.qx-main` in _toolbar.scss. Obsidian's `.view-content` would make it `auto`.
     overflow: clip !important;
     // Unlike a scroll container, a clipped flex item doesn't shrink below its content without this
     min-height: 0;
@@ -49,58 +49,58 @@
   }
 }
 
-.theme-dark .sx-root {
-  --sx-title-ink: #f1f5f9;
-  --sx-meta-ink: #64748b;
-  --sx-primary: #2997ff;
-  --sx-primary-soft: rgba(41, 151, 255, 0.15);
+.theme-dark .qx-root {
+  --qx-title-ink: #f1f5f9;
+  --qx-meta-ink: #64748b;
+  --qx-primary: #2997ff;
+  --qx-primary-soft: rgba(41, 151, 255, 0.15);
   // The background of the cards (`card-surface-dark`), so that card headings and controls have the same tone
-  --sx-card: #1e2028;
+  --qx-card: #1e2028;
   background: #141518 !important;
 }
 
-.sx-root * {
+.qx-root * {
   box-sizing: border-box;
 }
 
-.sx-root ::-webkit-scrollbar {
+.qx-root ::-webkit-scrollbar {
   // Elegant thin scrollbars
   width: 5px;
   height: 5px;
 }
 
-.sx-root ::-webkit-scrollbar-track {
+.qx-root ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.sx-root ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--sx-muted) 24%, transparent);
+.qx-root ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--qx-muted) 24%, transparent);
   border-radius: 999px;
   &:hover {
-    background: color-mix(in srgb, var(--sx-muted) 44%, transparent);
+    background: color-mix(in srgb, var(--qx-muted) 44%, transparent);
   }
 }
 
 // Unify all form font sizes and heights on phones (no more mismatched font sizes between "No repeat", list,
 // date and pills!)
 @include phone {
-  .sx-root input[type="text"],
-  .sx-root input[type="date"],
-  .sx-root input[type="time"],
-  .sx-root textarea,
-  .sx-root select {
+  .qx-root input[type="text"],
+  .qx-root input[type="date"],
+  .qx-root input[type="time"],
+  .qx-root textarea,
+  .qx-root select {
     font-size: 14px !important;
     font-weight: 400 !important;
   }
 }
 
-.sx-root.sx-rail-resizing {
+.qx-root.qx-rail-resizing {
   cursor: col-resize !important;
   user-select: none !important;
   -webkit-user-select: none !important;
 }
 
-// A Shixu view at most 760px wide in a wide window: drawers and the detail drawer are placed against the view
-.sx-narrow-view > .sx-root {
+// A Quiet Tasks view at most 760px wide in a wide window: drawers and the detail drawer are placed against the view
+.qx-narrow-view > .qx-root {
   position: relative;
 }

@@ -30,7 +30,7 @@ export class SubtasksToTopLevelModal extends SvelteModal {
   }
 
   onOpen() {
-    this.contentEl.classList.add("sx-modal", "sx-subtasks-modal");
+    this.contentEl.classList.add("qx-modal", "qx-subtasks-modal");
     this.titleEl.setText(tr("modal.subtasksToTopLevelTitle"));
     this.mountContent(SubtasksToTopLevel, {
       subtasks: this.subtasks,

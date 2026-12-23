@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import { computeFocusStats, computeStats } from "../../stats";
   import { icon, tooltip } from "../attach";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { matchesFilters } from "../filters";
   import { copyDailyReport, copyWeeklyReport } from "../header/actions";
   import StatsChart from "./stats/StatsChart.svelte";
@@ -18,7 +18,7 @@
   // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
   // @tg: implements:: [[openspec:statistics-and-reports#Statistics filters]]
   // @tg: implements:: [[openspec:statistics-and-reports#Personal records]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const s = $derived.by(() => {
     void ctx.rev;
@@ -39,74 +39,74 @@
   });
 </script>
 
-<div class="sx-stats" data-scroll-key="stats:main">
-  <div class="sx-stats-top">
-    <div class="sx-stats-intro">
-      <div class="sx-stats-heading">{tr("stats.productivityReview")}</div>
-      <div class="sx-stats-sub">{s.subtitle}</div>
+<div class="qx-stats" data-scroll-key="stats:main">
+  <div class="qx-stats-top">
+    <div class="qx-stats-intro">
+      <div class="qx-stats-heading">{tr("stats.productivityReview")}</div>
+      <div class="qx-stats-sub">{s.subtitle}</div>
     </div>
-    <div class="sx-stats-actions">
-      <button class="sx-btn" onclick={() => void copyDailyReport(ctx.store)}
-        ><span class="sx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyDailyReport")}</span></button
-      ><button class="sx-btn-primary" onclick={() => void copyWeeklyReport(ctx.store)}
-        ><span class="sx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyWeeklyReport")}</span></button
+    <div class="qx-stats-actions">
+      <button class="qx-btn" onclick={() => void copyDailyReport(ctx.store)}
+        ><span class="qx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyDailyReport")}</span></button
+      ><button class="qx-btn-primary" onclick={() => void copyWeeklyReport(ctx.store)}
+        ><span class="qx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyWeeklyReport")}</span></button
       >
     </div>
   </div>
 
-  <div class="sx-kpi-grid">
+  <div class="qx-kpi-grid">
     {#each s.kpis as k (k.icon)}
-      <div class="sx-kpi-card is-{k.tone}">
-        <div class="sx-kpi-head"><span class="sx-kpi-label">{k.label}</span><span class="sx-kpi-ic" {@attach icon(k.icon)}></span></div>
-        <div class="sx-kpi-val">{k.value}</div>
-        <div class="sx-kpi-sub">{k.sub}</div>
+      <div class="qx-kpi-card is-{k.tone}">
+        <div class="qx-kpi-head"><span class="qx-kpi-label">{k.label}</span><span class="qx-kpi-ic" {@attach icon(k.icon)}></span></div>
+        <div class="qx-kpi-val">{k.value}</div>
+        <div class="qx-kpi-sub">{k.sub}</div>
       </div>
     {/each}
   </div>
   {#if s.records}
-    <div class="sx-stats-records">
+    <div class="qx-stats-records">
       {tr("stats.recordsLongest", { count: s.records.longest })} · {tr("stats.recordsBest", { best: s.records.best })}
     </div>
   {/if}
 
   {#if focus}
-    <div class="sx-stats-card sx-focus-stats">
-      <div class="sx-stats-card-title">{tr("stats.focusedTime")}</div>
-      <div class="sx-focus-stats-top">
-        <div class="sx-focus-stat sx-focus-stat-today">
-          <div class="sx-focus-stat-label">{tr("stats.focusedToday")}</div>
-          <div class="sx-focus-stat-val">{focus.today}</div>
+    <div class="qx-stats-card qx-focus-stats">
+      <div class="qx-stats-card-title">{tr("stats.focusedTime")}</div>
+      <div class="qx-focus-stats-top">
+        <div class="qx-focus-stat qx-focus-stat-today">
+          <div class="qx-focus-stat-label">{tr("stats.focusedToday")}</div>
+          <div class="qx-focus-stat-val">{focus.today}</div>
         </div>
-        <div class="sx-focus-stat sx-focus-stat-week">
-          <div class="sx-focus-stat-label">{tr("stats.focusedThisWeek")}</div>
-          <div class="sx-focus-stat-val">{focus.thisWeek}</div>
-          <div class="sx-focus-stat-sub">{tr("stats.focusedLastWeek", { time: focus.lastWeek })}</div>
+        <div class="qx-focus-stat qx-focus-stat-week">
+          <div class="qx-focus-stat-label">{tr("stats.focusedThisWeek")}</div>
+          <div class="qx-focus-stat-val">{focus.thisWeek}</div>
+          <div class="qx-focus-stat-sub">{tr("stats.focusedLastWeek", { time: focus.lastWeek })}</div>
         </div>
       </div>
-      <div class="sx-focus-stats-cols">
-        <div class="sx-focus-stats-col sx-focus-by-list">
-          <div class="sx-focus-stat-label">{tr("stats.focusedByList")}</div>
+      <div class="qx-focus-stats-cols">
+        <div class="qx-focus-stats-col qx-focus-by-list">
+          <div class="qx-focus-stat-label">{tr("stats.focusedByList")}</div>
           {#each focus.lists as l (l.name)}
-            <div class="sx-focus-stat-row"><span class="sx-focus-stat-name">{l.name}</span><span class="sx-focus-stat-time">{l.time}</span></div>
+            <div class="qx-focus-stat-row"><span class="qx-focus-stat-name">{l.name}</span><span class="qx-focus-stat-time">{l.time}</span></div>
           {/each}
         </div>
-        <div class="sx-focus-stats-col sx-focus-by-tag">
-          <div class="sx-focus-stat-label">{tr("stats.focusedByTag")}</div>
+        <div class="qx-focus-stats-col qx-focus-by-tag">
+          <div class="qx-focus-stat-label">{tr("stats.focusedByTag")}</div>
           {#each focus.tags as g (g.tag ?? "")}
-            <div class="sx-focus-stat-row"><span class="sx-focus-stat-name">{g.tag === null ? tr("stats.noTag") : `#${g.tag}`}</span><span class="sx-focus-stat-time">{g.time}</span></div>
+            <div class="qx-focus-stat-row"><span class="qx-focus-stat-name">{g.tag === null ? tr("stats.noTag") : `#${g.tag}`}</span><span class="qx-focus-stat-time">{g.time}</span></div>
           {/each}
         </div>
       </div>
     </div>
   {/if}
 
-  <div class="sx-stats-card">
-    <div class="sx-stats-card-title">{tr("stats.openTasksByQuadrant")}</div>
-    <div class="sx-stack-bar">
+  <div class="qx-stats-card">
+    <div class="qx-stats-card-title">{tr("stats.openTasksByQuadrant")}</div>
+    <div class="qx-stack-bar">
       {#each s.quadrants as q (q.color)}
         {#if q.count}
           <div
-            class="sx-stack-seg"
+            class="qx-stack-seg"
             style:width="{q.width}%"
             style:background={q.color}
             {@attach tooltip(tr("stats.quadrantTooltip", { name: q.name, count: q.count }))}
@@ -114,11 +114,11 @@
         {/if}
       {/each}
     </div>
-    <div class="sx-quad-stat-list">
+    <div class="qx-quad-stat-list">
       {#each s.quadrants as q (q.color)}
-        <div class="sx-quad-stat-row">
-          <span class="sx-quad-stat-dot" style:background={q.color}></span><span class="sx-quad-stat-name">{q.name}</span><span
-            class="sx-quad-stat-val">{tr("stats.quadrantCount", { count: q.count, pct: q.pct })}</span
+        <div class="qx-quad-stat-row">
+          <span class="qx-quad-stat-dot" style:background={q.color}></span><span class="qx-quad-stat-name">{q.name}</span><span
+            class="qx-quad-stat-val">{tr("stats.quadrantCount", { count: q.count, pct: q.pct })}</span
           >
         </div>
       {/each}
@@ -127,7 +127,7 @@
 
   <StatsPeriodBar {ctx} {s} />
   <StatsChart {ctx} {s} />
-  <div class="sx-stats-grid">
+  <div class="qx-stats-grid">
     <StatsCompletedBy {ctx} {s} />
     <StatsLog {ctx} {s} />
   </div>

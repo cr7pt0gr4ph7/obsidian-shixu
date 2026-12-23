@@ -17,7 +17,7 @@ export class ContextModal extends SvelteModal {
   }
 
   onOpen() {
-    this.contentEl.classList.add("sx-modal", "sx-context-modal");
+    this.contentEl.classList.add("qx-modal", "qx-context-modal");
     this.titleEl.setText(this.name === null ? tr("view.newContext") : tr("view.editContext"));
     this.mountContent(ContextEditor, {
       app: this.app,

@@ -12,7 +12,7 @@ export class ListAppearanceModal extends SvelteModal {
   }
 
   onOpen() {
-    this.contentEl.classList.add("sx-modal", "sx-appear-modal");
+    this.contentEl.classList.add("qx-modal", "qx-appear-modal");
     this.titleEl.setText(tr("modal.listAppearance"));
     this.mountContent(ListAppearance, { store: this.store, listName: this.listName, close: () => this.close() });
   }

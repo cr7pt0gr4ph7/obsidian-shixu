@@ -16,7 +16,7 @@ adds the hints and settings.
 
 ## 2. The screen
 
-- [x] 2.1 `WhatNow.svelte` as a layer of `ShixuApp.svelte` with its state in `ShixuViewContext`:
+- [x] 2.1 `WhatNow.svelte` as a layer of `QxApp.svelte` with its state in `QxViewContext`:
       title, why line, time, note, subtasks with "Next step", the buttons and "Close". Verify:
       component tests for what-now "What now screen" and "Subtasks on the screen".
 - [x] 2.2 "Done" with the "Done. Another?" step and "Undo". Verify: what-now "Done", with a

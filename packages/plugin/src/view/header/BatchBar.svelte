@@ -2,7 +2,7 @@
   // Batch mode: completing, moving, rescheduling or deleting the selected tasks together
   import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
   import { copyToClipboard } from "../task/clipboard";
   import { tooltip } from "../attach";
@@ -10,7 +10,7 @@
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const lists = $derived.by(() => {
     void ctx.rev;
@@ -54,17 +54,17 @@
   }
 </script>
 
-<div class="sx-batchbar">
-  <span class="sx-batch-count">{tr("view.selectedCount", { n: selection.length })}</span>
-  <div class="sx-batch-acts">
-    <button class="sx-btn-primary sx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>
+<div class="qx-batchbar">
+  <span class="qx-batch-count">{tr("view.selectedCount", { n: selection.length })}</span>
+  <div class="qx-batch-acts">
+    <button class="qx-btn-primary qx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>
       {tr("common.complete")}
     </button>
-    <button class="sx-btn sx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }), { action: "reschedule", value: "today" })}>
+    <button class="qx-btn qx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }), { action: "reschedule", value: "today" })}>
       {tr("common.today")}
     </button>
     <button
-      class="sx-btn sx-btn-xs"
+      class="qx-btn qx-btn-xs"
       disabled={!selection.length}
       onclick={() => run((ids) => ctx.store.batchPostpone(ids, tomorrow()), (n) => tr("view.movedTasksToTomorrow", { count: n }), { action: "reschedule", value: "tomorrow" })}
     >
@@ -72,7 +72,7 @@
     </button>
     {#if (ctx.section === "day" || ctx.section === "week") && topLevel.length}
       <button
-        class="sx-btn sx-btn-xs"
+        class="qx-btn qx-btn-xs"
         onclick={() => {
           const shelve = !allShelved;
           void run(
@@ -85,23 +85,23 @@
         {allShelved ? tr("view.unshelve") : tr("view.shelve")}
       </button>
     {/if}
-    <select class="sx-btn sx-btn-xs" disabled={!selection.length} onchange={onMove}>
+    <select class="qx-btn qx-btn-xs" disabled={!selection.length} onchange={onMove}>
       <option value="">{tr("view.moveTo")}</option>
       {#each lists as name (name)}<option value={name}>{name}</option>{/each}
     </select>
     {#if goals.length}
-      <select class="sx-btn sx-btn-xs sx-batch-goal" disabled={!selection.length} onchange={onGoal}>
+      <select class="qx-btn qx-btn-xs qx-batch-goal" disabled={!selection.length} onchange={onGoal}>
         <option value="">{tr("goals.batchGoal")}</option>
         {#each goals as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     {/if}
-    <button class="sx-btn sx-btn-xs sx-batch-cut" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.cut"), "Mod+X"))} onclick={() => void copyToClipboard(ctx, true)}>
+    <button class="qx-btn qx-btn-xs qx-batch-cut" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.cut"), "Mod+X"))} onclick={() => void copyToClipboard(ctx, true)}>
       {tr("view.cut")}
     </button>
-    <button class="sx-btn sx-btn-xs sx-batch-copy" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.copy"), "Mod+C"))} onclick={() => void copyToClipboard(ctx, false)}>
+    <button class="qx-btn qx-btn-xs qx-batch-copy" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.copy"), "Mod+C"))} onclick={() => void copyToClipboard(ctx, false)}>
       {tr("view.copy")}
     </button>
-    <button class="sx-btn sx-btn-xs sx-btn-danger" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
+    <button class="qx-btn qx-btn-xs qx-btn-danger" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}
     </button>
   </div>

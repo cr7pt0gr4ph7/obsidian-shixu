@@ -1,7 +1,7 @@
 <script lang="ts">
   // "Tags": shown flat or as a tree, filtered by the input in the search box
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { sortItems } from "../../sidebarSort";
   import type { TaskNode } from "../../store";
   import { railSearchMatches } from "./rail";
@@ -9,7 +9,7 @@
   import RailTagItem from "./RailTagItem.svelte";
 
   // @tg: implements:: [[openspec:sidebar#Tags group]] {reviewed: "fp:d3c678e009dc"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   interface TagNode {
     path: string;
@@ -133,7 +133,7 @@
 {/snippet}
 
 {#if !allTags.length}
-  <div class="sx-rail-empty-tag">{tr("view.noTagsYetTypeTagIn")}</div>
+  <div class="qx-rail-empty-tag">{tr("view.noTagsYetTypeTagIn")}</div>
 {:else if !matched.length}
   <RailNoMatch text={tr("view.noMatchingTags")} />
 {:else if treeOn}

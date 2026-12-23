@@ -148,15 +148,15 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="sx-search-wrap {cls}"
+  class="qx-search-wrap {cls}"
   class:is-mobile-open={mobileOpen || !!value}
   class:is-invalid={!!problem}
   data-rail-search={railSearch}
   onmousedown={onMouseDown}
 >
-  <span class="sx-search-ic" {@attach icon("search")}></span>
+  <span class="qx-search-ic" {@attach icon("search")}></span>
   <input
-    class="sx-search"
+    class="qx-search"
     class:is-suggesting={opsShown}
     type="text"
     {placeholder}
@@ -180,15 +180,15 @@
     oncompositionstart={() => (composing = true)}
     oncompositionend={onCompositionEnd}
   />
-  <button class="sx-search-clear" class:sx-hidden={!text.trim()} {@attach tooltip(tr("view.clear"))} onclick={clear}>×</button>
+  <button class="qx-search-clear" class:qx-hidden={!text.trim()} {@attach tooltip(tr("view.clear"))} onclick={clear}>×</button>
   {#if opsShown}
     <!-- Not a Tab stop: browsers put scrollable elements in the Tab order, and the list closes when the box loses the focus -->
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <div class="sx-search-ops" role="listbox" tabindex="-1" aria-label={tr("query.operatorList")} onmousedown={(ev) => ev.preventDefault()}>
+    <div class="qx-search-ops" role="listbox" tabindex="-1" aria-label={tr("query.operatorList")} onmousedown={(ev) => ev.preventDefault()}>
       {#each OPERATOR_LIST as name, i (name)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div
-          class="sx-search-op"
+          class="qx-search-op"
           class:is-selected={highlighted === i}
           role="option"
           tabindex="-1"
@@ -197,13 +197,13 @@
           onmousedown={(ev) => ev.preventDefault()}
           onclick={() => chooseOperator(name)}
         >
-          <span class="sx-search-op-name">{name}:</span>
-          <span class="sx-search-op-desc">{operatorDescription(name)}</span>
+          <span class="qx-search-op-name">{name}:</span>
+          <span class="qx-search-op-desc">{operatorDescription(name)}</span>
         </div>
       {/each}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <div
-        class="sx-search-op sx-search-help"
+        class="qx-search-op qx-search-help"
         class:is-selected={highlighted === OPERATOR_LIST.length}
         role="option"
         tabindex="-1"
@@ -215,6 +215,6 @@
       </div>
     </div>
   {:else if below}
-    <div class="sx-search-below" class:is-problem={!!problem} role="status">{below}</div>
+    <div class="qx-search-below" class:is-problem={!!problem} role="status">{below}</div>
   {/if}
 </div>

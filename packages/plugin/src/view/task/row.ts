@@ -3,7 +3,7 @@ import { Menu, MenuItem, Notice } from "obsidian";
 import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 import {
   batchCanShelve,
@@ -109,13 +109,13 @@ export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskM
     const rangeTxt = sObj && eObj ? `${sObj.getMonth() + 1}/${sObj.getDate()}~${eObj.getMonth() + 1}/${eObj.getDate()}` : `${t.startDate}~${t.due}`;
     const dayIdx = contextDate && contextDate >= t.startDate && contextDate <= t.due ? diffDays(t.startDate, contextDate) + 1 : 0;
     const spanTxt = dayIdx > 0 ? tr("view.spanDayOf", { rangeTxt, dayIdx, totalDays }) : tr("view.spanTotalDays", { rangeTxt, totalDays });
-    date = { cls: "sx-meta-span" + (isOverdue ? " is-overdue" : ""), text: spanTxt + clock };
+    date = { cls: "qx-meta-span" + (isOverdue ? " is-overdue" : ""), text: spanTxt + clock };
   } else if (t.due) {
-    date = { cls: "sx-meta-due" + (isOverdue ? " is-overdue" : ""), text: humanDate(t.due) + clock };
+    date = { cls: "qx-meta-due" + (isOverdue ? " is-overdue" : ""), text: humanDate(t.due) + clock };
   } else if (t.startDate) {
-    date = { cls: "sx-meta-span", text: tr("view.from", { date: humanDate(t.startDate) }) + clock };
+    date = { cls: "qx-meta-span", text: tr("view.from", { date: humanDate(t.startDate) }) + clock };
   } else if (t.time) {
-    date = { cls: "sx-meta-due", text: t.time };
+    date = { cls: "qx-meta-due", text: t.time };
   }
   return {
     repeat: t.repeat ? "↻ " + humanRepeat(t.repeat) : null,
@@ -204,7 +204,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
     });
   }
   addGoalsSubmenu(ctx, menu, t, list);
-  // Moving with Alt+↑/↓ and the clipboard belong to the Shixu view (see `addViewMenuItems`)
+  // Moving with Alt+↑/↓ and the clipboard belong to the Quiet Tasks view (see `addViewMenuItems`)
   ctx.addTaskMenuItems(menu, t);
 
   menu.addSeparator();
@@ -245,7 +245,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
  */
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:bb1412c7dc0c"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:bb1412c7dc0c"}
-export function batchTaskMenu(ctx: ShixuViewContext): Menu {
+export function batchTaskMenu(ctx: QxViewContext): Menu {
   const menu = new Menu();
   const tasks = batchTasks(ctx);
 
@@ -341,8 +341,8 @@ export async function addPerson(ctx: TaskHost, id: string, entry: string) {
   await ctx.store.addWaiting(id, entry, (a, b) => samePerson(ctx, hit.list, a, b));
 }
 
-/** The entries of a task's menu that need the Shixu view: moving it up or down, and cut, copy and paste */
-export function addViewMenuItems(ctx: ShixuViewContext, menu: Menu, t: TaskNode) {
+/** The entries of a task's menu that need the Quiet Tasks view: moving it up or down, and cut, copy and paste */
+export function addViewMenuItems(ctx: QxViewContext, menu: Menu, t: TaskNode) {
   if (menuMoves(ctx, t)) {
     menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
     menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));

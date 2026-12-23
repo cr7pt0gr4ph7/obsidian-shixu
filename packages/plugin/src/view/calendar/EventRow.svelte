@@ -1,13 +1,13 @@
 <script lang="ts">
   // A calendar event on a board: a calendar icon where a task has its circle, the time range and the title in the
   // feed's color. Read-only: it cannot be completed, dragged, selected or dropped on; a click opens its details.
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import type { DayEvent } from "../../calendar/days";
   import { icon, tooltip } from "../attach";
   import { toggleEventDetails } from "./events";
 
   // @tg: implements:: [[openspec:calendar-events#Event appearance]]
-  let { ctx, event, variant = "row" }: { ctx: ShixuViewContext; event: DayEvent; variant?: "row" | "line" | "chip" | "slot" } = $props();
+  let { ctx, event, variant = "row" }: { ctx: QxViewContext; event: DayEvent; variant?: "row" | "line" | "chip" | "slot" } = $props();
 
   function open(ev: Event) {
     ev.stopPropagation();
@@ -27,9 +27,9 @@
 </script>
 
 <div
-  class="sx-event sx-event-{variant}"
+  class="qx-event qx-event-{variant}"
   class:is-open={ctx.eventDetails?.event.key === event.key}
-  style:--sx-ev={event.color}
+  style:--qx-ev={event.color}
   data-event-key={event.key}
   role="button"
   tabindex="0"
@@ -41,4 +41,4 @@
   ondrop={noDrop}
   onmousedown={(ev) => ev.stopPropagation()}
   ontouchstart={(ev) => ev.stopPropagation()}
-><span class="sx-event-ic" {@attach icon("calendar")}></span>{#if event.range}<span class="sx-event-time">{event.range}</span>{/if}<span class="sx-event-title">{event.title}</span>{#if event.span}<span class="sx-event-span">{event.span}</span>{/if}</div>
+><span class="qx-event-ic" {@attach icon("calendar")}></span>{#if event.range}<span class="qx-event-time">{event.range}</span>{/if}<span class="qx-event-title">{event.title}</span>{#if event.span}<span class="qx-event-span">{event.span}</span>{/if}</div>

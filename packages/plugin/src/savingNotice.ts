@@ -13,9 +13,9 @@ export function savingNotice(): (busy: boolean) => void {
     if (busy && !notice) {
       const frag = document.createDocumentFragment();
       const row = frag.appendChild(document.createElement("div"));
-      row.className = "sx-saving-notice";
+      row.className = "qx-saving-notice";
       const spinner = row.appendChild(document.createElement("span"));
-      spinner.className = "sx-saving-spinner";
+      spinner.className = "qx-saving-spinner";
       spinner.setAttribute("aria-hidden", "true");
       row.appendChild(document.createElement("span")).textContent = tr("view.savingChanges");
       // Duration 0: the notice stays until the writes are done, not for a fixed time

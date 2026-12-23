@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import AddRow from "../AddRow.svelte";
@@ -19,7 +19,7 @@
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:546a39645ec5"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const data = $derived.by(() => {
     void ctx.rev;
@@ -42,17 +42,17 @@
 </script>
 
 {#if data.empty}
-  <div class="sx-stream-wrap"><Empty text={tr("view.noPinnedLists")} icon="pin" /></div>
+  <div class="qx-stream-wrap"><Empty text={tr("view.noPinnedLists")} icon="pin" /></div>
 {:else}
-  <div class="sx-col sx-col-all">
-    <div class="sx-col-head">
+  <div class="qx-col qx-col-all">
+    <div class="qx-col-head">
       <SelectAll {ctx} ids={groupRowIds(ctx, data.allRows, "col:__all__")} />
-      <span class="sx-col-head-ic" {@attach icon("layers")}></span>
-      <span class="sx-col-name">{tr("common.all")}</span>
+      <span class="qx-col-head-ic" {@attach icon("layers")}></span>
+      <span class="qx-col-name">{tr("common.all")}</span>
       <ColCount n={data.allOpen} />
       <BatchChip {ctx} tasks={data.allRows.map((r) => r.task)} />
     </div>
-    <div class="sx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" /></div>
+    <div class="qx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" /></div>
   </div>
 
   {#each data.cols as c (c.list.name)}
@@ -63,37 +63,37 @@
       openListMenu(ctx, ev, l);
     }}
     {@const onAdd = () => ctx.openContextAddModal({ defaultList: l.name })}
-    <div class="sx-col" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
+    <div class="qx-col" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
-        class="sx-col-head"
+        class="qx-col-head"
         oncontextmenu={onMenu}
         {@attach columnDrag(ctx, l.name)}
       >
         <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `col:${l.name}`)} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
-          class="sx-list-ic {listColorClass(c.color)}" style:--sx-c={listColorVar(c.color)}
+          class="qx-list-ic {listColorClass(c.color)}" style:--qx-c={listColorVar(c.color)}
           onclick={(ev) => {
             ev.stopPropagation();
             new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
           }}
           {@attach icon(c.icon)}
         ></span>
-        <span class="sx-col-name">{l.name}</span>
+        <span class="qx-col-name">{l.name}</span>
         <ColCount n={c.open} />
         <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskIn", { name: l.name })} {onAdd} onMore={onMenu} />
       </div>
-      <div class="sx-col-body" data-scroll-key="col:{l.name}" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
+      <div class="qx-col-body" data-scroll-key="col:{l.name}" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
       <!-- Pinned below the scrolling tasks -->
-      {#if !ctx.batchMode}<div class="sx-col-foot"><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
+      {#if !ctx.batchMode}<div class="qx-col-foot"><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
     </div>
   {/each}
 
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="sx-col sx-col-add" onclick={() => promptNewList(ctx)}>
-    <span class="sx-add-ic" {@attach icon("plus")}></span>
+  <div class="qx-col qx-col-add" onclick={() => promptNewList(ctx)}>
+    <span class="qx-add-ic" {@attach icon("plus")}></span>
     <span>{tr("common.newList")}</span>
   </div>
 {/if}

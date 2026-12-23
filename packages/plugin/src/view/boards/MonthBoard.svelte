@@ -4,7 +4,7 @@
   import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { isDayOffTask, planDate, type ListInfo, type TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -22,7 +22,7 @@
   // @tg: implements:: [[openspec:planning-boards#My month heatmap]] {reviewed: "fp:7c6b84937719"}
   // @tg: implements:: [[openspec:planning-boards#My month day stream]] {reviewed: "fp:7c6b84937719"}
   // @tg: implements:: [[openspec:planning-boards#Goal days in the heatmap]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const weekdaysMin = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
 
@@ -153,28 +153,28 @@
   reportBoardTasks(() => ctx, () => data.feed.flatMap((d) => d.rows));
 </script>
 
-<div class="sx-month-split">
+<div class="qx-month-split">
   <!-- Left: compact green heatmap calendar panel -->
-  <div class="sx-hm-panel">
-    <div class="sx-hm-summary">
-      <div class="sx-hm-sum-left">
-        <div class="sx-hm-stat">{tr("view.doneThisMonth", { monthDoneTotal: data.monthDoneTotal })}</div>
-        <div class="sx-hm-stat-sub">{tr("view.activeDays", { count: data.activeDays })}</div>
+  <div class="qx-hm-panel">
+    <div class="qx-hm-summary">
+      <div class="qx-hm-sum-left">
+        <div class="qx-hm-stat">{tr("view.doneThisMonth", { monthDoneTotal: data.monthDoneTotal })}</div>
+        <div class="qx-hm-stat-sub">{tr("view.activeDays", { count: data.activeDays })}</div>
       </div>
-      <div class="sx-hm-mobile-nav">
-        <button class="sx-hm-mnav-btn" onclick={() => moveMonth(ctx, -1)}>‹</button>
-        <button class="sx-hm-mnav-btn" onclick={() => moveMonth(ctx, null)}>{tr("common.thisMonth")}</button>
-        <button class="sx-hm-mnav-btn" onclick={() => moveMonth(ctx, 1)}>›</button>
+      <div class="qx-hm-mobile-nav">
+        <button class="qx-hm-mnav-btn" onclick={() => moveMonth(ctx, -1)}>‹</button>
+        <button class="qx-hm-mnav-btn" onclick={() => moveMonth(ctx, null)}>{tr("common.thisMonth")}</button>
+        <button class="qx-hm-mnav-btn" onclick={() => moveMonth(ctx, 1)}>›</button>
       </div>
     </div>
 
-    <div class="sx-hm-grid">
-      {#each weekdaysMin as w, i (i)}<div class="sx-hm-wd">{w}</div>{/each}
-      {#each { length: data.offset }, i (i)}<div class="sx-hm-cell is-blank"></div>{/each}
+    <div class="qx-hm-grid">
+      {#each weekdaysMin as w, i (i)}<div class="qx-hm-wd">{w}</div>{/each}
+      {#each { length: data.offset }, i (i)}<div class="qx-hm-cell is-blank"></div>{/each}
       {#each data.cells as c (c.ds)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
-          class="sx-hm-cell hm-{c.level}"
+          class="qx-hm-cell hm-{c.level}"
           class:is-today={c.ds === data.todayStr}
           class:is-selected={c.ds === selected}
           class:is-goal={c.goalReached}
@@ -182,41 +182,41 @@
           onclick={() => selectDay(c.ds)}
           {@attach dateDropTarget(ctx, c.ds)}
         >
-          <span class="sx-hm-num">{c.d}</span>{#if c.openN > 0}<span class="sx-hm-open-dot"></span>{/if}{#if c.goalReached}<span class="sx-hm-goal-dot"></span>{/if}
+          <span class="qx-hm-num">{c.d}</span>{#if c.openN > 0}<span class="qx-hm-open-dot"></span>{/if}{#if c.goalReached}<span class="qx-hm-goal-dot"></span>{/if}
         </div>
       {/each}
     </div>
 
-    <div class="sx-hm-legend">
+    <div class="qx-hm-legend">
       <span>{tr("view.heatmapLess")}</span>
-      {#each [0, 1, 2, 3, 4] as lv (lv)}<span class="sx-hm-leg-box hm-{lv}"></span>{/each}
+      {#each [0, 1, 2, 3, 4] as lv (lv)}<span class="qx-hm-leg-box hm-{lv}"></span>{/each}
       <span>{tr("view.heatmapMore")}</span>
-      {#if data.goal > 0}<span class="sx-hm-leg-goal"><span class="sx-hm-leg-box"><span class="sx-hm-goal-dot"></span></span><span>{tr("view.heatmapGoalLegend")}</span></span>{/if}
+      {#if data.goal > 0}<span class="qx-hm-leg-goal"><span class="qx-hm-leg-box"><span class="qx-hm-goal-dot"></span></span><span>{tr("view.heatmapGoalLegend")}</span></span>{/if}
     </div>
   </div>
 
   <!-- Right: continuously scrolling detail feed for the whole month (selected day centered, previous day above, next day below) -->
-  <div class="sx-month-stream" data-scroll-key="month-stream:{y}-{m}">
+  <div class="qx-month-stream" data-scroll-key="month-stream:{y}-{m}">
     {#each data.feed as day (day.ds)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.ds })}
       {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, undefined, () => void pasteFromClipboard(ctx, { card: { date: day.ds } }))}
       <div
-        class="sx-month-day-card"
+        class="qx-month-day-card"
         class:is-active-day={day.ds === selected}
         class:is-today={day.ds === data.todayStr}
         data-date={day.ds}
         {@attach dateDropTarget(ctx, day.ds)}
       >
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="sx-day-card-head" oncontextmenu={onMenu}>
+        <div class="qx-day-card-head" oncontextmenu={onMenu}>
           <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
-          <span class="sx-day-card-title">{day.title}</span>
+          <span class="qx-day-card-title">{day.title}</span>
           <ColCount n={day.rows.length} text={day.badge} />
           <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
           <SectionAdd title={tr("view.newTaskOn", { ds: day.ds })} {onAdd} onMore={onMenu} />
         </div>
         <EventLine {ctx} date={day.ds} events={day.events} />
-        <div class="sx-day-card-body">
+        <div class="qx-day-card-body">
           <DayRows {ctx} rows={day.rows} contextDate={day.ds} emptyText={day.events.length ? "" : day.emptyText} />
         </div>
       </div>

@@ -28,7 +28,7 @@
       "Command ids stay" as part of it or as options; add
       `- defines:: [[openspec:settings#Section names in saved settings]]` to the lat.md section that
       explains the saved settings.
-- [x] 3.2 Update the lat.md sections that name section keys ([[view#The Shixu view#Shixu view]],
+- [x] 3.2 Update the lat.md sections that name section keys ([[view#The Quiet Tasks view#Quiet Tasks view]],
       [[architecture#Architecture#View]]) and make sure `settings` is listed in the `openspec:`
       frontmatter of the file that explains it.
 - [x] 3.3 Update `docs/agents/` notes that name section keys, if the branch has them.

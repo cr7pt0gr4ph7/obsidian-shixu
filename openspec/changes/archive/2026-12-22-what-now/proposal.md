@@ -8,7 +8,7 @@ question a long list cannot: it shows one task, and says why.
 
 ## What Changes
 
-- **A "What now?" screen.** One suggested task on a calm screen that covers the whole Shixu view:
+- **A "What now?" screen.** One suggested task on a calm screen that covers the whole Quiet Tasks view:
   its title, one line that says why it was picked ("Important · Postponed 3 days"), its time, note
   and subtasks. No sidebar, no header, no counts.
 - **Three ways to open it.** A "What now?" button in the header of every section, the key `W`, and
@@ -91,14 +91,14 @@ later), an "in progress" status, and snoozing a task until another day.
   [[openspec:commands#Command availability]] (the id starts with `open`, so the command is
   available everywhere), [[openspec:settings#Settings changed outside the plugin]],
   [[openspec:main-view#Sort mode]] (unchanged: the boards keep their three orders).
-- lat.md sections touched: [[view#Shixu view]], [[view#Header]], [[view#Header#Collapsing to one line]],
+- lat.md sections touched: [[view#Quiet Tasks view]], [[view#Header]], [[view#Header#Collapsing to one line]],
   [[view#Keyboard]], [[view#Phone layout]], [[view#Commands]], [[view#Sort mode]] (a note that
   "What now?" has its own order), [[settings#Settings]], [[data-model#Postponed counter]],
   [[data-model#Manual order]], [[data-model#Actionable task]], [[data-model#Time fields]],
   [[architecture#View#View components]]; new sections for the screen in `view.md`, for a skip and a
   duration tag in `data-model.md`, and for the settings group in `settings.md`.
 - Decisions and constraints that bind the area:
-  - [[decisions#One view with sections]]: the screen is a layer of the one Shixu view, not a tab or
+  - [[decisions#One view with sections]]: the screen is a layer of the one Quiet Tasks view, not a tab or
     a section of its own; Escape and undo stay with the view.
   - [[decisions#Plain Markdown as the only data store]]: a skip is neither a setting nor a task
     attribute. It is kept in `data.json`; the decision's text has to name it. See `design.md`.
@@ -134,7 +134,7 @@ later), an "in progress" status, and snoozing a task until another day.
   - [[constraints#Vault files change outside the plugin]]: the suggested task can change or vanish
     while it is shown.
 - Code: a pure ranking module (candidates, order, reasons, task length) with unit tests; a
-  `WhatNow.svelte` layer mounted by `ShixuApp.svelte`, with state in `ShixuViewContext`;
+  `WhatNow.svelte` layer mounted by `QxApp.svelte`, with state in `QxViewContext`;
   `src/view/keyboard.ts` (the key `W`, the screen's keys, Escape); `Header.svelte` and the header's
   collapse measurements; the phone `⋯` menu; `src/main.ts` (the command); `src/settings.ts`,
   `src/settings-view.ts` (the group, the duration tags, the saved skips); both locale files.

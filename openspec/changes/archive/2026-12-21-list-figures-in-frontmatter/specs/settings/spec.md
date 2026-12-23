@@ -32,9 +32,9 @@ values between the files and the settings.
 
 "Markdown fields" SHALL have the toggle "Write list figures to frontmatter", off by default, right
 after "Store list appearance in frontmatter", with the description "Keeps the number of open and
-completed tasks, the progress, the next due date and the last completion date as `shixu_…`
+completed tasks, the progress, the next due date and the last completion date as `tasks-…`
 properties in each list file, for Bases and Dataview. They are updated when you change a list in
-Shixu, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
+Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
 "List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
 both disabled while the toggle is off, and "Remove from all lists" (see list-figures "Figures in all
 lists" and "List dashboard"). The toggle SHALL be independent of "Store list appearance in
@@ -44,7 +44,7 @@ frontmatter". Switching it SHALL NOT change a file unless the user confirms the 
 #### Scenario: Off by default
 - **GIVEN** a new installation
 - **WHEN** the user adds a task to the list `Home`
-- **THEN** `Home.md` has no property whose name starts with `shixu_`
+- **THEN** `Home.md` has no property whose name starts with `tasks-`
 
 #### Scenario: Buttons while off
 - **GIVEN** the toggle is off

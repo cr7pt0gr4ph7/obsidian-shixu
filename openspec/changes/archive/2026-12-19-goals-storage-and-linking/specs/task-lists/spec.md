@@ -7,8 +7,8 @@ goals "Goal notes"), and files in the task folder SHALL NOT be goals when the ta
 the goal folder.
 
 #### Scenario: Goal folder inside the task folder
-- **GIVEN** the task folder is `Shixu` and the goal folder is `Shixu/Goals`
-- **THEN** `Shixu/Goals/Ship v2.md` is a goal and not a list, while `Shixu/Work.md` is a list
+- **GIVEN** the task folder is `Projects` and the goal folder is `Projects/Goals`
+- **THEN** `Projects/Goals/Ship v2.md` is a goal and not a list, while `Projects/Work.md` is a list
 
 #### Scenario: Task folder inside the goal folder
 - **GIVEN** the goal folder is `Planning` and the task folder is `Planning/Tasks`

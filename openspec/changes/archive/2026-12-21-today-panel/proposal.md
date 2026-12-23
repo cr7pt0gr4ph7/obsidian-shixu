@@ -88,7 +88,7 @@ automatic postponing then and on a new day whether or not a view is open
 - Constraints: [[constraints#Touch devices and small screens]] (no status bar, sidebars are
   drawers, no dragging), [[constraints#Obsidian keymap runs first]] (Escape and Ctrl/Cmd+Enter in
   the details dialog), [[constraints#Vault files change outside the plugin]].
-- lat.md sections touched: [[view#Shixu view]], [[view#Phone layout]], [[view#Task row]],
+- lat.md sections touched: [[view#Quiet Tasks view]], [[view#Phone layout]], [[view#Task row]],
   [[view#Detail drawer]], [[architecture#Plugin entry]], [[architecture#View]],
   [[settings#Settings]]; new sections for the Today panel and the status bar item in `view.md`.
 - Code: `src/main.ts` (view type, command, ribbon menu, status bar item), `src/view/view.ts` and

@@ -7,13 +7,13 @@
   import { tr } from "../../../i18n";
   import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "../../../stats";
   import { tooltip } from "../../attach";
-  import type { ShixuViewContext } from "../../context.svelte";
+  import type { QxViewContext } from "../../context.svelte";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
   // @tg: implements:: [[openspec:statistics-and-reports#Period summary]]
   // @tg: implements:: [[openspec:statistics-and-reports#Year heatmap]]
   // @tg: implements:: [[openspec:statistics-and-reports#Log selection]]
-  let { ctx, s }: { ctx: ShixuViewContext; s: StatsData } = $props();
+  let { ctx, s }: { ctx: QxViewContext; s: StatsData } = $props();
 
   const periodKey = $derived(`${s.period.kind}:${s.period.start}:${s.period.end}`);
   /** Text of the bar or day last clicked, for the period it was clicked in */
@@ -48,62 +48,62 @@
   };
 </script>
 
-<div class="sx-stats-card sx-chart-card">
-  <div class="sx-stats-card-head">
-    <div class="sx-stats-card-title">{title}</div>
+<div class="qx-stats-card qx-chart-card">
+  <div class="qx-stats-card-head">
+    <div class="qx-stats-card-title">{title}</div>
     {#if s.heatmap}
-      <div class="sx-seg-group sx-year-layout">
+      <div class="qx-seg-group qx-year-layout">
         {#each ["months", "weeks"] as const as l (l)}
-          <button class="sx-seg-btn" class:is-on={ctx.statsYearLayout === l} aria-pressed={ctx.statsYearLayout === l} onclick={() => (ctx.statsYearLayout = l)}
+          <button class="qx-seg-btn" class:is-on={ctx.statsYearLayout === l} aria-pressed={ctx.statsYearLayout === l} onclick={() => (ctx.statsYearLayout = l)}
             >{tr(l === "months" ? "stats.layoutMonths" : "stats.layoutWeeks")}</button
           >
         {/each}
       </div>
     {/if}
   </div>
-  <div class="sx-period-summary">
-    <span class="sx-period-done">{s.summary}</span>{#if s.activeDays !== null}<span class="sx-period-active">{tr("view.activeDays", { count: s.activeDays })}</span>{/if}
+  <div class="qx-period-summary">
+    <span class="qx-period-done">{s.summary}</span>{#if s.activeDays !== null}<span class="qx-period-active">{tr("view.activeDays", { count: s.activeDays })}</span>{/if}
   </div>
 
   {#if s.heatmap}
     {@const hm = s.heatmap}
     {#if ctx.statsYearLayout === "months"}
-      <div class="sx-yhm sx-yhm-months">
-        <div class="sx-yhm-row sx-yhm-head">
-          <span class="sx-yhm-label"></span>{#each { length: 31 } as _, i (i)}<span class="sx-yhm-daynum">{i + 1}</span>{/each}
+      <div class="qx-yhm qx-yhm-months">
+        <div class="qx-yhm-row qx-yhm-head">
+          <span class="qx-yhm-label"></span>{#each { length: 31 } as _, i (i)}<span class="qx-yhm-daynum">{i + 1}</span>{/each}
         </div>
         {#each hm.months as m (m.label)}
-          <div class="sx-yhm-row">
-            <span class="sx-yhm-label">{m.label}</span>{#each m.cells as c (c.date)}{@render cell(c)}{/each}
+          <div class="qx-yhm-row">
+            <span class="qx-yhm-label">{m.label}</span>{#each m.cells as c (c.date)}{@render cell(c)}{/each}
           </div>
         {/each}
       </div>
     {:else}
-      <div class="sx-yhm-scroll" {@attach scrollToFocus}>
-        <div class="sx-yhm sx-yhm-weeks">
+      <div class="qx-yhm-scroll" {@attach scrollToFocus}>
+        <div class="qx-yhm qx-yhm-weeks">
           {#each hm.weeks as w, wi (w.key)}
-            <div class="sx-yhm-col" data-week={wi}>
-              <span class="sx-yhm-month">{w.monthLabel}</span>{#each w.cells as c, i (i)}{#if c}{@render cell(c)}{:else}<span class="sx-yhm-cell is-outside"></span>{/if}{/each}
+            <div class="qx-yhm-col" data-week={wi}>
+              <span class="qx-yhm-month">{w.monthLabel}</span>{#each w.cells as c, i (i)}{#if c}{@render cell(c)}{:else}<span class="qx-yhm-cell is-outside"></span>{/if}{/each}
             </div>
           {/each}
         </div>
       </div>
     {/if}
-    <div class="sx-yhm-legend">
-      <span>{tr("view.heatmapLess")}</span>{#each [0, 1, 2, 3, 4] as l (l)}<span class="sx-yhm-cell hm-{l}"></span>{/each}<span>{tr("view.heatmapMore")}</span>
+    <div class="qx-yhm-legend">
+      <span>{tr("view.heatmapLess")}</span>{#each [0, 1, 2, 3, 4] as l (l)}<span class="qx-yhm-cell hm-{l}"></span>{/each}<span>{tr("view.heatmapMore")}</span>
     </div>
   {:else}
-    <div class="sx-bar-chart" class:is-dense={s.bars.length > 14}>
+    <div class="qx-bar-chart" class:is-dense={s.bars.length > 14}>
       {#each s.bars as bar (bar.key)}
         {#if bar.state === "empty"}
-          <div class="sx-bar-col is-empty">
-            <span class="sx-bar-val"></span>
-            <span class="sx-bar-track"></span>
-            <span class="sx-bar-lbl">{bar.label}</span>
+          <div class="qx-bar-col is-empty">
+            <span class="qx-bar-val"></span>
+            <span class="qx-bar-track"></span>
+            <span class="qx-bar-lbl">{bar.label}</span>
           </div>
         {:else}
           <button
-            class="sx-bar-col"
+            class="qx-bar-col"
             class:is-today={bar.current}
             class:is-previous={bar.state === "previous"}
             class:is-selected={bar.state === "bar" && isSelected(bar.start, bar.end)}
@@ -112,23 +112,23 @@
             {@attach tooltip(bar.tooltip, { placement: "top" })}
             onclick={() => clickBar(bar)}
           >
-            <span class="sx-bar-val">{bar.showValue ? bar.count : ""}</span>
-            <span class="sx-bar-track"><span class="sx-bar-fill" class:is-zero={bar.count === 0} style:height={bar.height}></span></span>
-            <span class="sx-bar-lbl">{bar.label}</span>
+            <span class="qx-bar-val">{bar.showValue ? bar.count : ""}</span>
+            <span class="qx-bar-track"><span class="qx-bar-fill" class:is-zero={bar.count === 0} style:height={bar.height}></span></span>
+            <span class="qx-bar-lbl">{bar.label}</span>
           </button>
         {/if}
       {/each}
     </div>
   {/if}
-  <div class="sx-chart-value" aria-live="polite">{shownValue}</div>
+  <div class="qx-chart-value" aria-live="polite">{shownValue}</div>
 </div>
 
 {#snippet cell(c: StatsHeatCell)}
   {#if c.future}
-    <span class="sx-yhm-cell is-future" data-date={c.date}></span>
+    <span class="qx-yhm-cell is-future" data-date={c.date}></span>
   {:else}
     <button
-      class="sx-yhm-cell hm-{c.level}"
+      class="qx-yhm-cell hm-{c.level}"
       class:is-today={c.today}
       class:is-selected={isSelected(c.date, c.date)}
       aria-pressed={isSelected(c.date, c.date)}

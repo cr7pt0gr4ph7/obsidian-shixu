@@ -28,18 +28,18 @@ export class ConfirmModal extends Modal {
 
   onOpen() {
     this.contentEl.empty();
-    this.contentEl.addClass("sx-modal");
+    this.contentEl.addClass("qx-modal");
     this.titleEl.setText(this.opts.title);
-    this.contentEl.createDiv("sx-modal-msg").setText(this.opts.message);
+    this.contentEl.createDiv("qx-modal-msg").setText(this.opts.message);
 
-    const btns = this.contentEl.createDiv("sx-modal-btns");
+    const btns = this.contentEl.createDiv("qx-modal-btns");
     const cancelText = this.opts.cancelText || tr("common.cancel");
-    btns.createEl("button", { cls: "sx-btn", text: cancelText, attr: { "aria-label": this.opts.onCancel ? cancelText : withShortcut(cancelText, "Esc"), "data-tooltip-position": "top" } }).addEventListener("click", () => {
+    btns.createEl("button", { cls: "qx-btn", text: cancelText, attr: { "aria-label": this.opts.onCancel ? cancelText : withShortcut(cancelText, "Esc"), "data-tooltip-position": "top" } }).addEventListener("click", () => {
       this.close();
       void this.opts.onCancel?.();
     });
     const okBtn = btns.createEl("button", {
-      cls: this.opts.danger ? "sx-btn sx-btn-danger-solid" : "sx-btn-primary",
+      cls: this.opts.danger ? "qx-btn qx-btn-danger-solid" : "qx-btn-primary",
       text: this.opts.confirmText || tr("common.ok"),
       // It has the focus when the dialog opens, so Enter presses it
       attr: { "aria-label": withShortcut(this.opts.confirmText || tr("common.ok"), "Enter"), "data-tooltip-position": "top" },

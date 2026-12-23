@@ -7,7 +7,7 @@ On the desktop the plugin SHALL show an item in Obsidian's status bar with today
 top-level tasks on today, overdue open tasks included, shelved tasks not, failed tasks in the
 total), and only the tasks of the chosen context while one is chosen. When every task of today is
 closed and at least one is completed, the item SHALL read `done/total ✓`. While today has no tasks
-the item SHALL be hidden. The item SHALL be shown whether or not the Shixu view or the Today panel
+the item SHALL be hidden. The item SHALL be shown whether or not the Quiet Tasks view or the Today panel
 is open, from the moment the lists are loaded after Obsidian starts. Its tooltip SHALL be the
 tooltip of the progress bar. The setting "Show today's progress in the status bar" (on by default)
 SHALL remove the item at once when turned off. Phones have no status bar and get no item.
@@ -16,9 +16,9 @@ SHALL remove the item at once when turned off. Phones have no status bar and get
 - **GIVEN** today is 2026-12-21 and today has 8 tasks of which 3 are completed
 - **THEN** the status bar item reads `3/8 today`
 
-#### Scenario: Without any Shixu view
+#### Scenario: Without any Quiet Tasks view
 - **GIVEN** today has 8 tasks of which 3 are completed
-- **WHEN** Obsidian starts with neither the Shixu view nor the Today panel open
+- **WHEN** Obsidian starts with neither the Quiet Tasks view nor the Today panel open
 - **THEN** the status bar item reads `3/8 today` once the lists are loaded
 
 #### Scenario: Failed tasks count toward the total
@@ -85,7 +85,7 @@ the item SHALL end with ` · n overdue`.
 
 ### Requirement: Status bar item stays up to date
 
-The item SHALL follow every change to the tasks at once (made in the Shixu view, the Today panel, a
+The item SHALL follow every change to the tasks at once (made in the Quiet Tasks view, the Today panel, a
 dialog or a list file changed outside the plugin), a change of the chosen context and of the
 interface language, the passing of the next timed task's time within a minute, and a new day within
 a minute (main-view "Day rollover").
@@ -104,7 +104,7 @@ a minute (main-view "Day rollover").
 
 A click on the item SHALL do what the setting "Click on the status bar item" chooses: "Today panel"
 (the default) opens or reveals the Today panel as the command "Open Today panel" does; "My day"
-opens the Shixu view on "My day" as the command "Open My day" does. The item SHALL be reachable with
+opens the Quiet Tasks view on "My day" as the command "Open My day" does. The item SHALL be reachable with
 the keyboard and act on Enter and Space.
 
 #### Scenario: Click opens the panel
@@ -115,4 +115,4 @@ the keyboard and act on Enter and Space.
 #### Scenario: Click opens My day
 - **GIVEN** "Click on the status bar item" is set to "My day"
 - **WHEN** the user clicks the status bar item
-- **THEN** the Shixu view comes to the front on "My day" and no Today panel is opened
+- **THEN** the Quiet Tasks view comes to the front on "My day" and no Today panel is opened

@@ -1,4 +1,4 @@
-// List theme colours: each `.c-*` class sets `--sx-c` for the list's icon, pill and accents.
+// List theme colours: each `.c-*` class sets `--qx-c` for the list's icon, pill and accents.
 // Refined 12-colour palette; the legacy `cyan` renders like `slate`.
 
 $list-colors: (
@@ -19,6 +19,6 @@ $list-colors: (
 
 @each $name, $color in $list-colors {
   .c-#{$name} {
-    --sx-c: #{$color};
+    --qx-c: #{$color};
   }
 }

@@ -10,7 +10,7 @@ files:
     before: |
       ---
       icon: briefcase
-      shixu_open: 1
+      tasks-open: 1
       ---
       # Work
 
@@ -19,11 +19,11 @@ files:
     after: |
       ---
       icon: briefcase
-      shixu_open: 1
-      shixu_done: 1
-      shixu_progress: 50
-      shixu_next_due: 2026-12-08
-      shixu_last_done: 2026-12-05
+      tasks-open: 1
+      tasks-done: 1
+      tasks-progress: 50
+      tasks-next-due: 2026-12-08
+      tasks-last-done: 2026-12-05
       ---
       # Work
 

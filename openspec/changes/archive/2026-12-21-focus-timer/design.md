@@ -1,6 +1,6 @@
 ## Context
 
-Shixu keeps every task as a line of a Markdown list file and has no notion of time spent. The plugin
+Quiet Tasks keeps every task as a line of a Markdown list file and has no notion of time spent. The plugin
 class registers the view, the commands and the settings tab; it has no status bar item, plays no
 sound and keeps no state besides `data.json`. The task store reads the list files into memory and
 writes a whole file from memory on every change ([[architecture#Task store]]). Task ids exist in
@@ -60,7 +60,7 @@ A task's planned length and spent time are the inline fields `[estimate::…]` a
 written after `[order::N]` and before the completion date, with configurable names and the built-in
 Chinese names `预计` and `耗时`.
 
-The Tasks plugin has no emoji for a duration, and inline fields are what Shixu uses wherever it has
+The Tasks plugin has no emoji for a duration, and inline fields are what Quiet Tasks uses wherever it has
 none. `estimate` was chosen by the user over `duration` and `planned`; the name is fixed once files
 contain it.
 
@@ -91,7 +91,7 @@ is accepted in the drawer only and converted with the focus length of that momen
 Dataview reads the written form as a duration, so `[spent::1h30m]` can be summed in its queries.
 Checked on 2026-12-19 by running Dataview's own inline field parser (source at commit `5ad0994`,
 version 0.5.70): `1h30m`, `1h 30m`, `45m`, `2h`, `90m` and `1.5h` become durations (`m` is minutes,
-months are `mo`); `1:30` stays text and `90` is a number. Those two are forms Shixu reads but never
+months are `mo`); `1:30` stays text and `90` is a number. Those two are forms Quiet Tasks reads but never
 writes. Dataview's documentation names `6hr7min` and `2m` as examples of the same syntax.
 
 <option outcome="rejected">
@@ -221,7 +221,7 @@ control it; closing the view changes nothing.
 
 - motivated_by:: [[decisions#One view with sections]] {weight: primary, note: "the one view can be closed while a session runs"}
 
-### One status bar item for Shixu
+### One status bar item for Quiet Tasks
 
 The timer shows in a single status bar item created by the plugin. The planned today panel will use
 the same item for its "3/8 today" summary and show the timer in it while a session runs, instead of
@@ -229,7 +229,7 @@ adding a second item.
 
 <option outcome="rejected">
 
-One item per feature: two Shixu items would compete for a narrow status bar.
+One item per feature: two Quiet Tasks items would compete for a narrow status bar.
 
 </option>
 

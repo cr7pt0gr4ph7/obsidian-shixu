@@ -25,7 +25,7 @@ export function dragRow(row: Element, target: Element, opts: { after?: boolean; 
   const rows = [...list.children];
   const fromY = rows.indexOf(row) * ROW + ROW / 2;
   const toY = rows.indexOf(target) * ROW + (opts.after ? ROW * 0.75 : ROW * 0.25);
-  const grip = row.querySelector(".sx-sort-grip")!;
+  const grip = row.querySelector(".qx-sort-grip")!;
   fire(grip, "pointerdown", fromY);
   fire(grip, "pointermove", (fromY + toY) / 2);
   fire(grip, "pointermove", toY);

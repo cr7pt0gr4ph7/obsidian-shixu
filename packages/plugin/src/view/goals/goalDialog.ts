@@ -18,7 +18,7 @@ export class GoalDialogModal extends SvelteModal {
   }
 
   onOpen() {
-    this.contentEl.classList.add("sx-modal", "sx-goal-modal");
+    this.contentEl.classList.add("qx-modal", "qx-goal-modal");
     this.titleEl.setText(this.goal ? tr("goals.editGoal") : tr("goals.newGoal"));
     this.mountContent(GoalDialog, { store: this.store, goal: this.goal, onCreated: this.onCreated, close: () => this.close() });
   }

@@ -6,14 +6,14 @@
   import { periodEnded, periodLabel, timeLeft, type Goal } from "../../goals";
   import type { GoalFigures, WorkItem } from "../../goalStats";
   import { listColorClass, listColorVar } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, longPress, tooltip } from "../attach";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu, taskMeta } from "../task/row";
   import { extendGoal, newTaskForGoal, openGoalMenu, openGoalNote, setGoalState } from "./actions";
 
   // @tg: implements:: [[openspec:goals#Goal card]]
-  let { ctx, goal, figures, past = false }: { ctx: ShixuViewContext; goal: Goal; figures: GoalFigures; past?: boolean } = $props();
+  let { ctx, goal, figures, past = false }: { ctx: QxViewContext; goal: Goal; figures: GoalFigures; past?: boolean } = $props();
 
   /** The first open tasks shown before "Show N more" */
   const NEXT_TASKS = 3;
@@ -46,7 +46,7 @@
 
   function complete(ev: MouseEvent, item: WorkItem) {
     ev.stopPropagation();
-    void toggleFromCircle(ctx, item.task.id, (ev.currentTarget as HTMLElement).closest<HTMLElement>(".sx-goal-task") ?? undefined);
+    void toggleFromCircle(ctx, item.task.id, (ev.currentTarget as HTMLElement).closest<HTMLElement>(".qx-goal-task") ?? undefined);
   }
 
   // The rows have the task's menu; the goal's is on the rest of the card
@@ -79,7 +79,7 @@
     lpTimer = null;
   }
   function ontouchstart(ev: TouchEvent) {
-    if (ev.touches.length !== 1 || (ev.target as HTMLElement).closest(".sx-goal-task")) return;
+    if (ev.touches.length !== 1 || (ev.target as HTMLElement).closest(".qx-goal-task")) return;
     lpX = ev.touches[0].clientX;
     lpY = ev.touches[0].clientY;
     lpTimer = window.setTimeout(() => {
@@ -94,7 +94,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="sx-goal-card"
+  class="qx-goal-card"
   class:is-past={past}
   data-goal={goal.name}
   oncontextmenu={openMenu}
@@ -103,38 +103,38 @@
   ontouchend={cancelLongPress}
   ontouchcancel={cancelLongPress}
 >
-  <div class="sx-goal-head">
+  <div class="qx-goal-head">
     <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <span class="sx-goal-name" role="link" tabindex="0" {@attach tooltip(tr("goals.openNote"))} onclick={() => openGoalNote(ctx, goal)}>{goal.name}</span>
-    {#if past}<span class="sx-goal-state">{goal.state === "reached" ? tr("goals.reached") : tr("goals.dropped")}</span>{/if}
-    <span class="sx-goal-when">
-      {#if period}<span class="sx-goal-period">{period}</span>{/if}{#if left}<span class="sx-goal-left" class:is-ended={left.ended}>{left.text}</span>{/if}
+    <span class="qx-goal-name" role="link" tabindex="0" {@attach tooltip(tr("goals.openNote"))} onclick={() => openGoalNote(ctx, goal)}>{goal.name}</span>
+    {#if past}<span class="qx-goal-state">{goal.state === "reached" ? tr("goals.reached") : tr("goals.dropped")}</span>{/if}
+    <span class="qx-goal-when">
+      {#if period}<span class="qx-goal-period">{period}</span>{/if}{#if left}<span class="qx-goal-left" class:is-ended={left.ended}>{left.text}</span>{/if}
     </span>
     {#if !past}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-goal-add clickable-icon" {@attach tooltip(tr("common.newTask"))} onclick={() => newTaskForGoal(ctx, goal)} {@attach icon("plus")}></button>
+      <button class="qx-goal-add clickable-icon" {@attach tooltip(tr("common.newTask"))} onclick={() => newTaskForGoal(ctx, goal)} {@attach icon("plus")}></button>
     {/if}
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-goal-more clickable-icon" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu} {@attach icon("ellipsis")}></button>
+    <button class="qx-goal-more clickable-icon" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu} {@attach icon("ellipsis")}></button>
   </div>
 
   {#if figures.neglected && !past}
-    <div class="sx-goal-neglected"><span class="sx-goal-neglected-ic" {@attach icon("triangle-alert")}></span>{figures.neglected}</div>
+    <div class="qx-goal-neglected"><span class="qx-goal-neglected-ic" {@attach icon("triangle-alert")}></span>{figures.neglected}</div>
   {/if}
 
-  <div class="sx-goal-progress">
-    <div class="sx-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-      <div class="sx-goal-fill" style:width="{percent}%"></div>
+  <div class="qx-goal-progress">
+    <div class="qx-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+      <div class="qx-goal-fill" style:width="{percent}%"></div>
     </div>
-    <button class="sx-goal-figures" {@attach tooltip(tr("goals.showTasks"))} onclick={openTasks}>{figures.text}</button>
+    <button class="qx-goal-figures" {@attach tooltip(tr("goals.showTasks"))} onclick={openTasks}>{figures.text}</button>
   </div>
 
   {#if lists.length}
-    <div class="sx-goal-lists">
+    <div class="qx-goal-lists">
       {#each lists as l (l.name)}
-        <button class="sx-goal-list" onclick={() => openList(l.name)}
-          ><span class="sx-list-ic sx-list-ic-sm {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)} {@attach icon(l.icon)}></span><span
-            class="sx-goal-list-name">{l.name}</span
+        <button class="qx-goal-list" onclick={() => openList(l.name)}
+          ><span class="qx-list-ic qx-list-ic-sm {listColorClass(l.color)}" style:--qx-c={listColorVar(l.color)} {@attach icon(l.icon)}></span><span
+            class="qx-goal-list-name">{l.name}</span
           ></button
         >
       {/each}
@@ -142,51 +142,51 @@
   {/if}
 
   {#if ended && goal.state === "active"}
-    <div class="sx-goal-end-actions">
-      <button class="sx-btn sx-btn-xs" onclick={() => setGoalState(ctx, goal, "reached")}>{tr("goals.reached")}</button>
-      <button class="sx-btn sx-btn-xs" onclick={() => setGoalState(ctx, goal, "dropped")}>{tr("goals.dropped")}</button>
-      <button class="sx-btn sx-btn-xs" onclick={() => extendGoal(ctx, goal)}>{tr("goals.extend")}</button>
+    <div class="qx-goal-end-actions">
+      <button class="qx-btn qx-btn-xs" onclick={() => setGoalState(ctx, goal, "reached")}>{tr("goals.reached")}</button>
+      <button class="qx-btn qx-btn-xs" onclick={() => setGoalState(ctx, goal, "dropped")}>{tr("goals.dropped")}</button>
+      <button class="qx-btn qx-btn-xs" onclick={() => extendGoal(ctx, goal)}>{tr("goals.extend")}</button>
     </div>
   {/if}
 
   {#if !past}
     {#if shown.length}
-      <div class="sx-goal-tasks">
+      <div class="qx-goal-tasks">
         {#each shown as item (item.task.id)}
           {@const meta = taskMeta(item.task)}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div
-            class="sx-task sx-goal-task"
+            class="qx-task qx-goal-task"
             data-id={item.task.id}
             oncontextmenu={(ev) => openItemMenu(ev, item)}
             {@attach longPress((pos) => openTaskMenu(ctx, pos, item.task, item.list))}
           >
-            <div class="sx-task-line" onclick={() => openItem(item)}>
+            <div class="qx-task-line" onclick={() => openItem(item)}>
               <button
-                class="sx-circle {listColorClass(ctx.store.colorOf(item.list.name))}"
+                class="qx-circle {listColorClass(ctx.store.colorOf(item.list.name))}"
                 class:is-popping={isPopping(item.task.id)}
-                style:--sx-c={listColorVar(ctx.store.colorOf(item.list.name))}
+                style:--qx-c={listColorVar(ctx.store.colorOf(item.list.name))}
                 aria-label={tr("common.complete")}
                 onclick={(ev) => complete(ev, item)}
               >{isPopping(item.task.id) ? "✓" : ""}</button>
-              <div class="sx-task-text"><div class="sx-task-title"><span class="sx-title-text">{item.task.title}</span></div></div>
-              <div class="sx-task-meta">
-                {#if meta.date}<span class={meta.date.cls}>{meta.date.text}</span>{/if}<span class="sx-task-list">{item.list.name}</span>
+              <div class="qx-task-text"><div class="qx-task-title"><span class="qx-title-text">{item.task.title}</span></div></div>
+              <div class="qx-task-meta">
+                {#if meta.date}<span class={meta.date.cls}>{meta.date.text}</span>{/if}<span class="qx-task-list">{item.list.name}</span>
               </div>
               <!-- svelte-ignore a11y_consider_explicit_label -->
-              <button class="sx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openItemMenu(ev, item)}></button>
+              <button class="qx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openItemMenu(ev, item)}></button>
             </div>
           </div>
         {/each}
       </div>
     {/if}
     {#if figures.open.length > NEXT_TASKS}
-      <button class="sx-goal-more-tasks" onclick={() => (showAll = !showAll)}
+      <button class="qx-goal-more-tasks" onclick={() => (showAll = !showAll)}
         >{showAll ? tr("goals.showFewer") : tr("goals.showMore", { count: figures.open.length - NEXT_TASKS })}</button
       >
     {/if}
     {#each figures.repeating as item (item.task.id)}
-      <div class="sx-goal-repeat">↻ {item.task.title} ({humanRepeat(item.task.repeat)})</div>
+      <div class="qx-goal-repeat">↻ {item.task.title} ({humanRepeat(item.task.repeat)})</div>
     {/each}
   {/if}
 </div>

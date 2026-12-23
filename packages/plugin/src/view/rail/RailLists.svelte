@@ -2,7 +2,7 @@
   // "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box
   import { tr } from "../../i18n";
   import type { ListInfo } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { sortItems } from "../../sidebarSort";
   import { railSearchMatches } from "./rail";
@@ -10,7 +10,7 @@
   import RailNoMatch from "./RailNoMatch.svelte";
 
   // @tg: implements:: [[openspec:sidebar#My lists]] {reviewed: "fp:55f2fb35e97d"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   interface FolderNode {
     path: string;
@@ -80,12 +80,12 @@
       {@const collapsed = isCollapsed(child.path)}
       {@const cnt = openCount(child)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="sx-rail-item sx-rail-folder-item" {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
-        <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-          <span class="sx-rail-icon" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
-          <span class="sx-rail-label">{child.name}</span>
+      <div class="qx-rail-item qx-rail-folder-item" {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
+        <div class="qx-rail-left" style:--qx-depth={String(depth)}>
+          <span class="qx-rail-icon" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+          <span class="qx-rail-label">{child.name}</span>
         </div>
-        {#if cnt > 0}<span class="sx-rail-badge">{cnt}</span>{/if}
+        {#if cnt > 0}<span class="qx-rail-badge">{cnt}</span>{/if}
       </div>
       {#if !collapsed}{@render folder(child, depth + 1)}{/if}
     {:else}

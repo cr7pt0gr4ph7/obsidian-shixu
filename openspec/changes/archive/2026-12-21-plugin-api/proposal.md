@@ -1,6 +1,6 @@
 ## Why
 
-Other plugins and scripts have nothing to call in Shixu. A QuickAdd macro that should add a task, a
+Other plugins and scripts have nothing to call in Quiet Tasks. A QuickAdd macro that should add a task, a
 Templater template that should list today's tasks in the daily note, or a Dataview JS block that
 should show the open tasks of a list can only reach into `plugin.store`, which is internal: its task
 objects change in place, its ids change when the files are read again, and any refactoring breaks
@@ -9,7 +9,7 @@ same between versions.
 
 ## What Changes
 
-- The plugin instance gets an `api` object: `app.plugins.plugins["shixu"].api`, with `version: 1`.
+- The plugin instance gets an `api` object: `app.plugins.plugins["quiet-tasks"].api`, with `version: 1`.
 - Functions, all documented in the README:
 
   | Function | Does |
@@ -33,7 +33,7 @@ same between versions.
 - A task is referred to by its `id` (valid until the next change event), by its `ref` (a string that
   survives reloads: `Work#^abc123` with a block id, otherwise `Work#Call Anna`), or by
   `{ list, title }`.
-- `pin(ref)` writes a block id (`^sx-…`) at the end of that one task line, only when a script asks.
+- `pin(ref)` writes a block id (`^qx-…`) at the end of that one task line, only when a script asks.
   The plugin still never writes ids on its own.
 - Changes made through the API show up in an open view at once, are undoable there like changes
   made in the view, and the view's changes fire the API's change event.
@@ -73,7 +73,7 @@ same between versions.
   block id to one task line.
 - README: new section "API for scripts" (English and Chinese parts).
 - lat.md sections: [[architecture#Architecture#Plugin entry]], [[data-model#Data model#Task]],
-  [[view#The Shixu view#Shixu view]], a new section for the API.
+  [[view#The Quiet Tasks view#Quiet Tasks view]], a new section for the API.
 - Decisions and constraints that bind the area: [[decisions#Task identity from content]] (its
   rejected option, writing an id into every task line, stays rejected; `pin` writes one only on
   request, see the design), [[decisions#Plain Markdown as the only data store]] (the API keeps no

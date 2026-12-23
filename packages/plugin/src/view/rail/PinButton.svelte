@@ -4,11 +4,11 @@
    * unpinned entries show the "pin" icon only on hover; clicking toggles pinning to "My favorites"
    */
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { anchorRailRow } from "./rail";
 
-  let { ctx, pinned, row, toggle }: { ctx: ShixuViewContext; pinned: boolean; row: () => HTMLElement | null; toggle: () => Promise<void> } =
+  let { ctx, pinned, row, toggle }: { ctx: QxViewContext; pinned: boolean; row: () => HTMLElement | null; toggle: () => Promise<void> } =
     $props();
 
   function onclick(ev: MouseEvent) {
@@ -19,11 +19,11 @@
 </script>
 
 <button
-  class="sx-rail-pin clickable-icon"
+  class="qx-rail-pin clickable-icon"
   {@attach tooltip(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"), { placement: "top" })}
   aria-pressed={pinned}
   {onclick}
 >
-  <span class="sx-rail-pin-idle" {@attach icon("pin")}></span>
-  {#if pinned}<span class="sx-rail-pin-hover" {@attach icon("pin-off")}></span>{/if}
+  <span class="qx-rail-pin-idle" {@attach icon("pin")}></span>
+  {#if pinned}<span class="qx-rail-pin-hover" {@attach icon("pin-off")}></span>{/if}
 </button>

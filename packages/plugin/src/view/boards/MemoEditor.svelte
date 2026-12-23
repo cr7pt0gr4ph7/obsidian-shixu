@@ -6,12 +6,12 @@
   import { lang, tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
   import { ConfirmModal } from "../modals/confirm";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, moveMemo } from "./memo";
 
   // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
-  let { ctx, file, categories }: { ctx: ShixuViewContext; file: TFile; categories: string[] } = $props();
+  let { ctx, file, categories }: { ctx: QxViewContext; file: TFile; categories: string[] } = $props();
 
   let content: string | null = $state(null);
   let status = $state(tr("view.memoSynced"));
@@ -134,30 +134,30 @@
 </script>
 
 {#if content !== null}
-  <div class="sx-memo-head">
-    <input class="sx-detail-title" type="text" value={file.basename} onchange={(ev) => void rename(ev)} />
-    <button class="sx-btn sx-btn-xs" {@attach tooltip(withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E"))} onclick={() => void togglePreview()}>
+  <div class="qx-memo-head">
+    <input class="qx-detail-title" type="text" value={file.basename} onchange={(ev) => void rename(ev)} />
+    <button class="qx-btn qx-btn-xs" {@attach tooltip(withShortcut(ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview"), "Mod+E"))} onclick={() => void togglePreview()}>
       {ctx.memoPreview ? tr("view.memoEdit") : tr("view.preview")}
     </button>
   </div>
   {#if ctx.memoPreview}
-    <div class="sx-memo-preview"><MarkdownPreview text={content} /></div>
+    <div class="qx-memo-preview"><MarkdownPreview text={content} /></div>
   {:else}
-    <textarea class="sx-memo-content" value={content} oninput={onInput} bind:this={textarea}></textarea>
+    <textarea class="qx-memo-content" value={content} oninput={onInput} bind:this={textarea}></textarea>
   {/if}
-  <div class="sx-memo-foot">
-    <span class="sx-memo-status">{tr("view.memoLength", { count, status })}</span>
-    <div class="sx-detail-btns">
+  <div class="qx-memo-foot">
+    <span class="qx-memo-status">{tr("view.memoLength", { count, status })}</span>
+    <div class="qx-detail-btns">
       {#if categories.length}
-        <select class="sx-btn" onchange={(ev) => void move(ev)}>
+        <select class="qx-btn" onchange={(ev) => void move(ev)}>
           <option value="">{tr("view.moveToCategory")}</option>
           {#each categories as c (c)}
             <option value={c}>{categoryLabel(c)}</option>
           {/each}
         </select>
       {/if}
-      <button class="sx-btn" onclick={() => void openNote()}>{tr("view.openNote")}</button>
-      <button class="sx-btn sx-btn-danger" onclick={remove}>{tr("common.delete")}</button>
+      <button class="qx-btn" onclick={() => void openNote()}>{tr("view.openNote")}</button>
+      <button class="qx-btn qx-btn-danger" onclick={remove}>{tr("common.delete")}</button>
     </div>
   </div>
 {/if}

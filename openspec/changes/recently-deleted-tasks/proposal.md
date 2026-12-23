@@ -19,7 +19,7 @@ known name and time. Deleted tasks should be kept for a while and be restorable 
   an undo step of its own.
 - Deleted tasks are kept in a readable Markdown file: one entry per task with the time, the list
   and the task's original lines in a code block. By default this is `deleted-tasks.md` in the
-  plugin's own folder (`.obsidian/plugins/shixu/`); the new setting "Deleted tasks file" moves it,
+  plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the new setting "Deleted tasks file" moves it,
   e.g. into the vault. The file is never shown as a list or a memo.
 - The new setting "Keep deleted tasks" offers "7 days", "30 days" (default), "90 days", "∞" (kept
   until removed by hand; "永久" in Chinese) and "Off" (deleted at once, as today). Expired entries

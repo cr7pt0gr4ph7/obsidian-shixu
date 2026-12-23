@@ -62,7 +62,7 @@ instead.
 - **THEN** the list gets an automatic color and the frontmatter line stays unchanged
 
 #### Scenario: Edited outside the plugin
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user changes `icon: star` to `icon: rocket` in the list file in the editor
 - **THEN** the list shows the rocket icon shortly after
 

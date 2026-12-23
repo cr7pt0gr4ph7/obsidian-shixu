@@ -41,7 +41,7 @@ None.
 - Tests: unit tests for the formatting and the lookup with a stubbed hotkey manager; component tests
   for the header tooltips.
 - Users' files: none.
-- lat.md sections: [[view#The Shixu view#Keyboard#Shortcut tooltips]].
+- lat.md sections: [[view#The Quiet Tasks view#Keyboard#Shortcut tooltips]].
 - Decisions and constraints that bind the area: [[decisions#Shortcuts named in tooltips]] (this
   change extends it to the user's hotkeys; its format and its two rejected options stay),
   [[constraints#Obsidian keymap runs first]].

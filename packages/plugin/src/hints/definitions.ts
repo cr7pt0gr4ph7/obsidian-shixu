@@ -6,7 +6,7 @@ import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector,
 import { isCoarsePointer } from "../view/mobile";
 import { eventOf, type HintEvent, type TaskChange } from "./events";
 
-/** Where a hint is shown: in the Shixu view, or in the "New task" dialog */
+/** Where a hint is shown: in the Quiet Tasks view, or in the "New task" dialog */
 export type HintPlacement = "view" | "newTaskDialog";
 
 /** What a host tells a hint about the place it is shown in */

@@ -22,7 +22,7 @@ working.
 | `open-recurring` | Open Recurring |
 | `open-memos` | Open Memos |
 | `quick-add` | Quick add task |
-| `capture-selection` | Add to Shixu |
+| `capture-selection` | Add to Quiet Tasks |
 | `capture-note` | Add task about this note |
 | `search-tasks` | Search tasks |
 | `copy-daily-report` | Copy daily report |
@@ -58,32 +58,32 @@ working.
 | `focus-last` | Start focus on last task |
 
 #### Scenario: Commands in the palette
-- **GIVEN** the Shixu view is the active tab and a task is shown in the detail drawer
-- **WHEN** the user opens the command palette and types `Shixu`
-- **THEN** the palette offers "Shixu: Complete or reopen selected task" and "Shixu: Next section" among the plugin's commands
+- **GIVEN** the Quiet Tasks view is the active tab and a task is shown in the detail drawer
+- **WHEN** the user opens the command palette and types `Quiet Tasks`
+- **THEN** the palette offers "Quiet Tasks: Complete or reopen selected task" and "Quiet Tasks: Next section" among the plugin's commands
 
 #### Scenario: No default hotkeys
 - **GIVEN** a new installation
-- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Shixu`
+- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Quiet Tasks`
 - **THEN** every command of the plugin is listed without a hotkey
 
 #### Scenario: A bound hotkey survives an update
-- **GIVEN** the user bound Alt+T to "Shixu: Move selected task to tomorrow"
+- **GIVEN** the user bound Alt+T to "Quiet Tasks: Move selected task to tomorrow"
 - **WHEN** the plugin is updated to a later version
 - **THEN** Alt+T still moves the selected task to tomorrow
 
 #### Scenario: Chinese names
 - **GIVEN** the interface is Chinese
-- **THEN** the command palette offers "Shixu: 下一个视图" and "Shixu: 完成或重新打开所选事项"
-- **AND**, with a note open in the editor, "Shixu: 添加到 Shixu" and "Shixu: 为此笔记新建事项"
+- **THEN** the command palette offers "Quiet Tasks: 下一个视图" and "Quiet Tasks: 完成或重新打开所选事项"
+- **AND**, with a note open in the editor, "Quiet Tasks: 添加到 Quiet Tasks" and "Quiet Tasks: 为此笔记新建事项"
 
 ### Requirement: Command availability
 
 The commands whose id starts with `open`, and "Quick add task", "Search tasks" and the report
 commands SHALL be available everywhere in Obsidian. The commands whose id starts with `view-` SHALL
-be available only while the Shixu view is the active tab; those whose id starts with `task-` only
-while the Shixu view is the active tab and a task is selected, that is, shown in the detail drawer
-(for batch mode see "Task commands in batch mode"). "Add to Shixu" SHALL be available while a Markdown file outside the task folder is the active tab in
+be available only while the Quiet Tasks view is the active tab; those whose id starts with `task-` only
+while the Quiet Tasks view is the active tab and a task is selected, that is, shown in the detail drawer
+(for batch mode see "Task commands in batch mode"). "Add to Quiet Tasks" SHALL be available while a Markdown file outside the task folder is the active tab in
 the editor (source mode or live preview), and "Add task about this note" while a Markdown file outside
 the task folder is the active tab (see task-capture "Not offered in list files"). The commands whose id starts with `focus-` SHALL be
 available everywhere in Obsidian while the focus timer has something for them to act on (see focus-timer
@@ -93,18 +93,18 @@ offered in the command palette and its hotkey SHALL do nothing in the plugin. Th
 bound hotkeys to commands.
 
 #### Scenario: Task command without a selected task
-- **GIVEN** the Shixu view is the active tab and no task is selected
+- **GIVEN** the Quiet Tasks view is the active tab and no task is selected
 - **WHEN** the user opens the command palette
-- **THEN** "Shixu: Delete selected task" is not offered and "Shixu: Next section" is
+- **THEN** "Quiet Tasks: Delete selected task" is not offered and "Quiet Tasks: Next section" is
 
 #### Scenario: View command in a note
-- **GIVEN** the Shixu view is open in a background tab with a task selected, and a note is the active tab
+- **GIVEN** the Quiet Tasks view is open in a background tab with a task selected, and a note is the active tab
 - **WHEN** the user presses the hotkey bound to "Move selected task to tomorrow"
 - **THEN** the task is not changed
 
 #### Scenario: Available from the command palette
-- **GIVEN** the Shixu view is the active tab and a task is selected
-- **WHEN** the user opens the command palette and runs "Shixu: Toggle important on selected task"
+- **GIVEN** the Quiet Tasks view is the active tab and a task is selected
+- **WHEN** the user opens the command palette and runs "Quiet Tasks: Toggle important on selected task"
 - **THEN** the selected task's important flag changes
 
 #### Scenario: Fixed keys keep working
@@ -121,9 +121,9 @@ bound hotkeys to commands.
 
 #### Scenario: Capture commands in a note
 - **GIVEN** the note `Meeting notes.md` is open in live preview and is the active tab
-- **WHEN** the user opens the command palette and types `Shixu`
-- **THEN** "Shixu: Add to Shixu" and "Shixu: Add task about this note" are offered
+- **WHEN** the user opens the command palette and types `Quiet Tasks`
+- **THEN** "Quiet Tasks: Add to Quiet Tasks" and "Quiet Tasks: Add task about this note" are offered
 
 #### Scenario: Capture commands in the reading view
 - **GIVEN** the note `Meeting notes.md` is shown in the reading view
-- **THEN** "Shixu: Add task about this note" is offered and "Shixu: Add to Shixu" is not
+- **THEN** "Quiet Tasks: Add task about this note" is offered and "Quiet Tasks: Add to Quiet Tasks" is not

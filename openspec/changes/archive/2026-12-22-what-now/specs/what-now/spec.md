@@ -5,7 +5,7 @@
 The plugin SHALL show the "What now?" screen when the user clicks the "What now?" button of the
 header, presses `W` (see main-view "Keyboard shortcuts"), chooses "What now?" in the phone layout's
 `⋯` menu (see mobile "Mobile overflow menu") or runs the command "What now?", which SHALL be
-available everywhere in Obsidian and SHALL open the Shixu view first, like the commands that open a
+available everywhere in Obsidian and SHALL open the Quiet Tasks view first, like the commands that open a
 section. Opening the screen SHALL save the detail drawer's pending edits and close the drawer. It
 SHALL NOT change the shown section, the filters, the selection or batch mode. With no lists loaded
 yet, the screen SHALL be shown once they are.
@@ -16,9 +16,9 @@ yet, the screen SHALL be shown once they are.
 - **THEN** the "What now?" screen is shown
 
 #### Scenario: Command from a note
-- **GIVEN** a note is the active tab and the Shixu view is closed
-- **WHEN** the user runs "Shixu: What now?"
-- **THEN** the Shixu view opens and shows the "What now?" screen
+- **GIVEN** a note is the active tab and the Quiet Tasks view is closed
+- **WHEN** the user runs "Quiet Tasks: What now?"
+- **THEN** the Quiet Tasks view opens and shows the "What now?" screen
 
 #### Scenario: Pending edits are saved
 - **GIVEN** the user typed `call back` into the note of a task in the detail drawer
@@ -32,7 +32,7 @@ yet, the screen SHALL be shown once they are.
 
 ### Requirement: What now screen
 
-The screen SHALL cover the whole Shixu view: the sidebar, the header, the focus chip, the board and
+The screen SHALL cover the whole Quiet Tasks view: the sidebar, the header, the focus chip, the board and
 the batch bar SHALL NOT be visible, and no count of tasks SHALL be shown. It SHALL show one
 suggested task (see "Suggested task") with its title, the line that says why it was picked (see
 "Why line"), its time as on a row (see task-rows "Time on rows") if it has any, its note and its
@@ -479,7 +479,7 @@ tooltips"). Keys typed with an input method editor SHALL be ignored.
 The "Close" button, Escape (after a focused field and the drawer opened from the screen; see
 main-view "Escape key"), "That's enough" and, on phones, "‹ Back" SHALL close the screen and show
 the section, filters, selection and scroll position that were shown before. Choosing a section by a
-command while the screen is shown SHALL close it and show that section. Closing the Shixu view SHALL
+command while the screen is shown SHALL close it and show that section. Closing the Quiet Tasks view SHALL
 close the screen; it SHALL NOT be shown again when the view is opened.
 
 #### Scenario: Escape
@@ -494,7 +494,7 @@ close the screen; it SHALL NOT be shown again when the view is opened.
 
 #### Scenario: Section command
 - **GIVEN** the screen is shown
-- **WHEN** the user runs "Shixu: Open My week"
+- **WHEN** the user runs "Quiet Tasks: Open My week"
 - **THEN** the screen closes and "My week" is shown
 
 ### Requirement: What now on phones

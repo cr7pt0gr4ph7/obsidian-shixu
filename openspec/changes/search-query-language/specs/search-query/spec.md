@@ -166,7 +166,7 @@ Obsidian defines it.
 - **THEN** only the tasks of `Work` match
 
 #### Scenario: File and path
-- **GIVEN** the list files `Shixu/Projects/Alpha.md` and `Shixu/Home.md`
+- **GIVEN** the list files `Lists/Projects/Alpha.md` and `Lists/Home.md`
 - **THEN** `path:Projects/` matches the tasks of `Alpha`, and `file:ho` those of `Home`
 
 #### Scenario: Exact tag
@@ -618,7 +618,7 @@ that text again.
 
 ### Requirement: Query functions for other plugins
 
-The plugin SHALL offer these functions to other plugins as `app.plugins.plugins.shixu.queries`. Trees
+The plugin SHALL offer these functions to other plugins as `app.plugins.plugins["quiet-tasks"].queries`. Trees
 SHALL be plain data that can be stored as JSON.
 
 | Function | Result |

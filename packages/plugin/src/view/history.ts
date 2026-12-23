@@ -3,7 +3,7 @@
 import { Menu, MenuItem, Notice } from "obsidian";
 import { tr } from "../i18n";
 import { ConfirmModal } from "./modals/confirm";
-import type { ShixuViewContext } from "./context.svelte";
+import type { QxViewContext } from "./context.svelte";
 import type { DeletedEntry } from "../history/deleted";
 import { logRecords, type LogEntry, type LogTask } from "../history/log";
 import { retentionDays } from "../history/file";
@@ -17,7 +17,7 @@ interface SubmenuCapableItem {
 
 /** Restore a kept task to its list (or `listName`) and say where it went */
 // @tg: implements:: [[openspec:recently-deleted#Restoring a deleted task]]
-export async function restoreDeleted(ctx: ShixuViewContext, entry: DeletedEntry, listName?: string) {
+export async function restoreDeleted(ctx: QxViewContext, entry: DeletedEntry, listName?: string) {
   const done = await ctx.store.restoreDeleted(entry, listName);
   if (done) new Notice(t(done.created ? "deleted.restoredToNewList" : "deleted.restoredTo", { list: done.list }));
   await ctx.loadHistory();
@@ -25,7 +25,7 @@ export async function restoreDeleted(ctx: ShixuViewContext, entry: DeletedEntry,
 
 /** "Delete forever" (one entry) or "Empty" (null: all), after a confirmation dialog that names the number of tasks */
 // @tg: implements:: [[openspec:recently-deleted#Removing deleted tasks for good]]
-export function purgeDeleted(ctx: ShixuViewContext, entry: DeletedEntry | null) {
+export function purgeDeleted(ctx: QxViewContext, entry: DeletedEntry | null) {
   const count = entry ? 1 : ctx.deletedEntries.length;
   new ConfirmModal(ctx.app, {
     title: t("deleted.confirmTitle"),
@@ -41,7 +41,7 @@ export function purgeDeleted(ctx: ShixuViewContext, entry: DeletedEntry | null) 
 }
 
 /** The context menu of a row of "Recently deleted" */
-export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: MouseEvent | { x: number; y: number }) {
+export function openDeletedMenu(ctx: QxViewContext, entry: DeletedEntry, ev: MouseEvent | { x: number; y: number }) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t("deleted.restore")).setIcon("undo-2").onClick(() => void restoreDeleted(ctx, entry)));
   menu.addItem((m) => {
@@ -58,7 +58,7 @@ export function openDeletedMenu(ctx: ShixuViewContext, entry: DeletedEntry, ev: 
 }
 
 /** The empty message of "Recently deleted", naming the retention period */
-export function deletedEmptyMessage(ctx: ShixuViewContext): string {
+export function deletedEmptyMessage(ctx: QxViewContext): string {
   const r = ctx.store.deleted.retention;
   if (r === "off") return t("deleted.emptyMessageOff");
   const days = retentionDays(r);
@@ -68,7 +68,7 @@ export function deletedEmptyMessage(ctx: ShixuViewContext): string {
 /** "Revert" of a log entry; for automatic postponing, after turning off the setting in a dialog */
 // @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
 // @tg: implements:: [[openspec:activity-log#Reverting automatic postponing]]
-export function revertLogEntry(ctx: ShixuViewContext, entry: LogEntry) {
+export function revertLogEntry(ctx: QxViewContext, entry: LogEntry) {
   const run = async () => {
     const { reverted, missed } = await ctx.store.revertEntry(entry);
     if (!reverted) new Notice(t("activity.revertNone", { count: missed }));
@@ -102,7 +102,7 @@ export function canRevert(entry: LogEntry): boolean {
  * list) holds a task with that title; "Recently deleted" for a deleted task; the list for a created or renamed list
  */
 // @tg: implements:: [[openspec:activity-log#Opening a task from the log]]
-export function openFromLog(ctx: ShixuViewContext, entry: LogEntry, rec: LogTask) {
+export function openFromLog(ctx: QxViewContext, entry: LogEntry, rec: LogTask) {
   const kind = entry.kind === "undo" || entry.kind === "revert" ? (entry.fields.of ?? entry.kind) : entry.kind;
   if (kind === "delete" && entry.kind === "delete") {
     ctx.setSection("deleted");
@@ -145,7 +145,7 @@ export function openableRecords(entry: LogEntry): LogTask[] {
 
 /** "Clear log", after a confirmation dialog */
 // @tg: implements:: [[openspec:activity-log#Clearing the log]]
-export function clearLog(ctx: ShixuViewContext) {
+export function clearLog(ctx: QxViewContext) {
   new ConfirmModal(ctx.app, {
     title: t("activity.confirmClearTitle"),
     message: t("activity.confirmClear"),
@@ -160,6 +160,6 @@ export function clearLog(ctx: ShixuViewContext) {
 }
 
 /** Whether the log holds an entry (for "Clear log") */
-export function logHasEntries(ctx: ShixuViewContext): boolean {
+export function logHasEntries(ctx: QxViewContext): boolean {
   return ctx.logDays.some((d) => d.lines.some((l) => l.kind === "entry"));
 }

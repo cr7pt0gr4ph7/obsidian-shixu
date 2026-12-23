@@ -10,7 +10,7 @@ import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 /** Select a task: click its row, which shows it in the detail drawer */
 async function select(h: Harness, title: string) {
@@ -24,14 +24,14 @@ async function tick(h: Harness, ...titles: string[]) {
   for (const t of titles) await h.click(line(h.row(t)));
 }
 
-/** A note becomes the active tab: the Shixu view stays open in the background */
+/** A note becomes the active tab: the Quiet Tasks view stays open in the background */
 function activateNote(h: Harness) {
   const other = h.app.workspace.getLeaf("tab");
   h.app.workspace.setActiveLeaf(other);
   return other;
 }
 
-const title = (h: Harness) => text(h.$(".sx-header .sx-title"));
+const title = (h: Harness) => text(h.$(".qx-header .qx-title"));
 const picker = () => Modal.openModals.at(-1) as Modal & { inputEl: HTMLInputElement; shownTexts: string[] };
 
 describe("commands", () => {
@@ -70,7 +70,7 @@ describe("commands", () => {
       const names = h.app.__commands.map((c) => c.name);
       expect(names).toContain("下一个视图");
       expect(names).toContain("完成或重新打开所选事项");
-      expect(names).toEqual(expect.arrayContaining(["添加到 Shixu", "为此笔记新建事项"]));
+      expect(names).toEqual(expect.arrayContaining(["添加到 Quiet Tasks", "为此笔记新建事项"]));
     });
   });
 
@@ -138,7 +138,7 @@ describe("commands", () => {
     it("offers both capture commands in a note in live preview", async () => {
       const h = await setup({ open: false, files: { Home: "" } });
       await h.openNote("Meeting notes.md", "Send the slides\n", { cursor: 0 });
-      expect(h.palette).toEqual(expect.arrayContaining(["Add to Shixu", "Add task about this note"]));
+      expect(h.palette).toEqual(expect.arrayContaining(["Add to Quiet Tasks", "Add task about this note"]));
     });
 
     // @tg: verifies:: [[openspec:commands#Command availability#Capture commands in the reading view]]
@@ -146,7 +146,7 @@ describe("commands", () => {
       const h = await setup({ open: false, files: { Home: "" } });
       await h.openNote("Meeting notes.md", "Send the slides\n", { mode: "preview" });
       expect(h.palette).toContain("Add task about this note");
-      expect(h.palette).not.toContain("Add to Shixu");
+      expect(h.palette).not.toContain("Add to Quiet Tasks");
     });
   });
 
@@ -159,13 +159,13 @@ describe("commands", () => {
       await h.runCommand("Search tasks");
       expect(h.app.workspace.activeLeaf).toBe(leaf);
       expect(title(h)).toBe("All");
-      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+      expect(document.activeElement).toBe(h.$(".qx-header .qx-search"));
     });
 
     // @tg: verifies:: [[openspec:commands#Search tasks command]]
     it("selects the text in the search box", async () => {
       const h = await setup({ files: { Home: "- [ ] invoice" }, settings: ALL });
-      const search = h.$(".sx-header .sx-search") as HTMLInputElement;
+      const search = h.$(".qx-header .qx-search") as HTMLInputElement;
       await h.type(search, "invoice");
       search.blur();
       await h.runCommand("Search tasks");
@@ -179,7 +179,7 @@ describe("commands", () => {
       await h.runCommand("Search tasks");
       expect(h.leaf).not.toBeNull();
       expect(title(h)).toBe("My day");
-      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+      expect(document.activeElement).toBe(h.$(".qx-header .qx-search"));
     });
 
     // @tg: verifies:: [[openspec:commands#Search tasks command#In Statistics]]
@@ -190,7 +190,7 @@ describe("commands", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: section } });
       await h.runCommand("Search tasks");
       expect(title(h)).toBe("All");
-      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+      expect(document.activeElement).toBe(h.$(".qx-header .qx-search"));
     });
 
     // @tg: verifies:: [[openspec:commands#Search tasks command]]
@@ -198,8 +198,8 @@ describe("commands", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, width: 400 });
       await h.runCommand("Search tasks");
       expect(h.ctx.mobileSearchOpen).toBe(true);
-      expect(h.$(".sx-search-wrap")!.classList).toContain("is-mobile-open");
-      expect(document.activeElement).toBe(h.$(".sx-header .sx-search"));
+      expect(h.$(".qx-search-wrap")!.classList).toContain("is-mobile-open");
+      expect(document.activeElement).toBe(h.$(".qx-header .qx-search"));
     });
   });
 
@@ -258,11 +258,11 @@ describe("commands", () => {
     // @tg: verifies:: [[openspec:commands#View commands#Toggle hide completed]]
     it("shows completed tasks and saves the choice", async () => {
       const h = await setup({ files: { Home: "- [ ] open\n- [x] done ✅ 2026-12-04" }, settings: ALL });
-      expect(h.$(".sx-done-head")).toBeNull();
+      expect(h.$(".qx-done-head")).toBeNull();
       await h.runCommand("Toggle hide completed");
       expect(h.saved.hideDoneByView.tasks).toBe(false);
-      expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
-      expect(h.$(".sx-done-head")).not.toBeNull();
+      expect(h.$(".qx-header .qx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
+      expect(h.$(".qx-done-head")).not.toBeNull();
       await h.restart();
       expect(h.ctx.hideDone()).toBe(false);
     });
@@ -271,13 +271,13 @@ describe("commands", () => {
     it("turns batch mode on and off, clearing the selection", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await h.runCommand("Toggle batch mode");
-      expect(h.$$(".sx-batch-chk").length).toBeGreaterThan(0);
+      expect(h.$$(".qx-batch-chk").length).toBeGreaterThan(0);
       await h.click(line(h.row("a")));
       expect(h.ctx.batchIds.size).toBe(1);
       await h.runCommand("Toggle batch mode");
       expect(h.ctx.batchMode).toBe(false);
       expect(h.ctx.batchIds.size).toBe(0);
-      expect(h.$$(".sx-batch-chk")).toHaveLength(0);
+      expect(h.$$(".qx-batch-chk")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:commands#View commands#Switch layout in My week]]
@@ -285,18 +285,18 @@ describe("commands", () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
       await h.runCommand("Switch between list and board layout");
       expect(h.saved.weekLayout).toBe("board");
-      expect(h.$(".sx-tlb")).not.toBeNull();
+      expect(h.$(".qx-tlb")).not.toBeNull();
       await h.runCommand("Switch between list and board layout");
-      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$(".qx-tlb")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:commands#View commands#Switch layout]]
     it("switches All to the kanban layout", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
-      expect(h.$(".sx-col.sx-col-all")).toBeNull();
+      expect(h.$(".qx-col.qx-col-all")).toBeNull();
       await h.runCommand("Switch between list and board layout");
       expect(h.saved.boardLayout).toBe("kanban");
-      expect(h.$(".sx-col.sx-col-all")).not.toBeNull();
+      expect(h.$(".qx-col.qx-col-all")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:commands#View commands#Undo]]
@@ -337,7 +337,7 @@ describe("commands", () => {
       expect(h.available("Toggle batch mode")).toBe(batch);
       expect(h.available("Switch between list and board layout")).toBe(layout);
       // the header shows the controls of the commands it offers
-      expect(!!h.$(".sx-hide-done-btn")).toBe(hide);
+      expect(!!h.$(".qx-hide-done-btn")).toBe(hide);
       expect(!!h.queryByText("button", /^Batch$/)).toBe(batch);
     });
   });
@@ -406,12 +406,12 @@ describe("commands", () => {
 
     // @tg: verifies:: [[openspec:commands#Section cycling]]
     it("saves the memo being edited before switching", async () => {
-      const h = await setup({ files: { "Shixu/Memos/Idea.md": "first" }, settings: { defaultSection: "memos" } });
-      const editor = h.$(".sx-memo-content") as HTMLTextAreaElement;
+      const h = await setup({ files: { "Projects/Memos/Idea.md": "first" }, settings: { defaultSection: "memos" } });
+      const editor = h.$(".qx-memo-content") as HTMLTextAreaElement;
       await h.type(editor, "second");
       await h.runCommand("Next section");
       expect(title(h)).toBe("My day");
-      expect(h.vault.text("Shixu/Memos/Idea.md")).toBe("second");
+      expect(h.vault.text("Projects/Memos/Idea.md")).toBe("second");
     });
   });
 
@@ -456,7 +456,7 @@ describe("commands", () => {
     it("toggles the important and urgent flags and the drawer follows", async () => {
       const h = await setup({ files: { Home: "- [ ] Call Anna" }, settings: ALL });
       await select(h, "Call Anna");
-      const shownPriority = () => text(h.$(".sx-detail-pri-pills .is-on", h.detail!));
+      const shownPriority = () => text(h.$(".qx-detail-pri-pills .is-on", h.detail!));
       expect(shownPriority()).toBe("Normal");
       await h.runCommand("Toggle important on selected task");
       await h.runCommand("Toggle urgent on selected task");
@@ -475,7 +475,7 @@ describe("commands", () => {
       expect(h.available("Mark selected task failed")).toBe(true);
       await h.runCommand("Mark selected task failed");
       expect(h.lines("Home")[0]).toBe("- [-] open ❌ 2026-12-05");
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await select(h, "done");
       expect(h.available("Mark selected task failed")).toBe(false);
       expect(h.available("Complete or reopen selected task")).toBe(true);
@@ -489,12 +489,12 @@ describe("commands", () => {
       const t = () => h.store.find(h.ctx.selectedId!)!.task;
       expect(t().shelved).toBe(true);
       expect(t().due).toBe("2026-12-05");
-      const shelf = h.$(".sx-shelf-card")!;
+      const shelf = h.$(".qx-shelf-card")!;
       expect(h.titles(shelf)).toEqual(["a"]);
       await h.click(line(h.row("a", shelf)));
       await h.runCommand("Shelve or unshelve selected task");
       expect(t().shelved).toBe(false);
-      expect(h.$(".sx-shelf-card")).toBeNull();
+      expect(h.$(".qx-shelf-card")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:commands#Selected task commands#Shelve not offered elsewhere]]
@@ -504,7 +504,7 @@ describe("commands", () => {
       expect(h.available("Shelve or unshelve selected task")).toBe(false);
       await h.runCommand("Open My week");
       expect(h.available("Shelve or unshelve selected task")).toBe(true);
-      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
       await select(h, "sub");
       expect(h.available("Shelve or unshelve selected task")).toBe(false);
     });
@@ -525,11 +525,11 @@ describe("commands", () => {
     // @tg: verifies:: [[openspec:commands#Selected task commands#Open in file]]
     it("opens the list file with the cursor on the subtask's line", async () => {
       const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] first child\n  - [ ] second child" }, settings: ALL });
-      await h.click(h.$(".sx-chevron", h.row("parent"))!);
+      await h.click(h.$(".qx-chevron", h.row("parent"))!);
       await select(h, "second child");
       await h.runCommand("Open selected task in its file");
       const view = h.app.workspace.activeLeaf!.view as unknown as { file: { path: string }; editor: { cursor: { line: number } | null } };
-      expect(view.file.path).toBe("Shixu/Tasks/Home.md");
+      expect(view.file.path).toBe("Projects/Tasks/Home.md");
       expect(h.file("Home")!.split("\n")[view.editor.cursor!.line]).toBe("  - [ ] second child");
     });
 
@@ -557,7 +557,7 @@ describe("commands", () => {
         files: { Home: "- [ ] A\n- [ ] B\n- [x] C ✅ 2026-12-04" },
         settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } },
       });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await tick(h, "A", "B", "C");
       await h.runCommand("Complete or reopen selected task");
       expect(h.lines("Home")).toEqual(["- [x] A ✅ 2026-12-05", "- [x] B ✅ 2026-12-05", "- [x] C ✅ 2026-12-04"]);
@@ -705,7 +705,7 @@ describe("commands", () => {
 
     it("offers no move command for a completed task", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await select(h, "a");
       expect(h.palette).not.toContain("Move selected task down");
       expect(h.palette).toContain("Cut selected tasks");
@@ -728,7 +728,7 @@ describe("commands", () => {
       expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] Call Anna"]);
       expect(h.lines("Inbox")).toEqual([]);
       expect(h.detail).not.toBeNull();
-      expect((h.$(".sx-detail-title", h.detail!) as HTMLTextAreaElement | HTMLInputElement).value).toBe("Call Anna");
+      expect((h.$(".qx-detail-title", h.detail!) as HTMLTextAreaElement | HTMLInputElement).value).toBe("Call Anna");
     });
 
     // @tg: verifies:: [[openspec:commands#List picker#Own list is not offered]]
@@ -758,8 +758,8 @@ describe("search and paste in the history sections", () => {
     const h = await setup({ files: { Home: "- [ ] a" } });
     await h.click(h.railItem(section));
     await h.runCommand("Search tasks");
-    expect(h.$(".sx-title")?.textContent).toBe("All");
-    expect(document.activeElement?.classList).toContain("sx-search");
+    expect(h.$(".qx-title")?.textContent).toBe("All");
+    expect(document.activeElement?.classList).toContain("qx-search");
   });
 
   // @tg: verifies:: [[openspec:commands#View commands#Recently deleted and Activity]]

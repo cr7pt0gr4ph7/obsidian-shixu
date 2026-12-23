@@ -3,7 +3,7 @@
 ## Purpose
 
 The functions the plugin offers to other plugins and to scripts (QuickAdd, Templater, Dataview JS,
-the developer console) through `app.plugins.plugins["shixu"].api`: what they take, what they return,
+the developer console) through `app.plugins.plugins["quiet-tasks"].api`: what they take, what they return,
 how a task is referred to, and what stays the same between versions.
 
 ## Requirements
@@ -19,11 +19,11 @@ except `on` SHALL return a promise and SHALL read the lists first if they have n
 
 #### Scenario: Reach the API
 - **GIVEN** the plugin is enabled
-- **WHEN** a script evaluates `app.plugins.plugins["shixu"].api.version`
+- **WHEN** a script evaluates `app.plugins.plugins["quiet-tasks"].api.version`
 - **THEN** the result is `1`
 
 #### Scenario: Ready before the view was opened
-- **GIVEN** Obsidian was just started, the Shixu view was not opened and the task folder holds `Inbox.md` and `Work.md`
+- **GIVEN** Obsidian was just started, the Quiet Tasks view was not opened and the task folder holds `Inbox.md` and `Work.md`
 - **WHEN** a script awaits `api.ready()` and then `api.lists()`
 - **THEN** the result is `["Inbox", "Work"]`
 
@@ -167,7 +167,7 @@ error (`invalid`).
 - **THEN** the promise is rejected with an error whose `code` is `invalid`
 
 #### Scenario: Undo in the view
-- **GIVEN** the Shixu view is open and a script added `Call Anna`
+- **GIVEN** the Quiet Tasks view is open and a script added `Call Anna`
 - **WHEN** the user presses Ctrl+Z in the view
 - **THEN** `Call Anna` is removed again
 
@@ -327,7 +327,7 @@ unchanged without writing the file.
 #### Scenario: Pin and rename
 - **GIVEN** `Work.md` holds `- [ ] Call Anna`
 - **WHEN** a script awaits `api.pin("Work#Call Anna")` and stores the result's `ref`
-- **THEN** the `ref` has the form `Work#^sx-` plus six characters
+- **THEN** the `ref` has the form `Work#^qx-` plus six characters
 - **WHEN** the user renames the task to `Call Anna back`
 - **THEN** `api.get` with the stored `ref` resolves to the task with the title `Call Anna back`
 
@@ -337,9 +337,9 @@ unchanged without writing the file.
 - **THEN** the file is not written and the result's `ref` is `Work#^review`
 
 #### Scenario: Pinned task moved to another list
-- **GIVEN** a pinned task with the ref `Inbox#^sx-k3m9q2`
+- **GIVEN** a pinned task with the ref `Inbox#^qx-k3m9q2`
 - **WHEN** the user moves it to `Work`
-- **THEN** its `ref` is `Work#^sx-k3m9q2` and `api.get("Inbox#^sx-k3m9q2")` resolves to `null`
+- **THEN** its `ref` is `Work#^qx-k3m9q2` and `api.get("Inbox#^qx-k3m9q2")` resolves to `null`
 
 #### Scenario: Undo a pin
 - **GIVEN** a script pinned `Call Anna`
@@ -348,7 +348,7 @@ unchanged without writing the file.
 
 ### Requirement: Opening the view from a script
 
-`open(target)` SHALL make the Shixu view the active, focused tab, opening it if needed (see
+`open(target)` SHALL make the Quiet Tasks view the active, focused tab, opening it if needed (see
 main-view "Opening the view"), and show: for `{ section }` that section, named `all`, `matrix`,
 `schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals` or `stats`; for `{ list }`
 the section of that list; for `{ task }` the section of the task's list with the task selected and
@@ -360,7 +360,7 @@ unknown section SHALL be an error (`invalid`), an unknown list `unknown-list`, a
 #### Scenario: Open a section
 - **GIVEN** a note is the active tab
 - **WHEN** a script awaits `api.open({ section: "matrix" })`
-- **THEN** the Shixu view is the active tab and shows "Matrix"
+- **THEN** the Quiet Tasks view is the active tab and shows "Matrix"
 
 #### Scenario: Open a list
 - **WHEN** a script awaits `api.open({ list: "Work" })`
@@ -435,23 +435,23 @@ no task instead of failing. A failed call SHALL NOT change any file.
 
 ### Requirement: Shared state with the view
 
-The API and the Shixu view SHALL work on the same tasks: a change made through the API SHALL be
+The API and the Quiet Tasks view SHALL work on the same tasks: a change made through the API SHALL be
 shown by an open view without reloading it, and the API SHALL return what the view shows, also
 after the plugin was disabled and enabled again while the view was open.
 
 #### Scenario: API change appears in the view
-- **GIVEN** the Shixu view is open on "All"
+- **GIVEN** the Quiet Tasks view is open on "All"
 - **WHEN** a script awaits `api.addTask("Call Anna", { list: "Work" })`
 - **THEN** the view shows `Call Anna` under `Work`
 
 #### Scenario: View change is returned by the API
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user renames `Call Anna` to `Call Anna back` in the view
 - **THEN** `api.tasks({ text: "back" })` resolves to that task
 
 #### Scenario: After disabling and enabling the plugin
-- **GIVEN** the Shixu view is open, and the user disables and enables the plugin in Obsidian's settings
-- **WHEN** a script awaits `app.plugins.plugins["shixu"].api.addTask("Call Anna", { list: "Work" })`
+- **GIVEN** the Quiet Tasks view is open, and the user disables and enables the plugin in Obsidian's settings
+- **WHEN** a script awaits `app.plugins.plugins["quiet-tasks"].api.addTask("Call Anna", { list: "Work" })`
 - **THEN** the open view shows `Call Anna`
 
 ### Requirement: Stability

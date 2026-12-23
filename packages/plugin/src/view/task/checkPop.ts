@@ -10,7 +10,7 @@ import { platformChoiceApplies } from "../../settings";
 import type { TaskHost } from "../host.svelte";
 import { withUndoNotice } from "../undoNotice";
 
-/** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
+/** Length of the pop in `src/styles/_tasks.scss` (`qx-check-pop`) */
 export const CHECK_POP_MS = 280;
 /** The row starts to slide out while the circle still pops, before the pop peaks (at 45 %, about 126 ms) */
 export const SLIDE_DELAY_MS = 70;

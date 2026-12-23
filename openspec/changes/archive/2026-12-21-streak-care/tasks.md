@@ -50,7 +50,7 @@ Depends on the change `day-complete` (the "Motivation" section, the day counts h
 ## 4. Settings
 
 - [x] 4.1 Add `restDays: number[]`, `allowMissedDay: boolean`, `dayOffTag: string` and
-      `streakReminder: boolean` to `ShixuSettings` (defaults `[]`, `false`, `""`, `true`) and their
+      `streakReminder: boolean` to `QxSettings` (defaults `[]`, `false`, `""`, `true`) and their
       rows to "Motivation" in `src/settings-view.ts`, with validation of the tag and tag suggestions.
       Verify: tests for every scenario of "Streak settings".
 - [x] 4.2 Annotate the code with `@tg: implements:: [[openspec:settings#Streak settings]]` and each

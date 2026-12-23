@@ -8,7 +8,7 @@ import { isImeEvent } from "../ime";
 /** A row of a sortable list: a direct child of the list element with this attribute */
 export const SORT_KEY = "data-sort-key";
 /** The part of a row that starts a drag */
-export const SORT_GRIP = ".sx-sort-grip";
+export const SORT_GRIP = ".qx-sort-grip";
 /** Pointer travel (px) before a press on the grip becomes a drag */
 const DRAG_THRESHOLD = 4;
 
@@ -57,7 +57,7 @@ async function moveKeepingFocus(onMove: SortMove, key: string, targetKey: string
   if (active && active.isConnected && document.activeElement !== active) active.focus({ preventScroll: true });
 }
 
-/** Makes the rows (`[data-sort-key]` children) of the element reorderable by their `.sx-sort-grip` and with Alt+↑/↓ */
+/** Makes the rows (`[data-sort-key]` children) of the element reorderable by their `.qx-sort-grip` and with Alt+↑/↓ */
 // @tg: implements:: [[decisions#Pointer-driven subtask sorting]]
 // @tg: implements:: [[openspec:task-detail#Reordering subtasks]]
 export function sortable(onMove: SortMove): Attachment<HTMLElement> {

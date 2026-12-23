@@ -4,17 +4,17 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-// The sidebar's width, set on `.sx-rail` while its border is dragged. Not inherited, so changing it restyles the
+// The sidebar's width, set on `.qx-rail` while its border is dragged. Not inherited, so changing it restyles the
 // sidebar alone, not every element in it.
-@property --sx-rail-width {
+@property --qx-rail-width {
   syntax: "<length>";
   inherits: false;
   initial-value: 196px;
 }
 
-.sx-rail {
-  width: var(--sx-rail-width, 196px);
-  flex: 0 0 var(--sx-rail-width, 196px);
+.qx-rail {
+  width: var(--qx-rail-width, 196px);
+  flex: 0 0 var(--qx-rail-width, 196px);
   display: flex;
   flex-direction: column;
   padding: 12px 10px;
@@ -64,34 +64,34 @@
   }
 }
 
-.sx-logo {
+.qx-logo {
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 700;
   font-size: 16px;
   padding: 4px 6px 12px;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
 }
 
 @include rail-drawer {
-  .sx-logo,
-  .sx-rail-group,
-  .sx-rail-spacer {
+  .qx-logo,
+  .qx-rail-group,
+  .qx-rail-spacer {
     display: none;
   }
-  .sx-rail .sx-logo,
-  .sx-rail .sx-rail-group {
+  .qx-rail .qx-logo,
+  .qx-rail .qx-rail-group {
     display: flex !important;
   }
-  .sx-rail .sx-logo {
+  .qx-rail .qx-logo {
     padding: 2px 4px 6px !important;
     margin-bottom: 2px !important;
   }
 }
 
-.sx-logo-icon {
-  color: var(--sx-primary);
+.qx-logo-icon {
+  color: var(--qx-primary);
   display: flex;
   align-items: center;
   svg {
@@ -100,17 +100,17 @@
   }
 }
 
-.sx-logo-text {
+.qx-logo-text {
   flex: 1;
 }
 
-.sx-root button.sx-logo-add {
+.qx-root button.qx-logo-add {
   width: 26px;
   height: 26px;
   min-height: 26px;
   border-radius: 8px;
-  border: 1px solid var(--sx-border);
-  background: var(--sx-bg);
+  border: 1px solid var(--qx-border);
+  background: var(--qx-bg);
   color: var(--text-normal);
   display: flex;
   align-items: center;
@@ -124,32 +124,32 @@
     height: 14px;
   }
   &:hover {
-    background: var(--sx-primary);
-    border-color: var(--sx-primary);
+    background: var(--qx-primary);
+    border-color: var(--qx-primary);
     color: #fff;
   }
 }
 
-.sx-rail-group {
+.qx-rail-group {
   font-weight: 600;
   padding: 10px 10px 4px;
   letter-spacing: 0.6px;
 }
 
-.sx-root .sx-rail-group {
+.qx-root .qx-rail-group {
   font-size: 10.5px;
   color: #b0b7c3;
 }
 
 @include rail-drawer {
-  .sx-rail .sx-rail-group {
+  .qx-rail .qx-rail-group {
     margin-top: 8px !important;
     padding: 2px 8px !important;
     font-size: 10.5px !important;
   }
 }
 
-.sx-rail-item {
+.qx-rail-item {
   padding: 7px 10px;
   cursor: pointer;
   user-select: none;
@@ -164,57 +164,57 @@
 }
 
 // A memo dragged over a category, like a task over a list
-.sx-memo-side .sx-rail-item.is-drag-over {
-  background: color-mix(in srgb, var(--sx-primary) 16%, transparent) !important;
-  color: var(--sx-primary);
+.qx-memo-side .qx-rail-item.is-drag-over {
+  background: color-mix(in srgb, var(--qx-primary) 16%, transparent) !important;
+  color: var(--qx-primary);
 }
 
 @include view-phone {
-  .sx-memo-side .sx-rail-item {
+  .qx-memo-side .qx-rail-item {
     white-space: nowrap;
   }
 }
 
-.sx-root .sx-rail-item.sx-rail-no-match,
-.sx-root .sx-rail-item.sx-rail-no-match:hover {
-  // Placeholder row for sidebar searches without results: reuses the padding and font size of .sx-rail-item,
+.qx-root .qx-rail-item.qx-rail-no-match,
+.qx-root .qx-rail-item.qx-rail-no-match:hover {
+  // Placeholder row for sidebar searches without results: reuses the padding and font size of .qx-rail-item,
   // keeping the same height as regular entries, but is not clickable
   cursor: default;
   background: transparent;
   color: #9ca3af;
 }
 
-.theme-dark .sx-root .sx-rail-item.sx-rail-no-match {
+.theme-dark .qx-root .qx-rail-item.qx-rail-no-match {
   color: #64748b;
 }
 
-.sx-rail-left {
+.qx-rail-left {
   display: flex;
   align-items: center;
   gap: 9px;
   min-width: 0;
 }
 
-.sx-rail-lists .sx-rail-no-match .sx-rail-left {
-  // The height of list entries is determined by the 17px list icon (.sx-list-ic-xs); the placeholder row
+.qx-rail-lists .qx-rail-no-match .qx-rail-left {
+  // The height of list entries is determined by the 17px list icon (.qx-list-ic-xs); the placeholder row
   // keeps the same content height
   min-height: 17px;
 }
 
-.sx-rail-list-item .sx-rail-left,
-.sx-rail-folder-item .sx-rail-left,
-.sx-rail-tag-item .sx-rail-left {
+.qx-rail-list-item .qx-rail-left,
+.qx-rail-folder-item .qx-rail-left,
+.qx-rail-tag-item .qx-rail-left {
   // "My lists" in tree mode: indented by level, folder rows are collapsible
-  padding-left: calc(var(--sx-depth, 0) * 14px);
+  padding-left: calc(var(--qx-depth, 0) * 14px);
 }
 
-// Every icon of a sidebar row sits in a 17px slot, the size of the list icons (.sx-list-ic-xs), so the labels of
+// Every icon of a sidebar row sits in a 17px slot, the size of the list icons (.qx-list-ic-xs), so the labels of
 // sections, lists, folders, tags and contexts start at the same position
-.sx-rail-icon {
+.qx-rail-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
   flex: 0 0 17px;
   width: 17px;
   svg {
@@ -223,80 +223,80 @@
   }
 }
 
-.sx-rail-item.is-active .sx-rail-icon {
-  color: var(--sx-primary);
+.qx-rail-item.is-active .qx-rail-icon {
+  color: var(--qx-primary);
 }
 
-.sx-rail-folder-item .sx-rail-icon svg {
+.qx-rail-folder-item .qx-rail-icon svg {
   width: 14px;
   height: 14px;
 }
 
-.sx-root .sx-rail-icon {
+.qx-root .qx-rail-icon {
   opacity: 0.68;
 }
 
-.sx-root .sx-rail-item.is-active .sx-rail-icon {
+.qx-root .qx-rail-item.is-active .qx-rail-icon {
   opacity: 0.92;
 }
 
-.sx-rail-label {
+.qx-rail-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sx-rail-badge {
+.qx-rail-badge {
   line-height: 16px;
   padding: 0 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sx-muted) 10%, transparent);
+  background: color-mix(in srgb, var(--qx-muted) 10%, transparent);
 }
 
-.sx-rail-item.is-active .sx-rail-badge {
-  background: color-mix(in srgb, var(--sx-primary) 16%, transparent);
-  color: var(--sx-primary);
+.qx-rail-item.is-active .qx-rail-badge {
+  background: color-mix(in srgb, var(--qx-primary) 16%, transparent);
+  color: var(--qx-primary);
 }
 
-.sx-rail-list-item:hover .sx-rail-trail .sx-rail-badge,
-.sx-rail-list-item:focus-within .sx-rail-trail .sx-rail-badge,
-.sx-rail-has-more:hover .sx-rail-trail .sx-rail-badge,
-.sx-rail-has-more:focus-within .sx-rail-trail .sx-rail-badge {
+.qx-rail-list-item:hover .qx-rail-trail .qx-rail-badge,
+.qx-rail-list-item:focus-within .qx-rail-trail .qx-rail-badge,
+.qx-rail-has-more:hover .qx-rail-trail .qx-rail-badge,
+.qx-rail-has-more:focus-within .qx-rail-trail .qx-rail-badge {
   visibility: hidden;
 }
 
-.sx-root .sx-rail-badge {
+.qx-root .qx-rail-badge {
   @include count-text;
   .theme-dark & {
     @include count-text-dark;
   }
 }
 
-.sx-rail-spacer {
+.qx-rail-spacer {
   flex: 1;
   min-height: 8px;
 }
 
 @include rail-drawer {
-  .sx-rail .sx-rail-spacer {
+  .qx-rail .qx-rail-spacer {
     display: block !important;
   }
 }
 
-.sx-rail-add {
-  color: var(--sx-muted);
+.qx-rail-add {
+  color: var(--qx-muted);
   margin-top: 6px;
-  border: 1px dashed var(--sx-border);
+  border: 1px dashed var(--qx-border);
   &:hover {
-    color: var(--sx-primary);
-    border-color: color-mix(in srgb, var(--sx-primary) 45%, var(--sx-border));
+    color: var(--qx-primary);
+    border-color: color-mix(in srgb, var(--qx-primary) 45%, var(--qx-border));
   }
   @include rail-drawer-desc {
     margin-top: 0;
   }
 }
 
-.sx-nav {
+.qx-nav {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -324,14 +324,14 @@
   }
 }
 
-.sx-rail-group-row {
+.qx-rail-group-row {
   // Sidebar "My lists" and drag-and-drop sorting
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.sx-root button.sx-rail-group-toggle {
+.qx-root button.qx-rail-group-toggle {
   // Collapsible sidebar group headings (My lists / Tags)
   display: flex;
   align-items: center;
@@ -353,11 +353,11 @@
   cursor: pointer;
   &:hover {
     background: transparent;
-    color: var(--sx-primary);
+    color: var(--qx-primary);
   }
 }
 
-.sx-rail-group-chevron {
+.qx-rail-group-chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -370,7 +370,7 @@
   }
 }
 
-.sx-root button.sx-rail-plus {
+.qx-root button.qx-rail-plus {
   width: 20px;
   height: 20px;
   min-height: 20px;
@@ -379,7 +379,7 @@
   border: none;
   border-radius: 5px;
   background: transparent;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -389,46 +389,46 @@
     height: 13px;
   }
   &:hover {
-    background: var(--sx-hover);
-    color: var(--sx-primary);
+    background: var(--qx-hover);
+    color: var(--qx-primary);
   }
 }
 
-.sx-root button.sx-rail-plus:not(.clickable-icon),
-.sx-root button.sx-logo-add:not(.clickable-icon) {
+.qx-root button.qx-rail-plus:not(.clickable-icon),
+.qx-root button.qx-logo-add:not(.clickable-icon) {
   box-shadow: none;
 }
 
-.sx-rail-group-actions {
+.qx-rail-group-actions {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-.sx-root button.sx-rail-search-toggle.is-active,
-.sx-root button.sx-rail-tree-toggle.is-active {
-  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
-  color: var(--sx-primary);
+.qx-root button.qx-rail-search-toggle.is-active,
+.qx-root button.qx-rail-tree-toggle.is-active {
+  background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
+  color: var(--qx-primary);
 }
 
-.sx-root .sx-rail .sx-rail-search,
-.sx-root .sx-rail .sx-rail-search:focus-within {
+.qx-root .qx-rail .qx-rail-search,
+.qx-root .qx-rail .qx-rail-search:focus-within {
   // Search box below the "My lists" / "Tags" header: spans the sidebar width, filters by name
   width: auto;
   margin: 2px 4px 4px;
 }
 
-.sx-rail-lists {
+.qx-rail-lists {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.sx-rail-folder-item {
-  color: var(--sx-meta-ink);
+.qx-rail-folder-item {
+  color: var(--qx-meta-ink);
 }
 
-.sx-rail-tag-chevron {
+.qx-rail-tag-chevron {
   // Tree display of "Tags": collapse arrow placeholder for alignment, pure group rows (parent not used as a
   // tag itself) de-emphasized
   display: inline-flex;
@@ -438,22 +438,22 @@
   height: 14px;
   flex-shrink: 0;
   margin-right: -4px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
 }
 
-.sx-rail-tag-group,
-.sx-rail-tag-group .sx-rail-hash {
-  color: var(--sx-meta-ink);
+.qx-rail-tag-group,
+.qx-rail-tag-group .qx-rail-hash {
+  color: var(--qx-meta-ink);
 }
 
-.sx-rail-list-item {
+.qx-rail-list-item {
   &.is-drag-over {
-    background: color-mix(in srgb, var(--sx-primary) 16%, transparent) !important;
-    color: var(--sx-primary);
+    background: color-mix(in srgb, var(--qx-primary) 16%, transparent) !important;
+    color: var(--qx-primary);
   }
 }
 
-.sx-rail-trail {
+.qx-rail-trail {
   // Sidebar lists and tags: on hover the "More" button (⋯) replaces the incomplete count badge
   display: flex;
   align-items: center;
@@ -462,7 +462,7 @@
   min-height: 20px;
 }
 
-.sx-rail-slot {
+.qx-rail-slot {
   // The badge and the "More" button are stacked in the same grid cell: the width is the larger of the two,
   // and hovering only toggles visibility without causing layout jumps
   display: grid;
@@ -473,13 +473,13 @@
   }
 }
 
-.sx-root .sx-rail-slot .sx-rail-more {
+.qx-root .qx-rail-slot .qx-rail-more {
   display: inline-flex;
   visibility: hidden;
 }
 
-.sx-root .sx-rail-more,
-.sx-root .sx-rail-pin {
+.qx-root .qx-rail-more,
+.qx-root .qx-rail-pin {
   display: none;
   align-items: center;
   justify-content: center;
@@ -491,65 +491,65 @@
   border-radius: 5px;
   background: transparent;
   box-shadow: none;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
   cursor: pointer;
 }
 
-.sx-root .sx-rail-more svg,
-.sx-root .sx-rail-pin svg {
+.qx-root .qx-rail-more svg,
+.qx-root .qx-rail-pin svg {
   width: 14px;
   height: 14px;
 }
 
-.sx-root .sx-rail-more:hover,
-.sx-root .sx-rail-pin:hover {
-  background: color-mix(in srgb, var(--sx-muted) 16%, transparent);
+.qx-root .qx-rail-more:hover,
+.qx-root .qx-rail-pin:hover {
+  background: color-mix(in srgb, var(--qx-muted) 16%, transparent);
   color: var(--text-normal);
 }
 
-.sx-root .sx-rail-list-item:hover .sx-rail-slot .sx-rail-more,
-.sx-root .sx-rail-list-item:focus-within .sx-rail-slot .sx-rail-more,
-.sx-root .sx-rail-has-more:hover .sx-rail-slot .sx-rail-more,
-.sx-root .sx-rail-has-more:focus-within .sx-rail-slot .sx-rail-more {
+.qx-root .qx-rail-list-item:hover .qx-rail-slot .qx-rail-more,
+.qx-root .qx-rail-list-item:focus-within .qx-rail-slot .qx-rail-more,
+.qx-root .qx-rail-has-more:hover .qx-rail-slot .qx-rail-more,
+.qx-root .qx-rail-has-more:focus-within .qx-rail-slot .qx-rail-more {
   visibility: visible;
 }
 
-.sx-root .sx-rail-item.is-pinned .sx-rail-pin,
-.sx-root .sx-rail-list-item:hover .sx-rail-pin,
-.sx-root .sx-rail-list-item:focus-within .sx-rail-pin,
-.sx-root .sx-rail-has-more:hover .sx-rail-pin,
-.sx-root .sx-rail-has-more:focus-within .sx-rail-pin {
+.qx-root .qx-rail-item.is-pinned .qx-rail-pin,
+.qx-root .qx-rail-list-item:hover .qx-rail-pin,
+.qx-root .qx-rail-list-item:focus-within .qx-rail-pin,
+.qx-root .qx-rail-has-more:hover .qx-rail-pin,
+.qx-root .qx-rail-has-more:focus-within .qx-rail-pin {
   // Pin button: always shown for pinned entries, shown only on hover / focus for unpinned entries
   display: inline-flex;
 }
 
-.sx-root .sx-rail-item.is-pinned .sx-rail-pin {
-  color: var(--sx-primary);
+.qx-root .qx-rail-item.is-pinned .qx-rail-pin {
+  color: var(--qx-primary);
 }
 
-.sx-rail-pin > span {
+.qx-rail-pin > span {
   display: inline-flex;
 }
 
-.sx-root .sx-rail-pin .sx-rail-pin-hover,
-.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-idle,
-.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-idle {
+.qx-root .qx-rail-pin .qx-rail-pin-hover,
+.qx-root .qx-rail-item.is-pinned:hover .qx-rail-pin .qx-rail-pin-idle,
+.qx-root .qx-rail-item.is-pinned:focus-within .qx-rail-pin .qx-rail-pin-idle {
   display: none;
 }
 
-.sx-root .sx-rail-item.is-pinned:hover .sx-rail-pin .sx-rail-pin-hover,
-.sx-root .sx-rail-item.is-pinned:focus-within .sx-rail-pin .sx-rail-pin-hover {
+.qx-root .qx-rail-item.is-pinned:hover .qx-rail-pin .qx-rail-pin-hover,
+.qx-root .qx-rail-item.is-pinned:focus-within .qx-rail-pin .qx-rail-pin-hover {
   display: inline-flex;
 }
 
-.sx-drawer-backdrop {
+.qx-drawer-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.14);
   z-index: 25;
 }
 
-.sx-rail-item {
+.qx-rail-item {
   border-radius: 8px;
   transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
   &:hover {
@@ -570,27 +570,27 @@
   }
 }
 
-.sx-root .sx-rail-item {
+.qx-root .qx-rail-item {
   font-size: 12.5px;
   color: #71717a;
 }
 
-.sx-root .sx-rail-item.is-active {
+.qx-root .qx-rail-item.is-active {
   color: #27272a;
 }
 
-.theme-dark .sx-root .sx-rail-item {
+.theme-dark .qx-root .qx-rail-item {
   color: #7d8597;
 }
 
-.theme-dark .sx-root .sx-rail-item.is-active {
+.theme-dark .qx-root .qx-rail-item.is-active {
   color: #e2e8f0;
 }
 
 @include rail-drawer {
-  .sx-rail .sx-rail-item,
-  .sx-rail .sx-rail-list-item,
-  .sx-rail .sx-rail-tag-item {
+  .qx-rail .qx-rail-item,
+  .qx-rail .qx-rail-list-item,
+  .qx-rail .qx-rail-tag-item {
     display: flex !important;
     padding: 6px 10px !important;
     font-size: 13.5px !important;
@@ -598,8 +598,8 @@
   }
 }
 
-.sx-root button.sx-sec-add-btn:not(.clickable-icon),
-.sx-root button.sx-sec-more-btn:not(.clickable-icon) {
+.qx-root button.qx-sec-add-btn:not(.clickable-icon),
+.qx-root button.qx-sec-more-btn:not(.clickable-icon) {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -607,7 +607,7 @@
   border-radius: 999px;
   border: none;
   background-color: transparent;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -625,19 +625,19 @@
   }
 }
 
-.sx-root button.sx-sec-add-btn svg,
-.sx-root button.sx-sec-more-btn svg {
+.qx-root button.qx-sec-add-btn svg,
+.qx-root button.qx-sec-more-btn svg {
   width: 14px;
   height: 14px;
 }
 
-.sx-root button.sx-reset-order-btn + button.sx-sec-add-btn:not(.clickable-icon),
-.sx-root button.sx-sec-add-btn + button.sx-sec-more-btn:not(.clickable-icon) {
+.qx-root button.qx-reset-order-btn + button.qx-sec-add-btn:not(.clickable-icon),
+.qx-root button.qx-sec-add-btn + button.qx-sec-more-btn:not(.clickable-icon) {
   // Day card "Reset manual sort" button sits to the left of "+", the `⋯` button to its right
   margin-left: 2px;
 }
 
-.sx-mobile-backdrop {
+.qx-mobile-backdrop {
   // Fully hide mobile-only elements on desktop
   display: none !important;
   @include rail-drawer-desc {
@@ -653,7 +653,7 @@
   }
 }
 
-.sx-root button.sx-rail-tag-clear {
+.qx-root button.qx-rail-tag-clear {
   width: 20px;
   height: 20px;
   min-height: 20px;
@@ -662,7 +662,7 @@
   border: none;
   border-radius: 5px;
   background: transparent;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -673,31 +673,31 @@
     height: 13px;
   }
   &:hover {
-    background: var(--sx-hover);
-    color: var(--sx-primary);
+    background: var(--qx-hover);
+    color: var(--qx-primary);
   }
 }
 
-.sx-rail-tags {
+.qx-rail-tags {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
 
-.sx-rail-hash {
+.qx-rail-hash {
   font-size: 12.5px;
   font-weight: 500;
   color: #9ca3af;
-  width: 17px; // the icon slot of every sidebar row, see .sx-rail-icon
+  width: 17px; // the icon slot of every sidebar row, see .qx-rail-icon
   text-align: center;
   flex-shrink: 0;
 }
 
-.sx-rail-tag-item.is-active .sx-rail-hash {
-  color: var(--sx-primary);
+.qx-rail-tag-item.is-active .qx-rail-hash {
+  color: var(--qx-primary);
 }
 
-.sx-rail {
+.qx-rail {
   // Prevent flex shrinking in the sidebar, ensuring "My lists" and "Tags" are fully scrollable
   > * {
     flex-shrink: 0;
@@ -710,8 +710,8 @@
   }
 }
 
-.sx-rail-empty-tag,
-.sx-rail-empty-context {
+.qx-rail-empty-tag,
+.qx-rail-empty-context {
   font-size: 11.5px;
   color: #9ca3af;
   padding: 5px 10px 8px;
@@ -721,7 +721,7 @@
   }
 }
 
-.sx-rail-resizer {
+.qx-rail-resizer {
   flex: 0 0 8px;
   width: 8px;
   margin: 0 -4px;
@@ -742,20 +742,20 @@
   }
   &:hover::after,
   &.is-dragging::after {
-    background: var(--sx-primary, var(--interactive-accent));
+    background: var(--qx-primary, var(--interactive-accent));
   }
   @include rail-drawer-desc {
     display: none !important;
   }
 }
 
-.sx-root.sx-rail-resizing * {
+.qx-root.qx-rail-resizing * {
   cursor: col-resize !important;
   user-select: none !important;
   -webkit-user-select: none !important;
 }
 
-.sx-rail-foot {
+.qx-rail-foot {
   // The bottom padding area is also filled with the footer's background (negative bottom/margin offsets the
   // sidebar's own padding-bottom), so scrolling content doesn't show through below the gear
   position: sticky;
@@ -770,14 +770,14 @@
 
 // The phone drawer's padding-bottom is 96px (avoiding the Obsidian floating toolbar); the gear sits above it
 @include rail-drawer {
-  .sx-rail .sx-rail-foot {
+  .qx-rail .qx-rail-foot {
     bottom: -96px;
     margin-bottom: -96px;
     padding-bottom: 96px;
   }
 }
 
-.sx-root button.sx-rail-settings {
+.qx-root button.qx-rail-settings {
   width: 28px;
   height: 28px;
   min-height: 28px;
@@ -786,7 +786,7 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -798,24 +798,24 @@
     height: 16px;
   }
   &:hover {
-    background: var(--sx-hover);
-    color: var(--sx-primary);
+    background: var(--qx-hover);
+    color: var(--qx-primary);
   }
 }
 
 // The icon of "Unassigned" looks like a context icon but opens nothing
-.sx-list-ic.sx-unassigned-ic {
+.qx-list-ic.qx-unassigned-ic {
   cursor: inherit;
   &:hover {
     transform: none;
-    background: color-mix(in srgb, var(--sx-c, var(--sx-primary)) 14%, transparent);
+    background: color-mix(in srgb, var(--qx-c, var(--qx-primary)) 14%, transparent);
   }
 }
 
 // "My lists" and "My contexts": a line shows where the dragged entry will land, above the entry under the pointer when
 // moved up, below it when moved down
-.sx-rail-list-item,
-.sx-rail-context-item {
+.qx-rail-list-item,
+.qx-rail-context-item {
   position: relative;
   &.is-dragging {
     opacity: 0.4;
@@ -828,7 +828,7 @@
     right: 8px;
     height: 2px;
     border-radius: 999px;
-    background: var(--sx-primary);
+    background: var(--qx-primary);
   }
   &.is-drop-before::before {
     top: -1px;
@@ -840,7 +840,7 @@
 
 // The handle at the view's left edge that shows the sidebar again while "Toggle sidebar" hides it (desktop layout only;
 // the phone layout always has the drawer)
-.sx-rail-handle {
+.qx-rail-handle {
   flex: 0 0 12px;
   width: 12px;
   // Obsidian gives buttons a fixed height: stretch over the view's full height instead
@@ -850,14 +850,14 @@
   margin: 0;
   // Obsidian's button styles are more specific than one class
   border: none !important;
-  border-right: 1px solid var(--sx-border) !important;
+  border-right: 1px solid var(--qx-border) !important;
   border-radius: 0;
   box-shadow: none !important;
   background: transparent !important;
   cursor: e-resize;
   transition: background 0.14s ease;
   &:hover {
-    background: var(--sx-primary-soft) !important;
+    background: var(--qx-primary-soft) !important;
   }
   @include rail-drawer-desc {
     display: none !important;

@@ -19,7 +19,7 @@ stays beside the board and the phone header shows no menu button. Both SHALL ret
 layout together once the header fits beside the sidebar again. The rest of the view's phone
 styles (boards, their filter bar, task groups and the detail drawer) SHALL apply whenever the view is
 at most 760
-pixels wide, in a window of any width, so a Shixu view placed in a sidebar or a narrow pane looks as
+pixels wide, in a window of any width, so a Quiet Tasks view placed in a sidebar or a narrow pane looks as
 it does on a phone. Dialogs SHALL keep following the window width; task rows follow their own width
 (see task-rows).
 
@@ -74,22 +74,22 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **THEN** the header stays the phone header and the sidebar stays a drawer
 
 #### Scenario: Boards in a narrow view
-- **GIVEN** the window is 1400 pixels wide and the Shixu view was dragged into the right sidebar, 320 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view was dragged into the right sidebar, 320 pixels wide
 - **WHEN** "My day" is shown
 - **THEN** the header is the phone header, the sidebar is a drawer and the day cards are laid out as on a phone 320 pixels wide
 
 #### Scenario: Filter bar in a narrow view
-- **GIVEN** the window is 1400 pixels wide and the Shixu view is 400 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 400 pixels wide
 - **WHEN** "All" is shown
 - **THEN** its filter bar is a single line that scrolls sideways, as on a phone
 
 #### Scenario: Detail drawer in a narrow view
-- **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
 - **WHEN** the user clicks a task
 - **THEN** the detail drawer covers the whole view, with a "‹ Back" button at the top, and nothing outside the view
 
 #### Scenario: Dialogs follow the window
-- **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
 - **WHEN** the user opens "New task"
 - **THEN** the dialog has its desktop layout
 
@@ -405,7 +405,7 @@ back or away without animation.
 
 Swipes on task rows SHALL apply only while the primary pointer is coarse, "Swipe actions on task
 rows" is on (see settings "General settings") and the row is a task row or subtask row in the
-Shixu view. They SHALL NOT apply in batch mode, while a title is edited in place, to rows inside a
+Quiet Tasks view. They SHALL NOT apply in batch mode, while a title is edited in place, to rows inside a
 board that scrolls sideways, to calendar entries of "My month", to tasks placed on a timeline, or
 in the today panel. Where swipes do not apply, a horizontal movement SHALL do what it did before.
 The long press SHALL keep opening the task menu everywhere.

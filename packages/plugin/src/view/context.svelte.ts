@@ -56,7 +56,7 @@ const NO_BATCH_IDS: ReadonlySet<string> = new Set();
 /** Tasks the completed log of "Statistics" shows at first and adds with "Show more" */
 export const STATS_LOG_PAGE = 50;
 
-export class ShixuViewContext extends TaskHost {
+export class QxViewContext extends TaskHost {
   section: Section = $state("day");
   draggingTaskId: string | null = null;
   /** While a batch selection is dragged (see dragDrop.ts): the tasks it moves, outermost only, in display order */
@@ -624,8 +624,8 @@ export class ShixuViewContext extends TaskHost {
     // In batch mode a click in the square area around the checkbox counts as a click on the checkbox: it always
     // toggles, even with the "Click selects only one task in batch mode" setting
     if (this.batchMode) {
-      const lineEl = rowEl.querySelector<HTMLElement>(":scope > .sx-task-line");
-      const box = lineEl?.querySelector<HTMLElement>(":scope > .sx-batch-chk");
+      const lineEl = rowEl.querySelector<HTMLElement>(":scope > .qx-task-line");
+      const box = lineEl?.querySelector<HTMLElement>(":scope > .qx-batch-chk");
       batchClick(this, id, rowEl, batchMods(ev, !!lineEl && !!box && inCheckboxArea(lineEl, box, ev.clientX, ev.clientY)));
       return;
     }

@@ -9,8 +9,8 @@ import { expectFailure } from "../expect-failure";
 const ALL = { defaultSection: "all" as const };
 /** "Store list appearance in frontmatter" turned on */
 const FM = { ...ALL, storeListAppearanceInFrontmatter: true };
-const listLabels = (h: Harness) => h.railLabels(".sx-rail-lists .sx-rail-item");
-const railEntry = (h: Harness, name: string) => h.$(`.sx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
+const listLabels = (h: Harness) => h.railLabels(".qx-rail-lists .qx-rail-item");
+const railEntry = (h: Harness, name: string) => h.$(`.qx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
 async function prompt(h: Harness, value: string) {
   await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, value);
   await h.click(h.button("OK", h.modal.contentEl));
@@ -21,9 +21,9 @@ async function listMenu(h: Harness, name: string, ...path: string[]) {
 }
 function favorites(h: Harness): string[] {
   const out: string[] = [];
-  let el = h.byText(".sx-rail-group-row", "My favorites").nextElementSibling as HTMLElement | null;
-  while (el && !el.classList.contains("sx-rail-group-row")) {
-    if (el.classList.contains("sx-rail-item")) out.push(text(el.querySelector(".sx-rail-label")));
+  let el = h.byText(".qx-rail-group-row", "My favorites").nextElementSibling as HTMLElement | null;
+  while (el && !el.classList.contains("qx-rail-group-row")) {
+    if (el.classList.contains("qx-rail-item")) out.push(text(el.querySelector(".qx-rail-label")));
     el = el.nextElementSibling as HTMLElement | null;
   }
   return out;
@@ -35,7 +35,7 @@ describe("task lists", () => {
     it("names lists by their path relative to the task folder", async () => {
       const h = await setup({ files: { "Tasks/Inbox.md": "# Inbox\n", "Tasks/Work/Projects.md": "# Projects\n" }, settings: { ...ALL, folder: "Tasks" } });
       expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox", "Work/Projects"]);
-      expect(h.$$(".sx-list-section").map((s) => s.dataset.list)).toEqual(["Inbox", "Work/Projects"]);
+      expect(h.$$(".qx-list-section").map((s) => s.dataset.list)).toEqual(["Inbox", "Work/Projects"]);
     });
 
     // @tg: verifies:: [[openspec:task-lists#List discovery#Memo folder nested in the task folder]]
@@ -58,8 +58,8 @@ describe("task lists", () => {
       const h = await setup({ files: {}, settings: ALL });
       expect(h.vault.has(TASKS)).toBe(false);
       expect(listLabels(h)).toEqual(["Inbox"]);
-      await h.click(h.$(".sx-header-add")!);
-      await h.type(h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement, "first");
+      await h.click(h.$(".qx-header-add")!);
+      await h.type(h.modal.contentEl.querySelector(".qx-add-title-inp") as HTMLInputElement, "first");
       await h.click(h.button("Create task", h.modal.contentEl));
       expect(h.vault.has(TASKS)).toBe(true);
       expect(h.lines("Inbox")).toEqual(["- [ ] first"]);
@@ -107,7 +107,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Creating lists#New list in a subfolder]]
     it("creates Work/Q1_Plan.md with its heading", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Work/Q1:Plan");
       expect(h.vault.text(`${TASKS}/Work/Q1_Plan.md`)).toMatch(/^# Q1_Plan\n*$/);
       expect(h.store.list("Work/Q1_Plan")).toBeTruthy();
@@ -116,10 +116,10 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Creating lists#From the list suggestions]]
     it("creates a list from New list in the list suggestions of the New task dialog", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       await h.advance(30);
-      await h.type(h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement, "Garden");
-      await h.click(document.querySelector<HTMLElement>(".suggestion-container .sx-list-suggestion-new")!);
+      await h.type(h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement, "Garden");
+      await h.click(document.querySelector<HTMLElement>(".suggestion-container .qx-list-suggestion-new")!);
       expect(h.vault.text(`${TASKS}/Garden.md`)).toMatch(/^# Garden\n*$/);
       expect(listLabels(h)).toContain("Garden");
     });
@@ -127,7 +127,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Creating lists]]
     it("trims the name, replaces forbidden characters, drops empty and dot segments, and works from the kanban column", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...ALL, boardLayout: "kanban" } });
-      await h.click(h.$(".sx-col-add")!);
+      await h.click(h.$(".qx-col-add")!);
       await prompt(h, '  ./a//../b*c?"d<e>f|g\\h  ');
       expect(h.vault.has(`${TASKS}/a/b_c__d_e_f_g_h.md`)).toBe(true);
       expect(h.notices.at(-1)).toMatch(/^Created "/);
@@ -139,7 +139,7 @@ describe("task lists", () => {
     it("shows a notice and changes no file for an existing name", async () => {
       const h = await setup({ files: { Home: "- [ ] keep" }, settings: ALL });
       const writes = h.vault.writes.length;
-      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Home");
       expect(h.notices.at(-1)).toBe('A list named "Home" already exists');
       expect(h.vault.writes.length).toBe(writes);
@@ -149,7 +149,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files]]
     it("gives a new list a color and appends it to the list order", async () => {
       const h = await setup({ files: { B: "", A: "" }, settings: { ...ALL, listOrder: ["B", "A"] } });
-      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Aardvark");
       expect(listLabels(h)).toEqual(["B", "A", "Aardvark"]);
       expect(h.saved.listOrder).toEqual(["B", "A", "Aardvark"]);
@@ -192,7 +192,7 @@ describe("task lists", () => {
 
   describe("filters on a renamed or deleted list", () => {
     const files = { Home: "- [ ] h 📅 2026-12-05", Work: "- [ ] w 📅 2026-12-05" };
-    const pills = (h: Harness) => h.$$(".sx-filterbar .sx-filter-pill.is-active").map(text);
+    const pills = (h: Harness) => h.$$(".qx-filterbar .qx-filter-pill.is-active").map(text);
 
     // @tg: verifies:: [[openspec:main-view#List filter#Filtered list renamed]]
     it("renames the list filter with the list", async () => {
@@ -243,7 +243,7 @@ describe("task lists", () => {
       expect(h.app.fileManager.trashed).toEqual([`${TASKS}/Old.md`]);
       expect(h.notices.at(-1)).toBe('Deleted "Old"');
       expect(h.railItem("All").classList).toContain("is-active");
-      expect(text(h.$(".sx-title"))).toBe("All");
+      expect(text(h.$(".qx-title"))).toBe("All");
     });
 
     // @tg: verifies:: [[openspec:task-lists#Deleting lists]]
@@ -265,10 +265,10 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List color and icon#Default color]]
     it("gives a new list purple when blue and green are used", async () => {
       const h = await setup({ files: { A: "", B: "" }, settings: { ...ALL, listColors: { A: "blue", B: "green" } } });
-      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await prompt(h, "C");
       expect(h.saved.listColors.C).toBe("purple");
-      expect(railEntry(h, "C").querySelector(".sx-list-ic")!.classList).toContain("c-purple");
+      expect(railEntry(h, "C").querySelector(".qx-list-ic")!.classList).toContain("c-purple");
       expect(h.file("C")).toBe("# C\n\n");
     });
 
@@ -283,8 +283,8 @@ describe("task lists", () => {
 
       await h.contextmenu(railEntry(h, "Z"));
       await h.chooseMenu("Icon & color");
-      expect(h.modal.contentEl.querySelectorAll(".sx-appear-swatch:not(.sx-appear-custom)")).toHaveLength(12);
-      expect(h.modal.contentEl.querySelectorAll(".sx-appear-icon-btn")).toHaveLength(16);
+      expect(h.modal.contentEl.querySelectorAll(".qx-appear-swatch:not(.qx-appear-custom)")).toHaveLength(12);
+      expect(h.modal.contentEl.querySelectorAll(".qx-appear-icon-btn")).toHaveLength(16);
     });
   });
 
@@ -292,11 +292,11 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Default list icon#Default icon from the name]]
     it("shows the heart icon for Fitness until another is picked", async () => {
       const h = await setup({ files: { Fitness: "" }, settings: ALL });
-      const icon = () => railEntry(h, "Fitness").querySelector(".sx-list-ic")!.getAttribute("data-icon");
+      const icon = () => railEntry(h, "Fitness").querySelector(".qx-list-ic")!.getAttribute("data-icon");
       expect(icon()).toBe("heart");
       await h.contextmenu(railEntry(h, "Fitness"));
       await h.chooseMenu("Icon & color");
-      await h.click(h.modal.contentEl.querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", h.modal.contentEl));
       expect(icon()).toBe("star");
     });
@@ -305,7 +305,7 @@ describe("task lists", () => {
     it("derives icons from English and Chinese keywords", async () => {
       const names = { "Side project": "rocket", Work: "briefcase", Reading: "book-open", Family: "home", Investing: "trending-up", Hobbies: "flame", Misc: "folder", 学习: "book-open", 工作: "briefcase" };
       const h = await setup({ files: Object.fromEntries(Object.keys(names).map((n) => [n, ""])), settings: ALL });
-      const got = Object.fromEntries(Object.keys(names).map((n) => [n, railEntry(h, n).querySelector(".sx-list-ic")!.getAttribute("data-icon")]));
+      const got = Object.fromEntries(Object.keys(names).map((n) => [n, railEntry(h, n).querySelector(".qx-list-ic")!.getAttribute("data-icon")]));
       expect(got).toEqual(names);
     });
   });
@@ -314,15 +314,15 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Apply appearance]]
     it("applies teal and the star icon everywhere and saves them", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: FM });
-      await h.click(h.$(".sx-list-section[data-list='Home'] .sx-list-ic")!);
+      await h.click(h.$(".qx-list-section[data-list='Home'] .qx-list-ic")!);
       expect(h.modal.titleEl.textContent).toBe("List appearance");
-      await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
-      await h.click(h.modal.contentEl.querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-teal")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", h.modal.contentEl));
       expect(h.file("Home")).toBe("---\nicon: star\ncolor: teal\n---\n# Home\n\n- [ ] a\n");
       expect(h.saved.listColors.Home).toBeUndefined();
       expect(h.saved.listIcons.Home).toBeUndefined();
-      for (const ic of [railEntry(h, "Home").querySelector(".sx-list-ic")!, h.$(".sx-list-section[data-list='Home'] .sx-list-ic")!]) {
+      for (const ic of [railEntry(h, "Home").querySelector(".qx-list-ic")!, h.$(".qx-list-section[data-list='Home'] .qx-list-ic")!]) {
         expect(ic.classList).toContain("c-teal");
         expect(ic.getAttribute("data-icon")).toBe("star");
       }
@@ -333,18 +333,18 @@ describe("task lists", () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n', Home: "" }, settings: { ...FM, listColors: { Home: "blue" } } });
       await listMenu(h, "Work", "Icon & color");
       const m = h.modal.contentEl;
-      const swatches = [...m.querySelectorAll<HTMLElement>(".sx-appear-swatch")];
+      const swatches = [...m.querySelectorAll<HTMLElement>(".qx-appear-swatch")];
       expect(swatches).toHaveLength(13);
       const custom = swatches[12];
-      expect(custom.classList).toContain("sx-appear-custom");
-      expect(custom.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(custom.classList).toContain("qx-appear-custom");
+      expect(custom.style.getPropertyValue("--qx-c")).toBe("#2563eb");
       expect(custom.classList).toContain("is-on");
-      expect(m.querySelectorAll(".sx-appear-swatch.is-on")).toHaveLength(1);
-      expect(text(m.querySelector(".sx-appear-sub"))).toContain("#2563eb");
-      expect((m.querySelector(".sx-appear-badge") as HTMLElement).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(m.querySelectorAll(".qx-appear-swatch.is-on")).toHaveLength(1);
+      expect(text(m.querySelector(".qx-appear-sub"))).toContain("#2563eb");
+      expect((m.querySelector(".qx-appear-badge") as HTMLElement).style.getPropertyValue("--qx-c")).toBe("#2563eb");
       await h.click(h.button("Cancel", m));
       await listMenu(h, "Home", "Icon & color");
-      expect(h.modal.contentEl.querySelector(".sx-appear-swatch.c-blue")!.getAttribute("aria-label")).not.toContain("Work");
+      expect(h.modal.contentEl.querySelector(".qx-appear-swatch.c-blue")!.getAttribute("aria-label")).not.toContain("Work");
     });
 
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Live preview]]
@@ -356,10 +356,10 @@ describe("task lists", () => {
       await listMenu(h, "Home", "Icon & color");
       expect(h.modal.titleEl.textContent).toBe("List appearance");
       const m = h.modal.contentEl;
-      expect(text(m.querySelector(".sx-appear-name"))).toBe("Home");
-      expect(m.querySelector(".sx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
-      await h.click(m.querySelector(".sx-appear-swatch.c-rose")!);
-      expect(m.querySelector(".sx-appear-badge")!.classList).toContain("c-rose");
+      expect(text(m.querySelector(".qx-appear-name"))).toBe("Home");
+      expect(m.querySelector(".qx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
+      await h.click(m.querySelector(".qx-appear-swatch.c-rose")!);
+      expect(m.querySelector(".qx-appear-badge")!.classList).toContain("c-rose");
       await h.click(h.button("Cancel", m));
       expect(h.saved.listColors.Home).toBe("blue");
     });
@@ -367,16 +367,16 @@ describe("task lists", () => {
 
   describe("list appearance in the frontmatter", () => {
     const FM_WORK = "---\ncolor: teal\nicon: star\n---\n# Work\n\n- [ ] a\n";
-    const icon = (h: Harness, name: string) => railEntry(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
+    const icon = (h: Harness, name: string) => railEntry(h, name).querySelector<HTMLElement>(".qx-list-ic")!;
 
     // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Appearance from the frontmatter]]
     it("shows Work with the teal star icon from its frontmatter", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: FM_WORK }, settings: FM });
-      for (const ic of [icon(h, "Work"), h.$(".sx-list-section[data-list='Work'] .sx-list-ic")!]) {
+      for (const ic of [icon(h, "Work"), h.$(".qx-list-section[data-list='Work'] .qx-list-ic")!]) {
         expect(ic.classList).toContain("c-teal");
         expect(ic.getAttribute("data-icon")).toBe("star");
       }
-      expect(h.$(".sx-circle", h.row("a"))!.classList).toContain("c-teal");
+      expect(h.$(".qx-circle", h.row("a"))!.classList).toContain("c-teal");
     });
 
     // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Frontmatter wins over the settings]]
@@ -390,11 +390,11 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List appearance in the frontmatter#Custom hex color]]
     it("shows the icon, the pill and the task circles of a list with color: \"#2563eb\" in that color", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n' }, settings: FM });
-      const circle = h.$(".sx-circle", h.row("a"))!;
-      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
-      const pill = h.$(".sx-detail-listpill", h.detail!)!;
-      for (const el of [icon(h, "Work"), h.$(".sx-list-section[data-list='Work'] .sx-list-ic")!, circle, pill, h.$(".sx-list-ic", pill)!]) {
-        expect(el.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      const circle = h.$(".qx-circle", h.row("a"))!;
+      await h.click(h.row("a").querySelector(":scope > .qx-task-line")!);
+      const pill = h.$(".qx-detail-listpill", h.detail!)!;
+      for (const el of [icon(h, "Work"), h.$(".qx-list-section[data-list='Work'] .qx-list-ic")!, circle, pill, h.$(".qx-list-ic", pill)!]) {
+        expect(el.style.getPropertyValue("--qx-c")).toBe("#2563eb");
         expect([...el.classList].filter((c) => c.startsWith("c-"))).toEqual([]);
       }
       expect(h.saved.listColors?.Work).toBeUndefined();
@@ -406,7 +406,7 @@ describe("task lists", () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: FM });
       expect(h.saved.listColors.Work).toBe("blue");
       expect(icon(h, "Work").classList).toContain("c-blue");
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.file("Work")!.startsWith("---\ncolor: red\n---\n# Work\n")).toBe(true);
     });
 
@@ -429,7 +429,7 @@ describe("task lists", () => {
       const h = await setup({ files, settings: { ...FM, listColors: { C: "rose", D: "amber" }, listIcons: { C: "coffee" } } });
       expect(icon(h, "A").classList).toContain("c-teal");
       expect(icon(h, "A").getAttribute("data-icon")).toBe("star");
-      expect(icon(h, "B").style.getPropertyValue("--sx-c")).toBe("#ABC");
+      expect(icon(h, "B").style.getPropertyValue("--qx-c")).toBe("#ABC");
       expect(icon(h, "C").classList).toContain("c-rose");
       expect(icon(h, "C").getAttribute("data-icon")).toBe("coffee");
       expect(icon(h, "D").classList).toContain("c-amber");
@@ -453,8 +453,8 @@ describe("task lists", () => {
   describe("writing the list appearance", () => {
     async function apply(h: Harness, name: string, color: string | null, iconId: string | null) {
       await listMenu(h, name, "Icon & color");
-      if (color) await h.click(h.modal.contentEl.querySelector(`.sx-appear-swatch.c-${color}`)!);
-      if (iconId) await h.click(h.modal.contentEl.querySelector(`.sx-appear-icon-btn[data-icon='${iconId}']`)!);
+      if (color) await h.click(h.modal.contentEl.querySelector(`.qx-appear-swatch.c-${color}`)!);
+      if (iconId) await h.click(h.modal.contentEl.querySelector(`.qx-appear-icon-btn[data-icon='${iconId}']`)!);
       await h.click(h.button("Apply", h.modal.contentEl));
     }
 
@@ -493,21 +493,21 @@ describe("task lists", () => {
 
     // @tg: verifies:: [[openspec:task-lists#Writing the list appearance]]
     it("uses the configured property names", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { ...FM, listIconField: "shixu-icon", listColorField: "shixu-color" } });
+      const h = await setup({ files: { Home: "" }, settings: { ...FM, listIconField: "qx-icon", listColorField: "qx-color" } });
       await apply(h, "Home", "teal", "star");
-      expect(h.file("Home")!.startsWith("---\nshixu-icon: star\nshixu-color: teal\n---\n")).toBe(true);
+      expect(h.file("Home")!.startsWith("---\nqx-icon: star\nqx-color: teal\n---\n")).toBe(true);
     });
 
     function icon(h: Harness, name: string) {
-      return railEntry(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
+      return railEntry(h, name).querySelector<HTMLElement>(".qx-list-ic")!;
     }
   });
 
   describe("custom color", () => {
     const m = (h: Harness) => h.modal.contentEl;
-    const customSwatch = (h: Harness) => m(h).querySelector<HTMLElement>(".sx-appear-custom")!;
+    const customSwatch = (h: Harness) => m(h).querySelector<HTMLElement>(".qx-appear-custom")!;
     const picker = (h: Harness) => m(h).querySelector<HTMLInputElement>("input[type=color]")!;
-    const selected = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".sx-appear-swatch.is-on")];
+    const selected = (h: Harness) => [...m(h).querySelectorAll<HTMLElement>(".qx-appear-swatch.is-on")];
     /** Choose `value` in the system color picker, which reports it as lowercase #rrggbb with input and change events */
     async function pick(h: Harness, value: string) {
       picker(h).value = value;
@@ -534,8 +534,8 @@ describe("task lists", () => {
       await h.click(h.button("Apply", m(h)));
       // The name-based briefcase icon was not changed, so it is not written
       expect(h.file("Work")).toBe('---\ncolor: "#2563eb"\n---\n# Work\n\n- [ ] a\n');
-      for (const el of [railEntry(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!, h.$<HTMLElement>(".sx-circle", h.row("a"))!]) {
-        expect(el.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      for (const el of [railEntry(h, "Work").querySelector<HTMLElement>(".qx-list-ic")!, h.$<HTMLElement>(".qx-circle", h.row("a"))!]) {
+        expect(el.style.getPropertyValue("--qx-c")).toBe("#2563eb");
         expect(el.classList).not.toContain("c-blue");
       }
     });
@@ -544,10 +544,10 @@ describe("task lists", () => {
     it("writes color: green after green is selected for a list with color: \"#2563eb\"", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
       await openDialog(h, "Work");
-      await h.click(m(h).querySelector(".sx-appear-swatch.c-green")!);
+      await h.click(m(h).querySelector(".qx-appear-swatch.c-green")!);
       await h.click(h.button("Apply", m(h)));
       expect(h.file("Work")!.startsWith("---\ncolor: green\n---\n")).toBe(true);
-      expect(railEntry(h, "Work").querySelector(".sx-list-ic")!.classList).toContain("c-green");
+      expect(railEntry(h, "Work").querySelector(".qx-list-ic")!.classList).toContain("c-green");
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
@@ -555,22 +555,22 @@ describe("task lists", () => {
       const h = await setup({ files: { Home: "" }, settings: { ...FM, listColors: { Home: "teal" } } });
       await openDialog(h, "Home");
       expect(customSwatch(h).classList).toContain("is-empty");
-      expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
+      expect(customSwatch(h).querySelector(".qx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
       expect(text(customSwatch(h))).toBe("");
-      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("");
+      expect(customSwatch(h).style.getPropertyValue("--qx-c")).toBe("");
       expect(customSwatch(h).getAttribute("aria-label")).toBe("Choose a custom color");
       await h.click(customSwatch(h));
       await pick(h, "#a855f7");
       expect(customSwatch(h).classList).not.toContain("is-empty");
       expect(selected(h)).toEqual([customSwatch(h)]);
       expect(text(customSwatch(h))).toBe("✓");
-      expect(customSwatch(h).querySelector(".sx-appear-plus")).toBeNull();
-      for (const sel of [".sx-appear-badge", ".sx-appear-icons"]) {
+      expect(customSwatch(h).querySelector(".qx-appear-plus")).toBeNull();
+      for (const sel of [".qx-appear-badge", ".qx-appear-icons"]) {
         const el = m(h).querySelector<HTMLElement>(sel)!;
-        expect(el.style.getPropertyValue("--sx-c")).toBe("#a855f7");
+        expect(el.style.getPropertyValue("--qx-c")).toBe("#a855f7");
         expect(el.classList).not.toContain("c-teal");
       }
-      expect(text(m(h).querySelector(".sx-appear-sub"))).toBe("Color: #a855f7");
+      expect(text(m(h).querySelector(".qx-appear-sub"))).toBe("Color: #a855f7");
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
@@ -578,23 +578,23 @@ describe("task lists", () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
       await openDialog(h, "Work");
       expect(text(customSwatch(h))).toBe("✓");
-      await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
-      expect(customSwatch(h).querySelector(".sx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
+      await h.click(m(h).querySelector(".qx-appear-swatch.c-rose")!);
+      expect(customSwatch(h).querySelector(".qx-appear-plus")?.getAttribute("data-icon")).toBe("plus");
       expect(text(customSwatch(h))).toBe("");
-      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(customSwatch(h).style.getPropertyValue("--qx-c")).toBe("#2563eb");
       expect(customSwatch(h).classList).not.toContain("is-empty");
-      expect(text(m(h).querySelector(".sx-appear-swatch.c-rose"))).toBe("✓");
+      expect(text(m(h).querySelector(".qx-appear-swatch.c-rose"))).toBe("✓");
       await h.click(customSwatch(h));
       expect(text(customSwatch(h))).toBe("✓");
-      expect(m(h).querySelector(".sx-appear-hex, .sx-appear-hex-row, input[type=text]:not(.sx-goal-input):not(.sx-appear-default-tags)")).toBeNull();
+      expect(m(h).querySelector(".qx-appear-hex, .qx-appear-hex-row, input[type=text]:not(.qx-goal-input):not(.qx-appear-default-tags)")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
     it("keeps the custom color while a theme color is selected, so the user can switch back before applying", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: WORK_HEX }, settings: FM });
       const opened = await openDialog(h, "Work");
-      await h.click(m(h).querySelector(".sx-appear-swatch.c-rose")!);
-      expect(customSwatch(h).style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      await h.click(m(h).querySelector(".qx-appear-swatch.c-rose")!);
+      expect(customSwatch(h).style.getPropertyValue("--qx-c")).toBe("#2563eb");
       expect(customSwatch(h).classList).not.toContain("is-on");
       await h.click(customSwatch(h));
       expect(opened).toEqual(["#2563eb"]);
@@ -624,7 +624,7 @@ describe("task lists", () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#ABC"\n---\n# Work\n' }, settings: FM });
       await openDialog(h, "Work");
       expect(customSwatch(h).getAttribute("aria-label")).toBe("Choose a custom color\n#aabbcc");
-      await h.click(m(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(m(h).querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", m(h)));
       expect(h.file("Work")!.startsWith('---\ncolor: "#ABC"\nicon: star\n---\n')).toBe(true);
     });
@@ -639,7 +639,7 @@ describe("task lists", () => {
       await h.click(h.button("Apply", m(h)));
       expect(h.saved.listColors.Work).toBe("#2563eb");
       expect(h.file("Work")).toBe(before);
-      expect(railEntry(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!.style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(railEntry(h, "Work").querySelector<HTMLElement>(".qx-list-ic")!.style.getPropertyValue("--qx-c")).toBe("#2563eb");
       await openDialog(h, "Work");
       expect(selected(h)).toEqual([customSwatch(h)]);
     });
@@ -659,12 +659,12 @@ describe("task lists", () => {
       const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
-      await h.click(h.$(".sx-rail-more", railEntry(h, "Home")) ?? h.$(".sx-list-section[data-list='Home'] .sx-sec-more-btn")!);
+      await h.click(h.$(".qx-rail-more", railEntry(h, "Home")) ?? h.$(".qx-list-section[data-list='Home'] .qx-sec-more-btn")!);
       expect(h.menu.titles()).toEqual(expected);
-      await h.contextmenu(h.$(".sx-list-section[data-list='Home'] .sx-list-sec-head")!);
+      await h.contextmenu(h.$(".qx-list-section[data-list='Home'] .qx-list-sec-head")!);
       expect(h.menu.titles()).toEqual(expected);
       await h.chooseMenu("New task");
-      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Home");
+      expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Home");
     });
   });
 
@@ -673,7 +673,7 @@ describe("task lists", () => {
     it("expands the collapsed, empty favorites group on the first pin", async () => {
       const h = await setup({ files: { Work: "" }, settings: { ...ALL, collapsedRailGroups: { favorites: true } } });
       expect(favorites(h)).toEqual([]);
-      await h.click(railEntry(h, "Work").querySelector(".sx-rail-pin")!);
+      await h.click(railEntry(h, "Work").querySelector(".qx-rail-pin")!);
       expect(h.saved.collapsedRailGroups.favorites).toBe(false);
       expect(favorites(h)).toEqual(["Work"]);
     });
@@ -690,7 +690,7 @@ describe("task lists", () => {
       await listMenu(h, "B", "Unpin from favorites");
       expect(h.saved.pinnedLists).toEqual(["A"]);
 
-      await h.click(h.byText(".sx-rail-group-toggle", "My favorites"));
+      await h.click(h.byText(".qx-rail-group-toggle", "My favorites"));
       expect(h.saved.collapsedRailGroups.favorites).toBe(true);
       await listMenu(h, "B", "Pin to favorites");
       expect(h.saved.collapsedRailGroups.favorites).toBe(true);
@@ -724,13 +724,13 @@ describe("task lists", () => {
       expect(h.queryRow("f")).not.toBeNull();
       await h.vault.rename(h.vault.getAbstractFileByPath(`${TASKS}/Fresh.md`)!, `${TASKS}/Renamed.md`);
       await h.advance(300);
-      expect(h.$(".sx-list-section[data-list='Renamed']")).not.toBeNull();
+      expect(h.$(".qx-list-section[data-list='Renamed']")).not.toBeNull();
       await h.vault.delete(h.vault.getAbstractFileByPath(`${TASKS}/Renamed.md`)!);
       await h.advance(300);
-      expect(h.$(".sx-list-section[data-list='Renamed']")).toBeNull();
+      expect(h.$(".qx-list-section[data-list='Renamed']")).toBeNull();
 
       load.mockClear();
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       await h.advance(300);
       expect(load).not.toHaveBeenCalled();
       load.mockRestore();
@@ -742,7 +742,7 @@ describe("task lists", () => {
     it("shows the task as open again and says so when its list can't be written", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       vi.spyOn(h.vault, "process").mockRejectedValue(new Error("disk full"));
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       await h.store.whenSaved();
       await h.advance(0);
       expect(h.queryRow("a")).not.toBeNull();
@@ -759,13 +759,13 @@ describe("task lists", () => {
         await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a\n- [ ] typed elsewhere\n");
         return process(file, fn);
       });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       await h.store.whenSaved();
       await h.advance(300);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] typed elsewhere"]);
       expect(h.queryRow("typed elsewhere")).not.toBeNull();
       expect(h.queryRow("a")).not.toBeNull();
-      expect(h.notices.at(-1)).toBe('The list "Home" was changed outside Shixu. Your unsaved changes to it were undone.');
+      expect(h.notices.at(-1)).toBe('The list "Home" was changed outside Quiet Tasks. Your unsaved changes to it were undone.');
     });
   });
 
@@ -773,17 +773,17 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Stable task identity across reloads#Selection survives an external edit]]
     it("keeps the drawer on the task after another line is edited outside", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
-      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      await h.click(h.row("a").querySelector(":scope > .qx-task-line")!);
       await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a\n- [ ] b changed\n");
       await h.advance(300);
       expect(h.detail).not.toBeNull();
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("a");
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("a");
     });
 
     // @tg: verifies:: [[openspec:task-lists#Stable task identity across reloads]]
     it("keeps expanded subtasks expanded across a reload", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] child\n- [ ] other" }, settings: ALL });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       expect(h.queryRow("child")).not.toBeNull();
       await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] p\n  - [ ] child\n- [ ] other edited\n");
       await h.advance(300);
@@ -794,18 +794,18 @@ describe("task lists", () => {
   describe("list defaults", () => {
     const NOW = "2026-12-18T10:00"; // a Friday
     const dm = (h: Harness) => h.modal.contentEl;
-    const datePills = (h: Harness) => [...dm(h).querySelectorAll<HTMLElement>(".sx-appear-default-date .sx-add-pill")];
-    const pillLabels = (h: Harness) => datePills(h).map((p) => text(p.querySelector(".sx-pill-label")));
-    const selectedDate = (h: Harness) => datePills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".sx-pill-label")));
-    const tagsField = (h: Harness) => dm(h).querySelector<HTMLInputElement>(".sx-appear-default-tags")!;
-    const pick = (h: Harness, label: string) => h.click(datePills(h).find((p) => text(p.querySelector(".sx-pill-label")) === label)!);
+    const datePills = (h: Harness) => [...dm(h).querySelectorAll<HTMLElement>(".qx-appear-default-date .qx-add-pill")];
+    const pillLabels = (h: Harness) => datePills(h).map((p) => text(p.querySelector(".qx-pill-label")));
+    const selectedDate = (h: Harness) => datePills(h).filter((p) => p.getAttribute("aria-checked") === "true").map((p) => text(p.querySelector(".qx-pill-label")));
+    const tagsField = (h: Harness) => dm(h).querySelector<HTMLInputElement>(".qx-appear-default-tags")!;
+    const pick = (h: Harness, label: string) => h.click(datePills(h).find((p) => text(p.querySelector(".qx-pill-label")) === label)!);
     const tasks = (h: Harness) => h.lines("Errands").filter((l) => l.startsWith("- "));
     const errands = (fm: string) => ({ [`${TASKS}/Errands.md`]: `${fm}# Errands\n` });
     /** Add a task from the "Add task" line of the list's section in "All" (without the dialog) */
     async function addInline(h: Harness, name: string, title: string) {
-      const sec = h.$(`.sx-list-section[data-list='${name}']`)!;
-      await h.click(h.$("button.sx-addrow", sec)!);
-      const input = h.$(".sx-addrow-input", sec) as HTMLInputElement;
+      const sec = h.$(`.qx-list-section[data-list='${name}']`)!;
+      await h.click(h.$("button.qx-addrow", sec)!);
+      const input = h.$(".qx-addrow-input", sec) as HTMLInputElement;
       await h.type(input, title);
       await h.press("Enter", {}, input);
     }
@@ -880,7 +880,7 @@ describe("task lists", () => {
         const h = await setup({ files: { [`${TASKS}/Errands.md`]: fm }, settings: ALL, now: NOW });
         await h.vault.externalModify(`${TASKS}/Errands.md`, fm.replace("today", "tomorrow"));
         await h.advance(250);
-        await h.click(h.$(".sx-list-section[data-list='Errands'] .sx-sec-add-btn")!);
+        await h.click(h.$(".qx-list-section[data-list='Errands'] .qx-sec-add-btn")!);
         expect(dm(h).querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-19");
       });
     });
@@ -957,7 +957,7 @@ describe("task lists", () => {
       it("shows Tomorrow and #out under New tasks", async () => {
         const h = await setup({ files: errands("---\ndefault-date: tomorrow\ndefault-tags: [out]\n---\n"), settings: FM, now: NOW });
         await listMenu(h, "Errands", "Icon & color");
-        expect(text(dm(h).querySelector(".sx-appear-defaults-title"))).toBe("New tasks");
+        expect(text(dm(h).querySelector(".qx-appear-defaults-title"))).toBe("New tasks");
         expect(pillLabels(h)).toEqual(["None", "Today", "Tomorrow", "In 2 days", "Next Monday"]);
         expect(selectedDate(h)).toEqual(["Tomorrow"]);
         expect(tagsField(h).value).toBe("#out");
@@ -1024,17 +1024,17 @@ describe("task lists", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: FM, now: NOW });
       const auto = h.saved.listColors.Home;
       await listMenu(h, "Home", "Icon & color");
-      await h.click(dm(h).querySelector(".sx-appear-icon-btn[data-icon='star']")!);
+      await h.click(dm(h).querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", dm(h)));
       expect(h.file("Home")).toBe("---\nicon: star\n---\n# Home\n\n- [ ] a\n");
-      expect(railEntry(h, "Home").querySelector(".sx-list-ic")!.classList).toContain(`c-${auto}`);
+      expect(railEntry(h, "Home").querySelector(".qx-list-ic")!.classList).toContain(`c-${auto}`);
     });
   });
 
   describe("goal notes are not lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Goal notes are not lists#Goal folder inside the task folder]]
     it("leaves out the goal notes when the goal folder lies inside the task folder", async () => {
-      const h = await setup({ files: { "Shixu/Work.md": "# Work\n", "Shixu/Goals/Ship v2.md": "" }, settings: { ...ALL, folder: "Shixu", goalFolder: "Shixu/Goals" } });
+      const h = await setup({ files: { "Projects/Work.md": "# Work\n", "Projects/Goals/Ship v2.md": "" }, settings: { ...ALL, folder: "Projects", goalFolder: "Projects/Goals" } });
       expect(h.store.lists.map((l) => l.name)).toEqual(["Work"]);
       expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
     });
@@ -1048,7 +1048,7 @@ describe("task lists", () => {
   });
 
   describe("goals of a list", () => {
-    const GOALS = { "Shixu/Goals/Ship v2.md": "", "Shixu/Goals/Learn Rust.md": "" };
+    const GOALS = { "Projects/Goals/Ship v2.md": "", "Projects/Goals/Learn Rust.md": "" };
     const website = (fm: string, tasks = "- [ ] Build") => ({ [`${TASKS}/Website.md`]: `${fm ? `---\n${fm}\n---\n` : ""}# Website\n\n${tasks}\n` });
     const linked = (h: Harness) => h.store.listGoals("Website").map((g) => g.name);
 
@@ -1093,7 +1093,7 @@ describe("task lists", () => {
     it("writes the goal picked in the dialog into the frontmatter on Apply", async () => {
       const h = await setup({ files: { ...website(""), ...GOALS }, settings: ALL });
       const m = await openDialog(h);
-      await h.type(m.querySelector<HTMLInputElement>(".sx-goal-input")!, "Ship");
+      await h.type(m.querySelector<HTMLInputElement>(".qx-goal-input")!, "Ship");
       await h.click([...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].find((e) => text(e) === "Ship v2")!);
       await h.click(h.button("Apply", m));
       expect(h.file("Website")).toBe('---\ngoal: "[[Ship v2]]"\n---\n# Website\n\n- [ ] Build\n');
@@ -1103,7 +1103,7 @@ describe("task lists", () => {
     it("removes the property when the last goal is removed", async () => {
       const h = await setup({ files: { ...website('color: teal\ngoal: "[[Ship v2]]"'), ...GOALS }, settings: ALL });
       const m = await openDialog(h);
-      await h.click(m.querySelector(".sx-goal-rm")!);
+      await h.click(m.querySelector(".qx-goal-rm")!);
       await h.click(h.button("Apply", m));
       expect(h.file("Website")).toBe("---\ncolor: teal\n---\n# Website\n\n- [ ] Build\n");
     });
@@ -1131,7 +1131,7 @@ describe("task lists and the history files", () => {
       files: { "Tasks/Inbox.md": "# Inbox\n\n- [ ] a\n", "Tasks/Deleted.md": deletedFile([["2026-12-04 10:00", "Inbox", ["- [ ] gone"]]]) },
     });
     expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
-    expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Inbox"]);
+    expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["Inbox"]);
   });
 
   // @tg: verifies:: [[openspec:activity-log#Activity log file#Log file in the task folder]]

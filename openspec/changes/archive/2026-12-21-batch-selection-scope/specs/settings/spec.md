@@ -33,7 +33,7 @@ apply to an open view.
 - **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
 
 #### Scenario: Turning on single selection by click
-- **GIVEN** the Shixu view is open in batch mode with two tasks selected
+- **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
 - **WHEN** the user sets "Click selects only one task in batch mode" to "On" and clicks a third task
 - **THEN** only the third task is selected, and the setting is still "On" after a restart
 
@@ -49,7 +49,7 @@ apply to an open view.
 - **THEN** "Animate checking a task" has a description and "On" is chosen
 
 #### Scenario: Turning off the checking animation
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user sets "Animate checking a task" to "Off" and checks a task with its circle
 - **THEN** the task is completed at once, and the setting is still "Off" after a restart
 
@@ -65,7 +65,7 @@ apply to an open view.
 - **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
 
 #### Scenario: Turning off the checkbox fill
-- **GIVEN** the Shixu view is open in batch mode
+- **GIVEN** the Quiet Tasks view is open in batch mode
 - **WHEN** the user sets "Fill checked batch checkboxes in the list color" to "Off" and checks a task
 - **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
 

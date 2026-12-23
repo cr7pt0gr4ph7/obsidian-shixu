@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Defines the `obsidian://shixu` links that open a section, a list, a task or a tag filter of the
-Shixu view, or add a task, for phone shortcuts, launchers and bookmarklets.
+Defines the `obsidian://quiet-tasks` links that open a section, a list, a task or a tag filter of the
+Quiet Tasks view, or add a task, for phone shortcuts, launchers and bookmarklets.
 
 ## Requirements
 
 ### Requirement: Link action
 
-The plugin SHALL handle links of the form `obsidian://shixu?<parameters>`, opened from any app,
+The plugin SHALL handle links of the form `obsidian://quiet-tasks?<parameters>`, opened from any app,
 web page or note. Obsidian's `vault` parameter SHALL choose the vault as for Obsidian's own links. A
 link with `add` SHALL add a task (see "Adding from a link"); any other link SHALL open the view (see
 "Opening from a link"). Parameter names SHALL be matched exactly; unknown parameters SHALL be ignored.
@@ -17,40 +17,40 @@ Links SHALL work on desktop, phones and tablets alike.
 
 #### Scenario: Link from a launcher
 - **GIVEN** Obsidian is running with the vault `Notes`
-- **WHEN** a launcher opens `obsidian://shixu?vault=Notes&section=day`
-- **THEN** Obsidian comes to the front and the Shixu view shows "My day"
+- **WHEN** a launcher opens `obsidian://quiet-tasks?vault=Notes&section=day`
+- **THEN** Obsidian comes to the front and the Quiet Tasks view shows "My day"
 
 #### Scenario: Unknown parameter
-- **WHEN** a link `obsidian://shixu?section=day&utm_source=x` is opened
+- **WHEN** a link `obsidian://quiet-tasks?section=day&utm_source=x` is opened
 - **THEN** the view shows "My day"
 
 ### Requirement: Opening from a link
 
-Without `add`, a link SHALL open the Shixu view as plugin-api "Opening the view from a script" does:
+Without `add`, a link SHALL open the Quiet Tasks view as plugin-api "Opening the view from a script" does:
 `section` SHALL name a section by its public name (`day`, `all`, `matrix`, `week`, `month`,
 `schedule`, `unscheduled`, `recurring`, `memos`, `stats`), `list` SHALL open the section of that list
 and `task` SHALL take a task reference (`List#^id` or `List#Title`) and show the task in the detail
 drawer. `tag` SHALL apply that tag filter (with or without `#`) to the section opened, or to the
 section shown when no other parameter names one. A link without parameters SHALL only open the view.
-An unknown section, list, task or tag SHALL show the notice "Shixu can't open this link: <reason>"
+An unknown section, list, task or tag SHALL show the notice "Quiet Tasks can't open this link: <reason>"
 and leave the view as it is.
 
 #### Scenario: Open a list
-- **WHEN** the link `obsidian://shixu?list=Work` is opened
+- **WHEN** the link `obsidian://quiet-tasks?list=Work` is opened
 - **THEN** the view shows the section of the list `Work`
 
 #### Scenario: Open a task
 - **GIVEN** `Work.md` holds `- [ ] Review the plan ^review`
-- **WHEN** the link `obsidian://shixu?task=Work%23%5Ereview` is opened
+- **WHEN** the link `obsidian://quiet-tasks?task=Work%23%5Ereview` is opened
 - **THEN** the view shows `Work` and the detail drawer shows `Review the plan`
 
 #### Scenario: Section with a tag filter
-- **WHEN** the link `obsidian://shixu?section=matrix&tag=errand` is opened
+- **WHEN** the link `obsidian://quiet-tasks?section=matrix&tag=errand` is opened
 - **THEN** the view shows "Matrix" with the tag filter `#errand`
 
 #### Scenario: Unknown section
-- **WHEN** the link `obsidian://shixu?section=quadrant` is opened
-- **THEN** the notice "Shixu can't open this link: unknown section "quadrant"" is shown and the view does not change
+- **WHEN** the link `obsidian://quiet-tasks?section=quadrant` is opened
+- **THEN** the notice "Quiet Tasks can't open this link: unknown section "quadrant"" is shown and the view does not change
 
 ### Requirement: Adding from a link
 
@@ -59,20 +59,20 @@ add as the user types, unless adding without asking is on (see "Adding without a
 select that list; `note` SHALL fill the note; `link` SHALL add a web address or wikilink as a link of
 the type `link` (see task-links "Links in a task line"). A `list` that does not exist SHALL select the
 list the previous new task went to and show the notice "No list "<name>"". The dialog SHALL open
-whether or not the Shixu view is open, and SHALL NOT open the view.
+whether or not the Quiet Tasks view is open, and SHALL NOT open the view.
 
 #### Scenario: Prefilled dialog
 - **GIVEN** today is Tuesday 2026-12-22 and adding without asking is off
-- **WHEN** the link `obsidian://shixu?add=Buy%20milk%20tomorrow%20%23errand&list=Home` is opened
+- **WHEN** the link `obsidian://quiet-tasks?add=Buy%20milk%20tomorrow%20%23errand&list=Home` is opened
 - **THEN** the "New task" dialog opens with the title `Buy milk tomorrow #errand`, the list `Home` and the preview of 2026-12-23 and `#errand`
 
 #### Scenario: Bookmarklet with the page address
-- **WHEN** the link `obsidian://shixu?add=Read%20this&link=https%3A%2F%2Fexample.com%2Fpost` is opened and the user creates the task
+- **WHEN** the link `obsidian://quiet-tasks?add=Read%20this&link=https%3A%2F%2Fexample.com%2Fpost` is opened and the user creates the task
 - **THEN** the task `Read this` is added with the link `https://example.com/post`
 
 #### Scenario: Unknown list
 - **GIVEN** the previous new task went to `Inbox`
-- **WHEN** the link `obsidian://shixu?add=x&list=Wrok` is opened
+- **WHEN** the link `obsidian://quiet-tasks?add=x&list=Wrok` is opened
 - **THEN** the dialog opens with `Inbox` selected and the notice "No list "Wrok"" is shown
 
 ### Requirement: Adding without asking
@@ -85,16 +85,16 @@ dialog instead (see "Adding from a link").
 
 #### Scenario: Silent add
 - **GIVEN** "Add tasks from links without asking" is on and the previous new task went to `Inbox`
-- **WHEN** a phone shortcut opens `obsidian://shixu?add=Call%20Anna%20%23phone`
+- **WHEN** a phone shortcut opens `obsidian://quiet-tasks?add=Call%20Anna%20%23phone`
 - **THEN** `- [ ] Call Anna #phone` is added to the end of `Inbox.md`, the notice "Added to "Inbox"" is shown and no dialog opens
 
 #### Scenario: Unknown list opens the dialog
 - **GIVEN** "Add tasks from links without asking" is on
-- **WHEN** the link `obsidian://shixu?add=x&list=Wrok` is opened
+- **WHEN** the link `obsidian://quiet-tasks?add=x&list=Wrok` is opened
 - **THEN** no task is added and the dialog opens
 
 #### Scenario: Undo
-- **GIVEN** a task was added from a link without asking and the Shixu view is open
+- **GIVEN** a task was added from a link without asking and the Quiet Tasks view is open
 - **WHEN** the user presses Ctrl+Z in the view
 - **THEN** the task is removed
 
@@ -111,7 +111,7 @@ the confirmation otherwise SHALL add nothing and record nothing.
 
 #### Scenario: Answer add without asking
 - **GIVEN** the confirmation was never answered
-- **WHEN** the link `obsidian://shixu?add=Call%20Anna` is opened and the user clicks "Add without asking"
+- **WHEN** the link `obsidian://quiet-tasks?add=Call%20Anna` is opened and the user clicks "Add without asking"
 - **THEN** `Call Anna` is added without the dialog, "Add tasks from links without asking" is on, and the next link adds without the confirmation
 
 #### Scenario: Answer always ask
@@ -126,7 +126,7 @@ the confirmation otherwise SHALL add nothing and record nothing.
 
 #### Scenario: Opening links don't ask
 - **GIVEN** the confirmation was never answered
-- **WHEN** the link `obsidian://shixu?section=day` is opened
+- **WHEN** the link `obsidian://quiet-tasks?section=day` is opened
 - **THEN** the view shows "My day" and no confirmation is shown
 
 ### Requirement: Text from links
@@ -138,7 +138,7 @@ dropped as in the dialog. A `link` that is neither a web address starting with `
 nor a wikilink SHALL be ignored.
 
 #### Scenario: Line breaks in the text
-- **WHEN** the link `obsidian://shixu?add=Line%20one%0A-%20%5B%20%5D%20Line%20two` is opened
+- **WHEN** the link `obsidian://quiet-tasks?add=Line%20one%0A-%20%5B%20%5D%20Line%20two` is opened
 - **THEN** the dialog's title is `Line one - [ ] Line two`, and the task is written on one line
 
 #### Scenario: Trailing block id

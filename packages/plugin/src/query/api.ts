@@ -1,4 +1,4 @@
-// The query functions the plugin offers to other plugins as `app.plugins.plugins.shixu.queries`
+// The query functions the plugin offers to other plugins as `app.plugins.plugins["quiet-tasks"].queries`
 import { compileQuery, matchesDeep, type QueryContext, type QueryList, type QueryTask } from "./match";
 import { parseQuery, problemsOf } from "./parse";
 import { serializeQuery } from "./serialize";
@@ -30,8 +30,8 @@ export function queryTasks<T extends QueryTask>(
   return out;
 }
 
-/** What `app.plugins.plugins.shixu.queries` offers. Trees are plain data that can be stored as JSON */
-export interface ShixuQueryApi<T extends QueryTask = QueryTask> {
+/** What `app.plugins.plugins["quiet-tasks"].queries` offers. Trees are plain data that can be stored as JSON */
+export interface QxQueryApi<T extends QueryTask = QueryTask> {
   /** The tree of a query text */
   parseQuery(text: string): QueryNode;
   /** The canonical text of a tree */
@@ -48,7 +48,7 @@ export function createQueryApi<T extends QueryTask>(
   getLists: () => QueryableList<T>[],
   getToday: () => string,
   getContexts: () => readonly QueryContext[] = () => []
-): ShixuQueryApi<T> {
+): QxQueryApi<T> {
   return {
     parseQuery,
     serializeQuery,

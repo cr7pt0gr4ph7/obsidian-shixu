@@ -1,6 +1,6 @@
 ## Context
 
-Shixu has no notion of hints or of a stream of user actions. Changes to tasks go through
+Quiet Tasks has no notion of hints or of a stream of user actions. Changes to tasks go through
 `TaskStore` (`postpone`, `moveTask`, `toggle`, `remove`, `setShelved`, the `batch*` methods), but
 the store doesn't know *how* a change was made (a menu, the drawer, a drag, a swipe, the task's
 circle), and that matters: completing three tasks with their circles is already fast, completing

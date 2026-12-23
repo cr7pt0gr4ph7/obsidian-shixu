@@ -18,7 +18,7 @@ files:
 
       Some remark ^remark
 
-      - [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2
+      - [ ] Pay rent 📅 2026-12-07 ^qx-k3m9q2
         > a note
       - [ ] Call Anna
 tasks:
@@ -35,5 +35,5 @@ tasks:
         due: 2026-12-07
         note:
           - a note
-        blockId: sx-k3m9q2
+        blockId: qx-k3m9q2
       - title: Call Anna

@@ -5,13 +5,13 @@ import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
 const UNDATED = { defaultSection: "unscheduled" as const };
-const sections = (h: Harness) => h.$$(".sx-list-section").map((s) => text(s.querySelector(".sx-col-name")));
+const sections = (h: Harness) => h.$$(".qx-list-section").map((s) => text(s.querySelector(".qx-col-name")));
 
 describe("unscheduled board", () => {
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Task gets a date]]
   it("removes a task from Unscheduled after Move to today", async () => {
     const h = await setup({ files: { Home: "- [ ] triage me\n- [ ] other" }, settings: UNDATED });
-    await h.contextmenu(h.row("triage me").querySelector(":scope > .sx-task-line")!);
+    await h.contextmenu(h.row("triage me").querySelector(":scope > .qx-task-line")!);
     await h.chooseMenu("Move to today");
     expect(h.lines("Home")[0]).toBe("- [ ] triage me 📅 2026-12-05");
     expect(h.queryRow("triage me")).toBeNull();
@@ -25,16 +25,16 @@ describe("unscheduled board", () => {
       settings: UNDATED,
     });
     expect(sections(h)).toEqual(["Home", "Work"]);
-    const home = h.$$(".sx-list-section")[0];
-    expect(home.querySelector(".sx-list-ic")).not.toBeNull();
-    expect(text(home.querySelector(".sx-col-count"))).toBe("2");
+    const home = h.$$(".qx-list-section")[0];
+    expect(home.querySelector(".qx-list-ic")).not.toBeNull();
+    expect(text(home.querySelector(".qx-col-count"))).toBe("2");
     expect(h.titles(home)).toEqual(["h1", "h2"]);
-    await h.contextmenu(home.querySelector(".sx-list-sec-head")!);
+    await h.contextmenu(home.querySelector(".qx-list-sec-head")!);
     expect(h.menu.titles()).toContain("Rename list");
 
-    await h.type(h.$(".sx-search") as HTMLInputElement, "meeting");
+    await h.type(h.$(".qx-search") as HTMLInputElement, "meeting");
     expect(sections(h)).toEqual(["Work"]);
-    await h.type(h.$(".sx-search") as HTMLInputElement, "nothing matches");
+    await h.type(h.$(".qx-search") as HTMLInputElement, "nothing matches");
     expect(text(h.board)).toContain("No matches");
   });
 
@@ -48,23 +48,23 @@ describe("unscheduled board", () => {
       },
       settings: { ...UNDATED, listIcons: { Inbox: "inbox", Work: "briefcase" } },
     });
-    await h.click(h.$(".sx-header .sx-hide-done-btn")!);
+    await h.click(h.$(".qx-header .qx-hide-done-btn")!);
     expect(sections(h)).toEqual(["Inbox", "Work"]);
-    const [inbox, work] = h.$$(".sx-list-section");
-    expect(inbox.querySelector(".sx-list-ic")!.getAttribute("data-icon")).toBe("inbox");
-    expect(work.querySelector(".sx-list-ic")!.getAttribute("data-icon")).toBe("briefcase");
+    const [inbox, work] = h.$$(".qx-list-section");
+    expect(inbox.querySelector(".qx-list-ic")!.getAttribute("data-icon")).toBe("inbox");
+    expect(work.querySelector(".qx-list-ic")!.getAttribute("data-icon")).toBe("briefcase");
     expect(h.titles(inbox)).toEqual(["i1", "i2"]);
-    expect(text(inbox.querySelector(".sx-done-head"))).toBe("Completed (1)");
-    expect(text(inbox.querySelector(".sx-col-count"))).toBe("2");
-    expect(text(work.querySelector(".sx-col-count"))).toBe("1");
+    expect(text(inbox.querySelector(".qx-done-head"))).toBe("Completed (1)");
+    expect(text(inbox.querySelector(".qx-col-count"))).toBe("2");
+    expect(text(work.querySelector(".qx-col-count"))).toBe("1");
     expect(h.queryRow("h")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Group menu]]
   it("opens the list menu of Work on a right-click on its group heading", async () => {
     const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1\n- [ ] w2" }, settings: UNDATED });
-    const work = h.$$(".sx-list-section").find((s) => text(s.querySelector(".sx-col-name")) === "Work")!;
-    await h.contextmenu(work.querySelector(".sx-list-sec-head")!);
+    const work = h.$$(".qx-list-section").find((s) => text(s.querySelector(".qx-col-name")) === "Work")!;
+    await h.contextmenu(work.querySelector(".qx-list-sec-head")!);
     expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
     await h.chooseMenu("Delete list");
     expect(text(h.modal.contentEl)).toContain("Work");
@@ -74,8 +74,8 @@ describe("unscheduled board", () => {
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Group menu]]
   it("opens the list menu of Work from the ⋯ button of its group heading", async () => {
     const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1" }, settings: UNDATED });
-    const work = h.$$(".sx-list-section").find((s) => text(s.querySelector(".sx-col-name")) === "Work")!;
-    await h.click(work.querySelector(".sx-list-sec-head .sx-sec-more-btn")!);
+    const work = h.$$(".qx-list-section").find((s) => text(s.querySelector(".qx-col-name")) === "Work")!;
+    await h.click(work.querySelector(".qx-list-sec-head .qx-sec-more-btn")!);
     expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
   });
 
@@ -97,14 +97,14 @@ describe("unscheduled board", () => {
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Nothing unscheduled]]
   it("shows No unscheduled tasks when every top-level task has a date", async () => {
     const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n  - [ ] sub", Work: "- [ ] b ⏳ 2026-12-08" }, settings: UNDATED });
-    expect(h.$$(".sx-list-section")).toHaveLength(0);
+    expect(h.$$(".qx-list-section")).toHaveLength(0);
     expect(text(h.board)).toContain("No unscheduled tasks");
   });
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Search in Unscheduled]]
   it("shows only the matching undated task while searching", async () => {
     const h = await setup({ files: { Home: "- [ ] Call bank\n- [ ] Buy paint" }, settings: UNDATED });
-    await h.type(h.$(".sx-search") as HTMLInputElement, "bank");
+    await h.type(h.$(".qx-search") as HTMLInputElement, "bank");
     expect(h.titles(h.board)).toEqual(["Call bank"]);
   });
 
@@ -113,13 +113,13 @@ describe("unscheduled board", () => {
     const h = await setup({ files: { Home: "- [ ] planned 🛫 2026-12-08\n- [ ] loose" }, settings: UNDATED });
     expect(h.queryRow("planned")).toBeNull();
     expect(h.titles(h.board)).toEqual(["loose"]);
-    expect(h.railItem("Unscheduled").querySelector(".sx-rail-badge")?.textContent ?? null).toBe("1");
+    expect(h.railItem("Unscheduled").querySelector(".qx-rail-badge")?.textContent ?? null).toBe("1");
   });
 });
 
 describe("deadline-only tasks in Unscheduled", () => {
-  const badge = (h: Harness) => h.railItem("Unscheduled").querySelector(".sx-rail-badge")?.textContent ?? null;
-  const toggle = (h: Harness) => h.$(".sx-header .sx-deadline-only-btn") as HTMLButtonElement;
+  const badge = (h: Harness) => h.railItem("Unscheduled").querySelector(".qx-rail-badge")?.textContent ?? null;
+  const toggle = (h: Harness) => h.$(".qx-header .qx-deadline-only-btn") as HTMLButtonElement;
   const FILES = { Home: "- [ ] a\n- [ ] Tax return 🗓️ 2026-12-31" };
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Deadline-only task hidden by default]]
@@ -135,7 +135,7 @@ describe("deadline-only tasks in Unscheduled", () => {
     const h = await setup({ files: FILES, settings: UNDATED });
     await h.click(toggle(h));
     expect(h.titles(h.board).sort()).toEqual(["Tax return", "a"]);
-    expect(text(h.$(".sx-meta-deadline", h.row("Tax return")))).toBe("Due 12/31 Thu");
+    expect(text(h.$(".qx-meta-deadline", h.row("Tax return")))).toBe("Due 12/31 Thu");
     expect(badge(h)).toBe("1");
     expect(toggle(h).getAttribute("aria-pressed")).toBe("true");
     expect(h.saved.showDeadlineOnly).toBe(true);
@@ -163,13 +163,13 @@ describe("deadline-only tasks in Unscheduled", () => {
   });
 
   describe("dragging", () => {
-    const group = (h: Harness, name: string) => h.$(`.sx-list-section[data-list='${name}']`)!;
+    const group = (h: Harness, name: string) => h.$(`.qx-list-section[data-list='${name}']`)!;
     const marked = (h: Harness) => h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into");
 
     // @tg: verifies:: [[openspec:unscheduled-board#Dragging in Unscheduled#Drop on a heading]]
     it("moves a task dropped on a group's heading to that list", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: UNDATED });
-      const drag = await h.dragAcross(h.row("a"), group(h, "Work").querySelector(".sx-list-sec-head")!);
+      const drag = await h.dragAcross(h.row("a"), group(h, "Work").querySelector(".qx-list-sec-head")!);
       expect(marked(h)).toEqual([group(h, "Work")]);
       await drag.drop();
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a"]);
@@ -180,7 +180,7 @@ describe("deadline-only tasks in Unscheduled", () => {
     it("places a task dropped between two rows there", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] v\n- [ ] w" }, settings: UNDATED });
       ["v", "w"].forEach((t, i) => vi.spyOn(h.row(t), "getBoundingClientRect").mockReturnValue({ top: 100 + i * 50, height: 40, bottom: 140 + i * 50 } as DOMRect));
-      const drag = await h.dragAcross(h.row("a"), [group(h, "Work").querySelector(".sx-list-sec-body")!, 145]);
+      const drag = await h.dragAcross(h.row("a"), [group(h, "Work").querySelector(".qx-list-sec-body")!, 145]);
       expect(marked(h)).toEqual([h.row("w")]);
       expect(h.row("w").classList).toContain("is-drop-before");
       await drag.drop();
@@ -190,8 +190,8 @@ describe("deadline-only tasks in Unscheduled", () => {
     // @tg: verifies:: [[openspec:unscheduled-board#Dragging in Unscheduled#Subtask over a group]]
     it("refuses a subtask on the heading and between the rows", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n  - [ ] sub", Work: "- [ ] w" }, settings: UNDATED });
-      await h.click(h.$(".sx-chevron", h.row("a"))!);
-      for (const part of [".sx-list-sec-head", ".sx-list-sec-body"]) {
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
+      for (const part of [".qx-list-sec-head", ".qx-list-sec-body"]) {
         const drag = await h.dragAcross(h.row("sub"), group(h, "Work").querySelector(part)!);
         expect(marked(h)).toEqual([]);
         await drag.drop();

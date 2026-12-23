@@ -3,7 +3,7 @@
   import { canonicalRepeat, humanRepeat, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
   import ColCount from "../ColCount.svelte";
@@ -17,7 +17,7 @@
 
   // @tg: implements:: [[openspec:recurring-board#Recurring board]]
   // @tg: implements:: [[openspec:recurring-board#Dragging in Recurring]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const buckets = $derived.by(() => {
     void ctx.rev;
@@ -49,16 +49,16 @@
 
 {#each buckets as b (b.key)}
   {@const onAdd = b.key !== "custom" ? () => ctx.openContextAddModal({ dateStr: today(), repeat: b.key }) : null}
-  <div class="sx-col">
+  <div class="qx-col">
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="sx-col-head" oncontextmenu={onAdd ? (ev) => openSectionMenu(ev, onAdd) : undefined}>
+    <div class="qx-col-head" oncontextmenu={onAdd ? (ev) => openSectionMenu(ev, onAdd) : undefined}>
       <SelectAll {ctx} ids={groupRowIds(ctx, b.items, `repeat:${b.key}`)} />
-      <span class="sx-col-head-ic" {@attach icon(b.icon)}></span>
-      <span class="sx-col-name">{b.label}</span>
+      <span class="qx-col-head-ic" {@attach icon(b.icon)}></span>
+      <span class="qx-col-name">{b.label}</span>
       <ColCount n={b.open} />
       <BatchChip {ctx} tasks={b.items.map((r) => r.task)} />
       {#if onAdd}<SectionAdd title={tr("view.newRecurringTask", { label: b.label })} {onAdd} />{/if}
     </div>
-    <div class="sx-col-body" data-scroll-key="repeat:{b.key}"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>
+    <div class="qx-col-body" data-scroll-key="repeat:{b.key}"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>
   </div>
 {/each}

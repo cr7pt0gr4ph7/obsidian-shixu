@@ -6,47 +6,47 @@
 
 @use "../breakpoints" as *;
 
-.sx-board:has(.sx-month) {
+.qx-board:has(.qx-month) {
   align-items: stretch;
   overflow: auto;
 }
 
-.sx-month-cell.is-drag-over {
-  border-color: var(--sx-primary) !important;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sx-primary) 22%, transparent) !important;
-  background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
+.qx-month-cell.is-drag-over {
+  border-color: var(--qx-primary) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--qx-primary) 22%, transparent) !important;
+  background: color-mix(in srgb, var(--qx-primary) 3%, var(--qx-card)) !important;
 }
 
-.sx-month {
+.qx-month {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-template-rows: 28px repeat(6, minmax(0, 1fr));
   gap: 1px;
   flex: 1;
   width: 100%;
-  background: var(--sx-border);
-  border: 1px solid var(--sx-border);
-  border-radius: var(--sx-radius);
+  background: var(--qx-border);
+  border: 1px solid var(--qx-border);
+  border-radius: var(--qx-radius);
   overflow: hidden;
-  box-shadow: var(--sx-shadow-sm);
+  box-shadow: var(--qx-shadow-sm);
 }
 
-.sx-month-wd {
+.qx-month-wd {
   text-align: center;
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--sx-muted);
-  background: var(--sx-bg);
+  color: var(--qx-muted);
+  background: var(--qx-bg);
   line-height: 28px;
 }
 
-.sx-month-wd:nth-child(6),
-.sx-month-wd:nth-child(7) {
-  color: var(--sx-red);
+.qx-month-wd:nth-child(6),
+.qx-month-wd:nth-child(7) {
+  color: var(--qx-red);
 }
 
-.sx-month-cell {
-  background: var(--sx-card);
+.qx-month-cell {
+  background: var(--qx-card);
   padding: 5px 6px;
   overflow: hidden;
   display: flex;
@@ -56,30 +56,30 @@
   position: relative;
 }
 
-.sx-month-cell:not(.is-blank):hover {
-  background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card));
+.qx-month-cell:not(.is-blank):hover {
+  background: color-mix(in srgb, var(--qx-primary) 3%, var(--qx-card));
 }
 
-.sx-month-cell.is-blank {
-  background: color-mix(in srgb, var(--sx-card) 82%, var(--sx-bg));
+.qx-month-cell.is-blank {
+  background: color-mix(in srgb, var(--qx-card) 82%, var(--qx-bg));
 }
 
-.sx-month-cell.is-blank .sx-month-date {
-  color: var(--sx-meta-ink);
+.qx-month-cell.is-blank .qx-month-date {
+  color: var(--qx-meta-ink);
   opacity: 0.5;
   cursor: default;
 }
 
-.sx-month-cell.is-today {
-  background: color-mix(in srgb, var(--sx-primary) 3.5%, var(--sx-card));
+.qx-month-cell.is-today {
+  background: color-mix(in srgb, var(--qx-primary) 3.5%, var(--qx-card));
 }
 
-.sx-month-cell.is-today .sx-month-date {
-  background: var(--sx-primary);
+.qx-month-cell.is-today .qx-month-date {
+  background: var(--qx-primary);
   color: #fff;
 }
 
-.sx-month-top {
+.qx-month-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -87,10 +87,10 @@
   padding: 0 2px;
 }
 
-.sx-month-date {
+.qx-month-date {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
   line-height: 22px;
   min-width: 22px;
   height: 22px;
@@ -99,11 +99,11 @@
   cursor: pointer;
 }
 
-.sx-month-date:hover {
-  background: var(--sx-hover);
+.qx-month-date:hover {
+  background: var(--qx-hover);
 }
 
-.sx-month-items {
+.qx-month-items {
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -113,7 +113,7 @@
   margin-top: 2px;
 }
 
-.sx-month-item {
+.qx-month-item {
   font-size: 11px;
   line-height: 18px;
   padding: 0 5px;
@@ -121,52 +121,52 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  border-left: 3px solid var(--sx-c, var(--sx-green));
+  border-left: 3px solid var(--qx-c, var(--qx-green));
   border-radius: 4px;
-  background: color-mix(in srgb, var(--sx-c, var(--sx-green)) 13%, transparent);
-  color: var(--sx-title-ink);
+  background: color-mix(in srgb, var(--qx-c, var(--qx-green)) 13%, transparent);
+  color: var(--qx-title-ink);
 }
 
-.sx-month-item.is-important {
-  border-left-color: var(--sx-orange);
-  background: color-mix(in srgb, var(--sx-orange) 15%, transparent);
+.qx-month-item.is-important {
+  border-left-color: var(--qx-orange);
+  background: color-mix(in srgb, var(--qx-orange) 15%, transparent);
 }
 
-.sx-month-item.is-urgent {
-  border-left-color: var(--sx-red);
-  background: color-mix(in srgb, var(--sx-red) 14%, transparent);
+.qx-month-item.is-urgent {
+  border-left-color: var(--qx-red);
+  background: color-mix(in srgb, var(--qx-red) 14%, transparent);
 }
 
-.sx-month-item.is-done {
-  border-left-color: var(--sx-green);
-  background: color-mix(in srgb, var(--sx-green) 14%, transparent);
-  color: var(--sx-meta-ink);
+.qx-month-item.is-done {
+  border-left-color: var(--qx-green);
+  background: color-mix(in srgb, var(--qx-green) 14%, transparent);
+  color: var(--qx-meta-ink);
   text-decoration: line-through;
 }
 
-.sx-month-item.is-fail {
-  border-left-color: var(--sx-meta-ink);
-  background: var(--sx-bg);
-  color: var(--sx-meta-ink);
+.qx-month-item.is-fail {
+  border-left-color: var(--qx-meta-ink);
+  background: var(--qx-bg);
+  color: var(--qx-meta-ink);
   text-decoration: line-through;
 }
 
-.sx-month-item.is-selected {
-  outline: 1.5px solid var(--sx-primary);
+.qx-month-item.is-selected {
+  outline: 1.5px solid var(--qx-primary);
 }
 
-.sx-month-more {
+.qx-month-more {
   font-size: 10.5px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   cursor: pointer;
   padding-left: 4px;
 }
 
-.sx-month-more:hover {
-  color: var(--sx-primary);
+.qx-month-more:hover {
+  color: var(--qx-primary);
 }
 
-.sx-month-add {
+.qx-month-add {
   position: absolute;
   right: 5px;
   bottom: 4px;
@@ -175,31 +175,31 @@
   line-height: 20px;
   text-align: center;
   font-size: 13px;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
   opacity: 0;
   cursor: pointer;
   border-radius: 50%;
-  background: var(--sx-card);
-  box-shadow: var(--sx-shadow-sm);
+  background: var(--qx-card);
+  box-shadow: var(--qx-shadow-sm);
 }
 
-.sx-month-cell:hover .sx-month-add {
+.qx-month-cell:hover .qx-month-add {
   opacity: 1;
 }
 
-.sx-month-add:hover {
-  background: var(--sx-primary);
+.qx-month-add:hover {
+  background: var(--qx-primary);
   color: #fff;
 }
 
 @include phone {
-  .sx-month {
+  .qx-month {
     grid-auto-rows: minmax(68px, 1fr);
   }
 }
 
 @include phone {
-  .sx-month-item {
+  .qx-month-item {
     font-size: 10px;
   }
 }

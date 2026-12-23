@@ -13,13 +13,13 @@ async function memos(files: Record<string, string>, opts: Partial<SetupOptions> 
   for (const [p, c] of Object.entries(files)) all[M(p)] = c;
   return setup({ ...opts, files: all, settings: { ...MEMO, ...(opts.settings ?? {}) } });
 }
-const cats = (h: Harness) => h.$$(".sx-memo-side .sx-rail-item:not(.sx-rail-add)").map((i) => `${text(i.querySelector("span"))} ${text(i.querySelector(".sx-col-count"))}`);
-const cat = (h: Harness, label: string) => h.$$(".sx-memo-side .sx-rail-item").find((i) => text(i.querySelector("span")) === label)!;
-const items = (h: Harness) => h.$$(".sx-memo-item .sx-memo-title").map(text);
-const item = (h: Harness, name: string) => h.$$(".sx-memo-item").find((i) => text(i.querySelector(".sx-memo-title")) === name)!;
-const editor = (h: Harness) => h.$(".sx-memo-content") as HTMLTextAreaElement;
-const titleInput = (h: Harness) => h.$(".sx-memo-head .sx-detail-title") as HTMLInputElement;
-const status = (h: Harness) => text(h.$(".sx-memo-status"));
+const cats = (h: Harness) => h.$$(".qx-memo-side .qx-rail-item:not(.qx-rail-add)").map((i) => `${text(i.querySelector("span"))} ${text(i.querySelector(".qx-col-count"))}`);
+const cat = (h: Harness, label: string) => h.$$(".qx-memo-side .qx-rail-item").find((i) => text(i.querySelector("span")) === label)!;
+const items = (h: Harness) => h.$$(".qx-memo-item .qx-memo-title").map(text);
+const item = (h: Harness, name: string) => h.$$(".qx-memo-item").find((i) => text(i.querySelector(".qx-memo-title")) === name)!;
+const editor = (h: Harness) => h.$(".qx-memo-content") as HTMLTextAreaElement;
+const titleInput = (h: Harness) => h.$(".qx-memo-head .qx-detail-title") as HTMLInputElement;
+const status = (h: Harness) => text(h.$(".qx-memo-status"));
 const DAY = 86400000;
 async function prompt(h: Harness, value: string) {
   const inp = h.modal.contentEl.querySelector("input") as HTMLInputElement;
@@ -36,36 +36,36 @@ describe("memos", () => {
     });
 
     // @tg: verifies:: [[openspec:memos#Memo files and categories]]
-    it("skips files of the task folder inside the memo folder and uses Shixu/Memos by default", async () => {
+    it("skips files of the task folder inside the memo folder and uses Projects/Memos by default", async () => {
       const h = await setup({
-        files: { "Notes/a.md": "a", "Notes/Tasks/Home.md": "# Home\n\n- [ ] x\n", "Shixu/Memos/elsewhere.md": "" },
+        files: { "Notes/a.md": "a", "Notes/Tasks/Home.md": "# Home\n\n- [ ] x\n", "Projects/Memos/elsewhere.md": "" },
         settings: { ...MEMO, memoFolder: "Notes", folder: "Notes/Tasks" },
       });
       expect(items(h)).toEqual(["a"]);
       expect(cats(h)).not.toContain("Tasks 0");
 
       const d = await setup({ files: { [M("default.md")]: "" }, settings: MEMO, rawData: { defaultSection: "memos" } });
-      expect(d.store.memoFolder).toBe("Shixu/Memos");
+      expect(d.store.memoFolder).toBe("Projects/Memos");
       expect(items(d)).toEqual(["default"]);
     });
 
     // @tg: verifies:: [[openspec:memos#Memo files and categories#Default memo folder]]
-    it("reads the memos from Shixu/Memos when the memo folder was never changed in English", async () => {
-      const h = await setup({ files: { "Shixu/Memos/idea.md": "", "Memos/other.md": "" }, rawData: { defaultSection: "memos" } });
-      expect(h.saved.memoFolder).toBe("Shixu/Memos");
+    it("reads the memos from Projects/Memos when the memo folder was never changed in English", async () => {
+      const h = await setup({ files: { "Projects/Memos/idea.md": "", "Memos/other.md": "" }, rawData: { defaultSection: "memos" } });
+      expect(h.saved.memoFolder).toBe("Projects/Memos");
       expect(items(h)).toEqual(["idea"]);
     });
 
     // @tg: verifies:: [[openspec:memos#Memo files and categories#Chinese default memo folder]]
-    it("reads the memos from 时序/备忘录 when the memo folder was never changed in Chinese", async () => {
+    it("reads the memos from Quiet Tasks/备忘录 when the memo folder was never changed in Chinese", async () => {
       // The defaults are fixed when the settings module loads, so load the plugin anew with Obsidian set to Chinese.
       localStorage.setItem("language", "zh");
       vi.resetModules();
       try {
         const fresh: typeof import("./harness") = await import("./harness");
-        const h = await fresh.setup({ files: { "时序/备忘录/想法.md": "", "Shixu/Memos/other.md": "" }, rawData: { defaultSection: "memos" }, lang: "zh" });
+        const h = await fresh.setup({ files: { "Quiet Tasks/备忘录/想法.md": "", "Projects/Memos/other.md": "" }, rawData: { defaultSection: "memos" }, lang: "zh" });
         try {
-          expect(h.saved.memoFolder).toBe("时序/备忘录");
+          expect(h.saved.memoFolder).toBe("Quiet Tasks/备忘录");
           expect(items(h)).toEqual(["想法"]);
         } finally {
           for (const leaf of [...h.app.workspace.leaves]) await leaf.detach();
@@ -112,7 +112,7 @@ describe("memos", () => {
     // @tg: verifies:: [[openspec:memos#Memo categories#Nested memo category]]
     it("uses the name of a nested memo's own folder as its category", async () => {
       const h = await memos({ "Ideas/2026/plan.md": "" });
-      expect(text(item(h, "plan").querySelector(".sx-memo-meta"))).toMatch(/^2026 · /);
+      expect(text(item(h, "plan").querySelector(".qx-memo-meta"))).toMatch(/^2026 · /);
       expect(cats(h)).toContain("2026 1");
       await h.click(cat(h, "2026"));
       expect(items(h)).toEqual(["plan"]);
@@ -131,7 +131,7 @@ describe("memos", () => {
     // @tg: verifies:: [[openspec:memos#Memo list#Search memos]]
     it("lists only memos whose name contains the search text", async () => {
       const h = await memos({ "Team meeting.md": "", "Meetup.md": "", "Groceries.md": "" });
-      await h.type(h.$(".sx-search") as HTMLInputElement, "meet");
+      await h.type(h.$(".qx-search") as HTMLInputElement, "meet");
       expect(items(h).sort()).toEqual(["Meetup", "Team meeting"]);
     });
 
@@ -142,8 +142,8 @@ describe("memos", () => {
       h.vault.seed(M("b.md"), "", Date.now());
       await h.click(cat(h, "All"));
       expect(items(h)).toEqual(["b", "a"]);
-      expect(text(item(h, "b").querySelector(".sx-memo-meta"))).toBe("Uncategorized · Today");
-      expect(text(item(h, "a").querySelector(".sx-memo-meta"))).toBe("Uncategorized · Yesterday");
+      expect(text(item(h, "b").querySelector(".qx-memo-meta"))).toBe("Uncategorized · Today");
+      expect(text(item(h, "a").querySelector(".qx-memo-meta"))).toBe("Uncategorized · Yesterday");
     });
 
     // @tg: verifies:: [[openspec:memos#Memo list#Selected category]]
@@ -175,7 +175,7 @@ describe("memos", () => {
       h.vault.seed(M("Ideas/mid.md"), "mid text", Date.now() - day);
       await h.click(cat(h, "All"));
       expect(items(h)).toEqual(["new", "mid", "old"]);
-      expect(text(item(h, "mid").querySelector(".sx-memo-meta"))).toBe("Ideas · Yesterday");
+      expect(text(item(h, "mid").querySelector(".qx-memo-meta"))).toBe("Ideas · Yesterday");
       expect(editor(h).value).toBe("new text");
       await h.click(cat(h, "Uncategorized"));
       expect(items(h)).toEqual(["old"]);
@@ -188,7 +188,7 @@ describe("memos", () => {
     it("creates the memo in the selected category and opens it", async () => {
       const h = await memos({ "Ideas/x.md": "" });
       await h.click(cat(h, "Ideas"));
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, "Book list");
       expect(h.vault.text(M("Ideas/Book list.md"))).toBe("");
       expect(titleInput(h).value).toBe("Book list");
@@ -198,7 +198,7 @@ describe("memos", () => {
     // @tg: verifies:: [[openspec:memos#Creating memos and categories#Name is cleaned]]
     it("replaces forbidden characters in the name by underscores", async () => {
       const h = await memos({});
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, "a/b: c?");
       expect(h.vault.has(M("a_b_ c_.md"))).toBe(true);
     });
@@ -207,7 +207,7 @@ describe("memos", () => {
     it("keeps the first 80 characters of a longer name", async () => {
       const h = await memos({});
       const name = "abcdefghij".repeat(10);
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, name);
       expect(h.vault.has(M(`${name.slice(0, 80)}.md`))).toBe(true);
       expect(h.vault.has(M(`${name}.md`))).toBe(false);
@@ -217,7 +217,7 @@ describe("memos", () => {
     it.each(["All", "Uncategorized"])("creates the memo directly in the memo folder when %s is selected", async (label) => {
       const h = await memos({ "u.md": "", "Ideas/x.md": "" });
       await h.click(cat(h, label));
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, "Book list");
       expect(h.vault.text(M("Book list.md"))).toBe("");
       expect(h.vault.has(M("Ideas/Book list.md"))).toBe(false);
@@ -227,7 +227,7 @@ describe("memos", () => {
     it("refuses a name that exists in the selected category with a notice", async () => {
       const h = await memos({ "Ideas/Book list.md": "keep" });
       await h.click(cat(h, "Ideas"));
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, "Book list");
       expect(h.notices.at(-1)).toBe("A memo with this name already exists");
       expect(h.vault.text(M("Ideas/Book list.md"))).toBe("keep");
@@ -237,7 +237,7 @@ describe("memos", () => {
     // @tg: verifies:: [[openspec:memos#Creating memos and categories#New category]]
     it("creates the folder of a new category and selects it", async () => {
       const h = await memos({ "a.md": "" });
-      const add = h.$(".sx-memo-side .sx-rail-add")!;
+      const add = h.$(".qx-memo-side .qx-rail-add")!;
       expect(text(add)).toBe("+ New category");
       await h.click(add);
       await prompt(h, "Recipes");
@@ -249,20 +249,20 @@ describe("memos", () => {
     // @tg: verifies:: [[openspec:memos#Creating memos and categories]]
     it("replaces forbidden characters, limits the name to 80 characters, refuses an existing name and creates categories", async () => {
       const h = await memos({ "taken.md": "keep" });
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, 'a/b:c*d?"e<f>g|h\\i');
       expect(h.vault.has(M("a_b_c_d__e_f_g_h_i.md"))).toBe(true);
 
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, "x".repeat(100));
       expect(h.vault.has(M(`${"x".repeat(80)}.md`))).toBe(true);
 
-      await h.click(h.$(".sx-memo-add")!);
+      await h.click(h.$(".qx-memo-add")!);
       await prompt(h, "taken");
       expect(h.notices.at(-1)).toBe("A memo with this name already exists");
       expect(h.vault.text(M("taken.md"))).toBe("keep");
 
-      await h.click(h.byText(".sx-memo-side .sx-rail-add", "New category"));
+      await h.click(h.byText(".qx-memo-side .qx-rail-add", "New category"));
       await prompt(h, "Recipes");
       expect(h.vault.has(M("Recipes"))).toBe(true);
       expect(cat(h, "Recipes").classList).toContain("is-active");
@@ -274,12 +274,12 @@ describe("memos", () => {
     it("saves 600 ms after typing stops and shows the save time", async () => {
       const h = await memos({ "a.md": "" });
       await h.type(editor(h), "hello memo world");
-      expect(text(h.$(".sx-memo-status"))).toBe("3 words · Saving…");
+      expect(text(h.$(".qx-memo-status"))).toBe("3 words · Saving…");
       await h.advance(599);
       expect(h.vault.text(M("a.md"))).toBe("");
       await h.advance(1);
       expect(h.vault.text(M("a.md"))).toBe("hello memo world");
-      expect(text(h.$(".sx-memo-status"))).toBe("3 words · Saved 10:00");
+      expect(text(h.$(".qx-memo-status"))).toBe("3 words · Saved 10:00");
     });
 
     // @tg: verifies:: [[openspec:memos#Editing memos#Saving after 600 ms]]
@@ -348,7 +348,7 @@ describe("memos", () => {
     it("saves before switching memo, category or section and closing the view, counts Chinese characters and renames from the title", async () => {
       const h = await memos({ "a.md": "", "b.md": "", "Ideas/c.md": "" });
       await h.click(item(h, "a"));
-      expect(text(h.$(".sx-memo-status"))).toBe("0 words · Synced");
+      expect(text(h.$(".qx-memo-status"))).toBe("0 words · Synced");
       await h.type(editor(h), "one");
       await h.click(item(h, "b"));
       expect(h.vault.text(M("a.md"))).toBe("one");
@@ -380,7 +380,7 @@ describe("memos", () => {
       expect(titleInput(a).value).toBe("a");
 
       const zh = await setup({ files: { Home: "", [M("z.md")]: "你好 世界" }, settings: MEMO, lang: "zh" });
-      expect(text(zh.$(".sx-memo-status"))).toContain("4");
+      expect(text(zh.$(".qx-memo-status"))).toContain("4");
     });
   });
 
@@ -391,7 +391,7 @@ describe("memos", () => {
       await h.type(editor(h), "# Title");
       await h.press("e", { ctrl: true }, editor(h));
       expect(h.vault.text(M("a.md"))).toBe("# Title");
-      expect(text(h.$(".sx-memo-preview h1"))).toBe("Title");
+      expect(text(h.$(".qx-memo-preview h1"))).toBe("Title");
       await h.press("e", { ctrl: true }, h.root);
       expect(editor(h)).not.toBeNull();
     });
@@ -400,12 +400,12 @@ describe("memos", () => {
     it("shows a read-only preview with an Edit button, and the editor again on Edit", async () => {
       const h = await memos({ "a.md": "hello" });
       await h.click(h.button("Preview"));
-      expect(h.$(".sx-memo-preview")).not.toBeNull();
-      expect(h.$(".sx-memo-preview textarea, .sx-memo-preview [contenteditable='true']")).toBeNull();
-      expect(h.$(".sx-memo-content")).toBeNull();
+      expect(h.$(".qx-memo-preview")).not.toBeNull();
+      expect(h.$(".qx-memo-preview textarea, .qx-memo-preview [contenteditable='true']")).toBeNull();
+      expect(h.$(".qx-memo-content")).toBeNull();
       expect(h.queryByText("button", "Preview")).toBeNull();
       await h.click(h.button("Edit"));
-      expect(h.$(".sx-memo-preview")).toBeNull();
+      expect(h.$(".qx-memo-preview")).toBeNull();
       expect(editor(h).value).toBe("hello");
       expect(h.button("Preview")).not.toBeNull();
     });
@@ -415,14 +415,14 @@ describe("memos", () => {
       const md = ["## Plan", "> note", "- [ ] open", "- [x] done", "- item", "```", "let y = 1", "```", "`x` **bold** *italic*"].join("\n");
       const h = await memos({ "a.md": md });
       await h.click(h.button("Preview"));
-      const p = h.$(".sx-memo-preview")!;
+      const p = h.$(".qx-memo-preview")!;
       expect(text(p.querySelector("h2"))).toBe("Plan");
       expect(text(p.querySelector("blockquote"))).toBe("note");
-      const checks = [...p.querySelectorAll(".sx-md-check")];
+      const checks = [...p.querySelectorAll(".qx-md-check")];
       expect(checks.map((c) => c.classList.contains("is-done"))).toEqual([false, true]);
-      expect(text(checks[0].closest(".sx-md-li") ?? checks[0].parentElement)).toContain("open");
-      expect(text(checks[1].closest(".sx-md-li") ?? checks[1].parentElement)).toContain("done");
-      expect([...p.querySelectorAll(".sx-md-li")].map(text).some((t) => t.endsWith("item") && !t.includes("open"))).toBe(true);
+      expect(text(checks[0].closest(".qx-md-li") ?? checks[0].parentElement)).toContain("open");
+      expect(text(checks[1].closest(".qx-md-li") ?? checks[1].parentElement)).toContain("done");
+      expect([...p.querySelectorAll(".qx-md-li")].map(text).some((t) => t.endsWith("item") && !t.includes("open"))).toBe(true);
       expect(text(p.querySelector("pre code"))).toBe("let y = 1");
       expect(text(p.querySelector("p code"))).toBe("x");
       expect(text(p.querySelector("strong"))).toBe("bold");
@@ -434,18 +434,18 @@ describe("memos", () => {
       const md = ["# H1", "#### H4", "> quote", "- [ ] open", "- [x] done", "- item", "```", "code block", "```", "use `inline` **bold** *it*"].join("\n");
       const h = await memos({ "a.md": md });
       await h.click(h.button("Preview"));
-      const p = h.$(".sx-memo-preview")!;
+      const p = h.$(".qx-memo-preview")!;
       expect(text(p.querySelector("h1"))).toBe("H1");
       expect(text(p.querySelector("h4"))).toBe("H4");
       expect(text(p.querySelector("blockquote"))).toBe("quote");
-      expect(p.querySelectorAll(".sx-md-check")).toHaveLength(2);
-      expect(p.querySelector(".sx-md-check.is-done")).not.toBeNull();
-      expect(text(p.querySelector(".sx-md-li"))).toContain("item");
+      expect(p.querySelectorAll(".qx-md-check")).toHaveLength(2);
+      expect(p.querySelector(".qx-md-check.is-done")).not.toBeNull();
+      expect(text(p.querySelector(".qx-md-li"))).toContain("item");
       expect(text(p.querySelector("pre code"))).toBe("code block");
       expect(text(p.querySelector("p code"))).toBe("inline");
       expect(text(p.querySelector("strong"))).toBe("bold");
       expect(text(p.querySelector("em"))).toBe("it");
-      expect(h.$(".sx-memo-content")).toBeNull();
+      expect(h.$(".qx-memo-content")).toBeNull();
       await h.click(h.button("Edit"));
       expect(editor(h).value).toBe(md);
     });
@@ -466,7 +466,7 @@ describe("memos", () => {
       const h = await memos({ "a.md": "x", "Ideas/b.md": "" }, { width: 1200 });
       const ideas = cat(h, "Ideas");
       const plain = css(ideas).backgroundColor;
-      const drag = await h.dragAcross(item(h, "a"), ideas, ideas.querySelector(".sx-col-count")!);
+      const drag = await h.dragAcross(item(h, "a"), ideas, ideas.querySelector(".qx-col-count")!);
       expect(ideas.classList).toContain("is-drag-over");
       expect(css(ideas).backgroundColor).not.toBe(plain);
       await h.dragAcross(item(h, "a"), ideas, cat(h, "All"));
@@ -479,7 +479,7 @@ describe("memos", () => {
     it("moves a memo picked in the Move to category selector with a notice", async () => {
       const h = await memos({ "a.md": "x", "Ideas/b.md": "" });
       await h.click(item(h, "a"));
-      const sel = h.$(".sx-memo-foot select") as HTMLSelectElement;
+      const sel = h.$(".qx-memo-foot select") as HTMLSelectElement;
       expect(sel.options[0].text).toBe("Move to category…");
       await h.change(sel, "Ideas");
       expect(h.vault.text(M("Ideas/a.md"))).toBe("x");
@@ -498,7 +498,7 @@ describe("memos", () => {
     it("moves the memo to the trash after confirmation", async () => {
       const h = await memos({ "a.md": "x", "b.md": "" });
       await h.click(item(h, "a"));
-      await h.click(h.button("Delete", h.$(".sx-memo-foot")!));
+      await h.click(h.button("Delete", h.$(".qx-memo-foot")!));
       expect(h.modal.contentEl.textContent).toContain('Delete the memo "a"?');
       await h.click(h.button("Delete", h.modal.contentEl));
       expect(h.app.fileManager.trashed).toEqual([M("a.md")]);
@@ -509,7 +509,7 @@ describe("memos", () => {
     // @tg: verifies:: [[openspec:memos#Moving, opening and deleting memos#Cancel deleting]]
     it("keeps the memo when the confirmation is cancelled", async () => {
       const h = await memos({ "a.md": "x" });
-      await h.click(h.button("Delete", h.$(".sx-memo-foot")!));
+      await h.click(h.button("Delete", h.$(".qx-memo-foot")!));
       await h.click(h.button("Cancel", h.modal.contentEl));
       expect(h.app.fileManager.trashed).toEqual([]);
       expect(h.vault.text(M("a.md"))).toBe("x");
@@ -520,7 +520,7 @@ describe("memos", () => {
     it("moves with the selector, opens the note and deletes after confirmation", async () => {
       const h = await memos({ "a.md": "x", "Ideas/b.md": "" });
       await h.click(item(h, "a"));
-      const sel = h.$(".sx-memo-foot select") as HTMLSelectElement;
+      const sel = h.$(".qx-memo-foot select") as HTMLSelectElement;
       expect([...sel.options].map((o) => o.text)).toEqual(["Move to category…", "Ideas"]);
       await h.change(sel, "Ideas");
       expect(h.vault.has(M("Ideas/a.md"))).toBe(true);
@@ -533,7 +533,7 @@ describe("memos", () => {
 
       await h.openView();
       await h.click(item(h, "a"));
-      await h.click(h.button("Delete", h.$(".sx-memo-foot")!));
+      await h.click(h.button("Delete", h.$(".qx-memo-foot")!));
       expect(h.modal.contentEl.textContent).toContain('Delete the memo "a"?');
       await h.click(h.button("Delete", h.modal.contentEl));
       expect(h.app.fileManager.trashed).toEqual([M("Ideas/a.md")]);
@@ -548,7 +548,7 @@ describe("memos", () => {
         files: { Home: "", "Notes/idea.md": "", "Notes/Goals/Ship v2.md": "" },
         settings: { ...MEMO, memoFolder: "Notes", goalFolder: "Notes/Goals" },
       });
-      expect(h.$$(".sx-memo-item .sx-memo-title").map(text)).toEqual(["idea"]);
+      expect(h.$$(".qx-memo-item .qx-memo-title").map(text)).toEqual(["idea"]);
       expect(h.store.goals.map((g) => g.name)).toEqual(["Ship v2"]);
     });
   });

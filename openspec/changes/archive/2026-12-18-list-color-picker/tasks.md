@@ -7,7 +7,7 @@
 
 - [x] 1.1 In `ListAppearanceModal` (`src/view/modals/appearance.ts`), replace the extra swatch for an
       existing hex color by a "Custom color" swatch at the end of the color grid, backed by a hidden
-      `<input type="color">`. Show the custom color (inline `--sx-c`) or a neutral "+" swatch.
+      `<input type="color">`. Show the custom color (inline `--qx-c`) or a neutral "+" swatch.
 - [x] 1.2 Add the hex field: parse `#rgb` / `#rrggbb` with or without `#`, expand and lowercase it,
       mark invalid input, and keep the custom value when a theme color is chosen.
 - [x] 1.3 Make the preview, its color label and the icon grid follow a custom color, and give the

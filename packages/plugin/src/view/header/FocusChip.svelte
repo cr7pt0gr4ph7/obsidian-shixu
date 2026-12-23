@@ -4,12 +4,12 @@
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
   import { icon, tooltip } from "../attach";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
 
   // @tg: implements:: [[openspec:main-view#Focus chip in the header]]
   // @tg: implements:: [[openspec:mobile#Focus timer on phones]] {confidence: partial}
   // `ownTaskId`: on the "What now?" screen, the suggested task: its session shows no title, and F pauses it
-  let { ctx, ownTaskId = null }: { ctx: ShixuViewContext; ownTaskId?: string | null } = $props();
+  let { ctx, ownTaskId = null }: { ctx: QxViewContext; ownTaskId?: string | null } = $props();
 
   const d = $derived.by(() => {
     void ctx.focusNow;
@@ -28,33 +28,33 @@
 </script>
 
 {#if d}
-  <div class="sx-focus-chip" class:is-break={d.phase === "break" || d.phase === "pendingBreak"} class:is-paused={d.paused && d.phase === "focus"}>
-    <span class="sx-focus-ic" {@attach icon(chipIcon)}></span>
+  <div class="qx-focus-chip" class:is-break={d.phase === "break" || d.phase === "pendingBreak"} class:is-paused={d.paused && d.phase === "focus"}>
+    <span class="qx-focus-ic" {@attach icon(chipIcon)}></span>
     {#if d.phase === "focus"}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="sx-focus-text" onclick={openTask}
-        ><span class="sx-focus-clock">{d.clock}</span>{#if !own}<span class="sx-focus-sep">{" · "}</span><span class="sx-focus-title">{d.title}</span>{/if}</span
+      <span class="qx-focus-text" onclick={openTask}
+        ><span class="qx-focus-clock">{d.clock}</span>{#if !own}<span class="qx-focus-sep">{" · "}</span><span class="qx-focus-title">{d.title}</span>{/if}</span
       >
-      <button class="sx-btn sx-btn-xs sx-focus-pause" {@attach tooltip(withShortcut(d.paused ? tr("focus.resume") : tr("focus.pause"), pauseKey))} onclick={() => ctx.focus?.togglePause()}
-        ><span class="sx-btn-ic" {@attach icon(d.paused ? "play" : "pause")}></span><span class="sx-btn-label">{d.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
+      <button class="qx-btn qx-btn-xs qx-focus-pause" {@attach tooltip(withShortcut(d.paused ? tr("focus.resume") : tr("focus.pause"), pauseKey))} onclick={() => ctx.focus?.togglePause()}
+        ><span class="qx-btn-ic" {@attach icon(d.paused ? "play" : "pause")}></span><span class="qx-btn-label">{d.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
       >
-      <button class="sx-btn sx-btn-xs sx-focus-stop" {@attach tooltip(tr("focus.stop"))} onclick={() => void ctx.focus?.stop()}
-        ><span class="sx-btn-ic" {@attach icon("square")}></span><span class="sx-btn-label">{tr("focus.stop")}</span></button
+      <button class="qx-btn qx-btn-xs qx-focus-stop" {@attach tooltip(tr("focus.stop"))} onclick={() => void ctx.focus?.stop()}
+        ><span class="qx-btn-ic" {@attach icon("square")}></span><span class="qx-btn-label">{tr("focus.stop")}</span></button
       >
     {:else if d.phase === "break"}
-      <span class="sx-focus-text"><span class="sx-focus-title">{tr("focus.break")}</span><span class="sx-focus-sep">{" "}</span><span class="sx-focus-clock">{d.clock}</span></span>
-      <button class="sx-btn sx-btn-xs sx-focus-pause" {@attach tooltip(d.paused ? tr("focus.resume") : tr("focus.pause"))} onclick={() => ctx.focus?.togglePause()}
-        ><span class="sx-btn-ic" {@attach icon(d.paused ? "play" : "pause")}></span><span class="sx-btn-label">{d.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
+      <span class="qx-focus-text"><span class="qx-focus-title">{tr("focus.break")}</span><span class="qx-focus-sep">{" "}</span><span class="qx-focus-clock">{d.clock}</span></span>
+      <button class="qx-btn qx-btn-xs qx-focus-pause" {@attach tooltip(d.paused ? tr("focus.resume") : tr("focus.pause"))} onclick={() => ctx.focus?.togglePause()}
+        ><span class="qx-btn-ic" {@attach icon(d.paused ? "play" : "pause")}></span><span class="qx-btn-label">{d.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
       >
-      <button class="sx-btn sx-btn-xs sx-focus-skip" onclick={() => ctx.focus?.skipBreak()}>{tr("focus.skipBreak")}</button>
+      <button class="qx-btn qx-btn-xs qx-focus-skip" onclick={() => ctx.focus?.skipBreak()}>{tr("focus.skipBreak")}</button>
     {:else if d.phase === "pendingBreak"}
-      <span class="sx-focus-text"><span class="sx-focus-title">{tr("focus.breakReady", { time: d.clock })}</span></span>
-      <button class="sx-btn sx-btn-xs sx-focus-start-break" onclick={() => ctx.focus?.startBreak()}>{tr("focus.startBreak")}</button>
-      <button class="sx-btn sx-btn-xs sx-focus-skip" onclick={() => ctx.focus?.skipBreak()}>{tr("focus.skipBreak")}</button>
+      <span class="qx-focus-text"><span class="qx-focus-title">{tr("focus.breakReady", { time: d.clock })}</span></span>
+      <button class="qx-btn qx-btn-xs qx-focus-start-break" onclick={() => ctx.focus?.startBreak()}>{tr("focus.startBreak")}</button>
+      <button class="qx-btn qx-btn-xs qx-focus-skip" onclick={() => ctx.focus?.skipBreak()}>{tr("focus.skipBreak")}</button>
     {:else}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="sx-focus-text" onclick={openTask}><span class="sx-focus-title">{d.title}</span></span>
-      <button class="sx-btn sx-btn-xs sx-focus-away" onclick={() => ctx.showFocusAway()}>{tr("focus.awayShort")}</button>
+      <span class="qx-focus-text" onclick={openTask}><span class="qx-focus-title">{d.title}</span></span>
+      <button class="qx-btn qx-btn-xs qx-focus-away" onclick={() => ctx.showFocusAway()}>{tr("focus.awayShort")}</button>
     {/if}
   </div>
 {/if}

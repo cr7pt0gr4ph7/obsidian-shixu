@@ -40,7 +40,7 @@ None.
 - Related requirements, unchanged: [[openspec:statistics-and-reports#Streak and open tasks cards]]
   (the count of postponed or overdue tasks), [[openspec:task-operations#Postponed counter]],
   [[openspec:task-operations#Automatic postponing of overdue tasks]].
-- lat.md sections to update: [[view#The Shixu view#Section#Statistics]],
+- lat.md sections to update: [[view#The Quiet Tasks view#Section#Statistics]],
   [[data-model#Data model#Postponed counter]].
 - Decisions that bind the area: [[decisions#Count top-level tasks in statistics]],
   [[decisions#Auto-postpone overdue tasks]], [[decisions#Shelving keeps the date]] (shelved tasks

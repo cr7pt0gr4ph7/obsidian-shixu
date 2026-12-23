@@ -43,7 +43,7 @@ None.
 - Requirements that now also hold in "Statistics", without a change of their text:
   [[openspec:main-view#Filter pills]], [[openspec:main-view#Removing all filters]],
   [[openspec:main-view#Filtering from a task row]] (its click rules are reused).
-- lat.md sections to update: [[view#The Shixu view#Section#Statistics]], [[data-model#Data model#Tag]],
+- lat.md sections to update: [[view#The Quiet Tasks view#Section#Statistics]], [[data-model#Data model#Tag]],
   [[architecture#Architecture#View#Statistics and reports]].
 - Decisions that bind the area: [[decisions#One view with sections]] (filters are shared by all
   boards; this change removes the exception for "Statistics"),

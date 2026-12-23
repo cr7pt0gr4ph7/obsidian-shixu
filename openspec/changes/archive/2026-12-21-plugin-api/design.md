@@ -1,9 +1,9 @@
 ## Context
 
-`ShixuPlugin` holds `store: TaskStore` and passes it to the view. `TaskStore` extends Obsidian's
+`QxPlugin` holds `store: TaskStore` and passes it to the view. `TaskStore` extends Obsidian's
 `Events` and triggers `"update"` after changes; `main.ts` reloads it 250 ms after a file of the task
 or memo folder changed outside the plugin. Tasks are `TaskNode` objects mutated in place, with
-session ids (`sx_1`, ...) assigned when the files are parsed; after a re-read a task keeps its id
+session ids (`qx_1`, ...) assigned when the files are parsed; after a re-read a task keeps its id
 only if list, title, date and status are unchanged ([[decisions#Task identity from content]]). A
 task line may end with an Obsidian block id (`^review`), which the plugin keeps
 (`TaskNode.blockId`). The agent guide records that the view can end up with a different store and
@@ -51,7 +51,7 @@ settings object than the plugin instance.
      Otherwise the reference is ambiguous: `get` and `open` use the first in file order, like "Open
      file" does for moved lines, and functions that change a task refuse (`ambiguous`), because
      completing or deleting the wrong task is worse than an error.
-4. **`pin(ref)` writes a block id on request.** It gives the task a block id `sx-` plus six random
+4. **`pin(ref)` writes a block id on request.** It gives the task a block id `qx-` plus six random
    lower-case letters and digits, unique in the file, written last on the line, and returns the task
    with its new `ref`. A task that has a block id keeps it. The user chose to have this.
    - refines: [[decisions#Task identity from content]]: the plugin never writes an id on its own;
@@ -125,5 +125,5 @@ settings object than the plugin instance.
   the user can take back what a macro did. The undo label names the change as usual.
 - [A change callback changes tasks and triggers itself] → Documented in the README; the event is
   delivered asynchronously, so a loop does not block Obsidian but must be avoided by the script.
-- [Scripts run before the plugin is loaded] → `app.plugins.plugins["shixu"]` is undefined then; the
+- [Scripts run before the plugin is loaded] → `app.plugins.plugins["quiet-tasks"]` is undefined then; the
   recipes check for it and call `ready()`.

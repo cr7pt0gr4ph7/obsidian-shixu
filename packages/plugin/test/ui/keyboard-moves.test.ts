@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { Harness, Mods } from "./harness";
 import { GOALS, setup, text } from "./harness";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const ALL = { defaultSection: "all", sortMode: "manual" } as const;
 const MY_DAY = { defaultSection: "day", sortMode: "manual" } as const;
 const MATRIX = { defaultSection: "matrix" } as const;
@@ -20,9 +20,9 @@ const altDown = (h: Harness, mods: Mods = {}) => h.press("ArrowDown", { alt: tru
 const altUp = (h: Harness, mods: Mods = {}) => h.press("ArrowUp", { alt: true, ...mods });
 
 /** The day card whose title contains `title` */
-const dayCard = (h: Harness, title: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(title))!;
-const bodyTitles = (h: Harness, card: HTMLElement) => h.titles(card.querySelector(".sx-day-card-body")!);
-const quad = (h: Harness, cls: string) => h.$(`.sx-quad-card.${cls}`)!;
+const dayCard = (h: Harness, title: string) => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(title))!;
+const bodyTitles = (h: Harness, card: HTMLElement) => h.titles(card.querySelector(".qx-day-card-body")!);
+const quad = (h: Harness, cls: string) => h.$(`.qx-quad-card.${cls}`)!;
 
 describe("moving tasks with the keyboard", () => {
   describe("within a card", () => {
@@ -106,7 +106,7 @@ describe("moving tasks with the keyboard", () => {
         files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01" },
         settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } },
       });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       const before = h.file("Home");
       await select(h, "b");
       await altUp(h);
@@ -139,7 +139,7 @@ describe("moving tasks with the keyboard", () => {
     it("leaves Alt+Up and Alt+Down to a focused text field", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await select(h, "a");
-      const search = h.$<HTMLInputElement>(".sx-header .sx-search")!;
+      const search = h.$<HTMLInputElement>(".qx-header .qx-search")!;
       search.focus();
       await altDown(h);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
@@ -210,8 +210,8 @@ describe("moving tasks with the keyboard", () => {
     // @tg: verifies:: [[openspec:task-operations#Keyboard moves across cards#Into a collapsed card]]
     it("expands a collapsed card the task moves into", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] c 📅 2026-12-06" }, settings: MY_DAY });
-      await h.click(dayCard(h, "Tomorrow").querySelector(".sx-day-card-head")!);
-      expect(dayCard(h, "Tomorrow").querySelector(".sx-day-card-body")).toBeNull();
+      await h.click(dayCard(h, "Tomorrow").querySelector(".qx-day-card-head")!);
+      expect(dayCard(h, "Tomorrow").querySelector(".qx-day-card-body")).toBeNull();
       await select(h, "a");
       await altDown(h);
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] a 📅 2026-12-06/);
@@ -232,7 +232,7 @@ describe("moving tasks with the keyboard", () => {
     // @tg: verifies:: [[openspec:task-operations#Keyboard moves of subtasks#Move a subtask down]]
     it("moves a subtask among the subtasks of its parent", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n  - [ ] c" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await select(h, "a");
       await altDown(h);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "  - [ ] a", "  - [ ] c"]);
@@ -242,7 +242,7 @@ describe("moving tasks with the keyboard", () => {
     // @tg: verifies:: [[openspec:task-operations#Keyboard moves of subtasks#Subtask at the edge]]
     it("leaves the last subtask where it is", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b", Work: "- [ ] w" }, settings: { ...ALL, listOrder: ["Home", "Work"] } });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await select(h, "b");
       await altDown(h);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] a", "  - [ ] b"]);
@@ -252,7 +252,7 @@ describe("moving tasks with the keyboard", () => {
     // @tg: verifies:: [[openspec:task-operations#Keyboard moves of subtasks#In the matrix]]
     it("moves a subtask in the matrix without a notice", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b" }, settings: MATRIX });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await select(h, "b");
       await altUp(h);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] b", "  - [ ] a"]);

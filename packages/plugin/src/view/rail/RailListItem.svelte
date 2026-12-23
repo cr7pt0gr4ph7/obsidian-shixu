@@ -6,7 +6,7 @@
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
   import { listColorClass, listColorVar, type ListInfo } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
@@ -20,7 +20,7 @@
     depth,
     group = "lists",
     reorderable = true,
-  }: { ctx: ShixuViewContext; list: ListInfo; label: string; depth: number; group?: RailGroupKey; reorderable?: boolean } = $props();
+  }: { ctx: QxViewContext; list: ListInfo; label: string; depth: number; group?: RailGroupKey; reorderable?: boolean } = $props();
 
   let row: HTMLElement;
   let dragging = $state(false);
@@ -40,7 +40,7 @@
   const isActive = $derived(ctx.section === "single-list" && ctx.activeListName === list.name);
 
   function ondragstart(ev: DragEvent) {
-    ev.dataTransfer?.setData("text/shixu-col", list.name);
+    ev.dataTransfer?.setData("text/qx-col", list.name);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
     ctx.draggingListName = list.name;
     dragging = true;
@@ -54,12 +54,12 @@
 
   // @tg: implements:: [[openspec:task-rows#Drop indicators]]
   function ondragover(ev: DragEvent) {
-    if (ev.dataTransfer?.types.includes("text/shixu-col")) {
+    if (ev.dataTransfer?.types.includes("text/qx-col")) {
       // Dropped on itself a list keeps its place, and in a sorted "My lists" no list is moved: no mark
       if (ctx.draggingListName === list.name || !reorderable) return;
       ev.preventDefault();
       dropSide = listDropSide(ctx, list.name);
-    } else if (ev.dataTransfer?.types.includes("text/shixu-task") && !refusesTopLevelDrop(ctx)) {
+    } else if (ev.dataTransfer?.types.includes("text/qx-task") && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
       dragOver = true;
     }
@@ -68,13 +68,13 @@
   async function ondrop(ev: DragEvent) {
     dragOver = false;
     dropSide = null;
-    const fromList = ev.dataTransfer?.getData("text/shixu-col");
+    const fromList = ev.dataTransfer?.getData("text/qx-col");
     if (fromList && fromList !== list.name && reorderable) {
       ev.preventDefault();
       await ctx.store.reorderList(fromList, list.name);
       return;
     }
-    const taskId = ev.dataTransfer?.getData("text/shixu-task");
+    const taskId = ev.dataTransfer?.getData("text/qx-task");
     if (taskId && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
       if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true, fromSidebar: true });
@@ -114,7 +114,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
   bind:this={row}
-  class="sx-rail-item sx-rail-list-item"
+  class="qx-rail-item qx-rail-list-item"
   class:is-active={isActive}
   class:is-dragging={dragging}
   class:is-drop-before={dropSide === "before"}
@@ -137,16 +137,16 @@
   {onclick}
   oncontextmenu={openMenu}
 >
-  <div class="sx-rail-left" style:--sx-depth={String(depth)}>
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(info.color)}" style:--sx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
-    <span class="sx-rail-label">{label}</span>
+  <div class="qx-rail-left" style:--qx-depth={String(depth)}>
+    <span class="qx-list-ic qx-list-ic-xs {listColorClass(info.color)}" style:--qx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="qx-rail-label">{label}</span>
   </div>
-  <span class="sx-rail-trail">
+  <span class="qx-rail-trail">
     <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />
-    <span class="sx-rail-slot">
-      {#if info.open > 0}<span class="sx-rail-badge">{info.open}</span>{/if}
+    <span class="qx-rail-slot">
+      {#if info.open > 0}<span class="qx-rail-badge">{info.open}</span>{/if}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
+      <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>
   </span>
 </div>

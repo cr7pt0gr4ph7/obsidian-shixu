@@ -21,4 +21,4 @@
   });
 </script>
 
-{#if n > 0}<span class="sx-batch-chip">{tr("view.tasksSelected", { count: n })}</span>{/if}
+{#if n > 0}<span class="qx-batch-chip">{tr("view.tasksSelected", { count: n })}</span>{/if}

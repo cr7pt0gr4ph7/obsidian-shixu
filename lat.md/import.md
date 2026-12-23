@@ -4,7 +4,7 @@ openspec: [import]
 ---
 # Shiguangxu import
 
-A one-off command-line tool that moves data from the Shiguangxu (时光序) app into a vault in Shixu's format. It is not part of the plugin and runs in Node.
+A one-off command-line tool that moves data from the Shiguangxu (时光序) app into a vault in Quiet Tasks' format. It is not part of the plugin and runs in Node.
 
 ## Shiguangxu export
 

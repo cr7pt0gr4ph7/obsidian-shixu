@@ -18,19 +18,21 @@ Most commands come from the table in [[packages/plugin/src/commands.ts#COMMANDS]
 
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[packages/plugin/src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
+Before it loads the settings it runs the temporary [[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
+
 Loading the settings also cleans the saved contexts ([[packages/plugin/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/contexts.ts#validContextSort]]).
 
-It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#ShixuPlugin#activate]] and [[packages/plugin/src/main.ts#ShixuPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
+It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#QxPlugin#activate]] and [[packages/plugin/src/main.ts#QxPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
-Its `queries` field offers the query functions to other plugins as `app.plugins.plugins.shixu.queries` ([[packages/plugin/src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
+Its `queries` field offers the query functions to other plugins as `app.plugins.plugins["quiet-tasks"].queries` ([[packages/plugin/src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
 It owns the [[architecture#Focus timer]]: it creates the timer with its device-local storage, hooks it into the store, adds its commands and, on desktop, its status bar item, and restores it once the lists are loaded.
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
-Code: [[packages/plugin/src/main.ts#ShixuPlugin]]; initial settings in [[packages/plugin/src/settings.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings-view.ts#ShixuSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings-compat.ts#renderSettingPages]] and [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]].
+Code: [[packages/plugin/src/main.ts#QxPlugin]]; initial settings in [[packages/plugin/src/settings.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings-view.ts#QxSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings-compat.ts#renderSettingPages]] and [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]].
 
-It creates the [[api#API object]] as `plugin.api` and removes its change callbacks on unload, and rebuilds open Shixu views that an earlier instance of the plugin made, so that they use its store ([[decisions#One store for the view and the API]]).
+It creates the [[api#API object]] as `plugin.api` and removes its change callbacks on unload, and rebuilds open Quiet Tasks views that an earlier instance of the plugin made, so that they use its store ([[decisions#One store for the view and the API]]).
 
 Realizes: [[openspec:main-view#Opening the view]], [[openspec:main-view#Day rollover]], [[openspec:task-operations#Automatic postponing of overdue tasks]], [[openspec:settings#Initial values of unsaved settings]].
 
@@ -62,7 +64,7 @@ Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#
 
 The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/plugin/src/history/stores.ts#DeletedTasks]] and [[packages/plugin/src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/plugin/src/history/deleted.ts]] and [[packages/plugin/src/history/log.ts]] are their codecs.
 
-Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#loadHistory]]).
+Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]]).
 
 ### List file codec
 
@@ -116,7 +118,7 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
@@ -124,17 +126,17 @@ It also answers whether task rows show tags and list names (the header's tags an
 
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture, and actions that hide it: turning batch mode on, switching to memos or statistics) goes through [[packages/plugin/src/view/host.svelte.ts#TaskHost#closeDetail]], which saves the drawer's pending edits first and clears the selection, so a hidden drawer doesn't come back when batch mode ends or the board is shown again.
 
-The context also tells the commands whether the sidebar is a drawer (`railDrawer`, set by the header's layout fit) and saves the drawer's pending edits before a task command acts, leaving the drawer open ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#savePendingEdits]]); see [[view#Commands]].
+The context also tells the commands whether the sidebar is a drawer (`railDrawer`, set by the header's layout fit) and saves the drawer's pending edits before a task command acts, leaving the drawer open ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#savePendingEdits]]); see [[view#Commands]].
 
-The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[packages/plugin/src/view/host.svelte.ts#TaskHost#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[packages/plugin/src/view/view.ts#ShixuView]], which Obsidian's keymap consults before the field's own key handler.
+The context also knows which card's "Add task" field is open and keeps the text typed into the fields per card until the board is left; [[packages/plugin/src/view/host.svelte.ts#TaskHost#openAddRow]] opens one and focuses it. Ctrl/Cmd+Enter and Alt+Enter in a field reach it through the view's own Scope in [[packages/plugin/src/view/view.ts#QxView]], which Obsidian's keymap consults before the field's own key handler.
 
-The header's tooltips name the hotkeys users bound to the view's commands. The context keeps a separate revision for them (`hotkeysRev`), bumped by [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]] only when one changed, so a hotkey check when the tab becomes active or the pointer enters the header redraws no task rows; see [[view#Keyboard#Shortcut tooltips]].
+The header's tooltips name the hotkeys users bound to the view's commands. The context keeps a separate revision for them (`hotkeysRev`), bumped by [[packages/plugin/src/view/context.svelte.ts#QxViewContext#refreshHotkeys]] only when one changed, so a hotkey check when the tab becomes active or the pointer enters the header redraws no task rows; see [[view#Keyboard#Shortcut tooltips]].
 
 The view mounts one root component into its content element. A change bumps the context's revision, every component re-derives its data from the store, and Svelte patches the DOM in place, so scroll positions and focus survive without being restored. Components are compiled by `esbuild-svelte`; the CSS stays in `packages/plugin/src/styles/` and is not part of the components.
 
-Code: [[packages/plugin/src/view/view.ts#ShixuView]], [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext]]; the root component is `packages/plugin/src/view/ShixuApp.svelte`.
+Code: [[packages/plugin/src/view/view.ts#QxView]], [[packages/plugin/src/view/context.svelte.ts#QxViewContext]]; the root component is `packages/plugin/src/view/QxApp.svelte`.
 
-Realizes: [[view#Shixu view]].
+Realizes: [[view#Quiet Tasks view]].
 
 ### View components
 
@@ -190,13 +192,13 @@ On a tick it ends a countdown or break that reached zero, or notices a missed en
 
 Code: [[packages/plugin/src/focus/timer.ts#FocusTimer]], the status bar item [[packages/plugin/src/focus/statusBar.ts#FocusStatusBar]], sound and notification in [[packages/plugin/src/focus/effects.ts#defaultEffects]]; the chip `packages/plugin/src/view/header/FocusChip.svelte` and the drawer's `packages/plugin/src/view/task/FocusControls.svelte` read it through the view context.
 
-Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kept on the device]], [[decisions#One status bar item for Shixu]], [[decisions#Always ask after a missed end]], [[decisions#Only the header chip ticks]], [[openspec:focus-timer#Timer outside the view]], [[openspec:focus-timer#Timer kept per device]], [[openspec:focus-timer#Status bar item]].
+Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kept on the device]], [[decisions#One status bar item for Quiet Tasks]], [[decisions#Always ask after a missed end]], [[decisions#Only the header chip ticks]], [[openspec:focus-timer#Timer outside the view]], [[openspec:focus-timer#Timer kept per device]], [[openspec:focus-timer#Status bar item]].
 
 ## Calendar store
 
 The plugin-owned store of calendar feeds: it fetches each feed with `requestUrl` (or reads its vault file), parses it, keeps a cache file per feed and tells the views when events change.
 
-The parsing is in `packages/plugin/src/calendar/` ([[packages/plugin/src/calendar/ics.ts#parseFeed]], [[packages/plugin/src/calendar/ics.ts#occurrencesBetween]], time zones in [[packages/plugin/src/calendar/zones.ts]]), the per-day placement in [[packages/plugin/src/calendar/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[packages/plugin/src/main.ts#ShixuPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
+The parsing is in `packages/plugin/src/calendar/` ([[packages/plugin/src/calendar/ics.ts#parseFeed]], [[packages/plugin/src/calendar/ics.ts#occurrencesBetween]], time zones in [[packages/plugin/src/calendar/zones.ts]]), the per-day placement in [[packages/plugin/src/calendar/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[packages/plugin/src/main.ts#QxPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
 
 Code: [[packages/plugin/src/calendar/store.ts#CalendarStore]]; the view reads it as `ctx.calendar`.
 
@@ -210,7 +212,7 @@ Realizes: [[settings#Interface language]].
 
 ## Utilities
 
-Small helpers in `packages/plugin/src/utilities/` that have no Shixu concepts of their own and can be used by any part of the plugin.
+Small helpers in `packages/plugin/src/utilities/` that have no Quiet Tasks concepts of their own and can be used by any part of the plugin.
 
 ### HTML fragments
 

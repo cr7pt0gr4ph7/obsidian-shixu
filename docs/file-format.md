@@ -1,14 +1,14 @@
 # File format
 
-Shixu keeps everything in plain Markdown files that you can edit in any editor. Each kind of file
-has its own folder, which you can change in the settings. If Obsidian was set to Chinese when Shixu
+Quiet Tasks keeps everything in plain Markdown files that you can edit in any editor. Each kind of file
+has its own folder, which you can change in the settings. If Obsidian was set to Chinese when Quiet Tasks
 first started, the folders and field names have Chinese defaults instead.
 
 | Default folder | Each file is |
 | --- | --- |
-| `Shixu/Tasks` | A list of tasks. Subfolders are fine: `Work/Projects.md` is the list "Work/Projects" |
-| `Shixu/Goals` | A [goal](#goal-files) that tasks can link to |
-| `Shixu/Memos` | A memo: an ordinary note without special syntax. Its subfolder is its category |
+| `Projects/Tasks` | A list of tasks. Subfolders are fine: `Work/Projects.md` is the list "Work/Projects" |
+| `Projects/Goals` | A [goal](#goal-files) that tasks can link to |
+| `Projects/Memos` | A memo: an ordinary note without special syntax. Its subfolder is its category |
 
 ## List files
 
@@ -30,17 +30,17 @@ Text above the first task describes the list.
 ```
 
 - **Properties** (optional) set up the list, see [List properties](#list-properties).
-- **Heading:** the list's name. Shixu rewrites it to match the file name.
+- **Heading:** the list's name. Quiet Tasks rewrites it to match the file name.
 - **Tasks:** `- [ ]` is open, `- [x]` completed and `- [-]` failed. A plain `- text` is an open task too.
 - **Subtasks** are indented below their task and take the same fields.
 - **Links** of a task can also stand among its subtasks, as `- [link::[[Meeting notes]]]` or `- 🔗[[Meeting notes]]`
-  without a checkbox. Shixu writes them there when a link comes after a subtask, otherwise on the task line.
+  without a checkbox. Quiet Tasks writes them there when a link comes after a subtask, otherwise on the task line.
 - **Notes** are `>` lines below their task, indented by two spaces more than the task.
 - **Other text** between tasks, such as headings and paragraphs, stays where it is.
 
 ## Task fields
 
-Fields follow the title in any order. When Shixu saves a list, it puts them into a fixed order.
+Fields follow the title in any order. When Quiet Tasks saves a list, it puts them into a fixed order.
 Dates are written as `YYYY-MM-DD`.
 
 "Field name" is the name to use in the long form, `[name::value]`. Fields without a name have only
@@ -78,7 +78,7 @@ the form shown.
 For several goals, blockers or links, repeat the emoji or separate the links with commas in the long form:
 `[goal::[[Ship v2]], [[Learn Rust]]]`.
 
-Shixu reads both the emoji and the long form, and writes the long form unless **Use emoji
+Quiet Tasks reads both the emoji and the long form, and writes the long form unless **Use emoji
 shorthands** is on. The settings also let you choose between `📅` and `⏳`, change the subtask
 indentation (a tab by default) and rename the fields under **Field names**. The built-in English and
 Chinese names (`important`, `重要`) are still read after renaming, unless you gave the name to another
@@ -95,7 +95,7 @@ All are optional and go into the frontmatter of a list file.
 | `goal` | `"[[Ship v2]]"` | Goal, or a list of goals, that all tasks of the list count toward |
 | `icon` | `briefcase` | Icon of the list ¹ |
 | `color` | `teal` or `"#2563eb"` | Color of the list. Hex colors need the quotes ¹ |
-| `shixu_open`, `shixu_done`, `shixu_progress`, `shixu_next_due`, `shixu_last_done` | `4` | Figures for Bases and Dataview, written but never read by Shixu ² |
+| `tasks-open`, `tasks-done`, `tasks-progress`, `tasks-next-due`, `tasks-last-done` | `4` | Figures for Bases and Dataview, written but never read by Quiet Tasks ² |
 
 ¹ Only used while **Store list appearance in frontmatter** is on.<br>
 ² Only written while **Write list figures to frontmatter** is on.

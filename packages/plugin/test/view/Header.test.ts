@@ -30,17 +30,17 @@ function fakeRoot(width: number, header: HTMLElement, padding = 0) {
   return root;
 }
 
-const STEPS = ["sx-cmp-btns", "sx-cmp-span"];
+const STEPS = ["qx-cmp-btns", "qx-cmp-span"];
 // The breakpoints of a header needing 1000 pixels, each step saving 50 and the ⋯ step 100
 const BREAKPOINTS = [1000, 950, 900, 800];
 
 describe("measureHeader", () => {
   it("measures the width the header needs on one line at each step before the phone header", () => {
     const el = fakeHeader(1000, [50, 50, 100]);
-    el.classList.add("sx-cmp-btns");
+    el.classList.add("qx-cmp-btns");
     expect(measureHeader(el)).toEqual(BREAKPOINTS);
     // The classes it had are back, and nothing else
-    expect([...el.classList]).toEqual(["sx-cmp-btns"]);
+    expect([...el.classList]).toEqual(["qx-cmp-btns"]);
   });
 });
 
@@ -74,9 +74,9 @@ describe("headerLevel", () => {
   it("undoes the steps once there is room again", () => {
     const el = fakeHeader(1000, [50, 50, 100]);
     applyHeaderLevel(el, headerLevel(BREAKPOINTS, 700));
-    expect([...el.classList]).toEqual([...STEPS, "sx-cmp-more", "sx-cmp-phone"]);
+    expect([...el.classList]).toEqual([...STEPS, "qx-cmp-more", "qx-cmp-phone"]);
     applyHeaderLevel(el, headerLevel(BREAKPOINTS, 960));
-    expect([...el.classList]).toEqual(["sx-cmp-btns"]);
+    expect([...el.classList]).toEqual(["qx-cmp-btns"]);
   });
 });
 
@@ -86,8 +86,8 @@ describe("fitLayout", () => {
     const header = fakeHeader(100, []);
     const root = fakeRoot(400, header);
     expect(fitLayout(root, header, [100, 100, 100, 100], 196, true)).toEqual({ level: 4, drawer: true });
-    expect(root.classList).toContain("sx-rail-drawer");
-    expect(header.classList).toContain("sx-cmp-phone");
+    expect(root.classList).toContain("qx-rail-drawer");
+    expect(header.classList).toContain("qx-cmp-phone");
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#Narrow view in a wide window]]
@@ -95,7 +95,7 @@ describe("fitLayout", () => {
     const header = fakeHeader(1000, []);
     const root = fakeRoot(700, header);
     expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 4, drawer: true });
-    expect(root.classList).toContain("sx-rail-drawer");
+    expect(root.classList).toContain("qx-rail-drawer");
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#Phone header beside the sidebar]]
@@ -103,10 +103,10 @@ describe("fitLayout", () => {
     const header = fakeHeader(1000, []);
     const root = fakeRoot(1000, header);
     expect(fitLayout(root, header, [1200, 1100, 1000, 900], 196, false)).toEqual({ level: 4, drawer: false });
-    expect(root.classList).not.toContain("sx-rail-drawer");
+    expect(root.classList).not.toContain("qx-rail-drawer");
     // ... and beside a header that fits with the ⋯ step
     expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 3, drawer: false });
-    expect([...header.classList]).toEqual([...STEPS, "sx-cmp-more"]);
+    expect([...header.classList]).toEqual([...STEPS, "qx-cmp-more"]);
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#Sidebar beside a header that fits]]
@@ -126,7 +126,7 @@ describe("fitLayout", () => {
     expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 4, drawer: true });
     // Once it fits beside the sidebar, both switch back
     expect(fitLayout(root, header, [480, 480, 480, 480], 196, false)).toEqual({ level: 0, drawer: false });
-    expect(root.classList).not.toContain("sx-rail-drawer");
+    expect(root.classList).not.toContain("qx-rail-drawer");
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#No switching back and forth]]
@@ -149,10 +149,10 @@ describe("currentRailWidth", () => {
     const rail = document.createElement("div");
     expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(1);
     // Dragged to its narrowest: 1406 pixels beside it, so the full header fits, though 196 is still saved
-    rail.style.setProperty("--sx-rail-width", "150px");
+    rail.style.setProperty("--qx-rail-width", "150px");
     expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(0);
     // Dragged wider: 1256 pixels beside it, so it takes three steps instead of wrapping
-    rail.style.setProperty("--sx-rail-width", "300px");
+    rail.style.setProperty("--qx-rail-width", "300px");
     expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(3);
   });
 
@@ -170,9 +170,9 @@ describe("Header", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a\n" });
     ctx.section = "day";
     const { container } = render(Header, { props: { ctx } });
-    expect([...container.querySelectorAll<HTMLElement>(".sx-seg-btn")].map((e) => e.dataset.short)).toEqual(["1", "3", "7"]);
+    expect([...container.querySelectorAll<HTMLElement>(".qx-seg-btn")].map((e) => e.dataset.short)).toEqual(["1", "3", "7"]);
 
-    const btn = container.querySelector<HTMLButtonElement>(".sx-hide-done-btn")!;
+    const btn = container.querySelector<HTMLButtonElement>(".qx-hide-done-btn")!;
     const before = ctx.hideDone();
     expect(btn.getAttribute("aria-label")).toBe(before ? "Show completed" : "Hide completed");
     expect(btn.dataset.icon).toBe(before ? "square" : "square-check-big");
@@ -185,14 +185,14 @@ describe("Header", () => {
     expect(btn.getAttribute("aria-pressed")).toBe(String(before));
     expect(btn.classList.contains("is-on")).toBe(before);
     // the switch it replaces is gone
-    expect(container.querySelector(".sx-toggle")).toBeNull();
+    expect(container.querySelector(".qx-toggle")).toBeNull();
   });
 
   it("marks the Report, sort, Batch and Groups buttons as collapsible", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a\n" });
     ctx.section = "day";
     const { container } = render(Header, { props: { ctx } });
-    const labels = [...container.querySelectorAll(".sx-collapsible .sx-btn-label")].map((e) => e.textContent);
+    const labels = [...container.querySelectorAll(".qx-collapsible .qx-btn-label")].map((e) => e.textContent);
     expect(labels).toEqual(["Report", "Priority first", "Groups", "Batch"]);
   });
 });

@@ -2,9 +2,9 @@
 import { Harness, settle } from "./harness";
 
 /** The deleted tasks file in a vault with the default configuration folder */
-export const DEFAULT_DELETED = ".obsidian/plugins/shixu/deleted-tasks.md";
+export const DEFAULT_DELETED = ".obsidian/plugins/quiet-tasks/deleted-tasks.md";
 /** The activity log in a vault with the default configuration folder */
-export const DEFAULT_LOG = ".obsidian/plugins/shixu/activity-log.md";
+export const DEFAULT_LOG = ".obsidian/plugins/quiet-tasks/activity-log.md";
 
 /** Let the writes to the list files and the history files, and the view's reading of the history files, finish */
 export async function flush(h: Harness) {

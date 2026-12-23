@@ -32,7 +32,7 @@ interface Export {
 
 const dirs: string[] = [];
 const tmp = (name: string) => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), `shixu-${name}-`));
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), `quiet-tasks-${name}-`));
   dirs.push(d);
   return d;
 };
