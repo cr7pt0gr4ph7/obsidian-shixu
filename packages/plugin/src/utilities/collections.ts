@@ -1,4 +1,14 @@
-// Reordering lists of things that have an id
+// Reordering lists of things that have an id, and moving and toggling members of a collection
+
+/** Put the item at `from` of an array at `to`, in place */
+export function moveItem(items: unknown[], from: number, to: number) {
+  items.splice(to, 0, ...items.splice(from, 1));
+}
+
+/** Take a member out of a set, or add it when it is not in it */
+export function toggleIn<T>(set: Set<T>, x: T) {
+  if (!set.delete(x)) set.add(x);
+}
 
 /** Whether two lists hold the same things in the same order */
 export function sameOrder<T>(a: readonly T[], b: readonly T[]): boolean {

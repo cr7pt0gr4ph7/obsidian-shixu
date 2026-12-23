@@ -38,7 +38,7 @@ import { applyQuickFields, serializeTask } from "./tasks/format/taskLine";
 import { detachTask, findSiblingsOf, findTask, removeTask, subtreeIdSet, walkTasks } from "./tasks/tree";
 import { noteName, parentFolder } from "./utilities/paths";
 import { uniq } from "./utilities/text";
-import { placeBefore, placeBlock, sameOrder, type BlockPlace } from "./utilities/arrays";
+import { placeBefore, placeBlock, sameOrder, type BlockPlace } from "./utilities/collections";
 
 /** A save found the list file changed since the store last read or wrote it */
 export class SaveConflictError extends Error {
