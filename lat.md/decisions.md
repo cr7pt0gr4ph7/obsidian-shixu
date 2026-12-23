@@ -1465,7 +1465,7 @@ Leaving "Postpone one week" out of the menu: disabled, it stays where users expe
 
 ## Failed has the menu of Complete
 
-Right-clicking "Failed" in the drawer offers the same entries as "Complete": with a note, yesterday, on the due date or on a picked date. They mark the task as failed instead.
+Right-clicking "Failed" in the drawer offers the same entries as "Complete": yesterday, on the due date, on a picked date or with a note. They mark the task as failed instead.
 
 A task is noticed as failed late just as often as it is ticked off late, and why it failed is as worth keeping as what came of it. Both menus share their code and popovers, so they stay alike. A failure note of several lines starts with `❌` instead of `✅`, the emoji of the failure date, so it does not read as a success.
 

@@ -571,8 +571,9 @@ without confirmation and closes the drawer).
 
 ### Requirement: Completing on another day
 
-Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Complete with
-note" (see "Completing with a note"), "Completed yesterday", "Completed on due date" and "Completed on…".
+Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Completed
+yesterday", "Completed on due date" and "Completed on…" and, after a separator, "Complete with note" (see
+"Completing with a note").
 "Completed yesterday" SHALL complete the task with yesterday's date as its completion date.
 "Completed on due date" SHALL complete it with the task's date, as the drawer shows it, as its completion
 date (for a postponed task, the day it was postponed to); the entry SHALL be missing if the task has no
@@ -653,8 +654,8 @@ Escape, "Cancel" or a click outside SHALL close the popover without changing the
 
 ### Requirement: Failing on another day or with a note
 
-Right-clicking "Failed" in the drawer footer SHALL open a menu with "Fail with note", "Failed
-yesterday", "Failed on due date" and "Failed on…". They SHALL work as the entries of the menu of
+Right-clicking "Failed" in the drawer footer SHALL open a menu with "Failed yesterday",
+"Failed on due date" and "Failed on…" and, after a separator, "Fail with note". They SHALL work as the entries of the menu of
 "Complete" do (see "Completing on another day" and "Completing with a note"), with the same popovers,
 but mark the task as failed, with the chosen date as its failure date. "Failed on due date" SHALL be
 missing when "Completed on due date" is. The popovers SHALL open above "Failed" and have "Mark

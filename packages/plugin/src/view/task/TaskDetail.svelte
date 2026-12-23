@@ -579,8 +579,8 @@
   let notePopover = $state<CompleteNotePopover>();
 
   /**
-   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task with a note, yesterday, on its due date
-   * (unless it has none or it is still to come), or on a date picked in a popover
+   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task yesterday, on its due date (unless it
+   * has none or it is still to come), on a date picked in a popover, or with a note
    */
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]
   // @tg: implements:: [[openspec:task-detail#Completing with a note]]
@@ -592,12 +592,6 @@
     const button = ev.currentTarget as HTMLElement;
     const due = task.due;
     const menu = new Menu();
-    menu.addItem((m) =>
-      m
-        .setTitle(fail ? tr("view.failWithNote") : tr("view.completeWithNote"))
-        .setIcon("message-square-text")
-        .onClick(() => (completePopover = { kind: "note", fail, anchor: button }))
-    );
     menu.addItem((m) =>
       m
         .setTitle(fail ? tr("view.failedYesterday") : tr("view.completedYesterday"))
@@ -617,6 +611,13 @@
         .setTitle(fail ? tr("view.failedOnMenu") : tr("view.completedOnMenu"))
         .setIcon(fail ? "calendar-x" : "calendar-check")
         .onClick(() => (completePopover = { kind: "date", fail, anchor: button }))
+    );
+    menu.addSeparator();
+    menu.addItem((m) =>
+      m
+        .setTitle(fail ? tr("view.failWithNote") : tr("view.completeWithNote"))
+        .setIcon("message-square-text")
+        .onClick(() => (completePopover = { kind: "note", fail, anchor: button }))
     );
     menu.showAtMouseEvent(ev);
   }

@@ -1377,7 +1377,8 @@ describe("task detail", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles()).toEqual(["Complete with note", "Completed yesterday", "Completed on…"]);
+      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on…", "Complete with note"]);
+      expect(h.menu.items.map((i) => i.isSeparator)).toEqual([false, false, true, false]);
       await h.chooseMenu("Completed yesterday");
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04"]);
       expect(footer(h)[0]).toBe("Reopen");
@@ -1388,7 +1389,7 @@ describe("task detail", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: false } });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles()).toEqual(["Complete with note", "Completed yesterday", "Completed on due date", "Completed on…"]);
+      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on due date", "Completed on…", "Complete with note"]);
       await h.chooseMenu("Completed on due date");
       expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-01 ✅ 2026-12-01"]);
     });
@@ -1500,7 +1501,8 @@ describe("task detail", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
       await open(h, "a");
       await h.contextmenu(h.button("Failed", d(h)));
-      expect(h.menu.titles()).toEqual(["Fail with note", "Failed yesterday", "Failed on…"]);
+      expect(h.menu.titles()).toEqual(["Failed yesterday", "Failed on…", "Fail with note"]);
+      expect(h.menu.items.map((i) => i.isSeparator)).toEqual([false, false, true, false]);
       await h.chooseMenu("Failed yesterday");
       expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-04"]);
       expect(text(h.$(".qx-detail-btns button", d(h))!)).toBe("Reopen");
