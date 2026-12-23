@@ -1511,13 +1511,43 @@ describe("task operations", () => {
     });
   });
 
+  describe("batch bar menu", () => {
+    const more = (h: Harness) => h.$(".qx-batch-more")!;
+
+    // @tg: verifies:: [[openspec:task-operations#Batch bar menu#Open the menu from the bar]]
+    it("opens the menu of the selection from the bar's ⋯", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "c"]) await h.click(line(h.row(t)));
+      await h.contextmenu(line(h.row("a")));
+      const fromRow = h.menu.titles();
+      expect(more(h).getAttribute("aria-label")).toBe("More options");
+      await h.click(more(h));
+      expect(h.menu.titles()).toEqual(fromRow);
+      await h.chooseMenu("Mark failed");
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05", "- [ ] b", "- [-] c ❌ 2026-12-05"]);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch bar menu#One selected task]]
+    it("offers the menu of the selection for a single selected task, too", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("a")));
+      await h.click(more(h));
+      await h.chooseMenu("Postpone one week");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12", "- [ ] b"]);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+  });
+
   describe("batch bar without a selection", () => {
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Nothing selected]]
     it("disables every action until a task is selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a", [`${GOALS}/G.md`]: "" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch", h.header));
       const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".qx-batch-acts > *");
-      expect(actions()).toHaveLength(9);
+      expect(actions()).toHaveLength(10);
       expect(actions().filter((el) => !el.disabled)).toEqual([]);
       await h.click(line(h.row("a")));
       expect(actions().filter((el) => el.disabled)).toEqual([]);

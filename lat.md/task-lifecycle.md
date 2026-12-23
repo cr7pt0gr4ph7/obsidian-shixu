@@ -270,8 +270,9 @@ A checkbox in each card header (day card, "Shelved tasks" card, list section, co
 In batch mode, the task menu of a selected row acts on the whole selection, like the batch bar; the menu of an unselected row, or of the only selected one, stays the usual one.
 
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
+- defines:: [[openspec:task-operations#Batch bar menu]]
 
-[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out "Open file", opens [[task-lifecycle#Batch actions#Details of a selection]] with "Edit details", and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
+[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch bar's `⋯` opens the batch menu for any selection. It leaves out "Open file", opens [[task-lifecycle#Batch actions#Details of a selection]] with "Edit details", and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
 
 "Edit details" in the usual menu opens the detail drawer in batch mode too, over the kept selection.
 

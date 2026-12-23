@@ -238,7 +238,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
 }
 
 /**
- * Task menu of a row that is part of the batch selection: every action applies to all
+ * Task menu of a row that is part of the batch selection, also opened by the batch bar's `⋯`: every action applies to all
  * selected tasks, like the bar's buttons, and ends batch mode; "Edit details" opens the batch details dialog. "Open
  * file" is for a single task and left out, and goals are edited in the details.
  */

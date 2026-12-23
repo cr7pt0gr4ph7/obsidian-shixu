@@ -5,7 +5,8 @@
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
   import { batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
   import { copyToClipboard } from "../task/clipboard";
-  import { tooltip } from "../attach";
+  import { batchTaskMenu } from "../task/row";
+  import { icon, tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
@@ -56,6 +57,13 @@
     const target = (ev.currentTarget as HTMLSelectElement).value;
     if (!target) return;
     void run((ids) => ctx.store.batchMove(ids, target), (n) => tr("view.movedTasksTo", { count: n, target }), { action: "move", value: target });
+  }
+
+  /** The menu of the selection, as a right-click on a selected row opens it */
+  // @tg: implements:: [[openspec:task-operations#Batch bar menu]]
+  function openMenu(ev: MouseEvent) {
+    const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+    batchTaskMenu(ctx).showAtPosition({ x: r.left, y: r.top });
   }
 </script>
 
@@ -108,5 +116,7 @@
     <button class="qx-btn qx-btn-xs qx-btn-danger" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}
     </button>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="qx-btn qx-btn-xs qx-batch-more" disabled={!selection.length} aria-haspopup="menu" {@attach tooltip(tr("view.moreOptions"), { placement: "top" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
   </div>
 </div>

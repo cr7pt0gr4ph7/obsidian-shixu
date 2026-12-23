@@ -845,6 +845,22 @@ action SHALL be one undo step.
 - **WHEN** the user undoes once
 - **THEN** all three tasks have their previous dates again
 
+### Requirement: Batch bar menu
+
+The batch bar SHALL end with a `⋯` button, labelled "More options", that opens the task menu of the
+selection (see task-rows "Task menu of a batch selection"), also when only one task is selected. It
+SHALL be disabled while nothing is selected.
+
+#### Scenario: Open the menu from the bar
+- **GIVEN** batch mode with the tasks `a` and `c` selected
+- **WHEN** the user clicks `⋯` in the batch bar
+- **THEN** the menu has the entries a right-click on `a` shows, and "Mark failed" marks `a` and `c` as failed
+
+#### Scenario: One selected task
+- **GIVEN** batch mode with only `a` selected
+- **WHEN** the user clicks `⋯` in the batch bar and chooses "Postpone one week"
+- **THEN** `a` is postponed by a week and batch mode ends
+
 ### Requirement: Editing several tasks at once
 
 "Edit details" in the batch bar and in the menu of the selection SHALL open the batch details (see
