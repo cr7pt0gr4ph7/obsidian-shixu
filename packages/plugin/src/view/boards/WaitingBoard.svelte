@@ -12,6 +12,7 @@
   import { groupRowIds } from "../task/group";
   import { emptyState, listRef, matchesFilters } from "../filters";
   import { matchesDeep } from "../../query";
+  import { personDrop } from "../task/dragDrop";
   import { waitingCards } from "../task/waiting";
 
   // @tg: implements:: [[openspec:waiting-for#Waiting for board]] {reviewed: "fp:34eeddf9ecc6"}
@@ -42,7 +43,7 @@
 
 <div class="qx-stream-wrap qx-waiting-board" data-scroll-key="waiting:main">
   {#each cards as c (c.person.key)}
-    <div class="qx-list-section qx-waiting-card" data-person={c.person.key}>
+    <div class="qx-list-section qx-waiting-card" data-person={c.person.key} {@attach personDrop(ctx, c)}>
       <div class="qx-list-sec-head qx-waiting-card-head">
         <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `waiting:${c.person.key}`)} />
         <span class="qx-col-head-ic" {@attach icon("hourglass")}></span>

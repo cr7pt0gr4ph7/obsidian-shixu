@@ -9,6 +9,7 @@
   import type { QxViewContext } from "../context.svelte";
   import { icon, longPress, tooltip } from "../attach";
   import { isPopping, toggleFromCircle } from "../task/checkPop";
+  import { goalDrop, taskDrag } from "../task/dragDrop";
   import { openTaskMenu, taskMeta } from "../task/row";
   import { extendGoal, newTaskForGoal, openGoalMenu, openGoalNote, setGoalState } from "./actions";
 
@@ -98,6 +99,7 @@
   class:is-past={past}
   data-goal={goal.name}
   oncontextmenu={openMenu}
+  {@attach !past && goalDrop(ctx, goal)}
   {ontouchstart}
   {ontouchmove}
   ontouchend={cancelLongPress}
@@ -159,6 +161,7 @@
             class="qx-task qx-goal-task"
             data-id={item.task.id}
             oncontextmenu={(ev) => openItemMenu(ev, item)}
+            {@attach taskDrag(ctx, item.task.id)}
             {@attach longPress((pos) => openTaskMenu(ctx, pos, item.task, item.list))}
           >
             <div class="qx-task-line" onclick={() => openItem(item)}>

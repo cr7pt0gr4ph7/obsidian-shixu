@@ -32,6 +32,14 @@ describe("estimate, people, blockers and links in quick add", () => {
     expect(h.lines("Home")).toEqual(["- [ ] Report [waiting::Alice, [[People/Bob|Bob]]] [since::2026-12-05] [estimate::1h30m] [link::[[Notes/Plan]]]"]);
   });
 
+  // @tg: verifies:: [[openspec:quick-add-parsing#Live preview#Preview chips]]
+  it("previews the date, the time and the tag", async () => {
+    const h = await boot({ Home: "" });
+    await openDialog(h);
+    await h.type(titleInput(h), "Report tomorrow 3pm #work");
+    expect(chips(m(h))).toEqual(["📅 Tomorrow", "⏰ 15:00", "#work"]);
+  });
+
   it("previews them in Chinese", async () => {
     const h = await boot({ Home: "" }, { language: "zh" });
     await openDialog(h);

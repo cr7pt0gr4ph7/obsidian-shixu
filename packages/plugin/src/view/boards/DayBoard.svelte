@@ -220,7 +220,7 @@
       {/if}
 
       {#if !collapsed}
-        <div class="qx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+        <div class="qx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds), { takesSubtasks: true })}>
           {#if risk}<div class="qx-day-streak-risk"><span class="qx-day-streak-risk-ic" {@attach icon("flame")}></span><span>{tr("common.streakAtRisk", { count: risk })}</span></div>{/if}
           {#if complete}<div class="qx-day-complete"
               ><svg class="qx-day-complete-check" class:is-drawing={drawCheck} viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" pathLength="1" /></svg

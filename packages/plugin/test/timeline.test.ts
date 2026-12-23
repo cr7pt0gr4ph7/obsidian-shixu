@@ -85,7 +85,7 @@ describe("TaskStore.dropInTimeline", () => {
   // @tg: verifies:: [[openspec:planning-boards#Timeline drops#Move to another day and hour]]
   it("sets the day and the full hour", async () => {
     const { store, first, line } = setup("- [ ] Dentist 📅 2026-12-15 ⏰ 10:20\n");
-    expect(await store.dropInTimeline(first().id, "2026-12-17", 14, "2026-12-15")).toBe(true);
+    expect(await store.dropInTimeline(first().id, "2026-12-17", 14, "2026-12-15")).toBe(1);
     expect(await line()).toBe("- [ ] Dentist 📅 2026-12-17 ⏰ 14:00 [postponed::2]");
   });
 
@@ -113,7 +113,7 @@ describe("TaskStore.dropInTimeline", () => {
   // @tg: verifies:: [[openspec:planning-boards#Timeline drops#No reordering in the strip]]
   it("writes nothing when nothing changes", async () => {
     const { store, first, written } = setup("- [ ] a 📅 2026-12-16 ⏰ 09:40\n");
-    expect(await store.dropInTimeline(first().id, "2026-12-16", 9, "2026-12-16")).toBe(false);
+    expect(await store.dropInTimeline(first().id, "2026-12-16", 9, "2026-12-16")).toBe(0);
     await store.whenSaved();
     expect(written.size).toBe(0);
     expect(store.canUndo).toBe(false);

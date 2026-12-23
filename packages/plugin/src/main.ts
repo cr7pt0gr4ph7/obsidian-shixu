@@ -63,6 +63,7 @@ import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
 import { createApi, type ApiHandle, type QxApi } from "./api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
+import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
 import { handleQxLink, type LinkHost } from "./uri";
 import type { CaptureHost } from "./captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
@@ -186,6 +187,10 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.addCommands();
     // Capture from notes: the editor's context menu and the file menu (see src/captureUi.ts)
     this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
+    // Tasks dragged from the view onto a note (see src/noteDrop.ts)
+    this.registerEvent(this.app.workspace.on("editor-drop", (ev, editor, info) => void dropTasksOnNote(this, ev, editor, info.file)));
+    this.registerDomEvent(document, "dragover", allowTaskOverNote);
+    this.registerEvent(this.app.workspace.on("window-open", (_, win) => this.registerDomEvent(win.document, "dragover", allowTaskOverNote)));
     this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
     // `obsidian://quiet-tasks?…` links (see src/uri.ts)
     // @tg: implements:: [[openspec:obsidian-links#Link action]]

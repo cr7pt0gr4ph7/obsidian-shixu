@@ -10,6 +10,7 @@ import type { QxViewContext } from "../context.svelte";
 import { isHistorySection } from "../sections";
 import { dayOrderIds } from "../boards/days";
 import { batchSelection } from "./batchSelect";
+import { ensureManualSort } from "./dragBase";
 
 export type MoveDir = -1 | 1;
 
@@ -62,15 +63,6 @@ export function dayIdsOf(ctx: QxViewContext, date: string): string[] {
 export function keyTargets(ctx: QxViewContext, id?: string): { list: ListInfo; task: TaskNode }[] {
   const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
   return ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
-}
-
-/** Switch to the sort mode "Manual" before a move, as a drop on a row does; the notice says why the rows jump */
-export async function ensureManualSort(ctx: QxViewContext) {
-  const st = ctx.store.getSettings();
-  if (st.sortMode === "manual") return;
-  st.sortMode = "manual";
-  await ctx.saveSettings();
-  new Notice(tr("view.sortModeManual"));
 }
 
 /** Keep the moved task in view after the board shows it in its new place */

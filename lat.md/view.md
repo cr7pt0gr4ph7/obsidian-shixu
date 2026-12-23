@@ -74,7 +74,7 @@ Today's card can carry three quiet additions from the settings' "Motivation" sec
 
 "My day" and "My week" each have a list layout (the day cards) and a board layout, the timeline: the same days as columns, an "All day" strip and one row per hour from 07:00 to 23:00.
 
-The header's layout switch chooses between them per board (`dayLayout`, `weekLayout`, see [[settings#Settings#View preferences]]); date navigation and day spans keep their meaning. `TimelineBoard.svelte` renders one CSS grid shared by both boards; [[packages/plugin/src/view/boards/timeline.ts#buildTimeline]] places the tasks of each day into bars, chips and hours (hours by [[packages/plugin/src/view/boards/timeline.ts#placeInHours]]; "Schedule" keeps its own placement, which also lays out the "Fit my day" blocks). Untimed multi-day tasks are bars across their columns, the strip shows three chips per day before "+n more", and today's column has a line at the current minute, moved by the view's minute tick (`ctx.clock`). Hour cells and strip days are drop targets ([[packages/plugin/src/view/task/dragDrop.ts#timelineDropTarget]]) that call [[packages/plugin/src/store.ts#TaskStore#dropInTimeline]]. Bars lie over the strip's days, so while a task is dragged they let the pointer through (`.is-task-dragged`, set right after `dragstart`, since a dragged element that stops taking the pointer during it ends the drag). The shelf card and "Matches in other views" stay below the grid. See [[decisions#Timeline as the board layout of My day and My week]].
+The header's layout switch chooses between them per board (`dayLayout`, `weekLayout`, see [[settings#Settings#View preferences]]); date navigation and day spans keep their meaning. `TimelineBoard.svelte` renders one CSS grid shared by both boards; [[packages/plugin/src/view/boards/timeline.ts#buildTimeline]] places the tasks of each day into bars, chips and hours (hours by [[packages/plugin/src/view/boards/timeline.ts#placeInHours]]; "Schedule" keeps its own placement, which also lays out the "Fit my day" blocks). Untimed multi-day tasks are bars across their columns, the strip shows three chips per day before "+n more", and today's column has a line at the current minute, moved by the view's minute tick (`ctx.clock`). Hour cells, strip days and day headings are drop targets ([[packages/plugin/src/view/task/cardDrops.ts#timelineDropTarget]]) that call [[packages/plugin/src/store.ts#TaskStore#dropInTimeline]]. Bars lie over the strip's days, so while a task is dragged they let the pointer through (`.is-task-dragged`, set right after `dragstart`, since a dragged element that stops taking the pointer during it ends the drag). The shelf card and "Matches in other views" stay below the grid. See [[decisions#Timeline as the board layout of My day and My week]].
 
 - defines:: [[openspec:planning-boards#Planning board layouts]]
 - defines:: [[openspec:planning-boards#Timeline columns]]
@@ -95,7 +95,7 @@ Why headers never reorder tasks: [[decisions#Group headers follow the row order]
 
 The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shelf]]), "My week" (Monday to Sunday, then the shelf), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).
 
-Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
+Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards, hour slots and "All day / no time" of "Schedule" are drop targets that reschedule.
 
 Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
 
@@ -259,7 +259,7 @@ The left column of the view: the sections with their open-task counts, then "My 
 
 In tree display a parent path that no task uses as a tag is a group row with the number of open tasks below it, each counted once: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
-Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[packages/plugin/src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
+Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. Tags and "My day" take tasks too, and the entries of "My favorites" have an order of their own, changed by dragging them (`packages/plugin/src/view/rail/railDrag.ts`). A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[packages/plugin/src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
 
 "My lists" and "Tags" each have a sort button after the tree display button (`packages/plugin/src/view/rail/RailSortButton.svelte`, shared with "My contexts"). "My lists" cycles manual, by name and by open task count, like the contexts; "Tags" has no manual order and switches between by name and by count. All three go through [[packages/plugin/src/sidebarSort.ts#sortItems]]: ties keep the manual order, or go by name for tags. In tree display lists stay before folders and tags before groups, and each part is sorted: folders and groups by their own name, or by the open tasks below them. A folder simply adds up its lists, since a task is in one list only; a tag group counts the distinct tasks with any tag below it ([[packages/plugin/src/store.ts#TaskStore#openTasksByTag]]), so a task tagged `#area/x #area/y` counts once for `area`.
 
@@ -272,6 +272,8 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#Section entries and counts]]
 - defines:: [[openspec:sidebar#Section counts]]
 - defines:: [[openspec:sidebar#My lists]]
+- defines:: [[openspec:sidebar#Reordering favorites]]
+- defines:: [[openspec:sidebar#Dropping tasks on tags and My day]]
 - defines:: [[openspec:sidebar#List tree display]]
 - defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#List and tag sort order]]
@@ -570,6 +572,7 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#Search operator list]]
 - defines:: [[openspec:main-view#Matches in other views]]
 - defines:: [[openspec:main-view#Nothing matches the search or filters]]
+- defines:: [[openspec:main-view#Notice when a change hides a task]]
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]

@@ -79,7 +79,7 @@ function replaceRange(editor: Editor, range: { from: EditorPosition; to: EditorP
 }
 
 /** The link from the note to a task (with its block id) of a list */
-function linkToTask(host: CaptureHost, listPath: string, blockId: string, title: string): string {
+export function linkToTask(host: CaptureHost, listPath: string, blockId: string, title: string): string {
   const file = host.app.vault.getAbstractFileByPath(listPath);
   const linktext = file instanceof TFile ? shortestLinktext(host.app, file) : listPath.replace(/\.md$/i, "");
   return taskLink(linktext, blockId, title);

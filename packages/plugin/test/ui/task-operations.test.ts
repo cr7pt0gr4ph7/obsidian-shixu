@@ -1173,13 +1173,14 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-06", "  - [ ] a", "- [ ] q 📅 2026-12-05"]);
     });
 
-    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on the left half]]
-    it("makes a subtask a top-level task before a matrix row in that row's list", async () => {
-      const h = await setup({ files: { Home: "- [ ] p [important::yes]\n  - [ ] a", Work: "- [ ] q [important::yes]" }, settings: { defaultSection: "matrix" } });
+    // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on a completed task]]
+    it("makes a subtask a top-level task before a completed task in that task's list", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a", Work: "- [x] q ✅ 2026-12-05" }, settings: { ...list, hideDoneByView: { tasks: false } } });
       await expand(h, "p");
+      await h.click(h.$(".qx-done-head")!);
       await h.drag(h.row("a"), line(h.row("q")));
-      expect(h.lines("Home")).toEqual(["- [ ] p [important::yes]"]);
-      expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] q [important::yes]"]);
+      expect(h.lines("Home")).toEqual(["- [ ] p"]);
+      expect(h.lines("Work")).toEqual(["- [ ] a", "- [x] q ✅ 2026-12-05"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Subtask on the left half]]

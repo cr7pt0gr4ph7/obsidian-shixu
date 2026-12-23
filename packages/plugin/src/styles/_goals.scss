@@ -112,6 +112,9 @@
   &.is-past {
     opacity: 0.8;
   }
+  &.is-drag-over {
+    @include drop-highlight;
+  }
 }
 
 .qx-goal-head {

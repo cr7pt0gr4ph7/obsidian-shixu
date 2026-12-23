@@ -26,8 +26,8 @@
     rows: GroupRow[];
     /** Key for the expanded state of the completed tasks and their page size */
     colKey: string;
-    /** List whose tasks can be reordered by dragging within the group */
-    inlineDropList?: string;
+    /** List whose tasks can be reordered by dragging within the group (true: each row takes a place in its own list) */
+    inlineDropList?: string | true;
     /** Task rows shown above this group on a board that stacks groups (for `ctx.firstPaint`) */
     rowsAbove?: number;
     /** The "Add task" line, shown after the open tasks and above the completed ones */
@@ -73,7 +73,7 @@
       {@render groupHead(it.header, it.other)}
     {/if}
   {/each}
-  {#if inlineDropList && openRows.length}
+  {#if typeof inlineDropList === "string" && openRows.length}
     <div class="qx-task-drop-end" {@attach taskDropEnd(ctx, inlineDropList)}></div>
   {/if}
 {/if}

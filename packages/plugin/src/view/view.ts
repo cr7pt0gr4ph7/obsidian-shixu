@@ -12,6 +12,7 @@ import { onAltArrowKey, onGlobalKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
 import { onPointerTypeChange } from "./mobile";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
+import { takeTextDrops } from "./task/textDrop";
 import { negateKey } from "./filters";
 import { updateViewTitles } from "./widgets";
 import type { FocusTimer } from "../focus/timer";
@@ -25,6 +26,7 @@ export class QxView extends ItemView {
   private app_: ReturnType<typeof mount> | null = null;
 
   private keyHandler = (ev: KeyboardEvent) => onGlobalKey(this.ctx, ev);
+  private endTextDrops: (() => void) | null = null;
   private clipboardHandler = (ev: ClipboardEvent) => onClipboardEvent(this.ctx, ev);
 
   constructor(
@@ -176,6 +178,7 @@ export class QxView extends ItemView {
     // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
     this.contentEl.addEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
+    this.endTextDrops = takeTextDrops(this.ctx);
     // Every minute, move the schedule's current-time line and let components that depend on the time update
     this.minuteTimer = window.setInterval(() => {
       this.ctx.clock = Date.now();
@@ -193,6 +196,7 @@ export class QxView extends ItemView {
     endCut(this.ctx);
     this.contentEl.removeEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.removeEventListener(type, this.clipboardHandler);
+    this.endTextDrops?.();
     if (this.minuteTimer !== null) {
       window.clearInterval(this.minuteTimer);
       this.minuteTimer = null;
@@ -209,6 +213,7 @@ export class QxView extends ItemView {
     if (!this.app_) return;
     this.contentEl.removeEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.removeEventListener(type, this.clipboardHandler);
+    this.endTextDrops?.();
     await this.unmountApp();
     this.contentEl.empty();
     this.ctx.deferRowsUntilPainted();
@@ -216,6 +221,7 @@ export class QxView extends ItemView {
     // After mounting, as in onOpen: component handlers run first
     this.contentEl.addEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
+    this.endTextDrops = takeTextDrops(this.ctx);
     updateViewTitles(this);
   }
 

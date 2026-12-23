@@ -2,6 +2,7 @@
 // muted text at rest, a field with the live preview while used. The field box and the list chip come from the
 // inline quick-add bar of the upstream code (formerly parked in `unused/_quick-add-bar.scss`).
 @use "breakpoints" as *;
+@use "mixins" as *;
 
 // At rest: one muted line, like a placeholder row below the tasks
 .qx-root button.qx-addrow {
@@ -134,4 +135,12 @@
   flex: 0 0 auto;
   padding: 2px 6px 6px;
   border-top: 1px solid color-mix(in srgb, var(--qx-border) 55%, transparent);
+  // The end of the list for a dragged task, as the zone after the last row
+  &.is-drop-before {
+    position: relative;
+    &::before {
+      @include drop-line;
+      top: -2px;
+    }
+  }
 }

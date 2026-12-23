@@ -7,6 +7,7 @@
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
+  import { shelfDrop } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { shelvedRows, visibleShelvedRows } from "./days";
 
@@ -33,7 +34,7 @@
 </script>
 
 {#if shelf}
-  <div class="qx-day-card qx-shelf-card">
+  <div class="qx-day-card qx-shelf-card" {@attach shelfDrop(ctx)}>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="qx-day-card-head is-clickable" onclick={toggle}>
       <SelectAll {ctx} ids={shelf.rows.map((r) => r.task.id)} />

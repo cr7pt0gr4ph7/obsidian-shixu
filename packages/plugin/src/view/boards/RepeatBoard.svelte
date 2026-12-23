@@ -13,10 +13,10 @@
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
+  import { repeatDrop } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
 
   // @tg: implements:: [[openspec:recurring-board#Recurring board]]
-  // @tg: implements:: [[openspec:recurring-board#Dragging in Recurring]]
   let { ctx }: { ctx: QxViewContext } = $props();
 
   const buckets = $derived.by(() => {
@@ -49,7 +49,7 @@
 
 {#each buckets as b (b.key)}
   {@const onAdd = b.key !== "custom" ? () => ctx.openContextAddModal({ dateStr: today(), repeat: b.key }) : null}
-  <div class="qx-col">
+  <div class="qx-col" {@attach repeatDrop(ctx, b.key === "custom" ? null : b.key, b.label)}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="qx-col-head" oncontextmenu={onAdd ? (ev) => openSectionMenu(ev, onAdd) : undefined}>
       <SelectAll {ctx} ids={groupRowIds(ctx, b.items, `repeat:${b.key}`)} />

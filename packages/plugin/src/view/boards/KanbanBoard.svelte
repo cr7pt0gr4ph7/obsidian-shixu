@@ -14,7 +14,7 @@
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds } from "../task/group";
-  import { columnDrag, listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
+  import { columnDrag, listBodyDrop, listDropTarget, orderedBody, taskDropEnd } from "../task/dragDrop";
   import { openListMenu, promptNewList } from "../rail/menus";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
@@ -52,7 +52,7 @@
       <ColCount n={data.allOpen} />
       <BatchChip {ctx} tasks={data.allRows.map((r) => r.task)} />
     </div>
-    <div class="qx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" /></div>
+    <div class="qx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" inlineDropList={true} /></div>
   </div>
 
   {#each data.cols as c (c.list.name)}
@@ -87,7 +87,7 @@
       </div>
       <div class="qx-col-body" data-scroll-key="col:{l.name}" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}><TaskGroup {ctx} rows={c.rows} colKey="col:{l.name}" inlineDropList={l.name} addRowBelow={!ctx.batchMode} /></div>
       <!-- Pinned below the scrolling tasks -->
-      {#if !ctx.batchMode}<div class="qx-col-foot"><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
+      {#if !ctx.batchMode}<div class="qx-col-foot" {@attach taskDropEnd(ctx, l.name)}><AddRow {ctx} cardKey="list:{l.name}" list={l.name} /></div>{/if}
     </div>
   {/each}
 

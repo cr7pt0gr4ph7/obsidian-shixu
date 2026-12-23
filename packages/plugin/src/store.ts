@@ -1887,6 +1887,73 @@ export function rescheduleTask(t: TaskNode, dateStr: string) {
 }
 
 /**
+ * What a drop on the day `dateStr` does to a task. An open one is rescheduled. A completed or failed one has no plan
+ * left to move: it gets the day as its completion date, and as its date too (a multi-day task keeps its length) so that
+ * the boards that list tasks on their planned day show it there. `byCompletion`: the board lists completed tasks on
+ * their completion date ("My month"), so their date stays. Nothing changes on the day the task is on already; returns
+ * false when it can't go there: no task was completed after today
+ */
+// @tg: implements:: [[openspec:task-operations#Dropping a completed task on a day]]
+function dropOnDate(t: TaskNode, dateStr: string, byCompletion = false): void | false {
+  if (t.status === " ") {
+    if (t.due !== dateStr || t.shelved) rescheduleTask(t, dateStr);
+    return;
+  }
+  const completionOnly = byCompletion && t.status === "x";
+  if (completionOnly ? t.completedAt === dateStr : taskCoversDate(t, dateStr) && !t.shelved) return;
+  if (dateStr > today()) return false;
+  if (!completionOnly) {
+    if (t.startDate && t.due) t.startDate = shiftDay(t.startDate, diffDays(t.due, dateStr));
+    else if (t.startDate) t.startDate = dateStr;
+    if (t.due || !t.startDate) t.due = dateStr;
+    t.shelved = false;
+  }
+  t.completedAt = dateStr;
+}
+
+const shiftDay = (d: string, n: number) => fmtDate(addDays(parseDate(d) ?? new Date(), n));
+
+/**
+ * What a drop at the hour `hour` of the day `dateStr` does to a task, see `TaskStore.dropInTimeline`. Returns false
+ * when it can't go there: a completed task on a later day
+ */
+function dropAtHour(t: TaskNode, dateStr: string, hour: number | null | "keep", fromDay: string | null): void | false {
+  let due = dateStr;
+  let start = t.startDate;
+  if (t.startDate && t.due && t.startDate < t.due) {
+    const inRange = !!fromDay && fromDay >= t.startDate && fromDay <= t.due;
+    const n = inRange ? diffDays(fromDay!, dateStr) : diffDays(t.due, dateStr);
+    due = shiftDay(t.due, n);
+    start = shiftDay(t.startDate, n);
+  }
+  const closed = t.status !== " ";
+  // A new time on the same day is no new date: it leaves the postponed count and the completion date alone
+  if (due !== t.due || t.shelved) {
+    if (!closed) rescheduleTask(t, due);
+    else {
+      if (due !== t.due) {
+        if (dateStr > today()) return false;
+        t.completedAt = dateStr;
+      }
+      t.due = due;
+      t.shelved = false;
+    }
+  }
+  t.startDate = start;
+  if (hour === "keep") return;
+  t.time = hour === null ? null : t.time && Number(t.time.split(":")[0]) === hour ? t.time : `${pad(hour)}:00`;
+  t.proposed = false;
+}
+
+/** The labels of the undo step of a drop, for one task and for several, by the kind of its log entry */
+const DROP_LABELS = {
+  edit: ["undo.edit", "undo.editTasks"],
+  reschedule: ["undo.reschedule", "undo.rescheduleTasks"],
+  shelve: ["undo.shelve", "undo.shelveTasks"],
+  waiting: ["undo.waiting", "undo.editTasks"],
+} as const;
+
+/**
  * Follow the postponed counter's rules when a task's date changes to `due`: later dates add the days moved, removing the
  * date or moving it to today or earlier resets the counter
  */
@@ -1932,6 +1999,8 @@ export class TaskStore extends Events {
   private goalLinkCache = new Map<string, Goal | null>();
   saveSettings: () => Promise<void> = async () => {};
   private undoStack: UndoEntry[] = [];
+  /** Counts the changes made through the plugin (undo steps started): not undos, and not changes read from the files */
+  changes = 0;
   private selfWriteTimestamps = new Map<string, number>();
   /** Writes to Markdown files in progress; triggers `"writing"` with `true` once they take long, `false` when done */
   readonly writes = new WriteActivity((busy) => this.trigger("writing", busy));
@@ -2151,6 +2220,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Undo of keyboard moves]]
   // @tg: implements:: [[openspec:activity-log#Logging changes]]
   private pushUndo(label: string, lists: ListInfo[], change?: Change | LogDraft): UndoEntry {
+    this.changes++;
     const draft = change && ("hits" in change ? this.draftAfter(change) : () => change);
     const logged = (undo: UndoEntry) => {
       // Operations change the tasks right after this call and before their first `await`, so then the change is made
@@ -2561,6 +2631,22 @@ export class TaskStore extends Events {
     const rest = (s.pinnedTags || []).filter((t) => t !== tag);
     s.pinnedTags = pinned ? [...rest, tag] : rest;
     hintEvents.trigger("favorites.pinned", { kind: "tag", name: tag, pinned });
+    await this.saveSettings();
+    this.trigger("update");
+  }
+
+  /** Put a list or tag of "My favorites" in the place of another one of its kind: after it when moved down, before it when moved up */
+  // @tg: implements:: [[openspec:sidebar#Reordering favorites]]
+  async reorderFavorite(kind: "list" | "tag", from: string, to: string) {
+    const s = this.getSettings();
+    const key = kind === "list" ? "pinnedLists" : "pinnedTags";
+    const names = [...(s[key] || [])];
+    const fromIdx = names.indexOf(from);
+    const toIdx = names.indexOf(to);
+    if (from === to || fromIdx < 0 || toIdx < 0) return;
+    names.splice(fromIdx, 1);
+    names.splice(toIdx, 0, from);
+    s[key] = names;
     await this.saveSettings();
     this.trigger("update");
   }
@@ -3838,40 +3924,61 @@ export class TaskStore extends Events {
   }
 
   /**
-   * A task dropped in the timeline on the day `dateStr`: on its hour `hour` (keeping the minutes when the task's time
-   * is already in that hour) or, with `hour` null, on the day's "All day" strip (removing the time). A multi-day task
-   * keeps its length: dragged from a day of its range (`fromDay`) it moves by the days between `fromDay` and
-   * `dateStr`, otherwise its date becomes `dateStr` and its start date moves along. The postponed count follows
-   * `postpone`, a shelved task is taken off the shelf. One undo step; nothing is written when nothing changes.
-   * Returns whether the task changed
+   * Tasks dropped in the timeline or in "Schedule" on the day `dateStr`: on its hour `hour` (keeping the minutes when a
+   * task's time is already in that hour), with `hour` null on the day's "All day" strip or area (removing the time), or
+   * with "keep" on its heading (the time stays). A multi-day task keeps its length: dragged from a day of its range
+   * (`fromDay`) it moves by the days between `fromDay` and `dateStr`, otherwise its date becomes `dateStr` and its
+   * start date moves along. The postponed count follows `postpone`, a shelved task is taken off the shelf, a subtask
+   * becomes a top-level task; a completed task moved to another day gets that day as its completion date. One undo
+   * step; nothing is written when nothing changes. Returns how many tasks changed
    */
   // @tg: implements:: [[openspec:planning-boards#Timeline drops]]
   // @tg: implements:: [[openspec:planning-boards#Dropping a multi-day task in the timeline]]
   // @tg: implements:: [[openspec:planning-boards#Shelf in the board layout]]
-  async dropInTimeline(id: string, dateStr: string, hour: number | null, fromDay: string | null = null): Promise<boolean> {
+  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
+  async dropInTimeline(ids: string | string[], dateStr: string, hour: number | null | "keep", fromDay: string | null = null): Promise<number> {
+    return this.applyDrop([ids].flat(), "reschedule", (t) => dropAtHour(t, dateStr, hour, fromDay), { toTopLevel: true });
+  }
+
+  /** Tasks dropped on the day `dateStr` as a whole (see `dropOnDate`); subtasks become top-level tasks. One undo step; returns how many changed */
+  // @tg: implements:: [[openspec:task-operations#Dropping a completed task on a day]]
+  async dropOnDay(ids: string[], dateStr: string, byCompletion = false): Promise<number> {
+    const anyOpen = ids.some((id) => this.find(id)?.task.status === " ");
+    return this.applyDrop(ids, anyOpen ? "reschedule" : "edit", (t) => dropOnDate(t, dateStr, byCompletion), { toTopLevel: true });
+  }
+
+  /**
+   * Drag and drop onto something that stands for a property (a quadrant, a repeat rule, a person, the shelf, a tag, a
+   * day): `change` gives it to each of the tasks among `ids` that are not inside another of them, or returns false to
+   * leave the task as it is. It replaces values, never edits them in place: it is tried on a copy first. With
+   * `toTopLevel`, subtasks become top-level tasks right after the top-level task they belong to. One undo step; nothing
+   * is written when nothing changes. Returns how many tasks changed
+   */
+  // @tg: implements:: [[openspec:task-operations#Drops that set what a card stands for]]
+  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
+  async applyDrop(
+    ids: string[],
+    kind: keyof typeof DROP_LABELS,
+    change: (t: TaskNode, list: ListInfo) => void | false,
+    { toTopLevel = false }: { toTopLevel?: boolean } = {}
+  ): Promise<number> {
     this.releaseHolds();
-    const hit = this.find(id);
-    if (!hit) return false;
-    const t = hit.task;
-    const shift = (d: string, n: number) => fmtDate(addDays(parseDate(d) ?? new Date(), n));
-    let due = dateStr;
-    let start = t.startDate;
-    if (t.startDate && t.due && t.startDate < t.due) {
-      const inRange = !!fromDay && fromDay >= t.startDate && fromDay <= t.due;
-      const n = inRange ? diffDays(fromDay!, dateStr) : diffDays(t.due, dateStr);
-      due = shift(t.due, n);
-      start = shift(t.startDate, n);
-    }
-    let time: string | null = null;
-    if (hour !== null) time = t.time && Number(t.time.split(":")[0]) === hour ? t.time : `${pad(hour)}:00`;
-    if (due === t.due && start === t.startDate && time === (t.time || null) && !t.shelved) return false;
-    this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list], { kind: "reschedule", hits: [hit] });
-    // Only a new date (or leaving the shelf) counts for the postponed count: a new time on the same day doesn't
-    if (due !== t.due || t.shelved) rescheduleTask(t, due);
-    t.startDate = start;
-    t.time = time;
-    await this.persist(hit.list);
-    return true;
+    const hits = this.outermostHits(ids).filter((h) => {
+      const copy = { ...h.task, children: [] };
+      const was = JSON.stringify(copy);
+      if (change(copy, h.list) === false) return false;
+      return (toTopLevel && !h.list.tasks.includes(h.task)) || JSON.stringify(copy) !== was;
+    });
+    if (!hits.length) return 0;
+    const affected = [...new Set(hits.map((h) => h.list))];
+    const [one, many] = DROP_LABELS[kind];
+    this.pushUndo(hits.length === 1 ? tr(one, { title: hits[0].task.title }) : tr(many, { count: hits.length }), affected, { kind, hits });
+    // Backwards, so subtasks lifted after the same top-level task keep their order
+    if (toTopLevel) for (const h of [...hits].reverse()) this.liftToTopLevel(h.list, h.task);
+    for (const h of hits) change(h.task, h.list);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return hits.length;
   }
 
   /**
@@ -5443,7 +5550,9 @@ export class TaskStore extends Events {
     this.releaseHolds();
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
-    const resched = hits.filter((h) => !dayIds.includes(h.task.id));
+    // A completed task can't go to a later day, and one that is on the day already stays as it is (see dropOnDate)
+    const goes = (h: Hit) => h.task.status === " " || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
+    const resched = hits.filter((h) => !dayIds.includes(h.task.id) && goes(h));
     // With `toTopLevel` subtasks are top-level tasks of the day afterwards, so they get a place in its order too
     const topLevel = (h: { list: ListInfo; task: TaskNode }) => toTopLevel || h.list.tasks.includes(h.task);
     const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && topLevel(h))).map((h) => h.task.id);
@@ -5463,30 +5572,12 @@ export class TaskStore extends Events {
     const affected = [...new Set([...resched.map((h) => h.list), ...changes.map((c) => c.list)])];
     this.pushUndo(resched.length ? tr("undo.rescheduleTasks", { count: resched.length }) : tr("undo.reorderTasks", { count: ordered.length }), affected, resched.length ? { kind: "reschedule", hits: resched } : { kind: "reorder", hits: hits.filter((h) => ordered.includes(h.task.id)) });
     // Backwards, so subtasks lifted after the same top-level task keep their order
-    if (toTopLevel) for (const h of [...hits].reverse()) this.liftToTopLevel(h.list, h.task);
-    for (const h of resched) rescheduleTask(h.task, dateStr);
+    if (toTopLevel) for (const h of [...resched].reverse()) this.liftToTopLevel(h.list, h.task);
+    for (const h of resched) dropOnDate(h.task, dateStr);
     for (const c of changes) c.task.order = c.order;
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return resched.length || -1;
-  }
-
-  /**
-   * Set the same fields on the tasks among `ids` that are not inside another of them (a drop of a batch selection on a
-   * matrix quadrant or an hour slot), as `update` does for one task. One undo step; returns how many tasks changed
-   */
-  // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
-  async batchUpdate(ids: string[], patch: Partial<TaskNode>): Promise<number> {
-    this.releaseHolds();
-    const keys = Object.keys(patch) as (keyof TaskNode)[];
-    const hits = this.outermostHits(ids).filter((h) => keys.some((k) => h.task[k] !== patch[k]));
-    if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
-    this.pushUndo(tr("undo.editTasks", { count: hits.length }), affected, { kind: "edit", hits });
-    for (const h of hits) applyPatch(h.task, { ...patch });
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
   }
 
   /**

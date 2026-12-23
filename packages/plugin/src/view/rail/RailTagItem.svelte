@@ -6,6 +6,7 @@
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openTagMenu } from "./menus";
+  import { favoriteDrag, tagDrop } from "./railDrag";
   import { reportNav } from "../hints/report";
 
   let {
@@ -87,6 +88,8 @@
   {@attach tag && label !== tag ? tooltip(`#${tag}`, { placement: "right" }) : cutOffTooltip(tag ? `#${tag}` : label, { placement: "right" })}
   {onclick}
   oncontextmenu={tag ? openMenu : undefined}
+  {@attach tag && tagDrop(ctx, tag)}
+  {@attach tag && group === "favorites" && favoriteDrag(ctx, "tag", tag)}
 >
   <div class="qx-rail-left" style:--qx-depth={String(depth)}>
     {#if toggle}

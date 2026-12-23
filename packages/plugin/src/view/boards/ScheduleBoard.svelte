@@ -1,6 +1,5 @@
 <script lang="ts">
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
-  import { Notice } from "obsidian";
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
@@ -12,8 +11,7 @@
   import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu } from "../task/row";
   import BatchChip from "../task/BatchChip.svelte";
-  import { blockDrag, blockDropZone, taskDrag, taskDropZone } from "../task/dragDrop";
-  import { runBatchOn } from "../task/batchSelect";
+  import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { icon, longPress, tooltip } from "../attach";
   import { isCoarsePointer } from "../mobile";
@@ -111,19 +109,6 @@
     };
   });
 
-  // Drag a task onto an hour slot → set it to this date + HH:00
-  // @tg: implements:: [[openspec:planning-boards#Schedule interactions]] {reviewed: "fp:2b62e96564fc"}
-  async function ondrop(taskId: string, group: string[] | null, hourStr: string) {
-    if (group) {
-      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { due: data.dStr, time: hourStr }), (n) => tr("view.scheduledTasksFor", { count: n, hourStr }), { keepBatch: true });
-      return;
-    }
-    const t = ctx.store.find(taskId)?.task;
-    if (t && t.due === data.dStr && t.time === hourStr && !t.proposed) return;
-    await ctx.store.update(taskId, { due: data.dStr, time: hourStr });
-    new Notice(tr("view.scheduledFor", { hourStr }));
-  }
-
   // Click an empty slot to create an event at that time directly
   // @tg: implements:: [[openspec:planning-boards#Schedule interactions]]
   function onSlotClick(ev: MouseEvent, hourStr: string) {
@@ -212,8 +197,8 @@
     {/if}
   {/if}
 
-  <!-- All-day / no specific time (can be dragged to an hour slot below to set the time) -->
-  <div class="qx-timeline-allday">
+  <!-- All-day / no specific time (dragged to an hour slot below a task gets the time, dropped here it loses it) -->
+  <div class="qx-timeline-allday" {@attach timelineDropTarget(ctx, data.dStr, null, { schedule: true })}>
     <div class="qx-timeline-allday-head">
       <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
       <span>{tr("view.allDayNoTime")}</span><ColCount n={dayOpenCount(data.allDay, ctx.store.dayOffTag())} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
@@ -242,7 +227,8 @@
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
           class="qx-tl-slot"
-          {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, hour.label))}
+          data-hour={hour.h}
+          {@attach timelineDropTarget(ctx, data.dStr, hour.h, { schedule: true })}
           {@attach data.proposal && blockDropZone(ctx, (taskId) => moveBlock(ctx, taskId, { hour: hour.h }))}
           onclick={(ev) => onSlotClick(ev, hour.label)}
         >

@@ -175,12 +175,13 @@
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
           class="qx-hm-cell hm-{c.level}"
+          data-date={c.ds}
           class:is-today={c.ds === data.todayStr}
           class:is-selected={c.ds === selected}
           class:is-goal={c.goalReached}
           {@attach tooltip(tr("view.heatmapTooltip", { ds: c.ds, doneN: c.doneN, openN: c.openN }) + (c.goalReached ? tr("view.heatmapGoalSuffix") : ""))}
           onclick={() => selectDay(c.ds)}
-          {@attach dateDropTarget(ctx, c.ds)}
+          {@attach dateDropTarget(ctx, c.ds, undefined, { byCompletion: true })}
         >
           <span class="qx-hm-num">{c.d}</span>{#if c.openN > 0}<span class="qx-hm-open-dot"></span>{/if}{#if c.goalReached}<span class="qx-hm-goal-dot"></span>{/if}
         </div>
@@ -205,7 +206,7 @@
         class:is-active-day={day.ds === selected}
         class:is-today={day.ds === data.todayStr}
         data-date={day.ds}
-        {@attach dateDropTarget(ctx, day.ds)}
+        {@attach dateDropTarget(ctx, day.ds, undefined, { byCompletion: true })}
       >
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="qx-day-card-head" oncontextmenu={onMenu}>

@@ -9,6 +9,7 @@
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
   import { railKeys } from "./keys";
   import { promptNewList } from "./menus";
+  import { myDayDrop } from "./railDrag";
   import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "../../sidebarSort";
   import RailContexts from "./RailContexts.svelte";
   import RailFavorites from "./RailFavorites.svelte";
@@ -112,7 +113,7 @@
     {#each g.items as s (s.key)}
       {@const cnt = info.counts.get(s.key)}
       <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <div class="qx-rail-item" class:is-active={ctx.section === s.key} role="link" tabindex="0" aria-current={ctx.section === s.key ? "page" : undefined} aria-labelledby="{uid}-{s.key} {uid}-{s.key}-n" onclick={() => openSection(s.key)}>
+      <div class="qx-rail-item" class:is-active={ctx.section === s.key} role="link" tabindex="0" aria-current={ctx.section === s.key ? "page" : undefined} aria-labelledby="{uid}-{s.key} {uid}-{s.key}-n" onclick={() => openSection(s.key)} {@attach s.key === "day" && myDayDrop(ctx)}>
         <div class="qx-rail-left">
           <span class="qx-rail-icon" {@attach icon(s.icon)}></span>
           <span class="qx-rail-label" id="{uid}-{s.key}">{s.label}</span>

@@ -598,6 +598,37 @@ export class Harness {
     return { drop: () => end(true), cancel: () => end(false) };
   }
 
+  /**
+   * Drag `text` from outside the view (a note, another app) over `target`; `types` adds drag data of other types. Returns
+   * whether the view takes it, and `drop()`, which drops it there if so, and `cancel()`
+   */
+  async dragText(text: string, target: Element, types: Record<string, string> = {}) {
+    const dt = new FakeDataTransfer();
+    dt.setData("text/plain", text);
+    for (const [type, value] of Object.entries(types)) dt.setData(type, value);
+    fireDrag(target, "dragenter", dt);
+    const taken = fireDrag(target, "dragover", dt).defaultPrevented;
+    await settle();
+    const end = async (type: "drop" | "dragleave") => {
+      fireDrag(target, type, dt);
+      await settle();
+    };
+    return { taken, effect: dt.dropEffect, drop: () => end(taken ? "drop" : "dragleave"), cancel: () => end("dragleave") };
+  }
+
+  /** Drag `source` out of the view and drop it on the note in `view`, as Obsidian does: the plugins' "editor-drop" handlers get the event */
+  async dragToNote(source: Element, view: MarkdownView): Promise<Event> {
+    const dt = new FakeDataTransfer();
+    fireDrag(source, "dragstart", dt);
+    const ev = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(ev, "dataTransfer", { value: dt });
+    this.app.workspace.trigger("editor-drop", ev, view.editor, view);
+    await settle();
+    fireDrag(source, "dragend", dt);
+    await settle();
+    return ev;
+  }
+
   // ---------- Touch ----------
 
   async touch(el: Element, from: { x: number; y: number }, to: { x: number; y: number } = from, holdMs = 0) {

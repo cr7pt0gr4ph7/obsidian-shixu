@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned
+  // Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned or dragged to
   import { tr } from "../../i18n";
   import type { ListInfo } from "../../store";
   import type { QxViewContext } from "../context.svelte";
@@ -27,7 +27,7 @@
     <div class="qx-rail-empty-tag">{tr("view.noFavoritesYet")}</div>
   {:else}
     {#each fav.lists as l (l.name)}
-      <RailListItem {ctx} list={l} label={l.name} depth={0} group="favorites" />
+      <RailListItem {ctx} list={l} label={l.name} depth={0} group="favorites" reorderable={false} />
     {/each}
     {#each fav.tags as t (t.tag)}
       <RailTagItem {ctx} tag={t.tag} label={t.tag} count={t.count} depth={0} group="favorites" />

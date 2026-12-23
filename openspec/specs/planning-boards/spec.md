@@ -140,7 +140,8 @@ to until the view is closed; moving one of them SHALL NOT move another.
 
 In "My day" the cards after the first, and in "My week" every card, SHALL be collapsible: a click on the
 header SHALL hide or show the card's tasks. Each board SHALL keep its collapsed cards for the session. Each card SHALL be a drop target: tasks from
-other days are rescheduled to it. A task dropped on the card's header SHALL be moved to the end of the day
+other days are rescheduled to it, and a subtask becomes a top-level task of the day (see task-operations "Manual order
+within a day"; for a completed task "Dropping a completed task on a day"). A task dropped on the card's header SHALL be moved to the end of the day
 if it is on that day already; in the card's body it SHALL be placed where the line shows (see task-rows
 "Drop indicators").
 
@@ -173,6 +174,11 @@ if it is on that day already; in the card's body it SHALL be placed where the li
 - **WHEN** the user drops a task of today on the card of tomorrow
 - **THEN** a notice "Rescheduled to …" names the new date
 
+#### Scenario: Subtask on a day card
+- **GIVEN** today's task `p` with the subtask `s` in "My day"
+- **WHEN** the user drops `s` on the header of tomorrow's card
+- **THEN** `s` is a top-level task right after `p`, due tomorrow
+
 ### Requirement: Group headers in a day card
 
 While the "Groups" toggle is on, the task rows of each day card in "My day" and "My week" and of
@@ -198,6 +204,9 @@ list and goal filters, the chosen context and "Hide completed", and
 with group headers while "Groups" is on, like a day card.
 Shelved tasks SHALL NOT appear on the day cards of "My day" and "My week"; other boards show them as
 usual. Collapsing the card in one of the two boards collapses it in the other.
+A task or batch selection dropped on the card SHALL be shelved and keep its dates and time; a subtask SHALL become a
+top-level task (see task-operations "Drops that set what a card stands for"). The card SHALL NOT be shown for a drag
+while nothing is shelved.
 
 #### Scenario: Shelved task leaves its day
 - **GIVEN** today is 2026-12-18 and the tasks `a 📅 2026-12-18` and `b 📅 2026-12-19 [shelved::yes]`
@@ -225,6 +234,16 @@ usual. Collapsing the card in one of the two boards collapses it in the other.
 #### Scenario: Other boards
 - **GIVEN** the shelved task `b 📅 2026-12-19 [shelved::yes]`
 - **THEN** the list board of its list and "My month" on 2026-12-19 show `b`
+
+#### Scenario: Drop on the shelf
+- **GIVEN** "My day" with a shelved task and today's tasks `a`, `b ⏰ 09:00` and `c`
+- **WHEN** the user drops `a` on "Shelved tasks", then the selection of `b` and `c`
+- **THEN** the card is highlighted each time, all three are shelved with their date and time, and one undo takes `b` and `c` off the shelf
+
+#### Scenario: No shelf during a drag
+- **GIVEN** no task is shelved
+- **WHEN** the user drags a task in "My day"
+- **THEN** no "Shelved tasks" card is shown
 
 ### Requirement: Shelving from My day and My week
 
@@ -474,7 +493,9 @@ Selecting a day SHALL scroll its card to the middle of the stream without scroll
 ### Requirement: Month reports and drops
 
 Days in the calendar and day cards in the stream SHALL accept dropped tasks, which are rescheduled to
-that day; a task that has the date already SHALL stay unchanged. The header's "Report" button SHALL copy the shown month's report (see
+that day, also on the left half of a row's line in a card; a task that has the date already SHALL stay unchanged. A
+subtask SHALL become a top-level task (see task-operations "Drops that set what a card stands for"), and a completed
+task SHALL get that day as its completion date (see task-operations "Dropping a completed task on a day"). The header's "Report" button SHALL copy the shown month's report (see
 statistics-and-reports).
 
 #### Scenario: Drop on a calendar day
@@ -489,6 +510,11 @@ statistics-and-reports).
 - **GIVEN** "My month" shows November 2026
 - **WHEN** the user clicks "Report"
 - **THEN** the report of November 2026 is copied to the clipboard
+
+#### Scenario: Subtask on a day
+- **GIVEN** the task `p 📅 2026-12-10` with the subtask `s`, and `q 📅 2026-12-11`
+- **WHEN** the user drops `s` on the left half of the line of `q`
+- **THEN** `s` is a top-level task right after `p`, due 2026-12-11, and the sort mode is unchanged
 
 ### Requirement: Schedule timeline
 
@@ -568,7 +594,10 @@ it when opened. The line SHALL be in front of the tasks and half transparent, so
 
 Clicking an empty hour slot SHALL open "New task" with that day and hour, and otherwise the same
 defaults as `N` (the tag, list and goals filtered for). Dropping a task on an hour
-slot SHALL set its date to the shown day and its time to the full hour, with a notice. Clicking an
+slot SHALL set its date to the shown day and its time to the full hour, with a notice, as in the timeline: a task
+whose time is already in that hour SHALL keep its minutes, a multi-day task SHALL keep its length, a shelved task SHALL
+be taken off the shelf and a subtask SHALL become a top-level task. The "All day / no time" area SHALL take dropped
+tasks too: it sets the shown day and removes the time, with the notice "Rescheduled to …". Clicking an
 event, or pressing Enter while it has the focus, SHALL open it in the detail drawer and its circle
 SHALL complete or reopen it. The event of the task open in the drawer SHALL be marked as selected, and
 `↑` and `↓` SHALL step through the tasks without a time and then the events, from top to bottom.
@@ -603,6 +632,25 @@ SHALL complete or reopen it. The event of the task open in the drawer SHALL be m
 #### Scenario: Complete from the timeline
 - **WHEN** the user clicks the circle of an open event
 - **THEN** the task is completed, and clicking the circle again reopens it
+
+#### Scenario: Drop on All day
+- **GIVEN** "Schedule" shows today with the event `a ⏰ 09:20`
+- **WHEN** the user drops it on "All day / no time"
+- **THEN** the area is highlighted, then `a` is listed there and has today's date without a time
+
+#### Scenario: Same hour keeps the minutes
+- **GIVEN** the event `a ⏰ 09:20` of the shown day
+- **WHEN** the user drops it on the 09:00 slot
+- **THEN** nothing changes
+
+#### Scenario: Multi-day and shelved tasks
+- **GIVEN** the shown day 2026-12-05 with the tasks `a 🛫 2026-12-04 📅 2026-12-06` and `b 📅 2026-12-05 [shelved::yes]`
+- **WHEN** the user drops `a` on the 10:00 slot and `b` on the 11:00 slot
+- **THEN** `a` keeps both dates and gets `⏰ 10:00`, and `b` gets `⏰ 11:00` and is no longer shelved
+
+#### Scenario: Subtask on an hour
+- **WHEN** the user drops the subtask `s` of `p` on the 14:00 slot
+- **THEN** `s` is a top-level task right after `p` with the shown date and `⏰ 14:00`
 
 ### Requirement: Task menu of a schedule event
 
@@ -1463,7 +1511,9 @@ day's part of the "All day" strip SHALL be a drop target, also where a multi-day
 day under the pointer takes the task, not the bar. Dropping a task on an hour SHALL set its
 date to that day and its time to the full hour; a task whose time is already in that hour SHALL keep
 its minutes. Dropping a task on a day's "All day" strip SHALL set its date to that day and remove
-its time. The postponed count SHALL change as for a drop on a day card (task-operations
+its time. Dropping a task on a day's heading SHALL set its date to that day and keep its time. A dropped subtask SHALL
+become a top-level task, and a completed task SHALL be handled as in task-operations "Dropping a completed task on a
+day". The postponed count SHALL change as for a drop on a day card (task-operations
 "Postponed counter" and "Postponed counter on rescheduling"). Each drop SHALL be one undo step and show a notice naming the new day and, on an
 hour, the time. In the sort mode "Manual" the "All day" strip SHALL NOT be reordered by dropping.
 
@@ -1499,6 +1549,11 @@ hour, the time. In the sort mode "Manual" the "All day" strip SHALL NOT be reord
 - **GIVEN** the sort mode "Manual" and today's untimed tasks `A` and `B`, in this order
 - **WHEN** the user drops `A` on today's "All day" strip
 - **THEN** the order is still `A`, `B` and no file is changed
+
+#### Scenario: Drop on a day's heading
+- **GIVEN** the task `a 📅 2026-12-03 ⏰ 10:20`
+- **WHEN** the user drops it on the heading of 2026-12-04
+- **THEN** the heading is highlighted, then the task reads `📅 2026-12-04 ⏰ 10:20` and a notice names the day and the time
 
 ### Requirement: Dropping a multi-day task in the timeline
 
@@ -1546,6 +1601,11 @@ an hour or on a day's "All day" strip SHALL take it off the shelf in addition to
 #### Scenario: Shelve from a chip
 - **WHEN** the user chooses "Move to shelf" in the menu of the chip of `a`
 - **THEN** `a` leaves its column, appears in "Shelved tasks" and keeps its date
+
+#### Scenario: Subtasks from the shelf
+- **GIVEN** the shelved task `p` with the subtask `s`
+- **WHEN** the user drops `s` from "Shelved tasks" on the 10:00 row of the column of 2026-12-04
+- **THEN** `s` is a top-level task with `📅 2026-12-04 ⏰ 10:00`, and `p` is still shelved
 
 ### Requirement: Timeline in narrow panes
 

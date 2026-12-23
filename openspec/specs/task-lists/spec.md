@@ -396,7 +396,7 @@ menu").
 
 The user SHALL be able to pin and unpin lists and tags to the sidebar's "My favorites" group, from
 the pin button that appears on a sidebar entry or from its menu. Pinned entries SHALL be kept in
-the settings in the order they were pinned. Pinning an entry while "My favorites" is collapsed and
+the settings in the order they were pinned or dragged to (see sidebar "Reordering favorites"). Pinning an entry while "My favorites" is collapsed and
 has no visible entries SHALL expand it.
 
 #### Scenario: First pin expands favorites

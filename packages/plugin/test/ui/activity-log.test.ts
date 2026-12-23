@@ -178,7 +178,7 @@ describe("activity log", () => {
         ["selection dropped among subtasks", (h) => h.store.batchMoveSubtasks([id(h, "[[Sub]]"), id(h, "s2")], id(h, "a"), null), 'Moved 2 tasks under "a"', 'move 2 subtasks under "a"', "move-subtask 2 tasks [parent:: a]"],
         ["selection dropped on a task", (h) => h.store.nestTasks([id(h, "b")], id(h, "a")), 'Moved "b" under "a"', 'move "b" under "a"', 'move-subtask "b" [list:: Home] [parent:: a]'],
         ["selection dropped on a day", (h) => h.store.batchRescheduleIntoDay([id(h, "a"), id(h, "b")], "2026-12-12", [], null), "Rescheduled 2 tasks to 2026-12-12", "reschedule 2 tasks", 'reschedule 2 tasks [to:: 2026-12-12]\n  - "a" [list:: Home] [from:: 2026-12-10] [postponed:: 0 → 2]\n  - "b" [list:: Home] [from:: none]'],
-        ["selection dropped on an hour", (h) => h.store.batchUpdate([id(h, "a"), id(h, "b")], { due: "2026-12-12", time: "09:00" }), "Edited 2 tasks", "edit 2 tasks", '  - "a" [list:: Home] [date:: 2026-12-10 → 2026-12-12] [postponed:: 0 → 2]'],
+        ["selection dropped on an hour", (h) => h.store.dropInTimeline([id(h, "a"), id(h, "b")], "2026-12-12", 9), "Rescheduled 2 tasks to 2026-12-12", "reschedule 2 tasks", '  - "a" [list:: Home] [from:: 2026-12-10] [postponed:: 0 → 2]'],
       ];
       it.each(cases)("%s", async (_, run, sentence, undone, line) => {
         const h = await setup({
