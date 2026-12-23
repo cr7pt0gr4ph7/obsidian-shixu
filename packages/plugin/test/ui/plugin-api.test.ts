@@ -5,8 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import QxPlugin from "../../src/main";
 import type { QxApi, QxTask } from "../../src/plugin-api/api";
 import { GOALS, setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
-
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
+import { line } from "./helpers";
 
 async function start(opts: SetupOptions = {}): Promise<{ h: Harness; api: QxApi }> {
   const h = await setup({ settings: { defaultSection: "all" }, ...opts });

@@ -1,33 +1,15 @@
 // Runs every quick-add fixture in test/quick-add/fixtures (format: test/quick-add/README.md)
-import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseSmartInput, setQuickAddLanguages } from "../../src/parser/quickAdd";
-import { expectFailure } from "../expect-failure";
+import { runFixtures } from "../yamlFixtures";
 import { parseFixture } from "./runner";
 
-const dir = fileURLToPath(new URL("./fixtures/", import.meta.url));
-const fixtures = readdirSync(dir)
-  .filter((f) => f.endsWith(".yaml"))
-  .sort()
-  .map((f) => parseFixture(f, readFileSync(dir + f, "utf8")));
-
 describe("quick-add fixtures", () => {
-  for (const fx of fixtures) {
-    describe(fx.description ? `${fx.name}: ${fx.description}` : fx.name, () => {
-      for (const group of fx.groups) {
-        describe(group.name, () => {
-          for (const c of group.cases) {
-            const name = c.overrides ? `${JSON.stringify(c.input)} [${c.languages.join(", ") || "no language"}; ${c.today}]` : JSON.stringify(c.input);
-            it(name, c.knownFailure ? expectFailure(c.knownFailure) : {}, () => {
-              setQuickAddLanguages(c.languages);
-              expect(parseSmartInput(c.input, c.today)).toEqual(c.expect);
-            });
-          }
-        });
-      }
-    });
-  }
+  runFixtures(fileURLToPath(new URL("./fixtures/", import.meta.url)), parseFixture, (c) => `${c.languages.join(", ") || "no language"}; ${c.today}`, (c) => {
+    setQuickAddLanguages(c.languages);
+    expect(parseSmartInput(c.input, c.today)).toEqual(c.expect);
+  });
 });
 
 describe("quick-add fixture format", () => {

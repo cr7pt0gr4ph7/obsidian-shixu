@@ -1,36 +1,18 @@
 // Runs every task syntax fixture in test/task-syntax/fixtures (format: test/task-syntax/README.md)
-import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ENGLISH_FIELD_NAMES } from "../../src/settings";
 import { setDayEmoji, setFieldNames } from "../../src/tasks/format/options";
 import { parseTaskLine } from "../../src/tasks/format/taskLine";
-import { expectFailure } from "../expect-failure";
+import { runFixtures } from "../yamlFixtures";
 import { parseFixture, toParsedLine } from "./runner";
 
-const dir = fileURLToPath(new URL("./fixtures/", import.meta.url));
-const fixtures = readdirSync(dir)
-  .filter((f) => f.endsWith(".yaml"))
-  .sort()
-  .map((f) => parseFixture(f, readFileSync(dir + f, "utf8")));
-
 describe("task syntax fixtures", () => {
-  for (const fx of fixtures) {
-    describe(fx.description ? `${fx.name}: ${fx.description}` : fx.name, () => {
-      for (const group of fx.groups) {
-        describe(group.name, () => {
-          for (const c of group.cases) {
-            const name = JSON.stringify(c.input) + (c.overrides ? ` [${c.dateEmoji}]` : "");
-            it(name, c.knownFailure ? expectFailure(c.knownFailure) : {}, () => {
-              setFieldNames(ENGLISH_FIELD_NAMES);
-              setDayEmoji(c.dateEmoji);
-              expect(toParsedLine(parseTaskLine(c.input))).toEqual(c.expect);
-            });
-          }
-        });
-      }
-    });
-  }
+  runFixtures(fileURLToPath(new URL("./fixtures/", import.meta.url)), parseFixture, (c) => c.dateEmoji, (c) => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    setDayEmoji(c.dateEmoji);
+    expect(toParsedLine(parseTaskLine(c.input))).toEqual(c.expect);
+  });
 });
 
 describe("task syntax fixture format", () => {

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";
+import { suggestions } from "./helpers";
 
 const ALL = { defaultSection: "all" as const };
 const KANBAN = { ...ALL, boardLayout: "kanban" as const };
@@ -13,7 +14,6 @@ const field = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow-input",
 const chip = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow-list", root) as HTMLInputElement | null;
 const cards = (h: Harness) => h.$$(".qx-day-card");
 const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
-const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
 /** The children of a section body, as task titles, "No tasks", "+ Add task" (the line) and "Completed" */
 const bodyItems = (body: Element) =>
   [...body.children].map((el) =>

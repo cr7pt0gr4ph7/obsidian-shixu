@@ -4,11 +4,11 @@ import { Platform } from "obsidian";
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
+import { line } from "./helpers";
 import { dragRow } from "../view/sortable";
 import { parseSmartInput } from "../../src/parser/quickAdd";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 async function open(h: Harness, title: string) {
   await h.click(line(h.row(title)));

@@ -4,8 +4,8 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
+import { line } from "./helpers";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const ALL = { defaultSection: "all", sortMode: "manual" } as const;
 const MY_DAY = { defaultSection: "day", sortMode: "manual" } as const;
 

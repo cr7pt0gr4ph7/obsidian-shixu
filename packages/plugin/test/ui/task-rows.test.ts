@@ -3,9 +3,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { Menu, Platform } from "obsidian";
 import { css, Harness, settle, setup, text } from "./harness";
+import { line } from "./helpers";
 import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "../../src/view/task/checkPop";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const meta = (row: HTMLElement) => text(line(row).querySelector(".qx-task-meta"));
 
 describe("task rows", () => {

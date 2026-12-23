@@ -1464,7 +1464,6 @@ describe("main view", () => {
       expect(document.activeElement).toBe(search);
     });
 
-
     // @tg: verifies:: [[openspec:main-view#Keyboard shortcuts#New task with N]]
     it("opens New task with today's date when N is pressed in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });

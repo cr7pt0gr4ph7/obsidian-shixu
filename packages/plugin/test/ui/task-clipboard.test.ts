@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
+import { line } from "./helpers";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const ALL = { defaultSection: "all", sortMode: "manual" } as const;
 
 /** Select a task by clicking its row; the focus goes to the view */

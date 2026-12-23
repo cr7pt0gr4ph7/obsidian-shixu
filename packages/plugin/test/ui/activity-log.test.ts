@@ -3,10 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { parseMarkdown } from "../../src/tasks/format/listFile";
 import { Harness, setup, text } from "./harness";
+import { line } from "./helpers";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, openSection } from "./history";
 
 const LIST = { defaultSection: "list", autoPostpone: false };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const log = (h: Harness, path = DEFAULT_LOG) => historyFile(h, path) ?? "";
 
 const openActivity = (h: Harness) => openSection(h, "Activity");
