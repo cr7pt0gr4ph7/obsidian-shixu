@@ -34,6 +34,11 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
+Right before "Show usage hints", "Dialogs" opens a page of the one-time dialogs, showing "None answered" or how many were answered ([[decisions#One-time dialogs on their own page]]). "Capture", after "Quick add parsing", holds "Add tasks from links without asking" and "Replace selection with link", both off; the dialog's toggle changes the latter.
+
+- defines:: [[openspec:settings#Capture settings]]
+- defines:: [[openspec:settings#Dialogs page]]
+
 "Warn before a deadline", after "Auto-postpone overdue tasks", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is ignored ([[src/settings.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
 
 The description of "Date emoji" says that the date is the day a task is planned for, that the deadline is always `🗓️`, and that with `📅` the Tasks plugin reads both as its due date, so `⏳` is the choice for vaults that also use it (the exception under [[constraints#Tasks plugin task format]]).

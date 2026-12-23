@@ -556,10 +556,11 @@ line, after all attributes. The next occurrence of a repeating task SHALL NOT ge
 
 ### Requirement: Block ids written on request
 
-The plugin SHALL add a block id to a task line in two cases only: when a script pins the task, and
+The plugin SHALL add a block id to a task line in three cases only: when a script pins the task, when the user
+creates a task with "Replace selection with link" (see task-capture "Replace selection with link"), and
 when the user chooses a task without one as a blocker (see task-dependencies "Choosing blockers";
 that block id is six characters long, without the prefix `sx-`). When a script asks for one (see
-plugin-api "Pinning a task") and the task line has none, the plugin SHALL write a block id of the
+plugin-api "Pinning a task") or a selection is replaced, and the task line has none, the plugin SHALL write a block id of the
 form `^sx-` followed by six lower-case letters or digits that no other block of the file uses, last
 on the task's line after all attributes, and SHALL change nothing else in the file. From then on the
 block id SHALL be kept like any other (see "Block ids at the end of task lines").
@@ -588,6 +589,16 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 - **GIVEN** a pinned task with the line `- [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2`
 - **WHEN** the user renames it to `Pay the rent` and completes it on 2026-12-07
 - **THEN** the line reads `- [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^sx-k3m9q2`
+
+#### Scenario: Block id for a replaced selection
+- **GIVEN** "Replace selection with link" is on
+- **WHEN** the user captures `Send the slides` into `Work` without a source link
+- **THEN** `Work.md` gets `- [ ] Send the slides ^sx-` followed by six lower-case letters or digits
+
+#### Scenario: No block id without replacing
+- **GIVEN** "Replace selection with link" is off
+- **WHEN** the user captures `Send the slides` into `Work` without a source link
+- **THEN** `Work.md` gets `- [ ] Send the slides`
 
 ### Requirement: Configurable field names
 

@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log]
+openspec: [task-operations, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log]
 ---
 # Task lifecycle
 
@@ -23,6 +23,34 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 - defines:: [[openspec:new-task-dialog#Collapsible subtasks section]]
 - defines:: [[openspec:new-task-dialog#Keep open]]
 - defines:: [[openspec:inline-add-row#Adding a task]]
+
+### Capture from notes
+
+"Add to Shixu", in a note's editor menu and as a command, opens the "New task" dialog with the selected text or the current line, and a source link back to the note.
+
+A checkbox line keeps its attributes and a checked one is preset to "Create as done". Two or more selected list items skip the dialog: the list picker asks where to, and one task per item is added at once ([[decisions#Several list items without a dialog]]). With "Replace selection with link" checked, the text in the note becomes a link to the new task ([[decisions#Block id for a replaced selection]]). "Add task about this note", in the file menu and as a command, opens the dialog with only the source link. Neither is offered in list files. Code: [[src/capture.ts]] turns text into tasks, [[src/captureUi.ts]] wires the menus and the dialog.
+
+- defines:: [[openspec:task-capture#Add to Shixu]]
+- defines:: [[openspec:task-capture#Text taken from the note]]
+- defines:: [[openspec:task-capture#Several list items]]
+- defines:: [[openspec:task-capture#Source link]]
+- defines:: [[openspec:task-capture#Replace selection with link]]
+- defines:: [[openspec:task-capture#Add task about this note]]
+- defines:: [[openspec:task-capture#Not offered in list files]]
+- defines:: [[openspec:task-capture#Capture on phones]]
+
+### Links that add tasks
+
+`obsidian://shixu` links open a section, a list, a task or a tag filter, or add a task from quick-add text, for phone shortcuts, launchers and bookmarklets.
+
+`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[src/uri.ts#cleanLinkTarget]]).
+
+- defines:: [[openspec:obsidian-links#Link action]]
+- defines:: [[openspec:obsidian-links#Opening from a link]]
+- defines:: [[openspec:obsidian-links#Adding from a link]]
+- defines:: [[openspec:obsidian-links#Adding without asking]]
+- defines:: [[openspec:obsidian-links#First link that adds a task]]
+- defines:: [[openspec:obsidian-links#Text from links]]
 
 ### Quick add
 

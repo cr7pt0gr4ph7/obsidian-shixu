@@ -105,6 +105,64 @@
   padding: 6px 0 !important;
 }
 
+// Links prefilled by "Add to Shixu" (the source link), one compact row each with its icon, label and ×
+.sx-add-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 0 2px;
+}
+
+.sx-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 2px 2px 8px;
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-hover);
+  font-size: 12.5px;
+  color: var(--sx-muted);
+
+  .sx-link-ic {
+    display: flex;
+    flex: none;
+    color: var(--text-faint);
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+}
+
+.sx-add-link-label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal .sx-modal .sx-add-link-remove {
+  flex: none;
+  width: auto;
+  height: auto;
+  padding: 2px;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+// "Replace selection with link": a toggle with its label, above the buttons, its text in the gray of the pills
+.sx-modal .sx-toggle.sx-add-replace {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+  color: #6b7280;
+}
+
 .sx-add-sec {
   display: flex;
   flex-direction: column;

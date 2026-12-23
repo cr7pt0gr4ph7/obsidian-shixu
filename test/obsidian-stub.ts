@@ -576,23 +576,89 @@ export class ItemView extends View {
   }
 }
 
+type EditorPos = { line: number; ch: number };
+
+/**
+ * Obsidian's editor of a Markdown view, over a text: the cursor and one selection (`anchor`, `head`), reading lines and
+ * ranges, `replaceRange` as one undoable change, and `undo`
+ */
+export class FakeEditor {
+  text = "";
+  cursor: EditorPos | null = null;
+  anchor: EditorPos = { line: 0, ch: 0 };
+  head: EditorPos = { line: 0, ch: 0 };
+  scrolledTo: unknown = null;
+  focused = false;
+  /** The texts before each change, for `undo` */
+  history: string[] = [];
+  /** The changes made with `replaceRange`, in order */
+  changes: { text: string; from: EditorPos; to: EditorPos }[] = [];
+  setValue(text: string) {
+    this.text = text;
+  }
+  getValue() {
+    return this.text;
+  }
+  lineCount() {
+    return this.text.split("\n").length;
+  }
+  getLine(line: number) {
+    return this.text.split("\n")[line] ?? "";
+  }
+  private offset(pos: EditorPos) {
+    const lines = this.text.split("\n");
+    let o = 0;
+    for (let i = 0; i < pos.line; i++) o += lines[i].length + 1;
+    return o + pos.ch;
+  }
+  private order(): [EditorPos, EditorPos] {
+    return this.offset(this.anchor) <= this.offset(this.head) ? [this.anchor, this.head] : [this.head, this.anchor];
+  }
+  getCursor(which: "from" | "to" | "head" | "anchor" = "head"): EditorPos {
+    if (which === "from") return { ...this.order()[0] };
+    if (which === "to") return { ...this.order()[1] };
+    return { ...(which === "anchor" ? this.anchor : this.head) };
+  }
+  setCursor(pos: EditorPos) {
+    this.cursor = pos;
+    this.anchor = { ...pos };
+    this.head = { ...pos };
+  }
+  setSelection(anchor: EditorPos, head: EditorPos = anchor) {
+    this.anchor = { ...anchor };
+    this.head = { ...head };
+  }
+  somethingSelected() {
+    return this.offset(this.anchor) !== this.offset(this.head);
+  }
+  getSelection() {
+    const [a, b] = this.order();
+    return this.text.slice(this.offset(a), this.offset(b));
+  }
+  getRange(from: EditorPos, to: EditorPos) {
+    return this.text.slice(this.offset(from), this.offset(to));
+  }
+  replaceRange(replacement: string, from: EditorPos, to: EditorPos = from) {
+    this.history.push(this.text);
+    this.changes.push({ text: replacement, from, to });
+    this.text = this.text.slice(0, this.offset(from)) + replacement + this.text.slice(this.offset(to));
+  }
+  undo() {
+    const prev = this.history.pop();
+    if (prev !== undefined) this.text = prev;
+  }
+  scrollIntoView(range: unknown) {
+    this.scrolledTo = range;
+  }
+  focus() {
+    this.focused = true;
+  }
+}
+
 export class MarkdownView extends ItemView {
   file: TFile | null = null;
   mode = "source";
-  editor = {
-    cursor: null as { line: number; ch: number } | null,
-    scrolledTo: null as unknown,
-    focused: false,
-    setCursor(pos: { line: number; ch: number }) {
-      this.cursor = pos;
-    },
-    scrollIntoView(range: unknown) {
-      this.scrolledTo = range;
-    },
-    focus() {
-      this.focused = true;
-    },
-  };
+  editor = new FakeEditor();
   getMode() {
     return this.mode;
   }
@@ -645,6 +711,10 @@ export class Plugin extends Component {
   }
   addSettingTab(tab: PluginSettingTab) {
     this.app.__settingTabs?.push(tab);
+  }
+  /** `obsidian://<action>` handlers, in `app.__protocolHandlers` by action */
+  registerObsidianProtocolHandler(action: string, handler: (params: Record<string, string>) => unknown) {
+    this.app.__protocolHandlers?.set(action, handler);
   }
 }
 

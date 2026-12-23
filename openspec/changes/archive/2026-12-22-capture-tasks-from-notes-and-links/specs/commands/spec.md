@@ -1,0 +1,129 @@
+## MODIFIED Requirements
+
+### Requirement: Commands and their ids
+
+The plugin SHALL register the commands below under these ids and SHALL NOT give any command a
+default hotkey. The ids of all the plugin's commands, including those that open the view, SHALL
+stay the same in later versions, so that hotkeys and other plugins that refer to a command keep
+working.
+
+| Id | Name |
+| --- | --- |
+| `open` | Open task panel |
+| `open-today-panel` | Open Today panel |
+| `open-day` | Open My day |
+| `open-list` | Open All tasks |
+| `open-quadrant` | Open Eisenhower matrix |
+| `open-week` | Open My week |
+| `open-month` | Open My month |
+| `open-schedule` | Open schedule timeline |
+| `open-stats` | Open statistics & review |
+| `open-unscheduled` | Open Unscheduled |
+| `open-recurring` | Open Recurring |
+| `open-memos` | Open Memos |
+| `quick-add` | Quick add task |
+| `capture-selection` | Add to Shixu |
+| `capture-note` | Add task about this note |
+| `search-tasks` | Search tasks |
+| `copy-daily-report` | Copy daily report |
+| `report-copy-weekly` | Copy weekly report |
+| `report-copy-monthly` | Copy monthly report |
+| `view-new-task` | New task in current section |
+| `view-next-section` | Next section |
+| `view-previous-section` | Previous section |
+| `view-toggle-sidebar` | Toggle sidebar |
+| `view-toggle-hide-completed` | Toggle hide completed |
+| `view-toggle-batch-mode` | Toggle batch mode |
+| `view-switch-layout` | Switch between list and board layout |
+| `view-undo` | Undo last change |
+| `task-toggle-complete` | Complete or reopen selected task |
+| `task-mark-failed` | Mark selected task failed |
+| `task-move-to-today` | Move selected task to today |
+| `task-move-to-tomorrow` | Move selected task to tomorrow |
+| `task-postpone-one-week` | Postpone selected task one week |
+| `task-toggle-shelved` | Shelve or unshelve selected task |
+| `task-toggle-important` | Toggle important on selected task |
+| `task-toggle-urgent` | Toggle urgent on selected task |
+| `task-move-to-list` | Move selected task to list… |
+| `task-delete` | Delete selected task |
+| `task-open-in-file` | Open selected task in its file |
+| `task-move-up` | Move selected task up |
+| `task-move-down` | Move selected task down |
+| `task-cut` | Cut selected tasks |
+| `task-copy` | Copy selected tasks |
+| `view-paste` | Paste tasks |
+| `task-start-focus` | Start focus on selected task |
+| `focus-pause` | Pause or resume focus |
+| `focus-stop` | Stop focus |
+| `focus-last` | Start focus on last task |
+
+#### Scenario: Commands in the palette
+- **GIVEN** the Shixu view is the active tab and a task is shown in the detail drawer
+- **WHEN** the user opens the command palette and types `Shixu`
+- **THEN** the palette offers "Shixu: Complete or reopen selected task" and "Shixu: Next section" among the plugin's commands
+
+#### Scenario: No default hotkeys
+- **GIVEN** a new installation
+- **WHEN** the user opens Obsidian's Hotkeys settings and filters by `Shixu`
+- **THEN** every command of the plugin is listed without a hotkey
+
+#### Scenario: A bound hotkey survives an update
+- **GIVEN** the user bound Alt+T to "Shixu: Move selected task to tomorrow"
+- **WHEN** the plugin is updated to a later version
+- **THEN** Alt+T still moves the selected task to tomorrow
+
+#### Scenario: Chinese names
+- **GIVEN** the interface is Chinese
+- **THEN** the command palette offers "Shixu: 下一个视图" and "Shixu: 完成或重新打开所选事项"
+- **AND**, with a note open in the editor, "Shixu: 添加到 Shixu" and "Shixu: 为此笔记新建事项"
+
+### Requirement: Command availability
+
+The commands whose id starts with `open`, and "Quick add task", "Search tasks" and the report
+commands SHALL be available everywhere in Obsidian. The commands whose id starts with `view-` SHALL
+be available only while the Shixu view is the active tab; those whose id starts with `task-` only
+while the Shixu view is the active tab and a task is selected, that is, shown in the detail drawer
+(for batch mode see "Task commands in batch mode"). "Add to Shixu" SHALL be available while a Markdown file outside the task folder is the active tab in
+the editor (source mode or live preview), and "Add task about this note" while a Markdown file outside
+the task folder is the active tab (see task-capture "Not offered in list files"). The commands whose id starts with `focus-` SHALL be
+available everywhere in Obsidian while the focus timer has something for them to act on (see focus-timer
+"Pausing and stopping" and "Breaks"). A command that is not available SHALL NOT be
+offered in the command palette and its hotkey SHALL do nothing in the plugin. The view's fixed keys
+(see main-view "Keyboard shortcuts" and "Escape key") SHALL keep working whether or not the user
+bound hotkeys to commands.
+
+#### Scenario: Task command without a selected task
+- **GIVEN** the Shixu view is the active tab and no task is selected
+- **WHEN** the user opens the command palette
+- **THEN** "Shixu: Delete selected task" is not offered and "Shixu: Next section" is
+
+#### Scenario: View command in a note
+- **GIVEN** the Shixu view is open in a background tab with a task selected, and a note is the active tab
+- **WHEN** the user presses the hotkey bound to "Move selected task to tomorrow"
+- **THEN** the task is not changed
+
+#### Scenario: Available from the command palette
+- **GIVEN** the Shixu view is the active tab and a task is selected
+- **WHEN** the user opens the command palette and runs "Shixu: Toggle important on selected task"
+- **THEN** the selected task's important flag changes
+
+#### Scenario: Fixed keys keep working
+- **GIVEN** the user bound Alt+N to "New task in current section" and the view has focus
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens
+- **WHEN** the user closes the dialog and presses Alt+N
+- **THEN** "New task" opens again
+
+#### Scenario: Hotkey while typing in the drawer
+- **GIVEN** the user is typing `call back` in the selected task's note and has bound Alt+T to "Move selected task to tomorrow"
+- **WHEN** the user presses Alt+T
+- **THEN** the note `call back` is saved and the task's date becomes tomorrow
+
+#### Scenario: Capture commands in a note
+- **GIVEN** the note `Meeting notes.md` is open in live preview and is the active tab
+- **WHEN** the user opens the command palette and types `Shixu`
+- **THEN** "Shixu: Add to Shixu" and "Shixu: Add task about this note" are offered
+
+#### Scenario: Capture commands in the reading view
+- **GIVEN** the note `Meeting notes.md` is shown in the reading view
+- **THEN** "Shixu: Add task about this note" is offered and "Shixu: Add to Shixu" is not

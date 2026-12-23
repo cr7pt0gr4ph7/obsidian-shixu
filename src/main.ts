@@ -1,4 +1,4 @@
-import { EventRef, Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, normalizePath, setTooltip } from "obsidian";
+import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, WorkspaceLeaf, normalizePath, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./contexts";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
@@ -19,6 +19,7 @@ import {
   ShixuSettings,
   resolveInitialSettings,
   toDailyGoal,
+  toDialogAnswers,
   toPlatformChoice,
   toRestDays,
   validNeglectDays,
@@ -57,10 +58,13 @@ import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
 import { createApi, type ApiHandle, type ShixuApi } from "./api";
+import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
+import { handleShixuLink, type LinkHost } from "./uri";
+import type { CaptureHost } from "./captureUi";
 
 import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
 
-export default class ShixuPlugin extends Plugin implements CommandHost {
+export default class ShixuPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: ShixuSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   /** The API for other plugins and scripts (see `src/api.ts`); only what the README documents is promised */
@@ -109,24 +113,24 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:aac0fb08aa52"}
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
     // The deleted tasks file or the activity log could not be written; the change itself was made
-    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
+    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(this.store.on("keep-failed", () => new Notice(tr("history.notKept"))));
-    // @tg: implements:: [[openspec:activity-log#Logging changes]]
+    // @tg: implements:: [[openspec:activity-log#Logging changes]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(this.store.on("log-failed", () => new Notice(tr("history.logFailed"))));
 
-    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:56f06a359b3f"}
+    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(
       this.store.on("unblocked", (titles: string[]) =>
         new Notice(titles.length === 1 ? tr("common.unblockedOne", { title: titles[0] }) : tr("common.unblockedMany", { count: titles.length }))
       )
     );
     // A note outside the lists that a blocker link leads into changed: its task may be completed or reopened now
-    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:56f06a359b3f"}
+    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:abd58840c1ea"}
     const metadataCache = (this.app as { metadataCache?: { on?(name: "changed", cb: (file: TAbstractFile) => unknown): EventRef } }).metadataCache;
     if (metadataCache?.on) {
       this.registerEvent(
@@ -152,7 +156,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
     });
-    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:aac0fb08aa52"}
+    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:abd58840c1ea"}
     this.registerDomEvent(this.ribbonEl, "contextmenu", (ev: MouseEvent) => {
       ev.preventDefault();
       const menu = new Menu();
@@ -161,6 +165,12 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       menu.showAtMouseEvent(ev);
     });
     this.addCommands();
+    // Capture from notes: the editor's context menu and the file menu (see src/captureUi.ts)
+    this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
+    this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
+    // `obsidian://shixu?…` links (see src/uri.ts)
+    // @tg: implements:: [[openspec:obsidian-links#Link action]]
+    this.registerObsidianProtocolHandler("shixu", (params) => void handleShixuLink(this, params));
 
     // Today's progress in the status bar: follows every change of the tasks and a new day
     this.registerEvent(this.store.on("update", () => this.updateStatusBar()));
@@ -178,7 +188,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
       // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
-      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:bc3b17deb040"}
+      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:abd58840c1ea"}
       const inGoalFolder = isInFolder(file.path, this.store.goalFolder) || (oldPath ? isInFolder(oldPath, this.store.goalFolder) : false);
       if (!inTaskFolder && !inMemoFolder && !inGoalFolder) return;
       this.scheduleReload(inTaskFolder || inGoalFolder);
@@ -310,6 +320,32 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
           await this.ensureTasksLoaded();
           new AddTaskModal(this.app, this.store, { defaultList: this.store.lastAddList, onDone: (l) => (this.store.lastAddList = l) }).open();
         })();
+      },
+    });
+    // Capture from notes: only in Markdown notes outside the task folder, "Add to Shixu" only in the editor
+    // @tg: implements:: [[openspec:task-capture#Add to Shixu]]
+    // @tg: implements:: [[openspec:commands#Commands and their ids]]
+    // @tg: implements:: [[openspec:commands#Command availability]]
+    add({
+      id: "capture-selection",
+      name: tr("capture.addToShixu"),
+      checkCallback: (checking) => {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (!view || view.getMode() !== "source" || !canCaptureFrom(this, view.file)) return false;
+        if (!checking) void captureSelection(this, view.editor, view.file);
+        return true;
+      },
+    });
+    // @tg: implements:: [[openspec:task-capture#Add task about this note]]
+    // @tg: implements:: [[openspec:task-capture#Not offered in list files]]
+    add({
+      id: "capture-note",
+      name: tr("capture.addTaskAboutNote"),
+      checkCallback: (checking) => {
+        const file = this.app.workspace.getActiveViewOfType(MarkdownView)?.file;
+        if (!canCaptureFrom(this, file)) return false;
+        if (!checking) void captureNote(this, file);
+        return true;
       },
     });
     // Offered only while "Write list figures to frontmatter" is on
@@ -505,6 +541,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
       settings[key] = Number.isInteger(v) && v >= min && v <= max ? v : DEFAULT_SETTINGS[key];
     }
     for (const key of ["autoStartBreaks", "focusSound", "focusNotification", "focusStatusBar"] as const) settings[key] = loaded[key] !== false;
+    settings.addFromLinksWithoutAsking = loaded.addFromLinksWithoutAsking === true;
+    settings.replaceSelectionWithLink = loaded.replaceSelectionWithLink === true;
+    settings.dialogs = toDialogAnswers(loaded.dialogs);
     if (typeof loaded.focusLogFile === "string" && loaded.focusLogFile.trim()) settings.focusLogFile = normalizePath(loaded.focusLogFile);
     settings.whatNowManualOrder = toManualOrder(loaded.whatNowManualOrder);
     settings.durationTags = toDurationTags(loaded.durationTags);
@@ -606,7 +645,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
     const prev = this.currentDay;
     this.currentDay = cur;
     // The skips of "What now?" are forgotten with the day they were made on
-    // @tg: implements:: [[openspec:what-now#Skips are remembered]]
+    // @tg: implements:: [[openspec:what-now#Skips are remembered]] {reviewed: "fp:abd58840c1ea"}
     if (this.settings.whatNowSkips.day !== cur) {
       const had = this.settings.whatNowSkips.skips.length > 0;
       this.settings.whatNowSkips = { day: cur, skips: [] };
@@ -669,12 +708,14 @@ export default class ShixuPlugin extends Plugin implements CommandHost {
    * Open the view (see `activate`) and show a section, the section of a list, or a task: its list's section with the
    * task selected in the detail drawer and its parent tasks expanded. Resolves once the view shows it
    */
-  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]]
-  async showInView(target: { section?: Section; list?: string; taskId?: string }) {
+  // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]] {reviewed: "fp:e8a050f06411"}
+  // @tg: implements:: [[openspec:obsidian-links#Opening from a link]]
+  async showInView(target: { section?: Section; list?: string; taskId?: string; tag?: string }) {
     const view = await this.activate(target.section);
     if (!view) return;
     if (target.list !== undefined) view.ctx.showList(target.list);
     if (target.taskId !== undefined) view.ctx.showTask(target.taskId);
+    if (target.tag !== undefined) view.ctx.activeTag = target.tag;
     view.ctx.render();
   }
 

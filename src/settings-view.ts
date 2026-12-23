@@ -26,6 +26,8 @@ import {
   MAX_DAILY_GOAL,
   toDailyGoal,
   toRestDays,
+  ONE_TIME_DIALOGS,
+  type DialogAnswers,
 } from "./settings";
 import { isValidTag } from "./tags";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
@@ -262,11 +264,11 @@ export class ShixuSettingTab extends PluginSettingTab {
   /** Before Obsidian 1.13: the ids of the pages that lead to the one shown by `display()`; empty on the tab's main page */
   private compatPath: string[] = [];
 
-  // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:d9eaa6c83cb8"}
+  // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:0cba24551f69"}
   // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:d9eaa6c83cb8"}
-  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:d9eaa6c83cb8"}
-  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:d9eaa6c83cb8"}
-  // @tg: implements:: [[openspec:settings#Date emoji hint for deadlines]]
+  // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:0cba24551f69"}
+  // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:0cba24551f69"}
+  // @tg: implements:: [[openspec:settings#Date emoji hint for deadlines]] {reviewed: "fp:0cba24551f69"}
   getSettingDefinitions(): SettingDefinitionItem[] {
     return [
       {
@@ -370,6 +372,7 @@ export class ShixuSettingTab extends PluginSettingTab {
                 text.inputEl.addEventListener("change", () => void this.commitDeadlineWarnDays(text.inputEl));
               }),
           },
+          this.dialogsPage(),
           this.hintDefinition(),
         ],
       },
@@ -382,6 +385,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       this.focusDefinitions(),
       ...this.whatNowDefinitions(),
       this.keywordDefinitions(),
+      this.captureDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
       {
@@ -498,7 +502,7 @@ export class ShixuSettingTab extends PluginSettingTab {
    * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
    * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
    */
-  // @tg: implements:: [[openspec:settings#Markdown field settings]]
+  // @tg: implements:: [[openspec:settings#Markdown field settings]] {reviewed: "fp:422772dee762"}
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
@@ -514,6 +518,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       { key: "estimate", name: tr("settings.fieldEstimate"), desc: trHtml("settings.fieldEstimateDesc") },
       { key: "spent", name: tr("settings.fieldSpent"), desc: trHtml("settings.fieldSpentDesc") },
       { key: "link", name: tr("settings.fieldLink"), desc: trHtml("settings.fieldLinkDesc") },
+      { key: "source", name: tr("settings.fieldSource"), desc: trHtml("settings.fieldSourceDesc") },
       { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
     ];
     const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
@@ -1422,6 +1427,110 @@ export class ShixuSettingTab extends PluginSettingTab {
             name: tr(`settings.quickAddLang.${l}`),
             desc: quickAddLanguageDesc(l),
             control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
+          })
+        ),
+      ],
+    };
+  }
+
+  /** "Capture": adding tasks from `obsidian://shixu` links without the dialog, and "Replace selection with link" */
+  // @tg: implements:: [[openspec:settings#Capture settings]]
+  private captureDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.captureHeading"),
+      items: [
+        {
+          name: tr("settings.addFromLinksWithoutAsking"),
+          desc: tr("settings.addFromLinksWithoutAskingDesc"),
+          control: { type: "toggle", key: "addFromLinksWithoutAsking" },
+        },
+        {
+          name: tr("capture.replaceSelection"),
+          desc: tr("settings.replaceSelectionDesc"),
+          control: { type: "toggle", key: "replaceSelectionWithLink" },
+        },
+      ],
+    };
+  }
+
+  /**
+   * The page "Dialogs", linked from "General": each dialog the plugin shows only once, what it asks, the answer given and
+   * "Show again", which makes it unanswered without changing the setting its answer chose; "Reset all" does so for all
+   */
+  // @tg: implements:: [[openspec:settings#Dialogs page]]
+  // @tg: implements:: [[openspec:settings#General settings]]
+  private dialogsPage(): SettingDefinitionPage {
+    const answers = () => this.plugin.settings.dialogs ?? {};
+    const answerLabel = (key: keyof DialogAnswers) => {
+      const a = answers()[key];
+      return a === "add" ? tr("links.uri.addWithoutAsking") : a === "ask" ? tr("links.uri.alwaysAsk") : tr("settings.dialogsNotShown");
+    };
+    const forget = async (keys: readonly (keyof DialogAnswers)[]) => {
+      const next = { ...answers() };
+      for (const k of keys) delete next[k];
+      this.plugin.settings.dialogs = next;
+      await this.plugin.saveSettings();
+      this.refresh();
+    };
+    const dialogs: { key: keyof DialogAnswers; name: string; desc: string }[] = [
+      { key: "addingFromLinks", name: tr("settings.dialogAddingFromLinks"), desc: tr("settings.dialogAddingFromLinksDesc") },
+    ];
+    return {
+      type: "page",
+      id: "dialogs",
+      name: tr("settings.dialogs"),
+      desc: tr("settings.dialogsDesc"),
+      displayValue: () => {
+        const count = ONE_TIME_DIALOGS.filter((k) => answers()[k] !== undefined).length;
+        return count ? tr("settings.dialogsAnswered", { count }) : tr("settings.dialogsNoneAnswered");
+      },
+      items: [
+        {
+          type: "group",
+          items: [
+            groupDescription(tr("settings.dialogsPageDesc")),
+            {
+              id: "dialogs-reset",
+              name: tr("settings.dialogsReset"),
+              desc: tr("settings.dialogsResetDesc"),
+              render: (setting) =>
+                void setting.addButton((button) =>
+                  button
+                    .setButtonText(tr("settings.dialogsResetButton"))
+                    .onClick(() => {
+                      new ConfirmModal(this.app, {
+                        title: tr("settings.dialogsReset"),
+                        message: tr("settings.dialogsResetConfirm"),
+                        confirmText: tr("settings.dialogsResetButton"),
+                        onConfirm: () => forget(ONE_TIME_DIALOGS),
+                      }).open();
+                    })
+                ),
+            },
+          ],
+        },
+        ...dialogs.map(
+          (d): SettingDefinitionGroup => ({
+            type: "group",
+            heading: d.name,
+            items: [
+              {
+                id: `dialog-${d.key}`,
+                name: tr("settings.dialogsShowAgain"),
+                desc: `${d.desc} ${tr("settings.dialogsAnswerIs", { answer: answerLabel(d.key) })}`,
+                render: (setting) => {
+                  setting.settingEl.dataset.dialog = d.key;
+                  setting.addToggle((toggle) => {
+                    const unanswered = answers()[d.key] === undefined;
+                    toggle.setValue(unanswered).setDisabled(unanswered);
+                    toggle.onChange((on) => {
+                      if (on) void forget([d.key]);
+                    });
+                  });
+                },
+              },
+            ],
           })
         ),
       ],

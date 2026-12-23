@@ -21,7 +21,7 @@ export class AddTaskModal extends SvelteModal {
 
   onOpen() {
     this.contentEl.classList.add("sx-modal", "sx-addmodal");
-    this.titleEl.setText(tr("common.newTask"));
+    this.titleEl.setText(this.opts.heading ?? tr("common.newTask"));
     this.created = 0;
     // Before the content mounts, so a hint this opening triggers finds the dialog's hint host
     hintEvents.trigger("newTask.opened", {});

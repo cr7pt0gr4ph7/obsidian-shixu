@@ -296,9 +296,9 @@ The fields are always written as fields, after the blockers. A `since` field wit
 
 ## Link
 
-A note or web page a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip; there is one type, `link`.
+A note or web page a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip: `source`, the note a task was captured from ([[decisions#Source link as a link type]]), or `link`, any other.
 
-Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[src/links.ts#taskItems]]). See [[decisions#Links among the subtasks]].
+Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[src/links.ts#taskItems]]). See [[decisions#Links among the subtasks]].
 
 - defines:: [[openspec:task-links#Link types]]
 - defines:: [[openspec:task-links#Links in a task line]]
@@ -376,7 +376,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link) and the word for "yes". Configurable.
+The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link, source) and the word for "yes". Configurable.
 
 The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
 

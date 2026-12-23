@@ -1,7 +1,7 @@
 // UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Shixu view
 // and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
 import { vi } from "vitest";
-import { Menu, MenuItem, Modal, Notice } from "obsidian";
+import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, type FakeEditor } from "obsidian";
 import ShixuPlugin from "../../src/main";
 import { setLang } from "../../src/i18n";
 import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, ShixuSettings } from "../../src/settings";
@@ -226,6 +226,85 @@ export class Harness {
     this.plugin = new ShixuPlugin(app as never, { id: "shixu" } as never);
     await this.plugin.onload();
     if (open) await this.openView();
+  }
+
+  // ---------- Notes, menus and links outside the view ----------
+
+  /**
+   * Open the note at `path` (created with `content` if given) in a new tab, in the editor (`mode` "source", which
+   * stands for source mode and live preview) or the reading view ("preview"). `select` selects text: a string selects
+   * its first occurrence, `[from, to]` the text between two offsets; `cursor` puts the cursor at an offset or at the
+   * start of the first line holding a string. Returns the view and its editor
+   */
+  async openNote(
+    path: string,
+    content?: string,
+    opts: { select?: string | [number, number]; cursor?: number | string; mode?: "source" | "preview" } = {}
+  ): Promise<{ view: MarkdownView; editor: FakeEditor }> {
+    if (content !== undefined) {
+      if (this.vault.has(path)) await this.vault.externalModify(path, content);
+      else this.vault.seed(path, content);
+    }
+    const file = this.vault.getAbstractFileByPath(path);
+    if (!(file instanceof TFile)) throw new Error(`No note ${path}`);
+    const leaf = this.app.workspace.getLeaf("tab");
+    await leaf.openFile(file, { active: true });
+    const view = leaf.view as MarkdownView;
+    view.mode = opts.mode ?? "source";
+    const editor = view.editor as unknown as FakeEditor;
+    const text = this.vault.text(path) ?? "";
+    editor.setValue(text);
+    const pos = (offset: number) => {
+      const before = text.slice(0, offset).split("\n");
+      return { line: before.length - 1, ch: before[before.length - 1].length };
+    };
+    if (opts.select !== undefined) {
+      const [a, b] = typeof opts.select === "string" ? [text.indexOf(opts.select), text.indexOf(opts.select) + opts.select.length] : opts.select;
+      if (a < 0) throw new Error(`No text ${JSON.stringify(opts.select)} in ${path}`);
+      editor.setSelection(pos(a), pos(b));
+    } else if (opts.cursor !== undefined) {
+      const at = typeof opts.cursor === "number" ? opts.cursor : text.split("\n").findIndex((l) => l.includes(opts.cursor as string));
+      editor.setCursor(typeof opts.cursor === "number" ? pos(at) : { line: at, ch: 0 });
+    }
+    await settle();
+    return { view, editor };
+  }
+
+  /** The editor's context menu of the active note, as Obsidian builds it with the plugins' "editor-menu" handlers */
+  editorMenu(): Menu {
+    const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    if (!view) throw new Error("No note is the active tab");
+    const menu = new Menu();
+    // In the reading view Obsidian shows no editor menu
+    if (view.getMode() === "source") this.app.workspace.trigger("editor-menu", menu, view.editor, view);
+    Menu.last = menu;
+    return menu;
+  }
+
+  /** The file menu of a file or folder in the file explorer, with the plugins' "file-menu" handlers */
+  fileMenu(path: string): Menu {
+    const file = this.vault.getAbstractFileByPath(path);
+    if (!file) throw new Error(`No file or folder ${path}`);
+    const menu = new Menu();
+    this.app.workspace.trigger("file-menu", menu, file, "file-explorer");
+    Menu.last = menu;
+    return menu;
+  }
+
+  /**
+   * Open an `obsidian://` link as Obsidian does: the action's handler gets the URL-decoded parameters (with `action`);
+   * the vault was chosen by Obsidian already
+   */
+  async openLink(url: string) {
+    const u = new URL(url);
+    const action = u.host || u.pathname.replace(/^\/+/, "");
+    const handler = this.app.__protocolHandlers.get(action);
+    if (!handler) throw new Error(`No handler for obsidian://${action}`);
+    const params: Record<string, string> = { action };
+    for (const [k, v] of u.searchParams) params[k] = v;
+    await handler(params);
+    await settle();
+    await this.advance(30);
   }
 
   // ---------- Queries ----------

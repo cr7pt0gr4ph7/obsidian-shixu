@@ -70,6 +70,7 @@ describe("commands", () => {
       const names = h.app.__commands.map((c) => c.name);
       expect(names).toContain("下一个视图");
       expect(names).toContain("完成或重新打开所选事项");
+      expect(names).toEqual(expect.arrayContaining(["添加到 Shixu", "为此笔记新建事项"]));
     });
   });
 
@@ -131,6 +132,21 @@ describe("commands", () => {
       expect(document.activeElement).toBe(note);
       expect(await h.pressHotkey("Move selected task to tomorrow")).toBe(true);
       expect(h.lines("Home")).toEqual(["- [ ] report 📅 2026-12-06 [postponed::1]", "  > call back"]);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Command availability#Capture commands in a note]]
+    it("offers both capture commands in a note in live preview", async () => {
+      const h = await setup({ open: false, files: { Home: "" } });
+      await h.openNote("Meeting notes.md", "Send the slides\n", { cursor: 0 });
+      expect(h.palette).toEqual(expect.arrayContaining(["Add to Shixu", "Add task about this note"]));
+    });
+
+    // @tg: verifies:: [[openspec:commands#Command availability#Capture commands in the reading view]]
+    it("offers only Add task about this note in the reading view", async () => {
+      const h = await setup({ open: false, files: { Home: "" } });
+      await h.openNote("Meeting notes.md", "Send the slides\n", { mode: "preview" });
+      expect(h.palette).toContain("Add task about this note");
+      expect(h.palette).not.toContain("Add to Shixu");
     });
   });
 

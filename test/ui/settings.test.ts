@@ -7,8 +7,8 @@ import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";
 
-const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link" };
-const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于", link: "链接" };
+const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link", source: "source" };
+const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于", link: "链接", source: "来源" };
 const EN_TIME = { estimate: "estimate", spent: "spent" };
 const ZH_TIME = { estimate: "预计", spent: "耗时" };
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
@@ -117,6 +117,7 @@ describe("settings", () => {
         "Default sort order",
         "Auto-postpone overdue tasks",
         "Warn before a deadline",
+        "Dialogs",
         "Show usage hints",
       ]);
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
@@ -451,7 +452,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain(
-        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags)"
+        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags)"
       );
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);
@@ -521,7 +522,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
-      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Link field", "Value for yes"]);
+      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Link field", "Source field", "Value for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
       expect(t.headings()).toContain("General");
@@ -1033,7 +1034,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       const headings = t.headings();
       const i = headings.indexOf("Quick add parsing");
-      expect(headings.slice(i, i + 2)).toEqual(["Quick add parsing", "Quirks & workarounds"]);
+      expect(headings.slice(i, i + 3)).toEqual(["Quick add parsing", "Capture", "Quirks & workarounds"]);
       expect(headings.at(-1)).toBe("Help & quick syntax");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Quirks & workarounds")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
@@ -1461,7 +1462,7 @@ describe("settings", () => {
         folder: "Work/Tasks",
         memoFolder: "Work/Notes",
         goalFolder: "Work/Goals",
-        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", link: "ref", yes: "y" },
+        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", link: "ref", source: "from-note", yes: "y" },
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
         focusLogFile: "Work/Focus.md",
@@ -1818,6 +1819,7 @@ describe("settings", () => {
         "group:What now?",
         "list:",
         "group:Quick add parsing",
+        "group:Capture",
         "group:Quirks & workarounds",
         "group:History",
         "group:Help & quick syntax",
@@ -2001,7 +2003,7 @@ describe("settings", () => {
     it("offers the goal field, the property names and the state words, with their defaults", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(section(t.el, "Task fields").slice(-5)).toEqual(["Since field", "Estimate field", "Spent time field", "Link field", "Value for yes"]);
+      expect(section(t.el, "Task fields").slice(-6)).toEqual(["Since field", "Estimate field", "Spent time field", "Link field", "Source field", "Value for yes"]);
       expect(section(t.el, "Goals")).toEqual([
         "Goal field",
         "Period property",
@@ -2554,5 +2556,78 @@ describe("deadline settings", () => {
     const desc = text(t.setting("Date emoji").querySelector(".setting-item-description"));
     expect(desc).toContain("🗓️");
     expect(desc).toContain("⏳ Scheduled date if your vault also uses the Tasks plugin");
+  });
+});
+
+describe("capture settings", () => {
+  // @tg: verifies:: [[openspec:settings#Capture settings#Capture group]]
+  it("offers both capture settings under Capture, off in a new installation", async () => {
+    const h = await setup({ files: {}, rawData: undefined });
+    const t = settingsTab(h);
+    expect(section(t.el, "Capture")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);
+    expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
+    expect(t.toggle("Replace selection with link").checked).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Capture settings#Dialog toggle changes the setting]]
+  it("turns Replace selection with link on when the dialog's checkbox was checked", async () => {
+    const h = await setup({ open: false, files: { Work: "" } });
+    await h.openNote("Meeting notes.md", "Send the slides\n", { select: "Send the slides" });
+    await h.runCommand("Add to Shixu");
+    const m = h.modal.contentEl;
+    await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, "Work");
+    await h.click(m.querySelector<HTMLInputElement>(".sx-add-replace-inp")!);
+    await h.click(h.button("Create task", m));
+    expect(h.plugin.settings.replaceSelectionWithLink).toBe(true);
+    expect(settingsTab(h).toggle("Replace selection with link").checked).toBe(true);
+  });
+});
+
+describe("dialogs page", () => {
+  const value = (t: ReturnType<typeof settingsTab>) => text(t.setting("Dialogs").querySelector(".sx-settings-page-value"));
+  const ANSWERED = { dialogs: { addingFromLinks: "add" as const }, addFromLinksWithoutAsking: true };
+
+  // @tg: verifies:: [[openspec:settings#Dialogs page#Dialogs entry]]
+  it("lists Dialogs right before Show usage hints, with None answered", async () => {
+    const h = await setup({ files: {}, rawData: undefined });
+    const t = settingsTab(h);
+    const general = section(t.el, "General");
+    expect(general.slice(-2)).toEqual(["Dialogs", "Show usage hints"]);
+    expect(value(t)).toBe("None answered");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Dialogs page#Answered dialog listed]]
+  it("lists an answered dialog with its answer and Show again off", async () => {
+    const h = await setup({ files: {}, settings: ANSWERED });
+    expect(value(settingsTab(h))).toBe("1 answered");
+    const t = settingsTab(h, "Dialogs");
+    expect(t.headings()).toContain("Adding from links");
+    expect(text(t.setting("Show again").querySelector(".setting-item-description"))).toContain("Answer: Add without asking.");
+    expect(t.toggle("Show again").checked).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Dialogs page#Show again]]
+  it("asks again after Show again, keeping the setting until answered", async () => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: { ...ANSWERED, defaultList: "Inbox" } });
+    const t = settingsTab(h, "Dialogs");
+    await h.click(t.toggle("Show again"));
+    await h.advance(30);
+    expect(h.plugin.settings.dialogs.addingFromLinks).toBeUndefined();
+    expect(h.plugin.settings.addFromLinksWithoutAsking).toBe(true);
+    await h.openLink("obsidian://shixu?add=Buy%20milk&list=Inbox");
+    expect(h.modal.titleEl.textContent).toBe("Add tasks from links without asking?");
+    expect(h.plugin.settings.addFromLinksWithoutAsking).toBe(true);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Dialogs page#Reset all]]
+  it("shows every dialog as not shown yet after Reset all", async () => {
+    const h = await setup({ files: {}, settings: ANSWERED });
+    await h.click(settingsTab(h, "Dialogs").button("Reset all dialogs"));
+    await h.click(h.button("Reset all", h.modal.contentEl));
+    await h.advance(30);
+    const t = settingsTab(h, "Dialogs");
+    expect(text(t.setting("Show again").querySelector(".setting-item-description"))).toContain("Answer: Not shown yet.");
+    expect(t.toggle("Show again").checked).toBe(true);
+    expect(t.toggle("Show again").disabled).toBe(true);
   });
 });

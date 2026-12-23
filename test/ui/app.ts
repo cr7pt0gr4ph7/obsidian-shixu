@@ -530,6 +530,8 @@ export class FakeApp {
   /** Obsidian's status bar, with the items plugins added */
   __statusBar: HTMLElement | null = typeof document !== "undefined" ? document.createElement("div") : null;
   __settingTabs: { display(): void; containerEl: HTMLElement }[] = [];
+  /** `obsidian://<action>` handlers the plugin registered, by action */
+  __protocolHandlers = new Map<string, (params: Record<string, string>) => unknown>();
   /** Obsidian's per-vault local storage on this device (kept across restarts, see the harness) */
   __localStorage = new Map<string, unknown>();
   loadLocalStorage(key: string): unknown {

@@ -725,6 +725,8 @@ The focus timer's commands follow the same rules: "Start focus on selected task"
 
 Every section has an `open-*` command. Sections without tasks to act on ("Goals", "Recently deleted", "Activity") offer neither batch mode nor "Hide completed" nor "Paste tasks", and "Search tasks" switches from them to "All", since their own search boxes look through something else.
 
+"Add to Shixu" (`capture-selection`) is available in a note's editor outside the reading view, and "Add task about this note" (`capture-note`) for any note shown; both are missing for list files ([[decisions#Capture not offered in list files]], [[task-lifecycle#Task lifecycle#Creating a task#Capture from notes]]).
+
 "Next section" and "Previous section" skip "Recently deleted" and "Activity", which are not in the cycle the spec lists; from them, the cycle starts over as from a list ([[src/view/sections.ts#adjacentSection]]).
 
 Code: the table [[src/commands.ts#COMMANDS]], its availability check [[src/commands.ts#commandAvailable]] and the target of the task commands [[src/commands.ts#taskTarget]].
