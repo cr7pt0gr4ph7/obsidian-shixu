@@ -81,9 +81,9 @@ template into an existing list.
   goal folder]]`; `[[constraints#Vault files change outside the plugin]]`, `[[constraints#Tasks
   plugin task format]]`, `[[constraints#Input method editors]]`, `[[constraints#Portable file
   names]]`, `[[constraints#Touch devices and small screens]]`.
-- Code: `src/store.ts` (template folder, exclusion from lists, reading and writing templates),
+- Code (under `packages/plugin/`): `src/store.ts` (template folder, exclusion from lists, reading and writing templates),
   a new placeholder module under `src/parser/`, the "New task" dialog, the "Add task" field, the
   list name prompt, task and list menus, settings, commands, locales.
-- Another open change, `duplicate-task` (branch `claude/v2-duplicate-task`), also modifies
-  `[[openspec:task-rows#Task menu]]`; whichever is archived second has to take over the other's
-  wording.
+- Pull request #159 (branch `claude/v2-duplicate-task`, "Duplicate") also changes
+  `[[openspec:task-rows#Task menu]]` and `[[openspec:commands#Commands and their ids]]`. These
+  deltas are written against `v2` without it; once it is merged, take over its wording.
