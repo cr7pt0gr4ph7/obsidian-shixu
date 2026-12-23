@@ -66,6 +66,8 @@ describe("command availability", () => {
 
   const TASK = (ids: string[]) => ids.map((id) => `task-${id}`).sort();
   const ALWAYS = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "toggle-important", "toggle-urgent", "delete", "open-in-file", "cut", "copy"];
+  // A completed task can't move to a later day
+  const DONE = ALWAYS.filter((id) => id !== "move-to-tomorrow" && id !== "postpone-one-week");
   // The keyboard moves: open tasks where Alt+↑/↓ move them, and the ticked tasks where they do
   const MOVES = ["move-up", "move-down"];
   const BATCH = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", ...MOVES];
@@ -73,7 +75,7 @@ describe("command availability", () => {
   it.each([
     ["nothing selected", { select: undefined }, []],
     ["an open task in All", { select: "open" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
-    ["a completed task in All", { select: "done" }, [...ALWAYS, "move-to-list"]],
+    ["a completed task in All", { select: "done" }, [...DONE, "move-to-list"]],
     ["an open task in My day", { select: "open", section: "day" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list", "toggle-shelved"]],
     ["a shelved task in My week", { select: "shelved", section: "week" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list", "toggle-shelved"]],
     ["an open task in Recurring", { select: "open", section: "recurring" }, [...ALWAYS, "mark-failed", "move-to-list"]],
@@ -86,6 +88,7 @@ describe("command availability", () => {
     ["two ticked tasks in My day", { batch: ["open", "report"], section: "day" }, [...BATCH, "toggle-shelved", "move-to-list"]],
     ["two ticked tasks in Schedule", { batch: ["open", "report"], section: "schedule" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", "move-to-list"]],
     ["a ticked subtask in My day", { batch: ["sub"], section: "day" }, [...BATCH, "move-to-list"]],
+    ["a ticked completed task in Schedule", { batch: ["done"], section: "schedule" }, ["toggle-complete", "move-to-today", "delete", "cut", "copy", "move-to-list"]],
     ["batch mode without ticked tasks, a task in the drawer", { batch: [], select: "open" }, []],
     ["a ticked task of the only list", { batch: ["a"], lists: { Inbox: "- [ ] a" } }, BATCH],
   ] as [string, Parameters<typeof availableIn>[0], string[]][])("with %s offers its task commands", (_what, opts, expected) => {

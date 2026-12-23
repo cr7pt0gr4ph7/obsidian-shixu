@@ -343,6 +343,8 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
+In the menu of a completed or failed task "Move to today" and "Move to yesterday" set the completion date and "Postpone one week" is disabled; see [[decisions#Date moves of completed tasks change the completion date]].
+
 On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do (on touch devices a left swipe reveals it, see [[view#Phone layout#Row swipes]]); see [[decisions#Menu button for every context menu]]. The menu offers "Move up" and "Move down" where Alt+↑/↓ reorder the task, and "Cut", "Copy" and "Paste"; in the desktop app these name their keys.
 
 A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
@@ -358,6 +360,7 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Task menu]]
+- defines:: [[openspec:task-rows#Completion date from the task menu]]
 - defines:: [[openspec:task-rows#Row frame]]
 
 ### Move to new task

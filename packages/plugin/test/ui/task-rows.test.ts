@@ -407,6 +407,7 @@ describe("task rows", () => {
 
     // @tg: verifies:: [[openspec:task-rows#Task menu]]
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu items of an open task]]
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Menu of a completed task]]
     it("offers the task actions on right-click of the row or the circle", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "", Other: "" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
       await h.contextmenu(h.$(".qx-circle", h.row("a"))!);
@@ -437,7 +438,11 @@ describe("task rows", () => {
       await h.click(h.$(".qx-done-head")!);
       await h.contextmenu(line(h.row("b")));
       expect(h.menu.titles()[0]).toBe("Reopen");
+      expect(h.menu.titles()).toContain("Move to today");
+      expect(h.menu.titles()).toContain("Move to yesterday");
+      expect(h.menuItem("Postpone one week").disabled).toBe(true);
       expect(h.menu.titles()).not.toContain("Mark failed");
+      expect(h.menu.titles()).not.toContain("Move to tomorrow");
       expect(h.menu.titles()).not.toContain("Blocked by…");
       expect(h.menu.titles()).not.toContain("Waiting for…");
       await h.chooseMenu("Edit details");
@@ -1361,6 +1366,113 @@ describe("task rows", () => {
       expect(h.$$(".qx-batch-chip")).toHaveLength(2);
       await h.click(h.button("Exit batch"));
       expect(h.$(".qx-batch-chip")).toBeNull();
+    });
+  });
+
+  describe("completion date from the task menu", () => {
+    const opts = (home: string) => ({ files: { Home: home }, settings: { defaultSection: "all" as const, hideDoneByView: { tasks: false, plan: true, month: false } } });
+    const openMenu = async (h: Harness, title: string) => {
+      if (!h.queryRow(title)) await h.click(h.$(".qx-done-head")!);
+      await h.contextmenu(line(h.row(title)));
+    };
+    const select = async (h: Harness, ...titles: string[]) => {
+      if (!h.queryRow(titles.at(-1)!)) await h.click(h.$(".qx-done-head")!);
+      await h.click(h.button("Batch"));
+      for (const t of titles) await h.click(line(h.row(t)));
+    };
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#Move a completed task to yesterday]]
+    it("sets yesterday as the completion date and keeps the date", async () => {
+      const h = await setup(opts("- [x] a 📅 2026-12-03 ✅ 2026-12-05"));
+      await openMenu(h, "a");
+      await h.chooseMenu("Move to yesterday");
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-03 ✅ 2026-12-04"]);
+      expect(h.notices.at(-1)).toBe("Completion date set to 2026-12-04");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#Move a completed task to today]]
+    it("sets today for a failed task, and changes nothing when it has that date", async () => {
+      const h = await setup(opts("- [-] a ❌ 2026-12-01"));
+      await openMenu(h, "a");
+      await h.chooseMenu("Move to today");
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05"]);
+      expect(h.notices.at(-1)).toBe("Completion date set to 2026-12-05");
+      const n = h.notices.length;
+      await openMenu(h, "a");
+      await h.chooseMenu("Move to today");
+      expect(h.notices).toHaveLength(n);
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#No postponing of a completed task]]
+    it("disables Postpone one week for a completed task, not for an open one", async () => {
+      const h = await setup(opts("- [ ] a\n- [x] b ✅ 2026-12-05"));
+      await openMenu(h, "b");
+      expect(h.menuItem("Postpone one week").disabled).toBe(true);
+      expect(h.menu.titles()).not.toContain("Move to tomorrow");
+      await openMenu(h, "a");
+      expect(h.menuItem("Postpone one week").disabled).toBe(false);
+      expect(h.menu.titles()).not.toContain("Move to yesterday");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#Undo a changed completion date]]
+    it("restores the completion date with one undo", async () => {
+      const h = await setup(opts("- [x] a ✅ 2026-12-01"));
+      await openMenu(h, "a");
+      await h.chooseMenu("Move to yesterday");
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-01"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu]]
+    it("shows the message with Undo on touch devices", async () => {
+      const h = await setup({ ...opts("- [x] a ✅ 2026-12-01"), coarse: true });
+      await h.click(h.$(".qx-done-head")!);
+      await h.touch(line(h.row("a")), { x: 200, y: 100 }, { x: 200, y: 100 }, 600);
+      await h.chooseMenu("Move to today");
+      expect(text(h.undoNotice!.messageEl.querySelector(".qx-undo-notice-text"))).toBe("Completion date set to 2026-12-05");
+      await h.click(h.undoNotice!.messageEl.querySelector(".qx-undo-notice-btn")!);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-01"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#Selection of open and completed tasks]]
+    it("sets the date of open and the completion date of completed tasks from Today in the batch bar", async () => {
+      const before = ["- [ ] a 📅 2026-12-03", "- [x] b 📅 2026-12-03 ✅ 2026-12-03"];
+      const h = await setup({ ...opts(before.join("\n")), settings: { ...opts("").settings, autoPostpone: false } });
+      await select(h, "a", "b");
+      await h.click(h.button("Today", h.$(".qx-batchbar")!));
+      expect(h.lines("Home").map((l) => l.replace(/ \[postponed::\d+\]/, ""))).toEqual(["- [ ] a 📅 2026-12-05", "- [x] b 📅 2026-12-03 ✅ 2026-12-05"]);
+      expect(h.notices.at(-1)).toBe("Moved 2 tasks to today");
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.lines("Home")).toEqual(before);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#Later days skip completed tasks]]
+    it("moves only the open tasks of a selection to tomorrow", async () => {
+      const h = await setup(opts("- [ ] a\n- [x] b ✅ 2026-12-03"));
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to tomorrow");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [x] b ✅ 2026-12-03"]);
+      expect(h.notices.at(-1)).toBe("Moved 1 task to tomorrow");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Completion date from the task menu#Only completed tasks selected]]
+    it("offers no later day for a selection of completed tasks", async () => {
+      const h = await setup(opts("- [x] a ✅ 2026-12-03\n- [-] b ❌ 2026-12-02"));
+      await select(h, "a", "b");
+      expect((h.button("Tomorrow", h.$(".qx-batchbar")!) as HTMLButtonElement).disabled).toBe(true);
+      expect((h.button("Today", h.$(".qx-batchbar")!) as HTMLButtonElement).disabled).toBe(false);
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).toContain("Move to today");
+      expect(h.menu.titles()).not.toContain("Move to tomorrow");
+      expect(h.menuItem("Postpone one week").disabled).toBe(true);
+      await h.chooseMenu("Move to yesterday");
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04", "- [-] b ❌ 2026-12-04"]);
+      expect(h.notices.at(-1)).toBe("Completion date set to 2026-12-04");
+      await h.press("z", { ctrl: true }, h.root);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-03", "- [-] b ❌ 2026-12-02"]);
     });
   });
 

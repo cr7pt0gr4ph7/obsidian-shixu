@@ -1,9 +1,9 @@
 <script lang="ts">
   // Batch mode: completing, moving, rescheduling or deleting the selected tasks together
-  import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
+  import { batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
   import { copyToClipboard } from "../task/clipboard";
   import { tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
@@ -30,7 +30,12 @@
   const topLevel = $derived(selection.map((id) => ctx.store.find(id)).filter((h) => !!h && h.list.tasks.includes(h.task)));
   const allShelved = $derived(topLevel.length > 0 && topLevel.every((h) => h!.task.shelved));
 
-  const tomorrow = () => fmtDate(addDays(parseDateOrToday(today()), 1));
+  // Completed and failed tasks can't be moved to a later day
+  // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
+  const hasOpen = $derived.by(() => {
+    void ctx.rev;
+    return batchHasOpen(ctx);
+  });
 
   const goals = $derived.by(() => {
     void ctx.rev;
@@ -60,14 +65,10 @@
     <button class="qx-btn-primary qx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>
       {tr("common.complete")}
     </button>
-    <button class="qx-btn qx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchPostpone(ids, today()), (n) => tr("view.movedTasksToToday", { count: n }), { action: "reschedule", value: "today" })}>
+    <button class="qx-btn qx-btn-xs" disabled={!selection.length} onclick={() => batchToToday(ctx)}>
       {tr("common.today")}
     </button>
-    <button
-      class="qx-btn qx-btn-xs"
-      disabled={!selection.length}
-      onclick={() => run((ids) => ctx.store.batchPostpone(ids, tomorrow()), (n) => tr("view.movedTasksToTomorrow", { count: n }), { action: "reschedule", value: "tomorrow" })}
-    >
+    <button class="qx-btn qx-btn-xs" disabled={!hasOpen} onclick={() => batchToTomorrow(ctx)}>
       {tr("common.tomorrow")}
     </button>
     {#if (ctx.section === "day" || ctx.section === "week") && topLevel.length}

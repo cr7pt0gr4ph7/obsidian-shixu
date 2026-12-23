@@ -436,6 +436,18 @@ describe("commands", () => {
       expect(t.postponed).toBe(1);
     });
 
+    // @tg: verifies:: [[openspec:commands#Selected task commands#Date commands on a completed task]]
+    it("sets the completion date of a completed task and offers no later day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await select(h, "a");
+      await h.runCommand("Complete or reopen selected task");
+      await h.store.setCompletionDate(h.ctx.selectedId!, "2026-12-01");
+      expect(h.available("Move selected task to tomorrow")).toBe(false);
+      expect(h.available("Postpone selected task one week")).toBe(false);
+      await h.runCommand("Move selected task to today");
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
+    });
+
     // @tg: verifies:: [[openspec:commands#Selected task commands]]
     it("moves the selected task to today", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20" }, settings: ALL });

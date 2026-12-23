@@ -10,6 +10,7 @@ import {
   batchComplete,
   batchDelete,
   batchFail,
+  batchHasOpen,
   batchMoveToList,
   batchPostponeOneWeek,
   batchReopen,
@@ -18,11 +19,13 @@ import {
   batchTopLevel,
   batchToToday,
   batchToTomorrow,
+  batchToYesterday,
   canShelve,
   daysFromToday,
   deleteTask,
   markFailed,
   moveToDate,
+  moveToDay,
   moveToList,
   openInFile,
   setShelved,
@@ -163,8 +166,12 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
     }
   }
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => moveToDate(ctx, t.id, today(), "menu")));
-  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => moveToDate(ctx, t.id, daysFromToday(1), "menu")));
+  // A completed or failed task moves to the day it was completed on, which is never a later day
+  // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
+  const open = t.status === " ";
+  menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => moveToDay(ctx, t, today(), "menu")));
+  if (open) menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => moveToDate(ctx, t.id, daysFromToday(1), "menu")));
+  else menu.addItem((m) => m.setTitle(tr("view.moveToYesterday")).setIcon("sunset").onClick(() => moveToDay(ctx, t, daysFromToday(-1), "menu")));
   // In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again
   if (shelf && canShelve(ctx, t, list)) {
     menu.addItem((m) =>
@@ -174,7 +181,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
         .onClick(() => void setShelved(ctx, t, !t.shelved, "menu"))
     );
   }
-  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => moveToDate(ctx, t.id, daysFromToday(7), "menu")));
+  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").setDisabled(!open).onClick(() => moveToDate(ctx, t.id, daysFromToday(7), "menu")));
   // Subtasks can be split off into a new top-level task right below their task
   if (!list.tasks.includes(t) && ctx.store.parentOf(t.id)) {
     menu.addItem((m) => m.setTitle(tr("view.moveToNewTask")).setIcon("list-plus").onClick(() => void ctx.moveToNewTask(t.id)));
@@ -248,8 +255,9 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
 export function batchTaskMenu(ctx: QxViewContext): Menu {
   const menu = new Menu();
   const tasks = batchTasks(ctx);
+  const open = batchHasOpen(ctx);
 
-  if (tasks.some((h) => h.task.status === " ")) {
+  if (open) {
     menu.addItem((m) => m.setTitle(tr("view.markComplete")).setIcon("check").onClick(() => void batchComplete(ctx)));
     menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => void batchFail(ctx)));
   }
@@ -258,7 +266,9 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
   }
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => void batchToToday(ctx)));
-  menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => void batchToTomorrow(ctx)));
+  // Without an open task in the selection the entries are those of a completed task
+  if (open) menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => void batchToTomorrow(ctx)));
+  else menu.addItem((m) => m.setTitle(tr("view.moveToYesterday")).setIcon("sunset").onClick(() => void batchToYesterday(ctx)));
   // Only top-level tasks can be shelved: selected subtasks neither get the item nor count for it
   if (batchCanShelve(ctx)) {
     const allShelved = batchTopLevel(ctx).every((h) => h.task.shelved);
@@ -269,7 +279,7 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
         .onClick(() => void batchToggleShelved(ctx))
     );
   }
-  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").onClick(() => void batchPostponeOneWeek(ctx)));
+  menu.addItem((m) => m.setTitle(tr("view.postponeOneWeek")).setIcon("calendar-plus").setDisabled(!open).onClick(() => void batchPostponeOneWeek(ctx)));
 
   // Lists that hold every selected task are left out: moving there would change nothing
   const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));

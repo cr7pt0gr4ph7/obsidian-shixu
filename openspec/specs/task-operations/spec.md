@@ -788,7 +788,7 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 
 In batch mode the user SHALL be able to select several tasks, top-level tasks and subtasks (see
 "Batch actions on subtasks"), and apply one action to all of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
-"Tomorrow" (reschedule), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
+"Tomorrow" (reschedule; completed and failed tasks: see task-rows "Completion date from the task menu"), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped) and "Delete". The actions SHALL apply only to the selected tasks the current
 board shows (see "Batch selection per view" in task-rows); while no such task is selected, every action SHALL be
 disabled. After the action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch

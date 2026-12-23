@@ -282,8 +282,9 @@ With one task selected and batch mode off, each task command SHALL do what the e
 menu does (see task-rows "Task menu"), after saving the detail drawer's pending edits, and as one
 undo step: "Complete or reopen selected task" completes an open task and reopens a completed or
 failed one; "Mark selected task failed" (open tasks only) marks it failed; "Move selected task to
-today" and "to tomorrow" set its date; "Postpone selected task one week" sets its date to one week
-from today; "Shelve or unshelve selected task" (top-level tasks in "My day" and "My week" only)
+today" sets its date, or the completion date of a completed or failed task; "Move selected task to
+tomorrow" and "Postpone selected task one week" (open tasks only) set its date to tomorrow and to one
+week from today (see task-rows "Completion date from the task menu"); "Shelve or unshelve selected task" (top-level tasks in "My day" and "My week" only)
 puts it on the shelf or takes it off; "Toggle important" and "Toggle urgent" change the flag;
 "Delete selected task" deletes it without asking, and closes the drawer; "Open selected task in its
 file" opens the list file at the task's line (see task-operations "Locating a task in its file");
@@ -306,6 +307,12 @@ picker"). A command that does not apply to the selected task SHALL NOT be availa
 - **GIVEN** today is 2026-12-05 and a task is selected
 - **WHEN** the user runs "Postpone selected task one week"
 - **THEN** the task's date becomes 2026-12-12
+
+#### Scenario: Date commands on a completed task
+- **GIVEN** today is 2026-12-05 and the task `- [x] a ✅ 2026-12-01` is selected
+- **WHEN** the user runs "Move selected task to today"
+- **THEN** the task's completion date becomes 2026-12-05
+- **THEN** the command palette offers neither "Move selected task to tomorrow" nor "Postpone selected task one week"
 
 #### Scenario: Toggle important and urgent
 - **GIVEN** the selected task is `- [ ] Call Anna`
@@ -352,8 +359,9 @@ task to today", "Move selected task to tomorrow", "Postpone selected task one we
 unshelve selected task" (in "My day" and "My week"), "Move selected task to list…" and "Delete
 selected task" SHALL be available and SHALL act on all ticked tasks like the batch bar's actions
 (see task-operations "Batch actions"): as one undo step, with a notice of how many tasks were
-changed, and ending batch mode. "Complete or reopen" SHALL complete the open ticked tasks and leave
-the others; "Shelve or unshelve" SHALL shelve the ticked tasks unless all of them are shelved, and
+changed, and ending batch mode. "Move selected task to tomorrow" and "Postpone selected task one
+week" SHALL need an open ticked task (see task-rows "Completion date from the task menu").
+"Complete or reopen" SHALL complete the open ticked tasks and leave the others; "Shelve or unshelve" SHALL shelve the ticked tasks unless all of them are shelved, and
 then unshelve them. "Move selected task up" and "down", "Cut selected tasks" and "Copy selected
 tasks" SHALL also act on the ticked tasks (see "Clipboard and keyboard move commands"). The other task commands SHALL NOT be available in batch mode, and none while
 no task is ticked.

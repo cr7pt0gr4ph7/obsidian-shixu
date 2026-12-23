@@ -120,6 +120,8 @@ Completing or failing the task of a running focus session ends the session and a
 
 Giving a task another date: from the task menu, the drawer's quick date buttons, a drop on a day, a task of a day, a calendar day or an hour slot, or a batch action. Moving later adds to the postponed counter; moving earlier resets it.
 
+From the task menu, a command or a batch action, a completed or failed task gets the day as its completion date instead ([[decisions#Date moves of completed tasks change the completion date]]).
+
 None of them moves a [[data-model#Task dates#Deadline]], also when the new date is after it. A deadline-only task gets the day as its date and keeps its deadline; as for any first date, this is no postponement.
 
 Every one of them removes a [[data-model#Task dates#Proposed time]] together with its mark; a chosen time stays. A drop on an hour slot sets a time of the user's choice, so it keeps the time it sets and only drops the mark.
