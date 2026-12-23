@@ -2,7 +2,7 @@
   // "Tags": shown flat or as a tree, filtered by the input in the search box
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
-  import { sortItems } from "../../sidebarSort";
+  import { sortItems } from "../../sidebar/sort";
   import type { TaskNode } from "../../store";
   import { railSearchMatches } from "./rail";
   import RailNoMatch from "./RailNoMatch.svelte";

@@ -154,7 +154,7 @@ The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or 
 
 The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists and events buttons (`showRowTags`, `showRowLists`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
-The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/plugin/src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
+The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/plugin/src/sidebar/sort.ts#validSort]]). Sorting never changes `listOrder`.
 
 - defines:: [[openspec:settings#View preferences]]
 

@@ -4,7 +4,7 @@ import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "../
 import type { GroupingRule } from "../features/grouping/grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "../features/contexts/contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "../features/hints/state";
-import type { RailSort } from "../sidebarSort";
+import type { RailSort } from "../sidebar/sort";
 import type { CalendarFeed } from "../calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "../planning";
 import type { Retention } from "../features/history/file";

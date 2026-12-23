@@ -3,7 +3,7 @@
 // `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
 import { tr } from "../../i18n";
 import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "../../store";
-import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "../../sidebarSort";
+import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "../../sidebar/sort";
 import { isValidTag } from "../../tags";
 import { hasContextTag, inContext, type ContextTag } from "./contextTags";
 

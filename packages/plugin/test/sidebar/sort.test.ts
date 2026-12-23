@@ -1,6 +1,6 @@
-// Unit tests for the sort orders of the sidebar groups (src/sidebarSort.ts)
+// Unit tests for the sort orders of the sidebar groups (src/sidebar/sort.ts)
 import { describe, expect, it } from "vitest";
-import { MANUAL_SORTS, TAG_SORTS, compareNames, nextSort, sortItems, validSort } from "../src/sidebarSort";
+import { MANUAL_SORTS, TAG_SORTS, compareNames, nextSort, sortItems, validSort } from "../../src/sidebar/sort";
 
 describe("sidebar sort orders", () => {
   // @tg: verifies:: [[openspec:sidebar#List and tag sort order]]

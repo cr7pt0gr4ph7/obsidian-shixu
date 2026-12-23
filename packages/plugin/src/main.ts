@@ -1,7 +1,7 @@
 import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, TFile, WorkspaceLeaf, normalizePath, requestUrl, requireApiVersion, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./features/contexts/contexts";
-import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
+import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebar/sort";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
