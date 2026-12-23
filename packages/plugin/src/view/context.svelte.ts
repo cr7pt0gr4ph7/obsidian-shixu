@@ -11,7 +11,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
 import { TaskNode, TaskStore } from "../store";
-import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
+import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../features/contexts/contexts";
 import type { Section } from "./sections";
 import type { DeletedEntry } from "../history/deleted";
 import type { LogDay } from "../history/log";

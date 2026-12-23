@@ -3,7 +3,7 @@
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
-  import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "../../contexts";
+  import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "../../features/contexts/contexts";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
   import { isImeEvent } from "../ime";
   import { withShortcut } from "../shortcuts";

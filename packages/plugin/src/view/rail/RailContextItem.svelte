@@ -9,7 +9,7 @@
   import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { listColorClass, listColorVar } from "../../store";
-  import { moveContext } from "../../contexts";
+  import { moveContext } from "../../features/contexts/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
   import { isCoarsePointer } from "../mobile";
 

@@ -1,10 +1,10 @@
 // Contexts ("Work", "Home"): named sets of tags. A task belongs to a context when it or one of its subtasks has
 // one of the context's tags; choosing a context in the sidebar narrows every board to its tasks (see
 // `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
-import { tr } from "./i18n";
-import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "./store";
-import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "./sidebarSort";
-import { isValidTag } from "./tags";
+import { tr } from "../../i18n";
+import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "../../store";
+import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "../../sidebarSort";
+import { isValidTag } from "../../tags";
 import { hasContextTag, inContext, type ContextTag } from "./contextTags";
 
 export { hasContextTag, inContext, type ContextTag };

@@ -15,7 +15,7 @@
   import { icon, tooltip } from "../attach";
   import type { QxViewContext } from "../context.svelte";
   import QuadFilterBar from "../boards/QuadFilterBar.svelte";
-  import type { ContextChoice } from "../../contexts";
+  import type { ContextChoice } from "../../features/contexts/contexts";
   import { isHistorySection } from "../sections";
 
   let { ctx }: { ctx: QxViewContext } = $props();

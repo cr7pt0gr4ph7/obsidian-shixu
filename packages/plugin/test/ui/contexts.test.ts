@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/contexts/spec.md
 import { describe, expect, it } from "vitest";
-import type { TaskContext } from "../../src/contexts";
+import type { TaskContext } from "../../src/features/contexts/contexts";
 import { Harness, settle, setup, text } from "./harness";
 
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };

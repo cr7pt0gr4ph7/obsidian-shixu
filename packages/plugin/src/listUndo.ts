@@ -1,6 +1,6 @@
 // What deleting a list takes out of the settings, and putting it back when the deletion is undone. The file itself is
 // kept as text in the undo step (see `TaskStore.deleteList` and `TaskStore.undo`).
-import { findContext } from "./contexts";
+import { findContext } from "./features/contexts/contexts";
 import type { QxSettings } from "./settings";
 
 /** What the settings held about a deleted list: a value it did not have is missing */

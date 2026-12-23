@@ -22,7 +22,7 @@ Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[pac
 
 Before it loads the settings it runs the temporary [[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
 
-Loading the settings also cleans the saved contexts ([[packages/plugin/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/contexts.ts#validContextSort]]).
+Loading the settings also cleans the saved contexts ([[packages/plugin/src/features/contexts/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/features/contexts/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/features/contexts/contexts.ts#validContextSort]]).
 
 It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#QxPlugin#activate]] and [[packages/plugin/src/main.ts#QxPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
@@ -120,7 +120,7 @@ Batch mode keeps its selection in the context as well: the selected task ids and
 
 The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/features/grouping/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/features/contexts/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
