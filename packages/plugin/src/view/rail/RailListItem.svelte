@@ -80,7 +80,7 @@
     const taskId = ev.dataTransfer?.getData("text/qx-task");
     if (taskId && !refusesTopLevelDrop(ctx)) {
       ev.preventDefault();
-      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true, fromSidebar: true });
+      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, list.name, null, { keepInList: true });
       reportMove(ctx.store, taskId, list.name, "drag");
       // Dropped on the list it is in, a task stays where it is
       const stays = ctx.store.find(taskId)?.list.name === list.name;

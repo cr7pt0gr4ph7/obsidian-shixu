@@ -2569,9 +2569,9 @@ paste asks for the checkbox.
 
 ## Only the user ends batch mode
 
-Batch mode and its selection last until the user leaves them with the "Batch" button, the menu, the command or Escape; actions, dialogs, the clipboard and layout switches keep them.
+Batch mode and its selection last until the user leaves them with the "Batch" button, the menu, the command or Escape; actions, drops, dialogs, the clipboard and layout switches keep them.
 
-The user asked for it: applying the batch details threw away a selection that was often needed again, for example to reschedule tasks and then move them. Deleted tasks drop out of the selection; tasks the board no longer shows stay selected but are not counted or changed. The one exception left is a selection dropped on the sidebar, which the deferred change `keep-batch-mode-on-sidebar-drops` covers.
+The user asked for it: applying the batch details threw away a selection that was often needed again, for example to reschedule tasks and then move them. Deleted tasks drop out of the selection; tasks the board no longer shows stay selected but are not counted or changed. This holds for drops on the sidebar too, whose target the board often does not show.
 
 - motivated_by:: [[task-lifecycle#Batch actions]]
 

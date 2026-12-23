@@ -722,12 +722,13 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection to a list in the sidebar]]
-    it("ends batch mode after a drop on a list in the sidebar", async () => {
+    it("keeps batch mode and the selection after a drop on a list in the sidebar", async () => {
       const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }));
       await select(h, "a", "c");
       await h.drag(h.row("a"), h.railItem("Work"));
       expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] c"]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.$$(".qx-task.is-selected")).toEqual([h.row("a"), h.row("c")]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Dragging a batch selection#Drag the selection on]]

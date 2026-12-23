@@ -37,14 +37,14 @@ export function tagDrop(ctx: QxViewContext, tag: string): Attachment<HTMLElement
     const change = (t: { tags: string[] }) => {
       if (!t.tags.includes(tag)) t.tags = [...t.tags, tag];
     };
-    void dropTasks(ctx, id, group, (ids) => ctx.store.applyDrop(ids, "edit", change), { one: () => text(1), many: text, keepsSubtasks: true, fromSidebar: true });
+    void dropTasks(ctx, id, group, (ids) => ctx.store.applyDrop(ids, "edit", change), { one: () => text(1), many: text, keepsSubtasks: true });
   });
 }
 
 /** "My day": the dropped tasks move to today */
 // @tg: implements:: [[openspec:sidebar#Dropping tasks on tags and My day]]
 export function myDayDrop(ctx: QxViewContext): Attachment<HTMLElement> {
-  return railDropZone(ctx, (id, group) => void dropOnDay(ctx, id, group, today(), { fromSidebar: true }));
+  return railDropZone(ctx, (id, group) => void dropOnDay(ctx, id, group, today()));
 }
 
 /** The favorite being dragged */

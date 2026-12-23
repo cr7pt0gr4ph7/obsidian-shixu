@@ -3,8 +3,7 @@
 ### Requirement: Leaving batch mode
 
 Batch mode SHALL end when the user leaves it: with the "Batch" button or "Exit batch mode" in the `⋯` menu, the command
-"Toggle batch mode", or Escape (see main-view "Escape key"). Nothing else SHALL end it, except a selection dropped on the
-sidebar (see "Dragging a batch selection"): not a batch action, applying or cancelling the batch details, cutting,
+"Toggle batch mode", or Escape (see main-view "Escape key"). Nothing else SHALL end it: not a batch action, a drop of the selection on the board or the sidebar, applying or cancelling the batch details, cutting,
 copying or pasting, switching the view or its layout, nor a task opened by a script or a link. Sections and layouts
 without batch mode SHALL show no checkboxes and no batch bar until the user switches back.
 
@@ -77,8 +76,8 @@ the drag SHALL carry every selected task, and every selected row SHALL be shown 
 whose task (or a task above it) is selected too SHALL count as not selected: it moves with that task, under it.
 Otherwise the drag SHALL carry only that row, as outside batch mode, and batch mode SHALL stay on. A drop of the
 selection SHALL apply to all its tasks as described in task-operations ("Dragging a batch selection"), as one
-undo step. After a drop on the board, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
-selection can be dragged on; after a drop on a list, a tag or "My day" in the sidebar, batch mode SHALL end.
+undo step. After a drop on the board or the sidebar, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
+selection can be dragged on.
 
 Where the selection would be placed among top-level tasks (a list in the sidebar, a list section or column, a
 row, gap or end zone of a list board, a day, an hour, a quadrant, a column of "Recurring", a card of "Waiting for" or the
@@ -109,7 +108,7 @@ too (see task-operations "Dropping a task among subtasks").
 #### Scenario: Drag the selection to a list in the sidebar
 - **GIVEN** batch mode with the tasks `a` and `c` of `Home` selected
 - **WHEN** the user drags `a` onto `Work` in the sidebar
-- **THEN** `a` and `c` are at the end of `Work`, and batch mode ends
+- **THEN** `a` and `c` are at the end of `Work`, and batch mode stays on with `a` and `c` selected
 
 #### Scenario: Drag an unselected row in batch mode
 - **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not

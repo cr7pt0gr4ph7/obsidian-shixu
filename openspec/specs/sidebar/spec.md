@@ -348,7 +348,7 @@ Besides the lists (see task-lists), the sidebar SHALL take dropped tasks and bat
 "My favorites", and on "My day", each highlighted while a task is dragged over it. A tag SHALL be added to the
 tasks, subtasks included, which stay where they are, with the notice "Added #work to 1 task"; a task that has the tag
 SHALL stay unchanged. "My day" SHALL move the tasks to today as a drop on today's card does, a subtask as a top-level task,
-without giving them a place in its order. Each drop SHALL be one undo step and SHALL end batch mode. The other
+without giving them a place in its order. Each drop SHALL be one undo step and SHALL keep batch mode and the selection. The other
 sections SHALL refuse a dragged task.
 
 #### Scenario: Drop on a tag
@@ -359,7 +359,7 @@ sections SHALL refuse a dragged task.
 #### Scenario: Selection on a tag
 - **GIVEN** batch mode with three tasks selected, one of them with `#work`
 - **WHEN** the user drops them on `work`
-- **THEN** all have `#work`, the notice reads "Added #work to 2 tasks", batch mode ends, and one undo removes the added tags
+- **THEN** all have `#work`, the notice reads "Added #work to 2 tasks", batch mode stays on with the three tasks selected, and one undo removes the added tags
 
 #### Scenario: Drop on My day
 - **GIVEN** the task `a 📅 2026-12-09` with the subtask `s`, today being 2026-12-05

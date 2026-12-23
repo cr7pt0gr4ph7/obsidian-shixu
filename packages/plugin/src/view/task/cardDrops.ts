@@ -20,8 +20,6 @@ interface DropNotices {
   /** The notice after a batch selection, for the number of tasks changed */
   many?: (n: number) => string;
   action?: BatchAction;
-  /** The drop is outside the board (in the sidebar), which ends batch mode */
-  fromSidebar?: boolean;
   /** Subtasks stay subtasks: nothing to confirm */
   keepsSubtasks?: boolean;
 }
@@ -32,7 +30,7 @@ export async function dropTasks(
   taskId: string,
   group: string[] | null,
   change: (ids: string[]) => Promise<number>,
-  { one, many, action, fromSidebar = false, keepsSubtasks = false }: DropNotices = {}
+  { one, many, action, keepsSubtasks = false }: DropNotices = {}
 ): Promise<number> {
   if (!group) {
     const n = await change([taskId]);
@@ -42,7 +40,7 @@ export async function dropTasks(
   }
   if (!keepsSubtasks && !(await confirmSubtasksToTopLevel(ctx, group))) return 0;
   let n = 0;
-  await runBatchOn(ctx, group, async (ids) => (n = await change(ids)), many, { endBatch: fromSidebar, action });
+  await runBatchOn(ctx, group, async (ids) => (n = await change(ids)), many, { action });
   return n;
 }
 
@@ -189,7 +187,7 @@ export const dayHint = (ctx: QxViewContext, ids: string[], date: string): string
  */
 // @tg: implements:: [[openspec:planning-boards#Month reports and drops]]
 // @tg: implements:: [[openspec:task-operations#Dropping a completed task on a day]]
-export async function dropOnDay(ctx: QxViewContext, taskId: string, group: string[] | null, date: string, { byCompletion = false, fromSidebar = false } = {}) {
+export async function dropOnDay(ctx: QxViewContext, taskId: string, group: string[] | null, date: string, { byCompletion = false } = {}) {
   const ids = group ?? [taskId];
   const closed = closedOnes(ctx, ids);
   if (closed.all && date > today()) return void new Notice(tr("view.completedNotLater"));
@@ -199,7 +197,6 @@ export async function dropOnDay(ctx: QxViewContext, taskId: string, group: strin
     one: () => (closed.all ? done : tr("view.rescheduledTo", { date: humanDate(date) })),
     many: (count) => (closed.all ? done : tr("view.rescheduledTasksTo", { count, date: humanDate(date) })),
     action: closed.all ? undefined : { action: "reschedule", value: rescheduleValue(date) },
-    fromSidebar,
   });
   if (n && !group && !closed.all && due !== date) reportReschedule(ctx.store, taskId, date, "drag");
 }

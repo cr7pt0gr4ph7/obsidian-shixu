@@ -11,8 +11,7 @@ on an empty place in the dialog, Ctrl+X cut the tasks on the board behind it, an
 - In batch mode a paste goes after the row clicked last, since a click ticks a row there instead of selecting it.
 - While a dialog is open, keys act only in the dialog.
 
-Not part of this change: a selection dropped on the sidebar still ends batch mode. That is the deferred change
-`keep-batch-mode-on-sidebar-drops`.
+Drops of a selection on the sidebar keep batch mode as well: see the change `keep-batch-mode-on-sidebar-drops`, archived with this one.
 
 ## Capabilities
 

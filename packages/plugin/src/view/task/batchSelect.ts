@@ -204,7 +204,7 @@ export async function runBatch(ctx: QxViewContext, fn: (ids: string[]) => Promis
 
 /**
  * `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is
- * optional. Tasks that `fn` deleted drop out of the selection. `endBatch` ends batch mode (a drop on the sidebar).
+ * optional. Tasks that `fn` deleted drop out of the selection.
  * `action`, if given, is reported to the usage hints
  */
 export async function runBatchOn(
@@ -212,7 +212,7 @@ export async function runBatchOn(
   ids: string[],
   fn: (ids: string[]) => Promise<number>,
   msg?: (n: number) => string,
-  { endBatch = false, action }: { endBatch?: boolean; action?: BatchAction } = {}
+  { action }: { action?: BatchAction } = {}
 ) {
   if (!ids.length) return;
   if (action) hintEvents.trigger("batch.action", { ...action, count: ids.length });
@@ -221,8 +221,7 @@ export async function runBatchOn(
   let n = 0;
   const run = async () => (n = await fn(ids));
   const undoShown = action ? await withUndoNotice(ctx.store, run, () => (n > 0 && msg ? msg(n) : null)) : (await run(), false);
-  if (endBatch) setBatchMode(ctx, false);
-  else ctx.forgetTasks(ids.filter((id) => !ctx.store.find(id)));
+  ctx.forgetTasks(ids.filter((id) => !ctx.store.find(id)));
   ctx.render();
   if (n > 0 && msg && !undoShown) new Notice(msg(n));
 }

@@ -166,9 +166,8 @@ function subtasksFit(ctx: QxViewContext, taskId: string): boolean {
 
 /**
  * Drop a dragged batch selection into the list `listName`, before its top-level task `beforeId` (null: at the end);
- * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are; `fromSidebar`: the
- * drop is on the sidebar's list, which ends batch mode. Asks first when subtasks would become top-level tasks;
- * cancelling leaves batch mode and the selection as they are
+ * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are. Asks
+ * first when subtasks would become top-level tasks; cancelling leaves batch mode and the selection as they are
  */
 // @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
 export function dropGroupInList(
@@ -176,7 +175,7 @@ export function dropGroupInList(
   group: string[],
   listName: string,
   beforeId: string | null,
-  { keepInList = false, fromSidebar = false }: { keepInList?: boolean; fromSidebar?: boolean } = {}
+  { keepInList = false }: { keepInList?: boolean } = {}
 ) {
   void (async () => {
     if (!(await confirmSubtasksToTopLevel(ctx, group))) return;
@@ -186,7 +185,7 @@ export function dropGroupInList(
       group,
       (ids) => ctx.store.batchMoveTo(ids, listName, beforeId, keepInList),
       keepInList ? (n) => tr("view.movedTasksTo", { count: n, target: listName }) : undefined,
-      { endBatch: fromSidebar, action: { action: "move", value: listName } }
+      { action: { action: "move", value: listName } }
     );
   })();
 }
