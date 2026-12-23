@@ -2,6 +2,7 @@
 import { hintEvents } from "./hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
+import { maskFields } from "./parser/fields";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
@@ -595,6 +596,19 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 }
 
 
+/** Links in a task line; their text may look like a field (`[[a::b]]`) */
+const TASK_LINK_RE = new RegExp(TASK_LINK_SRC, "giu");
+
+/** Whether `field` (`[name::value]`) has a name the plugin knows and a value that field accepts */
+// @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
+function isReadField(field: string): boolean {
+  const key = (Object.keys(fieldRe) as (keyof typeof fieldRe)[]).find((k) => field.replace(fieldRe[k], "") === "");
+  if (!key) return false;
+  if (key === "goal") return readGoalLinks(field).links.length > 0;
+  if (key === "estimate" || key === "spent") return parseDuration(field.slice(field.indexOf("::") + 2, -1)) !== null;
+  return true;
+}
+
 /** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
 // @tg: implements:: [[openspec:task-file-format#Task lines]] {reviewed: "fp:4f1683a0964f"}
 // @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]] {reviewed: "fp:4f1683a0964f"}
@@ -614,6 +628,7 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 // @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
 // @tg: implements:: [[decisions#Deadline as a second date with its own emoji]]
 // @tg: implements:: [[decisions#Due emoji beside the scheduled emoji is the deadline]]
+// @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -628,6 +643,10 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.blockId = trailingBlock[1];
     rest = rest.slice(0, trailingBlock.index);
   }
+
+  // Fields that are not read below stay in the title as they are: hide them, so no attribute is read from inside them
+  const fields = maskFields(rest, { visible: isReadField, links: TASK_LINK_RE });
+  rest = fields.masked;
 
   // Goal links first: no other attribute (a custom repeat rule) takes them in, and text inside a link is never a tag
   const goals = readGoalLinks(rest);
@@ -802,6 +821,7 @@ export function parseTaskLine(line: string): TaskNode | null {
     node.blockId = block[1];
     node.title = node.title.slice(0, block.index).trim();
   }
+  node.title = fields.unmask(node.title);
   // A task that has nothing but links is titled with them, so it never shows without a title
   if (!node.title && links.text) node.title = links.text;
   else node.links = links.links;

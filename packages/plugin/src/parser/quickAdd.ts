@@ -4,6 +4,7 @@ import { maskLinks } from "../links";
 import { extractTags } from "../tags";
 import { fmtDate, pad, parseDate, today } from "./dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";
+import { maskFields } from "./fields";
 
 /** Languages that can be enabled for quick-add parsing */
 export type QuickAddLang = "zh" | "en" | "de";
@@ -171,7 +172,7 @@ const alt = (words: string[]) =>
  * - Weekly repeat on a weekday: 每周一 / 每星期天 / every monday (repeat every week, date on the next such weekday)
  * - Priority: 重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
  * - Tags: #项目 #化学 #复盘
- * Links (`[[Note]]`, `[text](target)`, `https://…`) stay in the title as they are; only the text around them is parsed.
+ * Links (`[[Note]]`, `[text](target)`, `https://…`) and inline fields (`[name::value]`) stay in the title as they are; only the text around them is parsed.
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:07884dbab813"}
@@ -186,12 +187,15 @@ const alt = (words: string[]) =>
 // @tg: implements:: [[openspec:quick-add-parsing#German keywords and formats]] {reviewed: "fp:07884dbab813"}
 // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]
 // @tg: implements:: [[openspec:quick-add-parsing#Links in the text]]
+// @tg: implements:: [[openspec:quick-add-parsing#Inline fields in the text]]
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
-  const { masked, unmask } = maskLinks(raw.trim());
+  // Links first: a field may hold links, and `[[a::b]]` is a link
+  const links = maskLinks(raw.trim());
+  const { masked, unmask: unmaskFields } = maskFields(links.masked);
   const found = takeDeadline(masked, now);
   const p = parseInput(found ? found.title : masked, now);
   const title = found && !p.rest ? found.title || masked : p.parsed.title;
-  return { ...p.parsed, title: unmask(title), deadline: found?.deadline ?? null };
+  return { ...p.parsed, title: links.unmask(unmaskFields(title)), deadline: found?.deadline ?? null };
 }
 
 /**

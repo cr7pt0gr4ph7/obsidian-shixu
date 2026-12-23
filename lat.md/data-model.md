@@ -380,7 +380,7 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link, source) and the word for "yes". Configurable.
 
-The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken.
+The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken. Fields with any other name stay in the title as written ([[decisions#Unread inline fields are opaque]]).
 
 The names of the goal properties and the state words in [[goals#Goal]] notes are configurable the same way ([[decisions#Every name in a goal note is a setting]]).
 
@@ -388,6 +388,7 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 - defines:: [[openspec:settings#Goal field and property name settings]]
 - defines:: [[openspec:settings#Initial goal settings]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]
+- defines:: [[openspec:task-file-format#Unknown fields are kept whole]]
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:task-dependencies#Blocked-by field name]]
 - defines:: [[openspec:waiting-for#Waiting field names]]
