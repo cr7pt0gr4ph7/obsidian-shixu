@@ -57,6 +57,7 @@ Dataview's inline fields are written `[key::value]`, so a field name cannot cont
 - constrains:: [[openspec:settings#Validating field names]] {strength: must}
 - constrains:: [[openspec:search-query#Fields in square brackets]] {strength: must, note: "[name::value] in a query splits at the first colon"}
 - constrains:: [[openspec:task-file-format#Time fields]] {strength: must}
+- constrains:: [[openspec:task-file-format#Unknown fields are kept whole]] {strength: must}
 
 ## Obsidian keymap runs first
 

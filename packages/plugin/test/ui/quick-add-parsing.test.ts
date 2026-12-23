@@ -664,3 +664,18 @@ describe("links in quick add", () => {
     expect(h.lines("Home")).toEqual(["- [ ] Call [[Plan 12/9 #work review|plan]] #home 📅 2026-12-06"]);
   });
 });
+
+// @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text]]
+// @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole]]
+describe("inline fields in quick add", () => {
+  it("previews and saves only what stands around a field", async () => {
+    const h = await boot();
+    await openDialog(h);
+    await h.type(titleInput(h), "Call [slot:: tomorrow ⏰ 09:00 !! ]");
+    expect(preview(h).classList).toContain("qx-hidden");
+    await h.type(titleInput(h), "Call [slot:: tomorrow ⏰ 09:00 !! ] tomorrow #home");
+    expect(chips(h)).toEqual(["📅 Tomorrow", "#home"]);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Call [slot:: tomorrow ⏰ 09:00 !! ] #home 📅 2026-12-06"]);
+  });
+});

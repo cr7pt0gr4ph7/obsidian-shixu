@@ -632,6 +632,240 @@ describe("custom repeat rules and tags", () => {
   });
 });
 
+// @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole]]
+describe("inline fields the plugin does not know", () => {
+  /** What was read besides the title */
+  const read = (line: string) => {
+    const { id: _id, title: _title, children: _children, ...rest } = parse(line);
+    return rest;
+  };
+  const NOTHING = read("- [ ] a");
+
+  it.each([
+    "- [ ] A [slot::⏰ 09:00] b",
+    "- [ ] A [x::⏫] b",
+    "- [ ] A [x::🔺] [y::📑]",
+    "- [ ] A [x::a  b] b",
+    "- [ ] A [x:: a\tb ]",
+    "- [ ] A [x::➕ 2026-12-01 🛫 2026-12-02 📅 2026-12-03 ⏳ 2026-12-04 🗓️ 2026-12-05 ✅ 2026-12-06 ❌ 2026-12-07]",
+    "- [ ] A [x::🔁 every week] b",
+    "- [ ] A [x::🔁 每天] b",
+    "- [ ] A [x:: #home ] b",
+    "- [ ] A [area::#home]",
+    "- [ ] A [ref::[[Note]]] [effort::3]",
+    "- [ ] A [x::🎯[[a]] ⛔[[b]] 🔗[[c]] ↪️[[d]]]",
+    "- [ ] A [x::[[a]] ⏰ 09:00] b",
+    "- [ ] A [x::[a] ⏰ 09:00] b",
+    "- [ ] A [x::a [important::yes] [goal::[[b]]] [estimate::2h] c]",
+    "- [ ] A [x::[link::[[a]]]]",
+    "- [ ] A [x::⏰ 09:00] [y::⏫] [z::📅 2026-12-30]",
+    "- [ ] [x::⏰ 09:00]",
+    "- [ ] A ([x::⏰ 09:00])",
+  ])("keeps %s", (line) => {
+    expect(read(line)).toEqual(NOTHING);
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Known field with another value]]
+  it.each([
+    "- [ ] Draft [estimate::by ⏰ 09:00]",
+    "- [ ] A [spent::⏫  b]",
+    "- [ ] A [important::no ⏫]",
+    "- [ ] A [postponed::📅 2026-12-30]",
+    "- [ ] A [order::⏰ 09:00]",
+    "- [ ] A [goal::[[a]] ⏰ 09:00]",
+    "- [ ] A [blockedBy::[[a]] ⛔[[b]]]",
+    "- [ ] A [link::[[a]] 🔗[[b]]]",
+    "- [ ] A [since::📅 2026-12-30]",
+    "- [ ] A [waiting::a [b] ⏰ 09:00]",
+  ])("keeps a known field with a value it does not accept: %s", (line) => {
+    expect(read(line)).toEqual(NOTHING);
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Time in an unknown field]]
+  it("reads no time from a field", () => {
+    const line = "- [ ] Call [slot::⏰ 09:00]";
+    expect(parse(line)).toMatchObject({ title: "Call [slot::⏰ 09:00]", time: null });
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Date beside the task's date]]
+  it("reads the task's date behind a field with another date", () => {
+    const line = "- [ ] Draft [review::📅 2026-12-30] 📅 2026-12-21";
+    expect(parse(line)).toMatchObject({ title: "Draft [review::📅 2026-12-30]", due: "2026-12-21" });
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Priority in an unknown field]]
+  it("reads no priority from a field", () => {
+    expect(parse("- [ ] Draft [level::⏫]")).toMatchObject({ title: "Draft [level::⏫]", important: false });
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Unknown field after a custom repeat rule]]
+  it("ends a repeat rule before a field", () => {
+    expect(parse("- [ ] Draft 🔁 每天 [effort::3]")).toMatchObject({ title: "Draft [effort::3]", repeat: "每天" });
+    expect(parse("- [ ] Draft 🔁 每天[x::⏫] #work")).toMatchObject({ title: "Draft [x::⏫]", repeat: "每天", important: false, tags: ["work"] });
+    expect(parse("- [ ] Draft 🔁 every week [x::on Sunday]")).toMatchObject({ title: "Draft [x::on Sunday]", repeat: "every week" });
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Attributes around unknown fields]]
+  it("reads the attributes around fields", () => {
+    expect(parse("- [ ] A #work [x::#a  ⏫] b [estimate::2h] ⏰ 9:30")).toMatchObject({ title: "A [x::#a  ⏫] b", tags: ["work"], estimate: 120, time: "09:30", important: false });
+    expect(parse("- [ ] A #work[x::#a  ⏫]  b [estimate::2h] ⏰ 9:30 [y::⏰ 08:00] [goal::[[x]]] [blockedBy::[[a]], [[b]]] 🔗https://example.com/a[z::1] ^id1")).toMatchObject({
+      title: "A [x::#a  ⏫] b [y::⏰ 08:00] [z::1]",
+      tags: ["work"],
+      estimate: 120,
+      time: "09:30",
+      goals: ["x"],
+      blockedBy: ["a", "b"],
+      links: [{ type: "link", target: "https://example.com/a" }],
+      important: false,
+      blockId: "id1",
+    });
+  });
+
+  it("reads links whose text looks like a field as before", () => {
+    expect(parse("- [ ] A 🎯[[a::b]] ⛔[[c::d]] 🔗[e::f](https://example.com)")).toMatchObject({
+      title: "A",
+      goals: ["a::b"],
+      blockedBy: ["c::d"],
+      links: [{ type: "link", target: "[e::f](https://example.com)" }],
+    });
+  });
+
+  it("reads an unclosed field as ordinary text", () => {
+    expect(parse("- [ ] A [slot::⏰ 09:00")).toMatchObject({ title: "A [slot::", time: "09:00" });
+    expect(parse("- [ ] A [slot::b [goal::[[x]]]")).toMatchObject({ title: "A [slot::b", goals: ["x"] });
+  });
+
+  it("follows the configured names", () => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, estimate: "effort" });
+    expect(parse("- [ ] A [effort::2h]")).toMatchObject({ title: "A", estimate: 120 });
+    expect(parse("- [ ] A [effort::⏰ 09:00]")).toMatchObject({ title: "A [effort::⏰ 09:00]", time: null });
+  });
+});
+
+// @tg: verifies:: [[openspec:task-file-format#Template placeholders]]
+describe("template placeholders {{…}}", () => {
+  // @tg: verifies:: [[openspec:task-file-format#Template placeholders#Placeholder as a time]]
+  it("reads a placeholder as the time", () => {
+    const line = "- [ ] Call ⏰ {{time+5m}}";
+    expect(parse(line)).toMatchObject({ title: "Call", time: null, placeholders: { time: "{{time+5m}}" } });
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Template placeholders#Placeholder as a field value]]
+  it("reads a placeholder as the value of a field", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    const t = parse("- [ ] Call [estimate:: {{datesomething*3}}]");
+    expect(t).toMatchObject({ title: "Call", estimate: 0, placeholders: { estimate: "{{datesomething*3}}" } });
+    expect(serializeTask(t)).toBe("- [ ] Call [estimate::{{datesomething*3}}]");
+  });
+
+  it("reads and writes a placeholder for every attribute", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    const line =
+      "- [ ] A ➕ {{a}} 🛫 {{b}} 📅 {{c}} 🗓️ {{d}} ⏰ {{e}} 🔁 {{f}} [important::{{g}}] [urgent::{{h}}] [shelved::{{i}}] [proposed::{{j}}] [postponed::{{k}}] [order::{{l}}]" +
+      " [goal::{{m}}] [blockedBy::{{n}}] [waiting::{{o}}] [since::{{p}}] [estimate::{{q}}] [spent::{{r}}] [source::{{s}}] [link::{{t}}] ✅ {{u}} ^id1";
+    const t = parse(line);
+    expect(t.title).toBe("A");
+    expect(t.placeholders).toEqual({
+      createdAt: "{{a}}", startDate: "{{b}}", due: "{{c}}", deadline: "{{d}}", time: "{{e}}", repeat: "{{f}}", important: "{{g}}", urgent: "{{h}}",
+      shelved: "{{i}}", proposed: "{{j}}", postponed: "{{k}}", order: "{{l}}", goals: "{{m}}", blockedBy: "{{n}}", waiting: "{{o}}", since: "{{p}}",
+      estimate: "{{q}}", spent: "{{r}}", source: "{{s}}", link: "{{t}}", completedAt: "{{u}}",
+    });
+    expect(t).toMatchObject({ due: null, important: false, goals: [], blockedBy: [], waiting: [], links: [], repeat: null, order: null });
+    expect(serializeTask(t)).toBe(line);
+  });
+
+  it("reads and writes placeholders after the emoji shorthands", () => {
+    setEmojiShorthands(true);
+    const line = "- [ ] A 🎯{{a}} ⛔{{b}} ↪️{{c}} 🔗{{d}}";
+    expect(parse(line)).toMatchObject({ title: "A", placeholders: { goals: "{{a}}", blockedBy: "{{b}}", source: "{{c}}", link: "{{d}}" } });
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Template placeholders#Nothing read from inside a placeholder]]
+  it.each([
+    "- [ ] Call {{ ⏰ 09:00 #home  [important::yes] }} b",
+    "- [ ] A {{ 📅 2026-12-30 ] ⏫ }}",
+    "- [ ] A [x:: {{ ] ⏰ 09:00 }}] b",
+    "- [ ] {{ [goal::[[x]]] 🔗[[y]] 🔁 every week }}",
+    "- [ ] A {{ ^id }}",
+    "- [ ] A #{{tag}}",
+    "- [ ] A ⏰ {{hour}}:30",
+    "- [ ] A 📅 2026-12-{{day}}",
+    "- [ ] A 📅 2026-12-1{{day}}",
+    "- [ ] A [estimate::{{n}}h]",
+    "- [ ] A [since::{{x}}]",
+  ])("keeps %s", (line) => {
+    const t = parse(line);
+    expect(t).toMatchObject({ title: line.slice(6), time: null, due: null, tags: [], important: false, goals: [], links: [], repeat: null });
+    expect(t.placeholders).toBeUndefined();
+    expect(serializeTask(t)).toBe(line);
+  });
+
+  it("keeps placeholders inside values that are text", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    const line = "- [ ] A 🔁 every {{n  * 2}} days [goal::[[Goal {{y}}]]] [blockedBy::[[{{l}}#^b]]] [waiting::Bob, {{a, b}}] [link::https://e.com/{{p q}}]";
+    expect(parse(line)).toMatchObject({
+      title: "A", repeat: "every {{n  * 2}} days", goals: ["Goal {{y}}"], blockedBy: ["{{l}}#^b"], waiting: ["Bob", "{{a, b}}"], links: [{ target: "https://e.com/{{p q}}" }],
+    });
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  it("reads placeholders beside real values", () => {
+    setDayEmoji("⏳");
+    expect(parse("- [ ] A ⏳ {{x}} 📅 2026-12-01")).toMatchObject({ title: "A", due: null, deadline: "2026-12-01", placeholders: { due: "{{x}}" } });
+    for (const line of ["- [ ] A ⏳ {{x}} ⏳ 2026-12-01", "- [ ] A [estimate::2h] [estimate::{{x}}]", "- [ ] A [goal::{{x}}] [goal::{{y}}] [goal::[[z]]]", "- [ ] A ⏰ 09:00 ⏰ {{x}}"]) {
+      const once = serializeTask(parse(line));
+      for (const part of line.slice(8).match(/\{\{.\}\}|2026-12-01|2h|\[\[z\]\]|09:00/g)!) expect(once).toContain(part);
+    }
+  });
+
+  it("reads an unclosed placeholder as ordinary text", () => {
+    expect(parse("- [ ] A {{ ⏰ 09:00")).toMatchObject({ title: "A {{", time: "09:00" });
+  });
+
+  const oneTask = async (line: string) => {
+    const written = new Map<string, string>();
+    const app = { vault: memoryVault(written) } as unknown as ConstructorParameters<typeof TaskStore>[0];
+    const store = new TaskStore(app, () => ({ ...DEFAULT_SETTINGS, setCreatedDate: false }));
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    const task = parse(line);
+    store.lists = [{ name: "L", path: "L.md", frontmatter: "", preamble: "", tasks: [task] }];
+    const lines = async () => {
+      await store.whenSaved();
+      return written.get("L.md")!.split("\n").filter((l) => l.startsWith("- "));
+    };
+    return { store, task, lines };
+  };
+
+  // @tg: verifies:: [[openspec:task-file-format#Template placeholders#Placeholder replaced by a value]]
+  it("replaces a placeholder with the value that is set, for good", async () => {
+    const { store, task, lines } = await oneTask("- [ ] A 📅 {{day}} ⏰ {{time}}");
+    await store.update(task.id, { due: "2099-12-01" });
+    expect(await lines()).toEqual(["- [ ] A 📅 2099-12-01 ⏰ {{time}}"]);
+    await store.update(task.id, { due: null });
+    expect(await lines()).toEqual(["- [ ] A ⏰ {{time}}"]);
+    await store.edit(task.id, { time: null });
+    expect(await lines()).toEqual(["- [ ] A"]);
+  });
+
+  it("keeps a placeholder beside goals that are added", async () => {
+    const { store, task, lines } = await oneTask("- [ ] A [goal::{{g}}]");
+    await store.update(task.id, { goals: ["Ship"] });
+    expect(await lines()).toEqual(["- [ ] A [goal::[[Ship]]] [goal::{{g}}]"]);
+  });
+
+  it("keeps the placeholders of the next occurrence that belong to it", async () => {
+    const { store, task, lines } = await oneTask("- [ ] A 🛫 {{start}} 📅 2099-12-01 ⏰ {{time}} 🔁 every day [estimate::{{e}}] [spent::{{s}}]");
+    await store.toggle(task.id);
+    expect((await lines())[1]).toBe("- [ ] A 🛫 {{start}} 📅 2099-12-02 ⏰ {{time}} 🔁 every day [estimate::{{e}}]");
+  });
+});
+
 describe("continuations of standard repeat rules", () => {
   it.each([
     "every month on the 15th",

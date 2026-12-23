@@ -1,0 +1,65 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text]]
+description: Inline fields stay as they are, the text around them is parsed
+today: 2026-12-23        # Wednesday
+languages: [zh, en]
+
+groups:
+  - name: Inside a field
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text#Keywords inside a field]]
+      - input: ["Call [slot:: tomorrow 9:00]", "Call [level:: !! ]"]
+        expect: {}
+      - input: ["Call [slot::tomorrow]", "Call [slot::9:00]", "Call [area::#home]", "Call [slot::⏰ 09:00]"]
+        expect: {}
+      - input: ["[slot:: tomorrow 9:00]", "a [x:: every day ] b", "a [x:: #home 12/9 2026-12-30 3pm urgent ]", "开会 [时段:: 明天 下午3点 重要 每周 ]", "a [x::b  c]", "a [important:: yes ] b", "a [x::]"]
+        expect: {}
+      - input: "Bericht [x:: morgen um 15 Uhr dringend ]"
+        languages: [de]
+        expect: {}
+
+  - name: Around fields
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text#Keywords around a field]]
+      - input: "Call [estimate::2h] tomorrow"
+        expect: { title: "Call [estimate::2h]", due: 2026-12-24 }
+      - input: "tomorrow [x:: 12/9 b] urgent [y:: !! ] 3pm #work"
+        expect: { title: "[x:: 12/9 b] [y:: !! ]", due: 2026-12-24, time: "15:00", urgent: true, tags: [work] }
+      - input: "明天[时段:: 9:00 ]"
+        expect: { title: "[时段:: 9:00 ]", due: 2026-12-24 }
+      - input: "#work[x:: 12/9 b]"
+        expect: { title: "[x:: 12/9 b]", tags: [work] }
+
+  - name: Brackets and links in the value
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text#Link inside a field]]
+      - input: "Call [ref:: [[Plan 12/9|plan]] tomorrow ] #home"
+        expect: { title: "Call [ref:: [[Plan 12/9|plan]] tomorrow ]", tags: [home] }
+      - input: ["a [x:: [b] tomorrow ]", "a [x:: [y:: !! ] tomorrow ]", "a [x:: [b](https://example.com/a) tomorrow ]", "a [x:: https://example.com/a tomorrow ] [[b 12/9 c]]"]
+        expect: {}
+      - input: "[[a 12/9 b]] [x:: [[c]] !! ] https://example.com/12/9 tomorrow"
+        expect: { title: "[[a 12/9 b]] [x:: [[c]] !! ] https://example.com/12/9", due: 2026-12-24 }
+
+  - name: Deadlines
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text#Deadline keyword inside a field]]
+      - input: "Report [x:: due friday ] by friday"
+        expect: { title: "Report [x:: due friday ]", deadline: 2026-12-25 }
+      - input: "Report by [x:: friday ]"
+        expect: {}
+
+  - name: Not a field
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text#Unclosed field]]
+      - input: "Call [slot:: tomorrow 9:00"
+        expect: { title: "Call [slot::", due: 2026-12-24, time: "09:00" }
+      - input: "Call [slot: tomorrow b]"
+        expect: { title: "Call [slot: b]", due: 2026-12-24 }
+      - input: "Call [:: tomorrow b]"
+        expect: { title: "Call [:: b]", due: 2026-12-24 }
+      - input: "Call [ :: tomorrow b]"
+        expect: { title: "Call [ :: b]", due: 2026-12-24 }
+
+  - name: The character that stands for hidden text while parsing
+    cases:
+      - input: "a\u2063b [x:: \u2063 12/9 ] [[C 12/9 d]] tomorrow"
+        expect: { title: "a\u2063b [x:: \u2063 12/9 ] [[C 12/9 d]]", due: 2026-12-24 }

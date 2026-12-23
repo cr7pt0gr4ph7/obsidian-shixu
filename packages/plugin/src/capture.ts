@@ -54,7 +54,7 @@ export interface CapturedTask {
   tags?: string[];
   /** The links of a checkbox line, with their types */
   links?: { type: "source" | "link"; target: string }[];
-  extra?: Pick<TaskNode, "shelved" | "estimate" | "spent" | "waiting" | "since" | "blockedBy" | "goals">;
+  extra?: Pick<TaskNode, "shelved" | "estimate" | "spent" | "waiting" | "since" | "blockedBy" | "goals" | "placeholders">;
 }
 
 /** A checkbox line as a list file's task line (`- [x] …`), whatever its marker was */
@@ -99,6 +99,7 @@ export function captureText(text: string): CapturedTask {
     since: node.since,
     blockedBy: [...(node.blockedBy ?? [])],
     goals: [...(node.goals ?? [])],
+    placeholders: node.placeholders,
   };
   out.note = [...node.note, ...out.note];
   return out;

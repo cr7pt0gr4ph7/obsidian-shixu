@@ -1,0 +1,29 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#Template placeholders in the text]]
+description: Template placeholders stay as they are, the text around them is parsed
+today: 2026-12-23        # Wednesday
+languages: [zh, en]
+
+groups:
+  - name: Inside a placeholder
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Template placeholders in the text#Keywords inside a placeholder]]
+      - input: "Call {{ tomorrow 9:00 !! #home }}"
+        expect: {}
+      - input: ["{{ tomorrow }}", "a {{ every day | b  c }} d", "a {{ [[x 12/9 y]] }}", "a {{ ] tomorrow [ }} b", "a {{}}", "⏰ {{time+5m}}", "[estimate:: {{ 2h  * 3 }}]", "Book by {{ friday }}", "[[Note {{ 12/9 }}]]", "https://example.com/{{ 12/9 }}/x"]
+        expect: {}
+
+  - name: Around placeholders
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Template placeholders in the text#Keywords around a placeholder]]
+      - input: "Call {{ name }} tomorrow 3pm #work"
+        expect: { title: "Call {{ name }}", due: 2026-12-24, time: "15:00", tags: [work] }
+      - input: "{{ 12/9 }} tomorrow [x:: {{ !! }} ] [[a {{ b  c }}]] urgent {{ d }}"
+        expect: { title: "{{ 12/9 }} [x:: {{ !! }} ] [[a {{ b  c }}]] {{ d }}", due: 2026-12-24, urgent: true }
+
+  - name: Not a placeholder
+    cases:
+      # @tg: verifies:: [[openspec:quick-add-parsing#Template placeholders in the text#Unclosed placeholder]]
+      - input: "Call {{ tomorrow b"
+        expect: { title: "Call {{ b", due: 2026-12-24 }
+      - input: "Call { tomorrow }"
+        expect: { title: "Call { }", due: 2026-12-24 }

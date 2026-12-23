@@ -554,3 +554,58 @@ Text that is not a complete link, such as an unclosed `[[`, SHALL be parsed as u
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user enters `Call [[Plan 12/9 review`
 - **THEN** the title is `Call [[Plan review` and the date 2026-12-09
+
+### Requirement: Inline fields in the text
+
+The plugin SHALL leave inline fields `[name::value]` in the text as they are, whatever their name, and
+SHALL NOT recognize a keyword, date, time, repeat rule, priority or tag inside them. The text before,
+between and after fields SHALL be parsed as usual. A deadline keyword SHALL NOT take a date from inside a
+field. Brackets inside the value count in pairs; a field without its closing bracket SHALL be parsed as
+usual text.
+
+#### Scenario: Keywords inside a field
+- **GIVEN** English is enabled
+- **WHEN** the user enters `Call [slot:: tomorrow 9:00]` or `Call [level:: !! ]`
+- **THEN** the title is the text as typed and nothing is recognized
+
+#### Scenario: Keywords around a field
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Call [estimate::2h] tomorrow`
+- **THEN** the title is `Call [estimate::2h]` and the date 2026-12-24
+
+#### Scenario: Link inside a field
+- **GIVEN** English is enabled
+- **WHEN** the user enters `Call [ref:: [[Plan 12/9|plan]] tomorrow ] #home`
+- **THEN** the title is `Call [ref:: [[Plan 12/9|plan]] tomorrow ]`, no date is set and the only tag is `home`
+
+#### Scenario: Deadline keyword inside a field
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Report [x:: due friday ] by friday`
+- **THEN** the title is `Report [x:: due friday ]` and the deadline 2026-12-25
+
+#### Scenario: Unclosed field
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Call [slot:: tomorrow 9:00`
+- **THEN** the title is `Call [slot::`, the date 2026-12-24 and the time 09:00
+
+### Requirement: Template placeholders in the text
+
+The plugin SHALL leave template placeholders `{{…}}` in the text as they are and SHALL NOT recognize
+anything inside them. The text around them SHALL be parsed as usual. A placeholder after an emoji or in a
+field stays in the title as typed; it is read as the attribute's value from the written task line. A `{{`
+without `}}` on the same line SHALL be parsed as usual text.
+
+#### Scenario: Keywords inside a placeholder
+- **GIVEN** English is enabled
+- **WHEN** the user enters `Call {{ tomorrow 9:00 !! #home }}`
+- **THEN** the title is the text as typed and nothing is recognized
+
+#### Scenario: Keywords around a placeholder
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Call {{ name }} tomorrow 3pm #work`
+- **THEN** the title is `Call {{ name }}`, the date 2026-12-24, the time 15:00 and the tag `work`
+
+#### Scenario: Unclosed placeholder
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Call {{ tomorrow b`
+- **THEN** the title is `Call {{ b` and the date 2026-12-24

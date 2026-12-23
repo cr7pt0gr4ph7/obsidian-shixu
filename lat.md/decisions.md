@@ -4042,6 +4042,41 @@ Reading a task line hides links the same way when it takes out tags ([[packages/
 
 An incomplete link, such as an unclosed `[[`, is ordinary text.
 
+## Unread inline fields are opaque
+
+A field `[name::value]` that Quiet Tasks does not read belongs to the user or another plugin: it stays in the title as written, and nothing is read from inside it. Taking a `⏰ 09:00` out of it would change the user's file on the next save.
+
+- motivated_by:: [[constraints#Inline field syntax]] {weight: primary}
+
+[[packages/plugin/src/parser/fields.ts#maskFields]] hides fields behind placeholders before the parsers run, as links are hidden ([[decisions#Links are opaque to quick add and tags]]). A placeholder is still a pair of brackets, so text next to a field is read as it was next to the field itself: a custom repeat rule, a tag or an address ends there.
+
+- **Task lines** hide only the fields that are not read: an unknown name, or a value the field does not accept ([[packages/plugin/src/store.ts#isReadField]]). Known fields stay visible to the code that reads them.
+- **Quick add** hides every field, known ones too, since it recognizes words and not fields. The file is read back with the known ones.
+
+Brackets in a value count in pairs, as in Dataview, so a value may hold wikilinks. A field inside another field belongs to the outer one. A field without its closing bracket is ordinary text.
+
+## Placeholders are kept beside the values
+
+A template placeholder `{{…}}` read as the value of an attribute is stored in the task's `placeholders`, by attribute, while the attribute itself stays unset. Nothing fills placeholders in yet; templates are to build on this.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+<option outcome="chosen">
+
+A map beside the typed values. Dates, times and numbers stay valid everywhere, so sorting, calendars and repeats need no checks, and such a task behaves like one without the attribute.
+
+</option>
+
+<option outcome="rejected">
+
+The placeholder in the attribute itself, e.g. `{{time+5m}}` as the task's time. Every comparison and calculation with dates and times would have to expect it, and flags and numbers could not hold it.
+
+</option>
+
+Placeholders are hidden from the parsers before links and fields ([[packages/plugin/src/parser/placeholders.ts#maskPlaceholders]]), as they may hold brackets of any kind. Only a placeholder that is the whole value counts; `⏰ {{hour}}:30` stays in the title.
+
+A save forgets the placeholder of an attribute that has a value ([[packages/plugin/src/parser/placeholders.ts#settlePlaceholders]]), so it does not come back when the value is removed. Quick add only leaves placeholders alone: like fields, they are read from the written line.
+
 ## What now as a layer of the view
 
 The "What now?" screen is a layer inside the one Quiet Tasks view that covers the sidebar, the header and the board. It is not a section, a modal or a view of its own.

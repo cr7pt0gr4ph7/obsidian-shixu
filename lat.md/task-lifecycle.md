@@ -64,6 +64,8 @@ Weekday names take a prefix: `this friday` / `本周五` / `diesen Freitag` is t
 
 Links stay in the title untouched, and only the text around them is parsed: `Call [[Plan 12/9 review|plan]] tomorrow` is dated tomorrow, not December 9. See [[decisions#Links are opaque to quick add and tags]].
 
+Inline fields such as `[slot:: tomorrow 9:00]` stay untouched the same way ([[decisions#Unread inline fields are opaque]]), and so do template placeholders `{{…}}` ([[decisions#Placeholders are kept beside the values]]).
+
 - defines:: [[openspec:quick-add-parsing#Recognized languages]]
 - defines:: [[openspec:quick-add-parsing#Whole-word keywords]]
 - defines:: [[openspec:quick-add-parsing#Title fallback]]
@@ -71,6 +73,8 @@ Links stay in the title untouched, and only the text around them is parsed: `Cal
 - defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
 - defines:: [[openspec:quick-add-parsing#German keywords and formats]]
 - defines:: [[openspec:quick-add-parsing#Links in the text]]
+- defines:: [[openspec:quick-add-parsing#Inline fields in the text]]
+- defines:: [[openspec:quick-add-parsing#Template placeholders in the text]]
 
 ### Context defaults
 
