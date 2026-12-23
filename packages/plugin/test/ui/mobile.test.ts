@@ -212,7 +212,7 @@ describe("mobile", () => {
     });
 
     // @tg: verifies:: [[openspec:mobile#Phone layout#Detail drawer in a narrow view]]
-    it("lets the detail drawer cover the view with a Back button", async () => {
+    it("lets the detail drawer cover the board with a Back button", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1400 });
       narrow(h);
       await h.click(taskLine(h, "a"));
@@ -309,10 +309,14 @@ describe("mobile", () => {
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]
-    it("offers Board layout after the week navigation in My week", async () => {
+    it("offers Board layout and the shown week's report after the week navigation in My week", async () => {
       const h = await setup({ files: { Home: "" }, ...PHONE, settings: { defaultSection: "week" } });
       await h.click(h.$(".qx-mobile-more-btn")!);
       expect(h.menu.titles().filter(Boolean).slice(0, 5)).toEqual(["What now?", "Previous week", "Back to this week", "Next week", "Board layout"]);
+      await h.chooseMenu("Next week");
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      await h.chooseMenu("Copy weekly report");
+      expect(h.clipboard.text.split("\n")[0]).toBe("## Weekly report · 2026-12-07 ~ 2026-12-13");
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout from the menu]]
@@ -586,8 +590,8 @@ describe("mobile", () => {
       expect(css(h.$(".qx-subtask input[type=text]", h.detail!)!).minWidth).toBe("0px");
     });
 
-    // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Full screen drawer]]
-    it("covers the whole view, with ‹ Back at the top and the footer buttons above the mobile toolbar", async () => {
+    // @tg: verifies:: [[openspec:mobile#Detail drawer on phones#Drawer below the header]]
+    it("covers the board below the header, with ‹ Back at the top and the footer buttons above the mobile toolbar", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
       await h.click(taskLine(h, "a"));
       const d = css(h.detail!);
@@ -595,6 +599,10 @@ describe("mobile", () => {
       expect(d.inset).toBe("0px");
       expect(d.width).toBe("100%");
       expect(d.height).toBe("100%");
+      // in the board's area, so the header stays in view
+      expect(h.detail!.closest(".qx-body")).not.toBeNull();
+      expect(shown(h.$(".qx-header"))).toBe(true);
+      expect(h.$(".qx-header")!.closest(".qx-body")).toBeNull();
       // above the sidebar's backdrop layer and the board
       expect(Number(d.zIndex)).toBeGreaterThan(100);
 

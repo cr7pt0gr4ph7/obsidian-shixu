@@ -486,6 +486,25 @@ describe("planning boards", () => {
       ]);
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Week report#Report of the shown week]]
+    // @tg: verifies:: [[openspec:statistics-and-reports#Weekly report#Report of an earlier week]]
+    it("copies the report of the shown week from Report, in both layouts", async () => {
+      const h = await setup({ files: { Home: "- [x] Draft ✅ 2026-12-09\n- [x] Review ✅ 2026-12-15\n- [ ] Plan 📅 2026-12-16" }, now: "2026-12-18T10:00", settings: { autoPostpone: false } });
+      await h.click(h.railItem("My week"));
+      await h.click(navBtn(h, "‹"));
+      await h.click(h.button("Report"));
+      const report = h.clipboard.text;
+      expect(report.split("\n")[0]).toBe("## Weekly report · 2026-12-07 ~ 2026-12-13");
+      expect(report).toContain("  - [x] Draft (2026-12-09)");
+      expect(report).toContain("- [ ] [Home] Plan (2026-12-16)");
+      expect(report).not.toContain("Review");
+      expect(h.notices.at(-1)).toBe("Weekly report copied to clipboard");
+      await h.click(h.button("Board"));
+      await h.click(navBtn(h, "This week"));
+      await h.click(h.button("Report"));
+      expect(h.clipboard.text.split("\n")[0]).toBe("## Weekly report · 2026-12-14 ~ 2026-12-20");
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#My week]]
     it("moves by a week, counts open tasks and accepts drops", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });

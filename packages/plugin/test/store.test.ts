@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
 import {
+  blankNode,
   collapseBlankLines,
   firstTaskLine,
   isTaskLine,
@@ -481,6 +482,18 @@ describe("TaskStore moveToNewTask", () => {
     await store.whenSaved();
     expect(written.get("T/L.md")).toContain("  - [ ] a\n- [ ] p");
     expect(store.canUndo).toBe(true);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#What the new task does not copy]]
+  it("leaves the estimate, spent time, links and people waited for with the parent", async () => {
+    const { store, id } = setup("- [ ] p [goal::[[Ship v2]]] [estimate::2h] [spent::30m] [blockedBy::[[Q]]] [waiting::[[Alice]]] [link::[[Note]]]\n  - [ ] b\n");
+    const p = store.find(id("p"))!.task;
+    const own = { goals: ["Ship v2"], estimate: 120, spent: 30, blockedBy: ["Q"], waiting: ["[[Alice]]"], links: [{ target: "[[Note]]" }] };
+    expect(p).toMatchObject(own);
+    const n = store.find((await store.moveToNewTask(id("b")))!)!.task;
+    expect(p).toMatchObject(own);
+    const none = blankNode();
+    expect(n).toMatchObject({ goals: ["Ship v2"], estimate: none.estimate, spent: none.spent, blockedBy: none.blockedBy, waiting: none.waiting, links: none.links });
   });
 
   // @tg: verifies:: [[openspec:task-operations#Moving a subtask to a new task#Move a nested subtask]]

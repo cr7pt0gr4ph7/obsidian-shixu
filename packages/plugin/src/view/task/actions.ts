@@ -58,6 +58,20 @@ export function moveToDate(ctx: TaskHost, id: string, date: string, via: ChangeV
   return noticed(ctx, via, () => ctx.store.postpone(id, date)).then(() => {});
 }
 
+/**
+ * "Move to today" and "Move to yesterday" of a task: an open task gets the date, a completed or failed one gets it as
+ * its completion date
+ */
+// @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
+// @tg: implements:: [[decisions#Date moves of completed tasks change the completion date]]
+export async function moveToDay(ctx: TaskHost, t: TaskNode, date: string, via: ChangeVia): Promise<void> {
+  if (t.status === " ") return moveToDate(ctx, t.id, date, via);
+  if (t.completedAt === date) return;
+  const done = tr("view.completionDateSet", { date });
+  const undoShown = await noticed(ctx, via, () => ctx.store.setCompletionDate(t.id, date), done);
+  if (!undoShown) new Notice(done);
+}
+
 export async function setShelved(ctx: TaskHost, t: TaskNode, shelved: boolean, via: ChangeVia): Promise<number> {
   reportChange(t.id, shelved ? "shelve" : "unshelve", via);
   let n = 0;
@@ -118,9 +132,22 @@ export function batchReopen(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchReopen(ids), (n) => tr("view.reopenedTasks", { count: n }), { action: "reopen" });
 }
 
-/** Move the selected tasks to `date` */
+/** Whether the selection holds an open task, so that it can be moved to a later day */
+export function batchHasOpen(ctx: QxViewContext): boolean {
+  return batchTasks(ctx).some((h) => h.task.status === " ");
+}
+
+/** Move the selected open tasks to `date`; completed and failed ones get it as their completion date if it isn't later than today */
+// @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
 function batchReschedule(ctx: QxViewContext, date: string, msg: (n: number) => string): Promise<void> {
-  return runBatch(ctx, (ids) => ctx.store.batchPostpone(ids, date), msg, { action: "reschedule", value: rescheduleValue(date) });
+  const text = batchHasOpen(ctx) ? msg : () => tr("view.completionDateSet", { date });
+  return runBatch(ctx, (ids) => ctx.store.batchPostpone(ids, date, { completion: true }), text, { action: "reschedule", value: rescheduleValue(date) });
+}
+
+/** "Move to yesterday" of a selection without open tasks */
+export function batchToYesterday(ctx: QxViewContext): Promise<void> {
+  const date = daysFromToday(-1);
+  return batchReschedule(ctx, date, () => tr("view.completionDateSet", { date }));
 }
 
 export function batchToToday(ctx: QxViewContext): Promise<void> {

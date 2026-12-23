@@ -3714,7 +3714,7 @@ export class TaskStore extends Events {
   /**
    * "Move to new task": move the subtask `id` into a new top-level task, inserted right after the top-level task it
    * belongs to. The new task copies its title and other fields from the subtask's parent (not its id, block id,
-   * created date or subtasks). Returns the new task's id, or null for a top-level task. Until
+   * created date, subtasks, estimate, spent time, links, blockers or waiting for). Returns the new task's id, or null for a top-level task. Until
    * `endMoveToNewTask(newId)`, `cancelMoveToNewTask(newId)` puts everything back.
    */
   // @tg: implements:: [[openspec:task-operations#Moving a subtask to a new task]]
@@ -4139,6 +4139,8 @@ export class TaskStore extends Events {
     const next = nextOccurrence(t.repeat, baseDate);
     if (!next) return null;
     const nextDue = deadlineOnly ? null : next;
+    // A multi-day task keeps its length: the start date moves by as many days as the date
+    const nextStart = t.startDate && t.due ? fmtDate(addDays(parseDate(next)!, diffDays(t.due, t.startDate))) : null;
     const nextDeadline = deadlineOnly ? next : t.deadline ? fmtDate(addDays(parseDate(next)!, diffDays(baseDate, t.deadline))) : null;
     const siblings = findSiblingsOf(list.tasks, t) || list.tasks;
     const alreadyExists = siblings.some(
@@ -4158,6 +4160,8 @@ export class TaskStore extends Events {
         ...blankNode(),
         createdAt,
         title: c.title,
+        important: c.important,
+        urgent: c.urgent,
         estimate: c.estimate,
         tags: [...(c.tags || [])],
         note: [...c.note],
@@ -4171,6 +4175,7 @@ export class TaskStore extends Events {
       ...blankNode(),
       createdAt,
       title: t.title,
+      startDate: nextStart,
       due: nextDue,
       deadline: nextDeadline,
       // A proposed time belongs to its day
@@ -4814,14 +4819,31 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
+  /** Set a completed or failed task's completion date, as one undo step; nothing is written when it has that date */
+  // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
+  async setCompletionDate(id: string, dateStr: string) {
+    const t = this.find(id)?.task;
+    if (!t || t.status === " " || t.completedAt === dateStr) return;
+    await this.update(id, { completedAt: dateStr });
+  }
+
+  /**
+   * Move tasks to a day as one undo step; returns how many changed. With `completion`, completed and failed tasks keep
+   * their date and get `dateStr` as their completion date instead; no task was completed after today, so a later day
+   * leaves them alone
+   */
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
-  async batchPostpone(ids: string[], dateStr: string) {
+  // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
+  async batchPostpone(ids: string[], dateStr: string, { completion = false }: { completion?: boolean } = {}) {
     this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
-    if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
-    const undo = this.pushUndo(tr("undo.rescheduleTasks", { count: hits.length }), affected);
     const now = today();
+    const all = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    const hits = completion ? all.filter((h) => h.task.status === " ") : all;
+    const closed = completion && dateStr <= now ? all.filter((h) => h.task.status !== " " && h.task.completedAt !== dateStr) : [];
+    const count = hits.length + closed.length;
+    if (!count) return 0;
+    const affected = [...new Set([...hits, ...closed].map((h) => h.list))];
+    const undo = this.pushUndo(tr(hits.length ? "undo.rescheduleTasks" : "undo.editTasks", { count }), affected);
     const tasks: LogDraft["tasks"] = [];
     for (const h of hits) {
       const t = h.task;
@@ -4837,10 +4859,14 @@ export class TaskStore extends Events {
       }
       tasks.push({ title: t.title, fields: { list: h.list.name, from: before.due, postponed: `${before.postponed} → ${t.postponed || 0}` } });
     }
-    this.log({ kind: "reschedule", title: null, count: hits.length, fields: { to: dateStr }, tasks }, undo);
+    if (hits.length) this.log({ kind: "reschedule", title: null, count: hits.length, fields: { to: dateStr }, tasks }, undo);
+    if (closed.length) {
+      for (const h of closed) h.task.completedAt = dateStr;
+      this.log(this.batchDraft("edit", closed, {}, (h) => ({ list: h.list.name })), undo);
+    }
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
-    return hits.length;
+    return count;
   }
 
   /**

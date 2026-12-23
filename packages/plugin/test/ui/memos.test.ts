@@ -541,6 +541,83 @@ describe("memos", () => {
     });
   });
 
+  describe("memo menu", () => {
+    const ITEMS = ["Open note", "Rename memo", "Move to category", "Delete"];
+
+    // @tg: verifies:: [[openspec:memos#Memo menu#Menu of a memo]]
+    it("offers the memo's actions on right-click and from ⋯ and keeps the selection", async () => {
+      const h = await memos({ "a.md": "", "Ideas/b.md": "" });
+      await h.click(item(h, "b"));
+      await h.contextmenu(item(h, "a"));
+      expect(h.menu.titles().filter(Boolean)).toEqual(ITEMS);
+      expect(h.menuItem("Move to category").submenu!.titles()).toEqual(["Ideas"]);
+      const more = item(h, "a").querySelector(".qx-memo-more")!;
+      expect(more.getAttribute("aria-label")).toBe("More options");
+      await h.click(more);
+      expect(h.menu.titles().filter(Boolean)).toEqual(ITEMS);
+      expect(titleInput(h).value).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:memos#Memo menu]]
+    it("offers no Move to category without another category, and opens the note", async () => {
+      const h = await memos({ "a.md": "" });
+      await h.contextmenu(item(h, "a"));
+      expect(h.menu.titles()).not.toContain("Move to category");
+      await h.chooseMenu("Open note");
+      expect((h.app.workspace.activeLeaf!.view as unknown as { file: { path: string } }).file.path).toBe(M("a.md"));
+    });
+
+    // @tg: verifies:: [[openspec:memos#Memo menu#Long-press a memo]]
+    it("opens the menu on a long press", async () => {
+      const h = await memos({ "a.md": "" }, { coarse: true });
+      await h.touch(item(h, "a"), { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      expect(h.menu.titles()).toContain("Rename memo");
+    });
+
+    // @tg: verifies:: [[openspec:memos#Memo menu#Rename from the menu]]
+    it("renames the memo and keeps the open one", async () => {
+      const h = await memos({ "a.md": "x", "b.md": "" });
+      await h.click(item(h, "b"));
+      await h.contextmenu(item(h, "a"));
+      await h.chooseMenu("Rename memo");
+      expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("a");
+      await prompt(h, "b");
+      expect(h.notices.at(-1)).toBe("A memo with this name already exists");
+      await h.contextmenu(item(h, "a"));
+      await h.chooseMenu("Rename memo");
+      await prompt(h, "c");
+      expect(h.vault.has(M("a.md"))).toBe(false);
+      expect(h.vault.text(M("c.md"))).toBe("x");
+      expect(titleInput(h).value).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:memos#Memo menu#Move from the menu]]
+    it("moves the memo to the chosen category", async () => {
+      const h = await memos({ "a.md": "x", "Ideas/b.md": "" });
+      await h.contextmenu(item(h, "a"));
+      await h.chooseMenu("Move to category", "Ideas");
+      expect(h.vault.text(M("Ideas/a.md"))).toBe("x");
+      expect(h.notices.at(-1)).toBe('Moved to "Ideas"');
+    });
+
+    // @tg: verifies:: [[openspec:memos#Memo menu#Delete from the menu]]
+    it("deletes the memo after confirmation and saves the open one", async () => {
+      const h = await memos({ "a.md": "x", "b.md": "" });
+      await h.click(item(h, "b"));
+      await h.type(editor(h), "unsaved");
+      await h.contextmenu(item(h, "a"));
+      await h.chooseMenu("Delete");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(h.app.fileManager.trashed).toEqual([M("a.md")]);
+      expect(h.vault.text(M("b.md"))).toBe("unsaved");
+      expect(titleInput(h).value).toBe("b");
+      // The open memo is still saved after the action
+      await h.type(editor(h), "later");
+      await h.click(h.railItem("All"));
+      expect(h.vault.text(M("b.md"))).toBe("later");
+    });
+  });
+
   describe("goal notes are not memos", () => {
     // @tg: verifies:: [[openspec:memos#Goal notes are not memos#Goal folder inside the memo folder]]
     it("leaves out the goal notes when the goal folder lies inside the memo folder", async () => {

@@ -189,6 +189,9 @@ The section that edits memos: a category column, a memo list and an editor that 
 - defines:: [[openspec:memos#Memo list]]
 - defines:: [[openspec:memos#Editing memos]]
 - defines:: [[openspec:memos#Preview]]
+- defines:: [[openspec:memos#Memo menu]]
+
+A memo's menu (right-click, `⋯` on hover or focus, long press) and the editor's controls share their actions in `packages/plugin/src/view/boards/memo.ts`; each saves the open memo first.
 
 ### Statistics
 
@@ -347,6 +350,8 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
+In the menu of a completed or failed task "Move to today" and "Move to yesterday" set the completion date and "Postpone one week" is disabled; see [[decisions#Date moves of completed tasks change the completion date]].
+
 On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do (on touch devices a left swipe reveals it, see [[view#Phone layout#Row swipes]]); see [[decisions#Menu button for every context menu]]. The menu offers "Move up" and "Move down" where Alt+↑/↓ reorder the task, and "Cut", "Copy" and "Paste"; in the desktop app these name their keys.
 
 A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
@@ -362,6 +367,7 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Task menu]]
+- defines:: [[openspec:task-rows#Completion date from the task menu]]
 - defines:: [[openspec:task-rows#Row frame]]
 
 ### Move to new task
@@ -405,7 +411,7 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 
 ## Menu button
 
-The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.
+The `⋯` button that opens an item's context menu: on sidebar entries, task rows and memos it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.
 
 On touch devices, where hover doesn't exist, a task row's `⋯` sits in the tray a left swipe reveals ([[decisions#The tray holds the menu button]]).
 
@@ -417,7 +423,7 @@ Anything with a right-click menu gets one unless every entry of that menu is alr
 
 The panel that edits one selected task: list, title, note, subtasks, dates, time, repeat, priority and tags, with "Complete", "Failed", "Open file" and "Delete" in its footer.
 
-It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
+It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it covers the board below the header, which stays visible. It has no shelve button, see [[decisions#No shelve button in the task details]].
 
 The list pill fills the header's width beside the buttons, whatever the length of the list's name, so it is an easy target and long names stay readable.
 
@@ -753,12 +759,13 @@ A Markdown summary of completed and planned tasks, copied to the clipboard: dail
 
 The year in review summarizes a year shown in "Statistics" (totals, streak, best day and month, counts per month, list, tag and weekday) and lists no single tasks. Reports are never filtered.
 
-The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The monthly command copies the current month, the button in "My month" the month it shows.
+The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The weekly and monthly commands copy the current week and month, "Report" in "My week" and "My month" the week or month shown.
 
 When the focus log holds sessions in the report's period, its summary line ends with the focused time, and completed tasks with spent time show it in parentheses.
 
 - defines:: [[openspec:statistics-and-reports#Daily report]]
 - defines:: [[openspec:statistics-and-reports#Weekly report]]
+- defines:: [[openspec:planning-boards#Week report]]
 - defines:: [[openspec:statistics-and-reports#Monthly report]]
 - defines:: [[openspec:statistics-and-reports#Year in review]]
 - defines:: [[openspec:statistics-and-reports#Clipboard failure]]

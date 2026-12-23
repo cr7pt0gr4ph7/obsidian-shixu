@@ -86,7 +86,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 #### Scenario: Detail drawer in a narrow view
 - **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
 - **WHEN** the user clicks a task
-- **THEN** the detail drawer covers the whole view, with a "‹ Back" button at the top, and nothing outside the view
+- **THEN** the detail drawer covers the whole board below the header, with a "‹ Back" button at the top, and nothing outside the view
 
 #### Scenario: Dialogs follow the window
 - **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
@@ -97,7 +97,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 
 The `⋯` button SHALL open a menu that starts with "What now?" (see what-now "Opening What now"),
 followed by the section's secondary actions: date navigation (previous /
-back to today, this week or this month / next), the day span and daily report ("My day"), "Board
+back to today, this week or this month / next), the day span and daily report ("My day"), the weekly report ("My week"), "Board
 layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Hide events" / "Show events"
@@ -120,7 +120,7 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My week
 - **WHEN** the user opens `⋯` in "My week" on a phone
-- **THEN** the menu offers "Previous week", "Back to this week", "Next week" and "Board layout"
+- **THEN** the menu offers "Previous week", "Back to this week", "Next week", "Board layout" and "Copy weekly report"
 
 #### Scenario: Menu in My month
 - **WHEN** the user opens `⋯` in "My month" on a phone
@@ -194,8 +194,8 @@ batch mode nor the groups entry.
 
 On touch devices, swiping the sidebar drawer to the left SHALL close it and swiping the detail drawer
 to the right SHALL close it (horizontal movement over 65 pixels and clearly larger than vertical);
-long-pressing a task SHALL open its menu; dragging tasks, lists, kanban columns, contexts and memos
-SHALL be disabled (their menus, and a memo's "Move to category" selector, move them instead).
+long-pressing a task or a memo SHALL open its menu; dragging tasks, lists, kanban columns, contexts and memos
+SHALL be disabled (their menus, and the "Move to category" selector of the open memo, move them instead).
 
 #### Scenario: Vertical scroll is not a swipe
 - **WHEN** the user scrolls the detail drawer vertically
@@ -230,8 +230,8 @@ SHALL be disabled (their menus, and a memo's "Move to category" selector, move t
 
 ### Requirement: Detail drawer on phones
 
-On phones the detail drawer SHALL be shown full screen with a "Back" button and its footer buttons
-kept visible above the mobile toolbar.
+On phones the detail drawer SHALL cover everything below the header, which SHALL stay visible, with a
+"Back" button at its top and its footer buttons kept visible above the mobile toolbar.
 
 #### Scenario: Back button
 - **WHEN** the user taps "‹ Back" in the drawer
@@ -242,10 +242,10 @@ kept visible above the mobile toolbar.
 - **WHEN** the task is open in the drawer
 - **THEN** the title is cut off, the subtask's `×` is in view and the drawer does not scroll sideways
 
-#### Scenario: Full screen drawer
+#### Scenario: Drawer below the header
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps a task
-- **THEN** the detail drawer covers the whole view, with a "‹ Back" button at the top and its footer buttons visible above the mobile toolbar
+- **THEN** the detail drawer covers the whole board below the header, which stays visible, with a "‹ Back" button at the top and its footer buttons visible above the mobile toolbar
 
 ### Requirement: Focus timer on phones
 

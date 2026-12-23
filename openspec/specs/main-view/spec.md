@@ -105,7 +105,7 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
 day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
-"My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My week", "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
 (`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In every section
 the header SHALL also show the "What now?" button (see what-now "Opening What now"): right before `+`
@@ -154,7 +154,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of My week
 - **WHEN** "My week" is shown in the list layout
-- **THEN** the header has ‹, "This week", ›, the layout switch reading "Board", the sort button, "Groups" and "Batch"
+- **THEN** the header has ‹, "This week", ›, the layout switch reading "Board", "Report", the sort button, "Groups" and "Batch"
 - **WHEN** the user clicks "Board"
 - **THEN** the layout switch reads "List" and "Batch" and "Groups" are no longer shown
 
@@ -907,7 +907,7 @@ Escape SHALL NOT make Obsidian switch to another tab.
 ### Requirement: Context defaults for new tasks
 
 The `+` button of the header and `N` SHALL open "New task" with: today's date in "My day" and
-"Schedule", the selected day in "My month", today or the chosen day in "Matrix" when that date filter
+"Schedule", also while they show another day, the selected day in "My month", today or the chosen day in "Matrix" when that date filter
 is active, the shown list in a list section, the matrix's list filter, the list of an active list
 filter, otherwise the list used for the previous new task; and the active tag filled in.
 
@@ -919,6 +919,11 @@ filter, otherwise the list used for the previous new task; and the active tag fi
 #### Scenario: My day and Schedule
 - **GIVEN** today is 2026-12-18
 - **WHEN** the user clicks `+` in the header of "My day" or "Schedule"
+- **THEN** "New task" opens with the date 2026-12-18
+
+#### Scenario: Another day shown
+- **GIVEN** today is 2026-12-18 and "My day" or "Schedule" shows 2026-12-21
+- **WHEN** the user clicks `+` in the header or presses `N`
 - **THEN** "New task" opens with the date 2026-12-18
 
 #### Scenario: Selected day in My month
@@ -1083,14 +1088,14 @@ one second SHALL show nothing. The text SHALL be announced to screen readers.
 Everything in the view that opens a menu on right-click (or long-press) SHALL also show a `⋯` button
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
-entries, task rows, timed tasks). A header MAY go without one when every entry of its menu is also a visible
+entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
 The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
 since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** the "Daily" column of "Recurring"

@@ -374,6 +374,8 @@ Moving the same task to its next date: a shorter file, but the completion would 
 
 </option>
 
+The copy is the same work again, so it keeps what was planned: a multi-day task its length (the start date moves with the date) and subtasks their priority. What belongs to one occurrence is dropped, such as the time spent and the dates of subtasks.
+
 - motivated_by:: [[data-model#Repeat rule]] {weight: primary}
 
 ## Auto-postpone overdue tasks
@@ -734,6 +736,7 @@ Where it applies:
 - Chips, bars and events of the timeline and events of "Schedule": the same overlay as on task rows, sharing the class `qx-tlb-more`.
 - Task rows on goal cards, with the task's menu; the rest of the card has the goal's.
 - Rows of subtasks and links in the drawer: over the row's end on hover, left of the button that removes them.
+- Memos in the memo list: the same overlay as on task rows; touch devices long-press the memo.
 - Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
@@ -1362,11 +1365,26 @@ Use Obsidian's icon set alone: an icon renamed in a newer Lucide (or not yet pre
 
 - motivated_by:: [[constraints#Obsidian's icon set varies by version]] {weight: primary}
 
+## No shelve button in the task details
+
+The task details have no button for the shelf, on purpose: the task menu, the batch bar, a drop, a command and the script API shelve a task. The maintainer decided this on 2026-12-23.
+
+Shelving is a temporary state, not really part of the task itself. The details edit what the task is; the shelf only says that it is out of the way in "My day" and "My week" for now, and those boards, where it has an effect, are where it is set.
+
+<option id="shelve-button-in-details" outcome="rejected">
+
+A "Shelve" button in the details, as every other way to change a task has one: it would present a passing state as a property of the task, beside its dates and priority.
+
+</option>
+
+- motivated_by:: [[decisions#Shelving keeps the date]] {weight: primary}
+- motivated_by:: [[data-model#Shelf]] {weight: secondary}
+
 ## Completion date from the Complete button's menu
 
 A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" at once, "Completed on…" through a date popover.
 
-Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The completion date (`✅`) could otherwise only be changed in the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
+Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date takes the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
 
 The menu has no `⋯` button, unlike [[decisions#Menu button for every context menu]]: the footer has no room for one on phones, where its four buttons share one row, and a split button would make "Complete" a smaller target.
 
@@ -1390,6 +1408,23 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 - motivated_by:: [[data-model#Task dates]] {weight: primary, note: "the completion date is one of the task's dates"}
 - -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the footer has no room for a menu button; the menu only offers shortcuts for what editing the file can do"}
+
+## Date moves of completed tasks change the completion date
+
+"Move to today" and "Move to yesterday" in the menu of a completed or failed task set its completion date, and say so in a notice; "Postpone one week" is disabled there. The maintainer decided this on 2026-12-23.
+
+A completed task has no plan left to move. What can still be wrong is the day it was completed on, which its row shows and "My month", the statistics and the reports count by, and today and yesterday are the common corrections. A task cannot be completed on a later day, so "Move to yesterday" takes the place of "Move to tomorrow". The change is an ordinary edit in the activity log.
+
+The commands, the batch bar and the menu of a selection follow the same rule ([[packages/plugin/src/store.ts#TaskStore#batchPostpone]]): in a mixed selection "Today" sets the date of the open tasks and the completion date of the others, and a later day changes only the open tasks.
+
+<option outcome="rejected">
+
+Leaving "Postpone one week" out of the menu: disabled, it stays where users expect it and shows that it exists for open tasks.
+
+</option>
+
+- motivated_by:: [[data-model#Task dates]] {weight: primary, note: "statistics count a task on its completion date"}
+- motivated_by:: [[decisions#Completion date from the Complete button's menu]] {weight: secondary}
 
 ## Completion note in the title or the note
 
@@ -2208,7 +2243,7 @@ the system clipboard holds.
 A pasted copy keeps what describes the task and drops what belongs to the original's history or
 identity: the block id, the postponed counter, the manual order and the created date.
 
-What it keeps: the title, tags, dates, time, repeat rule, priority, note, subtasks and completion.
+What it keeps: every other field, such as the title, tags, dates, time, repeat rule, priority, estimate, time spent, note, subtasks and completion.
 
 Links such as `[[List#^id]]` must keep pointing at one task, as for the next occurrence of a
 repeating task. Completion is kept because the clipboard text is what gets pasted, also into a note,
@@ -2470,7 +2505,11 @@ A changed goal property replaces its line in the note's frontmatter and a missin
 
 ## Rename goal makes sure the links follow
 
-"Rename goal" renames the note through Obsidian, which updates links when the user allows it. Links in list files that still point at the old name afterwards get their goal fields rewritten by the plugin. Rename and delete are not undo steps.
+"Rename goal", or a changed name in "Edit goal", renames the note through Obsidian, which updates links when the user allows it. The plugin then rewrites goal fields that still name the old note.
+
+Rename and delete are not undo steps.
+
+"Edit goal" renames before it writes the other properties, so that the undo step for those holds the note under its new name.
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]]
 

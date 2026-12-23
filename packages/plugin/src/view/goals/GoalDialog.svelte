@@ -32,7 +32,7 @@
   let month = $state(base?.kind === "month" ? baseSub : Number(now.slice(5, 7)));
   let start = $state(initial?.customRange ? (initial.start ?? "") : "");
   let end = $state(initial?.customRange ? (initial.end ?? "") : "");
-  let name = $state("");
+  let name = $state(initial?.name ?? "");
   let target = $state(initial?.target ? String(initial.target) : "");
   let unit = $state(initial?.unit ?? "");
 
@@ -60,15 +60,19 @@
     if (busy) return;
     const p = formProps();
     if (!p) return;
+    if (!name.trim()) {
+      new Notice(tr("goals.invalidName"));
+      return;
+    }
     busy = true;
     try {
       if (initial) {
-        await store.setGoalProps(initial, p);
+        // Renamed first, so that the undo step of the other properties holds the note under its new name
+        // @tg: implements:: [[openspec:goals#Renaming a goal]]
+        const newName = name.trim();
+        if (newName !== initial.name && !(await store.renameGoal(initial, newName))) return;
+        await store.setGoalProps(store.goalByName(newName) ?? initial, p);
         close();
-        return;
-      }
-      if (!name.trim()) {
-        new Notice(tr("goals.invalidName"));
         return;
       }
       const created = await store.createGoal(name, p);
@@ -90,9 +94,13 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="qx-goal-form" onkeydown={onKey}>
-  {#if !initial}
-    <input class="qx-modal-input qx-goal-name-input" type="text" placeholder={tr("goals.namePlaceholder")} bind:value={name} />
-  {/if}
+  <input
+    class="qx-modal-input qx-goal-name-input"
+    type="text"
+    aria-label={tr("goals.namePlaceholder")}
+    placeholder={tr("goals.namePlaceholder")}
+    bind:value={name}
+  />
 
   <div class="qx-add-sec">
     <div class="qx-add-sec-lbl">{tr("goals.period")}</div>

@@ -357,12 +357,12 @@ describe("main view", () => {
     it("shows the layout switch in My week and hides Batch and Groups after switching to Board", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
       const nav = () => h.$$(".qx-header .qx-nav > button").map((b) => text(b));
-      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Priority first", "Groups", "Batch"]);
+      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Report", "Priority first", "Groups", "Batch"]);
       const sw = h.$(".qx-plan-layout-btn", h.header)!;
       expect(sw.getAttribute("aria-label")).toBe("Switch between list and board");
       expect(h.$(".qx-btn-ic", sw)!.dataset.icon).toBe("columns");
       await h.click(h.button("Board", h.header));
-      expect(nav()).toEqual(["‹", "This week", "›", "List", "Priority first"]);
+      expect(nav()).toEqual(["‹", "This week", "›", "List", "Report", "Priority first"]);
       expect(h.$(".qx-btn-ic", h.$(".qx-plan-layout-btn", h.header)!)!.dataset.icon).toBe("list");
     });
 
@@ -1814,6 +1814,22 @@ describe("main view", () => {
       expect((h.modal.contentEl.querySelector(".qx-add-field-col:nth-child(2) input") as HTMLInputElement).value).toBe("2026-12-18");
     });
 
+    // @tg: verifies:: [[openspec:main-view#Context defaults for new tasks#Another day shown]]
+    it.each([
+      ["My day", "day"],
+      ["Schedule", "schedule"],
+    ] as const)("presets today in %s while another day is shown", async (_name, section) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, now: "2026-12-18T10:00", settings: { defaultSection: section } });
+      for (let i = 0; i < 3; i++) await h.click(h.button("›"));
+      const date = () => (h.modal.contentEl.querySelector(".qx-add-field-col:nth-child(2) input") as HTMLInputElement).value;
+      await h.click(h.$(".qx-header-add")!);
+      expect(date()).toBe("2026-12-18");
+      h.modal.close();
+      h.root.focus();
+      await h.press("n", {}, h.root);
+      expect(date()).toBe("2026-12-18");
+    });
+
     // @tg: verifies:: [[openspec:main-view#Context defaults for new tasks#Selected day in My month]]
     it("presets the day selected in My month when N is pressed", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, now: "2026-12-18T10:00", settings: { defaultSection: "month" } });
@@ -2110,6 +2126,12 @@ describe("main view", () => {
       expect(h.$(".qx-rail-tags .qx-rail-item .qx-rail-more")).not.toBeNull();
       expect(h.$(".qx-task-more", h.row("a"))).not.toBeNull();
       expect(h.$(".qx-list-sec-head .qx-sec-more-btn")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
+    it("gives memos a ⋯ button", async () => {
+      const h = await setup({ files: { Home: "", "Projects/Memos/a.md": "" }, settings: { defaultSection: "memos" } });
+      expect(h.$(".qx-memo-item .qx-memo-more")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]

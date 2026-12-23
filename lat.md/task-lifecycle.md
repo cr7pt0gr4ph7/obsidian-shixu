@@ -109,7 +109,7 @@ Date and time inputs save only when they are left, so a half-typed date is never
 
 Completing sets `[x]` and today's `✅` date; failing sets `[-]` and today's `❌` date. Reopening removes the status and the date. Completing (not failing) a repeating task also creates its next occurrence.
 
-The next occurrence keeps the distance between date and deadline; a deadline-only task repeats from its deadline.
+The next occurrence keeps the distance between date and deadline; a deadline-only task repeats from its deadline. A multi-day task keeps its length, and subtasks their priority.
 
 Completing or failing the task of a running focus session ends the session and adds its time to the task in the same step; deleting it keeps the session in the focus log only.
 
@@ -121,6 +121,8 @@ Completing or failing the task of a running focus session ends the session and a
 ## Rescheduling
 
 Giving a task another date: from the task menu, the drawer's quick date buttons, a drop on a day, a task of a day, a calendar day or an hour slot, or a batch action. Moving later adds to the postponed counter; moving earlier resets it.
+
+From the task menu, a command or a batch action, a completed or failed task gets the day as its completion date instead ([[decisions#Date moves of completed tasks change the completion date]]).
 
 None of them moves a [[data-model#Task dates#Deadline]], also when the new date is after it. A deadline-only task gets the day as its date and keeps its deadline; as for any first date, this is no postponement.
 
@@ -174,7 +176,7 @@ A task moves to another list with its subtasks and note, from the menu, the draw
 
 A task of another day (or a shelved one) dropped on a row of a day card is also rescheduled to that day, in the same undo step: [[packages/plugin/src/store.ts#TaskStore#rescheduleIntoDay]] gives it the date as [[packages/plugin/src/store.ts#TaskStore#postpone]] does and numbers the day with it before that row.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's row, or among its shown subtasks, becomes its subtask in the same way ([[packages/plugin/src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop makes a subtask a top-level task only on the left half of a top-level task's line; elsewhere the menu and the drawer can. "Move to new task" in a subtask's menu ([[packages/plugin/src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's row, or among its shown subtasks, becomes its subtask in the same way ([[packages/plugin/src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop makes a subtask a top-level task only on the left half of a top-level task's line; elsewhere the menu and the drawer can. "Move to new task" in a subtask's menu ([[packages/plugin/src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task; the copy leaves out the estimate, time spent, links, blockers and people waited for.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]

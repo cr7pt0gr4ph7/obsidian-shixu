@@ -211,7 +211,7 @@ These keys work while the Quiet Tasks view has focus. For other keys, bind hotke
 
 * **Anywhere in Obsidian:** open the task panel, the Today panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), What now?, Quick add task, Search tasks, Copy daily / weekly / monthly report, Pause or resume focus, Stop focus, Start focus on last task and, while **Write list figures to frontmatter** is on, Update list figures and Create list dashboard.
 * **While the Quiet Tasks view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout (All, My day and My week), Paste tasks, Undo last change.
-* **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
+* **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow (for a completed task, "today" sets its completion date), Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
 
 ## 🧩 API for Scripts
 
@@ -516,7 +516,7 @@ Notes:
 
 * **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、现在做什么？、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
 * **Quiet Tasks 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。
-* **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、改期到今天 / 明天、顺延一周、搁置或取消搁置、移动到清单…（带搜索的清单选择器）、上移 / 下移、剪切、复制、删除。批量模式下不可用：标记失败、切换重要 / 紧急、开始专注、在文件中打开。
+* **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、改期到今天 / 明天（对已完成的事项，“今天”会设置其完成日期）、顺延一周、搁置或取消搁置、移动到清单…（带搜索的清单选择器）、上移 / 下移、剪切、复制、删除。批量模式下不可用：标记失败、切换重要 / 紧急、开始专注、在文件中打开。
 
 ### 📦 安装方式
 

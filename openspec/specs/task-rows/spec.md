@@ -288,7 +288,7 @@ Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pre
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
-session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow", in "My day" and "My week" for top-level
+session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow" (completed and failed tasks: "Move to yesterday"; see "Completion date from the task menu"), in "My day" and "My week" for top-level
 tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists; "Goals" (see "Goals in the task menu"); "Move up" and "Move down" (open tasks, on boards
 where Alt+↑/↓ reorder the task; see task-operations "Moving tasks with the keyboard"); "Cut", "Copy"
 and "Paste" (see task-clipboard "Clipboard controls"); for open tasks "Blocked by…" (see `task-dependencies`) and "Waiting for…", and for open waiting tasks also "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In the
@@ -309,7 +309,7 @@ selection").
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
-- **THEN** the menu offers "Reopen" and no "Mark failed", "Blocked by…" or "Waiting for…"
+- **THEN** the menu offers "Reopen", "Move to today", "Move to yesterday" and a disabled "Postpone one week", and no "Mark failed", "Move to tomorrow", "Blocked by…" or "Waiting for…"
 
 #### Scenario: Move to list submenu
 - **GIVEN** the lists `Inbox`, `Work` and `Home`, and a task in `Inbox`
@@ -364,6 +364,52 @@ selection").
 - **THEN** the menu offers "Stop focus" in place of "Start focus"
 - **WHEN** the user chooses it
 - **THEN** the session stops and its time is recorded
+
+### Requirement: Completion date from the task menu
+
+A completed or failed task has no plan left to move, so its menu's date entries SHALL change the day it was
+completed (or failed) on instead: "Move to today" and "Move to yesterday" SHALL set the completion date (`✅` or
+`❌`) and nothing else, and show the notice "Completion date set to <date>" (on touch devices with "Undo", see
+task-operations "Undo notice on touch devices"). "Move to yesterday" SHALL take the place of "Move to tomorrow", and
+"Postpone one week" SHALL be disabled. Choosing the completion date the task has SHALL change nothing.
+
+The same SHALL apply where several tasks or commands move the date: "Move to today" of a selection and "Today" of the
+batch bar SHALL set the date of the open tasks and the completion date of the others; "Move to tomorrow", "Tomorrow"
+and "Postpone one week" SHALL change only the open tasks and SHALL NOT be available while no open task is selected.
+Each SHALL be one undo step.
+
+#### Scenario: Move a completed task to yesterday
+- **GIVEN** today is 2026-12-05 and the task `- [x] a 📅 2026-12-03 ✅ 2026-12-05`
+- **WHEN** the user chooses "Move to yesterday" in its menu
+- **THEN** the line reads `- [x] a 📅 2026-12-03 ✅ 2026-12-04` and the notice "Completion date set to 2026-12-04" is shown
+
+#### Scenario: Move a completed task to today
+- **GIVEN** today is 2026-12-05 and the failed task `- [-] a ❌ 2026-12-01`
+- **WHEN** the user chooses "Move to today" in its menu
+- **THEN** the line reads `- [-] a ❌ 2026-12-05` and the notice "Completion date set to 2026-12-05" is shown
+
+#### Scenario: No postponing of a completed task
+- **WHEN** the user opens the menu of a completed task
+- **THEN** "Postpone one week" is disabled and "Move to tomorrow" is not offered
+
+#### Scenario: Undo a changed completion date
+- **GIVEN** the user changed the completion date of a task from its menu
+- **WHEN** the user undoes once
+- **THEN** the task has its former completion date
+
+#### Scenario: Selection of open and completed tasks
+- **GIVEN** today is 2026-12-05 and batch mode with `- [ ] a 📅 2026-12-03` and `- [x] b 📅 2026-12-03 ✅ 2026-12-03` selected
+- **WHEN** the user clicks "Today" in the batch bar
+- **THEN** `a` is dated 2026-12-05, `b` keeps its date and is completed on 2026-12-05, and one undo restores both
+
+#### Scenario: Later days skip completed tasks
+- **GIVEN** today is 2026-12-05 and batch mode with `- [ ] a` and `- [x] b ✅ 2026-12-03` selected
+- **WHEN** the user chooses "Move to tomorrow" in the menu of `a`
+- **THEN** `a` is dated 2026-12-06, `b` is unchanged and the notice reports 1 task
+
+#### Scenario: Only completed tasks selected
+- **GIVEN** batch mode with only completed tasks selected
+- **THEN** "Tomorrow" in the batch bar is disabled, and the menu of a selected row offers "Move to today", "Move to yesterday" and a disabled "Postpone one week"
 
 ### Requirement: Moving a subtask to a new task
 
@@ -803,7 +849,9 @@ its actions to every selected task, not just to that row: "Mark complete" and "M
 tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
 "Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, and
-"Delete", and "Cut" and "Copy" (see task-clipboard "Clipboard controls"). "Edit details", "Open file", "Move up",
+"Delete", and "Cut" and "Copy" (see task-clipboard "Clipboard controls"). With no open task selected, "Move to
+yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
+from the task menu"). "Edit details", "Open file", "Move up",
 "Move down" and "Paste" SHALL be left out. As with the batch bar's actions, each action SHALL be one
 undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
 that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch

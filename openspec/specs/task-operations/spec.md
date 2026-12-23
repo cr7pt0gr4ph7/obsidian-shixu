@@ -146,7 +146,8 @@ SHALL keep the completion note.
 Completing (not failing) a repeating task SHALL insert a new open copy right after it, with the
 next date computed from the task's date (or today if it has none) by its repeat rule. The copy SHALL
 keep the title, time, repeat rule, priority, manual order, tags, note and subtasks (subtasks reset
-to open, without dates). A proposed time SHALL NOT be copied. No copy SHALL be created if an open sibling with the same title, date and
+to open, with their priority and without dates). The copy of a multi-day task SHALL keep its length:
+its start date SHALL be as many days before the new date as the completed task's was before its date. A proposed time SHALL NOT be copied. No copy SHALL be created if an open sibling with the same title, date and
 repeat rule already exists, so reopening and completing again does not create duplicates.
 
 #### Scenario: Complete a weekly task
@@ -162,6 +163,16 @@ repeat rule already exists, so reopening and completing again does not create du
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user completes `- [ ] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2]` with the note `  > agenda` and the completed subtask `  - [x] Notes ✅ 2026-12-05`
 - **THEN** the copy `- [ ] Review #work 📅 2026-12-12 ⏰ 09:00 🔁 every week [important::yes] [order::2]` is inserted after it, with the note `  > agenda` and the open subtask `  - [ ] Notes`
+
+#### Scenario: Multi-day task keeps its length
+- **GIVEN** today is 2026-12-10
+- **WHEN** the user completes `- [ ] Trip 🛫 2026-12-08 📅 2026-12-10 🔁 every week`
+- **THEN** the copy is `- [ ] Trip 🛫 2026-12-15 📅 2026-12-17 🔁 every week`
+
+#### Scenario: Subtasks keep their priority
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user completes `- [ ] Review 📅 2026-12-05 🔁 every week` with the subtask `  - [x] Numbers 📅 2026-12-05 [important::yes] [urgent::yes] ✅ 2026-12-05`
+- **THEN** the subtask of the copy is `  - [ ] Numbers [important::yes] [urgent::yes]`
 
 #### Scenario: Undated repeating task
 - **GIVEN** today is 2026-12-05
@@ -683,10 +694,10 @@ SHALL be placed there the same way. A task SHALL NOT be dropped among its own su
 ### Requirement: Moving a subtask to a new task
 
 "Move to new task" SHALL move a subtask into a new top-level task, inserted in the same list right
-after the top-level task the subtask belongs to. The new task SHALL copy the title and all other
-attributes of the subtask's parent (status, dates, time, repeat rule, priority, shelf, postponed
-count, order, tags and note), except its id, block id, created date (set as for a new task) and
-subtasks; the moved subtask SHALL be its only subtask and keep its own subtasks and note. The move
+after the top-level task the subtask belongs to. The new task SHALL copy the title, status, dates,
+deadline, time, repeat rule, priority, shelf, postponed count, order, tags, goals and note of the
+subtask's parent. It SHALL NOT copy the parent's id, block id, created date (set as for a new task),
+subtasks, estimate, spent time, links, blockers and the people it waits for; the moved subtask SHALL be its only subtask and keep its own subtasks and note. The move
 SHALL be one undo step. Until the user keeps the new task, cancelling SHALL put the subtask back
 under its parent at its old position and remove the new task; the file SHALL then read as before
 the move when nothing else changed it in between.
@@ -696,6 +707,11 @@ the move when nothing else changed it in between.
 - **WHEN** the user moves b to a new task
 - **THEN** the list reads p with the subtask a, a new task p (important, dated 2026-12-05, tagged
   `#work`) with the subtask b, and q
+
+#### Scenario: What the new task does not copy
+- **GIVEN** the task `- [ ] p [goal::[[Ship v2]]] [estimate::2h] [spent::30m] [link::[[Note]]] [waiting::[[Alice]]]` with the subtask b
+- **WHEN** the user moves b to a new task
+- **THEN** the new task is `- [ ] p [goal::[[Ship v2]]]` with the subtask b, and the first p is unchanged but for b
 
 #### Scenario: Move a nested subtask
 - **GIVEN** the task p with the subtask a, which has the subtask a1, and the task q
@@ -788,7 +804,7 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 
 In batch mode the user SHALL be able to select several tasks, top-level tasks and subtasks (see
 "Batch actions on subtasks"), and apply one action to all of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
-"Tomorrow" (reschedule), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
+"Tomorrow" (reschedule; completed and failed tasks: see task-rows "Completion date from the task menu"), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped) and "Delete". The actions SHALL apply only to the selected tasks the current
 board shows (see "Batch selection per view" in task-rows); while no such task is selected, every action SHALL be
 disabled. After the action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch

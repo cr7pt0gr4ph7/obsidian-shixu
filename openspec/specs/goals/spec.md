@@ -600,8 +600,9 @@ or month, and for "Custom range" a start and an end date, each optional; an opti
 above zero) and its unit. "Create" SHALL create the goal note (see "Goal names") with the chosen
 properties in its frontmatter and show its card. "Year", "Quarter" and "Month" SHALL write the period
 property; "Custom range" SHALL write the start and end properties. "Edit goal" in the goal menu SHALL
-open the same dialog for an existing goal, without the name, and "Save" SHALL write the changed
-properties.
+open the same dialog for an existing goal, with its name; "Save" SHALL write the changed properties
+and, when the name was changed, rename the goal (see "Renaming a goal"). A name that is not allowed
+SHALL keep the dialog open and change nothing.
 
 #### Scenario: Quarterly goal
 - **GIVEN** today is 2026-12-19 and the property names are the English defaults
@@ -629,6 +630,16 @@ properties.
 - **GIVEN** the goal `Ship v2` has `period: 2027-Q1`
 - **WHEN** the user chooses "Edit goal", changes the period to "Custom range" ending 2027-04-10 and clicks "Save"
 - **THEN** the note's frontmatter has `end: 2027-04-10` and no period property
+
+#### Scenario: Rename in Edit goal
+- **GIVEN** the goal `Ship v2` with `period: 2027-Q1` and the task `- [ ] a [goal::[[Ship v2]]]`
+- **WHEN** the user chooses "Edit goal", changes the name to `Ship 2.0` and the quarter to Q2 and clicks "Save"
+- **THEN** the note is `Ship 2.0.md` with `period: 2027-Q2`, and the line reads `- [ ] a [goal::[[Ship 2.0]]]`
+
+#### Scenario: Name not allowed in Edit goal
+- **GIVEN** the goals `Ship v2` and `Learn piano`
+- **WHEN** the user changes the name of `Ship v2` in "Edit goal" to `Learn piano` or `Ship #2`, or empties it, and clicks "Save"
+- **THEN** a notice says why the name is not allowed, the dialog stays open and the note is unchanged
 
 ### Requirement: Goal menu
 
@@ -678,7 +689,7 @@ note SHALL stay byte for byte.
 ### Requirement: Renaming a goal
 
 "Rename goal" SHALL ask for the new name, with the rules of "Goal names", and rename the goal note,
-keeping its folder. Afterwards every task and subtask that named the goal SHALL name it under the new
+keeping its folder, as does a changed name in "Edit goal" (see "New goal dialog"). Afterwards every task and subtask that named the goal SHALL name it under the new
 name, whether or not Obsidian updates internal links automatically. Renaming SHALL NOT be an undo
 step.
 

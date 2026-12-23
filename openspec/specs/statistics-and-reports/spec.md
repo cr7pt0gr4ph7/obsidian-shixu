@@ -734,9 +734,10 @@ daily report", the "Report" button of "My day", the mobile menu of "My day" and 
 
 ### Requirement: Weekly report
 
-The weekly report SHALL be Markdown headed `## Weekly report · <monday> ~ <sunday>` with a summary,
-the tasks completed this week grouped by list with their completion dates, and the open tasks dated
-in the next week (`- [ ] [<list>] <title> (<date>)`).
+The weekly report of a week SHALL be Markdown headed `## Weekly report · <monday> ~ <sunday>` with a
+summary, the tasks completed in that week grouped by list with their completion dates, and the open
+tasks dated in the week after it (`- [ ] [<list>] <title> (<date>)`). It SHALL be copied from "My week"
+for the shown week, and from "Statistics" and by the command for the current week.
 
 #### Scenario: Next week's plan
 - **GIVEN** an open task dated next Tuesday
@@ -761,6 +762,11 @@ in the next week (`- [ ] [<list>] <title> (<date>)`).
 #### Scenario: Not in next week
 - **GIVEN** today is Friday 2026-12-18 and open tasks dated 2026-12-19 and 2026-12-28
 - **THEN** neither is listed under next week's plan
+
+#### Scenario: Report of an earlier week
+- **GIVEN** today is Friday 2026-12-18, `Draft` was completed on 2026-12-09, `Review` on 2026-12-15 and `Plan` is open and dated 2026-12-16
+- **WHEN** the user copies the report of the week of 2026-12-07 to 2026-12-13 from "My week"
+- **THEN** it lists `Draft` as done and `Plan` in the next week's plan, and not `Review`
 
 ### Requirement: Monthly report
 
