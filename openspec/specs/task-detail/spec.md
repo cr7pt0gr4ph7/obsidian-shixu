@@ -64,7 +64,8 @@ switches back.
 ### Requirement: List selector
 
 The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and the
-list's name in a text input. While the input has focus, the existing lists SHALL be suggested (all
+list's name in a text input. The pill SHALL fill the width of the header that its buttons leave free,
+with the arrow at its right end; a name that does not fit SHALL be cut off. While the input has focus, the existing lists SHALL be suggested (all
 of them until the user types, then those matching the text word by word, in the order of the
 task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon. Picking a
 list, or leaving the input or pressing Enter with the name of an existing list typed (ignoring
@@ -82,6 +83,10 @@ SHALL open them again.
 - **GIVEN** a task of the red list `Work`
 - **WHEN** it is opened in the drawer
 - **THEN** the top left shows a red pill with the icon and the name of `Work`
+
+#### Scenario: List pill fills the header
+- **WHEN** a task is open in the drawer
+- **THEN** the list pill reaches from the header's left edge to the "Close" button, on phones from the "Back" button to the right edge
 
 #### Scenario: Lists matched word by word
 - **GIVEN** the lists `Home office`, `Office at home`, `Home garden office` and `Garden` exist

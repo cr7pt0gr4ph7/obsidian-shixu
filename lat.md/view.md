@@ -415,6 +415,8 @@ The panel that edits one selected task: list, title, note, subtasks, dates, time
 
 It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
 
+The list pill fills the header's width beside the buttons, whatever the length of the list's name, so it is an easy target and long names stay readable.
+
 The "Subtasks & Links" heading collapses its section from a chevron after the label, and the number of links and the `done/total` count stay beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks and links (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
 Right-clicking "Complete" of an open task opens a menu with "Complete with note", "Completed yesterday" and "Completed on…". The last opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]; the first one with a text field and pills for the date, see [[decisions#Completion note in the title or the note]]. Each popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer.
