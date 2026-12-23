@@ -6,6 +6,7 @@ import {
   HAS_WHAT,
   IS_FLAGS,
   LIST_BY,
+  NUMBER_FIELDS,
   REACHES,
   STATUS_VALUES,
   TEXT_FIELDS,
@@ -70,6 +71,10 @@ describe("query problems", () => {
     ["status:maybe", "bad-value"],
     ["date:tomorow", "bad-value"],
     ["postponed:many", "bad-value"],
+    ["estimate:long", "bad-value"],
+    ["due:tomorow", "bad-value"],
+    ["goal:(a b)", "bad-value"],
+    ["waiting:", "missing-value"],
     ["tag:#12", "bad-value"],
     ["has:wings", "bad-value"],
     ["is:blue", "bad-value"],
@@ -117,6 +122,12 @@ describe("query tree", () => {
     expect(read("task:call")).toEqual(read("call"));
     expect(read("has:subtask")).toEqual(read("has:subtasks"));
     expect(read("has:tags")).toEqual(read("has:tag"));
+    expect(read("has:goals")).toEqual(read("has:goal"));
+    expect(read("has:links")).toEqual(read("has:link"));
+    expect(read("scheduled:today")).toEqual(read("date:today"));
+    expect(read("due:<friday")).toEqual(read("deadline:<friday"));
+    expect(read("estimate:90m")).toEqual(read("estimate:1h30m"));
+    expect(serializeQuery(read("estimate:<=90m due:today"))).toBe("estimate:<=1h30m deadline:today");
     expect(read("tag:work")).toEqual(read("tag:#work"));
     expect(read("date:月底")).toEqual(read("date:end-of-month"));
     expect(read("date:eom")).toEqual(read("date:end-of-month"));
@@ -291,7 +302,7 @@ function generate(rand: () => number, depth: number): QueryNode {
   };
   const errorNode = () => parseQuery(pick(ERROR_TEXTS)) as ErrorNode;
   const leaf = (): QueryNode => {
-    switch (Math.floor(rand() * 13)) {
+    switch (Math.floor(rand() * 15)) {
       case 0:
       case 1:
         return { type: "word", value: text() };
@@ -317,13 +328,19 @@ function generate(rand: () => number, depth: number): QueryNode {
       case 9:
         return {
           type: "number",
-          field: pick(["postponed", "subtasks"] as const),
+          field: pick(NUMBER_FIELDS),
           value: pick([{ kind: "eq", n: 0 }, { kind: "cmp", op: ">=", n: 3 }, { kind: "range", from: 2, to: 5 }] as const),
         };
       case 10:
         return { type: "repeat", term: textTerm() };
       case 11:
         return { type: "date", field: pick(DATE_FIELDS), value: readDateValue(pick(DATE_TEXTS)) as DateValue };
+      case 12: {
+        const term = textTerm();
+        return { type: "goal", term: term.type === "regex" ? { type: "word", value: text() } : term };
+      }
+      case 13:
+        return { type: rand() < 0.5 ? "waiting" : "link", term: textTerm() };
       default:
         return errorNode();
     }

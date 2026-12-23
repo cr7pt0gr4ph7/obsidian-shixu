@@ -102,7 +102,7 @@
       const dateObj = addDays(base, i);
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
-      const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name, false));
+      const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name));
       const progress = dayProgress(all, d, dayOffTag, (t) => ctx.store.deps.isActionable(t));
       const doneRows = ctx.sortRows(all.filter((r) => r.task.status !== " "));
       const dist = diffDays(todayStr, d);

@@ -31,7 +31,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | View | What It Does | Highlights |
 | ----- | ----- | ----- |
 | **My Day** (`我的一天`) | Your daily command center | `Today / 3 Days / 7 Days` stacked cards, completion progress bar, auto-postpone overdue tasks, one-click **Copy Daily Report** |
-| **All & Custom Lists** (`全部 / 我的清单`) | Organize by project or area | Draggable list order, 16 icons × 12 colors, **List / Kanban** dual layout, quick filters (`Today / Postponed / Important / Urgent / Recurring / #Tag`) |
+| **All & Custom Lists** (`全部 / 我的清单`) | Organize by project or area | Draggable list order, 16 icons × 12 colors, **List / Kanban** dual layout, quick filters (`Today / Overdue / Postponed / Important / Urgent / Recurring / #Tag`) |
 | **Eisenhower Matrix** (`四象限`) | Prioritize by impact & urgency | Unified 4-quadrant semantic palette (Q1 Rose, Q2 Amber, Q3 Sky, Q4 Slate), filter by List / `#Tag` / Date, single-quadrant zoom |
 | **Hourly Schedule** (`日程`) | Time-block your day | `07:00–23:00` timeline with live current-time line, All-Day strip, desktop drag-to-schedule, **Fit my day** |
 | **My Week** (`我的一周`) | See the week at a glance | Clean single-column 7-day vertical stream with multi-day task continuation |
@@ -96,9 +96,9 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 ### 🔎 Search with a Query Language
 
-The search box understands a query language modeled after Obsidian's search: `"phrases"`, `OR`, `-exclusion`, `(groups)`, `/regular expressions/` and operators such as `tag:#work`, `list:Work`, `context:Home`, `is:important`, `status:open` or `date:this-week`. A term that cannot be read is named below the box, and the empty box lists every operator. See the [search syntax](docs/search-syntax.md).
+The search box understands a query language modeled after Obsidian's search: `"phrases"`, `OR`, `-exclusion`, `(groups)`, `/regular expressions/` and operators such as `tag:#work`, `list:Work`, `context:Home`, `is:important`, `status:open`, `date:this-week`, `deadline:next-7d` or `goal:"Ship v2"`. A term that cannot be read is named below the box, and the empty box lists every operator. See the [search syntax](docs/search-syntax.md).
 
-> **Changed:** several words no longer have to appear next to each other (`pay invoice` also finds "invoice" in the title and "pay" in the note; everything found before is still found). `"`, `(`, `)`, a leading `-`, `/…/`, `[…]`, `OR` and a known operator name followed by `:` now have a meaning; put such text in quotes to search for it literally.
+> **Changed:** `due:`, `deadline:`, `scheduled:`, `goal:`, `waiting:`, `link:` and `estimate:` are operators now: `due:` always means the deadline, `scheduled:` the date. Several words no longer have to appear next to each other (`pay invoice` also finds "invoice" in the title and "pay" in the note; everything found before is still found). `"`, `(`, `)`, a leading `-`, `/…/`, `[…]`, `OR` and a known operator name followed by `:` now have a meaning; put such text in quotes to search for it literally.
 
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
@@ -168,7 +168,7 @@ With **Settings → Markdown settings → Write list figures to frontmatter** tu
 tasks-open: 5              # open top-level tasks
 tasks-done: 12             # completed top-level tasks
 tasks-progress: 71         # done / (open + done), in percent
-tasks-next-due: 2026-12-22  # earliest date of an open task that is not shelved
+tasks-next-due: 2026-12-22  # earliest date of an open task that is not shelved (the deadline, if it has no date)
 tasks-last-done: 2026-12-18 # latest completion date
 ```
 
@@ -234,12 +234,12 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
 | `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list`, `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
-| `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles). |
+| `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles) and the [deadline, times and links](#deadline-times-and-links) below. |
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
 | `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
 | `setStatus(ref, status)` | Sets `"open"`, `"done"` or `"failed"`. |
-| `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags` and `note`. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
+| `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags`, `note` and the [times and links](#deadline-times-and-links) below. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
 | `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |
 | `open(target?)` | Opens the view on `{ section }`, `{ list }` or `{ task }` (the task's list, with the task in the detail drawer). Sections: `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals`, `stats`. |
@@ -249,7 +249,24 @@ Each change is one undo step. Asking for what is already the case (completing a 
 
 ### Tasks
 
-A task is a plain copy that does not follow later changes; ask again after a change event. Fields: `id`, `ref`, `list`, `path` (the list file), `title`, `status` (`"open"`, `"done"`, `"failed"`; later versions may add values), `date`, `startDate`, `completedAt`, `createdAt` (`YYYY-MM-DD` or `null`), `time` (`HH:mm` or `null`), `repeat` (the rule as written, or `null`), `important`, `urgent`, `shelved`, `postponed` (days), `tags` (without `#`), `note` (one string), `blockId`, `parent` (the parent's `id`, or `null`) and `subtasks`.
+A task is a plain copy that does not follow later changes; ask again after a change event. Fields: `id`, `ref`, `list`, `path` (the list file), `title`, `status` (`"open"`, `"done"`, `"failed"`; later versions may add values), `date`, `startDate`, `deadline`, `completedAt`, `createdAt` (`YYYY-MM-DD` or `null`), `time` (`HH:mm` or `null`), `repeat` (the rule as written, or `null`), `important`, `urgent`, `shelved`, `postponed` (days), `estimate` and `spent` (minutes, `0` for none), `goals` (names), `blockedBy` (the `ref` of each blocking task; a link for one outside the lists), `waitingFor` (people as written: `Bob` or `[[Alice]]`), `waitingSince` (a date or `null`), `links` (as written), `tags` (without `#`), `note` (one string), `blockId`, `parent` (the parent's `id`, or `null`) and `subtasks`.
+
+### Deadline, times and links
+
+`addTask` (as fields or in `defaults`) and `update` take these too. An array replaces the old values, an empty one removes them.
+
+| Field | Values |
+| --- | --- |
+| `deadline` | `"YYYY-MM-DD"`, or `null` to remove it. |
+| `estimate`, `spent` | Minutes (`90`) or a duration (`"1h30m"`); `0` or `null` removes it. |
+| `goals` | Names of existing goals. |
+| `blockedBy` | Task references (see below), or `"[[Note#^block]]"` for a task in a note outside the lists. A blocking task without a block id gets one. A task cannot be blocked by itself, its parent or a task that waits for it. |
+| `waitingFor`, `waitingSince` | People, as a name or a link (`"[[Alice]]"`), and the day since when; today if you don't give it. |
+| `links` | Links to notes (`"[[Note]]"`) and web pages (`"https://…"` or `"[Title](https://…)"`). |
+
+```js
+await api.update("Work#Review", { deadline: "2026-12-22", estimate: "1h30m", blockedBy: ["Work#Draft"], waitingFor: ["[[Alice]]"] });
+```
 
 ### Referring to a task
 
@@ -546,18 +563,20 @@ const today = await api.tasks({ date: "today" });
 | `ready()` | 清单读取完成后 resolve。 |
 | `lists()` | 清单名称，按侧边栏顺序。 |
 | `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
-| `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
+| `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
 | `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（默认 `"open"`，`"any"` 为全部）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |
 | `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
 | `setStatus(ref, status)` | 设为 `"open"`、`"done"` 或 `"failed"`。 |
-| `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note`；`null` 删除日期、时间或重复规则。 |
+| `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note` 及下述时长与关联字段；`null` 删除日期、截止日期、时间、重复规则、预计或实际用时。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
 | `pin(ref)` | 为任务写入块 ID（`^qx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |
 | `open(target?)` | 打开视图并显示 `{ section }`（`all`、`matrix`、`schedule`、`unscheduled`、`recurring`、`waiting`、`memos`、`day`、`week`、`month`、`goals`、`stats`）、`{ list }` 或 `{ task }`（在详情抽屉中显示该任务）。 |
 | `on("change", callback)` | 任务或清单变化后（通过 API、在视图中、撤销、或清单文件在别处被编辑后）调用 `callback`，每个修改步骤调用一次；返回取消订阅的函数。 |
 
-**任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（`"open"`、`"done"`、`"failed"`，以后可能增加取值）、`date`、`startDate`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`tags`、`note`、`blockId`、`parent`、`subtasks`。
+**任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（`"open"`、`"done"`、`"failed"`，以后可能增加取值）、`date`、`startDate`、`deadline`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`estimate`、`spent`（分钟，无则为 `0`）、`goals`（目标名称）、`blockedBy`（受阻于的任务的 `ref`）、`waitingFor`（等待的人）、`waitingSince`、`links`（链接）、`tags`、`note`、`blockId`、`parent`、`subtasks`。
+
+**截止日期、时长与关联**：`addTask`（字段或 `defaults`）与 `update` 还接受 `deadline`、`estimate` 与 `spent`（分钟数或 `"1h30m"`）、`goals`（已有目标的名称）、`blockedBy`（任务引用）、`waitingFor`（姓名或 `"[[Alice]]"`）、`waitingSince` 与 `links`（笔记链接或网址）。数组会替换原有的值，空数组则清除。
 
 **引用任务**：可使用 `id`（到下一次变化事件前有效）、`ref`（有块 ID 时为 `工作#^qx-k3m9q2`，否则为 `工作#给 Anna 打电话`，改名后失效；需要长期保存的引用请先 `pin`）、`{ list, title }` 或 API 返回的任务对象。同名任务有多个时，取其中唯一未完成的那个；仍无法确定时，`get` 与 `open` 取文件中的第一个，修改任务的函数则以 `ambiguous` 拒绝。
 

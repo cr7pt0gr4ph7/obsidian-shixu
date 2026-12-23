@@ -72,6 +72,13 @@ describe("list figures", () => {
       expect(frontmatter(h, "Home")).toContain("tasks-next-due: 2026-12-03");
     });
 
+    // @tg: verifies:: [[openspec:list-figures#List figures#Task with only a deadline]]
+    it("counts a task with only a deadline by its deadline", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-24\n- [ ] b 🗓️ 2026-12-21\n- [ ] c 📅 2026-12-28 🗓️ 2026-12-20" }, settings: ON });
+      await updateAll(h);
+      expect(frontmatter(h, "Home")).toContain("tasks-next-due: 2026-12-21");
+    });
+
     // @tg: verifies:: [[openspec:list-figures#List figures#Shelved task has no part in the next due date]]
     it("counts a shelved task as open but leaves its date out of the next due date", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20 📑\n- [ ] b 📅 2026-12-24" }, settings: ON });

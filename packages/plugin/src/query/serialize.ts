@@ -1,6 +1,7 @@
 // Writing a search query tree as its canonical text: one spelling per tree, which reads back as the same tree
 import { writeDateValue } from "./dateValue";
-import type { NumberValue, QueryNode, Reach } from "./types";
+import { formatDuration } from "../duration";
+import type { NumberField, NumberValue, QueryNode, Reach } from "./types";
 
 /** A word, bare, with a backslash before every character that would end or change it */
 export function escapeWord(value: string): string {
@@ -30,10 +31,12 @@ function writeRegex(source: string): string {
   return "/" + out + "/";
 }
 
-function writeNumber(v: NumberValue): string {
-  if (v.kind === "eq") return String(v.n);
-  if (v.kind === "cmp") return v.op + v.n;
-  return `${v.from}..${v.to}`;
+/** A number value; the minutes of an estimate as a duration (`1h30m`) */
+function writeNumber(field: NumberField, v: NumberValue): string {
+  const num = field === "estimate" ? formatDuration : String;
+  if (v.kind === "eq") return num(v.n);
+  if (v.kind === "cmp") return v.op + num(v.n);
+  return `${num(v.from)}..${num(v.to)}`;
 }
 
 /** The name suffix of a reach: `tag:`, `tag-any:`, `tag-self:` */
@@ -84,9 +87,12 @@ function write(n: QueryNode, place: Place): string {
     case "has":
       return `has:${n.what}`;
     case "number":
-      return `${n.field}:${writeNumber(n.value)}`;
+      return `${n.field}:${writeNumber(n.field, n.value)}`;
     case "repeat":
-      return `repeat:${write(n.term, "other")}`;
+    case "goal":
+    case "waiting":
+    case "link":
+      return `${n.type}:${write(n.term, "other")}`;
     case "date":
       return `${n.field}:${writeDateValue(n.value)}`;
   }

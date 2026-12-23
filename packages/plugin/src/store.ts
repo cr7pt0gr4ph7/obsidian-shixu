@@ -97,6 +97,9 @@ export interface ListPropertyChanges {
   defaultTags?: string[];
 }
 
+/** A blocker to give a task: a task in the lists by its id, or a link as written (without the brackets) */
+export type BlockerSpec = { id: string } | { link: string };
+
 export interface AddTaskDefaults {
   startDate?: string | null;
   due?: string | null;
@@ -113,6 +116,8 @@ export interface AddTaskDefaults {
   subtasks?: { title: string; done?: boolean }[];
   /** Goals the task is linked to */
   goals?: Goal[];
+  /** Tasks the new task is blocked by */
+  blockers?: BlockerSpec[];
   /** The caller already filled in the list's defaults for new tasks (the "New task" dialog): don't apply them again */
   listDefaultsApplied?: boolean;
   /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
@@ -503,7 +508,7 @@ export const LIST_FIGURE_NAMES = ["tasks-open", "tasks-done", "tasks-progress", 
 /**
  * The list figures of a list from its top-level tasks, as `[name, value]` pairs in the order of `LIST_FIGURE_NAMES`:
  * open and completed tasks (failed tasks and subtasks are not counted), progress in percent, the earliest date of an
- * open task that is not shelved and the latest completion date ("" for no date). They do not depend on today's date.
+ * open task that is not shelved (the deadline of a deadline-only task) and the latest completion date ("" for no date). They do not depend on today's date.
  */
 // @tg: implements:: [[openspec:list-figures#List figures]]
 export function listFigures(tasks: TaskNode[]): [name: string, value: string][] {
@@ -514,7 +519,8 @@ export function listFigures(tasks: TaskNode[]): [name: string, value: string][] 
   for (const t of tasks) {
     if (t.status === " ") {
       open++;
-      if (t.due && !t.shelved && (!nextDue || t.due < nextDue)) nextDue = t.due;
+      const day = t.shelved ? null : planDate(t);
+      if (day && (!nextDue || day < nextDue)) nextDue = day;
     } else if (t.status === "x") {
       done++;
       const d = t.completedAt?.slice(0, 10) ?? "";
@@ -1486,6 +1492,12 @@ export function planDate(t: TaskNode): string | null {
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 export function deadlinePassed(t: TaskNode, now = today()): boolean {
   return t.status === " " && !!t.deadline && t.deadline < now;
+}
+
+/** Whether a task is overdue: open, with its date or its deadline before `now` */
+// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
+export function isOverdue(t: TaskNode, now = today()): boolean {
+  return (t.status === " " && !!t.due && t.due < now) || deadlinePassed(t, now);
 }
 
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
@@ -3160,6 +3172,8 @@ export class TaskStore extends Events {
       if (extra.blockedBy?.length) node.blockedBy = [...extra.blockedBy];
       for (const g of extra.goals ?? []) if (!node.goals.includes(g)) node.goals.push(g);
     }
+    const blockers = defaults?.blockers ? this.planBlockers(defaults.blockers, null, list) : null;
+    if (blockers) node.blockedBy = blockers.links;
     const seenLinks = new Set<string>();
     for (const l of defaults?.links ?? []) {
       if (seenLinks.has(l.target)) continue;
@@ -3186,7 +3200,9 @@ export class TaskStore extends Events {
         tags: sp.tags,
       });
     }
-    const undo = this.pushUndo(tr("undo.add", { title: node.title }), [list]);
+    const blockerLists = blockers?.lists.filter((l) => l !== list) ?? [];
+    const undo = this.pushUndo(tr("undo.add", { title: node.title }), [list, ...blockerLists]);
+    blockers?.assign();
     if (parentId) {
       const parent = findTask(list.tasks, parentId);
       if (parent) parent.children.push(node);
@@ -3195,6 +3211,7 @@ export class TaskStore extends Events {
       list.tasks.push(node);
     }
     this.log({ kind: "add", title: node.title, count: null, fields: { list: list.name }, tasks: [] }, undo);
+    for (const l of blockerLists) await this.persist(l, false);
     await this.persist(list);
     return node.id;
   }
@@ -3216,25 +3233,29 @@ export class TaskStore extends Events {
 
   /**
    * Change the fields in `patch` and, with `targetList`, move the task to the end of that list, as one undo step:
-   * like `update` followed by `moveTask`. Fields that already have the given value are left out; returns whether
-   * anything changed (nothing is written or recorded otherwise)
+   * like `update` followed by `moveTask`; with `blockers`, these replace the tasks it is blocked by. Fields that already
+   * have the given value are left out; returns whether anything changed (nothing is written or recorded otherwise)
    */
   // @tg: implements:: [[openspec:task-operations#Editing a task]]
   // @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
   // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
-  async edit(id: string, patch: Partial<TaskNode>, targetList?: string): Promise<boolean> {
+  async edit(id: string, patch: Partial<TaskNode>, targetList?: string, blockers?: BlockerSpec[]): Promise<boolean> {
     this.releaseHolds();
     const hit = this.find(id);
     if (!hit) return false;
     const t = hit.task;
     const target = targetList !== undefined ? this.list(targetList) : hit.list;
     if (!target) return false;
+    const plan = blockers ? this.planBlockers(blockers, t, target) : null;
+    if (plan) patch = { ...patch, blockedBy: plan.links };
     const changed = (Object.keys(patch) as (keyof TaskNode)[]).filter((k) => JSON.stringify(patch[k]) !== JSON.stringify(t[k]));
     const moves = target !== hit.list;
     if (!changed.length && !moves) return false;
     const label = moves && !changed.length ? tr("undo.move", { title: t.title, targetName: target.name }) : tr("undo.edit", { title: t.title });
     const kind = !changed.length ? "move" : changed.every((k) => k === "due") && !moves ? "reschedule" : "edit";
-    this.pushUndo(label, moves ? [hit.list, target] : [hit.list], { kind, hits: [hit] });
+    const blockerLists = plan?.lists.filter((l) => l !== hit.list && l !== target) ?? [];
+    this.pushUndo(label, [...(moves ? [hit.list, target] : [hit.list]), ...blockerLists], { kind, hits: [hit] });
+    plan?.assign();
     if (changed.includes("due")) countPostponed(t, patch.due ?? null);
     // As in the view: a time set is the user's, a new date without one drops a proposed time
     if (changed.includes("time")) {
@@ -3248,6 +3269,7 @@ export class TaskStore extends Events {
       if (detached) target.tasks.push(detached);
       await this.persist(hit.list, false);
     }
+    for (const l of blockerLists) await this.persist(l, false);
     await this.persist(target);
     return true;
   }
@@ -4259,6 +4281,44 @@ export class TaskStore extends Events {
     if (blocker.list !== hit.list) await this.persist(blocker.list, false);
     await this.persist(hit.list);
     return true;
+  }
+
+  /**
+   * The links that make `blockers` the blockers of `task` (null: a new task) in `target`: a blocker the task has keeps
+   * its link as written. `lists` are the lists with a blocker that needs a block id first, which `assign` gives (call it
+   * once these lists are in the undo step, and save them)
+   */
+  // @tg: implements:: [[openspec:plugin-api#Deadline, times and links from a script]] {confidence: partial}
+  private planBlockers(blockers: BlockerSpec[], task: TaskNode | null, target: ListInfo): { links: string[]; lists: ListInfo[]; assign: () => void } {
+    const current = task ? this.deps.blockers(task) : [];
+    const ids = new Map<TaskNode, string>();
+    const lists = new Set<ListInfo>();
+    const links = new Set<string>();
+    for (const spec of blockers) {
+      if ("link" in spec) {
+        links.add(spec.link);
+        continue;
+      }
+      const hit = this.find(spec.id);
+      if (!hit) continue;
+      const own = current.find((b) => b.target?.kind === "task" && b.target.task === hit.task);
+      if (own) {
+        links.add(own.link);
+        continue;
+      }
+      if (!hit.task.blockId && !ids.has(hit.task)) {
+        ids.set(hit.task, this.newBlockId(hit.list));
+        lists.add(hit.list);
+      }
+      links.add(`${this.deps.linkText(hit.list.path, target.path)}#^${hit.task.blockId ?? ids.get(hit.task)}`);
+    }
+    return {
+      links: [...links],
+      lists: [...lists],
+      assign: () => {
+        for (const [t, blockId] of ids) t.blockId = blockId;
+      },
+    };
   }
 
   /** Remove the blocker link `link` (as written) from the task `id`; the blocker keeps its block id */

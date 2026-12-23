@@ -67,7 +67,7 @@
     let monthDoneTotal = 0;
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
-        const shown = matchesQuery(ctx, t, l.name, false);
+        const shown = matchesQuery(ctx, t, l.name);
         if (t.status === "x") {
           const bucketDate = t.completedAt || planDate(t);
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;

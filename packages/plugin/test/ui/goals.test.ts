@@ -470,6 +470,25 @@ describe("goals", () => {
     });
   });
 
+  describe("search of the goals", () => {
+    // @tg: verifies:: [[openspec:goals#Goals section#Search of its own]]
+    it("keeps its text apart from the task boards' search", async () => {
+      const h = await boot({ Home: "- [ ] Send invoice\n- [ ] Other", ...goals({ "Ship v2": "" }) });
+      const box = () => h.$(".qx-header .qx-search") as HTMLInputElement;
+      h.ctx.setSection("all");
+      await settle();
+      await h.type(box(), "invoice");
+      await openGoals(h);
+      expect(box().value).toBe("");
+      expect(cardNames(h)).toEqual(["Ship v2"]);
+      await h.type(box(), "ship");
+      h.ctx.setSection("all");
+      await settle();
+      expect(box().value).toBe("invoice");
+      expect(h.titles()).toEqual(["Send invoice"]);
+    });
+  });
+
   describe("goal card", () => {
     // @tg: verifies:: [[openspec:goals#Goal card#Card of a goal]]
     it("shows the name, period, time left, bar, figures and open task", async () => {

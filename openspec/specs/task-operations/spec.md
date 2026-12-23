@@ -1355,7 +1355,7 @@ postponement.
 ### Requirement: Overdue by deadline
 
 An open task whose deadline is before today SHALL count as overdue wherever the plugin shows or
-counts overdue tasks (the quick filter "Postponed", the matrix's "Postponed" filter, the count of
+counts overdue tasks (the quick filters "Overdue" and "Postponed", the matrix's "Overdue" and "Postponed" filters, the count of
 postponed or overdue tasks in "Statistics"), whatever its date is.
 
 #### Scenario: Postponed filter with a passed deadline

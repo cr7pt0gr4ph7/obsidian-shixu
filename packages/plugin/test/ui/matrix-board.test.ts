@@ -196,13 +196,23 @@ describe("matrix board", () => {
     });
 
     // @tg: verifies:: [[openspec:matrix-board#Matrix filters#Today pill]]
-    it("shows the open tasks of today and overdue ones with Today", async () => {
+    it("shows the tasks of today, not overdue ones, with Today", async () => {
       const h = await setup({
         files: { Home: "- [ ] today 📅 2026-12-18\n- [ ] late 📅 2026-12-15\n- [x] done 📅 2026-12-15\n- [ ] tomorrow 📅 2026-12-19" },
         ...DEC18,
       });
       await h.click(pill(h, "Today"));
-      expect(h.titles(quad(h, "q4")).sort()).toEqual(["late", "today"]);
+      expect(h.titles(quad(h, "q4"))).toEqual(["today"]);
+    });
+
+    // @tg: verifies:: [[openspec:matrix-board#Matrix filters#Overdue pill]]
+    it("shows the open tasks whose date or deadline has passed with Overdue", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-18\n- [ ] b 📅 2026-12-15\n- [ ] c 📅 2026-12-20 🗓️ 2026-12-16\n- [ ] d 📅 2026-12-20 [postponed::2]\n- [x] e 📅 2026-12-15" },
+        ...DEC18,
+      });
+      await h.click(pill(h, "Overdue"));
+      expect(h.titles(quad(h, "q4")).sort()).toEqual(["b", "c"]);
     });
 
     // @tg: verifies:: [[openspec:matrix-board#Matrix filters#This week pill]]

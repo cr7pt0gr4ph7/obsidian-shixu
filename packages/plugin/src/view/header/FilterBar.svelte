@@ -62,6 +62,10 @@
     ctx.render();
   }
 
+  /** A quick filter is highlighted whenever it narrows the board, also next to a tag or list filter; "All" only when nothing does */
+  // @tg: implements:: [[openspec:list-boards#Quick filters]]
+  const quickActive = (key: QuickFilter) => current === key && (key !== "all" || !ctx.filters.length);
+
   // @tg: implements:: [[openspec:list-boards#Tag pills]] {reviewed: "fp:39687d596084"}
   function toggleTag(tag: string) {
     const f: ViewFilter = { kind: "tag", value: tag, negated: false };
@@ -102,7 +106,7 @@
   <div class="qx-filterbar">
     {@render clearAllButton()}
     {#each filters as f (f.key)}
-      <button class="qx-filter-pill" class:is-active={current === f.key && !ctx.filters.length} onclick={() => setQuick(f.key)}>{f.label}</button>
+      <button class="qx-filter-pill" class:is-active={quickActive(f.key)} onclick={() => setQuick(f.key)}>{f.label}</button>
     {/each}
     {#if tags.length}
       <span class="qx-filter-sep"></span>

@@ -1,18 +1,19 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
 import { tr, translatedTable } from "../i18n";
-import { overdueDays, today } from "../parser/dates";
-import { deadlinePassed, taskCoversDate, TaskNode } from "../store";
+import { today } from "../parser/dates";
+import { isOverdue, taskCoversDate, TaskNode } from "../store";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep, type QueryList } from "../query";
 
-export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
+export type QuadDateFilter = "all" | "today" | "overdue" | "week" | "month" | "postponed" | "dated" | "undated" | "custom";
 
-export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "repeat" | "actionable";
+export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "postponed" | "repeat" | "actionable";
 
 export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }>(() => [
   { key: "all", label: tr("common.all") },
   { key: "today", label: tr("common.today") },
-  { key: "overdue", label: tr("common.postponed") },
+  { key: "overdue", label: tr("view.overdue") },
+  { key: "postponed", label: tr("common.postponed") },
   { key: "important", label: tr("common.important") },
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
@@ -156,13 +157,13 @@ export function matchesFilters(ctx: QxViewContext, t: TaskNode, listName?: strin
 
 /**
  * Whether a task passes the tag and list filters and the search query: the task or one of its subtasks must match the
- * query. `queryMatchesList`: a word of the query may match the list's name, and so all of its tasks
+ * query, whose words may also match the list's name (on every board, see decisions#Words match list names on every board)
  */
 // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:0639607d4827"}
 // @tg: implements:: [[openspec:main-view#Search problems]] {confidence: partial}
-export function matchesQuery(ctx: QxViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
+export function matchesQuery(ctx: QxViewContext, t: TaskNode, listName?: string): boolean {
   if (!matchesFilters(ctx, t, listName)) return false;
-  return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName), { listText: queryMatchesList });
+  return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName));
 }
 
 /** The name and path of a list, as a query reads them */
@@ -185,7 +186,9 @@ export function matchesQuickFilter(ctx: QxViewContext, t: TaskNode): boolean {
     case "today":
       return taskCoversDate(t, now);
     case "overdue":
-      return (t.postponed > 0 || overdueDays(t.due, now) > 0 || deadlinePassed(t, now)) && t.status === " ";
+      return isOverdue(t, now);
+    case "postponed":
+      return t.status === " " && (t.postponed > 0 || isOverdue(t, now));
     case "repeat":
       return !!t.repeat;
     case "actionable":

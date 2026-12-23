@@ -293,6 +293,39 @@ describe("list boards", () => {
       expect(h.titles(h.board).sort()).toEqual(["Call", "Trip"]);
     });
 
+    // @tg: verifies:: [[openspec:list-boards#Quick filters#Today filter leaves out overdue tasks]]
+    it("leaves overdue tasks out of Today", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18\n- [ ] b 📅 2026-12-15" }, settings: { ...ALL, autoPostpone: false }, now: "2026-12-18T10:00" });
+      await h.click(pill(h, "Today"));
+      expect(h.titles(h.board)).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Quick filters#Overdue filter]]
+    it("shows the open tasks whose date or deadline has passed under Overdue", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-18\n- [ ] b 📅 2026-12-15\n- [ ] c 📅 2026-12-20 🗓️ 2026-12-16\n- [ ] d 📅 2026-12-20 [postponed::2]\n- [x] e 📅 2026-12-15 ✅ 2026-12-15" },
+        settings: { ...ALL, autoPostpone: false, hideDoneByView: { tasks: false, plan: false, month: false } },
+        now: "2026-12-18T10:00",
+      });
+      await h.click(pill(h, "Overdue"));
+      expect(h.titles(h.board)).toEqual(["b", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Quick filters#Quick filter and tag are both highlighted]]
+    it("keeps the quick filter highlighted when a tag is added", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c #work" }, settings: ALL });
+      const active = () => h.$$(".qx-filterbar .qx-filter-pill.is-active").map(text);
+      await h.click(pill(h, "Today"));
+      await h.click(h.$(".qx-filter-tag")!);
+      expect(active()).toEqual(["Today", "#work"]);
+      expect(h.titles(h.board)).toEqual(["a"]);
+      await h.click(h.$(".qx-filter-tag")!);
+      await h.click(pill(h, "All"));
+      expect(active()).toEqual(["All"]);
+      await h.click(h.$(".qx-filter-tag")!);
+      expect(active()).toEqual(["#work"]);
+    });
+
     // @tg: verifies:: [[openspec:list-boards#Quick filters#Important, Urgent and Recurring filters]]
     it("shows only important, urgent or recurring tasks", async () => {
       const h = await setup({

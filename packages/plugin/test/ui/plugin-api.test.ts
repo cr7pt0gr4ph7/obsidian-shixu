@@ -4,7 +4,7 @@
 import { describe, expect, it, vi } from "vitest";
 import QxPlugin from "../../src/main";
 import type { QxApi, QxTask } from "../../src/api";
-import { setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
+import { GOALS, setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
@@ -74,6 +74,21 @@ describe("plugin API", () => {
         parent: null,
         subtasks: [],
       });
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Task objects#Deadline, times and links of a task]]
+    it("has the deadline, times, goals, blockers, people and links", async () => {
+      const { api } = await start({
+        files: {
+          [`${GOALS}/Ship v2.md`]: "",
+          Work: "- [ ] Draft ^d1\n- [ ] Review 🗓️ 2026-12-20 [goal::[[Ship v2]]] [blockedBy::[[Work#^d1]]] [waiting::[[Alice]], Bob] [since::2026-12-03] [estimate::1h30m] [spent::20m] [link::[[Plan]]]",
+        },
+      });
+      expect(await api.get("Work#Review")).toMatchObject({
+        title: "Review", deadline: "2026-12-20", estimate: 90, spent: 20, goals: ["Ship v2"], blockedBy: ["Work#^d1"],
+        waitingFor: ["[[Alice]]", "Bob"], waitingSince: "2026-12-03", links: ["[[Plan]]"],
+      });
+      expect(await api.get("Work#Draft")).toMatchObject({ deadline: null, estimate: 0, spent: 0, goals: [], blockedBy: [], waitingFor: [], waitingSince: null, links: [] });
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Task objects#Status words]]
@@ -233,6 +248,31 @@ describe("plugin API", () => {
       expect(h.vault.getFiles()).toHaveLength(files);
       expect(h.file("Wrok")).toBeUndefined();
       expect(h.lines("Work")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Adding tasks#Add with deadline, times and links]]
+    it("adds a task with a deadline, times, goals, blockers, people and links in one undo step", async () => {
+      const { h, api } = await start({ files: { [`${GOALS}/Ship v2.md`]: "", Home: "- [ ] Draft", Work: "" } });
+      const t = await api.addTask({
+        title: "Review", list: "Work", deadline: "2026-12-20", estimate: "1h30m", goals: ["ship v2"], blockedBy: ["Home#Draft"], waitingFor: ["Bob"], links: ["https://example.com"],
+      });
+      const draft = (await api.get("Home#Draft"))!;
+      expect(draft.blockId).not.toBeNull();
+      expect(t).toMatchObject({
+        deadline: "2026-12-20", estimate: 90, goals: ["Ship v2"], blockedBy: [draft.ref], waitingFor: ["Bob"], waitingSince: "2026-12-05", links: ["https://example.com"],
+      });
+      expect(h.lines("Home")).toEqual([`- [ ] Draft ^${draft.blockId}`]);
+      await h.store.undo();
+      expect(h.lines("Home")).toEqual(["- [ ] Draft"]);
+      expect(h.lines("Work")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script]]
+    it("takes the same fields as defaults of a text", async () => {
+      const { api } = await start({ files: { Work: "" } });
+      expect(await api.addTask("Review #x", { list: "Work", defaults: { deadline: "2026-12-20", estimate: 30, spent: 5 } })).toMatchObject({
+        title: "Review", deadline: "2026-12-20", estimate: 30, spent: 5, tags: ["x"], waitingSince: null,
+      });
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Adding tasks#Empty title]]
@@ -439,6 +479,76 @@ describe("plugin API", () => {
       await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Call Anna 📅 2026-12-06"]);
       expect(h.store.canUndo).toBe(false);
+    });
+
+    const review = "- [ ] Review 🗓️ 2026-12-20 [estimate::2h]";
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script#Update deadline and times]]
+    it("changes the deadline and the times", async () => {
+      const { h, api } = await start({ files: { Work: review } });
+      expect(await api.update("Work#Review", { deadline: "2026-12-22", estimate: null, spent: 45 })).toMatchObject({ deadline: "2026-12-22", estimate: 0, spent: 45, date: null });
+      expect(h.lines("Work")).toEqual(["- [ ] Review 🗓️ 2026-12-22 [spent::45m]"]);
+      await h.store.undo();
+      expect(h.lines("Work")).toEqual([review]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script#Update blockers]]
+    it("replaces the blockers, giving a new one a block id", async () => {
+      const files = { Work: "- [ ] Draft ^d1\n- [ ] Review [blockedBy::[[Work#^d1]]]", Home: "- [ ] Pay" };
+      const { h, api } = await start({ files });
+      const before = h.lines("Work");
+      const t = await api.update("Work#Review", { blockedBy: ["Work#^d1", "Home#Pay"] });
+      const id = (await api.get("Home#Pay"))!.blockId;
+      expect(t.blockedBy).toEqual(["Work#^d1", `Home#^${id}`]);
+      expect(h.lines("Work")[1]).toBe(`- [ ] Review [blockedBy::[[Work#^d1]], [[Home#^${id}]]]`);
+      expect(h.lines("Home")).toEqual([`- [ ] Pay ^${id}`]);
+      await h.store.undo();
+      expect(h.lines("Work")).toEqual(before);
+      expect(h.lines("Home")).toEqual(["- [ ] Pay"]);
+      expect((await api.update("Work#Review", { blockedBy: [] })).blockedBy).toEqual([]);
+      expect(h.lines("Work")[1]).toBe("- [ ] Review");
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script#Circular blocker]]
+    it("refuses a blocker that is the task, its parent or waits for it", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Draft ^d1\n  - [ ] Outline\n- [ ] Review [blockedBy::[[Work#^d1]]]" } });
+      const before = h.lines("Work");
+      expect(await codeOf(api.update("Work#^d1", { blockedBy: ["Work#Review"] }))).toBe("invalid");
+      expect(await codeOf(api.update("Work#^d1", { blockedBy: ["Work#^d1"] }))).toBe("invalid");
+      expect(await codeOf(api.update("Work#Outline", { blockedBy: ["Work#^d1"] }))).toBe("invalid");
+      expect(await codeOf(api.update("Work#Outline", { blockedBy: ["Work#Nothing"] }))).toBe("not-found");
+      expect(h.lines("Work")).toEqual(before);
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script#Waiting for somebody]]
+    it("sets and clears the people and the day since when", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Review" } });
+      await api.update("Work#Review", { waitingFor: ["[[Alice]]"] });
+      expect(h.lines("Work")).toEqual(["- [ ] Review [waiting::[[Alice]]] [since::2026-12-05]"]);
+      expect(await api.update("Work#Review", { waitingSince: "2026-12-01" })).toMatchObject({ waitingFor: ["[[Alice]]"], waitingSince: "2026-12-01" });
+      expect(await codeOf(api.update("Work#Review", { waitingFor: [], waitingSince: "2026-12-01" }))).toBe("invalid");
+      expect(await codeOf(api.update("Work#Review", { waitingFor: ["Alice, Bob"] }))).toBe("invalid");
+      await api.update("Work#Review", { waitingFor: [] });
+      expect(h.lines("Work")).toEqual(["- [ ] Review"]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script#Goals and links]]
+    it("replaces goals and links", async () => {
+      const { h, api } = await start({ files: { [`${GOALS}/Ship v2.md`]: "", [`${GOALS}/Learn piano.md`]: "", Work: "- [ ] Review [goal::[[Ship v2]]]" } });
+      expect(await api.update("Work#Review", { goals: ["Learn piano"], links: ["[[Plan]]"] })).toMatchObject({ goals: ["Learn piano"], links: ["[[Plan]]"] });
+      expect(h.lines("Work")).toEqual(["- [ ] Review [goal::[[Learn piano]]] [link::[[Plan]]]"]);
+      expect(await codeOf(api.update("Work#Review", { links: ["[[A]] [[B]]"] }))).toBe("invalid");
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script#Unknown goal]]
+    it("refuses a goal that does not exist, but keeps one whose note is missing", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Review [goal::[[Gone]]]" } });
+      expect(await codeOf(api.update("Work#Review", { goals: ["Fly"], estimate: 30 }))).toBe("invalid");
+      expect(await codeOf(api.update("Work#Review", { estimate: "long" }))).toBe("invalid");
+      expect(await codeOf(api.update("Work#Review", { spent: -5 }))).toBe("invalid");
+      expect(h.lines("Work")).toEqual(["- [ ] Review [goal::[[Gone]]]"]);
+      expect((await api.update("Work#Review", { goals: ["Gone"], estimate: 30 })).goals).toEqual(["Gone"]);
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Remove]]
@@ -706,8 +816,9 @@ describe("plugin API", () => {
       expect(Object.keys(api)).toEqual(["version", "ready", "lists", "addTask", "tasks", "get", "complete", "setStatus", "update", "remove", "pin", "open", "on"]);
       const [t] = await api.tasks();
       expect(Object.keys(t)).toEqual([
-        "id", "ref", "list", "path", "title", "status", "date", "startDate", "completedAt", "createdAt", "time", "repeat",
-        "important", "urgent", "shelved", "postponed", "tags", "note", "blockId", "parent", "subtasks",
+        "id", "ref", "list", "path", "title", "status", "date", "startDate", "deadline", "completedAt", "createdAt", "time", "repeat",
+        "important", "urgent", "shelved", "postponed", "estimate", "spent", "tags", "note",
+        "goals", "blockedBy", "waitingFor", "waitingSince", "links", "blockId", "parent", "subtasks",
       ]);
     });
   });

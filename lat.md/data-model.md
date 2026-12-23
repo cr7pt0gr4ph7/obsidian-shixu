@@ -52,7 +52,7 @@ Five computed properties in a list file's frontmatter (`tasks-open`, `tasks-done
 
 They are written only while "Write list figures to frontmatter" is on.
 
-Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
+Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved, for a deadline-only task its deadline; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
 
 The list dashboard is a `.base` file the plugin writes once, on request ([[packages/plugin/src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `tasks-next-due` and `today()`.
 
@@ -212,9 +212,9 @@ Dropped in the timeline, a multi-day task keeps its length: its start date moves
 
 ### Overdue task
 
-An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
+An open task whose date is before today. Overdue tasks also appear on today on the planning boards, but not with the filter "Today" ([[decisions#Today and Overdue are separate filters]]); with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
 
-A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Postponed" filters and in "Statistics" ([[packages/plugin/src/store.ts#deadlinePassed]]).
+A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Overdue" and "Postponed" filters and in "Statistics" ([[packages/plugin/src/store.ts#deadlinePassed]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]

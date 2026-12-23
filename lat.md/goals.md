@@ -91,7 +91,7 @@ A list file can name goals in its frontmatter, `goal: "[[Ship v2]]"` or a YAML l
 
 The "Goals" section under "Planning" shows every active goal as a card, ordered by the end of its period, and the reached and dropped goals in a collapsed "Past goals" group.
 
-The board is `packages/plugin/src/view/goals/GoalBoard.svelte`, each card `packages/plugin/src/view/goals/GoalCard.svelte`; the header offers a search by name, undo and "New goal". The figures come from [[packages/plugin/src/goalStats.ts]], unit-free of the view.
+The board is `packages/plugin/src/view/goals/GoalBoard.svelte`, each card `packages/plugin/src/view/goals/GoalCard.svelte`; the header offers a search by name with a text of its own ([[decisions#Goals have a search text of their own]]), undo and "New goal". The figures come from [[packages/plugin/src/goalStats.ts]], unit-free of the view.
 
 - defines:: [[openspec:goals#Goals section]]
 - defines:: [[openspec:goals#Goal card]]

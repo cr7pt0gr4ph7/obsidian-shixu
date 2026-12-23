@@ -14,13 +14,13 @@ export function noPinnedLists(ctx: QxViewContext): boolean {
   return ctx.section === "all" && ctx.quickFilter === "favorites" && !visibleLists(ctx).length;
 }
 
-export function isTaskVisible(ctx: QxViewContext, t: TaskNode, listName: string, queryMatchesList = true): boolean {
+export function isTaskVisible(ctx: QxViewContext, t: TaskNode, listName: string): boolean {
   if (!ctx.searchShowsClosed && ctx.hideDone() && t.status !== " ") return false;
   if (!matchesQuickFilter(ctx, t)) return false;
-  return matchesQuery(ctx, t, listName, queryMatchesList);
+  return matchesQuery(ctx, t, listName);
 }
 
 /** The visible tasks of a list, sorted, as board rows */
-export function listRows(ctx: QxViewContext, l: ListInfo, matchListName = true) {
-  return ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, l.name, matchListName));
+export function listRows(ctx: QxViewContext, l: ListInfo) {
+  return ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, l.name));
 }

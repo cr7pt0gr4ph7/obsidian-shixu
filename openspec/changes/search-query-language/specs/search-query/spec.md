@@ -204,9 +204,12 @@ on the contexts that exist.
 
 `status:` SHALL take `open`, `done`, `failed` and `closed` (done or failed). `is:` SHALL take the
 same four values with the same meaning, and `important`, `urgent`, `repeating` (has a repeat rule),
-`shelved`, `postponed` (postponed at least once), `overdue` (open, with a date before today) and
-`subtask` (has a parent task). `has:` SHALL take `note`, `subtasks` or `subtask` (at least one direct
-subtask), `tag` or `tags` (any tag), `date`, `start` and `time`.
+`shelved`, `postponed` (postponed at least once), `overdue` (open, with a date or deadline before
+today), `waiting` (open, waiting for somebody), `blocked` (has an open blocker), `actionable` (open,
+neither blocked nor waiting, see task-dependencies "Actionable tasks") and `subtask` (has a parent
+task). `has:` SHALL take `note`, `subtasks` or `subtask` (at
+least one direct subtask), `tag` or `tags` (any tag), `date`, `start`, `deadline`, `time`, `goal` or
+`goals` (the task names a goal itself), `link` or `links` (to a note or web page) and `estimate`.
 
 #### Scenario: Status
 - **GIVEN** the tasks `- [ ] a`, `- [x] b` and `- [-] c`
@@ -223,6 +226,18 @@ subtask), `tag` or `tags` (any tag), `date`, `start` and `time`.
 #### Scenario: Presence
 - **GIVEN** the tasks `- [ ] a ⏰ 09:00 📅 2026-12-20`, `- [ ] b #x` and `- [ ] c` with the subtask `- [ ] d`
 - **THEN** `has:time` and `has:date` match `a`, `has:tag` and `has:tags` match `b`, `has:subtasks` and `has:subtask` match `c`, and `is:subtask` matches `d`
+
+#### Scenario: Overdue by the deadline
+- **GIVEN** today is 2026-12-19 and the open tasks `a 📅 2026-12-21 🗓️ 2026-12-18`, `b 🗓️ 2026-12-18` and `c 🗓️ 2026-12-19`
+- **THEN** `is:overdue` matches `a` and `b`
+
+#### Scenario: Waiting, blocked and actionable
+- **GIVEN** the list `Work` with `- [ ] a ^a1`, `- [ ] b [blockedBy::[[Work#^a1]]]`, `- [ ] c [waiting::Bob]`, `- [x] d [waiting::Bob]` and `- [ ] e`
+- **THEN** `is:blocked` matches `b`, `is:waiting` matches `c`, and `is:actionable` matches `a` and `e`
+
+#### Scenario: Presence of the newer fields
+- **GIVEN** the tasks `a 🗓️ 2026-12-20`, `b [goal::[[Ship v2]]]`, `c [estimate::1h]`, `d` with the link `[[Plan]]`, and `e`
+- **THEN** `has:deadline` matches `a`, `has:goal` and `has:goals` match `b`, `has:estimate` matches `c`, and `has:link` and `has:links` match `d`
 
 ### Requirement: Number operators
 
@@ -244,14 +259,50 @@ whose text contains the value.
 - **GIVEN** the tasks `a 🔁 every week`, `b 🔁 every 2 weeks` and `c 🔁 every month`
 - **THEN** `repeat:week` matches `a` and `b`, and `repeat:"every week"` only `a`
 
+### Requirement: Estimate operator
+
+`estimate:` SHALL compare the estimated time that a task's row shows: its own estimate, or without one
+the sum of its subtasks'. The value SHALL be a duration as in the file (`30m`, `1h30m`), a comparison
+with one, or a range of two. A task without an estimate SHALL match none of them.
+
+#### Scenario: Compare estimates
+- **GIVEN** the tasks `a [estimate::30m]`, `b [estimate::2h]`, `c`, and `d` with the subtasks `d1 [estimate::30m]` and `d2 [estimate::45m]`
+- **THEN** `estimate:<=30m` matches `a` and `d1`, `estimate:>1h` matches `b` and `d`, `estimate:1h..2h` matches `b` and `d`, and `-has:estimate` matches only `c`
+
+#### Scenario: Not a duration
+- **WHEN** the text `estimate:long` is read
+- **THEN** it is a problem with the code `bad-value`
+
+### Requirement: Goal, waiting and link operators
+
+`goal:` SHALL take the exact name of a goal, ignoring case, and match as the goal filter does: tasks
+that name the goal themselves or on a subtask, and the tasks of lists linked to it; under an odd number
+of `-` only a goal the task names itself counts, and inside `is:(…)` and `has:(…)` only the one task
+tested. `waiting:` SHALL match an open task that waits for somebody whose name contains the value.
+`link:` SHALL match a task with a link that contains the value, in its address, note name or title.
+
+#### Scenario: Goal
+- **GIVEN** the list `Website` linked to the goal `Ship v2` with the task `a`, and the list `Work` with `b [goal::[[Ship v2]]]`, `c` with the subtask `c1 [goal::[[Ship v2]]]`, and `d [goal::[[Learn piano]]]`
+- **THEN** `goal:"ship v2"` shows `a`, `b` and `c`, and `-goal:"ship v2"` shows `a`, `c` and `d`
+
+#### Scenario: Person
+- **GIVEN** the tasks `- [ ] a [waiting::[[Alice Smith]]]`, `- [ ] b [waiting::Bob]` and `- [x] c [waiting::Bob]`
+- **THEN** `waiting:alice` matches `a` and `waiting:bob` matches `b`
+
+#### Scenario: Link
+- **GIVEN** the task `a` with the link `[[Plan]]` and the task `b` with the link `[Docs](https://example.com/x)`
+- **THEN** `link:plan` matches `a`, and `link:example.com` and `link:docs` match `b`
+
 ### Requirement: Date operators
 
-`date:` SHALL look at the days a task is planned for: from its start date to its date, or its date
-alone; a task without a date has none, even with a start date. `start:`, `completed:` and
-`created:` SHALL look at the start date, the day of completion or failure, and the creation date. A
+`date:` SHALL look at the days a task is planned for, the days on which the quick filter "Today" shows
+it: from its start date to its date, one of them alone, or for a task with neither its deadline (see
+task-operations "Deadline-only tasks"). `deadline:`, `start:`, `completed:` and `created:` SHALL look at
+the deadline, the start date, the day of completion or failure, and the creation date. `scheduled:`
+SHALL mean the same as `date:` and `due:` the same as `deadline:`. A
 day, period or range as value SHALL match when it shares at least one day with the task's days; a
-comparison SHALL compare the single date, for `date:` the task's date. `none` SHALL match a task
-without that date and `any` one with it. The plugin SHALL NOT offer a `due:` operator.
+comparison SHALL compare a single date, for `date:` the last of the task's days. `none` SHALL match a
+task without that date (for `date:` an unscheduled one) and `any` one with it.
 
 #### Scenario: Planned span
 - **GIVEN** today is 2026-12-19 and the tasks `a 🛫 2026-12-17 📅 2026-12-21`, `b 📅 2026-12-19` and `c 📅 2026-12-20`
@@ -269,12 +320,15 @@ without that date and `any` one with it. The plugin SHALL NOT offer a `due:` ope
 
 #### Scenario: None and any
 - **GIVEN** the tasks `a 📅 2026-12-19`, `b 🛫 2026-12-19` and `c`
-- **THEN** `date:none` matches `b` and `c`, `date:any` matches `a`, and `start:any` matches `b`
+- **THEN** `date:none` matches `c`, `date:any` matches `a` and `b`, and `start:any` matches `b`
 
-#### Scenario: No due operator
-- **GIVEN** the task `Check due:today label`
-- **WHEN** the query is `due:today`
-- **THEN** it is read as a word and matches that task
+#### Scenario: Deadline
+- **GIVEN** today is 2026-12-19 and the tasks `a 📅 2026-12-19 🗓️ 2026-12-23`, `b 🗓️ 2026-12-19` and `c 📅 2026-12-23`
+- **THEN** `deadline:today` and `due:today` match `b`, `deadline:next-7d` matches `a` and `b`, and `deadline:none` matches `c`
+
+#### Scenario: Same tasks as the Today filter
+- **GIVEN** today is 2026-12-19 and the tasks `a 📅 2026-12-19`, `b 🛫 2026-12-17 📅 2026-12-21`, `c 🗓️ 2026-12-19`, `d 📅 2026-12-21 🗓️ 2026-12-19`, `e 📅 2026-12-18` and `f 🛫 2026-12-19`
+- **THEN** `date:today` and `scheduled:today` match `a`, `b`, `c` and `f`, the tasks that the quick filter "Today" shows
 
 ### Requirement: Date values
 
@@ -329,7 +383,9 @@ with spaces.
 
 The plugin SHALL read `[field]`, `[field:value]` and `[field::value]` as the operator for that
 field: `important`, `urgent` and `shelved` as the flags of `is:`, `postponed` and `subtasks` as
-numbers, `date`, `start`, `completed` and `created` as dates. A field name SHALL be looked up as in
+numbers, `estimate` as a duration, `date`, `start`, `deadline`, `completed` and `created` (also
+`scheduled` and `due`) as dates, and `goal` and `waiting` as their operators, whose value MAY be a link
+as in a task line. A field name SHALL be looked up as in
 a task line: the configured field name first, then the built-in English and Chinese names, a
 configured name shadowing a built-in one. For a flag, no value or the configured or built-in word
 for "yes" SHALL mean the flag is set, and `null` or `no` that it is not.
@@ -342,6 +398,10 @@ for "yes" SHALL mean the flag is set, and `null` or `no` that it is not.
 - **GIVEN** the tasks `a [important::yes]` and `b`
 - **WHEN** the query is `[important::yes]`
 - **THEN** only `a` matches
+
+#### Scenario: Goal and person copied from a task line
+- **WHEN** a query uses `[goal::[[Ship v2]]]`, `[waiting::[[Alice]]]` or `[estimate::1h]`
+- **THEN** it means the same as `goal:"Ship v2"`, `waiting:Alice` or `estimate:1h`
 
 #### Scenario: Configured and built-in names
 - **GIVEN** the field name for "important" is configured as `prio`, and the tasks `a [prio::yes]` and `b`
@@ -447,7 +507,7 @@ of the query from being read:
 | Code | Term |
 | --- | --- |
 | `missing-value` | An operator followed by whitespace, `)` or the end (`tag:`) |
-| `bad-value` | An operator with a value it does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12`, `list:(a b)`, `[postponed:many]`) |
+| `bad-value` | An operator with a value it does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `estimate:long`, `tag:#12`, `list:(a b)`, `[postponed:many]`) |
 | `unsupported` | Obsidian's `section:` and `block:`, with their value |
 | `unknown-field` | Square brackets with a name that is no field (`[colour:red]`) |
 | `bad-regex` | A regular expression that does not compile |
@@ -512,14 +572,17 @@ The plugin SHALL read every text into a tree of these nodes:
 | `scope` | `top` (`is:(…)`) or `tree` (`has:(…)`), and a term |
 | `tag` | The tag, whether nested tags are meant, and the reach (`auto`, `any`, `self`) |
 | `status`, `is`, `has` | The value |
-| `number` | `postponed` or `subtasks`, and a number value |
+| `number` | `postponed`, `subtasks` or `estimate` (in minutes), and a number value |
 | `repeat` | A word, phrase or regex |
-| `date` | `date`, `start`, `completed` or `created`, and a date value |
+| `goal` | A word or phrase: the goal's name |
+| `waiting`, `link` | A word, phrase or regex |
+| `date` | `date`, `start`, `deadline`, `completed` or `created`, and a date value |
 
 The tree SHALL keep the difference between a word and a phrase, the nesting that parentheses give to
 terms of the same kind, the order of terms, and relative date values as relative. Parentheses around
 a single term SHALL leave no node. Spellings with the same meaning SHALL give the same tree: `is:`
-with a status value as `status`, `has:subtask` and `has:tags` as `has:subtasks` and `has:tag`,
+with a status value as `status`, `has:subtask`, `has:tags`, `has:goals` and `has:links` as `has:subtasks`, `has:tag`, `has:goal` and
+`has:link`, `scheduled:` as `date:`, `due:` as `deadline:`,
 `task:` as its value, `task-todo:` and `task-done:` as an `and` of the value and a `status`, square
 brackets as their operator, a date value with spaces or in Chinese as its hyphenated English form,
 and names in any case or with punctuation variants as their plain lowercase form.

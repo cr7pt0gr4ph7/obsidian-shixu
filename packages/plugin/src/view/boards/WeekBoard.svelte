@@ -40,7 +40,7 @@
       const isToday = d === todayStr;
       const rows = sortDayRows(
         ctx,
-        rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name, false) && (!hideDone || r.task.status === " "))
+        rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || r.task.status === " "))
       );
       return {
         d,

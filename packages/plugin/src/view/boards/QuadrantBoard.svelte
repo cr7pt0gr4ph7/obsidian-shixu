@@ -41,7 +41,7 @@
       for (const l of ctx.store.lists) {
         if (onlyList && l.name !== onlyList) continue;
         for (const t of l.tasks) {
-          if ((!hideDone || t.status === " ") && q.test(t) && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name, false)) rows.push({ list: l, task: t });
+          if ((!hideDone || t.status === " ") && q.test(t) && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) rows.push({ list: l, task: t });
         }
       }
       const sorted = ctx.sortRows(rows);

@@ -1,9 +1,9 @@
 // Unit tests for the meaning of queries: openspec/specs/search-query/spec.md, "Words and phrases" to "Matching a query with problems"
 import { describe, expect, it } from "vitest";
-import { setFieldNames } from "../../src/store";
+import { setFieldNames, taskCoversDate } from "../../src/store";
 import { ENGLISH_FIELD_NAMES } from "../../src/settings";
 import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "../../src/query";
-import { dated, matching, NOW, shown } from "./helpers";
+import { dated, lists, matching, NOW, shown } from "./helpers";
 
 describe("words and phrases", () => {
   // @tg: verifies:: [[openspec:search-query#Words and phrases#Word in each place]]
@@ -344,6 +344,20 @@ describe("status and flag operators", () => {
     expect(matching("is:postponed", files)).toEqual(["e"]);
   });
 
+  // @tg: verifies:: [[openspec:search-query#Status and flag operators#Overdue by the deadline]]
+  it("matches is:overdue by the deadline too", () => {
+    expect(matching("is:overdue", { Home: "- [ ] a 📅 2026-12-21 🗓️ 2026-12-18\n- [ ] b 🗓️ 2026-12-18\n- [ ] c 🗓️ 2026-12-19\n- [x] d 🗓️ 2026-12-18 ✅ 2026-12-18" })).toEqual(["a", "b"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Status and flag operators#Presence of the newer fields]]
+  it("matches has: with deadline, goal, estimate and link", () => {
+    const files = { Home: "- [ ] a 🗓️ 2026-12-20\n- [ ] b [goal::[[Ship v2]]]\n- [ ] c [estimate::1h]\n- [ ] d [link::[[Plan]]]\n- [ ] e" };
+    expect(matching("has:deadline", files)).toEqual(["a"]);
+    for (const q of ["has:goal", "has:goals"]) expect(matching(q, files), q).toEqual(["b"]);
+    expect(matching("has:estimate", files)).toEqual(["c"]);
+    for (const q of ["has:link", "has:links"]) expect(matching(q, files), q).toEqual(["d"]);
+  });
+
   // @tg: verifies:: [[openspec:search-query#Status and flag operators#Presence]]
   it("matches the presence operators of has: and is:subtask", () => {
     const files = { Home: "- [ ] a ⏰ 09:00 📅 2026-12-20\n- [ ] b #x\n- [ ] c\n  - [ ] d\n- [ ] e 🛫 2026-12-20\n  > a note" };
@@ -385,6 +399,33 @@ describe("number operators", () => {
   });
 });
 
+describe("estimate operator", () => {
+  // @tg: verifies:: [[openspec:search-query#Estimate operator#Compare estimates]]
+  it("compares the estimate a row shows", () => {
+    const files = { Home: "- [ ] a [estimate::30m]\n- [ ] b [estimate::2h]\n- [ ] c\n- [ ] d\n  - [ ] d1 [estimate::30m]\n  - [ ] d2 [estimate::45m]" };
+    expect(matching("estimate:<=30m", files)).toEqual(["a", "d1"]);
+    expect(matching("estimate:>1h", files)).toEqual(["b", "d"]);
+    expect(matching("estimate:1h..2h", files)).toEqual(["b", "d"]);
+    expect(matching("estimate:1h15m", files)).toEqual(["d"]);
+    expect(matching("-has:estimate", files)).toEqual(["c"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Estimate operator#Not a duration]]
+  it("reports a value that is no duration", () => {
+    expect(parseQuery("estimate:long")).toEqual({ type: "error", text: "estimate:long", code: "bad-value" });
+  });
+});
+
+describe("link operator", () => {
+  // @tg: verifies:: [[openspec:search-query#Goal, waiting and link operators#Link]]
+  it("looks for the text in the address, note name and title of links", () => {
+    const files = { Home: "- [ ] a [link::[[Plan]]]\n- [ ] b [link::[Docs](https://example.com/x)]" };
+    expect(matching("link:plan", files)).toEqual(["a"]);
+    expect(matching("link:example.com", files)).toEqual(["b"]);
+    expect(matching("link:docs", files)).toEqual(["b"]);
+  });
+});
+
 describe("date operators", () => {
   // @tg: verifies:: [[openspec:search-query#Date operators#Planned span]]
   it("matches date: on the days from the start date to the date", () => {
@@ -408,15 +449,26 @@ describe("date operators", () => {
   // @tg: verifies:: [[openspec:search-query#Date operators#None and any]]
   it("matches none and any", () => {
     const files = { Home: "- [ ] a 📅 2026-12-19\n- [ ] b 🛫 2026-12-19\n- [ ] c" };
-    expect(matching("date:none", files)).toEqual(["b", "c"]);
-    expect(matching("date:any", files)).toEqual(["a"]);
+    expect(matching("date:none", files)).toEqual(["c"]);
+    expect(matching("date:any", files)).toEqual(["a", "b"]);
     expect(matching("start:any", files)).toEqual(["b"]);
   });
 
-  // @tg: verifies:: [[openspec:search-query#Date operators#No due operator]]
-  it("reads due: as a word", () => {
-    expect(parseQuery("due:today")).toEqual({ type: "word", value: "due:today" });
-    expect(matching("due:today", { Home: "- [ ] Check due:today label 📅 2026-12-20\n- [ ] Today 📅 2026-12-19" })).toEqual(["Check due:today label"]);
+  // @tg: verifies:: [[openspec:search-query#Date operators#Deadline]]
+  it("matches deadline: and due: on the deadline only", () => {
+    const files = { Home: "- [ ] a 📅 2026-12-19 🗓️ 2026-12-23\n- [ ] b 🗓️ 2026-12-19\n- [ ] c 📅 2026-12-23" };
+    for (const q of ["deadline:today", "due:today"]) expect(matching(q, files), q).toEqual(["b"]);
+    expect(matching("deadline:next-7d", files)).toEqual(["a", "b"]);
+    expect(matching("deadline:none", files)).toEqual(["c"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Date operators#Same tasks as the Today filter]]
+  it("matches date:today and scheduled:today for the tasks the Today filter shows", () => {
+    const files = {
+      Home: "- [ ] a 📅 2026-12-19\n- [ ] b 🛫 2026-12-17 📅 2026-12-21\n- [ ] c 🗓️ 2026-12-19\n- [ ] d 📅 2026-12-21 🗓️ 2026-12-19\n- [ ] e 📅 2026-12-18\n- [ ] f 🛫 2026-12-19",
+    };
+    for (const q of ["date:today", "scheduled:today"]) expect(matching(q, files), q).toEqual(["a", "b", "c", "f"]);
+    expect(lists(files)[0].tasks.filter((t) => taskCoversDate(t, NOW)).map((t) => t.title)).toEqual(["a", "b", "c", "f"]);
   });
 });
 
@@ -541,6 +593,14 @@ describe("fields in square brackets", () => {
   // @tg: verifies:: [[openspec:search-query#Fields in square brackets#Copied from a task line]]
   it("reads a field copied from a task line", () => {
     expect(matching("[important::yes]", { Home: "- [ ] a [important::yes]\n- [ ] b" })).toEqual(["a"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Fields in square brackets#Goal and person copied from a task line]]
+  it("reads a goal, person and estimate copied from a task line", () => {
+    expect(parseQuery("[goal::[[Ship v2]]]")).toEqual(parseQuery('goal:"Ship v2"'));
+    expect(parseQuery("[waiting::[[Alice]]]")).toEqual(parseQuery("waiting:Alice"));
+    expect(parseQuery("[estimate::1h]")).toEqual(parseQuery("estimate:1h"));
+    expect(parseQuery("[deadline:this-week]")).toEqual(parseQuery("due:this-week"));
   });
 
   // @tg: verifies:: [[openspec:search-query#Fields in square brackets#Configured and built-in names]]

@@ -22,6 +22,7 @@ import { dayReorderTarget, dropHints, subtaskArea, subtaskDropTarget, taskDrag }
 import { addViewMenuItems, batchTaskMenu } from "./task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "../focus/timer";
+import { queryFacts } from "../queryFacts";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "../goals";
@@ -79,7 +80,7 @@ export class QxViewContext extends TaskHost {
   /** The search without the terms that cannot be read: what the boards filter by */
   readonly searchTree: QueryNode = $derived(withoutErrors(this.queryTree));
   /** The search compiled for matching, again when the text, the day or the contexts change */
-  readonly compiledQuery: CompiledQuery = $derived(compileQuery(this.searchTree, this.queryDay, { contexts: this.queryContexts() }));
+  readonly compiledQuery: CompiledQuery = $derived(compileQuery(this.searchTree, this.queryDay, { contexts: this.queryContexts(), facts: queryFacts(this.store) }));
   /** Whether the search filters anything (an empty box, or a query of problems only, does not) */
   readonly searching: boolean = $derived(this.searchTree.type !== "all");
   /** Whether the search shows closed tasks under "Hide completed": it looks for text or asks for closed tasks */
@@ -233,6 +234,8 @@ export class QxViewContext extends TaskHost {
   logDays: LogDay[] = $state.raw([]);
   /** Search of "Recently deleted" and "Activity" */
   historyQuery = $state("");
+  /** Search of "Goals", apart from the query of the task boards */
+  goalQuery = $state("");
   /** Expanded batch entries of "Activity", by key */
   readonly expandedLogEntries = new SvelteSet<string>();
   private historyToken = 0;

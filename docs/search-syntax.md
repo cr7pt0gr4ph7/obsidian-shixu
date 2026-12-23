@@ -25,7 +25,11 @@ The examples on this page assume that today is Saturday, 2026-12-19.
 | `is:important` | Important tasks |
 | `has:note` | Tasks with a note |
 | `date:today` | Tasks planned for today |
-| `date:<today status:open` | Overdue tasks |
+| `is:overdue` | Open tasks whose date or deadline has passed |
+| `deadline:next-7d` | Tasks that must be done within the next 7 days |
+| `goal:"Ship v2"` | Tasks that count for the goal "Ship v2" |
+| `waiting:Alice` | Tasks that wait for Alice |
+| `estimate:<=30m` | Tasks planned to take half an hour or less |
 | `completed:last-week` | Tasks finished last week |
 
 ## Words and phrases
@@ -124,12 +128,18 @@ tagged `#work` themselves. Two variants say it explicitly:
 | | `repeating` | Tasks with a repeat rule |
 | | `shelved` | Tasks on the shelf of "My day" and "My week" |
 | | `postponed` | Tasks that were postponed at least once |
-| | `overdue` | Open tasks whose date is before today |
+| | `overdue` | Open tasks whose date or deadline is before today, as the "Overdue" quick filter |
+| | `waiting` | Open tasks that wait for somebody |
+| | `blocked` | Tasks blocked by an open task |
+| | `actionable` | Open tasks that are neither blocked nor waiting |
 | | `subtask` | Subtasks. `-is:subtask` keeps only top-level tasks |
 | `has:` | `note` | Tasks that have a note |
 | | `subtasks` or `subtask` | Tasks that have subtasks |
 | | `tag` or `tags` | Tasks that have any tag |
-| | `date`, `start`, `time` | Tasks that have a date, a start date or a time |
+| | `date`, `start`, `deadline`, `time` | Tasks that have a date, a start date, a deadline or a time |
+| | `goal` or `goals` | Tasks that name a goal themselves |
+| | `link` or `links` | Tasks with a link to a note or web page |
+| | `estimate` | Tasks with an estimated time, their own or their subtasks' |
 
 Obsidian's task operators work too. They take a query as their value:
 
@@ -142,6 +152,14 @@ Obsidian's task operators work too. They take a query as their value:
 `is:subtask` (the task is a subtask) and `has:subtask` (the task has subtasks) are different
 questions.
 
+### Goals, people and links
+
+| Operator | Example | Matches |
+| --- | --- | --- |
+| `goal:` | `goal:"Ship v2"` | Tasks that count for the goal with this name (ignoring case): they or a subtask name it, or their list is linked to it. `-goal:` hides only the tasks that name it themselves |
+| `waiting:` | `waiting:Alice` | Open tasks that wait for somebody whose name contains the text |
+| `link:` | `link:example.com` | Tasks with a link whose address, note name or title contains the text |
+
 ### Numbers
 
 | Operator | Example | Matches |
@@ -152,18 +170,23 @@ questions.
 
 Numbers take `<`, `<=`, `>`, `>=`, a plain number (`postponed:1`) or a range (`subtasks:2..5`).
 
+`estimate:` compares the estimated time shown on a task's row: its own estimate, or the sum of its
+subtasks' if it has none. It takes durations in the same forms: `estimate:30m`, `estimate:>1h30m`,
+`estimate:30m..2h`. A task without an estimate never matches; find these with `-has:estimate`.
+
 ### Dates
 
 | Operator | The date it looks at |
 | --- | --- |
-| `date:` | The days a task is planned for: from its start date to its date, or its date alone |
+| `date:` or `scheduled:` | The days a task is planned for: from its start date to its date, one of them alone, or its deadline if it has neither |
 | `start:` | The start date (`🛫`) |
+| `deadline:` or `due:` | The deadline (`🗓️`): the day the task must be done by |
 | `completed:` | The day the task was completed or failed (`✅`, `❌`) |
 | `created:` | The day the task was created (`➕`) |
 
 `date:` matches when any day of the task's span falls into the value, so `date:today` finds the
 same tasks as the "Today" quick filter, a task running from Thursday to Monday included. With `<`
-and `>` it compares the task's date, the end of the span.
+and `>` it compares the last of these days.
 
 Every date operator takes the same values:
 
@@ -202,6 +225,9 @@ Obsidian's property syntax reaches the same fields as the operators. Both forms 
 | `[important]` | `is:important` |
 | `[postponed:>2]` | `postponed:>2` |
 | `[date:<today]` | `date:<today` |
+| `[deadline:this-week]` | `deadline:this-week` |
+| `[estimate:>1h]` | `estimate:>1h` |
+| `[goal::[[Ship v2]]]`, `[waiting::[[Alice]]]` | `goal:"Ship v2"`, `waiting:Alice` |
 | `[shelved:null]` | `-is:shelved` |
 
 The double colon used in list files (`[important::yes]`) is accepted as well, so a field can be
@@ -235,7 +261,10 @@ task being tested. Without parentheses `is:` and `has:` work as listed above (`i
 ## What a query applies to
 
 - **Task boards.** On "All", a single list, "My day", "My week", "My month", "Matrix", "Schedule",
-  "Unscheduled" and "Recurring", the query narrows the tasks the board shows.
+  "Unscheduled", "Recurring" and "Waiting for", the query narrows the tasks the board shows. A word is
+  looked for in the same places on all of them, the list's name included.
+- **Goals.** The search box of "Goals" searches the names of the goals. It has a text of its own: a
+  search on the task boards is still there when you come back.
 - **Filters.** The query is combined with the tag and list filters, the quick filters and the
   matrix filters: a task must pass all of them. The filter bar shows the query as one pill; clicking
   it clears the search.
@@ -285,7 +314,9 @@ use, see [internals/search.md](internals/search.md).
 | Query | Finds |
 | --- | --- |
 | `invoice -tag:#billing status:open` | Open tasks mentioning "invoice" that are not tagged `#billing` |
-| `date:<today status:open` | Everything overdue |
+| `is:overdue -is:postponed` | Overdue tasks that were never postponed |
+| `due:this-week is:actionable` | Tasks with a deadline this week that can be done now |
+| `goal:"Ship v2" estimate:<=30m status:open` | Short open tasks for the goal "Ship v2" |
 | `list:Work (is:important OR is:urgent) date:this-week` | This week's priority tasks in "Work" |
 | `completed:last-week -is:subtask` | Top-level tasks finished last week |
 | `date:none created:<-30d -is:repeating status:open` | Open tasks without a date that are older than 30 days |

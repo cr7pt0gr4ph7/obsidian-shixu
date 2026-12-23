@@ -1728,11 +1728,43 @@ The search box filters by the tree without its `error` nodes (and what they leav
 - motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary}
 - -contradicts:: [[constraints#Obsidian search syntax]] {reason: "Obsidian's tag: includes nested tags; listed under the differences in docs/search-syntax.md"}
 
-## No due operator
+## Due means the deadline in queries
 
-`date:` matches the planned span from start date to date (so `date:today` equals the "Today" quick filter); comparisons use the date itself. There is no `due:`, so that a later deadline field can take the name. Decided by the user.
+`due:` is `deadline:` and `scheduled:` is `date:`; the tree keeps only `deadline` and `date`. Decided by the user: in every text of the plugin "due" is the day a task must be done by.
+
+`date:` covers the days the "Today" quick filter shows a task on: the span from start date to date, one of them alone, or the deadline of a task with neither. So `date:today` and "Today" always agree; comparisons use the last of these days. The operator was left out until the deadline existed, so no stored query changes its meaning.
 
 - motivated_by:: [[decisions#Search query modeled after Obsidian]] {weight: secondary}
+- motivated_by:: [[decisions#Deadline-only tasks sit on their deadline]] {weight: primary}
+
+<option id="due-as-date" outcome="rejected">
+
+`due:` as another name for `date:`, as the Tasks plugin uses it: `due:<today` would then miss a passed deadline, the one thing the word promises.
+
+</option>
+
+## Words match list names on every board
+
+A plain word of a query looks at title, note, tags and the list's name on every board. Decided by the user.
+
+Before, the planning boards, "My month", "Schedule", "Recurring", "Matrix" and the shelf left the list's name out, so the same search found a task on "All" and called it a match "in other views" on "My day".
+
+- motivated_by:: [[decisions#Queries test one task at a time]] {weight: secondary}
+
+<option id="never-list-names" outcome="rejected">
+
+Never match list names, since `list:` does it exactly: typing the name of a list is the quickest way to its tasks, and "All" always worked this way.
+
+</option>
+
+## Query facts come from the store
+
+Goals, people and blockers are links that only the task store resolves, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); the query module keeps no import of the store.
+
+`goal:` follows the goal filter and `is:actionable` the "Actionable" filter, through the same functions, so typed and clicked filters cannot drift apart.
+
+- motivated_by:: [[decisions#The goal filter follows the tag filter]] {weight: primary}
+- motivated_by:: [[decisions#One rule for actionable tasks]] {weight: secondary}
 
 ## English operator names
 
@@ -2557,6 +2589,14 @@ A chip click that filters instead of opening the note may surprise users who exp
 
 - motivated_by:: [[view#Task row]]
 
+## Goals have a search text of their own
+
+The search box of "Goals" keeps its own text, like that of "Memos"; the query of the task boards is untouched while it is shown. Decided by the user.
+
+A query for tasks (`tag:#work invoice`) says nothing about goal names and emptied the section, and a goal's name typed there filtered every board afterwards.
+
+- motivated_by:: [[decisions#Goals and projects are different things in the interface]] {weight: secondary}
+
 ## The sidebar badge counts active goals
 
 The entry "Goals" shows the number of active goals, like "Memos" counts memos.
@@ -2716,6 +2756,27 @@ Documenting `plugin.store`: no new code, but it would freeze `TaskNode` and ever
 </option>
 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "the API keeps no state of its own"}
+
+## Scripts name goals, blockers and people like the interface
+
+The API gives a goal by its name, a blocker by its `ref` and a person or link as written, and takes the same forms back; `update` checks blockers as the drawer's suggestions do and gives a blocker its block id in the same undo step.
+
+A value read from one task can thus be set on another. Link texts depend on the file that holds them, so scripts never build them for goals and listed tasks.
+
+- motivated_by:: [[decisions#API as a facade of plain copies]] {weight: primary}
+- motivated_by:: [[decisions#Block ids only on blockers]] {weight: secondary}
+
+<option id="raw-links" outcome="rejected">
+
+The links of the file for all of them (`[[Work#^k3m9q2]]`): nothing to resolve, but a script would have to know block ids and vault paths, and write them itself for a task without one.
+
+</option>
+
+<option id="create-goals" outcome="rejected">
+
+Creating a goal whose name is unknown: a typing mistake would leave a note behind. It is an error, as an unknown list is.
+
+</option>
 
 ## Task references by block id or title
 
@@ -3820,6 +3881,20 @@ A deadline only when both `⏳` and `📅` are on a line: a lone `📅` stays am
 <option outcome="rejected">
 
 An inline field `[deadline::…]`: no other task tool reads it as a due date.
+
+</option>
+
+## Today and Overdue are separate filters
+
+The filter "Today" shows the tasks planned for today and "Overdue" those whose date or deadline has passed, in the list boards and the matrix alike. Decided by the user.
+
+The matrix's "Today" used to include overdue tasks and the list boards' did not. The boards of a day keep showing overdue tasks on today, where they are work to be done; a filter answers what is planned. "Postponed" stays as it is, since it also finds tasks that were moved and are not late.
+
+- motivated_by:: [[data-model#Task dates#Overdue task]] {weight: primary}
+
+<option id="today-with-overdue" outcome="rejected">
+
+"Today" with overdue tasks in both: one click for the day's work, but no way to see only what is planned for today.
 
 </option>
 

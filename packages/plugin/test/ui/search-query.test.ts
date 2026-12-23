@@ -3,7 +3,7 @@
 // "Matches in other views", "Escape key", "Search problems", "Search operator list"), openspec/specs/memos/spec.md
 // ("Memo list") and the query functions the plugin offers (openspec/specs/search-query/spec.md)
 import { describe, expect, it, vi } from "vitest";
-import { MEMOS, setup, text, type Harness } from "./harness";
+import { GOALS, MEMOS, setup, text, type Harness } from "./harness";
 
 const search = (h: Harness) => h.$(".qx-header .qx-search") as HTMLInputElement;
 const problemLine = (h: Harness) => h.$(".qx-header .qx-search-below.is-problem");
@@ -11,7 +11,47 @@ const operatorList = (h: Harness) => h.$(".qx-header .qx-search-ops");
 const operatorNames = (h: Harness) => [...h.$$(".qx-header .qx-search-op-name")].map((e) => e.textContent);
 const otherMatches = (h: Harness) => [...h.$$(".qx-other-match-title")].map((e) => e.textContent);
 
+/** Boot with these lists and goal notes; `find` gives the titles of the tasks a query shows, as other plugins get them */
+async function finder(files: Record<string, string>) {
+  const h = await setup({ files: { ...files, [`${GOALS}/Ship v2.md`]: "", [`${GOALS}/Learn piano.md`]: "" } });
+  return { h, find: (q: string) => h.plugin.queries.queryTasks(q).map((r) => r.task.title) };
+}
+
 describe("search query", () => {
+  describe("goals, people and blockers", () => {
+    // @tg: verifies:: [[openspec:search-query#Goal, waiting and link operators#Goal]]
+    it("matches goal: as the goal filter does", async () => {
+      const { h, find } = await finder({
+        Website: "- [ ] a",
+        Work: "- [ ] b [goal::[[Ship v2]]]\n- [ ] c\n  - [ ] c1 [goal::[[Ship v2]]]\n- [ ] d [goal::[[Learn piano]]]",
+      });
+      await h.store.setListGoals("Website", [h.store.goalByName("Ship v2")!]);
+      expect(find('goal:"ship v2"').sort()).toEqual(["a", "b", "c"]);
+      expect(find('-goal:"ship v2"').sort()).toEqual(["a", "c", "d"]);
+      expect(find("goal:ship")).toEqual([]);
+      expect(find('is:(goal:"Ship v2")').sort()).toEqual(["a", "b"]);
+      // The search box asks the same facts
+      h.ctx.setSection("all");
+      await h.type(search(h), 'goal:"Learn piano"');
+      expect(h.titles()).toEqual(["d"]);
+    });
+
+    // @tg: verifies:: [[openspec:search-query#Goal, waiting and link operators#Person]]
+    it("matches waiting: by a part of the person's name, on open tasks", async () => {
+      const { find } = await finder({ Work: "- [ ] a [waiting::[[Alice Smith]]]\n- [ ] b [waiting::Bob]\n- [x] c [waiting::Bob]" });
+      expect(find("waiting:alice")).toEqual(["a"]);
+      expect(find("waiting:bob")).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:search-query#Status and flag operators#Waiting, blocked and actionable]]
+    it("matches is:waiting, is:blocked and is:actionable by the rules of the view", async () => {
+      const { find } = await finder({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]\n- [ ] c [waiting::Bob]\n- [x] d [waiting::Bob]\n- [ ] e" });
+      expect(find("is:blocked")).toEqual(["b"]);
+      expect(find("is:waiting")).toEqual(["c"]);
+      expect(find("is:actionable")).toEqual(["a", "e"]);
+    });
+  });
+
   describe("search", () => {
     // @tg: verifies:: [[openspec:main-view#Search#Several words]]
     it("needs every word of the search, in any place", async () => {
@@ -198,6 +238,15 @@ describe("search query", () => {
   });
 
   describe("search problems", () => {
+    // @tg: verifies:: [[openspec:search-query#Estimate operator#Not a duration]]
+    it("names a duration and a deadline that cannot be read", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.type(search(h), "estimate:long");
+      expect(text(problemLine(h))).toBe("Not a duration such as 30m or 1h30m: estimate:long");
+      await h.type(search(h), "due:tomorow");
+      expect(text(problemLine(h))).toBe("Unknown date: due:tomorow");
+    });
+
     // @tg: verifies:: [[openspec:main-view#Search problems#Unknown date]]
     it("marks the box, names the problem and keeps the results of the rest", async () => {
       const h = await setup({ files: { Home: "- [ ] Send invoice\n- [ ] Call bank" }, settings: { defaultSection: "list" } });

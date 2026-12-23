@@ -45,7 +45,7 @@ export function fitCandidates(ctx: QxViewContext, date: string, isToday: boolean
 function planRows(ctx: QxViewContext, date: string, isToday: boolean): Row[] {
   return rowsForDay(ctx, date, isToday).filter(
     ({ list, task: t }) =>
-      t.status === " " && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name, false)
+      t.status === " " && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name)
   );
 }
 

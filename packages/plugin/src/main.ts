@@ -53,6 +53,7 @@ import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type QxQueryApi } from "./query";
+import { queryFacts } from "./queryFacts";
 import { HintManager } from "./hints/manager";
 import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
@@ -79,7 +80,8 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   readonly queries: QxQueryApi<TaskNode> = createQueryApi(
     () => this.store?.lists ?? [],
     () => today(),
-    () => this.settings.contexts || []
+    () => this.settings.contexts || [],
+    () => (this.store ? queryFacts(this.store) : undefined)
   );
   private reloadTimer: number | null = null;
   /** The first load of the task lists, with its automatic postponing; null until it starts */

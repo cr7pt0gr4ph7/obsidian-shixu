@@ -1,6 +1,7 @@
 // Reading the text of a search query into a tree. It never fails: a term that cannot be read becomes an `error`
 // node in its place, holding its text as typed, and the terms around it are read as usual
 import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "../settings";
+import { parseDuration } from "../duration";
 import { isValidTag } from "../tags";
 import { readDateValue } from "./dateValue";
 import {
@@ -42,18 +43,27 @@ export const OPERATOR_NAMES = new Set([
   "has",
   "postponed",
   "subtasks",
+  "estimate",
   "repeat",
+  "goal",
+  "waiting",
+  "link",
   "date",
+  "scheduled",
   "start",
+  "deadline",
+  "due",
   "completed",
   "created",
   "section",
   "block",
 ]);
 const QUERY_OPS = new Set(QUERY_OPERATORS);
+/** Other names of an operator; the tree and the canonical text hold the name on the right */
+const ALIASES: Record<string, string> = { scheduled: "date", due: "deadline" };
 
-/** Fields in square brackets: the flags of `is:`, the number fields and the date fields */
-type BracketField = "important" | "urgent" | "shelved" | "postponed" | "subtasks" | DateField;
+/** Fields in square brackets: the flags of `is:`, the number fields, the date fields, goals and people */
+type BracketField = "important" | "urgent" | "shelved" | "postponed" | "subtasks" | "estimate" | "goal" | "waiting" | DateField;
 
 let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
 let bracketFields = new Map<string, BracketField>();
@@ -61,9 +71,10 @@ let yesWords = new Set<string>();
 
 function buildBracketFields() {
   const m = new Map<string, BracketField>();
-  for (const f of ["subtasks", "date", "start", "completed", "created"] as const) m.set(f, f);
-  // The names a task line recognizes for each flag and for the postponed count, configured names shadowing built-in ones
-  for (const key of ["important", "urgent", "shelved", "postponed"] as const) {
+  for (const f of ["subtasks", "date", "start", "deadline", "completed", "created"] as const) m.set(f, f);
+  for (const [alias, f] of Object.entries(ALIASES)) m.set(alias, f as DateField);
+  // The names a task line recognizes for each of these fields, configured names shadowing built-in ones
+  for (const key of ["important", "urgent", "shelved", "postponed", "estimate", "goal", "waiting"] as const) {
     for (const n of recognizedNames(fieldNames, key)) m.set(n.toLowerCase(), key);
   }
   // A name configured for the order field is no query field
@@ -309,11 +320,14 @@ class Parser {
       case "path":
         return { type: "list", by: name === "list" ? "name" : name, term: value };
       case "repeat":
-        return { type: "repeat", term: value };
+      case "waiting":
+      case "link":
+        return { type: name, term: value };
     }
     if (value.type === "regex") return bad();
     if (name.startsWith("context")) return { type: "context", term: value, reach: reachOf(name) };
-    return interpretValue(name, value.value) ?? bad();
+    if (name === "goal") return { type: "goal", term: value };
+    return interpretValue(ALIASES[name] ?? name, value.value) ?? bad();
   }
 
   bracket(): QueryNode {
@@ -323,9 +337,11 @@ class Parser {
     this.pos++;
     let content = "";
     let inQuote = false;
+    /** Inside a wikilink (`[goal::[[Ship v2]]]`), whose brackets do not end the field */
+    let inLink = false;
     for (;;) {
       if (this.eof) {
-        this.tail += (inQuote ? '"' : "") + "]";
+        this.tail += (inQuote ? '"' : "") + (inLink ? "]]" : "") + "]";
         break;
       }
       const c = s[this.pos];
@@ -334,8 +350,14 @@ class Parser {
         this.pos += 2;
         continue;
       }
+      if (!inQuote && s.startsWith(inLink ? "]]" : "[[", this.pos)) {
+        content += c + c;
+        this.pos += 2;
+        inLink = !inLink;
+        continue;
+      }
       this.pos++;
-      if (!inQuote && c === "]") break;
+      if (!inQuote && !inLink && c === "]") break;
       if (QUOTES.has(c)) inQuote = !inQuote;
       content += c;
     }
@@ -361,6 +383,10 @@ class Parser {
       return this.error(start, tail0, "bad-value");
     }
     if (!raw) return this.error(start, tail0, "missing-value");
+    if (field === "goal" || field === "waiting") {
+      const name = nameInField(raw);
+      return name ? { type: field, term: { type: /\s/.test(name) ? "phrase" : "word", value: name } } : this.error(start, tail0, "bad-value");
+    }
     return interpretValue(field, raw) ?? this.error(start, tail0, "bad-value");
   }
 }
@@ -370,16 +396,30 @@ function reachOf(name: string): Reach {
   return name.endsWith("-any") ? "any" : name.endsWith("-self") ? "self" : "auto";
 }
 
-/** Read a number value: `3`, `<3`, `<=3`, `>3`, `>=3` or `2..5` */
-export function readNumberValue(text: string): NumberValue | null {
+/** The goal or person a field of a task line names: the note of a wikilink, or plain text; null for several links */
+function nameInField(raw: string): string | null {
+  if (!raw.includes("[[")) return raw;
+  const m = /^\[\[([^[\]]+)\]\]$/.exec(raw);
+  if (!m) return null;
+  const path = m[1].split(/[|#]/)[0].trim();
+  return path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "") || null;
+}
+
+const wholeNumber = (s: string) => (/^\d{1,9}$/.test(s) ? Number(s) : null);
+/** The minutes of a duration as a task line may write it (`30m`, `1h30m`, `90`) */
+const minutes = (s: string) => (s.length > 12 ? null : parseDuration(s));
+
+/** Read a number value with `read` for each number: `3`, `<3`, `<=3`, `>3`, `>=3` or `2..5` */
+export function readNumberValue(text: string, read: (s: string) => number | null = wholeNumber): NumberValue | null {
   const s = text.trim();
-  let m = /^(\d{1,9})$/.exec(s);
-  if (m) return { kind: "eq", n: Number(m[1]) };
-  m = /^(<=|>=|<|>)(\d{1,9})$/.exec(s);
-  if (m) return { kind: "cmp", op: m[1] as "<" | "<=" | ">" | ">=", n: Number(m[2]) };
-  m = /^(\d{1,9})\.\.(\d{1,9})$/.exec(s);
-  if (m) return { kind: "range", from: Number(m[1]), to: Number(m[2]) };
-  return null;
+  const cmp = /^(<=|>=|<|>)(.+)$/.exec(s);
+  const dots = s.indexOf("..");
+  const n = read(cmp ? cmp[2] : dots < 0 ? s : s.slice(0, dots));
+  if (n === null) return null;
+  if (cmp) return { kind: "cmp", op: cmp[1] as "<" | "<=" | ">" | ">=", n };
+  if (dots < 0) return { kind: "eq", n };
+  const to = read(s.slice(dots + 2));
+  return to === null ? null : { kind: "range", from: n, to };
 }
 
 /** The node of an operator that takes a fixed kind of value, or null when the value is not one */
@@ -403,7 +443,7 @@ function interpretValue(name: string, v: string): QueryNode | null {
     case "has": {
       let lv = v.toLowerCase();
       if (lv === "subtask") lv = "subtasks";
-      if (lv === "tags") lv = "tag";
+      if (["tags", "goals", "links"].includes(lv)) lv = lv.slice(0, -1);
       return (HAS_WHAT as string[]).includes(lv) ? { type: "has", what: lv as HasWhat } : null;
     }
     case "postponed":
@@ -411,8 +451,13 @@ function interpretValue(name: string, v: string): QueryNode | null {
       const value = readNumberValue(v);
       return value ? { type: "number", field: name, value } : null;
     }
+    case "estimate": {
+      const value = readNumberValue(v, minutes);
+      return value ? { type: "number", field: name, value } : null;
+    }
     case "date":
     case "start":
+    case "deadline":
     case "completed":
     case "created": {
       const value = readDateValue(v);

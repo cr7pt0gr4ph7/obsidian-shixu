@@ -369,8 +369,8 @@ completed tasks; failed tasks SHALL be left out.
 ### Requirement: Search
 
 Typing in the header's search box SHALL filter the tasks of the current board to those whose title,
-note, `#tags` or list name contains the text (case-insensitive), or that have such a subtask. The
-search SHALL cover the full history, including completed tasks. The `×` button SHALL clear it, and `/`
+note, `#tags` or list name contains the text (case-insensitive), or that have such a subtask. All task
+boards SHALL look at the same places. The search SHALL cover the full history, including completed tasks. The `×` button SHALL clear it, and `/`
 SHALL focus the search box. On boards without their own filter bar a removable pill SHALL show the
 active query.
 
@@ -382,6 +382,11 @@ active query.
 - **GIVEN** a task `Call bank` with the note `ask about invoice`, a task `Pay` tagged `#invoices`, a task `Review` in the list `Invoices` and a task `Taxes` with the subtask `Send invoice`
 - **WHEN** the user types `INVOICE` in "All"
 - **THEN** all four tasks are shown
+
+#### Scenario: List name on every board
+- **GIVEN** today is 2026-12-05 and the list `Work` holds the open task `Report 📅 2026-12-05`
+- **WHEN** the user types `work` in "All", "My day", "My week", "My month", "Matrix" or "Schedule"
+- **THEN** `Report` is shown
 
 #### Scenario: Clear the search
 - **GIVEN** the search box holds `invoice`
@@ -866,7 +871,7 @@ Escape SHALL, in this order of precedence: leave a focused text
 field, close the detail drawer opened from the "What now?" screen, close the "What now?" screen (see
 what-now "Leaving the screen"), leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
 close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
-In "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
+In "Goals", "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
 menu is open, Escape SHALL close the menu and do nothing else. While the view is the active tab,
 Escape SHALL NOT make Obsidian switch to another tab.
 
@@ -920,7 +925,7 @@ Escape SHALL NOT make Obsidian switch to another tab.
 - **THEN** batch mode ends
 
 #### Scenario: Escape clears the search of a section
-- **GIVEN** no field has focus and "Memos", "Recently deleted" or "Activity" is shown with a search entered
+- **GIVEN** no field has focus and "Goals", "Memos", "Recently deleted" or "Activity" is shown with a search entered
 - **WHEN** the user presses Escape
 - **THEN** that search is cleared
 

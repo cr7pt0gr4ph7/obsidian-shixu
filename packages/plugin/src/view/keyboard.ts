@@ -60,6 +60,10 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     } else if (ctx.section === "memos" && ctx.memoQuery) {
       ctx.memoQuery = "";
       ctx.render();
+    } else if (ctx.section === "goals") {
+      // Only its own search: the task boards' search and filters are not shown here
+      ctx.goalQuery = "";
+      ctx.render();
     } else if (isHistorySection(ctx.section) && ctx.historyQuery) {
       ctx.historyQuery = "";
       ctx.render();

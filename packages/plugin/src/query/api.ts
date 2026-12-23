@@ -1,5 +1,5 @@
 // The query functions the plugin offers to other plugins as `app.plugins.plugins["quiet-tasks"].queries`
-import { compileQuery, matchesDeep, type QueryContext, type QueryList, type QueryTask } from "./match";
+import { compileQuery, matchesDeep, type QueryContext, type QueryFacts, type QueryList, type QueryTask } from "./match";
 import { parseQuery, problemsOf } from "./parse";
 import { serializeQuery } from "./serialize";
 import type { ErrorNode, QueryNode } from "./types";
@@ -20,11 +20,12 @@ export function queryTasks<T extends QueryTask>(
   query: string | QueryNode,
   lists: QueryableList<T>[],
   now: string,
-  contexts: readonly QueryContext[] = []
+  contexts: readonly QueryContext[] = [],
+  facts?: QueryFacts
 ): { task: T; list: string }[] {
   const tree = typeof query === "string" ? parseQuery(query) : query;
   if (problemsOf(tree).length) return [];
-  const q = compileQuery(tree, now, { contexts });
+  const q = compileQuery(tree, now, { contexts, facts });
   const out: { task: T; list: string }[] = [];
   for (const list of lists) for (const task of list.tasks) if (matchesDeep(q, task, list)) out.push({ task, list: list.name });
   return out;
@@ -42,17 +43,21 @@ export interface QxQueryApi<T extends QueryTask = QueryTask> {
   queryTasks(query: string | QueryNode): { task: T; list: string }[];
 }
 
-/** The API over the lists `getLists` returns, with relative dates resolved against `getToday()` and `context:` looking up `getContexts()` */
+/**
+ * The API over the lists `getLists` returns, with relative dates resolved against `getToday()`, `context:` looking up
+ * `getContexts()`, and goals, people and blockers read from `getFacts()`
+ */
 // @tg: implements:: [[openspec:search-query#Query functions for other plugins]] {reviewed: "fp:dea8b3f72c4a"}
 export function createQueryApi<T extends QueryTask>(
   getLists: () => QueryableList<T>[],
   getToday: () => string,
-  getContexts: () => readonly QueryContext[] = () => []
+  getContexts: () => readonly QueryContext[] = () => [],
+  getFacts: () => QueryFacts | undefined = () => undefined
 ): QxQueryApi<T> {
   return {
     parseQuery,
     serializeQuery,
     problemsOf,
-    queryTasks: (query) => queryTasks(query, getLists(), getToday(), getContexts()),
+    queryTasks: (query) => queryTasks(query, getLists(), getToday(), getContexts(), getFacts()),
   };
 }
