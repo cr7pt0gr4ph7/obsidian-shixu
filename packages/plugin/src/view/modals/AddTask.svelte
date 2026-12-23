@@ -163,7 +163,7 @@
 
   // The chosen list's defaults are filled into the date and tags fields like any other value. What was filled in from a
   // list is remembered, so that choosing another list takes it out again if the user left it as it was.
-  /** The due date filled in from the list's default date, while it is unchanged */
+  /** The date filled in from the list's default date, while it is unchanged */
   let filledDate: string | null = null;
   /** The tags (without `#`) filled in from the list's default tags */
   let filledTags: string[] = [];

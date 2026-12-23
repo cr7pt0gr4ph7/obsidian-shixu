@@ -4019,6 +4019,26 @@ The matrix's "Today" used to include overdue tasks and the list boards' did not.
 
 </option>
 
+## The planned date is called Date
+
+Every text calls the day a task is planned for "Date" (zh "日期"); "due" and "截止" always mean the deadline. The file format, frontmatter names, the API and the code keep `due` for the date.
+
+- motivated_by:: [[decisions#Deadline as a second date with its own emoji]]
+
+With a deadline next to the date, "Due date" on the date and "Due Fri" on the deadline used one word for two things. Names that are written to files or used by scripts stay, since renaming them would break both.
+
+<option outcome="chosen">
+
+"Date" and "Deadline", also in the names of the date emojis ("📅 Date").
+
+</option>
+
+<option outcome="rejected">
+
+"Due date" for the date and another word for the deadline: most people read "due" as the day something must be done by, which is the deadline.
+
+</option>
+
 ## The date follows the date emoji next to a deadline
 
 A task with both dates writes its date with the selected emoji, `📅 2026-12-08 🗓️ 2026-12-11` by default, rather than switching the date to `⏳` whenever a deadline is present.

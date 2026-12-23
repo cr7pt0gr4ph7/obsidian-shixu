@@ -288,7 +288,7 @@ undo step, and focus SHALL stay on the moved row's control.
 
 ### Requirement: Dates, time and repeat
 
-The drawer SHALL have inputs for start date ("Start date (optional, for multi-day)"), due date, time
+The drawer SHALL have inputs for start date ("Start date (optional, for multi-day)"), date, time
 and a repeat selector, and show "N days" for multi-day tasks.
 
 #### Scenario: Start date on an undated task
@@ -297,7 +297,7 @@ and a repeat selector, and show "N days" for multi-day tasks.
 
 #### Scenario: Inputs
 - **WHEN** a task is opened in the drawer
-- **THEN** it shows the inputs "Start date (optional, for multi-day)", due date and time, and the repeat selector
+- **THEN** it shows the inputs "Start date (optional, for multi-day)", date and time, and the repeat selector
 
 #### Scenario: Range badge
 - **GIVEN** the task `🛫 2026-12-08 📅 2026-12-10`
@@ -313,11 +313,11 @@ without a date SHALL also set its date to the start date. Changing the repeat se
 immediately.
 
 #### Scenario: Typing a date
-- **WHEN** the user types a due date digit by digit and then presses Tab
+- **WHEN** the user types a date digit by digit and then presses Tab
 - **THEN** only the complete date is saved, once
 
 #### Scenario: Picker saves immediately
-- **WHEN** the user picks 2026-12-20 in the date picker of the due date
+- **WHEN** the user picks 2026-12-20 in the date picker of the date
 - **THEN** the date is saved without leaving the input
 
 #### Scenario: Start date sets the date
@@ -501,7 +501,7 @@ suggestions are open and although Obsidian binds Ctrl/Cmd+Enter to a command.
 - **THEN** the title is saved and the drawer closes
 
 #### Scenario: Enter in a date input
-- **WHEN** the user types a due date and presses Enter
+- **WHEN** the user types a date and presses Enter
 - **THEN** the date is saved and the drawer closes
 
 #### Scenario: Enter in the subtask input

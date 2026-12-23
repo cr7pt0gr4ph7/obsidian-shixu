@@ -295,7 +295,7 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 The section SHALL also have "Use emoji shorthands", "Space after date emojis", the
-"Date emoji" ("📅 Due date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
+"Date emoji" ("📅 Date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
 "2 spaces", "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
 first three SHALL re-read the lists. The section SHALL end with "Set creation date on new tasks" (off by default; see
 task-file-format "Created date").
@@ -306,7 +306,7 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown settings"
-- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Due date" and "⏳ Scheduled date", and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
+- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Date" and "⏳ Scheduled date", and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting last
 - **GIVEN** a new installation
@@ -690,7 +690,7 @@ the frontmatter"); its description SHALL say so.
 
 "Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
 after "Store list appearance in frontmatter", with the description "Keeps the number of open and
-completed tasks, the progress, the next due date and the last completion date as `tasks-…`
+completed tasks, the progress, the next date and the last completion date as `tasks-…`
 properties in each list file, for Bases and Dataview. They are updated when you change a list in
 Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
 "List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
@@ -1148,7 +1148,7 @@ A change SHALL be saved immediately and update an open view.
 ### Requirement: Date emoji hint for deadlines
 
 The description of "Date emoji" SHALL say that the date is the day a task is planned for, that a
-deadline is always written as `🗓️`, and that with "📅 Due date" the Tasks plugin reads both the date
+deadline is always written as `🗓️`, and that with "📅 Date" the Tasks plugin reads both the date
 and the deadline of a task as its due date, so "⏳ Scheduled date" is the choice for vaults that
 also use the Tasks plugin.
 

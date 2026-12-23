@@ -125,7 +125,7 @@ describe("new task dialog", () => {
 
   describe("fields", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Next Monday]]
-    it("sets the due date to the coming Monday, a week ahead on a Monday", async () => {
+    it("sets the date to the coming Monday, a week ahead on a Monday", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-07T10:00" });
       await openDialog(h);
       await h.click(presets(h)[3]);
@@ -139,7 +139,7 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Presets]]
-    it("sets the due date from Today, Tomorrow, In 2 days and Next Monday, and clears it with No date", async () => {
+    it("sets the date from Today, Tomorrow, In 2 days and Next Monday, and clears it with No date", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-18T10:00" });
       await openDialog(h);
       const expected = ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"];
@@ -152,7 +152,7 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Next Monday on a Sunday]]
-    it("sets the due date to the following day on a Sunday", async () => {
+    it("sets the date to the following day on a Sunday", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-13T10:00" });
       await openDialog(h);
       await h.click(presets(h)[3]);
@@ -185,11 +185,11 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Inputs and priority pills]]
-    it("shows the start date, due date and time inputs and the four priority pills", async () => {
+    it("shows the start date, date and time inputs and the four priority pills", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       const caps = [...m(h).querySelectorAll(".qx-add-date-grid .qx-add-field-cap")].map((c) => text(c));
-      // Start date, due date, deadline and time
+      // Start date, date, deadline and time
       expect(caps).toHaveLength(4);
       expect(dates(h)).toHaveLength(3);
       expect(m(h).querySelector(".qx-add-date-grid input[type=time]")).not.toBeNull();
@@ -375,7 +375,7 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#No date clears the start date]]
-    it("clears both the start and the due date with No date", async () => {
+    it("clears both the start and the date with No date", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.change(dates(h)[0], "2026-12-08");
@@ -386,8 +386,8 @@ describe("new task dialog", () => {
       expect(m(h).querySelector(".qx-add-span-badge")!.classList).toContain("qx-hidden");
     });
 
-    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Start date sets the due date]]
-    it("copies the start date to an empty due date", async () => {
+    // @tg: verifies:: [[openspec:new-task-dialog#Date presets and inputs#Start date sets the date]]
+    it("copies the start date to an empty date", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       expect(dates(h)[1].value).toBe("");
@@ -437,7 +437,7 @@ describe("new task dialog", () => {
 
   describe("presets from the context", () => {
     // @tg: verifies:: [[openspec:new-task-dialog#Presets from the context#From a day card]]
-    it("presets the due date of a day card in My week", async () => {
+    it("presets the date of a day card in My week", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
       const card = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 9"));
       // Dec 9 is in the next week of Saturday 2026-12-05
@@ -543,7 +543,7 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Creating the task#Parsed values take precedence]]
-    it("uses the date parsed from the title over the due date input", async () => {
+    it("uses the date parsed from the title over the date input", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-18T10:00" });
       await openDialog(h);
       await h.change(dates(h)[1], "2026-12-20");
@@ -612,7 +612,7 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Create as done#Backfill a past day]]
-    it("dates the completed task with a past due date and shows the notice", async () => {
+    it("dates the completed task with a past date and shows the notice", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "Called the bank");
@@ -623,7 +623,7 @@ describe("new task dialog", () => {
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Create as done]]
-    it("uses the chosen due date as date and completion date", async () => {
+    it("uses the chosen date as date and completion date", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await openDialog(h);
       await h.type(title(h), "Filed report");

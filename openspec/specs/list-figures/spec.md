@@ -53,7 +53,7 @@ figures: the tasks of the file are the only source of the list's state.
 - **GIVEN** a list has the open tasks `- [ ] a 📅 2026-12-24`, `- [ ] b 🗓️ 2026-12-21` and `- [ ] c 📅 2026-12-28 🗓️ 2026-12-20`
 - **THEN** its `tasks-next-due` is `2026-12-21`
 
-#### Scenario: Shelved task has no part in the next due date
+#### Scenario: Shelved task has no part in the next date
 - **GIVEN** a list has the open tasks `- [ ] a 📅 2026-12-20 📑` and `- [ ] b 📅 2026-12-24`
 - **THEN** its figures are `tasks-open: 2` and `tasks-next-due: 2026-12-24`
 
@@ -252,8 +252,8 @@ the setting SHALL ask for the path of a Bases file, prefilled with `Lists.base` 
 and on confirmation create that file and open it. `.base` SHALL be appended to a path without it.
 If a file exists at the path, the plugin SHALL NOT change it and SHALL show a notice and open the
 existing file. The file SHALL show the Markdown files of the task folder, including subfolders,
-with two views: a table "Lists" with the list name, open tasks, completed tasks, progress, next due
-date, an "Overdue" checkbox (computed in the base as "next due date before today") and last
+with two views: a table "Lists" with the list name, open tasks, completed tasks, progress, next
+date, an "Overdue" checkbox (computed in the base as "next date before today") and last
 completion; and cards "Active" with the lists that have open tasks. Column names SHALL be in the
 interface language at the time of creation. The plugin SHALL NOT create or change a Bases file at
 any other time.

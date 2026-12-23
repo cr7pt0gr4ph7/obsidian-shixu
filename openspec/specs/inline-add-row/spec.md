@@ -245,7 +245,7 @@ date, active tag) preset, and close the field. Nothing SHALL be added until the 
 #### Scenario: Expand button on a day card
 - **GIVEN** the field of the card of 2026-12-21 holds `Plan trip` and its chip shows `Work`
 - **WHEN** the user clicks the expand button
-- **THEN** "New task" opens with the title `Plan trip`, the list `Work` and the due date 2026-12-21
+- **THEN** "New task" opens with the title `Plan trip`, the list `Work` and the date 2026-12-21
 
 #### Scenario: Empty field
 - **WHEN** the user presses Alt+Enter in the empty field of the `Home` section

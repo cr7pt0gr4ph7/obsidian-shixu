@@ -772,7 +772,7 @@ On a task without a time the marker SHALL be ignored when reading and SHALL NOT 
 
 ### Requirement: Selectable date emoji
 
-The plugin SHALL write task dates with the selected date emoji, `📅` (default, "due date") or `⏳`
+The plugin SHALL write task dates with the selected date emoji, `📅` (default, "date") or `⏳`
 ("scheduled date", as in the Tasks plugin). Both SHALL be recognized when reading. When a line
 contains both, the selected emoji SHALL win and the other one SHALL stay in the title verbatim, with
 one exception: when the selected emoji is `⏳` and the line has no `🗓️` deadline, a `📅` date next to

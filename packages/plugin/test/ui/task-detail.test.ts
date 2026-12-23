@@ -611,12 +611,12 @@ describe("task detail", () => {
     });
 
     // @tg: verifies:: [[openspec:task-detail#Dates, time and repeat#Inputs]]
-    it("shows the start date, due date and time inputs and the repeat selector", async () => {
+    it("shows the start date, date and time inputs and the repeat selector", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       const card = h.$(".qx-prop-date", d(h))!;
       // The caption reads "Start date (optional, multi-day)"; the spec's wording is the input's tooltip
-      expect(h.$$(".qx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Deadline", "Time", "Repeat"]);
+      expect(h.$$(".qx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Date", "Deadline", "Time", "Repeat"]);
       expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect([field(h, "start").type, field(h, "due").type, field(h, "time").type]).toEqual(["date", "date", "time"]);
       const rep = field<HTMLSelectElement>(h, "repeat");
@@ -668,7 +668,7 @@ describe("task detail", () => {
     // jsdom can't tell a date picked in a picker from one typed in: the pick is a change while the input has no
     // focus, as with a touch picker (see "Limits of the UI tests" in bugs-to-fix.md).
     // @tg: verifies:: [[openspec:task-detail#Saving date and time inputs#Picker saves immediately]]
-    it("saves a due date picked in the date picker right away", async () => {
+    it("saves a date picked in the date picker right away", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       const due = field(h, "due");
@@ -1199,7 +1199,7 @@ describe("task detail", () => {
     });
 
     // @tg: verifies:: [[openspec:task-detail#Keyboard saving#Enter in a date input]]
-    it("saves a typed due date and closes on Enter in the date input", async () => {
+    it("saves a typed date and closes on Enter in the date input", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       const due = field(h, "due");

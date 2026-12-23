@@ -933,7 +933,7 @@ describe("settings", () => {
       expect(section(t.el, "Markdown settings")).toEqual(
         expect.arrayContaining(["Use emoji shorthands", "Space after date emojis", "Date emoji"])
       );
-      expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Due date", "⏳ Scheduled date"]);
+      expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
       expect(section(t.el, "Markdown settings")).toContain("Subtask indentation");
       expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
     });
@@ -994,7 +994,7 @@ describe("settings", () => {
       const t = settingsTab(h);
       expect(t.toggle("Use emoji shorthands")).not.toBeNull();
       expect(t.toggle("Space after date emojis")).not.toBeNull();
-      expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Due date", "⏳ Scheduled date"]);
+      expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
     });
   });
 
