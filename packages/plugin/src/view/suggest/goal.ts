@@ -1,7 +1,7 @@
 import { App, setIcon } from "obsidian";
 import { StableInputSuggest } from "./placement";
 import { tr } from "../../i18n";
-import type { Goal } from "../../goals";
+import type { Goal } from "../../features/goals/goals";
 import type { TaskStore } from "../../store";
 import { TextPromptModal } from "../modals/prompt";
 import { isImeEvent } from "../ime";

@@ -61,7 +61,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { TagSuggest } from "../suggest/tag";
   import { hintEvents } from "../../features/hints/index";
   import HintHost from "../hints/HintHost.svelte";
-  import type { Goal } from "../../goals";
+  import type { Goal } from "../../features/goals/goals";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
 

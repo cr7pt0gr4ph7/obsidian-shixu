@@ -56,7 +56,7 @@ It also keeps the text each list file had when the store last read or wrote it. 
 
 While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[packages/plugin/src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
 
-It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/plugin/src/goals.ts]]. See [[goals]].
+It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/plugin/src/features/goals/goals.ts]]. See [[goals]].
 
 It reads and appends the focus log ([[packages/plugin/src/store.ts#TaskStore#readFocusLog]], [[packages/plugin/src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[packages/plugin/src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
 
@@ -174,7 +174,7 @@ Realizes: [[view#Report]].
 
 The "Goals" section's figures are computed apart from its markup too: work items, progress or target figures, next and repeating tasks and the neglected mark, for every goal in one pass.
 
-Code: [[packages/plugin/src/goalStats.ts#goalWorkItems]] and [[packages/plugin/src/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
+Code: [[packages/plugin/src/features/goals/goalStats.ts#goalWorkItems]] and [[packages/plugin/src/features/goals/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
 
 Realizes: [[goals#Goals section]].
 

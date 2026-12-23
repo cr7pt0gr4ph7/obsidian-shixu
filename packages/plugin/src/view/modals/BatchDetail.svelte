@@ -9,7 +9,7 @@
   import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { personOf } from "../../features/blockers/dependencies";
   import { formatDuration, parseDurationInput } from "../../parser/duration";
-  import type { Goal } from "../../goals";
+  import type { Goal } from "../../features/goals/goals";
   import { tr } from "../../i18n";
   import { humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";

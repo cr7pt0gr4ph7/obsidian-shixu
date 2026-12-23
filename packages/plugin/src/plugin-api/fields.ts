@@ -3,7 +3,7 @@
 import { parseDuration } from "../parser/duration";
 import { personOf, parseLink } from "../features/blockers/dependencies";
 import { taskRef, type TaskHit } from "../entry";
-import type { Goal } from "../goals";
+import type { Goal } from "../features/goals/goals";
 import { linkFromText } from "../parser/links";
 import { type TaskLink } from "src/taskLinks";
 import { today } from "../parser/dates";

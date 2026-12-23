@@ -1,6 +1,6 @@
 import { App } from "obsidian";
 import { tr } from "../../i18n";
-import type { Goal } from "../../goals";
+import type { Goal } from "../../features/goals/goals";
 import type { TaskStore } from "../../store";
 import { SvelteModal } from "../modals/svelteModal";
 import GoalDialog from "./GoalDialog.svelte";

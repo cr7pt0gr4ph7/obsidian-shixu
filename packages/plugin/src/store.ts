@@ -14,7 +14,7 @@ import { findBlockerByTitle } from "./features/blockers/blockerByTitle";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
-import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
+import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./features/goals/goals";
 import { extractTags, firstTagIndex } from "./tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";

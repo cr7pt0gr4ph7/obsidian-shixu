@@ -1,8 +1,8 @@
 // Figures of a goal: its work items, progress or target figures, next tasks, repeating tasks and the neglected mark
-import { diffDays, fmtDate } from "./parser/dates";
+import { diffDays, fmtDate } from "../../parser/dates";
 import { durationText, type Goal } from "./goals";
-import { tr } from "./i18n";
-import type { ListInfo, TaskNode, TaskStore } from "./store";
+import { tr } from "../../i18n";
+import type { ListInfo, TaskNode, TaskStore } from "../../store";
 
 /** A task or subtask that counts toward a goal */
 export interface WorkItem {

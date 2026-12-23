@@ -2,7 +2,7 @@
   // "Goals" section: a card per active goal, ordered by the end of its period, and the collapsed "Past goals" group
   import { today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "../../goalStats";
+  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "../../features/goals/goalStats";
   import { DEFAULT_SETTINGS } from "../../settings";
   import type { QxViewContext } from "../context.svelte";
   import { icon } from "../attach";

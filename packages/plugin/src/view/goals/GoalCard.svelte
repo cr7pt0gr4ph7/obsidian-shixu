@@ -3,8 +3,8 @@
   // end-of-period actions, next tasks and repeating tasks
   import { humanRepeat, today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { periodEnded, periodLabel, timeLeft, type Goal } from "../../goals";
-  import type { GoalFigures, WorkItem } from "../../goalStats";
+  import { periodEnded, periodLabel, timeLeft, type Goal } from "../../features/goals/goals";
+  import type { GoalFigures, WorkItem } from "../../features/goals/goalStats";
   import { listColorClass, listColorVar } from "../../store";
   import type { QxViewContext } from "../context.svelte";
   import { icon, longPress, tooltip } from "../attach";

@@ -3,7 +3,7 @@
   import { Notice } from "obsidian";
   import { tr } from "../../i18n";
   import { today } from "../../parser/dates";
-  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "../../goals";
+  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "../../features/goals/goals";
   import type { TaskStore } from "../../store";
   import PillGroup from "../controls/PillGroup.svelte";
   import { isImeEvent } from "../ime";

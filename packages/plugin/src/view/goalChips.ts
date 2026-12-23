@@ -1,6 +1,6 @@
 // Goal chips and pills: how a goal link of a task line is shown (name, dimmed state, tooltip)
 import { tr } from "../i18n";
-import type { Goal } from "../goals";
+import type { Goal } from "../features/goals/goals";
 import type { ListInfo, TaskNode, TaskStore } from "../store";
 
 export interface GoalChip {

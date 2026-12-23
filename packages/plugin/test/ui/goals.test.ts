@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/goals/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import type { Goal } from "../../src/goals";
+import type { Goal } from "../../src/features/goals/goals";
 import type { Harness, SetupOptions } from "./harness";
 import { GOALS, settle, setup, text } from "./harness";
 

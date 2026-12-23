@@ -11,7 +11,7 @@
   import { TagSuggest } from "../suggest/tag";
   import { icon, tooltip } from "../attach";
   import { colorName } from "./modals";
-  import type { Goal } from "../../goals";
+  import type { Goal } from "../../features/goals/goals";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
 

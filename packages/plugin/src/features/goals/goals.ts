@@ -1,8 +1,8 @@
 // Goals: what a goal note holds (period, state, target, unit), goal links in task lines and list frontmatter,
 // goal names, and the date figures of a goal (period label, time left, extending a period)
-import { tr } from "./i18n";
-import { diffDays, fmtDate, parseDate } from "./parser/dates";
-import { BUILTIN_GOAL_NAMES, GOAL_PROPERTY_KEYS, type GoalNames, type GoalPropertyKey } from "./settings";
+import { tr } from "../../i18n";
+import { diffDays, fmtDate, parseDate } from "../../parser/dates";
+import { BUILTIN_GOAL_NAMES, GOAL_PROPERTY_KEYS, type GoalNames, type GoalPropertyKey } from "../../settings";
 
 export type GoalState = "active" | "reached" | "dropped";
 
