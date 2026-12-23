@@ -1,6 +1,6 @@
 # Product choices: resolved and remaining
 
-The findings marked `decision` in the reports, as answered by the maintainer on 2026-12-22. Nothing here is implemented yet.
+The findings marked `decision` in the reports, as answered by the maintainer on 2026-12-22 and 2026-12-23. Nothing here is implemented yet.
 Findings already settled by pull requests #125 to #130 are left out. IDs lead to the reports: `DD` = [A](A-dragdrop.md),
 `B` = [B](B-actions.md), `C` = [C](C-boards.md), `D` = [D](D-settings-format.md), `U1`, `U2`, `U3` = [U1](U1-boards.md),
 [U2](U2-interactions.md), [U3](U3-narrow-sidebar.md).
@@ -90,6 +90,8 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | D-03 | "Due date" is the planned date, "Due" the deadline | Call the planned date "Date"; "due" always means the deadline |
 | D-33 | After a list is renamed, "Revert" and "Restore" look for the old name | The entries keep the old name, but reverting and restoring follow the logged rename and use the new one |
 | U1-15 | The current-time line is behind tasks in Schedule, in front of them in the timeline | In front and half transparent in both |
+| C-35, U3-29 | Done lists are slim lines in My day, full rows in the Today panel | Slim lines in both |
+| U1-37 | Schedule lists shelved tasks like any other task | They stay and get the shelf icon |
 
 ### Drop effects for DD-9
 
@@ -111,18 +113,13 @@ Accepted. What a drop on the left half of a row would do:
 - One search for goals and task boards (with C-13)
 - An analysis of cut, copy and paste with its edge cases, such as cutting and pasting a task that blocks another one (with D-18)
 - One way to reset filters: either remove "Reset" from the Matrix or add it to every board, depending on tests with real users (C-24)
+- A separate, collapsible card "Shelved tasks" in Schedule, just before the hours (with U1-37)
+- Shelved tasks shown fainter in the hours of Schedule, possibly with dashed outlines and circles: deferred change `faint-shelved-tasks-in-schedule` (with U1-37)
+- A switch that hides or shows shelved tasks in the hours of Schedule: deferred change `toggle-shelved-tasks-in-schedule` (with U1-37)
 
 ## Remaining
 
 **[REMAINING.md](REMAINING.md) shows each of these with its options and a picture.**
-
-### To be asked again with screenshots
-
-| ID | Question |
-| --- | --- |
-| U1-02, U3-33 | Faint dates, tags and list names on task rows |
-| C-35, U3-29 | Different done lists in My day and the Today panel |
-| U1-37 | Shelved tasks in Schedule |
 
 ### Skipped: ignore for now
 
@@ -137,3 +134,9 @@ Accepted. What a drop on the left half of a row would do:
 | DD-14 | Grab cursor on draggable items |
 | U3-41 | `N` makes a goal or memo in Goals and Memos (not selected) |
 | U2-41 | The lone `+` in the "Task groups" settings |
+
+### May be reconsidered later
+
+| ID | Question |
+| --- | --- |
+| U1-02, U3-33 | Faint dates, tags and list names on task rows. Left as they are for now |

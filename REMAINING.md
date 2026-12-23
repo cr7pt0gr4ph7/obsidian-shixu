@@ -1,15 +1,12 @@
 # Remaining questions, with pictures
 
-The product questions that are still open after three rounds of choice cards on 2026-12-22. The numbers of answered questions are left out. Decided ones are in [DECISIONS.md](DECISIONS.md).
+The product questions that are still open after the choice cards of 2026-12-22 and 2026-12-23. The numbers of answered questions are left out. Decided ones are in [DECISIONS.md](DECISIONS.md).
 Identifiers are those of the reports. The recommended option is **bold**.
 
 The pictures show the state with all fixes of pull requests #125 to #130, in Obsidian 1.15.1 with sample tasks. Phone pictures come from a
 narrow desktop window, not from a phone.
 
 - **Skipped: ignored for now**
-  - [1. Faint details on task rows](#q1) (U1-02, U3-33)
-  - [11. The done list in My day and in the Today panel](#q11) (C-35, U3-29)
-  - [12. Shelved tasks in Schedule](#q12) (U1-37)
   - [17. Different names for dates](#q17) (B23, U2-29, U2-31)
   - [19. Date formats](#q19) (U1-22)
   - [20. Chinese word for "task"](#q20) (D-30)
@@ -20,49 +17,12 @@ narrow desktop window, not from a phone.
   - [31. Cursor on draggable items](#q31) (DD-14)
   - [32. The `N` key in Goals and Memos](#q32) (U3-41)
   - [37. The `+` in the "Task groups" settings](#q37) (U2-41)
+- **May be reconsidered later**
+  - [1. Faint details on task rows](#q1) (U1-02, U3-33)
 
 ## Skipped: ignored for now
 
 You skipped these on the choice cards.
-
-<a id="q1"></a>
-### 1. Faint details on task rows
-
-`U1-02` `U3-33`
-
-Dates, tags and list names on rows are very faint, in the light and the dark theme. How strong should they be? The pictures show the current state and both options; the options are simulated with a style sheet, not built.
-
-- a) **Stronger everywhere: use the normal muted text color**
-- b) Only the date stronger; tags and lists stay faint
-- c) Leave it
-
-<img src="shots/remaining/row-contrast.png" width="764" alt="Faint details on task rows">
-
-<a id="q11"></a>
-### 11. The done list in My day and in the Today panel
-
-`C-35` `U3-29`
-
-My day shows slim lines, the Today panel full rows that can be reopened by their circle.
-
-- a) **Full rows in both**
-- b) Slim lines in both
-- c) Keep the difference
-
-<img src="shots/remaining/done-list.png" width="1000" alt="The done list in My day and in the Today panel">
-
-<a id="q12"></a>
-### 12. Shelved tasks in Schedule
-
-`U1-37`
-
-"Sort the garage" is on the shelf, but is listed like any other task. The timeline leaves shelved tasks out.
-
-- a) **Hide them in Schedule**
-- b) Keep them, marked with the shelf icon
-- c) Leave it and describe it
-
-<img src="shots/remaining/schedule-shelved.png" width="1000" alt="Shelved tasks in Schedule">
 
 <a id="q17"></a>
 ### 17. Different names for dates
@@ -178,3 +138,23 @@ The `+` stands alone in a row, between the explanation and "Add a header with th
 - c) Leave it
 
 <img src="shots/remaining/task-groups-add.png" width="693" alt="The + in the &quot;Task groups&quot; settings">
+
+## May be reconsidered later
+
+Left as they are for now, kept here as a reminder.
+
+<a id="q1"></a>
+### 1. Faint details on task rows
+
+`U1-02` `U3-33`
+
+Dates, tags and list names on rows are very faint, in the light and the dark theme. How strong should they be? The pictures show the current state and the options a to c; the options are simulated with a style sheet, not built.
+
+Decided on 2026-12-23: leave it for now.
+
+- a) Stronger everywhere: use the normal muted text color
+- b) Only the date stronger; tags and lists stay faint
+- c) In between: the color the details already get when you point at a row
+- d) Leave it
+
+<img src="shots/remaining/row-contrast.png" width="764" alt="Faint details on task rows">
