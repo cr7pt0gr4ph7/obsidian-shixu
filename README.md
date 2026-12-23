@@ -6,7 +6,7 @@
 
 *My Day · Eisenhower Matrix · Hourly Schedule · Monthly Green Heatmap · Goals · Memos · Statistics*
 
-[Version](https://github.com/HowellZhao/obsidian-shixu/releases)
+[Version](https://github.com/quiettasksmd/obsidian-quiet-tasks/releases)
 [Obsidian](https://obsidian.md)
 
 
@@ -356,7 +356,7 @@ if (!api) {
 
 ### Option 2: Manual Installation
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://github.com/HowellZhao/obsidian-shixu/releases/latest).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://github.com/quiettasksmd/obsidian-quiet-tasks/releases/latest).
 
 2. Create the folder `<YourVault>/.obsidian/plugins/quiet-tasks/` and copy all three files into it.
 
@@ -404,8 +404,8 @@ Translations are managed with [i18next](https://www.i18next.com/) and live in `p
 ### 🛠️ Build from Source
 
 ```
-git clone https://github.com/HowellZhao/obsidian-shixu.git
-cd obsidian-shixu
+git clone https://github.com/quiettasksmd/obsidian-quiet-tasks.git
+cd obsidian-quiet-tasks
 npm install
 npm run build
 
@@ -522,7 +522,7 @@ Notes:
 
 1. **社区插件市场（推荐）**：打开 Obsidian `设置 → 第三方插件 → 浏览`，搜索 **Quiet Tasks** 并安装启用。
 
-2. **手动安装**：前往 [Releases 页面](https://github.com/HowellZhao/obsidian-shixu/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/quiet-tasks/` 目录后重启 Obsidian 启用即可。
+2. **手动安装**：前往 [Releases 页面](https://github.com/quiettasksmd/obsidian-quiet-tasks/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/quiet-tasks/` 目录后重启 Obsidian 启用即可。
 
 ### 从 Shixu 升级
 
@@ -567,6 +567,6 @@ const today = await api.tasks({ date: "today" });
 
 <div align="center">
 
-If **Quiet Tasks** helps you stay calm and focused, consider giving it a ⭐ on [GitHub](https://github.com/HowellZhao/obsidian-shixu)!
+If **Quiet Tasks** helps you stay calm and focused, consider giving it a ⭐ on [GitHub](https://github.com/quiettasksmd/obsidian-quiet-tasks)!
 
 </div>
