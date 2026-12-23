@@ -519,6 +519,39 @@ suggestions are open and although Obsidian binds Ctrl/Cmd+Enter to a command.
 - **WHEN** the user presses Ctrl+Shift+Enter
 - **THEN** pending edits are saved, the task is completed and the drawer closes
 
+### Requirement: Tab stays in the details
+
+While the detail drawer or the details dialog is open, Tab SHALL move the focus only among its controls:
+from the last one to the first, and with Shift from the first to the last. If the focus is on the board
+behind the drawer or nowhere, Tab SHALL move it to the drawer's first control and Shift+Tab to its last. In
+a popover opened from the details, such as "Complete with note", Tab SHALL go round inside the popover.
+Suggestion lists and Escape SHALL work as before. A closed drawer SHALL NOT change what Tab does.
+
+#### Scenario: Tab on the last control
+- **GIVEN** the focus is on "Delete", the last button of the drawer
+- **WHEN** the user presses Tab, then Shift+Tab
+- **THEN** the focus moves to the drawer's first control, then back to "Delete"
+
+#### Scenario: Tab after clicking a row
+- **GIVEN** the user opened the drawer by clicking a row
+- **WHEN** the user presses Tab
+- **THEN** the focus is on the drawer's first control, not in the board or the sidebar
+
+#### Scenario: Tab in the details dialog
+- **GIVEN** the details dialog is open and the focus is on "Delete"
+- **WHEN** the user presses Tab
+- **THEN** the focus moves to the first control of the details
+
+#### Scenario: Suggestions and Escape
+- **GIVEN** the focus is in the tag input with its suggestions open
+- **WHEN** the user presses Escape twice
+- **THEN** the suggestions close, then the field loses the focus, and Tab moves to the drawer's first control
+
+#### Scenario: Tab without the drawer
+- **GIVEN** the drawer was closed
+- **WHEN** the user presses Tab
+- **THEN** the focus moves as if there were no drawer
+
 ### Requirement: Shortcuts in tooltips
 
 As the main view requires ("Shortcuts in tooltips"), the drawer's close button SHALL have the

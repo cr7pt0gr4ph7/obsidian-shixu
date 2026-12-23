@@ -24,6 +24,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
+  import { keepTab } from "./keepTab";
   import CompleteNotePopover from "./CompleteNotePopover.svelte";
   import TaskDeps from "./TaskDeps.svelte";
   import GoalPicker from "../controls/GoalPicker.svelte";
@@ -674,7 +675,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 {/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="qx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)}>
+<div class="qx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)} {@attach keepTab}>
   <div class="qx-detail-head">
     <button class="qx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
     <!-- The list pill can be clicked to change the task's list directly -->

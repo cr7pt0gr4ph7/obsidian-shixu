@@ -468,8 +468,9 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
 - defines:: [[openspec:task-detail#Focus controls in the drawer]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
+- defines:: [[openspec:task-detail#Tab stays in the details]]
 
-Below the tags, "Blocked by" lists the task's blockers as chips (struck through when done, "Not found" or "Circular" where that applies) with a blocker input, "Blocks" the tasks it blocks, and "Waiting for" the people with a person input, the since date and "Answer received". Chips open what they name: a task in the drawer, a task in another note at its line, a person's note.
+Below the tags, "Blocked by" lists the task's blockers as chips (struck through when done, "Not found" or "Circular" where that applies) with a blocker input, "Blocks" the tasks it blocks, and "Waiting for" the people with a person input, the since date, "Follow up" and "Answer received". Chips open what they name: a task in the drawer, a task in another note at its line, a person's note.
 
 - defines:: [[openspec:task-dependencies#Blockers in the detail drawer]]
 - defines:: [[openspec:waiting-for#Waiting in the detail drawer]]

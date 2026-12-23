@@ -4159,6 +4159,18 @@ Elsewhere the word stays in the title, so `Stand by the door` keeps its `by`.
 
 The keyword's neighbor counts as a date only when the whole text is a date in a form quick add already knows, with nothing else in it ([[packages/plugin/src/parser/quickAdd.ts#takeDeadline]]); the rest of the text is parsed as before, so one text may give both a date and a deadline. A time belongs to the task.
 
+## Tab goes round inside the details
+
+While the details of a task are open, Tab stays among their controls. They cover the board, so focus moving to the sidebar behind them would act on something the user cannot see.
+
+Only the two ends are handled ([[packages/plugin/src/view/task/keepTab.ts#keepTab]]). Between them the browser moves the focus, because Tab also goes through the parts of a date field, which a plugin cannot see.
+
+<option outcome="rejected">
+
+`inert` on everything behind the drawer: after the last control, Tab would still leave the view for Obsidian's own controls.
+
+</option>
+
 ## Quick-add fields by keyword or written form
 
 Quick add reads an estimate, people, blockers and links after a keyword (`est 2h`, `waiting for Alice`) and in the form of a task line (`[estimate::2h]`), which works in every language setting. The "New task" dialog gets no inputs for them.
