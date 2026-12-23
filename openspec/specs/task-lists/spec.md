@@ -174,7 +174,8 @@ SHALL be appended to the list order.
 
 The user SHALL be able to rename a list from its menu ("Rename list"). The file SHALL be moved to
 the new name's path (creating folders as needed) and its first heading line SHALL be replaced with
-the new name. The list's color, icon, position in the list order and favorite pin SHALL carry over.
+the new name. The list's color, icon, position in the list order and favorite pin SHALL carry over,
+and contexts with it as their default list SHALL keep it (see contexts "Default list of a context").
 Renaming SHALL be refused if the target file exists.
 
 #### Scenario: Rename keeps appearance
@@ -200,7 +201,8 @@ Renaming SHALL be refused if the target file exists.
 
 The user SHALL be able to delete a list from its menu ("Delete list") after confirming a dialog
 that names the list and its number of tasks. The file SHALL be moved to the trash according to
-Obsidian's settings, and the list's color, icon, order entry and pin SHALL be removed. If the
+Obsidian's settings, and the list's color, icon, order entry and pin SHALL be removed, also as
+the default list of contexts. If the
 deleted list was open, the view SHALL switch to "All".
 
 #### Scenario: Delete the open list

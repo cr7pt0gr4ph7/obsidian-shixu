@@ -4,7 +4,7 @@ import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import { ConfirmModal } from "../modals/confirm";
 import { ContextModal } from "../modals/context";
-import { deleteContext, moveContext } from "../../contexts";
+import { deleteContext, findContext, moveContext } from "../../contexts";
 import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { QxViewContext } from "../context.svelte";
@@ -116,9 +116,19 @@ export function openContextDialog(ctx: QxViewContext, name: string | null) {
   }).open();
 }
 
+/** "New task" for the context named `name`: with its default list, if that exists, and one of its tags */
+// @tg: implements:: [[openspec:contexts#New task in a context]]
+function addTaskInContext(ctx: QxViewContext, name: string) {
+  const context = findContext(ctx.store.getSettings().contexts, name) ?? undefined;
+  const list = context?.defaultList;
+  ctx.openContextAddModal({ defaultList: list && ctx.store.list(list) ? list : null, context });
+}
+
 // @tg: implements:: [[openspec:contexts#Context menu]]
 export function openContextMenu(ctx: QxViewContext, ev: MouseEvent, name: string) {
   const menu = new Menu();
+  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => addTaskInContext(ctx, name)));
+  menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editContext")).setIcon("pencil").onClick(() => openContextDialog(ctx, name)));
   // As in the menu of a list, but only while the contexts are shown in the order these change
   if ((ctx.store.getSettings().contextSort ?? "manual") === "manual") {

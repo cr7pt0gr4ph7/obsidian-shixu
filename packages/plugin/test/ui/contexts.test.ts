@@ -206,6 +206,120 @@ describe("contexts", () => {
     });
   });
 
+  describe("default list", () => {
+    const OFFICE: TaskContext = { ...WORK, defaultList: "Office" };
+    const files = { Home: "- [ ] h", Office: "- [ ] o" };
+    const listField = (h: Harness) => h.modal.contentEl.querySelector(".qx-context-list") as HTMLInputElement;
+    const clearList = (h: Harness) => h.modal.contentEl.querySelector<HTMLElement>(".qx-context-list-clear");
+
+    // @tg: verifies:: [[openspec:contexts#Default list of a context#Choose a default list]]
+    it("saves the list typed or picked in the dialog", async () => {
+      const h = await setup({ files, settings: { contexts: [WORK] } });
+      await contextMenu(h, "Work", "Edit context");
+      expect(listField(h).value).toBe("");
+      expect(listField(h).placeholder).toBe("None");
+      expect(clearList(h)).toBeNull();
+      // Text that names no list is dropped
+      await h.change(listField(h), "Offic");
+      expect(listField(h).value).toBe("");
+      // Left in the field when saving
+      await h.type(listField(h), "office");
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts).toEqual([OFFICE]);
+      await h.restart();
+      await contextMenu(h, "Work", "Edit context");
+      expect(listField(h).value).toBe("Office");
+      // Enter picks the suggestion first and saves only when pressed again
+      await h.type(listField(h), "hom");
+      await h.press("Enter", {}, listField(h));
+      expect(h.modals).toHaveLength(1);
+      expect(listField(h).value).toBe("Home");
+      await h.press("Enter", {}, listField(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.saved.contexts[0].defaultList).toBe("Home");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Default list of a context#Remove the default list]]
+    it.each(["empty", "button"])("removes the default list (%s)", async (how) => {
+      const h = await setup({ files, settings: { contexts: [OFFICE] } });
+      await contextMenu(h, "Work", "Edit context");
+      if (how === "empty") await h.change(listField(h), "");
+      else await h.click(clearList(h)!);
+      expect(listField(h).value).toBe("");
+      expect(clearList(h)).toBeNull();
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts).toEqual([WORK]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Default list of a context#Default list renamed]]
+    it("follows a rename of the list", async () => {
+      const h = await setup({ files, settings: { contexts: [OFFICE, HOME] } });
+      await h.store.renameList("Office", "Job");
+      expect(h.saved.contexts).toEqual([{ ...WORK, defaultList: "Job" }, HOME]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Default list of a context#Default list deleted]]
+    it("is removed with the list", async () => {
+      const h = await setup({ files, settings: { contexts: [OFFICE] } });
+      await h.store.deleteList("Office");
+      expect(h.saved.contexts).toEqual([WORK]);
+    });
+  });
+
+  describe("new task in a context", () => {
+    const OFFICE: TaskContext = { ...WORK, defaultList: "Office" };
+    const files = { Errands: "", Home: "- [ ] h", Office: "- [ ] o" };
+    const field = (h: Harness, sel: string) => (h.modal.contentEl.querySelector(sel) as HTMLInputElement).value;
+    const presets = (h: Harness) => [field(h, ".qx-field-list"), field(h, ".qx-field-tag").trim()];
+
+    // @tg: verifies:: [[openspec:contexts#Context menu#New task at the top]]
+    it("is the first menu entry, followed by a separator", async () => {
+      const h = await setup({ files, settings: { contexts: [WORK] } });
+      await h.contextmenu(contextItem(h, "Work"));
+      expect(h.menu.items.slice(0, 3).map((i) => (i.isSeparator ? "-" : i.title))).toEqual(["New task", "-", "Edit context"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#New task in a context#Default list chosen]]
+    it("opens the dialog with the default list and the context's first tag", async () => {
+      const h = await setup({ files, settings: { contexts: [OFFICE], defaultSection: "all" } });
+      h.store.lastAddList = "Home";
+      await contextMenu(h, "Work", "New task");
+      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(presets(h)).toEqual(["Office", "#work"]);
+      expect(h.saved.activeContext ?? null).toBeNull();
+      await h.type(h.modal.contentEl.querySelector(".qx-add-title-inp") as HTMLInputElement, "report");
+      await h.click(h.button("Create task", h.modal.contentEl));
+      expect(h.lines("Office")).toContain("- [ ] report #work");
+      expect(badge(contextItem(h, "Work"))).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#New task in a context#No default list]]
+    // @tg: verifies:: [[openspec:contexts#New task in a context#Default list missing]]
+    it.each([
+      ["no default list", WORK],
+      ["a default list that is gone", { ...WORK, defaultList: "Gone" }],
+    ])("takes the list of the previous new task with %s", async (_, context) => {
+      const h = await setup({ files, settings: { contexts: [context], defaultSection: "all" } });
+      h.store.lastAddList = "Home";
+      await contextMenu(h, "Work", "New task");
+      expect(presets(h)).toEqual(["Home", "#work"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#New task in a context#Already in the context]]
+    it("adds no tag when the list's default tags put the task in the context", async () => {
+      const h = await setup({ files: { Home: "- [ ] h", "Projects/Tasks/Office.md": "---\ndefault-tags: [work/office]\n---\n# Office\n" }, settings: { contexts: [OFFICE], defaultSection: "all" } });
+      await contextMenu(h, "Work", "New task");
+      expect(presets(h)).toEqual(["Office", "#work/office"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#New task in a context]]
+    it("adds no tag for a context without tags", async () => {
+      const h = await setup({ files, settings: { contexts: [{ ...OFFICE, tags: [] }], defaultSection: "all" } });
+      await contextMenu(h, "Work", "New task");
+      expect(presets(h)).toEqual(["Office", ""]);
+    });
+  });
+
   describe("choosing a context", () => {
     // @tg: verifies:: [[openspec:contexts#Choosing a context#Choose a context]]
     it("marks the clicked context as chosen", async () => {
@@ -633,14 +747,14 @@ describe("contexts", () => {
     it("offers no move entries while the contexts are sorted", async () => {
       const h = await setup({ settings: { contexts: [WORK, HOME], contextSort: "name" } });
       await h.click(contextItem(h, "Work").querySelector(".qx-rail-more")!);
-      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Delete context"]);
+      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["New task", "Edit context", "Delete context"]);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context menu#Edit from the menu]]
     it("opens the Edit context dialog with the name and tags", async () => {
       const h = await setup({ settings: { contexts: [{ ...WORK, tags: [{ tag: "work", includeSubtags: false }] }] } });
       await h.click(contextItem(h, "Work").querySelector(".qx-rail-more")!);
-      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Move up", "Move down", "Delete context"]);
+      expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["New task", "Edit context", "Move up", "Move down", "Delete context"]);
       await h.chooseMenu("Edit context");
       expect(h.modal.titleEl.textContent).toBe("Edit context");
       expect(nameField(h).value).toBe("Work");

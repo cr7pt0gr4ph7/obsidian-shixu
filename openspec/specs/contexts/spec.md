@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines contexts ("Work", "Home"): named sets of tags, the "My contexts" group of the sidebar where
+Defines contexts ("Work", "Home"): named sets of tags with an optional default list for new tasks, the "My contexts" group of the sidebar where
 they are created, edited and chosen, which tasks belong to a context, and how the chosen context
 narrows every board, the sidebar counts and the statistics.
 
@@ -45,8 +45,8 @@ be saved like the other sidebar groups.
 ### Requirement: Context dialog
 
 The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
-(see "Context color and icon") and a list of tag rows. Each
-tag row SHALL have a tag field with tag suggestions (parent paths of nested tags included), an
+(see "Context color and icon"), a list of tag rows and the default list (see "Default list of a
+context"). Each tag row SHALL have a tag field with tag suggestions (parent paths of nested tags included), an
 "Include sub-tags" switch (on for new rows) and a remove button. "Add tag" SHALL add an empty row.
 A leading `#` in a tag field SHALL be ignored, and empty rows and repeated tags SHALL be dropped.
 "Save" SHALL be refused with a notice when the name is empty, another context has the same name
@@ -113,6 +113,65 @@ clicking the icon SHALL open "Edit context" without choosing the context.
 #### Scenario: Icon opens Edit context
 - **WHEN** the user clicks the icon of `Work` in "My contexts"
 - **THEN** the "Edit context" dialog opens and `Work` is not chosen
+
+### Requirement: Default list of a context
+
+A context SHALL have an optional default list, which "New task" in its menu chooses (see "New task in
+a context"). The context dialog SHALL show it below the tags as "Default list for new tasks": a list
+input with list suggestions like the one of the "New task" dialog (see new-task-dialog "List input"),
+in the list's color, which is empty with the placeholder "None" when no list is chosen. Emptying the input or
+clicking the `×` next to it, shown while a list is chosen, SHALL choose none. A new context SHALL
+have no default list. When the list is renamed in Quiet Tasks, the context SHALL keep it as its default list under the
+new name; when it is deleted there, the context SHALL have none.
+
+#### Scenario: Choose a default list
+- **GIVEN** the lists `Home` and `Office` and the context `Work` without a default list
+- **WHEN** the user types `office` in "Default list for new tasks" of "Edit context" and saves
+- **THEN** `Office` is the default list of `Work`, also after Obsidian restarts
+
+#### Scenario: Remove the default list
+- **GIVEN** the context `Work` with the default list `Office`
+- **WHEN** the user empties "Default list for new tasks", or clicks the `×` next to it, and saves
+- **THEN** `Work` has no default list
+
+#### Scenario: Default list renamed
+- **GIVEN** the context `Work` with the default list `Office`
+- **WHEN** the user renames the list `Office` to `Job`
+- **THEN** `Job` is the default list of `Work`
+
+#### Scenario: Default list deleted
+- **GIVEN** the context `Work` with the default list `Office`
+- **WHEN** the user deletes the list `Office`
+- **THEN** `Work` has no default list
+
+### Requirement: New task in a context
+
+"New task" in a context's menu SHALL open the "New task" dialog with the context's default list. If
+the context has none, or the list does not exist, the list SHALL be the one the header's `+` would choose. The
+other fields SHALL be preset as by the header's `+` (see main-view "Context defaults for new tasks").
+The context's first tag SHALL be filled into the tags input as well, unless the active tag or a
+default tag of the chosen list already puts the task in the context, or the context has no tags. The
+chosen context SHALL NOT change.
+
+#### Scenario: Default list chosen
+- **GIVEN** the context `Work` (`#work`) with the default list `Office`, and the previous new task was created in `Home`
+- **WHEN** the user chooses "New task" in the menu of `Work`
+- **THEN** the "New task" dialog opens with the list `Office` and the tag `#work`, and no context is chosen
+
+#### Scenario: No default list
+- **GIVEN** the context `Work` (`#work`) without a default list, and the previous new task was created in `Home`
+- **WHEN** the user chooses "New task" in the menu of `Work`
+- **THEN** the "New task" dialog opens with the list `Home` and the tag `#work`
+
+#### Scenario: Default list missing
+- **GIVEN** the context `Work` with the default list `Gone`, whose file no longer exists, and the previous new task was created in `Home`
+- **WHEN** the user chooses "New task" in the menu of `Work`
+- **THEN** the "New task" dialog opens with the list `Home`
+
+#### Scenario: Already in the context
+- **GIVEN** the context `Work` (`#work` with sub-tags) with the default list `Office`, which has the default tag `#work/office`
+- **WHEN** the user chooses "New task" in the menu of `Work`
+- **THEN** the tags input holds `#work/office` only
 
 ### Requirement: Tasks in a context
 
@@ -355,11 +414,15 @@ SHALL be draggable only in the manual order. "Unassigned" SHALL stay last.
 
 ### Requirement: Context menu
 
-Right-clicking a context or clicking its `⋯` button SHALL open a menu with "Edit context", which
-opens the "Edit context" dialog, "Move up" and "Move down", which swap the context with the one above
+Right-clicking a context or clicking its `⋯` button SHALL open a menu that starts with "New task" (see
+"New task in a context") and a separator, followed by "Edit context", which opens the "Edit context" dialog, "Move up" and "Move down", which swap the context with the one above
 or below it (offered only in the manual order, see "Context sort order"), and "Delete context", which asks for confirmation and then removes
 the context. Deleting the chosen context SHALL clear the choice. Deleting a context SHALL NOT change
 any task.
+
+#### Scenario: New task at the top
+- **WHEN** the user right-clicks `Work`
+- **THEN** the menu starts with "New task", followed by a separator and "Edit context"
 
 #### Scenario: Edit from the menu
 - **WHEN** the user right-clicks `Work` and chooses "Edit context"
@@ -374,7 +437,7 @@ any task.
 
 #### Scenario: No move entries in a sorted order
 - **GIVEN** the contexts are sorted alphabetically
-- **THEN** the menu of a context offers "Edit context" and "Delete context" only
+- **THEN** the menu of a context offers "New task", "Edit context" and "Delete context" only
 
 #### Scenario: Delete the chosen context
 - **GIVEN** `Work` is chosen

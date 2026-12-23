@@ -11,7 +11,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
 import { TaskNode, TaskStore } from "../store";
-import { inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
+import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import type { Section } from "./sections";
 import type { DeletedEntry } from "../history/deleted";
 import type { LogDay } from "../history/log";
@@ -356,6 +356,8 @@ export class QxViewContext extends TaskHost {
     urgent?: boolean;
     defaultList?: string | null;
     title?: string;
+    /** The context the task is created for (the context menu's "New task"): it gets one of its tags */
+    context?: TaskContext;
     /** Goals chosen at first (the goal card's `+`) */
     goals?: Goal[];
   }) {
@@ -373,6 +375,13 @@ export class QxViewContext extends TaskHost {
       (this.section === "single-list" ? this.activeListName : null) ??
       (this.section === "matrix" && this.quadListFilter ? this.quadListFilter : null) ??
       this.filterOrLastList();
+    let contextTag: string | null = null;
+    if (overrides?.context) {
+      // The list the dialog will choose, whose default tags may already put the task in the context
+      const list = (defaultList && this.store.list(defaultList)) || this.store.lists[0];
+      const present = [...(this.activeTag ? [this.activeTag] : []), ...(list ? this.store.listDefaults(list.name).tags : [])];
+      contextTag = contextTagToAdd(overrides.context, present);
+    }
 
     new AddTaskModal(this.app, this.store, {
       dateStr: defaultDate,
@@ -382,6 +391,7 @@ export class QxViewContext extends TaskHost {
       urgent: overrides?.urgent,
       defaultList,
       defaultTag: this.activeTag,
+      tags: contextTag ? [contextTag] : undefined,
       title: overrides?.title,
       goals: overrides?.goals ?? this.filteredGoals(),
       // A task created in "Unscheduled" stays there: the list's default date is not filled in

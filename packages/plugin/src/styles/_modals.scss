@@ -609,6 +609,16 @@
   align-self: flex-start;
 }
 
+.qx-context-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .qx-context-list {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
 .qx-appear-defaults {
   display: flex;
   flex-direction: column;

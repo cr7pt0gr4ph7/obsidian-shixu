@@ -274,12 +274,16 @@ A sort button before the heading's `+` cycles the order between manual, by name 
 
 Each context has a color and an icon chosen like a list's (`packages/plugin/src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[packages/plugin/src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
-Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "Edit context", in the manual order "Move up" and "Move down", and "Delete context". Assigning a task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "New task", then "Edit context", in the manual order "Move up" and "Move down", and "Delete context". Below the tags the dialog has the context's default list, a [[packages/plugin/src/view/suggest/list.ts#ListSuggest]] that may stay empty.
+
+"New task" in the menu opens the dialog with that list, or the usual one when the context has none or its file is gone, and with the context's first tag, unless the active tag or a default tag of that list already puts the task in the context ([[packages/plugin/src/contexts.ts#contextTagToAdd]]). Assigning an existing task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
 
 - defines:: [[openspec:contexts#My contexts group]]
 - defines:: [[openspec:contexts#Context dialog]]
 - defines:: [[openspec:contexts#Context color and icon]]
 - defines:: [[openspec:contexts#Tasks in a context]]
+- defines:: [[openspec:contexts#Default list of a context]]
+- defines:: [[openspec:contexts#New task in a context]]
 - defines:: [[openspec:contexts#Choosing a context]]
 - defines:: [[openspec:contexts#Chosen context narrows every board]]
 - defines:: [[openspec:contexts#Counts in a chosen context]]

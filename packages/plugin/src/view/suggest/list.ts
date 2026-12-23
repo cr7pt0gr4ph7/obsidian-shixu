@@ -28,13 +28,14 @@ export class ListSuggest extends StableInputSuggest<ListChoice> {
    * @param current The list currently chosen, shown when the input isn't being edited
    * @param onPick Called with the name of the list the user chose (an existing one or one just created), never with
    *   the current list
+   * @param optional The input may be left empty, which chooses no list: `current` and `onPick` then use ""
    * @param afterSelect Called after any existing list was picked from the suggestions, the current one included
    */
   constructor(
     app: App,
     private inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { current: () => string; onPick: (name: string) => void; afterSelect?: () => void }
+    private opts: { current: () => string; onPick: (name: string) => void; optional?: boolean; afterSelect?: () => void }
   ) {
     super(app, inputEl);
     this.limit = MAX_LISTS + 1;
@@ -78,8 +79,13 @@ export class ListSuggest extends StableInputSuggest<ListChoice> {
     return this.store.lists.find((l) => l.name.toLowerCase() === q)?.name ?? null;
   }
 
-  /** Takes the typed text as the choice if it names a list, otherwise shows the current list again */
+  /** Takes the typed text as the choice if it names a list (or is empty, if `optional`), otherwise shows the current list again */
   commitText() {
+    if (this.opts.optional && !this.inputEl.value.trim()) {
+      this.inputEl.value = "";
+      if (this.opts.current()) this.opts.onPick("");
+      return;
+    }
     const name = this.findList(this.inputEl.value);
     const current = this.opts.current();
     this.inputEl.value = name ?? current;

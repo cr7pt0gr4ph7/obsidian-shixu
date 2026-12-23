@@ -1555,6 +1555,21 @@ A badge that counts tasks the board then hides would send the user looking for t
 - motivated_by:: [[decisions#Chosen context as a saved filter]]
 - motivated_by:: [[view#Contexts]]
 
+## New task in a context gets its first tag
+
+"New task" in a context's menu fills in the context's first tag besides its default list, unless the active tag or the list's default tags already put the task in the context. Decided by the user.
+
+- motivated_by:: [[view#Contexts]] {weight: primary}
+- motivated_by:: [[decisions#List defaults act once at creation]] {note: "an ordinary value of the dialog the user can remove"}
+
+A context is a set of tags, not of lists, so a task created only in the default list would not show up in the context it was created from.
+
+<option outcome="rejected">
+
+Choosing only the default list: the task would be missing from the context unless the list's default tags happen to match.
+
+</option>
+
 ## Contexts stored in the settings
 
 Contexts live in `data.json` next to the grouping rules, not in the vault, and are edited in a dialog opened from the sidebar.

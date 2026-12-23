@@ -3025,6 +3025,16 @@ export class TaskStore extends Events {
     return safe;
   }
 
+  /** Contexts with the default list `name` get the list's new name, or none when it was deleted (`to` null) */
+  // @tg: implements:: [[openspec:contexts#Default list of a context]]
+  private followDefaultListOfContexts(name: string, to: string | null) {
+    for (const c of this.getSettings().contexts || []) {
+      if (c.defaultList !== name) continue;
+      if (to) c.defaultList = to;
+      else delete c.defaultList;
+    }
+  }
+
   // @tg: implements:: [[openspec:task-lists#Deleting lists]] {reviewed: "fp:a05e8457b407"}
   async deleteList(name: string): Promise<boolean> {
     this.releaseHolds();
@@ -3044,6 +3054,7 @@ export class TaskStore extends Events {
       s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
       if (s.listColors?.[name]) delete s.listColors[name];
       if (s.listIcons?.[name]) delete s.listIcons[name];
+      this.followDefaultListOfContexts(name, null);
       await this.saveSettings();
       await this.load();
     });
@@ -3076,6 +3087,7 @@ export class TaskStore extends Events {
     }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
     s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
+    this.followDefaultListOfContexts(oldName, safe);
     if (this.lastAddList === oldName) this.lastAddList = safe;
     await this.writes.track(async () => {
       await this.saveSettings();

@@ -80,6 +80,8 @@ In the timeline, an empty hour gives its day and hour, the empty part of a day's
 
 The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
 
+"New task" in the menu of a context takes the context's default list and, if needed, its first tag; see [[view#Contexts]].
+
 A deadline typed in the text (`due friday`, `周五前`) is the task's deadline and leaves the place's date in place: `Report due friday` on Monday's card is dated Monday with the deadline on Friday. In the "New task" dialog it wins over the "Deadline" input, which the date presets don't change.
 
 Then the chosen list's defaults apply ([[data-model#List#List defaults]]): its default date when neither the text nor the place gives one and the place is not "Unscheduled", and its default tags, combined ignoring case. The "New task" dialog fills them into its fields, where the user can remove them, and takes out what it filled in when another list is chosen; elsewhere [[packages/plugin/src/store.ts#TaskStore#addTask]] applies them. They act once, on new top-level tasks: moving, subtasks, next occurrences, imports and lines typed into the file get none.

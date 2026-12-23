@@ -133,11 +133,11 @@ A new or changed source is fetched once and the row shows "42 events · Updated 
 
 ### Contexts
 
-The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
+The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`, optional `defaultList`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
 
 How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[packages/plugin/src/contexts.ts#validContextSort]]).
 
-Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/plugin/src/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/plugin/src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/plugin/src/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/plugin/src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. `defaultList` holds a list name and follows the plugin's own renames and deletions of lists ([[packages/plugin/src/store.ts#TaskStore]]); a name without a list is kept, since its file may not be synced yet. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
 
 ### View preferences
 
