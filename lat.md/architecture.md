@@ -197,6 +197,7 @@ What several parts of the view do in the same way exists once: touch and tooltip
 - [[packages/plugin/src/view/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
 - [[packages/plugin/src/view/widgets.ts]] shows menus and adds submenus, and gives elements with the role of a button their Enter and Space keys.
 - [[packages/plugin/src/view/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/plugin/src/view/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/plugin/src/view/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
+- [[packages/plugin/src/view/popover.ts]] places a popover next to its button and closes it on a press outside.
 - [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
 - Components: `packages/plugin/src/view/DayProgress.svelte` (day cards), `packages/plugin/src/view/boards/ListSections.svelte` ("All" and "Unscheduled"), `packages/plugin/src/view/task/TaskCircle.svelte` ("Schedule" and the timeline) and `packages/plugin/src/view/rail/RailMore.svelte` (sidebar entries).
 

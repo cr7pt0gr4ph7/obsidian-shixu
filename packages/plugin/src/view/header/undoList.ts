@@ -2,6 +2,7 @@
 // long press with a finger. The list itself is UndoButton.svelte
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
+import { onPressOutside, placeAt } from "../popover";
 
 /** How many actions the list shows; the rest is in "Activity" */
 export const UNDO_LIST_LENGTH = 5;
@@ -59,25 +60,12 @@ export class HoverIntent {
   }
 }
 
-/**
- * Places the list below `anchor` inside its offset parent (the header, whose backdrop filter would make a fixed position
- * relative to it anyway), and calls `onDismiss` on Escape and on a pointer press outside both
- */
+/** Places the list below `anchor`, and calls `onDismiss` on Escape and on a pointer press outside both */
 export function placeBelow(anchor: HTMLElement, onDismiss: () => void): Attachment<HTMLElement> {
   return (el) =>
     untrack(() => {
-      const parent = (el.offsetParent as HTMLElement | null) ?? el.parentElement;
-      if (parent) {
-        const p = parent.getBoundingClientRect();
-        const a = anchor.getBoundingClientRect();
-        el.style.left = `${Math.max(8, Math.min(a.left - p.left, p.width - el.offsetWidth - 8))}px`;
-        el.style.top = `${a.bottom - p.top + 6}px`;
-      }
-      const doc = el.ownerDocument;
-      const outside = (ev: PointerEvent) => {
-        const target = ev.target as Node;
-        if (!el.contains(target) && !anchor.contains(target)) onDismiss();
-      };
+      placeAt(el, anchor, "below");
+      const endPress = onPressOutside([el, anchor], onDismiss);
       // Captured, so that this Escape closes the list and does nothing else, wherever the focus is
       const escape = (ev: KeyboardEvent) => {
         if (ev.key !== "Escape" || ev.isComposing) return;
@@ -85,10 +73,10 @@ export function placeBelow(anchor: HTMLElement, onDismiss: () => void): Attachme
         ev.stopPropagation();
         onDismiss();
       };
-      doc.addEventListener("pointerdown", outside, true);
+      const doc = el.ownerDocument;
       doc.addEventListener("keydown", escape, true);
       return () => {
-        doc.removeEventListener("pointerdown", outside, true);
+        endPress();
         doc.removeEventListener("keydown", escape, true);
       };
     });
