@@ -4,7 +4,8 @@ import { parseDuration } from "../duration";
 import { personOf, parseLink } from "../features/blockers/dependencies";
 import { taskRef, type TaskHit } from "../entry";
 import type { Goal } from "../goals";
-import { linkFromText, type TaskLink } from "../links";
+import { linkFromText } from "../links";
+import { type TaskLink } from "src/taskLinks";
 import { today } from "../parser/dates";
 import { wikilinkInner, type AddTaskDefaults, type BlockerSpec, type ListInfo, type TaskNode, type TaskStore } from "../store";
 
