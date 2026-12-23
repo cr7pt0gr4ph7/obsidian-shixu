@@ -4344,7 +4344,7 @@ A swipe is invisible, and a first-run tour is a separate change. The row reports
 
 ## Named Quiet Tasks, prefixed Qx
 
-The plugin "Shixu" is named "Quiet Tasks", with the id `quiet-tasks`, `Qx` as the prefix of classes and types and `qx-` as the prefix of CSS classes and variables. The old names have no fallback.
+The plugin originally named "Shixu" is now named "Quiet Tasks", with the id `quiet-tasks`, `Qx` as the prefix of classes and types and `qx-` as the prefix of CSS classes and variables. The old names have no fallback.
 
 - motivated_by:: [[constraints#Hotkeys are stored per command id]] {note: "the new id costs users their hotkeys once"}
 
