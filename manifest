@@ -1,3 +1,4 @@
 base c2c93cb628ac48e5e06d856743740beacd60b647
 options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0 resolve_limits=1m/30/1 fix_limits=2m/60/3
 pr 123 c7734b1d906d4dc533618b46b6f279ebfe982f0f
+pr 134 663f8233f91d192fcd02d0e241e471c97a5ddf52
