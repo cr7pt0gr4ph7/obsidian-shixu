@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
-  import { batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
+  import { batchDuplicate, batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
   import { copyToClipboard } from "../task/clipboard";
   import { batchTaskMenu } from "../task/row";
   import { icon, tooltip } from "../attach";
@@ -121,6 +121,9 @@
     </button>
     <button class="qx-btn qx-btn-xs qx-batch-copy" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.copy"), "Mod+C"))} onclick={() => void copyToClipboard(ctx, false)}>
       {tr("view.copy")}
+    </button>
+    <button class="qx-btn qx-btn-xs qx-batch-duplicate" disabled={!selection.length} onclick={() => void batchDuplicate(ctx)}>
+      {tr("view.duplicate")}
     </button>
     <button class="qx-btn qx-btn-xs qx-btn-danger" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}

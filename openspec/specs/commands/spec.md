@@ -60,6 +60,7 @@ working.
 | `task-toggle-important` | Toggle important on selected task |
 | `task-toggle-urgent` | Toggle urgent on selected task |
 | `task-move-to-list` | Move selected task to list… |
+| `task-duplicate` | Duplicate selected task |
 | `task-delete` | Delete selected task |
 | `task-open-in-file` | Open selected task in its file |
 | `task-move-up` | Move selected task up |
@@ -288,7 +289,8 @@ today" sets its date, or the completion date of a completed or failed task; "Mov
 tomorrow" and "Postpone selected task one week" (open tasks only) set its date to tomorrow and to one
 week from today (see task-rows "Completion date from the task menu"); "Shelve or unshelve selected task" (top-level tasks in "My day" and "My week" only)
 puts it on the shelf or takes it off; "Toggle important" and "Toggle urgent" change the flag;
-"Delete selected task" deletes it without asking, and closes the drawer; "Open selected task in its
+"Duplicate selected task" inserts an open copy right after it (see task-operations "Duplicating tasks") and keeps
+the task selected; "Delete selected task" deletes it without asking, and closes the drawer; "Open selected task in its
 file" opens the list file at the task's line (see task-operations "Locating a task in its file");
 "Move selected task to list…" (only with more than one list) opens the list picker (see "List
 picker"). A command that does not apply to the selected task SHALL NOT be available.
@@ -354,11 +356,16 @@ picker"). A command that does not apply to the selected task SHALL NOT be availa
 - **GIVEN** the vault has only the list `Inbox` and a task is selected
 - **THEN** the command palette does not offer "Move selected task to list…"
 
+#### Scenario: Duplicate by command
+- **GIVEN** the list `Home` with `- [ ] a 📅 2026-12-08` and `- [ ] b`, and a selected
+- **WHEN** the user runs "Duplicate selected task"
+- **THEN** `Home.md` lists a, a, b, the first a is still selected and a notice reads "Task duplicated"
+
 ### Requirement: Task commands in batch mode
 
 In batch mode with at least one task ticked, "Complete or reopen selected task", "Move selected
 task to today", "Move selected task to tomorrow", "Postpone selected task one week", "Shelve or
-unshelve selected task" (in "My day" and "My week"), "Move selected task to list…" and "Delete
+unshelve selected task" (in "My day" and "My week"), "Move selected task to list…", "Duplicate selected task" and "Delete
 selected task" SHALL be available and SHALL act on all ticked tasks like the batch bar's actions
 (see task-operations "Batch actions"): as one undo step, with a notice of how many tasks were
 changed, and keeping batch mode and the selection. "Move selected task to tomorrow" and "Postpone selected task one
@@ -397,6 +404,13 @@ no task is ticked.
 #### Scenario: Nothing ticked
 - **GIVEN** batch mode is on and no task is ticked
 - **THEN** the command palette offers no command that names the selected task
+
+#### Scenario: Duplicate the ticked tasks
+- **GIVEN** batch mode is on in the list `a`, `b`, `c` with a and c ticked
+- **WHEN** the user runs "Duplicate selected task"
+- **THEN** the list reads a, a, b, c, c, batch mode stays on and the notice reads "Duplicated 2 tasks"
+- **WHEN** the user runs "Undo last change"
+- **THEN** the list reads a, b, c
 
 ### Requirement: List picker
 

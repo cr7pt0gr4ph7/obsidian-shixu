@@ -569,6 +569,7 @@ describe("task rows", () => {
         "Move to tomorrow",
         "Postpone one week",
         "Move to list",
+        "Duplicate",
         "Edit details",
         "Open file",
         "Delete",
@@ -587,6 +588,35 @@ describe("task rows", () => {
       expect(h.menu.titles()).not.toContain("Move to tomorrow");
       await h.chooseMenu("Edit details");
       expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Duplicate from the menu]]
+    it("duplicates a task from its menu without opening the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Duplicate");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] a", "- [ ] b"]);
+      expect(h.notices.at(-1)).toBe("Task duplicated");
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Duplicate in the menu of a completed task and of a subtask]]
+    it("offers Duplicate for completed tasks and subtasks", async () => {
+      const h = await setup({ files: { Home: "- [x] done ✅ 2026-12-01\n- [ ] p\n  - [ ] s" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".qx-done-head")!);
+      await h.contextmenu(line(h.row("done")));
+      expect(h.menu.titles()).toContain("Duplicate");
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
+      await h.contextmenu(line(h.row("s")));
+      expect(h.menu.titles()).toContain("Duplicate");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Duplicate when there is only one list]]
+    it("offers Duplicate and no Move to list when there is only one list", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).toContain("Duplicate");
+      expect(h.menu.titles()).not.toContain("Move to list");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#Move to list submenu]]
@@ -1638,6 +1668,17 @@ describe("task rows", () => {
       expect(h.ctx.batchIds.size).toBe(2);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Duplicate the selection from a row's menu]]
+    it("duplicates every selected task from a selected row's menu", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
+      await select(h, "a", "c");
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Duplicate");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] a", "- [ ] b", "- [ ] c", "- [ ] c"]);
+      expect(h.notices).toContain("Duplicated 2 tasks");
+      expect(h.ctx.batchMode).toBe(true);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Copy the selection from a row's menu]]
     it("copies every selected task from a selected row's menu and keeps batch mode", async () => {
       const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
@@ -1656,7 +1697,7 @@ describe("task rows", () => {
       await h.click(h.$(".qx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
       // Home holds every selected task, so it is left out
       expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
       await h.chooseMenu("Move to list", "Work");

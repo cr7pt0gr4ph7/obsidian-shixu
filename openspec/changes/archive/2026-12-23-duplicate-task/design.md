@@ -9,10 +9,10 @@ rules about what is kept.
 
 ### A duplicate is the same task, open again
 
-The copy keeps everything the user typed (title, tags, note, start date, date, time, repeat rule,
-priority, shelf mark, day order, subtasks with their own attributes) and drops everything that
-records what happened to the original: status, completion date, postponed count, created date and
-block id.
+The copy keeps everything the user typed (title, tags, note, start date, date, deadline, time,
+repeat rule, priority, shelf mark, day order, estimate, blockers, people waited for, goals, links,
+subtasks with their own attributes) and drops everything that records what happened to the
+original: status, completion date, postponed count, time spent, created date and block id.
 
 - Rejected: resetting the subtasks' dates as the next occurrence does. There the dates belong to the
   finished occurrence; a duplicate is made of a plan the user still wants as it is.
@@ -48,6 +48,14 @@ the same title, date and rule exists. With an unchanged duplicate, completing th
 no next occurrence while its twin is open; completing the twin then creates one. The two series
 stay merged until the user changes the title, date or rule of one of them. Accepted: two identical
 repeating tasks on the same day are one series to the plugin.
+
+### Built on the clipboard's copy, not on paste
+
+`copyForDuplicate` sits next to the clipboard's `copyForClipboard` and copies links the same way;
+`duplicateTasks` uses the store's `outermostHits` for "a selected subtask goes with its parent",
+like the other batch operations. It does not go through `pasteTasks`, which places all tasks after
+one anchor; a duplicate has one anchor per task. The command reuses the task command table, so it
+works on the selected task and on the ticked tasks without code of its own.
 
 ## Constraints
 

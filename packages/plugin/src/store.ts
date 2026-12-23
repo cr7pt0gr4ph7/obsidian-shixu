@@ -1203,6 +1203,37 @@ export function copyForClipboard(t: TaskNode): TaskNode {
 }
 
 /**
+ * The copy "Duplicate" makes of a task and its subtasks: what the user planned stays (title, tags, note, dates, time,
+ * repeat rule, flags, shelf mark, day order, estimate, blockers, people waited for, goals and links), what records the
+ * original's history goes (status, completion date, postponed counter, time spent, created date and block id). New ids
+ * are given to the copies; the created date is set by the caller, as for a new task.
+ */
+// @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
+export function copyForDuplicate(t: TaskNode): TaskNode {
+  const children = t.children.map(copyForDuplicate);
+  const copy = { ...t };
+  dropPlaceholders(copy, ["postponed", "createdAt", "completedAt", "spent"]);
+  return {
+    ...t,
+    id: nextUid(),
+    blockId: undefined,
+    status: " ",
+    completedAt: null,
+    postponed: 0,
+    spent: 0,
+    createdAt: null,
+    placeholders: copy.placeholders,
+    tags: [...t.tags],
+    note: [...t.note],
+    blockedBy: [...t.blockedBy],
+    waiting: [...t.waiting],
+    goals: [...(t.goals ?? [])],
+    links: copyLinks(t, children),
+    children,
+  };
+}
+
+/**
  * The text the plugin puts on the clipboard for these tasks: each as the lines of a list file, with its note lines and
  * subtasks, the tasks themselves not indented, without block ids, postponed counters, manual orders and created dates
  */
@@ -4549,6 +4580,38 @@ export class TaskStore extends Events {
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return placed.map((t) => t.id);
+  }
+
+  /**
+   * "Duplicate": each task among `ids` that is not inside another of them gets an open copy (see `copyForDuplicate`)
+   * right after it, among the top-level tasks of its list or under the same parent. Copies get today's created date when
+   * "Set created date" is on. One undo step over all affected lists; returns the ids of the copies, in the order of `ids`.
+   */
+  // @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
+  // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
+  async duplicateTasks(ids: string[]): Promise<string[]> {
+    this.releaseHolds();
+    const hits = this.outermostHits(ids);
+    if (!hits.length) return [];
+    const copies = hits.map((h) => ({ list: h.list, task: copyForDuplicate(h.task) }));
+    const one = copies.length === 1;
+    const label = one ? tr("undo.duplicate", { title: hits[0].task.title }) : tr("undo.duplicateTasks", { count: copies.length });
+    const lists = [...new Set(hits.map((h) => h.list))];
+    this.pushUndo(label, lists, { kind: "duplicate", hits: copies, added: true });
+    const created = this.createdDate();
+    hits.forEach((h, i) => {
+      const copy = copies[i].task;
+      if (created) {
+        walkTasks([copy], (t) => {
+          if (!t.placeholders?.createdAt) t.createdAt = created;
+        });
+      }
+      const siblings = this.parentOf(h.task.id)?.children ?? h.list.tasks;
+      siblings.splice(siblings.indexOf(h.task) + 1, 0, copy);
+    });
+    for (const l of lists) await this.persist(l, false);
+    this.trigger("update");
+    return copies.map((c) => c.task.id);
   }
 
   /** Returns today when "Set created date" is enabled, otherwise null */

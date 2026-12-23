@@ -373,7 +373,7 @@ A task with subtasks shows its `done/total` count and a chevron right after its 
 
 In the menu of a completed or failed task "Move to today" and "Move to yesterday" set the completion date and "Postpone one week" is disabled; see [[decisions#Date moves of completed tasks change the completion date]].
 
-On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do (on touch devices a left swipe reveals it, see [[view#Phone layout#Row swipes]]); see [[decisions#Menu button for every context menu]]. The menu offers "Move up" and "Move down" where Alt+↑/↓ reorder the task, and "Cut", "Copy" and "Paste"; in the desktop app these name their keys.
+On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do (on touch devices a left swipe reveals it, see [[view#Phone layout#Row swipes]]); see [[decisions#Menu button for every context menu]]. The menu of a single task has no clipboard or move entries ([[decisions#Task menu without a second way to do things]]); after "Move to list" it offers "Duplicate", also when there is only one list ([[task-lifecycle#Duplicating a task]]).
 
 A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
 

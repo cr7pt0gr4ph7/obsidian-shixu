@@ -65,12 +65,12 @@ describe("command availability", () => {
   });
 
   const TASK = (ids: string[]) => ids.map((id) => `task-${id}`).sort();
-  const ALWAYS = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "toggle-important", "toggle-urgent", "delete", "open-in-file", "cut", "copy"];
+  const ALWAYS = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "toggle-important", "toggle-urgent", "delete", "open-in-file", "cut", "copy", "duplicate"];
   // A completed task can't move to a later day
   const DONE = ALWAYS.filter((id) => id !== "move-to-tomorrow" && id !== "postpone-one-week");
   // The keyboard moves: open tasks where Alt+↑/↓ move them, and the ticked tasks where they do
   const MOVES = ["move-up", "move-down"];
-  const BATCH = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", ...MOVES];
+  const BATCH = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", "duplicate", ...MOVES];
 
   // Alt+← applies to every open subtask; Alt+→ needs the rows of a board, which this context has not (see
   // test/ui/keyboard-indent.test.ts)
@@ -90,9 +90,9 @@ describe("command availability", () => {
     ["the only list's task", { select: "a", lists: { Inbox: "- [ ] a" } }, [...ALWAYS, ...MOVES, "mark-failed"]],
     ["two ticked tasks in All", { batch: ["open", "report"] }, [...BATCH, "move-to-list"]],
     ["two ticked tasks in My day", { batch: ["open", "report"], section: "day" }, [...BATCH, "toggle-shelved", "move-to-list"]],
-    ["two ticked tasks in Schedule", { batch: ["open", "report"], section: "schedule" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", "move-to-list"]],
+    ["two ticked tasks in Schedule", { batch: ["open", "report"], section: "schedule" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", "duplicate", "move-to-list"]],
     ["a ticked subtask in My day", { batch: ["sub"], section: "day" }, [...BATCH, "unindent", "move-to-list"]],
-    ["a ticked completed task in Schedule", { batch: ["done"], section: "schedule" }, ["toggle-complete", "move-to-today", "delete", "cut", "copy", "move-to-list"]],
+    ["a ticked completed task in Schedule", { batch: ["done"], section: "schedule" }, ["toggle-complete", "move-to-today", "delete", "cut", "copy", "duplicate", "move-to-list"]],
     ["batch mode without ticked tasks, a task in the drawer", { batch: [], select: "open" }, []],
     ["a ticked task of the only list", { batch: ["a"], lists: { Inbox: "- [ ] a" } }, BATCH],
   ] as [string, Parameters<typeof availableIn>[0], string[]][])("with %s offers its task commands", (_what, opts, expected) => {

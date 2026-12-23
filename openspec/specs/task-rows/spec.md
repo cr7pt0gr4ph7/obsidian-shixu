@@ -294,7 +294,7 @@ touch device (cancelled if the finger moves more than 10 pixels; the device vibr
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
 session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow" (completed and failed tasks: "Move to yesterday"; see "Completion date from the task menu"), in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists; for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists, and "Duplicate" (see task-operations "Duplicating tasks"); for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
 selection").
 
@@ -306,7 +306,7 @@ selection").
 #### Scenario: Menu items of an open task
 - **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Open file" and "Delete", and nothing else
+- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Open file" and "Delete", and nothing else
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
@@ -356,6 +356,20 @@ selection").
 - **THEN** the menu offers "Stop focus" in place of "Start focus"
 - **WHEN** the user chooses it
 - **THEN** the session stops and its time is recorded
+
+#### Scenario: Duplicate from the menu
+- **GIVEN** the list `a`, `b`
+- **WHEN** the user right-clicks `a` and chooses "Duplicate"
+- **THEN** the list reads `a`, `a`, `b`, a notice reads "Task duplicated" and the drawer does not open
+
+#### Scenario: Duplicate in the menu of a completed task and of a subtask
+- **WHEN** the user right-clicks a completed task's row, or a subtask's row
+- **THEN** the menu offers "Duplicate"
+
+#### Scenario: Duplicate when there is only one list
+- **GIVEN** the only list is `Inbox`
+- **WHEN** the user right-clicks a task
+- **THEN** the menu offers "Duplicate" and no "Move to list"
 
 ### Requirement: Completion date from the task menu
 
@@ -900,7 +914,8 @@ In batch mode, when more than one of the tasks the batch actions apply to (see "
 its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
 tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
-"Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, "Edit details"
+"Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, "Duplicate"
+(every selected task gets a copy, see task-operations "Duplicating tasks"), "Edit details"
 (see task-operations "Editing several tasks at once"), "Cut" and "Copy" (see task-clipboard "Clipboard controls"), and "Delete". With no open task selected, "Move to
 yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
 from the task menu"). "Open file" SHALL be left out. The batch bar's `⋯` opens the same menu (see task-operations "Batch bar menu"). As with the batch bar's actions, each action SHALL be one
@@ -916,7 +931,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
 
 #### Scenario: Mark the selection as failed in one undo step
 - **GIVEN** batch mode with two open tasks selected
@@ -937,6 +952,11 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 - **GIVEN** batch mode with the tasks `a` and `c` selected
 - **WHEN** the user right-clicks `a` and chooses "Copy"
 - **THEN** the clipboard holds the lines of `a` and `c`, a notice reports 2 tasks and batch mode stays on
+
+#### Scenario: Duplicate the selection from a row's menu
+- **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
+- **WHEN** the user right-clicks `a` and chooses "Duplicate"
+- **THEN** `a` and `c` each get a copy right after them, `b` does not, a notice reads "Duplicated 2 tasks" and batch mode stays on
 
 ### Requirement: Enter batch mode with Shift+click
 

@@ -9,6 +9,7 @@ import {
   batchCanShelve,
   batchComplete,
   batchDelete,
+  batchDuplicate,
   batchEditDetails,
   batchFail,
   batchHasOpen,
@@ -24,6 +25,7 @@ import {
   canShelve,
   daysFromToday,
   deleteTask,
+  duplicateTask,
   markFailed,
   moveToDate,
   moveToDay,
@@ -206,9 +208,9 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
     );
   }
 
+  menu.addSeparator();
   const others = ctx.store.lists.filter((l) => l.name !== list.name);
   if (others.length) {
-    menu.addSeparator();
     menu.addItem((m) => {
       m.setTitle(tr("view.moveToList")).setIcon("folder-input");
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
@@ -219,6 +221,8 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
       }
     });
   }
+  // @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
+  menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void duplicateTask(ctx, t, "menu")));
 
   menu.addSeparator();
   // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
@@ -275,8 +279,8 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
 
   // Lists that hold every selected task are left out: moving there would change nothing
   const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));
+  menu.addSeparator();
   if (targets.length) {
-    menu.addSeparator();
     menu.addItem((m) => {
       m.setTitle(tr("view.moveToList")).setIcon("folder-input");
       const sub = (m as SubmenuCapableItem).setSubmenu?.();
@@ -287,6 +291,7 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
       }
     });
   }
+  menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void batchDuplicate(ctx)));
 
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => batchEditDetails(ctx)));

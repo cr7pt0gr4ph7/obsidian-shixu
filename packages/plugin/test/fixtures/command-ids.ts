@@ -46,6 +46,7 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["task-toggle-important", "Toggle important on selected task"],
   ["task-toggle-urgent", "Toggle urgent on selected task"],
   ["task-move-to-list", "Move selected task to list…"],
+  ["task-duplicate", "Duplicate selected task"],
   ["task-delete", "Delete selected task"],
   ["task-open-in-file", "Open selected task in its file"],
   ["task-move-up", "Move selected task up"],
