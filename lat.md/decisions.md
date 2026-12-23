@@ -11,6 +11,8 @@ All tasks and memos live in ordinary Markdown files in the vault; the plugin kee
 
 Skips are neither settings nor view preferences; see [[decisions#Skips saved with the settings]].
 
+Disposable caches of outside data may live in the plugin folder: the calendar feeds as fetched last, one file per feed, which the next refresh writes again ([[decisions#Feeds are settings, events a disposable cache]]). User data still lives only in Markdown.
+
 The focus timer is a third, transient kind of state: a session that runs or waits is kept in the device's local storage until it ends, see [[decisions#Running timer kept on the device]]. All recorded time is Markdown: the spent time on the task line and the session in the focus log.
 
 Two more Markdown files, the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]], lie in the plugin's own folder by default.
@@ -4082,3 +4084,130 @@ Turning "Show again" on forgets the answer but keeps the setting it chose; "Rese
 The check is [[src/captureUi.ts#canCaptureFrom]].
 
 - motivated_by:: [[decisions#Task identity from content]] {weight: secondary}
+
+## Calendar events are not tasks
+
+Events from calendar feeds live in their own store next to the task store and never become task nodes, so every count, report, sort, batch action and drag reads tasks only.
+
+- motivated_by:: [[decisions#Count top-level tasks in statistics]] {weight: secondary}
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary, note: "an event must never be written to a list file"}
+
+<option id="virtual-list" outcome="rejected">
+
+Events as read-only tasks in a virtual list: every feature that reads tasks would need a check, and one missed check would try to write an event to a file.
+
+</option>
+
+<consequence kind="bad">
+
+Each board renders events with its own component (`src/view/calendar/EventRow.svelte`, `EventLine.svelte`) and places them itself.
+
+</consequence>
+
+## Feeds are settings, events a disposable cache
+
+The list of feeds (name, source, color, enabled) is saved in `data.json`; the text of each feed as fetched last is a JSON file per feed in the plugin folder's `calendar-cache/`, with the time of the fetch.
+
+- motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary, note: "amended for disposable caches"}
+- motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: secondary}
+
+<option id="no-cache" outcome="rejected">
+
+No cache: no events on a train or a plane, which is when a phone user looks at the day.
+
+</option>
+
+<option id="vault-ics" outcome="rejected">
+
+Feeds saved as `.ics` files in the vault: meeting data would land in the notes, in other tools' search results and in the sync history, rewritten every 30 minutes.
+
+</option>
+
+<option id="cache-in-settings" outcome="rejected">
+
+The cache inside `data.json`: a large calendar rewritten with every settings change and synced with the settings.
+
+</option>
+
+## Parse feeds with ical.js
+
+`ical.js` reads the feeds and expands recurring events with their exceptions; the bundle grew by about 117 KB minified.
+
+- motivated_by:: [[constraints#Calendar feed format]] {weight: primary}
+- motivated_by:: [[decisions#First paint before all rows]] {weight: secondary, note: "parsed after the first paint, expanded only for the shown days"}
+
+<option id="own-parser" outcome="rejected">
+
+A hand-written parser: reading single events is easy, but recurrence rules with exceptions, daylight saving changes and Outlook's zone names are where a small parser is silently wrong.
+
+</option>
+
+<option id="node-ical" outcome="rejected">
+
+`node-ical`: it needs Node modules and pulls in a time zone database.
+
+</option>
+
+## Feed addresses where the user chooses
+
+The toggle "Store feed URLs as secrets" (off by default) moves feed addresses into Obsidian's secret storage, leaving only each secret's name in `data.json`; vault paths stay in the settings.
+
+- motivated_by:: [[constraints#Secret storage per device and version]] {weight: primary}
+- motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: secondary}
+
+Off by default, so feeds work on every device after a sync; the description says that `data.json` may be synced or committed. An address is never shown in full: rows show the host, errors and notices name the feed and the error, and nothing is logged ([[src/calendar/store.ts#CalendarStore]]).
+
+<option id="always-settings" outcome="rejected">
+
+Always in `data.json`: simple and synced, but the token ends up in git for users who commit `.obsidian`.
+
+</option>
+
+<option id="always-secrets" outcome="rejected">
+
+Always in secret storage: drops Obsidian before 1.11.4 or needs a silent fallback that hides where the secret is.
+
+</option>
+
+## An event sits in the row of its start hour
+
+In "Schedule" an event from 09:00 to 11:00 sits in the 09:00 row and reads `09:00–11:00`; events before 07:00 and after 23:00 follow the rule for tasks.
+
+<option id="every-hour" outcome="rejected">
+
+Repeating the event in every hour it covers: busy hours become visible, but the same event appears several times.
+
+</option>
+
+<option id="proportional" outcome="deferred">
+
+A proportional timeline (change `schedule-proportional-timeline`): changes the whole board and raises the question of task durations.
+
+</option>
+
+## The search filters events, tag and list filters do not
+
+Events have a title and a location but no tags and no list: the search text matches title and location, while tag, list and quick filters leave events visible; the events button hides them.
+
+Terms that say nothing about text (a tag, a date, a status) neither keep nor hide an event ([[src/view/calendar/events.ts#eventMatch]]).
+
+<option id="hide-under-filters" outcome="rejected">
+
+Hiding events whenever a tag or list filter is active: picking a list to plan its tasks is exactly when the meetings matter.
+
+</option>
+
+## Event times in the device's time zone
+
+Timed events are converted to the device's time zone and all-day events keep their dates; events without a zone ("floating") are shown at the time written.
+
+- motivated_by:: [[constraints#Calendar feed format]] {weight: primary}
+
+ical.js treats an unregistered zone as floating, so the plugin converts named zones itself with `Intl` ([[src/calendar/zones.ts#zonedToEpoch]]), maps Outlook's Windows zone names to IANA names ([[src/calendar/zones.ts#ianaZone]]) and falls back to the feed's own `VTIMEZONE`.
+
+## Refresh without background work
+
+Feeds refresh at start, every 30 minutes while a Shixu view is open, when the window becomes visible after more than 30 minutes, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
+
+- motivated_by:: [[constraints#No background execution on phones]] {weight: primary}
+- motivated_by:: [[constraints#Obsidian notices are short-lived]] {weight: secondary}

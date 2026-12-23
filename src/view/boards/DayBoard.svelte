@@ -23,6 +23,8 @@
   import { completionsByDay, streakFrom, streakRules } from "../../stats";
   import { untrack } from "svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
+  import EventLine from "../calendar/EventLine.svelte";
+  import { boardEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -93,6 +95,8 @@
     const hideDone = ctx.hideDone();
     const dayOffTag = ctx.store.dayOffTag();
     const out = [];
+    // @tg: implements:: [[openspec:calendar-events#Events in day cards]]
+    const events = boardEvents(ctx, fmtDate(base), fmtDate(addDays(base, ctx.daySpan() - 1)));
     for (let i = 0; i < ctx.daySpan(); i++) {
       const dateObj = addDays(base, i);
       const d = fmtDate(dateObj);
@@ -120,6 +124,7 @@
         pct: total ? Math.round((done / total) * 100) : 0,
         doneRows: ctx.sortRows(all.filter((r) => r.task.status === "x" || r.task.status === "-")),
         rows: sortDayRows(ctx, all.filter((r) => !hideDone || r.task.status === " ")),
+        events: events.get(d) ?? [],
       });
     }
     return out;
@@ -198,6 +203,8 @@
         <BatchChip {ctx} tasks={[...day.rows, ...day.doneRows].map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
+
+      {#if !collapsed}<EventLine {ctx} date={day.d} events={day.events} />{/if}
 
       {#if day.i === 0 && day.hasProgress}
         <div

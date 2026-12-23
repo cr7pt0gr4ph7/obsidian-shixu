@@ -1,4 +1,5 @@
 // Header actions, shared by the header buttons and the mobile "···" menu
+import { hasEventsButton, toggleEvents } from "../calendar/events";
 import { Menu, Notice } from "obsidian";
 import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
@@ -387,6 +388,16 @@ export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
         .setTitle(on ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly"))
         .setIcon("calendar-clock")
         .onClick(() => void toggleDeadlineOnly(ctx))
+    );
+  }
+  // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {confidence: partial}
+  if (hasEventsButton(ctx)) {
+    const on = ctx.store.getSettings().showEvents !== false;
+    menu.addItem((m) =>
+      m
+        .setTitle(on ? tr("calendar.hideEvents") : tr("calendar.showEvents"))
+        .setIcon("calendar")
+        .onClick(() => void toggleEvents(ctx))
     );
   }
   if (hasTaskGroups(ctx)) {

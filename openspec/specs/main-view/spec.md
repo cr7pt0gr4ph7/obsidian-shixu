@@ -170,16 +170,18 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 ### Requirement: Header search and toggles
 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
-icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+up to five icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
 "Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
 lists button (`folder`, like the icon before a row's list name; only in "My day", "My week" and "My month", whose rows name their
-list; see task-rows "Tag and list visibility"). Each button's icon is blue while what it controls is
-shown (completed tasks, tags, deadline-only tasks or list names) and gray otherwise; the border stays the same, and
+list; see task-rows "Tag and list visibility"); and the events button (`calendar`, only in "My day",
+"My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events
+"Events button"). Each button's icon is blue while what it controls is
+shown (completed tasks, tags, deadline-only tasks, list names or calendar events) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
-"Show lists". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
+"Show lists", "Hide events" / "Show events". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
 possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls. The "What now?" button
 (see "Header") is shown in every section, also in "Memos", "Goals" and "Statistics". What opens below
 the search box SHALL lie over the board.
@@ -210,13 +212,18 @@ the search box SHALL lie over the board.
 - **WHEN** "Memos" is shown
 - **THEN** the header shows the memos' own search box, but no "Hide completed", tags or lists button and no `+` button for tasks
 
+#### Scenario: Events button with a feed
+- **GIVEN** one calendar feed exists
+- **WHEN** "My week" is shown
+- **THEN** the header shows the events button after the lists button, blue with the tooltip "Hide events"
+
 ### Requirement: Header stays on one line
 
 Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
 as far as needed: first the "Report", sort, "Groups", "Undo", "Batch" and "What now?" buttons show only their icon, then
 the day span buttons read "1", "3" and "7", then the `⋯` button appears with the full menu of
-mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags
-and lists buttons, "Completed only" and "Undo" leave the header and only the
+mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags,
+lists and events buttons, "Completed only" and "Undo" leave the header and only the
 search box, the date navigation, the day span buttons, the layout switch, the icon-only "What now?"
 button and `+` stay, and last the
 header becomes the phone header (see mobile "Phone layout"). Each step keeps the earlier ones, and
@@ -233,7 +240,7 @@ their tooltip.
 
 #### Scenario: Menu button before the phone header
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with the first two steps, but wide enough for its search box, date navigation and day spans
-- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯`, the "What now?" icon and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists or "Undo"
+- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯`, the "What now?" icon and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists, events or "Undo"
 - **WHEN** the user opens `⋯`
 - **THEN** it offers the same entries as on a phone, including the date navigation and the day spans
 

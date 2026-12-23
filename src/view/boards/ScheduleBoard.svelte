@@ -19,6 +19,9 @@
   import { isCoarsePointer } from "../mobile";
   import { dayProgress } from "../../today";
   import { sortDayRows } from "./days";
+  import { boardEvents } from "../calendar/events";
+  import EventRow from "../calendar/EventRow.svelte";
+  import type { DayEvent } from "../../calendar/days";
   import {
     applyTimetable,
     blockRange,
@@ -40,7 +43,10 @@
 
   type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string; proposed: boolean };
   /** An event or a block of the preview in an hour row */
-  type Item = { kind: "event"; key: string; sort: string; row: Row } | { kind: "block"; key: string; sort: string; block: TimetableBlock; color: string; range: string };
+  type Item =
+    | { kind: "event"; key: string; sort: string; row: Row }
+    | { kind: "block"; key: string; sort: string; block: TimetableBlock; color: string; range: string }
+    | { kind: "calendar"; key: string; sort: string; event: DayEvent };
 
   // Events and the blocks of an open preview by hour; an event with a proposed time is shown dashed
   // @tg: implements:: [[openspec:planning-boards#Events with a proposed time]]
@@ -76,6 +82,11 @@
         }
       }
     }
+    // Calendar events: all-day ones above the day's untimed tasks, timed ones in the row of their start hour
+    // @tg: implements:: [[openspec:calendar-events#Events in Schedule]]
+    const events = boardEvents(ctx, dStr, dStr).get(dStr) ?? [];
+    const allDayEvents = events.filter((e) => e.hour === null);
+    for (const e of events) if (e.hour !== null) push(clampHour(e.hour), { kind: "calendar", key: `cal:${e.key}`, sort: e.sort, event: e });
     for (const b of proposal?.blocks ?? []) {
       const range = blockRange(b);
       push(clampHour(Math.floor(b.start / 60)), { kind: "block", key: `block:${b.task.id}`, sort: range, block: b, color: ctx.store.colorOf(b.list.name), range });
@@ -87,13 +98,15 @@
         h,
         label: `${pad(h)}:00`,
         isNow: isToday && h === now.getHours(),
-        items: (byHour.get(h) || []).sort((a, b) => a.sort.localeCompare(b.sort)),
+        // Same time: the event first, so a meeting reads before the work planned at it
+        items: (byHour.get(h) || []).sort((a, b) => a.sort.localeCompare(b.sort) || (a.kind === "calendar" ? -1 : b.kind === "calendar" ? 1 : 0)),
       });
     }
     return {
       dStr,
       title: `${dStr} ${weekdayShort(dateObj.getDay())}${isToday ? tr("common.todaySuffix") : ""}`,
       allDay: sortDayRows(ctx, allDay),
+      allDayEvents,
       hours,
       nowTop: `${Math.round((now.getMinutes() / 60) * 100)}%`,
       proposal,
@@ -215,8 +228,9 @@
         {@attach tooltip(data.fit.disabled ?? tr("view.fitMyDayDesc"))}
       >{data.fit.label}</button>
     </div>
-    {#if data.allDay.length}
+    {#if data.allDay.length || data.allDayEvents.length}
       <div class="sx-timeline-allday-body">
+        {#each data.allDayEvents as e (e.key)}<EventRow {ctx} event={e} />{/each}
         {#each data.allDay as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} contextDate={data.dStr} />
         {/each}
@@ -261,6 +275,8 @@
                 <!-- svelte-ignore a11y_consider_explicit_label -->
                 <button class="sx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, r)}></button>
               </div>
+            {:else if item.kind === "calendar"}
+              <EventRow {ctx} event={item.event} variant="slot" />
             {:else}
               {@const b = item.block}
               <!-- A proposed block of the preview: drag it (mouse) or use its menu; ✕ takes it out of the proposal -->

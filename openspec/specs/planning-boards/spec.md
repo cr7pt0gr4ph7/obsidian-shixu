@@ -168,6 +168,7 @@ after a group for rows that match no rule, and no change to the order of the tas
 #### Scenario: No headers while the toggle is off
 - **GIVEN** the same rules and tasks with the "Groups" toggle off
 - **THEN** today's card shows no group headers
+
 ### Requirement: Shelved tasks card
 
 While any top-level task is shelved, "My day" and "My week" SHALL show a collapsible card "Shelved
@@ -372,13 +373,28 @@ their date if none). ‹, "This month" and › SHALL change the month; clicking 
 ### Requirement: My month day stream
 
 Next to the calendar, "My month" SHALL show a scrolling stream of day cards: every day of the month
-that has tasks, plus the selected day and the days before and after it. Completed tasks SHALL be
+that has tasks or, while events are shown, calendar events (see calendar-events "Events in My
+month"), plus the selected day and the days before and after it. Completed tasks SHALL be
 listed on their completion date, open multi-day tasks on every day they cover, other tasks on their
-date (or start date). Each card SHALL show "n done · m open", "n open" or "Free", and a `+` button.
+date (or start date). Each card SHALL show "n done · m open" or "n open" for its tasks, followed by "k events" ("1
+event") while it shows calendar events, or "Free" when it has neither tasks nor shown events, and a
+`+` button.
 
 #### Scenario: Free day
-- **WHEN** the selected day has no tasks
+- **WHEN** the selected day has no tasks and no calendar events
 - **THEN** its card is shown with "Free"
+
+#### Scenario: Day with events only
+- **GIVEN** December 12 has no tasks and two calendar events, and events are shown
+- **THEN** the stream shows a card for December 12 that reads "2 events" instead of "Free"
+
+#### Scenario: Tasks and events
+- **GIVEN** December 3 has 2 completed tasks, 1 open task and 1 calendar event
+- **THEN** its card shows "2 done · 1 open · 1 event"
+
+#### Scenario: Events hidden
+- **GIVEN** December 12 has no tasks and two calendar events, and the user chose "Hide events"
+- **THEN** December 12 gets no card unless it is the selected day or next to it, and its card then reads "Free"
 
 #### Scenario: Days in the stream
 - **GIVEN** December 2026 has tasks only on December 5 and December 20 is selected

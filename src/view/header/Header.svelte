@@ -39,6 +39,7 @@
     rowsShowLists,
   } from "./actions";
   import { openWhatNow } from "../whatnow/screen";
+  import { eventsButtonTooltip, hasEventsButton, toggleEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:13423c485998"}
   let { ctx }: { ctx: ShixuViewContext } = $props();
@@ -67,6 +68,10 @@
       showDeadlineOnly: ctx.store.getSettings().showDeadlineOnly === true,
       showLists: ctx.showRowLists(),
       canUndo: ctx.store.canUndo,
+      eventsButton: hasEventsButton(ctx),
+      showEvents: ctx.store.getSettings().showEvents !== false,
+      eventsWarning: !!ctx.calendar?.hasWarning(),
+      eventsTooltip: eventsButtonTooltip(ctx),
     };
   });
 
@@ -402,6 +407,19 @@
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
           {@attach icon("folder")}
+        ></button>
+      {/if}
+      <!-- Calendar events on the planning boards, while a feed exists; a dot while a feed's last refresh failed -->
+      {#if info.eventsButton}
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button
+          class="sx-btn sx-events-btn"
+          class:is-on={info.showEvents}
+          class:has-warning={info.eventsWarning}
+          {@attach tooltip(info.eventsTooltip)}
+          aria-pressed={info.showEvents}
+          onclick={() => void toggleEvents(ctx)}
+          {@attach icon("calendar")}
         ></button>
       {/if}
       </div>

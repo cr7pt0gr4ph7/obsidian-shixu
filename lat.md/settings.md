@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log]
+openspec: [what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events]
 ---
 # Settings and language
 
@@ -116,6 +116,19 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
+### Calendars
+
+The "Calendars" section after "Task groups": the "Store feed URLs as secrets" toggle, "Refresh", and a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled".
+
+"Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
+
+A new or changed source is fetched once and the row shows "42 events · Updated 10:00" or the error; an address the device has no secret for reads "Enter the address on this device". Deleting a feed asks first and removes its secret and its cache file. Code: `calendarDefinitions` in [[src/settings-view.ts#ShixuSettingTab]], the dialog [[src/view/modals/calendarFeed.ts#CalendarFeedModal]].
+
+- defines:: [[openspec:calendar-events#Calendar feeds]]
+- defines:: [[openspec:calendar-events#Checking a new feed]]
+- defines:: [[openspec:calendar-events#Feed URLs as secrets]]
+- defines:: [[openspec:calendar-events#Feed URLs stay private]]
+
 ### Contexts
 
 The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
@@ -134,7 +147,7 @@ The settings also keep automatic list colors, and colors and icons saved by earl
 
 The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or board), each on its own and independent of the "All" layout.
 
-The "Groups" toggle of the list boards is saved the same way, and so are the header's tags and lists buttons (`showRowTags`, `showRowLists`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
+The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists and events buttons (`showRowTags`, `showRowLists`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
 The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
 

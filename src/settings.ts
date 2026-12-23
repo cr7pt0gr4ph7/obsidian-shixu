@@ -5,6 +5,7 @@ import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
 import type { RailSort } from "./sidebarSort";
+import type { CalendarFeed } from "./calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "./planning";
 import type { Retention } from "./history/file";
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "./whatNow";
@@ -366,6 +367,12 @@ export interface ShixuSettings {
   keepActivityLog: Retention;
   /** Path of the activity log; empty: `activity-log.md` in the plugin's folder */
   activityLogFile: string;
+  /** Calendar feeds whose events the planning boards show (section "Calendars") */
+  calendarFeeds: CalendarFeed[];
+  /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
+  storeFeedUrlsAsSecrets: boolean;
+  /** Show calendar events on the planning boards (header button "Hide events" / "Show events") */
+  showEvents: boolean;
 }
 
 /** The dialogs shown only once, and the answers each takes */
@@ -554,6 +561,9 @@ export const DEFAULT_SETTINGS: ShixuSettings = {
   deletedTasksFile: "",
   keepActivityLog: "30",
   activityLogFile: "",
+  calendarFeeds: [],
+  storeFeedUrlsAsSecrets: false,
+  showEvents: true,
 };
 
 /** The highest daily goal that can be chosen */

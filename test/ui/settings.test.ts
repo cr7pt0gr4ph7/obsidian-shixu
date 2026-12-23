@@ -1129,7 +1129,7 @@ describe("settings", () => {
       expect(select.value).toBe("desktop");
       expect(h.settings.batchClickSelectsOnly).toBe("desktop");
       // between Day planning and Markdown settings; help stays last
-      expect(t.headings().slice(0, 7)).toEqual(["General", "Day planning", "Customizations", "Motivation", "Task groups", "Today panel and status bar", "Markdown settings"]);
+      expect(t.headings().slice(0, 8)).toEqual(["General", "Day planning", "Customizations", "Motivation", "Task groups", "Calendars", "Today panel and status bar", "Markdown settings"]);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
     });
 
@@ -1812,6 +1812,8 @@ describe("settings", () => {
         "group:Customizations",
         "group:Motivation",
         "group:Task groups",
+        "list:",
+        "group:Calendars",
         "list:",
         "group:Today panel and status bar",
         "group:Markdown settings",

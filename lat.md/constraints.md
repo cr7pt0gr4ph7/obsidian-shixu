@@ -279,6 +279,7 @@ The drop area hints are placed with the row's window coordinates and then shifte
 
 - constrains:: [[openspec:task-rows#Drop area hints]] {strength: must, source: "Obsidian workspace"}
 - constrains:: [[src/view/task/dragDrop.ts#showDropHints]] {strength: must}
+- constrains:: [[openspec:calendar-events#Event details]] {strength: must, note: "the details panel measures where it landed once and corrects for it"}
 
 ## Obsidian URIs come from anywhere
 
@@ -293,3 +294,20 @@ Any app or web page can open `obsidian://<action>?…`; Obsidian picks the vault
 Whether Obsidian mobile shows plugin entries in the editor's long-press menu has not been checked on a device; commands work either way, also from the mobile toolbar. Source: Obsidian mobile.
 
 - constrains:: [[openspec:task-capture#Capture on phones]] {strength: should, source: "Obsidian mobile"}
+
+## Calendar feed format
+
+Calendar feeds are iCalendar (RFC 5545) text in the variations of each provider: Google, Outlook and iCloud differ in time zone names, recurrence exceptions and what they put in a feed. Source: RFC 5545 and the providers' exports.
+
+The plugin reads leniently: an event it cannot read is skipped, the others are shown ([[src/calendar/ics.ts#parseFeed]]).
+
+- constrains:: [[openspec:calendar-events#Events on a day]] {strength: must, source: "RFC 5545"}
+- constrains:: [[openspec:calendar-events#Recurring events]] {strength: must}
+- constrains:: [[openspec:calendar-events#Event times]] {strength: must}
+
+## Secret storage per device and version
+
+Obsidian's secret storage (`app.secretStorage`) exists only since Obsidian 1.11.4, while the plugin supports 1.7.2, and its secrets stay on the device: they are not synced. Source: Obsidian API.
+
+- constrains:: [[openspec:calendar-events#Feed URLs as secrets]] {strength: must, source: "Obsidian 1.11.4 API"}
+- constrains:: [[decisions#Feed addresses where the user chooses]] {strength: must}

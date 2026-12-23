@@ -50,6 +50,8 @@ import {
 } from "./planning";
 import type ShixuPlugin from "./main";
 import { normalizeFilePath, type Retention } from "./history/file";
+import { CalendarFeedModal } from "./view/modals/calendarFeed";
+import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "./calendar/feeds";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {
@@ -380,6 +382,7 @@ export class ShixuSettingTab extends PluginSettingTab {
       this.customizationDefinitions(),
       this.motivationDefinitions(),
       ...this.groupingDefinitions(),
+      ...this.calendarDefinitions(),
       this.todayDefinitions(),
       this.fieldDefinitions(),
       this.focusDefinitions(),
@@ -1407,6 +1410,224 @@ export class ShixuSettingTab extends PluginSettingTab {
             changed();
             const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".sx-group-header-input");
             inputs[inputs.length - 1]?.focus();
+          },
+        },
+      },
+    ];
+  }
+
+  /** Save the feeds and tell the calendar store and the views */
+  private saveFeeds() {
+    void this.plugin.saveSettings().then(() => this.plugin.calendar.settingsChanged());
+  }
+
+  /**
+   * Give a feed a new source: an address goes to secret storage while "Store feed URLs as secrets" is on, a vault path
+   * always stays in the settings
+   */
+  // @tg: implements:: [[openspec:calendar-events#Feed URLs as secrets]]
+  private setFeedSource(feed: CalendarFeed, source: string) {
+    const secrets = this.plugin.secretStorage();
+    if (this.plugin.settings.storeFeedUrlsAsSecrets && secrets && sourceKind(source) === "url") {
+      const name = feed.secret ?? secretName(feed);
+      secrets.set(name, source);
+      feed.secret = name;
+      feed.source = "";
+    } else {
+      if (feed.secret) secrets?.set(feed.secret, "");
+      delete feed.secret;
+      feed.source = source;
+    }
+  }
+
+  /** Fetch a feed once after it was added or got a new source, and show the result in its row */
+  // @tg: implements:: [[openspec:calendar-events#Checking a new feed]]
+  private async checkFeed(feed: CalendarFeed) {
+    await this.plugin.saveSettings();
+    await this.plugin.calendar.refreshFeed(feed);
+    this.refresh();
+  }
+
+  /** The status of a feed in its row: events found and when, the reason it failed, or the missing address */
+  // @tg: implements:: [[openspec:calendar-events#Feed errors]]
+  // @tg: implements:: [[openspec:calendar-events#Checking a new feed]]
+  feedStatus(feed: CalendarFeed): { text: string; error: boolean } {
+    const st = this.plugin.calendar.state(feed.id);
+    if (st.missingAddress || (feed.secret && this.plugin.calendar.sourceOf(feed) === null)) return { text: tr("calendar.enterAddress"), error: true };
+    const time = (ms: number) => {
+      const d = new Date(ms);
+      const p = (n: number) => String(n).padStart(2, "0");
+      const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
+      const ymd = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      const now = new Date();
+      return ymd === `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}` ? hm : `${ymd} ${hm}`;
+    };
+    const updated = st.updatedAt ? tr("calendar.updated", { time: time(st.updatedAt) }) : "";
+    if (st.error) return { text: [st.error, updated].filter(Boolean).join(" · "), error: true };
+    if (st.count !== null) return { text: [tr("calendar.eventCount", { count: st.count }), updated].filter(Boolean).join(" · "), error: false };
+    return { text: tr("calendar.notRefreshed"), error: false };
+  }
+
+  /** Show the feeds' status again after a refresh, if the tab is open */
+  refreshCalendarStatus() {
+    if (!this.containerEl.isConnected) return;
+    for (const el of this.containerEl.querySelectorAll<HTMLElement>(".sx-feed-status")) {
+      const feed = this.plugin.settings.calendarFeeds.find((f) => f.id === el.dataset.feed);
+      if (!feed) continue;
+      const st = this.feedStatus(feed);
+      el.setText(st.text);
+      el.toggleClass("is-error", st.error);
+    }
+  }
+
+  /**
+   * "Calendars": the heading with its description, "Store feed URLs as secrets", "Refresh", and a list with one row per
+   * feed (name, source, color, "Enabled" and its status), built like the grouping rules. Rows are rendered again when
+   * feeds are added, deleted or get a new source.
+   */
+  // @tg: implements:: [[openspec:calendar-events#Calendar feeds]]
+  // @tg: implements:: [[openspec:calendar-events#Feed URLs stay private]]
+  private calendarDefinitions(): SettingDefinitionItem[] {
+    const feeds = this.plugin.settings.calendarFeeds;
+    const hasSecrets = this.plugin.secretStorage() !== null;
+
+    const feedDefinition = (feed: CalendarFeed, i: number): SettingDefinition => ({
+      id: `feed-${i}`,
+      name: "",
+      searchable: false,
+      render: (row) => {
+        row.setClass("sx-feed-row");
+        row.settingEl.setAttr("role", "group");
+        row.settingEl.setAttr("aria-label", feed.name || tr("calendar.unnamed"));
+        const status = row.settingEl.createDiv({ cls: "sx-feed-status" });
+        status.dataset.feed = feed.id;
+        const st = this.feedStatus(feed);
+        status.setText(st.text);
+        status.toggleClass("is-error", st.error);
+        row.addText((text) => {
+          text.setPlaceholder(tr("calendar.namePlaceholder")).setValue(feed.name);
+          text.inputEl.setAttr("aria-label", tr("calendar.name"));
+          text.inputEl.addClass("sx-feed-name-input");
+          text.onChange((v) => {
+            feed.name = v;
+            this.saveFeeds();
+          });
+        });
+        // The source: only the host of an address, the path of a vault file, or the address this device lacks
+        const source = this.plugin.calendar.sourceOf(feed);
+        const shown = source === null ? tr("calendar.noAddress") : sourceKind(source) === "url" ? hostOf(source) : source;
+        row.controlEl.createSpan({ cls: "sx-feed-source-text", text: shown });
+        row.addButton((button) => {
+          button.setButtonText(source === null && feed.secret ? tr("calendar.enterAddressButton") : tr("calendar.changeSource"));
+          button.buttonEl.addClass("sx-feed-change");
+          button.onClick(() => {
+            new CalendarFeedModal(this.app, {
+              title: tr("calendar.changeSourceTitle", { name: feed.name || tr("calendar.unnamed") }),
+              name: null,
+              // An address is never shown again: it is replaced as a whole
+              source: source !== null && sourceKind(source) === "file" ? source : "",
+              confirmText: tr("calendar.save"),
+              onSubmit: ({ source: next }) => {
+                this.setFeedSource(feed, next);
+                void this.checkFeed(feed);
+              },
+            }).open();
+          });
+        });
+        const color = row.controlEl.createEl("input", { cls: "sx-feed-color", type: "color" });
+        color.value = feed.color;
+        color.setAttr("aria-label", tr("calendar.color"));
+        color.addEventListener("change", () => {
+          feed.color = color.value;
+          this.saveFeeds();
+        });
+        row.addToggle((toggle) => {
+          toggle.setValue(feed.enabled).setTooltip(tr("calendar.enabled"));
+          toggle.onChange((v) => {
+            feed.enabled = v;
+            this.saveFeeds();
+            if (v) void this.plugin.calendar.refreshFeed(feed).then(() => this.refreshCalendarStatus());
+          });
+        });
+        return () => status.remove();
+      },
+    });
+
+    return [
+      {
+        type: "group",
+        heading: tr("calendar.heading"),
+        items: [
+          groupDescription(tr("calendar.headingDesc")),
+          {
+            id: "storeFeedUrlsAsSecrets",
+            name: tr("calendar.secrets"),
+            desc: hasSecrets ? tr("calendar.secretsDesc") : tr("calendar.secretsUnavailable"),
+            render: (setting) =>
+              void setting.addToggle((toggle) => {
+                toggle.setValue(hasSecrets && this.plugin.settings.storeFeedUrlsAsSecrets === true).setDisabled(!hasSecrets);
+                toggle.onChange((on) => {
+                  if (!this.plugin.calendar.moveAddresses(on)) return;
+                  this.plugin.settings.storeFeedUrlsAsSecrets = on;
+                  void this.plugin.saveSettings().then(() => this.refresh());
+                });
+              }),
+          },
+          {
+            id: "refreshCalendars",
+            name: tr("calendar.refreshName"),
+            desc: tr("calendar.refreshDesc"),
+            render: (setting) =>
+              void setting.addButton((button) => button.setButtonText(tr("calendar.refresh")).onClick(() => void this.plugin.refreshCalendars(true))),
+          },
+        ],
+      },
+      {
+        type: "list",
+        id: "calendar-feeds",
+        items: feeds.map(feedDefinition),
+        onReorder: (from, to) => {
+          const [feed] = feeds.splice(from, 1);
+          feeds.splice(to, 0, feed);
+          this.saveFeeds();
+          this.refresh();
+        },
+        onDelete: (i) => {
+          const feed = feeds[i];
+          if (!feed) return;
+          new ConfirmModal(this.app, {
+            title: tr("calendar.deleteTitle"),
+            message: tr("calendar.deleteConfirm", { name: feed.name || tr("calendar.unnamed") }),
+            confirmText: tr("calendar.delete"),
+            danger: true,
+            onConfirm: async () => {
+              const at = feeds.indexOf(feed);
+              if (at >= 0) feeds.splice(at, 1);
+              if (feed.secret) this.plugin.secretStorage()?.set(feed.secret, "");
+              await this.plugin.saveSettings();
+              await this.plugin.calendar.removeFeed(feed.id);
+              this.refresh();
+            },
+          }).open();
+        },
+        emptyState: tr("calendar.empty"),
+        addItem: {
+          name: tr("calendar.add"),
+          action: () => {
+            new CalendarFeedModal(this.app, {
+              title: tr("calendar.add"),
+              name: "",
+              source: "",
+              confirmText: tr("calendar.addButton"),
+              onSubmit: ({ name, source }) => {
+                const fallback = sourceKind(source) === "url" ? hostOf(source) : source.replace(/^.*\//, "").replace(/\.ics$/i, "");
+                const feed: CalendarFeed = { id: newFeedId(feeds), name: name || fallback, source: "", color: nextFeedColor(feeds), enabled: true };
+                this.setFeedSource(feed, source);
+                feeds.push(feed);
+                this.refresh();
+                void this.checkFeed(feed);
+              },
+            }).open();
           },
         },
       },

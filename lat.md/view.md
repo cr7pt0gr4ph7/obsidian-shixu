@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links]
+openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links, calendar-events]
 ---
 # The Shixu view
 
@@ -123,6 +123,23 @@ The preview is view state (`ctx.timetable`: the day, the earliest start and the 
 - defines:: [[openspec:planning-boards#Adjusting the timetable preview]]
 - defines:: [[openspec:planning-boards#Tasks that did not fit]]
 - defines:: [[openspec:planning-boards#Events with a proposed time]]
+
+#### Calendar events on the boards
+
+While a feed exists and the events button is on, the planning boards show the [[data-model#Calendar feed#Calendar event]]s of their days next to the tasks, read-only, in the feed's color with a calendar icon and no checkbox.
+
+"Schedule" puts all-day events at the top of "All day / no time" and a timed event in the row of its start hour ([[decisions#An event sits in the row of its start hour]]); the day cards of "My day" and "My week" and the stream cards of "My month" show one line under the header ("3 events · 09:30 Standup · …") that expands to a row per event; the timeline layout of "My day" and "My week" shows them in its hour cells and all-day strip. Days with events only get a stream card in "My month", whose calendar stays tasks-only.
+
+A click opens a details panel (`src/view/calendar/EventDetails.svelte`) with "Create task", which opens "New task" with "Prepare for …", the event's day and its start time. The panel is `position: fixed`, so it measures where its containing block starts and subtracts that ([[constraints#Fixed overlays are not placed against the window]]). Events cannot be dragged, selected or dropped on. Boards read them through [[src/view/calendar/events.ts#boardEvents]], which also applies the search ([[decisions#The search filters events, tag and list filters do not]]).
+
+- defines:: [[openspec:calendar-events#Event appearance]]
+- defines:: [[openspec:calendar-events#Events in Schedule]]
+- defines:: [[openspec:calendar-events#Events in day cards]]
+- defines:: [[openspec:calendar-events#Events in My month]]
+- defines:: [[openspec:calendar-events#Event details]]
+- defines:: [[openspec:calendar-events#Task from an event]]
+- defines:: [[openspec:calendar-events#Searching events]]
+- defines:: [[openspec:planning-boards#My month day stream]]
 
 ### Matrix
 
@@ -296,6 +313,11 @@ Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide complete
 
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:task-rows#Tag and list visibility]]
+
+A fourth button, events (`calendar`), follows the lists button in "My day", "My week", "My month" and "Schedule" while a calendar feed exists; it shows or hides all events at once (`showEvents`) and carries a warning dot while a feed could not be refreshed ([[src/view/calendar/events.ts#hasEventsButton]]).
+
+- defines:: [[openspec:calendar-events#Events button]]
+- defines:: [[openspec:calendar-events#Feed errors]]
 
 ### Collapsing to one line
 
@@ -660,6 +682,10 @@ The "Add task" line is shown on phones too; its field gets a send button, since 
 - defines:: [[openspec:activity-log#Clearing the log]]
 - defines:: [[openspec:mobile#Touch gestures]]
 - defines:: [[openspec:mobile#Focus timer on phones]]
+
+On phones and in the rail drawer the event details panel spans the screen's width at the bottom, with a close button; a long-press on an event starts no batch mode.
+
+- defines:: [[openspec:calendar-events#Events on phones]]
 
 ## Today panel
 
