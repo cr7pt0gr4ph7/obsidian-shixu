@@ -129,6 +129,19 @@ describe("recurrence", () => {
     it("dates the next occurrence of a custom rule the day after the task's date", async () => {
       expect(await completeAndGetNext("x 📅 2026-12-01 🔁 每天")).toBe("- [ ] x 📅 2026-12-02 🔁 每天");
     });
+
+    // @tg: verifies:: [[openspec:recurrence#Next occurrence date#Standard rule with a continuation]]
+    it("advances every month on the 15th by a month and keeps the rule", async () => {
+      expect(await completeAndGetNext("x 📅 2026-12-15 🔁 every month on the 15th")).toBe("- [ ] x 📅 2027-01-15 🔁 every month on the 15th");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#No duplicate on repeated completion]]
+    it("creates no second copy when the next occurrence of a rule with a continuation is already there", async () => {
+      const next = "- [ ] x 📅 2027-01-15 🔁 every month on the 15th";
+      const h = await setup({ files: { Home: `- [ ] x 📅 2026-12-15 🔁 every month on the 15th\n${next}` }, settings: ALL });
+      await h.click(h.$(".sx-circle", h.row("x"))!);
+      expect(h.lines("Home")).toEqual(["- [x] x 📅 2026-12-15 🔁 every month on the 15th ✅ 2026-12-05", next]);
+    });
   });
 
   describe("human-readable rule names", () => {
@@ -161,6 +174,16 @@ describe("recurrence", () => {
     it("shows a custom rule verbatim", async () => {
       const h = await setup({ files: { Home: "- [ ] rent 🔁 每月15号" }, settings: ALL });
       expect(shownRule(h, "rent")).toBe("每月15号");
+    });
+
+    // @tg: verifies:: [[openspec:recurrence#Human-readable rule names#Continuation in the name]]
+    it("shows a rule with a continuation verbatim in the row and as the selected option in the drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] rent 🔁 every month on the 15th" }, settings: ALL });
+      expect(shownRule(h, "rent")).toBe("every month on the 15th");
+      const sel = await drawerRepeat(h, "rent");
+      expect(sel.value).toBe("every month on the 15th");
+      expect([...sel.options].map((o) => o.value)).toEqual([...REPEAT_VALUES, "every month on the 15th"]);
+      expect(sel.selectedOptions[0].text).toBe("every month on the 15th");
     });
   });
 });

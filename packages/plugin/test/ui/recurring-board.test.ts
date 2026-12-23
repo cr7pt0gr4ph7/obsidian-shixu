@@ -93,6 +93,13 @@ describe("recurring board", () => {
     expect(h.titles(column(h, "Custom"))).toEqual([]);
   });
 
+  // @tg: verifies:: [[openspec:recurring-board#Recurring board#Rule with a continuation in its column]]
+  it("shows an every month on the 15th task in the Monthly column", async () => {
+    const h = await setup({ files: { Home: "- [ ] rent 📅 2026-12-15 🔁 every month on the 15th" }, settings: REPEAT });
+    expect(h.titles(column(h, "Monthly"))).toEqual(["rent"]);
+    expect(h.titles(column(h, "Custom"))).toEqual([]);
+  });
+
   // @tg: verifies:: [[openspec:recurring-board#Recurring board#Column counts]]
   it("counts only the open tasks of a column", async () => {
     const files = {
