@@ -194,7 +194,7 @@ Entries for a changed date (rescheduling, postponing, automatic postponing and t
 "Complete"; not for a repeating task that got a next occurrence) and a changed list (moving and the
 batch action "Move to") SHALL offer "Revert", also after a restart. "Revert" SHALL set the date
 together with the postponed count (and the start date, if it moved with the date), the status or the list of each task of the entry back to the
-logged value before the change. A task SHALL only be changed if the list named by the entry holds a
+logged value before the change. A task SHALL only be changed if the list named by the entry (see "Lists renamed since") holds a
 task with the logged title that still has the logged value after the change; other tasks SHALL be
 left as they are. The notice SHALL state how many tasks were reverted and how many were not found
 or changed since. A revert SHALL be one undo step and SHALL be logged as an entry of its own. Other
@@ -245,6 +245,37 @@ entries SHALL NOT offer "Revert".
 
 #### Scenario: Entries without Revert
 - **THEN** the entries `Added "a"`, `Edited "a"`, `Deleted "a"` and `Deleted list "Old" (3 tasks)` offer no "Revert"
+
+### Requirement: Lists renamed since
+
+Entries SHALL keep the names their lists had when they were logged. "Revert" SHALL look for the entry's
+tasks in the list that name belongs to now: it SHALL follow the renames logged after the entry, also
+several in a row, and for a changed list on both sides of the move. A list that was deleted SHALL NOT be
+followed further, unless the deletion was undone; then also to another name it came back under. If no
+list has the followed name, the list that has the logged name SHALL be used. Renames made outside the
+plugin, or while the log was off or since cleared from it, SHALL NOT be followed.
+
+#### Scenario: Revert after the list was renamed
+- **GIVEN** the entry `Rescheduled "a"` of the list `Work`, which was then renamed to `Job` and to `Office`
+- **WHEN** the user clicks "Revert"
+- **THEN** `a` in `Office` has its previous date, and the entry still names `Work`
+
+#### Scenario: Revert a move between renamed lists
+- **GIVEN** the user moved `a` from `Home` to `Work`, then renamed `Home` to `Family` and `Work` to `Job`
+- **WHEN** the user clicks "Revert" on the move
+- **THEN** `a` is in `Family` and no longer in `Job`
+
+#### Scenario: Old name used again
+- **GIVEN** the user completed `a` in `Work`, renamed `Work` to `Job` and created a new list `Work` in which a task `a` was completed as well
+- **WHEN** the user clicks "Revert" on the first entry
+- **THEN** `a` in `Job` is open again and `a` in the new `Work` stays completed
+- **WHEN** the user clicks "Revert" on the entry of the new list
+- **THEN** `a` in the new `Work` is open again
+
+#### Scenario: Renamed list deleted
+- **GIVEN** the user completed `a` in `Work`, renamed `Work` to `Job` and deleted `Job`
+- **WHEN** the user clicks "Revert" on the completion
+- **THEN** the notice says that 1 task was not found, and no list is changed
 
 ### Requirement: Reverting automatic postponing
 

@@ -107,7 +107,7 @@
             </div>
             {#if canRevert(it.entry)}
               <div class="qx-history-actions">
-                <button class="qx-btn qx-revert-btn" {@attach tooltip(tr("activity.revert"))} onclick={() => revertLogEntry(ctx, it.entry)}
+                <button class="qx-btn qx-revert-btn" {@attach tooltip(tr("activity.revert"))} onclick={() => revertLogEntry(ctx, it.entry, d.day)}
                   ><span class="qx-btn-ic" {@attach icon("rotate-ccw")}></span><span class="qx-btn-label">{tr("activity.revert")}</span></button
                 >
               </div>

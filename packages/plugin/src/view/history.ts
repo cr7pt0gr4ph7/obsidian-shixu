@@ -65,12 +65,12 @@ export function deletedEmptyMessage(ctx: QxViewContext): string {
   return days === null ? t("deleted.emptyMessageForever") : t("deleted.emptyMessage", { count: days });
 }
 
-/** "Revert" of a log entry; for automatic postponing, after turning off the setting in a dialog */
+/** "Revert" of a log entry of the day `day`; for automatic postponing, after turning off the setting in a dialog */
 // @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
 // @tg: implements:: [[openspec:activity-log#Reverting automatic postponing]]
-export function revertLogEntry(ctx: QxViewContext, entry: LogEntry) {
+export function revertLogEntry(ctx: QxViewContext, entry: LogEntry, day: string) {
   const run = async () => {
-    const { reverted, missed } = await ctx.store.revertEntry(entry);
+    const { reverted, missed } = await ctx.store.revertEntry(entry, day);
     if (!reverted) new Notice(t("activity.revertNone", { count: missed }));
     else if (missed) new Notice(t("activity.revertPartly", { count: reverted, missed }));
     else new Notice(t("activity.revertDone", { count: reverted }));

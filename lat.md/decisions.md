@@ -3817,6 +3817,32 @@ A snapshot of the whole deleted tasks file would bring back entries the user has
 - motivated_by:: [[decisions#Task identity from content]] {weight: primary}
 - motivated_by:: [[decisions#Text outside tasks stays in place]]
 
+## Renames are followed, not rewritten
+
+An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/history/renames.ts#followRenames]]).
+
+The log is a record of what happened, and it already holds every rename, so no second record is needed. Going by the entry's position in the log, not only by names, tells apart a renamed list and a new one that took its old name: entries from before the rename mean the renamed list, later ones the new list. If the followed list is gone, a list with the logged name is the next best place: a restore can be undone, and a revert only touches a task that still has the logged title and value.
+
+<option outcome="rejected">
+
+Rewriting the list's name in both files when it is renamed: the log would no longer say what the user saw at the time, and files the user may have placed in the vault would change as a whole.
+
+</option>
+
+<option outcome="rejected">
+
+An id for each list in its frontmatter: every list file would be written for it.
+
+</option>
+
+<consequence kind="bad">
+
+Renames made outside the plugin, while the log is off, or older than its retention are not followed. "Revert" then finds no task, and "Restore" creates the list under its old name, as before.
+
+</consequence>
+
+- motivated_by:: [[decisions#Activity log as a Markdown file]] {weight: primary}
+
 ## Missing list created again on restore
 
 If the list of a kept task is gone, "Restore" creates it as "New list" does and says so; "Restore to list" picks another list up front.

@@ -350,6 +350,34 @@ describe("recently deleted", () => {
       expect(h.notices.at(-1)).toBe('Restored to "Old", which was created again');
     });
 
+    // @tg: verifies:: [[openspec:recently-deleted#Restoring a deleted task#List renamed since]]
+    it("restores to the list under its new name", async () => {
+      const h = await setup({ files: { Work: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.store.remove(h.store.list("Work")!.tasks[0].id);
+      await h.store.renameList("Work", "Job");
+      await flush(h);
+      await openSection(h, "Recently deleted");
+      await h.click(h.$(".qx-restore-btn")!);
+      await flush(h);
+      expect(h.lines("Job")).toEqual(["- [ ] b", "- [ ] a"]);
+      expect(h.file("Work")).toBeUndefined();
+      expect(h.notices.at(-1)).toBe('Restored to "Job"');
+    });
+
+    // @tg: verifies:: [[openspec:recently-deleted#Restoring a deleted task#List renamed since and old name used again]]
+    it("restores to the renamed list although a new list has the old name", async () => {
+      const h = await setup({ files: { Work: "- [ ] a" }, settings: { defaultSection: "list" } });
+      await h.store.remove(h.store.list("Work")!.tasks[0].id);
+      await h.store.renameList("Work", "Job");
+      await h.store.addList("Work");
+      await flush(h);
+      await openSection(h, "Recently deleted");
+      await h.click(h.$(".qx-restore-btn")!);
+      await flush(h);
+      expect(h.lines("Job")).toEqual(["- [ ] a"]);
+      expect(h.lines("Work")).toEqual([]);
+    });
+
     // @tg: verifies:: [[openspec:recently-deleted#Restoring a deleted task#Restore a subtask under its parent]]
     it("restores a subtask as the last subtask of its parent", async () => {
       const h = await withKept({ files: { Work: "- [ ] p\n  - [ ] x" } }, [["2026-12-04 10:00", "Work", ["- [ ] c"], "p"]]);

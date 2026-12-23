@@ -22,8 +22,9 @@ import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry,
 import { copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
 import { ActivityLog, DeletedTasks } from "./history/stores";
 import type { DeletedEntry } from "./history/deleted";
-import { logRecords, type LogEntry } from "./history/log";
+import { formatLogEntry, logRecords, type LogEntry } from "./history/log";
 import { localStamp } from "./history/file";
+import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./history/renames";
 import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/describe";
 
 export type TaskStatus = " " | "x" | "-";
@@ -3610,6 +3611,21 @@ export class TaskStore extends Events {
     }
   }
 
+  /**
+   * For names of lists in an entry of the log or the deleted tasks file: the list each means today, following the
+   * renames logged after the entry, else a list that has the name itself
+   */
+  // @tg: implements:: [[openspec:activity-log#Lists renamed since]]
+  private async loggedLists(at: LogPlace): Promise<(name: string | undefined) => { name: string; list: ListInfo | undefined }> {
+    await this.activity.file.settled();
+    const later = entriesAfter(await this.activity.days(), at);
+    return (name = "") => {
+      const now = followRenames(later, name);
+      const list = this.list(now) ?? this.list(name);
+      return { name: list?.name ?? now, list };
+    };
+  }
+
   /** Undoing the deletion takes its entries out of the deleted tasks file again, if they are still there */
   // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]]
   private forgetOnUndo(undo: UndoEntry, kept: DeletedEntry[]) {
@@ -3617,8 +3633,8 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Restore a kept task: append it with its subtasks and note to the list it was deleted from (created again if it is
-   * gone) or to `listName`; a subtask deleted on its own goes under the first task titled like its parent. Removes its
+   * Restore a kept task: append it with its subtasks and note to the list it was deleted from (under the name it has
+   * now, created again if it is gone) or to `listName`; a subtask deleted on its own goes under the first task titled like its parent. Removes its
    * entry from the deleted tasks file. Returns the list and whether it was created, or null if nothing was restored
    */
   // @tg: implements:: [[openspec:recently-deleted#Restoring a deleted task]]
@@ -3626,8 +3642,10 @@ export class TaskStore extends Events {
     this.releaseHolds();
     const nodes = parseMarkdown(entry.lines.join("\n"));
     if (!nodes.length) return null;
-    let name = listName ?? entry.list;
-    let list = this.list(name);
+    const [day, time] = entry.time.split(" ");
+    let { name, list } = listName
+      ? { name: listName, list: this.list(listName) }
+      : (await this.loggedLists({ day, time, is: isDeletionOf(nodes[0].title, entry.list) }))(entry.list);
     let created = false;
     if (!list) {
       const made = await this.addList(name);
@@ -3671,20 +3689,23 @@ export class TaskStore extends Events {
   /**
    * "Revert" of a log entry: set the date (with the postponed count), the status or the list of each of its tasks back
    * to the value before the change, if the task is found by list and title and still has the value the change gave it.
-   * One undo step, logged. Returns how many tasks were reverted and how many were not found or changed since
+   * One undo step, logged. Returns how many tasks were reverted and how many were not found or changed since.
+   * `day`: the entry's day, from which its lists are followed to the names they have now
    */
   // @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
-  async revertEntry(e: LogEntry): Promise<{ reverted: number; missed: number }> {
+  async revertEntry(e: LogEntry, day: string): Promise<{ reverted: number; missed: number }> {
     this.releaseHolds();
     const kind = revertKind(e);
     const records = logRecords(e);
     if (!kind) return { reverted: 0, missed: records.length };
+    const line = formatLogEntry(e).join("\n");
+    const listOf = await this.loggedLists({ day, time: e.time, is: (x) => formatLogEntry(x).join("\n") === line });
     const plans: { rec: (typeof records)[number]; hit: Hit; target?: ListInfo }[] = [];
     const claimed = new Set<TaskNode>();
     for (const rec of records) {
       const f = rec.fields;
       if (f.next) continue;
-      const list = this.list(kind === "list" ? f.to : f.list);
+      const list = listOf(kind === "list" ? f.to : f.list).list;
       if (!list) continue;
       let found: TaskNode | null = null;
       const matches = (t: TaskNode) =>
@@ -3697,7 +3718,7 @@ export class TaskStore extends Events {
           if (!found && matches(t)) found = t;
         });
       if (!found) continue;
-      const target = kind === "list" ? this.list(f.from) : undefined;
+      const target = kind === "list" ? listOf(f.from).list : undefined;
       if (kind === "list" && (!target || target === list)) continue;
       claimed.add(found);
       plans.push({ rec, hit: { list, task: found }, target });
