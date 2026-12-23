@@ -18,7 +18,8 @@ import type { LogDay } from "../history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, setBatchMode, type BatchRange } from "./task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
-import { dayReorderTarget, dropHints, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
+import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
+import { dropHints } from "./task/splitRow";
 import { batchTaskMenu } from "./task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "../focus/timer";
@@ -644,7 +645,7 @@ export class QxViewContext extends TaskHost {
       subtaskArea: (id) => subtaskArea(this, id),
       dayReorder: (id, dayIds, date) => dayReorderTarget(this, id, dayIds, date),
       subtaskDrop: (id, isSubtask, placesTopLevel) => subtaskDropTarget(this, id, isSubtask, placesTopLevel),
-      dropHints: (id) => dropHints(this, id),
+      dropHints: (id, placesTopLevel) => dropHints(this, id, placesTopLevel),
     };
     return this.drag;
   }

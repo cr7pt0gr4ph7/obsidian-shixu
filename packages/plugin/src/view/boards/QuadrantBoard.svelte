@@ -1,6 +1,5 @@
 <script lang="ts">
   // Matrix board: tasks in the four important/urgent quadrants (a single quadrant can be enlarged to full screen)
-  import { Notice } from "obsidian";
   import { today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
@@ -18,8 +17,7 @@
   import BatchChip from "../task/BatchChip.svelte";
   import { emptyState, matchesQuery } from "../filters";
   import { quadDateMatches } from "./quadrant";
-  import { taskDropZone } from "../task/dragDrop";
-  import { runBatchOn } from "../task/batchSelect";
+  import { quadrantDrop } from "../task/dragDrop";
 
   // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:f0a0002da807"}
   // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:f0a0002da807"}
@@ -49,18 +47,6 @@
     });
   });
 
-  // @tg: implements:: [[openspec:matrix-board#Changing priority by drag and drop]] {reviewed: "fp:dc1a30353efc"}
-  async function ondrop(taskId: string, group: string[] | null, q: (typeof QUADS)[number]) {
-    if (group) {
-      await runBatchOn(ctx, group, (ids) => ctx.store.batchUpdate(ids, { important: q.imp, urgent: q.urg }), (n) => tr("view.movedTasksToQuadrant", { count: n, title: q.title }), { keepBatch: true });
-      return;
-    }
-    const t = ctx.store.find(taskId)?.task;
-    if (t && q.test(t)) return;
-    await ctx.store.update(taskId, { important: q.imp, urgent: q.urg });
-    new Notice(tr("view.movedToQuadrant", { title: q.title }));
-  }
-
   // @tg: implements:: [[openspec:matrix-board#New task in a quadrant]] {reviewed: "fp:dc1a30353efc"}
   function add(q: (typeof QUADS)[number]) {
     const dateStr = ctx.quadDateFilter === "today" ? today() : ctx.quadDateFilter === "custom" ? ctx.quadCustomDate : undefined;
@@ -74,7 +60,7 @@
   {#each quads as { q, rows, open } (q.cls)}
     {@const quadIdx = QUADS.indexOf(q)}
     {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, () => add(q), undefined, () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }))}
-    <div class="qx-quad-card {q.cls}" data-quad={quadIdx} {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, q))}>
+    <div class="qx-quad-card {q.cls}" data-quad={quadIdx} {@attach quadrantDrop(ctx, q)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="qx-quad-head" oncontextmenu={onMenu}>
         {#if ctx.batchMode}

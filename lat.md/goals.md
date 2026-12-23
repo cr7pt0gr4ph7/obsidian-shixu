@@ -141,6 +141,9 @@ The number of days before the neglected mark is the setting "Mark goals as negle
 - defines:: [[openspec:goals#Renaming a goal]]
 - defines:: [[openspec:goals#Deleting a goal]]
 - defines:: [[openspec:task-operations#Undo of goal changes]]
+- defines:: [[openspec:goals#Dropping tasks on a goal card]]
+
+Tasks can be dropped on the card of a goal that is not past, which links them ([[decisions#A drop does what its card stands for]]); the rows of the cards can be dragged themselves.
 
 ## Goal filter
 

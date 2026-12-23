@@ -5,7 +5,8 @@ import { humanDate } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
-import { dayIdsOf, ensureManualSort, keyTargets, openRows, reveal, rowOf } from "./keyMove";
+import { ensureManualSort } from "./dragBase";
+import { dayIdsOf, keyTargets, openRows, reveal, rowOf } from "./keyMove";
 
 /** The cards of every board: "the task above" is looked for in the card of the task */
 const CARD = ".qx-list-section, .qx-col, .qx-day-card, .qx-quad-card";

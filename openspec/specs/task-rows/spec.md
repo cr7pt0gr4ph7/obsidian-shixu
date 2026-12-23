@@ -433,10 +433,14 @@ offer it.
 ### Requirement: Dragging tasks
 
 On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
-list sections and columns, rows and end zones of list boards, day cards and calendar days, the hours and "All day" strips of the timeline, schedule
-hour slots and matrix quadrants, and for subtasks every task row. A subtask SHALL NOT be dropped
-where it would become a top-level task, except on the left half of a top-level task's line (see
-task-operations "Making a task a subtask by drag and drop"). While a task is dragged over a
+tags and "My day" in the sidebar, list sections and columns, rows and end zones of list boards, day cards and
+calendar days, the headings, hours and "All day" strips of the timeline, the hours and the "All day / no time" area of
+"Schedule", matrix quadrants, the columns of "Recurring" (except "Custom"), the cards of "Waiting for", the
+"Shelved tasks" card and the cards of goals that are not past, and for subtasks every task row. A subtask dropped on
+a day, an hour, a quadrant, a column of "Recurring", a card of "Waiting for" or the shelf SHALL become a top-level
+task (see task-operations "Drops that set what a card stands for"). A list (its sidebar entry, section or column)
+SHALL refuse a subtask, except on the left half of a top-level task's line (see task-operations "Making a task a
+subtask by drag and drop"). While a task is dragged over a
 target, the target SHALL be highlighted (see "Drop indicators"). Dragging SHALL be disabled on touch devices.
 In batch mode rows SHALL stay draggable; a selected row drags the whole selection (see "Dragging a batch
 selection").
@@ -456,7 +460,7 @@ selection").
 
 #### Scenario: Drop targets
 - **GIVEN** a device with a fine pointer
-- **THEN** a dragged task can be dropped on a sidebar list, a list section or column, a row or end zone of a list board, the right half of a top-level task's row, a day card, a calendar day, an hour or "All day" strip of the timeline, a schedule hour slot or a matrix quadrant
+- **THEN** a dragged task can be dropped on a list, a tag or "My day" in the sidebar, a list section or column, a row or end zone of a list board, the right half of a top-level task's row, a day card, a calendar day, a heading, an hour or "All day" strip of the timeline, an hour or the "All day / no time" area of "Schedule", a matrix quadrant, a column of "Recurring", a card of "Waiting for", the "Shelved tasks" card or a goal card
 
 ### Requirement: Drop indicators
 
@@ -465,7 +469,8 @@ marked, on every board and in the light and dark themes: a line where it would b
 rows, sidebar lists, contexts, list sections or kanban columns, an outline around a task row that a dragged subtask would join as its last
 subtask (or a dragged top-level task, on the right half of a top-level task's line, see task-operations
 "Making a task a subtask by drag and drop"), and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
-hour slot, hour or "All day" strip of the timeline, sidebar list or memo category that takes the drop as a whole. Only the innermost place
+hour slot, "All day / no time" area of "Schedule", heading, hour or "All day" strip of the timeline, column of "Recurring",
+card of "Waiting for", shelf, goal card, sidebar list, tag or "My day", or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
 drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
 task SHALL show the line above that row, and dropping it there SHALL change nothing. The mark SHALL go
@@ -483,9 +488,9 @@ or the date and time it has in "Schedule") SHALL stay unchanged, with no notice 
 In the body of a card whose open tasks have a manual order (the day cards of "My day" and "My week",
 the list sections of "All", of a single list and of "Unscheduled", and kanban columns), a dragged task SHALL always land
 between two of the card's open tasks, never on the card as a whole: outside a row it goes before the
-first open task whose middle is below the pointer, after the last open task (the line below it, or on
-the list's end zone) when there is none, or at the top of a body without open tasks. The card's header
-still takes a drop on the card as a whole. A dragged subtask SHALL be refused in such a body outside
+first open task whose middle is below the pointer, after the last open task (the line below it, or on the list's end zone, which for a kanban column is the foot with its "Add task" line) when there is none, or at the top of a body without open tasks. The card's header
+still takes a drop on the card as a whole. In the body of a day card a dragged subtask SHALL land in the same
+way, as a top-level task of that day; in the body of a list section or kanban column it SHALL be refused outside
 the rows.
 
 In the same way, within a task row that shows its subtasks but outside the row's own line, a dragged
@@ -573,12 +578,31 @@ the upper half SHALL place a dragged task before it and the lower half after it.
 - **WHEN** the user drags a memo over the category "Ideas"
 - **THEN** "Ideas" is highlighted until the memo leaves it
 
+#### Scenario: Subtask between the tasks of a day
+- **GIVEN** "My day" with today's task `q` and tomorrow's task `p` with the subtask `s`
+- **WHEN** the user drags `s` below `q` in today's card
+- **THEN** a line is shown below `q`, and today's card is not highlighted
+
 ### Requirement: Drop area hints
 
 While a task (or a batch selection) is dragged over the own line of a top-level task row that is split for
 that drag (see task-operations "Making a task a subtask by drag and drop"), two hints SHALL be shown over
-that line: "Insert as top-level task" over its left half and "Insert as sub-task" over its right half, the
-one under the pointer highlighted. They SHALL be shown only while the pointer is on the line
+that line: over its left half what a drop there does, and "Insert as sub-task" over its right half, the
+one under the pointer highlighted. Over the left half the hint SHALL be "Insert as top-level task" where the task
+gets the place before that row (list boards, the kanban column "All" included, and day cards), else it SHALL name
+the effect of the card around the row:
+
+- a matrix quadrant: "Set priority: Important, not urgent", with the quadrant's name;
+- a column of "Recurring": "Repeat: Weekly", with the column's name, followed by "(replaces Daily)" when the task has
+  another repeat rule that is replaced, or "(replaces their rules)" when a selection has several of them; no hint in
+  "Custom", which takes nothing;
+- a card of "Waiting for": "Wait for Bob", or "Wait for Bob instead of Alice" when a person is replaced;
+- the "Shelved tasks" card: "Move to shelf";
+- a day of "My month": "Move to Fri", with the date; the "All day / no time" area of "Schedule": "Move to Today, no
+  time", with the shown day;
+- for a completed task on any day that is not after today: "Set completion date to Yesterday", with the date.
+
+They SHALL be shown only while the pointer is on the line
 (`.qx-task-line`), not over the rest of the row such as its shown subtasks, and not over a subtask's line,
 the dragged task's own line, or a line where the setting does not apply. They SHALL NOT keep the row from
 taking the drop, and SHALL go away when the pointer leaves the line, and when the task is dropped or the
@@ -598,12 +622,26 @@ drag is cancelled.
 
 #### Scenario: Dragged subtask
 - **WHEN** the user drags the subtask `x` over the line of the task `q`
-- **THEN** both hints are shown, "Insert as top-level task" highlighted on the left half
+- **THEN** both hints are shown, "Insert as top-level task" highlighted on the left half in a list
 
 #### Scenario: No hints where the setting is off
 - **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
 - **WHEN** the user drags a task over another task's line
 - **THEN** no hints are shown
+
+#### Scenario: What the card does
+- **WHEN** the user drags a task over the left half of a row in the quadrant "Important, not urgent", on December 11 of "My month", on the shelf, or in the "All day / no time" area of "Schedule"
+- **THEN** the left hint reads "Set priority: Important, not urgent", "Move to Fri", "Move to shelf" or "Move to Today, no time"
+
+#### Scenario: Existing rule replaced
+- **GIVEN** the daily task `a` and the weekly tasks `b` and `c`
+- **WHEN** the user drags `a` over the left half of `b` in "Recurring", then `c`
+- **THEN** the left hint reads "Repeat: Weekly (replaces Daily)", then "Repeat: Weekly"
+
+#### Scenario: Place in a day's order
+- **GIVEN** today's task `b`, tomorrow's open task `a` and tomorrow's completed task `c` in "My day"
+- **WHEN** the user drags `a` over the left half of `b`, then `c`
+- **THEN** the left hint reads "Insert as top-level task", then "Set completion date to Today"
 
 ### Requirement: Batch mode
 
@@ -909,10 +947,11 @@ whose task (or a task above it) is selected too SHALL count as not selected: it 
 Otherwise the drag SHALL carry only that row, as outside batch mode, and batch mode SHALL stay on. A drop of the
 selection SHALL apply to all its tasks as described in task-operations ("Dragging a batch selection"), as one
 undo step. After a drop on the board, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
-selection can be dragged on; after a drop on a list in the sidebar, batch mode SHALL end, as after a batch action.
+selection can be dragged on; after a drop on a list, a tag or "My day" in the sidebar, batch mode SHALL end, as after a batch action.
 
 Where the selection would be placed among top-level tasks (a list in the sidebar, a list section or column, a
-row, gap or end zone of a list board), selected subtasks become top-level tasks. Before that, a dialog SHALL ask
+row, gap or end zone of a list board, a day, an hour, a quadrant, a column of "Recurring", a card of "Waiting for" or the
+shelf), selected subtasks become top-level tasks. Before that, a dialog SHALL ask
 "Turn subtasks into top-level tasks?", saying that the drag contains N subtasks that will be turned into
 top-level tasks, and list them, each with the title of its task. Up to 7 subtasks SHALL be listed in full; with
 more, the first 5 SHALL be listed and then "and N more", which shows the full list when clicked. The dialog SHALL

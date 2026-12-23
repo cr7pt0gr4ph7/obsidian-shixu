@@ -1517,6 +1517,20 @@ A task is noticed as failed late just as often as it is ticked off late, and why
 - motivated_by:: [[decisions#Completion date from the Complete button's menu]] {weight: primary, note: "the same shortcuts for a task that failed on an earlier day"}
 - motivated_by:: [[decisions#Completion note in the title or the note]] {weight: secondary, note: "the note is kept in the same places"}
 
+## A completed task dropped on a day is completed that day
+
+Dropping a completed task on another day changes its completion date, and on boards that show it on its planned day the planned dates too, so that it appears where it was dropped. The maintainer decided the first part on 2026-12-23.
+
+"My month" lists completed tasks on their completion date, but the day cards, the timeline and "Schedule" list them on their planned date: with the completion date alone, the task would stay where it was and the drop would look broken. [[packages/plugin/src/store.ts#TaskStore#dropOnDay]] therefore moves the planned range along there, keeping its length. A later day is refused with a notice, as a task cannot be completed in the future; a mixed selection reschedules its open tasks only.
+
+- motivated_by:: [[decisions#Date moves of completed tasks change the completion date]] {weight: primary}
+
+<option outcome="rejected">
+
+Reopening the task on a later day: a drop would undo a completion, with its next occurrence and statistics, without asking.
+
+</option>
+
 ## Completion note in the title or the note
 
 "Complete with note" keeps what came of a task with the task: a single line goes to the end of its title (`Call Anna -> no answer`), several lines go to its note as a paragraph starting with `✅`.
@@ -1710,7 +1724,7 @@ They describe how the user wants to look at tasks, not the tasks, like grouping 
 
 While a task, list or memo is dragged, exactly one place is marked: the innermost drop target under the pointer. Cards and columns show it as an inset outline in the accent color.
 
-Drop targets nest: subtask rows in task rows, rows and end zones in day cards and list sections, which take drops themselves. Each attachment in `packages/plugin/src/view/task/dragDrop.ts` marks its element through [[packages/plugin/src/view/task/dragDrop.ts#markDrop]], which first clears every other mark, and unmarks it only when the pointer leaves it for something outside it ([[packages/plugin/src/view/task/dragDrop.ts#unmarkOnLeave]]). Whole-target drops (day cards, calendar days, quadrants, hour slots) share [[packages/plugin/src/view/task/dragDrop.ts#taskDropZone]]. Over its own row a dragged task shows the line above that row, as "it stays here", and the drop does nothing. In the body of a card with a manual order (day cards, list sections, kanban columns) every place outside a row also resolves to a position between two open rows ([[packages/plugin/src/view/task/dragDrop.ts#orderedBody]]), so the card as a whole is a target only from its header: in the body, a whole-card highlight would hide where in the order the task lands. The same holds one level down: in a task row that shows its subtasks, everything outside the row's own line is the subtask area ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]]), where a dragged task, a subtask or a top-level task, lands between two subtasks or after the last one (see [[decisions#Nest a task on the right half of a row's line]]); the row's other targets ignore events from outside its line ([[packages/plugin/src/view/task/dragDrop.ts#onOwnLine]]), so the order in which the attachments added their listeners does not matter. Sidebar entries keep their marks in Svelte state, because they are sidebar components; the attachments leave their classes alone.
+Drop targets nest: subtask rows in task rows, rows and end zones in day cards and list sections, which take drops themselves. Each drop attachment (in `packages/plugin/src/view/task/`: `dragDrop.ts` for lists, days and subtasks, `cardDrops.ts` for the other cards, both on `dragBase.ts`) marks its element through [[packages/plugin/src/view/task/dragBase.ts#markDrop]], which first clears every other mark, and unmarks it only when the pointer leaves it for something outside it ([[packages/plugin/src/view/task/dragBase.ts#unmarkOnLeave]]). Whole-target drops (calendar days, quadrants, columns of "Recurring", cards of "Waiting for", goal cards, the shelf) share [[packages/plugin/src/view/task/dropZone.ts#taskDropZone]]. Over its own row a dragged task shows the line above that row, as "it stays here", and the drop does nothing. In the body of a card with a manual order (day cards, list sections, kanban columns) every place outside a row also resolves to a position between two open rows ([[packages/plugin/src/view/task/dragDrop.ts#orderedBody]]), so the card as a whole is a target only from its header: in the body, a whole-card highlight would hide where in the order the task lands. The same holds one level down: in a task row that shows its subtasks, everything outside the row's own line is the subtask area ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]]), where a dragged task, a subtask or a top-level task, lands between two subtasks or after the last one (see [[decisions#Nest a task on the right half of a row's line]]); the row's other targets ignore events from outside its line ([[packages/plugin/src/view/task/dragDrop.ts#onOwnLine]]), so the order in which the attachments added their listeners does not matter. Sidebar entries keep their marks in Svelte state, because they are sidebar components; the attachments leave their classes alone.
 
 <option outcome="rejected">
 
@@ -1886,17 +1900,40 @@ A top-level task row is split while another task is dragged over it: its right h
 
 "Drop on the right half of a task to make it a subtask" turns the split off per device.
 
-[[packages/plugin/src/view/task/dragDrop.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/dragDrop.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.qx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/plugin/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/plugin/src/store.ts#TaskStore#moveSubtask]] and [[packages/plugin/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
+[[packages/plugin/src/view/task/splitRow.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/splitRow.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.qx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/plugin/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/plugin/src/store.ts#TaskStore#moveSubtask]] and [[packages/plugin/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
 
-On the left half of the line a top-level task keeps the row's meaning (list or day order, or the card or quadrant around it). A dragged subtask becomes a top-level task before the row ([[packages/plugin/src/view/task/dragDrop.ts#topLevelHere]]): list rows move it into their list, day rows lift it to the top level of its own list right after its former top-level task and reschedule it into the day ([[packages/plugin/src/store.ts#TaskStore#rescheduleIntoDay]] and [[packages/plugin/src/store.ts#TaskStore#batchRescheduleIntoDay]] with `toTopLevel`, one undo step), and on other boards [[packages/plugin/src/view/task/dragDrop.ts#liftBefore]] moves it before the row in the row's list. `subtaskDropTarget` gets `placesTopLevel` from the row, so it leaves the left half to the list and day targets where they exist instead of depending on the order of the listeners. The list and day targets return early on the right half, so only one place is marked.
+On the left half of the line a top-level task keeps the row's meaning: list or day order, or what the card around it stands for ([[decisions#A drop does what its card stands for]]). A dragged subtask becomes a top-level task before the row ([[packages/plugin/src/view/task/dragDrop.ts#topLevelHere]]): list rows move it into their list, day rows lift it to the top level of its own list right after its former top-level task and reschedule it into the day ([[packages/plugin/src/store.ts#TaskStore#rescheduleIntoDay]] and [[packages/plugin/src/store.ts#TaskStore#batchRescheduleIntoDay]] with `toTopLevel`, one undo step), completed list rows and those of the kanban column "All" move it before the row in the row's list ([[packages/plugin/src/view/task/dragDrop.ts#liftBefore]]), and elsewhere the card takes it. `subtaskDropTarget` gets `placesTopLevel` from the row, so it leaves the left half to the list and day targets where they exist instead of depending on the order of the listeners. The list and day targets return early on the right half, so only one place is marked.
 
-[[packages/plugin/src/view/task/dragDrop.ts#dropHints]] shows "Insert as top-level task" and "Insert as sub-task" over the line while the pointer is on it, and only there. The overlay is one element in the view's root, positioned over the line with `position: fixed` and `pointer-events: none`, so it never takes the drag events and Svelte's own nodes in the row stay untouched. Its listeners are capture listeners on the row, because targets inside the row stop the event with `stopImmediatePropagation`. Subtask lines are not split; that is the deferred change `deeper-subtasks`.
+[[packages/plugin/src/view/task/splitRow.ts#dropHints]] shows what the left half does ("Insert as top-level task", or the effect of the card) and "Insert as sub-task" over the line while the pointer is on it, and only there. The overlay is one element in the view's root, positioned over the line with `position: fixed` and `pointer-events: none`, so it never takes the drag events and Svelte's own nodes in the row stay untouched. Its listeners are capture listeners on the row, because targets inside the row stop the event with `stopImmediatePropagation`. Subtask lines are not split; that is the deferred change `deeper-subtasks`.
 
 - motivated_by:: [[decisions#One drop mark, on the innermost target]]
 
 <option outcome="chosen">
 
 Split the line in halves left and right: reordering is about the vertical position, so the horizontal one is free, and the right half matches the indent a subtask gets.
+
+## A drop does what its card stands for
+
+A drop anywhere on a card, the left half of its rows included, sets what the card stands for: the priority of a quadrant, the repeat rule of a column, the person, the day, the shelf, the goal. The maintainer decided this on 2026-12-23.
+
+The hint used to say "Insert as top-level task" on every board, also where a drop did nothing. A card now states its effect once ([[packages/plugin/src/view/task/dropZone.ts#setCardEffect]]: the hint and whether it refuses the dragged tasks); the hint over a row asks for the effect of the nearest card ([[packages/plugin/src/view/task/dropZone.ts#cardEffectAt]]) and the drop reaches that same card, so the two cannot disagree. The drops themselves are in `packages/plugin/src/view/task/cardDrops.ts` and change the tasks through [[packages/plugin/src/store.ts#TaskStore#applyDrop]], which lifts subtasks to the top level in the same undo step. Quadrants, columns and cards have no order of their own, so such a drop gives no place and does not switch to "Manual"; the day cards and lists keep theirs.
+
+- motivated_by:: [[decisions#Nest a task on the right half of a row's line]] {note: "the left half needs a meaning on every board"}
+- motivated_by:: [[decisions#One drop mark, on the innermost target]]
+
+<option outcome="rejected">
+
+Notices for drops on list sections and columns, and the task's name in "Deleted": the board shows the result of a drop where the pointer is.
+
+</option>
+
+<option outcome="rejected">
+
+Showing an empty shelf during a drag, as a target: the board would jump the moment a task is picked up.
+
+</option>
+
+"Custom" in "Recurring" stands for no single rule and takes nothing. In "Waiting for" only the person whose card the task came from is replaced, so a task that waits for several people keeps the others.
 
 ## Commands are available only where they act
 
@@ -3771,7 +3808,7 @@ A drop in the timeline goes through one store operation that sets date and time 
 
 - motivated_by:: [[constraints#Tasks plugin task format]] {weight: secondary, note: "a task has a start time only, no duration"}
 
-Dragged from a day of its range, a multi-day task moves by the days between the two columns, otherwise its date becomes the drop day. A drop within the task's own hour keeps the minutes, a drop on the strip removes the time, and only a new date counts for the postponed count. A drop on a day card of the list layout still changes only the date; aligning the two is left to the user.
+Dragged from a day of its range, a multi-day task moves by the days between the two columns, otherwise its date becomes the drop day. A drop within the task's own hour keeps the minutes, a drop on the strip removes the time, one on a day's heading keeps it, and only a new date counts for the postponed count. "Schedule" uses the same operation for its hours and for "All day / no time", so a multi-day task keeps its length and a shelved one leaves the shelf there as well. A drop on a day card of the list layout still changes only the date; aligning the two is left to the user.
 
 <consequence kind="risk">
 

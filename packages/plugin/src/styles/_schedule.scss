@@ -26,6 +26,9 @@
 
 .qx-timeline-allday {
   overflow: hidden;
+  &.is-drag-over {
+    @include drop-highlight;
+  }
 }
 
 .qx-timeline-allday,

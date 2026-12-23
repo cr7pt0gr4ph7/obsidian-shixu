@@ -478,17 +478,6 @@ describe("dragging in waiting for", () => {
     await h.drag(h.row("s"), line(h.row("x")));
     expect(h.lines("Work").map((l) => l.replace(/ \[waiting.*/, ""))).toEqual(["- [ ] p", "  - [ ] s", "  - [ ] x", "  - [ ] y", "- [ ] q"]);
   });
-
-  // @tg: verifies:: [[openspec:waiting-for#Dragging in Waiting for#Drop on another card]]
-  it("refuses a task on another person's card", async () => {
-    const h = await boot({ Work: "- [ ] a [waiting::Alice]\n- [ ] b [waiting::Bob]" }, { settings: WAITING });
-    const before = h.file("Work");
-    const bob = cards(h).find((c) => c.dataset.person !== cards(h)[0].dataset.person)!;
-    const drag = await h.dragAcross(h.row("a"), bob.querySelector(".qx-list-sec-head")!);
-    expect(marked(h)).toEqual([]);
-    await drag.drop();
-    expect(h.file("Work")).toBe(before);
-  });
 });
 
 describe("batch mode in Waiting for", () => {

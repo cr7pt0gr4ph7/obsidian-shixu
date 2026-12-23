@@ -162,7 +162,7 @@
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
       {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, undefined, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="qx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={onMenu}>
+      <div class="qx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={onMenu} {@attach timelineDropTarget(ctx, day.d, "keep")}>
         <span class="qx-tlb-head-title">{headTitle(day.title)}</span>
         <ColCount n={day.open} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} onMore={onMenu} />
@@ -225,7 +225,7 @@
       {/each}
       {#each data.columns as col, i (col.d)}
         {@const shown = limited ? col.chips.slice(0, STRIP_CHIP_LIMIT) : col.chips}
-        <div class="qx-tlb-chips" data-date={col.d} style:grid-column={i + 1} style:grid-row={data.lanes + 1} {@attach timelineDropTarget(ctx, col.d, null, stripLayer(i))}>
+        <div class="qx-tlb-chips" data-date={col.d} style:grid-column={i + 1} style:grid-row={data.lanes + 1} {@attach timelineDropTarget(ctx, col.d, null, { markEl: stripLayer(i) })}>
           {#each (days[i]?.events ?? []).filter((e) => e.hour === null) as e (e.key)}<EventRow {ctx} event={e} variant="chip" />{/each}
           {#each shown as it, j (it.id)}
             {@render item(it, "chip", col.d, i * 10000 + 100 + j)}

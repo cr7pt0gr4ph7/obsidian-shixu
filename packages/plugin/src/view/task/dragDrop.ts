@@ -1,71 +1,33 @@
 // Drag and drop of tasks as Svelte attachments: moving between lists, rescheduling onto dates,
 // reordering within a day, and reordering list columns. In batch mode a selected row drags the whole selection
 import { reportMove, reportReschedule, rescheduleValue } from "../hints/report";
-import { Notice, Platform } from "obsidian";
+import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { humanDate } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { QxViewContext } from "../context.svelte";
 import { isCoarsePointer } from "../mobile";
-import { findTask } from "../../store";
 import { batchSelection, menuActsOnBatch, runBatchOn } from "./batchSelect";
-import { SubtasksToTopLevelModal } from "../modals/subtasksToTopLevel";
-import { platformChoiceApplies } from "../../settings";
+import { dayHint, dropOnDay } from "./cardDrops";
+import {
+  clearDropMarks,
+  COL,
+  confirmSubtasksToTopLevel,
+  ensureManualSort,
+  FROM_DAY,
+  listeners,
+  markDrop,
+  MARKS,
+  ON_BOARD,
+  refuse,
+  TASK,
+  TASKS,
+  unmarkOnLeave,
+} from "./dragBase";
+import { cardEffectAt, taskDropZone } from "./dropZone";
+import { fitsAt, hideDropHints, rowHalf, splitsRow } from "./splitRow";
 
-const TASK = "text/qx-task";
-const COL = "text/qx-col";
-
-type On = <K extends keyof HTMLElementEventMap>(type: K, listener: (ev: HTMLElementEventMap[K]) => void) => void;
-
-/**
- * Run `bind` with `on(type, listener)`, which adds listeners to the element; the attachment's cleanup removes them.
- * Plain add/removeEventListener instead of an AbortSignal: rows are mounted by the hundred, and an AbortController
- * per row was a measurable part of rendering a board
- */
-function listeners(bind: (el: HTMLElement, on: On) => void | (() => void)): Attachment<HTMLElement> {
-  return (el) => {
-    const added: [string, EventListener][] = [];
-    const on: On = (type, listener) => {
-      el.addEventListener(type, listener);
-      added.push([type, listener as EventListener]);
-    };
-    const extra = bind(el, on);
-    return () => {
-      for (const [type, listener] of added) el.removeEventListener(type, listener);
-      if (typeof extra === "function") extra();
-    };
-  };
-}
-
-const MARKS = ["is-drag-over", "is-drop-before", "is-drop-after", "is-drop-into"] as const;
-type Mark = (typeof MARKS)[number];
-
-/**
- * Remove every drop mark set by these attachments. Sidebar entries are left alone: their marks are Svelte state
- * (RailListItem, MemoBoard), which a removed class would no longer match
- */
-function clearDropMarks(ctx: QxViewContext) {
-  ctx.contentEl
-    .querySelectorAll(MARKS.map((m) => `.${m}:not(.qx-rail-item)`).join(", "))
-    .forEach((el) => el.classList.remove(...MARKS));
-}
-
-/**
- * Mark `el` as the place where the dragged item would land. Targets are nested (rows in rows, rows and end zones
- * in day cards and list sections, which also take drops): only the innermost one under the pointer is marked, so
- * marks left on the others are cleared first
- */
-// @tg: implements:: [[openspec:task-rows#Drop indicators]]
-function markDrop(ctx: QxViewContext, el: HTMLElement, mark: Mark) {
-  if (el.classList.contains(mark)) return;
-  clearDropMarks(ctx);
-  el.classList.add(mark);
-}
-
-/** Unmark `el` when the pointer leaves it, but not when it only moves onto one of its children */
-function unmarkOnLeave(el: HTMLElement, ev: DragEvent) {
-  if (!el.contains(ev.relatedTarget as Node | null)) el.classList.remove(...MARKS);
-}
+export { goalDrop, personDrop, quadrantDrop, repeatDrop, shelfDrop, timelineDropTarget } from "./cardDrops";
 
 /**
  * Whether a drag event over a task row is for the row's own line: everywhere in a row without shown subtasks, else only
@@ -74,43 +36,6 @@ function unmarkOnLeave(el: HTMLElement, ev: DragEvent) {
 function onOwnLine(row: HTMLElement, ev: DragEvent): boolean {
   const line = row.querySelector(":scope > .qx-task-line");
   return !line || line.contains(ev.target as Node) || !row.querySelector(":scope > .qx-task");
-}
-
-/**
- * Whether "dropRightHalfNests" applies on this device: the line of a top-level task row is then split in two halves,
- * "Insert as top-level task" on the left and "Insert as sub-task" on the right (see dropHints)
- */
-// @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
-function splitRows(ctx: QxViewContext): boolean {
-  return platformChoiceApplies(ctx.store.getSettings().dropRightHalfNests, Platform.isMobile);
-}
-
-/** The tasks being dragged: the dragged batch selection, or the one dragged task */
-function draggedIds(ctx: QxViewContext): string[] {
-  return ctx.draggingGroup ?? (ctx.draggingTaskId ? [ctx.draggingTaskId] : []);
-}
-
-/** Whether the dragged tasks can go under or next to task `taskId`: it is none of them and not inside one of them */
-function fitsAt(ctx: QxViewContext, taskId: string): boolean {
-  const dragged = draggedIds(ctx);
-  return (
-    dragged.length > 0 &&
-    dragged.every((id) => {
-      const hit = ctx.store.find(id);
-      return id !== taskId && !!hit && !findTask(hit.task.children, taskId);
-    })
-  );
-}
-
-/** The half of the task row `row` the pointer is on: "sub" on the right half of the whole row, else "top" */
-function rowHalf(row: HTMLElement, ev: DragEvent): "top" | "sub" {
-  const box = row.getBoundingClientRect();
-  return ev.clientX > box.left + box.width / 2 ? "sub" : "top";
-}
-
-/** Whether the row of task `taskId` is split in halves for this drag: the setting applies, it is a top-level task, and the dragged tasks fit there */
-function splitsRow(ctx: QxViewContext, taskId: string): boolean {
-  return splitRows(ctx) && !ctx.store.parentOf(taskId) && fitsAt(ctx, taskId);
 }
 
 /**
@@ -160,12 +85,6 @@ function liftBefore(ctx: QxViewContext, beforeId: string) {
     reportMove(ctx.store, draggedId, listName, "drag");
     await ctx.store.moveTask(draggedId, listName, beforeId);
   })();
-}
-
-/** Refuse the drop here, and keep the targets around this one from taking it (and showing a mark) */
-function refuse(ctx: QxViewContext, ev: DragEvent) {
-  ev.stopPropagation();
-  clearDropMarks(ctx);
 }
 
 /**
@@ -247,34 +166,6 @@ function subtasksFit(ctx: QxViewContext, taskId: string): boolean {
 }
 
 /**
- * Before a dragged batch selection turns subtasks into top-level tasks: unless "confirmSubtasksToTopLevel" is off,
- * ask, listing them. "Do not ask in the future" turns the setting off. Resolves with whether to go ahead
- */
-// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
-async function confirmSubtasksToTopLevel(ctx: QxViewContext, ids: string[]): Promise<boolean> {
-  const subs = ids.flatMap((id) => {
-    const parent = ctx.store.parentOf(id);
-    const hit = parent && ctx.store.find(id);
-    return hit ? [{ title: hit.task.title, parent: parent.title }] : [];
-  });
-  const st = ctx.store.getSettings();
-  if (!subs.length || !st.confirmSubtasksToTopLevel) return true;
-  const { ok, dontAsk } = await new SubtasksToTopLevelModal(ctx.app, subs).ask();
-  if (ok && dontAsk) {
-    st.confirmSubtasksToTopLevel = false;
-    await ctx.saveSettings();
-  }
-  return ok;
-}
-
-/**
- * Batch mode after a dropped selection: a drop on the board keeps batch mode and the selection, so the selection can
- * be dragged on; a drop outside it (a list in the sidebar) ends batch mode, as a batch action does
- */
-// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
-const ON_BOARD = { keepBatch: true };
-
-/**
  * Drop a dragged batch selection into the list `listName`, before its top-level task `beforeId` (null: at the end);
  * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are; `fromSidebar`: the
  * drop is on the sidebar's list, which ends batch mode. Asks first when subtasks would become top-level tasks;
@@ -303,16 +194,16 @@ export function dropGroupInList(
 
 /**
  * Drop a dragged batch selection in a day card before `beforeId` (null: at the end): rescheduled and placed in the day's
- * order. `toTopLevel` (the left half of a split row): its subtasks become top-level tasks, after a confirmation
+ * order. Its subtasks become top-level tasks, after a confirmation
  */
-function dropGroupInDay(ctx: QxViewContext, group: string[], dateStr: string, dayIds: string[], beforeId: string | null, toTopLevel = false) {
+function dropGroupInDay(ctx: QxViewContext, group: string[], dateStr: string, dayIds: string[], beforeId: string | null) {
   void (async () => {
-    if (toTopLevel && !(await confirmSubtasksToTopLevel(ctx, group))) return;
+    if (!(await confirmSubtasksToTopLevel(ctx, group))) return;
     await ensureManualSort(ctx);
     await runBatchOn(
       ctx,
       group,
-      (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId, { toTopLevel }),
+      (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId, { toTopLevel: true }),
       (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }),
       { ...ON_BOARD, action: { action: "reschedule", value: rescheduleValue(dateStr) } }
     );
@@ -324,15 +215,6 @@ function dropGroupAsSubtasks(ctx: QxViewContext, group: string[], parentId: stri
   ctx.expanded.add(parentId);
   if (group.some((id) => ctx.store.find(id)?.task.status !== " ")) ctx.expandedDoneSubs.add(parentId);
   void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId), undefined, ON_BOARD);
-}
-
-/** Switch to manual sort before a manual reorder */
-async function ensureManualSort(ctx: QxViewContext) {
-  const st = ctx.store.getSettings();
-  if (st.sortMode !== "manual") {
-    st.sortMode = "manual";
-    await ctx.saveSettings();
-  }
 }
 
 /** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */
@@ -348,6 +230,7 @@ export function taskDrag(ctx: QxViewContext, taskId: string, inlineListName?: st
       ev.dataTransfer?.setData(TASK, taskId);
       if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
       startDrag(ctx, taskId);
+      if (ctx.draggingGroup) ev.dataTransfer?.setData(TASKS, ctx.draggingGroup.join("\n"));
       row.classList.add("is-dragging");
     });
     on("dragend", () => {
@@ -497,60 +380,22 @@ export function columnDrag(ctx: QxViewContext, listName: string): Attachment<HTM
 }
 
 /**
- * A target that takes a dropped task as a whole (a day card, calendar day, matrix quadrant or hour slot): marked
- * while a task is dragged over it, then `drop` gets the task's id, and for a dragged batch selection its tasks
- * (outermost, in display order)
+ * Date drop target: tasks dragged in from other dates are rescheduled, completed ones get the day as their completion
+ * date; tasks in `dayIds` (already on this day) are moved to the end of the day. `byCompletion`: the board lists
+ * completed tasks on their completion date
  */
-// @tg: implements:: [[openspec:task-rows#Drop indicators]]
-export function taskDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[] | null) => void): Attachment<HTMLElement> {
-  return listeners((el, on) => {
-    on("dragover", (ev) => {
-      if (!ev.dataTransfer?.types.includes(TASK)) return;
-      ev.preventDefault();
-      markDrop(ctx, el, "is-drag-over");
-    });
-    on("dragleave", (ev) => unmarkOnLeave(el, ev));
-    on("drop", (ev) => {
-      el.classList.remove(...MARKS);
-      const taskId = ev.dataTransfer?.getData(TASK);
-      if (!taskId) return;
-      ev.preventDefault();
-      drop(taskId, ctx.draggingGroup);
-    });
-  });
-}
-
-/** Whether dropping a task on the day `dateStr` changes it: it has another date, or is on the shelf */
-function changesDate(ctx: QxViewContext, taskId: string, dateStr: string): boolean {
-  const t = ctx.store.find(taskId)?.task;
-  return !!t && (t.due !== dateStr || t.shelved);
-}
-
-/** Give a dragged task the date it was dropped on, with a notice; nothing happens on the date it has */
-async function rescheduleByDrag(ctx: QxViewContext, taskId: string, dateStr: string) {
-  if (!changesDate(ctx, taskId, dateStr)) return;
-  reportReschedule(ctx.store, taskId, dateStr, "drag");
-  await ctx.store.postpone(taskId, dateStr);
-  new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
-}
-
-/** Date drop target: tasks dragged in from other dates are rescheduled; tasks in `dayIds` (already on this day) are moved to the end of the day */
 // @tg: implements:: [[openspec:planning-boards#Month reports and drops]] {reviewed: "fp:6406a3112f5e"}
-export function dateDropTarget(ctx: QxViewContext, dateStr: string, dayIds?: string[]): Attachment<HTMLElement> {
-  return taskDropZone(ctx, (taskId, group) => {
-    if (group) {
+export function dateDropTarget(ctx: QxViewContext, dateStr: string, dayIds?: string[], { byCompletion = false } = {}): Attachment<HTMLElement> {
+  return taskDropZone(
+    ctx,
+    (taskId, group) => {
       // Tasks of the day go to the end of its order; with none of them in the selection, nothing is numbered
-      if (dayIds && group.some((id) => dayIds.includes(id))) return dropGroupInDay(ctx, group, dateStr, dayIds, null);
-      const moved = group.filter((id) => changesDate(ctx, id, dateStr));
-      void runBatchOn(ctx, moved, (ids) => ctx.store.batchPostpone(ids, dateStr), (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }), {
-        ...ON_BOARD,
-        action: { action: "reschedule", value: rescheduleValue(dateStr) },
-      });
-      return;
-    }
-    if (dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);
-    else void rescheduleByDrag(ctx, taskId, dateStr);
-  });
+      if (dayIds && group?.some((id) => dayIds.includes(id))) return dropGroupInDay(ctx, group, dateStr, dayIds, null);
+      if (!group && dayIds?.includes(taskId)) void reorderWithinDay(ctx, dayIds, taskId, null);
+      else void dropOnDay(ctx, taskId, group, dateStr, { byCompletion });
+    },
+    { hint: (ids) => dayHint(ctx, ids, dateStr) }
+  );
 }
 
 /**
@@ -566,8 +411,8 @@ export function dayReorderTarget(ctx: QxViewContext, taskId: string, dayIds: str
   const accepts = (row: HTMLElement, ev: DragEvent) => {
     const dragged = ctx.draggingTaskId;
     if (!dragged || dragged === taskId || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return false;
-    if (subtaskDrag(ctx)) return topLevelHere(ctx, taskId, row, ev);
-    return !!ctx.draggingGroup || dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
+    const ordered = !!ctx.draggingGroup || dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
+    return ordered && (!subtaskDrag(ctx) || topLevelHere(ctx, taskId, row, ev));
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {
@@ -583,22 +428,21 @@ export function dayReorderTarget(ctx: QxViewContext, taskId: string, dayIds: str
       const draggedId = ctx.draggingTaskId!;
       ev.preventDefault();
       ev.stopPropagation();
-      // On a split row the line's left half means "Insert as top-level task": subtasks of the selection are lifted
-      if (ctx.draggingGroup) return dropGroupInDay(ctx, ctx.draggingGroup, dateStr, dayIds, taskId, splitRows(ctx));
+      if (ctx.draggingGroup) return dropGroupInDay(ctx, ctx.draggingGroup, dateStr, dayIds, taskId);
       if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, taskId);
-      else void rescheduleBefore(ctx, dayIds, draggedId, taskId, dateStr, !!ctx.store.parentOf(draggedId));
+      else void rescheduleBefore(ctx, dayIds, draggedId, taskId, dateStr);
     });
   });
 }
 
 /**
  * Reschedule a task of another day to `dateStr`, right before `beforeId` in that day's manual order (null: at its end);
- * `toTopLevel`: a subtask becomes a top-level task first
+ * a subtask becomes a top-level task first
  */
-async function rescheduleBefore(ctx: QxViewContext, dayIds: string[], draggedId: string, beforeId: string | null, dateStr: string, toTopLevel = false) {
+async function rescheduleBefore(ctx: QxViewContext, dayIds: string[], draggedId: string, beforeId: string | null, dateStr: string) {
   await ensureManualSort(ctx);
   reportReschedule(ctx.store, draggedId, dateStr, "drag");
-  if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId, { toTopLevel })) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
+  if (await ctx.store.rescheduleIntoDay(draggedId, dateStr, dayIds, beforeId, { toTopLevel: true })) new Notice(tr("view.rescheduledTo", { date: humanDate(dateStr) }));
   else ctx.refresh();
 }
 
@@ -606,15 +450,18 @@ async function rescheduleBefore(ctx: QxViewContext, dayIds: string[], draggedId:
  * The body of a card whose open tasks have a manual order (a day card, a list section, a kanban column). A task dragged
  * anywhere in it outside a row lands between two rows, never on the card around it: before the first open row whose
  * middle is below the pointer, or after the last one (on the list's end zone where there is one), or at the top of an
- * empty body. Rows that take the drop themselves stop it before it gets here. Subtasks have no place between top-level
- * tasks, so the body refuses a single one (see refusesTopLevelDrop). `drop` gets the dragged batch selection too
+ * empty body. Rows that take the drop themselves stop it before it gets here. The body of a list refuses a single
+ * subtask (see refusesTopLevelDrop); that of a day card takes it (`takesSubtasks`): it becomes a top-level task of the
+ * day. `drop` gets the dragged batch selection too
  */
 // @tg: implements:: [[openspec:task-rows#Drop indicators]]
 export function orderedBody(
   ctx: QxViewContext,
-  drop: (draggedId: string, beforeId: string | null, group: string[] | null) => void
+  drop: (draggedId: string, beforeId: string | null, group: string[] | null) => void,
+  { takesSubtasks = false }: { takesSubtasks?: boolean } = {}
 ): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
+  const refuses = () => !takesSubtasks && refusesTopLevelDrop(ctx);
   /** The open top-level row a drop at height `y` goes before (null: after the last one) and all such rows */
   const slot = (body: HTMLElement, y: number) => {
     const rows = [...body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains("qx-task") && !el.classList.contains("is-done"));
@@ -628,7 +475,7 @@ export function orderedBody(
     body.classList.add("qx-drop-body");
     on("dragover", (ev) => {
       if (!ev.dataTransfer?.types.includes(TASK)) return;
-      if (refusesTopLevelDrop(ctx)) return refuse(ctx, ev);
+      if (refuses()) return refuse(ctx, ev);
       ev.preventDefault();
       ev.stopPropagation();
       const { rows, before } = slot(body, ev.clientY);
@@ -645,7 +492,7 @@ export function orderedBody(
     });
     on("drop", (ev) => {
       const draggedId = ctx.draggingTaskId ?? ev.dataTransfer?.getData(TASK);
-      if (!draggedId || refusesTopLevelDrop(ctx)) return;
+      if (!draggedId || refuses()) return;
       ev.preventDefault();
       ev.stopPropagation();
       const { before } = slot(body, ev.clientY);
@@ -665,7 +512,7 @@ export function dayBodyDrop(ctx: QxViewContext, dateStr: string, dayIds: string[
     if (group) return dropGroupInDay(ctx, group, dateStr, dayIds, beforeId);
     if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, beforeId);
     else if (ctx.store.find(draggedId)?.task.status === " ") void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
-    else void rescheduleByDrag(ctx, draggedId, dateStr);
+    else void dropOnDay(ctx, draggedId, null, dateStr);
   };
 }
 
@@ -768,8 +615,9 @@ function subtaskSlot(row: HTMLElement, y: number): { next: HTMLElement | null; a
  * another parent; a top-level task becomes a subtask there), a top-level row appends a dragged subtask to that task's
  * subtasks. Top-level tasks are left to the other targets (list and day order, rescheduling, moving to a list).
  * A split row (splitsRow) instead appends any dragged task on the right half of its line (nestsHere), and on the left
- * half makes dragged subtasks top-level tasks before it (topLevelHere): `placesTopLevel` rows (list and day rows) do
- * that themselves, on other rows this target moves them before the task in its list
+ * half makes dragged subtasks top-level tasks (topLevelHere): `placesTopLevel` rows (list and day rows) do that
+ * themselves, in a card that stands for something (see dropZone.ts) the card does, and on any other row this target
+ * moves them before the task in its list
  */
 // @tg: implements:: [[openspec:task-operations#Manual order of subtasks]] {reviewed: "fp:6e4445a46f45"}
 // @tg: implements:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
@@ -778,8 +626,8 @@ export function subtaskDropTarget(ctx: QxViewContext, taskId: string, isSubtask:
   if (isCoarsePointer()) return undefined;
   // Not into its own subtasks, nor into a dragged selected task's. Subtask rows take top-level tasks too
   const accepts = () => (isSubtask ? fitsAt(ctx, taskId) : subtasksFit(ctx, taskId));
-  /** The left half of a split row without a target of its own for top-level tasks: before the task in its list */
-  const liftsHere = (row: HTMLElement, ev: DragEvent) => !isSubtask && !placesTopLevel && topLevelHere(ctx, taskId, row, ev);
+  /** The left half of a split row that neither places top-level tasks itself nor is in a card that takes them: before the task in its list */
+  const liftsHere = (row: HTMLElement, ev: DragEvent) => !isSubtask && !placesTopLevel && topLevelHere(ctx, taskId, row, ev) && !cardEffectAt(ctx, row);
   return listeners((row, on) => {
     on("dragover", (ev) => {
       // The right half of a top-level task's line: the dragged task would become its last subtask
@@ -793,7 +641,7 @@ export function subtaskDropTarget(ctx: QxViewContext, taskId: string, isSubtask:
         ev.stopPropagation();
         return markDrop(ctx, row, "is-drop-before");
       }
-      // The left half of a split list or day row: left to the row's own target
+      // The left half of another split row: left to the row's own target, or to the card around it
       if (!isSubtask && topLevelHere(ctx, taskId, row, ev)) return;
       if (!accepts() || !onOwnLine(row, ev)) return;
       ev.preventDefault();
@@ -877,9 +725,6 @@ export function blockDropZone(ctx: QxViewContext, drop: (taskId: string) => void
   });
 }
 
-/** Drag data: the day column a task was dragged from in the timeline (see dropInTimeline) */
-const FROM_DAY = "text/qx-from-day";
-
 /**
  * A chip, bar or event of the timeline: draggable, carrying the day it is dragged from (`fromDay`, read when the drag
  * starts: a bar asks which of its days was pressed). Nothing is draggable on touch devices
@@ -908,120 +753,4 @@ export function timelineDrag(ctx: QxViewContext, taskId: string, fromDay: () => 
       el.draggable = false;
     };
   });
-}
-
-/**
- * An hour of a day in the timeline (`hour`), or the day's part of the "All day" strip (`hour` null): a dropped
- * top-level task is moved there (see TaskStore.dropInTimeline) and a notice names the new day and time. `markEl`
- * picks the element that shows the drop mark (default: the target itself)
- */
-// @tg: implements:: [[openspec:planning-boards#Timeline drops]]
-// @tg: implements:: [[openspec:planning-boards#Shelf in the board layout]]
-export function timelineDropTarget(ctx: QxViewContext, day: string, hour: number | null, markEl?: (el: HTMLElement) => HTMLElement | null): Attachment<HTMLElement> {
-  return listeners((el, on) => {
-    const target = () => markEl?.(el) ?? el;
-    on("dragover", (ev) => {
-      if (!ev.dataTransfer?.types.includes(TASK) || draggingSubtask(ctx)) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      markDrop(ctx, target(), "is-drag-over");
-    });
-    on("dragleave", (ev) => {
-      if (!el.contains(ev.relatedTarget as Node | null)) target().classList.remove(...MARKS);
-    });
-    on("drop", (ev) => {
-      clearDropMarks(ctx);
-      const taskId = ev.dataTransfer?.getData(TASK);
-      if (!taskId || draggingSubtask(ctx)) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      const fromDay = ev.dataTransfer?.getData(FROM_DAY) || null;
-      const due = ctx.store.find(taskId)?.task.due;
-      void ctx.store.dropInTimeline(taskId, day, hour, fromDay).then((changed) => {
-        if (!changed) return;
-        const newDue = ctx.store.find(taskId)?.task.due;
-        if (newDue && newDue !== due) reportReschedule(ctx.store, taskId, newDue, "drag");
-        const time = ctx.store.find(taskId)?.task.time;
-        const date = humanDate(day);
-        new Notice(time ? tr("view.rescheduledToTime", { date, time }) : tr("view.rescheduledTo", { date }));
-      });
-    });
-  });
-}
-
-/** The overlay of drop hints, while one is shown, and the row it is shown over */
-let hints: { el: HTMLElement; row: HTMLElement } | null = null;
-
-/**
- * Show the two drop hints over the line of the split task row `row`: "Insert as top-level task" over its left half
- * and "Insert as sub-task" over its right half, the one under the pointer (`side`) highlighted. The overlay is
- * positioned over the line in the view's root element and ignores the pointer, so the row still gets the drag events
- */
-// @tg: implements:: [[openspec:task-rows#Drop area hints]] {reviewed: "fp:d24c91e4d5bf"}
-function showDropHints(ctx: QxViewContext, row: HTMLElement, line: HTMLElement, side: "top" | "sub") {
-  if (hints?.row !== row || !hints.el.isConnected) {
-    hideDropHints();
-    const doc = ctx.contentEl.ownerDocument;
-    const el = doc.createElement("div");
-    el.className = "qx-drop-hints";
-    for (const [cls, key] of [["is-top", "view.dropHintTopLevel"], ["is-sub", "view.dropHintSubtask"]] as const) {
-      const half = doc.createElement("div");
-      half.className = `qx-drop-hint ${cls}`;
-      half.textContent = tr(key);
-      el.appendChild(half);
-    }
-    ctx.contentEl.appendChild(el);
-    hints = { el, row };
-  }
-  const rowBox = row.getBoundingClientRect();
-  const lineBox = line.getBoundingClientRect();
-  const el = hints.el;
-  Object.assign(el.style, { left: `${rowBox.left}px`, top: `${lineBox.top}px`, width: `${rowBox.width}px`, height: `${lineBox.height}px` });
-  // An ancestor of the view can be the containing block of `position: fixed` (seen in Obsidian: the overlay landed a
-  // line too low and too far right), so correct by where the overlay actually is
-  const at = el.getBoundingClientRect();
-  if (at.left !== rowBox.left || at.top !== lineBox.top) {
-    el.style.left = `${2 * rowBox.left - at.left}px`;
-    el.style.top = `${2 * lineBox.top - at.top}px`;
-  }
-  hints.el.children[0].classList.toggle("is-active", side === "top");
-  hints.el.children[1].classList.toggle("is-active", side === "sub");
-}
-
-/** Remove the drop hints (of `row` only, when given) */
-function hideDropHints(row?: HTMLElement) {
-  if (!hints || (row && hints.row !== row)) return;
-  hints.el.remove();
-  hints = null;
-}
-
-/**
- * Drop hints of a top-level task row: while a task is dragged over the row's own line (`.qx-task-line`, not the rest
- * of the row) and the row is split for that drag (splitsRow), the two hints are shown over the line. Capture
- * listeners, so targets inside the row that stop the event don't keep them from following the pointer
- */
-// @tg: implements:: [[openspec:task-rows#Drop area hints]]
-export function dropHints(ctx: QxViewContext, taskId: string): Attachment<HTMLElement> | undefined {
-  if (isCoarsePointer()) return undefined;
-  return (row) => {
-    const over = (ev: DragEvent) => {
-      const line = row.querySelector<HTMLElement>(":scope > .qx-task-line");
-      const onLine = !!line && line.contains(ev.target as Node);
-      if (line && onLine && ev.dataTransfer?.types.includes(TASK) && splitsRow(ctx, taskId)) showDropHints(ctx, row, line, rowHalf(row, ev));
-      else hideDropHints(row);
-    };
-    const leave = (ev: DragEvent) => {
-      if (!row.contains(ev.relatedTarget as Node | null)) hideDropHints(row);
-    };
-    const drop = () => hideDropHints(row);
-    row.addEventListener("dragover", over, true);
-    row.addEventListener("dragleave", leave, true);
-    row.addEventListener("drop", drop, true);
-    return () => {
-      row.removeEventListener("dragover", over, true);
-      row.removeEventListener("dragleave", leave, true);
-      row.removeEventListener("drop", drop, true);
-      hideDropHints(row);
-    };
-  };
 }

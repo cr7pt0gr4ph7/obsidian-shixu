@@ -37,8 +37,8 @@
     list: ListInfo;
     task: TaskNode;
     depth?: number;
-    /** List whose tasks can be reordered by dropping onto this row */
-    inlineDropList?: string;
+    /** List whose tasks can be reordered by dropping onto this row (true: the row's own list) */
+    inlineDropList?: string | true;
     /** The day the row is shown for */
     contextDate?: string;
     /** Tasks of the day card this row is in, in display order (drag to reorder) */
@@ -140,6 +140,8 @@
 
   // Dragging rows (in batch mode: the batch selection), where the host allows it
   const drag = $derived(ctx.rowDrag());
+  /** The row gives dropped top-level tasks their place itself: a list row, or an open task of a day card */
+  const placesTopLevel = $derived(depth === 0 && (!!inlineDropList || !!(contextDate && dayIds?.includes(t.id))));
 
   let editing = $state(false);
   /** The row of the task "Move to new task" just created: its title is an empty field with the parent's title as placeholder */
@@ -351,10 +353,10 @@
   onclick={onFrameClick}
   onmousedown={onFrameMouseDown}
   {@attach drag && expanded && drag.subtaskArea(t.id)}
-  {@attach drag && drag.task(t.id, depth === 0 ? inlineDropList : undefined)}
+  {@attach drag && drag.task(t.id, depth > 0 ? undefined : inlineDropList === true ? list.name : inlineDropList)}
   {@attach drag && depth === 0 && contextDate && dayIds?.includes(t.id) && drag.dayReorder(t.id, dayIds, contextDate)}
-  {@attach drag && drag.subtaskDrop(t.id, depth > 0 || !!parentTitle, depth === 0 && (!!inlineDropList || !!(contextDate && dayIds?.includes(t.id))))}
-  {@attach drag && depth === 0 && drag.dropHints(t.id)}
+  {@attach drag && drag.subtaskDrop(t.id, depth > 0 || !!parentTitle, placesTopLevel)}
+  {@attach drag && depth === 0 && drag.dropHints(t.id, placesTopLevel)}
 >
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div

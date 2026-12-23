@@ -301,7 +301,7 @@ In Obsidian an ancestor of the view can be the containing block of `position: fi
 The drop area hints are placed with the row's window coordinates and then shifted by the difference between where they should be and where they landed.
 
 - constrains:: [[openspec:task-rows#Drop area hints]] {strength: must, source: "Obsidian workspace"}
-- constrains:: [[packages/plugin/src/view/task/dragDrop.ts#showDropHints]] {strength: must}
+- constrains:: [[packages/plugin/src/view/task/splitRow.ts#showDropHints]] {strength: must}
 - constrains:: [[openspec:calendar-events#Event details]] {strength: must, note: "the details panel measures where it landed once and corrects for it"}
 
 ## Obsidian URIs come from anywhere
