@@ -2,7 +2,7 @@
 // node in its place, holding its text as typed, and the terms around it are read as usual
 import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "../settings";
 import { parseDuration } from "../parser/duration";
-import { isValidTag } from "../tags";
+import { isValidTag } from "../parser/tags";
 import { readDateValue } from "./dateValue";
 import {
   DateField,

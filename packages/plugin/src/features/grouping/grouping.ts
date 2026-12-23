@@ -2,7 +2,7 @@
 // inserting a header before every run of rows that belongs to another group than the row before it.
 // Grouping never changes the order of the rows.
 import type { TaskNode } from "../../store";
-import { isValidTag } from "../../tags";
+import { isValidTag } from "../../parser/tags";
 
 /** A header shown above the tasks that match `match` (a search expression; for now only `#tag`) */
 export interface GroupingRule {

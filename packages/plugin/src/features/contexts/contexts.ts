@@ -4,7 +4,7 @@
 import { tr } from "../../i18n";
 import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "../../store";
 import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "../../sidebar/sort";
-import { isValidTag } from "../../tags";
+import { isValidTag } from "../../parser/tags";
 import { hasContextTag, inContext, type ContextTag } from "./contextTags";
 
 export { hasContextTag, inContext, type ContextTag };

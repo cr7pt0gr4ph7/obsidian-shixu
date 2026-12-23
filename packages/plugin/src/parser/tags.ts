@@ -1,4 +1,4 @@
-import { maskLinks } from "./parser/links";
+import { maskLinks } from "./links";
 
 /**
  * #tag recognition rules, consistent with Obsidian itself.

@@ -4,7 +4,7 @@
 import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { taskTime } from "../../parser/duration";
-import { isValidTag } from "../../tags";
+import { isValidTag } from "../../parser/tags";
 import { DEFAULT_DURATION_TAGS } from "../../settings";
 import { isDayOffTask, isUnscheduled, planDate, priorityOf, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
 

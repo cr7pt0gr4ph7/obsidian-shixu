@@ -76,7 +76,7 @@ The task section is read by the CommonMark list item rules: a task's list item b
 
 Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/plugin/src/store.ts#setFrontmatterProps]], [[packages/plugin/src/store.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/store.ts#listFigures]].
 
-Code: [[packages/plugin/src/store.ts#splitListFile]], [[packages/plugin/src/store.ts#parseTaskSection]], [[packages/plugin/src/store.ts#parseTaskLine]], [[packages/plugin/src/store.ts#serializeTask]], [[packages/plugin/src/store.ts#noteLines]], [[packages/plugin/src/store.ts#serializeTaskSection]], [[packages/plugin/src/store.ts#collapseBlankLines]]; tags in [[packages/plugin/src/tags.ts#extractTags]].
+Code: [[packages/plugin/src/store.ts#splitListFile]], [[packages/plugin/src/store.ts#parseTaskSection]], [[packages/plugin/src/store.ts#parseTaskLine]], [[packages/plugin/src/store.ts#serializeTask]], [[packages/plugin/src/store.ts#noteLines]], [[packages/plugin/src/store.ts#serializeTaskSection]], [[packages/plugin/src/store.ts#collapseBlankLines]]; tags in [[packages/plugin/src/parser/tags.ts#extractTags]].
 
 Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 

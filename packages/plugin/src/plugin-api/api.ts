@@ -2,7 +2,7 @@
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
-import { isValidTag } from "../tags";
+import { isValidTag } from "../parser/tags";
 import { addDays, fmtDate, parseDate, today } from "../parser/dates";
 import { defaultListName, resolveTaskRef, taskRef, type TaskHit } from "../entry";
 import { isUnscheduled, planDate, walkTasks, type AddTaskDefaults, type ListInfo, type TaskNode, type TaskStatus, type TaskStore } from "../store";

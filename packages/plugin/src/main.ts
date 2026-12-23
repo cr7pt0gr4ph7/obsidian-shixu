@@ -30,7 +30,7 @@ import { FOCUS_STORAGE_KEY, FocusTimer, type FocusState } from "./focus/timer";
 import { FocusStatusBar } from "./focus/statusBar";
 import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
-import { isValidTag } from "./tags";
+import { isValidTag } from "./parser/tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
 import { toDurationTags, toManualOrder, validSkips } from "./features/whatnow/whatNow";
 import {

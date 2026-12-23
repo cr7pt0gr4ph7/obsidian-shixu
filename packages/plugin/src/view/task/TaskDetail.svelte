@@ -15,7 +15,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { listColorClass, listColorVar, normalizeNoteLines, type ListInfo, type TaskNode } from "../../store";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
-  import { isValidTag } from "../../tags";
+  import { isValidTag } from "../../parser/tags";
   import type { TaskHost } from "../host.svelte";
   import { icon, longPress, swipeClose, tooltip } from "../attach";
   import { describeLink, linkFromText } from "../../parser/links";

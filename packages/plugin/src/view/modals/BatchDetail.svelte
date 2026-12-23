@@ -13,7 +13,7 @@
   import { tr } from "../../i18n";
   import { humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
-  import { isValidTag } from "../../tags";
+  import { isValidTag } from "../../parser/tags";
   import { icon, swipeClose, tooltip } from "../attach";
   import PillGroup from "../controls/PillGroup.svelte";
   import { isImeEvent } from "../ime";

@@ -1,6 +1,6 @@
 // A list's defaults for new tasks: the default date and default tags kept in the list file's frontmatter
 import { addDays, fmtDate, parseDate, parseDateOrToday } from "./parser/dates";
-import { isValidTag } from "./tags";
+import { isValidTag } from "./parser/tags";
 
 /** A list's defaults for new tasks; `date` is a canonical default date (see `parseDefaultDate`) */
 export interface ListDefaults {
