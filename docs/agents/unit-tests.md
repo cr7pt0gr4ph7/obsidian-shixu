@@ -121,7 +121,7 @@ Compare failures with the base branch before blaming your change.
   or in another test. When you add a new module-level setting with a setter, add
   its default to `test/setup.ts`.
 - **`DEFAULT_SETTINGS`** is computed once when `src/store.ts` loads. Node has no
-  `localStorage`, so it always uses English defaults (`Shixu/Tasks`, English
+  `localStorage`, so it always uses English defaults (`Projects/Tasks`, English
   field names), whatever `setLang` says.
 - **Dates.** Pass a fixed "now" to date functions instead of relying on today.
   The existing tests use `const NOW = "2026-12-05"`, a Saturday.
@@ -155,7 +155,7 @@ components with `@testing-library/svelte`:
 
 | File | What it covers |
 | --- | --- |
-| `test/view/context.ts` | `makeContext({ ListName: "- [ ] task lines" })`: a real `ShixuViewContext` over a `TaskStore` with in-memory lists and a fake `app`. Returns `{ ctx, store, app, written, settings }`. |
+| `test/view/context.ts` | `makeContext({ ListName: "- [ ] task lines" })`: a real `QxViewContext` over a `TaskStore` with in-memory lists and a fake `app`. Returns `{ ctx, store, app, written, settings }`. |
 | `test/view/dom.ts` | Obsidian's DOM helpers (`createDiv`, `createEl`, `setText`, `empty`, `addClass`, `toggleClass`, `setAttr`) for jsdom; installed by `test/setup.ts` when `document` exists. |
 | `test/view/TaskRow.test.ts` | Title and tags, following in-place store changes, selection, batch checkbox, completion, inline edit cancelled by Escape. |
 | `test/view/FilterBar.test.ts` | Quick filter and tag pills, the favorites filter only on the All board, removable tag and search pills. |

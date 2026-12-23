@@ -19,9 +19,9 @@ of going through the store; it is faster and repeatable (fixed random seed):
 
 ```bash
 V=/tmp/obs/vault
-mkdir -p "$V/.obsidian/plugins/shixu" "$V/Shixu/Tasks" "$V/Shixu/Memos"
-echo '["shixu"]' > "$V/.obsidian/community-plugins.json"
-echo '{"folder":"Shixu/Tasks","memoFolder":"Shixu/Memos","defaultSection":"day"}' > "$V/.obsidian/plugins/shixu/data.json"
+mkdir -p "$V/.obsidian/plugins/quiet-tasks" "$V/Projects/Tasks" "$V/Projects/Memos"
+echo '["quiet-tasks"]' > "$V/.obsidian/community-plugins.json"
+echo '{"folder":"Projects/Tasks","memoFolder":"Projects/Memos","defaultSection":"day"}' > "$V/.obsidian/plugins/quiet-tasks/data.json"
 python3 - <<'EOF'
 import random, datetime
 random.seed(1)
@@ -38,7 +38,7 @@ for li in range(10):
             lines += [f"    - [ ] Sub {i}a", f"    - [x] Sub {i}b ✅ {base.isoformat()}"]
     for i in range(20):
         lines.append(f"- [x] Done {li}-{i} ✅ {base.isoformat()}")
-    open(f"/tmp/obs/vault/Shixu/Tasks/List {li}.md", "w").write("\n".join(lines) + "\n")
+    open(f"/tmp/obs/vault/Projects/Tasks/List {li}.md", "w").write("\n".join(lines) + "\n")
 EOF
 ```
 
@@ -83,7 +83,7 @@ cat > /tmp/obs/bench.sh <<'EOF'
 #!/bin/bash
 # usage: bench.sh <build folder>: load that build, then run the benchmark twice
 set -e
-cp "$1"/* /tmp/obs/vault/.obsidian/plugins/shixu/
+cp "$1"/* /tmp/obs/vault/.obsidian/plugins/quiet-tasks/
 cd /tmp/obs && node cdp.cjs s-reload.js && node cdp.cjs s-bench.js && node cdp.cjs s-bench.js
 EOF
 chmod +x /tmp/obs/bench.sh
@@ -110,11 +110,11 @@ fixes:
 // s-bench.js: median of 20 switches "My Day" -> "All"
 await w.keyboard.press('Escape');
 const r = await w.evaluate(async (N) => {
-  if (!app.workspace.getLeavesOfType('shixu-view').length) {
-    app.commands.executeCommandById('shixu:open');
+  if (!app.workspace.getLeavesOfType('quiet-tasks-view').length) {
+    app.commands.executeCommandById('quiet-tasks:open');
     await new Promise(r => setTimeout(r, 2000));
   }
-  const view = app.workspace.getLeavesOfType('shixu-view')[0].view;
+  const view = app.workspace.getLeavesOfType('quiet-tasks-view')[0].view;
   app.workspace.revealLeaf(view.leaf);
   const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   const res = { js: [], layout: [], paint: [], all: [], back: [], rows: [] };
@@ -131,7 +131,7 @@ const r = await w.evaluate(async (N) => {
     await painted;
     await frame(); await frame();
     res.js.push(t1 - t0); res.layout.push(t2 - t1); res.paint.push(tp - t0); res.all.push(performance.now() - t0);
-    res.rows.push(document.querySelectorAll('.sx-task').length);
+    res.rows.push(document.querySelectorAll('.qx-task').length);
     await new Promise(r => setTimeout(r, 150));
     const b0 = performance.now(); view.setSection('day'); await frame(); res.back.push(performance.now() - b0);
   }
@@ -178,7 +178,7 @@ await cdp.send('Profiler.enable');
 await cdp.send('Profiler.setSamplingInterval', { interval: 100 });
 await cdp.send('Profiler.start');
 await w.evaluate(async () => {
-  const view = app.workspace.getLeavesOfType('shixu-view')[0].view;
+  const view = app.workspace.getLeavesOfType('quiet-tasks-view')[0].view;
   const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
   for (let i = 0; i < 10; i++) { view.setSection('list'); await frame(); view.setSection('day'); await frame(); await new Promise(r => setTimeout(r, 50)); }
 });
@@ -225,7 +225,7 @@ Count the nodes a board produces and compare them with the fast build:
 
 ```js
 console.log(await w.evaluate(() => {
-  const root = document.querySelector('.sx-board');
+  const root = document.querySelector('.qx-board');
   const c = { el: 0, text: 0, whitespace: 0, comment: 0 };
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_ALL);
   let n;
@@ -234,7 +234,7 @@ console.log(await w.evaluate(() => {
     else if (n.nodeType === 3) { c.text++; if (!n.textContent.trim()) c.whitespace++; }
     else if (n.nodeType === 8) c.comment++;
   }
-  return JSON.stringify(c) + '\n' + root.querySelector('.sx-task').outerHTML;
+  return JSON.stringify(c) + '\n' + root.querySelector('.qx-task').outerHTML;
 }));
 ```
 
@@ -253,7 +253,7 @@ Measured on 500 open tasks, switching "My Day" → "All" (paint), on the
 | Drag listeners without an `AbortController` per row | Creating an `AbortController` and aborting it for each of 500 rows showed up as ~10 % of the switch. Add and remove the listeners directly. |
 | One `matchMedia` for the coarse pointer check | `isCoarsePointer()` ran `matchMedia()` once per row. Keep the `MediaQueryList` and read `.matches`; it is live. |
 | Plain text for titles without `[[` | Each title went through the wikilink component and an `{#each}`, even without links. |
-| `content-visibility: auto` on `.sx-task-line` | Style and layout of off-screen rows is skipped: ~28 ms → ~9 ms. Safe because nothing in a row draws outside it. |
+| `content-visibility: auto` on `.qx-task-line` | Style and layout of off-screen rows is skipped: ~28 ms → ~9 ms. Safe because nothing in a row draws outside it. |
 | Cached `tr()` results | i18next resolves every call anew (~4 µs); rows call it a few times each. |
 | Rows mounted after the first paint (`ctx.firstPaint`, `FIRST_PAINT_ROWS`) | After a board switch, task groups mount only the first rows of the board; the rest follow right after the first frame. |
 

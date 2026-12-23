@@ -38,6 +38,10 @@ between a branch with the npm workspace and one without, or if one package of th
 workspace imports another, run `npm ci` in the second worktree instead of linking
 `node_modules`: the links between packages in it lead back to the first checkout.
 
+Both builds must have the same plugin id: the helper below installs them into the same
+folder. A base from before the rename to Quiet Tasks has another id and other CSS classes, see
+[Names in the code](README.md#names).
+
 ## 3. Start Obsidian once
 
 Set up Obsidian and the vault as in
@@ -74,15 +78,15 @@ exports.run = async ({ width = 1400, height = 900, take }) => {
   const images = [];
   const tools = {
     w,
-    // Installs a build folder and the vault files, reloads the window and opens the Shixu view
+    // Installs a build folder and the vault files, reloads the window and opens the Quiet Tasks view
     async load(build, files) {
       await w.evaluate(() => { window.__old = true; });
-      for (const f of ['main.js', 'styles.css', 'manifest.json']) fs.copyFileSync(path.join(build, f), `${VAULT}/.obsidian/plugins/shixu/${f}`);
+      for (const f of ['main.js', 'styles.css', 'manifest.json']) fs.copyFileSync(path.join(build, f), `${VAULT}/.obsidian/plugins/quiet-tasks/${f}`);
       for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(VAULT, name), text);
       await w.evaluate(() => { app.commands.executeCommandById('app:reload'); }).catch(() => {});
-      await w.waitForFunction(() => !window.__old && window.app?.workspace?.layoutReady && app.plugins.plugins.shixu, null, { timeout: 20000 });
-      await w.evaluate(() => { app.workspace.leftSplit.collapse(); app.commands.executeCommandById('shixu:open-list'); });
-      await w.waitForSelector('.sx-task-line');
+      await w.waitForFunction(() => !window.__old && window.app?.workspace?.layoutReady && app.plugins.plugins["quiet-tasks"], null, { timeout: 20000 });
+      await w.evaluate(() => { app.workspace.leftSplit.collapse(); app.commands.executeCommandById('quiet-tasks:open-list'); });
+      await w.waitForSelector('.qx-task-line');
       await w.waitForTimeout(500);
     },
     // Moves the mouse in steps: one jump onto an element opens no tooltip
@@ -133,7 +137,7 @@ The script for a pull request contains only its data and clicks, e.g.
 
 ```js
 const { run } = require('./pr-shots.cjs');
-const LIST = 'Shixu/Tasks/Home.md'; // in the task folder of the vault's settings
+const LIST = 'Projects/Tasks/Home.md'; // in the task folder of the vault's settings
 const text = `# Home
 
 - [ ] Call Anna #work
@@ -142,18 +146,18 @@ const text = `# Home
 - [ ] Water plants
 `;
 run({ take: async ({ w, load, hover, shot, save }) => {
-  const open = async () => { await w.click('.sx-task-line:has-text("Call Anna")'); await w.waitForSelector('.sx-detail'); };
+  const open = async () => { await w.click('.qx-task-line:has-text("Call Anna")'); await w.waitForSelector('.qx-detail'); };
 
   await load('/tmp/obs/builds/before', { [LIST]: text });
   await open();
-  const before = await shot('.sx-detail', 0);
+  const before = await shot('.qx-detail', 0);
 
   await load('/tmp/obs/builds/after', { [LIST]: text });
   await open();
-  save('drawer-before-after', ['Before (v2)', before], ['After', await shot('.sx-detail', 0)]);
+  save('drawer-before-after', ['Before (v2)', before], ['After', await shot('.qx-detail', 0)]);
 
-  await hover('.sx-detail .sx-subtask'); // shows what appears on hover
-  save('subtask-hover', await shot('.sx-sub-list'));
+  await hover('.qx-detail .qx-subtask'); // shows what appears on hover
+  save('subtask-hover', await shot('.qx-sub-list'));
 } });
 ```
 
@@ -162,7 +166,7 @@ node /tmp/obs/my-change.cjs
 ```
 
 - `shot` crops to the area around one or more selectors, e.g.
-  `shot(['.sx-sub-list', '.menu'])` for a list with its open menu.
+  `shot(['.qx-sub-list', '.menu'])` for a list with its open menu.
 - `save` names the image after what it shows. A single shot needs no caption;
   several shots are put side by side, each under its caption.
 - If a step fails, the script prints the error and saves the window as

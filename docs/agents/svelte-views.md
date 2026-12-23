@@ -2,7 +2,7 @@
 
 This guide is for coding agents that change the plugin's main view on branches
 where it is written in Svelte 5 (`v2` after `claude/v2-svelte-rewrite`; check
-for `src/view/ShixuApp.svelte`). On older branches the view is built with
+for `src/view/QxApp.svelte`). On older branches the view is built with
 Obsidian's DOM helpers (`createDiv`, `setText`, ...) and re-rendered from scratch
 by `render()`; none of this applies there.
 
@@ -13,7 +13,7 @@ What is Svelte and what isn't:
 
 | Part | How it is built |
 | --- | --- |
-| The `ItemView` (`src/view/view.ts`) | Plain TypeScript. Mounts `ShixuApp.svelte` into `contentEl` and unmounts it on close. |
+| The `ItemView` (`src/view/view.ts`) | Plain TypeScript. Mounts `QxApp.svelte` into `contentEl` and unmounts it on close. |
 | Sidebar, header, filter bars, batch bar, all boards, task rows, detail drawer, memo and statistics boards | Svelte components under `src/view/**`. |
 | Figures of the statistics board and the Markdown reports | Plain functions in `src/stats.ts` (`computeStats()`, `build*MarkdownReport()`), unit tested in Node; `StatsBoard.svelte` only displays them. |
 | "New task" and list appearance modals | `Modal` subclasses (`addTask.ts`, `appearance.ts`) that extend `SvelteModal` (`src/view/modals/svelteModal.ts`): it mounts a component (`AddTask.svelte`, `ListAppearance.svelte`) into `contentEl` on open and unmounts it on close. Callers still use `new AddTaskModal(...).open()`. |
@@ -39,7 +39,7 @@ on the line before, as elsewhere in the code.
 Icon-only buttons need an `aria-label` or `title`. Use booleans for `aria-*`
 attributes (`aria-pressed={on}`), not `String(on)`.
 
-## 2. State: `ShixuViewContext` and `rev`
+## 2. State: `QxViewContext` and `rev`
 
 `src/view/context.svelte.ts` holds the view's state (section, selection,
 filters, per-board state). Every component gets it as the `ctx` prop. Its fields

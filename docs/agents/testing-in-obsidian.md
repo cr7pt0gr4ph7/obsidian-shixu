@@ -74,13 +74,13 @@ Use a throwaway vault, never a vault of the user's.
 
 ```bash
 V=/tmp/obs/vault
-mkdir -p "$V/.obsidian/plugins/shixu" "$V/时序/事项"
-echo '["shixu"]' > "$V/.obsidian/community-plugins.json"
+mkdir -p "$V/.obsidian/plugins/quiet-tasks" "$V/Projects/Tasks"
+echo '["quiet-tasks"]' > "$V/.obsidian/community-plugins.json"
 P=packages/plugin; [ -d $P ] || P=.
-cp $P/main.js $P/styles.css $P/manifest.json "$V/.obsidian/plugins/shixu/"
+cp $P/main.js $P/styles.css $P/manifest.json "$V/.obsidian/plugins/quiet-tasks/"
 ```
 
-- `时序/事项` is the plugin's default task folder (`folder` in its settings). The
+- `Projects/Tasks` is the plugin's default task folder (`folder` in its settings). The
   plugin works without it, but test data is easier to create when it exists.
 - Register the vault, so that Obsidian opens it directly instead of the vault
   picker. On Linux, Obsidian keeps its config in `~/.config/obsidian`:
@@ -133,31 +133,31 @@ Run it from a directory where `require('playwright')` resolves (put it in
 `/tmp/obs`, not in the repository).
 
 Inside `w.evaluate(...)`, Obsidian's `app` global is available, e.g.
-`app.plugins.plugins.shixu` is the plugin instance and `.store` its task store.
+`app.plugins.plugins["quiet-tasks"]` is the plugin instance and `.store` its task store.
 
 On `v2` and branches based on it (since
 [cr7pt0gr4ph7/obsidian-shixu#98](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/98)),
-`app.plugins.plugins.shixu.api` is the plugin API for scripts (`addTask`,
+`app.plugins.plugins["quiet-tasks"].api` is the plugin API for scripts (`addTask`,
 `tasks`, `complete`, `update`, `open`, …; see "API for Scripts" in the README).
 Prefer it to the store for test data and checks: its calls show up in the open
 view at once, and they stay the same between versions. Every function except
 `on` returns a promise. The query language's functions are a separate object,
-`app.plugins.plugins.shixu.queries`.
+`app.plugins.plugins["quiet-tasks"].queries`.
 
 On older branches the open view can hold a **different** `TaskStore` and
-settings object than `app.plugins.plugins.shixu` (seen after enabling the plugin
+settings object than `app.plugins.plugins["quiet-tasks"]` (seen after enabling the plugin
 as below: the view kept the instance that was loaded first). Test data written
 through the plugin's store still shows up, because it goes through the vault
-files, but a setting changed on `app.plugins.plugins.shixu.settings` does not
-reach the view. Since #98, a plugin that loads rebuilds every open Shixu view
+files, but a setting changed on `app.plugins.plugins["quiet-tasks"].settings` does not
+reach the view. Since #98, a plugin that loads rebuilds every open Quiet Tasks view
 whose store is not its own, so the view and the plugin share one store and one
 settings object. This was checked only against the fake Obsidian of the UI tests,
 not in real Obsidian. If you see differing stores on such a branch (compare
-`view.ctx.store === app.plugins.plugins.shixu.store`), tell the user. Either way,
+`view.ctx.store === app.plugins.plugins["quiet-tasks"].store`), tell the user. Either way,
 changing the view's state through the view, or better, by clicking the UI, works:
 
 ```js
-const view = app.workspace.getLeavesOfType('shixu-view')[0].view;
+const view = app.workspace.getLeavesOfType('quiet-tasks-view')[0].view;
 view.store.getSettings().listTreeView = true;
 view.render();
 ```
@@ -173,14 +173,14 @@ On first start Obsidian runs in restricted mode. Enable the plugin:
 // s-enable.js
 console.log(await w.evaluate(async () => {
   app.plugins.setEnable(true);
-  await app.plugins.enablePluginAndSave('shixu');
+  await app.plugins.enablePluginAndSave('quiet-tasks');
   await new Promise(r => setTimeout(r, 1500));
   return [...app.plugins.enabledPlugins].join(',');
 }));
 ```
 
 Obsidian may show a "Do you trust the author of this vault?" dialog
-(`.mod-trust-folder`). Check `!!app.plugins.plugins.shixu` first: after
+(`.mod-trust-folder`). Check `!!app.plugins.plugins["quiet-tasks"]` first: after
 `enablePluginAndSave` the plugin can already be loaded while the dialog is open.
 Then pressing Escape (`await w.keyboard.press('Escape')`) closes the dialog
 without granting anything, and the plugin keeps running. If the plugin isn't
@@ -196,7 +196,7 @@ await w.click('.mod-trust-folder button:has-text("Trust author and enable plugin
 ```js
 // s-setup.js
 console.log(await w.evaluate(async () => {
-  const store = app.plugins.plugins.shixu.store;
+  const store = app.plugins.plugins["quiet-tasks"].store;
   if (!store.lists.length) await store.addList('Inbox');
   const name = store.lists[0].name;
   if (!store.lists[0].tasks.length) {
@@ -206,15 +206,15 @@ console.log(await w.evaluate(async () => {
     });
     await store.addTask(name, 'Other task', undefined, { tags: ['urgent', 'workout'] });
   }
-  app.commands.executeCommandById('shixu:open-list');
+  app.commands.executeCommandById('quiet-tasks:open-list');
   await new Promise(r => setTimeout(r, 1200));
   return store.lists.map(l => `${l.name}:${l.tasks.length}`).join(', ');
 }));
-await w.click('.sx-task[data-id] >> nth=0'); // opens the task details panel
+await w.click('.qx-task[data-id] >> nth=0'); // opens the task details panel
 ```
 
-The command ids are in `src/main.ts` (`shixu:open`, `shixu:open-list`,
-`shixu:quick-add`, ...).
+The command ids are in `src/main.ts` (`quiet-tasks:open`, `quiet-tasks:open-list`,
+`quiet-tasks:quick-add`, ...).
 
 ## 7. Load a new build
 
@@ -222,7 +222,7 @@ After `npm run build`, copy the files and reload the whole window:
 
 ```bash
 P=packages/plugin; [ -d $P ] || P=.
-cp $P/main.js $P/styles.css $P/manifest.json /tmp/obs/vault/.obsidian/plugins/shixu/
+cp $P/main.js $P/styles.css $P/manifest.json /tmp/obs/vault/.obsidian/plugins/quiet-tasks/
 ```
 
 ```js
@@ -234,7 +234,7 @@ await w.waitForTimeout(6000);
 Disabling and re-enabling the plugin (`app.plugins.disablePlugin` /
 `enablePlugin`) is **not** enough: Obsidian kept running the cached old code.
 To confirm the new code is live, check for something that only it has, e.g.
-`typeof app.workspace.getLeavesOfType('shixu-view')[0].view.someNewMethod`.
+`typeof app.workspace.getLeavesOfType('quiet-tasks-view')[0].view.someNewMethod`.
 
 ## 8. Writing checks
 
@@ -250,12 +250,12 @@ const state = async (label) => {
     return `focus=${a.dataset.focusKey || a.tagName}`;
   }));
 };
-await w.focus('.sx-detail .sx-detail-quick button[tabindex="0"]');
+await w.focus('.qx-detail .qx-detail-quick button[tabindex="0"]');
 await w.keyboard.press('ArrowRight');
 await w.keyboard.press('Enter');
 await state('quick date via keyboard');
 console.log(await w.evaluate(() => {
-  const t = app.plugins.plugins.shixu.store.lists.flatMap(l => l.tasks)[0];
+  const t = app.plugins.plugins["quiet-tasks"].store.lists.flatMap(l => l.tasks)[0];
   return JSON.stringify({ title: t.title, due: t.due, time: t.time, tags: t.tags });
 }));
 ```
@@ -265,7 +265,7 @@ Useful techniques:
 - **Count re-renders** by wrapping the view's `render`:
   ```js
   await w.evaluate(() => {
-    const view = app.workspace.getLeavesOfType('shixu-view')[0].view;
+    const view = app.workspace.getLeavesOfType('quiet-tasks-view')[0].view;
     window.__renders = 0;
     const orig = view.render.bind(view);
     view.render = function () { window.__renders++; return orig(); };
@@ -316,15 +316,15 @@ Useful techniques:
   grep -o 'showSuggestions(e){.\{0,300\}' /tmp/obs/asar/app.js
   ```
   Treat anything not in `obsidian.d.ts` as internal: guard against it missing.
-- **Task details panel** (`.sx-detail`) covers the task list: clicking a task row
+- **Task details panel** (`.qx-detail`) covers the task list: clicking a task row
   while it is open times out ("subtree intercepts pointer events"). Check for
-  `.sx-detail` first and skip the click when the panel is already open, e.g. when
+  `.qx-detail` first and skip the click when the panel is already open, e.g. when
   re-running a script.
 - **Escape switches away from non-navigation views.** Obsidian has a `keydown`
   listener on `window` (bubble phase): on an Escape that wasn't
-  `preventDefault()`ed, if the active view isn't a navigation view (the Shixu view
+  `preventDefault()`ed, if the active view isn't a navigation view (the Quiet Tasks view
   isn't), it activates the most recently used navigation leaf, e.g. a note. Test
-  Escape with a Markdown note open in another tab; with only the Shixu view open,
+  Escape with a Markdown note open in another tab; with only the Quiet Tasks view open,
   the bug doesn't show. Check `app.workspace.activeLeaf.view.getViewType()` after
   each key.
 - **Reproduce the way the user gets there.** Opening a view by a command (command
@@ -334,7 +334,7 @@ Useful techniques:
   switch tabs with `app.workspace.setActiveLeaf(...)` in a test unless that is what
   the user does; it hid exactly such a bug once. Command names differ between
   branches (older ones are Chinese only), so check `addCommand` in `src/main.ts`.
-- **Task ids (`sx_1`, `sx_2`, ...) are assigned when the files are parsed.** After a
+- **Task ids (`qx_1`, `qx_2`, ...) are assigned when the files are parsed.** After a
   reload, adding a subtask shifts the ids of later tasks. Find tasks by title in
   scripts, not by a hard-coded id.
 - **Mouse clicks can go astray after restarting Obsidian.** In one session, after
@@ -346,12 +346,12 @@ Useful techniques:
 - **`<input type="time">`** uses a 12-hour clock with an AM/PM segment in this
   setup: type `0930A`, not `0930`, or the value stays empty.
 - **`document` and `app` exist only inside `w.evaluate(...)`.** In the script body
-  itself (Node), wrap DOM reads: `await w.evaluate(() => !!document.querySelector('.sx-detail'))`.
+  itself (Node), wrap DOM reads: `await w.evaluate(() => !!document.querySelector('.qx-detail'))`.
 - **Merge conflicts in `staging`:** a bug can come from a conflict resolution in a
   merge commit, not from either branch. `git log -L '/pattern/,+3:src/view.ts'`
   shows which commit last changed a line, merges included.
 - **Modals** are `.modal-container .modal`. The "New task" dialog is
-  `.sx-addmodal`.
+  `.qx-addmodal`.
 
 ## 9. Clean up
 

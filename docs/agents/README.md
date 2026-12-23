@@ -44,6 +44,27 @@ Branches without that change have the plugin in the repository root. Check with
   branch adds under `src/` or `test/` can stay in the root. Move it to `packages/plugin/`,
   and write `[[packages/plugin/src/...]]` in links in `lat.md/`.
 
+<a id="names"></a>
+## Names in the code
+
+[cr7pt0gr4ph7/obsidian-shixu#136](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/136)
+renamed the plugin from "Shixu" to "Quiet Tasks". The guides use the new names. On a branch
+without that change (`"id": "shixu"` in `manifest.json`), use the old ones:
+
+| | New | Old |
+| --- | --- | --- |
+| Plugin id, folder in `.obsidian/plugins/`, command prefix | `quiet-tasks` | `shixu` |
+| View types | `quiet-tasks-view`, `quiet-tasks-today` | `shixu-view`, `shixu-today` |
+| Classes and types | `QxViewContext` | `ShixuViewContext` |
+| CSS classes and variables | `.qx-task`, `--qx-primary` | `.sx-task`, `--sx-primary` |
+| Default task folder (English) | `Projects/Tasks` | `Shixu/Tasks` |
+
+- **Rebasing older work:** apply the new names to everything your branch adds, OpenSpec
+  changes included.
+- **Migration:** on its first start, without a `data.json` of its own, the plugin copies the
+  data of an old `.obsidian/plugins/shixu/` in the vault. Use a vault without that folder
+  unless you test the migration.
+
 ## Running and writing the unit tests
 
 [`unit-tests.md`](unit-tests.md) covers the unit tests that run in Node against
@@ -145,7 +166,7 @@ What it covers:
 
 - **Build:** `npm run build` type checks with `svelte-check --fail-on-warnings`,
   so accessibility and `state_referenced_locally` warnings fail it.
-- **State:** `ShixuViewContext` fields are Svelte state. The task store mutates
+- **State:** `QxViewContext` fields are Svelte state. The task store mutates
   tasks in place, so components read `ctx.rev` and copy the task fields they
   show. `ctx.refresh()` versus `ctx.render()`.
 - **Events:** Svelte delegates handlers to `contentEl`, where the view's key
