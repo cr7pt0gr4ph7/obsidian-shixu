@@ -1,11 +1,11 @@
 // Statistics and reports: the figures of the statistics board (KPI cards and the quadrant card for the present; the
 // period summary, the chart or year heatmap, the "Completed by" card and the completed log for a chosen period),
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
-import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "./parser/dates";
-import { tr } from "./i18n";
-import { deadlinePassed, isDayOffTask, planDate, TaskNode, TaskStore } from "./store";
-import { formatDuration, taskTime } from "./duration";
-import { focusedMinutes, type FocusEntry } from "./focus/log";
+import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
+import { tr } from "../../i18n";
+import { deadlinePassed, isDayOffTask, planDate, TaskNode, TaskStore } from "../../store";
+import { formatDuration, taskTime } from "../../duration";
+import { focusedMinutes, type FocusEntry } from "../../focus/log";
 
 /** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]]

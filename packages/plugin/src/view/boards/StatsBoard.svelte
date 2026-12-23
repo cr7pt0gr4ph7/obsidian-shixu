@@ -2,7 +2,7 @@
   // Statistics board: KPI cards and open tasks by quadrant for the present, then the period bar, the chart or year
   // heatmap, the "Completed by" card and the completed log of the chosen period
   import { tr } from "../../i18n";
-  import { computeFocusStats, computeStats } from "../../stats";
+  import { computeFocusStats, computeStats } from "../../features/statistics/stats";
   import { icon, tooltip } from "../attach";
   import type { QxViewContext } from "../context.svelte";
   import { matchesFilters } from "../filters";

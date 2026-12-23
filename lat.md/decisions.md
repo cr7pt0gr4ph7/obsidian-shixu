@@ -3053,7 +3053,7 @@ The query functions under `plugin.api.query`: one entry point, but a second set 
 
 "Statistics" shows a calendar week (Monday to Sunday), month, quarter or year that the user pages through, or a custom range, instead of a rolling window ending today.
 
-The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/stats.ts#periodContaining]].
+The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/features/statistics/stats.ts#periodContaining]].
 
 Specified in [[openspec:statistics-and-reports#Statistics period]].
 
@@ -3075,7 +3075,7 @@ Saving the period in the settings: more persisted state for a choice that is one
 
 A period that contains today is compared with the same number of days from the start of the period before; a past period with the whole period before, a custom range with as many days directly before it.
 
-[[packages/plugin/src/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
+[[packages/plugin/src/features/statistics/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
 
 Specified in [[openspec:statistics-and-reports#Period summary]].
 
@@ -3089,7 +3089,7 @@ Always comparing with the whole period before: every running period would look l
 
 A completed task counts on its completion date, and on its date when it has none, in every figure and report; the "My month" heatmap ([[openspec:planning-boards#My month heatmap]]) and the monthly report already did so.
 
-[[packages/plugin/src/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
+[[packages/plugin/src/features/statistics/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
 
 Specified in [[openspec:statistics-and-reports#Completion day]].
 
@@ -3167,7 +3167,7 @@ Specified in [[openspec:statistics-and-reports#Year heatmap]].
 
 The tag, list and goal filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
 
-The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
+The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/features/statistics/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
 
 Specified in [[openspec:statistics-and-reports#Statistics filters]], [[openspec:statistics-and-reports#Filtering from the breakdowns]].
 
@@ -3588,7 +3588,7 @@ Keep the old total and let the bar and "Day complete" disagree (`4/5` under "Day
 
 The streak skips rest days (chosen weekdays and days off) and, with "Allow one missed day a week", one further day without a completion per Monday-to-Sunday week. Nothing is stored: the same files and settings always give the same streak.
 
-Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[packages/plugin/src/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
+Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[packages/plugin/src/features/statistics/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
 
 <option outcome="chosen">
 

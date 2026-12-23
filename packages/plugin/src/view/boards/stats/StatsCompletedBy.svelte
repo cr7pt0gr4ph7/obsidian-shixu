@@ -4,7 +4,7 @@
   // that weekday for the completed log
   import { listColorClass, listColorVar } from "../../../store";
   import { tr } from "../../../i18n";
-  import type { StatsData } from "../../../stats";
+  import type { StatsData } from "../../../features/statistics/stats";
   import { icon, tooltip } from "../../attach";
   import type { QxViewContext } from "../../context.svelte";
   import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "../../filters";

@@ -249,7 +249,7 @@ Clicking a title opens the task in the detail drawer if its list still holds a t
 - defines:: [[openspec:statistics-and-reports#Personal records]]
 - defines:: [[openspec:statistics-and-reports#Goal streak]]
 
-The streak skips rest days, days off and, if allowed, one missed day a week, with no limit in days ([[decisions#Streak rest as a rule over days]]). Its card names a resting day or this week's bridged day, or the goal streak while a daily goal is set. Below the cards, "Longest streak: N days · Best day: M" gives the personal records by the same rules. [[packages/plugin/src/stats.ts#computeStats]] works them out with [[packages/plugin/src/stats.ts#streakFrom]] and [[packages/plugin/src/stats.ts#longestStreak]].
+The streak skips rest days, days off and, if allowed, one missed day a week, with no limit in days ([[decisions#Streak rest as a rule over days]]). Its card names a resting day or this week's bridged day, or the goal streak while a daily goal is set. Below the cards, "Longest streak: N days · Best day: M" gives the personal records by the same rules. [[packages/plugin/src/features/statistics/stats.ts#computeStats]] works them out with [[packages/plugin/src/features/statistics/stats.ts#streakFrom]] and [[packages/plugin/src/features/statistics/stats.ts#longestStreak]].
 
 ## Sidebar
 

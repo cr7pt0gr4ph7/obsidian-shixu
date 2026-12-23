@@ -27,7 +27,7 @@ import { queryFacts } from "../queryFacts";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "../query";
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "../goals";
-import { periodContaining, type LogSelection, type StatsPeriod } from "../stats";
+import { periodContaining, type LogSelection, type StatsPeriod } from "../features/statistics/stats";
 import type { BlockMove } from "../planning";
 import type { WhatNowScreen } from "./whatnow/screen";
 import type { CalendarStore } from "../calendar/store";

@@ -164,9 +164,9 @@ The statistics board and the Markdown report builders read the store and compute
 
 `computeStats` takes one options object: the period, the switches, the log selection and a predicate that keeps only the tasks of the chosen context and the tag and list filters. It stays a pure function of the store. The reports always cover all tasks. The board's state (period, switches, tab, selection) lives on the view context for the session.
 
-The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/plugin/src/stats.ts#computeFocusStats]]).
+The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/plugin/src/features/statistics/stats.ts#computeFocusStats]]).
 
-Code: [[packages/plugin/src/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/plugin/src/stats.ts#completionDay]], [[packages/plugin/src/stats.ts#comparisonRange]], [[packages/plugin/src/stats.ts#buildDailyMarkdownReport]], [[packages/plugin/src/stats.ts#buildWeeklyMarkdownReport]], [[packages/plugin/src/stats.ts#buildMonthlyMarkdownReport]], [[packages/plugin/src/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
+Code: [[packages/plugin/src/features/statistics/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/plugin/src/features/statistics/stats.ts#completionDay]], [[packages/plugin/src/features/statistics/stats.ts#comparisonRange]], [[packages/plugin/src/features/statistics/stats.ts#buildDailyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildWeeklyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildMonthlyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
 
 Realizes: [[view#Report]].
 

@@ -2,7 +2,7 @@
   // Period bar of the statistics board: the kind of period, ‹ label › and "This …" (or "From" / "To" for a custom
   // range), "Show previous period" and, for a year, "Copy year in review"
   import { tr } from "../../../i18n";
-  import { changePeriodKind, customPeriod, periodContaining, shiftPeriod, type PeriodKind, type StatsData } from "../../../stats";
+  import { changePeriodKind, customPeriod, periodContaining, shiftPeriod, type PeriodKind, type StatsData } from "../../../features/statistics/stats";
   import { today } from "../../../parser/dates";
   import type { QxViewContext } from "../../context.svelte";
   import { copyYearReview } from "../../header/actions";

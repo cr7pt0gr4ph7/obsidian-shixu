@@ -21,7 +21,7 @@
   import { formatDuration } from "../../duration";
   import { dayProgress } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
-  import { completionsByDay, streakFrom, streakRules } from "../../stats";
+  import { completionsByDay, streakFrom, streakRules } from "../../features/statistics/stats";
   import { untrack } from "svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "../calendar/EventLine.svelte";
