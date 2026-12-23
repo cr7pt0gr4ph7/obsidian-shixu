@@ -1377,7 +1377,7 @@ Remember the last state across tasks or in the settings: a task with subtasks co
 
 A task's links are listed together with its subtasks, and are written on the task line until one of them stands after a subtask.
 
-A place among the subtasks lets a link sit next to the step it belongs to. The task line can only say "before all subtasks", so any other order needs a line per link; then all of them move there, so a task's links are in one form. In memory `children` holds only tasks, because boards, counts, statistics and moves all work on it; a link instead keeps the subtasks that stood before it and follows the nearest one still there ([[packages/plugin/src/taskLinks.ts#taskItems]]), so code that changes subtasks need not know about links.
+A place among the subtasks lets a link sit next to the step it belongs to. The task line can only say "before all subtasks", so any other order needs a line per link; then all of them move there, so a task's links are in one form. In memory `children` holds only tasks, because boards, counts, statistics and moves all work on it; a link instead keeps the subtasks that stood before it and follows the nearest one still there ([[packages/plugin/src/features/links/taskLinks.ts#taskItems]]), so code that changes subtasks need not know about links.
 
 <option id="links-below-note" outcome="rejected">
 

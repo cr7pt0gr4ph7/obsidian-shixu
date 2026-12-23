@@ -5,7 +5,7 @@ import { personOf, parseLink } from "../features/blockers/dependencies";
 import { taskRef, type TaskHit } from "../entry";
 import type { Goal } from "../features/goals/goals";
 import { linkFromText } from "../parser/links";
-import { type TaskLink } from "src/taskLinks";
+import { type TaskLink } from "src/features/links/taskLinks";
 import { today } from "../parser/dates";
 import { wikilinkInner, type AddTaskDefaults, type BlockerSpec, type ListInfo, type TaskNode, type TaskStore } from "../store";
 

@@ -1,4 +1,4 @@
-import type { TaskNode } from "./store";
+import type { TaskNode } from "../../store";
 
 /** Types of links. Each has its own icon, tooltip and written form */
 export type TaskLinkType = "source" | "link";

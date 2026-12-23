@@ -35,7 +35,7 @@ could see it from the icon instead, and find a task's ticket among its other lin
 
 ## Impact
 
-- Code: `LINK_TYPES` in `packages/plugin/src/taskLinks.ts` becomes a function of the settings; reading and writing in
+- Code: `LINK_TYPES` in `packages/plugin/src/features/links/taskLinks.ts` becomes a function of the settings; reading and writing in
   `packages/plugin/src/store.ts`; the settings tab.
 - Constraints: field names must not clash with each other
   ([[lat.md/decisions#Decisions#Configured field names shadow built-in names]]).

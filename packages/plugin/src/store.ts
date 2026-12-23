@@ -23,9 +23,9 @@ import { DependencyIndex, isWaiting, parseLink } from "./features/blockers/depen
 import { formatDuration, parseDuration } from "./parser/duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
 import { hideInLinks, linkFromText, linksIn, TASK_LINK_SRC } from "./parser/links";
-import { taskItems } from "./taskLinks";
-import { copyLinks, itemKey, setTaskItems } from "./taskLinks";
-import { type TaskLink } from "./taskLinks";
+import { taskItems } from "./features/links/taskLinks";
+import { copyLinks, itemKey, setTaskItems } from "./features/links/taskLinks";
+import { type TaskLink } from "./features/links/taskLinks";
 import { ActivityLog, DeletedTasks } from "./features/history/stores";
 import type { DeletedEntry } from "./features/history/deleted";
 import { formatLogEntry, logRecords, type LogEntry } from "./features/history/log";
