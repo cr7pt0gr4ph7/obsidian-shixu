@@ -381,6 +381,14 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 - defines:: [[openspec:task-operations#Undo]]
 - defines:: [[openspec:task-operations#Undo access and scope]]
 
+### List of recent actions
+
+Hovering over the header's "Undo" button, long-pressing it or pressing ↓ on it lists the last five undo steps. Choosing one undoes it and every newer one; a link opens "Activity" for the rest.
+
+`UndoButton.svelte` shows [[packages/plugin/src/store.ts#TaskStore#recentUndoSteps]] and hands the chosen step to [[packages/plugin/src/view/undoNotice.ts#undoThrough]], which shows one notice for all of them. [[packages/plugin/src/view/header/undoList.ts#HoverIntent]] opens the list after 350 ms, so crossing the header opens nothing, and keeps it open while the pointer crosses the gap to it; touch pointers are ignored there, since a tap "enters" the button too. [[packages/plugin/src/view/header/undoList.ts#placeBelow]] positions it in the header. See [[decisions#Choosing an older action undoes the newer ones too]].
+
+- defines:: [[openspec:task-operations#List of recent actions at the Undo button]]
+
 ### Undo notice on touch devices
 
 On touch devices an action from a row (its circle, a swipe, the task menu) or the batch bar shows an Obsidian notice naming it, with an "Undo" button, for 6 seconds.

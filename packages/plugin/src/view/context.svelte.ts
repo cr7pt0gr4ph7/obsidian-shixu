@@ -10,7 +10,7 @@ import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
-import { TaskNode, TaskStore } from "../store";
+import { TaskNode, TaskStore, type UndoStep } from "../store";
 import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../features/contexts/contexts";
 import type { Section } from "./sections";
 import type { DeletedEntry } from "../features/history/deleted";
@@ -33,7 +33,7 @@ import type { WhatNowScreen } from "./whatnow/screen";
 import type { CalendarStore } from "../calendar/store";
 import type { DayEvent } from "../calendar/days";
 import { isCoarsePointer } from "./mobile";
-import { undoLatest } from "./undoNotice";
+import { undoLatest, undoThrough } from "./undoNotice";
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -350,6 +350,11 @@ export class QxViewContext extends TaskHost {
   // @tg: implements:: [[openspec:task-operations#Undo access and scope]]
   async doUndo() {
     await undoLatest(this.store);
+  }
+
+  /** Undo a step of the "Undo" button's list, with every newer one */
+  async undoThrough(step: UndoStep) {
+    await undoThrough(this.store, step);
   }
 
   // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]] {reviewed: "fp:5579bcdbf2f0"}

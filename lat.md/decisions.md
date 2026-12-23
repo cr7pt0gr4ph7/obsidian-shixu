@@ -4914,3 +4914,24 @@ Keep "Move up" and "Move down" on touch devices only: the user prefers one menu 
 Until that gesture exists, tasks are reordered on phones and tablets only with the commands "Move selected task up" and "down" ([[constraints#Touch devices and small screens]]).
 
 </consequence>
+
+## Choosing an older action undoes the newer ones too
+
+In the list at the header's "Undo" button, choosing an action undoes it and every action above it, as the undo lists of word processors do. The list highlights them and counts them before the click.
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary, note: "a step restores whole files, so skipping newer steps would lose their changes"}
+- motivated_by:: [[decisions#Activity log next to the undo steps]] {note: "Activity reverts a single older change"}
+
+[[packages/plugin/src/store.ts#TaskStore#undoThrough]] takes the step itself, not its position, so a change made while the list is open can't shift the choice to another action. Each step is undone and logged on its own; only the notice is shared.
+
+<option outcome="rejected">
+
+Undo only the chosen action: it needs an inverse for each kind of change. "Revert" in "Activity" does that for dates, statuses and lists, and the list links there.
+
+</option>
+
+<option outcome="rejected">
+
+A menu from a separate arrow button next to "Undo": one more control in a header that already collapses to stay on one line.
+
+</option>
