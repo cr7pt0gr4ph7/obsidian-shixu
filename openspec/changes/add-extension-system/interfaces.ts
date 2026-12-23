@@ -3,7 +3,7 @@ import type { App, Component as ObsidianComponent, Menu, SettingDefinitionItem }
 import type { Component as SvelteComponent } from "svelte";
 import type { CommandDef } from "../../../packages/plugin/src/commands";
 import type { ListInfo, TaskNode, TaskStatus, TaskStore } from "../../../packages/plugin/src/store";
-import type { ShixuViewContext } from "../../../packages/plugin/src/view/context.svelte";
+import type { QxViewContext } from "../../../packages/plugin/src/view/context.svelte";
 import type { TaskHost } from "../../../packages/plugin/src/view/host.svelte";
 
 // ---------- Registry ----------
@@ -68,7 +68,7 @@ export interface SubPluginContext {
   register<K extends ExtensionKey>(key: K, extension: ExtensionMap[K]): Dispose;
   /** Runs after all extensions are published and the lists are loaded: start timers and restore state here */
   onReady(callback: () => void): void;
-  /** Runs when the user switches the feature off, before it is unloaded; not when Obsidian or Shixu closes */
+  /** Runs when the user switches the feature off, before it is unloaded; not when Obsidian or Quiet Tasks closes */
   onSwitchOff(callback: () => Promise<void> | void): void;
 }
 
@@ -96,11 +96,11 @@ export interface TaskField<Id extends keyof TaskFieldValues> extends Extension {
   readonly id: Id;
   /** Built-in names, always read. The name that is written can be configured, as now */
   readonly names: { readonly en: string; readonly zh: string };
-  /** The text after `::`, or null if it is not a value of this field: then the field stays in the title */
+  /** The text after `::`, or null if it is not a value of this field: then the field stays in the title. Never a `{{…}}` placeholder, which the core keeps */
   parse(text: string): TaskFieldValues[Id] | null;
   /** The text after `::`, or null to write no field (e.g. for 0 minutes) */
   serialize(value: TaskFieldValues[Id]): string | null;
-  /** Required, so that no copy forgets the field */
+  /** For the value or its placeholder. Required, so that no copy forgets the field */
   readonly keepOn: Readonly<Record<CopyReason, boolean>>;
 }
 
@@ -137,24 +137,24 @@ export interface SectionExtension extends Extension {
   /** The heading it stands under in the sidebar */
   readonly group: "tasks" | "notes" | "planning" | "insights";
   readonly traits: SectionTraits;
-  readonly board: SvelteComponent<{ ctx: ShixuViewContext }>;
+  readonly board: SvelteComponent<{ ctx: QxViewContext }>;
   /** Buttons and search box at the right of the header */
-  readonly headerActions?: SvelteComponent<{ ctx: ShixuViewContext }>;
+  readonly headerActions?: SvelteComponent<{ ctx: QxViewContext }>;
   /** The number in the sidebar; null for none */
-  count?(ctx: ShixuViewContext): number | null;
+  count?(ctx: QxViewContext): number | null;
 }
 
 /** A collapsible group of the sidebar, such as "My favorites" or "Tags" */
 export interface SidebarGroupExtension extends Extension {
   label(): string;
-  readonly content: SvelteComponent<{ ctx: ShixuViewContext }>;
+  readonly content: SvelteComponent<{ ctx: QxViewContext }>;
   /** Buttons at the right of the group's heading */
-  readonly headActions?: SvelteComponent<{ ctx: ShixuViewContext }>;
+  readonly headActions?: SvelteComponent<{ ctx: QxViewContext }>;
 }
 
 /** A bar right below the header, such as the focus chip. It renders nothing while it has nothing to show */
 export interface HeaderItemExtension extends Extension {
-  readonly content: SvelteComponent<{ ctx: ShixuViewContext }>;
+  readonly content: SvelteComponent<{ ctx: QxViewContext }>;
 }
 
 // ---------- Tasks ----------
@@ -218,7 +218,7 @@ export type CommandExtension = Extension & CommandDef;
 export interface ViewKeyExtension extends Extension {
   readonly key: string;
   /** False if it does not apply now: the key is then left to others */
-  run(ctx: ShixuViewContext): boolean;
+  run(ctx: QxViewContext): boolean;
 }
 
 export interface SettingsGroupExtension extends Extension {
@@ -226,6 +226,6 @@ export interface SettingsGroupExtension extends Extension {
 }
 
 export interface StatusBarExtension extends Extension {
-  /** The first extension that returns something owns Shixu's one status bar item */
+  /** The first extension that returns something owns Quiet Tasks's one status bar item */
   show(): { text: string; tooltip: string; onClick(ev: MouseEvent): void; menu?(): Menu } | null;
 }

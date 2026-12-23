@@ -1,12 +1,12 @@
 ## Why
 
-Shixu's features are wired into each other. The focus timer alone is named in the plugin class, the
+The features of Quiet Tasks are wired into each other. The focus timer alone is named in the plugin class, the
 store, the commands, the keyboard handling, the header, the task menu, the rows, the detail drawer
 and "What now?". A new feature has to touch all of these places, and a user who doesn't need a
 feature cannot remove it from the interface.
 
 This change adds an extension system: a feature becomes a **sub-plugin** that adds **extensions** to
-**extension points** of the core, and that can be loaded and unloaded while Shixu runs. Two existing
+**extension points** of the core, and that can be loaded and unloaded while Quiet Tasks runs. Two existing
 features move onto it, which proves the interfaces before others follow.
 
 ## What Changes
@@ -21,10 +21,7 @@ features move onto it, which proves the interfaces before others follow.
 - "Focus timer" and "Memos" become sub-plugins. While they are switched on, nothing changes for the user.
 - New group "Features" in the settings with a switch for each of them, both on by default. Switching
   one off removes it from the interface at once, without a restart, and leaves every file as it is.
-- A feature that fails to start is reported and left out; the rest of Shixu works.
-- Fix: a field Shixu does not know is kept whole. Today a date, time or priority inside such a field is
-  taken out of it: `- [ ] Call [slot::⏰ 09:00]` is saved as `- [ ] Call [slot::] ⏰ 09:00`. Without the fix,
-  unloading a sub-plugin could damage the fields it owns.
+- A feature that fails to start is reported and left out; the rest of Quiet Tasks works.
 
 **Not part of this change**
 
@@ -43,7 +40,7 @@ features move onto it, which proves the interfaces before others follow.
 
 ### Modified Capabilities
 
-- `task-file-format`: new requirement "Unknown fields are kept whole".
+- `task-file-format`: new requirement "Fields of a feature that is not available".
 - `settings`: new requirement "Features settings".
 - `focus-timer`: new requirements "Switching the focus timer off" and "Session when the focus timer is
   switched off".
@@ -56,17 +53,20 @@ features move onto it, which proves the interfaces before others follow.
   sections, sidebar, header, rows, task menu, detail drawer, keyboard and "What now?".
 - **Files and settings:** no change of format. One new setting holds the features that are switched off.
 - **lat.md sections touched:** [[lat.md/architecture#Architecture#Plugin entry]],
-  [[lat.md/architecture#Architecture#Focus timer]], [[lat.md/view#The Shixu view#Section]],
-  [[lat.md/view#The Shixu view#Section#Memos]], [[lat.md/view#The Shixu view#Task row]],
-  [[lat.md/view#The Shixu view#Commands]], [[lat.md/data-model#Data model#Field names]].
+  [[lat.md/architecture#Architecture#Focus timer]], [[lat.md/view#The Quiet Tasks view#Section]],
+  [[lat.md/view#The Quiet Tasks view#Section#Memos]], [[lat.md/view#The Quiet Tasks view#Task row]],
+  [[lat.md/view#The Quiet Tasks view#Commands]], [[lat.md/data-model#Data model#Field names]],
+  [[lat.md/data-model#Data model#Template placeholder]].
 - **Decisions and constraints that bind it:** [[lat.md/constraints#Constraints#Inline field syntax]],
   [[lat.md/constraints#Constraints#Hotkeys are stored per command id]],
   [[lat.md/decisions#Decisions#Stable command ids with prefixes]],
   [[lat.md/decisions#Decisions#Cheap setup per task row]], [[lat.md/decisions#Decisions#One view with sections]],
-  [[lat.md/decisions#Decisions#Timer owned by the plugin]].
+  [[lat.md/decisions#Decisions#Timer owned by the plugin]],
+  [[lat.md/decisions#Decisions#Unread inline fields are opaque]],
+  [[lat.md/decisions#Decisions#Placeholders are kept beside the values]].
 - **Requirements added:** `[[openspec:extension-system#Switching a feature off and on]]`,
   `[[openspec:extension-system#Data of a feature that is off]]`, `[[openspec:extension-system#Stable order]]`, `[[openspec:extension-system#Feature that fails]]`,
-  `[[openspec:task-file-format#Unknown fields are kept whole]]`, `[[openspec:settings#Features settings]]`,
+  `[[openspec:task-file-format#Fields of a feature that is not available]]`, `[[openspec:settings#Features settings]]`,
   `[[openspec:focus-timer#Switching the focus timer off]]`,
   `[[openspec:focus-timer#Session when the focus timer is switched off]]`, `[[openspec:memos#Switching Memos off]]`,
   `[[openspec:memos#View without Memos]]`.

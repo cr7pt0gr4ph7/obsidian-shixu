@@ -3,15 +3,10 @@
 The interfaces are in [`interfaces.ts`](interfaces.ts), a draft that type-checks against the current code.
 This file explains the choices. What the code does today limits them:
 
-- `parseTaskLine` takes known attributes out of the line one by one, and what is left becomes the title.
-  Unknown fields therefore survive a save, but not always whole. Checked by running the current code:
-
-  | Line read | What the next save writes |
-  | --- | --- |
-  | `- [ ] A [effort::3] 📅 2026-12-21 🔁 每天` | the same line |
-  | `- [ ] A [slot::⏰ 09:00]` | `- [ ] A [slot::] ⏰ 09:00` |
-  | `- [ ] A [review::📅 2026-12-30] 📅 2026-12-21` | `- [ ] A [review::] 📅 2026-12-21 📅 2026-12-30` |
-
+- `parseTaskLine` keeps every field it does not read whole: nothing is taken out of `[slot::⏰ 09:00]`. A field whose
+  feature is unloaded is therefore safe without further work. Quick add does the same.
+- A template placeholder `{{…}}` as the value of an attribute is kept in `TaskNode.placeholders`, while the attribute
+  itself counts as not set.
 - Around 100 places in `packages/plugin/src/` compare the open section with a name.
 - `store.onClose` and `store.onRemove` take one listener each, and the focus timer uses both.
 - The view already works without a timer: `ctx.focus` may be null.
@@ -22,7 +17,7 @@ This file explains the choices. What the code does today limits them:
 
 **Goals:**
 
-- A feature can be split out, switched off and removed while Shixu runs.
+- A feature can be split out, switched off and removed while Quiet Tasks runs.
 - The order in which sub-plugins are loaded never matters.
 - Switching a feature off never damages a file, even if tasks are edited while it is off.
 
@@ -79,7 +74,7 @@ core has one path instead of two.
 An extension object is never stored in a task, in the settings or in a file; only its id or its text is. Code
 reads a point when it needs it. Views follow a change through the existing `ctx.refresh()`.
 
-### Shixu owns the field syntax, the extension owns the value
+### Quiet Tasks owns the field syntax, the extension owns the value
 
 The core finds `[name::value]` and hands the text after `::` to the extension of that name. Extensions cannot take each
 other's text, so the order in which fields are read does not matter. Fields are written where the time fields are
@@ -91,23 +86,35 @@ written now.
   extensions, and one careless expression could eat another attribute.
 - `TaskNode.fields` holds the value and the text it was read from. A task that is in memory while its extension goes
   away is written from that text.
-- `keepOn` is required and says which copies of a task keep the field. It replaces lists of properties in
-  `spawnNextRepeatIfNeeded` and `captureText` that every new field has to be added to today.
+- `keepOn` is required and says which copies of a task keep the field. It replaces the lists
+  of values and placeholders in `spawnNextRepeatIfNeeded` and `captureText`, to which every new field has to be added
+  today.
 - After `task-field` changes, the store reads the lists again, as it does when a field name changes. Pending saves
   are written first.
-- The API keeps `estimate` and `spent` on its task objects.
+- The API keeps `estimate` and `spent` on its task objects. Quick add keeps its own reading of an estimate; see "Left
+  out for now".
 
-### Unknown fields are set aside before anything else is read
+### An unloaded field is an unknown field
 
-The reader first sets aside every `[name::value]` that no loaded field accepts, and puts it back into the title
-unchanged at the end. This is what makes unloading safe, and it fixes the damage shown under "Context", which happens
-today without any sub-plugin.
+Fields of an unloaded extension need no list of names and no code of their own: the reader hides every field it does not
+read, and the file keeps it as written. A feature is switched in this order: write pending saves, change the published
+extensions, read the lists again.
 
-- motivated_by: [[lat.md/decisions#Decisions#Read leniently, write canonically]]
-- Rejected: a fixed list of the names of all bundled sub-plugins. It would not protect the fields that users or
-  other plugins write.
-- Consequence: `[note::📅 2026-12-30]` no longer gives the task a date. That it did was an accident.
-- Custom repeat rules already stop at `[`, so they don't take such fields in.
+- motivated_by: [[lat.md/decisions#Decisions#Unread inline fields are opaque]]
+- `isReadField` and the reader ask the published `task-field` extensions, so both always agree on which fields are known.
+- Rejected: hiding such fields from the title while their feature is off. The user would not see text that is in the file,
+  and could not remove it.
+
+### Placeholders stay with the core
+
+An extension never sees a `{{…}}` placeholder. If one is the whole value of a field, the core stores it under the field's id in
+`TaskNode.placeholders` and writes it back, without calling `parse` or `serialize`. A value that is set replaces it, as for
+every other attribute, and `keepOn` decides for the placeholder as it does for a value.
+
+- motivated_by: [[lat.md/decisions#Decisions#Placeholders are kept beside the values]]
+- Rejected: passing placeholders to `parse`. Every extension would have to know about templates, and one that forgets
+  would lose the text.
+- `PlaceholderKey` is a fixed list today; the ids of the published fields are added to it.
 
 ### Sections describe themselves with traits
 
@@ -144,7 +151,7 @@ undo step, so the order of the calls does not matter.
 
 ### All commands are registered once and hidden while off
 
-Commands keep their ids and are registered with Obsidian when Shixu loads, also for features that are off. Their
+Commands keep their ids and are registered with Obsidian when Quiet Tasks loads, also for features that are off. Their
 `checkCallback` returns false until the feature is on.
 
 - motivated_by: [[lat.md/constraints#Constraints#Hotkeys are stored per command id]]
@@ -157,6 +164,7 @@ Commands keep their ids and are registered with Obsidian when Shixu loads, also 
 `data.json` gets `disabledFeatures: string[]`. Unknown ids are kept, for devices with different versions. A change
 that arrives by sync goes through the same code as the switch, so a session running on that device is recorded there.
 
+- The switches are part of the feature, not only a way to structure the code: users can remove what they don't need.
 - Rejected: a list of enabled features. A feature added later would be off for everyone who has saved settings.
 
 ### Failures leave out the smallest part
@@ -192,17 +200,14 @@ guard, which logs an error once per extension:
 
 ## Migration Plan
 
-Each step can be merged on its own. Only steps 1 and 4 are visible to the user.
+Each step can be merged on its own. Only step 3 is visible to the user.
 
-1. Keep unknown fields whole.
-2. Registry and host, with the core's sections, sidebar groups and row details as the first extensions.
-3. Task fields, with `estimate` and `spent`.
-4. "Memos" and "Focus timer" as sub-plugins, with their switches.
+1. Registry and host, with the core's sections, sidebar groups and row details as the first extensions.
+2. Task fields, with `estimate` and `spent`.
+3. "Memos" and "Focus timer" as sub-plugins, with their switches.
 
 Going back to an older version needs nothing: it ignores `disabledFeatures` and shows both features.
 
 ## Open Questions
 
-1. Should users be able to switch features off at all? The proposal says yes. If the split is only meant to structure the
-   code, the group "Features" is dropped; the rest stays.
-2. Should the switches apply to all devices or to each one? The proposal syncs them, like nearly every other setting.
+1. Should the switches apply to all devices or to each one? The proposal syncs them, like nearly every other setting.
