@@ -232,6 +232,8 @@ The repository is an npm workspace with its packages in `packages/`. So far ther
 
 The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`.
 
+The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
+
 Realizes: [[decisions#One npm workspace for all packages]].
 
 ## Tests
