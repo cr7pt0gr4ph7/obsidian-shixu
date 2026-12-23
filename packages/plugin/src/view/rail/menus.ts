@@ -45,11 +45,11 @@ export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
         confirmText: tr("common.delete"),
         danger: true,
         onConfirm: async () => {
+          // Asked before: once the list is gone, the board of a single list turns to the first one that is left
+          const shown = showsList(ctx, l.name);
           if (await ctx.store.deleteList(l.name)) followListInFilters(ctx, l.name, null);
-          if (ctx.activeListName === l.name) {
-            ctx.activeListName = null;
-            ctx.section = "all";
-          }
+          if (ctx.activeListName === l.name) ctx.activeListName = null;
+          if (shown) ctx.section = "all";
           new Notice(tr("view.deletedList", { name: l.name }));
         },
       }).open();
@@ -73,6 +73,9 @@ export function promptNewList(ctx: QxViewContext) {
   }).open();
 }
 
+/** Whether the list's own page is shown */
+const showsList = (ctx: QxViewContext, name: string) => ctx.section === "single-list" && ctx.activeListName === name;
+
 // @tg: implements:: [[openspec:task-lists#Renaming lists]]
 function promptRenameList(ctx: QxViewContext, oldName: string) {
   new TextPromptModal(ctx.app, {
@@ -84,8 +87,10 @@ function promptRenameList(ctx: QxViewContext, oldName: string) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
+      // Asked before: once the old name is gone, the board of a single list turns to the first list
+      const shown = ctx.activeListName === oldName;
       if (await ctx.store.renameList(oldName, name)) followListInFilters(ctx, oldName, name);
-      if (ctx.activeListName === oldName) ctx.activeListName = name;
+      if (shown) ctx.activeListName = name;
       if (ctx.lastAddList === oldName) ctx.lastAddList = name;
       new Notice(tr("view.renamedTo", { name }));
     },

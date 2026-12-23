@@ -170,6 +170,41 @@ SHALL be appended to the list order.
 - **WHEN** the user creates the list `Garden`
 - **THEN** `Garden.md` contains only `# Garden`, the list gets a color and is shown after `Work`
 
+### Requirement: Undoing a list deletion
+
+Deleting a list SHALL be one undo step of the running session. Undoing it SHALL write the list's file
+again, byte for byte as it was when it was deleted, and give the list its saved color, icon, place in
+the list order and place among the favorites back. A context whose default list it was SHALL have it
+again, unless it got another one since. The copy in the trash SHALL be left alone. If
+another file has the list's path by then, that file SHALL NOT be changed: the deleted list SHALL come
+back under the first free name with a number (`Old 2`), with that name as its heading, the notice
+SHALL name it, and the earlier undo steps of the list SHALL apply to it there. The view SHALL stay on
+the section it shows.
+
+#### Scenario: Undo brings the list back
+- **GIVEN** the pinned list `Old` with the star icon and the color rose stands between `Home` and `Work`
+- **WHEN** the user deletes it and presses Ctrl+Z
+- **THEN** `Old.md` has the content it had, `Old` is pinned, rose, with the star icon, between `Home` and `Work`, and the notice reads `Undone: delete list "Old"`
+
+#### Scenario: Another list took the name
+- **GIVEN** the user deleted the list `Old` and created a new list `Old`
+- **WHEN** the user undoes the deletion
+- **THEN** the new `Old.md` is unchanged, the deleted list is back as `Old 2` with its color, pin and place, and the notice reads `Undone: delete list "Old" (now named "Old 2")`
+
+#### Scenario: Earlier steps stay undoable
+- **GIVEN** the user completed `a` in the list `Old` and then deleted the list
+- **WHEN** the user undoes twice
+- **THEN** the list is back and `a` is open again
+
+#### Scenario: Edit from outside just before
+- **GIVEN** a sync tool added a task to `Old.md` that the plugin has not read yet
+- **WHEN** the user deletes the list `Old` and undoes it
+- **THEN** `Old.md` holds the added task
+
+#### Scenario: Logged
+- **WHEN** the user deletes the list `Old`, undoes it and opens "Activity"
+- **THEN** it shows the entry `Undone: delete list "Old"`, and clicking it opens the list `Old`
+
 ### Requirement: Renaming lists
 
 The user SHALL be able to rename a list from its menu ("Rename list"). The file SHALL be moved to
@@ -187,6 +222,11 @@ Renaming SHALL be refused if the target file exists.
 - **WHEN** the user renames the list `Home` to `Private/Home`
 - **THEN** the folder `Private` is created, `Private/Home.md` holds the list with the heading `# Home` and its position in the list order is kept
 
+#### Scenario: Rename the open list
+- **GIVEN** the list `Work` is shown and is not the first list
+- **WHEN** the user renames it to `Job`
+- **THEN** the view shows the list `Job`
+
 #### Scenario: Rename keeps the icon
 - **GIVEN** the list `Home` has the star icon
 - **WHEN** the user renames it to `Family`
@@ -203,7 +243,9 @@ The user SHALL be able to delete a list from its menu ("Delete list") after conf
 that names the list and its number of tasks. The file SHALL be moved to the trash according to
 Obsidian's settings, and the list's color, icon, order entry and pin SHALL be removed, also as
 the default list of contexts. If the
-deleted list was open, the view SHALL switch to "All".
+deleted list was open, the view SHALL switch to "All". If the file cannot be moved to the trash, the
+list and its settings SHALL stay as they are. Deleting a list can be undone (see "Undoing a list
+deletion").
 
 #### Scenario: Delete the open list
 - **GIVEN** the list `Old` is shown
@@ -214,6 +256,11 @@ deleted list was open, the view SHALL switch to "All".
 - **GIVEN** the interface is English and the list `Old` has 3 tasks
 - **WHEN** the user chooses "Delete list" in its menu
 - **THEN** the dialog asks "Delete the list "Old" and its 3 tasks?"
+
+#### Scenario: File cannot be moved to the trash
+- **GIVEN** the pinned list `Old`, whose file Obsidian cannot move to the trash
+- **WHEN** the user deletes it and confirms
+- **THEN** the list, its file and its pin are kept and no undo step is made
 
 #### Scenario: Cancel deleting
 - **WHEN** the user chooses "Delete list" and cancels the dialog

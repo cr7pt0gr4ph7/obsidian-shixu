@@ -430,11 +430,41 @@ Inverse operations per action: less memory, but every new operation needs a corr
 
 <consequence kind="bad">
 
-List creation, renaming and deletion, settings and auto-postpone are outside the history, because they change file names or settings rather than list content. They are still logged; see [[decisions#Activity log next to the undo steps]].
+List creation and renaming, settings and auto-postpone are outside the history, because they change file names or settings rather than list content. They are still logged; deleting a list is a step of its own kind ([[decisions#Deleting a list is an undo step with its settings]]); see [[decisions#Activity log next to the undo steps]].
 
 </consequence>
 
 - motivated_by:: [[decisions#One file per list]] {weight: primary}
+
+## Deleting a list is an undo step with its settings
+
+The step holds the file's text, read right before it goes to the trash, and what the settings held about the list. Undoing writes a new file and puts the settings back.
+
+A list can hold months of tasks, and its dialog is confirmed with Enter, so a wrong confirmation must be easy to take back. The step lasts as long as the session, like every other one. Keeping deleted lists longer is the deferred change `keep-tasks-of-deleted-lists`.
+
+If the name is taken by then, the list comes back as `Old 2` ([[packages/plugin/src/listUndo.ts#freePath]]): both lists survive, and no text is overwritten or merged. The place in the order is found again by the neighbors the list had ([[packages/plugin/src/listUndo.ts#insertBack]]), because other lists may have moved. Earlier steps of the list are pointed at the new path, but not those below another deletion of the same path, which belong to that list.
+
+A step whose file cannot be written stays on the stack, for every kind of step: its snapshots may be the only copy the user can reach.
+
+<option outcome="rejected">
+
+Moving the file back out of the trash: it may be the system's trash, Obsidian's `.trash` folder or none at all, and Obsidian has no call to restore from any of them.
+
+</option>
+
+<option outcome="rejected">
+
+Putting the deleted tasks into the new list of the same name: the user made it as a separate list, and undoing would change it.
+
+</option>
+
+<option outcome="rejected">
+
+Making renames undoable as well: a rename is undone by renaming back, and nothing is lost by it.
+
+</option>
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary}
 
 ## List appearance in the settings
 

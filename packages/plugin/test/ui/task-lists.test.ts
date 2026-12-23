@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text, TASKS } from "./harness";
 import { deletedFile } from "./history";
-import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "all" as const };
 /** "Store list appearance in frontmatter" turned on */
@@ -230,11 +229,19 @@ describe("task lists", () => {
     });
   });
 
+  // @tg: verifies:: [[openspec:task-lists#Renaming lists#Rename the open list]]
+  it("keeps showing a list renamed on its own page", async () => {
+    const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
+    await h.click(h.railItem("Work"));
+    await listMenu(h, "Work", "Rename list");
+    await prompt(h, "Job");
+    expect(text(h.$(".qx-title"))).toBe("Job");
+    expect(h.titles()).toEqual(["w"]);
+  });
+
   describe("deleting", () => {
-    // Fails on the current implementation: the delete handler switches ctx.section to "all" only after
-    // the store's update has re-rendered, so the view keeps showing a single list (the first one).
     // @tg: verifies:: [[openspec:task-lists#Deleting lists#Delete the open list]]
-    it("trashes the shown list after confirmation, notifies and shows All", expectFailure("the view switches to All only after the store has redrawn it"), async () => {
+    it("trashes the shown list after confirmation, notifies and shows All", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Old: "- [ ] o1\n- [ ] o2" }, settings: ALL });
       await h.click(h.railItem("Old"));
       await listMenu(h, "Old", "Delete list");

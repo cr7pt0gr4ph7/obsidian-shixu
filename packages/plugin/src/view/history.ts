@@ -108,7 +108,11 @@ export function openFromLog(ctx: QxViewContext, entry: LogEntry, rec: LogTask) {
     ctx.setSection("deleted");
     return;
   }
-  if (kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
+  if (kind === "delete-list" && entry.kind === "undo") {
+    // Undone, the list is back, perhaps under another name
+    rec = { ...rec, title: entry.fields.list ?? rec.title };
+  }
+  if (kind === "delete-list" || kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
     if (!ctx.store.list(rec.title)) {
       new Notice(t("activity.listNotFound", { title: rec.title }));
       return;

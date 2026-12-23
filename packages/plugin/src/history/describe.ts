@@ -65,6 +65,9 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
       return one ? t("undo.unshelve", { title }) : t("undo.unshelveTasks", { count: n });
     case "delete":
       return one ? t("undo.delete", { title }) : t("undo.deleteTasks", { count: n });
+    case "delete-list":
+      // `list`: the name an undone deletion brought it back under, when another list had its name by then
+      return fields.list ? t("undo.deleteListBackAs", { title, name: fields.list }) : t("undo.deleteList", { title });
     case "move-subtask":
       return one ? t("undo.moveSubtask", { title, parent: fields.parent }) : t("undo.moveSubtasks", { count: n, parent: fields.parent });
     case "move-to-new-task":

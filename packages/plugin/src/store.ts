@@ -14,6 +14,7 @@ import { setQueryFieldNames } from "./query/parse";
 import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { extractTags, firstTagIndex } from "./tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
+import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";
 import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
 import { formatDuration, parseDuration } from "./duration";
@@ -169,6 +170,8 @@ interface UndoEntry {
   snapshots: { path: string; name: string; content: string }[];
   /** Set for a step that the next change of the same group extends instead of adding a step (see `groupUndo`) */
   group?: string;
+  /** Set for the deletion of a list, whose file is the one snapshot: what the settings held about it */
+  deletedList?: DeletedListSettings;
   /** Run after the snapshots are restored, e.g. to take kept tasks out of "Recently deleted" again */
   onUndo?: (() => Promise<unknown>)[];
   /** The logged change, for the log entry of its undo */
@@ -182,6 +185,12 @@ export type LogDraft = Omit<LogEntry, "time">;
 
 /** A task and its list */
 type Hit = { list: ListInfo; task: TaskNode };
+
+/** The text of a list file with its heading changed to the list name `name` */
+function withHeading(text: string, name: string): string {
+  const { frontmatter, body } = splitFrontmatter(text);
+  return frontmatter + body.replace(/^#.*$/m, () => `# ${listTitle(name)}`);
+}
 
 /** A change about to be made to tasks, for `pushUndo` to log with their values before and after it */
 interface Change {
@@ -2104,10 +2113,14 @@ export class TaskStore extends Events {
       content: l.pending ?? l.source ?? this.formatListFile(l),
     }));
     const entry: UndoEntry = group ? { label, snapshots, group } : { label, snapshots };
-    this.undoStack.push(entry);
-    if (this.undoStack.length > 30) this.undoStack.shift();
+    this.addUndoStep(entry);
     for (const l of unique) this.unsavedUndo.set(l.path, [...(this.unsavedUndo.get(l.path) ?? []), entry]);
     return logged(entry);
+  }
+
+  private addUndoStep(entry: UndoEntry) {
+    this.undoStack.push(entry);
+    if (this.undoStack.length > 30) this.undoStack.shift();
   }
 
   /** Remember the tasks as they are now; the function returned describes the change made to them since */
@@ -2178,23 +2191,64 @@ export class TaskStore extends Events {
     // A change after the undo starts a step of its own, even when it continues the run of the step before
     const below = this.undoStack[this.undoStack.length - 1];
     if (below) delete below.group;
-    await this.writes.track(async () => {
-      for (const snap of entry.snapshots) {
-        this.markSelfWrite(snap.path);
-        const file = this.app.vault.getAbstractFileByPath(snap.path);
-        if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
-        else await this.createFile(snap.path, snap.content);
-      }
+    /** The name a deleted list came back under, if it had to be another one */
+    let renamed: string | null = null;
+    try {
+      await this.writes.track(async () => {
+        if (entry.deletedList) renamed = await this.bringBackList(entry, entry.deletedList);
+        else
+          for (const snap of entry.snapshots) {
+            this.markSelfWrite(snap.path);
+            const file = this.app.vault.getAbstractFileByPath(snap.path);
+            if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
+            else await this.createFile(snap.path, snap.content);
+          }
+        await this.readLists();
+      });
+    } catch {
+      // The step holds what could not be written: keep it, so it can be tried again
+      this.undoStack.push(entry);
       await this.readLists();
-    });
+      this.trigger("update");
+      this.trigger("undo-failed", entry.label);
+      return null;
+    }
     hintEvents.trigger("undo.done", {});
     for (const hook of entry.onUndo ?? []) await hook().catch(() => {});
     if (entry.log) {
       const { kind, title, count, fields } = entry.log;
-      this.log({ kind: "undo", title, count, fields: { of: kind, ...pickFields(fields, ["list", "to", "parent", "goal"]) }, tasks: [] });
+      const kept = renamed === null ? pickFields(fields, ["list", "to", "parent", "goal"]) : { list: renamed };
+      this.log({ kind: "undo", title, count, fields: { of: kind, ...kept }, tasks: [] });
+      if (renamed !== null) entry.label = phraseOf(kind, title, count, kept);
     }
     this.trigger("update");
     return entry.label;
+  }
+
+  /**
+   * Undo the deletion of a list: write its file again and put its color, icon, place in the order and pin back into the
+   * settings. If another file has its path by now, it gets a free name (`Old 2`) and that file is left alone; the
+   * earlier undo steps of the list then follow it there. Returns that name, or null if the list kept its own.
+   */
+  // @tg: implements:: [[openspec:task-lists#Undoing a list deletion]]
+  private async bringBackList(entry: UndoEntry, taken: DeletedListSettings): Promise<string | null> {
+    const { path: oldPath, name, content } = entry.snapshots[0];
+    const path = freePath(oldPath, this.app.vault.getMarkdownFiles().map((f) => f.path));
+    const as = path.slice(oldPath.length - `${name}.md`.length, -".md".length);
+    const renamed = path !== oldPath;
+    this.markSelfWrite(path);
+    await this.createFile(path, renamed ? withHeading(content, as) : content);
+    if (renamed) {
+      for (const step of [...this.undoStack].reverse()) {
+        // Below this step another list had the path
+        if (step.deletedList && step.snapshots[0].path === oldPath) break;
+        for (const snap of step.snapshots) if (snap.path === oldPath) Object.assign(snap, { path, name: as, content: withHeading(snap.content, as) });
+      }
+    }
+    putBackListSettings(this.getSettings(), name, taken, as);
+    // The file is back: a failure here must not bring it back a second time. The settings are saved with the next change
+    await this.saveSettings().catch(() => {});
+    return renamed ? as : null;
   }
 
   /** Names of the frontmatter properties that hold a list's icon, color, default date and default tags */
@@ -3150,17 +3204,18 @@ export class TaskStore extends Events {
     return safe;
   }
 
-  /** Contexts with the default list `name` get the list's new name, or none when it was deleted (`to` null) */
+  /** Contexts with the default list `from` keep it under its new name `to` */
   // @tg: implements:: [[openspec:contexts#Default list of a context]]
-  private followDefaultListOfContexts(name: string, to: string | null) {
-    for (const c of this.getSettings().contexts || []) {
-      if (c.defaultList !== name) continue;
-      if (to) c.defaultList = to;
-      else delete c.defaultList;
-    }
+  private followDefaultListOfContexts(from: string, to: string) {
+    for (const c of this.getSettings().contexts || []) if (c.defaultList === from) c.defaultList = to;
   }
 
-  // @tg: implements:: [[openspec:task-lists#Deleting lists]] {reviewed: "fp:a05e8457b407"}
+  /**
+   * Delete a list: its file goes to the trash as Obsidian is set up, its color, icon, order entry and pin leave the
+   * settings. One undo step, which holds the file's text, so undoing needs nothing from the trash
+   */
+  // @tg: implements:: [[openspec:task-lists#Deleting lists]]
+  // @tg: implements:: [[openspec:task-lists#Undoing a list deletion]]
   async deleteList(name: string): Promise<boolean> {
     this.releaseHolds();
     // A save queued under the old path would recreate the file
@@ -3169,21 +3224,22 @@ export class TaskStore extends Events {
     if (!list) return false;
     const taskCount = list.tasks.length;
     const file = this.app.vault.getAbstractFileByPath(list.path);
+    let step: UndoEntry | undefined;
     await this.writes.track(async () => {
       if (file) {
+        // The file as it is now, also with an edit from outside that was not read yet
+        const content = file instanceof TFile ? await this.app.vault.read(file) : (list.source ?? this.formatListFile(list));
         this.markSelfWrite(list.path);
         await this.app.fileManager.trashFile(file);
+        step = { label: tr("undo.deleteList", { title: name }), snapshots: [{ path: list.path, name, content }] };
+        this.addUndoStep(step);
       }
-      const s = this.getSettings();
-      s.listOrder = (s.listOrder || []).filter((n) => n !== name);
-      s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
-      if (s.listColors?.[name]) delete s.listColors[name];
-      if (s.listIcons?.[name]) delete s.listIcons[name];
-      this.followDefaultListOfContexts(name, null);
+      const taken = takeListSettings(this.getSettings(), name);
+      if (step) step.deletedList = taken;
       await this.saveSettings();
       await this.load();
     });
-    this.log({ kind: "delete-list", title: name, count: null, fields: { tasks: String(taskCount) }, tasks: [] });
+    this.log({ kind: "delete-list", title: name, count: null, fields: { tasks: String(taskCount) }, tasks: [] }, step);
     this.trigger("update");
     return true;
   }

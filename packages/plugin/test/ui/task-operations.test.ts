@@ -1779,8 +1779,8 @@ describe("task operations", () => {
     });
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope]]
-    it("does not record list creation, renaming, deletion or settings changes", async () => {
-      const h = await setup({ files: { Home: "", Old: "" }, settings: { defaultSection: "all" } });
+    it("does not record list creation, renaming or settings changes", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Fresh");
       await h.click(h.button("OK", h.modal.contentEl));
@@ -1788,9 +1788,6 @@ describe("task operations", () => {
       await h.chooseMenu("Rename list");
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Family");
       await h.click(h.button("OK", h.modal.contentEl));
-      await h.contextmenu(h.railItem("Old"));
-      await h.chooseMenu("Delete list");
-      await h.click(h.button("Delete", h.modal.contentEl));
       await h.click(h.$(".qx-sort")!);
       expect(h.railLabels(".qx-rail-lists .qx-rail-item").sort()).toEqual(["Family", "Fresh"]);
       expect(h.$(".qx-undo-btn")).toBeNull();
