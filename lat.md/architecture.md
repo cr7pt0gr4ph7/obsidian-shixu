@@ -8,6 +8,8 @@ The parts of the plugin's code and what each one is responsible for. Use it to f
 
 Three layers: the parsers turn text into tasks, the task store owns the lists and every change to their files, and the view renders the store and calls it on user input.
 
+Logic that belongs to one feature is in a folder of its own in `packages/plugin/src/features/`, such as `packages/plugin/src/features/capture/`.
+
 ## Plugin entry
 
 The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders. It shows the [[view#Saving indicator]] notice while the store's writes take long.
@@ -239,5 +241,7 @@ Realizes: [[decisions#One npm workspace for all packages]].
 ## Tests
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
+
+A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 
 File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/plugin/test/quick-add/`, task syntax fixtures in `packages/plugin/test/task-syntax/`.

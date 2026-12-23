@@ -13,7 +13,7 @@ export interface TaskLinkTypeInfo {
 
 /**
  * The types in the order their links are written and their row icons shown: `source` (the note a task was captured
- * from, see `src/capture.ts`) before `link`
+ * from, see `src/features/capture/capture.ts`) before `link`
  */
 // @tg: implements:: [[openspec:task-links#Link types]]
 export const LINK_TYPES: Record<TaskLinkType, TaskLinkTypeInfo> = {

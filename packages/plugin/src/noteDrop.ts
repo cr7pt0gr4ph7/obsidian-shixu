@@ -1,7 +1,7 @@
 // Tasks dragged from the Quiet Tasks view and dropped on a note: links to them are written there
 import { Notice, type Editor, type EditorPosition, type TFile, type TAbstractFile } from "obsidian";
 import { tr } from "./i18n";
-import { canCaptureFrom, linkToTask, type CaptureHost } from "./captureUi";
+import { canCaptureFrom, linkToTask, type CaptureHost } from "./features/capture/captureUi";
 import { TASK, TASKS } from "./view/task/dragBase";
 
 /** The editor under Obsidian's: not part of the public API, so every step may be missing */

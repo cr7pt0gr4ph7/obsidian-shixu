@@ -62,10 +62,10 @@ import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
 import { createApi, type ApiHandle, type QxApi } from "./plugin-api/api";
-import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
+import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./features/capture/captureUi";
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
 import { handleQxLink, type LinkHost } from "./uri";
-import type { CaptureHost } from "./captureUi";
+import type { CaptureHost } from "./features/capture/captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
@@ -185,7 +185,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       menu.showAtMouseEvent(ev);
     });
     this.addCommands();
-    // Capture from notes: the editor's context menu and the file menu (see src/captureUi.ts)
+    // Capture from notes: the editor's context menu and the file menu (see src/features/capture/captureUi.ts)
     this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
     // Tasks dragged from the view onto a note (see src/noteDrop.ts)
     this.registerEvent(this.app.workspace.on("editor-drop", (ev, editor, info) => void dropTasksOnNote(this, ev, editor, info.file)));

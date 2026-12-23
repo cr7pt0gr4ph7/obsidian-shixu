@@ -4555,7 +4555,7 @@ A note line `From [[Note]]`: notes don't render links.
 
 The source link points at the nearest heading above the captured text, or at the note when there is none or the heading can't be linked; its link text is the shortest unambiguous one, always a wikilink.
 
-Task links read Markdown links only to web addresses, so Obsidian's "Use Wikilinks" setting is ignored here ([[packages/plugin/src/capture.ts#nearestHeading]], [[packages/plugin/src/captureUi.ts#shortestLinktext]]).
+Task links read Markdown links only to web addresses, so Obsidian's "Use Wikilinks" setting is ignored here ([[packages/plugin/src/features/capture/capture.ts#nearestHeading]], [[packages/plugin/src/features/capture/captureUi.ts#shortestLinktext]]).
 
 <option id="block-in-note" outcome="rejected">
 
@@ -4569,7 +4569,7 @@ A block id in the source note for an exact link: it would write into the user's 
 
 "Replace selection with link" writes a block id into the new task and replaces the captured text with `[[<list link>#^<id>|<title>]]`, in the editor so Ctrl+Z in the note undoes it.
 
-This is the second case of [[decisions#Block ids only on request]]: the user asked for something that links to the task, in the same `List#^id` form as API references. A captured list item keeps its marker and indentation and loses its checkbox, so the Tasks plugin doesn't count the task twice ([[packages/plugin/src/capture.ts#replaceWithLink]]).
+This is the second case of [[decisions#Block ids only on request]]: the user asked for something that links to the task, in the same `List#^id` form as API references. A captured list item keeps its marker and indentation and loses its checkbox, so the Tasks plugin doesn't count the task twice ([[packages/plugin/src/features/capture/capture.ts#replaceWithLink]]).
 
 - motivated_by:: [[decisions#Block ids only on request]] {weight: primary, note: "extends it to a user request"}
 - motivated_by:: [[decisions#Task references by block id or title]] {weight: secondary}
@@ -4579,7 +4579,7 @@ This is the second case of [[decisions#Block ids only on request]]: the user ask
 
 A selection of two or more list items asks only for a list and adds one task per top-level item at once, nested items becoming subtasks and notes, in one undo step.
 
-The items are read like task lines pasted from outside ([[packages/plugin/src/capture.ts#captureItems]]); a preview is left to a later change.
+The items are read like task lines pasted from outside ([[packages/plugin/src/features/capture/capture.ts#captureItems]]); a preview is left to a later change.
 
 <option id="dialog-per-item" outcome="rejected">
 
@@ -4622,7 +4622,7 @@ Turning "Show again" on forgets the answer but keeps the setting it chose; "Rese
 
 "Add to Quiet Tasks" and "Add task about this note" are not offered for Markdown files inside the task folder, since capturing a task line of a list file would duplicate a task the plugin already knows.
 
-The check is [[packages/plugin/src/captureUi.ts#canCaptureFrom]].
+The check is [[packages/plugin/src/features/capture/captureUi.ts#canCaptureFrom]].
 
 - motivated_by:: [[decisions#Task identity from content]] {weight: secondary}
 
