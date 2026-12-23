@@ -1,0 +1,193 @@
+// Context menus and prompts of lists, tags and contexts (sidebar, list sections and kanban columns)
+import { Menu, Notice } from "obsidian";
+import { tr } from "../../i18n";
+import { ListAppearanceModal } from "../modals/appearance";
+import { ConfirmModal } from "../modals/confirm";
+import { ContextModal } from "../modals/context";
+<<<<<<<
+import { deleteContext, findContext, moveContext } from "../../contexts";
+=======
+import { deleteContext, findContext, moveContext, tagForContext, type TaskContext } from "../../contexts";
+>>>>>>>
+import { TextPromptModal } from "../modals/prompt";
+import type { ListInfo } from "../../store";
+import type { QxViewContext } from "../context.svelte";
+import { anchorRailRow, railRowOf } from "./rail";
+import { followListInFilters } from "../filters";
+import { pasteFromClipboard } from "../task/clipboard";
+import { menuShortcut } from "../widgets";
+
+// @tg: implements:: [[openspec:task-lists#List menu]]
+// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
+export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
+  const menu = new Menu();
+  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
+  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { card: { list: l.name } })));
+  menu.addSeparator();
+  addListEntries(ctx, menu, l, railRowOf(ev));
+  menu.showAtMouseEvent(ev);
+}
+
+/** The entries of a list's menu that change the list itself; `railRow`: the sidebar entry the menu belongs to, if any */
+// @tg: implements:: [[openspec:task-lists#List menu]]
+export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, railRow: HTMLElement | null = null) {
+  menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
+  menu.addItem((m) => m.setTitle(tr("view.editDefaults")).setIcon("sliders-horizontal").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name, "defaults").open()));
+  menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));
+  menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
+  menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));
+  const pinned = ctx.store.isListPinned(l.name);
+  menu.addItem((m) =>
+    m
+      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+      .setIcon(pinned ? "pin-off" : "pin")
+      .onClick(() => {
+        anchorRailRow(ctx, railRow);
+        void ctx.store.setListPinned(l.name, !pinned);
+      })
+  );
+  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
+  menu.addSeparator();
+  menu.addItem((m) =>
+    m.setTitle(tr("common.deleteList")).setIcon("trash-2").onClick(() => {
+      new ConfirmModal(ctx.app, {
+        title: tr("common.deleteList"),
+        message: tr("view.deleteTheListAndItsTasks", { count: l.tasks.length, name: l.name }),
+        confirmText: tr("common.delete"),
+        danger: true,
+        onConfirm: async () => {
+          // Asked before: once the list is gone, the board of a single list turns to the first one that is left
+          const shown = showsList(ctx, l.name);
+          if (await ctx.store.deleteList(l.name)) followListInFilters(ctx, l.name, null);
+          if (ctx.activeListName === l.name) ctx.activeListName = null;
+          if (shown) ctx.section = "all";
+          new Notice(tr("view.deletedList", { name: l.name }));
+        },
+      }).open();
+    })
+  );
+}
+
+// @tg: implements:: [[openspec:task-lists#Creating lists]]
+export function promptNewList(ctx: QxViewContext) {
+  new TextPromptModal(ctx.app, {
+    title: tr("common.newList"),
+    onSubmit: async (name) => {
+      if (ctx.store.list(name)) {
+        new Notice(tr("common.aListNamedAlreadyExists", { name }));
+        return;
+      }
+      await ctx.store.addList(name);
+      new Notice(tr("view.createdList", { name }));
+    },
+  }).open();
+}
+
+/** Whether the list's own page is shown */
+const showsList = (ctx: QxViewContext, name: string) => ctx.section === "single-list" && ctx.activeListName === name;
+
+// @tg: implements:: [[openspec:task-lists#Renaming lists]]
+function promptRenameList(ctx: QxViewContext, oldName: string) {
+  new TextPromptModal(ctx.app, {
+    title: tr("view.renameTitle", { oldName }),
+    initial: oldName,
+    onSubmit: async (name) => {
+      if (name === oldName) return;
+      if (ctx.store.list(name)) {
+        new Notice(tr("common.aListNamedAlreadyExists", { name }));
+        return;
+      }
+      // Asked before: once the old name is gone, the board of a single list turns to the first list
+      const shown = ctx.activeListName === oldName;
+      if (await ctx.store.renameList(oldName, name)) followListInFilters(ctx, oldName, name);
+      if (shown) ctx.activeListName = name;
+      if (ctx.lastAddList === oldName) ctx.lastAddList = name;
+      new Notice(tr("view.renamedTo", { name }));
+    },
+  }).open();
+}
+
+export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {
+  const menu = new Menu();
+  const railRow = railRowOf(ev);
+  const pinned = ctx.store.isTagPinned(tag);
+  menu.addItem((m) =>
+    m
+      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+      .setIcon(pinned ? "pin-off" : "pin")
+      .onClick(() => {
+        anchorRailRow(ctx, railRow);
+        void ctx.store.setTagPinned(tag, !pinned);
+      })
+  );
+  menu.showAtMouseEvent(ev);
+}
+
+/** Open the "New context" dialog (`name` null) or the "Edit context" dialog of the context named `name` */
+export function openContextDialog(ctx: QxViewContext, name: string | null) {
+  new ContextModal(ctx.app, ctx.store, name, async () => {
+    await ctx.saveSettings();
+    ctx.refresh();
+  }).open();
+}
+
+<<<<<<<
+/** "New task" for the context named `name`: with its default list, if that exists, and one of its tags */
+// @tg: implements:: [[openspec:contexts#New task in a context]]
+function addTaskInContext(ctx: QxViewContext, name: string) {
+  const context = findContext(ctx.store.getSettings().contexts, name) ?? undefined;
+  const list = context?.defaultList;
+  ctx.openContextAddModal({ defaultList: list && ctx.store.list(list) ? list : null, context });
+=======
+/** Open "New task" for a task of the context: with a tag that puts it there, and in the context's default list if it has one */
+// @tg: implements:: [[openspec:contexts#New task in a context]]
+function newContextTask(ctx: QxViewContext, c: TaskContext) {
+  const tag = tagForContext(c, ctx.activeTag ? [ctx.activeTag] : []);
+  const list = c.defaultList && ctx.store.list(c.defaultList) ? c.defaultList : undefined;
+  ctx.openContextAddModal({ defaultList: list, tags: tag ? [tag] : [] });
+>>>>>>>
+}
+
+// @tg: implements:: [[openspec:contexts#Context menu]]
+export function openContextMenu(ctx: QxViewContext, ev: MouseEvent, name: string) {
+  const menu = new Menu();
+<<<<<<<
+  const context = findContext(ctx.store.getSettings().contexts, name);
+  // Without a tag, no task can be in the context
+  if (context) menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").setDisabled(!context.tags.length).onClick(() => newContextTask(ctx, context)));
+=======
+  menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => addTaskInContext(ctx, name)));
+>>>>>>>
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("view.editContext")).setIcon("pencil").onClick(() => openContextDialog(ctx, name)));
+  // As in the menu of a list, but only while the contexts are shown in the order these change
+  if ((ctx.store.getSettings().contextSort ?? "manual") === "manual") {
+    const move = async (delta: number) => {
+      const s = ctx.store.getSettings();
+      const to = s.contexts[s.contexts.findIndex((c) => c.name === name) + delta];
+      if (!to) return;
+      moveContext(s, name, to.name);
+      await ctx.saveSettings();
+      ctx.refresh();
+    };
+    menu.addItem((m) => m.setTitle(tr("view.moveUp")).setIcon("arrow-up").onClick(() => void move(-1)));
+    menu.addItem((m) => m.setTitle(tr("view.moveDown")).setIcon("arrow-down").onClick(() => void move(1)));
+  }
+  menu.addSeparator();
+  menu.addItem((m) =>
+    m.setTitle(tr("view.deleteContext")).setIcon("trash-2").onClick(() => {
+      new ConfirmModal(ctx.app, {
+        title: tr("view.deleteContext"),
+        message: tr("view.deleteTheContext", { name }),
+        confirmText: tr("common.delete"),
+        danger: true,
+        onConfirm: async () => {
+          deleteContext(ctx.store.getSettings(), name);
+          await ctx.saveSettings();
+          ctx.refresh();
+        },
+      }).open();
+    })
+  );
+  menu.showAtMouseEvent(ev);
+}

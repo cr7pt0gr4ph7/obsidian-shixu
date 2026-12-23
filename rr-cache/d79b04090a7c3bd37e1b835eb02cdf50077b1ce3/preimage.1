@@ -1,0 +1,662 @@
+// Modals: shell, new-task modal (AddTaskModal), list appearance modal and text/confirm prompts.
+
+@use "breakpoints" as *;
+@use "mixins" as *;
+
+.qx-modal button.qx-btn,
+.qx-modal button.qx-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--qx-border);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: none;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.qx-modal button.qx-btn {
+  background: var(--qx-card);
+  color: var(--text-normal);
+  &:hover {
+    background: var(--qx-hover);
+  }
+}
+
+.qx-modal button.qx-btn-primary {
+  background: var(--qx-primary);
+  border-color: var(--qx-primary);
+  color: #fff;
+  font-weight: 500;
+  &:hover {
+    background: var(--qx-primary-hover);
+    border-color: var(--qx-primary-hover);
+  }
+}
+
+.modal .qx-modal button.qx-btn-primary {
+  background: var(--qx-primary) !important;
+  border-color: var(--qx-primary) !important;
+}
+
+.qx-modal button.qx-btn-danger {
+  color: var(--qx-red);
+}
+
+.qx-modal button.qx-btn-danger-solid {
+  background: var(--qx-red);
+  border-color: var(--qx-red);
+  color: #fff;
+  font-weight: 500;
+}
+
+.modal .qx-modal button.qx-btn-danger-solid {
+  background: var(--qx-red) !important;
+  border-color: var(--qx-red) !important;
+}
+
+.qx-modal {
+  --qx-primary: #3b71f6;
+  --qx-primary-hover: #295de0;
+  --qx-card: var(--background-primary);
+  --qx-bg: var(--background-secondary);
+  --qx-border: var(--background-modifier-border);
+  --qx-hover: var(--background-modifier-hover);
+  --qx-muted: var(--text-muted);
+  --qx-red: #ef4444;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qx-modal-input {
+  width: 100%;
+  background: var(--background-secondary);
+  @include filled-field;
+  height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+  &:focus {
+    @include filled-field-focus;
+  }
+  .theme-dark & {
+    @include filled-field-dark;
+  }
+  .theme-dark &:focus {
+    @include filled-field-dark-focus;
+  }
+}
+
+.qx-modal-btns {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  gap: 8px;
+  @include phone {
+    display: grid !important;
+    grid-template-columns: 1fr 1.4fr !important;
+    gap: 10px !important;
+    margin-top: 6px !important;
+  }
+}
+
+.qx-appear-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  // List appearance modal (ListAppearanceModal) minimal refinement
+  background: #f5f6f8 !important;
+  border: none !important;
+  border-radius: 12px;
+  padding: 12px 14px;
+  .theme-dark & {
+    background: #252832 !important;
+  }
+}
+
+.qx-appear-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--qx-c, #3b82f6) 16%, transparent);
+  color: var(--qx-c, #3b82f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.qx-appear-sub,
+.qx-appear-sec-title {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.qx-appear-sub {
+}
+
+.qx-appear-sec-title {
+  font-weight: 500;
+}
+
+.qx-appear-colors {
+  display: grid;
+  // The columns of the icons below
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px 8px;
+  @include phone {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    justify-items: center;
+  }
+}
+
+.modal .qx-appear-colors button.qx-appear-swatch,
+.qx-modal .qx-appear-colors button.qx-appear-swatch {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  border-radius: 50%;
+  background: var(--qx-c, #3b82f6) !important;
+  background-color: var(--qx-c, #3b82f6) !important;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.modal .qx-appear-colors button.qx-appear-swatch:hover,
+.qx-modal .qx-appear-colors button.qx-appear-swatch:hover {
+  transform: scale(1.14);
+}
+
+.modal .qx-appear-colors button.qx-appear-swatch,
+.qx-modal .qx-appear-colors button.qx-appear-swatch {
+  border: none !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.10) !important;
+}
+
+.modal .qx-appear-colors button.qx-appear-swatch.is-on,
+.qx-modal .qx-appear-colors button.qx-appear-swatch.is-on {
+  box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px var(--qx-c, #0071e3) !important;
+}
+
+.theme-dark .modal .qx-appear-colors button.qx-appear-swatch.is-on {
+  box-shadow: 0 0 0 2.5px #1c1e24, 0 0 0 4.5px var(--qx-c, #2997ff) !important;
+}
+
+// "Custom color" swatch: neutral until a custom color exists; the native color input sits hidden under it so the
+// system picker opens at the swatch
+.qx-appear-custom-wrap {
+  position: relative;
+  display: flex;
+}
+
+// "+" (Lucide's plus icon) on the swatch until the custom color is selected, then the check mark like the theme
+// colors. It is white on a custom color and a faint text gray on the empty swatch, darker than its ring so it stays visible.
+.qx-appear-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  pointer-events: none;
+  svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2px;
+  }
+}
+
+.modal .qx-appear-colors button.qx-appear-swatch.qx-appear-custom.is-empty,
+.qx-modal .qx-appear-colors button.qx-appear-swatch.qx-appear-custom.is-empty {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: inset 0 0 0 1.5px var(--background-modifier-border) !important;
+  .qx-appear-plus {
+    color: var(--text-faint);
+  }
+}
+
+.qx-appear-picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qx-appear-icons {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  @include phone {
+    // List appearance modal: large 4x4 touch grid of icons
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px !important;
+    justify-items: center;
+  }
+}
+
+.modal .qx-appear-icons button.qx-appear-icon-btn,
+.qx-modal .qx-appear-icons button.qx-appear-icon-btn {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  background: var(--background-secondary) !important;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  transition: all 0.12s ease;
+}
+
+.modal .qx-appear-icons button.qx-appear-icon-btn.is-on,
+.qx-modal .qx-appear-icons button.qx-appear-icon-btn.is-on {
+  background: color-mix(in srgb, var(--qx-c, #3b82f6) 16%, transparent) !important;
+  border-color: var(--qx-c, #3b82f6) !important;
+}
+
+.qx-appear-icon-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.qx-appear-icon-btn:hover {
+  color: var(--qx-c, #3b82f6);
+  border-color: var(--qx-c, #3b82f6);
+}
+
+.qx-appear-icon-btn.is-on {
+  background: color-mix(in srgb, var(--qx-c, #3b82f6) 16%, transparent);
+  color: var(--qx-c, #3b82f6);
+  border-color: var(--qx-c, #3b82f6);
+}
+
+.modal .qx-appear-icons button.qx-appear-icon-btn,
+.qx-modal .qx-appear-icons button.qx-appear-icon-btn {
+  border: none !important;
+  border-radius: 10px !important;
+  background-color: #f4f5f7 !important;
+  color: #6b7280 !important;
+}
+
+.modal .qx-appear-icons button.qx-appear-icon-btn:hover,
+.qx-modal .qx-appear-icons button.qx-appear-icon-btn:hover {
+  background-color: #e9ecf0 !important;
+  color: var(--qx-c, #0071e3) !important;
+}
+
+.modal .qx-appear-icons button.qx-appear-icon-btn.is-on,
+.qx-modal .qx-appear-icons button.qx-appear-icon-btn.is-on {
+  background-color: color-mix(in srgb, var(--qx-c, #0071e3) 14%, transparent) !important;
+  color: var(--qx-c, #0071e3) !important;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--qx-c, #0071e3) 45%, transparent) !important;
+}
+
+.modal .qx-appear-icons button.qx-appear-icon-btn {
+  .theme-dark & {
+    background-color: #252832 !important;
+    color: #94a3b8 !important;
+  }
+  @include phone {
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+.modal:has(.qx-modal) {
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  border: none !important;
+  border-radius: 18px !important;
+  padding: 22px 24px 20px !important;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.045), 0 12px 32px -4px rgba(15, 23, 42, 0.12), 0 28px 64px -12px rgba(15, 23, 42, 0.22) !important;
+  .theme-dark & {
+    background: #1c1e24 !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 36px -4px rgba(0, 0, 0, 0.45), 0 32px 72px -12px rgba(0, 0, 0, 0.65) !important;
+  }
+  &,
+  * {
+    box-sizing: border-box;
+  }
+  @include phone {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 80px) !important;
+    padding: 18px 16px 18px !important;
+    border-radius: 18px !important;
+    input,
+    textarea,
+    select {
+      font-size: 14px !important;
+      font-weight: 400 !important;
+    }
+  }
+}
+
+.qx-addmodal {
+  // New task modal (AddTaskModal) understated minimal layout
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  --qx-focus-ring: rgba(0, 113, 227, 0.38);
+  --qx-focus-glow: 0 0 0 1px rgba(0, 113, 227, 0.22), 0 0 10px 1px rgba(0, 113, 227, 0.28);
+  --qx-focus-glow-filled: 0 0 0 2px var(--background-primary, #ffffff), 0 0 0 3px rgba(0, 113, 227, 0.5), 0 0 12px 3px rgba(0, 113, 227, 0.3);
+  .theme-dark & {
+    --qx-focus-ring: rgba(96, 165, 250, 0.45);
+    --qx-focus-glow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 12px 1px rgba(96, 165, 250, 0.32);
+    --qx-focus-glow-filled: 0 0 0 2px var(--background-primary, #1e2028), 0 0 0 3px rgba(96, 165, 250, 0.6), 0 0 14px 3px rgba(96, 165, 250, 0.32);
+  }
+  @include phone {
+    gap: 14px !important;
+  }
+}
+
+.modal-container:has(.qx-modal) {
+  // Modal backdrop and pure white raised shell
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  @include phone {
+    overflow-y: auto !important;
+    // New task modal (AddTaskModal) on phones: strict 2-column equal-width alignment + unified font sizes
+    align-items: flex-start !important;
+    padding: 58px 12px 24px !important;
+  }
+}
+
+.modal:has(.qx-modal) .modal-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: #111827;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  .theme-dark & {
+    color: #f8fafc;
+  }
+  @include phone {
+    font-size: 16.5px !important;
+    font-weight: 500 !important;
+    margin-bottom: 12px !important;
+  }
+}
+
+.modal .qx-modal button:not(.clickable-icon) {
+  box-shadow: none;
+  border: none;
+  font-weight: 400;
+}
+
+.theme-dark .modal .qx-modal select {
+  color-scheme: dark;
+  option {
+    background-color: var(--background-secondary, #1e2028);
+    color: inherit;
+  }
+}
+
+.modal .qx-modal button.qx-btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background-color: #f4f5f7 !important;
+  color: #4b5563 !important;
+  font-size: 12.5px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+  &:hover {
+    @include soft-button-hover;
+  }
+  .theme-dark & {
+    background-color: #272a33 !important;
+    color: #cbd5e1 !important;
+  }
+  .theme-dark &:hover {
+    @include soft-button-hover-dark;
+  }
+}
+
+@include phone {
+  .modal .qx-modal button.qx-btn,
+  .modal .qx-modal button.qx-btn-primary,
+  .modal .qx-modal button.qx-btn-danger-solid {
+    width: 100% !important;
+    height: 40px !important;
+    font-size: 14px !important;
+    border-radius: 11px !important;
+  }
+}
+
+.modal .qx-modal button.qx-btn-primary {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background-color: #0071e3 !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.24) !important;
+  transition: background-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  &:hover {
+    background-color: #0062c4 !important;
+    box-shadow: 0 4px 12px rgba(0, 113, 227, 0.32) !important;
+  }
+}
+
+.modal .qx-addmodal .qx-add-btns button.qx-btn-primary:not(.clickable-icon):focus {
+  box-shadow: var(--qx-focus-glow-filled) !important;
+}
+
+.modal .qx-modal button.qx-btn-danger-solid {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.24) !important;
+  &:hover {
+    background-color: #be123c !important;
+  }
+}
+
+.qx-modal-msg {
+  font-size: 13.5px;
+  color: #4b5563;
+  line-height: 1.65;
+  padding: 2px 0 4px;
+  .theme-dark & {
+    color: #cbd5e1;
+  }
+}
+
+// Subtasks a dragged batch selection would turn into top-level tasks
+.qx-subtask-list {
+  margin: 4px 0 10px;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.qx-subtask-list-parent {
+  color: var(--text-faint);
+}
+
+.modal .qx-modal button.qx-subtask-list-more {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  height: auto;
+  color: var(--text-accent);
+  cursor: pointer;
+  font-size: inherit;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.qx-modal-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.qx-modal button.qx-add-pill.is-on {
+  background-color: rgba(0, 113, 227, 0.11) !important;
+  color: #0071e3 !important;
+  font-weight: 500;
+}
+
+.qx-appear-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #111827;
+  .theme-dark & {
+    color: #f8fafc;
+  }
+}
+
+.modal .qx-modal button.qx-btn-done-add,
+.qx-modal button.qx-btn-done-add {
+  // Green "✓ Create and complete" button for back-filling
+  background-color: rgba(22, 163, 74, 0.11) !important;
+  color: #15803d !important;
+  border: none !important;
+  font-weight: 500;
+}
+
+.modal .qx-modal button.qx-btn-done-add:hover,
+.qx-modal button.qx-btn-done-add:hover {
+  background-color: rgba(22, 163, 74, 0.18) !important;
+}
+
+.theme-dark .modal .qx-modal button.qx-btn-done-add,
+.theme-dark .qx-modal button.qx-btn-done-add {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  color: #4ade80 !important;
+}
+
+@include phone {
+  .modal .qx-modal .qx-add-btns button {
+    padding: 0 6px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+  }
+}
+
+.modal .qx-addmodal .qx-add-btns button:not(.clickable-icon):focus {
+  @include focus-glow;
+}
+
+.theme-dark .modal .qx-modal select.qx-field-repeat option {
+  color: #a78bfa;
+}
+
+// Context dialog: the name, then one row per tag with "Include sub-tags" and a remove button
+.qx-context-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qx-context-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .qx-context-tag {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.qx-context-subtags {
+  flex: 0 0 auto;
+  font-size: 13px;
+}
+
+.qx-context-add-tag {
+  align-self: flex-start;
+}
+
+<<<<<<<
+.qx-context-list {
+  // A long list name is cut off instead of widening the dialog
+  max-width: 100%;
+  text-overflow: ellipsis;
+=======
+.qx-context-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .qx-context-list {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+>>>>>>>
+}
+
+.qx-appear-defaults {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.qx-appear-defaults > .qx-add-field {
+  // In a column a field keeps its own height
+  flex: none;
+}
+
+.qx-appear-day-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  > .qx-add-field {
+    // As wide as a date needs, not as the dialog
+    flex: 0 0 auto;
+    width: 160px !important;
+  }
+}
+
+.qx-appear-day-passed {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.qx-appear-defaults-title {
+  font-size: 12px;
+  color: var(--text-normal);
+}
