@@ -204,7 +204,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
 | `Ctrl/Cmd + X` / `C` / `V` | Cut, copy and paste tasks; in batch mode, a paste goes after the row you clicked last |
-| `Ctrl/Cmd + Z` | Undo last task action |
+| `Ctrl/Cmd + Z` | Undo last task action; rest the mouse on the **Undo** button (or long-press it) for the last five actions |
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
 | `Esc` | Close **What now?**, cancel a cut, close detail drawer, exit batch/zoom mode, or clear search & filters |
 

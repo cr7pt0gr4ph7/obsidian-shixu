@@ -4,7 +4,7 @@
 // guide branch). Desktops have Ctrl/Cmd+Z and the header's "Undo" at hand and get no such notice.
 import { Notice } from "obsidian";
 import { tr } from "../i18n";
-import type { TaskStore } from "../store";
+import type { TaskStore, UndoStep } from "../store";
 import { isCoarsePointer } from "./mobile";
 
 /** How long the notice is shown (ms) */
@@ -14,7 +14,7 @@ export const UNDO_NOTICE_MS = 6000;
 let current: Notice | null = null;
 
 /** "complete \"a\"" → "Complete \"a\"" (undo labels are written to follow "Undo: ") */
-function sentence(label: string): string {
+export function sentence(label: string): string {
   return label.charAt(0).toLocaleUpperCase() + label.slice(1);
 }
 
@@ -47,6 +47,13 @@ export function showUndoNotice(store: TaskStore, text?: string): Notice {
 export async function undoLatest(store: TaskStore) {
   const label = await store.undo();
   if (label) new Notice(tr("view.undone", { label }));
+}
+
+/** Undo `step` and every newer one, with one notice: naming the step if it was the only one, else the number of steps */
+export async function undoThrough(store: TaskStore, step: UndoStep) {
+  const labels = await store.undoThrough(step);
+  if (labels.length === 1) new Notice(tr("view.undone", { label: labels[0] }));
+  else if (labels.length) new Notice(tr("view.undoneActions", { count: labels.length }));
 }
 
 /**

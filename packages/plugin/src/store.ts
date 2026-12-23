@@ -173,7 +173,13 @@ export interface PasteSpec {
   dayIds?: string[] | null;
 }
 
-interface UndoEntry {
+/** An undo step as the view sees it; steps are compared by identity */
+export interface UndoStep {
+  /** The change, written to follow "Undo: ", e.g. `complete "a"` */
+  readonly label: string;
+}
+
+interface UndoEntry extends UndoStep {
   label: string;
   /** Files as they were before the step: list files, and goal notes (`name` empty) */
   snapshots: { path: string; name: string; content: string }[];
@@ -2156,6 +2162,36 @@ export class TaskStore extends Events {
 
   get lastUndoLabel(): string {
     return this.undoStack.length ? this.undoStack[this.undoStack.length - 1].label : "";
+  }
+
+  /** The latest undo steps, newest first, at most `limit` */
+  // @tg: implements:: [[openspec:task-operations#List of recent actions at the Undo button]] {confidence: partial}
+  recentUndoSteps(limit: number): UndoStep[] {
+    return this.undoStack.slice(-limit).reverse();
+  }
+
+  /**
+   * Undo the newest steps down to and including `step` (from `recentUndoSteps`), one after the other. Returns the labels
+   * of the undone steps: none if `step` is gone by now, fewer than asked for if a file cannot be written. A step made
+   * while this runs is never undone with them.
+   */
+  // @tg: implements:: [[openspec:task-operations#List of recent actions at the Undo button]] {confidence: partial}
+  // @tg: implements:: [[decisions#Choosing an older action undoes the newer ones too]]
+  async undoThrough(step: UndoStep): Promise<string[]> {
+    const from = this.undoStack.findIndex((s) => s === step);
+    if (from < 0) return [];
+    const labels: string[] = [];
+    for (const next of this.undoStack.slice(from).reverse()) {
+      // As in `undo()`: a failed save may still take back steps, also the one to undo next
+      this.releaseHolds();
+      await this.whenSaved();
+      if (!this.undoStack.includes(next as UndoEntry)) continue;
+      if (this.lastUndoStep !== next) break;
+      const label = await this.undo();
+      if (label === null) break;
+      labels.push(label);
+    }
+    return labels;
   }
 
   /**

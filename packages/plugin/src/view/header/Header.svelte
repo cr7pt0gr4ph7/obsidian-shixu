@@ -11,6 +11,7 @@
   import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
+  import UndoButton from "./UndoButton.svelte";
   import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
   import { batchSelection } from "../task/batchSelect";
   import { untrack } from "svelte";
@@ -187,6 +188,8 @@
     return { app: ctx.app, command };
   }
 
+  const undoTitle = $derived(withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")));
+
   // Hotkeys change only in Obsidian's settings: look them up again before the user reads a tooltip of the header
   $effect(() => {
     const el = headerEl;
@@ -327,7 +330,7 @@
       {/if}
     {/if}
     {#if isHistorySection(ctx.section) && info.canUndo}
-      {@render iconBtn("qx-btn qx-undo-btn qx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
+      <UndoButton {ctx} title={undoTitle} collapsible />
     {/if}
     {#if isTaskView}
       {#if ctx.section !== "schedule"}
@@ -349,13 +352,7 @@
         )}
       {/if}
       {#if info.canUndo}
-        {@render iconBtn(
-          "qx-btn qx-undo-btn qx-collapsible",
-          "undo-2",
-          tr("view.undo"),
-          () => void ctx.doUndo(),
-          withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo"))
-        )}
+        <UndoButton {ctx} title={undoTitle} collapsible />
       {/if}
       {#if info.hasBatch}
         {@render iconBtn(
@@ -480,7 +477,7 @@
       ></button>
       <SearchBox placeholder={tr("view.search")} value={ctx.goalQuery} onChange={setGoalQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if info.canUndo}
-        {@render iconBtn("qx-btn qx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
+        <UndoButton {ctx} title={undoTitle} />
       {/if}
       {@render whatNowBtn()}
       {@render iconBtn("qx-btn qx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
