@@ -36,6 +36,7 @@
     draggable: boolean;
   } = $props();
 
+  const uid = $props.id();
   const DRAG_TYPE = "text/qx-context";
   let dragging = $state(false);
   /** Where a dragged entry would land: before this entry (moved up) or after it (moved down) */
@@ -83,7 +84,7 @@
     await ctx.setActiveContext(active ? null : { kind: "context", name });
   }
 
-  /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List appearance" */
+  /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List details" */
   // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:70bd51e06374"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
@@ -100,6 +101,10 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
+  role="link"
+  tabindex="0"
+  aria-current={active ? "true" : undefined}
+  aria-labelledby="{uid} {uid}-n"
   class="qx-rail-item qx-rail-context-item qx-rail-has-more"
   class:is-active={active}
   class:is-dragging={dragging}
@@ -121,11 +126,11 @@
 >
   <div class="qx-rail-left">
     <span class="qx-list-ic qx-list-ic-xs {listColorClass(color)}" style:--qx-c={listColorVar(color)} {@attach tooltip(tr("view.editContext"), { placement: "top" })} onclick={openEdit} {@attach icon(iconId)}></span>
-    <span class="qx-rail-label">{name}</span>
+    <span class="qx-rail-label" id={uid}>{name}</span>
   </div>
   <span class="qx-rail-trail">
     <span class="qx-rail-slot">
-      {#if count > 0}<span class="qx-rail-badge">{count}</span>{/if}
+      {#if count > 0}<span class="qx-rail-badge" id="{uid}-n">{count}</span>{/if}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>

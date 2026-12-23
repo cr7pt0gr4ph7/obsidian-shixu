@@ -14,7 +14,9 @@ describe("list defaults", () => {
     ["friday", "friday"],
     ["in 0 days", null],
     ["in 366 days", null],
-    ["2027-01-01", null],
+    ["2027-01-01", "2027-01-01"],
+    ["2027-02-30", null],
+    ["2027-01-01T10:00", null],
     ["next week", null],
     ["morgen", null],
     [2, null],
@@ -32,6 +34,9 @@ describe("list defaults", () => {
     ["monday", "2026-12-07", "2026-12-14"],
     ["tuesday", "2026-12-07", "2026-12-08"],
     ["sunday", "2026-12-07", "2026-12-13"],
+    ["2027-01-31", "2026-12-07", "2027-01-31"],
+    ["2026-12-07", "2026-12-07", "2026-12-07"],
+    ["2026-12-06", "2026-12-07", ""],
   ])("resolves %s on %s to %s", (date, now, expected) => {
     expect(resolveDefaultDate(date, now)).toBe(expected);
   });

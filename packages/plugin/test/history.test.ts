@@ -5,6 +5,7 @@ import { daysLeft, isExpired, normalizeFilePath, toRetention } from "../src/hist
 import { entriesOf, formatEntry, insertEntry, parseDeletedFile, serializeDeletedFile } from "../src/history/deleted";
 import { appendLogEntry, dropLogDays, formatLogEntry, logRecords, parseLogFile, serializeLogFile, type LogEntry } from "../src/history/log";
 import { revertKind } from "../src/history/describe";
+import { entriesAfter, followRenames, isDeletionOf } from "../src/history/renames";
 
 describe("history files", () => {
   describe("retention", () => {
@@ -160,5 +161,36 @@ describe("history files", () => {
         .map((m) => /(?:async|private) (?:async )?(\w+)\(/.exec(m)?.[1]);
       expect(silent).toEqual([]);
     });
+  });
+});
+
+describe("lists renamed since", () => {
+  const day = (d: string, ...lines: string[]) => `## ${d}\n\n${lines.join("\n")}\n`;
+  const days = (...parts: string[]) => parseLogFile(["# Activity log", ...parts].join("\n\n")).days;
+  const now = (log: ReturnType<typeof days>, at: { day: string; time: string }, name: string) => followRenames(entriesAfter(log, { ...at, is: () => false }), name);
+
+  // @tg: verifies:: [[openspec:activity-log#Lists renamed since]]
+  it("follows the renames after a time, also over days, and none before", () => {
+    const log = days(day("2026-12-18", '- 09:00 rename-list "Work" [from:: Old]'), day("2026-12-19", '- 10:00 rename-list "Job" [from:: Work]'), day("2026-12-20", '- 08:00 rename-list "Office" [from:: Job]'));
+    expect(now(log, { day: "2026-12-18", time: "09:30" }, "Work")).toBe("Office");
+    expect(now(log, { day: "2026-12-19", time: "10:01" }, "Job")).toBe("Office");
+    expect(now(log, { day: "2026-12-19", time: "10:01" }, "Work")).toBe("Work");
+    expect(now(log, { day: "2026-12-21", time: "10:00" }, "Job")).toBe("Job");
+    expect(now(log, { day: "2026-12-18", time: "08:00" }, "Old")).toBe("Office");
+  });
+
+  // @tg: verifies:: [[openspec:activity-log#Lists renamed since]]
+  it("starts after the entry itself when a rename has the same minute", () => {
+    const log = days(day("2026-12-18", '- 09:00 rename-list "Work" [from:: Home]', '- 09:00 delete "a" [list:: Home]', '- 09:00 rename-list "Family" [from:: Home]'));
+    expect(followRenames(entriesAfter(log, { day: "2026-12-18", time: "09:00", is: isDeletionOf("a", "Home") }), "Home")).toBe("Family");
+  });
+
+  // @tg: verifies:: [[openspec:activity-log#Lists renamed since]]
+  it("stops at a deletion of the list and goes on once that is undone", () => {
+    const deleted = ['- 09:00 delete-list "A" [tasks:: 1]', '- 09:01 add-list "A"', '- 09:02 rename-list "B" [from:: A]'];
+    const at = { day: "2026-12-18", time: "08:00" };
+    expect(now(days(day(at.day, ...deleted)), at, "A")).toBe("A");
+    expect(now(days(day(at.day, ...deleted, '- 09:03 undo "A" [of:: delete-list]', '- 09:04 rename-list "C" [from:: A]')), at, "A")).toBe("C");
+    expect(now(days(day(at.day, deleted[0], deleted[1], '- 09:03 undo "A" [of:: delete-list] [list:: A 2]')), at, "A")).toBe("A 2");
   });
 });

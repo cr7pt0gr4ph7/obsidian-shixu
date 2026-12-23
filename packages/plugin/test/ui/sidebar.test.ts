@@ -224,7 +224,7 @@ describe("sidebar", () => {
       expect(home.querySelector(".qx-rail-more")).not.toBeNull();
 
       await h.click(ic);
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       h.modal.close();
       expect(h.$(".qx-title")?.textContent).toBe("My day"); // the icon click doesn't open the list
 
@@ -291,11 +291,11 @@ describe("sidebar", () => {
       expect(getComputedStyle(listItem(h, "Home").querySelector(".qx-rail-pin")!).display).toBe("none");
     });
 
-    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens List appearance]]
-    it("opens List appearance for Work when its icon is clicked", async () => {
+    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens List details]]
+    it("opens List details for Work when its icon is clicked", async () => {
       const h = await setup({ files: { Home: "", Work: "" } });
       await h.click(listItem(h, "Work").querySelector(".qx-list-ic")!);
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       expect(h.modal.contentEl.textContent).toContain("Work");
       expect(h.ctx.section).not.toBe("single-list");
     });
@@ -792,6 +792,153 @@ describe("sidebar", () => {
       expect(h.$(".qx-rail-empty-tag")).toBeNull();
       expect(h.saved.collapsedRailGroups.favorites).toBe(true);
       expect(lists(h)).toEqual(["Home"]); // the other groups stay open
+    });
+  });
+
+  describe("by keyboard", () => {
+    const TREE = { listTreeView: true, tagTreeView: true, defaultSection: "all" as const };
+    const focused = () => document.activeElement as HTMLElement;
+    const focusedName = () => label(focused()) || text(focused());
+    /** Press a key until the entry `name` has the focus, with a limit */
+    async function moveTo(h: Harness, key: "ArrowDown" | "ArrowUp", name: string) {
+      const seen: string[] = [];
+      for (let i = 0; i < 40; i++) {
+        await h.press(key);
+        seen.push(focusedName());
+        if (focusedName() === name) return seen;
+      }
+      throw new Error(`Never reached ${name}: ${seen.join(", ")}`);
+    }
+    const files = { Home: "- [ ] a #work\n- [ ] b #work/meetings", "Work/Projects": "- [ ] c" };
+    const WORK = { name: "Office", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Move and open with the keys]]
+    it("moves through every entry with the arrow keys and opens a list with Enter", async () => {
+      const h = await setup({ files, settings: { ...TREE, contexts: [WORK], pinnedTags: ["work"] } });
+      h.railItem("All").focus();
+      const seen = await moveTo(h, "ArrowDown", "Projects");
+      const shown = h.$$(".qx-rail-group-toggle, .qx-rail-item").map((e) => label(e) || text(e));
+      expect(seen).toEqual(shown.slice(1, shown.indexOf("Projects") + 1));
+      expect(seen).toEqual(expect.arrayContaining(["Statistics", "My contexts", "Office", "Unassigned", "My favorites", "work", "My lists", "Home", "Work"]));
+      expect(h.ctx.selectedId).toBeNull();
+      await h.press("Enter");
+      expect(text(h.$(".qx-title"))).toBe("Work/Projects");
+      expect(focusedName()).toBe("Projects");
+      expect(focused().getAttribute("aria-current")).toBe("page");
+      await h.press("ArrowUp");
+      expect(focusedName()).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Ends of the sidebar]]
+    it("stops at the first and the last entry", async () => {
+      const h = await setup({ files, settings: TREE });
+      const rows = h.$$(".qx-rail-item");
+      rows.at(-1)!.focus();
+      await h.press("ArrowDown");
+      expect(focused()).toBe(rows.at(-1));
+      rows[0].focus();
+      await h.press("ArrowUp");
+      expect(focused()).toBe(rows[0]);
+      expect(h.ctx.selectedId).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Tag with tags below it]]
+    it("expands a tag with Space and filters by it with Enter", async () => {
+      const h = await setup({ files, settings: TREE });
+      const work = h.$$(".qx-rail-tags .qx-rail-item").find((e) => label(e) === "work")!;
+      work.focus();
+      const before = work.getAttribute("aria-expanded");
+      await h.press(" ");
+      expect(work.getAttribute("aria-expanded")).not.toBe(before);
+      await h.press(" ");
+      expect(work.getAttribute("aria-expanded")).toBe(before);
+      expect(h.ctx.activeTag).toBeNull();
+      await h.press("Enter");
+      expect(h.ctx.activeTag).toBe("work");
+      expect(work.getAttribute("aria-expanded")).toBe(before);
+      expect(work.getAttribute("role")).toBe("link");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Folder and heading]]
+    it("collapses and expands a folder with Enter and Space, and a group from its heading", async () => {
+      const h = await setup({ files, settings: TREE });
+      const folder = h.$(".qx-rail-folder-item")!;
+      folder.focus();
+      expect(folder.getAttribute("role")).toBe("button");
+      await h.press("Enter");
+      expect(folder.getAttribute("aria-expanded")).toBe("false");
+      expect(lists(h)).not.toContain("Projects");
+      await h.press(" ");
+      expect(folder.getAttribute("aria-expanded")).toBe("true");
+      expect(lists(h)).toContain("Projects");
+      await moveTo(h, "ArrowDown", "Tags");
+      // A real button: the browser clicks it for Enter and Space, the sidebar leaves the keys to it
+      expect(focused().tagName).toBe("BUTTON");
+      await h.click(focused());
+      expect(tags(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Context]]
+    it("chooses a context with Space", async () => {
+      const h = await setup({ files, settings: { ...TREE, contexts: [WORK] } });
+      h.railItem("Office").focus();
+      await h.press(" ");
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Office" });
+      expect(h.railItem("Office").getAttribute("aria-current")).toBe("true");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Buttons of an entry]]
+    it("leaves Enter and Space to the buttons of an entry, and moves on from them with the arrow keys", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { defaultSection: "all" } });
+      const more = listItem(h, "Home").querySelector<HTMLElement>(".qx-rail-more")!;
+      more.focus();
+      await h.press("Enter");
+      await h.press(" ");
+      expect(text(h.$(".qx-title"))).toBe("All");
+      await h.press("ArrowDown");
+      expect(focusedName()).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard]]
+    it("names the entries by their label and count, not by their buttons or tooltip", async () => {
+      const h = await setup({ files, settings: { ...TREE, contexts: [WORK] } });
+      const name = (el: HTMLElement) => el.getAttribute("aria-labelledby")!.split(" ").map((id) => text(document.getElementById(id))).filter(Boolean).join(" ");
+      expect(name(h.railItem("All"))).toBe("All 3");
+      expect(name(h.railItem("Office"))).toBe("Office 2");
+      expect(name(h.railItem("Home"))).toBe("Home 2");
+      expect(name(h.byText(".qx-rail-group-toggle", "My lists"))).toBe("My lists");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Click keeps the shortcuts]]
+    it("gives the focus back to the view after a click", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all" } });
+      const row = h.railItem("Home");
+      // jsdom takes every focus for one by keyboard
+      const matches = row.matches.bind(row);
+      row.matches = (sel: string) => sel !== ":focus-visible" && matches(sel);
+      row.focus();
+      // Not while the button is pressed: Chromium would start no drag then
+      expect(focused()).toBe(row);
+      row.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+      expect(focused()).toBe(h.ctx.contentEl);
+      row.click();
+      await settle();
+      await h.press("ArrowDown");
+      expect(h.ctx.selectedId).toBe(h.store.list("Home")!.tasks[0].id);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Sidebar by keyboard#Closed drawer]]
+    it("hides the closed drawer from Tab", async () => {
+      const h = await setup({ files, coarse: true, width: 400 });
+      const rail = h.$(".qx-rail")!;
+      expect(getComputedStyle(rail).visibility).toBe("hidden");
+      h.ctx.mobileNavOpen = true;
+      await settle();
+      expect(getComputedStyle(rail).visibility).toBe("visible");
+      h.railItem("Home").focus();
+      await h.press("Enter");
+      expect(h.ctx.mobileNavOpen).toBe(false);
+      expect(focused()).toBe(h.ctx.contentEl);
     });
   });
 

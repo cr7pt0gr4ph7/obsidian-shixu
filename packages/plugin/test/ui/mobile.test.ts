@@ -350,6 +350,23 @@ describe("mobile", () => {
       expect(h.clipboard.text).toContain("2026-12");
     });
 
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu on a list's page]]
+    it("holds the list's menu entries on the page of a list", async () => {
+      const h = await setup({ files: { Work: "- [ ] a" }, settings: { defaultSection: "list" }, ...PHONE });
+      h.ctx.activeListName = "Work";
+      h.ctx.section = "single-list";
+      h.ctx.render();
+      await settle();
+      expect(getComputedStyle(h.$(".qx-title-more")!).display).toBe("none");
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      const titles = h.menu.titles();
+      const at = titles.indexOf("Icon & color");
+      expect(titles.slice(at, at + 8)).toEqual(["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"]);
+      expect(titles.filter((x) => /^Paste/.test(x))).toHaveLength(1);
+      await h.chooseMenu("Pin to favorites");
+      expect(h.saved.pinnedLists).toEqual(["Work"]);
+    });
+
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Batch mode from the menu]]
     it("starts batch mode from ⋯ in All and then offers Exit batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, ...PHONE });

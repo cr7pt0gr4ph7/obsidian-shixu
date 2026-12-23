@@ -430,11 +430,41 @@ Inverse operations per action: less memory, but every new operation needs a corr
 
 <consequence kind="bad">
 
-List creation, renaming and deletion, settings and auto-postpone are outside the history, because they change file names or settings rather than list content. They are still logged; see [[decisions#Activity log next to the undo steps]].
+List creation and renaming, settings and auto-postpone are outside the history, because they change file names or settings rather than list content. They are still logged; deleting a list is a step of its own kind ([[decisions#Deleting a list is an undo step with its settings]]); see [[decisions#Activity log next to the undo steps]].
 
 </consequence>
 
 - motivated_by:: [[decisions#One file per list]] {weight: primary}
+
+## Deleting a list is an undo step with its settings
+
+The step holds the file's text, read right before it goes to the trash, and what the settings held about the list. Undoing writes a new file and puts the settings back.
+
+A list can hold months of tasks, and its dialog is confirmed with Enter, so a wrong confirmation must be easy to take back. The step lasts as long as the session, like every other one. Keeping deleted lists longer is the deferred change `keep-tasks-of-deleted-lists`.
+
+If the name is taken by then, the list comes back as `Old 2` ([[packages/plugin/src/listUndo.ts#freePath]]): both lists survive, and no text is overwritten or merged. The place in the order is found again by the neighbors the list had ([[packages/plugin/src/listUndo.ts#insertBack]]), because other lists may have moved. Earlier steps of the list are pointed at the new path, but not those below another deletion of the same path, which belong to that list.
+
+A step whose file cannot be written stays on the stack, for every kind of step: its snapshots may be the only copy the user can reach.
+
+<option outcome="rejected">
+
+Moving the file back out of the trash: it may be the system's trash, Obsidian's `.trash` folder or none at all, and Obsidian has no call to restore from any of them.
+
+</option>
+
+<option outcome="rejected">
+
+Putting the deleted tasks into the new list of the same name: the user made it as a separate list, and undoing would change it.
+
+</option>
+
+<option outcome="rejected">
+
+Making renames undoable as well: a rename is undone by renaming back, and nothing is lost by it.
+
+</option>
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary}
 
 ## List appearance in the settings
 
@@ -448,7 +478,7 @@ Copying, renaming or moving a list file outside the plugin lost its color and ic
 
 ## List appearance in the frontmatter
 
-A color and icon the user applies in "List appearance" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
+A color and icon the user applies in "List details" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
@@ -493,7 +523,7 @@ Make it opt-in: the setting "Store list appearance in frontmatter" is off by def
 
 A list's default date and default tags for new tasks live in two properties of its file's frontmatter, `default-date` and `default-tags`, each with a configurable name, and are always read from and written to the file.
 
-The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names), the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#formatDefaultTags]], [[packages/plugin/src/store.ts#TaskStore#listDefaults]].
+The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names) or a calendar date, the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#formatDefaultTags]], [[packages/plugin/src/store.ts#TaskStore#listDefaults]].
 
 <option outcome="rejected">
 
@@ -521,7 +551,7 @@ Write a relative date as `+2`: YAML reads it as the number 2, which Obsidian's P
 
 <consequence kind="risk">
 
-A value the plugin doesn't read (`default-date: 2027-01-01`) is ignored silently; the dialog shows "None" for it and the setting's description lists the accepted values.
+A value the plugin doesn't read (`default-date: next week`) is ignored silently; the dialog shows "None" for it and the setting's description lists the accepted values.
 
 </consequence>
 
@@ -530,6 +560,20 @@ A value the plugin doesn't read (`default-date: 2027-01-01`) is ignored silently
 - motivated_by:: [[decisions#Read leniently, write canonically]] {weight: secondary}
 - motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "renaming a property does not rewrite files"}
 - motivated_by:: [[constraints#Obsidian tag syntax]] {weight: secondary, note: "entries that are not valid tags are skipped"}
+
+## A passed default date is not used
+
+A calendar date as a list's default date (`default-date: 2027-01-31`) fills in the date of new tasks up to that day. After it, new tasks start without a date.
+
+A fixed date suits a list for one event or deadline. Once it has passed, every new task would start overdue, and auto-postpone would move it to today with days counted that nobody lost. The line stays in the file and the dialog says that the date has passed, because only the user knows the next one. Code: [[packages/plugin/src/listDefaults.ts#resolveDefaultDate]].
+
+<option outcome="rejected">
+
+Use today instead: a date the user never chose for tasks of this list.
+
+</option>
+
+- motivated_by:: [[decisions#List defaults in the frontmatter]] {weight: primary}
 
 ## Apply writes only changed list properties
 
@@ -753,6 +797,7 @@ Where it applies:
 - Rows of subtasks and links in the drawer: over the row's end on hover, left of the button that removes them.
 - Memos in the memo list: the same overlay as on task rows; touch devices long-press the memo.
 - Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
+- The title of a list's page: always shown beside it. Where the header has its own `⋯` (phones, narrow views), that menu holds the list's entries and the one beside the title is hidden: two `⋯` in one row with different menus could not be told apart ([[packages/plugin/src/view/rail/menus.ts#addListEntries]]).
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 - Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).
@@ -2151,6 +2196,26 @@ The ids of the first version (`open-list`, `quick-add`, `copy-daily-report`) kee
 Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-list` (`task-move-to-list`). Later features add their commands under the same prefixes. A test compares the registered ids with a fixture, so renaming one fails it.
 
 - motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: primary}
+
+## Sidebar entries are focusable rows
+
+Each sidebar row is one Tab stop with the role of a link, or of a button if it only expands. The pin and `⋯` buttons in it stay buttons of their own, and `↑`/`↓` move between rows.
+
+A link may hold other controls; a button may not, and a screen reader would then hide the pin and `⋯`. A row clicked with the mouse gives the focus back to the view: otherwise `↓` after a click would walk the sidebar instead of the tasks, and the clicked row would keep showing its buttons in place of its count. The focus goes back when the button is released, not as soon as the row gets it: Chromium starts no drag once the focus moves during the press.
+
+<option outcome="rejected">
+
+The tree pattern (`role="tree"`, one Tab stop, Left and Right to expand): it fits one tree, but the sidebar is several groups with sort, search and `+` buttons between them, and a tree item may not hold buttons.
+
+</option>
+
+<option outcome="rejected">
+
+A single Tab stop for all rows (roving tabindex): shorter to tab past, but the entries were asked to be reachable with Tab as well.
+
+</option>
+
+- motivated_by:: [[decisions#Menu button for every context menu]]
 
 ## Sidebar hidden only by command
 
@@ -3752,6 +3817,32 @@ A snapshot of the whole deleted tasks file would bring back entries the user has
 
 - motivated_by:: [[decisions#Task identity from content]] {weight: primary}
 - motivated_by:: [[decisions#Text outside tasks stays in place]]
+
+## Renames are followed, not rewritten
+
+An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/history/renames.ts#followRenames]]).
+
+The log is a record of what happened, and it already holds every rename, so no second record is needed. Going by the entry's position in the log, not only by names, tells apart a renamed list and a new one that took its old name: entries from before the rename mean the renamed list, later ones the new list. If the followed list is gone, a list with the logged name is the next best place: a restore can be undone, and a revert only touches a task that still has the logged title and value.
+
+<option outcome="rejected">
+
+Rewriting the list's name in both files when it is renamed: the log would no longer say what the user saw at the time, and files the user may have placed in the vault would change as a whole.
+
+</option>
+
+<option outcome="rejected">
+
+An id for each list in its frontmatter: every list file would be written for it.
+
+</option>
+
+<consequence kind="bad">
+
+Renames made outside the plugin, while the log is off, or older than its retention are not followed. "Revert" then finds no task, and "Restore" creates the list under its old name, as before.
+
+</consequence>
+
+- motivated_by:: [[decisions#Activity log as a Markdown file]] {weight: primary}
 
 ## Missing list created again on restore
 

@@ -9,6 +9,7 @@
 
   let { ctx, key, label, children }: { ctx: QxViewContext; key: RailGroupKey; label: string; children?: Snippet } = $props();
 
+  const uid = $props.id();
   const collapsed = $derived.by(() => {
     void ctx.rev;
     return isRailGroupCollapsed(ctx, key);
@@ -22,8 +23,8 @@
 </script>
 
 <div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed}>
-  <button class="qx-rail-group-toggle" aria-expanded={!collapsed} {@attach tooltip(collapsed ? tr("common.expand") : tr("common.collapse"), { placement: "top" })} onclick={toggle}>
-    <span>{label}</span>
+  <button class="qx-rail-group-toggle" aria-expanded={!collapsed} aria-labelledby={uid} {@attach tooltip(collapsed ? tr("common.expand") : tr("common.collapse"), { placement: "top" })} onclick={toggle}>
+    <span id={uid}>{label}</span>
     <span class="qx-rail-group-chevron" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
   </button>
   {@render children?.()}

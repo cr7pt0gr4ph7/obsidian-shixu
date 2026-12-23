@@ -16,12 +16,19 @@ import { menuShortcut } from "../widgets";
 // @tg: implements:: [[openspec:task-lists#List menu]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
-  const railRow = railRowOf(ev);
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { card: { list: l.name } })));
   menu.addSeparator();
+  addListEntries(ctx, menu, l, railRowOf(ev));
+  menu.showAtMouseEvent(ev);
+}
+
+/** The entries of a list's menu that change the list itself; `railRow`: the sidebar entry the menu belongs to, if any */
+// @tg: implements:: [[openspec:task-lists#List menu]]
+export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, railRow: HTMLElement | null = null) {
   menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
+  menu.addItem((m) => m.setTitle(tr("view.editDefaults")).setIcon("sliders-horizontal").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name, "defaults").open()));
   menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));
   menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
   menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));
@@ -45,17 +52,16 @@ export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
         confirmText: tr("common.delete"),
         danger: true,
         onConfirm: async () => {
+          // Asked before: once the list is gone, the board of a single list turns to the first one that is left
+          const shown = showsList(ctx, l.name);
           if (await ctx.store.deleteList(l.name)) followListInFilters(ctx, l.name, null);
-          if (ctx.activeListName === l.name) {
-            ctx.activeListName = null;
-            ctx.section = "all";
-          }
+          if (ctx.activeListName === l.name) ctx.activeListName = null;
+          if (shown) ctx.section = "all";
           new Notice(tr("view.deletedList", { name: l.name }));
         },
       }).open();
     })
   );
-  menu.showAtMouseEvent(ev);
 }
 
 // @tg: implements:: [[openspec:task-lists#Creating lists]]
@@ -73,6 +79,9 @@ export function promptNewList(ctx: QxViewContext) {
   }).open();
 }
 
+/** Whether the list's own page is shown */
+const showsList = (ctx: QxViewContext, name: string) => ctx.section === "single-list" && ctx.activeListName === name;
+
 // @tg: implements:: [[openspec:task-lists#Renaming lists]]
 function promptRenameList(ctx: QxViewContext, oldName: string) {
   new TextPromptModal(ctx.app, {
@@ -84,8 +93,10 @@ function promptRenameList(ctx: QxViewContext, oldName: string) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
+      // Asked before: once the old name is gone, the board of a single list turns to the first list
+      const shown = ctx.activeListName === oldName;
       if (await ctx.store.renameList(oldName, name)) followListInFilters(ctx, oldName, name);
-      if (ctx.activeListName === oldName) ctx.activeListName = name;
+      if (shown) ctx.activeListName = name;
       if (ctx.lastAddList === oldName) ctx.lastAddList = name;
       new Notice(tr("view.renamedTo", { name }));
     },

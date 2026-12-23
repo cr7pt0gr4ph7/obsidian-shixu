@@ -264,6 +264,14 @@ describe("contexts", () => {
       await h.store.deleteList("Office");
       expect(h.saved.contexts).toEqual([WORK]);
     });
+
+    // @tg: verifies:: [[openspec:task-lists#Undoing a list deletion]]
+    it("has a deleted default list again once the deletion is undone", async () => {
+      const h = await setup({ files, settings: { contexts: [OFFICE] } });
+      await h.store.deleteList("Office");
+      await h.store.undo();
+      expect(h.saved.contexts).toEqual([OFFICE]);
+    });
   });
 
   describe("new task in a context", () => {

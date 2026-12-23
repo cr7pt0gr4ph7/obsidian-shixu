@@ -98,7 +98,7 @@ All are optional and go into the frontmatter of a list file.
 
 | Property | Example | Description |
 | --- | --- | --- |
-| `default-date` | `in 3 days` | Date of new tasks: `today`, `tomorrow`, `in N days` or a weekday such as `monday` |
+| `default-date` | `in 3 days` | Date of new tasks: `today`, `tomorrow`, `in N days`, a weekday such as `monday` or a date such as `2027-01-31` |
 | `default-tags` | `[out, errand]` | Tags of new tasks |
 | `goal` | `"[[Ship v2]]"` | Goal, or a list of goals, that all tasks of the list count toward |
 | `icon` | `briefcase` | Icon of the list ¹ |

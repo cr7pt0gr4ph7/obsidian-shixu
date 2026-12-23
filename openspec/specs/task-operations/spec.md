@@ -920,12 +920,19 @@ Selected subtasks that end up among top-level tasks SHALL become top-level tasks
 ### Requirement: Undo
 
 The plugin SHALL keep an undo history of up to 30 steps for task changes made in the plugin (add,
-edit, complete, fail, reopen, reschedule, move, reorder, reset order, delete and batch actions).
-Each step SHALL restore the affected list files to their content before the change.
+edit, complete, fail, reopen, reschedule, move, reorder, reset order, delete and batch actions) and
+for deleting a list (see task-lists "Undoing a list deletion"). Each step SHALL restore the affected
+list files to their content before the change. If a file cannot be written while undoing, a notice
+SHALL say so and the step SHALL stay the next one to undo, so that nothing it holds is lost.
 
 #### Scenario: Batch undo
 - **WHEN** the user deletes three tasks of two lists with a batch action and undoes
 - **THEN** both list files are restored in one step
+
+#### Scenario: Undo that cannot be written
+- **GIVEN** the user deleted the list `Old`, and its file cannot be created
+- **WHEN** the user presses Ctrl+Z
+- **THEN** the notice reads `Couldn't undo: delete list "Old". Nothing was lost; you can try again.`, and Ctrl+Z brings the list back once its file can be created
 
 #### Scenario: Thirty steps
 - **GIVEN** the user made 31 task changes
@@ -946,8 +953,8 @@ Each step SHALL restore the affected list files to their content before the chan
 
 Undo SHALL be
 available with Ctrl/Cmd+Z in the view, the header's "Undo" button (tooltip: "Undo (Ctrl+Z)") and
-the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming,
-reordering and deletion, changes to contexts and their order, moving memos, settings, automatic postponing and updating or removing the list figures in all lists (see
+the mobile "⋯" menu, and SHALL show a notice naming the undone step. List creation, renaming
+and reordering, changes to contexts and their order, moving memos, settings, automatic postponing and updating or removing the list figures in all lists (see
 list-figures "Figures in all lists") SHALL NOT be undoable.
 
 #### Scenario: Undo a completion

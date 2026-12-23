@@ -92,7 +92,7 @@ chosen context SHALL keep it chosen. Enter in a field SHALL save, Escape SHALL c
 ### Requirement: Context color and icon
 
 Each context SHALL have a color and an icon, chosen from the same theme colors, custom color and
-icons as a list's in "List appearance". The context dialog SHALL show the color and icon picker
+icons as a list's in "List details". The context dialog SHALL show the color and icon picker
 between the name and the tags. A new context SHALL start with the first theme color no other
 context has and the `layers` icon. The sidebar entry SHALL show the icon in the context's color;
 clicking the icon SHALL open "Edit context" without choosing the context.

@@ -256,7 +256,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 - **WHEN** the user opens "Field names"
 - **THEN** "List properties" has inputs for the list icon, list color, list goal, list default date and list
   default tags property names, and the description of the default date property lists the values
-  `today`, `tomorrow`, `in N days` and the weekday names
+  `today`, `tomorrow`, `in N days`, the weekday names and a date such as `2027-01-31`
 
 #### Scenario: Rename the spent field
 - **WHEN** the user sets the spent field name to `used` and leaves the input
@@ -659,7 +659,7 @@ rejected with a notice and the previous value restored.
 "Markdown settings" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
 before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
-write the ones applied in "List appearance" there (see task-lists "List appearance in the
+write the ones applied in "List details" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). While it is off, "Apply" SHALL save the color and
 icon in the settings only, list files SHALL NOT be changed for them, and the icon and color
 properties in list files SHALL be ignored. Switching the toggle SHALL NOT rewrite files or move

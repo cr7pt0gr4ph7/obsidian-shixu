@@ -154,7 +154,7 @@ Realizes: [[view#Section]].
 
 The new task, list appearance and context dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
 
-Code: [[packages/plugin/src/view/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "List appearance"), [[packages/plugin/src/view/modals/confirm.ts#ConfirmModal]], [[packages/plugin/src/view/modals/prompt.ts#TextPromptModal]].
+Code: [[packages/plugin/src/view/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "List details"), [[packages/plugin/src/view/modals/confirm.ts#ConfirmModal]], [[packages/plugin/src/view/modals/prompt.ts#TextPromptModal]].
 
 ### Statistics and reports
 

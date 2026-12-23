@@ -114,7 +114,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 ### Requirement: Header
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
-appearance", and its name; for "My month": the month and year) and, depending on the section:
+details", and its name and a `⋯` button with the list's menu, see task-lists "List menu"; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
 day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My week", "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
@@ -139,9 +139,9 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
-- **THEN** the header title shows the icon and the name of `Home`
+- **THEN** the header title shows the icon and the name of `Home` and a `⋯` button
 - **WHEN** the user clicks the icon
-- **THEN** "List appearance" opens for `Home`
+- **THEN** "List details" opens for `Home`
 
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
@@ -754,7 +754,7 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
-previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode, and
+previous/next visible task (wrapping around; in the sidebar they move the focus, see sidebar "Sidebar by keyboard") and open it in the detail drawer, except in batch mode, and
 stop once at a task that is shown in several places, at the first of them; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
 selected task, except on a focused button or another control that uses the key itself; `F` starts focus on the selected open task, or pauses and resumes the session if that
@@ -1120,7 +1120,7 @@ since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); t
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** the title of a list's page, sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** the "Daily" column of "Recurring"
@@ -1167,7 +1167,7 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 - **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
 
 #### Scenario: Dialog buttons
-- **THEN** "Cancel" in the confirmation, text prompt and "List appearance" dialogs has the tooltip "Cancel (Esc)"
+- **THEN** "Cancel" in the confirmation, text prompt and "List details" dialogs has the tooltip "Cancel (Esc)"
 - **AND** the confirming button of the confirmation and text prompt dialogs names Enter, e.g. "OK (Enter)" or "Delete (Enter)"
 
 #### Scenario: Cmd on macOS

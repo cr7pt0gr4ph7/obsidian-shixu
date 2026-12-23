@@ -1,5 +1,5 @@
 // A list's defaults for new tasks: the default date and default tags kept in the list file's frontmatter
-import { addDays, fmtDate, parseDateOrToday } from "./parser/dates";
+import { addDays, fmtDate, parseDate, parseDateOrToday } from "./parser/dates";
 import { isValidTag } from "./tags";
 
 /** A list's defaults for new tasks; `date` is a canonical default date (see `parseDefaultDate`) */
@@ -11,9 +11,9 @@ export interface ListDefaults {
 export const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"] as const;
 
 /**
- * A default date as written in a list file, in its canonical form: `today`, `tomorrow`, `in N days` (N from 1 to 365)
- * or a lower-case weekday name. Read case-insensitively, the same in every interface language; anything else (also a
- * calendar date) gives null.
+ * A default date as written in a list file, in its canonical form: `today`, `tomorrow`, `in N days` (N from 1 to 365),
+ * a lower-case weekday name or a calendar date `YYYY-MM-DD`. Read case-insensitively, the same in every interface
+ * language; anything else gives null.
  */
 // @tg: implements:: [[openspec:task-lists#List defaults in the frontmatter]]
 export function parseDefaultDate(value: unknown): string | null {
@@ -26,12 +26,20 @@ export function parseDefaultDate(value: unknown): string | null {
     const n = Number(m[1]);
     if (n >= 1 && n <= 365) return `in ${n} days`;
   }
-  return null;
+  const day = parseDate(v);
+  return day && fmtDate(day);
 }
 
-/** The calendar date (`YYYY-MM-DD`) a canonical default date stands for on the day `now`; a weekday is 1 to 7 days ahead */
+/** Whether a canonical default date is a calendar date rather than one counted from the day a task is made */
+export const isCalendarDate = (date: string | null): date is string => !!date && /^\d/.test(date);
+
+/**
+ * The calendar date (`YYYY-MM-DD`) a canonical default date stands for on the day `now`; a weekday is 1 to 7 days
+ * ahead. "" for a calendar date that has passed: a new task should not start overdue
+ */
 // @tg: implements:: [[openspec:task-lists#List defaults in the frontmatter]]
 export function resolveDefaultDate(date: string, now: string): string {
+  if (isCalendarDate(date)) return date < now ? "" : date;
   const d = parseDateOrToday(now);
   if (date === "today") return now;
   if (date === "tomorrow") return fmtDate(addDays(d, 1));

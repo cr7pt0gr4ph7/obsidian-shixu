@@ -633,6 +633,22 @@
   flex: none;
 }
 
+.qx-appear-day-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  > .qx-add-field {
+    // As wide as a date needs, not as the dialog
+    flex: 0 0 auto;
+    width: 160px !important;
+  }
+}
+
+.qx-appear-day-passed {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .qx-appear-defaults-title {
   font-size: 12px;
   color: var(--text-normal);

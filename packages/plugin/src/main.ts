@@ -127,6 +127,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
+    // An undo step could not be written; it stays, so undo can be tried again
+    // @tg: implements:: [[openspec:task-operations#Undo]]
+    this.registerEvent(this.store.on("undo-failed", (label: string) => new Notice(tr("common.undoFailed", { label }))));
     // The deleted tasks file or the activity log could not be written; the change itself was made
     // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]] {reviewed: "fp:abd58840c1ea"}
     this.registerEvent(this.store.on("keep-failed", () => new Notice(tr("history.notKept"))));

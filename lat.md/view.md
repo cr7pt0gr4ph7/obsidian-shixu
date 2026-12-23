@@ -169,7 +169,7 @@ Quadrant titles stay on one line and end in "…" when the header is too narrow,
 
 The board for triage: top-level tasks with neither a date, a start date nor a deadline, grouped by list.
 
-A group has the same heading as a list's section in "All" (`ListSectionHead.svelte`): it collapses, its icon opens "List appearance", `+` adds a task to the list, here without a date. The collapsed groups are kept per board.
+A group has the same heading as a list's section in "All" (`ListSectionHead.svelte`): it collapses, its icon opens "List details", `+` adds a task to the list, here without a date. The collapsed groups are kept per board.
 
 The header's toggle "Show deadline-only tasks" (calendar-clock icon, also in the phone's ⋯ menu) adds the tasks with only a deadline to their lists' groups, with their deadline mark. It is off by default, saved as a view preference, and leaves the sidebar count alone ([[decisions#Deadline-only tasks sit on their deadline]]).
 
@@ -265,6 +265,8 @@ Lists in the sidebar are drop targets for tasks and, in the manual order, can be
 
 In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
 
+Every entry takes the keyboard focus. One listener on the sidebar ([[packages/plugin/src/view/rail/keys.ts#railKeys]]) moves the focus with `↑` and `↓`, opens with Enter and expands with Space by clicking the row or its arrow; the rows only carry `tabindex`, `role` and `aria-expanded`. See [[decisions#Sidebar entries are focusable rows]].
+
 Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position. A name that is cut off is shown in full in a tooltip ([[packages/plugin/src/view/attach.ts#cutOffTooltip]], measured when the pointer enters the row).
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
@@ -275,6 +277,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#List and tag sort order]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
 - defines:: [[openspec:sidebar#Hiding the sidebar]]
+- defines:: [[openspec:sidebar#Sidebar by keyboard]]
 - defines:: [[openspec:sidebar#Names cut off in the sidebar]]
 
 ## Contexts
@@ -291,7 +294,7 @@ An entry's tooltip lists the context's tags, marking those that include their su
 
 A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[packages/plugin/src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[packages/plugin/src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Move up" and "Move down" in the entry's menu do the same, also on touch devices. "Unassigned" stays last.
 
-Each context has a color and an icon chosen like a list's (`packages/plugin/src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[packages/plugin/src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
+Each context has a color and an icon chosen like a list's (`packages/plugin/src/view/modals/AppearancePicker.svelte`, shared with "List details"); a new one takes the first theme color no other context has ([[packages/plugin/src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
 Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "New task", then "Edit context", in the manual order "Move up" and "Move down", and "Delete context". Below the tags the dialog has the context's default list, a [[packages/plugin/src/view/suggest/list.ts#ListSuggest]] that may stay empty.
 

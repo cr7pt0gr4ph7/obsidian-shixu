@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text, TASKS } from "./harness";
 import { deletedFile } from "./history";
-import { expectFailure } from "../expect-failure";
 
 const ALL = { defaultSection: "all" as const };
 /** "Store list appearance in frontmatter" turned on */
@@ -230,11 +229,19 @@ describe("task lists", () => {
     });
   });
 
+  // @tg: verifies:: [[openspec:task-lists#Renaming lists#Rename the open list]]
+  it("keeps showing a list renamed on its own page", async () => {
+    const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
+    await h.click(h.railItem("Work"));
+    await listMenu(h, "Work", "Rename list");
+    await prompt(h, "Job");
+    expect(text(h.$(".qx-title"))).toBe("Job");
+    expect(h.titles()).toEqual(["w"]);
+  });
+
   describe("deleting", () => {
-    // Fails on the current implementation: the delete handler switches ctx.section to "all" only after
-    // the store's update has re-rendered, so the view keeps showing a single list (the first one).
     // @tg: verifies:: [[openspec:task-lists#Deleting lists#Delete the open list]]
-    it("trashes the shown list after confirmation, notifies and shows All", expectFailure("the view switches to All only after the store has redrawn it"), async () => {
+    it("trashes the shown list after confirmation, notifies and shows All", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Old: "- [ ] o1\n- [ ] o2" }, settings: ALL });
       await h.click(h.railItem("Old"));
       await listMenu(h, "Old", "Delete list");
@@ -315,7 +322,7 @@ describe("task lists", () => {
     it("applies teal and the star icon everywhere and saves them", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: FM });
       await h.click(h.$(".qx-list-section[data-list='Home'] .qx-list-ic")!);
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-teal")!);
       await h.click(h.modal.contentEl.querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", h.modal.contentEl));
@@ -354,7 +361,7 @@ describe("task lists", () => {
     it("opens from Icon & color in the list menu, shows a live preview and which lists use each color, and keeps the color on Cancel", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Home: "blue", Work: "green" } } });
       await listMenu(h, "Home", "Icon & color");
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       const m = h.modal.contentEl;
       expect(text(m.querySelector(".qx-appear-name"))).toBe("Home");
       expect(m.querySelector(".qx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
@@ -646,6 +653,25 @@ describe("task lists", () => {
   });
 
   describe("list menu", () => {
+    // @tg: verifies:: [[openspec:task-lists#List menu#Menu on the list's page]]
+    it("opens from ⋯ beside the title and from a right-click on the title of the list's page", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
+      expect(h.$(".qx-title-more")).toBeNull();
+      await h.click(railEntry(h, "Work"));
+      await h.contextmenu(railEntry(h, "Work"));
+      const expected = h.menu.titles();
+      const more = h.$(".qx-title-wrap .qx-title-more")!;
+      expect(more.getAttribute("aria-label")).toBe("More options");
+      await h.click(more);
+      expect(h.menu.titles()).toEqual(expected);
+      await h.contextmenu(h.$(".qx-title")!);
+      expect(h.menu.titles()).toEqual(expected);
+      await h.chooseMenu("Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(text(h.$(".qx-title"))).toBe("All");
+      expect(h.$(".qx-title-more")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:task-lists#List menu#Open the list file]]
     it("opens the list's Markdown file in the editor", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
@@ -656,7 +682,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List menu]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
+      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
       await h.click(h.$(".qx-rail-more", railEntry(h, "Home")) ?? h.$(".qx-list-section[data-list='Home'] .qx-sec-more-btn")!);
@@ -843,12 +869,29 @@ describe("task lists", () => {
         expect(tasks(h)).toEqual(["- [ ] Post 📅 2026-12-21"]);
       });
 
-      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Calendar date is ignored]]
-      it("ignores default-date: 2027-01-01 and leaves the line unchanged", async () => {
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Calendar date]]
+      it("gives a new task the calendar date in default-date, also in the dialog", async () => {
         const h = await setup({ files: errands("---\ndefault-date: 2027-01-01\n---\n"), settings: ALL, now: NOW });
         await addInline(h, "Errands", "Post");
+        expect(tasks(h)).toEqual(["- [ ] Post 📅 2027-01-01"]);
+        await h.click(h.$(".qx-list-section[data-list='Errands'] .qx-sec-add-btn")!);
+        expect(dm(h).querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2027-01-01");
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Calendar date has passed]]
+      it("gives a new task no date once the calendar date has passed, and leaves the line unchanged", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: 2026-12-17\n---\n"), settings: ALL, now: NOW });
+        await addInline(h, "Errands", "Post");
         expect(tasks(h)).toEqual(["- [ ] Post"]);
-        expect(h.file("Errands")!.startsWith("---\ndefault-date: 2027-01-01\n---\n# Errands\n")).toBe(true);
+        expect(h.file("Errands")!.startsWith("---\ndefault-date: 2026-12-17\n---\n# Errands\n")).toBe(true);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Unknown date is ignored]]
+      it.each(["2027-02-30", "next week"])("ignores default-date: %s and leaves the line unchanged", async (date) => {
+        const h = await setup({ files: errands(`---\ndefault-date: ${date}\n---\n`), settings: ALL, now: NOW });
+        await addInline(h, "Errands", "Post");
+        expect(tasks(h)).toEqual(["- [ ] Post"]);
+        expect(h.file("Errands")!.startsWith(`---\ndefault-date: ${date}\n---\n# Errands\n`)).toBe(true);
         await listMenu(h, "Errands", "Icon & color");
         expect(selectedDate(h)).toEqual(["None"]);
       });
@@ -982,6 +1025,68 @@ describe("task lists", () => {
         await h.click(h.button("Apply", dm(h)));
         // Unchanged: the file is not written
         expect(h.file("Errands")).toBe("---\ndefault-date: friday\n---\n# Errands\n");
+      });
+
+      const day = (h: Harness) => dm(h).querySelector<HTMLInputElement>(".qx-appear-default-day")!;
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#A specific date]]
+      it("saves a specific date and shows it again without a selected pill", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: today\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Edit defaults");
+        expect(day(h).value).toBe("");
+        await h.change(day(h), "2027-01-31");
+        expect(selectedDate(h)).toEqual([]);
+        await h.click(h.button("Apply", dm(h)));
+        expect(h.file("Errands")).toBe("---\ndefault-date: 2027-01-31\n---\n# Errands\n\n");
+        await listMenu(h, "Errands", "Edit defaults");
+        await h.advance(50);
+        expect(day(h).value).toBe("2027-01-31");
+        expect(selectedDate(h)).toEqual([]);
+        expect(pillLabels(h)).toHaveLength(5);
+        expect(document.activeElement).toBe(day(h));
+      });
+
+      it("keeps the default while a new date is typed halfway", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: 2027-01-31\n---\n"), settings: FM, now: NOW });
+        const before = h.file("Errands");
+        await listMenu(h, "Errands", "Edit defaults");
+        // jsdom has no date segments: the browser reports a date typed halfway as empty with bad input
+        Object.defineProperty(day(h), "validity", { value: { badInput: true }, configurable: true });
+        await h.change(day(h), "");
+        expect(selectedDate(h)).toEqual([]);
+        await h.click(h.button("Apply", dm(h)));
+        expect(h.file("Errands")).toBe(before);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Pill replaces the date]]
+      it("empties the date when a pill is picked, and selects None when the date is emptied", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: 2027-01-31\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Edit defaults");
+        await pick(h, "Tomorrow");
+        expect(day(h).value).toBe("");
+        expect(selectedDate(h)).toEqual(["Tomorrow"]);
+        await h.change(day(h), "2027-02-01");
+        await h.change(day(h), "");
+        expect(selectedDate(h)).toEqual(["None"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Date has passed]]
+      it("says that a passed date is not used", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: 2026-12-01\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Edit defaults");
+        expect(day(h).value).toBe("2026-12-01");
+        expect(text(dm(h).querySelector(".qx-appear-day-passed"))).toBe("This date has passed. New tasks start without a date.");
+        await h.change(day(h), "2026-12-18");
+        expect(dm(h).querySelector(".qx-appear-day-passed")).toBeNull();
+      });
+
+      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Edit defaults]]
+      it("opens at the defaults with the focus on the selected date", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: tomorrow\n---\n"), settings: FM, now: NOW });
+        await listMenu(h, "Errands", "Edit defaults");
+        await h.advance(50);
+        expect(text(h.modal.titleEl)).toBe("List details");
+        expect(document.activeElement).toBe(datePills(h)[2]);
       });
 
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Tag suggestions for the defaults]]

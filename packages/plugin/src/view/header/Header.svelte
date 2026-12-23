@@ -15,6 +15,7 @@
   import { batchSelection } from "../task/batchSelect";
   import { untrack } from "svelte";
   import { clampRailWidth, RAIL_HANDLE_WIDTH } from "../rail/rail";
+  import { openListMenu } from "../rail/menus";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
@@ -150,6 +151,16 @@
     ctx.mobileNavOpen = !ctx.mobileNavOpen;
   }
 
+  /** The menu of the shown list, from the title's `⋯` or a right-click on it */
+  // @tg: implements:: [[openspec:task-lists#List menu]]
+  // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
+  function openTitleMenu(ev: MouseEvent) {
+    const list = info.list && ctx.store.list(info.list.name);
+    if (!list) return;
+    ev.preventDefault();
+    openListMenu(ctx, ev, list);
+  }
+
   // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:13423c485998"}
   const toggleLayout = () => toggleBoardLayout(ctx);
 
@@ -239,7 +250,8 @@
 {/snippet}
 
 <div class="qx-header" bind:this={headerEl}>
-  <div class="qx-title-wrap">
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="qx-title-wrap" oncontextmenu={openTitleMenu}>
     <!-- svelte-ignore a11y_consider_explicit_label -->
     <button class="qx-mobile-menu-btn" {@attach tooltip(tr("view.menu"))} onclick={toggleMobileNav} {@attach icon("menu")}></button>
     {#if info.list}
@@ -253,6 +265,10 @@
       ></span>
     {/if}
     <div class="qx-title">{title}</div>
+    {#if info.list}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button class="qx-title-more clickable-icon" {@attach tooltip(tr("view.moreOptions"))} onclick={openTitleMenu} {@attach icon("ellipsis")}></button>
+    {/if}
   </div>
 
   <div class="qx-nav">

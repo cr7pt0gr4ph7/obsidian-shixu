@@ -79,8 +79,8 @@
     {#if isFolder(child)}
       {@const collapsed = isCollapsed(child.path)}
       {@const cnt = openCount(child)}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="qx-rail-item qx-rail-folder-item" {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <div class="qx-rail-item qx-rail-folder-item" role="button" tabindex="0" aria-expanded={!collapsed} {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
         <div class="qx-rail-left" style:--qx-depth={String(depth)}>
           <span class="qx-rail-icon" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
           <span class="qx-rail-label">{child.name}</span>

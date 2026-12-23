@@ -260,11 +260,11 @@ export interface QxSettings {
   listColorField: string;
   /** Frontmatter property that holds the goals a list is linked to */
   listGoalField: string;
-  /** Frontmatter property that holds a list's default date for new tasks (`today`, `tomorrow`, `in N days`, a weekday) */
+  /** Frontmatter property that holds a list's default date for new tasks (`today`, `tomorrow`, `in N days`, a weekday, `YYYY-MM-DD`) */
   listDefaultDateField: string;
   /** Frontmatter property that holds a list's default tags for new tasks */
   listDefaultTagsField: string;
-  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
+  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List details" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
   /** Keep the list figures (`tasks-open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
   listFiguresInFrontmatter: boolean;

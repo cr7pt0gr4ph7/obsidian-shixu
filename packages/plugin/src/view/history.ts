@@ -65,12 +65,12 @@ export function deletedEmptyMessage(ctx: QxViewContext): string {
   return days === null ? t("deleted.emptyMessageForever") : t("deleted.emptyMessage", { count: days });
 }
 
-/** "Revert" of a log entry; for automatic postponing, after turning off the setting in a dialog */
+/** "Revert" of a log entry of the day `day`; for automatic postponing, after turning off the setting in a dialog */
 // @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
 // @tg: implements:: [[openspec:activity-log#Reverting automatic postponing]]
-export function revertLogEntry(ctx: QxViewContext, entry: LogEntry) {
+export function revertLogEntry(ctx: QxViewContext, entry: LogEntry, day: string) {
   const run = async () => {
-    const { reverted, missed } = await ctx.store.revertEntry(entry);
+    const { reverted, missed } = await ctx.store.revertEntry(entry, day);
     if (!reverted) new Notice(t("activity.revertNone", { count: missed }));
     else if (missed) new Notice(t("activity.revertPartly", { count: reverted, missed }));
     else new Notice(t("activity.revertDone", { count: reverted }));
@@ -108,7 +108,11 @@ export function openFromLog(ctx: QxViewContext, entry: LogEntry, rec: LogTask) {
     ctx.setSection("deleted");
     return;
   }
-  if (kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
+  if (kind === "delete-list" && entry.kind === "undo") {
+    // Undone, the list is back, perhaps under another name
+    rec = { ...rec, title: entry.fields.list ?? rec.title };
+  }
+  if (kind === "delete-list" || kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
     if (!ctx.store.list(rec.title)) {
       new Notice(t("activity.listNotFound", { title: rec.title }));
       return;

@@ -401,6 +401,90 @@ describe("activity log", () => {
     });
   });
 
+  describe("lists renamed since", () => {
+    const revert = async (h: Harness, sentence: string, nth = 0) => {
+      const hits = entries(h).filter((e) => text(e.querySelector(".qx-log-text")) === sentence);
+      await h.click(h.byText("button", "Revert", hits[nth]));
+      await flush(h);
+    };
+    const NOW = "2026-12-10T10:00";
+
+    // @tg: verifies:: [[openspec:activity-log#Lists renamed since#Revert after the list was renamed]]
+    it("reverts in the list renamed twice, also after a restart, and keeps the old name in the entry", async () => {
+      const h = await setup({ files: { Work: "- [ ] a 📅 2026-12-18" }, settings: LIST, now: NOW });
+      await h.store.postpone(id(h, "a"), "2026-12-21");
+      await h.store.renameList("Work", "Job");
+      await h.store.renameList("Job", "Office");
+      await flush(h);
+      await h.restart();
+      await openActivity(h);
+      expect(text(entry(h, 'Rescheduled "a"').querySelector(".qx-history-list"))).toBe("Work");
+      await revert(h, 'Rescheduled "a"');
+      expect(h.lines("Office")).toEqual(["- [ ] a 📅 2026-12-18"]);
+      expect(h.notices.at(-1)).toBe("Reverted 1 task");
+      expect(log(h)).toContain('reschedule "a" [list:: Work]');
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Lists renamed since#Revert a move between renamed lists]]
+    it("follows both lists of a move", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "" }, settings: LIST, now: NOW });
+      await h.store.moveTask(id(h, "a"), "Work");
+      await h.store.renameList("Home", "Family");
+      await h.store.renameList("Work", "Job");
+      await flush(h);
+      await openActivity(h);
+      await revert(h, 'Moved "a" to Work');
+      expect(h.lines("Family")).toEqual(["- [ ] a"]);
+      expect(h.lines("Job")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Lists renamed since#Old name used again]]
+    it("tells the renamed list from a new one with its old name", async () => {
+      const h = await setup({ files: { Work: "- [ ] a" }, settings: LIST, now: NOW });
+      await h.store.toggle(id(h, "a"));
+      await h.store.renameList("Work", "Job");
+      await h.store.addList("Work");
+      await h.store.addTask("Work", "a");
+      await h.advance(60_000);
+      await h.store.toggle(h.store.list("Work")!.tasks[0].id);
+      await flush(h);
+      await openActivity(h);
+      // Newest first
+      await revert(h, 'Completed "a"', 1);
+      expect(h.lines("Job")).toEqual(["- [ ] a"]);
+      expect(h.lines("Work")[0]).toMatch(/^- \[x\] a/);
+      await revert(h, 'Completed "a"', 0);
+      expect(h.lines("Work")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Lists renamed since#Renamed list deleted]]
+    it("changes nothing when the renamed list was deleted", async () => {
+      const h = await setup({ files: { Work: "- [ ] a", Home: "- [x] b" }, settings: LIST, now: NOW });
+      await h.store.toggle(id(h, "a"));
+      await h.store.renameList("Work", "Job");
+      await h.store.deleteList("Job");
+      await flush(h);
+      await openActivity(h);
+      await revert(h, 'Completed "a"');
+      expect(h.notices.at(-1)).toBe("Nothing reverted: 1 task not found or changed since");
+      expect(h.file("Job")).toBeUndefined();
+      expect(h.file("Work")).toBeUndefined();
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Lists renamed since]]
+    it("follows a list that an undone deletion brought back under another name", async () => {
+      const h = await setup({ files: { Work: "- [ ] a", Home: "" }, settings: LIST, now: NOW });
+      await h.store.toggle(id(h, "a"));
+      await h.store.deleteList("Work");
+      await h.store.addList("Work");
+      await h.store.undo();
+      await flush(h);
+      await openActivity(h);
+      await revert(h, 'Completed "a"');
+      expect(h.lines("Work 2")).toEqual(["- [ ] a"]);
+    });
+  });
+
   describe("reverting a logged change", () => {
     // @tg: verifies:: [[openspec:activity-log#Reverting a logged change#Revert a reschedule after a restart]]
     it("sets the date and postponed count back after a restart", async () => {

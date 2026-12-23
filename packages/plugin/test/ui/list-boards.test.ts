@@ -67,12 +67,12 @@ describe("list boards", () => {
       expect(h.$$(".qx-list-sec-head .qx-col-count").map(text)).toEqual(["2", "1", "1"]);
     });
 
-    // @tg: verifies:: [[openspec:list-boards#List layout#Section icon opens List appearance]]
-    it("opens List appearance from the section icon without collapsing the section", async () => {
+    // @tg: verifies:: [[openspec:list-boards#List layout#Section icon opens List details]]
+    it("opens List details from the section icon without collapsing the section", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
       await h.click(h.$(".qx-list-ic", head(h, "Work"))!);
       expect(h.modals).toHaveLength(1);
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       expect(text(h.modal.contentEl.querySelector(".qx-appear-name"))).toBe("Work");
       h.modal.close();
       expect(h.queryRow("w")).not.toBeNull();

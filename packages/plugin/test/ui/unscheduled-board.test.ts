@@ -96,10 +96,10 @@ describe("unscheduled board", () => {
   });
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Appearance from the icon of a group]]
-  it("opens List appearance from the icon of a group", async () => {
+  it("opens List details from the icon of a group", async () => {
     const h = await setup({ files: LISTS, settings: UNDATED });
     await h.click(group(h, "Work").querySelector(".qx-list-ic")!);
-    expect(text(h.modal.titleEl)).toContain("List appearance");
+    expect(text(h.modal.titleEl)).toContain("List details");
     expect(h.titles(group(h, "Work"))).toEqual(["w1", "w2"]);
   });
 
