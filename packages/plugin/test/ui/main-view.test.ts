@@ -357,12 +357,12 @@ describe("main view", () => {
     it("shows the layout switch in My week and hides Batch and Groups after switching to Board", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
       const nav = () => h.$$(".qx-header .qx-nav > button").map((b) => text(b));
-      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Priority first", "Groups", "Batch"]);
+      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Report", "Priority first", "Groups", "Batch"]);
       const sw = h.$(".qx-plan-layout-btn", h.header)!;
       expect(sw.getAttribute("aria-label")).toBe("Switch between list and board");
       expect(h.$(".qx-btn-ic", sw)!.dataset.icon).toBe("columns");
       await h.click(h.button("Board", h.header));
-      expect(nav()).toEqual(["‹", "This week", "›", "List", "Priority first"]);
+      expect(nav()).toEqual(["‹", "This week", "›", "List", "Report", "Priority first"]);
       expect(h.$(".qx-btn-ic", h.$(".qx-plan-layout-btn", h.header)!)!.dataset.icon).toBe("list");
     });
 

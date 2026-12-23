@@ -9,6 +9,7 @@ import type { QxViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
+import { shownMonday } from "../boards/days";
 import { fitButtonState, openTimetable } from "../boards/timetable";
 import { isHistorySection } from "../sections";
 import { clearLog, logHasEntries, purgeDeleted } from "../history";
@@ -181,16 +182,22 @@ export async function copyDailyReport(store: TaskStore, done = tr("common.dailyR
   }
 }
 
-/** Copy this week's report */
+/** Copy the report of the week that holds `day` (default: this week) */
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]] {reviewed: "fp:c7c93887fe16"}
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:c7c93887fe16"}
-export async function copyWeeklyReport(store: TaskStore) {
+export async function copyWeeklyReport(store: TaskStore, day?: string) {
   try {
-    await navigator.clipboard.writeText(buildWeeklyMarkdownReport(store));
+    await navigator.clipboard.writeText(buildWeeklyMarkdownReport(store, day));
     new Notice(tr("stats.weeklyReportCopiedToClipboard"));
   } catch {
     new Notice(tr("stats.weeklyReportGenerated"));
   }
+}
+
+/** Copy the report of the week "My week" shows */
+// @tg: implements:: [[openspec:planning-boards#Week report]]
+export function copyShownWeekReport(ctx: QxViewContext) {
+  return copyWeeklyReport(ctx.store, fmtDate(shownMonday(ctx)));
 }
 
 /** Copy the report of the month `monthIndex` (0-based) of `year`; `done` replaces the notice "Report for <month> copied" */
@@ -320,6 +327,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     menu.addItem((m) => m.setTitle(tr("view.nextWeekMenu")).setIcon("chevron-right").onClick(() => movePlan(ctx, 7)));
     menu.addSeparator();
     addLayoutItem(menu, ctx);
+    menu.addItem((m) => m.setTitle(tr("stats.copyWeeklyReport")).setIcon("copy").onClick(() => void copyShownWeekReport(ctx)));
   } else if (ctx.section === "all") {
     addLayoutItem(menu, ctx);
   } else if (ctx.section === "month") {

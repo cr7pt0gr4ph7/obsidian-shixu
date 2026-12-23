@@ -19,6 +19,7 @@
   import {
     copyDailyReport,
     copyShownMonthReport,
+    copyShownWeekReport,
     cycleSortMode,
     moveMonth,
     movePlan,
@@ -288,6 +289,7 @@
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
       {@render navBtn("›", () => movePlan(ctx, 7), tr("view.nextWeek"))}
       {@render planLayoutBtn()}
+      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.weeklyReportButton"), () => copyShownWeekReport(ctx), tr("view.copyWeeklyReportMarkdown"))}
     {:else if ctx.section === "schedule"}
       {@render navBtn("‹", () => moveSchedule(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => moveSchedule(ctx, null))}

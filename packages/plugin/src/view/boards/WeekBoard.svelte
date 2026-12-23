@@ -1,6 +1,6 @@
 <script lang="ts">
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
-  import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
+  import { addDays, fmtDate, fmtMonthDay, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
@@ -15,7 +15,7 @@
   import BatchChip from "../task/BatchChip.svelte";
   import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
-  import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
+  import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, shownMonday, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
   import { dayProgress } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
@@ -29,8 +29,7 @@
   const days = $derived.by(() => {
     void ctx.rev;
     const todayStr = today();
-    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
-    const monday = addDays(base, -((base.getDay() + 6) % 7));
+    const monday = shownMonday(ctx);
     const hideDone = ctx.hideDone();
     // @tg: implements:: [[openspec:calendar-events#Events in day cards]]
     const events = boardEvents(ctx, fmtDate(monday), fmtDate(addDays(monday, 6)));

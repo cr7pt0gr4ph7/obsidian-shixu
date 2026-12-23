@@ -753,12 +753,13 @@ A Markdown summary of completed and planned tasks, copied to the clipboard: dail
 
 The year in review summarizes a year shown in "Statistics" (totals, streak, best day and month, counts per month, list, tag and weekday) and lists no single tasks. Reports are never filtered.
 
-The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The monthly command copies the current month, the button in "My month" the month it shows.
+The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The weekly and monthly commands copy the current week and month, "Report" in "My week" and "My month" the week or month shown.
 
 When the focus log holds sessions in the report's period, its summary line ends with the focused time, and completed tasks with spent time show it in parentheses.
 
 - defines:: [[openspec:statistics-and-reports#Daily report]]
 - defines:: [[openspec:statistics-and-reports#Weekly report]]
+- defines:: [[openspec:planning-boards#Week report]]
 - defines:: [[openspec:statistics-and-reports#Monthly report]]
 - defines:: [[openspec:statistics-and-reports#Year in review]]
 - defines:: [[openspec:statistics-and-reports#Clipboard failure]]

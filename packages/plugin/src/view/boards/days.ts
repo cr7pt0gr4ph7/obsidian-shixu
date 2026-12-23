@@ -6,6 +6,14 @@ import type { QxViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
 import { matchesQuery } from "../filters";
 import { taskTime } from "../../duration";
+import { addDays, parseDateOrToday, today } from "../../parser/dates";
+
+/** The Monday of the week "My week" shows */
+// @tg: implements:: [[openspec:planning-boards#My week]]
+export function shownMonday(ctx: QxViewContext): Date {
+  const base = addDays(parseDateOrToday(today()), ctx.planOffset);
+  return addDays(base, -((base.getDay() + 6) % 7));
+}
 
 /** The planned minutes of a day: the estimates of its open top-level tasks, each as its row shows it (with subtasks) */
 // @tg: implements:: [[openspec:planning-boards#Planned time of a day]]

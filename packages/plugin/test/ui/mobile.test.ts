@@ -309,10 +309,14 @@ describe("mobile", () => {
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]
-    it("offers Board layout after the week navigation in My week", async () => {
+    it("offers Board layout and the shown week's report after the week navigation in My week", async () => {
       const h = await setup({ files: { Home: "" }, ...PHONE, settings: { defaultSection: "week" } });
       await h.click(h.$(".qx-mobile-more-btn")!);
       expect(h.menu.titles().filter(Boolean).slice(0, 5)).toEqual(["What now?", "Previous week", "Back to this week", "Next week", "Board layout"]);
+      await h.chooseMenu("Next week");
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      await h.chooseMenu("Copy weekly report");
+      expect(h.clipboard.text.split("\n")[0]).toBe("## Weekly report · 2026-12-07 ~ 2026-12-13");
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout from the menu]]

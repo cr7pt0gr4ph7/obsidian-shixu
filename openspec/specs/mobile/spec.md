@@ -97,7 +97,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 
 The `⋯` button SHALL open a menu that starts with "What now?" (see what-now "Opening What now"),
 followed by the section's secondary actions: date navigation (previous /
-back to today, this week or this month / next), the day span and daily report ("My day"), "Board
+back to today, this week or this month / next), the day span and daily report ("My day"), the weekly report ("My week"), "Board
 layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Hide events" / "Show events"
@@ -120,7 +120,7 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My week
 - **WHEN** the user opens `⋯` in "My week" on a phone
-- **THEN** the menu offers "Previous week", "Back to this week", "Next week" and "Board layout"
+- **THEN** the menu offers "Previous week", "Back to this week", "Next week", "Board layout" and "Copy weekly report"
 
 #### Scenario: Menu in My month
 - **WHEN** the user opens `⋯` in "My month" on a phone

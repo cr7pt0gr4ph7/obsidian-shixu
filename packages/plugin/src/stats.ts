@@ -856,13 +856,14 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   return lines.join("\n");
 }
 
+/** The report of the week that holds `day` (default: this week) */
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
-export function buildWeeklyMarkdownReport(store: TaskStore): string {
+export function buildWeeklyMarkdownReport(store: TaskStore, day?: string): string {
   const now = today();
-  const nowDate = parseDateOrToday(now);
-  const weekStartDate = addDays(nowDate, -weekdayIndex(nowDate));
+  const dayDate = parseDateOrToday(day);
+  const weekStartDate = addDays(dayDate, -weekdayIndex(dayDate));
   const weekStart = fmtDate(weekStartDate);
   const weekEnd = fmtDate(addDays(weekStartDate, 6));
   const nextWeekEnd = fmtDate(addDays(weekStartDate, 13));

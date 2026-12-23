@@ -105,7 +105,7 @@ The header SHALL show the section's title (for a single list: its icon, which op
 appearance", and its name; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
 day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
-"My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My week", "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
 (`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In every section
 the header SHALL also show the "What now?" button (see what-now "Opening What now"): right before `+`
@@ -154,7 +154,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of My week
 - **WHEN** "My week" is shown in the list layout
-- **THEN** the header has ‹, "This week", ›, the layout switch reading "Board", the sort button, "Groups" and "Batch"
+- **THEN** the header has ‹, "This week", ›, the layout switch reading "Board", "Report", the sort button, "Groups" and "Batch"
 - **WHEN** the user clicks "Board"
 - **THEN** the layout switch reads "List" and "Batch" and "Groups" are no longer shown
 
