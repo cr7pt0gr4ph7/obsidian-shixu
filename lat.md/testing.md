@@ -11,19 +11,19 @@ The views are tested in jsdom against a stubbed `obsidian` module and an in-memo
 
 Each test names the requirement or scenario it proves with a `verifies::` edge directly above `it(`. Tests that expose a known bug in the current implementation stay in place and fail, with a comment explaining the bug. `bugs-to-fix.md` lists these bugs, and the scenarios that jsdom can only check in part (layout, hover, focus moving on Tab).
 
-The harness lives in `test/ui/`: `harness.ts` builds a plugin with seeded files, settings, language and a fixed "now"; `app.ts` fakes the vault, file manager and workspace; `dom.ts` adds Obsidian's DOM helpers and browser behaviors jsdom lacks (change on blur, focus on click, `matchMedia`, clipboard).
+The harness lives in `packages/plugin/test/ui/`: `harness.ts` builds a plugin with seeded files, settings, language and a fixed "now"; `app.ts` fakes the vault, file manager and workspace; `dom.ts` adds Obsidian's DOM helpers and browser behaviors jsdom lacks (change on blur, focus on click, `matchMedia`, clipboard).
 
 The harness's `lang` option only switches the translations. Default folders, field names and weekday names are computed when the modules load, as in Obsidian, where the language is fixed until a restart. Tests of those set `localStorage.language`, call `vi.resetModules()` and import a fresh copy of the harness, which stands in for starting Obsidian in that language.
 
 The phone layout is pure CSS, so `setup({ width })` loads the compiled stylesheet with each `@media (max-width: …)` block kept or dropped for that width (jsdom ignores media queries), and tests read `getComputedStyle`.
 
-The [[import]] tool is a Node script rather than a view, so `test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
+The [[import]] tool is a Node script rather than a view, so `packages/plugin/test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
 
 ## File change fixtures
 
-How the store rewrites list files is tested with data files: each fixture in `test/file-changes/fixtures/` holds the list files before, a list of changes and the files after.
+How the store rewrites list files is tested with data files: each fixture in `packages/plugin/test/file-changes/fixtures/` holds the list files before, a list of changes and the files after.
 
-The runner (`test/file-changes/runner.ts`) seeds the files into the UI harness's fake vault, loads them into a real [[src/store.ts#TaskStore]], performs each change through the store's public methods and compares every file with its expected text. A change finds its task by text on the task's line or by line number, so a fixture reads like the file a user edits. A fixture can also undo changes, which checks that each step restores the files' exact text. The format is described in `test/file-changes/README.md`.
+The runner (`packages/plugin/test/file-changes/runner.ts`) seeds the files into the UI harness's fake vault, loads them into a real [[packages/plugin/src/store.ts#TaskStore]], performs each change through the store's public methods and compares every file with its expected text. A change finds its task by text on the task's line or by line number, so a fixture reads like the file a user edits. A fixture can also undo changes, which checks that each step restores the files' exact text. The format is described in `packages/plugin/test/file-changes/README.md`.
 
 A fixture names the scenarios it proves with `# @tg: verifies::` comments at its top, which `tg trace` reads like those in test code. A fixture that exposes a known bug says why in `known_failure:` and stays in place, like a test marked with `expectFailure`.
 
@@ -48,9 +48,9 @@ Vitest tests that build store state in code. They tend to check only the lines a
 
 ## Quick-add fixtures
 
-What quick add recognizes is tested with data files: each fixture in `test/quick-add/fixtures/` lists typed inputs, grouped, with the enabled languages, "today" and the expected result.
+What quick add recognizes is tested with data files: each fixture in `packages/plugin/test/quick-add/fixtures/` lists typed inputs, grouped, with the enabled languages, "today" and the expected result.
 
-The runner (`test/quick-add/quick-add.test.ts`) parses every input with [[src/parser/quickAdd.ts#parseSmartInput]] as its own test. Its date words come from the shared tables in `src/parser/dateWords.ts`, which the search's date values read too, so these fixtures also guard what `date:` understands. The expected result is strict: fields a case leaves out must come out empty and the title defaults to the input, so a keyword recognized where it should not be fails the case. There is one file per language, one for language combinations, one for language-neutral forms, one for links and one for the scenarios that mix English and Chinese; the format is described in `test/quick-add/README.md`.
+The runner (`packages/plugin/test/quick-add/quick-add.test.ts`) parses every input with [[packages/plugin/src/parser/quickAdd.ts#parseSmartInput]] as its own test. Its date words come from the shared tables in `packages/plugin/src/parser/dateWords.ts`, which the search's date values read too, so these fixtures also guard what `date:` understands. The expected result is strict: fields a case leaves out must come out empty and the title defaults to the input, so a keyword recognized where it should not be fails the case. There is one file per language, one for language combinations, one for language-neutral forms, one for links and one for the scenarios that mix English and Chinese; the format is described in `packages/plugin/test/quick-add/README.md`.
 
 Each language file covers every keyword of its language: dates on a Saturday, a Sunday and a Wednesday, across month and year ends, weekdays with every this, coming and next prefix on five different days, every repeat keyword and interval form, the weekly repeat on each weekday, priority, upper case, whitespace, keywords inside longer words and tags named like keywords. It also combines dates, times, repeat rules, priority and tags in one text, in different orders.
 

@@ -40,7 +40,7 @@ jobs:
         with:
           name: shixu-${{ github.sha }}
           path: |
-            main.js
-            manifest.json
-            styles.css
+            packages/plugin/main.js
+            packages/plugin/manifest.json
+            packages/plugin/styles.css
           if-no-files-found: error

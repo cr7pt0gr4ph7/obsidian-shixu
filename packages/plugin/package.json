@@ -1,0 +1,33 @@
+{
+  "name": "shixu-obsidian-plugin",
+  "version": "5.4.4",
+  "private": true,
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
+    "build": "npm run check && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^22",
+    "esbuild": "^0.28.2",
+    "esbuild-svelte": "^0.9.5",
+    "jsdom": "^31.3.0",
+    "obsidian": "latest",
+    "sass": "^1.109.0",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "tslib": "^2",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "i18next": "^27.2.13",
+    "ical.js": "^2.2.1",
+    "lucide": "^1.94.0"
+  }
+}

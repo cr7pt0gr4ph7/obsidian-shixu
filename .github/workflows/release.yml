@@ -30,14 +30,14 @@ jobs:
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
-            main.js
-            manifest.json
-            styles.css
+            packages/plugin/main.js
+            packages/plugin/manifest.json
+            packages/plugin/styles.css
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            main.js
-            manifest.json
-            styles.css
+            packages/plugin/main.js
+            packages/plugin/manifest.json
+            packages/plugin/styles.css

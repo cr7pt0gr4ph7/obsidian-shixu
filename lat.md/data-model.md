@@ -28,7 +28,7 @@ A list's color and icon as written in its file's frontmatter, e.g. `color: teal`
 
 This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
 
-A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--sx-c` ([[src/store.ts#listColorClass]], [[src/store.ts#listColorVar]]).
+A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List appearance" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/plugin/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--sx-c` ([[packages/plugin/src/store.ts#listColorClass]], [[packages/plugin/src/store.ts#listColorVar]]).
 
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
@@ -42,7 +42,7 @@ A list color outside the 12 theme colors, written as a quoted hex value (`color:
 
 While the list appearance is not stored in the frontmatter, the hex value is kept in the settings instead.
 
-The swatch shows "+" until the custom color is selected, then a check mark, and opens the system color picker. Picked values are saved as lowercase `#rrggbb` ([[src/store.ts#normalizeHexColor]]); a hex value from the file that the user leaves alone is written back as it is. The dialog is `src/view/modals/ListAppearance.svelte`. See [[decisions#Native color picker]].
+The swatch shows "+" until the custom color is selected, then a check mark, and opens the system color picker. Picked values are saved as lowercase `#rrggbb` ([[packages/plugin/src/store.ts#normalizeHexColor]]); a hex value from the file that the user leaves alone is written back as it is. The dialog is `packages/plugin/src/view/modals/ListAppearance.svelte`. See [[decisions#Native color picker]].
 
 - defines:: [[openspec:task-lists#Custom color in the list appearance dialog]]
 
@@ -54,7 +54,7 @@ They are written only while "Write list figures to frontmatter" is on.
 
 Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
 
-The list dashboard is a `.base` file the plugin writes once, on request ([[src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `shixu_next_due` and `today()`.
+The list dashboard is a `.base` file the plugin writes once, on request ([[packages/plugin/src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `shixu_next_due` and `today()`.
 
 - defines:: [[openspec:list-figures#List figures]]
 - defines:: [[openspec:list-figures#Writing the list figures]]
@@ -64,9 +64,9 @@ The list dashboard is a `.base` file the plugin writes once, on request ([[src/d
 
 What a new top-level task in a list starts with, kept in two properties of the list file's frontmatter: `default-date` (`today`, `tomorrow`, `in N days` or a weekday) and `default-tags` (e.g. `[out, errand]`).
 
-They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is relative and resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead. Other values are ignored and left in the file ([[src/listDefaults.ts#parseDefaultDate]], [[src/listDefaults.ts#parseDefaultTags]]).
+They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is relative and resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead. Other values are ignored and left in the file ([[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#parseDefaultTags]]).
 
-The section "New tasks" of the list dialog shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[src/store.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
+The section "New tasks" of the list dialog shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[packages/plugin/src/store.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
 
 - defines:: [[openspec:task-lists#List defaults in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list defaults]]
@@ -174,7 +174,7 @@ A task has up to five dates: created (`➕`), start (`🛫`), date (`📅` or `�
 
 The day a task must be done by, written `🗓️ YYYY-MM-DD` after the date. Only editing it moves it: auto-postpone, the menu, quick dates, drops and batch actions change the date alone. See [[decisions#Deadline as a second date with its own emoji]].
 
-A task with a deadline but neither a date nor a start date is a deadline-only task. It is placed, sorted, filtered and counted by its deadline ([[src/store.ts#planDate]], [[decisions#Deadline-only tasks sit on their deadline]]), is never auto-postponed and gets a date, without a postponement, as soon as it is moved to a day. For any other task the deadline places nothing.
+A task with a deadline but neither a date nor a start date is a deadline-only task. It is placed, sorted, filtered and counted by its deadline ([[packages/plugin/src/store.ts#planDate]], [[decisions#Deadline-only tasks sit on their deadline]]), is never auto-postponed and gets a date, without a postponement, as soon as it is moved to a day. For any other task the deadline places nothing.
 
 Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a deadline" days before it or when the date is after it, and reading "Overdue N days" once it has passed ([[decisions#Deadline shown as a row mark only]]). A repeating task's next occurrence keeps the distance between date and deadline ([[decisions#Repeats keep the distance to the deadline]]).
 
@@ -194,7 +194,7 @@ A time (`⏰`) that "Fit my day" chose, marked with `[proposed::yes]` after the 
 
 A time the user sets by hand, in the drawer or by a drop on an hour slot, drops the mark and is the user's from then on. Completing, failing and reopening keep both; the next occurrence of a repeating task gets no proposed time. Without a time the mark means nothing and is not written. See [[decisions#Proposed times are marked in the task line]] and [[decisions#A proposed time belongs to its day]].
 
-The rules live in [[src/store.ts#dropProposedTime]], called by every operation that changes a date, and in [[src/store.ts#applyPatch]], which drops the mark when a time is set (for a single task and for a batch), and in [[src/store.ts#TaskStore#edit]], which the plugin API uses.
+The rules live in [[packages/plugin/src/store.ts#dropProposedTime]], called by every operation that changes a date, and in [[packages/plugin/src/store.ts#applyPatch]], which drops the mark when a time is set (for a single task and for a batch), and in [[packages/plugin/src/store.ts#TaskStore#edit]], which the plugin API uses.
 
 - defines:: [[openspec:task-file-format#Proposed time marker]]
 - defines:: [[openspec:task-operations#Proposed times belong to their day]]
@@ -205,7 +205,7 @@ A task with a start date and an equal or later date. It appears on every day of 
 
 A task with only a start date appears on its start date alone.
 
-Dropped in the timeline, a multi-day task keeps its length: its start date moves with its date ([[src/store.ts#TaskStore#dropInTimeline]]). A drop on a day card of the list layout changes only the date.
+Dropped in the timeline, a multi-day task keeps its length: its start date moves with its date ([[packages/plugin/src/store.ts#TaskStore#dropInTimeline]]). A drop on a day card of the list layout changes only the date.
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#Multi-day progress badge]]
@@ -214,7 +214,7 @@ Dropped in the timeline, a multi-day task keeps its length: its start date moves
 
 An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
 
-A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Postponed" filters and in "Statistics" ([[src/store.ts#deadlinePassed]]).
+A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Postponed" filters and in "Statistics" ([[packages/plugin/src/store.ts#deadlinePassed]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
@@ -223,7 +223,7 @@ A deadline-only task whose deadline is before today appears on today too, but ke
 
 A day covered by a day-off task: a dated top-level task, open or completed, with exactly the day-off tag set in the settings (no tag set: no days off). Days off work like rest days for the streak.
 
-A day-off task is a marker, not work: it is shown as a row on its days, but not on today when it is past, auto-postpone leaves it alone, and it counts neither in a day's open number, the day progress or "Day complete" nor as a completion for the streak, the records and the daily goal. See [[decisions#Days off as tagged tasks]] and [[src/store.ts#dayOffDates]].
+A day-off task is a marker, not work: it is shown as a row on its days, but not on today when it is past, auto-postpone leaves it alone, and it counts neither in a day's open number, the day progress or "Day complete" nor as a completion for the streak, the records and the daily goal. See [[decisions#Days off as tagged tasks]] and [[packages/plugin/src/store.ts#dayOffDates]].
 
 - defines:: [[openspec:planning-boards#Days off]]
 
@@ -237,7 +237,7 @@ Deadline-only tasks are not unscheduled; the board lists them only with its togg
 - defines:: [[openspec:sidebar#Section counts]]
 - defines:: [[openspec:matrix-board#Dated and undated filter]]
 
-All three use the one predicate [[src/store.ts#isUnscheduled]].
+All three use the one predicate [[packages/plugin/src/store.ts#isUnscheduled]].
 
 ## Postponed counter
 
@@ -278,7 +278,7 @@ Shelving only adds or removes the mark: the date and every other attribute stay,
 
 A task that another task waits on. The blocked task links to the blocker's block id, `[blockedBy::[[Work#^inv1]]]` or `⛔[[Work#^inv1]]`; the blocker can be in any list or in any note of the vault.
 
-Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[src/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
+Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/plugin/src/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
 
 - defines:: [[openspec:task-dependencies#Blocked-by links in a task line]]
 - defines:: [[openspec:task-dependencies#Writing blocked-by links]]
@@ -289,7 +289,7 @@ Both forms are read, also on one line; "Use emoji shorthands" picks the one writ
 
 An open task that waits for one or more people: `[waiting::[[Alice]], Bob] [since::2026-12-10]`, each person a link to their note or a plain name, with the day the waiting began.
 
-The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[src/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
+The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[packages/plugin/src/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
 
 - defines:: [[openspec:waiting-for#Waiting fields in a task line]]
 - defines:: [[openspec:waiting-for#People]]
@@ -298,7 +298,7 @@ The fields are always written as fields, after the blockers. A `since` field wit
 
 A note or web page a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip: `source`, the note a task was captured from ([[decisions#Source link as a link type]]), or `link`, any other.
 
-Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[src/links.ts#taskItems]]). See [[decisions#Links among the subtasks]].
+Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[packages/plugin/src/links.ts#taskItems]]). See [[decisions#Links among the subtasks]].
 
 - defines:: [[openspec:task-links#Link types]]
 - defines:: [[openspec:task-links#Links in a task line]]
@@ -318,7 +318,7 @@ Tags are stored in the title text and written right after the title. A task matc
 
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
-A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[src/links.ts#maskLinks]]).
+A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/links.ts#maskLinks]]).
 
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]
@@ -329,9 +329,9 @@ A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[s
 
 A note that the user set a task aside on the "What now?" screen with "Not now" or, until a time, "Later today". It lives in the settings, never in the task line, and lasts until the day ends.
 
-Skips are saved as `whatNowSkips` in `data.json`: the day they belong to and, per skip, the task's list, title, date and created date, its block id if it has one, and the end time of "Later today" or none. A skip finds its task by the block id, otherwise by the other fields ([[src/whatNow.ts#skipMatches]]), so a renamed or moved task without a block id is offered again. The plugin writes no block id for a skip; see [[decisions#Skipped tasks found by content]] and [[decisions#Skips saved with the settings]].
+Skips are saved as `whatNowSkips` in `data.json`: the day they belong to and, per skip, the task's list, title, date and created date, its block id if it has one, and the end time of "Later today" or none. A skip finds its task by the block id, otherwise by the other fields ([[packages/plugin/src/whatNow.ts#skipMatches]]), so a renamed or moved task without a block id is offered again. The plugin writes no block id for a skip; see [[decisions#Skipped tasks found by content]] and [[decisions#Skips saved with the settings]].
 
-Loading drops malformed skips and those of another day ([[src/whatNow.ts#validSkips]]), and the day rollover empties the list. A skip changes no task and is no undo step ([[decisions#Skipping never changes the task]]).
+Loading drops malformed skips and those of another day ([[packages/plugin/src/whatNow.ts#validSkips]]), and the day rollover empties the list. A skip changes no task and is no undo step ([[decisions#Skipping never changes the task]]).
 
 - defines:: [[openspec:what-now#Not now]]
 - defines:: [[openspec:what-now#Later today]]
@@ -341,7 +341,7 @@ Loading drops malformed skips and those of another day ([[src/whatNow.ts#validSk
 
 A tag the user declares as a task length, such as `#5min` for 5 minutes. The "What now?" time hint reads it for tasks without an estimate.
 
-The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for the time hint is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[src/whatNow.ts#taskLength]]). See [[decisions#Length from the estimate, then from duration tags]].
+The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for the time hint is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[packages/plugin/src/whatNow.ts#taskLength]]). See [[decisions#Length from the estimate, then from duration tags]].
 
 - defines:: [[openspec:what-now#Time hint]]
 
@@ -394,7 +394,7 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 
 A task's planned length, `[estimate::2h]`, and the time spent on it, `[spent::1h30m]`, both in whole minutes and written as hours and minutes; zero is not written.
 
-Several ways to write a duration are read and one is written ([[src/duration.ts#parseDuration]], [[src/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[src/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[src/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
+Several ways to write a duration are read and one is written ([[packages/plugin/src/duration.ts#parseDuration]], [[packages/plugin/src/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/plugin/src/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/plugin/src/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
 
 The next occurrence of a repeating task keeps the estimate and starts with no spent time; the completed task keeps both.
 
@@ -408,7 +408,7 @@ The next occurrence of a repeating task keeps the estimate and starts with no sp
 
 A calendar the user subscribed to in the settings: a name, a source (an `https`, `http` or `webcal` address, or a `.ics` file in the vault), a color and an "Enabled" switch, saved in `calendarFeeds`.
 
-An address may be kept in Obsidian's secret storage instead, under the secret name `shixu-calendar-<id>` ([[decisions#Feed addresses where the user chooses]]). Code: [[src/calendar/feeds.ts#CalendarFeed]], [[src/calendar/feeds.ts#sourceKind]].
+An address may be kept in Obsidian's secret storage instead, under the secret name `shixu-calendar-<id>` ([[decisions#Feed addresses where the user chooses]]). Code: [[packages/plugin/src/calendar/feeds.ts#CalendarFeed]], [[packages/plugin/src/calendar/feeds.ts#sourceKind]].
 
 - defines:: [[openspec:calendar-events#Calendar feeds]]
 - defines:: [[openspec:calendar-events#Feed sources]]
@@ -417,7 +417,7 @@ An address may be kept in Obsidian's secret storage instead, under the secret na
 
 One occurrence of a feed's event on one day, read-only: title, location, description, start and end or an all-day range, shown on the planning boards in the feed's color but never a task.
 
-A recurring event yields one occurrence per day it happens; an event that spans days appears on each with its part of the time ("until 01:00") or as all-day for the days in between ([[src/calendar/days.ts#eventsOnDay]]). Events whose identifier ends in `@shixu-tasks` are the plugin's own export and are skipped. See [[decisions#Calendar events are not tasks]].
+A recurring event yields one occurrence per day it happens; an event that spans days appears on each with its part of the time ("until 01:00") or as all-day for the days in between ([[packages/plugin/src/calendar/days.ts#eventsOnDay]]). Events whose identifier ends in `@shixu-tasks` are the plugin's own export and are skipped. See [[decisions#Calendar events are not tasks]].
 
 - defines:: [[openspec:calendar-events#Events on a day]]
 - defines:: [[openspec:calendar-events#Recurring events]]
@@ -428,7 +428,7 @@ A recurring event yields one occurrence per day it happens; an event that spans 
 
 A stretch of focused work on one task, timed on one device: a countdown of the focus length or a stopwatch, which can be paused, followed by a short or long break after a countdown that ended at its time.
 
-At most one session or break exists on a device. It belongs to a task, kept as a reference that finds the task again after a restart ([[src/store.ts#TaskRef]]). When it ends, its whole minutes are added to the task's spent time and appended to the focus log; less than a minute is recorded nowhere. See [[architecture#Focus timer]].
+At most one session or break exists on a device. It belongs to a task, kept as a reference that finds the task again after a restart ([[packages/plugin/src/store.ts#TaskRef]]). When it ends, its whole minutes are added to the task's spent time and appended to the focus log; less than a minute is recorded nowhere. See [[architecture#Focus timer]].
 
 - defines:: [[openspec:focus-timer#Starting focus]]
 - defines:: [[openspec:focus-timer#Timer modes]]
@@ -441,7 +441,7 @@ At most one session or break exists on a device. It belongs to a task, kept as a
 
 A Markdown file of the vault (`Shixu/Focus log.md` by default) with one list line per recorded session: `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`.
 
-The plugin creates it with a heading and only ever appends to it; lines it cannot read are ignored and kept, so lines written by hand count too ([[src/focus/log.ts#parseFocusLog]]). It is never a list, even inside the task folder. See [[decisions#Total on the task line, sessions in a focus log]].
+The plugin creates it with a heading and only ever appends to it; lines it cannot read are ignored and kept, so lines written by hand count too ([[packages/plugin/src/focus/log.ts#parseFocusLog]]). It is never a list, even inside the task folder. See [[decisions#Total on the task line, sessions in a focus log]].
 
 - defines:: [[openspec:focus-timer#Focus log]]
 - defines:: [[openspec:task-lists#Focus log file is not a list]]
@@ -475,7 +475,7 @@ A memo moves by dragging it onto a category or with the "Move to category…" se
 
 The Markdown file that keeps tasks deleted in the plugin for "Recently deleted": one entry per task, with the time of deletion, its list, for a subtask its parent's title, and its lines in a code block.
 
-By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/shixu/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[src/history/deleted.ts]], [[src/history/stores.ts#DeletedTasks]].
+By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/shixu/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/history/deleted.ts]], [[packages/plugin/src/history/stores.ts#DeletedTasks]].
 
 - defines:: [[openspec:recently-deleted#Deleted tasks file]]
 - defines:: [[openspec:recently-deleted#Retention period]]
@@ -485,7 +485,7 @@ By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugi
 
 The Markdown file of the changes the plugin made: a heading per day and a list item per change, with nested items for the tasks of a batch action or of auto-postpone.
 
-By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[src/history/log.ts]], [[src/history/stores.ts#ActivityLog]].
+By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/plugin/src/history/log.ts]], [[packages/plugin/src/history/stores.ts#ActivityLog]].
 
 - defines:: [[openspec:activity-log#Activity log file]]
 - defines:: [[openspec:activity-log#Log retention]]

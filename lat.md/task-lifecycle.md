@@ -28,7 +28,7 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 
 "Add to Shixu", in a note's editor menu and as a command, opens the "New task" dialog with the selected text or the current line, and a source link back to the note.
 
-A checkbox line keeps its attributes and a checked one is preset to "Create as done". Two or more selected list items skip the dialog: the list picker asks where to, and one task per item is added at once ([[decisions#Several list items without a dialog]]). With "Replace selection with link" checked, the text in the note becomes a link to the new task ([[decisions#Block id for a replaced selection]]). "Add task about this note", in the file menu and as a command, opens the dialog with only the source link. Neither is offered in list files. Code: [[src/capture.ts]] turns text into tasks, [[src/captureUi.ts]] wires the menus and the dialog.
+A checkbox line keeps its attributes and a checked one is preset to "Create as done". Two or more selected list items skip the dialog: the list picker asks where to, and one task per item is added at once ([[decisions#Several list items without a dialog]]). With "Replace selection with link" checked, the text in the note becomes a link to the new task ([[decisions#Block id for a replaced selection]]). "Add task about this note", in the file menu and as a command, opens the dialog with only the source link. Neither is offered in list files. Code: [[packages/plugin/src/capture.ts]] turns text into tasks, [[packages/plugin/src/captureUi.ts]] wires the menus and the dialog.
 
 - defines:: [[openspec:task-capture#Add to Shixu]]
 - defines:: [[openspec:task-capture#Text taken from the note]]
@@ -43,7 +43,7 @@ A checkbox line keeps its attributes and a checked one is preset to "Create as d
 
 `obsidian://shixu` links open a section, a list, a task or a tag filter, or add a task from quick-add text, for phone shortcuts, launchers and bookmarklets.
 
-`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[src/uri.ts#cleanLinkTarget]]).
+`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[packages/plugin/src/uri.ts#cleanLinkTarget]]).
 
 - defines:: [[openspec:obsidian-links#Link action]]
 - defines:: [[openspec:obsidian-links#Opening from a link]]
@@ -78,11 +78,11 @@ The values a new task starts with, taken from where it was created: the shown da
 
 In the timeline, an empty hour gives its day and hour, the empty part of a day's "All day" strip its day without a time.
 
-The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[src/view/context.svelte.ts#ShixuViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
+The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
 
 A deadline typed in the text (`due friday`, `周五前`) is the task's deadline and leaves the place's date in place: `Report due friday` on Monday's card is dated Monday with the deadline on Friday. In the "New task" dialog it wins over the "Deadline" input, which the date presets don't change.
 
-Then the chosen list's defaults apply ([[data-model#List#List defaults]]): its default date when neither the text nor the place gives one and the place is not "Unscheduled", and its default tags, combined ignoring case. The "New task" dialog fills them into its fields, where the user can remove them, and takes out what it filled in when another list is chosen; elsewhere [[src/store.ts#TaskStore#addTask]] applies them. They act once, on new top-level tasks: moving, subtasks, next occurrences, imports and lines typed into the file get none.
+Then the chosen list's defaults apply ([[data-model#List#List defaults]]): its default date when neither the text nor the place gives one and the place is not "Unscheduled", and its default tags, combined ignoring case. The "New task" dialog fills them into its fields, where the user can remove them, and takes out what it filled in when another list is chosen; elsewhere [[packages/plugin/src/store.ts#TaskStore#addTask]] applies them. They act once, on new top-level tasks: moving, subtasks, next occurrences, imports and lines typed into the file get none.
 
 - defines:: [[openspec:main-view#Context defaults for new tasks]]
 - defines:: [[openspec:new-task-dialog#Presets from the context]]
@@ -131,7 +131,7 @@ Every one of them removes a [[data-model#Task dates#Proposed time]] together wit
 - defines:: [[openspec:task-operations#Deadlines are never moved by rescheduling]]
 - defines:: [[openspec:task-operations#Planning a deadline-only task]]
 
-"This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[src/parser/dates.ts#nextSaturday]], so they always pick the same day.
+"This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[packages/plugin/src/parser/dates.ts#nextSaturday]], so they always pick the same day.
 
 Quick add also knows `next weekend` / `下周末`, the same day as `next saturday`: the Saturday of the next Monday-to-Sunday week. `coming weekend` is the next Saturday after today (1–7 days ahead). On a Saturday both give the Saturday a week later, while `weekend` gives today; on a Sunday all three give the coming Saturday.
 
@@ -159,7 +159,7 @@ Because the plugin postpones overdue tasks as it starts, an overdue repeating ta
 
 "Blocked by…" and "Waiting for…" in the menu of an open task, and the matching rows of the detail drawer, make a task wait for another task or for people; "Follow up" and "Answer received" handle waiting tasks.
 
-Picking a blocker writes its block id, if it has none, and the link in one undo step, also across two lists ([[src/store.ts#TaskStore#addBlocker]]). The suggestions are the open top-level tasks, the task's own list first, without the task, its parent, its blockers and the tasks it blocks ([[src/store.ts#TaskStore#blockerCandidates]]). The first person sets the since date to today; "Follow up" gives a date and nothing else, "Answer received" removes both fields. Completing, failing or deleting the last open blocker of a task shows "… is now unblocked" ([[decisions#Follow up sets a date and nothing else]]).
+Picking a blocker writes its block id, if it has none, and the link in one undo step, also across two lists ([[packages/plugin/src/store.ts#TaskStore#addBlocker]]). The suggestions are the open top-level tasks, the task's own list first, without the task, its parent, its blockers and the tasks it blocks ([[packages/plugin/src/store.ts#TaskStore#blockerCandidates]]). The first person sets the since date to today; "Follow up" gives a date and nothing else, "Answer received" removes both fields. Completing, failing or deleting the last open blocker of a task shows "… is now unblocked" ([[decisions#Follow up sets a date and nothing else]]).
 
 - defines:: [[openspec:task-dependencies#Choosing blockers]]
 - defines:: [[openspec:task-dependencies#Notice when a task is unblocked]]
@@ -170,9 +170,9 @@ Picking a blocker writes its block id, if it has none, and the link in one undo 
 
 A task moves to another list with its subtasks and note, from the menu, the drawer's list selector, a drop on a list or column, or a batch action. Dropping it on a row or a day places it in manual order.
 
-A task of another day (or a shelved one) dropped on a row of a day card is also rescheduled to that day, in the same undo step: [[src/store.ts#TaskStore#rescheduleIntoDay]] gives it the date as [[src/store.ts#TaskStore#postpone]] does and numbers the day with it before that row.
+A task of another day (or a shelved one) dropped on a row of a day card is also rescheduled to that day, in the same undo step: [[packages/plugin/src/store.ts#TaskStore#rescheduleIntoDay]] gives it the date as [[packages/plugin/src/store.ts#TaskStore#postpone]] does and numbers the day with it before that row.
 
-Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's row, or among its shown subtasks, becomes its subtask in the same way ([[src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop makes a subtask a top-level task only on the left half of a top-level task's line; elsewhere the menu and the drawer can. "Move to new task" in a subtask's menu ([[src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
+Changing priority by dropping on a matrix quadrant is also a move in this sense: it rewrites the task's flags. On every board a subtask can be dragged before another subtask, or onto a task to become its last subtask, also into another task or list. A top-level task dropped on the right half of another top-level task's row, or among its shown subtasks, becomes its subtask in the same way ([[packages/plugin/src/store.ts#TaskStore#nestTasks]], see [[decisions#Nest a task on the right half of a row's line]]). Drag and drop makes a subtask a top-level task only on the left half of a top-level task's line; elsewhere the menu and the drawer can. "Move to new task" in a subtask's menu ([[packages/plugin/src/store.ts#TaskStore#moveToNewTask]]) wraps it in a copy of its parent, inserted right after its top-level task.
 
 - defines:: [[openspec:task-operations#Moving tasks between lists]]
 - defines:: [[openspec:task-operations#Manual order within lists]]
@@ -188,7 +188,7 @@ Changing priority by dropping on a matrix quadrant is also a move in this sense:
 
 Alt+↑ and Alt+↓ move the selected task one place in its card, as a drop on the neighbouring row does, and "Move up" and "Move down" in the task menu do the same; see [[decisions#Keyboard moves do what a drop does]].
 
-At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the timeline answer with a notice. The commands "Move selected task up" and "down" do the same, for hotkeys of the user's choice ([[view#Commands]]). [[src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[src/store.ts#TaskStore#moveBlock]], [[src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[src/store.ts#TaskStore#batchSetPriority]].
+At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the timeline answer with a notice. The commands "Move selected task up" and "down" do the same, for hotkeys of the user's choice ([[view#Commands]]). [[packages/plugin/src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[packages/plugin/src/store.ts#TaskStore#moveBlock]], [[packages/plugin/src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[packages/plugin/src/store.ts#TaskStore#batchSetPriority]].
 
 - defines:: [[openspec:task-operations#Moving tasks with the keyboard]]
 - defines:: [[openspec:task-operations#Keyboard moves across cards]]
@@ -200,7 +200,7 @@ At the edge of a card a fresh key press moves the task into the next day card, l
 
 Ctrl/Cmd+X, C and V cut, copy and paste the selected task or the batch selection; the clipboard holds them as task lines of a list file, so they can go into a note and come back.
 
-A copy leaves out the block id, the postponed counter, the manual order and the created date ([[decisions#A copy is a new task]]); [[src/store.ts#clipboardText]] writes it. A cut only marks the rows until the paste moves the tasks ([[decisions#A cut changes nothing until it is pasted]]); Escape, another cut or copy, a changed clipboard or a vanished task ends it. A paste goes right after the selected task, in its card, and the card sets the date, list, flags or hour as a drop there does ([[decisions#Paste lands after the selected task]]); [[src/store.ts#TaskStore#pasteTasks]] does it in one undo step. Text from outside is pasted only when every top-level line has a checkbox ([[src/store.ts#parseClipboardTasks]], [[decisions#Checkbox lines are pasted without a preview]]). The keys go through the view's clipboard events ([[decisions#Clipboard events instead of key handlers]]); the menus and the batch bar use the asynchronous clipboard API, see [[constraints#System clipboard access]].
+A copy leaves out the block id, the postponed counter, the manual order and the created date ([[decisions#A copy is a new task]]); [[packages/plugin/src/store.ts#clipboardText]] writes it. A cut only marks the rows until the paste moves the tasks ([[decisions#A cut changes nothing until it is pasted]]); Escape, another cut or copy, a changed clipboard or a vanished task ends it. A paste goes right after the selected task, in its card, and the card sets the date, list, flags or hour as a drop there does ([[decisions#Paste lands after the selected task]]); [[packages/plugin/src/store.ts#TaskStore#pasteTasks]] does it in one undo step. Text from outside is pasted only when every top-level line has a checkbox ([[packages/plugin/src/store.ts#parseClipboardTasks]], [[decisions#Checkbox lines are pasted without a preview]]). The keys go through the view's clipboard events ([[decisions#Clipboard events instead of key handlers]]); the menus and the batch bar use the asynchronous clipboard API, see [[constraints#System clipboard access]].
 
 - defines:: [[openspec:task-clipboard#Copying tasks]]
 - defines:: [[openspec:task-clipboard#Clipboard text of tasks]]
@@ -227,7 +227,7 @@ Before the lines are removed, the task is added to the [[data-model#Deleted task
 
 "Restore" in "Recently deleted" appends a kept task to the end of its list, creating the list again if it is gone; a subtask goes under the first task titled like its parent. "Restore to list" picks the list.
 
-The entry leaves the deleted tasks file, and restoring is an undo step of its own. "Delete forever" and "Empty" remove entries for good and are not undoable. See [[decisions#Restored tasks go to the end of their list]] and [[decisions#Missing list created again on restore]]. Code: [[src/store.ts#TaskStore#restoreDeleted]], [[src/store.ts#TaskStore#purgeDeleted]].
+The entry leaves the deleted tasks file, and restoring is an undo step of its own. "Delete forever" and "Empty" remove entries for good and are not undoable. See [[decisions#Restored tasks go to the end of their list]] and [[decisions#Missing list created again on restore]]. Code: [[packages/plugin/src/store.ts#TaskStore#restoreDeleted]], [[packages/plugin/src/store.ts#TaskStore#purgeDeleted]].
 
 - defines:: [[openspec:recently-deleted#Restoring a deleted task]]
 - defines:: [[openspec:recently-deleted#Removing deleted tasks for good]]
@@ -242,7 +242,7 @@ Cut and copy end batch mode as the other actions do; Alt+↑/↓ keep it, so a b
 - defines:: [[openspec:task-rows#Batch mode]]
 - defines:: [[openspec:task-rows#Select all tasks of a card]]
 
-A checkbox in each card header (day card, "Shelved tasks" card, list section, column, quadrant) selects or deselects every row the card shows at once, or would show when expanded if the card is collapsed. Completed tasks in a collapsed completed group are left out; [[src/view/task/group.ts#groupRowIds]] computes them with the same rules the card uses to render its rows.
+A checkbox in each card header (day card, "Shelved tasks" card, list section, column, quadrant) selects or deselects every row the card shows at once, or would show when expanded if the card is collapsed. Completed tasks in a collapsed completed group are left out; [[packages/plugin/src/view/task/group.ts#groupRowIds]] computes them with the same rules the card uses to render its rows.
 
 ### Task menu of a selection
 
@@ -250,13 +250,13 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
 
-[[src/view/task/row.ts#openTaskMenu]] asks [[src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
+[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
 
 "Edit details" in the usual menu opens the detail drawer in batch mode too, over the kept selection.
 
 - defines:: [[openspec:task-rows#Edit details in batch mode]]
 
-Turning batch mode on closes the drawer ([[src/view/task/batchSelect.ts#setBatchMode]]); the drawer itself no longer checks batch mode, only whether a task is open. In batch mode rows are highlighted by `ctx.batchIds` alone, `↑`/`↓` don't open tasks, and Escape closes the drawer before it leaves batch mode.
+Turning batch mode on closes the drawer ([[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]]); the drawer itself no longer checks batch mode, only whether a task is open. In batch mode rows are highlighted by `ctx.batchIds` alone, `↑`/`↓` don't open tasks, and Escape closes the drawer before it leaves batch mode.
 
 ### Dragging a selection
 
@@ -265,9 +265,9 @@ In batch mode rows stay draggable. A selected row drags the whole selection, wit
 - defines:: [[openspec:task-rows#Dragging a batch selection]]
 - defines:: [[openspec:task-operations#Dragging a batch selection]]
 
-The drops are those of [[task-lifecycle#Task lifecycle#Moving and reordering]], applied to every task the menu would act on ([[task-lifecycle#Task lifecycle#Batch actions#Task menu of a selection]]). At `dragstart` the drag attachments ask [[src/view/task/batchSelect.ts#menuActsOnBatch]] and keep the selection in `ctx.draggingGroup`: outermost tasks only ([[src/store.ts#TaskStore#outermostIds]]), in display order, since a selected subtask of a selected task travels with it. Each drop target that takes a task hands the group to one store operation, run through [[src/view/task/batchSelect.ts#runBatchOn]], so a drop is one undo step. A drop on the board keeps batch mode and the selection (`keepBatch`), so the same tasks can be dragged on. Only a drop on a sidebar list ends batch mode, as a batch action does: [[src/store.ts#TaskStore#batchMoveTo]] for lists and list order, [[src/store.ts#TaskStore#batchRescheduleIntoDay]] for day cards, [[src/store.ts#TaskStore#batchMoveSubtasks]] for subtask targets, and [[src/store.ts#TaskStore#batchUpdate]] for quadrants and hour slots. A group dropped next to one of its own tasks lands before the first task after it that is not in the group.
+The drops are those of [[task-lifecycle#Task lifecycle#Moving and reordering]], applied to every task the menu would act on ([[task-lifecycle#Task lifecycle#Batch actions#Task menu of a selection]]). At `dragstart` the drag attachments ask [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] and keep the selection in `ctx.draggingGroup`: outermost tasks only ([[packages/plugin/src/store.ts#TaskStore#outermostIds]]), in display order, since a selected subtask of a selected task travels with it. Each drop target that takes a task hands the group to one store operation, run through [[packages/plugin/src/view/task/batchSelect.ts#runBatchOn]], so a drop is one undo step. A drop on the board keeps batch mode and the selection (`keepBatch`), so the same tasks can be dragged on. Only a drop on a sidebar list ends batch mode, as a batch action does: [[packages/plugin/src/store.ts#TaskStore#batchMoveTo]] for lists and list order, [[packages/plugin/src/store.ts#TaskStore#batchRescheduleIntoDay]] for day cards, [[packages/plugin/src/store.ts#TaskStore#batchMoveSubtasks]] for subtask targets, and [[packages/plugin/src/store.ts#TaskStore#batchUpdate]] for quadrants and hour slots. A group dropped next to one of its own tasks lands before the first task after it that is not in the group.
 
-A single dragged subtask is still refused wherever it would become a top-level task, except on the left half of a top-level task's line. A group is taken there ([[src/view/task/dragDrop.ts#refusesTopLevelDrop]]); [[src/view/task/dragDrop.ts#dropGroupInList]] first asks in a dialog (`SubtasksToTopLevel.svelte`, via `SubtasksToTopLevelModal`) that lists the subtasks it would turn into top-level tasks, unless the setting `confirmSubtasksToTopLevel` is off. On a task row a group of nothing but subtasks keeps the subtask meaning (made a subtask of that task, or placed among its subtasks), except on the left half of a top-level task's line, where it becomes top-level tasks after the same dialog. A group with a top-level task is placed among the subtasks of a task like a group of subtasks.
+A single dragged subtask is still refused wherever it would become a top-level task, except on the left half of a top-level task's line. A group is taken there ([[packages/plugin/src/view/task/dragDrop.ts#refusesTopLevelDrop]]); [[packages/plugin/src/view/task/dragDrop.ts#dropGroupInList]] first asks in a dialog (`SubtasksToTopLevel.svelte`, via `SubtasksToTopLevelModal`) that lists the subtasks it would turn into top-level tasks, unless the setting `confirmSubtasksToTopLevel` is off. On a task row a group of nothing but subtasks keeps the subtask meaning (made a subtask of that task, or placed among its subtasks), except on the left half of a top-level task's line, where it becomes top-level tasks after the same dialog. A group with a top-level task is placed among the subtasks of a task like a group of subtasks.
 
 ### Range selection
 
@@ -275,11 +275,11 @@ Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and 
 
 - defines:: [[openspec:task-rows#Batch range selection]]
 
-Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[src/view/task/batchSelect.ts#enterBatchWith]]).
+Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[packages/plugin/src/view/task/batchSelect.ts#enterBatchWith]]).
 
 - defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
 
-Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. A plain Click toggles like Ctrl+Click (the default on phones), so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle, and so do clicks in the area around it (from the row's left edge to 20 px past the left edge of the title text, [[src/view/task/batchSelect.ts#inCheckboxArea]]), so a click that just misses the small checkbox doesn't select only that row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
+Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. A plain Click toggles like Ctrl+Click (the default on phones), so single rows can be picked without a modifier key; the setting "Click selects only one task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle, and so do clicks in the area around it (from the row's left edge to 20 px past the left edge of the title text, [[packages/plugin/src/view/task/batchSelect.ts#inCheckboxArea]]), so a click that just misses the small checkbox doesn't select only that row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[packages/plugin/src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
 
 ### Subtasks in a selection
 
@@ -288,7 +288,7 @@ Subtask rows get batch checkboxes too and are selected one by one; a selected su
 - defines:: [[openspec:task-rows#Batch selection of subtasks]]
 - defines:: [[openspec:task-operations#Batch actions on subtasks]]
 
-A range ([[task-lifecycle#Batch actions#Range selection]]) takes in rows of the kind of its ends: only top-level rows between two top-level rows (as before subtasks were selectable), only shown subtasks between two subtasks, and every shown row when one end is a top-level row and the other a subtask; [[src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
+A range ([[task-lifecycle#Batch actions#Range selection]]) takes in rows of the kind of its ends: only top-level rows between two top-level rows (as before subtasks were selectable), only shown subtasks between two subtasks, and every shown row when one end is a top-level row and the other a subtask; [[packages/plugin/src/view/task/batchSelect.ts#batchClick]] picks the rows from the DOM. The card header's checkbox still selects top-level rows only. The store's `batchMove` and `batchDelete` first drop selected tasks that lie inside another selected task ([[packages/plugin/src/store.ts#TaskStore#outermostHits]]), so they travel with it and count once; the other batch actions change each selected task on its own. Shelving skips subtasks: the bar and the batch menu offer it only for a selection with a top-level task.
 
 ### Selection per view
 
@@ -297,11 +297,11 @@ Each view keeps its own batch selection while batch mode is on; leaving batch mo
 - defines:: [[openspec:task-rows#Batch selection per view]]
 - defines:: [[openspec:task-rows#Selection count chips]]
 
-A view is a section, or a list opened on its own; [[src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] names it. `ctx.batchIds` reads the current view's set from `ctx.batchSelections` (an empty set until something is selected there), and changes go through `batchSelectionForEdit()`, which creates the set in an event handler: a set created while a component computes a derived value is not tracked by it. The Shift+click anchors live per view in `ctx.batchRanges`. [[src/view/task/batchSelect.ts#setBatchMode]] clears both.
+A view is a section, or a list opened on its own; [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] names it. `ctx.batchIds` reads the current view's set from `ctx.batchSelections` (an empty set until something is selected there), and changes go through `batchSelectionForEdit()`, which creates the set in an event handler: a set created while a component computes a derived value is not tracked by it. The Shift+click anchors live per view in `ctx.batchRanges`. [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]] clears both.
 
-The bar's count, the batch bar's actions, the batch task menu and a dragged selection use [[src/view/task/batchSelect.ts#batchSelection]]: the selected tasks whose own row, or an ancestor's, is in `ctx.boardTaskIds`, the rows of the board's cards that each board reports for "Matches in other views" (collapsed cards and completed groups included). So a task hidden by a search or filter, or moved off the board, stays selected but is neither counted nor changed. Deleting a task with the usual menu drops it from every view's selection.
+The bar's count, the batch bar's actions, the batch task menu and a dragged selection use [[packages/plugin/src/view/task/batchSelect.ts#batchSelection]]: the selected tasks whose own row, or an ancestor's, is in `ctx.boardTaskIds`, the rows of the board's cards that each board reports for "Matches in other views" (collapsed cards and completed groups included). So a task hidden by a search or filter, or moved off the board, stays selected but is neither counted nor changed. Deleting a task with the usual menu drops it from every view's selection.
 
-The "N tasks selected" chips (`task/BatchChip.svelte`) count with [[src/view/task/batchSelect.ts#selectedInTrees]]: a card header passes the card's rows, a task row its subtasks, so a row's chip leaves the row itself out.
+The "N tasks selected" chips (`task/BatchChip.svelte`) count with [[packages/plugin/src/view/task/batchSelect.ts#selectedInTrees]]: a card header passes the card's rows, a task row its subtasks, so a row's chip leaves the row itself out.
 
 ### Global selection
 
@@ -309,7 +309,7 @@ With "Batch selection" set to "All views", all views share one batch selection, 
 
 - defines:: [[openspec:task-rows#Global batch selection]]
 
-[[src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] then returns one key, `global`, for every view, so the per-view machinery holds a single set and anchor. [[src/view/task/batchSelect.ts#batchSelection]] skips the board filter in that scope and returns every selected task still in the store, in store order; the bar, the batch task menu and dragging all take it from there. `Header.svelte` shows its length as a `.sx-header-batch-chip` outside the collapsible buttons, so it stays when the batch button folds into the menu.
+[[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] then returns one key, `global`, for every view, so the per-view machinery holds a single set and anchor. [[packages/plugin/src/view/task/batchSelect.ts#batchSelection]] skips the board filter in that scope and returns every selected task still in the store, in store order; the bar, the batch task menu and dragging all take it from there. `Header.svelte` shows its length as a `.sx-header-batch-chip` outside the collapsible buttons, so it stays when the batch button folds into the menu.
 
 The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting triggers a store update; `ctx.refresh()` then sees the new scope, clears every selection and anchor and switches over, so a change made in the settings tab, or in `data.json` outside the plugin, reaches an open view without mixing selections of both scopes. A control for the scope in the view itself is the deferred change `batch-selection-scope-control`.
 
@@ -329,7 +329,7 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 
 - defines:: [[openspec:task-operations#Undo of keyboard moves]]
 
-"Apply" of a "Fit my day" preview is one step for all its tasks and lists, labeled "fit my day (N tasks)"; "Move to tomorrow" for the tasks that did not fit is a step of its own, so undoing "Apply" never moves dates and undoing the move never touches times ([[src/store.ts#TaskStore#applyTimetable]]).
+"Apply" of a "Fit my day" preview is one step for all its tasks and lists, labeled "fit my day (N tasks)"; "Move to tomorrow" for the tasks that did not fit is a step of its own, so undoing "Apply" never moves dates and undoing the move never touches times ([[packages/plugin/src/store.ts#TaskStore#applyTimetable]]).
 
 - defines:: [[openspec:task-operations#Applying a proposed timetable]]
 
@@ -340,7 +340,7 @@ A run of keyboard moves of the same tasks is one step: the step keeps the snapsh
 
 On touch devices an action from a row (its circle, a swipe, the task menu) or the batch bar shows an Obsidian notice naming it, with an "Undo" button, for 6 seconds.
 
-[[src/view/undoNotice.ts#withUndoNotice]] runs the action and shows the notice only when the store's latest undo step changed ([[src/store.ts#TaskStore#lastUndoStep]]): complete, fail, reopen, reschedule, move to a list, shelve, unshelve and delete. Single-task actions go through it in `src/view/task/actions.ts` (not from commands) and in [[src/view/task/checkPop.ts#toggleFromCircle]]; batch actions in [[src/view/task/batchSelect.ts#runBatchOn]], where the batch message ("Moved 3 tasks to tomorrow") becomes the notice's text instead of a second notice. The button undoes the latest step as Ctrl/Cmd+Z does ([[src/view/undoNotice.ts#undoLatest]]), so a newer notice hides the older. Moving a task to the day it has already, with nothing else to change, makes no undo step and so no notice. See [[decisions#Undo notice is an Obsidian notice with a button]].
+[[packages/plugin/src/view/undoNotice.ts#withUndoNotice]] runs the action and shows the notice only when the store's latest undo step changed ([[packages/plugin/src/store.ts#TaskStore#lastUndoStep]]): complete, fail, reopen, reschedule, move to a list, shelve, unshelve and delete. Single-task actions go through it in `packages/plugin/src/view/task/actions.ts` (not from commands) and in [[packages/plugin/src/view/task/checkPop.ts#toggleFromCircle]]; batch actions in [[packages/plugin/src/view/task/batchSelect.ts#runBatchOn]], where the batch message ("Moved 3 tasks to tomorrow") becomes the notice's text instead of a second notice. The button undoes the latest step as Ctrl/Cmd+Z does ([[packages/plugin/src/view/undoNotice.ts#undoLatest]]), so a newer notice hides the older. Moving a task to the day it has already, with nothing else to change, makes no undo step and so no notice. See [[decisions#Undo notice is an Obsidian notice with a button]].
 
 - defines:: [[openspec:task-operations#Undo notice on touch devices]]
 

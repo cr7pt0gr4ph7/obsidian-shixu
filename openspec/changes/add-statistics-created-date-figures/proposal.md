@@ -54,6 +54,6 @@ None.
 - Constraints that bind the area: [[constraints#Touch devices and small screens]],
   [[constraints#Vault files change outside the plugin]] (created dates may be written by hand or
   by other plugins, and may lie after the completion date).
-- Code: `src/stats.ts` (`computeStats`), `src/view/boards/StatsBoard.svelte`,
-  `src/styles/_stats.scss`, `src/locales/`.
+- Code: `packages/plugin/src/stats.ts` (`computeStats`), `packages/plugin/src/view/boards/StatsBoard.svelte`,
+  `packages/plugin/src/styles/_stats.scss`, `packages/plugin/src/locales/`.
 - Depends on `add-statistics-periods-and-year-view` for the shown period.

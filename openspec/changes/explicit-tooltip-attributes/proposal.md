@@ -3,7 +3,7 @@ status: deferred
 ---
 ## Why
 
-The view's tooltips are set with the `tooltip(text, options)` attachment (`src/view/attach.ts`),
+The view's tooltips are set with the `tooltip(text, options)` attachment (`packages/plugin/src/view/attach.ts`),
 which writes `aria-label` and Obsidian's `data-tooltip-*` attributes at runtime. The Svelte compiler
 can't see an `aria-label` set by an attachment, so every icon-only button warns with
 `a11y_consider_explicit_label`, and `npm run build` fails on warnings. Each of those buttons carries a
@@ -25,7 +25,7 @@ case the warning exists for: a button that really has no label.
 
 ## Impact
 
-- Svelte components under `src/view/**` that use `{@attach tooltip(...)}`.
+- Svelte components under `packages/plugin/src/view/**` that use `{@attach tooltip(...)}`.
 - `lat.md/view.md` (Tooltips) and the decisions "Tooltip placement by position" and
   "Explicit-label warning ignored on tooltip buttons" in `lat.md/decisions.md`.
 - No spec requirement changes.

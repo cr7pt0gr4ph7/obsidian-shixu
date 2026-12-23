@@ -37,7 +37,7 @@ None.
 ## Impact
 
 - Depends on the change `recently-deleted-tasks`.
-- Code: `deleteList` in `src/store.ts`, the deleted tasks file module and the section component.
+- Code: `deleteList` in `packages/plugin/src/store.ts`, the deleted tasks file module and the section component.
 - Open points to settle before this is taken up:
   - A user who set Obsidian to delete files permanently would still get a copy of the tasks. This
     has to be weighed against [[constraints#Trash follows Obsidian]], which

@@ -35,10 +35,10 @@ it is decided.
 
 ## Impact
 
-- `src/view/rail/RailListItem.svelte` (`ondrop`, which calls `dropGroupInList` with
-  `fromSidebar: true`) and `dropGroupInList` in `src/view/task/dragDrop.ts`, where the
+- `packages/plugin/src/view/rail/RailListItem.svelte` (`ondrop`, which calls `dropGroupInList` with
+  `fromSidebar: true`) and `dropGroupInList` in `packages/plugin/src/view/task/dragDrop.ts`, where the
   `fromSidebar` option could go away.
-- Tests: "ends batch mode after a drop on a list in the sidebar" in `test/ui/task-rows.test.ts`.
+- Tests: "ends batch mode after a drop on a list in the sidebar" in `packages/plugin/test/ui/task-rows.test.ts`.
 - Requirements: [[openspec:task-rows#Dragging a batch selection]] (modified). Depending on the open
   questions, also [[openspec:task-rows#Batch mode]] and
   [[openspec:task-rows#Task menu of a batch selection]].

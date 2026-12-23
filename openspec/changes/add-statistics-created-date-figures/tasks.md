@@ -3,7 +3,7 @@ is implemented.
 
 ## 1. Figures and card
 
-- [ ] 1.1 Compute coverage and the three parts in `computeStats` (`src/stats.ts`), with the
+- [ ] 1.1 Compute coverage and the three parts in `computeStats` (`packages/plugin/src/stats.ts`), with the
       thresholds (20 tasks, half) as named constants and repeating tasks left out. Verify: tests for
       all scenarios of "Created date coverage".
 - [ ] 1.2 Compute the median and the spread of the time to completion. Verify: tests for all

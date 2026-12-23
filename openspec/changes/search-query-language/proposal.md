@@ -99,12 +99,12 @@ None. `search-query-term-chips` and `search-query-highlighting` depend on this c
 ## Impact
 
 - Code: a new query module without view dependencies (reading, writing, compiling, matching);
-  `src/view/filters.ts` (`matchesQuery`, `matchesText`), `src/view/searchMatches.svelte.ts`,
-  `src/view/header/SearchBox.svelte`, `src/view/header/FilterBar.svelte`, the boards that read
+  `packages/plugin/src/view/filters.ts` (`matchesQuery`, `matchesText`), `packages/plugin/src/view/searchMatches.svelte.ts`,
+  `packages/plugin/src/view/header/SearchBox.svelte`, `packages/plugin/src/view/header/FilterBar.svelte`, the boards that read
   `ctx.query` for "Hide completed" (`ListBoard`, `QuadrantBoard`, `QuadFilterBar`,
-  `UndatedBoard`), the memo list, `src/view/keyboard.ts`, `src/main.ts` (functions for other
-  plugins), `src/locales/en.json` / `src/locales/zh.json`.
-- The date words of quick add move out of `src/parser/quickAdd.ts` into a shared date-value parser,
+  `UndatedBoard`), the memo list, `packages/plugin/src/view/keyboard.ts`, `packages/plugin/src/main.ts` (functions for other
+  plugins), `packages/plugin/src/locales/en.json` / `packages/plugin/src/locales/zh.json`.
+- The date words of quick add move out of `packages/plugin/src/parser/quickAdd.ts` into a shared date-value parser,
   so that both read the same words. Quick add's behavior does not change.
 - Tests: unit tests for reading, writing and matching, a generated round-trip test over the node
   table, component tests for the box.

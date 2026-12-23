@@ -12,7 +12,7 @@ A goal is not a list: it has no tasks of its own, only tasks and subtasks from a
 
 A Markdown file in the goal folder, named like the file. Its frontmatter may hold a period, a state, a target and a unit; the rest of the note is the user's.
 
-The store reads every goal note into `TaskStore.goals` with [[src/store.ts#TaskStore#readGoals]] whenever it reads the lists, and again when a file in the goal folder changes. [[src/goals.ts#readGoalProperties]] reads the properties under their configured names and the built-in English and Chinese ones.
+The store reads every goal note into `TaskStore.goals` with [[packages/plugin/src/store.ts#TaskStore#readGoals]] whenever it reads the lists, and again when a file in the goal folder changes. [[packages/plugin/src/goals.ts#readGoalProperties]] reads the properties under their configured names and the built-in English and Chinese ones.
 
 - defines:: [[openspec:goals#Goal notes]]
 - defines:: [[openspec:goals#Goal properties]]
@@ -32,7 +32,7 @@ Nested folders are kept apart: goal notes are neither lists nor memos, and a tas
 
 The time a goal runs: a year, a quarter or a month in the period property (`2027-Q1`), or a custom range from the start and end dates, which win over the period.
 
-[[src/goals.ts#parsePeriod]] reads the period leniently (`2027q1`); a goal without either has no period.
+[[packages/plugin/src/goals.ts#parsePeriod]] reads the period leniently (`2027q1`); a goal without either has no period.
 
 - defines:: [[openspec:goals#Goal period]]
 
@@ -44,7 +44,7 @@ Whether a goal is active, reached or dropped, written as one of three configurab
 
 ### Goal name
 
-The file name of the goal note. New goals are created directly in the goal folder by [[src/store.ts#TaskStore#createGoal]]; names that break file names or wikilinks, and names of existing goals, are rejected.
+The file name of the goal note. New goals are created directly in the goal folder by [[packages/plugin/src/store.ts#TaskStore#createGoal]]; names that break file names or wikilinks, and names of existing goals, are rejected.
 
 - defines:: [[openspec:goals#Goal names]]
 
@@ -52,7 +52,7 @@ The file name of the goal note. New goals are created directly in the goal folde
 
 A wikilink in a goal field of a task or subtask line, `[goal::[[Ship v2]]]`, or its emoji shorthand `🎯[[Ship v2]]`. A line may name several goals; the link belongs to the goal note Obsidian resolves it to.
 
-[[src/store.ts#parseTaskLine]] takes the links out of the line before any other attribute, so a custom repeat rule never takes them in and text inside a link is never a tag. The store keeps the link text as read in `TaskNode.goals` and [[src/store.ts#TaskStore#resolveGoal]] resolves it through Obsidian's link resolution; a link to no goal note is an unknown goal, kept in the file and shown dimmed. See [[decisions#Goal links are wikilinks in an inline field]].
+[[packages/plugin/src/store.ts#parseTaskLine]] takes the links out of the line before any other attribute, so a custom repeat rule never takes them in and text inside a link is never a tag. The store keeps the link text as read in `TaskNode.goals` and [[packages/plugin/src/store.ts#TaskStore#resolveGoal]] resolves it through Obsidian's link resolution; a link to no goal note is an unknown goal, kept in the file and shown dimmed. See [[decisions#Goal links are wikilinks in an inline field]].
 
 - defines:: [[openspec:goals#Goal links of a task]]
 - defines:: [[openspec:task-file-format#Goal field]]
@@ -61,13 +61,15 @@ A wikilink in a goal field of a task or subtask line, `[goal::[[Ship v2]]]`, or 
 
 ### Goal chips
 
-Task rows show one chip per goal link after their tags, `◎ Ship v2`, dimmed for a reached, dropped or unknown goal with the reason in the tooltip. [[src/view/goalChips.ts#goalChips]] computes them.
+Task rows show one chip per goal link after their tags, `◎ Ship v2`, dimmed for a reached, dropped or unknown goal with the reason in the tooltip. [[packages/plugin/src/view/goalChips.ts#goalChips]] computes them.
 
 - defines:: [[openspec:goals#Goal chips on task rows]]
 
 ### Goal input
 
-The "Goals" pills and input of the detail drawer and the "New task" dialog (`src/view/controls/GoalPicker.svelte`). While it has focus, [[src/view/suggest/goal.ts#GoalSuggest]] suggests the active goals not chosen yet, then "New goal", which creates the goal note at once ([[decisions#New goal creates the note right away]]).
+The "Goals" pills and input of the detail drawer and the "New task" dialog. While it has focus, [[packages/plugin/src/view/suggest/goal.ts#GoalSuggest]] suggests the active goals not chosen yet, then "New goal", which creates the goal note at once ([[decisions#New goal creates the note right away]]).
+
+The component is `packages/plugin/src/view/controls/GoalPicker.svelte`.
 
 - defines:: [[openspec:goals#Goals in the drawer]]
 - defines:: [[openspec:goals#Goal suggestions]]
@@ -77,7 +79,7 @@ The "Goals" pills and input of the detail drawer and the "New task" dialog (`src
 
 A list file can name goals in its frontmatter, `goal: "[[Ship v2]]"` or a YAML list of links, under the configurable list goal property. Every top-level task of the list then counts for those goals too.
 
-[[src/store.ts#TaskStore#listGoals]] reads the property whether or not the list appearance is kept in the frontmatter; [[src/store.ts#TaskStore#setListGoals]] writes it from the "Goals" input of the list dialog as one undo step. Rows show no chip for an inherited goal, and goal cards name their linked lists. See [[decisions#A list names its goals in its frontmatter]].
+[[packages/plugin/src/store.ts#TaskStore#listGoals]] reads the property whether or not the list appearance is kept in the frontmatter; [[packages/plugin/src/store.ts#TaskStore#setListGoals]] writes it from the "Goals" input of the list dialog as one undo step. Rows show no chip for an inherited goal, and goal cards name their linked lists. See [[decisions#A list names its goals in its frontmatter]].
 
 - defines:: [[openspec:task-lists#Goals of a list]]
 - defines:: [[openspec:task-lists#Goals in the list dialog]]
@@ -89,7 +91,7 @@ A list file can name goals in its frontmatter, `goal: "[[Ship v2]]"` or a YAML l
 
 The "Goals" section under "Planning" shows every active goal as a card, ordered by the end of its period, and the reached and dropped goals in a collapsed "Past goals" group.
 
-The board is `src/view/goals/GoalBoard.svelte`, each card `src/view/goals/GoalCard.svelte`; the header offers a search by name, undo and "New goal". The figures come from [[src/goalStats.ts]], unit-free of the view.
+The board is `packages/plugin/src/view/goals/GoalBoard.svelte`, each card `packages/plugin/src/view/goals/GoalCard.svelte`; the header offers a search by name, undo and "New goal". The figures come from [[packages/plugin/src/goalStats.ts]], unit-free of the view.
 
 - defines:: [[openspec:goals#Goals section]]
 - defines:: [[openspec:goals#Goal card]]
@@ -102,7 +104,7 @@ The board is `src/view/goals/GoalBoard.svelte`, each card `src/view/goals/GoalCa
 
 A task or subtask that counts toward a goal: a task that names it, a subtask that names it itself, or a top-level task of a list linked to it. Failed tasks never count.
 
-[[src/goalStats.ts#goalWorkItems]] collects them for every goal in one pass over the lists. Subtasks are an exception to [[decisions#Count top-level tasks in statistics]], see [[decisions#Linked subtasks count toward goals]].
+[[packages/plugin/src/goalStats.ts#goalWorkItems]] collects them for every goal in one pass over the lists. Subtasks are an exception to [[decisions#Count top-level tasks in statistics]], see [[decisions#Linked subtasks count toward goals]].
 
 - defines:: [[openspec:goals#Work items of a goal]]
 
@@ -110,7 +112,7 @@ A task or subtask that counts toward a goal: a task that names it, a subtask tha
 
 A card's bar shows completed work items against completed and open ones ("14 of 22 tasks"), or, for a goal with a target, against the target ("5 / 12 books"). Open repeating tasks are listed with their rule instead.
 
-[[src/goalStats.ts#goalFigures]] computes the figures and the next tasks; the card lists the next three open tasks by date as rows that complete the task or open the drawer.
+[[packages/plugin/src/goalStats.ts#goalFigures]] computes the figures and the next tasks; the card lists the next three open tasks by date as rows that complete the task or open the drawer.
 
 - defines:: [[openspec:goals#Goal progress]]
 - defines:: [[openspec:goals#Goal target]]
@@ -118,7 +120,7 @@ A card's bar shows completed work items against completed and open ones ("14 of 
 
 ### Time left and neglect
 
-The card shows the time to the end of the period in days, weeks or months ([[src/goals.ts#timeLeft]]), and marks an active goal as neglected without an open task or without a recent completion.
+The card shows the time to the end of the period in days, weeks or months ([[packages/plugin/src/goals.ts#timeLeft]]), and marks an active goal as neglected without an open task or without a recent completion.
 
 The number of days before the neglected mark is the setting "Mark goals as neglected after" (14 by default, 0 turns it off); see [[decisions#Neglect is measured from the last completion]].
 
@@ -130,7 +132,7 @@ The number of days before the neglected mark is the setting "Mark goals as negle
 
 "New goal" and "Edit goal" open the same dialog for the name, the period and a target; the goal menu also renames, closes, reopens and deletes goals, and an ended goal's card offers "Reached", "Dropped" and "Extend".
 
-[[src/store.ts#TaskStore#setGoalProps]] writes changed properties line by line into the note's frontmatter as one undo step ([[decisions#Goal properties are edited in place and undone by snapshots]]); [[src/store.ts#TaskStore#renameGoal]] makes the goal links follow a rename. The dialog is `src/view/goals/GoalDialog.svelte`, the menu [[src/view/goals/actions.ts#openGoalMenu]].
+[[packages/plugin/src/store.ts#TaskStore#setGoalProps]] writes changed properties line by line into the note's frontmatter as one undo step ([[decisions#Goal properties are edited in place and undone by snapshots]]); [[packages/plugin/src/store.ts#TaskStore#renameGoal]] makes the goal links follow a rename. The dialog is `packages/plugin/src/view/goals/GoalDialog.svelte`, the menu [[packages/plugin/src/view/goals/actions.ts#openGoalMenu]].
 
 - defines:: [[openspec:goals#End of a goal's period]]
 - defines:: [[openspec:goals#New goal dialog]]
@@ -144,13 +146,13 @@ The number of days before the neglected mark is the setting "Mark goals as negle
 
 A click on a goal chip filters every task board to the goal, with the same modifier clicks as a tag chip; the figures of a goal card open "All" filtered to that goal alone. See [[decisions#The goal filter follows the tag filter]].
 
-Filters keep the goal by name in `ctx.filters` (`kind: "goal"`); [[src/view/filters.ts#matchesFilters]] checks them and [[src/view/context.svelte.ts#ShixuViewContext#filteredGoals]] presets them in "New task".
+Filters keep the goal by name in `ctx.filters` (`kind: "goal"`); [[packages/plugin/src/view/filters.ts#matchesFilters]] checks them and [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#filteredGoals]] presets them in "New task".
 
 - defines:: [[openspec:goals#Open a goal's tasks]]
 
 ## Linking many tasks
 
-The task menu's "Goals" submenu links or unlinks a task or subtask, and the batch bar's "Goal" links every selected task at once as one undo step ([[src/store.ts#TaskStore#batchAddGoal]]). The sidebar entry "Goals" counts the active goals.
+The task menu's "Goals" submenu links or unlinks a task or subtask, and the batch bar's "Goal" links every selected task at once as one undo step ([[packages/plugin/src/store.ts#TaskStore#batchAddGoal]]). The sidebar entry "Goals" counts the active goals.
 
 - defines:: [[openspec:task-rows#Goals in the task menu]]
 - defines:: [[openspec:task-operations#Batch goal action]]

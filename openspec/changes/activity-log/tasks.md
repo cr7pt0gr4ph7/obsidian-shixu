@@ -1,7 +1,7 @@
 ## 1. Log file
 
 - [x] 1.1 Add the settings `keepActivityLog` (default `30`) and `activityLogFile` (default empty)
-      with initial values for older installations. Verify: a test in `test/settings.test.ts`.
+      with initial values for older installations. Verify: a test in `packages/plugin/test/settings.test.ts`.
 - [x] 1.2 Add a codec for the log file: days, entries, nested task lines, fields, escaping of
       titles, text that is no entry kept in place. Verify: tests for the scenarios of
       [[openspec:activity-log#Activity log file]], and a round trip of titles with `"` and `]`.
@@ -24,7 +24,7 @@
       [[openspec:activity-log#Reverting automatic postponing]].
 - [x] 2.5 Log the undoable changes that were left out (plugin API, timeline and batch drops, keyboard
       moves, paste, blockers, waiting, links, goals, focus time, "Fit my day"). Verify: tests for
-      "Every undoable change" and "Run of keyboard moves", and the check in `test/history.test.ts`.
+      "Every undoable change" and "Run of keyboard moves", and the check in `packages/plugin/test/history.test.ts`.
 
 ## 3. View and settings
 

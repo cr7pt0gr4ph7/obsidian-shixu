@@ -1,7 +1,7 @@
 // UI localization via i18next: by default Chinese for Chinese Obsidian locales, English for every other language.
 // Obsidian requires a restart to change its language, so Obsidian's language is detected once at load. The plugin's
 // "Language" setting can override it, and takes effect at once.
-import i18next from "i18next";
+import i18next, { type i18n as I18n } from "i18next";
 import en from "./locales/en.json";
 import zh from "./locales/zh.json";
 
@@ -54,7 +54,7 @@ function detectLang(): Lang {
 let obsidianLanguage: Lang = detectLang();
 
 // A private instance, so the plugin never touches a global i18next another bundle might use.
-const i18n = i18next.createInstance();
+const i18n: I18n = i18next.createInstance();
 void i18n.init({
   lng: obsidianLanguage,
   fallbackLng: "en",

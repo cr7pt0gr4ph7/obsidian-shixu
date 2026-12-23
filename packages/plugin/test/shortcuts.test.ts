@@ -1,7 +1,7 @@
 // Shortcut hints in tooltips (src/view/shortcuts.ts): formatting a hotkey and looking up the one the user bound to a command
 import { afterEach, describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
-import manifest from "../manifest.json";
+import manifest from "../../../manifest.json";
 import { commandHotkey, hotkeyText, PLUGIN_ID, withShortcut, type Hotkey } from "../src/view/shortcuts";
 
 const platform = Platform as { isMacOS?: boolean };

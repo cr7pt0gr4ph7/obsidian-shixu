@@ -1,6 +1,6 @@
 ## Context
 
-`TaskStore.remove` and `batchDelete` in `src/store.ts` push an undo step (a snapshot of the affected
+`TaskStore.remove` and `batchDelete` in `packages/plugin/src/store.ts` push an undo step (a snapshot of the affected
 list files), remove the tasks from the in-memory lists and save the files. The undo stack lives in
 memory and holds 30 steps. Nothing else remembers a deleted task. Lists are all Markdown files in
 the task folder (`listFiles`), read through Obsidian's vault API, which does not index hidden

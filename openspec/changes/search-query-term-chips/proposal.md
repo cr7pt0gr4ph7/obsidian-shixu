@@ -48,8 +48,8 @@ None.
 
 ## Impact
 
-- Code: `src/view/header/FilterBar.svelte`, `src/view/filters.ts`, the query module that
-  `search-query-language` adds, texts in `src/locales/en.json` / `src/locales/zh.json`.
+- Code: `packages/plugin/src/view/header/FilterBar.svelte`, `packages/plugin/src/view/filters.ts`, the query module that
+  `search-query-language` adds, texts in `packages/plugin/src/locales/en.json` / `packages/plugin/src/locales/zh.json`.
 - Docs: [[lat.md/view#The Shixu view#Filters]], [[lat.md/view#The Shixu view#Header]],
   [[lat.md/view#The Shixu view#Phone layout]].
 - Constraints that bind the area: [[lat.md/constraints#Constraints#Touch devices and small screens]]
