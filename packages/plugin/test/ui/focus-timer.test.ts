@@ -399,6 +399,18 @@ describe("focus timer", () => {
       await h.chooseMenu("Stop");
       expect(statusBar(h)).toBe("");
     });
+
+    // @tg: verifies:: [[openspec:focus-timer#Status bar item#Today's progress comes back]]
+    it("shows today's progress again once the session is stopped", async () => {
+      const h = await boot({ Work: "- [ ] Write report 📅 2026-12-05\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" }, { settings: { statusBarProgress: true } });
+      expect(h.statusText).toBe("1/2 today");
+      await startFocus(h, "Write report");
+      expect(h.statusText).toBe("25:00 · Write report");
+      await h.contextmenu(statusItem(h));
+      await h.chooseMenu("Stop");
+      expect(statusBar(h)).toBe("");
+      expect(h.statusText).toBe("1/2 today");
+    });
   });
 
   describe("timer outside the view", () => {
