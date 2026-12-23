@@ -80,6 +80,8 @@ The task store is one class. Its types, and everything that works on given tasks
 
 They never import the store as a value, so the parsers and features can use them alone.
 
+Realizes: [[decisions#Store split by subject]].
+
 ### List file codec
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back.
@@ -188,6 +190,18 @@ Sidebar badges count with the same predicates as the boards they open, e.g. [[pa
 
 Realizes: [[view#Section]].
 
+### Shared view helpers
+
+What several parts of the view do in the same way exists once: touch and tooltip attachments, menu entries, suggestion inputs and small components.
+
+- [[packages/plugin/src/view/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
+- [[packages/plugin/src/view/widgets.ts]] shows menus and adds submenus, and gives elements with the role of a button their Enter and Space keys.
+- [[packages/plugin/src/view/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/plugin/src/view/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/plugin/src/view/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
+- [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
+- Components: `packages/plugin/src/view/DayProgress.svelte` (day cards), `packages/plugin/src/view/boards/ListSections.svelte` ("All" and "Unscheduled"), `packages/plugin/src/view/task/TaskCircle.svelte` ("Schedule" and the timeline) and `packages/plugin/src/view/rail/RailMore.svelte` (sidebar entries).
+
+The memo editor and the detail drawer each leave a function on the context that saves their pending edits. Code that leaves them calls it; the memo editor takes its own away when it closes.
+
 ### Modals
 
 The new task, list appearance and context dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
@@ -251,6 +265,12 @@ Realizes: [[settings#Interface language]].
 ## Utilities
 
 Small helpers in `packages/plugin/src/utilities/` that have no Quiet Tasks concepts of their own and can be used by any part of the plugin.
+
+### Collections, paths and text
+
+Moving and toggling members of a collection, the parts of a vault path, and escaping text for regular expressions.
+
+Code: [[packages/plugin/src/utilities/collections.ts]], [[packages/plugin/src/utilities/paths.ts]], [[packages/plugin/src/utilities/text.ts]]. Dates and times are formatted by [[packages/plugin/src/parser/dates.ts]].
 
 ### HTML fragments
 

@@ -5167,3 +5167,21 @@ A "Templates" group in the sidebar was rejected: the drawer's date inputs cannot
 Saving a template and creating a list from one create files, which stay outside the undo history like creating a list; inserting a task from a template is an ordinary undo step.
 
 - motivated_by:: [[decisions#Undo by file snapshots]]
+
+## Store split by subject
+
+What the task store needs but can do without its state lives in modules by subject: `tasks/` for the task itself, `tasks/format/` for tasks as text and `lists/` for lists. The store stays one class with the operations.
+
+The operations share private steps, such as finding tasks by id, closing tasks, moving blocker links along and saving the changed lists, instead of repeating them.
+
+<option outcome="chosen">
+
+Folders by subject, next to `features/`: parsers and features import what they need without the store.
+
+</option>
+
+<option outcome="rejected">
+
+Splitting the class too, one class or mixin per group of operations: they all share the lists, undo steps, log and saving, so each part would need nearly the whole store.
+
+</option>
