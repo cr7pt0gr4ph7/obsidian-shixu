@@ -61,7 +61,7 @@ import { HintManager } from "./hints/manager";
 import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
-import { createApi, type ApiHandle, type QxApi } from "./api";
+import { createApi, type ApiHandle, type QxApi } from "./plugin-api/api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
 import { handleQxLink, type LinkHost } from "./uri";
@@ -77,7 +77,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   store!: TaskStore;
   /** Calendar feeds and their events, shown read-only on the planning boards */
   calendar!: CalendarStore;
-  /** The API for other plugins and scripts (see `src/api.ts`); only what the README documents is promised */
+  /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what the README documents is promised */
   api!: QxApi;
   private apiHandle: ApiHandle | null = null;
   /** Query functions for other plugins: `app.plugins.plugins["quiet-tasks"].queries` (see docs/internals/search.md) */

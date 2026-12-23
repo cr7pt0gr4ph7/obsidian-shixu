@@ -301,7 +301,7 @@ A failing call rejects with an `Error` whose `code` is `not-found` (no task matc
 
 ### What stays the same
 
-The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts).
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](packages/plugin/src/plugin-api/api.ts).
 
 A change callback that changes tasks is called again by its own change: avoid such loops in your script.
 
@@ -583,7 +583,7 @@ const today = await api.tasks({ date: "today" });
 
 **错误**：失败的调用以带 `code` 的 `Error` 拒绝：`not-found`、`ambiguous`、`unknown-list`（API 不会新建清单）、`invalid`（参数缺失或格式错误）；失败的调用不会修改任何文件。
 
-**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["quiet-tasks"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
+**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["quiet-tasks"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/plugin-api/api.ts`](packages/plugin/src/plugin-api/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
 
 <div align="center">
 

@@ -3,7 +3,7 @@
 // `app.plugins.plugins["quiet-tasks"].api`, against the real plugin, store and view in the fake Obsidian
 import { describe, expect, it, vi } from "vitest";
 import QxPlugin from "../../src/main";
-import type { QxApi, QxTask } from "../../src/api";
+import type { QxApi, QxTask } from "../../src/plugin-api/api";
 import { GOALS, setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
 
 const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
