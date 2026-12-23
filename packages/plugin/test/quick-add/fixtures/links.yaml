@@ -65,3 +65,10 @@ groups:
     cases:
       - input: "a\u2063b [[C 12/9 d]] tomorrow"
         expect: { title: "a\u2063b [[C 12/9 d]]", due: 2026-12-06 }
+
+  - name: Fields as in a task line
+    cases:
+      - input: ["Read [a [estimate::2h] b](https://example.com)", 'Read [a](https://example.com "🔗[[b]] ⛔[[c]]")', "Read [a [waiting::Bob] b](c.md)"]
+        expect: {}
+      - input: "Read [a [estimate::2h] b](https://example.com) [estimate::1h] ⛔[[c 12/9]]"
+        expect: { title: "Read [a [estimate::2h] b](https://example.com)", estimate: 60, blockedBy: [c 12/9] }

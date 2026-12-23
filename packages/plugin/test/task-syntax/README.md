@@ -71,7 +71,7 @@ The file holds `description`, `date_emoji` and `groups`. Each group holds `name`
 ## Syntax inside other syntax
 
 The `inside-*.yaml` files put every kind of syntax inside a wikilink, a Markdown link, an inline field and a template
-placeholder, one line per kind, where none of it may be read. When a task line gets a new attribute, add it to each of
+placeholder, one line per kind, and some of it inside an address, where none of it may be read. When a task line gets a new attribute, add it to each of
 these files as well as to the file for its own kind.
 
 ## Linking cases to the spec

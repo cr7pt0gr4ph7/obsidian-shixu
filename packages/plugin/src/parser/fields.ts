@@ -21,30 +21,28 @@ function fieldEnd(text: string, at: number): number {
 
 /**
  * `text` with every inline field replaced by a placeholder, so that nothing is read from inside it, and a function that
- * puts the fields back as they were written. A field `visible` accepts stays as it is, and so do links that match
- * `links`: `[[a::b]]` holds no field. A field inside another one belongs to the outer one.
+ * puts the fields back as they were written. A field `visible` accepts stays as it is. A field inside another one belongs
+ * to the outer one. Links must be hidden before: `[[a::b]]` holds no field.
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Inline fields in the text]]
 // @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
 // @tg: implements:: [[decisions#Unread inline fields are opaque]]
 export function maskFields(
   text: string,
-  opts: { visible?: (field: string) => boolean; links?: RegExp } = {}
+  opts: { visible?: (field: string) => boolean } = {}
 ): { masked: string; unmask: (s: string) => string } {
   if (!text.includes("::")) return { masked: text, unmask: (s) => s };
   const fields: string[] = [];
-  const linkAt = new Map([...(opts.links ? text.matchAll(opts.links) : [])].map((m) => [m.index, m[0].length]));
   let masked = "";
   let from = 0;
   for (let i = text.indexOf("["); i >= 0; i = text.indexOf("[", i)) {
-    const link = linkAt.get(i);
-    const end = link ? i + link : fieldEnd(text, i);
+    const end = fieldEnd(text, i);
     if (end < 0) {
       i++;
       continue;
     }
     const field = text.slice(i, end);
-    if (!link && !opts.visible?.(field)) {
+    if (!opts.visible?.(field)) {
       masked += text.slice(from, i) + maskOf(fields.length);
       fields.push(field);
       from = end;

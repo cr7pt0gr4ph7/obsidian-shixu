@@ -1,0 +1,22 @@
+# @tg: verifies:: [[openspec:task-file-format#Links are kept whole]]
+description: Nothing is read from inside addresses
+
+groups:
+  - name: In an address
+    cases:
+      - input: ["- [ ] x https://example.com/#work", "- [ ] x https://example.com/⏫/a", "- [ ] x https://example.com/📅2026-12-03/a", "- [ ] x obsidian://open?file=a⏰09:30"]
+        expect: {}
+      - input: "- [ ] x <https://example.com/⏫>"
+        expect: {}
+
+  - name: Around addresses
+    cases:
+      - input: "- [ ] x https://example.com/⏫ 📅 2026-12-10 #work"
+        expect: { title: "x https://example.com/⏫", due: 2026-12-10, tags: [work] }
+      - input: "- [ ] x https://example.com/a[important::yes]"
+        expect: { title: "x https://example.com/a", important: true }
+
+  - name: In addresses that are values
+    cases:
+      - input: ["- [ ] x 🔗https://example.com/⏫ 🔗https://example.com/#b", "- [ ] x [link::https://example.com/⏫,https://example.com/#b]"]
+        expect: { title: x, links: ["https://example.com/⏫", "https://example.com/#b"] }

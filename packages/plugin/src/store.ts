@@ -22,7 +22,7 @@ import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
 import { formatDuration, parseDuration } from "./duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
-import { copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
+import { hideInLinks, copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
 import { ActivityLog, DeletedTasks } from "./history/stores";
 import type { DeletedEntry } from "./history/deleted";
 import { formatLogEntry, logRecords, type LogEntry } from "./history/log";
@@ -659,9 +659,6 @@ export function splitListFile(text: string): { frontmatter: string; preamble: st
 }
 
 
-/** Links in a task line; their text may look like a field (`[[a::b]]`) */
-const TASK_LINK_RE = new RegExp(TASK_LINK_SRC, "giu");
-
 /** Whether `field` (`[name::value]`) has a name the plugin knows and a value that field accepts */
 // @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
 function isReadField(field: string): boolean {
@@ -695,6 +692,7 @@ function isReadField(field: string): boolean {
 // @tg: implements:: [[decisions#Deadline as a second date with its own emoji]]
 // @tg: implements:: [[decisions#Due emoji beside the scheduled emoji is the deadline]]
 // @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
+// @tg: implements:: [[openspec:task-file-format#Links are kept whole]]
 // @tg: implements:: [[openspec:task-file-format#Template placeholders]]
 // @tg: implements:: [[decisions#Placeholders are kept beside the values]]
 export function parseTaskLine(line: string): TaskNode | null {
@@ -717,8 +715,13 @@ export function parseTaskLine(line: string): TaskNode | null {
   const templates = maskPlaceholders(rest);
   rest = templates.masked;
 
+  // Links keep their form, so they can still be values, but nothing is read from inside them
+  const inLinks = hideInLinks(rest);
+  rest = inLinks.masked;
+  const unmask = (s: string) => templates.unmask(inLinks.unmask(s));
+
   // Fields that are not read below stay in the title as they are: hide them, so no attribute is read from inside them
-  const fields = maskFields(rest, { visible: isReadField, links: TASK_LINK_RE });
+  const fields = maskFields(rest, { visible: isReadField });
   rest = fields.masked;
 
   /** Take the first match of `re` with a placeholder as its first group out of the line, as the value of `key` */
@@ -740,7 +743,7 @@ export function parseTaskLine(line: string): TaskNode | null {
   takePlaceholderField("link", "link", EMOJI_LINK);
 
   // Goal links first: no other attribute (a custom repeat rule) takes them in, and text inside a link is never a tag
-  const goals = readGoalLinks(rest);
+  const goals = readGoalLinks(rest, inLinks.unmask);
   node.goals = goals.links;
   rest = goals.rest;
 
@@ -830,7 +833,7 @@ export function parseTaskLine(line: string): TaskNode | null {
       const rule = tagAt < 0 ? rmFallback[1] : rmFallback[1].slice(0, tagAt);
       const tail = tagAt < 0 ? "" : rmFallback[1].slice(tagAt);
       if (isMaskedPlaceholder(rule)) placeholders.repeat = templates.unmask(rule.trim());
-      else node.repeat = templates.unmask(rule.trim());
+      else node.repeat = unmask(rule.trim());
       rest = rest.slice(0, rmFallback.index) + " " + tail + rest.slice(rmFallback.index + rmFallback[0].length);
     }
   }
@@ -869,11 +872,11 @@ export function parseTaskLine(line: string): TaskNode | null {
   if (!node.title && links.text) node.title = links.text;
   else node.links = links.links;
 
-  node.title = templates.unmask(node.title);
+  node.title = unmask(node.title);
   node.goals = node.goals.map(templates.unmask);
-  node.blockedBy = node.blockedBy.map(templates.unmask);
-  node.waiting = node.waiting.map(templates.unmask);
-  for (const l of node.links) l.target = templates.unmask(l.target);
+  node.blockedBy = node.blockedBy.map(unmask);
+  node.waiting = node.waiting.map(unmask);
+  for (const l of node.links) l.target = unmask(l.target);
   if (Object.keys(placeholders).length) node.placeholders = placeholders;
   return node;
 }
@@ -932,7 +935,8 @@ function readWaiting(text: string): { people: string[]; since: string | null; re
 // @tg: implements:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
 export function takeWrittenFields(text: string): { fields: QuickFields; rest: string } {
   // Nothing is read from inside the other fields; a placeholder alone is read as a value from the written line only
-  const others = maskFields(text, { visible: (f) => isReadField(f) && !isMaskedPlaceholder(f.slice(f.indexOf("::") + 2, -1)), links: TASK_LINK_RE });
+  const { masked, unmask } = hideInLinks(text);
+  const others = maskFields(masked, { visible: (f) => isReadField(f) && !isMaskedPlaceholder(f.slice(f.indexOf("::") + 2, -1)) });
   const { links, rest: a } = readTaskLinks(others.masked);
   const estimate = readTimeField(a, "estimate");
   const blockers = readBlockers(estimate?.rest ?? a);
@@ -941,12 +945,12 @@ export function takeWrittenFields(text: string): { fields: QuickFields; rest: st
     fields: {
       ...noFields(),
       estimate: estimate?.minutes ?? 0,
-      waiting: waiting.people,
+      waiting: waiting.people.map(unmask),
       since: waiting.since,
-      blockedBy: blockers.links,
-      links: links.map(({ type, target }) => ({ type, target })),
+      blockedBy: blockers.links.map(unmask),
+      links: links.map(({ type, target }) => ({ type, target: unmask(target) })),
     },
-    rest: others.unmask(waiting.rest),
+    rest: unmask(others.unmask(waiting.rest)),
   };
 }
 
@@ -1019,7 +1023,7 @@ function linkText(links: TaskLink[]): string {
  */
 // @tg: implements:: [[openspec:task-file-format#Goal field]]
 // @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
-function readGoalLinks(text: string): { links: string[]; rest: string } {
+function readGoalLinks(text: string, unmask: (s: string) => string = (s) => s): { links: string[]; rest: string } {
   const found: { index: number; length: number; links: string[] }[] = [];
   for (const m of text.matchAll(fieldRe.goal)) {
     const value = m[1];
@@ -1043,7 +1047,7 @@ function readGoalLinks(text: string): { links: string[]; rest: string } {
   const links: string[] = [];
   const seen = new Set<string>();
   for (const f of found) {
-    for (const l of f.links) {
+    for (const l of f.links.map((x) => unmask(x).trim())) {
       const key = goalLinkPath(l).toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
