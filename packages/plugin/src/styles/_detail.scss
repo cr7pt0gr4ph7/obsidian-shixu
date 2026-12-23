@@ -739,7 +739,7 @@
   }
 }
 
-.qx-detail .qx-detail-list-picker input.qx-detail-list-input:focus + .qx-detail-list-short {
+.qx-detail .qx-detail-list-picker input.qx-detail-list-input:focus ~ .qx-detail-list-short {
   display: none;
 }
 

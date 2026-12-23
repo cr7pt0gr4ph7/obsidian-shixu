@@ -36,6 +36,7 @@
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
   let { ctx, list, task }: { ctx: TaskHost; list: ListInfo; task: TaskNode } = $props();
 
+  const uid = $props.id();
   let root: HTMLElement;
 
   // The store changes tasks in place: copy the fields on every update so the drawer follows them
@@ -694,7 +695,7 @@
     <div
       class="qx-detail-listpill qx-detail-list-picker {listColorClass(listInfo.color)}"
       style:--qx-c={listColorVar(listInfo.color)}
-      {@attach tooltip(tr("view.clickToChangeList"), { placement: "top" })}
+      {@attach tooltip(list.name, { placement: "top" })}
       onclick={(ev) => {
         if (ev.target !== listEl) listEl?.focus();
       }}
@@ -704,13 +705,15 @@
         <input
           class={["qx-detail-list-input", shortListName !== null && "is-shortened"]}
           type="text"
-          {@attach tooltip(tr("view.changeList"), { placement: "top" })}
+          {@attach tooltip(list.name, { placement: "top" })}
+          aria-describedby="{uid}-list-hint"
           data-focus-key="list"
           value={list.name}
           bind:this={listEl}
           {@attach listInput}
           {@attach fitInputText(list.name, (short) => (shortListName = short))}
         />
+        <span id="{uid}-list-hint" hidden>{tr("view.changeList")}</span>
         {#if shortListName !== null}<span class="qx-detail-list-short" aria-hidden="true">{shortListName}</span>{/if}
       </span>
       <span class="qx-detail-list-chev" {@attach icon("chevron-down")}></span>

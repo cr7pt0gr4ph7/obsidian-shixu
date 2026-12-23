@@ -68,6 +68,7 @@ describe("list pill", () => {
 
   // @tg: verifies:: [[openspec:task-detail#List selector#Long list name shortened in the middle]]
   // @tg: verifies:: [[openspec:task-detail#List selector#Full name while focused]]
+  // @tg: verifies:: [[openspec:task-detail#List selector#Full name in the tooltip]]
   it("shows a long name shortened in the middle, and the full one with focus", async () => {
     const resize = fakeLayout();
     const name = "Garden plans for the summer 2027";
@@ -79,6 +80,10 @@ describe("list pill", () => {
     expect(short()?.textContent).toMatch(/^Garden.*….*2027$/);
     expect(input.value).toBe(name);
     expect(getComputedStyle(short()!).display).not.toBe("none");
+    // The tooltip of the pill and its input is the full name; what the input does is its description
+    expect(input.getAttribute("aria-label")).toBe(name);
+    expect(input.closest(".qx-detail-listpill")!.getAttribute("aria-label")).toBe(name);
+    expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).toBe("Change list");
     input.focus();
     await settle();
     expect(getComputedStyle(short()!).display).toBe("none");

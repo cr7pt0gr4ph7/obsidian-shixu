@@ -67,7 +67,7 @@ The drawer's top left SHALL show the task's list as a pill in the list's color w
 list's name in a text input. The pill SHALL fill the width of the header that its buttons leave free,
 with the arrow at its right end. While the input does not have focus, a name that does not fit SHALL be
 shortened with an ellipsis in its middle, so that its start and its end stay visible; with focus, the input
-SHALL hold the full name. While the input has focus, the existing lists SHALL be suggested (all
+SHALL hold the full name. The pill's tooltip SHALL be the full name. While the input has focus, the existing lists SHALL be suggested (all
 of them until the user types, then those matching the text word by word, in the order of the
 task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon. Picking a
 list, or leaving the input or pressing Enter with the name of an existing list typed (ignoring
@@ -94,6 +94,11 @@ SHALL open them again.
 - **GIVEN** a task of a list whose name is wider than the list pill
 - **WHEN** the task is open in the drawer or the details dialog and the list pill does not have focus
 - **THEN** the pill shows the start and the end of the name with `…` between them
+
+#### Scenario: Full name in the tooltip
+- **GIVEN** a task of the list `Work` is open in the drawer or the details dialog
+- **WHEN** the pointer rests on the list pill
+- **THEN** a tooltip shows `Work`
 
 #### Scenario: Full name while focused
 - **GIVEN** the list pill shows a name shortened in the middle
