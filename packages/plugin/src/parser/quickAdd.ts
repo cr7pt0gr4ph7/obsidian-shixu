@@ -1,6 +1,6 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English/German keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
 import { tr } from "../i18n";
-import { maskLinks } from "../links";
+import { maskLinks } from "./links";
 import { extractTags } from "../tags";
 import { fmtDate, pad, parseDate, today } from "./dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";

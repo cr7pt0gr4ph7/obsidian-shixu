@@ -318,7 +318,7 @@ Tags are stored in the title text and written right after the title. A task matc
 
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
-A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
+A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/parser/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
 
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]
@@ -405,7 +405,7 @@ See [[decisions#Placeholders are kept beside the values]].
 
 A task's planned length, `[estimate::2h]`, and the time spent on it, `[spent::1h30m]`, both in whole minutes and written as hours and minutes; zero is not written.
 
-Several ways to write a duration are read and one is written ([[packages/plugin/src/duration.ts#parseDuration]], [[packages/plugin/src/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/plugin/src/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/plugin/src/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
+Several ways to write a duration are read and one is written ([[packages/plugin/src/parser/duration.ts#parseDuration]], [[packages/plugin/src/parser/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/plugin/src/parser/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/plugin/src/parser/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
 
 The next occurrence of a repeating task keeps the estimate and starts with no spent time; the completed task keeps both.
 

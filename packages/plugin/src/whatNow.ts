@@ -3,7 +3,7 @@
 // the task lists and a few options, so the screen, the tests and later callers agree on what is suggested.
 import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "./parser/dates";
 import { tr } from "./i18n";
-import { taskTime } from "./duration";
+import { taskTime } from "./parser/duration";
 import { isValidTag } from "./tags";
 import { DEFAULT_DURATION_TAGS } from "./settings";
 import { isDayOffTask, isUnscheduled, planDate, priorityOf, taskCoversDate, type ListInfo, type TaskNode } from "./store";

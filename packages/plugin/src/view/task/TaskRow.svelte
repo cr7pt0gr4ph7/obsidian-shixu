@@ -8,7 +8,7 @@
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { TaskHost } from "../host.svelte";
   import { icon, tooltip } from "../attach";
-  import { describeLink } from "../../links";
+  import { describeLink } from "../../parser/links";
   import { LINK_TYPES, type TaskLinkType } from "src/taskLinks";
   import LinkedText from "../LinkedText.svelte";
   import type { ViewFilter } from "../filters";

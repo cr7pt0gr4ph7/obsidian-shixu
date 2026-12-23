@@ -36,7 +36,7 @@ import { isWaiting } from "../../features/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
 import { menuShortcut } from "../widgets";
-import { taskTime, timeLabel } from "../../duration";
+import { taskTime, timeLabel } from "../../parser/duration";
 
 interface SubmenuCapableItem {
   setSubmenu?: () => Menu;

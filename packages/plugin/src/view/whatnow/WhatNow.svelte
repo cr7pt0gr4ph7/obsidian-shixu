@@ -4,7 +4,7 @@
   // the detail drawer opened from it. The board below stays as it was.
   import { untrack } from "svelte";
   import { tr } from "../../i18n";
-  import { taskTime, timeLabel } from "../../duration";
+  import { taskTime, timeLabel } from "../../parser/duration";
   import { listColorClass, listColorVar } from "../../store";
   import { icon, longPress, tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";

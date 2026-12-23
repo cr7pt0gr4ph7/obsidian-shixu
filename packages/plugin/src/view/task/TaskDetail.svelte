@@ -18,7 +18,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { isValidTag } from "../../tags";
   import type { TaskHost } from "../host.svelte";
   import { icon, longPress, swipeClose, tooltip } from "../attach";
-  import { describeLink, linkFromText } from "../../links";
+  import { describeLink, linkFromText } from "../../parser/links";
   import { taskItems } from "src/taskLinks";
   import { linkKey } from "src/taskLinks";
   import { LINK_TYPES } from "src/taskLinks";
@@ -36,7 +36,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import type { GoalSuggest } from "../suggest/goal";
   import { priorityOptions, repeatOptions } from "./fields";
   import FocusControls from "./FocusControls.svelte";
-  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../duration";
+  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../parser/duration";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}

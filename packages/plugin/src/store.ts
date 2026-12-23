@@ -20,9 +20,9 @@ import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefa
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";
 import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./features/blockers/dependencies";
-import { formatDuration, parseDuration } from "./duration";
+import { formatDuration, parseDuration } from "./parser/duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
-import { hideInLinks, linkFromText, linksIn, TASK_LINK_SRC } from "./links";
+import { hideInLinks, linkFromText, linksIn, TASK_LINK_SRC } from "./parser/links";
 import { taskItems } from "./taskLinks";
 import { copyLinks, itemKey, setTaskItems } from "./taskLinks";
 import { type TaskLink } from "./taskLinks";

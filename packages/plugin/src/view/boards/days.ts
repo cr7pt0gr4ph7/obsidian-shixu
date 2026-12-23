@@ -5,7 +5,7 @@ import type { TaskHost } from "../host.svelte";
 import type { QxViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
 import { matchesQuery } from "../filters";
-import { taskTime } from "../../duration";
+import { taskTime } from "../../parser/duration";
 import { addDays, parseDateOrToday, today } from "../../parser/dates";
 
 /** The Monday of the week "My week" shows */

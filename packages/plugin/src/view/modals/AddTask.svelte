@@ -45,7 +45,7 @@
   import { diffDays, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
 import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { listColorClass, listColorVar, type AddTaskDefaults, type TaskStore } from "../../store";
-  import { describeLink } from "../../links";
+  import { describeLink } from "../../parser/links";
   import { LINK_TYPES, type TaskLinkType } from "src/taskLinks";
   import { mergeTags, resolveDefaultDate } from "../../listDefaults";
   import { icon, tooltip } from "../attach";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatClock, formatDuration, parseDuration, parseDurationInput, taskTime, timeLabel } from "../src/duration";
-import { formatFocusLogLine, parseFocusLog, parseFocusLogLine } from "../src/focus/log";
+import { formatClock, formatDuration, parseDuration, parseDurationInput, taskTime, timeLabel } from "../../src/parser/duration";
+import { formatFocusLogLine, parseFocusLog, parseFocusLogLine } from "../../src/focus/log";
 
 describe("durations", () => {
   it.each([

@@ -4,7 +4,7 @@
 import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { deadlinePassed, isDayOffTask, planDate, TaskNode, TaskStore } from "../../store";
-import { formatDuration, taskTime } from "../../duration";
+import { formatDuration, taskTime } from "../../parser/duration";
 import { focusedMinutes, type FocusEntry } from "../../focus/log";
 
 /** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */
