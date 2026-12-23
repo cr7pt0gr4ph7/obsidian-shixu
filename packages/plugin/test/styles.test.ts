@@ -3,6 +3,17 @@ import { readdirSync } from "node:fs";
 import { compile } from "sass";
 
 describe("styles", () => {
+  // The layout itself needs a browser; this checks the rules it rests on
+  // @tg: verifies:: [[openspec:mobile#"New task" dialog on phones#Buttons stay while the fields scroll]]
+  // @tg: verifies:: [[openspec:mobile#"New task" dialog on phones#Buttons above the keyboard]]
+  it("keeps the buttons of New task at the bottom on phones and ends the dialog above the keyboard", () => {
+    const { css } = compile("src/styles/main.scss");
+    const phone = css.split("@media").filter((block) => /^[^{]*max-width: 760px/.test(block)).join("");
+    expect(phone).toMatch(/\.qx-modal-btns\.qx-add-btns \{[^}]*position: sticky;[^}]*background: #ffffff;/);
+    expect(phone).toMatch(/\.modal-container \.modal:has\(\.qx-addmodal\) \{[^}]*max-height: calc\([^}]*var\(--keyboard-height, 0px\)\) !important/);
+    expect(phone).toMatch(/\.modal-content \{[^}]*scroll-padding-bottom/);
+  });
+
   it("compiles src/styles to plain CSS", () => {
     const { css } = compile("src/styles/main.scss");
     expect(css).toContain(".qx-root");

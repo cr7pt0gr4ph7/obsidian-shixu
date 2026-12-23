@@ -474,6 +474,37 @@
     display: grid !important;
     grid-template-columns: auto 0.72fr 1.18fr 1.1fr !important;
     gap: 8px !important;
+    // The buttons stay at the bottom edge of the dialog while the fields scroll behind them. The negative offsets
+    // cover the padding of what scrolls: the dialog in a narrow window, its content in Obsidian's mobile app
+    --qx-btns-pad: 18px;
+    position: sticky;
+    bottom: calc(-1 * var(--qx-btns-pad));
+    z-index: 2;
+    margin: 0 -16px calc(-1 * var(--qx-btns-pad)) !important;
+    padding: 10px 16px var(--qx-btns-pad);
+    background: #ffffff;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    .theme-dark & {
+      background: #1c1e24;
+      border-top-color: rgba(255, 255, 255, 0.08);
+    }
+    .is-mobile & {
+      --qx-btns-pad: 16px;
+      // The dialog is narrower and its buttons wider there: without this, "Keep open" is cut off
+      grid-template-columns: auto auto auto 1fr !important;
+      gap: 6px !important;
+      padding-inline: 8px;
+    }
+  }
+
+  .modal-container .modal:has(.qx-addmodal) {
+    // Obsidian's mobile app lays the on-screen keyboard over dialogs: end above it
+    max-height: calc(100dvh - 80px - var(--keyboard-height, 0px)) !important;
+    // A focused field is scrolled to above the buttons, not behind them
+    &,
+    .modal-content {
+      scroll-padding-bottom: 84px;
+    }
   }
 }
 
