@@ -2,7 +2,7 @@
 import { tr, translatedTable } from "../i18n";
 import { overdueDays, today } from "../parser/dates";
 import { deadlinePassed, taskCoversDate, TaskNode } from "../store";
-import type { ShixuViewContext } from "./context.svelte";
+import type { QxViewContext } from "./context.svelte";
 import { matchesDeep, type QueryList } from "../query";
 
 export type QuadDateFilter = "all" | "today" | "week" | "month" | "overdue" | "dated" | "undated" | "custom";
@@ -51,7 +51,7 @@ export function negateKey(ev: MouseEvent | KeyboardEvent): boolean {
  */
 // @tg: implements:: [[openspec:main-view#List filter]]
 // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
-export function clickFilter(ctx: ShixuViewContext, f: ViewFilter, add = false) {
+export function clickFilter(ctx: QxViewContext, f: ViewFilter, add = false) {
   if (!add) {
     ctx.filters = ctx.filters.length === 1 && sameFilter(ctx.filters[0], f) ? [] : [f];
   } else if (hasFilter(ctx, f)) {
@@ -62,7 +62,7 @@ export function clickFilter(ctx: ShixuViewContext, f: ViewFilter, add = false) {
 }
 
 /** Tooltip of a tag or list that filters on click, following whether Ctrl/Cmd is held */
-export function filterTip(ctx: ShixuViewContext, kind: ViewFilter["kind"], value: string): string {
+export function filterTip(ctx: QxViewContext, kind: ViewFilter["kind"], value: string): string {
   return kind === "tag"
     ? tr(ctx.negateHeld ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: value })
     : tr(ctx.negateHeld ? "view.filterByNotListTip" : "view.filterByListTip", { list: value });
@@ -73,16 +73,16 @@ export function keepShiftClickFromSelecting(ev: MouseEvent) {
   if (ev.shiftKey) ev.preventDefault();
 }
 
-export function hasFilter(ctx: ShixuViewContext, f: ViewFilter): boolean {
+export function hasFilter(ctx: QxViewContext, f: ViewFilter): boolean {
   return ctx.filters.some((g) => sameFilter(g, f));
 }
 
-export function removeFilter(ctx: ShixuViewContext, f: ViewFilter) {
+export function removeFilter(ctx: QxViewContext, f: ViewFilter) {
   ctx.filters = ctx.filters.filter((g) => !sameFilter(g, f));
 }
 
 /** Whether the filter bar of the current board has anything to remove: search, tag and list filters, and the board's own filters */
-export function anyFilterActive(ctx: ShixuViewContext): boolean {
+export function anyFilterActive(ctx: QxViewContext): boolean {
   if (ctx.section === "stats") return ctx.filters.length > 0;
   if (ctx.query || ctx.filters.length) return true;
   if (ctx.section === "all" || ctx.section === "single-list") return ctx.quickFilter !== "all";
@@ -92,7 +92,7 @@ export function anyFilterActive(ctx: ShixuViewContext): boolean {
 
 /** Keep the list filters in step with a list that was renamed to `to`, or deleted (null) */
 // @tg: implements:: [[openspec:main-view#List filter]]
-export function followListInFilters(ctx: ShixuViewContext, from: string, to: string | null) {
+export function followListInFilters(ctx: QxViewContext, from: string, to: string | null) {
   if (ctx.quadListFilter === from) ctx.quadListFilter = to ?? "";
   if (!ctx.filters.some((f) => f.kind === "list" && f.value === from)) return;
   ctx.filters = ctx.filters.flatMap((f) => (f.kind !== "list" || f.value !== from ? [f] : to === null ? [] : [{ ...f, value: to }]));
@@ -103,7 +103,7 @@ export function followListInFilters(ctx: ShixuViewContext, from: string, to: str
  * context narrows the board, so that a filtered board does not read as an empty one
  */
 // @tg: implements:: [[openspec:main-view#Nothing matches the search or filters]]
-export function emptyState(ctx: ShixuViewContext, text: string): { text: string; icon?: string } {
+export function emptyState(ctx: QxViewContext, text: string): { text: string; icon?: string } {
   const quick = (ctx.section === "all" || ctx.section === "single-list") && ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites";
   const narrowed = ctx.searching || ctx.filters.length > 0 || quick || (ctx.section === "matrix" && anyFilterActive(ctx)) || !!ctx.activeChoice();
   return narrowed ? { text: tr("history.noMatches"), icon: "search" } : { text };
@@ -111,7 +111,7 @@ export function emptyState(ctx: ShixuViewContext, text: string): { text: string;
 
 /** Remove every filter of the current board's filter bar, the search included (except in "Statistics", which ignores it) */
 // @tg: implements:: [[openspec:main-view#Removing all filters]]
-export function clearAllFilters(ctx: ShixuViewContext) {
+export function clearAllFilters(ctx: QxViewContext) {
   if (ctx.section !== "stats") ctx.query = "";
   ctx.filters = [];
   if (ctx.section === "all" || ctx.section === "single-list") ctx.quickFilter = "all";
@@ -132,7 +132,7 @@ export function clearAllFilters(ctx: ShixuViewContext) {
 // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:2ac0b687f306"}
 // @tg: implements:: [[openspec:main-view#Goal filter]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
-export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: string): boolean {
+export function matchesFilters(ctx: QxViewContext, t: TaskNode, listName?: string): boolean {
   if (!ctx.inActiveContext(t)) return false;
   let lists = 0;
   let inList = false;
@@ -160,13 +160,13 @@ export function matchesFilters(ctx: ShixuViewContext, t: TaskNode, listName?: st
  */
 // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:0639607d4827"}
 // @tg: implements:: [[openspec:main-view#Search problems]] {confidence: partial}
-export function matchesQuery(ctx: ShixuViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
+export function matchesQuery(ctx: QxViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
   if (!matchesFilters(ctx, t, listName)) return false;
   return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName), { listText: queryMatchesList });
 }
 
 /** The name and path of a list, as a query reads them */
-export function listRef(ctx: ShixuViewContext, listName?: string): QueryList {
+export function listRef(ctx: QxViewContext, listName?: string): QueryList {
   if (!listName) return { name: "", path: "" };
   return { name: listName, path: ctx.store.list(listName)?.path ?? "" };
 }
@@ -174,7 +174,7 @@ export function listRef(ctx: ShixuViewContext, listName?: string): QueryList {
 // @tg: implements:: [[openspec:list-boards#Quick filters]]
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 // @tg: implements:: [[openspec:task-dependencies#Actionable tasks]] {reviewed: "fp:1ab1e207b051"}
-export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean {
+export function matchesQuickFilter(ctx: QxViewContext, t: TaskNode): boolean {
   if ((ctx.section !== "all" && ctx.section !== "single-list") || ctx.quickFilter === "all") return true;
   const now = today();
   switch (ctx.quickFilter) {
@@ -196,7 +196,7 @@ export function matchesQuickFilter(ctx: ShixuViewContext, t: TaskNode): boolean 
 }
 
 /** Whether the task's own line names the goal called `name` */
-function namesGoal(ctx: ShixuViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
+function namesGoal(ctx: QxViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
   if (!t.goals?.length) return false;
   const list = listName !== undefined ? ctx.store.list(listName) : ctx.store.find(t.id)?.list;
   if (!list) return false;
@@ -206,7 +206,7 @@ function namesGoal(ctx: ShixuViewContext, t: TaskNode, listName: string | undefi
 
 /** Whether a task counts for the goal called `name`: it or a subtask names it, or its list is linked to it */
 // @tg: implements:: [[openspec:goals#Tasks of linked lists]]
-function hasGoalDeep(ctx: ShixuViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
+function hasGoalDeep(ctx: QxViewContext, t: TaskNode, listName: string | undefined, name: string): boolean {
   const list = listName !== undefined ? ctx.store.list(listName) : ctx.store.find(t.id)?.list;
   const n = name.toLowerCase();
   if (list && list.tasks.includes(t) && ctx.store.listGoals(list.name).some((g) => g.name.toLowerCase() === n)) return true;

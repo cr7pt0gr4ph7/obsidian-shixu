@@ -18,24 +18,24 @@ figures are chosen and written so that the plugin never writes a file on its own
   file's frontmatter:
 
   ```yaml
-  shixu_open: 5
-  shixu_done: 12
-  shixu_progress: 71
-  shixu_next_due: 2026-12-22
-  shixu_last_done: 2026-12-18
+  tasks-open: 5
+  tasks-done: 12
+  tasks-progress: 71
+  tasks-next-due: 2026-12-22
+  tasks-last-done: 2026-12-18
   ```
 
   They count top-level tasks, as the list rows on the Statistics page do. Progress is
   done / (open + done) over all tasks in the file.
 - The figures change only when tasks change, never because a day passes. There is no overdue count
-  and no "days left"; a Bases formula (`shixu_next_due < today()`) shows whether a list is overdue
+  and no "days left"; a Bases formula (`note["tasks-next-due"] < today()`) shows whether a list is overdue
   without any file being written.
 - The plugin writes the figures only as part of a save it makes anyway (a task change, undo,
   applying a list appearance, automatic postponing). It never writes a file on load, at midnight,
   when a setting changes or after a change from outside the plugin. After the user edits tasks by
   hand in the Markdown editor, that list's figures are outdated until its next change in the plugin
   or until the user runs "Update list figures".
-- The property names are fixed and share the prefix `shixu_`, which marks properties the plugin
+- The property names are fixed and share the prefix `tasks-`, which marks properties the plugin
   computes: a value edited by hand is overwritten. The plugin never reads them.
 - Turning the toggle on asks whether to write the figures to all lists now; turning it off asks
   whether to remove them from all lists. Both actions are also buttons under the toggle, and
@@ -49,7 +49,7 @@ figures are chosen and written so that the plugin never writes a file on its own
 Not part of this change: refreshing the figures after edits made outside the plugin (see the open
 change `refresh-list-figures-after-edits`), and the names of stored list properties from other
 changes (project flag, deadline, default date and tags), which are decided there. This change only
-reserves the prefix `shixu_` for computed properties.
+reserves the prefix `tasks-` for computed properties.
 
 ## Capabilities
 

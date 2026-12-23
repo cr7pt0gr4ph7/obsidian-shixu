@@ -4,11 +4,11 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-add-ic {
+.qx-add-ic {
   display: flex;
 }
 
-.sx-smart-preview {
+.qx-smart-preview {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
@@ -16,17 +16,17 @@
   padding: 0 2px;
 }
 
-.sx-smart-chip {
+.qx-smart-chip {
   font-size: 11px;
   line-height: 16px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
-  color: var(--sx-primary);
+  background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
+  color: var(--qx-primary);
   font-weight: 500;
 }
 
-.sx-add-editor-card {
+.qx-add-editor-card {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -41,7 +41,7 @@
   }
 }
 
-.modal .sx-addmodal .sx-add-editor-card {
+.modal .qx-addmodal .qx-add-editor-card {
   // Soft, refined polish of the new task modal's edit card
   background: #faf9f6 !important;
   border: 1px solid rgba(15, 23, 42, 0.06) !important;
@@ -49,12 +49,12 @@
   padding: 10px 13px !important;
 }
 
-.theme-dark .modal .sx-addmodal .sx-add-editor-card {
+.theme-dark .modal .qx-addmodal .qx-add-editor-card {
   background: #22252f !important;
   border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
-.sx-add-title-inp {
+.qx-add-title-inp {
   width: 100%;
   border: none !important;
   background: transparent !important;
@@ -71,12 +71,12 @@
   }
   &:focus,
   .theme-dark &:focus {
-    border-bottom-color: var(--sx-primary) !important;
+    border-bottom-color: var(--qx-primary) !important;
   }
 }
 
 @include phone {
-  .modal:has(.sx-modal) .sx-add-title-inp {
+  .modal:has(.qx-modal) .qx-add-title-inp {
     font-size: 16px !important;
     font-weight: 500 !important;
     line-height: 1.45 !important;
@@ -84,7 +84,7 @@
   }
 }
 
-.sx-add-note-inp {
+.qx-add-note-inp {
   width: 100%;
   min-height: 46px;
   max-height: 110px;
@@ -93,27 +93,27 @@
   background: transparent !important;
   box-shadow: none !important;
   font-size: 12.5px;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
   padding: 2px 0;
   outline: none;
   font-family: inherit;
 }
 
-.modal .sx-modal textarea.sx-add-note-inp.sx-auto-ta {
+.modal .qx-modal textarea.qx-add-note-inp.qx-auto-ta {
   min-height: 34px !important;
   max-height: 220px !important;
   padding: 6px 0 !important;
 }
 
-// Links prefilled by "Add to Shixu" (the source link), one compact row each with its icon, label and ×
-.sx-add-links {
+// Links prefilled by "Add to Quiet Tasks" (the source link), one compact row each with its icon, label and ×
+.qx-add-links {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 8px;
   padding: 6px 0 2px;
 }
 
-.sx-add-link {
+.qx-add-link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -122,9 +122,9 @@
   border-radius: var(--radius-s);
   background: var(--background-modifier-hover);
   font-size: 12.5px;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
 
-  .sx-link-ic {
+  .qx-link-ic {
     display: flex;
     flex: none;
     color: var(--text-faint);
@@ -136,14 +136,14 @@
   }
 }
 
-.sx-add-link-label {
+.qx-add-link-label {
   overflow: hidden;
   min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.modal .sx-modal .sx-add-link-remove {
+.modal .qx-modal .qx-add-link-remove {
   flex: none;
   width: auto;
   height: auto;
@@ -156,20 +156,20 @@
 }
 
 // "Replace selection with link": a toggle with its label, above the buttons, its text in the gray of the pills
-.sx-modal .sx-toggle.sx-add-replace {
+.qx-modal .qx-toggle.qx-add-replace {
   display: flex;
   width: fit-content;
   margin-top: 4px;
   color: #6b7280;
 }
 
-.sx-add-sec {
+.qx-add-sec {
   display: flex;
   flex-direction: column;
   gap: 7px;
 }
 
-.sx-add-pills {
+.qx-add-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -178,8 +178,8 @@
   }
 }
 
-.modal .sx-addmodal button.sx-add-pill,
-.sx-modal button.sx-add-pill {
+.modal .qx-addmodal button.qx-add-pill,
+.qx-modal button.qx-add-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -189,36 +189,36 @@
   transition: all 0.14s ease;
 }
 
-.modal .sx-addmodal button.sx-add-pill.is-on,
-.sx-modal button.sx-add-pill.is-on {
+.modal .qx-addmodal button.qx-add-pill.is-on,
+.qx-modal button.qx-add-pill.is-on {
   border-color: #0071e3;
 }
 
-.sx-pri-dot {
+.qx-pri-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   display: inline-block;
 }
 
-.sx-pri-pill.is-q1 .sx-pri-dot {
+.qx-pri-pill.is-q1 .qx-pri-dot {
   // Keep priority dots and selected state in the new task modal in sync
   background: #e11d48;
 }
 
-.sx-pri-pill.is-q2 .sx-pri-dot {
+.qx-pri-pill.is-q2 .qx-pri-dot {
   background: #d97706;
 }
 
-.sx-pri-pill.is-q3 .sx-pri-dot {
+.qx-pri-pill.is-q3 .qx-pri-dot {
   background: #2563eb;
 }
 
-.sx-pri-pill.is-q4 .sx-pri-dot {
+.qx-pri-pill.is-q4 .qx-pri-dot {
   background: #94a3b8;
 }
 
-.sx-add-row {
+.qx-add-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -230,12 +230,12 @@
   }
 }
 
-.sx-add-field {
+.qx-add-field {
   flex: 1;
   min-width: 0;
   height: 32px;
   padding: 0 9px;
-  background: var(--sx-surface);
+  background: var(--qx-surface);
   font-size: 12.5px;
   @include filled-field;
   &:focus {
@@ -259,44 +259,44 @@
   }
 }
 
-.sx-add-field-col > .sx-add-field {
-  // In a vertical label column inputs keep their own height (.sx-add-field's flex: 1 is only for horizontal
+.qx-add-field-col > .qx-add-field {
+  // In a vertical label column inputs keep their own height (.qx-add-field's flex: 1 is only for horizontal
   // rows)
   flex: 0 0 auto;
 }
 
-.sx-add-tag-inp {
+.qx-add-tag-inp {
   flex: 1.1;
   @include phone {
     grid-column: 1 / -1 !important;
   }
 }
 
-.modal .sx-addmodal button.sx-pri-pill.is-q1.is-on {
+.modal .qx-addmodal button.qx-pri-pill.is-q1.is-on {
   background-color: rgba(225, 29, 72, 0.09) !important;
   border-color: #e11d48;
   color: #be123c;
 }
 
-.modal .sx-addmodal button.sx-pri-pill.is-q2.is-on {
+.modal .qx-addmodal button.qx-pri-pill.is-q2.is-on {
   background-color: rgba(217, 119, 6, 0.11) !important;
   border-color: #d97706;
   color: #b45309;
 }
 
-.modal .sx-addmodal button.sx-pri-pill.is-q3.is-on {
+.modal .qx-addmodal button.qx-pri-pill.is-q3.is-on {
   background-color: rgba(37, 99, 235, 0.10) !important;
   border-color: #2563eb;
   color: #1d4ed8;
 }
 
-.modal .sx-addmodal button.sx-pri-pill.is-q4.is-on {
+.modal .qx-addmodal button.qx-pri-pill.is-q4.is-on {
   background-color: rgba(100, 116, 139, 0.10) !important;
   border-color: #64748b;
   color: #475569;
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon) {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill:not(.clickable-icon) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -313,53 +313,53 @@
   transition: background-color 0.14s ease, color 0.14s ease;
 }
 
-.theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon) {
+.theme-dark .qx-detail .qx-detail-pri-pills button.qx-pri-pill:not(.clickable-icon) {
   background-color: #252832 !important;
   color: #94a3b8 !important;
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q1.is-on {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q1.is-on {
   background-color: rgba(225, 29, 72, 0.12) !important;
   color: #e11d48 !important;
   font-weight: 500;
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q2.is-on {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q2.is-on {
   background-color: rgba(217, 119, 6, 0.13) !important;
   color: #b45309 !important;
   font-weight: 500;
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q3.is-on {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q3.is-on {
   background-color: rgba(37, 99, 235, 0.12) !important;
   color: #2563eb !important;
   font-weight: 500;
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q4.is-on {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q4.is-on {
   background-color: rgba(100, 116, 139, 0.14) !important;
   color: #334155 !important;
   font-weight: 500;
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q1.is-on {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q1.is-on {
   .theme-dark & {
     color: #fb7185 !important;
   }
 }
 
-.modal .sx-addmodal button.sx-add-pill:not(.is-on):hover,
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon):not(.is-on):hover {
+.modal .qx-addmodal button.qx-add-pill:not(.is-on):hover,
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill:not(.clickable-icon):not(.is-on):hover {
   @include soft-button-hover;
 }
 
-.theme-dark .modal .sx-addmodal button.sx-add-pill:not(.is-on):hover,
-.theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon):not(.is-on):hover {
+.theme-dark .modal .qx-addmodal button.qx-add-pill:not(.is-on):hover,
+.theme-dark .qx-detail .qx-detail-pri-pills button.qx-pri-pill:not(.clickable-icon):not(.is-on):hover {
   @include soft-button-hover-dark;
 }
 
-.modal .sx-addmodal button.sx-add-pill,
-.sx-modal button.sx-add-pill {
+.modal .qx-addmodal button.qx-add-pill,
+.qx-modal button.qx-add-pill {
   border: none !important;
   background-color: #f4f5f7 !important;
   color: #6b7280 !important;
@@ -367,7 +367,7 @@
   padding: 5px 12px;
 }
 
-.modal .sx-addmodal button.sx-add-pill {
+.modal .qx-addmodal button.qx-add-pill {
   &.is-on {
     background-color: rgba(0, 113, 227, 0.11) !important;
     color: #0071e3 !important;
@@ -384,15 +384,15 @@
 }
 
 @include phone {
-  .modal .sx-addmodal button.sx-add-pill,
-  .sx-modal button.sx-add-pill {
+  .modal .qx-addmodal button.qx-add-pill,
+  .qx-modal button.qx-add-pill {
     height: 32px !important;
     padding: 0 12px !important;
     font-size: 13px !important;
   }
 }
 
-.sx-add-sec-lbl {
+.qx-add-sec-lbl {
   font-size: 11px;
   font-weight: 500;
   color: #9ca3af;
@@ -402,18 +402,18 @@
   }
 }
 
-.sx-add-sec-head > .sx-add-sec-lbl {
+.qx-add-sec-head > .qx-add-sec-lbl {
   padding-block: 1px;
 }
 
-.sx-add-sec-head {
+.qx-add-sec-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.sx-add-span-badge {
+.qx-add-span-badge {
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
@@ -428,7 +428,7 @@
   }
 }
 
-.sx-add-date-grid {
+.qx-add-date-grid {
   display: grid;
   // Start date and date, then deadline and time
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -441,7 +441,7 @@
   }
 }
 
-.sx-add-field-col {
+.qx-add-field-col {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -450,7 +450,7 @@
   min-width: 0;
 }
 
-.sx-add-field-cap {
+.qx-add-field-cap {
   font-size: 11px;
   color: #9ca3af;
   padding-left: 2px;
@@ -459,29 +459,29 @@
   }
 }
 
-.sx-add-keep-open.clickable-icon {
+.qx-add-keep-open.clickable-icon {
   // "Keep open" toggle at the left of the buttons
   margin-right: auto;
   &.is-active {
-    background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
-    color: var(--sx-primary);
+    background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
+    color: var(--qx-primary);
   }
 }
 
 @include phone {
-  .sx-modal-btns.sx-add-btns {
+  .qx-modal-btns.qx-add-btns {
     display: grid !important;
     grid-template-columns: auto 0.72fr 1.18fr 1.1fr !important;
     gap: 8px !important;
   }
 }
 
-.sx-auto-ta,
-.modal .sx-modal textarea.sx-auto-ta,
-.sx-detail textarea.sx-detail-note.sx-auto-ta {
+.qx-auto-ta,
+.modal .qx-modal textarea.qx-auto-ta,
+.qx-detail textarea.qx-detail-note.qx-auto-ta {
   // Note textarea auto-adjusts its height to the text (no manual resize handle, scrolls smoothly only when
   // very long)
-  height: var(--sx-ta-h, 54px) !important;
+  height: var(--qx-ta-h, 54px) !important;
   flex: 0 0 auto !important;
   resize: none !important;
   overflow-y: hidden !important;
@@ -489,13 +489,13 @@
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.sx-auto-ta.is-overflow,
-.modal .sx-modal textarea.sx-auto-ta.is-overflow,
-.sx-detail textarea.sx-detail-note.sx-auto-ta.is-overflow {
+.qx-auto-ta.is-overflow,
+.modal .qx-modal textarea.qx-auto-ta.is-overflow,
+.qx-detail textarea.qx-detail-note.qx-auto-ta.is-overflow {
   overflow-y: auto !important;
 }
 
-.sx-detail textarea.sx-detail-note.sx-auto-ta {
+.qx-detail textarea.qx-detail-note.qx-auto-ta {
   min-height: 38px !important;
   max-height: 320px !important;
   background-color: #faf9f6 !important;
@@ -517,7 +517,7 @@
   }
 }
 
-.sx-prop-group.sx-prop-date {
+.qx-prop-group.qx-prop-date {
   // Soft light-tinted attribute groups and controls (elegant low saturation, telling date/list/repeat/tags
   // apart at a glance)
   background: rgba(37, 99, 235, 0.032);
@@ -533,9 +533,9 @@
   }
 }
 
-.sx-root input.sx-field-date,
-.modal .sx-modal input.sx-field-date,
-.sx-detail input.sx-field-date {
+.qx-root input.qx-field-date,
+.modal .qx-modal input.qx-field-date,
+.qx-detail input.qx-field-date {
   // Date & time controls: light sky blue
   background-color: rgba(37, 99, 235, 0.068) !important;
   border: 1px solid rgba(37, 99, 235, 0.11) !important;
@@ -543,37 +543,37 @@
   color: #1e3a8a !important;
 }
 
-.sx-root input.sx-field-date:focus,
-.modal .sx-modal input.sx-field-date:focus {
+.qx-root input.qx-field-date:focus,
+.modal .qx-modal input.qx-field-date:focus {
   background-color: #ffffff !important;
   border-color: rgba(37, 99, 235, 0.36) !important;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10) !important;
 }
 
-.sx-detail input.sx-field-date:focus {
+.qx-detail input.qx-field-date:focus {
   background-color: #ffffff !important;
 }
 
-.theme-dark .sx-root input.sx-field-date,
-.theme-dark .modal .sx-modal input.sx-field-date,
-.theme-dark .sx-detail input.sx-field-date {
+.theme-dark .qx-root input.qx-field-date,
+.theme-dark .modal .qx-modal input.qx-field-date,
+.theme-dark .qx-detail input.qx-field-date {
   background-color: rgba(59, 130, 246, 0.14) !important;
   border-color: rgba(96, 165, 250, 0.20) !important;
   color: #dbeafe !important;
 }
 
-.modal .sx-modal input.sx-field-list {
+.modal .qx-modal input.qx-field-list {
   // List picker (new task modal): follows the selected list's theme color
-  background-color: color-mix(in srgb, var(--sx-c, #0071e3) 10%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--sx-c, #0071e3) 22%, transparent) !important;
-  color: var(--sx-c, #0071e3) !important;
+  background-color: color-mix(in srgb, var(--qx-c, #0071e3) 10%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--qx-c, #0071e3) 22%, transparent) !important;
+  color: var(--qx-c, #0071e3) !important;
   font-weight: 500 !important;
   border-radius: 10px !important;
 }
 
-.sx-root select.sx-field-repeat,
-.modal .sx-modal select.sx-field-repeat,
-.sx-detail select.sx-field-repeat {
+.qx-root select.qx-field-repeat,
+.modal .qx-modal select.qx-field-repeat,
+.qx-detail select.qx-field-repeat {
   // Repeat picker: light lavender
   background-color: rgba(124, 58, 237, 0.068) !important;
   border: 1px solid rgba(124, 58, 237, 0.12) !important;
@@ -581,15 +581,15 @@
   border-radius: 10px !important;
 }
 
-.theme-dark .sx-root select.sx-field-repeat,
-.theme-dark .modal .sx-modal select.sx-field-repeat,
-.theme-dark .sx-detail select.sx-field-repeat {
+.theme-dark .qx-root select.qx-field-repeat,
+.theme-dark .modal .qx-modal select.qx-field-repeat,
+.theme-dark .qx-detail select.qx-field-repeat {
   background-color: rgba(167, 139, 250, 0.14) !important;
   border-color: rgba(167, 139, 250, 0.22) !important;
   color: #ddd6fe !important;
 }
 
-.modal .sx-modal input.sx-field-tag {
+.modal .qx-modal input.qx-field-tag {
   // Tag input and tag container: light mint cyan
   background-color: rgba(13, 148, 136, 0.068) !important;
   border: 1px solid rgba(13, 148, 136, 0.13) !important;
@@ -602,7 +602,7 @@
   }
 }
 
-.sx-detail .sx-detail-tags.sx-field-tag-box {
+.qx-detail .qx-detail-tags.qx-field-tag-box {
   background: rgba(13, 148, 136, 0.045);
   border: 1px solid rgba(13, 148, 136, 0.11);
   border-radius: 11px;
@@ -617,39 +617,39 @@
   }
 }
 
-.sx-detail .sx-detail-tags.sx-field-tag-box:focus-within,
-.sx-root .sx-detail textarea.sx-detail-title.sx-auto-ta:focus,
-.sx-detail textarea.sx-detail-note.sx-auto-ta:focus {
+.qx-detail .qx-detail-tags.qx-field-tag-box:focus-within,
+.qx-root .qx-detail textarea.qx-detail-title.qx-auto-ta:focus,
+.qx-detail textarea.qx-detail-note.qx-auto-ta:focus {
   @include focus-glow;
 }
 
-.theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q2.is-on {
+.theme-dark .qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q2.is-on {
   color: #fbbf24 !important;
 }
 
-.theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q3.is-on {
+.theme-dark .qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q3.is-on {
   color: #60a5fa !important;
 }
 
-.theme-dark .sx-detail .sx-detail-pri-pills button.sx-pri-pill.is-q4.is-on {
+.theme-dark .qx-detail .qx-detail-pri-pills button.qx-pri-pill.is-q4.is-on {
   color: #e2e8f0 !important;
 }
 
 @include phone {
-  .sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon) {
+  .qx-detail .qx-detail-pri-pills button.qx-pri-pill:not(.clickable-icon) {
     height: 32px !important;
     padding: 0 12px !important;
     font-size: 13px !important;
   }
 }
 
-.sx-detail .sx-detail-pri-pills button.sx-pri-pill:not(.clickable-icon):focus,
-.sx-detail select.sx-field-repeat:focus,
-.sx-detail input.sx-field-date:focus {
+.qx-detail .qx-detail-pri-pills button.qx-pri-pill:not(.clickable-icon):focus,
+.qx-detail select.qx-field-repeat:focus,
+.qx-detail input.qx-field-date:focus {
   @include focus-glow;
 }
 
-.sx-root .sx-detail textarea.sx-detail-title.sx-auto-ta {
+.qx-root .qx-detail textarea.qx-detail-title.qx-auto-ta {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -657,7 +657,7 @@
   padding: 6px 8px 10px;
   min-height: 36px;
   max-height: 220px;
-  height: var(--sx-ta-h, 38px);
+  height: var(--qx-ta-h, 38px);
   flex: 0 0 auto;
   resize: none;
   overflow-y: hidden;
@@ -713,34 +713,34 @@
   }
 }
 
-.modal .sx-addmodal button.sx-add-pill:focus,
-.modal .sx-addmodal select.sx-add-field:focus,
-.modal .sx-addmodal input.sx-field-list:focus,
-.modal .sx-addmodal input.sx-field-date:focus {
+.modal .qx-addmodal button.qx-add-pill:focus,
+.modal .qx-addmodal select.qx-add-field:focus,
+.modal .qx-addmodal input.qx-field-list:focus,
+.modal .qx-addmodal input.qx-field-date:focus {
   outline: none !important;
-  border-color: var(--sx-focus-ring) !important;
-  box-shadow: var(--sx-focus-glow) !important;
+  border-color: var(--qx-focus-ring) !important;
+  box-shadow: var(--qx-focus-glow) !important;
 }
 
 // Subtasks of the new task modal: the rows and the add input of the detail drawer
-.sx-addmodal .sx-add-subs {
-  --sx-title-ink: var(--text-normal);
-  --sx-meta-ink: #9ca3af;
+.qx-addmodal .qx-add-subs {
+  --qx-title-ink: var(--text-normal);
+  --qx-meta-ink: #9ca3af;
   gap: 4px;
-  .sx-col-count {
+  .qx-col-count {
     @include count-text;
     .theme-dark & {
       @include count-text-dark;
     }
   }
-  .sx-subtask button {
+  .qx-subtask button {
     border-radius: 6px;
   }
-  .sx-subtask input[type="text"] {
+  .qx-subtask input[type="text"] {
     border-radius: 6px;
     padding-inline: 6px;
   }
-  .sx-sub-add-box {
+  .qx-sub-add-box {
     background: #f4f5f7;
     border: 1px solid transparent;
     border-radius: 10px;
@@ -752,7 +752,7 @@
       padding: 0 12px;
     }
   }
-  .sx-quickadd-box input {
+  .qx-quickadd-box input {
     flex: 1;
     min-width: 0;
     height: 26px;
@@ -761,14 +761,14 @@
     margin: 0;
     border: none;
     background: transparent;
-    color: var(--sx-title-ink);
+    color: var(--qx-title-ink);
     font-size: 12.5px;
     box-shadow: none;
     outline: none;
   }
-  .sx-subtask input[type="text"]:focus,
-  .sx-sub-add-box:focus-within,
-  .sx-subtask button:focus {
+  .qx-subtask input[type="text"]:focus,
+  .qx-sub-add-box:focus-within,
+  .qx-subtask button:focus {
     @include focus-glow;
   }
 }

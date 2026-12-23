@@ -87,7 +87,7 @@ update locks.
 - Open while the task character is not `x`, `X` or `-`, the same rule as in the lists. When more
   statuses arrive, "open" means every status that is neither completed nor failed, in both places.
 - No "now unblocked" notice for changes outside the plugin: the notice answers an action the user
-  just took in Shixu.
+  just took in Quiet Tasks.
 - To verify during implementation: that the cache reports the task character and the block id for
   a nested task line, and how it spells block ids (case).
 - motivated_by:: [[constraints#Vault files change outside the plugin]]

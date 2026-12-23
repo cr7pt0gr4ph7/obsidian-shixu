@@ -16,7 +16,7 @@ import {
   DEFAULT_SETTINGS,
   FOCUS_RANGES,
   STATUS_BAR_CLICKS,
-  ShixuSettings,
+  QxSettings,
   resolveInitialSettings,
   toDailyGoal,
   toDialogAnswers,
@@ -26,7 +26,7 @@ import {
   validDeadlineWarnDays,
   type StatusBarClick,
 } from "./settings";
-import { FocusTimer, type FocusState } from "./focus/timer";
+import { FOCUS_STORAGE_KEY, FocusTimer, type FocusState } from "./focus/timer";
 import { FocusStatusBar } from "./focus/statusBar";
 import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
@@ -45,37 +45,38 @@ import {
   SUBTASK_INDENTS,
   type TaskNode,
 } from "./store";
-import { ShixuSettingTab } from "./settings-view";
-import { ShixuView, VIEW_TYPE_SHIXU } from "./view/view";
+import { QxSettingTab } from "./settings-view";
+import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
 import { statusBarText, todaySummary } from "./today";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";
-import { createQueryApi, type ShixuQueryApi } from "./query";
+import { createQueryApi, type QxQueryApi } from "./query";
 import { HintManager } from "./hints/manager";
 import { HINTS } from "./hints/definitions";
 import { activeHints, setActiveHints } from "./hints/index";
 import { normalizeHintSettings } from "./hints/state";
-import { createApi, type ApiHandle, type ShixuApi } from "./api";
+import { createApi, type ApiHandle, type QxApi } from "./api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
-import { handleShixuLink, type LinkHost } from "./uri";
+import { handleQxLink, type LinkHost } from "./uri";
 import type { CaptureHost } from "./captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
 import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
+import { migrateFromShixu } from "./migration/shixu";
 
-export default class ShixuPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
-  settings: ShixuSettings = { ...DEFAULT_SETTINGS };
+export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
+  settings: QxSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   /** Calendar feeds and their events, shown read-only on the planning boards */
   calendar!: CalendarStore;
   /** The API for other plugins and scripts (see `src/api.ts`); only what the README documents is promised */
-  api!: ShixuApi;
+  api!: QxApi;
   private apiHandle: ApiHandle | null = null;
-  /** Query functions for other plugins: `app.plugins.plugins.shixu.queries` (see docs/internals/search.md) */
-  readonly queries: ShixuQueryApi<TaskNode> = createQueryApi(
+  /** Query functions for other plugins: `app.plugins.plugins["quiet-tasks"].queries` (see docs/internals/search.md) */
+  readonly queries: QxQueryApi<TaskNode> = createQueryApi(
     () => this.store?.lists ?? [],
     () => today(),
     () => this.settings.contexts || []
@@ -91,7 +92,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
   private ribbonEl: HTMLElement | null = null;
   /** The ids of the commands `addCommands` added */
   private commandIds: string[] = [];
-  private settingTab: ShixuSettingTab | null = null;
+  private settingTab: QxSettingTab | null = null;
   /** The status bar item with today's progress (desktop only), while the setting shows it */
   private statusBarEl: HTMLElement | null = null;
   /** Usage hints: feature code reports events with `hints.events.trigger(name, data)` */
@@ -104,6 +105,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
+    await migrateFromShixu(this); // Temporary, see src/migration/shixu.ts
     // First launch: save the initial values picked for settings without a saved value right away
     if (await this.loadSettings()) await this.saveSettings();
     this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
@@ -112,7 +114,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
 
     this.store = new TaskStore(this.app, () => this.settings, pluginFolder(this.app, this.manifest));
     this.store.saveSettings = () => this.saveSettings();
-    // "Saving changes to tasks…" while writes to the list files take long, also when the Shixu view is not open
+    // "Saving changes to tasks…" while writes to the list files take long, also when the Quiet Tasks view is not open
     const showSaving = savingNotice();
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
@@ -149,9 +151,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.api = this.apiHandle.api;
 
     this.registerView(
-      VIEW_TYPE_SHIXU,
+      VIEW_TYPE_QX,
       (leaf) => {
-        const view = new ShixuView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
+        const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
         view.ctx.calendar = this.calendar;
         return view;
       }
@@ -177,9 +179,9 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     // Capture from notes: the editor's context menu and the file menu (see src/captureUi.ts)
     this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
     this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
-    // `obsidian://shixu?…` links (see src/uri.ts)
+    // `obsidian://quiet-tasks?…` links (see src/uri.ts)
     // @tg: implements:: [[openspec:obsidian-links#Link action]]
-    this.registerObsidianProtocolHandler("shixu", (params) => void handleShixuLink(this, params));
+    this.registerObsidianProtocolHandler("quiet-tasks", (params) => void handleQxLink(this, params));
 
     // Today's progress in the status bar: follows every change of the tasks and a new day
     this.registerEvent(this.store.on("update", () => this.updateStatusBar()));
@@ -215,7 +217,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.registerEvent(this.app.vault.on("delete", (f) => onVaultChange(f)));
     this.registerEvent(this.app.vault.on("rename", (f, oldPath) => onVaultChange(f, oldPath)));
 
-    this.settingTab = new ShixuSettingTab(this.app, this);
+    this.settingTab = new QxSettingTab(this.app, this);
     this.addSettingTab(this.settingTab);
 
     // Load the lists once the workspace is ready, so overdue tasks are postponed without opening the view,
@@ -247,7 +249,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
   // @tg: implements:: [[openspec:focus-timer#Timer outside the view]]
   // @tg: implements:: [[openspec:focus-timer#Timer kept per device]]
   private setupFocusTimer() {
-    const key = "shixu-focus";
+    const key = FOCUS_STORAGE_KEY;
     const app = this.app as unknown as { loadLocalStorage?(k: string): unknown; saveLocalStorage?(k: string, v: unknown): void };
     this.focus = new FocusTimer(
       this.store,
@@ -279,7 +281,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     this.store.onRemove = (ids) => this.focus.onTasksRemoved(ids);
     this.registerEvent(this.store.on("update", () => this.focus.followStore()));
     this.registerEvent(this.focus.on("away", () => this.showAway()));
-    // The timer shares Shixu's one status bar item with today's progress (desktop only, see `updateStatusBar`)
+    // The timer shares Quiet Tasks' one status bar item with today's progress (desktop only, see `updateStatusBar`)
     this.focusStatusBar = new FocusStatusBar(this.focus, {
       enabled: () => this.settings.focusStatusBar !== false,
       open: () => void this.openFocusedTask(),
@@ -349,10 +351,10 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     return { get: (name) => storage.getSecret(name), set: (name, value) => storage.setSecret(name, value) };
   }
 
-  /** Refresh the feeds when the last refresh is 30 minutes old; with `viewOnly`, only while a Shixu view is open */
+  /** Refresh the feeds when the last refresh is 30 minutes old; with `viewOnly`, only while a Quiet Tasks view is open */
   private refreshCalendarsIfDue(viewOnly: boolean) {
     if (this.firstLoad === null || !this.settings.calendarFeeds.some((f) => f.enabled)) return;
-    if (viewOnly && this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU).length === 0) return;
+    if (viewOnly && this.app.workspace.getLeavesOfType(VIEW_TYPE_QX).length === 0) return;
     if (Date.now() - this.calendar.lastRefresh < REFRESH_INTERVAL) return;
     void this.refreshCalendars(false);
   }
@@ -394,8 +396,8 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
   async openFocusedTask() {
     await this.activate();
     const id = this.focus.taskId;
-    const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)[0]?.view;
-    if (id && view instanceof ShixuView) view.ctx.selectedId = id;
+    const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_QX)[0]?.view;
+    if (id && view instanceof QxView) view.ctx.selectedId = id;
   }
 
   /** The plugin's commands, with names in the interface language */
@@ -423,13 +425,13 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
         })();
       },
     });
-    // Capture from notes: only in Markdown notes outside the task folder, "Add to Shixu" only in the editor
-    // @tg: implements:: [[openspec:task-capture#Add to Shixu]]
+    // Capture from notes: only in Markdown notes outside the task folder, "Add to Quiet Tasks" only in the editor
+    // @tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]]
     // @tg: implements:: [[openspec:commands#Commands and their ids]]
     // @tg: implements:: [[openspec:commands#Command availability]]
     add({
       id: "capture-selection",
-      name: tr("capture.addToShixu"),
+      name: tr("capture.addToQuietTasks"),
       checkCallback: (checking) => {
         const view = this.app.workspace.getActiveViewOfType(MarkdownView);
         if (!view || view.getMode() !== "source" || !canCaptureFrom(this, view.file)) return false;
@@ -545,7 +547,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
 
   /**
    * Show the interface in the language the "Language" setting chooses, at once: the commands, the ribbon button's
-   * tooltip, open Shixu views and the settings tab (which re-renders itself) get their texts again.
+   * tooltip, open Quiet Tasks views and the settings tab (which re-renders itself) get their texts again.
    */
   // @tg: implements:: [[openspec:localization#Language setting]]
   // @tg: implements:: [[decisions#Plugin language applies at once]]
@@ -557,13 +559,13 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     if (lang() !== before) await this.relocalize();
   }
 
-  /** Give the commands, the ribbon button's tooltip and open Shixu views their texts again after the interface language changed */
+  /** Give the commands, the ribbon button's tooltip and open Quiet Tasks views their texts again after the interface language changed */
   private async relocalize() {
     for (const id of this.commandIds.splice(0)) this.removeCommand(id);
     this.addCommands();
     this.ribbonEl?.setAttribute("aria-label", tr("command.openTaskPanel"));
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)) {
-      if (leaf.view instanceof ShixuView) await leaf.view.remount();
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_QX)) {
+      if (leaf.view instanceof QxView) await leaf.view.remount();
     }
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)) {
       if (leaf.view instanceof TodayPanelView) await leaf.view.remount();
@@ -579,7 +581,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
    * were kept.
    */
   private async loadSettings(keepOnError = false): Promise<boolean | null> {
-    let loaded: Partial<ShixuSettings> = {};
+    let loaded: Partial<QxSettings> = {};
     try {
       const raw: unknown = await this.loadData();
       if (raw && typeof raw === "object") {
@@ -587,17 +589,17 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
       }
     } catch (e) {
       if (keepOnError) {
-        console.error("[Shixu] Failed to parse the changed data.json, keeping the current settings:", e);
+        console.error("[Quiet Tasks] Failed to parse the changed data.json, keeping the current settings:", e);
         return null;
       }
-      console.error("[Shixu] Failed to parse data.json, falling back to defaults:", e);
+      console.error("[Quiet Tasks] Failed to parse data.json, falling back to defaults:", e);
       loaded = {};
     }
 
     // Before anything is translated, including the defaults below: the interface language the settings choose
     const language = toLanguageChoice(loaded.language);
     applyLanguage(language);
-    const settings: ShixuSettings = Object.assign({}, DEFAULT_SETTINGS, loaded);
+    const settings: QxSettings = Object.assign({}, DEFAULT_SETTINGS, loaded);
     settings.language = language;
     settings.hideDoneByView = Object.assign({}, DEFAULT_SETTINGS.hideDoneByView, loaded.hideDoneByView || {});
     settings.collapsedRailGroups = Object.assign({}, DEFAULT_SETTINGS.collapsedRailGroups, loaded.collapsedRailGroups || {});
@@ -693,7 +695,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     const result = await this.loadSettings(true);
     if (result === null) return;
     const next = this.settings;
-    const changed = (key: keyof ShixuSettings) => JSON.stringify(prev[key]) !== JSON.stringify(next[key]);
+    const changed = (key: keyof QxSettings) => JSON.stringify(prev[key]) !== JSON.stringify(next[key]);
     const folderChanged = changed("folder");
     const reread =
       folderChanged ||
@@ -762,17 +764,17 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
   }
 
   /**
-   * Rebuild open Shixu views that were made by an earlier instance of the plugin (a view that outlived disabling and
+   * Rebuild open Quiet Tasks views that were made by an earlier instance of the plugin (a view that outlived disabling and
    * enabling the plugin), so that the view, the commands and the API work on one store and one settings object
    */
   // @tg: implements:: [[openspec:plugin-api#Shared state with the view]]
   private async adoptOpenViews() {
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU)) {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_QX)) {
       const view = leaf.view as { ctx?: { store?: unknown } } | null;
-      if (view instanceof ShixuView && view.ctx.store === this.store) continue;
+      if (view instanceof QxView && view.ctx.store === this.store) continue;
       const active = this.app.workspace.activeLeaf === leaf;
       await leaf.setViewState({ type: "empty" });
-      await leaf.setViewState({ type: VIEW_TYPE_SHIXU, active });
+      await leaf.setViewState({ type: VIEW_TYPE_QX, active });
     }
   }
 
@@ -824,29 +826,29 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     view.ctx.render();
   }
 
-  /** Open the Shixu view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */
+  /** Open the Quiet Tasks view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */
   // @tg: implements:: [[openspec:main-view#Opening the view]]
-  async activate(section?: Section): Promise<ShixuView | null> {
+  async activate(section?: Section): Promise<QxView | null> {
     const { workspace } = this.app;
     let leaf: WorkspaceLeaf | null = null;
-    const leaves = workspace.getLeavesOfType(VIEW_TYPE_SHIXU);
+    const leaves = workspace.getLeavesOfType(VIEW_TYPE_QX);
     if (leaves.length) {
       leaf = leaves[0];
     } else {
       leaf = workspace.getLeaf("tab");
-      await leaf.setViewState({ type: VIEW_TYPE_SHIXU, active: true });
+      await leaf.setViewState({ type: VIEW_TYPE_QX, active: true });
     }
     await workspace.revealLeaf(leaf);
     // revealLeaf only brings the tab to the front; the active tab is still the previous one (e.g. a note):
     // pressing Escape then makes Obsidian switch back to that tab. Make this view active and focus it
     workspace.setActiveLeaf(leaf, { focus: true });
-    if (!(leaf.view instanceof ShixuView)) return null;
+    if (!(leaf.view instanceof QxView)) return null;
     if (section) leaf.view.setSection(section);
     return leaf.view;
   }
 
   /**
-   * Open the Today panel in the right sidebar, or reveal it where it is (only one exists); the Shixu view is left as
+   * Open the Today panel in the right sidebar, or reveal it where it is (only one exists); the Quiet Tasks view is left as
    * it is. On phones the right sidebar is Obsidian's right drawer.
    */
   // @tg: implements:: [[openspec:today-panel#Opening the Today panel]]
@@ -887,7 +889,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
     }
     if (!this.statusBarEl) {
       const el = this.addStatusBarItem();
-      el.addClass("sx-status-bar", "mod-clickable");
+      el.addClass("qx-status-bar", "mod-clickable");
       el.setAttribute("role", "button");
       el.tabIndex = 0;
       el.addEventListener("click", () => this.onStatusBarClick());
@@ -903,7 +905,7 @@ export default class ShixuPlugin extends Plugin implements CommandHost, CaptureH
       });
       this.statusBarEl = el;
     }
-    this.statusBarEl.toggleClass("sx-status-focus", !!focusText);
+    this.statusBarEl.toggleClass("qx-status-focus", !!focusText);
     if (focusText) {
       this.statusBarEl.toggleClass("is-hidden", false);
       this.statusBarEl.style.display = "";

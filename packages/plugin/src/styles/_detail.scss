@@ -3,36 +3,36 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-memo-head .sx-detail-title {
+.qx-memo-head .qx-detail-title {
   flex: 1;
   width: auto;
   margin: 0;
 }
 
-.sx-root input.sx-detail-title {
+.qx-root input.qx-detail-title {
   font-size: 16px;
   font-weight: 700;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
-  color: var(--sx-title-ink);
+  color: var(--qx-title-ink);
   padding: 6px 8px;
   margin: 0 -8px;
   width: calc(100% + 16px);
   box-shadow: none;
 }
 
-.sx-root input.sx-detail-title:hover,
-.sx-root input.sx-detail-title:focus {
-  background: var(--sx-bg);
+.qx-root input.qx-detail-title:hover,
+.qx-root input.qx-detail-title:focus {
+  background: var(--qx-bg);
   outline: none;
 }
 
-.sx-root input.sx-detail-title:focus {
-  border-color: var(--sx-primary);
+.qx-root input.qx-detail-title:focus {
+  border-color: var(--qx-primary);
 }
 
-.sx-detail .sx-detail-title {
+.qx-detail .qx-detail-title {
   font-size: 16px;
   font-weight: 400;
   color: #111827;
@@ -51,12 +51,12 @@
   }
 }
 
-.sx-detail {
+.qx-detail {
   width: 368px;
   flex: 0 0 368px;
 }
 
-.sx-body > .sx-detail {
+.qx-body > .qx-detail {
   position: absolute;
   top: 0;
   right: 0;
@@ -67,10 +67,10 @@
   box-shadow: -8px 0 28px rgba(0, 0, 0, 0.14);
 }
 
-.sx-detail {
+.qx-detail {
   // Floating detail drawer and modals: premium translucent frosting + Apple deep spatial shadows
   -webkit-backdrop-filter: blur(24px) saturate(160%);
-  // Right floating detail drawer (.sx-detail) matching pure white raised minimalism
+  // Right floating detail drawer (.qx-detail) matching pure white raised minimalism
   background: #ffffff !important;
   backdrop-filter: none !important;
   border-left: none !important;
@@ -78,15 +78,15 @@
   box-shadow: -1px 0 0 rgba(15, 23, 42, 0.04), -12px 0 36px -6px rgba(15, 23, 42, 0.12), -24px 0 60px -12px rgba(15, 23, 42, 0.14) !important;
   display: flex !important;
   flex-direction: column !important;
-  // Only its body scrolls; `clip` keeps the on-screen keyboard from scrolling the drawer itself (see `.sx-main`)
+  // Only its body scrolls; `clip` keeps the on-screen keyboard from scrolling the drawer itself (see `.qx-main`)
   overflow: clip !important;
   padding: 0 !important;
   gap: 0 !important;
   // New task modal & task detail drawer: unified soft glow focus indicator (pill groups · dropdowns ·
   // date/time · text inputs)
-  --sx-focus-ring: rgba(0, 113, 227, 0.38);
-  --sx-focus-glow: 0 0 0 1px rgba(0, 113, 227, 0.22), 0 0 10px 1px rgba(0, 113, 227, 0.28);
-  --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #ffffff), 0 0 0 3px rgba(0, 113, 227, 0.5), 0 0 12px 3px rgba(0, 113, 227, 0.3);
+  --qx-focus-ring: rgba(0, 113, 227, 0.38);
+  --qx-focus-glow: 0 0 0 1px rgba(0, 113, 227, 0.22), 0 0 10px 1px rgba(0, 113, 227, 0.28);
+  --qx-focus-glow-filled: 0 0 0 2px var(--background-primary, #ffffff), 0 0 0 3px rgba(0, 113, 227, 0.5), 0 0 12px 3px rgba(0, 113, 227, 0.3);
   .theme-dark & {
     border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
@@ -106,9 +106,9 @@
     box-sizing: border-box;
   }
   .theme-dark & {
-    --sx-focus-ring: rgba(96, 165, 250, 0.45);
-    --sx-focus-glow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 12px 1px rgba(96, 165, 250, 0.32);
-    --sx-focus-glow-filled: 0 0 0 2px var(--background-primary, #1e2028), 0 0 0 3px rgba(96, 165, 250, 0.6), 0 0 14px 3px rgba(96, 165, 250, 0.32);
+    --qx-focus-ring: rgba(96, 165, 250, 0.45);
+    --qx-focus-glow: 0 0 0 1px rgba(96, 165, 250, 0.25), 0 0 12px 1px rgba(96, 165, 250, 0.32);
+    --qx-focus-glow-filled: 0 0 0 2px var(--background-primary, #1e2028), 0 0 0 3px rgba(96, 165, 250, 0.6), 0 0 14px 3px rgba(96, 165, 250, 0.32);
   }
   // Dark-theme dropdowns: the native dropdown list uses a dark color scheme, and options keep the dropdown's
   // theme-colored text
@@ -134,14 +134,14 @@
   }
 }
 
-.sx-detail-head {
+.qx-detail-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.sx-detail .sx-detail-head {
+.qx-detail .qx-detail-head {
   flex: 0 0 auto !important;
   padding: 14px 20px 10px !important;
   border-bottom: 1px solid rgba(15, 23, 42, 0.06);
@@ -159,22 +159,22 @@
   }
 }
 
-.sx-detail-listpill {
+.qx-detail-listpill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
   padding: 3px 9px 3px 5px;
   border-radius: 999px;
-  background: var(--sx-bg);
+  background: var(--qx-bg);
 }
 
-.sx-detail .sx-detail-listpill {
+.qx-detail .qx-detail-listpill {
   // Top left of the task detail page: colored list pill that can be clicked to switch lists directly; fills
   // the header next to its buttons
-  &.sx-detail-list-picker {
+  &.qx-detail-list-picker {
     position: relative;
     display: flex;
     flex: 1 1 0;
@@ -183,28 +183,28 @@
     gap: 6px;
     padding: 4px 10px 4px 6px;
     border-radius: 999px;
-    background-color: color-mix(in srgb, var(--sx-c, #0071e3) 11%, transparent);
-    border: 1px solid color-mix(in srgb, var(--sx-c, #0071e3) 20%, transparent);
+    background-color: color-mix(in srgb, var(--qx-c, #0071e3) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--qx-c, #0071e3) 20%, transparent);
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-  &.sx-detail-list-picker:hover {
-    background-color: color-mix(in srgb, var(--sx-c, #0071e3) 18%, transparent);
-    border-color: color-mix(in srgb, var(--sx-c, #0071e3) 34%, transparent);
+  &.qx-detail-list-picker:hover {
+    background-color: color-mix(in srgb, var(--qx-c, #0071e3) 18%, transparent);
+    border-color: color-mix(in srgb, var(--qx-c, #0071e3) 34%, transparent);
   }
   @include view-phone {
     font-size: 13.5px;
     color: #6b7280;
     // Mobile only (<= 760px, strictly isolated from desktop): large touch list pill at the top left +
     // comfortable equal-height controls
-    &.sx-detail-list-picker {
+    &.qx-detail-list-picker {
       height: 36px !important;
       padding: 0 10px 0 8px !important;
     }
   }
 }
 
-.sx-detail-row {
+.qx-detail-row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -212,104 +212,104 @@
   input {
     padding: 6px 9px;
     border-radius: 8px;
-    border: 1px solid var(--sx-border);
-    background: var(--sx-bg);
+    border: 1px solid var(--qx-border);
+    background: var(--qx-bg);
     color: var(--text-normal);
     font-size: 12.5px;
   }
 }
 
-.sx-detail-row select,
-.sx-detail-note {
+.qx-detail-row select,
+.qx-detail-note {
   padding: 6px 9px;
-  background: var(--sx-bg);
+  background: var(--qx-bg);
   font-size: 12.5px;
 }
 
-.sx-detail-row input[type="date"],
-.sx-detail-row input[type="time"],
-.sx-detail-row select,
-.sx-detail-note {
+.qx-detail-row input[type="date"],
+.qx-detail-row input[type="time"],
+.qx-detail-row select,
+.qx-detail-note {
   @include filled-field;
 }
 
-.sx-detail-row input[type="date"]:focus,
-.sx-detail-row input[type="time"]:focus,
-.sx-detail-row select:focus,
-.sx-detail-note:focus {
+.qx-detail-row input[type="date"]:focus,
+.qx-detail-row input[type="time"]:focus,
+.qx-detail-row select:focus,
+.qx-detail-note:focus {
   @include filled-field-focus;
 }
 
-.theme-dark .sx-detail-row input[type="date"],
-.theme-dark .sx-detail-row input[type="time"],
-.theme-dark .sx-detail-row select,
-.theme-dark .sx-detail-note {
+.theme-dark .qx-detail-row input[type="date"],
+.theme-dark .qx-detail-row input[type="time"],
+.theme-dark .qx-detail-row select,
+.theme-dark .qx-detail-note {
   @include filled-field-dark;
 }
 
-.theme-dark .sx-detail-row input[type="date"]:focus,
-.theme-dark .sx-detail-row input[type="time"]:focus,
-.theme-dark .sx-detail-row select:focus,
-.theme-dark .sx-detail-note:focus {
+.theme-dark .qx-detail-row input[type="date"]:focus,
+.theme-dark .qx-detail-row input[type="time"]:focus,
+.theme-dark .qx-detail-row select:focus,
+.theme-dark .qx-detail-note:focus {
   @include filled-field-dark-focus;
 }
 
 // Date/time and repeat/list in a strict 2-column equal-width grid (uniform 40px height, 10px radius,
 // pixel-perfect!)
 @include view-phone {
-  .sx-detail .sx-detail-row:not(.sx-detail-quick) {
+  .qx-detail .qx-detail-row:not(.qx-detail-quick) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
   }
-  .sx-detail .sx-detail-row input[type="date"],
-  .sx-detail .sx-detail-row input[type="time"],
-  .sx-detail .sx-detail-row select {
+  .qx-detail .qx-detail-row input[type="date"],
+  .qx-detail .qx-detail-row input[type="time"],
+  .qx-detail .qx-detail-row select {
     width: 100% !important;
     height: 40px !important;
     padding: 0 11px !important;
     font-size: 14px !important;
     border-radius: 10px !important;
   }
-  .sx-detail .sx-detail-row input[type="date"] {
+  .qx-detail .qx-detail-row input[type="date"] {
     padding-inline: $date-icon-room 4px !important;
   }
 }
 
-.sx-detail .sx-detail-row.sx-detail-pair {
+.qx-detail .qx-detail-row.qx-detail-pair {
   // Neat 2-column attribute rows in the detail page & unified quadrant priority pills
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
-.sx-detail-od-badge {
+.qx-detail-od-badge {
   font-size: 11px;
   padding: 3px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sx-orange) 15%, transparent);
+  background: color-mix(in srgb, var(--qx-orange) 15%, transparent);
   color: #d97706;
 }
 
-.sx-detail-tags {
+.qx-detail-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
 }
 
-.sx-detail-tag-pill {
+.qx-detail-tag-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 11.5px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
-  color: var(--sx-primary);
+  background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
+  color: var(--qx-primary);
 }
 
-.sx-detail .sx-detail-tags.sx-field-tag-box .sx-detail-tag-pill {
+.qx-detail .qx-detail-tags.qx-field-tag-box .qx-detail-tag-pill {
   background: rgba(13, 148, 136, 0.12);
   color: #0f766e;
   border-radius: 999px;
@@ -321,7 +321,7 @@
   }
 }
 
-.sx-detail-note {
+.qx-detail-note {
   min-height: 82px;
   resize: vertical;
   width: 100%;
@@ -330,32 +330,32 @@
 }
 
 @include view-phone {
-  .sx-detail .sx-detail-note {
+  .qx-detail .qx-detail-note {
     min-height: 76px !important;
     padding: 10px 12px !important;
     line-height: 1.55 !important;
   }
 }
 
-.sx-detail-subhead {
+.qx-detail-subhead {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.sx-detail-counts {
+.qx-detail-counts {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.sx-link-count {
+.qx-link-count {
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
 
-.sx-link-count-ic {
+.qx-link-count-ic {
   display: inline-flex;
   svg {
     width: 11px;
@@ -364,9 +364,9 @@
 }
 
 // A link among the subtasks of the drawer, compact like the "Matches in other views"
-.sx-detail .sx-link-row {
-  color: var(--sx-meta-ink);
-  .sx-link-ic {
+.qx-detail .qx-link-row {
+  color: var(--qx-meta-ink);
+  .qx-link-ic {
     display: flex;
     flex: none;
     // As wide as the checkbox of the subtask rows, with the same margin, so the labels line up with their titles
@@ -378,7 +378,7 @@
       height: 13px;
     }
   }
-  button.sx-link-label {
+  button.qx-link-label {
     display: block;
     flex: 1 1 auto;
     min-width: 0;
@@ -394,11 +394,11 @@
     background: transparent;
     box-shadow: none;
     &:hover {
-      color: var(--sx-title-ink);
+      color: var(--qx-title-ink);
     }
   }
   // Shown on hover and focus; phones have no hover, so it stays visible there
-  button.sx-link-rm {
+  button.qx-link-rm {
     display: flex;
     flex: none;
     align-items: center;
@@ -415,8 +415,8 @@
       opacity: 0.75;
     }
   }
-  &:hover button.sx-link-rm,
-  &:focus-within button.sx-link-rm {
+  &:hover button.qx-link-rm,
+  &:focus-within button.qx-link-rm {
     opacity: 1;
   }
 }
@@ -424,7 +424,7 @@
 // The `⋯` button of a subtask or link: an overlay left of the row's remove button on hover, as on task rows;
 // touch devices long-press the row instead
 // @tg: implements:: [[decisions#Menu button for every context menu]] {reviewed: "fp:a84fac4da0bf"}
-.sx-detail .sx-subtask > button.sx-sub-more {
+.qx-detail .qx-subtask > button.qx-sub-more {
   position: absolute;
   top: 50%;
   right: 28px;
@@ -451,13 +451,13 @@
   }
 }
 
-.sx-detail .sx-subtask:hover > button.sx-sub-more,
-.sx-detail .sx-subtask > button.sx-sub-more:focus {
+.qx-detail .qx-subtask:hover > button.qx-sub-more,
+.qx-detail .qx-subtask > button.qx-sub-more:focus {
   opacity: 1;
 }
 
 // The icon of the add input: a button that switches between adding subtasks and links
-.sx-detail .sx-sub-add-box button.sx-add-mode {
+.qx-detail .qx-sub-add-box button.qx-add-mode {
   height: 20px;
   width: 20px;
   margin-inline: -3px;
@@ -472,18 +472,18 @@
   &:hover,
   &:focus-visible {
     background: var(--background-modifier-hover);
-    color: var(--sx-primary);
+    color: var(--qx-primary);
   }
 }
 
-.sx-detail-label {
+.qx-detail-label {
   font-size: 11px;
   font-weight: 600;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   letter-spacing: 0.4px;
 }
 
-.sx-detail .sx-detail-label {
+.qx-detail .qx-detail-label {
   font-size: 11px;
   font-weight: 500;
   color: #9ca3af;
@@ -494,25 +494,25 @@
   }
 }
 
-.sx-detail-date-head > .sx-detail-label {
+.qx-detail-date-head > .qx-detail-label {
   // Title-row badges (postponed N days / lasts N days): the label keeps the same vertical space as the badge
   // padding, so the title row height stays the same whether a badge appears or not, and the content below
   // doesn't jump
   padding-block: 1px;
 }
 
-.sx-detail-pri-head > .sx-detail-label {
+.qx-detail-pri-head > .qx-detail-label {
   padding-block: 3px;
 }
 
-.sx-detail-btns {
+.qx-detail-btns {
   display: flex;
   gap: 8px;
   margin-top: 6px;
   flex-wrap: wrap;
 }
 
-.sx-detail .sx-detail-btns {
+.qx-detail .qx-detail-btns {
   flex: 0 0 auto !important;
   margin-top: 0 !important;
   padding: 12px 20px 14px !important;
@@ -541,16 +541,16 @@
   }
 }
 
-.sx-detail .sx-detail-btns button:not(.clickable-icon):focus,
-.sx-completed-on button.sx-btn:not(.clickable-icon):focus,
-.sx-detail .sx-detail-quick button.sx-btn-xs:not(.clickable-icon):focus,
-.sx-detail .sx-detail-head button:not(.clickable-icon):focus,
-.sx-detail .sx-subtask button:not(.clickable-icon):focus {
+.qx-detail .qx-detail-btns button:not(.clickable-icon):focus,
+.qx-completed-on button.qx-btn:not(.clickable-icon):focus,
+.qx-detail .qx-detail-quick button.qx-btn-xs:not(.clickable-icon):focus,
+.qx-detail .qx-detail-head button:not(.clickable-icon):focus,
+.qx-detail .qx-subtask button:not(.clickable-icon):focus {
   @include focus-glow;
 }
 
-.sx-detail button.sx-btn,
-.sx-completed-on button.sx-btn {
+.qx-detail button.qx-btn,
+.qx-completed-on button.qx-btn {
   height: 32px;
   padding: 0 14px;
   border-radius: 9px;
@@ -570,8 +570,8 @@
   }
 }
 
-.sx-detail button.sx-btn-primary,
-.sx-completed-on button.sx-btn-primary {
+.qx-detail button.qx-btn-primary,
+.qx-completed-on button.qx-btn-primary {
   height: 32px;
   padding: 0 16px;
   border-radius: 9px;
@@ -587,12 +587,12 @@
   }
 }
 
-.sx-detail .sx-detail-btns button.sx-btn-primary:not(.clickable-icon):focus,
-.sx-completed-on button.sx-btn-primary:not(.clickable-icon):focus {
-  box-shadow: var(--sx-focus-glow-filled) !important;
+.qx-detail .qx-detail-btns button.qx-btn-primary:not(.clickable-icon):focus,
+.qx-completed-on button.qx-btn-primary:not(.clickable-icon):focus {
+  box-shadow: var(--qx-focus-glow-filled) !important;
 }
 
-.sx-detail button.sx-btn-danger {
+.qx-detail button.qx-btn-danger {
   color: #e11d48 !important;
   background-color: rgba(225, 29, 72, 0.08) !important;
   &:hover {
@@ -607,7 +607,7 @@
   }
 }
 
-.sx-detail .sx-detail-quick button.sx-btn-xs {
+.qx-detail .qx-detail-quick button.qx-btn-xs {
   height: 26px;
   padding: 0 10px;
   font-size: 11.5px;
@@ -620,7 +620,7 @@
   }
 }
 
-.sx-detail .sx-sub-add-box {
+.qx-detail .qx-sub-add-box {
   background: #f4f5f7;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -633,7 +633,7 @@
   }
 }
 
-.sx-detail button.sx-mobile-back-btn:not(.clickable-icon) {
+.qx-detail button.qx-mobile-back-btn:not(.clickable-icon) {
   @include view-phone {
     // Native "‹ Back" button at the top left of the detail drawer
     display: inline-flex !important;
@@ -650,24 +650,24 @@
 }
 
 @include view-phone {
-  .theme-dark .sx-detail button.sx-mobile-back-btn {
+  .theme-dark .qx-detail button.qx-mobile-back-btn {
     background-color: #272a33 !important;
     color: #f8fafc !important;
   }
   // Phones already have a prominent "‹ Back", so hide the redundant small × button at the top right to reduce
   // clutter
-  .sx-detail .sx-detail-head > .sx-icon-btn {
+  .qx-detail .qx-detail-head > .qx-icon-btn {
     display: none !important;
   }
   // Quick date pills and important/urgent pills: uniform 13px font size, comfortable 34px height
-  .sx-detail .sx-detail-quick {
+  .qx-detail .qx-detail-quick {
     display: flex !important;
     flex-wrap: wrap !important;
     gap: 8px !important;
   }
 }
 
-.sx-detail .sx-subtask {
+.qx-detail .qx-subtask {
   @include view-phone {
     min-height: 38px;
     padding: 4px 2px;
@@ -677,13 +677,13 @@
   }
 }
 
-.sx-detail .sx-subtask input[type="text"]:focus,
-.sx-detail .sx-detail-listpill.sx-detail-list-picker:focus-within,
-.sx-detail .sx-sub-add-box:focus-within {
+.qx-detail .qx-subtask input[type="text"]:focus,
+.qx-detail .qx-detail-listpill.qx-detail-list-picker:focus-within,
+.qx-detail .qx-sub-add-box:focus-within {
   @include focus-glow;
 }
 
-.sx-detail .sx-subtask {
+.qx-detail .qx-subtask {
   button {
     border-radius: 6px;
   }
@@ -693,18 +693,18 @@
   }
 }
 
-.sx-detail-date-head {
+.qx-detail-date-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.sx-detail .sx-detail-sec {
+.qx-detail .qx-detail-sec {
   margin: 2px 0;
 }
 
-.sx-detail .sx-detail-tags.sx-field-tag-box .sx-tag-input {
+.qx-detail .qx-detail-tags.qx-field-tag-box .qx-tag-input {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -714,7 +714,7 @@
   flex: 1;
 }
 
-.sx-detail .sx-detail-list-picker input.sx-detail-list-input {
+.qx-detail .qx-detail-list-picker input.qx-detail-list-input {
   // Fills the pill, with the chevron at its right end
   flex: 1 1 0;
   min-width: 0;
@@ -727,7 +727,7 @@
   min-height: 24px !important;
   font-size: 13px !important;
   font-weight: 500 !important;
-  color: var(--sx-c, #0071e3) !important;
+  color: var(--qx-c, #0071e3) !important;
   cursor: pointer;
   outline: none !important;
   text-overflow: ellipsis;
@@ -740,10 +740,10 @@
   }
 }
 
-.sx-detail .sx-detail-list-picker .sx-detail-list-chev {
+.qx-detail .qx-detail-list-picker .qx-detail-list-chev {
   display: inline-flex;
   align-items: center;
-  color: var(--sx-c, #0071e3);
+  color: var(--qx-c, #0071e3);
   opacity: 0.75;
   pointer-events: none;
   svg {
@@ -752,8 +752,8 @@
   }
 }
 
-.sx-detail .sx-detail-pair input,
-.sx-detail .sx-detail-pair select {
+.qx-detail .qx-detail-pair input,
+.qx-detail .qx-detail-pair select {
   width: 100%;
   height: 34px;
   padding: 0 9px;
@@ -761,18 +761,18 @@
 }
 
 @include view-phone {
-  .sx-detail .sx-detail-pair input,
-  .sx-detail .sx-detail-pair select {
+  .qx-detail .qx-detail-pair input,
+  .qx-detail .qx-detail-pair select {
     height: 40px !important;
     font-size: 14px !important;
     padding: 0 11px !important;
   }
-  .sx-detail .sx-detail-pair input[type="date"] {
+  .qx-detail .qx-detail-pair input[type="date"] {
     padding-inline: $date-icon-room 4px !important;
   }
 }
 
-.sx-detail .sx-detail-pri-pills {
+.qx-detail .qx-detail-pri-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -781,7 +781,7 @@
   }
 }
 
-.sx-detail .sx-detail-body {
+.qx-detail .qx-detail-body {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   overflow-y: auto !important;
@@ -797,13 +797,13 @@
   }
 }
 
-.theme-dark .sx-detail select.sx-field-repeat option {
+.theme-dark .qx-detail select.qx-field-repeat option {
   color: #a78bfa;
 }
 
 // "Completed on..." popover of the footer's "Complete" button: floats above the button, outside the drawer
 // (whose backdrop filter would clip a fixed position), so it is positioned absolutely in the drawer's parent
-.sx-completed-on {
+.qx-completed-on {
   position: absolute;
   z-index: 490;
   display: flex;
@@ -819,37 +819,37 @@
     border-color: rgba(255, 255, 255, 0.08);
     box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
   }
-  .sx-popover-label {
+  .qx-popover-label {
     display: flex;
     flex-direction: column;
     gap: 6px;
     font-size: 12px;
     color: var(--text-muted);
   }
-  input.sx-field-date {
+  input.qx-field-date {
     height: 32px;
     padding: 0 8px;
   }
-  .sx-popover-btns {
+  .qx-popover-btns {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
   }
-  button.sx-btn-primary:disabled {
+  button.qx-btn-primary:disabled {
     opacity: 0.5;
     cursor: default;
   }
 }
 
 // "Complete with note" popover: like the one above, with a growing text field and date pills
-.sx-complete-note {
+.qx-complete-note {
   width: 300px;
   max-width: calc(100% - 16px);
   box-sizing: border-box;
   textarea {
     width: 100%;
     box-sizing: border-box;
-    height: var(--sx-ta-h, 34px);
+    height: var(--qx-ta-h, 34px);
     min-height: 34px;
     overflow-y: hidden;
     &.is-overflow {
@@ -862,16 +862,16 @@
     resize: none;
     color: var(--text-normal);
   }
-  .sx-complete-note-dates {
+  .qx-complete-note-dates {
     position: relative;
   }
-  .sx-add-pills {
+  .qx-add-pills {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     margin: 0;
   }
-  button.sx-add-pill {
+  button.qx-add-pill {
     height: 28px;
     padding: 0 12px;
     border-radius: 999px;
@@ -896,7 +896,7 @@
     }
   }
   // Only the anchor of the system date picker, below the "Date..." pill
-  input.sx-complete-note-picker {
+  input.qx-complete-note-picker {
     position: absolute;
     right: 0;
     bottom: 0;
@@ -908,7 +908,7 @@
 }
 
 // "Blocked by", "Blocks" and "Waiting for" in the drawer: chips that open what they name, with a remove button
-.sx-detail .sx-detail-deps {
+.qx-detail .qx-detail-deps {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -916,8 +916,8 @@
 }
 
 // The inputs of "Blocked by", "Waiting for" and "Goals" take the rest of their line, so their placeholders fit
-.sx-detail .sx-detail-deps .sx-tag-input,
-.sx-detail .sx-goal-picker .sx-goal-input {
+.qx-detail .qx-detail-deps .qx-tag-input,
+.qx-detail .qx-goal-picker .qx-goal-input {
   flex: 1 1 120px;
   width: auto;
   min-width: 0;
@@ -925,7 +925,7 @@
 }
 
 // A pill like the other two
-.sx-detail .sx-goal-picker .sx-goal-input {
+.qx-detail .qx-goal-picker .qx-goal-input {
   height: 24px;
   min-height: 24px;
   padding: 0 8px;
@@ -939,49 +939,49 @@
   }
 }
 
-.sx-detail .sx-dep-chip {
+.qx-detail .qx-dep-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-size: 12px;
   padding: 2px 9px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sx-primary) 12%, transparent);
-  color: var(--sx-primary);
+  background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
+  color: var(--qx-primary);
   max-width: 100%;
-  .sx-dep-chip-label {
+  .qx-dep-chip-label {
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  &.is-done .sx-dep-chip-label {
+  &.is-done .qx-dep-chip-label {
     text-decoration: line-through;
     opacity: 0.7;
   }
   &.is-unknown {
     background: var(--background-modifier-hover);
     color: var(--text-muted);
-    .sx-dep-chip-label {
+    .qx-dep-chip-label {
       cursor: default;
     }
   }
-  &.sx-person-chip:not(.has-note) .sx-dep-chip-label {
+  &.qx-person-chip:not(.has-note) .qx-dep-chip-label {
     cursor: default;
   }
 }
 
-.sx-detail .sx-dep-chip-note {
+.qx-detail .qx-dep-chip-note {
   font-size: 10.5px;
   color: var(--text-error);
 }
 
-.sx-detail .sx-waiting-since {
+.qx-detail .qx-waiting-since {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 6px;
-  .sx-since-input {
+  .qx-since-input {
     flex: 0 1 auto;
   }
 }

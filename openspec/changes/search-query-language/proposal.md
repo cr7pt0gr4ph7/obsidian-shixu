@@ -77,7 +77,7 @@ grouping rules. They should share one language instead of each growing its own f
 - `search-query`: the query language. Its syntax, the meaning of every term and operator, date
   values, how a query is tested against tasks and subtasks, the problems reported for terms that
   cannot be read, the tree form with its canonical text and the round trip between them, and the
-  functions offered to other plugins as `app.plugins.plugins.shixu.queries` (`parseQuery`,
+  functions offered to other plugins as `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`,
   `serializeQuery`, `queryTasks`).
 
 ### Modified Capabilities
@@ -108,8 +108,8 @@ None. `search-query-term-chips` and `search-query-highlighting` depend on this c
   so that both read the same words. Quick add's behavior does not change.
 - Tests: unit tests for reading, writing and matching, a generated round-trip test over the node
   table, component tests for the box.
-- Docs: [[lat.md/view#The Shixu view#Filters]], [[lat.md/view#The Shixu view#Header]],
-  [[lat.md/view#The Shixu view#Phone layout]], [[lat.md/architecture#Architecture#Parsers]],
+- Docs: [[lat.md/view#The Quiet Tasks view#Filters]], [[lat.md/view#The Quiet Tasks view#Header]],
+  [[lat.md/view#The Quiet Tasks view#Phone layout]], [[lat.md/architecture#Architecture#Parsers]],
   [[lat.md/task-lifecycle#Task lifecycle#Creating a task#Quick add]], and new decisions in
   `lat.md/decisions.md` (query and controls stay separate; exact tags; no `due:`; round trip
   between tree and text).

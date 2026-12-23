@@ -24,7 +24,7 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **THEN** "Auto-postpone overdue tasks" and "Swipe actions on task rows" are on
 
 #### Scenario: Sort order updates the open view
-- **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
+- **GIVEN** the Quiet Tasks view is open on "All" with the sort mode "Priority first"
 - **WHEN** the user sets "Default sort order" to "Date first"
 - **THEN** the open view is sorted "Date first" without reopening it
 
@@ -38,6 +38,6 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **THEN** "Swipe actions on task rows" is on
 
 #### Scenario: Swipe setting updates the open view
-- **GIVEN** a touch device with the Shixu view open
+- **GIVEN** a touch device with the Quiet Tasks view open
 - **WHEN** the user turns "Swipe actions on task rows" off and returns to the view
 - **THEN** swiping a row no longer completes the task, without reopening the view

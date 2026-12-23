@@ -1,6 +1,6 @@
 // Utility classes and Obsidian menu tweaks.
 
-.sx-hidden {
+.qx-hidden {
   display: none !important;
 }
 
@@ -11,47 +11,47 @@
 // Keyboard focus of every control in the view and its dialogs. Obsidian marks it with a box shadow, which most controls
 // here replace or remove; an outline is free on all of them. Fields and the details have a focus glow of their own
 // @tg: implements:: [[openspec:main-view#Visible keyboard focus]]
-:is(.sx-root, .sx-modal) :is(button, select, a[href], input[type="checkbox"], [role="button"], [role="link"], [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--sx-primary);
+:is(.qx-root, .qx-modal) :is(button, select, a[href], input[type="checkbox"], [role="button"], [role="link"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--qx-primary);
   outline-offset: 1px;
 }
 
 // As wide as its card, which would cut an outline outside it off at the sides
-.sx-root .sx-day-progress[role="button"][tabindex]:focus-visible {
+.qx-root .qx-day-progress[role="button"][tabindex]:focus-visible {
   outline-offset: -2px;
 }
 
-.menu-item.is-disabled.sx-menu-item-hint {
+.menu-item.is-disabled.qx-menu-item-hint {
   // Disabled menu items still need to respond to hover to show the tooltip explaining why
   pointer-events: auto;
   cursor: default;
 }
 
 // "Saving changes to tasks…": the Obsidian notice shown while slow writes to the list files run (`src/savingNotice.ts`).
-// Notices are outside the view, so they use Obsidian's variables, not the view's --sx-* tokens.
-.sx-saving-notice {
+// Notices are outside the view, so they use Obsidian's variables, not the view's --qx-* tokens.
+.qx-saving-notice {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.sx-saving-spinner {
+.qx-saving-spinner {
   width: 12px;
   height: 12px;
   border: 2px solid color-mix(in srgb, var(--text-muted) 30%, transparent);
   border-top-color: var(--interactive-accent);
   border-radius: 50%;
-  animation: sx-saving-spin 0.8s linear infinite;
+  animation: qx-saving-spin 0.8s linear infinite;
 }
 
-@keyframes sx-saving-spin {
+@keyframes qx-saving-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sx-saving-spinner {
+  .qx-saving-spinner {
     animation-duration: 2.4s;
   }
 }

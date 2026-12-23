@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import { CONTEXT_SORTS, contextTagsLabel, inNoContext } from "../../contexts";
   import type { RailSort } from "../../sidebarSort";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { openContextDialog } from "./menus";
   import { isRailGroupCollapsed } from "./rail";
@@ -13,7 +13,7 @@
   import RailUnassignedItem from "./RailUnassignedItem.svelte";
 
   // @tg: implements:: [[openspec:contexts#My contexts group]] {reviewed: "fp:77eea2c7dfe9"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const info = $derived.by(() => {
     void ctx.rev;
@@ -48,22 +48,22 @@
 </script>
 
 <RailGroupHead {ctx} key="contexts" label={tr("view.myContexts")}>
-  <div class="sx-rail-group-actions">
+  <div class="qx-rail-group-actions">
     {#if info.items.length}
-      <RailSortButton sort={info.sort} sorts={CONTEXT_SORTS} cls="sx-rail-context-sort" onchange={setSort} />
+      <RailSortButton sort={info.sort} sorts={CONTEXT_SORTS} cls="qx-rail-context-sort" onchange={setSort} />
     {/if}
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-rail-plus" {@attach tooltip(tr("view.newContext"), { placement: "top" })} onclick={() => openContextDialog(ctx, null)} {@attach icon("plus")}></button>
+    <button class="qx-rail-plus" {@attach tooltip(tr("view.newContext"), { placement: "top" })} onclick={() => openContextDialog(ctx, null)} {@attach icon("plus")}></button>
   </div>
   {#if info.anyActive}
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-rail-tag-clear" {@attach tooltip(tr("view.clearContext"), { placement: "top" })} onclick={clear} {@attach icon("x")}></button>
+    <button class="qx-rail-tag-clear" {@attach tooltip(tr("view.clearContext"), { placement: "top" })} onclick={clear} {@attach icon("x")}></button>
   {/if}
 </RailGroupHead>
 {#if !info.collapsed}
-  <div class="sx-rail-contexts">
+  <div class="qx-rail-contexts">
     {#if !info.items.length}
-      <div class="sx-rail-empty-context">{tr("view.noContextsYet")}</div>
+      <div class="qx-rail-empty-context">{tr("view.noContextsYet")}</div>
     {:else}
       {#each info.items as c, i (c.name)}
         <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} tip={c.tip} count={c.open} active={info.active === c.name} index={i} draggable={info.sort === "manual"} />

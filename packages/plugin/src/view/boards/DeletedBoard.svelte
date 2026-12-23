@@ -7,12 +7,12 @@
   import { humanDate } from "../../parser/dates";
   import { icon, longPress, tooltip } from "../attach";
   import Empty from "../Empty.svelte";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { deletedEmptyMessage, openDeletedMenu, purgeDeleted, restoreDeleted } from "../history";
 
   // @tg: implements:: [[openspec:recently-deleted#Recently deleted section]]
   // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const t = tr as (key: string, options?: Record<string, unknown>) => string;
 
@@ -59,44 +59,44 @@
   });
 </script>
 
-<div class="sx-history sx-deleted" data-scroll-key="deleted:main">
+<div class="qx-history qx-deleted" data-scroll-key="deleted:main">
   {#if !days.length}
     <Empty icon="trash-2" text={ctx.historyQuery.trim() ? tr("history.noMatches") : deletedEmptyMessage(ctx)} />
   {:else}
     {#each days as d (d.day)}
-      <div class="sx-history-day" data-day={d.day}>
-        <div class="sx-history-day-head">{d.day}</div>
+      <div class="qx-history-day" data-day={d.day}>
+        <div class="qx-history-day-head">{d.day}</div>
         {#each d.rows as r (r.key)}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div
-            class="sx-history-row sx-deleted-row"
+            class="qx-history-row qx-deleted-row"
             data-title={r.title}
             oncontextmenu={(ev) => openDeletedMenu(ctx, r.entry, ev)}
             {@attach longPress((pos) => openDeletedMenu(ctx, r.entry, pos))}
           >
-            <div class="sx-history-main">
-              <div class="sx-history-title">{r.title}</div>
-              <div class="sx-history-meta">
-                {#if r.due}<span class="sx-history-date">{humanDate(r.due)}</span>{/if}
-                <span class="sx-history-list {r.color ? listColorClass(r.color) : 'is-gone'}" style:--sx-c={r.color ? listColorVar(r.color) : undefined}
+            <div class="qx-history-main">
+              <div class="qx-history-title">{r.title}</div>
+              <div class="qx-history-meta">
+                {#if r.due}<span class="qx-history-date">{humanDate(r.due)}</span>{/if}
+                <span class="qx-history-list {r.color ? listColorClass(r.color) : 'is-gone'}" style:--qx-c={r.color ? listColorVar(r.color) : undefined}
                   >{r.list}</span
                 >
-                {#if r.subtasks}<span class="sx-history-subtasks">{t("deleted.subtasks", { count: r.subtasks })}</span>{/if}
-                {#if r.entry.parent}<span class="sx-history-parent">{t("deleted.subtaskOf", { parent: r.entry.parent })}</span>{/if}
-                {#if r.left !== null}<span class="sx-history-left">{t("deleted.daysLeft", { count: r.left })}</span>{/if}
+                {#if r.subtasks}<span class="qx-history-subtasks">{t("deleted.subtasks", { count: r.subtasks })}</span>{/if}
+                {#if r.entry.parent}<span class="qx-history-parent">{t("deleted.subtaskOf", { parent: r.entry.parent })}</span>{/if}
+                {#if r.left !== null}<span class="qx-history-left">{t("deleted.daysLeft", { count: r.left })}</span>{/if}
               </div>
             </div>
-            <div class="sx-history-actions">
-              <button class="sx-btn sx-restore-btn" {@attach tooltip(tr("deleted.restore"))} onclick={() => void restoreDeleted(ctx, r.entry)}
-                ><span class="sx-btn-ic" {@attach icon("undo-2")}></span><span class="sx-btn-label">{tr("deleted.restore")}</span></button
+            <div class="qx-history-actions">
+              <button class="qx-btn qx-restore-btn" {@attach tooltip(tr("deleted.restore"))} onclick={() => void restoreDeleted(ctx, r.entry)}
+                ><span class="qx-btn-ic" {@attach icon("undo-2")}></span><span class="qx-btn-label">{tr("deleted.restore")}</span></button
               >
-              <button class="sx-btn sx-purge-btn" {@attach tooltip(tr("deleted.deleteForever"))} onclick={() => purgeDeleted(ctx, r.entry)}
-                ><span class="sx-btn-ic" {@attach icon("trash-2")}></span><span class="sx-btn-label">{tr("deleted.deleteForever")}</span></button
+              <button class="qx-btn qx-purge-btn" {@attach tooltip(tr("deleted.deleteForever"))} onclick={() => purgeDeleted(ctx, r.entry)}
+                ><span class="qx-btn-ic" {@attach icon("trash-2")}></span><span class="qx-btn-label">{tr("deleted.deleteForever")}</span></button
               >
               <!-- "Restore to list" is only in the menu, so it needs its button (see "Menu button for every context menu") -->
               <!-- svelte-ignore a11y_consider_explicit_label -->
-              <button class="sx-btn sx-deleted-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openDeletedMenu(ctx, r.entry, ev)}
-                ><span class="sx-btn-ic" {@attach icon("ellipsis")}></span></button
+              <button class="qx-btn qx-deleted-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openDeletedMenu(ctx, r.entry, ev)}
+                ><span class="qx-btn-ic" {@attach icon("ellipsis")}></span></button
               >
             </div>
           </div>

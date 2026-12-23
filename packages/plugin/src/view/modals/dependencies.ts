@@ -24,9 +24,9 @@ export class BlockedByModal extends Modal {
   onOpen() {
     const hit = this.store.find(this.taskId);
     this.contentEl.empty();
-    this.contentEl.addClass("sx-modal", "sx-dep-modal");
+    this.contentEl.addClass("qx-modal", "qx-dep-modal");
     this.titleEl.setText(tr("view.blockedByTitle", { title: hit?.task.title ?? "" }));
-    const input = this.contentEl.createEl("input", { cls: "sx-modal-input sx-blocker-input", type: "text", placeholder: tr("view.searchTasks") });
+    const input = this.contentEl.createEl("input", { cls: "qx-modal-input qx-blocker-input", type: "text", placeholder: tr("view.searchTasks") });
     this.suggest = new BlockerSuggest(this.app, input, this.store, {
       taskId: () => this.taskId,
       onPick: (blockerId) => {
@@ -41,8 +41,8 @@ export class BlockedByModal extends Modal {
         this.close();
       }
     });
-    const btns = this.contentEl.createDiv("sx-modal-btns");
-    const cancel = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } });
+    const btns = this.contentEl.createDiv("qx-modal-btns");
+    const cancel = btns.createEl("button", { cls: "qx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } });
     cancel.addEventListener("click", () => this.close());
     window.setTimeout(() => input.focus(), 30);
   }
@@ -73,9 +73,9 @@ export class WaitingForModal extends Modal {
   onOpen() {
     const hit = this.store.find(this.taskId);
     this.contentEl.empty();
-    this.contentEl.addClass("sx-modal", "sx-dep-modal");
+    this.contentEl.addClass("qx-modal", "qx-dep-modal");
     this.titleEl.setText(tr("view.waitingForTitle", { title: hit?.task.title ?? "" }));
-    const input = this.contentEl.createEl("input", { cls: "sx-modal-input sx-person-input", type: "text", placeholder: tr("view.personPlaceholder") });
+    const input = this.contentEl.createEl("input", { cls: "qx-modal-input qx-person-input", type: "text", placeholder: tr("view.personPlaceholder") });
     const pick = (entry: string) => {
       this.close();
       this.add(entry);
@@ -92,10 +92,10 @@ export class WaitingForModal extends Modal {
         this.close();
       }
     });
-    const btns = this.contentEl.createDiv("sx-modal-btns");
-    const cancel = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } });
+    const btns = this.contentEl.createDiv("qx-modal-btns");
+    const cancel = btns.createEl("button", { cls: "qx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } });
     cancel.addEventListener("click", () => this.close());
-    const ok = btns.createEl("button", { cls: "sx-btn-primary", text: tr("common.add"), attr: { "aria-label": withShortcut(tr("common.add"), "Enter"), "data-tooltip-position": "top" } });
+    const ok = btns.createEl("button", { cls: "qx-btn-primary", text: tr("common.add"), attr: { "aria-label": withShortcut(tr("common.add"), "Enter"), "data-tooltip-position": "top" } });
     ok.addEventListener("click", () => this.suggest?.commitText());
     window.setTimeout(() => input.focus(), 30);
   }

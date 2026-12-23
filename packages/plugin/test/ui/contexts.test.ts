@@ -8,18 +8,18 @@ const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: 
 const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" };
 
 /** Entries of "My contexts" */
-const contextItems = (h: Harness) => h.$$(".sx-rail-contexts .sx-rail-item:not(.sx-rail-unassigned)");
-const unassigned = (h: Harness) => h.$(".sx-rail-contexts .sx-rail-unassigned");
-const contextItem = (h: Harness, name: string) => h.$(`.sx-rail-contexts [data-rail-key="contexts:${name}"]`)!;
-const contextLabels = (h: Harness) => contextItems(h).map((el) => text(el.querySelector(".sx-rail-label")));
-const badge = (el: Element) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
-const heading = (h: Harness) => h.byText(".sx-rail-group-row", "My contexts");
-const plusButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-plus:not(.sx-rail-context-sort)");
-const sortButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-context-sort");
-const clearButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".sx-rail-tag-clear");
+const contextItems = (h: Harness) => h.$$(".qx-rail-contexts .qx-rail-item:not(.qx-rail-unassigned)");
+const unassigned = (h: Harness) => h.$(".qx-rail-contexts .qx-rail-unassigned");
+const contextItem = (h: Harness, name: string) => h.$(`.qx-rail-contexts [data-rail-key="contexts:${name}"]`)!;
+const contextLabels = (h: Harness) => contextItems(h).map((el) => text(el.querySelector(".qx-rail-label")));
+const badge = (el: Element) => el.querySelector(".qx-rail-badge")?.textContent ?? null;
+const heading = (h: Harness) => h.byText(".qx-rail-group-row", "My contexts");
+const plusButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".qx-rail-plus:not(.qx-rail-context-sort)");
+const sortButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".qx-rail-context-sort");
+const clearButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".qx-rail-tag-clear");
 /** Tag rows of the open context dialog */
-const tagRows = (h: Harness) => [...h.modal.contentEl.querySelectorAll<HTMLElement>(".sx-context-tag-row")];
-const nameField = (h: Harness) => h.modal.contentEl.querySelector(".sx-context-name") as HTMLInputElement;
+const tagRows = (h: Harness) => [...h.modal.contentEl.querySelectorAll<HTMLElement>(".qx-context-tag-row")];
+const nameField = (h: Harness) => h.modal.contentEl.querySelector(".qx-context-name") as HTMLInputElement;
 
 /** Fill in the open context dialog: the name, then one tag row per entry (the first row exists already) */
 async function fillDialog(h: Harness, name: string, tags: [string, boolean][]) {
@@ -27,7 +27,7 @@ async function fillDialog(h: Harness, name: string, tags: [string, boolean][]) {
   for (let i = 0; i < tags.length; i++) {
     if (i >= tagRows(h).length) await h.click(h.button("Add tag", h.modal.contentEl));
     const row = tagRows(h)[i];
-    await h.type(row.querySelector(".sx-context-tag") as HTMLInputElement, tags[i][0]);
+    await h.type(row.querySelector(".qx-context-tag") as HTMLInputElement, tags[i][0]);
     const box = row.querySelector("input[type=checkbox]") as HTMLInputElement;
     if (box.checked !== tags[i][1]) await h.toggle(box);
   }
@@ -47,7 +47,7 @@ describe("contexts", () => {
       expect(badge(contextItem(h, "Work"))).toBe("2");
       expect(badge(contextItem(h, "Home"))).toBe("1");
       // Between the sections and "My favorites"
-      const groups = h.$$(".sx-rail-group-row").map((g) => text(g.querySelector(".sx-rail-group-toggle")));
+      const groups = h.$$(".qx-rail-group-row").map((g) => text(g.querySelector(".qx-rail-group-toggle")));
       expect(groups.slice(0, 2)).toEqual(["My contexts", "My favorites"]);
     });
 
@@ -71,7 +71,7 @@ describe("contexts", () => {
     it("shows a hint without contexts", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a" } });
       expect(contextItems(h)).toHaveLength(0);
-      expect(text(h.$(".sx-rail-empty-context"))).toMatch(/^No contexts yet/);
+      expect(text(h.$(".qx-rail-empty-context"))).toMatch(/^No contexts yet/);
       expect(plusButton(h)!.getAttribute("aria-label")).toBe("New context");
     });
 
@@ -85,13 +85,13 @@ describe("contexts", () => {
       expect(sw.checked).toBe(true);
       // A switch, styled like the other toggles of the plugin
       expect(sw.getAttribute("role")).toBe("switch");
-      expect(sw.closest("label")!.classList).toContain("sx-toggle");
+      expect(sw.closest("label")!.classList).toContain("qx-toggle");
     });
 
     // @tg: verifies:: [[openspec:contexts#My contexts group#Collapse the group]]
     it("collapses the group and keeps it collapsed after a restart", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
-      await h.click(heading(h).querySelector(".sx-rail-group-toggle")!);
+      await h.click(heading(h).querySelector(".qx-rail-group-toggle")!);
       expect(contextItems(h)).toHaveLength(0);
       expect(h.saved.collapsedRailGroups.contexts).toBe(true);
       await h.restart();
@@ -129,7 +129,7 @@ describe("contexts", () => {
       const h = await setup({ files: { Inbox: "- [ ] laundry #home" } });
       await h.click(plusButton(h)!);
       await h.type(nameField(h), "Home");
-      const field = tagRows(h)[0].querySelector(".sx-context-tag") as HTMLInputElement;
+      const field = tagRows(h)[0].querySelector(".qx-context-tag") as HTMLInputElement;
       await h.type(field, "#home");
       await h.press("Enter", {}, field);
       expect(field.value).toBe("#home");
@@ -199,7 +199,7 @@ describe("contexts", () => {
         ["", true],
         ["#Work", false],
       ]);
-      await h.click(tagRows(h)[1].querySelector(".sx-context-tag-remove")!);
+      await h.click(tagRows(h)[1].querySelector(".qx-context-tag-remove")!);
       expect(tagRows(h)).toHaveLength(2);
       await h.click(h.button("Save", h.modal.contentEl));
       expect(h.saved.contexts).toEqual([{ name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "layers" }]);
@@ -292,7 +292,7 @@ describe("contexts", () => {
       const h = await setup({ files: { Inbox: "- [ ] report #work\n- [ ] report card #home" }, settings: { contexts: [WORK], activeContext: "Work" } });
       h.ctx.query = "report";
       await settle();
-      expect(h.$$(".sx-other-match-title").map(text)).toEqual(["report"]);
+      expect(h.$$(".qx-other-match-title").map(text)).toEqual(["report"]);
     });
 
     // @tg: verifies:: [[openspec:contexts#Chosen context narrows every board#Remove all filters keeps the context]]
@@ -300,7 +300,7 @@ describe("contexts", () => {
       const h = await setup({ files: { Inbox: "- [ ] a #work #urgent 📅 2026-12-05" }, settings: { contexts: [WORK], activeContext: "Work" } });
       h.ctx.activeTag = "urgent";
       await settle();
-      await h.click(h.$(".sx-filterbar .sx-filter-clear-all")!);
+      await h.click(h.$(".qx-filterbar .qx-filter-clear-all")!);
       expect(h.ctx.filters).toEqual([]);
       expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
       expect(contextItem(h, "Work").classList).toContain("is-active");
@@ -314,13 +314,13 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Unassigned tasks#Unassigned entry]]
     it("ends My contexts with Unassigned and its count", async () => {
       const h = await setup({ files: FILES, settings: { contexts: [WORK] } });
-      const items = h.$$(".sx-rail-contexts .sx-rail-item");
+      const items = h.$$(".qx-rail-contexts .qx-rail-item");
       expect(items.at(-1)).toBe(unassigned(h));
-      expect(text(unassigned(h)!.querySelector(".sx-rail-label"))).toBe("Unassigned");
+      expect(text(unassigned(h)!.querySelector(".qx-rail-label"))).toBe("Unassigned");
       expect(badge(unassigned(h)!)).toBe("2");
-      expect(unassigned(h)!.querySelector(".sx-rail-more")).toBeNull();
-      const ic = unassigned(h)!.querySelector<HTMLElement>(".sx-list-ic")!;
-      expect(ic.classList).toContain("sx-list-ic-xs");
+      expect(unassigned(h)!.querySelector(".qx-rail-more")).toBeNull();
+      const ic = unassigned(h)!.querySelector<HTMLElement>(".qx-list-ic")!;
+      expect(ic.classList).toContain("qx-list-ic-xs");
       expect(ic.dataset.icon).toBe("inbox");
       expect(unassigned(h)!.getAttribute("aria-label")).toBe("Tasks that belong to no context");
       expect(unassigned(h)!.dataset.tooltipPosition).toBe("right");
@@ -378,18 +378,18 @@ describe("contexts", () => {
   });
 
   describe("context pills in All", () => {
-    const pills = (h: Harness) => h.$$(".sx-filterbar .sx-filter-context");
+    const pills = (h: Harness) => h.$$(".qx-filterbar .qx-filter-context");
     const pill = (h: Harness, label: string) => pills(h).find((el) => text(el) === label)!;
 
     // @tg: verifies:: [[openspec:contexts#Context pills in All#Pills after the tags]]
     it("ends the filter bar of All with a separator and the contexts, then Unassigned", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], defaultSection: "all" } });
       expect(pills(h).map(text)).toEqual(["Work", "Home", "Unassigned"]);
-      const bar = [...h.$(".sx-filterbar")!.children];
+      const bar = [...h.$(".qx-filterbar")!.children];
       const first = bar.indexOf(pills(h)[0]);
-      expect(bar[first - 1].classList).toContain("sx-filter-sep");
-      expect(bar.slice(first).every((el) => el.classList.contains("sx-filter-context"))).toBe(true);
-      expect(bar.slice(0, first).some((el) => el.classList.contains("sx-filter-tag"))).toBe(true);
+      expect(bar[first - 1].classList).toContain("qx-filter-sep");
+      expect(bar.slice(first).every((el) => el.classList.contains("qx-filter-context"))).toBe(true);
+      expect(bar.slice(0, first).some((el) => el.classList.contains("qx-filter-tag"))).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context pills in All#Choose a context from its pill]]
@@ -411,7 +411,7 @@ describe("contexts", () => {
       expect(pill(h, "Unassigned").classList).toContain("is-active");
       h.ctx.activeTag = "work";
       await settle();
-      await h.click(h.$(".sx-filterbar .sx-filter-clear-all")!);
+      await h.click(h.$(".qx-filterbar .qx-filter-clear-all")!);
       expect(h.saved.activeContext ?? { kind: "unassigned" }).toEqual({ kind: "unassigned" });
       expect(pill(h, "Unassigned").classList).toContain("is-active");
       await h.click(pill(h, "Unassigned"));
@@ -424,7 +424,7 @@ describe("contexts", () => {
       const none = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { defaultSection: "all" } });
       expect(pills(none)).toHaveLength(0);
       const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK], defaultSection: "all" } });
-      await h.click(h.$('.sx-rail-lists [data-rail-key="lists:list:Inbox"]')!);
+      await h.click(h.$('.qx-rail-lists [data-rail-key="lists:list:Inbox"]')!);
       expect(h.ctx.section).toBe("single-list");
       expect(pills(h)).toHaveLength(0);
       await h.click(h.railItem("My day"));
@@ -439,13 +439,13 @@ describe("contexts", () => {
       expect(badge(h.railItem("All"))).toBe("2");
       await h.click(contextItem(h, "Work"));
       expect(badge(h.railItem("All"))).toBe("1");
-      expect(badge(h.$('.sx-rail-lists [data-rail-key="lists:list:Inbox"]')!)).toBe("1");
+      expect(badge(h.$('.qx-rail-lists [data-rail-key="lists:list:Inbox"]')!)).toBe("1");
     });
 
     // @tg: verifies:: [[openspec:contexts#Counts in a chosen context#Tag counts]]
     it("counts only tasks of the context in Tags", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a #work #call\n- [ ] b #home #call" }, settings: { contexts: [WORK] } });
-      const tag = () => h.$('.sx-rail-tags [data-rail-key="tags:tag:call"]')!;
+      const tag = () => h.$('.qx-rail-tags [data-rail-key="tags:tag:call"]')!;
       expect(badge(tag())).toBe("2");
       await h.click(contextItem(h, "Work"));
       expect(badge(tag())).toBe("1");
@@ -455,8 +455,8 @@ describe("contexts", () => {
     it("counts only tasks of the context in the statistics", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a #work\n- [ ] b #home" }, settings: { contexts: [WORK], activeContext: "Work" } });
       await h.click(h.railItem("Statistics"));
-      const kpi = h.$$(".sx-kpi-card").find((c) => text(c.querySelector(".sx-kpi-label")) === "Open tasks")!;
-      expect(text(kpi.querySelector(".sx-kpi-val"))).toBe("1");
+      const kpi = h.$$(".qx-kpi-card").find((c) => text(c.querySelector(".qx-kpi-label")) === "Open tasks")!;
+      expect(text(kpi.querySelector(".qx-kpi-val"))).toBe("1");
     });
   });
 
@@ -464,30 +464,30 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Icon in its color]]
     it("shows the context's icon in its color", async () => {
       const h = await setup({ settings: { contexts: [WORK, { ...HOME, color: "#2563eb" }] } });
-      const ic = (name: string) => contextItem(h, name).querySelector<HTMLElement>(".sx-list-ic")!;
+      const ic = (name: string) => contextItem(h, name).querySelector<HTMLElement>(".qx-list-ic")!;
       expect(ic("Work").dataset.icon).toBe("briefcase");
       expect(ic("Work").classList).toContain("c-blue");
       expect(ic("Home").dataset.icon).toBe("home");
-      expect(ic("Home").style.getPropertyValue("--sx-c")).toBe("#2563eb");
+      expect(ic("Home").style.getPropertyValue("--qx-c")).toBe("#2563eb");
     });
 
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Default color and icon]]
     it("gives a new context the next free theme color and the layers icon", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
       await h.click(plusButton(h)!);
-      expect(h.modal.contentEl.querySelector(".sx-appear-swatch.is-on")!.getAttribute("aria-label")).toBe("Green");
-      expect(h.modal.contentEl.querySelector<HTMLElement>(".sx-appear-icon-btn.is-on")!.dataset.icon).toBe("layers");
+      expect(h.modal.contentEl.querySelector(".qx-appear-swatch.is-on")!.getAttribute("aria-label")).toBe("Green");
+      expect(h.modal.contentEl.querySelector<HTMLElement>(".qx-appear-icon-btn.is-on")!.dataset.icon).toBe("layers");
     });
 
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Change color and icon]]
     it("saves the color and icon picked in the dialog", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
       await contextMenu(h, "Work", "Edit context");
-      await h.click(h.modal.contentEl.querySelector('.sx-appear-swatch.c-rose')!);
-      await h.click(h.modal.contentEl.querySelector('.sx-appear-icon-btn[data-icon="rocket"]')!);
+      await h.click(h.modal.contentEl.querySelector('.qx-appear-swatch.c-rose')!);
+      await h.click(h.modal.contentEl.querySelector('.qx-appear-icon-btn[data-icon="rocket"]')!);
       await h.click(h.button("Save", h.modal.contentEl));
       expect(h.saved.contexts[0]).toMatchObject({ color: "rose", icon: "rocket" });
-      const ic = contextItem(h, "Work").querySelector<HTMLElement>(".sx-list-ic")!;
+      const ic = contextItem(h, "Work").querySelector<HTMLElement>(".qx-list-ic")!;
       expect(ic.classList).toContain("c-rose");
       expect(ic.dataset.icon).toBe("rocket");
     });
@@ -495,7 +495,7 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Icon opens Edit context]]
     it("opens Edit context from the icon without choosing the context", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
-      await h.click(contextItem(h, "Work").querySelector(".sx-list-ic")!);
+      await h.click(contextItem(h, "Work").querySelector(".qx-list-ic")!);
       expect(h.modal.titleEl.textContent).toBe("Edit context");
       expect(h.saved.activeContext ?? null).toBeNull();
     });
@@ -520,7 +520,7 @@ describe("contexts", () => {
       const h = await setup({ files: { Inbox: "- [ ] a" }, settings: THREE });
       await h.drag(contextItem(h, "Work"), contextItem(h, "Errands"));
       expect(contextLabels(h)).toEqual(["Home", "Errands", "Work"]);
-      expect(h.$$(".sx-filterbar .sx-filter-context").map(text)).toEqual(["Home", "Errands", "Work", "Unassigned"]);
+      expect(h.$$(".qx-filterbar .qx-filter-context").map(text)).toEqual(["Home", "Errands", "Work", "Unassigned"]);
     });
 
     // @tg: verifies:: [[openspec:contexts#Reorder contexts#Drop indicator]]
@@ -546,7 +546,7 @@ describe("contexts", () => {
       expect(unassigned(h)!.getAttribute("draggable")).toBeNull();
       await h.drag(contextItem(h, "Work"), unassigned(h)!);
       expect(contextLabels(h)).toEqual(["Work", "Home", "Errands"]);
-      expect(h.$$(".sx-rail-contexts .sx-rail-item").at(-1)).toBe(unassigned(h));
+      expect(h.$$(".qx-rail-contexts .qx-rail-item").at(-1)).toBe(unassigned(h));
     });
   });
 
@@ -568,13 +568,13 @@ describe("contexts", () => {
       expect(h.saved.contextSort).toBe("manual");
       expect(contextLabels(h)).toEqual(["Work", "errands", "Home"]);
       expect(h.saved.contexts.map((c: TaskContext) => c.name)).toEqual(["Work", "errands", "Home"]);
-      expect(h.$$(".sx-rail-contexts .sx-rail-item").at(-1)).toBe(unassigned(h));
+      expect(h.$$(".qx-rail-contexts .qx-rail-item").at(-1)).toBe(unassigned(h));
     });
 
     // @tg: verifies:: [[openspec:contexts#Context sort order#Sort button shows the order]]
     it("shows the current order on the button, right before the +", async () => {
       const h = await setup({ files: FILES, settings: { contexts: ctxs } });
-      const buttons = [...heading(h).querySelectorAll(".sx-rail-group-actions button")];
+      const buttons = [...heading(h).querySelectorAll(".qx-rail-group-actions button")];
       expect(buttons.indexOf(sortButton(h)!)).toBe(buttons.indexOf(plusButton(h)!) - 1);
       const state = () => [sortButton(h)!.querySelector("[data-icon]")?.getAttribute("data-icon") ?? sortButton(h)!.dataset.icon, sortButton(h)!.getAttribute("aria-label")];
       expect(state()).toEqual(["arrow-down-m", "Order: manual. Click to sort by name"]);
@@ -590,7 +590,7 @@ describe("contexts", () => {
       await h.click(sortButton(h)!);
       await h.restart();
       expect(contextLabels(h)).toEqual(["errands", "Home", "Work"]);
-      expect(h.$$(".sx-filterbar .sx-filter-context").map(text)).toEqual(["errands", "Home", "Work", "Unassigned"]);
+      expect(h.$$(".qx-filterbar .qx-filter-context").map(text)).toEqual(["errands", "Home", "Work", "Unassigned"]);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context sort order#No dragging in a sorted order]]
@@ -616,7 +616,7 @@ describe("contexts", () => {
       const ERRANDS: TaskContext = { name: "Errands", tags: [], color: "purple", icon: "layers" };
       const h = await setup({ settings: { contexts: [WORK, HOME, ERRANDS] } });
       const choose = async (name: string, item: string) => {
-        await h.click(contextItem(h, name).querySelector(".sx-rail-more")!);
+        await h.click(contextItem(h, name).querySelector(".qx-rail-more")!);
         await h.chooseMenu(item);
       };
       await choose("Errands", "Move up");
@@ -632,19 +632,19 @@ describe("contexts", () => {
     // @tg: verifies:: [[openspec:contexts#Context menu#No move entries in a sorted order]]
     it("offers no move entries while the contexts are sorted", async () => {
       const h = await setup({ settings: { contexts: [WORK, HOME], contextSort: "name" } });
-      await h.click(contextItem(h, "Work").querySelector(".sx-rail-more")!);
+      await h.click(contextItem(h, "Work").querySelector(".qx-rail-more")!);
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Delete context"]);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context menu#Edit from the menu]]
     it("opens the Edit context dialog with the name and tags", async () => {
       const h = await setup({ settings: { contexts: [{ ...WORK, tags: [{ tag: "work", includeSubtags: false }] }] } });
-      await h.click(contextItem(h, "Work").querySelector(".sx-rail-more")!);
+      await h.click(contextItem(h, "Work").querySelector(".qx-rail-more")!);
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Edit context", "Move up", "Move down", "Delete context"]);
       await h.chooseMenu("Edit context");
       expect(h.modal.titleEl.textContent).toBe("Edit context");
       expect(nameField(h).value).toBe("Work");
-      expect((tagRows(h)[0].querySelector(".sx-context-tag") as HTMLInputElement).value).toBe("#work");
+      expect((tagRows(h)[0].querySelector(".qx-context-tag") as HTMLInputElement).value).toBe("#work");
       expect((tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(false);
     });
 

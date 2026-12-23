@@ -18,7 +18,7 @@
     "webAddress": "Web address",
     "newNote": "Note that doesn't exist yet",
     "uri": {
-      "cantOpen": "Shixu can't open this link: {{reason}}",
+      "cantOpen": "Quiet Tasks can't open this link: {{reason}}",
       "unknownSection": "unknown section \"{{name}}\"",
       "unknownList": "unknown list \"{{name}}\"",
       "unknownTask": "unknown task \"{{name}}\"",
@@ -32,7 +32,7 @@
   },
   "capture": {
     "newTaskFromSelection": "New task from selection",
-    "addToShixu": "Add to Shixu",
+    "addToQuietTasks": "Add to Quiet Tasks",
     "addTaskAboutNote": "Add task about this note",
     "replaceSelection": "Replace selection with link",
     "pickList_one": "Add {{count}} task to list…",
@@ -167,10 +167,10 @@
     "priorityFirst": "Priority first",
     "recurring": "Recurring",
     "reopen": "Reopen",
-    "saveConflict": "The list \"{{list}}\" was changed outside Shixu. Your unsaved changes to it were undone.",
+    "saveConflict": "The list \"{{list}}\" was changed outside Quiet Tasks. Your unsaved changes to it were undone.",
     "saveFailed": "Couldn't save the changes to the list \"{{list}}\". They were undone.",
     "schedule": "Schedule",
-    "shixu": "Shixu",
+    "pluginName": "Quiet Tasks",
     "startDateOptionalMultiDay": "Start date (optional, multi-day)",
     "statistics": "Statistics",
     "tags": "Tags",
@@ -269,9 +269,9 @@
       "spent": "spent",
       "proposed": "proposed"
     },
-    "memoFolder": "Shixu/Memos",
-    "taskFolder": "Shixu/Tasks",
-    "goalFolder": "Shixu/Goals",
+    "memoFolder": "Projects/Memos",
+    "taskFolder": "Projects/Tasks",
+    "goalFolder": "Projects/Goals",
     "goal": {
       "period": "period",
       "start": "start",
@@ -283,7 +283,7 @@
       "reached": "reached",
       "dropped": "dropped"
     },
-    "focusLogFile": "Shixu/Focus log.md"
+    "focusLogFile": "Projects/Focus log.md"
   },
   "figures": {
     "keep": "Keep",
@@ -414,7 +414,7 @@
       "emptyGroup": "Nothing to search for: {{term}}",
       "missingValue": "Missing value: {{term}}",
       "unknownField": "Unknown field: {{term}}",
-      "unsupported": "Not supported in Shixu: {{term}}"
+      "unsupported": "Not supported in Quiet Tasks: {{term}}"
     },
     "op": {
       "completed": "Completed or failed on a date",
@@ -593,7 +593,7 @@
     "storeListAppearanceInFrontmatter": "Store list appearance in frontmatter",
     "storeListAppearanceInFrontmatterDesc": "Write the color and icon chosen under \"Icon & color\" into the list file's frontmatter (using the property names above), so they stay with the file when it is copied, synced or renamed, and read them from there. When off, they are kept in the plugin's settings only, list files are never changed for them, and the icon and color properties in list files are ignored. Switching does not rewrite or move existing values. The defaults for new tasks ({{defaultDate}}, {{defaultTags}}) are always kept in the list file, whether this is on or off.",
     "listFiguresInFrontmatter": "Write list figures to frontmatter",
-    "listFiguresInFrontmatterDesc": "Keeps the number of open and completed tasks, the progress, the next due date and the last completion date as <code>shixu_…</code> properties in each list file, for Bases and Dataview. They are updated when you change a list in Shixu, not when you edit its file by hand; values you change by hand are overwritten.",
+    "listFiguresInFrontmatterDesc": "Keeps the number of open and completed tasks, the progress, the next due date and the last completion date as <code>tasks-…</code> properties in each list file, for Bases and Dataview. They are updated when you change a list in Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten.",
     "listFiguresActions": "List figures in all lists",
     "listFiguresActionsDesc": "Write the current figures to every list file, remove them from every list file, or create a Bases file that shows your lists with their figures. Only the figure lines of each file are changed.",
     "listFiguresUpdate": "Update all lists",
@@ -652,7 +652,7 @@
     "fieldLink": "Link field",
     "fieldLinkDesc": "Links of a task to notes and web pages. Written as <code>[name::[[Note]], https://example.com]</code>, or as <code>🔗[[Note]]</code> with emoji shorthands.",
     "fieldSource": "Source field",
-    "fieldSourceDesc": "The note a task was captured from with \"Add to Shixu\". Written as <code>[name::[[Note#Heading]]]</code>, or as <code>↪️[[Note#Heading]]</code> with emoji shorthands.",
+    "fieldSourceDesc": "The note a task was captured from with \"Add to Quiet Tasks\". Written as <code>[name::[[Note#Heading]]]</code>, or as <code>↪️[[Note#Heading]]</code> with emoji shorthands.",
     "fieldSince": "Since field",
     "fieldSinceDesc": "The day since when a task waits, next to the waiting field. Written as <code>[name::2026-12-10]</code>.",
     "fieldEstimate": "Estimate field",
@@ -753,8 +753,8 @@
     "retentionOff": "Off",
     "captureHeading": "Capture",
     "addFromLinksWithoutAsking": "Add tasks from links without asking",
-    "addFromLinksWithoutAskingDesc": "An obsidian://shixu link with a task adds it right away instead of showing the \"New task\" dialog. Links can come from any app or web page.",
-    "replaceSelectionDesc": "\"Add to Shixu\" replaces the captured text in the note with a link to the new task. The dialog's toggle of the same name changes this too.",
+    "addFromLinksWithoutAskingDesc": "An obsidian://quiet-tasks link with a task adds it right away instead of showing the \"New task\" dialog. Links can come from any app or web page.",
+    "replaceSelectionDesc": "\"Add to Quiet Tasks\" replaces the captured text in the note with a link to the new task. The dialog's toggle of the same name changes this too.",
     "dialogs": "Dialogs",
     "dialogsDesc": "Questions the plugin asks only once, and how you answered them.",
     "dialogsNoneAnswered": "None answered",

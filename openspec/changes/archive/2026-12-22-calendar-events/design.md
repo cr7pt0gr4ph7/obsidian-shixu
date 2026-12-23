@@ -109,7 +109,7 @@ without a time zone ("floating") are shown at the time written.
 
 ### Refresh without background work
 
-Feeds are refreshed at start, every 30 minutes while a Shixu view is open, when the window becomes
+Feeds are refreshed at start, every 30 minutes while a Quiet Tasks view is open, when the window becomes
 visible again after more than 30 minutes, and by command. A failed background refresh shows no
 notice; only a refresh the user asked for does.
 

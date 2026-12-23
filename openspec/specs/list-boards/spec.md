@@ -59,7 +59,7 @@ While a context (or "Unassigned") is chosen, or a search, tag or quick filter (o
 
 #### Scenario: Collapsed state is not saved
 - **GIVEN** the user collapsed the `Work` section
-- **WHEN** the user closes and reopens the Shixu view
+- **WHEN** the user closes and reopens the Quiet Tasks view
 - **THEN** the `Work` section is expanded
 
 #### Scenario: Search hides empty lists
@@ -276,7 +276,7 @@ An expanded group SHALL show 20 tasks and a "Load more (n left)" button that sho
 - **GIVEN** the list `Work` has 60 completed tasks, and the user expanded its completed group and clicked "Load more"
 - **WHEN** the user switches to "Matrix" and back to "All"
 - **THEN** the group is still expanded with 50 tasks shown
-- **WHEN** the user closes and reopens the Shixu view
+- **WHEN** the user closes and reopens the Quiet Tasks view
 - **THEN** the group is collapsed
 
 ### Requirement: Drag and drop in list boards

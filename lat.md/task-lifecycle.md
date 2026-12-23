@@ -26,11 +26,11 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 
 ### Capture from notes
 
-"Add to Shixu", in a note's editor menu and as a command, opens the "New task" dialog with the selected text or the current line, and a source link back to the note.
+"Add to Quiet Tasks", in a note's editor menu and as a command, opens the "New task" dialog with the selected text or the current line, and a source link back to the note.
 
 A checkbox line keeps its attributes and a checked one is preset to "Create as done". Two or more selected list items skip the dialog: the list picker asks where to, and one task per item is added at once ([[decisions#Several list items without a dialog]]). With "Replace selection with link" checked, the text in the note becomes a link to the new task ([[decisions#Block id for a replaced selection]]). "Add task about this note", in the file menu and as a command, opens the dialog with only the source link. Neither is offered in list files. Code: [[packages/plugin/src/capture.ts]] turns text into tasks, [[packages/plugin/src/captureUi.ts]] wires the menus and the dialog.
 
-- defines:: [[openspec:task-capture#Add to Shixu]]
+- defines:: [[openspec:task-capture#Add to Quiet Tasks]]
 - defines:: [[openspec:task-capture#Text taken from the note]]
 - defines:: [[openspec:task-capture#Several list items]]
 - defines:: [[openspec:task-capture#Source link]]
@@ -41,7 +41,7 @@ A checkbox line keeps its attributes and a checked one is preset to "Create as d
 
 ### Links that add tasks
 
-`obsidian://shixu` links open a section, a list, a task or a tag filter, or add a task from quick-add text, for phone shortcuts, launchers and bookmarklets.
+`obsidian://quiet-tasks` links open a section, a list, a task or a tag filter, or add a task from quick-add text, for phone shortcuts, launchers and bookmarklets.
 
 `?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[packages/plugin/src/uri.ts#cleanLinkTarget]]).
 
@@ -78,7 +78,7 @@ The values a new task starts with, taken from where it was created: the shown da
 
 In the timeline, an empty hour gives its day and hour, the empty part of a day's "All day" strip its day without a time.
 
-The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
+The "Add task" line takes its card's list or day and the active tag. On a day card the list is the one its chip shows: an active list filter's, otherwise the previous new task's, otherwise the first list ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterOrLastList]]). Values typed in the text win, and tags are combined.
 
 A deadline typed in the text (`due friday`, `周五前`) is the task's deadline and leaves the place's date in place: `Report due friday` on Monday's card is dated Monday with the deadline on Friday. In the "New task" dialog it wins over the "Deadline" input, which the date presets don't change.
 
@@ -297,7 +297,7 @@ Each view keeps its own batch selection while batch mode is on; leaving batch mo
 - defines:: [[openspec:task-rows#Batch selection per view]]
 - defines:: [[openspec:task-rows#Selection count chips]]
 
-A view is a section, or a list opened on its own; [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] names it. `ctx.batchIds` reads the current view's set from `ctx.batchSelections` (an empty set until something is selected there), and changes go through `batchSelectionForEdit()`, which creates the set in an event handler: a set created while a component computes a derived value is not tracked by it. The Shift+click anchors live per view in `ctx.batchRanges`. [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]] clears both.
+A view is a section, or a list opened on its own; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#batchViewKey]] names it. `ctx.batchIds` reads the current view's set from `ctx.batchSelections` (an empty set until something is selected there), and changes go through `batchSelectionForEdit()`, which creates the set in an event handler: a set created while a component computes a derived value is not tracked by it. The Shift+click anchors live per view in `ctx.batchRanges`. [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]] clears both.
 
 The bar's count, the batch bar's actions, the batch task menu and a dragged selection use [[packages/plugin/src/view/task/batchSelect.ts#batchSelection]]: the selected tasks whose own row, or an ancestor's, is in `ctx.boardTaskIds`, the rows of the board's cards that each board reports for "Matches in other views" (collapsed cards and completed groups included). So a task hidden by a search or filter, or moved off the board, stays selected but is neither counted nor changed. Deleting a task with the usual menu drops it from every view's selection.
 
@@ -309,7 +309,7 @@ With "Batch selection" set to "All views", all views share one batch selection, 
 
 - defines:: [[openspec:task-rows#Global batch selection]]
 
-[[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#batchViewKey]] then returns one key, `global`, for every view, so the per-view machinery holds a single set and anchor. [[packages/plugin/src/view/task/batchSelect.ts#batchSelection]] skips the board filter in that scope and returns every selected task still in the store, in store order; the bar, the batch task menu and dragging all take it from there. `Header.svelte` shows its length as a `.sx-header-batch-chip` outside the collapsible buttons, so it stays when the batch button folds into the menu.
+[[packages/plugin/src/view/context.svelte.ts#QxViewContext#batchViewKey]] then returns one key, `global`, for every view, so the per-view machinery holds a single set and anchor. [[packages/plugin/src/view/task/batchSelect.ts#batchSelection]] skips the board filter in that scope and returns every selected task still in the store, in store order; the bar, the batch task menu and dragging all take it from there. `Header.svelte` shows its length as a `.qx-header-batch-chip` outside the collapsible buttons, so it stays when the batch button folds into the menu.
 
 The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting triggers a store update; `ctx.refresh()` then sees the new scope, clears every selection and anchor and switches over, so a change made in the settings tab, or in `data.json` outside the plugin, reaches an open view without mixing selections of both scopes. A control for the scope in the view itself is the deferred change `batch-selection-scope-control`.
 

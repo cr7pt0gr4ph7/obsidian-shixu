@@ -5,11 +5,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { MEMOS, setup, text, type Harness } from "./harness";
 
-const search = (h: Harness) => h.$(".sx-header .sx-search") as HTMLInputElement;
-const problemLine = (h: Harness) => h.$(".sx-header .sx-search-below.is-problem");
-const operatorList = (h: Harness) => h.$(".sx-header .sx-search-ops");
-const operatorNames = (h: Harness) => [...h.$$(".sx-header .sx-search-op-name")].map((e) => e.textContent);
-const otherMatches = (h: Harness) => [...h.$$(".sx-other-match-title")].map((e) => e.textContent);
+const search = (h: Harness) => h.$(".qx-header .qx-search") as HTMLInputElement;
+const problemLine = (h: Harness) => h.$(".qx-header .qx-search-below.is-problem");
+const operatorList = (h: Harness) => h.$(".qx-header .qx-search-ops");
+const operatorNames = (h: Harness) => [...h.$$(".qx-header .qx-search-op-name")].map((e) => e.textContent);
+const otherMatches = (h: Harness) => [...h.$$(".qx-other-match-title")].map((e) => e.textContent);
 
 describe("search query", () => {
   describe("search", () => {
@@ -34,10 +34,10 @@ describe("search query", () => {
     it("combines the query with the tag filter, neither changing the other", async () => {
       const h = await setup({ files: { Home: "- [ ] a #x 📅 2026-12-05\n- [ ] b #x 📅 2026-12-05\n- [ ] a2 📅 2026-12-05" } });
       await h.click(h.railItem("x"));
-      expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["a", "b"]);
+      expect(h.titles(h.$(".qx-day-card-body")!)).toEqual(["a", "b"]);
       await h.type(search(h), "title:a");
-      expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["a"]);
-      expect(h.byText(".sx-filterbar .sx-filter-pill", "#x ×")).not.toBeNull();
+      expect(h.titles(h.$(".qx-day-card-body")!)).toEqual(["a"]);
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "#x ×")).not.toBeNull();
       expect(search(h).value).toBe("title:a");
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
     });
@@ -46,7 +46,7 @@ describe("search query", () => {
     it("shows the query as typed in its pill", async () => {
       const h = await setup({ files: { Home: "- [x] Paid invoice 📅 2026-12-05 ✅ 2026-12-05\n- [ ] Other 📅 2026-12-05" } });
       await h.type(search(h), "is:done  invoice");
-      const pill = h.byText(".sx-filterbar .sx-filter-pill", '"is:done  invoice" ×');
+      const pill = h.byText(".qx-filterbar .qx-filter-pill", '"is:done  invoice" ×');
       await h.click(pill);
       expect(h.ctx.query).toBe("");
     });
@@ -168,7 +168,7 @@ describe("search query", () => {
     it("lists the other matches of a query with operators", async () => {
       const h = await setup({ files: { Work: "- [ ] Plan [important::yes] 📅 2026-12-20\n- [ ] Call" }, now: "2026-12-16T10:00", settings: { autoPostpone: false } });
       await h.type(search(h), "is:important date:this-week");
-      expect(text(h.$(".sx-other-matches-head"))).toContain("1");
+      expect(text(h.$(".qx-other-matches-head"))).toContain("1");
       expect(otherMatches(h)).toEqual(["Plan"]);
     });
 
@@ -204,7 +204,7 @@ describe("search query", () => {
       await h.type(search(h), "invoice");
       expect(h.titles()).toEqual(["Send invoice"]);
       await h.type(search(h), "invoice date:tomorow");
-      expect(h.$(".sx-header .sx-search-wrap")!.classList).toContain("is-invalid");
+      expect(h.$(".qx-header .qx-search-wrap")!.classList).toContain("is-invalid");
       expect(search(h).getAttribute("aria-invalid")).toBe("true");
       expect(text(problemLine(h))).toBe("Unknown date: date:tomorow");
       expect(h.titles()).toEqual(["Send invoice"]);
@@ -225,7 +225,7 @@ describe("search query", () => {
       expect(problemLine(h)).not.toBeNull();
       await h.type(search(h), "invoice date:tomorrow");
       expect(problemLine(h)).toBeNull();
-      expect(h.$(".sx-header .sx-search-wrap")!.classList).not.toContain("is-invalid");
+      expect(h.$(".qx-header .qx-search-wrap")!.classList).not.toContain("is-invalid");
       expect(h.titles()).toEqual(["Send invoice"]);
     });
 
@@ -233,9 +233,9 @@ describe("search query", () => {
     it("shows every task and no other matches for a query of problems only", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b" } });
       await h.type(search(h), "block:x");
-      expect(text(problemLine(h))).toBe("Not supported in Shixu: block:x");
-      expect(h.titles(h.$(".sx-day-card-body")!)).toEqual(["a"]);
-      expect(h.$(".sx-other-matches")).toBeNull();
+      expect(text(problemLine(h))).toBe("Not supported in Quiet Tasks: block:x");
+      expect(h.titles(h.$(".qx-day-card-body")!)).toEqual(["a"]);
+      expect(h.$(".qx-other-matches")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Search problems#Still typing a value]]
@@ -300,8 +300,8 @@ describe("search query", () => {
       await h.press("/");
       expect(operatorNames(h)).toEqual(expect.arrayContaining(["tag:", "list:", "status:", "is:", "has:", "date:", "title:", "repeat:"]));
       expect(operatorNames(h).slice(0, 7)).toEqual(["tag:", "list:", "context:", "tag-any:", "tag-self:", "context-any:", "context-self:"]);
-      for (const desc of h.$$(".sx-header .sx-search-op-desc")) expect(text(desc)).not.toBe("");
-      const entries = h.$$(".sx-header .sx-search-op");
+      for (const desc of h.$$(".qx-header .qx-search-op-desc")) expect(text(desc)).not.toBe("");
+      const entries = h.$$(".qx-header .qx-search-op");
       expect(text(entries[entries.length - 1])).toBe("Syntax help");
     });
 
@@ -310,7 +310,7 @@ describe("search query", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
       h.root.focus();
       await h.press("/");
-      await h.click(h.$('.sx-header .sx-search-op[data-op="tag"]')!);
+      await h.click(h.$('.qx-header .qx-search-op[data-op="tag"]')!);
       expect(search(h).value).toBe("tag:");
       expect(document.activeElement).toBe(search(h));
       expect(search(h).selectionStart).toBe(4);
@@ -326,7 +326,7 @@ describe("search query", () => {
       await h.press("/");
       const index = operatorNames(h).indexOf("date:");
       for (let i = 0; i <= index; i++) await h.press("ArrowDown");
-      expect(h.$(".sx-header .sx-search-op.is-selected")?.dataset.op).toBe("date");
+      expect(h.$(".qx-header .qx-search-op.is-selected")?.dataset.op).toBe("date");
       await h.press("Enter");
       expect(search(h).value).toBe("date:");
       expect(document.activeElement).toBe(search(h));
@@ -355,10 +355,10 @@ describe("search query", () => {
     // @tg: verifies:: [[openspec:main-view#Search operator list#On a phone]]
     it("shows the list after tapping the search button on a phone", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, width: 400, coarse: true, settings: { defaultSection: "list" } });
-      await h.click(h.$(".sx-mobile-search-btn")!);
+      await h.click(h.$(".qx-mobile-search-btn")!);
       expect(document.activeElement).toBe(search(h));
       expect(operatorList(h)).not.toBeNull();
-      await h.click(h.$('.sx-header .sx-search-op[data-op="is"]')!);
+      await h.click(h.$('.qx-header .qx-search-op[data-op="is"]')!);
       expect(search(h).value).toBe("is:");
     });
 
@@ -378,8 +378,8 @@ describe("search query", () => {
       await h.press("/");
       search(h).dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true, isComposing: true }));
       await h.advance(0);
-      expect(h.$(".sx-header .sx-search-op.is-selected")).toBeNull();
-      await h.click(h.byText(".sx-header .sx-search-op", "Syntax help"));
+      expect(h.$(".qx-header .qx-search-op.is-selected")).toBeNull();
+      await h.click(h.byText(".qx-header .qx-search-op", "Syntax help"));
       expect(open).toHaveBeenCalledWith(expect.stringMatching(/docs\/search-syntax\.md$/));
       open.mockRestore();
     });
@@ -393,17 +393,17 @@ describe("search query", () => {
         settings: { defaultSection: "memos" },
       });
       await h.type(search(h), "meeting -notes");
-      expect([...h.$$(".sx-memo-item .sx-memo-title")].map((e) => text(e))).toEqual(["Team meeting"]);
+      expect([...h.$$(".qx-memo-item .qx-memo-title")].map((e) => text(e))).toEqual(["Team meeting"]);
     });
 
     // @tg: verifies:: [[openspec:memos#Memo list#Operators do not apply]]
     it("counts operators as matching and says that they do not apply", async () => {
       const h = await setup({ files: { [`${MEMOS}/Team meeting.md`]: "", [`${MEMOS}/Team lunch.md`]: "" }, settings: { defaultSection: "memos" } });
       await h.type(search(h), "meet is:important");
-      expect([...h.$$(".sx-memo-item .sx-memo-title")].map((e) => text(e))).toEqual(["Team meeting"]);
-      expect(text(h.$(".sx-header .sx-search-below"))).toBe("Operators do not apply to memos");
+      expect([...h.$$(".qx-memo-item .qx-memo-title")].map((e) => text(e))).toEqual(["Team meeting"]);
+      expect(text(h.$(".qx-header .qx-search-below"))).toBe("Operators do not apply to memos");
       await h.type(search(h), "meet");
-      expect(h.$(".sx-header .sx-search-below")).toBeNull();
+      expect(h.$(".qx-header .qx-search-below")).toBeNull();
     });
   });
 

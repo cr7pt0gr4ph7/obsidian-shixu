@@ -7,7 +7,7 @@ import { ContextModal } from "../modals/context";
 import { deleteContext, moveContext } from "../../contexts";
 import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { anchorRailRow, railRowOf } from "./rail";
 import { followListInFilters } from "../filters";
 import { pasteFromClipboard } from "../task/clipboard";
@@ -15,7 +15,7 @@ import { menuShortcut } from "../widgets";
 
 // @tg: implements:: [[openspec:task-lists#List menu]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
-export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo) {
+export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
   const railRow = railRowOf(ev);
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
@@ -59,7 +59,7 @@ export function openListMenu(ctx: ShixuViewContext, ev: MouseEvent, l: ListInfo)
 }
 
 // @tg: implements:: [[openspec:task-lists#Creating lists]]
-export function promptNewList(ctx: ShixuViewContext) {
+export function promptNewList(ctx: QxViewContext) {
   new TextPromptModal(ctx.app, {
     title: tr("common.newList"),
     onSubmit: async (name) => {
@@ -74,7 +74,7 @@ export function promptNewList(ctx: ShixuViewContext) {
 }
 
 // @tg: implements:: [[openspec:task-lists#Renaming lists]]
-function promptRenameList(ctx: ShixuViewContext, oldName: string) {
+function promptRenameList(ctx: QxViewContext, oldName: string) {
   new TextPromptModal(ctx.app, {
     title: tr("view.renameTitle", { oldName }),
     initial: oldName,
@@ -92,7 +92,7 @@ function promptRenameList(ctx: ShixuViewContext, oldName: string) {
   }).open();
 }
 
-export function openTagMenu(ctx: ShixuViewContext, ev: MouseEvent, tag: string) {
+export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {
   const menu = new Menu();
   const railRow = railRowOf(ev);
   const pinned = ctx.store.isTagPinned(tag);
@@ -109,7 +109,7 @@ export function openTagMenu(ctx: ShixuViewContext, ev: MouseEvent, tag: string) 
 }
 
 /** Open the "New context" dialog (`name` null) or the "Edit context" dialog of the context named `name` */
-export function openContextDialog(ctx: ShixuViewContext, name: string | null) {
+export function openContextDialog(ctx: QxViewContext, name: string | null) {
   new ContextModal(ctx.app, ctx.store, name, async () => {
     await ctx.saveSettings();
     ctx.refresh();
@@ -117,7 +117,7 @@ export function openContextDialog(ctx: ShixuViewContext, name: string | null) {
 }
 
 // @tg: implements:: [[openspec:contexts#Context menu]]
-export function openContextMenu(ctx: ShixuViewContext, ev: MouseEvent, name: string) {
+export function openContextMenu(ctx: QxViewContext, ev: MouseEvent, name: string) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("view.editContext")).setIcon("pencil").onClick(() => openContextDialog(ctx, name)));
   // As in the menu of a list, but only while the contexts are shown in the order these change

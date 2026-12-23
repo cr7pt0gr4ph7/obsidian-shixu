@@ -229,7 +229,7 @@ kept in the field and no task SHALL be added; the text SHALL be dropped when the
 #### Scenario: Escape discards
 - **GIVEN** the field of the `Home` section holds `Buy br`
 - **WHEN** the user presses Escape
-- **THEN** no task is added, the section shows the line "Add task" and the Shixu tab stays active
+- **THEN** no task is added, the section shows the line "Add task" and the Quiet Tasks tab stays active
 
 #### Scenario: Click elsewhere with an empty field
 - **GIVEN** the field of the `Home` section is open and empty

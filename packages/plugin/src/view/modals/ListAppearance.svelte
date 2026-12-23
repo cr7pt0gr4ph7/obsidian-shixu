@@ -78,18 +78,18 @@
   }
 </script>
 
-<div class="sx-appear-preview">
-  <div class="sx-appear-badge {listColorClass(color)}" style:--sx-c={listColorVar(color)} {@attach icon(iconId)}></div>
-  <div class="sx-appear-info">
-    <div class="sx-appear-name">{listName}</div>
-    <div class="sx-appear-sub">{tr("modal.colorLabel", { color: colorName(color) })}</div>
+<div class="qx-appear-preview">
+  <div class="qx-appear-badge {listColorClass(color)}" style:--qx-c={listColorVar(color)} {@attach icon(iconId)}></div>
+  <div class="qx-appear-info">
+    <div class="qx-appear-name">{listName}</div>
+    <div class="qx-appear-sub">{tr("modal.colorLabel", { color: colorName(color) })}</div>
   </div>
 </div>
 
 <AppearancePicker bind:color bind:iconId {usedBy} />
 
-<div class="sx-add-sec sx-appear-goals">
-  <div class="sx-add-sec-lbl">{tr("goals.goals")}</div>
+<div class="qx-add-sec qx-appear-goals">
+  <div class="qx-add-sec-lbl">{tr("goals.goals")}</div>
   <GoalPicker
     app={store.app}
     {store}
@@ -102,13 +102,13 @@
   />
 </div>
 
-<div class="sx-appear-defaults">
-  <div class="sx-appear-sec-title sx-appear-defaults-title">{tr("modal.newTasks")}</div>
-  <div class="sx-appear-sec-title">{tr("modal.defaultDate")}</div>
-  <PillGroup class="sx-add-pills sx-appear-default-date" pills={datePills} selected={dates.indexOf(defaultDate)} onSelect={(i) => (defaultDate = dates[i])} />
-  <div class="sx-appear-sec-title">{tr("modal.defaultTags")}</div>
+<div class="qx-appear-defaults">
+  <div class="qx-appear-sec-title qx-appear-defaults-title">{tr("modal.newTasks")}</div>
+  <div class="qx-appear-sec-title">{tr("modal.defaultDate")}</div>
+  <PillGroup class="qx-add-pills qx-appear-default-date" pills={datePills} selected={dates.indexOf(defaultDate)} onSelect={(i) => (defaultDate = dates[i])} />
+  <div class="qx-appear-sec-title">{tr("modal.defaultTags")}</div>
   <input
-    class="sx-add-field sx-add-tag-inp sx-field-tag sx-appear-default-tags"
+    class="qx-add-field qx-add-tag-inp qx-field-tag qx-appear-default-tags"
     type="text"
     placeholder={tr("modal.tagPlaceholder")}
     value={initial.tags.map((t) => `#${t}`).join(" ")}
@@ -117,7 +117,7 @@
   />
 </div>
 
-<div class="sx-modal-btns">
-  <button class="sx-btn" {@attach tooltip(withShortcut(tr("common.cancel"), "Esc"), { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
-  <button class="sx-btn-primary" onclick={() => void apply()}>{tr("modal.apply")}</button>
+<div class="qx-modal-btns">
+  <button class="qx-btn" {@attach tooltip(withShortcut(tr("common.cancel"), "Esc"), { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
+  <button class="qx-btn-primary" onclick={() => void apply()}>{tr("modal.apply")}</button>
 </div>

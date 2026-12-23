@@ -2,7 +2,7 @@
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
   import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import AddRow from "../AddRow.svelte";
@@ -24,7 +24,7 @@
   import { boardEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const days = $derived.by(() => {
     void ctx.rev;
@@ -69,22 +69,22 @@
 {#if timeline}
   <TimelineBoard {ctx} {days} />
 {:else}
-<div class="sx-stream-wrap" data-scroll-key="week:stream">
+<div class="qx-stream-wrap" data-scroll-key="week:stream">
   {#each days as day (day.d)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
     {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
-    <div class="sx-day-card" class:is-today={day.isToday} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
+    <div class="qx-day-card" class:is-today={day.isToday} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-day-card-head" oncontextmenu={onMenu}>
+      <div class="qx-day-card-head" oncontextmenu={onMenu}>
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
-        <span class="sx-day-card-title">{day.title}{day.isToday ? tr("view.todaySuffix") : ""}</span>
+        <span class="qx-day-card-title">{day.title}{day.isToday ? tr("view.todaySuffix") : ""}</span>
         <ColCount n={day.open} />
-        {#if day.planned}<span class="sx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
+        {#if day.planned}<span class="qx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
         <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
       <EventLine {ctx} date={day.d} events={day.events} />
-      <div class="sx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+      <div class="qx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
         {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
         <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
       </div>

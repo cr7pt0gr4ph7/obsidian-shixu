@@ -1,5 +1,5 @@
-// The timer's status bar item on desktop: `18:42 · Write report`, `Break 04:12`. One item for all of Shixu
-// (see the decision "One status bar item for Shixu"): the today panel will show its summary in it too.
+// The timer's status bar item on desktop: `18:42 · Write report`, `Break 04:12`. One item for all of Quiet Tasks
+// (see the decision "One status bar item for Quiet Tasks"): the today panel will show its summary in it too.
 import { Menu } from "obsidian";
 import { tr } from "../i18n";
 import { shortTitle, type FocusDisplay, type FocusTimer } from "./timer";
@@ -21,12 +21,12 @@ export function statusBarText(d: FocusDisplay | null): string {
 }
 
 /**
- * The timer's part of Shixu's one status bar item (see `ShixuPlugin.updateStatusBar`): while a session or break exists
+ * The timer's part of Quiet Tasks' one status bar item (see `QxPlugin.updateStatusBar`): while a session or break exists
  * and "Show timer in status bar" is on, the item shows the timer instead of today's progress, its click opens the
  * focused task (or the "While you were away" dialog) and its context menu controls the timer.
  */
 // @tg: implements:: [[openspec:focus-timer#Status bar item]]
-// @tg: implements:: [[decisions#One status bar item for Shixu]]
+// @tg: implements:: [[decisions#One status bar item for Quiet Tasks]]
 export class FocusStatusBar {
   constructor(
     private timer: FocusTimer,

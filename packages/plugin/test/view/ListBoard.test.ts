@@ -7,7 +7,7 @@ import { FIRST_PAINT_ROWS } from "../../src/view/context.svelte";
 import { makeContext } from "./context";
 
 const tasks = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `- [ ] ${prefix} ${i + 1}`).join("\n");
-const rowsIn = (c: HTMLElement, list: string) => c.querySelectorAll(`.sx-list-section[data-list="${list}"] .sx-task`).length;
+const rowsIn = (c: HTMLElement, list: string) => c.querySelectorAll(`.qx-list-section[data-list="${list}"] .qx-task`).length;
 
 describe("ListBoard", () => {
   afterEach(() => vi.useRealTimers());
@@ -21,7 +21,7 @@ describe("ListBoard", () => {
     expect(rowsIn(container, "A")).toBe(30);
     expect(rowsIn(container, "B")).toBe(FIRST_PAINT_ROWS - 30);
     // The open count in the header is the full one
-    expect(container.querySelector('.sx-list-section[data-list="B"] .sx-col-count')?.textContent).toBe("30");
+    expect(container.querySelector('.qx-list-section[data-list="B"] .qx-col-count')?.textContent).toBe("30");
 
     vi.runAllTimers();
     flushSync();

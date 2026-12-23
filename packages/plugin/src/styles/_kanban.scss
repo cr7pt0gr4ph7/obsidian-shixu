@@ -3,13 +3,13 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-col-count {
+.qx-col-count {
   padding: 1px 6px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sx-muted) 9%, transparent);
+  background: color-mix(in srgb, var(--qx-muted) 9%, transparent);
 }
 
-.sx-root .sx-col-count {
+.qx-root .qx-col-count {
   @include count-text;
   .theme-dark & {
     @include count-text-dark;
@@ -17,76 +17,76 @@
 }
 
 // The top padding of every board includes the height of the filter bar lying over it (see `header/overlay.ts`)
-.sx-board {
+.qx-board {
   flex: 1;
   display: flex;
   gap: 14px;
   // Reserve the scrollbar's space so the layout does not shift when it appears; the right padding gives
-  // that space back so the content stays centered (as in .sx-rail).
+  // that space back so the content stays centered (as in .qx-rail).
   scrollbar-gutter: stable;
-  padding: calc(10px + var(--sx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 18px 20px;
+  padding: calc(10px + var(--qx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 18px 20px;
   overflow-x: auto;
   overflow-y: hidden;
   align-items: flex-start;
   min-height: 0;
   background: transparent !important;
-  &:has(.sx-memo),
-  &:has(.sx-quad-grid) {
+  &:has(.qx-memo),
+  &:has(.qx-quad-grid) {
     align-items: stretch;
     overflow: auto;
   }
-  &.sx-stats-board {
+  &.qx-stats-board {
     align-items: flex-start;
     overflow-y: auto;
     overflow-x: hidden;
   }
   // Spacious single-column scrolling feed (All list mode / single list / Unscheduled / My day / My week)
-  &.sx-single-col-board {
+  &.qx-single-col-board {
     align-items: flex-start;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: calc(14px + var(--sx-filterbar-h, 0px)) calc(24px - var(--scrollbar-width)) 28px 24px;
+    padding: calc(14px + var(--qx-filterbar-h, 0px)) calc(24px - var(--scrollbar-width)) 28px 24px;
   }
-  &.sx-month-board {
+  &.qx-month-board {
     align-items: stretch;
     overflow: hidden;
-    padding: calc(12px + var(--sx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 16px 20px;
+    padding: calc(12px + var(--qx-filterbar-h, 0px)) calc(20px - var(--scrollbar-width)) 16px 20px;
   }
   @include view-phone {
     // Main canvas and cards full width + 96px reserved at the bottom to fully avoid the Obsidian Mobile
     // floating toolbar
-    padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
+    padding: calc(10px + var(--qx-filterbar-h, 0px)) 10px 96px !important;
     @include contain-scroll;
     // "My month": compact green heatmap calendar fixed at the top (never scrolled away) + independently
     // scrolling detail feed below
-    &.sx-month-board {
+    &.qx-month-board {
       display: flex !important;
       flex-direction: column !important;
       overflow: hidden !important;
-      padding: calc(8px + var(--sx-filterbar-h, 0px)) 10px 0 !important;
+      padding: calc(8px + var(--qx-filterbar-h, 0px)) 10px 0 !important;
       height: 100% !important;
     }
     // "Quadrants": remove fixed heights and nested scrolling inside each card, leaving a single smooth
     // scrollbar for the whole page!
-    &:has(.sx-quad-grid) {
+    &:has(.qx-quad-grid) {
       display: block !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
+      padding: calc(10px + var(--qx-filterbar-h, 0px)) 10px 96px !important;
     }
     // "Repeat" and kanban columns naturally fill a single vertical column on phones, no more dragging narrow
     // columns sideways
-    &:has(> .sx-col) {
+    &:has(> .qx-col) {
       flex-direction: column !important;
       overflow-x: hidden !important;
       overflow-y: auto !important;
       align-items: stretch !important;
-      padding: calc(10px + var(--sx-filterbar-h, 0px)) 10px 96px !important;
+      padding: calc(10px + var(--qx-filterbar-h, 0px)) 10px 96px !important;
     }
   }
 }
 
-.sx-col {
+.qx-col {
   width: 300px;
   flex: 0 0 300px;
   display: flex;
@@ -97,15 +97,15 @@
   }
   &.is-drag-over {
     @include drop-highlight;
-    background: color-mix(in srgb, var(--sx-primary) 3%, var(--sx-card)) !important;
+    background: color-mix(in srgb, var(--qx-primary) 3%, var(--qx-card)) !important;
   }
   // A dragged column lands left or right of this one: a line in the middle of the gap (above or below it where the
   // columns are stacked), and its heading tinted as in "All"
   &.is-drop-before,
   &.is-drop-after {
     position: relative;
-    > .sx-col-head {
-      background: color-mix(in srgb, var(--sx-primary) 10%, var(--sx-card));
+    > .qx-col-head {
+      background: color-mix(in srgb, var(--qx-primary) 10%, var(--qx-card));
     }
   }
   &.is-drop-before::before,
@@ -140,23 +140,23 @@
   }
 }
 
-.sx-col-all {
-  border-top: 2.5px solid var(--sx-primary);
+.qx-col-all {
+  border-top: 2.5px solid var(--qx-primary);
 }
 
-.sx-col-head {
+.qx-col-head {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
   // As high as a heading with buttons, also without them (the column of all tasks)
   min-height: 45px;
-  border-bottom: 1px solid color-mix(in srgb, var(--sx-border) 75%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--qx-border) 75%, transparent);
   font-weight: 600;
   font-size: 13.5px;
-  color: var(--sx-title-ink);
-  background: var(--sx-card);
-  border-radius: var(--sx-radius) var(--sx-radius) 0 0;
+  color: var(--qx-title-ink);
+  background: var(--qx-card);
+  border-radius: var(--qx-radius) var(--qx-radius) 0 0;
   cursor: grab;
   user-select: none;
   &:active {
@@ -164,23 +164,23 @@
   }
 }
 
-.sx-col-head-ic {
+.qx-col-head-ic {
   display: flex;
-  color: var(--sx-primary);
+  color: var(--qx-primary);
   svg {
     width: 15px;
     height: 15px;
   }
 }
 
-.sx-col-name {
+.qx-col-name {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sx-root .sx-col-name {
+.qx-root .qx-col-name {
   // Tier 2: card headers, sidebar, toolbar buttons — half a step back, quietly in the second row
   font-size: 12.5px;
   font-weight: 500;
@@ -190,7 +190,7 @@
   }
 }
 
-.sx-col-body {
+.qx-col-body {
   padding: 6px;
   overflow-y: auto;
   flex: 1;
@@ -198,19 +198,19 @@
 }
 
 @include view-phone {
-  .sx-board > .sx-col > .sx-col-body {
+  .qx-board > .qx-col > .qx-col-body {
     overflow: visible !important;
     max-height: none !important;
   }
 }
 
-.sx-col-add {
+.qx-col-add {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   cursor: pointer;
   min-height: 88px;
   border-style: dashed;
@@ -218,18 +218,18 @@
   box-shadow: none;
   font-weight: 500;
   &:hover {
-    color: var(--sx-primary);
-    border-color: var(--sx-primary);
-    background: color-mix(in srgb, var(--sx-primary) 4%, transparent);
+    color: var(--qx-primary);
+    border-color: var(--qx-primary);
+    background: color-mix(in srgb, var(--qx-primary) 4%, transparent);
   }
 }
 
-.sx-add-ic svg {
+.qx-add-ic svg {
   width: 15px;
   height: 15px;
 }
 
-.sx-col {
+.qx-col {
   @include card-surface;
   .theme-dark & {
     @include card-surface-dark;
@@ -241,7 +241,7 @@
 }
 
 @include view-phone {
-  .sx-board > .sx-col {
+  .qx-board > .qx-col {
     width: 100% !important;
     flex: 0 0 auto !important;
     max-height: none !important;
@@ -249,7 +249,7 @@
   }
 }
 
-.sx-rail-tag-chevron svg {
+.qx-rail-tag-chevron svg {
   width: 12px;
   height: 12px;
 }

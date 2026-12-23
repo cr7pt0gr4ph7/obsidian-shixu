@@ -50,14 +50,14 @@
   };
 </script>
 
-<div class="sx-goal-picker sx-field-tag-box">
+<div class="qx-goal-picker qx-field-tag-box">
   {#each pills as p (p.key)}
-    <span class="sx-goal-pill" class:is-dim={p.dim} {@attach tooltip(p.tip)}>
+    <span class="qx-goal-pill" class:is-dim={p.dim} {@attach tooltip(p.tip)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="sx-goal-pill-name" class:is-link={!!onOpen} onclick={() => onOpen?.(p.key)}>◎ {p.name}</span>
+      <span class="qx-goal-pill-name" class:is-link={!!onOpen} onclick={() => onOpen?.(p.key)}>◎ {p.name}</span>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="sx-goal-rm" {@attach tooltip(tr("goals.removeGoal"))} onclick={() => onRemove(p.key)}>×</span>
+      <span class="qx-goal-rm" {@attach tooltip(tr("goals.removeGoal"))} onclick={() => onRemove(p.key)}>×</span>
     </span>
   {/each}
-  <input class="sx-goal-input" type="text" placeholder={tr("goals.addGoal")} data-focus-key="goal-input" {@attach goalInput} />
+  <input class="qx-goal-input" type="text" placeholder={tr("goals.addGoal")} data-focus-key="goal-input" {@attach goalInput} />
 </div>

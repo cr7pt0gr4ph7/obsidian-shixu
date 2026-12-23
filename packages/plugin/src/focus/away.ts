@@ -28,17 +28,17 @@ export class AwayModal extends Modal {
       this.close();
       return;
     }
-    this.contentEl.addClass("sx-modal");
-    this.modalEl.addClass("sx-away-modal");
+    this.contentEl.addClass("qx-modal");
+    this.modalEl.addClass("qx-away-modal");
     this.titleEl.setText(tr("focus.awayTitle"));
     const ran = formatDuration(Math.floor(away.ran / 60000));
     const msg = s.mode === "stopwatch" ? tr("focus.awayStopwatch", { title: s.task?.title ?? "", time: ran }) : tr("focus.awayCountdown", { title: s.task?.title ?? "", time: ran });
-    this.contentEl.createDiv("sx-modal-msg").setText(msg);
+    this.contentEl.createDiv("qx-modal-msg").setText(msg);
 
     // A time of one's own, then the choices: "Discard" on the left, keeping the session on the right
-    const set = this.contentEl.createDiv("sx-away-set");
-    const input = set.createEl("input", { cls: "sx-away-input", type: "text", attr: { placeholder: "10m", "aria-label": tr("focus.setTime") } });
-    const setBtn = set.createEl("button", { cls: "sx-btn sx-away-set-btn", text: tr("focus.setTime") });
+    const set = this.contentEl.createDiv("qx-away-set");
+    const input = set.createEl("input", { cls: "qx-away-input", type: "text", attr: { placeholder: "10m", "aria-label": tr("focus.setTime") } });
+    const setBtn = set.createEl("button", { cls: "qx-btn qx-away-set-btn", text: tr("focus.setTime") });
     const commit = () => {
       const minutes = parseDurationInput(input.value, this.focusLength());
       if (minutes === null || minutes <= 0) {
@@ -56,7 +56,7 @@ export class AwayModal extends Modal {
       }
     });
 
-    const btns = this.contentEl.createDiv("sx-modal-btns sx-away-btns");
+    const btns = this.contentEl.createDiv("qx-modal-btns qx-away-btns");
     const button = (text: string, cls: string, run: () => unknown) => {
       const b = btns.createEl("button", { cls, text });
       b.addEventListener("click", () => {
@@ -65,9 +65,9 @@ export class AwayModal extends Modal {
       });
       return b;
     };
-    button(tr("focus.discard"), "sx-btn sx-away-discard", () => this.timer.discardAway());
-    if (s.mode === "stopwatch") button(tr("focus.keepRunning"), "sx-btn sx-away-running", () => this.timer.keepRunning());
-    const keep = button(tr("focus.keep", { time: ran }), "sx-btn-primary sx-away-keep", () => this.timer.keepAway());
+    button(tr("focus.discard"), "qx-btn qx-away-discard", () => this.timer.discardAway());
+    if (s.mode === "stopwatch") button(tr("focus.keepRunning"), "qx-btn qx-away-running", () => this.timer.keepRunning());
+    const keep = button(tr("focus.keep", { time: ran }), "qx-btn-primary qx-away-keep", () => this.timer.keepAway());
     window.setTimeout(() => keep.focus(), 30);
   }
 

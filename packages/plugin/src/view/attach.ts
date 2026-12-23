@@ -46,7 +46,7 @@ export function cutOffTooltip(text: string, options?: TooltipOptions): Attachmen
     let remove: ReturnType<Attachment<HTMLElement>>;
     const measure = () => {
       if (remove) remove();
-      const label = el.querySelector<HTMLElement>(".sx-rail-label");
+      const label = el.querySelector<HTMLElement>(".qx-rail-label");
       remove = label && label.scrollWidth > label.clientWidth ? tooltip(text, options)(el) : undefined;
     };
     el.addEventListener("pointerenter", measure);

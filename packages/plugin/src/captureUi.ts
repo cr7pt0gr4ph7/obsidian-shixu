@@ -1,11 +1,11 @@
-// "Add to Shixu" and "Add task about this note": the editor and file menu entries and their commands open the "New task"
+// "Add to Quiet Tasks" and "Add task about this note": the editor and file menu entries and their commands open the "New task"
 // dialog prefilled from a note (see `src/capture.ts` for what the text becomes), or for several list items the list
 // picker, and replace the captured text with a link to the new task when asked to.
 import { Notice, TFile, type App, type Editor, type EditorPosition, type Menu } from "obsidian";
 import { tr } from "./i18n";
 import { captureItems, captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "./capture";
 import { isInFolder, walkTasks, type TaskStore } from "./store";
-import type { ShixuSettings } from "./settings";
+import type { QxSettings } from "./settings";
 import { AddTaskModal } from "./view/modals/addTask";
 import { ListPickerModal } from "./view/modals/listPicker";
 import { defaultListName } from "./entry";
@@ -14,7 +14,7 @@ import { defaultListName } from "./entry";
 export interface CaptureHost {
   app: App;
   store: TaskStore;
-  settings: ShixuSettings;
+  settings: QxSettings;
   saveSettings(): Promise<void>;
   ensureTasksLoaded(): Promise<void>;
 }
@@ -46,7 +46,7 @@ function sourceLinkOf(app: App, file: TFile, lines: readonly string[] | null, li
 
 const editorLines = (editor: Editor) => editor.getValue().split("\n");
 
-/** The text "Add to Shixu" takes: the selection, or the current line; for several list items whole lines */
+/** The text "Add to Quiet Tasks" takes: the selection, or the current line; for several list items whole lines */
 function capturedRange(editor: Editor): { from: EditorPosition; to: EditorPosition; text: string } {
   if (!editor.somethingSelected()) {
     const line = editor.getCursor("head").line;
@@ -86,10 +86,10 @@ function linkToTask(host: CaptureHost, listPath: string, blockId: string, title:
 }
 
 /**
- * "Add to Shixu": the selected text (or the current line) of `file` opens the "New task" dialog prefilled with it and
+ * "Add to Quiet Tasks": the selected text (or the current line) of `file` opens the "New task" dialog prefilled with it and
  * a source link to the note; a selection of several list items asks for a list and adds one task per item
  */
-// @tg: implements:: [[openspec:task-capture#Add to Shixu]]
+// @tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]]
 // @tg: implements:: [[openspec:new-task-dialog#Opening the dialog]]
 export async function captureSelection(host: CaptureHost, editor: Editor, file: TFile) {
   await host.ensureTasksLoaded();
@@ -192,14 +192,14 @@ export async function captureNote(host: CaptureHost, file: TFile) {
   }).open();
 }
 
-/** The entry "Add to Shixu" of the editor's context menu */
-// @tg: implements:: [[openspec:task-capture#Add to Shixu]]
+/** The entry "Add to Quiet Tasks" of the editor's context menu */
+// @tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]]
 // @tg: implements:: [[openspec:task-capture#Capture on phones]] {confidence: partial}
 export function addEditorMenuEntry(host: CaptureHost, menu: Menu, editor: Editor, file: TFile | null) {
   if (!canCaptureFrom(host, file)) return;
   menu.addItem((item) =>
     item
-      .setTitle(tr("capture.addToShixu"))
+      .setTitle(tr("capture.addToQuietTasks"))
       .setIcon(CAPTURE_ICON)
       .onClick(() => void captureSelection(host, editor, file))
   );

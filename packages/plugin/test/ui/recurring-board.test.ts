@@ -5,8 +5,8 @@ import type { Harness } from "./harness";
 import { setup, TASKS, text } from "./harness";
 
 const REPEAT = { defaultSection: "recurring" as const };
-const columns = (h: Harness) => h.$$(".sx-col").map((c) => text(c.querySelector(".sx-col-name")));
-const column = (h: Harness, name: string) => h.$$(".sx-col").find((c) => text(c.querySelector(".sx-col-name")) === name)!;
+const columns = (h: Harness) => h.$$(".qx-col").map((c) => text(c.querySelector(".qx-col-name")));
+const column = (h: Harness, name: string) => h.$$(".qx-col").find((c) => text(c.querySelector(".qx-col-name")) === name)!;
 
 describe("recurring board", () => {
   // @tg: verifies:: [[openspec:recurring-board#Recurring board#Interval rule]]
@@ -18,10 +18,10 @@ describe("recurring board", () => {
   // @tg: verifies:: [[openspec:recurring-board#Recurring board#Add a daily task]]
   it("opens New task with today's date and Daily from + in Daily", async () => {
     const h = await setup({ files: { Home: "" }, settings: REPEAT });
-    await h.click(column(h, "Daily").querySelector(".sx-sec-add-btn")!);
+    await h.click(column(h, "Daily").querySelector(".qx-sec-add-btn")!);
     const m = h.modal.contentEl;
     expect(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-05");
-    const rep = m.querySelector(".sx-field-repeat") as HTMLSelectElement;
+    const rep = m.querySelector(".qx-field-repeat") as HTMLSelectElement;
     expect(rep.value).toBe("every day");
     expect(rep.selectedOptions[0].text).toBe("Daily");
   });
@@ -40,18 +40,18 @@ describe("recurring board", () => {
     };
     const h = await setup({ files, settings: REPEAT });
     expect(columns(h)).toEqual(["Daily", "Every weekday", "Weekly", "Monthly", "Custom"]);
-    expect(text(column(h, "Daily").querySelector(".sx-col-count"))).toBe("1");
+    expect(text(column(h, "Daily").querySelector(".qx-col-count"))).toBe("1");
     expect(h.titles(column(h, "Daily"))).toEqual(["d"]);
-    expect(column(h, "Custom").querySelector(".sx-sec-add-btn")).toBeNull();
-    expect(column(h, "Weekly").querySelector(".sx-sec-add-btn")).not.toBeNull();
+    expect(column(h, "Custom").querySelector(".qx-sec-add-btn")).toBeNull();
+    expect(column(h, "Weekly").querySelector(".qx-sec-add-btn")).not.toBeNull();
     expect(h.queryRow("plain")).toBeNull();
 
     // a search does not show tasks hidden by "Hide completed"
-    await h.type(h.$(".sx-search") as HTMLInputElement, "day");
+    await h.type(h.$(".qx-search") as HTMLInputElement, "day");
     expect(h.titles(column(h, "Daily"))).toEqual([]);
-    await h.click(h.$(".sx-header .sx-hide-done-btn")!);
+    await h.click(h.$(".qx-header .qx-hide-done-btn")!);
     expect(h.titles(column(h, "Daily"))).toEqual(["old day"]);
-    expect(text(column(h, "Daily").querySelector(".sx-done-head"))).toBe("Completed (1)");
+    expect(text(column(h, "Daily").querySelector(".qx-done-head"))).toBe("Completed (1)");
 
     const y = await setup({ files: { Home: "- [ ] birthday 📅 2027-03-01 🔁 every year" }, settings: REPEAT });
     expect(columns(y)).toEqual(["Daily", "Every weekday", "Weekly", "Monthly", "Yearly", "Custom"]);
@@ -103,28 +103,28 @@ describe("recurring board", () => {
       ].join("\n"),
     };
     const h = await setup({ files, settings: { ...REPEAT, hideDoneByView: { tasks: false, plan: true, month: false } } });
-    expect(h.$(".sx-header .sx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
+    expect(h.$(".qx-header .qx-hide-done-btn")!.getAttribute("aria-pressed")).toBe("true");
     expect(h.titles(column(h, "Weekly"))).toEqual(["a", "b"]);
-    expect(text(column(h, "Weekly").querySelector(".sx-done-head"))).toBe("Completed (1)");
-    expect(text(column(h, "Weekly").querySelector(".sx-col-count"))).toBe("2");
+    expect(text(column(h, "Weekly").querySelector(".qx-done-head"))).toBe("Completed (1)");
+    expect(text(column(h, "Weekly").querySelector(".qx-col-count"))).toBe("2");
   });
 
   // @tg: verifies:: [[openspec:recurring-board#Recurring board#No plus in Custom]]
   it("has a + button in every column but Custom", async () => {
     const h = await setup({ files: { Home: "- [ ] birthday 📅 2027-03-01 🔁 every year" }, settings: REPEAT });
     for (const name of ["Daily", "Every weekday", "Weekly", "Monthly", "Yearly"]) {
-      expect(column(h, name).querySelector(".sx-sec-add-btn"), name).not.toBeNull();
+      expect(column(h, name).querySelector(".qx-sec-add-btn"), name).not.toBeNull();
     }
-    expect(column(h, "Custom").querySelector(".sx-sec-add-btn")).toBeNull();
+    expect(column(h, "Custom").querySelector(".qx-sec-add-btn")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:recurring-board#Recurring board#Add a monthly task]]
   it("opens New task with 2026-12-18 and Monthly from + in Monthly", async () => {
     const h = await setup({ files: { Home: "" }, settings: REPEAT, now: "2026-12-18T10:00" });
-    await h.click(column(h, "Monthly").querySelector(".sx-sec-add-btn")!);
+    await h.click(column(h, "Monthly").querySelector(".qx-sec-add-btn")!);
     const m = h.modal.contentEl;
     expect(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-18");
-    const rep = m.querySelector(".sx-field-repeat") as HTMLSelectElement;
+    const rep = m.querySelector(".qx-field-repeat") as HTMLSelectElement;
     expect(rep.value).toBe("every month");
     expect(rep.selectedOptions[0].text).toBe("Monthly");
   });
@@ -135,7 +135,7 @@ describe("recurring board", () => {
       Home: ["- [x] Weekly report 📅 2026-12-01 🔁 every week ✅ 2026-12-01", "- [ ] report draft 📅 2026-12-07 🔁 every week"].join("\n"),
     };
     const h = await setup({ files, settings: { ...REPEAT, hideDoneByView: { tasks: true, plan: true, month: false } } });
-    await h.type(h.$(".sx-search") as HTMLInputElement, "report");
+    await h.type(h.$(".qx-search") as HTMLInputElement, "report");
     expect(h.titles(column(h, "Weekly"))).toEqual(["report draft"]);
     expect(h.queryRow("Weekly report")).toBeNull();
   });
@@ -146,7 +146,7 @@ describe("recurring board", () => {
       Home: ["- [ ] Water plants 📅 2026-12-05 🔁 every day", "- [ ] Weekly report 📅 2026-12-07 🔁 every week"].join("\n"),
     };
     const h = await setup({ files, settings: REPEAT });
-    await h.type(h.$(".sx-search") as HTMLInputElement, "plants");
+    await h.type(h.$(".qx-search") as HTMLInputElement, "plants");
     expect(h.titles()).toEqual(["Water plants"]);
   });
 
@@ -162,7 +162,7 @@ describe("recurring board", () => {
   // @tg: verifies:: [[openspec:recurring-board#Dragging in Recurring#Drop on a sidebar list]]
   it("refuses a task on the columns and moves it to a list of the sidebar", async () => {
     const h = await setup({ files: { Home: "- [ ] a 🔁 every day\n- [ ] b 🔁 every week", Work: "" }, settings: REPEAT });
-    for (const part of [".sx-col-head", ".sx-col-body"]) {
+    for (const part of [".qx-col-head", ".qx-col-body"]) {
       const drag = await h.dragAcross(h.row("a"), column(h, "Weekly").querySelector(part)!);
       expect(h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into")).toEqual([]);
       await drag.drop();

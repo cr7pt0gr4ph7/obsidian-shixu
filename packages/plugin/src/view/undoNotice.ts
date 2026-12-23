@@ -25,10 +25,10 @@ export function showUndoNotice(store: TaskStore, text?: string): Notice {
   current?.hide();
   const frag = document.createDocumentFragment();
   const msg = document.createElement("span");
-  msg.className = "sx-undo-notice-text";
+  msg.className = "qx-undo-notice-text";
   msg.textContent = text ?? sentence(store.lastUndoLabel);
   const button = document.createElement("button");
-  button.className = "sx-undo-notice-btn";
+  button.className = "qx-undo-notice-btn";
   button.textContent = tr("view.undo");
   frag.append(msg, " ", button);
   const notice = new Notice(frag, UNDO_NOTICE_MS);

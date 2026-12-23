@@ -2,7 +2,7 @@
 
 @use "breakpoints" as *;
 
-.sx-help-box {
+.qx-help-box {
   margin-top: 8px;
   padding: 14px 18px;
   border-radius: 10px;
@@ -27,7 +27,7 @@
   }
 }
 
-.sx-help-title {
+.qx-help-title {
   font-size: 13.5px;
   font-weight: 600;
   margin: 10px 0 6px;
@@ -41,8 +41,8 @@
 // visible name, so the text fields start at the left edge and share the free width; the switch and buttons stay right.
 // The hint is always there and only turns red for a match that is not a #tag, so marking it never moves anything.
 // Only phones wrap the controls. The duration tags of "What now?" are laid out the same way.
-.sx-group-rule,
-.sx-duration-tag {
+.qx-group-rule,
+.qx-duration-tag {
   flex-wrap: wrap;
   align-items: center;
   row-gap: var(--size-4-1);
@@ -59,24 +59,24 @@
       flex-wrap: wrap;
     }
   }
-  .sx-group-header-input {
+  .qx-group-header-input {
     flex: 2 1 0;
     min-width: 80px;
   }
-  .sx-duration-tag-input {
+  .qx-duration-tag-input {
     flex: 3 1 0;
     min-width: 90px;
   }
-  .sx-duration-minutes-input {
+  .qx-duration-minutes-input {
     flex: 0 0 80px;
   }
-  .sx-duration-tag-input,
-  .sx-duration-minutes-input {
+  .qx-duration-tag-input,
+  .qx-duration-minutes-input {
     &.is-invalid {
       border-color: var(--text-error);
     }
   }
-  .sx-group-match-input {
+  .qx-group-match-input {
     flex: 3 1 0;
     min-width: 90px;
     font-family: var(--font-monospace);
@@ -84,7 +84,7 @@
       border-color: var(--text-error);
     }
   }
-  .sx-group-hint {
+  .qx-group-hint {
     flex-basis: 100%;
     color: var(--text-muted);
     font-size: var(--font-ui-smaller);
@@ -99,10 +99,10 @@
 // A group's description is a row of its own there (older versions show it below the heading); the help is already
 // inside the group's box, so it doesn't get a second one.
 .setting-group {
-  .sx-group-description .setting-item-name:empty {
+  .qx-group-description .setting-item-name:empty {
     display: none;
   }
-  .sx-help-box {
+  .qx-help-box {
     margin-top: 0;
     padding: 0;
     border: none;
@@ -112,8 +112,8 @@
 
 // Before Obsidian 1.13, a settings page (the field names) is drawn by the plugin: a row that links to it, showing its
 // current value and a chevron, and on the page a header with a "Back" button before its name.
-.sx-settings {
-  .sx-settings-page-link {
+.qx-settings {
+  .qx-settings-page-link {
     cursor: pointer;
     .setting-item-control {
       gap: var(--size-4-1);
@@ -127,15 +127,15 @@
       color: var(--text-muted);
     }
   }
-  .sx-settings-page-value {
+  .qx-settings-page-value {
     color: var(--text-muted);
     font-size: var(--font-ui-small);
     white-space: nowrap;
   }
-  .sx-settings-page-header {
+  .qx-settings-page-header {
     justify-content: flex-start;
     gap: var(--size-4-2);
-    .sx-settings-back {
+    .qx-settings-back {
       flex: none;
       width: auto;
       height: auto;
@@ -147,19 +147,19 @@
 }
 
 // "Rest days": seven toggles, Monday to Sunday, each after the weekday's short name
-.sx-rest-days .setting-item-control {
+.qx-rest-days .setting-item-control {
   flex-wrap: wrap;
   gap: 4px 12px;
 }
 
-.sx-rest-day {
+.qx-rest-day {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 // "List figures in all lists": the three buttons go below the text where they would squeeze it
-.sx-list-figures-actions {
+.qx-list-figures-actions {
   flex-wrap: wrap;
   row-gap: var(--size-4-2);
   .setting-item-info {
@@ -171,7 +171,7 @@
   }
 }
 
-.sx-rest-day-label {
+.qx-rest-day-label {
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
 }

@@ -2,7 +2,7 @@
 
 `src/main.ts` registers the commands with `addCommand({ id, name, callback })`. The view handles its
 fixed keys in `onGlobalKey` (`src/view/keyboard.ts`) on its content element, and Ctrl/Cmd+Enter in
-its own `Scope`. The view's state lives in `ShixuViewContext`: `section`, `selectedId` (the task
+its own `Scope`. The view's state lives in `QxViewContext`: `section`, `selectedId` (the task
 shown in the detail drawer), `batchMode` and the batch selection, `mobileNavOpen`. The task menu
 (`src/view/task/row.ts`) calls the store directly: `toggle`, `postpone`, `setShelved`, `moveTask`,
 `remove`, `locateTask`.
@@ -25,11 +25,11 @@ shown in the detail drawer), `batchMode` and the batch selection, `mobileNavOpen
 
 ## Decisions
 
-1. **Availability through `checkCallback`.** View commands check that the active view is the Shixu
-   view (`workspace.getActiveViewOfType(ShixuView)`); task commands also check for a selected task
+1. **Availability through `checkCallback`.** View commands check that the active view is the Quiet Tasks
+   view (`workspace.getActiveViewOfType(QxView)`); task commands also check for a selected task
    or a batch selection. Obsidian hides unavailable commands from the palette and ignores their
    hotkeys, so a hotkey such as Alt+T can mean something else in a note.
-   - *Alternative:* always-available commands that show a notice ("Open the Shixu view first").
+   - *Alternative:* always-available commands that show a notice ("Open the Quiet Tasks view first").
      Clutters the palette in every note. Rejected.
    - *Alternative:* acting on the open but inactive view. A hotkey pressed in a note would then
      change a task the user is not looking at. Rejected.

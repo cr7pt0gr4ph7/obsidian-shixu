@@ -37,7 +37,7 @@
 
 ## 3. Setting
 
-- [x] 3.1 Add `showDayComplete: boolean` (default `true`) to `ShixuSettings` in `src/settings.ts`
+- [x] 3.1 Add `showDayComplete: boolean` (default `true`) to `QxSettings` in `src/settings.ts`
       and a "Motivation" section with the toggle to the setting definitions in
       `src/settings-view.ts`, after "Customizations"; add the English and Chinese names and
       descriptions. Verify: tests for "Motivation section", "Turning the line off" and "Setting off".

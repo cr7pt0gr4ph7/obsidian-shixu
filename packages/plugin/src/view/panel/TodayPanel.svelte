@@ -76,42 +76,42 @@
   }
 </script>
 
-<div class="sx-today-head">
-  <div class="sx-today-spans" role="group" aria-label={tr("today.spanLabel")}>
+<div class="qx-today-head">
+  <div class="qx-today-spans" role="group" aria-label={tr("today.spanLabel")}>
     {#each SPANS as s (s.span)}
-      <button class="sx-today-span" class:is-active={span === s.span} aria-pressed={span === s.span} onclick={() => void ctx.setDaySpan(s.span)}>{s.label()}</button>
+      <button class="qx-today-span" class:is-active={span === s.span} aria-pressed={span === s.span} onclick={() => void ctx.setDaySpan(s.span)}>{s.label()}</button>
     {/each}
   </div>
-  <button class="sx-today-open" onclick={() => ctx.openMyDay()}><span class="sx-today-open-ic" {@attach icon("calendar-check")}></span>{tr("today.openMyDay")}</button>
+  <button class="qx-today-open" onclick={() => ctx.openMyDay()}><span class="qx-today-open-ic" {@attach icon("calendar-check")}></span>{tr("today.openMyDay")}</button>
 </div>
 
-<div class="sx-today-cards" data-scroll-key="today:cards">
+<div class="qx-today-cards" data-scroll-key="today:cards">
   {#each cards as card (card.d)}
     {@const collapsed = card.i > 0 && ctx.collapsedCards.has(card.d)}
-    <div class="sx-day-card sx-today-card" class:is-today={card.i === 0} data-date={card.d}>
+    <div class="qx-day-card qx-today-card" class:is-today={card.i === 0} data-date={card.d}>
       {#if card.i > 0}
         <div
-          class="sx-day-card-head is-clickable"
+          class="qx-day-card-head is-clickable"
           role="button"
           tabindex="0"
           aria-expanded={!collapsed}
           onclick={() => toggleCollapsed(card.d)}
           onkeydown={(ev) => onHeadKey(ev, card.d)}
         >
-          <span class="sx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
-          <span class="sx-day-card-title">{card.title}</span>
+          <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+          <span class="qx-day-card-title">{card.title}</span>
           <ColCount n={card.progress.open} />
         </div>
       {:else}
-        <div class="sx-day-card-head">
-          <span class="sx-day-card-title">{card.title}</span>
+        <div class="qx-day-card-head">
+          <span class="qx-day-card-title">{card.title}</span>
           <ColCount n={card.progress.open} />
         </div>
       {/if}
 
       {#if card.i === 0 && card.progress.total > 0}
         <div
-          class="sx-day-progress is-clickable"
+          class="qx-day-progress is-clickable"
           class:is-expanded={ctx.progressExpanded}
           role="button"
           tabindex="0"
@@ -120,22 +120,22 @@
           onclick={toggleProgress}
           onkeydown={onProgressKey}
         >
-          <div class="sx-day-progress-bar"><div class="sx-day-progress-fill" style:width="{card.progress.pct}%"></div></div>
-          <span class="sx-day-progress-text">{card.progress.done}/{card.progress.total} ({card.progress.pct}%)</span>
+          <div class="qx-day-progress-bar"><div class="qx-day-progress-fill" style:width="{card.progress.pct}%"></div></div>
+          <span class="qx-day-progress-text">{card.progress.done}/{card.progress.total} ({card.progress.pct}%)</span>
         </div>
         {#if ctx.progressExpanded}
-          <div class="sx-today-done-list">
+          <div class="qx-today-done-list">
             {#each card.doneRows as r (r.task.id)}
               <TaskRow {ctx} list={r.list} task={r.task} contextDate={card.d} />
             {:else}
-              <div class="sx-day-done-empty">{tr("common.noCompletedTasks")}</div>
+              <div class="qx-day-done-empty">{tr("common.noCompletedTasks")}</div>
             {/each}
           </div>
         {/if}
       {/if}
 
       {#if !collapsed}
-        <div class="sx-day-card-body">
+        <div class="qx-day-card-body">
           {#snippet addRow()}<AddRow {ctx} cardKey="day:{card.d}" date={card.d} />{/snippet}
           <DayRows {ctx} rows={card.rows} contextDate={card.d} emptyText={tr("common.noTasks")} {addRow} />
         </div>

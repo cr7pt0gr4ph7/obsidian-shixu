@@ -8,29 +8,29 @@ import type { TaskContext } from "../../src/contexts";
 
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
 
-const cards = (h: Harness) => h.$$(".sx-day-card");
-const cardTitles = (h: Harness) => cards(h).map((c) => text(c.querySelector(".sx-day-card-title")));
-const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
-const bodyTitles = (card: Element) => [...card.querySelectorAll(".sx-day-card-body > .sx-task")].map((r) => text(r.querySelector(":scope > .sx-task-line .sx-title-text")));
-const navBtn = (h: Harness, label: string) => h.byText(".sx-header button", label);
-const hmCell = (h: Harness, day: number) => h.$$(".sx-hm-cell:not(.is-blank)").find((c) => text(c.querySelector(".sx-hm-num")) === String(day))!;
-const tlRow = (h: Harness, hour: string) => h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === hour)!;
+const cards = (h: Harness) => h.$$(".qx-day-card");
+const cardTitles = (h: Harness) => cards(h).map((c) => text(c.querySelector(".qx-day-card-title")));
+const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
+const bodyTitles = (card: Element) => [...card.querySelectorAll(".qx-day-card-body > .qx-task")].map((r) => text(r.querySelector(":scope > .qx-task-line .qx-title-text")));
+const navBtn = (h: Harness, label: string) => h.byText(".qx-header button", label);
+const hmCell = (h: Harness, day: number) => h.$$(".qx-hm-cell:not(.is-blank)").find((c) => text(c.querySelector(".qx-hm-num")) === String(day))!;
+const tlRow = (h: Harness, hour: string) => h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === hour)!;
 const dateInputs = (h: Harness) => h.modal.contentEl.querySelectorAll<HTMLInputElement>("input[type=date]");
 // The timeline (board layout of My day and My week)
 const WEEK_BOARD = { defaultSection: "week", weekLayout: "board" as const, autoPostpone: false };
 const DAY_BOARD = { defaultSection: "day", dayLayout: "board" as const, autoPostpone: false };
-const tlHeads = (h: Harness) => h.$$(".sx-tlb-head");
+const tlHeads = (h: Harness) => h.$$(".qx-tlb-head");
 const tlDates = (h: Harness) => tlHeads(h).map((c) => c.dataset.date);
-const tlHead = (h: Harness, d: string) => h.$(`.sx-tlb-head[data-date="${d}"]`)!;
-const tlCell = (h: Harness, d: string, hour: number) => h.$(`.sx-tlb-cell[data-date="${d}"][data-hour="${hour}"]`)!;
-const tlStrip = (h: Harness, d: string) => h.$(`.sx-tlb-strip-day[data-date="${d}"]`)!;
-const tlChipBox = (h: Harness, d: string) => h.$(`.sx-tlb-chips[data-date="${d}"]`)!;
-const tlTitles = (root: Element | null) => [...(root?.querySelectorAll(".sx-tlb-item .sx-tlb-title") ?? [])].map((e) => text(e));
+const tlHead = (h: Harness, d: string) => h.$(`.qx-tlb-head[data-date="${d}"]`)!;
+const tlCell = (h: Harness, d: string, hour: number) => h.$(`.qx-tlb-cell[data-date="${d}"][data-hour="${hour}"]`)!;
+const tlStrip = (h: Harness, d: string) => h.$(`.qx-tlb-strip-day[data-date="${d}"]`)!;
+const tlChipBox = (h: Harness, d: string) => h.$(`.qx-tlb-chips[data-date="${d}"]`)!;
+const tlTitles = (root: Element | null) => [...(root?.querySelectorAll(".qx-tlb-item .qx-tlb-title") ?? [])].map((e) => text(e));
 const tlChips = (h: Harness, d: string) => tlTitles(tlChipBox(h, d));
 const tlEvents = (h: Harness, d: string, hour: number) => tlTitles(tlCell(h, d, hour));
 const tlItem = (h: Harness, title: string, root: ParentNode = h.root) =>
-  [...root.querySelectorAll<HTMLElement>(".sx-tlb-item")].find((e) => text(e.querySelector(".sx-tlb-title")) === title)!;
-const tlBar = (h: Harness, title: string) => [...h.$$(".sx-tlb-bar")].find((e) => text(e.querySelector(".sx-tlb-title")) === title);
+  [...root.querySelectorAll<HTMLElement>(".qx-tlb-item")].find((e) => text(e.querySelector(".qx-tlb-title")) === title)!;
+const tlBar = (h: Harness, title: string) => [...h.$$(".qx-tlb-bar")].find((e) => text(e.querySelector(".qx-tlb-title")) === title);
 /** Columns a bar spans, as dates, from its grid placement */
 const barDates = (h: Harness, title: string) => {
   const bar = tlBar(h, title)!;
@@ -69,13 +69,13 @@ describe("planning boards", () => {
     it("reads 12/8~12/10 · day 2/3 on December 9", async () => {
       const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-08 📅 2026-12-10" }, settings: { daySpan: 7 } });
       const row = h.row("trip", cardFor(h, "Dec 9"));
-      expect(text(row.querySelector(".sx-meta-span"))).toBe("12/8~12/10 · day 2/3");
+      expect(text(row.querySelector(".qx-meta-span"))).toBe("12/8~12/10 · day 2/3");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Multi-day progress badge]]
     it("appends the time", async () => {
       const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-05 📅 2026-12-06 ⏰ 09:15" }, settings: { daySpan: 3 } });
-      expect(text(h.row("trip", cardFor(h, "Tomorrow")).querySelector(".sx-meta-span"))).toBe("12/5~12/6 · day 2/2 09:15");
+      expect(text(h.row("trip", cardFor(h, "Tomorrow")).querySelector(".qx-meta-span"))).toBe("12/5~12/6 · day 2/2 09:15");
     });
   });
 
@@ -84,12 +84,12 @@ describe("planning boards", () => {
     it("shows seven day cards after clicking 7 days, also after a restart", async () => {
       const h = await setup({ files: { Home: "" } });
       expect(cards(h)).toHaveLength(3);
-      await h.click(h.byText(".sx-seg-btn", "7 days"));
+      await h.click(h.byText(".qx-seg-btn", "7 days"));
       expect(cards(h)).toHaveLength(7);
       expect(h.saved.daySpan).toBe(7);
       await h.restart();
       expect(cards(h)).toHaveLength(7);
-      await h.click(h.byText(".sx-seg-btn", "Today only"));
+      await h.click(h.byText(".qx-seg-btn", "Today only"));
       expect(cards(h)).toHaveLength(1);
     });
 
@@ -110,9 +110,9 @@ describe("planning boards", () => {
     it("shows the open count, a + for a new task on that day and tasks in the sort order", async () => {
       const h = await setup({ files: { Home: "- [ ] b 📅 2026-12-06\n- [ ] a 📅 2026-12-06 [important::yes]\n- [x] c 📅 2026-12-06 ✅ 2026-12-05" } });
       const tomorrow = cardFor(h, "Tomorrow");
-      expect(text(tomorrow.querySelector(".sx-col-count"))).toBe("2");
+      expect(text(tomorrow.querySelector(".qx-col-count"))).toBe("2");
       expect(bodyTitles(tomorrow)).toEqual(["a", "b"]);
-      await h.click(h.$$(".sx-sec-add-btn", tomorrow).at(-1)!);
+      await h.click(h.$$(".qx-sec-add-btn", tomorrow).at(-1)!);
       expect(dateInputs(h)[1].value).toBe("2026-12-06");
     });
   });
@@ -129,11 +129,11 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Day cards]]
     it("collapses cards after the first, but not the first", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-06" } });
-      await h.click(h.$(".sx-day-card-head", cardFor(h, "Today"))!);
+      await h.click(h.$(".qx-day-card-head", cardFor(h, "Today"))!);
       expect(bodyTitles(cardFor(h, "Today"))).toEqual(["a"]);
-      await h.click(h.$(".sx-day-card-head", cardFor(h, "Tomorrow"))!);
-      expect(cardFor(h, "Tomorrow").querySelector(".sx-day-card-body")).toBeNull();
-      await h.click(h.$(".sx-day-card-head", cardFor(h, "Tomorrow"))!);
+      await h.click(h.$(".qx-day-card-head", cardFor(h, "Tomorrow"))!);
+      expect(cardFor(h, "Tomorrow").querySelector(".qx-day-card-body")).toBeNull();
+      await h.click(h.$(".qx-day-card-head", cardFor(h, "Tomorrow"))!);
       expect(bodyTitles(cardFor(h, "Tomorrow"))).toEqual(["b"]);
     });
   });
@@ -146,26 +146,26 @@ describe("planning boards", () => {
     const FILE = "- [ ] Task 1 #one 📅 2026-12-05\n- [ ] Task 2 #two 📅 2026-12-05\n- [ ] Task 3 📅 2026-12-05";
     const EXPECTED = ["# Header 1", "Task 1", "# Header 2", "Task 2", "# Other", "Task 3"];
     const items = (body: Element | null) =>
-      [...(body?.children || [])].filter((el) => !el.classList.contains("sx-addrow")).map((el) =>
-        el.classList.contains("sx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))
+      [...(body?.children || [])].filter((el) => !el.classList.contains("qx-addrow")).map((el) =>
+        el.classList.contains("qx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .qx-task-line .qx-title-text"))
       );
 
     // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#Headers in a day card]]
     it("shows group headers in today's card in My day, My week and My month", async () => {
       const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupTasks: true, groupingRules: RULES } });
-      expect(items(cardFor(h, "Today").querySelector(".sx-day-card-body"))).toEqual(EXPECTED);
+      expect(items(cardFor(h, "Today").querySelector(".qx-day-card-body"))).toEqual(EXPECTED);
       await h.click(h.railItem("My week"));
-      expect(items(cardFor(h, "(today)").querySelector(".sx-day-card-body"))).toEqual(EXPECTED);
+      expect(items(cardFor(h, "(today)").querySelector(".qx-day-card-body"))).toEqual(EXPECTED);
       await h.click(h.railItem("My month"));
-      expect(items(h.$(".sx-month-day-card[data-date='2026-12-05'] .sx-day-card-body"))).toEqual(EXPECTED);
+      expect(items(h.$(".qx-month-day-card[data-date='2026-12-05'] .qx-day-card-body"))).toEqual(EXPECTED);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#No headers while the toggle is off]]
     it("shows no group headers while the toggle is off", async () => {
       const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupingRules: RULES } });
-      expect(cardFor(h, "Today").querySelector(".sx-task-group-head")).toBeNull();
+      expect(cardFor(h, "Today").querySelector(".qx-task-group-head")).toBeNull();
       await h.click(h.button("Groups"));
-      expect(items(cardFor(h, "Today").querySelector(".sx-day-card-body"))).toEqual(EXPECTED);
+      expect(items(cardFor(h, "Today").querySelector(".qx-day-card-body"))).toEqual(EXPECTED);
     });
   });
 
@@ -179,7 +179,7 @@ describe("planning boards", () => {
       expect(bodyTitles(cardFor(h, "Today"))).toEqual(["a"]);
       expect(bodyTitles(cardFor(h, "Tomorrow"))).toEqual([]);
       expect(bodyTitles(shelf(h))).toEqual(["b"]);
-      expect(text(shelf(h).querySelector(".sx-col-count"))).toBe("1");
+      expect(text(shelf(h).querySelector(".qx-col-count"))).toBe("1");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Any date]]
@@ -198,9 +198,9 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Collapse the shelf]]
     it("collapses and expands the shelf card", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📑" } });
-      await h.click(h.$(".sx-day-card-head", shelf(h))!);
-      expect(shelf(h).querySelector(".sx-day-card-body")).toBeNull();
-      await h.click(h.$(".sx-day-card-head", shelf(h))!);
+      await h.click(h.$(".qx-day-card-head", shelf(h))!);
+      expect(shelf(h).querySelector(".qx-day-card-body")).toBeNull();
+      await h.click(h.$(".qx-day-card-head", shelf(h))!);
       expect(bodyTitles(shelf(h))).toEqual(["a"]);
     });
 
@@ -211,7 +211,7 @@ describe("planning boards", () => {
         settings: { hideDoneByView: { tasks: true, plan: true, month: false } },
       });
       expect(bodyTitles(shelf(h)).sort()).toEqual(["apple", "pear"]);
-      expect(text(shelf(h).querySelector(".sx-col-count"))).toBe("2");
+      expect(text(shelf(h).querySelector(".qx-col-count"))).toBe("2");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Shelf in My week]]
@@ -223,9 +223,9 @@ describe("planning boards", () => {
       expect(bodyTitles(cardFor(h, "Dec 18"))).toEqual(["a"]);
       expect(bodyTitles(cardFor(h, "Dec 19"))).toEqual([]);
       expect(bodyTitles(shelf(h))).toEqual(["b"]);
-      await h.click(h.$(".sx-day-card-head", shelf(h))!);
+      await h.click(h.$(".qx-day-card-head", shelf(h))!);
       await h.click(h.railItem("My day"));
-      expect(shelf(h).querySelector(".sx-day-card-body")).toBeNull();
+      expect(shelf(h).querySelector(".qx-day-card-body")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Shelved tasks card#Other boards]]
@@ -242,7 +242,7 @@ describe("planning boards", () => {
 
   describe("shelving from My day and My week", () => {
     const shelf = (h: Harness) => cardFor(h, "Shelved tasks");
-    const line = (row: Element) => row.querySelector(":scope > .sx-task-line")!;
+    const line = (row: Element) => row.querySelector(":scope > .qx-task-line")!;
 
     // @tg: verifies:: [[openspec:planning-boards#Shelving from My day and My week#Move to shelf]]
     // @tg: verifies:: [[openspec:planning-boards#Shelving from My day and My week]]
@@ -284,7 +284,7 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Shelving from My day and My week#Only in My day and My week]]
     it("offers no Move to shelf in other boards or for subtasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] sub" } });
-      if (!h.queryRow("sub")) await h.click(h.$(".sx-chevron", h.row("a"))!);
+      if (!h.queryRow("sub")) await h.click(h.$(".qx-chevron", h.row("a"))!);
       await h.contextmenu(line(h.row("sub")));
       expect(h.menu.titles()).toContain("Move to tomorrow");
       expect(h.menu.titles()).not.toContain("Move to shelf");
@@ -301,21 +301,21 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-06" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Shelve", h.$(".sx-batchbar")!));
+      await h.click(h.button("Shelve", h.$(".qx-batchbar")!));
       expect(h.notices.at(-1)).toBe("Moved 2 tasks to the shelf");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]", "- [ ] b 📅 2026-12-06 [shelved::yes]"]);
       expect(bodyTitles(shelf(h)).sort()).toEqual(["a", "b"]);
 
       await h.click(h.button(/^(Batch|Exit batch)$/));
       for (const t of ["a", "b"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Unshelve", h.$(".sx-batchbar")!));
+      await h.click(h.button("Unshelve", h.$(".qx-batchbar")!));
       expect(h.notices.at(-1)).toBe("Moved 2 tasks out of the shelf");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-06"]);
 
       await h.click(h.railItem("My week"));
       await h.click(h.button(/^(Batch|Exit batch)$/));
       await h.click(line(h.row("a")));
-      await h.click(h.button("Shelve", h.$(".sx-batchbar")!));
+      await h.click(h.button("Shelve", h.$(".qx-batchbar")!));
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-05 [shelved::yes]");
     });
   });
@@ -324,49 +324,49 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Expand the done list]]
     it("reads 1/4 (25%) and lists the completed task after a click", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" } });
-      const prog = h.$(".sx-day-progress")!;
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/4 (25%)");
+      const prog = h.$(".qx-day-progress")!;
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/4 (25%)");
       expect(prog.getAttribute("aria-label")).toContain("Today · Dec 5 Sat");
-      expect(h.$(".sx-day-done-list")!.classList).toContain("is-hidden");
+      expect(h.$(".qx-day-done-list")!.classList).toContain("is-hidden");
       await h.click(prog);
-      expect(h.$(".sx-day-done-list")!.classList).not.toContain("is-hidden");
-      expect(h.$$(".sx-day-done-title").map(text)).toEqual(["done"]);
+      expect(h.$(".qx-day-done-list")!.classList).not.toContain("is-hidden");
+      expect(h.$$(".qx-day-done-title").map(text)).toEqual(["done"]);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Failed tasks are left out of the total]]
     it("leaves a failed task out of the total and lists it with the completed one", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/3 (33%)");
-      await h.click(h.$(".sx-day-progress")!);
-      expect(h.$$(".sx-day-done-title").map(text).sort()).toEqual(["d", "f"]);
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/3 (33%)");
+      await h.click(h.$(".qx-day-progress")!);
+      expect(h.$$(".qx-day-done-title").map(text).sort()).toEqual(["d", "f"]);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Multi-day task that continues]]
     it("leaves an open multi-day task that continues after today out of the total, but shows its row", async () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: "2026-12-21T10:00" });
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/1 (100%)");
       expect(bodyTitles(cardFor(h, "Today"))).toContain("b");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Multi-day task on its last day]]
     it("counts an open multi-day task on its last day", async () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-22 ✅ 2026-12-22\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: "2026-12-22T10:00" });
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/2 (50%)");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/2 (50%)");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Tooltip]]
     it("ends the tooltip with the number of completed tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
-      expect(h.$(".sx-day-progress")!.getAttribute("aria-label")!.endsWith("1 out of 4 tasks completed (25%)")).toBe(true);
+      expect(h.$(".qx-day-progress")!.getAttribute("aria-label")!.endsWith("1 out of 4 tasks completed (25%)")).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Keyboard toggle]]
     it("toggles the list with Enter and Space", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
-      const prog = h.$(".sx-day-progress")!;
+      const prog = h.$(".qx-day-progress")!;
       await h.press("Enter", {}, prog);
       expect(prog.getAttribute("aria-expanded")).toBe("true");
-      expect(h.$$(".sx-day-done-title").map(text).sort()).toEqual(["d", "f"]);
+      expect(h.$$(".qx-day-done-title").map(text).sort()).toEqual(["d", "f"]);
       await h.press(" ", {}, prog);
       expect(prog.getAttribute("aria-expanded")).toBe("false");
     });
@@ -374,16 +374,16 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Open a done task]]
     it("opens a done task in the drawer", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [-] f 📅 2026-12-05 ❌ 2026-12-05\n- [x] d 📅 2026-12-05 ✅ 2026-12-05" } });
-      await h.press(" ", {}, h.$(".sx-day-progress")!);
-      await h.click(h.byText(".sx-day-done-item", /^.*f/));
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("f");
+      await h.press(" ", {}, h.$(".qx-day-progress")!);
+      await h.click(h.byText(".qx-day-done-item", /^.*f/));
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("f");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Only on the first card]]
     it("shows the bar only on the first card", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-06\n- [ ] c 📅 2026-12-07" } });
       expect(cards(h)).toHaveLength(3);
-      expect(cards(h).map((c) => !!c.querySelector(".sx-day-progress"))).toEqual([true, false, false]);
+      expect(cards(h).map((c) => !!c.querySelector(".qx-day-progress"))).toEqual([true, false, false]);
     });
   });
 
@@ -392,16 +392,16 @@ describe("planning boards", () => {
     function fakeBoardLayout(cardHeight: number) {
       const proto = HTMLElement.prototype;
       const rect = vi.spyOn(proto, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-        const board = this.closest<HTMLElement>(".sx-board");
+        const board = this.closest<HTMLElement>(".qx-board");
         const at = (top: number, height: number) => ({ top, height, bottom: top + height, left: 0, right: 0, width: 0, x: 0, y: top, toJSON() {} }) as DOMRect;
-        if (this.matches(".sx-board")) return at(0, 500);
-        if (this.matches(".sx-day-card.is-today") && board) return at(1000 - board.scrollTop, cardHeight);
+        if (this.matches(".qx-board")) return at(0, 500);
+        if (this.matches(".qx-day-card.is-today") && board) return at(1000 - board.scrollTop, cardHeight);
         return at(0, 0);
       });
       Object.defineProperty(proto, "clientHeight", {
         configurable: true,
         get(this: HTMLElement) {
-          return this.matches(".sx-board") ? 500 : 0;
+          return this.matches(".qx-board") ? 500 : 0;
         },
       });
       return () => {
@@ -416,7 +416,7 @@ describe("planning boards", () => {
       const restore = fakeBoardLayout(200);
       try {
         await h.click(h.railItem("My week"));
-        expect(h.$(".sx-board")!.scrollTop).toBe(850); // 1000 - (500 - 200) / 2
+        expect(h.$(".qx-board")!.scrollTop).toBe(850); // 1000 - (500 - 200) / 2
       } finally {
         restore();
       }
@@ -428,7 +428,7 @@ describe("planning boards", () => {
       const restore = fakeBoardLayout(200);
       try {
         await h.click(h.railItem("My week"));
-        const cv = (title: string) => h.row(title).querySelector<HTMLElement>(".sx-task-line")!.style.contentVisibility;
+        const cv = (title: string) => h.row(title).querySelector<HTMLElement>(".qx-task-line")!.style.contentVisibility;
         expect([cv("before"), cv("on today"), cv("after")]).toEqual(["visible", "visible", ""]);
         await vi.advanceTimersByTimeAsync(50);
         expect([cv("before"), cv("on today"), cv("after")]).toEqual(["", "", ""]);
@@ -443,7 +443,7 @@ describe("planning boards", () => {
       const restore = fakeBoardLayout(800);
       try {
         await h.click(h.railItem("My day"));
-        const board = h.$(".sx-board")!;
+        const board = h.$(".qx-board")!;
         expect(board.scrollTop).toBe(1000);
         board.scrollTop = 0;
         await h.click(h.railItem("My day"));
@@ -460,7 +460,7 @@ describe("planning boards", () => {
       await h.click(navBtn(h, "›"));
       const restore = fakeBoardLayout(200);
       try {
-        const board = h.$(".sx-board")!;
+        const board = h.$(".qx-board")!;
         board.scrollTop = 0;
         await h.click(h.railItem("My week"));
         expect(board.scrollTop).toBe(0);
@@ -490,14 +490,14 @@ describe("planning boards", () => {
     it("moves by a week, counts open tasks and accepts drops", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });
       await h.click(h.railItem("My week"));
-      expect(text(cardFor(h, "Dec 5").querySelector(".sx-col-count"))).toBe("2");
+      expect(text(cardFor(h, "Dec 5").querySelector(".qx-col-count"))).toBe("2");
       await h.drag(h.row("a"), cardFor(h, "Dec 3"));
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-03");
       await h.click(navBtn(h, "›"));
       expect(cardTitles(h)[0]).toBe("Mon · Dec 7");
       await h.click(navBtn(h, "This week"));
       expect(cardTitles(h)[0]).toBe("Mon · Nov 30");
-      await h.click(h.$$(".sx-sec-add-btn", cardFor(h, "Dec 2")).at(-1)!);
+      await h.click(h.$$(".qx-sec-add-btn", cardFor(h, "Dec 2")).at(-1)!);
       expect(dateInputs(h)[1].value).toBe("2026-12-02");
     });
   });
@@ -525,21 +525,21 @@ describe("planning boards", () => {
       ];
       const h = await setup({ files: { Home: lines.join("\n") } });
       await h.click(h.railItem("My month"));
-      expect(text(h.$(".sx-title"))).toBe("Dec 2026");
+      expect(text(h.$(".qx-title"))).toBe("Dec 2026");
       expect([1, 2, 3, 4, 7, 9].map((d) => hmCell(h, d).className.match(/hm-\d/)![0])).toEqual(["hm-1", "hm-2", "hm-0", "hm-4", "hm-1", "hm-0"]);
-      expect(hmCell(h, 9).querySelector(".sx-hm-open-dot")).not.toBeNull();
-      expect(hmCell(h, 7).querySelector(".sx-hm-open-dot")).toBeNull();
-      expect(text(h.$(".sx-hm-stat"))).toBe("9 done this month");
-      expect(text(h.$(".sx-hm-stat-sub"))).toBe("4 active days");
-      expect(h.$$(".sx-hm-legend .sx-hm-leg-box")).toHaveLength(5);
+      expect(hmCell(h, 9).querySelector(".qx-hm-open-dot")).not.toBeNull();
+      expect(hmCell(h, 7).querySelector(".qx-hm-open-dot")).toBeNull();
+      expect(text(h.$(".qx-hm-stat"))).toBe("9 done this month");
+      expect(text(h.$(".qx-hm-stat-sub"))).toBe("4 active days");
+      expect(h.$$(".qx-hm-legend .qx-hm-leg-box")).toHaveLength(5);
       // weeks start on Monday: December 2026 starts on a Tuesday → one blank cell
-      expect(h.$$(".sx-hm-cell.is-blank")).toHaveLength(1);
+      expect(h.$$(".qx-hm-cell.is-blank")).toHaveLength(1);
 
       await h.click(navBtn(h, "‹"));
-      expect(text(h.$(".sx-title"))).toBe("Nov 2026");
-      expect(text(h.$(".sx-hm-stat"))).toBe("1 done this month");
+      expect(text(h.$(".qx-title"))).toBe("Nov 2026");
+      expect(text(h.$(".qx-hm-stat"))).toBe("1 done this month");
       await h.click(navBtn(h, "This month"));
-      expect(text(h.$(".sx-title"))).toBe("Dec 2026");
+      expect(text(h.$(".qx-title"))).toBe("Dec 2026");
       await h.click(hmCell(h, 20));
       expect(hmCell(h, 20).classList).toContain("is-selected");
     });
@@ -550,18 +550,18 @@ describe("planning boards", () => {
     it("shows the selected day without tasks as Free", async () => {
       const h = await setup({ files: { Home: "- [ ] x 📅 2026-12-01" }, settings: { autoPostpone: false } });
       await h.click(h.railItem("My month"));
-      const card = h.$(".sx-month-day-card[data-date='2026-12-05']")!;
+      const card = h.$(".qx-month-day-card[data-date='2026-12-05']")!;
       expect(card.classList).toContain("is-active-day");
-      expect(text(card.querySelector(".sx-col-count"))).toBe("Free");
+      expect(text(card.querySelector(".qx-col-count"))).toBe("Free");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Overdue tasks in My month]]
     it("lists an overdue task on its own day only", async () => {
       const h = await setup({ files: { Home: "- [ ] late 📅 2026-12-02" }, settings: { autoPostpone: false } });
       await h.click(h.railItem("My month"));
-      const card = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
-      expect(h.$$(".sx-task-title", card("2026-12-02")).map(text)).toEqual(["late"]);
-      expect(h.$$(".sx-task-title", card("2026-12-05"))).toHaveLength(0);
+      const card = (d: string) => h.$(`.qx-month-day-card[data-date='${d}']`)!;
+      expect(h.$$(".qx-task-title", card("2026-12-02")).map(text)).toEqual(["late"]);
+      expect(h.$$(".qx-task-title", card("2026-12-05"))).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month day stream]]
@@ -571,13 +571,13 @@ describe("planning boards", () => {
         settings: { hideDoneByView: { tasks: true, plan: true, month: false } },
       });
       await h.click(h.railItem("My month"));
-      const dates = h.$$(".sx-month-day-card").map((c) => c.dataset.date);
+      const dates = h.$$(".qx-month-day-card").map((c) => c.dataset.date);
       expect(dates).toEqual(["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-10", "2026-12-14", "2026-12-15", "2026-12-20"]);
-      const card = (d: string) => h.$(`.sx-month-day-card[data-date='${d}']`)!;
-      expect(text(card("2026-12-10").querySelector(".sx-col-count"))).toBe("1 done · 1 open");
-      expect(text(card("2026-12-14").querySelector(".sx-col-count"))).toBe("1 open");
+      const card = (d: string) => h.$(`.qx-month-day-card[data-date='${d}']`)!;
+      expect(text(card("2026-12-10").querySelector(".qx-col-count"))).toBe("1 done · 1 open");
+      expect(text(card("2026-12-14").querySelector(".qx-col-count"))).toBe("1 open");
       expect(h.titles(card("2026-12-10")).sort()).toEqual(["due", "fin"]);
-      await h.click(h.$$(".sx-sec-add-btn", card("2026-12-20")).at(-1)!);
+      await h.click(h.$$(".qx-sec-add-btn", card("2026-12-20")).at(-1)!);
       expect(dateInputs(h)[1].value).toBe("2026-12-20");
     });
   });
@@ -599,18 +599,18 @@ describe("planning boards", () => {
       } finally {
         proto.scrollTo = orig;
       }
-      expect(scrolls.some(([cls]) => String(cls).includes("sx-month-stream"))).toBe(true);
+      expect(scrolls.some(([cls]) => String(cls).includes("qx-month-stream"))).toBe(true);
       expect(intoView).not.toHaveBeenCalled();
       intoView.mockRestore();
-      expect(h.$(".sx-month-day-card[data-date='2026-12-20']")!.classList).toContain("is-active-day");
+      expect(h.$(".qx-month-day-card[data-date='2026-12-20']")!.classList).toContain("is-active-day");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month selection]]
     it("limits the stream to completed tasks with Completed only", async () => {
       const h = await setup({ files: { Home: "- [x] done ✅ 2026-12-05\n- [-] failed 📅 2026-12-05 ❌ 2026-12-05\n- [ ] open 📅 2026-12-05" } });
       await h.click(h.railItem("My month"));
-      await h.change(h.$(".sx-header .sx-toggle input") as HTMLInputElement, true);
-      expect(h.titles(h.$(".sx-month-day-card[data-date='2026-12-05']")!)).toEqual(["done"]);
+      await h.change(h.$(".qx-header .qx-toggle input") as HTMLInputElement, true);
+      expect(h.titles(h.$(".qx-month-day-card[data-date='2026-12-05']")!)).toEqual(["done"]);
     });
   });
 
@@ -628,10 +628,10 @@ describe("planning boards", () => {
     it("accepts drops on stream cards and copies the shown month's report", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] fin ✅ 2026-11-12" } });
       await h.click(h.railItem("My month"));
-      await h.drag(h.row("a"), h.$(".sx-month-day-card[data-date='2026-12-06']")!);
+      await h.drag(h.row("a"), h.$(".qx-month-day-card[data-date='2026-12-06']")!);
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-06 [postponed::1]");
       await h.click(navBtn(h, "‹"));
-      await h.click(h.byText(".sx-header button", /Report/));
+      await h.click(h.byText(".qx-header button", /Report/));
       expect(h.clipboard.text).toContain("fin");
       expect(h.notices.at(-1)).toBe("Report for Nov 2026 copied to clipboard");
     });
@@ -642,9 +642,9 @@ describe("planning boards", () => {
     it("lists a task without time under All day / no time", async () => {
       const h = await setup({ files: { Home: "- [ ] untimed 📅 2026-12-05\n- [ ] timed 📅 2026-12-05 ⏰ 10:00" } });
       await h.click(h.railItem("Schedule"));
-      const allDay = h.$(".sx-timeline-allday")!;
-      expect(text(allDay.querySelector(".sx-timeline-allday-head > span"))).toBe("All day / no time");
-      expect(text(allDay.querySelector(".sx-timeline-allday-head .sx-col-count"))).toBe("1");
+      const allDay = h.$(".qx-timeline-allday")!;
+      expect(text(allDay.querySelector(".qx-timeline-allday-head > span"))).toBe("All day / no time");
+      expect(text(allDay.querySelector(".qx-timeline-allday-head .qx-col-count"))).toBe("1");
       expect(h.titles(allDay)).toEqual(["untimed"]);
     });
 
@@ -652,10 +652,10 @@ describe("planning boards", () => {
     it("shows a 06:30 task in the 07:00 row with its time", async () => {
       const h = await setup({ files: { Home: "- [ ] early 📅 2026-12-05 ⏰ 06:30\n- [ ] late 📅 2026-12-05 ⏰ 23:45" } });
       await h.click(h.railItem("Schedule"));
-      const ev = tlRow(h, "07:00").querySelector(".sx-tl-event")!;
-      expect(text(ev.querySelector(".sx-tl-time"))).toBe("06:30");
-      expect(text(ev.querySelector(".sx-tl-title"))).toBe("early");
-      expect(text(tlRow(h, "23:00").querySelector(".sx-tl-time"))).toBe("23:45");
+      const ev = tlRow(h, "07:00").querySelector(".qx-tl-event")!;
+      expect(text(ev.querySelector(".qx-tl-time"))).toBe("06:30");
+      expect(text(ev.querySelector(".qx-tl-title"))).toBe("early");
+      expect(text(tlRow(h, "23:00").querySelector(".qx-tl-time"))).toBe("23:45");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Schedule timeline]]
@@ -665,18 +665,18 @@ describe("planning boards", () => {
         settings: { listColors: { Work: "green" } },
       });
       await h.click(h.railItem("Schedule"));
-      expect(h.$$(".sx-tl-label").map(text)).toEqual(Array.from({ length: 17 }, (_, i) => `${String(7 + i).padStart(2, "0")}:00`));
-      const evs = tlRow(h, "10:00").querySelectorAll(".sx-tl-event");
-      expect([...evs].map((e) => text(e.querySelector(".sx-tl-title")))).toEqual(["a", "b"]);
+      expect(h.$$(".qx-tl-label").map(text)).toEqual(Array.from({ length: 17 }, (_, i) => `${String(7 + i).padStart(2, "0")}:00`));
+      const evs = tlRow(h, "10:00").querySelectorAll(".qx-tl-event");
+      expect([...evs].map((e) => text(e.querySelector(".qx-tl-title")))).toEqual(["a", "b"]);
       expect(evs[0].classList).toContain("c-green");
-      expect(evs[0].querySelector(".sx-circle")).not.toBeNull();
-      expect(text(h.$(".sx-timeline-date"))).toContain("2026-12-05");
+      expect(evs[0].querySelector(".qx-circle")).not.toBeNull();
+      expect(text(h.$(".qx-timeline-date"))).toContain("2026-12-05");
 
       await h.click(navBtn(h, "›"));
-      expect(text(h.$(".sx-timeline-date"))).toContain("2026-12-06");
-      expect(text(tlRow(h, "08:00").querySelector(".sx-tl-title"))).toBe("next");
+      expect(text(h.$(".qx-timeline-date"))).toContain("2026-12-06");
+      expect(text(tlRow(h, "08:00").querySelector(".qx-tl-title"))).toBe("next");
       await h.click(navBtn(h, "Today"));
-      expect(text(h.$(".sx-timeline-date"))).toContain("2026-12-05");
+      expect(text(h.$(".qx-timeline-date"))).toContain("2026-12-05");
     });
   });
 
@@ -688,8 +688,8 @@ describe("planning boards", () => {
       await h.click(h.railItem("Schedule"));
       const row = tlRow(h, "14:00");
       expect(row.classList).toContain("is-now-hour");
-      expect((row.querySelector(".sx-tl-nowline") as HTMLElement).style.top).toBe("50%");
-      expect(h.$$(".sx-tl-row.is-now-hour")).toHaveLength(1);
+      expect((row.querySelector(".qx-tl-nowline") as HTMLElement).style.top).toBe("50%");
+      expect(h.$$(".qx-tl-row.is-now-hour")).toHaveLength(1);
       expect(spy.mock.contexts).toContain(row);
       spy.mockRestore();
     });
@@ -699,7 +699,7 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "" }, now: "2026-12-05T14:30" });
       await h.click(h.railItem("Schedule"));
       await h.click(navBtn(h, "›"));
-      expect(h.$(".sx-tl-row.is-now-hour")).toBeNull();
+      expect(h.$(".qx-tl-row.is-now-hour")).toBeNull();
     });
   });
 
@@ -708,7 +708,7 @@ describe("planning boards", () => {
     it("gives an untimed task dropped on 14:00 the shown date and ⏰ 14:00", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
       await h.click(h.railItem("Schedule"));
-      await h.drag(h.row("a"), tlRow(h, "14:00").querySelector(".sx-tl-slot")!);
+      await h.drag(h.row("a"), tlRow(h, "14:00").querySelector(".qx-tl-slot")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 ⏰ 14:00"]);
       expect(h.notices.at(-1)).toBe("Scheduled for 14:00");
 
@@ -718,15 +718,15 @@ describe("planning boards", () => {
     it("opens New task for an empty slot, the drawer for an event and completes with its circle", async () => {
       const h = await setup({ files: { Home: "- [ ] ev 📅 2026-12-05 ⏰ 09:00" } });
       await h.click(h.railItem("Schedule"));
-      await h.click(tlRow(h, "15:00").querySelector(".sx-tl-slot")!);
+      await h.click(tlRow(h, "15:00").querySelector(".qx-tl-slot")!);
       expect(h.modal.titleEl.textContent).toBe("New task");
       expect(dateInputs(h)[1].value).toBe("2026-12-05");
       expect(h.modal.contentEl.querySelector<HTMLInputElement>("input[type=time]")!.value).toBe("15:00");
       h.modal.close();
 
-      await h.click(tlRow(h, "09:00").querySelector(".sx-tl-title")!);
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
-      await h.click(tlRow(h, "09:00").querySelector(".sx-tl-event .sx-circle")!);
+      await h.click(tlRow(h, "09:00").querySelector(".qx-tl-title")!);
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
+      await h.click(tlRow(h, "09:00").querySelector(".qx-tl-event .qx-circle")!);
       expect(h.lines("Home")).toEqual(["- [x] ev 📅 2026-12-05 ⏰ 09:00 ✅ 2026-12-05"]);
     });
 
@@ -735,8 +735,8 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" }, settings: { defaultSection: "schedule" } });
       h.ctx.activeTag = "work";
       h.ctx.render();
-      await h.click(tlRow(h, "15:00").querySelector(".sx-tl-slot")!);
-      expect(h.modal.contentEl.querySelector<HTMLInputElement>(".sx-add-tag-inp")!.value).toBe("#work");
+      await h.click(tlRow(h, "15:00").querySelector(".qx-tl-slot")!);
+      expect(h.modal.contentEl.querySelector<HTMLInputElement>(".qx-add-tag-inp")!.value).toBe("#work");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Schedule interactions#Selected event]]
@@ -745,27 +745,27 @@ describe("planning boards", () => {
       await h.press("ArrowDown", {}, h.root);
       expect(h.ctx.store.find(h.ctx.selectedId!)?.task.title).toBe("Read");
       await h.press("ArrowDown", {}, h.root);
-      expect(h.$$(".sx-tl-event.is-selected .sx-tl-title").map(text)).toEqual(["Standup"]);
+      expect(h.$$(".qx-tl-event.is-selected .qx-tl-title").map(text)).toEqual(["Standup"]);
       await h.press("ArrowDown", {}, h.root);
-      expect(h.$$(".sx-tl-event.is-selected .sx-tl-title").map(text)).toEqual(["Lunch"]);
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Lunch");
+      expect(h.$$(".qx-tl-event.is-selected .qx-tl-title").map(text)).toEqual(["Lunch"]);
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Lunch");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Schedule interactions]]
     it("opens the focused event with Enter", async () => {
       const h = await setup({ files: { Home: "- [ ] ev 📅 2026-12-05 ⏰ 09:00" }, settings: { defaultSection: "schedule" } });
-      await h.press("Enter", {}, h.$<HTMLElement>(".sx-tl-event")!);
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
+      await h.press("Enter", {}, h.$<HTMLElement>(".qx-tl-event")!);
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Task menu of a schedule event#Task menu of an event]]
     it("opens the task menu of an event on right-click and from its ⋯ button", async () => {
       const h = await setup({ files: { Home: "- [ ] Standup 📅 2026-12-05 ⏰ 09:30" }, settings: { defaultSection: "schedule" } });
-      await h.contextmenu(h.$(".sx-tl-event")!);
+      await h.contextmenu(h.$(".qx-tl-event")!);
       const titles = h.menu.titles();
       expect(titles).toContain("Delete");
       h.menu.hide();
-      const more = h.$<HTMLElement>(".sx-tl-event .sx-tlb-more")!;
+      const more = h.$<HTMLElement>(".qx-tl-event .qx-tlb-more")!;
       expect(more.getAttribute("aria-label")).toBe("More options");
       await h.click(more);
       expect(h.menu.titles()).toEqual(titles);
@@ -774,15 +774,15 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Task menu of a schedule event#Long-press on an event]]
     it("opens the task menu of an event on a long-press on a touch device", async () => {
       const h = await setup({ files: { Home: "- [ ] Standup 📅 2026-12-05 ⏰ 09:30" }, settings: { defaultSection: "schedule" }, coarse: true });
-      await h.touch(h.$<HTMLElement>(".sx-tl-event")!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
+      await h.touch(h.$<HTMLElement>(".qx-tl-event")!, { x: 5, y: 5 }, { x: 5, y: 5 }, 600);
       expect(h.menu.titles()).toContain("Delete");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Schedule timeline#Open tasks counted]]
     it("counts only the open tasks without a time", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [x] b 📅 2026-12-05 ✅ 2026-12-05" }, settings: { defaultSection: "schedule", hideDoneByView: { tasks: false, plan: false, month: false } } });
-      expect(h.titles(h.$(".sx-timeline-allday-body")!)).toEqual(["a", "b"]);
-      expect(text(h.$(".sx-timeline-allday-head .sx-col-count"))).toBe("1");
+      expect(h.titles(h.$(".qx-timeline-allday-body")!)).toEqual(["a", "b"]);
+      expect(text(h.$(".qx-timeline-allday-head .qx-col-count"))).toBe("1");
     });
   });
 
@@ -790,11 +790,11 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Planning board layouts#Switch My week to the board]]
     it("shows a timeline of Monday to Sunday after clicking Board in My week, also after a restart", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" }, now: "2026-12-19T10:00" });
-      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$(".qx-tlb")).toBeNull();
       await h.click(h.button("Board", h.header));
       expect(tlDates(h)).toEqual(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
-      expect(h.$(".sx-day-card:not(.sx-shelf-card)")).toBeNull();
-      expect(text(h.$(".sx-plan-layout-btn", h.header))).toBe("List");
+      expect(h.$(".qx-day-card:not(.qx-shelf-card)")).toBeNull();
+      expect(text(h.$(".qx-plan-layout-btn", h.header))).toBe("List");
       expect(h.saved.weekLayout).toBe("board");
       await h.restart();
       expect(tlDates(h)).toHaveLength(7);
@@ -804,7 +804,7 @@ describe("planning boards", () => {
     it("shows the seven day cards again after clicking List, also after a restart", async () => {
       const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD });
       await h.click(h.button("List", h.header));
-      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$(".qx-tlb")).toBeNull();
       expect(cards(h)).toHaveLength(7);
       expect(h.saved.weekLayout).toBe("list");
       await h.restart();
@@ -815,22 +815,22 @@ describe("planning boards", () => {
     it("shows day cards in My day and My week in a new installation", async () => {
       const h = await setup({ files: { Home: "" } });
       expect(cards(h)).toHaveLength(3);
-      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$(".qx-tlb")).toBeNull();
       await h.click(h.railItem("My week"));
       expect(cards(h)).toHaveLength(7);
-      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$(".qx-tlb")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Planning board layouts#Each board keeps its own layout]]
     it("switches only My week, leaving My day and the kanban layout of All alone", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week", boardLayout: "kanban" } });
       await h.click(h.button("Board", h.header));
-      expect(h.$(".sx-tlb")).not.toBeNull();
+      expect(h.$(".qx-tlb")).not.toBeNull();
       await h.click(h.railItem("My day"));
-      expect(h.$(".sx-tlb")).toBeNull();
+      expect(h.$(".qx-tlb")).toBeNull();
       expect(cards(h)).toHaveLength(3);
       await h.click(h.railItem("All"));
-      expect(h.$(".sx-col")).not.toBeNull();
+      expect(h.$(".qx-col")).not.toBeNull();
       expect(h.saved).toMatchObject({ boardLayout: "kanban", weekLayout: "board", dayLayout: "list" });
     });
 
@@ -838,7 +838,7 @@ describe("planning boards", () => {
     it("has the columns of the day span in My day", async () => {
       const h = await setup({ files: { Home: "" }, settings: DAY_BOARD, now: "2026-12-19T10:00" });
       expect(tlDates(h)).toEqual(["2026-12-19", "2026-12-20", "2026-12-21"]);
-      await h.click(h.byText(".sx-seg-btn", "7 days"));
+      await h.click(h.byText(".qx-seg-btn", "7 days"));
       expect(tlDates(h)).toEqual(["2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"]);
     });
 
@@ -858,7 +858,7 @@ describe("planning boards", () => {
       expect(h.ctx.batchMode).toBe(true);
       await h.click(h.button("Board", h.header));
       expect(h.ctx.batchMode).toBe(false);
-      expect(h.$(".sx-batch-bar")).toBeNull();
+      expect(h.$(".qx-batch-bar")).toBeNull();
     });
   });
 
@@ -866,7 +866,7 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Columns of My week]]
     it("heads seven columns by weekday and date and marks today's", async () => {
       const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
-      expect(tlHeads(h).map((c) => text(c.querySelector(".sx-tlb-head-title")))).toEqual([
+      expect(tlHeads(h).map((c) => text(c.querySelector(".qx-tlb-head-title")))).toEqual([
         "Mon · Dec 14",
         "Tue · Dec 15",
         "Wed · Dec 16",
@@ -875,7 +875,7 @@ describe("planning boards", () => {
         "Sat · Dec 19",
         "Sun · Dec 20",
       ]);
-      expect(h.$$(".sx-tlb-head.is-today").map((c) => c.dataset.date)).toEqual(["2026-12-19"]);
+      expect(h.$$(".qx-tlb-head.is-today").map((c) => c.dataset.date)).toEqual(["2026-12-19"]);
       expect(tlCell(h, "2026-12-19", 9).classList).toContain("is-today");
       expect(tlCell(h, "2026-12-18", 9).classList).not.toContain("is-today");
     });
@@ -884,8 +884,8 @@ describe("planning boards", () => {
     it("heads the columns of My day Today, Tomorrow and In 2 days with their dates", async () => {
       const h = await setup({ files: { Home: "" }, settings: DAY_BOARD, now: "2026-12-19T10:00" });
       // A line may end only between the label and the date
-      expect(tlHead(h, "2026-12-21").querySelector(".sx-tlb-head-title")!.textContent!.split(" ")).toEqual(["In\u00a02\u00a0days\u00a0·", "Dec\u00a021\u00a0Mon"]);
-      expect(tlHeads(h).map((c) => text(c.querySelector(".sx-tlb-head-title")))).toEqual(["Today · Dec 19 Sat", "Tomorrow · Dec 20 Sun", "In 2 days · Dec 21 Mon"]);
+      expect(tlHead(h, "2026-12-21").querySelector(".qx-tlb-head-title")!.textContent!.split(" ")).toEqual(["In\u00a02\u00a0days\u00a0·", "Dec\u00a021\u00a0Mon"]);
+      expect(tlHeads(h).map((c) => text(c.querySelector(".qx-tlb-head-title")))).toEqual(["Today · Dec 19 Sat", "Tomorrow · Dec 20 Sun", "In 2 days · Dec 21 Mon"]);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Open count and new task]]
@@ -895,8 +895,8 @@ describe("planning boards", () => {
         settings: { ...WEEK_BOARD, hideDoneByView: { tasks: true, plan: false, month: false } },
         now: "2026-12-19T10:00",
       });
-      expect(text(tlHead(h, "2026-12-16").querySelector(".sx-col-count"))).toBe("2");
-      await h.click(tlHead(h, "2026-12-16").querySelector(".sx-sec-add-btn")!);
+      expect(text(tlHead(h, "2026-12-16").querySelector(".qx-col-count"))).toBe("2");
+      await h.click(tlHead(h, "2026-12-16").querySelector(".qx-sec-add-btn")!);
       expect(h.modal.titleEl.textContent).toBe("New task");
       expect(dateInputs(h)[1].value).toBe("2026-12-16");
     });
@@ -904,8 +904,8 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Hours of the board]]
     it("has one labeled row per hour from 07:00 to 23:00 across all columns", async () => {
       const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD });
-      expect(h.$$(".sx-tlb-label").map((l) => text(l))).toEqual(Array.from({ length: 17 }, (_, i) => `${String(7 + i).padStart(2, "0")}:00`));
-      expect(h.$$(".sx-tlb-cell")).toHaveLength(17 * 7);
+      expect(h.$$(".qx-tlb-label").map((l) => text(l))).toEqual(Array.from({ length: 17 }, (_, i) => `${String(7 + i).padStart(2, "0")}:00`));
+      expect(h.$$(".qx-tlb-cell")).toHaveLength(17 * 7);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Overdue tasks on today]]
@@ -919,7 +919,7 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline columns#Search empties a column]]
     it("keeps a column whose tasks the search hides", async () => {
       const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-16" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
-      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, "call");
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, "call");
       expect(tlHead(h, "2026-12-16")).not.toBeNull();
       expect(tlChips(h, "2026-12-16")).toEqual([]);
     });
@@ -928,7 +928,7 @@ describe("planning boards", () => {
     it("shows a completed task only while Hide completed is off, marked as completed", async () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-16 ⏰ 09:00 ✅ 2026-12-16" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
       expect(tlEvents(h, "2026-12-16", 9)).toEqual([]);
-      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
+      await h.click(h.$(".qx-header .qx-hide-done-btn")!);
       expect(tlEvents(h, "2026-12-16", 9)).toEqual(["a"]);
       expect(tlItem(h, "a").classList).toContain("is-done");
     });
@@ -940,9 +940,9 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] Taxes 📅 2026-12-18" }, settings: { ...WEEK_BOARD, listColors: { Home: "green" } }, now: "2026-12-19T10:00" });
       expect(tlChips(h, "2026-12-18")).toEqual(["Taxes"]);
       const chip = tlItem(h, "Taxes");
-      expect(chip.classList).toContain("sx-tlb-chip");
+      expect(chip.classList).toContain("qx-tlb-chip");
       expect(chip.classList).toContain("c-green");
-      expect(chip.querySelector(".sx-circle")).not.toBeNull();
+      expect(chip.querySelector(".qx-circle")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#All-day strip#More than three]]
@@ -950,15 +950,15 @@ describe("planning boards", () => {
       const five = ["a", "b", "c", "d", "e"].map((t) => `- [ ] ${t} 📅 2026-12-19`).join("\n");
       const h = await setup({ files: { Home: `${five}\n- [ ] f 📅 2026-12-15\n- [ ] g 📅 2026-12-15\n- [ ] h 📅 2026-12-15\n- [ ] i 📅 2026-12-15` }, settings: { ...WEEK_BOARD, sortMode: "time" }, now: "2026-12-14T08:00" });
       expect(tlChips(h, "2026-12-19")).toHaveLength(3);
-      const more = h.byText(".sx-tlb-more-chips", "+2 more", tlChipBox(h, "2026-12-19"));
-      expect(h.$(".sx-tlb-less")).toBeNull();
+      const more = h.byText(".qx-tlb-more-chips", "+2 more", tlChipBox(h, "2026-12-19"));
+      expect(h.$(".qx-tlb-less")).toBeNull();
       await h.click(more);
       expect(tlChips(h, "2026-12-19")).toHaveLength(5);
       expect(tlChips(h, "2026-12-15")).toHaveLength(4);
-      expect(h.$(".sx-tlb-more-chips")).toBeNull();
-      await h.click(h.byText(".sx-tlb-less", "Show less"));
+      expect(h.$(".qx-tlb-more-chips")).toBeNull();
+      await h.click(h.byText(".qx-tlb-less", "Show less"));
       expect(tlChips(h, "2026-12-19")).toHaveLength(3);
-      expect(text(tlChipBox(h, "2026-12-19").querySelector(".sx-tlb-more-chips"))).toBe("+2 more");
+      expect(text(tlChipBox(h, "2026-12-19").querySelector(".qx-tlb-more-chips"))).toBe("+2 more");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#All-day strip#One column shows all]]
@@ -966,7 +966,7 @@ describe("planning boards", () => {
       const five = ["a", "b", "c", "d", "e"].map((t) => `- [ ] ${t} 📅 2026-12-05`).join("\n");
       const h = await setup({ files: { Home: five }, settings: { ...DAY_BOARD, daySpan: 1 } });
       expect(tlChips(h, "2026-12-05")).toHaveLength(5);
-      expect(h.$(".sx-tlb-more-chips")).toBeNull();
+      expect(h.$(".qx-tlb-more-chips")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#All-day strip#Manual order]]
@@ -980,7 +980,7 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Multi-day bars#Bar across three days]]
     it("shows one bar across Monday, Tuesday and Wednesday", async () => {
       const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-14 📅 2026-12-16" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
-      expect(h.$$(".sx-tlb-bar")).toHaveLength(1);
+      expect(h.$$(".qx-tlb-bar")).toHaveLength(1);
       expect(barDates(h, "Trip")).toEqual(["2026-12-14", "2026-12-15", "2026-12-16"]);
       expect(tlChips(h, "2026-12-15")).toEqual([]);
       expect(tlBar(h, "Trip")!.classList).not.toContain("continues-before");
@@ -993,7 +993,7 @@ describe("planning boards", () => {
       expect(barDates(h, "Fair")).toEqual(["2026-12-19", "2026-12-20"]);
       expect(tlBar(h, "Fair")!.classList).toContain("continues-after");
       expect(tlBar(h, "Fair")!.classList).not.toContain("continues-before");
-      expect(tlBar(h, "Fair")!.querySelector(".sx-tlb-cont")!.getAttribute("aria-label")).toBe("Continues after");
+      expect(tlBar(h, "Fair")!.querySelector(".qx-tlb-cont")!.getAttribute("aria-label")).toBe("Continues after");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Multi-day bars#Bars and the chip limit]]
@@ -1002,13 +1002,13 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: `- [ ] Trip 🛫 2026-12-14 📅 2026-12-16\n${three}` }, settings: WEEK_BOARD, now: "2026-12-14T08:00" });
       expect(tlBar(h, "Trip")).toBeDefined();
       expect(tlChips(h, "2026-12-14")).toEqual(["a", "b", "c"]);
-      expect(h.$(".sx-tlb-more-chips")).toBeNull();
+      expect(h.$(".qx-tlb-more-chips")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Multi-day bars#Multi-day task with a time]]
     it("shows a timed multi-day task in its hour on each day and not as a bar", async () => {
       const h = await setup({ files: { Home: "- [ ] Course 🛫 2026-12-14 📅 2026-12-16 ⏰ 09:00" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
-      expect(h.$(".sx-tlb-bar")).toBeNull();
+      expect(h.$(".qx-tlb-bar")).toBeNull();
       expect(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"].map((d) => tlEvents(h, d, 9))).toEqual([["Course"], ["Course"], ["Course"], []]);
     });
   });
@@ -1018,10 +1018,10 @@ describe("planning boards", () => {
     it("shows an event with circle, time and title in its list's color", async () => {
       const h = await setup({ files: { Work: "- [ ] Standup 📅 2026-12-15 ⏰ 09:30" }, settings: { ...WEEK_BOARD, listColors: { Work: "rose" } }, now: "2026-12-19T10:00" });
       const ev = tlItem(h, "Standup", tlCell(h, "2026-12-15", 9));
-      expect(ev.classList).toContain("sx-tlb-event");
+      expect(ev.classList).toContain("qx-tlb-event");
       expect(ev.classList).toContain("c-rose");
-      expect(ev.querySelector(".sx-circle")).not.toBeNull();
-      expect(text(ev.querySelector(".sx-tlb-time"))).toBe("09:30");
+      expect(ev.querySelector(".qx-circle")).not.toBeNull();
+      expect(text(ev.querySelector(".qx-tlb-time"))).toBe("09:30");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timeline hours#Early and late tasks]]
@@ -1029,8 +1029,8 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] early 📅 2026-12-15 ⏰ 06:30\n- [ ] late 📅 2026-12-15 ⏰ 23:45" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
       expect(tlEvents(h, "2026-12-15", 7)).toEqual(["early"]);
       expect(tlEvents(h, "2026-12-15", 23)).toEqual(["late"]);
-      expect(text(tlCell(h, "2026-12-15", 7).querySelector(".sx-tlb-time"))).toBe("06:30");
-      expect(text(tlCell(h, "2026-12-15", 23).querySelector(".sx-tlb-time"))).toBe("23:45");
+      expect(text(tlCell(h, "2026-12-15", 7).querySelector(".qx-tlb-time"))).toBe("06:30");
+      expect(text(tlCell(h, "2026-12-15", 23).querySelector(".qx-tlb-time"))).toBe("23:45");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timeline hours#Several events in one hour]]
@@ -1038,11 +1038,11 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] x 📅 2026-12-19 ⏰ 09:40\n- [ ] y 📅 2026-12-19 ⏰ 09:10\n- [ ] z 📅 2026-12-15 ⏰ 09:00" }, settings: WEEK_BOARD, now: "2026-12-14T08:00" });
       expect(tlEvents(h, "2026-12-19", 9)).toEqual(["y", "x"]);
       // One grid: the cells of an hour share a row, so every column's 10:00 row starts at the same height
-      const grid = h.$(".sx-tlb-grid")!;
+      const grid = h.$(".qx-tlb-grid")!;
       expect(tlCell(h, "2026-12-15", 10).parentElement).toBe(grid);
       expect(tlCell(h, "2026-12-19", 10).parentElement).toBe(grid);
       const cells = [...grid.children];
-      const label10 = cells.findIndex((c) => c.classList.contains("sx-tlb-label") && text(c) === "10:00");
+      const label10 = cells.findIndex((c) => c.classList.contains("qx-tlb-label") && text(c) === "10:00");
       expect(cells.slice(label10 + 1, label10 + 8).map((c) => (c as HTMLElement).dataset.date)).toEqual(tlDates(h));
     });
 
@@ -1064,13 +1064,13 @@ describe("planning boards", () => {
       };
       try {
         const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD, now: "2026-12-19T14:30" });
-        const lines = h.$$(".sx-tlb-nowline");
+        const lines = h.$$(".qx-tlb-nowline");
         expect(lines).toHaveLength(1);
         expect(lines[0].parentElement).toBe(tlCell(h, "2026-12-19", 14));
         expect(lines[0].style.top).toBe("50%");
         expect(scrolled).toContain(tlCell(h, "2026-12-19", 14));
         await h.advance(60_000 * 15);
-        expect(h.$(".sx-tlb-nowline")!.style.top).toBe("75%");
+        expect(h.$(".qx-tlb-nowline")!.style.top).toBe("75%");
       } finally {
         Element.prototype.scrollIntoView = orig;
       }
@@ -1080,8 +1080,8 @@ describe("planning boards", () => {
     it("marks no column and draws no line in next week", async () => {
       const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD, now: "2026-12-19T14:30" });
       await h.click(navBtn(h, "›"));
-      expect(h.$(".sx-tlb-head.is-today")).toBeNull();
-      expect(h.$(".sx-tlb-nowline")).toBeNull();
+      expect(h.$(".qx-tlb-head.is-today")).toBeNull();
+      expect(h.$(".qx-tlb-nowline")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Current time in the timeline#Today's column scrolled into view]]
@@ -1125,14 +1125,14 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline clicks#Open and complete]]
     it("opens an event in the drawer and completes and reopens a chip from its circle", async () => {
       const h = await setup({ files: { Home: "- [ ] ev 📅 2026-12-05 ⏰ 09:00\n- [ ] chip 📅 2026-12-05" }, settings: { ...DAY_BOARD, hideDoneByView: { tasks: true, plan: false, month: false } } });
-      await h.click(tlItem(h, "ev").querySelector(".sx-tlb-title")!);
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
+      await h.click(tlItem(h, "ev").querySelector(".qx-tlb-title")!);
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("ev");
       expect(h.modals).toHaveLength(0);
       h.ctx.closeDetail();
       await h.advance(0);
-      await h.click(tlItem(h, "chip").querySelector(".sx-circle")!);
+      await h.click(tlItem(h, "chip").querySelector(".qx-circle")!);
       expect(h.lines("Home")[1]).toBe("- [x] chip 📅 2026-12-05 ✅ 2026-12-05");
-      await h.click(tlItem(h, "chip").querySelector(".sx-circle")!);
+      await h.click(tlItem(h, "chip").querySelector(".qx-circle")!);
       expect(h.lines("Home")[1]).toBe("- [ ] chip 📅 2026-12-05");
     });
 
@@ -1158,7 +1158,7 @@ describe("planning boards", () => {
       await h.contextmenu(tlItem(h, "a"));
       expect(h.menu.titles()).toContain("Move to shelf");
       h.menu.hide();
-      const more = tlItem(h, "a").querySelector<HTMLElement>(".sx-tlb-more")!;
+      const more = tlItem(h, "a").querySelector<HTMLElement>(".qx-tlb-more")!;
       expect(more.getAttribute("aria-label")).toBe("More options");
       await h.click(more);
       expect(h.menu.titles()).toContain("Move to shelf");
@@ -1248,7 +1248,7 @@ describe("planning boards", () => {
     it("moves a bar dragged from Tuesday to Thursday by two days", async () => {
       const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-14 📅 2026-12-16" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T08:00" });
       const bar = tlBar(h, "Trip")!;
-      bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-15']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      bar.querySelector(".qx-tlb-bar-day[data-date='2026-12-15']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
       await h.drag(bar, tlStrip(h, "2026-12-17"));
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] Trip 🛫 2026-12-16 📅 2026-12-18/);
     });
@@ -1258,7 +1258,7 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-14 📅 2026-12-16" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T08:00", width: 1300 });
       const bar = tlBar(h, "Trip")!;
       expect(css(bar).pointerEvents).not.toBe("none");
-      bar.querySelector(".sx-tlb-bar-day[data-date='2026-12-14']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+      bar.querySelector(".qx-tlb-bar-day[data-date='2026-12-14']")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
       const drag = await h.dragAcross(bar, tlStrip(h, "2026-12-15"));
       await vi.advanceTimersByTimeAsync(1);
       await settle();
@@ -1293,7 +1293,7 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18 ⏰ 09:00\n- [ ] b 📅 2026-12-18 ⏰ 10:00 [shelved::yes]" }, settings: WEEK_BOARD, now: "2026-12-19T10:00" });
       expect(tlEvents(h, "2026-12-18", 9)).toEqual(["a"]);
       expect(tlEvents(h, "2026-12-18", 10)).toEqual([]);
-      const shelf = h.$(".sx-tlb .sx-tlb-below .sx-shelf-card")!;
+      const shelf = h.$(".qx-tlb .qx-tlb-below .qx-shelf-card")!;
       expect(h.titles(shelf)).toEqual(["b"]);
     });
 
@@ -1302,7 +1302,7 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] b 📅 2026-12-18 [shelved::yes]" }, settings: { ...WEEK_BOARD, autoPostpone: false }, now: "2026-12-14T10:00" });
       await h.drag(h.row("b"), tlCell(h, "2026-12-16", 11));
       expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-16 ⏰ 11:00"]);
-      expect(h.$(".sx-shelf-card")).toBeNull();
+      expect(h.$(".qx-shelf-card")).toBeNull();
       expect(tlEvents(h, "2026-12-16", 11)).toEqual(["b"]);
     });
 
@@ -1312,7 +1312,7 @@ describe("planning boards", () => {
       await h.contextmenu(tlItem(h, "a"));
       await h.chooseMenu("Move to shelf");
       expect(tlChips(h, "2026-12-05")).toEqual([]);
-      expect(h.titles(h.$(".sx-shelf-card")!)).toEqual(["a"]);
+      expect(h.titles(h.$(".qx-shelf-card")!)).toEqual(["a"]);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]"]);
     });
   });
@@ -1330,20 +1330,20 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timeline in narrow panes]]
     it("sizes the columns at least 120 pixels wide and scrolls the board sideways", async () => {
       const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD, width: 400 });
-      expect(h.board.classList).toContain("sx-timeline-board");
-      expect(h.$(".sx-tlb")!.style.getPropertyValue("--sx-tlb-days")).toBe("7");
-      expect(h.$(".sx-tlb-grid")!.style.gridTemplateColumns).toContain("repeat(7, minmax(var(--sx-tlb-col-min), 1fr))");
+      expect(h.board.classList).toContain("qx-timeline-board");
+      expect(h.$(".qx-tlb")!.style.getPropertyValue("--qx-tlb-days")).toBe("7");
+      expect(h.$(".qx-tlb-grid")!.style.gridTemplateColumns).toContain("repeat(7, minmax(var(--qx-tlb-col-min), 1fr))");
     });
   });
 });
 
 describe("planning boards: motivation", () => {
   const MON = "2026-12-21T10:00";
-  const line = (card: Element) => card.querySelector(".sx-day-complete");
-  const lineText = (card: Element) => text(card.querySelector(".sx-day-complete-text"));
-  const check = (card: Element) => card.querySelector(".sx-day-complete-check");
-  const circle = (h: Harness, title: string) => h.$(".sx-circle", h.row(title))!;
-  const today = (h: Harness) => h.$(".sx-day-card.is-today")!;
+  const line = (card: Element) => card.querySelector(".qx-day-complete");
+  const lineText = (card: Element) => text(card.querySelector(".qx-day-complete-text"));
+  const check = (card: Element) => card.querySelector(".qx-day-complete-check");
+  const circle = (h: Harness, title: string) => h.$(".qx-circle", h.row(title))!;
+  const today = (h: Harness) => h.$(".qx-day-card.is-today")!;
 
   describe("day complete", () => {
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Last task of the day]]
@@ -1358,7 +1358,7 @@ describe("planning boards: motivation", () => {
       await h.click(circle(h, "b"));
       expect(lineText(today(h))).toBe("Day complete · 2 done");
       expect(check(today(h))!.classList).toContain("is-drawing");
-      expect(text(h.$(".sx-day-progress-text"))).toBe("2/2 (100%)");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("2/2 (100%)");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Open task left]]
@@ -1378,7 +1378,7 @@ describe("planning boards: motivation", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-22" }, now: MON, settings: { batchClickSelectsOnly: "off" } });
       expect(line(today(h))).toBeNull();
       await h.click(h.button(/^(Batch|Exit batch)$/));
-      expect(text(today(h).querySelector(".sx-day-card-body .sx-empty"))).toBe("No tasks");
+      expect(text(today(h).querySelector(".qx-day-card-body .qx-empty"))).toBe("No tasks");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Only failed tasks]]
@@ -1398,7 +1398,7 @@ describe("planning boards: motivation", () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 🛫 2026-12-20 📅 2026-12-22" }, now: MON });
       const card = today(h);
       expect(lineText(card)).toBe("Day complete · 1 done");
-      const body = card.querySelector(".sx-day-card-body")!;
+      const body = card.querySelector(".qx-day-card-body")!;
       expect(body.firstElementChild).toBe(line(card));
       expect(line(card)!.compareDocumentPosition(h.row("b", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
@@ -1435,14 +1435,14 @@ describe("planning boards: motivation", () => {
       h.ctx.activeTag = "work";
       flushSync();
       await settle();
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/1 (100%)");
       expect(line(today(h))).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Chosen context does not complete the day]]
     it("is not shown when the chosen context hides the open task", async () => {
       const h = await setup({ files: { Home: "- [x] a #work 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b #home 📅 2026-12-21" }, now: MON, settings: { contexts: [WORK] } });
-      await h.click(h.$('.sx-rail-contexts [data-rail-key="contexts:Work"]')!);
+      await h.click(h.$('.qx-rail-contexts [data-rail-key="contexts:Work"]')!);
       expect(h.queryRow("b")).toBeNull();
       expect(line(today(h))).toBeNull();
     });
@@ -1457,7 +1457,7 @@ describe("planning boards: motivation", () => {
       expect(bodyTitles(today(h))).toEqual([]);
       expect(lineText(today(h))).toBe("Day complete · 3 done");
       await h.click(h.button(/^(Batch|Exit batch)$/));
-      expect(today(h).querySelector(".sx-day-card-body .sx-empty")).toBeNull();
+      expect(today(h).querySelector(".qx-day-card-body .qx-empty")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#New task after the day is complete]]
@@ -1514,22 +1514,22 @@ describe("planning boards: motivation", () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21\n- [ ] c 📅 2026-12-22" }, now: "2026-12-21T23:59" });
       expect(lineText(today(h))).toBe("Day complete · 2 done");
       await h.advance(61_000);
-      expect(text(today(h).querySelector(".sx-day-card-title"))).toContain("Dec 22");
-      expect(h.$$(".sx-day-complete")).toHaveLength(0);
+      expect(text(today(h).querySelector(".qx-day-card-title"))).toContain("Dec 22");
+      expect(h.$$(".qx-day-complete")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Phone]]
     it("is shown on a phone as on the desktop, without changing the header", async () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, width: 400 });
       expect(lineText(today(h))).toBe("Day complete · 1 done");
-      expect(h.header.querySelector(".sx-day-complete")).toBeNull();
+      expect(h.header.querySelector(".qx-day-complete")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Chinese interface]]
     it("reads 今日已完成 · 共 7 项 in Chinese", async () => {
       const files = { Home: Array.from({ length: 7 }, (_, i) => `- [x] t${i} 📅 2026-12-21 ✅ 2026-12-21`).join("\n") };
       const h = await setup({ files, now: MON, lang: "zh" });
-      expect(text(h.$(".sx-day-complete-text"))).toBe("今日已完成 · 共 7 项");
+      expect(text(h.$(".qx-day-complete-text"))).toBe("今日已完成 · 共 7 项");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Day complete#Setting off]]
@@ -1574,8 +1574,8 @@ describe("planning boards: motivation", () => {
     it("leaves a day-off task out of the open number, the bar and Day complete", async () => {
       const h = await setup({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, settings: OFF });
       const card = today(h);
-      expect(text(card.querySelector(".sx-day-card-head .sx-col-count"))).toBe("0");
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/1 (100%)");
+      expect(text(card.querySelector(".qx-day-card-head .qx-col-count"))).toBe("0");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/1 (100%)");
       expect(lineText(card)).toBe("Day complete · 1 done");
       expect(line(card)!.compareDocumentPosition(h.row("Holiday", card)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
@@ -1583,10 +1583,10 @@ describe("planning boards: motivation", () => {
     // @tg: verifies:: [[openspec:planning-boards#Days off#Not counted on the other boards]]
     it("leaves a day-off task out of the open number in My week and My month", async () => {
       const h = await setup({ files: { Home: "- [ ] Holiday #off 📅 2026-12-21\n- [ ] a 📅 2026-12-21" }, now: MON, settings: { ...OFF, defaultSection: "week" } });
-      expect(text(h.$(".sx-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1");
+      expect(text(h.$(".qx-day-card[data-date='2026-12-21'] .qx-col-count"))).toBe("1");
       await h.click(h.railItem("My month"));
-      expect(text(h.$(".sx-month-day-card[data-date='2026-12-21'] .sx-col-count"))).toBe("1 open");
-      expect(h.$(".sx-hm-cell.is-selected")!.getAttribute("aria-label")).toContain("1");
+      expect(text(h.$(".qx-month-day-card[data-date='2026-12-21'] .qx-col-count"))).toBe("1 open");
+      expect(h.$(".qx-hm-cell.is-selected")!.getAttribute("aria-label")).toContain("1");
     });
 
     it.each([
@@ -1607,21 +1607,21 @@ describe("planning boards: motivation", () => {
     it("has no days off without a tag, and the task counts like any other", async () => {
       const h = await setup({ files: { Home: "- [ ] Vacation #off 📅 2026-12-21" }, now: MON });
       expect([...h.store.dayOffDates()]).toEqual([]);
-      expect(text(today(h).querySelector(".sx-day-card-head .sx-col-count"))).toBe("1");
-      expect(text(h.$(".sx-day-progress-text"))).toBe("0/1 (0%)");
+      expect(text(today(h).querySelector(".qx-day-card-head .qx-col-count"))).toBe("1");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("0/1 (0%)");
     });
   });
 
   describe("streak at risk", () => {
     const THU_EVENING = "2026-12-17T19:00";
-    const risk = (h: Harness) => text(today(h).querySelector(".sx-day-streak-risk"));
+    const risk = (h: Harness) => text(today(h).querySelector(".qx-day-streak-risk"));
     const completed = (...days: number[]) => days.map((d, i) => `- [x] t${i} ✅ 2026-12-${String(d).padStart(2, "0")}`).join("\n");
 
     // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Evening without a completion]]
     it("shows the line in the evening of a 3-day streak without a completion today", async () => {
       const h = await setup({ files: { Home: completed(14, 15, 16) }, now: THU_EVENING });
       expect(risk(h)).toBe("3-day streak · complete a task today to keep it");
-      expect(today(h).querySelector(".sx-day-card-body")!.firstElementChild!.classList).toContain("sx-day-streak-risk");
+      expect(today(h).querySelector(".qx-day-card-body")!.firstElementChild!.classList).toContain("qx-day-streak-risk");
       expect(h.notices).toEqual([]);
     });
 
@@ -1656,7 +1656,7 @@ describe("planning boards: motivation", () => {
       ["the reminder off", completed(14, 15, 16), THU_EVENING, { streakReminder: false }],
     ])("is not shown with %s", async (_, md, now, settings) => {
       const h = await setup({ files: { Home: md }, now, settings });
-      expect(today(h).querySelector(".sx-day-streak-risk")).toBeNull();
+      expect(today(h).querySelector(".qx-day-streak-risk")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Missed day already used]]
@@ -1675,13 +1675,13 @@ describe("planning boards: motivation", () => {
     // @tg: verifies:: [[openspec:planning-boards#Streak at risk#Chinese interface]]
     it("reads 已连续 3 天 · 今天完成一项即可延续 in Chinese", async () => {
       const h = await setup({ files: { Home: completed(14, 15, 16) }, now: THU_EVENING, lang: "zh" });
-      expect(text(h.$(".sx-day-streak-risk"))).toBe("已连续 3 天 · 今天完成一项即可延续");
+      expect(text(h.$(".qx-day-streak-risk"))).toBe("已连续 3 天 · 今天完成一项即可延续");
     });
   });
 
   describe("daily goal ring", () => {
-    const ring = (h: Harness, card: Element = today(h)) => card.querySelector<HTMLElement>(".sx-day-card-head .sx-goal-ring");
-    const share = (h: Harness) => ring(h)!.querySelector(".sx-goal-ring-fill")!.getAttribute("stroke-dasharray");
+    const ring = (h: Harness, card: Element = today(h)) => card.querySelector<HTMLElement>(".qx-day-card-head .qx-goal-ring");
+    const share = (h: Harness) => ring(h)!.querySelector(".qx-goal-ring-fill")!.getAttribute("stroke-dasharray");
     const doneToday = (n: number, prefix = "t") => Array.from({ length: n }, (_, i) => `- [x] ${prefix}${i} ✅ 2026-12-21`).join("\n");
 
     // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Below the goal]]
@@ -1697,7 +1697,7 @@ describe("planning boards: motivation", () => {
       const h = await setup({ files: { Home: `${doneToday(4)}\n- [ ] a 📅 2026-12-21` }, now: MON, settings: { dailyGoal: 5 } });
       await h.click(circle(h, "a"));
       expect(ring(h)!.classList).toContain("is-reached");
-      expect(ring(h)!.querySelector(".sx-goal-ring-check")).not.toBeNull();
+      expect(ring(h)!.querySelector(".qx-goal-ring-check")).not.toBeNull();
       expect(ring(h)!.getAttribute("aria-label")).toBe("Daily goal reached");
       expect(h.notices).toEqual([]);
     });
@@ -1750,7 +1750,7 @@ describe("planning boards: motivation", () => {
       await settle();
       expect(ring(h)!.classList).toContain("is-reached");
       h.ctx.activeTag = null;
-      await h.click(h.$('.sx-rail-contexts [data-rail-key="contexts:Work"]')!);
+      await h.click(h.$('.qx-rail-contexts [data-rail-key="contexts:Work"]')!);
       expect(ring(h)!.classList).toContain("is-reached");
     });
 
@@ -1764,7 +1764,7 @@ describe("planning boards: motivation", () => {
     it("is shown in the card header on a phone, and not in the phone header", async () => {
       const h = await setup({ files: { Home: "" }, now: MON, width: 400, settings: { dailyGoal: 3 } });
       expect(ring(h)).not.toBeNull();
-      expect(h.header.querySelector(".sx-goal-ring")).toBeNull();
+      expect(h.header.querySelector(".qx-goal-ring")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Chinese interface]]
@@ -1779,14 +1779,14 @@ describe("planning boards: motivation", () => {
     // @tg: verifies:: [[openspec:planning-boards#Daily goal ring#Goal off]]
     it("is not shown with the goal off", async () => {
       const h = await setup({ files: { Home: doneToday(3) }, now: MON });
-      expect(h.$$(".sx-goal-ring")).toHaveLength(0);
+      expect(h.$$(".qx-goal-ring")).toHaveLength(0);
     });
   });
 
   describe("goal days in the heatmap", () => {
     const MONTH = { defaultSection: "month" };
     const done = (n: number, date: string, prefix: string) => Array.from({ length: n }, (_, i) => `- [x] ${prefix}${i} ✅ ${date}`).join("\n");
-    const marker = (c: Element) => c.querySelector(".sx-hm-goal-dot");
+    const marker = (c: Element) => c.querySelector(".qx-hm-goal-dot");
 
     // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Goal day]]
     it("marks a day that reached the goal and extends its tooltip", async () => {
@@ -1807,9 +1807,9 @@ describe("planning boards: motivation", () => {
     // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Legend]]
     it("explains the marker in the legend", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...MONTH, dailyGoal: 3 } });
-      const legend = text(h.$(".sx-hm-legend"));
+      const legend = text(h.$(".qx-hm-legend"));
       expect(legend).toBe("Less More Goal reached");
-      expect(h.$(".sx-hm-legend .sx-hm-goal-dot")).not.toBeNull();
+      expect(h.$(".qx-hm-legend .qx-hm-goal-dot")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Changing the goal]]
@@ -1826,7 +1826,7 @@ describe("planning boards: motivation", () => {
     it("follows the chosen context", async () => {
       const h = await setup({ files: { Home: "- [x] w #work ✅ 2026-12-03\n- [x] x #home ✅ 2026-12-03" }, settings: { ...MONTH, dailyGoal: 2, contexts: [WORK] } });
       expect(marker(hmCell(h, 3))).not.toBeNull();
-      await h.click(h.$('.sx-rail-contexts [data-rail-key="contexts:Work"]')!);
+      await h.click(h.$('.qx-rail-contexts [data-rail-key="contexts:Work"]')!);
       expect(hmCell(h, 3).classList).toContain("hm-1");
       expect(marker(hmCell(h, 3))).toBeNull();
     });
@@ -1840,7 +1840,7 @@ describe("planning boards: motivation", () => {
     // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Chinese interface]]
     it("names the marker 达成目标 in Chinese", async () => {
       const h = await setup({ files: { Home: "" }, lang: "zh", settings: { ...MONTH, dailyGoal: 3 } });
-      expect(text(h.$(".sx-hm-leg-goal"))).toBe("达成目标");
+      expect(text(h.$(".qx-hm-leg-goal"))).toBe("达成目标");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Goal days in the heatmap#Goal off]]
@@ -1848,7 +1848,7 @@ describe("planning boards: motivation", () => {
       const h = await setup({ files: { Home: done(3, "2026-12-03", "a") }, settings: MONTH });
       expect(marker(hmCell(h, 3))).toBeNull();
       expect(hmCell(h, 3).getAttribute("aria-label")).toBe("2026-12-03: 3 done, 0 open");
-      expect(h.$(".sx-hm-leg-goal")).toBeNull();
+      expect(h.$(".qx-hm-leg-goal")).toBeNull();
     });
   });
 });
@@ -1856,13 +1856,13 @@ describe("planning boards: motivation", () => {
 // ---------- "Fit my day" ----------
 
 const DAY = "2026-12-21";
-const fitBtn = (h: Harness) => h.$(".sx-fit-btn")!;
+const fitBtn = (h: Harness) => h.$(".qx-fit-btn")!;
 const fitDisabled = (h: Harness) => fitBtn(h).getAttribute("aria-disabled") === "true";
 /** The blocks of the preview as `HH:MM–HH:MM title`, in document order */
-const blocks = (h: Harness) => h.$$(".sx-tl-block").map((b) => `${text(b.querySelector(".sx-tl-time"))} ${text(b.querySelector(".sx-tl-title"))}`);
-const block = (h: Harness, title: string) => h.$$(".sx-tl-block").find((b) => text(b.querySelector(".sx-tl-title")) === title)!;
-const notFit = (h: Harness) => h.$$(".sx-fit-notfit-item").map(text);
-const rowTitles = (row: Element) => [...row.querySelectorAll(".sx-tl-event:not(.sx-tl-block)")].map((e) => text(e.querySelector(".sx-tl-title")));
+const blocks = (h: Harness) => h.$$(".qx-tl-block").map((b) => `${text(b.querySelector(".qx-tl-time"))} ${text(b.querySelector(".qx-tl-title"))}`);
+const block = (h: Harness, title: string) => h.$$(".qx-tl-block").find((b) => text(b.querySelector(".qx-tl-title")) === title)!;
+const notFit = (h: Harness) => h.$$(".qx-fit-notfit-item").map(text);
+const rowTitles = (row: Element) => [...row.querySelectorAll(".qx-tl-event:not(.qx-tl-block)")].map((e) => text(e.querySelector(".qx-tl-title")));
 
 /** Open "Schedule" on `now` (default 2026-12-21 08:40) with the list Home */
 async function schedule(home: string, opts: { now?: string; settings?: Record<string, unknown>; files?: Record<string, string>; coarse?: boolean } = {}) {
@@ -1885,7 +1885,7 @@ describe("fit my day", () => {
     // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Button on the board]]
     it("shows Fit my day in the head of All day / no time", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21");
-      expect(fitBtn(h).closest(".sx-timeline-allday-head")).not.toBeNull();
+      expect(fitBtn(h).closest(".qx-timeline-allday-head")).not.toBeNull();
       expect(text(fitBtn(h))).toBe("Fit my day");
       expect(fitDisabled(h)).toBe(false);
     });
@@ -1910,7 +1910,7 @@ describe("fit my day", () => {
       expect(fitDisabled(h)).toBe(true);
       expect(fitBtn(h).getAttribute("aria-label")).toBe("No tasks without a time");
       await h.click(fitBtn(h));
-      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(h.$(".qx-fit-bar")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Fit my day button#Past day]]
@@ -1933,10 +1933,10 @@ describe("fit my day", () => {
     it("drops a preview left open over midnight", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-22", { now: `${DAY}T23:50`, settings: { workingHours: "" } });
       await h.click(fitBtn(h));
-      expect(h.$(".sx-fit-bar")).not.toBeNull();
+      expect(h.$(".qx-fit-bar")).not.toBeNull();
       await h.advance(20 * 60 * 1000);
-      expect(text(h.$(".sx-timeline-date"))).toContain("2026-12-22");
-      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(text(h.$(".qx-timeline-date"))).toContain("2026-12-22");
+      expect(h.$(".qx-fit-bar")).toBeNull();
       expect(fitDisabled(h)).toBe(false);
     });
   });
@@ -1952,7 +1952,7 @@ describe("fit my day", () => {
     // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Manual order decides]]
     it("takes the tasks in the day's manual order", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21 [order::2]\n- [ ] b 📅 2026-12-21 [order::1]", { settings: { sortMode: "manual" } });
-      expect(h.titles(h.$(".sx-timeline-allday")!)).toEqual(["b", "a"]);
+      expect(h.titles(h.$(".qx-timeline-allday")!)).toEqual(["b", "a"]);
       await h.click(fitBtn(h));
       expect(blocks(h)).toEqual(["09:00–09:30 b", "09:40–10:10 a"]);
     });
@@ -1969,7 +1969,7 @@ describe("fit my day", () => {
       const h = await schedule("- [ ] s 📅 2026-12-21 [shelved::yes]\n- [ ] m 🛫 2026-12-20 📅 2026-12-23\n- [ ] a 📅 2026-12-21");
       await h.click(fitBtn(h));
       expect(blocks(h)).toEqual(["09:00–09:30 a"]);
-      expect(h.$(".sx-fit-notfit")).toBeNull();
+      expect(h.$(".qx-fit-notfit")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Blocked and waiting tasks left out]]
@@ -1979,7 +1979,7 @@ describe("fit my day", () => {
       });
       await h.click(fitBtn(h));
       expect(blocks(h)).toEqual(["09:00–09:30 a"]);
-      expect(h.$(".sx-fit-notfit")).toBeNull();
+      expect(h.$(".qx-fit-notfit")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule]]
@@ -2003,7 +2003,7 @@ describe("fit my day", () => {
       const h = await schedule("- [ ] Standup 📅 2026-12-21 ⏰ 09:30\n- [ ] task one 📅 2026-12-21\n- [ ] task two 📅 2026-12-21", { now: `${DAY}T09:20` });
       h.ctx.query = "task";
       await settle();
-      expect(h.$$(".sx-tl-event:not(.sx-tl-block)")).toHaveLength(0);
+      expect(h.$$(".qx-tl-event:not(.qx-tl-block)")).toHaveLength(0);
       await h.click(fitBtn(h));
       expect(blocks(h)).toEqual(["10:10–10:40 task one", "10:50–11:20 task two"]);
     });
@@ -2030,14 +2030,14 @@ describe("fit my day", () => {
       const h = await schedule(FIXED_DAY);
       await h.click(fitBtn(h));
       const row = tlRow(h, "09:00");
-      expect([...row.querySelectorAll(".sx-tl-event")].map((e) => text(e.querySelector(".sx-tl-time")) + " " + text(e.querySelector(".sx-tl-title")))).toEqual([
+      expect([...row.querySelectorAll(".qx-tl-event")].map((e) => text(e.querySelector(".qx-tl-time")) + " " + text(e.querySelector(".qx-tl-title")))).toEqual([
         "09:00–09:30 Report",
         "09:30 Standup",
       ]);
-      expect(row.querySelector(".sx-tl-block")!.classList).toContain("sx-tl-event");
-      expect(text(h.$(".sx-fit-summary"))).toBe("Proposal: 5 tasks");
-      expect(h.$(".sx-fit-apply")).not.toBeNull();
-      expect(h.$(".sx-fit-discard")).not.toBeNull();
+      expect(row.querySelector(".qx-tl-block")!.classList).toContain("qx-tl-event");
+      expect(text(h.$(".qx-fit-summary"))).toBe("Proposal: 5 tasks");
+      expect(h.$(".qx-fit-apply")).not.toBeNull();
+      expect(h.$(".qx-fit-discard")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable preview]]
@@ -2053,7 +2053,7 @@ describe("fit my day", () => {
       const before = h.file("Home");
       await h.click(fitBtn(h));
       expect(h.file("Home")).toBe(before);
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      expect(h.$(".qx-undo-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Discard]]
@@ -2061,8 +2061,8 @@ describe("fit my day", () => {
       const h = await schedule(FIXED_DAY);
       const before = h.file("Home");
       await h.click(fitBtn(h));
-      await h.click(h.$(".sx-fit-discard")!);
-      expect(h.$(".sx-fit-bar")).toBeNull();
+      await h.click(h.$(".qx-fit-discard")!);
+      expect(h.$(".qx-fit-bar")).toBeNull();
       expect(blocks(h)).toEqual([]);
       expect(h.file("Home")).toBe(before);
     });
@@ -2072,7 +2072,7 @@ describe("fit my day", () => {
       const lines = ["a", "b", "c", "d", "e"].map((x) => `- [ ] ${x} 📅 2026-12-21`).join("\n");
       const h = await schedule(lines, { settings: { workingHours: "09:00-11:30" } });
       await h.click(fitBtn(h));
-      expect(text(h.$(".sx-fit-summary"))).toBe("Proposal: 4 tasks, 1 did not fit");
+      expect(text(h.$(".qx-fit-summary"))).toBe("Proposal: 4 tasks, 1 did not fit");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Leaving the day]]
@@ -2082,12 +2082,12 @@ describe("fit my day", () => {
       await h.click(fitBtn(h));
       await h.click(navBtn(h, "›"));
       await h.click(navBtn(h, "Today"));
-      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(h.$(".qx-fit-bar")).toBeNull();
       expect(blocks(h)).toEqual([]);
       await h.click(fitBtn(h));
       await h.click(h.railItem("My day"));
       await h.click(h.railItem("Schedule"));
-      expect(h.$(".sx-fit-bar")).toBeNull();
+      expect(h.$(".qx-fit-bar")).toBeNull();
       expect(h.file("Home")).toBe(before);
     });
 
@@ -2105,7 +2105,7 @@ describe("fit my day", () => {
     it("keeps a moved block in place when a list file changes", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21");
       await h.click(fitBtn(h));
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Afternoon");
       await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21\n- [ ] c 📅 2026-12-21\n");
       await h.advance(300);
@@ -2119,14 +2119,14 @@ describe("fit my day", () => {
       await h.click(fitBtn(h));
       expect(rowTitles(tlRow(h, "10:00"))).toEqual([]);
       expect(blocks(h)).toEqual(["14:00–14:30 a"]);
-      expect(tlRow(h, "14:00").querySelector(".sx-tl-block")).not.toBeNull();
+      expect(tlRow(h, "14:00").querySelector(".qx-tl-block")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable preview#Early block]]
     it("shows a block before 07:00 in the 07:00 row", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21", { now: `${DAY}T05:00`, settings: { workingHours: "06:00-12:00" } });
       await h.click(fitBtn(h));
-      expect(text(tlRow(h, "07:00").querySelector(".sx-tl-block .sx-tl-time"))).toBe("06:00–06:30");
+      expect(text(tlRow(h, "07:00").querySelector(".qx-tl-block .qx-tl-time"))).toBe("06:00–06:30");
     });
   });
 
@@ -2138,7 +2138,7 @@ describe("fit my day", () => {
       const h = await schedule(ABC);
       await h.click(fitBtn(h));
       expect(blocks(h)).toEqual(["09:00–09:30 a", "09:40–10:10 b", "10:20–10:50 c"]);
-      await h.drag(block(h, "c"), tlRow(h, "09:00").querySelector(".sx-tl-slot")!);
+      await h.drag(block(h, "c"), tlRow(h, "09:00").querySelector(".qx-tl-slot")!);
       expect(blocks(h)).toEqual(["09:00–09:30 c", "09:40–10:10 a", "10:20–10:50 b"]);
       // a drop on an hour moves the block only; nothing is written
       expect(h.lines("Home")).toEqual(ABC.split("\n"));
@@ -2148,7 +2148,7 @@ describe("fit my day", () => {
     it("places a block dragged to 19:00 there, outside the working hours", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21");
       await h.click(fitBtn(h));
-      await h.drag(block(h, "a"), tlRow(h, "19:00").querySelector(".sx-tl-slot")!);
+      await h.drag(block(h, "a"), tlRow(h, "19:00").querySelector(".qx-tl-slot")!);
       expect(blocks(h)).toEqual(["19:00–19:30 a"]);
     });
 
@@ -2156,21 +2156,21 @@ describe("fit my day", () => {
     it("removes a block with ✕ and keeps its task in All day / no time", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21");
       await h.click(fitBtn(h));
-      await h.click(block(h, "a").querySelector(".sx-tl-block-remove")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-remove")!);
       expect(blocks(h)).toEqual(["09:00–09:30 b"]);
-      expect(h.titles(h.$(".sx-timeline-allday")!)).toContain("a");
-      expect(h.$(".sx-fit-notfit")).toBeNull();
+      expect(h.titles(h.$(".qx-timeline-allday")!)).toContain("a");
+      expect(h.$(".qx-fit-notfit")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Afternoon]]
     it("moves a block to the afternoon from its menu", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21");
       await h.click(fitBtn(h));
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       expect(h.menu.items.map((i) => i.title)).toEqual(["Earlier", "Later", "Morning", "Afternoon", "Not today"]);
       await h.chooseMenu("Afternoon");
       expect(blocks(h)).toEqual(["14:00–14:30 a"]);
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Morning");
       expect(blocks(h)).toEqual(["09:00–09:30 a"]);
     });
@@ -2179,15 +2179,15 @@ describe("fit my day", () => {
     it("moves a block one hour later or earlier from its menu", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21");
       await h.click(fitBtn(h));
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Later");
       expect(blocks(h)).toEqual(["10:00–10:30 a"]);
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Later");
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Earlier");
       expect(blocks(h)).toEqual(["10:00–10:30 a"]);
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Not today");
       expect(blocks(h)).toEqual([]);
     });
@@ -2196,7 +2196,7 @@ describe("fit my day", () => {
     it("opens the block's menu on a tap on a touch device", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21", { coarse: true });
       await h.click(fitBtn(h));
-      await h.click(block(h, "a").querySelector(".sx-tl-title")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-title")!);
       expect(h.menu.items.map((i) => i.title)).toEqual(["Earlier", "Later", "Morning", "Afternoon", "Not today"]);
     });
 
@@ -2205,7 +2205,7 @@ describe("fit my day", () => {
       const h = await schedule("- [ ] a 📅 2026-12-21", { coarse: true });
       await h.click(fitBtn(h));
       expect(block(h, "a").draggable).toBe(false);
-      await h.drag(block(h, "a"), tlRow(h, "19:00").querySelector(".sx-tl-slot")!);
+      await h.drag(block(h, "a"), tlRow(h, "19:00").querySelector(".qx-tl-slot")!);
       expect(blocks(h)).toEqual(["09:00–09:30 a"]);
     });
 
@@ -2213,7 +2213,7 @@ describe("fit my day", () => {
     it("lists a moved block without room under Did not fit", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21", { settings: { workingHours: "09:00-12:00" } });
       await h.click(fitBtn(h));
-      await h.click(block(h, "a").querySelector(".sx-tl-block-menu")!);
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Afternoon");
       expect(blocks(h)).toEqual([]);
       expect(notFit(h)).toEqual(["a"]);
@@ -2227,31 +2227,31 @@ describe("fit my day", () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T17:20` });
       await h.click(fitBtn(h));
       expect(blocks(h)).toEqual(["17:20–17:50 a"]);
-      expect(text(h.$(".sx-fit-notfit-head > span"))).toBe("Did not fit");
+      expect(text(h.$(".qx-fit-notfit-head > span"))).toBe("Did not fit");
       expect(notFit(h)).toEqual(["b"]);
-      expect(text(h.$(".sx-fit-tomorrow"))).toBe("Move to tomorrow");
+      expect(text(h.$(".qx-fit-tomorrow"))).toBe("Move to tomorrow");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Tasks that did not fit#Move to tomorrow]]
     it("moves them to the next day and keeps the preview open", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T17:20` });
       await h.click(fitBtn(h));
-      await h.click(h.$(".sx-fit-tomorrow")!);
+      await h.click(h.$(".qx-fit-tomorrow")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-22 [postponed::1]"]);
       expect(blocks(h)).toEqual(["17:20–17:50 a"]);
-      expect(h.$(".sx-fit-notfit")).toBeNull();
+      expect(h.$(".qx-fit-notfit")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Tasks that did not fit#Undo the move only]]
     it("undoes Apply and the move in separate steps", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T17:20` });
       await h.click(fitBtn(h));
-      await h.click(h.$(".sx-fit-tomorrow")!);
-      await h.click(h.$(".sx-fit-apply")!);
+      await h.click(h.$(".qx-fit-tomorrow")!);
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 17:20 [proposed::yes]", "- [ ] b 📅 2026-12-22 [postponed::1]"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-22 [postponed::1]"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-21"]);
     });
 
@@ -2259,8 +2259,8 @@ describe("fit my day", () => {
     it("shows no list when everything fits", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21");
       await h.click(fitBtn(h));
-      expect(h.$(".sx-fit-notfit")).toBeNull();
-      expect(text(h.$(".sx-fit-summary"))).toBe("Proposal: 1 task");
+      expect(h.$(".qx-fit-notfit")).toBeNull();
+      expect(text(h.$(".qx-fit-summary"))).toBe("Proposal: 1 task");
     });
   });
 
@@ -2268,7 +2268,7 @@ describe("fit my day", () => {
     // @tg: verifies:: [[openspec:planning-boards#Events with a proposed time#Proposed event]]
     it("shows a proposed time with a dashed outline and a tooltip", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]");
-      const ev = tlRow(h, "10:00").querySelector(".sx-tl-event")!;
+      const ev = tlRow(h, "10:00").querySelector(".qx-tl-event")!;
       expect(ev.classList).toContain("is-proposed");
       expect(ev.getAttribute("aria-label")).toBe("Proposed time");
     });
@@ -2276,7 +2276,7 @@ describe("fit my day", () => {
     // @tg: verifies:: [[openspec:planning-boards#Events with a proposed time#Chosen time]]
     it("shows a chosen time without the dashed outline", async () => {
       const h = await schedule("- [ ] b 📅 2026-12-21 ⏰ 15:00");
-      const ev = tlRow(h, "15:00").querySelector(".sx-tl-event")!;
+      const ev = tlRow(h, "15:00").querySelector(".qx-tl-event")!;
       expect(ev.classList).not.toContain("is-proposed");
       expect(ev.hasAttribute("aria-label")).toBe(false);
     });
@@ -2294,8 +2294,8 @@ describe("deadlines on the planning boards", () => {
     await h.click(navBtn(h, "›"));
     expect(onDays(h, "Report", ["Dec 8", "Dec 9", "Dec 10", "Dec 11"])).toEqual([true, false, false, false]);
     await h.click(h.railItem("My month"));
-    expect(text(h.$(".sx-month-day-card[data-date='2026-12-08'] .sx-day-card-body"))).toContain("Report");
-    expect(h.$(".sx-month-day-card[data-date='2026-12-11']")?.textContent ?? "").not.toContain("Report");
+    expect(text(h.$(".qx-month-day-card[data-date='2026-12-08'] .qx-day-card-body"))).toContain("Report");
+    expect(h.$(".qx-month-day-card[data-date='2026-12-11']")?.textContent ?? "").not.toContain("Report");
   });
 
   // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Deadline-only task]]
@@ -2322,6 +2322,6 @@ describe("deadlines on the planning boards", () => {
   // @tg: verifies:: [[openspec:planning-boards#Tasks on a day]]
   it("shows a deadline-only task in Schedule on its deadline", async () => {
     const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-05 ⏰ 10:00\n- [ ] Report 📅 2026-12-06 🗓️ 2026-12-05 ⏰ 11:00" }, settings: { defaultSection: "schedule" } });
-    expect(h.$$(".sx-tl-event .sx-tl-title").map(text)).toEqual(["Tax return"]);
+    expect(h.$$(".qx-tl-event .qx-tl-title").map(text)).toEqual(["Tax return"]);
   });
 });

@@ -3,11 +3,11 @@
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
   import { tr } from "../../i18n";
   import { matchesQuery, type QuadDateFilter } from "../filters";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { quadDateMatches } from "./quadrant";
 
   // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:a6e5ec8c3191"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const dateOpts: { key: QuadDateFilter; label: string }[] = [
     { key: "all", label: tr("common.all") },
@@ -81,24 +81,24 @@
   }
 </script>
 
-<select class="sx-quad-filter-sel" value={data.listValue} onchange={setList}>
+<select class="qx-quad-filter-sel" value={data.listValue} onchange={setList}>
   <option value="">{tr("view.allLists")}</option>
   {#each data.lists as name (name)}<option value={name}>{name}</option>{/each}
 </select>
 {#if data.tags.length}
-  <select class="sx-quad-filter-sel" value={ctx.activeTag || ""} onchange={setTag}>
+  <select class="qx-quad-filter-sel" value={ctx.activeTag || ""} onchange={setTag}>
     <option value="">{tr("view.allTags")}</option>
     {#each data.tags as tg (tg.tag)}<option value={tg.tag}>#{tg.tag} ({tg.count})</option>{/each}
   </select>
 {/if}
-<span class="sx-filter-sep"></span>
+<span class="qx-filter-sep"></span>
 {#each dateOpts as o (o.key)}
-  <button class="sx-filter-pill" class:is-active={ctx.quadDateFilter === o.key} onclick={() => setDateFilter(o.key)}>{o.label}</button>
+  <button class="qx-filter-pill" class:is-active={ctx.quadDateFilter === o.key} onclick={() => setDateFilter(o.key)}>{o.label}</button>
 {/each}
-<button class="sx-filter-pill sx-actionable-pill" class:is-active={ctx.quadActionable} aria-pressed={ctx.quadActionable} onclick={toggleActionable}>{tr("view.actionable")}</button>
-<span class="sx-filter-sep"></span>
+<button class="qx-filter-pill qx-actionable-pill" class:is-active={ctx.quadActionable} aria-pressed={ctx.quadActionable} onclick={toggleActionable}>{tr("view.actionable")}</button>
+<span class="qx-filter-sep"></span>
 <input
-  class="sx-quad-date-input"
+  class="qx-quad-date-input"
   class:is-active={ctx.quadDateFilter === "custom"}
   type="date"
   value={ctx.quadCustomDate}
@@ -106,6 +106,6 @@
   onchange={setCustomDate}
 />
 {#if filtered}
-  <button class="sx-filter-pill sx-filter-reset" onclick={reset}>{tr("view.reset")}</button>
-  <span class="sx-quad-match-cnt">{tr("view.matchedTasks", { count: matched })}</span>
+  <button class="qx-filter-pill qx-filter-reset" onclick={reset}>{tr("view.reset")}</button>
+  <span class="qx-quad-match-cnt">{tr("view.matchedTasks", { count: matched })}</span>
 {/if}

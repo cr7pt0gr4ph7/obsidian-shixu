@@ -1,12 +1,12 @@
 // A view context over an in-memory task store, for component tests
 import { TFile } from "obsidian";
-import { DEFAULT_SETTINGS, type ShixuSettings } from "../../src/settings";
+import { DEFAULT_SETTINGS, type QxSettings } from "../../src/settings";
 import { parseMarkdown, TaskStore, type ListInfo } from "../../src/store";
-import { ShixuViewContext } from "../../src/view/context.svelte";
+import { QxViewContext } from "../../src/view/context.svelte";
 
 /** Lists given as Markdown task lines, keyed by list name */
-export function makeContext(lists: Record<string, string>, settings: Partial<ShixuSettings> = {}) {
-  const s: ShixuSettings = { ...DEFAULT_SETTINGS, ...settings };
+export function makeContext(lists: Record<string, string>, settings: Partial<QxSettings> = {}) {
+  const s: QxSettings = { ...DEFAULT_SETTINGS, ...settings };
   const written = new Map<string, string>();
   const app = {
     vault: {
@@ -25,13 +25,13 @@ export function makeContext(lists: Record<string, string>, settings: Partial<Shi
   const store = new TaskStore(app as never, () => s);
   store.lists = Object.entries(lists).map(([name, md]) => ({
     name,
-    path: `Shixu/${name}.md`,
+    path: `Projects/${name}.md`,
     frontmatter: "",
     preamble: "",
     tasks: parseMarkdown(md, name + ":"),
   })) as unknown as ListInfo[];
   const contentEl = document.createElement("div");
   document.body.appendChild(contentEl);
-  const ctx = new ShixuViewContext(app as never, contentEl, store, async () => {}, () => {});
+  const ctx = new QxViewContext(app as never, contentEl, store, async () => {}, () => {});
   return { ctx, store, app, written, settings: s };
 }

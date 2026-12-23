@@ -69,7 +69,7 @@ None.
   [[openspec:statistics-and-reports#KPI cards]],
   [[openspec:statistics-and-reports#Streak and open tasks cards]],
   [[openspec:statistics-and-reports#Daily report]], [[openspec:statistics-and-reports#Weekly report]].
-- lat.md sections to update: [[view#The Shixu view#Section#Statistics]], [[view#The Shixu view#Report]],
+- lat.md sections to update: [[view#The Quiet Tasks view#Section#Statistics]], [[view#The Quiet Tasks view#Report]],
   [[architecture#Architecture#View#Statistics and reports]].
 - Decisions that bind the area: [[decisions#Count top-level tasks in statistics]] (kept),
   [[decisions#Next occurrence as a new copy]] (completed copies of repeating tasks count; the

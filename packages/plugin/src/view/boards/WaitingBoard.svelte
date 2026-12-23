@@ -1,7 +1,7 @@
 <script lang="ts">
   // "Waiting for" board: one card per person that open tasks and subtasks wait for, the longest waiting first
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
@@ -17,7 +17,7 @@
   // @tg: implements:: [[openspec:waiting-for#Waiting for board on phones]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:waiting-for#Dragging in Waiting for]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const cards = $derived.by(() => {
     void ctx.rev;
@@ -39,22 +39,22 @@
   reportBoardTasks(() => ctx, () => cards.flatMap((c) => c.rows));
 </script>
 
-<div class="sx-stream-wrap sx-waiting-board" data-scroll-key="waiting:main">
+<div class="qx-stream-wrap qx-waiting-board" data-scroll-key="waiting:main">
   {#each cards as c (c.person.key)}
-    <div class="sx-list-section sx-waiting-card" data-person={c.person.key}>
-      <div class="sx-list-sec-head sx-waiting-card-head">
+    <div class="qx-list-section qx-waiting-card" data-person={c.person.key}>
+      <div class="qx-list-sec-head qx-waiting-card-head">
         <SelectAll {ctx} ids={c.rows.map((r) => r.task.id)} />
-        <span class="sx-col-head-ic" {@attach icon("hourglass")}></span>
-        <span class="sx-col-name"
-          >{#if c.person.path}<a class="sx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
+        <span class="qx-col-head-ic" {@attach icon("hourglass")}></span>
+        <span class="qx-col-name"
+          >{#if c.person.path}<a class="qx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
                 ev.preventDefault();
                 ctx.openFile(c.person.path!);
               }}>{c.person.display}</a
-            >{:else}<span class="sx-waiting-person">{c.person.display}</span>{/if}</span
-        ><span class="sx-waiting-card-info">{info(c)}</span>
+            >{:else}<span class="qx-waiting-person">{c.person.display}</span>{/if}</span
+        ><span class="qx-waiting-card-info">{info(c)}</span>
         <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
       </div>
-      <div class="sx-list-sec-body">
+      <div class="qx-list-sec-body">
         {#each c.rows as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} parentTitle={r.parent?.title} />
         {/each}

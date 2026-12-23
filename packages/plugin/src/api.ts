@@ -1,4 +1,4 @@
-// The API for other plugins and scripts: `app.plugins.plugins["shixu"].api`. A facade over the task store that holds
+// The API for other plugins and scripts: `app.plugins.plugins["quiet-tasks"].api`. A facade over the task store that holds
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
 import { isValidTag } from "./tags";
@@ -8,10 +8,10 @@ import { isUnscheduled, planDate, walkTasks, type AddTaskDefaults, type ListInfo
 import { SECTION_NAMES, type Section, type SectionName } from "./view/sections";
 
 /** The status of a task as the API names it; later versions may add values */
-export type ShixuTaskStatus = "open" | "done" | "failed";
+export type QxTaskStatus = "open" | "done" | "failed";
 
 /** A task as the API returns it: a plain copy that does not follow later changes */
-export interface ShixuTask {
+export interface QxTask {
   /** Identifies the task until the next change event */
   id: string;
   /** Identifies the task across reloads: `<list>#^<block id>` or `<list>#<title>` */
@@ -19,7 +19,7 @@ export interface ShixuTask {
   list: string;
   path: string;
   title: string;
-  status: ShixuTaskStatus;
+  status: QxTaskStatus;
   date: string | null;
   startDate: string | null;
   completedAt: string | null;
@@ -34,17 +34,17 @@ export interface ShixuTask {
   note: string;
   blockId: string | null;
   parent: string | null;
-  subtasks: ShixuTask[];
+  subtasks: QxTask[];
 }
 
 /** What can refer to a task: its `id`, its `ref`, `{ list, title }` or a task object */
-export type ShixuTaskRef = string | { list: string; title: string } | ShixuTask;
+export type QxTaskRef = string | { list: string; title: string } | QxTask;
 
 /** The fields of `addTask(fields)` */
-export interface ShixuNewTask {
+export interface QxNewTask {
   title: string;
   list?: string;
-  parent?: ShixuTaskRef;
+  parent?: QxTaskRef;
   date?: string | null;
   startDate?: string | null;
   time?: string | null;
@@ -57,15 +57,15 @@ export interface ShixuNewTask {
 }
 
 /** The options of `addTask(text, options)` */
-export interface ShixuAddOptions {
+export interface QxAddOptions {
   list?: string;
-  parent?: ShixuTaskRef;
+  parent?: QxTaskRef;
   /** Used where the text gives none; values parsed from the text win, tags are combined */
-  defaults?: Omit<ShixuNewTask, "title" | "list" | "parent" | "subtasks">;
+  defaults?: Omit<QxNewTask, "title" | "list" | "parent" | "subtasks">;
 }
 
 /** The fields `update` may change; `null` removes a date, time or repeat rule */
-export interface ShixuTaskChanges {
+export interface QxTaskChanges {
   title?: string;
   list?: string;
   date?: string | null;
@@ -80,11 +80,11 @@ export interface ShixuTaskChanges {
 }
 
 /** Filters of `tasks(query)`, combined with "and" */
-export interface ShixuTaskQuery {
+export interface QxTaskQuery {
   list?: string;
   tag?: string;
   /** Default `"open"`; `"any"` for every status */
-  status?: ShixuTaskStatus | "any";
+  status?: QxTaskStatus | "any";
   date?: "today" | "tomorrow" | string | { from: string; to: string };
   unscheduled?: boolean;
   important?: boolean;
@@ -96,36 +96,36 @@ export interface ShixuTaskQuery {
 }
 
 /** What `open` shows; no argument only opens the view */
-export type ShixuOpenTarget = { section: string } | { list: string } | { task: ShixuTaskRef };
+export type QxOpenTarget = { section: string } | { list: string } | { task: QxTaskRef };
 
-export type ShixuErrorCode = "not-found" | "ambiguous" | "unknown-list" | "invalid";
+export type QxErrorCode = "not-found" | "ambiguous" | "unknown-list" | "invalid";
 
 /** The error every failing API call rejects with; `code` is promised, the message is not */
 // @tg: implements:: [[openspec:plugin-api#Errors]]
-export class ShixuApiError extends Error {
+export class QxApiError extends Error {
   constructor(
-    readonly code: ShixuErrorCode,
+    readonly code: QxErrorCode,
     message: string
   ) {
     super(message);
-    this.name = "ShixuApiError";
+    this.name = "QxApiError";
   }
 }
 
-export interface ShixuApi {
+export interface QxApi {
   readonly version: 1;
   ready(): Promise<void>;
   lists(): Promise<string[]>;
-  addTask(text: string, options?: ShixuAddOptions): Promise<ShixuTask>;
-  addTask(fields: ShixuNewTask): Promise<ShixuTask>;
-  tasks(query?: ShixuTaskQuery): Promise<ShixuTask[]>;
-  get(ref: ShixuTaskRef): Promise<ShixuTask | null>;
-  complete(ref: ShixuTaskRef, done?: boolean): Promise<ShixuTask>;
-  setStatus(ref: ShixuTaskRef, status: ShixuTaskStatus): Promise<ShixuTask>;
-  update(ref: ShixuTaskRef, changes: ShixuTaskChanges): Promise<ShixuTask>;
-  remove(ref: ShixuTaskRef): Promise<void>;
-  pin(ref: ShixuTaskRef): Promise<ShixuTask>;
-  open(target?: ShixuOpenTarget): Promise<void>;
+  addTask(text: string, options?: QxAddOptions): Promise<QxTask>;
+  addTask(fields: QxNewTask): Promise<QxTask>;
+  tasks(query?: QxTaskQuery): Promise<QxTask[]>;
+  get(ref: QxTaskRef): Promise<QxTask | null>;
+  complete(ref: QxTaskRef, done?: boolean): Promise<QxTask>;
+  setStatus(ref: QxTaskRef, status: QxTaskStatus): Promise<QxTask>;
+  update(ref: QxTaskRef, changes: QxTaskChanges): Promise<QxTask>;
+  remove(ref: QxTaskRef): Promise<void>;
+  pin(ref: QxTaskRef): Promise<QxTask>;
+  open(target?: QxOpenTarget): Promise<void>;
   on(event: "change", callback: () => void): () => void;
 }
 
@@ -138,20 +138,20 @@ export interface ApiHost {
 
 /** The API's handle for the plugin: the API object and `dispose`, which removes the change callbacks */
 export interface ApiHandle {
-  api: ShixuApi;
+  api: QxApi;
   dispose(): void;
 }
 
-const STATUS_WORD: Record<TaskStatus, ShixuTaskStatus> = { " ": "open", x: "done", "-": "failed" };
-const STATUS_CHAR: Record<ShixuTaskStatus, TaskStatus> = { open: " ", done: "x", failed: "-" };
+const STATUS_WORD: Record<TaskStatus, QxTaskStatus> = { " ": "open", x: "done", "-": "failed" };
+const STATUS_CHAR: Record<QxTaskStatus, TaskStatus> = { open: " ", done: "x", failed: "-" };
 
-const fail = (code: ShixuErrorCode, message: string): never => {
-  throw new ShixuApiError(code, message);
+const fail = (code: QxErrorCode, message: string): never => {
+  throw new QxApiError(code, message);
 };
 
 /** A plain copy of a task with the API's field names */
 // @tg: implements:: [[openspec:plugin-api#Task objects]]
-export function toApiTask(list: ListInfo, t: TaskNode, parent: string | null = null): ShixuTask {
+export function toApiTask(list: ListInfo, t: TaskNode, parent: string | null = null): QxTask {
   return {
     id: t.id,
     ref: taskRef(list.name, t),
@@ -291,7 +291,7 @@ export function createApi(host: ApiHost): ApiHandle {
   const target = (ref: unknown): TaskHit => lookup(ref)!;
 
   /** The task with this id as an API object, with its parent's id */
-  const snapshot = (id: string): ShixuTask => {
+  const snapshot = (id: string): QxTask => {
     const hit = store().find(id);
     if (!hit) return fail("not-found", `The task ${id} is gone`);
     return toApiTask(hit.list, hit.task, store().parentOf(id)?.id ?? null);
@@ -360,7 +360,7 @@ export function createApi(host: ApiHost): ApiHandle {
   const tasks = (query?: unknown) =>
     run(() => {
       if (query !== undefined && !isObject(query)) return fail("invalid", "query must be an object");
-      const q = (query ?? {}) as ShixuTaskQuery & Record<string, unknown>;
+      const q = (query ?? {}) as QxTaskQuery & Record<string, unknown>;
       checkKeys(q, QUERY_FIELDS, "filter");
       const lists = q.list !== undefined ? [listOrFail(q.list)] : store().lists;
       const status = q.status ?? "open";
@@ -372,7 +372,7 @@ export function createApi(host: ApiHost): ApiHandle {
       const tag = q.tag?.replace(/^#/, "");
       const text = q.text?.toLowerCase();
       const matches = (list: ListInfo, t: TaskNode) =>
-        (status === "any" || t.status === STATUS_CHAR[status as ShixuTaskStatus]) &&
+        (status === "any" || t.status === STATUS_CHAR[status as QxTaskStatus]) &&
         (!range || coversRange(t, range)) &&
         (q.unscheduled === undefined || isUnscheduled(t) === q.unscheduled) &&
         (q.important === undefined || t.important === q.important) &&
@@ -380,7 +380,7 @@ export function createApi(host: ApiHost): ApiHandle {
         (q.shelved === undefined || t.shelved === q.shelved) &&
         (tag === undefined || (t.tags || []).includes(tag)) &&
         (text === undefined || containsText(t, text, list.name));
-      const out: ShixuTask[] = [];
+      const out: QxTask[] = [];
       for (const list of lists) {
         if (q.subtasks) {
           walkTasks(list.tasks, (t, parent) => {
@@ -404,7 +404,7 @@ export function createApi(host: ApiHost): ApiHandle {
     run(async () => {
       if (typeof status !== "string" || !(status in STATUS_CHAR)) return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
       const hit = target(ref);
-      await store().setStatus(hit.task.id, STATUS_CHAR[status as ShixuTaskStatus]);
+      await store().setStatus(hit.task.id, STATUS_CHAR[status as QxTaskStatus]);
       return snapshot(hit.task.id);
     });
 
@@ -476,7 +476,7 @@ export function createApi(host: ApiHost): ApiHandle {
       try {
         cb();
       } catch (e) {
-        console.error("[Shixu] A change callback of the API failed:", e);
+        console.error("[Quiet Tasks] A change callback of the API failed:", e);
       }
     }
   };
@@ -491,26 +491,26 @@ export function createApi(host: ApiHost): ApiHandle {
     version: 1 as const,
     ready: () => run(() => undefined),
     lists: () => run(() => store().lists.map((l) => l.name)),
-    addTask: addTask as ShixuApi["addTask"],
-    tasks: tasks as ShixuApi["tasks"],
-    get: get as ShixuApi["get"],
+    addTask: addTask as QxApi["addTask"],
+    tasks: tasks as QxApi["tasks"],
+    get: get as QxApi["get"],
     complete: ((ref: unknown, done: unknown = true) => {
-      if (typeof done !== "boolean") return Promise.reject(new ShixuApiError("invalid", "done must be true or false"));
+      if (typeof done !== "boolean") return Promise.reject(new QxApiError("invalid", "done must be true or false"));
       return setStatus(ref, done ? "done" : "open");
-    }) as ShixuApi["complete"],
-    setStatus: setStatus as ShixuApi["setStatus"],
-    update: update as ShixuApi["update"],
-    remove: remove as ShixuApi["remove"],
-    pin: pin as ShixuApi["pin"],
-    open: open as ShixuApi["open"],
+    }) as QxApi["complete"],
+    setStatus: setStatus as QxApi["setStatus"],
+    update: update as QxApi["update"],
+    remove: remove as QxApi["remove"],
+    pin: pin as QxApi["pin"],
+    open: open as QxApi["open"],
     // @tg: implements:: [[openspec:plugin-api#Change event]]
     on: (event: "change", callback: () => void) => {
-      if (event !== "change") throw new ShixuApiError("invalid", `Unknown event: ${JSON.stringify(event)}`);
-      if (typeof callback !== "function") throw new ShixuApiError("invalid", "callback must be a function");
+      if (event !== "change") throw new QxApiError("invalid", `Unknown event: ${JSON.stringify(event)}`);
+      if (typeof callback !== "function") throw new QxApiError("invalid", "callback must be a function");
       callbacks.add(callback);
       return () => void callbacks.delete(callback);
     },
-  } satisfies ShixuApi;
+  } satisfies QxApi;
 
   return {
     api,

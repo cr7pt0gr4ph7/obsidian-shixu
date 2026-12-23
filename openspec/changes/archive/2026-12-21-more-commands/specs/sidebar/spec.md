@@ -9,7 +9,7 @@ the sidebar is hidden across restarts. In the phone layout the command SHALL ins
 the sidebar drawer, and the remembered state SHALL have no effect.
 
 #### Scenario: Hide and show on desktop
-- **GIVEN** the Shixu view is the active tab in the desktop layout
+- **GIVEN** the Quiet Tasks view is the active tab in the desktop layout
 - **WHEN** the user runs "Toggle sidebar"
 - **THEN** the sidebar is hidden and the board uses the full width
 - **WHEN** the user runs "Toggle sidebar" again

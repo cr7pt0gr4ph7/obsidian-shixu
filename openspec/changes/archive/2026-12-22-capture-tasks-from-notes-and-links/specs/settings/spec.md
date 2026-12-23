@@ -21,7 +21,7 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **THEN** "Auto-postpone overdue tasks" is on
 
 #### Scenario: Sort order updates the open view
-- **GIVEN** the Shixu view is open on "All" with the sort mode "Priority first"
+- **GIVEN** the Quiet Tasks view is open on "All" with the sort mode "Priority first"
 - **WHEN** the user sets "Default sort order" to "Date first"
 - **THEN** the open view is sorted "Date first" without reopening it
 

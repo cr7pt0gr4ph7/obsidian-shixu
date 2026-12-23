@@ -11,11 +11,11 @@ files:
       # Home
     after: |
       ---
-      shixu_open: 1
-      shixu_done: 0
-      shixu_progress: 0
-      shixu_next_due:
-      shixu_last_done:
+      tasks-open: 1
+      tasks-done: 0
+      tasks-progress: 0
+      tasks-next-due:
+      tasks-last-done:
       ---
       # Home
 

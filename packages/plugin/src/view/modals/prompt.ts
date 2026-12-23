@@ -27,11 +27,11 @@ export class TextPromptModal extends Modal {
 
   onOpen() {
     this.contentEl.empty();
-    this.contentEl.addClass("sx-modal");
+    this.contentEl.addClass("qx-modal");
     this.titleEl.setText(this.opts.title);
 
     const input = this.contentEl.createEl("input", {
-      cls: "sx-modal-input",
+      cls: "qx-modal-input",
       type: this.opts.inputType || "text",
       placeholder: this.opts.placeholder || "",
       value: this.opts.initial || "",
@@ -55,11 +55,11 @@ export class TextPromptModal extends Modal {
       }
     });
 
-    const btns = this.contentEl.createDiv("sx-modal-btns");
-    const cancelBtn = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } });
+    const btns = this.contentEl.createDiv("qx-modal-btns");
+    const cancelBtn = btns.createEl("button", { cls: "qx-btn", text: tr("common.cancel"), attr: { "aria-label": withShortcut(tr("common.cancel"), "Esc"), "data-tooltip-position": "top" } });
     cancelBtn.addEventListener("click", () => this.close());
     const okText = this.opts.confirmText || tr("common.ok");
-    const okBtn = btns.createEl("button", { cls: "sx-btn-primary", text: okText, attr: { "aria-label": withShortcut(okText, "Enter"), "data-tooltip-position": "top" } });
+    const okBtn = btns.createEl("button", { cls: "qx-btn-primary", text: okText, attr: { "aria-label": withShortcut(okText, "Enter"), "data-tooltip-position": "top" } });
     okBtn.addEventListener("click", () => void submit());
 
     window.setTimeout(() => {

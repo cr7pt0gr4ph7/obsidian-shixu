@@ -11,6 +11,7 @@ const quote = (value: string) => JSON.stringify(value);
  * The text of the dashboard file for the task folder `folder`: the Markdown files of the folder and its subfolders, a
  * formula "overdue" (next due date before today, so it needs no file change when the day changes), column names in the
  * interface language, a table "Lists" of all lists and cards "Active" of the lists with open tasks, by next due date.
+ * Expressions write `note["tasks-open"]`: Bases reads `note.tasks-open` as a subtraction there.
  */
 // @tg: implements:: [[openspec:list-figures#List dashboard]]
 export function listDashboardBase(folder: string): string {
@@ -18,12 +19,12 @@ export function listDashboardBase(folder: string): string {
   if (!isRootFolder(folder)) filters.unshift(`file.inFolder(${quote(normalizePath(folder))})`);
   const columns: [string, string][] = [
     ["file.name", tr("dashboard.list")],
-    ["note.shixu_open", tr("dashboard.open")],
-    ["note.shixu_done", tr("dashboard.done")],
-    ["note.shixu_progress", tr("dashboard.progress")],
-    ["note.shixu_next_due", tr("dashboard.nextDue")],
+    ["note.tasks-open", tr("dashboard.open")],
+    ["note.tasks-done", tr("dashboard.done")],
+    ["note.tasks-progress", tr("dashboard.progress")],
+    ["note.tasks-next-due", tr("dashboard.nextDue")],
     ["formula.overdue", tr("dashboard.overdue")],
-    ["note.shixu_last_done", tr("dashboard.lastDone")],
+    ["note.tasks-last-done", tr("dashboard.lastDone")],
   ];
   const order = columns.map(([key]) => `      - ${key}`).join("\n");
   return [
@@ -31,7 +32,7 @@ export function listDashboardBase(folder: string): string {
     "  and:",
     ...filters.map((f) => `    - ${quote(f)}`),
     "formulas:",
-    `  overdue: ${quote("if(note.shixu_next_due, date(note.shixu_next_due) < today(), false)")}`,
+    `  overdue: ${quote('if(note["tasks-next-due"], date(note["tasks-next-due"]) < today(), false)')}`,
     "properties:",
     ...columns.flatMap(([key, name]) => [`  ${key}:`, `    displayName: ${quote(name)}`]),
     "views:",
@@ -46,11 +47,11 @@ export function listDashboardBase(folder: string): string {
     `    name: ${quote(tr("dashboard.cardsView"))}`,
     "    filters:",
     "      and:",
-    `        - ${quote("note.shixu_open > 0")}`,
+    `        - ${quote('note["tasks-open"] > 0')}`,
     "    order:",
     order,
     "    sort:",
-    "      - property: note.shixu_next_due",
+    "      - property: note.tasks-next-due",
     "        direction: ASC",
     "",
   ].join("\n");

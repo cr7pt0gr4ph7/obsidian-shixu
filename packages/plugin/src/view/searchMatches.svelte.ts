@@ -1,7 +1,7 @@
 // Matches of the search outside the current board: below the tasks a board shows for a search, the view lists
 // the other tasks of all lists that match it (`OtherMatches.svelte`)
 import type { ListInfo, TaskNode } from "../store";
-import type { ShixuViewContext } from "./context.svelte";
+import type { QxViewContext } from "./context.svelte";
 import { matchesDeep } from "../query";
 
 /** Up to this many other matches are all listed */
@@ -28,7 +28,7 @@ export function otherMatchesListedMore(listed: number, total: number): number {
  * when the board goes away, so a board without tasks (notes, statistics) never reports any
  */
 // @tg: implements:: [[openspec:main-view#Matches in other views]]
-export function reportBoardTasks(getCtx: () => ShixuViewContext, rows: () => { task: TaskNode }[]) {
+export function reportBoardTasks(getCtx: () => QxViewContext, rows: () => { task: TaskNode }[]) {
   $effect(() => {
     const ctx = getCtx();
     ctx.boardTaskIds = new Set(rows().map((r) => r.task.id));
@@ -39,12 +39,12 @@ export function reportBoardTasks(getCtx: () => ShixuViewContext, rows: () => { t
 }
 
 /** Whether the other matches of the search can be shown: the search filters anything and the board shows tasks */
-export function otherMatchesShown(ctx: ShixuViewContext): boolean {
+export function otherMatchesShown(ctx: QxViewContext): boolean {
   return ctx.searching && ctx.boardTaskIds !== null;
 }
 
-/** Whether the board of the current section lists its cards in a `.sx-stream-wrap`, which then holds the other matches */
-export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean {
+/** Whether the board of the current section lists its cards in a `.qx-stream-wrap`, which then holds the other matches */
+export function boardHasStream(ctx: QxViewContext, kanban: boolean): boolean {
   switch (ctx.section) {
     case "all":
       return !kanban;
@@ -66,7 +66,7 @@ export function boardHasStream(ctx: ShixuViewContext, kanban: boolean): boolean 
  */
 // @tg: implements:: [[openspec:main-view#Matches in other views]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
-export function otherMatches(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
+export function otherMatches(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
   if (!ctx.searching) return [];
   const q = ctx.compiledQuery;
   const shown = ctx.boardTaskIds;

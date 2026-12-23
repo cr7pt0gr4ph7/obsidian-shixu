@@ -1,6 +1,6 @@
 <script lang="ts">
   // Root component of the main view, mounted into the view's content element
-  import type { ShixuViewContext } from "./context.svelte";
+  import type { QxViewContext } from "./context.svelte";
   import Rail from "./rail/Rail.svelte";
   import RailResizer from "./rail/RailResizer.svelte";
   import { clampRailWidth, setRailWidth } from "./rail/rail";
@@ -15,7 +15,7 @@
   import EventDetails from "./calendar/EventDetails.svelte";
 
   // @tg: implements:: [[openspec:main-view#Stable scroll and focus]] {reviewed: "fp:f20a29e83632"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const sidebarShown = $derived.by(() => {
     void ctx.rev;
@@ -38,12 +38,12 @@
   // Usage hints about the view: not while a dialog covers the view
   const hintCanShow = () => !document.querySelector(".modal-container") && !ctx.whatNow;
   // The "Batch" button is in the `⋯` menu from the third collapse step of the header on (see header/fit.ts)
-  const hintEnv = () => ({ moreMenu: !!ctx.contentEl.querySelector(".sx-header.sx-cmp-more") });
+  const hintEnv = () => ({ moreMenu: !!ctx.contentEl.querySelector(".qx-header.qx-cmp-more") });
 </script>
 
 {#if ctx.mobileNavOpen}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="sx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
+  <div class="qx-mobile-backdrop" onclick={() => (ctx.mobileNavOpen = false)}></div>
 {/if}
 {#if sidebarShown}
   <Rail {ctx} />
@@ -51,7 +51,7 @@
 {:else}
   <RailHandle {ctx} />
 {/if}
-<div class="sx-main">
+<div class="qx-main">
   <Header {ctx} />
   <FocusChip {ctx} />
   <Body {ctx} />

@@ -1,6 +1,6 @@
 <script lang="ts">
   // Board of a single list (opened from the sidebar)
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import AddRow from "../AddRow.svelte";
@@ -9,7 +9,7 @@
   import { listRows } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#Single list]] {reviewed: "fp:52800adb8952"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const l = $derived.by(() => {
     void ctx.rev;
@@ -28,9 +28,9 @@
 </script>
 
 {#if l}
-  <div class="sx-stream-wrap" data-scroll-key="single:{l.name}">
-    <div class="sx-list-section" data-list={l.name}>
-      <div class="sx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
+  <div class="qx-stream-wrap" data-scroll-key="single:{l.name}">
+    <div class="qx-list-section" data-list={l.name}>
+      <div class="qx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
         {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}
         <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name} addRow={ctx.batchMode ? undefined : addRow} />
       </div>

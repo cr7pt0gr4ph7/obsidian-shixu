@@ -34,5 +34,5 @@ None.
 - Code: `src/sidebarSort.ts` (shared by "My contexts"), `RailSortButton.svelte`, `Rail.svelte`,
   `RailLists.svelte`, `RailListItem.svelte`, `RailTags.svelte`, `TaskStore.openTasksByTag`; the
   settings `listSort` and `tagSort`.
-- lat.md: [[lat.md/view#The Shixu view#Sidebar]] and [[lat.md/settings#Settings and language#Settings]].
+- lat.md: [[lat.md/view#The Quiet Tasks view#Sidebar]] and [[lat.md/settings#Settings and language#Settings]].
 - Tests: UI tests in `test/ui/sidebar.test.ts`, unit tests in `test/sidebarSort.test.ts`.

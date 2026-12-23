@@ -2,7 +2,7 @@
 
 ### Requirement: Details dialog
 
-Outside the Shixu view (from the Today panel) the plugin SHALL show a task's details in an Obsidian
+Outside the Quiet Tasks view (from the Today panel) the plugin SHALL show a task's details in an Obsidian
 dialog with the content of the detail drawer: the same fields, sections, footer
 buttons, keys and saving rules as the detail drawer ("List selector" to "Completing on another
 day"). The dialog SHALL close with its close button, a click outside it and Escape (when no field of
@@ -10,8 +10,8 @@ it handles Escape first), saving pending edits first; Ctrl/Cmd+Enter SHALL save 
 Ctrl/Cmd+Shift+Enter SHALL save, complete and close it, as in the drawer; the footer's "Complete" button
 completes the task and leaves the dialog open, as in the drawer. "Delete" and a task that
 no longer exists SHALL close it. "Open file" SHALL close it and open the task's list file at the
-task. Opening the dialog SHALL NOT select the task in the Shixu view; edits made in it SHALL show in
-an open Shixu view and its detail drawer at once. On phones the dialog SHALL be shown full screen
+task. Opening the dialog SHALL NOT select the task in the Quiet Tasks view; edits made in it SHALL show in
+an open Quiet Tasks view and its detail drawer at once. On phones the dialog SHALL be shown full screen
 with a "‹ Back" button, as the drawer is.
 
 #### Scenario: Same content as the drawer
@@ -47,6 +47,6 @@ with a "‹ Back" button, as the drawer is.
 - **THEN** the dialog closes
 
 #### Scenario: Same task in the drawer
-- **GIVEN** the Shixu view shows the detail drawer of `a` and the dialog shows `a` as well
+- **GIVEN** the Quiet Tasks view shows the detail drawer of `a` and the dialog shows `a` as well
 - **WHEN** the user adds the tag `#work` in the dialog
 - **THEN** the drawer shows `#work` too

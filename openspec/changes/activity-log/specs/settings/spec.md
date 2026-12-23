@@ -26,11 +26,11 @@ plugin is uninstalled, and is not synced by every sync tool.
 - **THEN** both dropdowns show "永久" where the English interface shows "∞"
 
 #### Scenario: Path without extension
-- **WHEN** the user types `Shixu/Deleted` in "Deleted tasks file" and leaves the field
-- **THEN** the setting is saved as `Shixu/Deleted.md`
+- **WHEN** the user types `Projects/Deleted` in "Deleted tasks file" and leaves the field
+- **THEN** the setting is saved as `Projects/Deleted.md`
 
 #### Scenario: Half-typed path is not used
-- **WHEN** the user types `Shixu/Del` in "Deleted tasks file" without leaving the field
+- **WHEN** the user types `Projects/Del` in "Deleted tasks file" without leaving the field
 - **THEN** deleted tasks are still kept in the previous file
 
 #### Scenario: Empty means the default
@@ -42,5 +42,5 @@ plugin is uninstalled, and is not synced by every sync tool.
 - **THEN** "Keep deleted tasks" is "30 days" and "Deleted tasks file" is empty
 
 #### Scenario: Log file in the vault
-- **WHEN** the user types `Shixu/Log` in "Activity log file" and leaves the field
-- **THEN** the setting is saved as `Shixu/Log.md` and later changes are logged there
+- **WHEN** the user types `Projects/Log` in "Activity log file" and leaves the field
+- **THEN** the setting is saved as `Projects/Log.md` and later changes are logged there

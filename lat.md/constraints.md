@@ -3,7 +3,7 @@ type: Constraint
 ---
 # Constraints
 
-Rules Shixu has to live with because they come from Obsidian, other plugins, browsers or file systems. Each names its source and what it binds.
+Rules Quiet Tasks has to live with because they come from Obsidian, other plugins, browsers or file systems. Each names its source and what it binds.
 
 ## Vault files change outside the plugin
 
@@ -24,7 +24,7 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 
 ## Obsidian tag syntax
 
-Obsidian decides what counts as a tag: `#` at the start or after whitespace, no punctuation, not purely numeric. Shixu's tags must match, or the sidebar and Obsidian's tag pane would disagree. Source: Obsidian's tag rules.
+Obsidian decides what counts as a tag: `#` at the start or after whitespace, no punctuation, not purely numeric. Quiet Tasks' tags must match, or the sidebar and Obsidian's tag pane would disagree. Source: Obsidian's tag rules.
 
 - constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
 - constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
@@ -36,7 +36,7 @@ Obsidian decides what counts as a tag: `#` at the start or after whitespace, no 
 
 The Obsidian Tasks plugin defines the common emoji format for task lines: `📅` due, `⏳` scheduled, `🛫` start, `➕` created, `✅` done, `❌` cancelled, `🔁` recurrence, `⏫`/`🔺` priority. Source: Tasks plugin documentation.
 
-Shixu should stay readable by the Tasks plugin and by users who know it.
+Quiet Tasks should stay readable by the Tasks plugin and by users who know it.
 
 - constrains:: [[openspec:task-file-format#Date attributes in a task line]] {strength: should, source: "Obsidian Tasks plugin"}
 - constrains:: [[openspec:task-file-format#Selectable date emoji]] {strength: should}
@@ -149,7 +149,7 @@ Deleted files go to the trash chosen in Obsidian's "Files and links" settings (s
 
 When the on-screen keyboard opens on Android, the WebView scrolls every ancestor of the focused input to reveal it, including boxes with `overflow: hidden`. Source: Chromium on Android.
 
-A box with `overflow: hidden` is still a scroll container that code and the browser can scroll; only `overflow: clip` cannot be scrolled at all. So on phones the view's root, `.sx-main`, `.sx-body` and the detail drawer clip instead of hiding: otherwise focusing the drawer's title (and its other fields) emptied the view on a Galaxy A50 until the keyboard closed, the board and drawer having been scrolled out of sight. A clipped flex item also needs `min-height: 0`, which a scroll container gets implicitly.
+A box with `overflow: hidden` is still a scroll container that code and the browser can scroll; only `overflow: clip` cannot be scrolled at all. So on phones the view's root, `.qx-main`, `.qx-body` and the detail drawer clip instead of hiding: otherwise focusing the drawer's title (and its other fields) emptied the view on a Galaxy A50 until the keyboard closed, the board and drawer having been scrolled out of sight. A clipped flex item also needs `min-height: 0`, which a scroll container gets implicitly.
 
 - constrains:: [[openspec:mobile#Detail drawer on phones]] {strength: must, source: "Chromium on Android"}
 - constrains:: [[openspec:mobile#Phone layout]] {strength: must}
@@ -178,7 +178,7 @@ In a wikilink, `#` starts a heading, `^` a block reference and `|` an alias, and
 
 ## Settings tab rendering by Obsidian version
 
-Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Shixu supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).
+Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and skip `display()` while it returns items; older versions only call `display()`. Quiet Tasks supports 1.7.2 and later. Source: Obsidian API (`SettingTab`).
 
 Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
 
@@ -186,7 +186,7 @@ Obsidian also skips a definition that has no name, control, render or action, an
 
 ## Obsidian's icon set varies by version
 
-Obsidian ships its own copy of Lucide and renames or drops icons between versions, so an icon name that `setIcon()` draws in one release can draw nothing in another. Shixu supports 1.7.2 and later. Source: Obsidian API (`setIcon`, `getIcon`).
+Obsidian ships its own copy of Lucide and renames or drops icons between versions, so an icon name that `setIcon()` draws in one release can draw nothing in another. Quiet Tasks supports 1.7.2 and later. Source: Obsidian API (`setIcon`, `getIcon`).
 
 Icons added with `addIcon()` are drawn inside an `<svg viewBox="0 0 100 100">` with the `svg-icon` class, whose style sets the stroke width from `--icon-stroke`; `removeIcon()` takes an added icon out again.
 
@@ -203,18 +203,18 @@ Only the private `app.hotkeyManager` has them (`getHotkeys(id)` for the user's, 
 
 ## Obsidian search syntax
 
-Obsidian's search reads words, `"phrases"`, `OR`, `-`, parentheses, `/regex/`, `name:value` and `[property:value]`; users guess Shixu's search from it. Source: Obsidian help, Search.
+Obsidian's search reads words, `"phrases"`, `OR`, `-`, parentheses, `/regex/`, `name:value` and `[property:value]`; users guess Quiet Tasks' search from it. Source: Obsidian help, Search.
 
 The help page is https://obsidian.md/help/plugins/search.
 
-Where Obsidian matches a note, Shixu matches a task; `tag:#work` there includes nested tags.
+Where Obsidian matches a note, Quiet Tasks matches a task; `tag:#work` there includes nested tags.
 
 - constrains:: [[openspec:search-query#Combining terms]] {strength: should, source: "Obsidian help: Search"}
 - constrains:: [[openspec:search-query#Operators]] {strength: should}
 
 ## Hotkeys are stored per command id
 
-Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`shixu:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
+Obsidian saves the hotkeys a user binds in its own `hotkeys.json`, keyed by the command id (`quiet-tasks:open-list`). A renamed command loses its hotkeys without a warning. Source: Obsidian API (`addCommand`).
 
 Commander, Advanced URI and scripts run commands by the same id. Obsidian lists a command in the palette, and runs it on its hotkey, only while its `checkCallback(true)` returns true.
 

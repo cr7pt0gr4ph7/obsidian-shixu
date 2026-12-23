@@ -3,7 +3,7 @@
 // vault adapter
 import type { App } from "obsidian";
 import { tr } from "../i18n";
-import type { ShixuSettings } from "../settings";
+import type { QxSettings } from "../settings";
 import { AdapterFile, isExpired, localStamp, toRetention, type Retention } from "./file";
 import {
   dropEntries,
@@ -19,8 +19,8 @@ import { appendLogEntry, dropLogDays, hasLogEntries, parseLogFile, serializeLogF
 
 export interface HistoryHost {
   app: App;
-  getSettings(): ShixuSettings;
-  /** The plugin's own folder, e.g. `.obsidian/plugins/shixu` */
+  getSettings(): QxSettings;
+  /** The plugin's own folder, e.g. `.obsidian/plugins/quiet-tasks` */
   pluginDir: string;
   /** Mark a write as the plugin's own, so the vault watcher does not re-read the lists for it */
   markSelfWrite(path: string): void;

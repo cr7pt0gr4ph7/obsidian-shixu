@@ -39,7 +39,7 @@ async function newInstall(language: "en" | "zh", content: string, check: (h: Har
     try {
       await h.click(h.railItem("Home"));
       await check(h, async () => {
-        await h.click(h.$(".sx-circle", h.row(FILLER))!);
+        await h.click(h.$(".qx-circle", h.row(FILLER))!);
         return h.lines(path).filter((l) => !l.includes(FILLER));
       });
     } finally {
@@ -70,7 +70,7 @@ function task(h: Harness, title: string, list = "Home"): TaskNode {
 
 /** Complete the filler task in the view, so the plugin saves Home, and return the file's task lines without it */
 async function save(h: Harness) {
-  await h.click(h.$(".sx-circle", h.row(FILLER))!);
+  await h.click(h.$(".qx-circle", h.row(FILLER))!);
   return h.lines("Home").filter((l) => !l.includes(FILLER));
 }
 
@@ -84,9 +84,9 @@ const m = (h: Harness) => h.modal.contentEl;
 
 /** Create the task `title` in the "New task" dialog */
 async function create(h: Harness, title: string) {
-  await h.click(h.$(".sx-header-add")!);
+  await h.click(h.$(".qx-header-add")!);
   await h.advance(30);
-  await h.type(m(h).querySelector(".sx-add-title-inp") as HTMLInputElement, title);
+  await h.type(m(h).querySelector(".qx-add-title-inp") as HTMLInputElement, title);
   await h.click(h.button("Create task", m(h)));
   expect(h.modals).toHaveLength(0);
 }
@@ -97,7 +97,7 @@ function settingInput(h: Harness, name: string) {
   document.body.appendChild(tab.containerEl);
   tab.hide();
   tab.display();
-  tab.containerEl.querySelector<HTMLElement>('.sx-settings-page-link[data-page="field-names"]')!.click();
+  tab.containerEl.querySelector<HTMLElement>('.qx-settings-page-link[data-page="field-names"]')!.click();
   const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
   if (!s) throw new Error(`No setting "${name}"`);
   return s.querySelector("input:not([type=checkbox])") as HTMLInputElement;
@@ -108,7 +108,7 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#List file layout#Writing a list without frontmatter or preamble]]
     it("writes the heading, an empty line and the tasks", async () => {
       const h = await setup({ files: { [`${TASKS}/Home.md`]: `# Home\n- [ ] a\n- [ ] ${FILLER}\n` }, settings: ALL });
-      await h.contextmenu(h.row(FILLER).querySelector(":scope > .sx-task-line")!);
+      await h.contextmenu(h.row(FILLER).querySelector(":scope > .qx-task-line")!);
       await h.chooseMenu("Delete");
       expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n");
     });
@@ -116,7 +116,7 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#List file layout#List in a subfolder]]
     it("writes the heading # Projects for the list Work/Projects", async () => {
       const h = await setup({ files: { [`${TASKS}/Work/Projects.md`]: `# Old\n- [ ] a\n- [ ] ${FILLER}\n` }, settings: ALL });
-      await h.contextmenu(h.row(FILLER).querySelector(":scope > .sx-task-line")!);
+      await h.contextmenu(h.row(FILLER).querySelector(":scope > .qx-task-line")!);
       await h.chooseMenu("Delete");
       expect(h.file(`${TASKS}/Work/Projects.md`)).toBe("# Projects\n\n- [ ] a\n");
     });
@@ -124,7 +124,7 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#List file layout#Writing a list with frontmatter and preamble]]
     it("keeps the frontmatter and the preamble unchanged when saving the list", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: `---\nicon: briefcase\n---\n# Work\n\nNotes about this list\n\n- [ ] Prepare review\n- [ ] ${FILLER}\n` }, settings: ALL });
-      await h.click(h.$(".sx-circle", h.row(FILLER))!);
+      await h.click(h.$(".qx-circle", h.row(FILLER))!);
       expect(h.file("Work")).toBe(`---\nicon: briefcase\n---\n# Work\n\nNotes about this list\n\n- [ ] Prepare review\n- [x] ${FILLER} ✅ 2026-12-05\n`);
     });
 
@@ -132,9 +132,9 @@ describe("task file format", () => {
     it("changes only the icon and color lines of the frontmatter when an appearance is applied", async () => {
       const fm = "---\naliases: [W]\ncolor: green # old\nicon:   rocket\ncssclasses:\n  - wide\n---\n";
       const h = await setup({ files: { [`${TASKS}/Work.md`]: `${fm}# Work\n\n- [ ] a\n` }, settings: { ...ALL, storeListAppearanceInFrontmatter: true } });
-      await h.contextmenu(h.$('.sx-rail-lists [data-rail-key="lists:list:Work"]')!);
+      await h.contextmenu(h.$('.qx-rail-lists [data-rail-key="lists:list:Work"]')!);
       await h.chooseMenu("Icon & color");
-      await h.click(h.modal.contentEl.querySelector(".sx-appear-swatch.c-teal")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-teal")!);
       await h.click(h.button("Apply", h.modal.contentEl));
       // The icon was not changed in the dialog, so its line is left as it was
       expect(h.file("Work")).toBe("---\naliases: [W]\ncolor: teal\nicon:   rocket\ncssclasses:\n  - wide\n---\n# Work\n\n- [ ] a\n");
@@ -331,9 +331,9 @@ describe("task file format", () => {
       const h = await boot("- [ ] b");
       await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] a 📅 2026-12-05 🔁 每天 #work\n");
       await h.advance(1000);
-      expect(h.$$(".sx-rail-tags .sx-rail-item").map((e) => text(e.querySelector(".sx-rail-label")))).toEqual(["work"]);
-      expect(text(h.$(".sx-meta-rep", h.row("a"))).replace(/^↻\s*/, "")).toBe("每天");
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      expect(h.$$(".qx-rail-tags .qx-rail-item").map((e) => text(e.querySelector(".qx-rail-label")))).toEqual(["work"]);
+      expect(text(h.$(".qx-meta-rep", h.row("a"))).replace(/^↻\s*/, "")).toBe("每天");
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home").filter((l) => l.startsWith("- [ ] "))).toEqual(["- [ ] a #work 📅 2026-12-06 🔁 每天"]);
     });
 
@@ -482,20 +482,20 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Subtasks and note lines#Notes shown in the detail drawer]]
     it("shows indented plain text as a note in the detail drawer", async () => {
       const h = await boot("- [ ] p\n    plain text");
-      await h.click(h.row("p").querySelector<HTMLElement>(":scope > .sx-task-line")!);
+      await h.click(h.row("p").querySelector<HTMLElement>(":scope > .qx-task-line")!);
       const note = h.$('[data-focus-key="note"]', h.detail!) as unknown as HTMLTextAreaElement;
       expect(note.value).toBe("plain text");
     });
   });
 
   describe("text outside tasks", () => {
-    const line = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .sx-task-line")!;
+    const line = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
     // @tg: verifies:: [[openspec:task-file-format#Text outside tasks is kept#Paragraph between tasks]]
     it("keeps a paragraph after an empty line in place when a task is completed", async () => {
       const h = await boot("- [ ] a\n\nSome remark\n- [ ] b");
       expect(task(h, "a").note).toEqual([]);
-      await h.click(h.$(".sx-circle", h.row("b"))!);
+      await h.click(h.$(".qx-circle", h.row("b"))!);
       expect(h.file("Home")).toBe("# Home\n\n- [ ] a\n\nSome remark\n- [x] b ✅ 2026-12-05\n");
     });
 
@@ -619,7 +619,7 @@ describe("task file format", () => {
     it("keeps a block id out of the title and writes it last when the task is completed", async () => {
       const h = await boot("- [ ] Review the plan 📅 2026-12-05 ^review");
       expect(task(h, "Review the plan").blockId).toBe("review");
-      await h.click(h.$(".sx-circle", h.row("Review the plan"))!);
+      await h.click(h.$(".qx-circle", h.row("Review the plan"))!);
       expect(h.lines("Home")).toEqual(["- [x] Review the plan 📅 2026-12-05 ✅ 2026-12-05 ^review"]);
     });
 
@@ -645,7 +645,7 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Next occurrence without the block id]]
     it("does not give the next occurrence of a repeating task the block id", async () => {
       const h = await boot("- [ ] Water plants 📅 2026-12-05 🔁 every week ^water");
-      await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+      await h.click(h.$(".qx-circle", h.row("Water plants"))!);
       expect(h.lines("Home")).toEqual([
         "- [x] Water plants 📅 2026-12-05 🔁 every week ✅ 2026-12-05 ^water",
         "- [ ] Water plants 📅 2026-12-12 🔁 every week",
@@ -658,12 +658,12 @@ describe("task file format", () => {
     it("writes no block id when the user adds, edits, completes, moves and reorders tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] c" }, settings: ALL });
       await create(h, "new task tomorrow");
-      await h.dblclick(h.$(".sx-title-text", h.row("a"))!);
-      const input = h.$(".sx-inline-edit") as HTMLInputElement;
+      await h.dblclick(h.$(".qx-title-text", h.row("a"))!);
+      const input = h.$(".qx-inline-edit") as HTMLInputElement;
       input.value = "a renamed";
       await h.press("Enter", {}, input);
-      await h.click(h.$(".sx-circle", h.row("b"))!);
-      await h.contextmenu(h.row("a renamed").querySelector(":scope > .sx-task-line")!);
+      await h.click(h.$(".qx-circle", h.row("b"))!);
+      await h.contextmenu(h.row("a renamed").querySelector(":scope > .qx-task-line")!);
       await h.chooseMenu("Move to list", "Work");
       await h.store.reorderSibling(h.store.list("Work")!.tasks[1].id, h.store.list("Work")!.tasks[0].id, false);
       await h.store.whenSaved();
@@ -676,10 +676,10 @@ describe("task file format", () => {
     async function captureWithoutSource(replace: boolean) {
       const h = await setup({ open: false, files: { Work: "" }, settings: { ...ALL, replaceSelectionWithLink: replace } });
       await h.openNote("Meeting notes.md", "Send the slides\n", { select: "Send the slides" });
-      await h.runCommand("Add to Shixu");
-      await h.change(m(h).querySelector(".sx-field-list") as HTMLInputElement, "Work");
-      await h.click(m(h).querySelector<HTMLElement>(".sx-add-link-remove")!);
-      expect(m(h).querySelector<HTMLInputElement>(".sx-add-replace-inp")!.checked).toBe(replace);
+      await h.runCommand("Add to Quiet Tasks");
+      await h.change(m(h).querySelector(".qx-field-list") as HTMLInputElement, "Work");
+      await h.click(m(h).querySelector<HTMLElement>(".qx-add-link-remove")!);
+      expect(m(h).querySelector<HTMLInputElement>(".qx-add-replace-inp")!.checked).toBe(replace);
       await h.click(h.button("Create task", m(h)));
       await h.store.whenSaved();
       return h.lines("Work");
@@ -689,7 +689,7 @@ describe("task file format", () => {
     it("adds a block id when the selection is replaced with a link", async () => {
       const lines = await captureWithoutSource(true);
       expect(lines).toHaveLength(1);
-      expect(lines[0]).toMatch(/^- \[ \] Send the slides \^sx-[a-z0-9]{6}$/);
+      expect(lines[0]).toMatch(/^- \[ \] Send the slides \^qx-[a-z0-9]{6}$/);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Block ids written on request#No block id without replacing]]
@@ -743,13 +743,13 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Configurable field names#Written lines read back the same]]
     it("keeps a task marked urgent under the name 重要 urgent and not important after a restart", async () => {
       const h = await boot("- [ ] a", { settings: { fieldNames: { ...EN_FIELDS, urgent: "重要", yes: "是" } } });
-      const pill = (label: string) => h.$$(".sx-pri-pill", h.detail!).find((p) => text(p.querySelector(".sx-pill-label")) === label)!;
-      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      const pill = (label: string) => h.$$(".qx-pri-pill", h.detail!).find((p) => text(p.querySelector(".qx-pill-label")) === label)!;
+      await h.click(h.row("a").querySelector(":scope > .qx-task-line")!);
       await h.click(pill("Urgent"));
       expect(h.lines("Home")).toEqual(["- [ ] a [重要::是]"]);
       await h.restart();
       expect(task(h, "a")).toMatchObject({ important: false, urgent: true });
-      await h.click(h.row("a").querySelector(":scope > .sx-task-line")!);
+      await h.click(h.row("a").querySelector(":scope > .qx-task-line")!);
       expect(pill("Urgent").getAttribute("aria-checked")).toBe("true");
       expect(h.lines("Home")).toEqual(["- [ ] a [重要::是]"]);
     });
@@ -942,7 +942,7 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Created date#Next occurrence gets a created date]]
     it("gives the next occurrence of a repeating task and its subtasks today's created date", async () => {
       const h = await boot("- [ ] a 📅 2026-02-08 🔁 every day\n  - [ ] b", { now: "2026-02-08T10:00", settings: { setCreatedDate: true } });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       const lines = h.lines("Home");
       const next = lines.findIndex((l) => l.startsWith("- [ ] a "));
       expect(next).toBeGreaterThanOrEqual(0);
@@ -988,7 +988,7 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Goal field#Path and alias are kept]]
     it("keeps a path and an alias", async () => {
-      expect(await roundTrip("- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]")).toEqual(["- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]"]);
+      expect(await roundTrip("- [ ] Finish Dune [goal::[[Projects/Goals/2027/Read 12 books|Books]]]")).toEqual(["- [ ] Finish Dune [goal::[[Projects/Goals/2027/Read 12 books|Books]]]"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Goal field#Chinese field name]]
@@ -1077,7 +1077,7 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Path and alias are kept]]
     it("keeps a path and an alias in a shorthand", async () => {
-      expect(await roundTrip("- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]", EMOJI)).toEqual(["- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]"]);
+      expect(await roundTrip("- [ ] Finish Dune 🎯[[Projects/Goals/2027/Read 12 books|Books]]", EMOJI)).toEqual(["- [ ] Finish Dune 🎯[[Projects/Goals/2027/Read 12 books|Books]]"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Before the completion date and the block id]]
@@ -1121,7 +1121,7 @@ describe("deadlines in task lines", () => {
   /** Read `content` and save it through the view (completing a filler task); the task lines without the filler */
   async function roundTrip(content: string, settings: SetupOptions["settings"] = {}) {
     const h = await boot(`${content}\n- [ ] ${FILLER}`, { settings });
-    await h.click(h.$(".sx-circle", h.row(FILLER))!);
+    await h.click(h.$(".qx-circle", h.row(FILLER))!);
     return { h, lines: h.lines("Home").filter((l) => !l.includes(FILLER)) };
   }
   const first = (h: Harness): TaskNode => h.store.list("Home")!.tasks[0];

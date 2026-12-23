@@ -50,7 +50,7 @@ Constraints that bind the design:
 
 1. **Obsidian's grammar, task-sized meaning.** Words, phrases, `OR`, `-`, parentheses, regular
    expressions, `name:value` and square brackets are read as Obsidian reads them, with `OR` binding
-   weaker than a space. Where Obsidian matches a note, Shixu matches a task: `file:` and `path:` are
+   weaker than a space. Where Obsidian matches a note, Quiet Tasks matches a task: `file:` and `path:` are
    the list's file, `content:` title and note, `line:` the title or one note line. `section:` and
    `block:` are reported as unsupported instead of being searched as text, so a pasted Obsidian
    query fails visibly.

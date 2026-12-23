@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the Shixu view as a whole: how it is opened, its sections (boards), the header with its
+Defines the Quiet Tasks view as a whole: how it is opened, its sections (boards), the header with its
 per-section controls, search and tag filtering, view preferences, keyboard shortcuts, the day
 rollover and how the view keeps scroll and focus when it updates.
 
@@ -10,47 +10,47 @@ rollover and how the view keeps scroll and focus when it updates.
 
 ### Requirement: Opening the view
 
-The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Shixu view, and
+The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Quiet Tasks view, and
 commands that open it on a given section: "Open My day", "Open All tasks", "Open Eisenhower
 matrix", "Open My week", "Open My month", "Open schedule timeline", "Open statistics & review",
 "Open Unscheduled", "Open Recurring", "Open Memos", "Open Waiting for", "Open Goals", "Open recently
 deleted" and "Open activity".
-Only one Shixu view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
+Only one Quiet Tasks view SHALL exist: if one is open it SHALL be revealed, otherwise a new tab SHALL be opened. The view SHALL become the
 active, focused tab, so that keys such as Escape act on it.
 
-The Today panel (see today-panel) is not a Shixu view: it MAY be open at the same time, and opening
-the Shixu view SHALL leave it as it is. A right-click on the ribbon icon SHALL open a menu with
+The Today panel (see today-panel) is not a Quiet Tasks view: it MAY be open at the same time, and opening
+the Quiet Tasks view SHALL leave it as it is. A right-click on the ribbon icon SHALL open a menu with
 "Open task panel" and "Open Today panel".
 
 #### Scenario: Open a section by command
-- **GIVEN** the Shixu view is open on "My day" in a background tab
+- **GIVEN** the Quiet Tasks view is open on "My day" in a background tab
 - **WHEN** the user runs "Open Eisenhower matrix"
 - **THEN** the same tab comes to the front, becomes active and shows the matrix
 
 #### Scenario: Open from the ribbon
-- **GIVEN** no Shixu view is open
+- **GIVEN** no Quiet Tasks view is open
 - **WHEN** the user clicks the plugin's ribbon icon or runs "Open task panel"
-- **THEN** the Shixu view opens in a new tab, which becomes the active, focused tab
+- **THEN** the Quiet Tasks view opens in a new tab, which becomes the active, focused tab
 
 #### Scenario: Section commands
 - **WHEN** the user runs "Open My day", "Open All tasks", "Open Eisenhower matrix", "Open My week", "Open My month", "Open schedule timeline" or "Open statistics & review"
-- **THEN** the Shixu view shows "My day", "All", "Matrix", "My week", "My month", "Schedule" or "Statistics", respectively
+- **THEN** the Quiet Tasks view shows "My day", "All", "Matrix", "My week", "My month", "Schedule" or "Statistics", respectively
 
 #### Scenario: Commands for Unscheduled, Recurring and Memos
 - **WHEN** the user runs "Open Unscheduled", "Open Recurring" or "Open Memos"
-- **THEN** the Shixu view shows "Unscheduled", "Recurring" or "Memos", respectively
+- **THEN** the Quiet Tasks view shows "Unscheduled", "Recurring" or "Memos", respectively
 
 #### Scenario: Commands for Waiting for, Goals and the history sections
 - **WHEN** the user runs "Open Waiting for", "Open Goals", "Open recently deleted" or "Open activity"
-- **THEN** the Shixu view shows "Waiting for", "Goals", "Recently deleted" or "Activity", respectively
+- **THEN** the Quiet Tasks view shows "Waiting for", "Goals", "Recently deleted" or "Activity", respectively
 
 #### Scenario: Only one view
-- **GIVEN** the Shixu view is open in a tab
+- **GIVEN** the Quiet Tasks view is open in a tab
 - **WHEN** the user clicks the ribbon icon
-- **THEN** that tab is revealed and no second Shixu view is opened
+- **THEN** that tab is revealed and no second Quiet Tasks view is opened
 
 #### Scenario: Escape acts on the opened view
-- **GIVEN** the user opened the Shixu view by a command and the search box holds `invoice`
+- **GIVEN** the user opened the Quiet Tasks view by a command and the search box holds `invoice`
 - **WHEN** the user presses Escape
 - **THEN** the search is cleared and Obsidian does not switch to another tab
 
@@ -61,7 +61,7 @@ the Shixu view SHALL leave it as it is. A right-click on the ribbon icon SHALL o
 #### Scenario: View and Today panel together
 - **GIVEN** the Today panel is open in the right sidebar
 - **WHEN** the user clicks the ribbon icon
-- **THEN** the Shixu view opens in a tab and the Today panel stays open
+- **THEN** the Quiet Tasks view opens in a tab and the Today panel stays open
 
 ### Requirement: Sections
 
@@ -346,7 +346,7 @@ completed tasks; failed tasks SHALL be left out.
 
 #### Scenario: Not remembered
 - **GIVEN** the user turned "Completed only" on in "My month"
-- **WHEN** the user closes and reopens the Shixu view
+- **WHEN** the user closes and reopens the Quiet Tasks view
 - **THEN** "Completed only" is off
 
 #### Scenario: Only completed tasks
@@ -847,7 +847,7 @@ Escape SHALL NOT make Obsidian switch to another tab.
 #### Scenario: Escape closes the drawer
 - **GIVEN** a task is open in the detail drawer and no field has focus
 - **WHEN** the user presses Escape
-- **THEN** pending edits are saved, the drawer closes and the Shixu tab stays active
+- **THEN** pending edits are saved, the drawer closes and the Quiet Tasks tab stays active
 
 #### Scenario: Escape in a field
 - **GIVEN** the search box has focus
@@ -1025,7 +1025,7 @@ Pending edits in the detail drawer and memo editor SHALL be saved before the vie
 the drawer closes and before switching sections, lists or memos.
 
 #### Scenario: Close the tab while typing a note
-- **WHEN** the user types in a task's note and immediately closes the Shixu tab
+- **WHEN** the user types in a task's note and immediately closes the Quiet Tasks tab
 - **THEN** the note is saved to the list file
 
 #### Scenario: Close the drawer while typing
@@ -1044,7 +1044,7 @@ the drawer closes and before switching sections, lists or memos.
 
 When saving changes to the list or memo files takes longer than one second, e.g. "Move to shelf" in
 a large vault or on a slow sync folder, the plugin SHALL show an Obsidian notice "Saving changes to tasks…"
-with a spinner until the files are written, also when the Shixu view is not open. The notice SHALL
+with a spinner until the files are written, also when the Quiet Tasks view is not open. The notice SHALL
 not close by itself while writes are running, and SHALL close as soon as they are done. Writes of one
 action to several files SHALL count as one save and show one notice. Once shown, the indicator SHALL stay at least half a second. Saves that finish within
 one second SHALL show nothing. The text SHALL be announced to screen readers.
@@ -1139,37 +1139,37 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 - **THEN** the "Create task" button of "New task" has the tooltip "Create task (Cmd+Enter)"
 
 #### Scenario: User hotkey after the fixed key
-- **GIVEN** the user bound Alt+N to "Shixu: New task in current section" and Ctrl+Shift+F to "Shixu: Search tasks"
+- **GIVEN** the user bound Alt+N to "Quiet Tasks: New task in current section" and Ctrl+Shift+F to "Quiet Tasks: Search tasks"
 - **THEN** the tooltip of the header's `+` button is "New task (N, Alt+N)" and the search box has the tooltip "Search (/, Ctrl+Shift+F)"
 
 #### Scenario: Search box in the other sections
-- **GIVEN** the user bound Ctrl+Shift+F to "Shixu: Search tasks"
+- **GIVEN** the user bound Ctrl+Shift+F to "Quiet Tasks: Search tasks"
 - **THEN** the search box has the tooltip "Search (/)" in "Memos", "Goals", "Recently deleted" and "Activity"
 
 #### Scenario: User hotkey on a control without a fixed key
-- **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode"
+- **GIVEN** the user bound Alt+B to "Quiet Tasks: Toggle batch mode"
 - **THEN** the "Batch" button's tooltip is "Batch (Alt+B)"
 - **AND** the "Hide completed" toggle, whose command has no hotkey, names no hotkey
 
 #### Scenario: Layout switch, Hide completed and the daily report
-- **GIVEN** the user bound Alt+L to "Shixu: Switch between list and board layout", Alt+H to "Shixu: Toggle hide completed" and Alt+R to "Shixu: Copy daily report"
+- **GIVEN** the user bound Alt+L to "Quiet Tasks: Switch between list and board layout", Alt+H to "Quiet Tasks: Toggle hide completed" and Alt+R to "Quiet Tasks: Copy daily report"
 - **THEN** in "All" the layout switch has the tooltip "Switch between list and board (Alt+L)" and the "Hide completed" toggle "Show completed (Alt+H)" or "Hide completed (Alt+H)"
 - **AND** in "My day" the "Report" button has the tooltip "Copy daily report (Alt+R)"
 
 #### Scenario: Exit batch names both
-- **GIVEN** the user bound Alt+B to "Shixu: Toggle batch mode" and batch mode is on
+- **GIVEN** the user bound Alt+B to "Quiet Tasks: Toggle batch mode" and batch mode is on
 - **THEN** the "Exit batch" button has the tooltip "Exit batch (Esc, Alt+B)"
 
 #### Scenario: Undo with a user hotkey
-- **GIVEN** the user bound Alt+U to "Shixu: Undo last change" and just completed the task `a`
+- **GIVEN** the user bound Alt+U to "Quiet Tasks: Undo last change" and just completed the task `a`
 - **THEN** the "Undo" button's tooltip is "Undo (Ctrl+Z, Alt+U)"
 
 #### Scenario: Several hotkeys
-- **GIVEN** the user bound Alt+B and then F6 to "Shixu: Toggle batch mode"
+- **GIVEN** the user bound Alt+B and then F6 to "Quiet Tasks: Toggle batch mode"
 - **THEN** the "Batch" button's tooltip is "Batch (Alt+B)"
 
 #### Scenario: User hotkey on macOS
-- **GIVEN** Obsidian runs on macOS and the user bound Cmd+Shift+B to "Shixu: Toggle batch mode"
+- **GIVEN** Obsidian runs on macOS and the user bound Cmd+Shift+B to "Quiet Tasks: Toggle batch mode"
 - **THEN** the "Batch" button's tooltip is "Batch (Cmd+Shift+B)"
 
 #### Scenario: Changed hotkey
@@ -1179,7 +1179,7 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 - **AND** a hotkey changed while another tab was active is named once the view is the active tab again
 
 #### Scenario: Month report names no hotkey
-- **GIVEN** the user bound Alt+M to "Shixu: Copy monthly report"
+- **GIVEN** the user bound Alt+M to "Quiet Tasks: Copy monthly report"
 - **THEN** the "Report" button of "My month" names no hotkey
 
 #### Scenario: Hotkeys not available
@@ -1187,7 +1187,7 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 - **THEN** the tooltip of the header's `+` button is "New task (N)", the "Batch" button names no hotkey and "Exit batch" has the tooltip "Exit batch (Esc)"
 
 #### Scenario: What now button names its key and hotkey
-- **GIVEN** the user bound Alt+W to "Shixu: What now?"
+- **GIVEN** the user bound Alt+W to "Quiet Tasks: What now?"
 - **WHEN** the user hovers the "What now?" button
 - **THEN** its tooltip reads "What now? (W, Alt+W)"
 

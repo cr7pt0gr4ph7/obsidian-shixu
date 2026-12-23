@@ -15,7 +15,7 @@ Parts 2, 3 and 4 build on part 1 and can ship separately.
       Verify: tests for "Block id for a replaced selection" and "No block id without replacing", annotated
       with `@tg: verifies::`.
 
-## 2. Add to Shixu and Add task about this note
+## 2. Add to Quiet Tasks and Add task about this note
 
 - [x] 2.1 New module `src/capture.ts`: turn editor text into dialog values (list and quote markers,
       checkbox lines through `parseTaskLine`, dropped block ids, title and note from several lines) and
@@ -35,7 +35,7 @@ Parts 2, 3 and 4 build on part 1 and can ship separately.
 - [x] 2.4 Register the command `capture-selection` (`editorCheckCallback`) and the `editor-menu` entry,
       and `capture-note` with the `file-menu` entry, in `src/main.ts`/`src/commands.ts`, all skipped for
       files in the task folder and the editor entry skipped in the reading view. Annotate with
-      `@tg: implements:: [[openspec:task-capture#Add to Shixu]]`,
+      `@tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]]`,
       `[[openspec:task-capture#Add task about this note]]`, `[[openspec:task-capture#Not offered in list files]]`,
       `[[openspec:commands#Commands and their ids]]` and `[[openspec:commands#Command availability]]`.
       Verify: tests in `test/commands.test.ts` for the ids and availability scenarios, annotated.
@@ -47,16 +47,16 @@ Parts 2, 3 and 4 build on part 1 and can ship separately.
       undo step with source links, apply "Replace selection with link" per item, show the notice.
       Annotate with `@tg: implements:: [[openspec:task-capture#Several list items]]`. Verify: tests for
       each scenario, annotated.
-- [x] 2.7 Add the English and Chinese texts ("Add to Shixu" / "添加到 Shixu", "Add task about this note" /
+- [x] 2.7 Add the English and Chinese texts ("Add to Quiet Tasks" / "添加到 Quiet Tasks", "Add task about this note" /
       "为此笔记新建事项", "Source" / "来源", the picker title, the notice). Verify: `test/i18n.test.ts` passes.
 - [ ] 2.8 In Obsidian on the desktop and on a phone: capture a sentence, a checkbox line, a checked line
       and a list of three items, with and without "Replace selection with link"; capture from the file
       menu. Record whether the editor's long-press menu on mobile shows the entry, and annotate
       `[[openspec:task-capture#Capture on phones]]` with `{confidence: partial}` if it doesn't.
 
-## 3. obsidian://shixu links
+## 3. obsidian://quiet-tasks links
 
-- [x] 3.1 Register `registerObsidianProtocolHandler("shixu", …)`, routing to the API's `open` and
+- [x] 3.1 Register `registerObsidianProtocolHandler("quiet-tasks", …)`, routing to the API's `open` and
       `addTask` code paths. Annotate with `@tg: implements:: [[openspec:obsidian-links#Link action]]`,
       `[[openspec:obsidian-links#Opening from a link]]` and `[[openspec:obsidian-links#Adding from a link]]`.
       Verify: tests in `test/uri.test.ts` for each scenario, annotated.
@@ -71,7 +71,7 @@ Parts 2, 3 and 4 build on part 1 and can ship separately.
 ## 4. Settings
 
 - [x] 4.1 Add the "Capture" group and the "Dialogs" entry and page (like "Field names") to
-      `src/settings-view.ts`, and the answered dialogs to `ShixuSettings` with defaults that the first
+      `src/settings-view.ts`, and the answered dialogs to `QxSettings` with defaults that the first
       launch saves ([[lat.md/decisions#Decisions#Freeze defaults on first launch]]). Annotate with
       `@tg: implements:: [[openspec:settings#Capture settings]]`, `[[openspec:settings#Dialogs page]]` and
       `[[openspec:settings#General settings]]`. Verify: tests in `test/settings.test.ts` for each

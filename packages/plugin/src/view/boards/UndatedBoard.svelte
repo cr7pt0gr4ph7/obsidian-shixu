@@ -2,7 +2,7 @@
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
   import { listColorClass, listColorVar, type TaskNode } from "../../store";
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
@@ -20,7 +20,7 @@
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]] {reviewed: "fp:59ce43072bc9"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const sections = $derived.by(() => {
     void ctx.rev;
@@ -51,7 +51,7 @@
   reportBoardTasks(() => ctx, () => sections.flatMap((s) => s.rows));
 </script>
 
-<div class="sx-stream-wrap" data-scroll-key="undated:main">
+<div class="qx-stream-wrap" data-scroll-key="undated:main">
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
     {@const onMenu = (ev: MouseEvent) => {
@@ -59,20 +59,20 @@
       ev.stopPropagation();
       openListMenu(ctx, ev, l);
     }}
-    <div class="sx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
+    <div class="qx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
-        class="sx-list-sec-head"
+        class="qx-list-sec-head"
         oncontextmenu={onMenu}
       >
         <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `undated:${l.name}`)} />
-        <span class="sx-list-ic {listColorClass(s.color)}" style:--sx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
-        <span class="sx-col-name">{l.name}</span>
+        <span class="qx-list-ic {listColorClass(s.color)}" style:--qx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
+        <span class="qx-col-name">{l.name}</span>
         <ColCount n={s.open} />
         <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
         <SectionAdd onMore={onMenu} />
       </div>
-      <div class="sx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
+      <div class="qx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
         <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
       </div>
     </div>

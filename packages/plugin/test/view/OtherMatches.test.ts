@@ -9,7 +9,7 @@ import { tr } from "../../src/i18n";
 import { today } from "../../src/parser/dates";
 import { makeContext } from "./context";
 
-const titles = (c: HTMLElement) => [...c.querySelectorAll(".sx-other-match-title")].map((e) => e.textContent);
+const titles = (c: HTMLElement) => [...c.querySelectorAll(".qx-other-match-title")].map((e) => e.textContent);
 
 describe("Matches in other views", () => {
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Board without matches]]
@@ -19,12 +19,12 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    expect(container.querySelector(".sx-other-matches-head")?.textContent).toContain(tr("view.otherMatches"));
+    expect(container.querySelector(".qx-other-matches-head")?.textContent).toContain(tr("view.otherMatches"));
     expect(titles(container)).toEqual(["Send invoice", "Pay invoice"]);
-    expect(container.querySelector(".sx-other-match.is-done")?.textContent).toContain("Pay invoice");
+    expect(container.querySelector(".qx-other-match.is-done")?.textContent).toContain("Pay invoice");
     // After the day cards, in the board's stream of cards
-    expect(container.querySelectorAll(".sx-other-matches")).toHaveLength(1);
-    expect(container.querySelector(".sx-stream-wrap > .sx-other-matches:last-child")).not.toBeNull();
+    expect(container.querySelectorAll(".qx-other-matches")).toHaveLength(1);
+    expect(container.querySelector(".qx-stream-wrap > .qx-other-matches:last-child")).not.toBeNull();
   });
 
   it("is placed below boards without a stream of cards", () => {
@@ -33,8 +33,8 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    expect(container.querySelectorAll(".sx-other-matches")).toHaveLength(1);
-    expect(container.querySelector(".sx-body.has-other-matches > .sx-other-matches")).not.toBeNull();
+    expect(container.querySelectorAll(".qx-other-matches")).toHaveLength(1);
+    expect(container.querySelector(".qx-body.has-other-matches > .qx-other-matches")).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with some matches]]
@@ -44,9 +44,9 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    expect(container.querySelector(".sx-day-card.is-today")?.textContent).toContain("Send invoice");
+    expect(container.querySelector(".qx-day-card.is-today")?.textContent).toContain("Send invoice");
     expect(titles(container)).toEqual(["Check invoice"]);
-    expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe("1");
+    expect(container.querySelector(".qx-other-matches-count")?.textContent).toBe("1");
   });
 
   it("doesn't list the shelved tasks the shelf card of My day shows", () => {
@@ -64,13 +64,13 @@ describe("Matches in other views", () => {
     ctx.setSection("all");
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    expect(container.querySelector(".sx-other-matches")).toBeNull();
+    expect(container.querySelector(".qx-other-matches")).toBeNull();
     ctx.query = "invoice";
     flushSync();
-    expect(container.querySelector(".sx-other-matches")).toBeNull();
+    expect(container.querySelector(".qx-other-matches")).toBeNull();
     ctx.query = "nothing";
     flushSync();
-    expect(container.querySelector(".sx-other-matches")).toBeNull();
+    expect(container.querySelector(".qx-other-matches")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Many other matches]]
@@ -85,7 +85,7 @@ describe("Matches in other views", () => {
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     expect(titles(container)).toHaveLength(listed);
-    expect(!!container.querySelector(".sx-other-matches-more")).toBe(listed < n);
+    expect(!!container.querySelector(".qx-other-matches-more")).toBe(listed < n);
   });
 
   it("ignores the tag filter and lists only the first matches", () => {
@@ -97,8 +97,8 @@ describe("Matches in other views", () => {
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     expect(titles(container)).toHaveLength(OTHER_MATCHES_LIMIT);
-    expect(container.querySelector(".sx-other-matches-count")?.textContent).toBe(String(OTHER_MATCHES_ALL_UP_TO + 5));
-    expect(container.querySelector(".sx-other-matches-more")?.textContent).toBe(
+    expect(container.querySelector(".qx-other-matches-count")?.textContent).toBe(String(OTHER_MATCHES_ALL_UP_TO + 5));
+    expect(container.querySelector(".qx-other-matches-more")?.textContent).toBe(
       tr("view.moreMatches", { n: OTHER_MATCHES_ALL_UP_TO + 5 - OTHER_MATCHES_LIMIT })
     );
   });
@@ -111,7 +111,7 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    const more = () => container.querySelector(".sx-other-matches-more");
+    const more = () => container.querySelector(".qx-other-matches-more");
     for (const [listed, left] of [
       [5, 20],
       [10, 15],
@@ -143,10 +143,10 @@ describe("Matches in other views", () => {
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     expect(titles(container)).toHaveLength(OTHER_MATCHES_LIMIT);
-    await fireEvent.click(container.querySelector(".sx-other-matches-more")!);
+    await fireEvent.click(container.querySelector(".qx-other-matches-more")!);
     flushSync();
     expect(titles(container)).toHaveLength(OTHER_MATCHES_ALL_UP_TO + 4);
-    expect(container.querySelector(".sx-other-matches-more")).toBeNull();
+    expect(container.querySelector(".qx-other-matches-more")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Show all matches]]
@@ -159,13 +159,13 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    await fireEvent.click(container.querySelector(".sx-other-matches-head")!);
+    await fireEvent.click(container.querySelector(".qx-other-matches-head")!);
     flushSync();
     expect(ctx.section).toBe("all");
     expect(ctx.query).toBe("invoice");
     expect(ctx.activeTag).toBeNull();
     expect(ctx.quickFilter).toBe("all");
-    expect(container.querySelector(".sx-other-matches")).toBeNull();
+    expect(container.querySelector(".qx-other-matches")).toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Open a match]]
@@ -175,10 +175,10 @@ describe("Matches in other views", () => {
     ctx.query = "invoice";
     const { container } = render(Body, { props: { ctx } });
     flushSync();
-    await fireEvent.click(container.querySelector(".sx-other-match")!);
+    await fireEvent.click(container.querySelector(".qx-other-match")!);
     flushSync();
     expect(ctx.selectedId).toBe(ctx.store.lists[0].tasks[0].id);
-    expect(container.querySelector(".sx-detail")).not.toBeNull();
+    expect(container.querySelector(".qx-detail")).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Menu of a match]]
@@ -189,7 +189,7 @@ describe("Matches in other views", () => {
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     (Menu as unknown as { last: unknown }).last = null;
-    await fireEvent.contextMenu(container.querySelector(".sx-other-match")!);
+    await fireEvent.contextMenu(container.querySelector(".qx-other-match")!);
     const menu = (Menu as unknown as { last: { titles(): string[]; items: { title: string; callback: (() => unknown) | null }[] } }).last;
     expect(menu).not.toBeNull();
     expect(menu.titles()).toEqual([
@@ -223,7 +223,7 @@ describe("Matches in other views", () => {
       const { container } = render(Body, { props: { ctx } });
       flushSync();
       (Menu as unknown as { last: unknown }).last = null;
-      const el = container.querySelector(".sx-other-match")!;
+      const el = container.querySelector(".qx-other-match")!;
       await fireEvent.touchStart(el, { touches: [{ clientX: 10, clientY: 10 }] });
       vi.advanceTimersByTime(500);
       expect((Menu as unknown as { last: { shownAt: unknown } | null }).last?.shownAt).toEqual({ x: 10, y: 10 });

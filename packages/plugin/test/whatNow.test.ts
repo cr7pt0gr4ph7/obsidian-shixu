@@ -31,7 +31,7 @@ beforeEach(() => {
 
 /** Lists from Markdown, in the given order */
 function lists(md: Record<string, string>): ListInfo[] {
-  return Object.entries(md).map(([name, text]) => ({ name, path: `Shixu/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(text, name + ":") }));
+  return Object.entries(md).map(([name, text]) => ({ name, path: `Projects/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(text, name + ":") }));
 }
 
 /** 10:00 on 2026-12-22, nothing chosen; blocked stands in as "has a blockedBy field" */

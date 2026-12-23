@@ -48,9 +48,9 @@ user applies list defaults (see task-lists "Writing the list defaults").
 - **THEN** the file reads `# Home`, an empty line, `- [ ] a`, an empty line, `Later:` and `- [ ] b`
 
 #### Scenario: Frontmatter with list figures
-- **GIVEN** "Write list figures to frontmatter" is on and the frontmatter of `Work.md` is `---` / `icon: briefcase` / `shixu_open: 1` / `---`
+- **GIVEN** "Write list figures to frontmatter" is on and the frontmatter of `Work.md` is `---` / `icon: briefcase` / `tasks-open: 1` / `---`
 - **WHEN** the plugin saves the list after a change
-- **THEN** the line `icon: briefcase` is unchanged, `shixu_open:` has the current value in its place and the four missing figures follow it
+- **THEN** the line `icon: briefcase` is unchanged, `tasks-open:` has the current value in its place and the four missing figures follow it
 
 #### Scenario: Default properties are kept on save
 - **GIVEN** the list file `Errands.md` has `default-date: today` and a block-style `default-tags` list in its frontmatter

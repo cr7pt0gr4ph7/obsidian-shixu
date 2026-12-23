@@ -12,10 +12,10 @@
       "Appearance from the frontmatter", "Frontmatter wins over the settings", "Custom hex color" and
       "Unknown value".
 - [x] 1.4 Add one helper that applies a list color to an element (`c-<name>` class for a palette
-      color, inline `--sx-c` for a hex color) and use it everywhere `"c-" + colorOf(...)` is built
+      color, inline `--qx-c` for a hex color) and use it everywhere `"c-" + colorOf(...)` is built
       today (rows, sidebar, boards, detail drawer, "New task" dialog, statistics). Leave hex colors
       out of the "used" set for automatic colors. Verify: a test renders a row of a hex-colored list
-      and finds `--sx-c: #2563eb`.
+      and finds `--qx-c: #2563eb`.
 - [x] 1.5 Make `setListAppearance` write both properties through the normal list save (so it counts
       as the plugin's own write) and delete the list's `listColors` / `listIcons` entries. Verify: a
       test with a fake vault checks the written file (hex colors in double quotes) and the settings.

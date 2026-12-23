@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A place that shows usage hints (the Shixu view, the "New task" dialog): registers itself with the plugin's hint
+  // A place that shows usage hints (the Quiet Tasks view, the "New task" dialog): registers itself with the plugin's hint
   // manager while it is mounted and shows the card the manager hands it
   import type { HintEnv, HintPlacement } from "../../hints/definitions";
   import { activeHints, registerHintHost } from "../../hints/index";
@@ -46,19 +46,19 @@
   function showMe() {
     const els = [...(root()?.querySelectorAll<HTMLElement>(`[data-hint-target="${card?.target}"]`) ?? [])];
     // Restart the pulse on every click: re-adding a class that is still there would not replay the animation
-    for (const el of els) el.classList.remove("sx-hint-pulse");
+    for (const el of els) el.classList.remove("qx-hint-pulse");
     if (els.length) void els[0].offsetWidth;
-    for (const el of els) el.classList.add("sx-hint-pulse");
+    for (const el of els) el.classList.add("qx-hint-pulse");
     if (pulseTimer !== null) clearTimeout(pulseTimer);
     pulseTimer = setTimeout(() => {
       pulseTimer = null;
-      for (const el of els) el.classList.remove("sx-hint-pulse");
+      for (const el of els) el.classList.remove("qx-hint-pulse");
     }, PULSE_MS);
   }
 </script>
 
 {#if card}
-  <div class="sx-hint-host sx-hint-in-{placement}">
+  <div class="qx-hint-host qx-hint-in-{placement}">
     <HintCard {card} onGotIt={() => close("got-it")} onNever={() => close("never")} onShowMe={showMe} />
   </div>
 {/if}

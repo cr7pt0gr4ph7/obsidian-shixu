@@ -62,8 +62,8 @@
 - [ ] 4.2 (Not done, see 4.1.) In the same vault, type in a list file in the editor for a while and check that the
       plugin does not write the file; then undo a task change in the view and check the file.
 - [x] 4.3 Describe the figures, the setting, hand edits, sync conflicts, the dashboard (Obsidian
-      1.9 or later with Bases) and a Dataview example (`TABLE shixu_open, shixu_progress,
-      shixu_next_due FROM "<task folder>"`) in `README.md`.
+      1.9 or later with Bases) and a Dataview example (`TABLE tasks-open, tasks-progress,
+      tasks-next-due FROM "<task folder>"`) in `README.md`.
 
 ## 5. Traceability and lat.md
 

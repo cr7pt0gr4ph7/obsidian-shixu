@@ -5,21 +5,21 @@ import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
 import { TaskDetailModal } from "../../src/view/modals/taskDetail";
-import { VIEW_TYPE_SHIXU } from "../../src/view/view";
+import { VIEW_TYPE_QX } from "../../src/view/view";
 import type { TaskContext } from "../../src/contexts";
 
 const NOW = "2026-12-21T10:00"; // a Monday
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
 
-const cards = (h: Harness) => h.$$(".sx-today-card", h.panelRoot);
-const cardTitles = (h: Harness) => cards(h).map((c) => text(c.querySelector(".sx-day-card-title")));
-const count = (card: Element) => text(card.querySelector(".sx-col-count"));
-const rows = (card: Element) => [...card.querySelectorAll(".sx-day-card-body > .sx-task")].map((r) => text(r.querySelector(":scope > .sx-task-line .sx-title-text")));
+const cards = (h: Harness) => h.$$(".qx-today-card", h.panelRoot);
+const cardTitles = (h: Harness) => cards(h).map((c) => text(c.querySelector(".qx-day-card-title")));
+const count = (card: Element) => text(card.querySelector(".qx-col-count"));
+const rows = (card: Element) => [...card.querySelectorAll(".qx-day-card-body > .qx-task")].map((r) => text(r.querySelector(":scope > .qx-task-line .qx-title-text")));
 const todayRows = (h: Harness) => rows(cards(h)[0]);
-const spanBtn = (h: Harness, label: string) => h.button(label, h.panelRoot.querySelector(".sx-today-head")!);
-const shixuOpen = (h: Harness) => h.app.workspace.getLeavesOfType(VIEW_TYPE_SHIXU).length > 0;
+const spanBtn = (h: Harness, label: string) => h.button(label, h.panelRoot.querySelector(".qx-today-head")!);
+const mainViewOpen = (h: Harness) => h.app.workspace.getLeavesOfType(VIEW_TYPE_QX).length > 0;
 const dialog = (h: Harness) => (h.modals.at(-1) instanceof TaskDetailModal ? (h.modals.at(-1) as TaskDetailModal) : null);
-const myDayRows = (h: Harness) => [...h.$$(".sx-day-card")[0].querySelectorAll(".sx-day-card-body > .sx-task")].map((r) => text(r.querySelector(":scope > .sx-task-line .sx-title-text")));
+const myDayRows = (h: Harness) => [...h.$$(".qx-day-card")[0].querySelectorAll(".qx-day-card-body > .qx-task")].map((r) => text(r.querySelector(":scope > .qx-task-line .qx-title-text")));
 
 async function panel(opts: Parameters<typeof setup>[0] = {}) {
   const h = await setup({ now: NOW, open: false, ...opts });
@@ -30,7 +30,7 @@ async function panel(opts: Parameters<typeof setup>[0] = {}) {
 describe("today panel", () => {
   describe("opening the Today panel", () => {
     // @tg: verifies:: [[openspec:today-panel#Opening the Today panel#Open by command]]
-    it("opens in the right sidebar and expands it, without opening the Shixu view", async () => {
+    it("opens in the right sidebar and expands it, without opening the Quiet Tasks view", async () => {
       const h = await setup({ now: NOW, open: false, files: { Home: "- [ ] a 📅 2026-12-21" } });
       expect(h.app.workspace.rightCollapsed).toBe(true);
       await h.runCommand("Open Today panel");
@@ -38,7 +38,7 @@ describe("today panel", () => {
       expect(h.app.workspace.rightCollapsed).toBe(false);
       expect(h.panel.getDisplayText()).toBe("Today");
       expect(h.panel.getIcon()).toBe("sun");
-      expect(shixuOpen(h)).toBe(false);
+      expect(mainViewOpen(h)).toBe(false);
       expect(todayRows(h)).toEqual(["a"]);
     });
 
@@ -48,23 +48,23 @@ describe("today panel", () => {
       const leaf = h.panelLeaf!;
       leaf.side = "left";
       await h.runCommand("Open Today panel");
-      expect(h.app.workspace.getLeavesOfType("shixu-today")).toEqual([leaf]);
+      expect(h.app.workspace.getLeavesOfType("quiet-tasks-today")).toEqual([leaf]);
       expect(h.app.workspace.revealed.at(-1)).toBe(leaf);
       expect(h.app.workspace.leftCollapsed).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Opening the Today panel#Restored after a restart]]
-    it("shows today's tasks when the workspace restores it after a restart, without the Shixu view", async () => {
+    it("shows today's tasks when the workspace restores it after a restart, without the Quiet Tasks view", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
       await h.panelLeaf!.detach();
       await h.restart(false);
       // Obsidian's workspace puts the panel back where it was
       const leaf = h.app.workspace.getLeaf("tab");
       leaf.side = "left";
-      await leaf.setViewState({ type: "shixu-today" });
+      await leaf.setViewState({ type: "quiet-tasks-today" });
       await settle();
       expect(todayRows(h)).toEqual(["a"]);
-      expect(shixuOpen(h)).toBe(false);
+      expect(mainViewOpen(h)).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Opening the Today panel#Open from the ribbon menu]]
@@ -75,22 +75,22 @@ describe("today panel", () => {
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["Open task panel", "Open Today panel"]);
       await h.chooseMenu("Open Today panel");
       expect(h.panelLeaf!.side).toBe("right");
-      expect(shixuOpen(h)).toBe(false);
+      expect(mainViewOpen(h)).toBe(false);
     });
 
-    it("opens the Shixu view from the ribbon menu's first entry", async () => {
+    it("opens the Quiet Tasks view from the ribbon menu's first entry", async () => {
       const h = await setup({ now: NOW, open: false });
       await h.contextmenu(h.ribbon);
       await h.chooseMenu("Open task panel");
-      expect(shixuOpen(h)).toBe(true);
+      expect(mainViewOpen(h)).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:main-view#Opening the view#View and Today panel together]]
-    it("stays open when the ribbon icon opens the Shixu view", async () => {
+    it("stays open when the ribbon icon opens the Quiet Tasks view", async () => {
       const h = await panel();
       await h.app.__ribbon[0].cb(new MouseEvent("click"));
       await settle();
-      expect(shixuOpen(h)).toBe(true);
+      expect(mainViewOpen(h)).toBe(true);
       expect(h.panelLeaf).not.toBeNull();
       expect(h.panel.contentEl.isConnected).toBe(true);
     });
@@ -149,34 +149,34 @@ describe("today panel", () => {
       await h.click(spanBtn(h, "Today only"));
       expect(cards(h)).toHaveLength(1);
       await h.openView();
-      expect(h.$$(".sx-day-card:not(.sx-shelf-card)")).toHaveLength(7);
+      expect(h.$$(".qx-day-card:not(.qx-shelf-card)")).toHaveLength(7);
       expect(h.settings.daySpan).toBe(7);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel content#Collapse a later card]]
     it("hides and shows the tasks of a later card on a click on its header", async () => {
       const h = await panel({ files: { Home: "- [ ] b 📅 2026-12-22" }, settings: { todayPanelDaySpan: 3 } });
-      const head = cards(h)[1].querySelector<HTMLElement>(".sx-day-card-head")!;
+      const head = cards(h)[1].querySelector<HTMLElement>(".qx-day-card-head")!;
       expect(rows(cards(h)[1])).toEqual(["b"]);
       await h.click(head);
       expect(rows(cards(h)[1])).toEqual([]);
       await h.click(head);
       expect(rows(cards(h)[1])).toEqual(["b"]);
       // Today's card can't be collapsed
-      expect(cards(h)[0].querySelector(".sx-day-card-head.is-clickable")).toBeNull();
+      expect(cards(h)[0].querySelector(".qx-day-card-head.is-clickable")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel content#Shelved tasks]]
     it("leaves out shelved tasks and has no Shelved tasks card", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21 [shelved::yes]" } });
       expect(todayRows(h)).toEqual(["a"]);
-      expect(h.panelRoot.querySelector(".sx-shelf-card")).toBeNull();
+      expect(h.panelRoot.querySelector(".qx-shelf-card")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel content#Completed tasks leave the card]]
     it("drops a completed task from the card and its count", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21" } });
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-circle")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(todayRows(h)).toEqual(["b"]);
       expect(count(cards(h)[0])).toBe("1");
@@ -191,7 +191,7 @@ describe("today panel", () => {
       expect(todayRows(h)).toEqual(["a"]);
     });
 
-    it("follows a context chosen in the Shixu view", async () => {
+    it("follows a context chosen in the Quiet Tasks view", async () => {
       const h = await panel({ files: { Home: "- [ ] a #work 📅 2026-12-21\n- [ ] b #home 📅 2026-12-21" }, settings: { contexts: [WORK] } });
       await h.openView();
       expect(todayRows(h)).toEqual(["a", "b"]);
@@ -201,7 +201,7 @@ describe("today panel", () => {
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel content#Search does not narrow the panel]]
-    it("is not narrowed by the search and the filters of the Shixu view", async () => {
+    it("is not narrowed by the search and the filters of the Quiet Tasks view", async () => {
       const h = await panel({ files: { Home: "- [ ] a #x 📅 2026-12-21\n- [ ] b 📅 2026-12-21" } });
       await h.openView();
       h.ctx.query = "a";
@@ -213,7 +213,7 @@ describe("today panel", () => {
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel content#Open My day]]
-    it("opens the Shixu view on My day with Open My day", async () => {
+    it("opens the Quiet Tasks view on My day with Open My day", async () => {
       const h = await panel({ settings: { defaultSection: "all" } });
       await h.click(h.button("Open My day", h.panelRoot));
       expect(h.ctx.section).toBe("day");
@@ -233,37 +233,37 @@ describe("today panel", () => {
     // @tg: verifies:: [[openspec:today-panel#Today panel progress#Progress line]]
     it("reads done/total (pct%) with the tooltip of My day", async () => {
       const h = await panel({ files: { Home: eight } });
-      const bar = h.$(".sx-day-progress", h.panelRoot)!;
-      expect(text(bar.querySelector(".sx-day-progress-text"))).toBe("3/8 (38%)");
+      const bar = h.$(".qx-day-progress", h.panelRoot)!;
+      expect(text(bar.querySelector(".qx-day-progress-text"))).toBe("3/8 (38%)");
       await h.openView();
-      expect(h.$(".sx-day-progress")!.getAttribute("aria-label")).toBe(bar.getAttribute("aria-label"));
+      expect(h.$(".qx-day-progress")!.getAttribute("aria-label")).toBe(bar.getAttribute("aria-label"));
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel progress#Expand the done list]]
     it("shows the completed tasks below the bar on a click, apart from the done list of My day", async () => {
       const h = await panel({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21\n- [ ] c 📅 2026-12-21\n- [-] d 📅 2026-12-21 ❌ 2026-12-21" } });
       await h.openView();
-      expect(h.$(".sx-today-done-list", h.panelRoot)).toBeNull();
-      await h.click(h.$(".sx-day-progress", h.panelRoot)!);
-      expect(h.titles(h.$(".sx-today-done-list", h.panelRoot)!)).toEqual(["a", "d"]);
+      expect(h.$(".qx-today-done-list", h.panelRoot)).toBeNull();
+      await h.click(h.$(".qx-day-progress", h.panelRoot)!);
+      expect(h.titles(h.$(".qx-today-done-list", h.panelRoot)!)).toEqual(["a", "d"]);
       expect(h.ctx.dayProgressExpanded).toBe(false);
-      await h.press("Enter", {}, h.$(".sx-day-progress", h.panelRoot)!);
-      expect(h.$(".sx-today-done-list", h.panelRoot)).toBeNull();
+      await h.press("Enter", {}, h.$(".qx-day-progress", h.panelRoot)!);
+      expect(h.$(".qx-today-done-list", h.panelRoot)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel progress#Reopen from the done list]]
     it("reopens a task with its circle in the done list", async () => {
       const h = await panel({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" } });
-      await h.click(h.$(".sx-day-progress", h.panelRoot)!);
-      await h.click(h.row("a", h.$(".sx-today-done-list", h.panelRoot)!).querySelector(".sx-circle")!);
+      await h.click(h.$(".qx-day-progress", h.panelRoot)!);
+      await h.click(h.row("a", h.$(".qx-today-done-list", h.panelRoot)!).querySelector(".qx-circle")!);
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-21");
       expect(todayRows(h)).toEqual(["a", "b"]);
     });
 
     it("opens the details of a task of the done list on a click", async () => {
       const h = await panel({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" } });
-      await h.click(h.$(".sx-day-progress", h.panelRoot)!);
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+      await h.click(h.$(".qx-day-progress", h.panelRoot)!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
       expect(dialog(h)?.host.selectedId).toBe(h.store.lists[0].tasks[0].id);
     });
   });
@@ -272,17 +272,17 @@ describe("today panel", () => {
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Complete in the panel]]
     it("completes a task with its circle, and the progress bar counts it", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21" } });
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-circle")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] a 📅 2026-12-21 ✅ 2026-12-21/);
-      expect(text(h.$(".sx-day-progress-text", h.panelRoot))).toBe("1/2 (50%)");
+      expect(text(h.$(".qx-day-progress-text", h.panelRoot))).toBe("1/2 (50%)");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Rename in the panel]]
     it("renames a task with a double-click on its title", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
-      await h.dblclick(h.row("a", h.panelRoot).querySelector(".sx-title-text")!);
-      const input = h.$(".sx-inline-edit", h.panelRoot) as HTMLInputElement;
+      await h.dblclick(h.row("a", h.panelRoot).querySelector(".qx-title-text")!);
+      const input = h.$(".qx-inline-edit", h.panelRoot) as HTMLInputElement;
       input.value = "b";
       await h.press("Enter", {}, input);
       expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-21"]);
@@ -291,9 +291,9 @@ describe("today panel", () => {
     it("expands subtasks and completes them, and names the list after the tags", async () => {
       const h = await panel({ files: { Home: "- [ ] a #x 📅 2026-12-21\n  - [ ] s" } });
       const row = h.row("a", h.panelRoot);
-      expect(text(row.querySelector(".sx-task-list"))).toBe("Home");
-      await h.click(row.querySelector(".sx-chevron")!);
-      await h.click(h.row("s", h.panelRoot).querySelector(".sx-circle")!);
+      expect(text(row.querySelector(".qx-task-list"))).toBe("Home");
+      await h.click(row.querySelector(".qx-chevron")!);
+      await h.click(h.row("s", h.panelRoot).querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(h.lines("Home")[1]).toMatch(/^ {2}- \[x\] s/);
     });
@@ -301,17 +301,17 @@ describe("today panel", () => {
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Task menu]]
     it("opens the task menu of My day with a right-click and the ⋯ button", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21", Work: "" } });
-      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
       const titles = h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title);
       expect(titles).toEqual(["Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Move to shelf", "Postpone one week", "Move to list", "Goals", "Blocked by…", "Waiting for…", "Edit details", "Open file", "Delete"]);
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-more")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-more")!);
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(titles);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Move to tomorrow]]
     it("drops a task moved to tomorrow from Today only", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
-      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
       await h.chooseMenu("Move to tomorrow");
       expect(todayRows(h)).toEqual([]);
       expect(h.store.lists[0].tasks[0].due).toBe("2026-12-22");
@@ -319,14 +319,14 @@ describe("today panel", () => {
 
     it("puts a task on the shelf from the menu", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
-      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
       await h.chooseMenu("Move to shelf");
       expect(todayRows(h)).toEqual([]);
     });
 
     it("opens the details dialog with Edit details", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
-      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
       await h.chooseMenu("Edit details");
       expect(dialog(h)).not.toBeNull();
     });
@@ -335,20 +335,20 @@ describe("today panel", () => {
     it("sets no filter on a click on a tag or the list name", async () => {
       const h = await panel({ files: { Home: "- [ ] a #work 📅 2026-12-21\n- [ ] b 📅 2026-12-21" } });
       await h.openView();
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-tag")!);
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-list")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-tag")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-list")!);
       expect(h.ctx.filters).toEqual([]);
       expect(todayRows(h)).toEqual(["a", "b"]);
-      expect(h.row("a", h.panelRoot).querySelector(".sx-task-tag")!.classList).toContain("is-static");
+      expect(h.row("a", h.panelRoot).querySelector(".qx-task-tag")!.classList).toContain("is-static");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#No batch mode]]
     it("starts no batch mode on a Shift+click", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
       await h.openView();
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-line")!, { shiftKey: true });
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!, { shiftKey: true });
       expect(h.ctx.batchMode).toBe(false);
-      expect(h.$(".sx-batch-chk", h.panelRoot)).toBeNull();
+      expect(h.$(".qx-batch-chk", h.panelRoot)).toBeNull();
     });
 
     it("can't drag rows", async () => {
@@ -356,58 +356,58 @@ describe("today panel", () => {
       expect(h.row("a", h.panelRoot).getAttribute("draggable")).not.toBe("true");
     });
 
-    it("lets no shortcut of the Shixu view act", async () => {
+    it("lets no shortcut of the Quiet Tasks view act", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
       h.panelRoot.focus();
       for (const key of ["n", "/", "ArrowDown", " "]) await h.press(key, {}, h.panelRoot);
       expect(h.modals).toHaveLength(0);
-      expect(h.$(".sx-addrow-input", h.panelRoot)).toBeNull();
+      expect(h.$(".qx-addrow-input", h.panelRoot)).toBeNull();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21"]);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Narrow rows]]
     // The two-row layout follows the row's own width through a CSS container query, which jsdom does not resolve:
-    // the panel uses the rows of the Shixu view, whose layout is checked in real Obsidian
-    it("uses the task rows of the Shixu view, with their meta information", async () => {
+    // the panel uses the rows of the Quiet Tasks view, whose layout is checked in real Obsidian
+    it("uses the task rows of the Quiet Tasks view, with their meta information", async () => {
       const h = await panel({ files: { Home: "- [ ] a #x 📅 2026-12-21 ⏰ 14:30" } });
       const row = h.row("a", h.panelRoot);
-      expect(row.matches(".sx-task")).toBe(true);
-      expect(text(row.querySelector(".sx-task-meta"))).toBe("#xHomeToday 14:30");
+      expect(row.matches(".qx-task")).toBe(true);
+      expect(text(row.querySelector(".qx-task-meta"))).toBe("#xHomeToday 14:30");
     });
   });
 
   describe("task details", () => {
     // @tg: verifies:: [[openspec:today-panel#Task details from the panel#Click a row]]
-    it("opens the details in a dialog, leaving the note in its tab and opening no Shixu view", async () => {
+    it("opens the details in a dialog, leaving the note in its tab and opening no Quiet Tasks view", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21", "Notes/Note.md": "text" } });
       const noteLeaf = h.app.workspace.getLeaf("tab");
       await noteLeaf.openFile(h.vault.getAbstractFileByPath("Notes/Note.md") as never, { active: true });
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
       const d = dialog(h)!;
-      expect(text(d.contentEl.querySelector(".sx-detail-title") as HTMLTextAreaElement)).toBe("");
-      expect((d.contentEl.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("a");
-      expect(shixuOpen(h)).toBe(false);
+      expect(text(d.contentEl.querySelector(".qx-detail-title") as HTMLTextAreaElement)).toBe("");
+      expect((d.contentEl.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("a");
+      expect(mainViewOpen(h)).toBe(false);
       expect(noteLeaf.opened.map((o) => o.path)).toEqual(["Notes/Note.md"]);
       expect(h.app.workspace.activeLeaf).toBe(noteLeaf);
     });
 
-    // @tg: verifies:: [[openspec:today-panel#Task details from the panel#Shixu view keeps its selection]]
-    it("leaves the drawer of the Shixu view on its task", async () => {
+    // @tg: verifies:: [[openspec:today-panel#Task details from the panel#Quiet Tasks view keeps its selection]]
+    it("leaves the drawer of the Quiet Tasks view on its task", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21" } });
       await h.openView();
-      await h.click(h.row("b").querySelector(".sx-task-line")!);
+      await h.click(h.row("b").querySelector(".qx-task-line")!);
       const b = h.ctx.selectedId;
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
-      expect((dialog(h)!.contentEl.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("a");
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
+      expect((dialog(h)!.contentEl.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("a");
       expect(h.ctx.selectedId).toBe(b);
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("b");
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });
   });
 
   describe("adding tasks", () => {
-    const line = (h: Harness) => h.$("button.sx-addrow", cards(h)[0])!;
-    const field = (h: Harness) => h.$(".sx-addrow-input", h.panelRoot) as HTMLInputElement;
-    const chip = (h: Harness) => h.$(".sx-addrow-list", h.panelRoot) as HTMLInputElement;
+    const line = (h: Harness) => h.$("button.qx-addrow", cards(h)[0])!;
+    const field = (h: Harness) => h.$(".qx-addrow-input", h.panelRoot) as HTMLInputElement;
+    const chip = (h: Harness) => h.$(".qx-addrow-list", h.panelRoot) as HTMLInputElement;
 
     // @tg: verifies:: [[openspec:today-panel#Adding tasks in the Today panel#Add for today]]
     it("adds a task for today to the list of the previous new task and keeps the field open", async () => {
@@ -434,8 +434,8 @@ describe("today panel", () => {
       expect(h.lines("Work")).toEqual(["- [ ] Send report 📅 2026-12-21"]);
       expect(chip(h).value).toBe("Work");
       await h.openView();
-      await h.click(h.$("button.sx-addrow", h.$$(".sx-day-card")[0])!);
-      expect((h.$(".sx-addrow-list") as HTMLInputElement).value).toBe("Work");
+      await h.click(h.$("button.qx-addrow", h.$$(".qx-day-card")[0])!);
+      expect((h.$(".qx-addrow-list") as HTMLInputElement).value).toBe("Work");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Adding tasks in the Today panel#Typed date wins]]
@@ -449,7 +449,7 @@ describe("today panel", () => {
     });
 
     // @tg: verifies:: [[openspec:today-panel#Adding tasks in the Today panel#Filters of the view are not applied]]
-    it("does not give the tag of the Shixu view's filter", async () => {
+    it("does not give the tag of the Quiet Tasks view's filter", async () => {
       const h = await panel({ files: { Home: "" } });
       await h.openView();
       h.ctx.activeTag = "errand";
@@ -463,7 +463,7 @@ describe("today panel", () => {
     it("shows Add task and not No tasks on an empty day", async () => {
       const h = await panel({ files: { Home: "" } });
       expect(line(h)).not.toBeNull();
-      expect(h.$(".sx-empty", cards(h)[0])).toBeNull();
+      expect(h.$(".qx-empty", cards(h)[0])).toBeNull();
     });
 
     it("adds a completed task with Ctrl+Shift+Enter, claimed by the panel's scope", async () => {
@@ -479,33 +479,33 @@ describe("today panel", () => {
       const h = await panel({ files: { Home: "" } });
       expect(line(h)!.getAttribute("aria-label")).toBe("Add task");
       await h.openView();
-      expect(h.$("button.sx-addrow", h.root)!.getAttribute("aria-label")).toBe("Add task (Shift+N)");
+      expect(h.$("button.qx-addrow", h.root)!.getAttribute("aria-label")).toBe("Add task (Shift+N)");
     });
 
     it("does not open the field with Shift+N", async () => {
       const h = await panel({ files: { Home: "" } });
       h.panelRoot.focus();
       await h.press("N", { shift: true }, h.panelRoot);
-      expect(h.$(".sx-addrow-input", h.panelRoot)).toBeNull();
+      expect(h.$(".qx-addrow-input", h.panelRoot)).toBeNull();
     });
   });
 
   describe("staying up to date", () => {
-    // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#Completed in the Shixu view]]
+    // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#Completed in the Quiet Tasks view]]
     it("drops a task completed in My day and counts it", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21" } });
       await h.openView();
-      await h.click(h.row("a").querySelector(".sx-circle")!);
+      await h.click(h.row("a").querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(todayRows(h)).toEqual(["b"]);
-      expect(text(h.$(".sx-day-progress-text", h.panelRoot))).toBe("1/2 (50%)");
+      expect(text(h.$(".qx-day-progress-text", h.panelRoot))).toBe("1/2 (50%)");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#Completed in the panel]]
     it("shows a task completed in the panel as completed in My day", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21" }, settings: { hideDoneByView: { tasks: true, plan: false, month: false } } });
       await h.openView();
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-circle")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(h.row("a").classList).toContain("is-done");
     });
@@ -513,13 +513,13 @@ describe("today panel", () => {
     // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#Changed in the note]]
     it("follows a change of the list file outside the plugin", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
-      await h.vault.modify(h.vault.getAbstractFileByPath("Shixu/Tasks/Home.md") as never, "# Home\n\n- [x] a 📅 2026-12-21 ✅ 2026-12-21\n");
+      await h.vault.modify(h.vault.getAbstractFileByPath("Projects/Tasks/Home.md") as never, "# Home\n\n- [x] a 📅 2026-12-21 ✅ 2026-12-21\n");
       await h.advance(500);
       expect(todayRows(h)).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#Sort mode]]
-    it("follows the sort mode chosen in the Shixu view", async () => {
+    it("follows the sort mode chosen in the Quiet Tasks view", async () => {
       const files = { Home: "- [ ] a 📅 2026-12-21 ⏰ 15:00\n- [ ] b [important::yes] 📅 2026-12-21 ⏰ 09:00\n- [ ] c 📅 2026-12-21 ⏰ 08:00" };
       const h = await panel({ files, settings: { sortMode: "smart" } });
       await h.openView();
@@ -533,11 +533,11 @@ describe("today panel", () => {
 
     it("follows the Groups toggle", async () => {
       const h = await panel({ files: { Home: "- [ ] a #w 📅 2026-12-21" }, settings: { groupingRules: [{ enabled: true, header: "W", match: "#w" }] } });
-      expect(h.$(".sx-task-group-head", h.panelRoot)).toBeNull();
+      expect(h.$(".qx-task-group-head", h.panelRoot)).toBeNull();
       h.settings.groupTasks = true;
       await h.plugin.saveSettings();
       await settle();
-      expect(text(h.$(".sx-task-group-head", h.panelRoot))).toBe("W");
+      expect(text(h.$(".qx-task-group-head", h.panelRoot))).toBe("W");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#New day]]
@@ -552,10 +552,10 @@ describe("today panel", () => {
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel stays up to date#Undo]]
-    it("shows a task reopened by undo in the Shixu view", async () => {
+    it("shows a task reopened by undo in the Quiet Tasks view", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
       await h.openView();
-      await h.click(h.row("a", h.panelRoot).querySelector(".sx-circle")!);
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-circle")!);
       await h.advance(1000);
       expect(todayRows(h)).toEqual([]);
       await h.ctx.doUndo();
@@ -587,14 +587,14 @@ describe("today panel", () => {
     // @tg: verifies:: [[openspec:today-panel#Today panel on phones#Layout on a phone]]
     it("keeps its header above the day cards at a phone's width", async () => {
       const h = await panel({ coarse: true, width: 400, files: { Home: "- [ ] a 📅 2026-12-21" } });
-      expect(h.panelRoot.classList).toContain("sx-today-root");
+      expect(h.panelRoot.classList).toContain("qx-today-root");
       expect(css(h.panelRoot).flexDirection).toBe("column");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel on phones#Long-press a row]]
     it("opens the task menu on a long-press", async () => {
       const h = await panel({ coarse: true, files: { Home: "- [ ] a 📅 2026-12-21" } });
-      await h.touch(h.row("a", h.panelRoot).querySelector(".sx-task-line")!, { x: 10, y: 10 }, { x: 10, y: 10 }, 600);
+      await h.touch(h.row("a", h.panelRoot).querySelector(".qx-task-line")!, { x: 10, y: 10 }, { x: 10, y: 10 }, 600);
       expect(h.menu.items.some((i) => i.title === "Move to shelf")).toBe(true);
     });
 
@@ -603,10 +603,10 @@ describe("today panel", () => {
       Platform.isMobile = true;
       try {
         const h = await panel({ coarse: true, files: { Home: "- [ ] a 📅 2026-12-21" } });
-        await h.click(h.row("a", h.panelRoot).querySelector(".sx-task-line")!);
+        await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
         const d = dialog(h)!;
         expect(d.modalEl.classList).toContain("is-fullscreen");
-        expect(text(d.contentEl.querySelector(".sx-mobile-back-btn"))).toBe("‹ Back");
+        expect(text(d.contentEl.querySelector(".qx-mobile-back-btn"))).toBe("‹ Back");
       } finally {
         Platform.isMobile = false;
       }

@@ -5,7 +5,7 @@
   import { tr } from "../../i18n";
   import { pad } from "../../parser/dates";
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -23,7 +23,7 @@
 
   // @tg: implements:: [[openspec:planning-boards#Timeline columns]]
   // @tg: implements:: [[openspec:planning-boards#Timeline in narrow panes]]
-  let { ctx, days }: { ctx: ShixuViewContext; days: TimelineDay[] } = $props();
+  let { ctx, days }: { ctx: QxViewContext; days: TimelineDay[] } = $props();
 
   const data = $derived.by(() => {
     void ctx.rev;
@@ -51,7 +51,7 @@
   });
 
   const hours = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => FIRST_HOUR + i);
-  const cols = $derived(`repeat(${days.length}, minmax(var(--sx-tlb-col-min), 1fr))`);
+  const cols = $derived(`repeat(${days.length}, minmax(var(--qx-tlb-col-min), 1fr))`);
 
   // @tg: implements:: [[openspec:planning-boards#Timeline clicks]]
   function addAt(ev: MouseEvent, d: string, hour: number | null) {
@@ -108,29 +108,29 @@
   let dragging = $state(false);
 
   /** Mark the whole day of the strip while a task is dragged over its chips */
-  const stripLayer = (i: number) => (el: HTMLElement) => el.parentElement?.querySelector<HTMLElement>(`:scope > .sx-tlb-strip-day[data-col="${i}"]`) ?? null;
+  const stripLayer = (i: number) => (el: HTMLElement) => el.parentElement?.querySelector<HTMLElement>(`:scope > .qx-tlb-strip-day[data-col="${i}"]`) ?? null;
 </script>
 
 {#snippet itemBody(it: Item, showTime: boolean)}
   <button
-    class="sx-circle {listColorClass(it.color)}"
+    class="qx-circle {listColorClass(it.color)}"
     class:is-popping={isPopping(it.id)}
-    style:--sx-c={listColorVar(it.color)}
+    style:--qx-c={listColorVar(it.color)}
     aria-label={it.status === " " ? tr("common.complete") : tr("common.reopen")}
     onclick={(ev) => toggle(ev, it.id)}
   >{it.status === "x" || isPopping(it.id) ? "✓" : it.status === "-" ? "✕" : ""}</button>
-  {#if showTime && it.time}<span class="sx-tlb-time">{it.time}</span>{/if}
-  <span class="sx-tlb-title">{it.title}</span>
+  {#if showTime && it.time}<span class="qx-tlb-time">{it.time}</span>{/if}
+  <span class="qx-tlb-title">{it.title}</span>
   <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="sx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, it)}></button>
+  <button class="qx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, it)}></button>
 {/snippet}
 
 {#snippet item(it: Item, kind: "chip" | "event", day: string, order: number)}
   <div
-    class="sx-tlb-item sx-tlb-{kind} {listColorClass(it.color)}"
+    class="qx-tlb-item qx-tlb-{kind} {listColorClass(it.color)}"
     class:is-done={it.status !== " "}
     class:is-selected={ctx.selectedId === it.id}
-    style:--sx-c={listColorVar(it.color)}
+    style:--qx-c={listColorVar(it.color)}
     data-id={it.id}
     data-nav-order={order}
     role="button"
@@ -148,38 +148,38 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  class="sx-tlb"
+  class="qx-tlb"
   class:is-task-dragged={dragging}
-  style:--sx-tlb-days={days.length}
+  style:--qx-tlb-days={days.length}
   data-scroll-key="plan:timeline"
   ondragstartcapture={() => window.setTimeout(() => (dragging = true))}
   ondragendcapture={() => window.setTimeout(() => (dragging = false))}
   ondropcapture={() => window.setTimeout(() => (dragging = false))}
 >
-  <div class="sx-tlb-grid" style:grid-template-columns="var(--sx-tlb-label-w) {cols}">
-    <div class="sx-tlb-corner"></div>
+  <div class="qx-tlb-grid" style:grid-template-columns="var(--qx-tlb-label-w) {cols}">
+    <div class="qx-tlb-corner"></div>
     {#each days as day (day.d)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
       {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, undefined, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="sx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={onMenu}>
-        <span class="sx-tlb-head-title">{headTitle(day.title)}</span>
+      <div class="qx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={onMenu}>
+        <span class="qx-tlb-head-title">{headTitle(day.title)}</span>
         <ColCount n={day.open} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} onMore={onMenu} />
       </div>
     {/each}
 
-    <div class="sx-tlb-strip-label">
+    <div class="qx-tlb-strip-label">
       <span>{tr("view.allDay")}</span>
       {#if canCollapse}
-        <button class="sx-tlb-less" onclick={() => (ctx.timelineStripExpanded = false)}>{tr("view.showLess")}</button>
+        <button class="qx-tlb-less" onclick={() => (ctx.timelineStripExpanded = false)}>{tr("view.showLess")}</button>
       {/if}
     </div>
-    <div class="sx-tlb-strip" style:grid-template-columns={cols}>
+    <div class="qx-tlb-strip" style:grid-template-columns={cols}>
       {#each data.columns as col, i (col.d)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
-          class="sx-tlb-strip-day"
+          class="qx-tlb-strip-day"
           class:is-today={days[i]?.isToday}
           data-date={col.d}
           data-col={i}
@@ -192,12 +192,12 @@
       {#each data.bars as bar, b (bar.row.id)}
         {@const it = bar.row}
         <div
-          class="sx-tlb-item sx-tlb-bar {listColorClass(it.color)}"
+          class="qx-tlb-item qx-tlb-bar {listColorClass(it.color)}"
           class:is-done={it.status !== " "}
           class:is-selected={ctx.selectedId === it.id}
           class:continues-before={bar.before}
           class:continues-after={bar.after}
-          style:--sx-c={listColorVar(it.color)}
+          style:--qx-c={listColorVar(it.color)}
           style:grid-column="{bar.first + 1} / {bar.last + 2}"
           style:grid-row={bar.lane + 1}
           data-id={it.id}
@@ -212,26 +212,26 @@
           {@attach timelineDrag(ctx, it.id, () => barDay(bar.first, bar.last))}
         >
           <!-- The days the bar spans, to know which one a drag starts from -->
-          <div class="sx-tlb-bar-days" aria-hidden="true">
+          <div class="qx-tlb-bar-days" aria-hidden="true">
             {#each data.columns.slice(bar.first, bar.last + 1) as c (c.d)}
               <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <span class="sx-tlb-bar-day" data-date={c.d} onmousedown={() => (pressedDay = c.d)}></span>
+              <span class="qx-tlb-bar-day" data-date={c.d} onmousedown={() => (pressedDay = c.d)}></span>
             {/each}
           </div>
-          {#if bar.before}<span class="sx-tlb-cont" {@attach tooltip(tr("view.continuesBefore"))}>‹</span>{/if}
+          {#if bar.before}<span class="qx-tlb-cont" {@attach tooltip(tr("view.continuesBefore"))}>‹</span>{/if}
           {@render itemBody(it, false)}
-          {#if bar.after}<span class="sx-tlb-cont" {@attach tooltip(tr("view.continuesAfter"))}>›</span>{/if}
+          {#if bar.after}<span class="qx-tlb-cont" {@attach tooltip(tr("view.continuesAfter"))}>›</span>{/if}
         </div>
       {/each}
       {#each data.columns as col, i (col.d)}
         {@const shown = limited ? col.chips.slice(0, STRIP_CHIP_LIMIT) : col.chips}
-        <div class="sx-tlb-chips" data-date={col.d} style:grid-column={i + 1} style:grid-row={data.lanes + 1} {@attach timelineDropTarget(ctx, col.d, null, stripLayer(i))}>
+        <div class="qx-tlb-chips" data-date={col.d} style:grid-column={i + 1} style:grid-row={data.lanes + 1} {@attach timelineDropTarget(ctx, col.d, null, stripLayer(i))}>
           {#each (days[i]?.events ?? []).filter((e) => e.hour === null) as e (e.key)}<EventRow {ctx} event={e} variant="chip" />{/each}
           {#each shown as it, j (it.id)}
             {@render item(it, "chip", col.d, i * 10000 + 100 + j)}
           {/each}
           {#if limited && col.chips.length > STRIP_CHIP_LIMIT}
-            <button class="sx-tlb-more-chips" onclick={() => (ctx.timelineStripExpanded = true)}>
+            <button class="qx-tlb-more-chips" onclick={() => (ctx.timelineStripExpanded = true)}>
               {tr("view.moreChips", { n: col.chips.length - STRIP_CHIP_LIMIT })}
             </button>
           {/if}
@@ -241,12 +241,12 @@
 
     {#each hours as h, hi (h)}
       {@const nowHour = now.hour === h}
-      <div class="sx-tlb-label" class:is-now-hour={nowHour && days.some((d) => d.isToday)}>{pad(h)}:00</div>
+      <div class="qx-tlb-label" class:is-now-hour={nowHour && days.some((d) => d.isToday)}>{pad(h)}:00</div>
       {#each data.columns as col, i (col.d)}
         {@const today = days[i]?.isToday}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
-          class="sx-tlb-cell"
+          class="qx-tlb-cell"
           class:is-today={today}
           class:is-now={today && nowHour}
           data-date={col.d}
@@ -254,7 +254,7 @@
           onclick={(ev) => addAt(ev, col.d, h)}
           {@attach timelineDropTarget(ctx, col.d, h)}
         >
-          {#if today && nowHour}<div class="sx-tlb-nowline" style:top={now.top}></div>{/if}
+          {#if today && nowHour}<div class="qx-tlb-nowline" style:top={now.top}></div>{/if}
           <!-- Calendar events in the row of their start hour, before the tasks -->
           {#each (days[i]?.events ?? []).filter((e) => e.hour !== null && Math.max(FIRST_HOUR, Math.min(LAST_HOUR, e.hour)) === h) as e (e.key)}<EventRow {ctx} event={e} variant="slot" />{/each}
           {#each col.hours[hi].items as it, k (it.id)}
@@ -264,7 +264,7 @@
       {/each}
     {/each}
   </div>
-  <div class="sx-tlb-below">
+  <div class="qx-tlb-below">
     <ShelfCard {ctx} />
     <OtherMatches {ctx} />
   </div>

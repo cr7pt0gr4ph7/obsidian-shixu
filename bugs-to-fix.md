@@ -15,7 +15,7 @@ Possible fixes: remember the original date when auto-postpone moves a task (for 
 
 ## The note field's growth is faked
 
-jsdom computes no layout, so a textarea's `scrollHeight` is always 0. The test makes `scrollHeight` follow the number of lines, then checks the height that `resizeTextarea` (`packages/plugin/src/view/controls/autoSize.ts`) sets in `--sx-ta-h`. It does not check that the field really grows on screen, for example that the CSS uses `--sx-ta-h` or that long text scrolls once the field reaches its maximum height.
+jsdom computes no layout, so a textarea's `scrollHeight` is always 0. The test makes `scrollHeight` follow the number of lines, then checks the height that `resizeTextarea` (`packages/plugin/src/view/controls/autoSize.ts`) sets in `--qx-ta-h`. It does not check that the field really grows on screen, for example that the CSS uses `--qx-ta-h` or that long text scrolls once the field reaches its maximum height.
 
 - Spec: `openspec/specs/new-task-dialog/spec.md`, requirement "Dialog fields", scenario "Growing note field".
 - Test in `packages/plugin/test/ui/new-task-dialog.test.ts`, under "fields": "grows the note field with its content".
@@ -41,7 +41,7 @@ jsdom has no layout and no `:hover`. The sidebar tests load the plugin's stylesh
 
 ## The detail drawer's growing fields are faked
 
-As for the note field of the new task dialog, the test makes the title's and note's `scrollHeight` follow their content and checks the height that `resizeTextarea` sets in `--sx-ta-h`.
+As for the note field of the new task dialog, the test makes the title's and note's `scrollHeight` follow their content and checks the height that `resizeTextarea` sets in `--qx-ta-h`.
 
 - Spec: `openspec/specs/task-detail/spec.md`, requirement "Title and note", scenario "Growing fields".
 - Test in `packages/plugin/test/ui/task-detail.test.ts`, under "title and note": "grows the title and note fields with their content".
@@ -76,7 +76,7 @@ jsdom has no layout and no hit testing. The tests click the row's own element, w
 
 ## The list dashboard is checked without Bases
 
-jsdom cannot run Obsidian's Bases. The tests parse the created `.base` file and check its filters, columns, views and the "overdue" formula (`note.shixu_next_due` before `today()`), and that no list file is written when the day changes. They do not check that Bases shows the table and the cards, that the properties show as numbers and dates, that "Overdue" is ticked for a list with a past date, or that the cards are sorted by next due date. Check this in real Obsidian 1.9 or later with Bases enabled.
+jsdom cannot run Obsidian's Bases. The tests parse the created `.base` file and check its filters, columns, views and the "overdue" formula (`note["tasks-next-due"]` before `today()`), and that no list file is written when the day changes. They do not check that Bases shows the table and the cards, that the properties show as numbers and dates, that "Overdue" is ticked for a list with a past date, or that the cards are sorted by next due date. Check this in real Obsidian 1.9 or later with Bases enabled.
 
 - Spec: `openspec/specs/list-figures/spec.md`, requirement "List dashboard", scenarios "Create the dashboard" and "Overdue without a file change".
 - Tests in `packages/plugin/test/ui/list-figures.test.ts`, under "list dashboard".

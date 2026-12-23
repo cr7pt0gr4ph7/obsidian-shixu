@@ -2,7 +2,7 @@
   // A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags)
   import { tr } from "../../i18n";
   import type { RailGroupKey } from "../../settings";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openTagMenu } from "./menus";
@@ -17,7 +17,7 @@
     toggle,
     group = "tags",
   }: {
-    ctx: ShixuViewContext;
+    ctx: QxViewContext;
     /** The tag, or null for a group row of a path that isn't used as a tag itself */
     tag: string | null;
     label: string;
@@ -72,35 +72,35 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
   bind:this={row}
-  class="sx-rail-item sx-rail-tag-item"
-  class:sx-rail-tag-group={!!toggle}
+  class="qx-rail-item qx-rail-tag-item"
+  class:qx-rail-tag-group={!!toggle}
   class:is-active={isOn}
-  class:sx-rail-has-more={!!tag}
+  class:qx-rail-has-more={!!tag}
   class:is-pinned={pinned}
   data-rail-key={tag ? `${group}:tag:${tag}` : undefined}
   {@attach tag && label !== tag ? tooltip(`#${tag}`, { placement: "right" }) : cutOffTooltip(tag ? `#${tag}` : label, { placement: "right" })}
   {onclick}
   oncontextmenu={tag ? openMenu : undefined}
 >
-  <div class="sx-rail-left" style:--sx-depth={String(depth)}>
+  <div class="qx-rail-left" style:--qx-depth={String(depth)}>
     {#if toggle}
-      <span class="sx-rail-tag-chevron" onclick={onToggle} {@attach icon(toggle.collapsed ? "chevron-right" : "chevron-down")}></span>
+      <span class="qx-rail-tag-chevron" onclick={onToggle} {@attach icon(toggle.collapsed ? "chevron-right" : "chevron-down")}></span>
     {:else}
-      <span class="sx-rail-hash">#</span>
+      <span class="qx-rail-hash">#</span>
     {/if}
-    <span class="sx-rail-label">{label}</span>
+    <span class="qx-rail-label">{label}</span>
   </div>
   {#if tag}
     <!-- On hover the "More" button (⋯) replaces the count badge; both are stacked in one cell so the width stays the same -->
-    <span class="sx-rail-trail">
+    <span class="qx-rail-trail">
       <PinButton {ctx} {pinned} row={() => row} toggle={() => ctx.store.setTagPinned(tag, !pinned)} />
-      <span class="sx-rail-slot">
-        {#if count > 0}<span class="sx-rail-badge">{count}</span>{/if}
+      <span class="qx-rail-slot">
+        {#if count > 0}<span class="qx-rail-badge">{count}</span>{/if}
         <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
+        <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
       </span>
     </span>
   {:else if count > 0}
-    <span class="sx-rail-badge">{count}</span>
+    <span class="qx-rail-badge">{count}</span>
   {/if}
 </div>

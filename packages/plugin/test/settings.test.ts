@@ -9,14 +9,14 @@ const none = async () => false;
 describe("resolveInitialSettings: defaults on first launch", () => {
   it("new users get the current language's default folders, field names and both quick-add languages", async () => {
     const r = await resolveInitialSettings({}, none);
-    expect(r).toMatchObject({ folder: "Shixu/Tasks", memoFolder: "Shixu/Memos" });
+    expect(r).toMatchObject({ folder: "Projects/Tasks", memoFolder: "Projects/Memos" });
     expect(r.fieldNames).toMatchObject({ important: "important", yes: "yes" });
     expect(r.quickAddLanguages).toEqual(["zh", "en"]);
   });
 
   it("existing users keep an existing Chinese folder and Chinese field names", async () => {
     const r = await resolveInitialSettings({}, async (p) => p === "时序/事项");
-    expect(r).toMatchObject({ folder: "时序/事项", memoFolder: "Shixu/Memos" });
+    expect(r).toMatchObject({ folder: "时序/事项", memoFolder: "Projects/Memos" });
     expect(r.fieldNames).toMatchObject({ important: "重要", yes: "是" });
     expect(r.quickAddLanguages).toEqual(["zh", "en"]);
   });
@@ -37,7 +37,7 @@ describe("resolveInitialSettings: defaults on first launch", () => {
   it("only fills in missing fields; existing data.json keeps Chinese field names", async () => {
     const r = await resolveInitialSettings({ folder: "Work" }, none);
     expect(r).not.toHaveProperty("folder");
-    expect(r.memoFolder).toBe("Shixu/Memos");
+    expect(r.memoFolder).toBe("Projects/Memos");
     expect(r.fieldNames).toMatchObject({ important: "重要", order: "排序" });
   });
 });

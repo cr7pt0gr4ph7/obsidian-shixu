@@ -5,7 +5,7 @@ import { compile } from "sass";
 describe("styles", () => {
   it("compiles src/styles to plain CSS", () => {
     const { css } = compile("src/styles/main.scss");
-    expect(css).toContain(".sx-root");
+    expect(css).toContain(".qx-root");
     // No Sass syntax may leak into the generated stylesheet
     expect(css).not.toMatch(/@include|@mixin|@use|\$[a-z]/);
   });
@@ -15,7 +15,7 @@ describe("styles", () => {
     for (const file of readdirSync("src/styles/unused")) {
       expect(() => compile(`src/styles/unused/${file}`, { loadPaths: ["src/styles"] })).not.toThrow();
     }
-    expect(css).not.toMatch(/sx-day-lunar|sx-month-cell|sx-agenda-sec|sx-mobile-tabs|sx-addbar/);
+    expect(css).not.toMatch(/qx-day-lunar|qx-month-cell|qx-agenda-sec|qx-mobile-tabs|qx-addbar/);
   });
 
   // The layout itself needs a browser; this checks that no width limit comes back
@@ -23,7 +23,7 @@ describe("styles", () => {
   it("lets the drawer's list pill and its input grow to the header's free width", () => {
     const { css } = compile("src/styles/main.scss");
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
-    for (const part of [".sx-detail-listpill.sx-detail-list-picker", "input.sx-detail-list-input"]) {
+    for (const part of [".qx-detail-listpill.qx-detail-list-picker", "input.qx-detail-list-input"]) {
       const own = rules.filter((r) => r.selector.endsWith(part));
       expect(own.some((r) => /flex: 1 1 0;/.test(r.body) && /min-width: 0;/.test(r.body))).toBe(true);
       expect(own.map((r) => r.body).join()).not.toMatch(/max-width|field-sizing/);

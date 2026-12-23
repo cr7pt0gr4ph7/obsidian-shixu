@@ -13,15 +13,15 @@ async function boot(files: Record<string, string>, opts: SetupOptions = {}): Pro
 
 /** Open the screen with the header button */
 async function openScreen(h: Harness) {
-  await h.click(h.$(".sx-header .sx-whatnow-btn")!);
+  await h.click(h.$(".qx-header .qx-whatnow-btn")!);
 }
 
-const screen = (h: Harness) => h.$(".sx-whatnow");
-const title = (h: Harness) => text(h.$(".sx-wn-title"));
-const why = (h: Harness) => text(h.$(".sx-wn-why"));
-const message = (h: Harness) => text(h.$(".sx-wn-message"));
-const btn = (h: Harness, cls: string) => h.$(`.sx-whatnow .${cls}`) as HTMLButtonElement;
-const labels = (h: Harness, sel: string) => h.$$(sel).map((b) => text(b.querySelector(".sx-btn-label") ?? b));
+const screen = (h: Harness) => h.$(".qx-whatnow");
+const title = (h: Harness) => text(h.$(".qx-wn-title"));
+const why = (h: Harness) => text(h.$(".qx-wn-why"));
+const message = (h: Harness) => text(h.$(".qx-wn-message"));
+const btn = (h: Harness, cls: string) => h.$(`.qx-whatnow .${cls}`) as HTMLButtonElement;
+const labels = (h: Harness, sel: string) => h.$$(sel).map((b) => text(b.querySelector(".qx-btn-label") ?? b));
 const key = (h: Harness, k: string, mods = {}) => h.press(k, mods, h.root);
 
 describe("what now", () => {
@@ -30,18 +30,18 @@ describe("what now", () => {
     // @tg: verifies:: [[openspec:main-view#Header#What now button]]
     it("opens from the header button, right before + or last in the header", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" }, { settings: { defaultSection: "week" } });
-      const right = h.$$(".sx-header .sx-header-right > *").map((el) => el.className);
-      expect(right.indexOf("sx-btn sx-whatnow-btn")).toBe(right.findIndex((c) => c.startsWith("sx-header-add")) - 1);
+      const right = h.$$(".qx-header .qx-header-right > *").map((el) => el.className);
+      expect(right.indexOf("qx-btn qx-whatnow-btn")).toBe(right.findIndex((c) => c.startsWith("qx-header-add")) - 1);
       await openScreen(h);
       expect(screen(h)).not.toBeNull();
       expect(title(h)).toBe("Report");
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       for (const section of ["My day", "Matrix"]) {
         await h.click(h.railItem(section));
-        expect(h.$(".sx-header .sx-whatnow-btn + .sx-header-add")).not.toBeNull();
+        expect(h.$(".qx-header .qx-whatnow-btn + .qx-header-add")).not.toBeNull();
       }
       await h.click(h.railItem("Statistics"));
-      expect(h.$(".sx-header .sx-header-right > :last-child")?.className).toBe("sx-btn sx-whatnow-btn");
+      expect(h.$(".qx-header .qx-header-right > :last-child")?.className).toBe("qx-btn qx-whatnow-btn");
     });
 
     // @tg: verifies:: [[openspec:what-now#Opening What now#Command from a note]]
@@ -57,7 +57,7 @@ describe("what now", () => {
     // @tg: verifies:: [[openspec:what-now#Opening What now#Pending edits are saved]]
     it("saves the drawer's pending edits and closes it", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" });
-      await h.click(h.row("Report").querySelector(":scope > .sx-task-line")!);
+      await h.click(h.row("Report").querySelector(":scope > .qx-task-line")!);
       await h.type(h.$('[data-focus-key="note"]', h.detail!) as HTMLTextAreaElement, "call back");
       await h.pressHotkey("What now?");
       expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-22", "  > call back"]);
@@ -72,12 +72,12 @@ describe("what now", () => {
       h.ctx.query = "invoice";
       h.ctx.render();
       await h.click(h.button("Batch"));
-      await h.click(h.row("invoice one").querySelector(":scope > .sx-task-line")!);
-      await h.click(h.row("invoice two").querySelector(":scope > .sx-task-line")!);
+      await h.click(h.row("invoice one").querySelector(":scope > .qx-task-line")!);
+      await h.click(h.row("invoice two").querySelector(":scope > .qx-task-line")!);
       expect(h.ctx.batchIds.size).toBe(2);
       await openScreen(h);
       expect(title(h)).toBe("a");
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       expect(screen(h)).toBeNull();
       expect(h.ctx.section).toBe("all");
       expect(h.ctx.query).toBe("invoice");
@@ -101,13 +101,13 @@ describe("what now", () => {
       await openScreen(h);
       expect(title(h)).toBe("Report");
       expect(why(h)).toBe("Important");
-      expect(labels(h, ".sx-wn-actions .sx-btn")).toEqual(["Done", "Not now", "Later today", "Open", ""]);
-      expect(h.$(".sx-wn-menu")).not.toBeNull();
-      expect(h.$(".sx-wn-start-focus")).not.toBeNull();
-      expect(h.byText(".sx-whatnow button", "Close")).toBeTruthy();
+      expect(labels(h, ".qx-wn-actions .qx-btn")).toEqual(["Done", "Not now", "Later today", "Open", ""]);
+      expect(h.$(".qx-wn-menu")).not.toBeNull();
+      expect(h.$(".qx-wn-start-focus")).not.toBeNull();
+      expect(h.byText(".qx-whatnow button", "Close")).toBeTruthy();
       // The screen covers the sidebar, the header and the board: none of them is part of it, and it names no count
-      expect(screen(h)!.querySelector(".sx-rail, .sx-header, .sx-task")).toBeNull();
-      expect(Number(css(screen(h)!).zIndex)).toBeGreaterThan(Number(css(h.$(".sx-header")!).zIndex));
+      expect(screen(h)!.querySelector(".qx-rail, .qx-header, .qx-task")).toBeNull();
+      expect(Number(css(screen(h)!).zIndex)).toBeGreaterThan(Number(css(h.$(".qx-header")!).zIndex));
       expect(text(screen(h))).not.toContain("Tidy desk");
       expect(text(screen(h))).not.toMatch(/\d+ tasks?/);
     });
@@ -116,15 +116,15 @@ describe("what now", () => {
     it("shows the time and the note with its links", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [estimate::2h] [spent::30m]\n  > see [[Q4 figures]]" });
       await openScreen(h);
-      expect(text(h.$(".sx-wn-time"))).toBe("30m / 2h");
-      expect(text(h.$(".sx-wn-note .sx-wikilink"))).toBe("Q4 figures");
+      expect(text(h.$(".qx-wn-time"))).toBe("30m / 2h");
+      expect(text(h.$(".qx-wn-note .qx-wikilink"))).toBe("Q4 figures");
     });
 
     // @tg: verifies:: [[openspec:what-now#What now screen#Task menu]]
     it("opens the task menu of My day from ⋯", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" }, { settings: { defaultSection: "all" } });
       await openScreen(h);
-      await h.click(h.$(".sx-wn-menu")!);
+      await h.click(h.$(".qx-wn-menu")!);
       expect(h.menu.titles()).toEqual(expect.arrayContaining(["Move to tomorrow", "Move to shelf"]));
     });
 
@@ -134,9 +134,9 @@ describe("what now", () => {
       const h = await boot({ Home: `- [ ] Report 📅 2026-12-22\n${note}` });
       await openScreen(h);
       // The note is in the scrolling part; the buttons are outside it
-      expect(h.$(".sx-wn-scroll .sx-wn-note")).not.toBeNull();
-      expect(h.$(".sx-wn-scroll .sx-wn-actions")).toBeNull();
-      expect(h.$(".sx-wn-bottom .sx-wn-done")).not.toBeNull();
+      expect(h.$(".qx-wn-scroll .qx-wn-note")).not.toBeNull();
+      expect(h.$(".qx-wn-scroll .qx-wn-actions")).toBeNull();
+      expect(h.$(".qx-wn-bottom .qx-wn-done")).not.toBeNull();
     });
   });
 
@@ -148,7 +148,7 @@ describe("what now", () => {
       });
       await openScreen(h);
       expect(title(h)).toBe("d");
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(message(h)).toBe("You skipped everything that is left today.");
     });
 
@@ -161,10 +161,10 @@ describe("what now", () => {
       const h = await boot({ Home: "- [ ] a #work 📅 2026-12-22 [important::yes]\n- [ ] b #home 📅 2026-12-22" }, { settings: { contexts } });
       await openScreen(h);
       expect(title(h)).toBe("a");
-      expect(h.$$(".sx-wn-context").map(text)).toEqual(["Work", "Home"]);
-      await h.click(h.byText(".sx-wn-context", "Home"));
+      expect(h.$$(".qx-wn-context").map(text)).toEqual(["Work", "Home"]);
+      await h.click(h.byText(".qx-wn-context", "Home"));
       expect(title(h)).toBe("b");
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       expect(h.settings.activeContext).toEqual({ kind: "context", name: "Home" });
     });
 
@@ -173,13 +173,13 @@ describe("what now", () => {
       const contexts = [{ name: "Work", tags: [{ tag: "work", subtags: false }], color: "blue", icon: "layers" }];
       const h = await boot({ Home: "- [ ] a #work 📅 2026-12-22" }, { settings: { contexts, activeContext: { kind: "context", name: "Work" } } });
       await openScreen(h);
-      expect(h.byText(".sx-wn-context", "Work").classList.contains("is-on")).toBe(true);
+      expect(h.byText(".qx-wn-context", "Work").classList.contains("is-on")).toBe(true);
     });
 
     it("show no context chips without contexts", async () => {
       const h = await boot({ Home: "- [ ] a 📅 2026-12-22" });
       await openScreen(h);
-      expect(h.$$(".sx-wn-context")).toHaveLength(0);
+      expect(h.$$(".qx-wn-context")).toHaveLength(0);
     });
   });
 
@@ -191,7 +191,7 @@ describe("what now", () => {
       expect(title(h)).toBe("Tidy desk");
       await h.advance(5 * 60_000);
       expect(title(h)).toBe("Tidy desk");
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(title(h)).toBe("Call bank");
     });
 
@@ -215,11 +215,11 @@ describe("what now", () => {
     it("completes the task and pauses before the next one", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-done"));
+      await h.click(btn(h, "qx-wn-done"));
       expect(h.lines("Home")[0]).toBe("- [x] Report 📅 2026-12-22 [important::yes] ✅ 2026-12-22");
       expect(message(h)).toBe("Done. Another?");
-      expect(labels(h, ".sx-wn-actions .sx-btn")).toEqual(["Next", "That's enough", "Undo"]);
-      await h.click(btn(h, "sx-wn-next-btn"));
+      expect(labels(h, ".qx-wn-actions .qx-btn")).toEqual(["Next", "That's enough", "Undo"]);
+      await h.click(btn(h, "qx-wn-next-btn"));
       expect(title(h)).toBe("Tidy desk");
     });
 
@@ -227,11 +227,11 @@ describe("what now", () => {
     it("shows the task again after Undo or Ctrl+Z", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-done"));
-      await h.click(btn(h, "sx-wn-undo"));
+      await h.click(btn(h, "qx-wn-done"));
+      await h.click(btn(h, "qx-wn-undo"));
       expect(h.lines("Home")[0]).toBe("- [ ] Report 📅 2026-12-22 [important::yes]");
       expect(title(h)).toBe("Report");
-      await h.click(btn(h, "sx-wn-done"));
+      await h.click(btn(h, "qx-wn-done"));
       h.root.focus();
       await key(h, "z", { ctrl: true });
       expect(h.lines("Home")[0]).toBe("- [ ] Report 📅 2026-12-22 [important::yes]");
@@ -242,9 +242,9 @@ describe("what now", () => {
     it("creates the next occurrence of a repeating task, which is not suggested today", async () => {
       const h = await boot({ Home: "- [ ] Review 📅 2026-12-22 🔁 every week" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-done"));
+      await h.click(btn(h, "qx-wn-done"));
       expect(h.lines("Home")).toEqual(["- [x] Review 📅 2026-12-22 🔁 every week ✅ 2026-12-22", "- [ ] Review 📅 2026-12-29 🔁 every week"]);
-      await h.click(btn(h, "sx-wn-next-btn"));
+      await h.click(btn(h, "qx-wn-next-btn"));
       expect(message(h)).toBe("Nothing left for today.");
     });
 
@@ -252,8 +252,8 @@ describe("what now", () => {
     it("closes with That's enough", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" }, { settings: { defaultSection: "matrix" } });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-done"));
-      await h.click(btn(h, "sx-wn-enough"));
+      await h.click(btn(h, "qx-wn-done"));
+      await h.click(btn(h, "qx-wn-enough"));
       expect(screen(h)).toBeNull();
       expect(h.ctx.section).toBe("matrix");
     });
@@ -266,11 +266,11 @@ describe("what now", () => {
       const md = "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22";
       const h = await boot({ Home: md });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(title(h)).toBe("Tidy desk");
       expect(h.lines("Home")).toEqual(md.split("\n"));
       expect(h.store.canUndo).toBe(false);
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       expect(h.queryRow("Report")).not.toBeNull();
     });
 
@@ -278,8 +278,8 @@ describe("what now", () => {
     it("keeps a task skipped with Not now out for the rest of the day", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(btn(h, "qx-wn-not-now"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       await h.advance(6 * 3600_000);
       await openScreen(h);
       expect(title(h)).toBe("Tidy desk");
@@ -290,9 +290,9 @@ describe("what now", () => {
     it("forgets the skips on the next day", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" }, { now: "2026-12-22T22:00" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(h.saved.whatNowSkips.skips).toHaveLength(1);
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       await h.advance(3 * 3600_000);
       expect(h.saved.whatNowSkips).toEqual({ day: "2026-12-23", skips: [] });
       await openScreen(h);
@@ -304,14 +304,14 @@ describe("what now", () => {
       const md = "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22";
       const h = await boot({ Home: md });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-later"));
+      await h.click(btn(h, "qx-wn-later"));
       expect(title(h)).toBe("Tidy desk");
       expect(h.lines("Home")).toEqual(md.split("\n"));
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       await h.advance(90 * 60_000);
       await openScreen(h);
       expect(title(h)).toBe("Tidy desk");
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       await h.advance(35 * 60_000);
       await openScreen(h);
       expect(title(h)).toBe("Report");
@@ -321,7 +321,7 @@ describe("what now", () => {
     it("keeps skips after a restart on the same day", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       await h.restart();
       expect(screen(h)).toBeNull();
       await openScreen(h);
@@ -332,10 +332,10 @@ describe("what now", () => {
     it("offers a renamed task again", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       await h.store.update(h.store.lists[0].tasks[0].id, { title: "Annual report" });
       await h.advance(0);
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       await openScreen(h);
       expect(title(h)).toBe("Annual report");
     });
@@ -344,7 +344,7 @@ describe("what now", () => {
     it("are saved in the settings file, but not shown in the settings tab", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(h.saved.whatNowSkips).toEqual({ day: "2026-12-22", skips: [{ list: "Home", title: "Report", due: "2026-12-22", createdAt: null, until: null }] });
     });
   });
@@ -354,13 +354,13 @@ describe("what now", () => {
     it("marks the first open subtask as the next step and ticks subtasks", async () => {
       const h = await boot({ Home: "- [ ] Paint the hall 📅 2026-12-22\n  - [x] Buy paint\n  - [ ] Tape edges\n  - [ ] Paint wall" });
       await openScreen(h);
-      expect(h.$$(".sx-wn-subtasks:not(.is-completed) .sx-wn-subtask-title").map(text)).toEqual(["Tape edges", "Paint wall"]);
-      expect(text(h.$(".sx-wn-subtask.is-next .sx-wn-subtask-title"))).toBe("Tape edges");
-      expect(text(h.$(".sx-wn-next"))).toBe("Next step");
-      expect(text(h.$(".sx-wn-completed-toggle"))).toBe("Completed subtasks (1)");
-      await h.click(h.$(".sx-wn-subtask.is-next input")!);
+      expect(h.$$(".qx-wn-subtasks:not(.is-completed) .qx-wn-subtask-title").map(text)).toEqual(["Tape edges", "Paint wall"]);
+      expect(text(h.$(".qx-wn-subtask.is-next .qx-wn-subtask-title"))).toBe("Tape edges");
+      expect(text(h.$(".qx-wn-next"))).toBe("Next step");
+      expect(text(h.$(".qx-wn-completed-toggle"))).toBe("Completed subtasks (1)");
+      await h.click(h.$(".qx-wn-subtask.is-next input")!);
       expect(h.lines("Home")[2]).toMatch(/^ {2}- \[x\] Tape edges/);
-      expect(text(h.$(".sx-wn-subtask.is-next .sx-wn-subtask-title"))).toBe("Paint wall");
+      expect(text(h.$(".qx-wn-subtask.is-next .qx-wn-subtask-title"))).toBe("Paint wall");
       expect(title(h)).toBe("Paint the hall");
     });
   });
@@ -370,21 +370,21 @@ describe("what now", () => {
     it("starts a session on the task and shows its time on the screen", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-start-focus"));
+      await h.click(btn(h, "qx-wn-start-focus"));
       expect(h.plugin.focus.taskId).toBe(h.store.lists[0].tasks[0].id);
       expect(screen(h)).not.toBeNull();
-      expect(h.$(".sx-wn-focus .sx-focus-clock")).not.toBeNull();
-      expect(h.$(".sx-wn-focus .sx-focus-title")).toBeNull();
-      expect(labels(h, ".sx-wn-focus .sx-btn")).toEqual(["Pause", "Stop"]);
+      expect(h.$(".qx-wn-focus .qx-focus-clock")).not.toBeNull();
+      expect(h.$(".qx-wn-focus .qx-focus-title")).toBeNull();
+      expect(labels(h, ".qx-wn-focus .qx-btn")).toEqual(["Pause", "Stop"]);
     });
 
     // @tg: verifies:: [[openspec:what-now#Focus from the screen#Done ends the session]]
     it("records the session's time when Done completes the task", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-start-focus"));
+      await h.click(btn(h, "qx-wn-start-focus"));
       await h.advance(10 * 60_000);
-      await h.click(btn(h, "sx-wn-done"));
+      await h.click(btn(h, "qx-wn-done"));
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] Report 📅 2026-12-22 .*\[spent::10m\]/);
       expect(h.plugin.focus.taskId).toBeNull();
     });
@@ -395,12 +395,12 @@ describe("what now", () => {
     it("leaves out tasks that are too long until the hint is cleared", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes] [estimate::2h]\n- [ ] Call bank 📅 2026-12-22 [estimate::10m]" });
       await openScreen(h);
-      expect(h.$$(".sx-wn-hint").map(text)).toEqual(["15 min", "1 hour", "An afternoon"]);
+      expect(h.$$(".qx-wn-hint").map(text)).toEqual(["15 min", "1 hour", "An afternoon"]);
       expect(title(h)).toBe("Report");
-      await h.click(h.byText(".sx-wn-hint", "15 min"));
+      await h.click(h.byText(".qx-wn-hint", "15 min"));
       expect(title(h)).toBe("Call bank");
       expect(why(h)).toBe("Fits 15 min");
-      await h.click(h.byText(".sx-wn-hint", "15 min"));
+      await h.click(h.byText(".qx-wn-hint", "15 min"));
       expect(title(h)).toBe("Report");
     });
 
@@ -408,10 +408,10 @@ describe("what now", () => {
     it("is not kept when the screen closes", async () => {
       const h = await boot({ Home: "- [ ] a 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(h.byText(".sx-wn-hint", "15 min"));
-      await h.click(h.byText(".sx-whatnow button", "Close"));
+      await h.click(h.byText(".qx-wn-hint", "15 min"));
+      await h.click(h.byText(".qx-whatnow button", "Close"));
       await openScreen(h);
-      expect(h.$$(".sx-wn-hint.is-on")).toHaveLength(0);
+      expect(h.$$(".qx-wn-hint.is-on")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:settings#What now settings#Add a duration tag]]
@@ -419,7 +419,7 @@ describe("what now", () => {
       const md = "- [ ] Report 📅 2026-12-22 [important::yes] [estimate::2h]\n- [ ] Quick one #quick 📅 2026-12-22";
       const h = await boot({ Home: md }, { settings: { durationTags: [{ tag: "#quick", minutes: 10 }] } });
       await openScreen(h);
-      await h.click(h.byText(".sx-wn-hint", "15 min"));
+      await h.click(h.byText(".qx-wn-hint", "15 min"));
       expect(title(h)).toBe("Quick one");
       expect(why(h)).toBe("Fits 15 min");
       expect(h.lines("Home")).toEqual(md.split("\n"));
@@ -432,15 +432,15 @@ describe("what now", () => {
       const h = await boot({ Home: "- [x] a 📅 2026-12-22\n- [ ] Read book" });
       await openScreen(h);
       expect(message(h)).toBe("Nothing left for today.");
-      expect(labels(h, ".sx-wn-actions .sx-btn")).toEqual(["Pull something from Unscheduled", "Close"]);
+      expect(labels(h, ".qx-wn-actions .qx-btn")).toEqual(["Pull something from Unscheduled", "Close"]);
     });
 
     // @tg: verifies:: [[openspec:what-now#Nothing to suggest#Everything skipped]]
     it("says everything was skipped and starts over", async () => {
       const h = await boot({ Home: "- [ ] a 📅 2026-12-22\n- [ ] b 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-not-now"));
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(message(h)).toBe("You skipped everything that is left today.");
       await h.click(h.button("Start over"));
       expect(title(h)).toBe("a");
@@ -457,7 +457,7 @@ describe("what now", () => {
     it("says nothing fits the hint and offers Any length", async () => {
       const h = await boot({ Home: "- [ ] a 📅 2026-12-22 [estimate::2h]" });
       await openScreen(h);
-      await h.click(h.byText(".sx-wn-hint", "15 min"));
+      await h.click(h.byText(".qx-wn-hint", "15 min"));
       expect(message(h)).toBe("Nothing fits 15 min.");
       await h.click(h.button("Any length"));
       expect(title(h)).toBe("a");
@@ -483,20 +483,20 @@ describe("what now", () => {
       await h.click(h.button("Pull something from Unscheduled"));
       expect(title(h)).toBe("Renew passport");
       expect(why(h)).toBe("Unscheduled · Important");
-      expect(labels(h, ".sx-wn-actions .sx-btn")).toEqual(["Do today", "Not now", "Open", ""]);
-      await h.click(btn(h, "sx-wn-do-today"));
+      expect(labels(h, ".qx-wn-actions .qx-btn")).toEqual(["Do today", "Not now", "Open", ""]);
+      await h.click(btn(h, "qx-wn-do-today"));
       expect(h.lines("Home")[1]).toBe("- [ ] Renew passport 📅 2026-12-22 [important::yes]");
       expect(title(h)).toBe("Renew passport");
-      expect(labels(h, ".sx-wn-actions .sx-btn")).toEqual(["Done", "Not now", "Later today", "Open", ""]);
+      expect(labels(h, ".qx-wn-actions .qx-btn")).toEqual(["Done", "Not now", "Later today", "Open", ""]);
     });
 
     it("shows Nothing left for today again without a further unscheduled task", async () => {
       const h = await boot({ Home: "- [ ] Read book" });
       await openScreen(h);
       await h.click(h.button("Pull something from Unscheduled"));
-      await h.click(btn(h, "sx-wn-not-now"));
+      await h.click(btn(h, "qx-wn-not-now"));
       expect(message(h)).toBe("Nothing left for today.");
-      expect(h.queryByText(".sx-whatnow button", "Pull something from Unscheduled")).toBeNull();
+      expect(h.queryByText(".qx-whatnow button", "Pull something from Unscheduled")).toBeNull();
     });
   });
 
@@ -505,11 +505,11 @@ describe("what now", () => {
     it("opens the drawer above the screen and returns to the task with its changes", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-open"));
-      expect(h.$(".sx-whatnow > .sx-detail")).not.toBeNull();
+      await h.click(btn(h, "qx-wn-open"));
+      expect(h.$(".qx-whatnow > .qx-detail")).not.toBeNull();
       const t = h.$('[data-focus-key="title"]', h.detail!) as HTMLTextAreaElement;
       await h.type(t, "Annual report");
-      await h.click(h.$(".sx-whatnow > .sx-drawer-backdrop")!);
+      await h.click(h.$(".qx-whatnow > .qx-drawer-backdrop")!);
       expect(h.detail).toBeNull();
       expect(title(h)).toBe("Annual report");
     });
@@ -518,7 +518,7 @@ describe("what now", () => {
     it("shows the next task after the task was moved to tomorrow", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22 [important::yes]\n- [ ] Tidy desk 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(h.$(".sx-wn-menu")!);
+      await h.click(h.$(".qx-wn-menu")!);
       await h.chooseMenu("Move to tomorrow");
       expect(h.lines("Home")[0]).toBe("- [ ] Report 📅 2026-12-23 [important::yes] [postponed::1]");
       expect(title(h)).toBe("Tidy desk");
@@ -548,7 +548,7 @@ describe("what now", () => {
       await key(h, "f");
       expect(h.plugin.focus.taskId).toBe(h.store.lists[0].tasks[1].id);
       await key(h, "Enter");
-      expect(h.$(".sx-whatnow > .sx-detail")).not.toBeNull();
+      expect(h.$(".qx-whatnow > .qx-detail")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:what-now#Keys on the screen#Board keys are off]]
@@ -578,7 +578,7 @@ describe("what now", () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" });
       await openScreen(h);
       const tip = (cls: string) => btn(h, cls).getAttribute("aria-label");
-      expect(["sx-wn-done", "sx-wn-not-now", "sx-wn-later", "sx-wn-open", "sx-wn-start-focus", "sx-wn-close"].map(tip)).toEqual([
+      expect(["qx-wn-done", "qx-wn-not-now", "qx-wn-later", "qx-wn-open", "qx-wn-start-focus", "qx-wn-close"].map(tip)).toEqual([
         "Done (Space)",
         "Not now (→)",
         "Later today (L)",
@@ -591,7 +591,7 @@ describe("what now", () => {
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#What now button names its key and hotkey]]
     it("names W and the user's hotkey on the header button", async () => {
       const h = await boot({ Home: "" }, { hotkeys: { "open-what-now": ["Alt+W"] } });
-      expect(h.$(".sx-header .sx-whatnow-btn")!.getAttribute("aria-label")).toBe("What now? (W, Alt+W)");
+      expect(h.$(".qx-header .qx-whatnow-btn")!.getAttribute("aria-label")).toBe("What now? (W, Alt+W)");
     });
   });
 
@@ -617,7 +617,7 @@ describe("what now", () => {
     it("closes the drawer first, then the screen", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" });
       await openScreen(h);
-      await h.click(btn(h, "sx-wn-open"));
+      await h.click(btn(h, "qx-wn-open"));
       h.root.focus();
       await key(h, "Escape");
       expect(h.detail).toBeNull();
@@ -649,24 +649,24 @@ describe("what now", () => {
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#What now from the menu]]
     it("opens from the first entry of ⋯ with Back at the top", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" }, { ...PHONE, settings: { defaultSection: "matrix" } });
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       expect(h.menu.titles()[0]).toBe("What now?");
       await h.chooseMenu("What now?");
       expect(screen(h)!.classList.contains("is-phone")).toBe(true);
-      expect(text(h.$(".sx-wn-back"))).toBe("‹ Back");
-      expect(h.queryByText(".sx-whatnow button", "Close")).toBeNull();
-      expect(labels(h, ".sx-wn-actions .sx-btn").slice(0, 4)).toEqual(["Done", "Not now", "Later today", "Open"]);
-      await h.click(h.$(".sx-wn-back")!);
+      expect(text(h.$(".qx-wn-back"))).toBe("‹ Back");
+      expect(h.queryByText(".qx-whatnow button", "Close")).toBeNull();
+      expect(labels(h, ".qx-wn-actions .qx-btn").slice(0, 4)).toEqual(["Done", "Not now", "Later today", "Open"]);
+      await h.click(h.$(".qx-wn-back")!);
       expect(screen(h)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:what-now#What now on phones#Back from the drawer]]
     it("returns from the drawer to the screen with Back", async () => {
       const h = await boot({ Home: "- [ ] Report 📅 2026-12-22" }, PHONE);
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       await h.chooseMenu("What now?");
-      await h.click(btn(h, "sx-wn-open"));
-      await h.click(h.byText(".sx-detail button", "‹ Back"));
+      await h.click(btn(h, "qx-wn-open"));
+      await h.click(h.byText(".qx-detail button", "‹ Back"));
       expect(h.detail).toBeNull();
       expect(title(h)).toBe("Report");
     });

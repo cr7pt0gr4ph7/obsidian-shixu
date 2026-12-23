@@ -211,7 +211,7 @@ export function isValidStateWord(word: string): boolean {
   return !!word.trim() && !/[\n\r]/.test(word);
 }
 
-export interface ShixuSettings {
+export interface QxSettings {
   /** The interface language: Obsidian's language or a chosen one */
   language: LanguageChoice;
   folder: string;
@@ -266,7 +266,7 @@ export interface ShixuSettings {
   listDefaultTagsField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List appearance" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
-  /** Keep the list figures (`shixu_open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
+  /** Keep the list figures (`tasks-open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
   listFiguresInFrontmatter: boolean;
   emojiShorthands: boolean;
   setCreatedDate: boolean;
@@ -318,9 +318,9 @@ export interface ShixuSettings {
   todayPanelDaySpan: 1 | 3 | 7;
   /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
   hints: HintSettings;
-  /** "Add tasks from links without asking": an `obsidian://shixu?add=…` link adds its task without the dialog */
+  /** "Add tasks from links without asking": an `obsidian://quiet-tasks?add=…` link adds its task without the dialog */
   addFromLinksWithoutAsking: boolean;
-  /** "Replace selection with link": "Add to Shixu" replaces the captured text with a link to the new task */
+  /** "Replace selection with link": "Add to Quiet Tasks" replaces the captured text with a link to the new task */
   replaceSelectionWithLink: boolean;
   /** The answers given to the dialogs shown only once (see "Dialogs" in the settings); a missing key: not answered */
   dialogs: DialogAnswers;
@@ -426,7 +426,7 @@ export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进"
  * they follow the "Language" setting, which is applied after this module loads.
  */
 // @tg: implements:: [[openspec:localization#Language-dependent defaults]] {reviewed: "fp:2b3bafb25bba"}
-export const DEFAULT_SETTINGS: ShixuSettings = {
+export const DEFAULT_SETTINGS: QxSettings = {
   language: "obsidian",
   get folder() {
     return tr("defaults.taskFolder");
@@ -593,7 +593,7 @@ export const CHINESE_GOAL_FOLDER = "时序/目标";
 /** The focus log path that goes with the Chinese folders */
 export const CHINESE_FOCUS_LOG_FILE = "时序/专注记录.md";
 
-type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile">;
+type InitialSettings = Pick<QxSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile">;
 
 /**
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
@@ -610,7 +610,7 @@ type InitialSettings = Pick<ShixuSettings, "folder" | "memoFolder" | "goalFolder
 // @tg: implements:: [[openspec:settings#Initial goal settings]]
 // @tg: implements:: [[openspec:settings#Focus log file setting]] {confidence: partial}
 export async function resolveInitialSettings(
-  saved: Partial<ShixuSettings>,
+  saved: Partial<QxSettings>,
   exists: (path: string) => Promise<boolean>
 ): Promise<Partial<InitialSettings>> {
   const out: Partial<InitialSettings> = {};

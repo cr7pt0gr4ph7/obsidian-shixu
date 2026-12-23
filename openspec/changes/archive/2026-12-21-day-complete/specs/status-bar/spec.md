@@ -8,7 +8,7 @@ bar": top-level tasks on today, overdue open tasks included, shelved tasks and d
 failed tasks and open multi-day tasks that continue after today are left out of the total), and
 only the tasks of the chosen context while one is chosen. When every task of today is
 closed and at least one is completed, the item SHALL read `done/total ✓`. While today has no tasks
-the item SHALL be hidden. The item SHALL be shown whether or not the Shixu view or the Today panel
+the item SHALL be hidden. The item SHALL be shown whether or not the Quiet Tasks view or the Today panel
 is open, from the moment the lists are loaded after Obsidian starts. Its tooltip SHALL be the
 tooltip of the progress bar. The setting "Show today's progress in the status bar" (on by default)
 SHALL remove the item at once when turned off. Phones have no status bar and get no item.
@@ -17,9 +17,9 @@ SHALL remove the item at once when turned off. Phones have no status bar and get
 - **GIVEN** today is 2026-12-21 and today has 8 tasks of which 3 are completed
 - **THEN** the status bar item reads `3/8 today`
 
-#### Scenario: Without any Shixu view
+#### Scenario: Without any Quiet Tasks view
 - **GIVEN** today has 8 tasks of which 3 are completed
-- **WHEN** Obsidian starts with neither the Shixu view nor the Today panel open
+- **WHEN** Obsidian starts with neither the Quiet Tasks view nor the Today panel open
 - **THEN** the status bar item reads `3/8 today` once the lists are loaded
 
 #### Scenario: Failed tasks are left out of the total

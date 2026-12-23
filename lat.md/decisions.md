@@ -3,7 +3,7 @@ type: Decision
 ---
 # Decisions
 
-The design choices behind Shixu's behavior, with the alternatives they rule out. They are read from the specs and the code; where a reason is inferred, the section says so.
+The design choices behind Quiet Tasks' behavior, with the alternatives they rule out. They are read from the specs and the code; where a reason is inferred, the section says so.
 
 ## Plain Markdown as the only data store
 
@@ -73,7 +73,7 @@ Emoji markers where the Tasks plugin has one, inline fields elsewhere.
 
 <option outcome="rejected">
 
-A syntax of Shixu's own: shorter, but unfamiliar and unreadable to other task tools.
+A syntax of Quiet Tasks' own: shorter, but unfamiliar and unreadable to other task tools.
 
 </option>
 
@@ -630,7 +630,7 @@ The build needs `esbuild-svelte`, and `svelte-check` replaces plain `tsc`. tg ca
 </consequence>
 
 - motivated_by:: [[decisions#One view with sections]] {weight: secondary, note: "one shared view state makes reactive components a good fit"}
-- motivated_by:: [[view#Shixu view]] {weight: primary}
+- motivated_by:: [[view#Quiet Tasks view]] {weight: primary}
 
 ## Bundle for current engines
 
@@ -658,7 +658,7 @@ Drag and drop listeners are added and removed directly instead of through an `Ab
 
 A task row moves its meta information below the title when the row itself is at most 480 pixels wide, or when both don't fit beside each other, not only when the window is phone sized.
 
-On a wide window a Kanban column or a narrow board still holds rows of about 300 pixels. With the tags and date kept on the title's line and never shrunk, the title was squeezed to a few characters per line. Each `.sx-task` is a CSS size container, and a container query applies the same two-row grid the phone layout uses, so it also follows subtask indentation. Rows are always block children of their board, so the containment never changes their width.
+On a wide window a Kanban column or a narrow board still holds rows of about 300 pixels. With the tags and date kept on the title's line and never shrunk, the title was squeezed to a few characters per line. Each `.qx-task` is a CSS size container, and a container query applies the same two-row grid the phone layout uses, so it also follows subtask indentation. Rows are always block children of their board, so the containment never changes their width.
 
 In a wider row many tags, a long list name and a date could still squeeze the title to one letter per line. The line is therefore a wrapping flex box in which the title asks for its own width, up to 40% of the row (`40cqw` of the same container): if the meta information doesn't fit beside that, it wraps below the title. A row with a short title, or with little meta information, stays on one line.
 
@@ -708,9 +708,9 @@ Showing it at once: most saves take a few milliseconds, so it would flash on eve
 
 ## Saving indicator as an Obsidian notice
 
-The saving indicator is an Obsidian notice, shown by the plugin, not an element of the Shixu view.
+The saving indicator is an Obsidian notice, shown by the plugin, not an element of the Quiet Tasks view.
 
-Notices are where Obsidian and other plugins report background work, so the indicator looks native and shows up wherever the write came from: the view, the "New task" dialog, a command or auto-postpone while the view is closed. A notice normally closes after a few seconds and a new one appears per call; this one is created with no timeout, closed by the plugin as soon as the writes are done, and only one is open at a time. Notices from every plugin share one corner, so the text names what is being saved, "Saving changes to tasks…", which tells the user that Shixu is at work.
+Notices are where Obsidian and other plugins report background work, so the indicator looks native and shows up wherever the write came from: the view, the "New task" dialog, a command or auto-postpone while the view is closed. A notice normally closes after a few seconds and a new one appears per call; this one is created with no timeout, closed by the plugin as soon as the writes are done, and only one is open at a time. Notices from every plugin share one corner, so the text names what is being saved, "Saving changes to tasks…", which tells the user that Quiet Tasks is at work.
 
 <option outcome="rejected">
 
@@ -731,7 +731,7 @@ Where it applies:
 
 - Sidebar lists and tags: in place of the count, on hover or focus.
 - Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
-- Chips, bars and events of the timeline and events of "Schedule": the same overlay as on task rows, sharing the class `sx-tlb-more`.
+- Chips, bars and events of the timeline and events of "Schedule": the same overlay as on task rows, sharing the class `qx-tlb-more`.
 - Task rows on goal cards, with the task's menu; the rest of the card has the goal's.
 - Rows of subtasks and links in the drawer: over the row's end on hover, left of the button that removes them.
 - Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
@@ -811,9 +811,9 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 
 The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
 
-[[packages/plugin/src/settings-view.ts#ShixuSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
+[[packages/plugin/src/settings-view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
 
-[[packages/plugin/src/settings-view.ts#ShixuSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[packages/plugin/src/settings-compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
+[[packages/plugin/src/settings-view.ts#QxSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[packages/plugin/src/settings-compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
 
 <option outcome="rejected">
 
@@ -829,13 +829,13 @@ Two implementations, definitions and the old `display()`: every setting would be
 
 <consequence kind="good">
 
-Every setting is described once. Obsidian's settings search finds Shixu's settings.
+Every setting is described once. Obsidian's settings search finds Quiet Tasks' settings.
 
 </consequence>
 
 <consequence kind="bad">
 
-The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Shixu uses well: a page's `status` and `page` factory, group search, `cls` and `extraButtons` are ignored, and an opened page is forgotten when the tab is left.
+The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Quiet Tasks uses well: a page's `status` and `page` factory, group search, `cls` and `extraButtons` are ignored, and an opened page is forgotten when the tab is left.
 
 </consequence>
 
@@ -917,7 +917,7 @@ Reordering works the same on desktop and phones, and from the keyboard.
 
 The "Add task" line sits after the open tasks and above the completed ones; in kanban list columns it is pinned below the scrolling tasks.
 
-A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.sx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` and `DayRows.svelte` render the line between the blocks of the open and the completed rows, so adding a task, even the first one of an empty card, does not remount the field and it keeps the focus.
+A new task is appended to the end of its list ([[openspec:task-operations#Adding a task]]), so with the sort mode "Manual" it appears directly above the field and the field does not have to move. Kanban columns scroll on their own, so a line at the end of the tasks could be far out of view; the pinned footer (`.qx-col-foot`) is also where the upstream quick-add sat. `TaskGroup.svelte` and `DayRows.svelte` render the line between the blocks of the open and the completed rows, so adding a task, even the first one of an empty card, does not remount the field and it keeps the focus.
 
 <option outcome="rejected">
 
@@ -1047,7 +1047,7 @@ The upstream `List: text` prefix: not part of quick-add parsing, invisible, and 
 
 The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
 
-A single window-width breakpoint ignored the pane: a narrow Shixu pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own breakpoints decide its layout, so it changes exactly when needed, per section.
+A single window-width breakpoint ignored the pane: a narrow Quiet Tasks pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own breakpoints decide its layout, so it changes exactly when needed, per section.
 
 The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
 
@@ -1074,7 +1074,7 @@ The header's collapse step is chosen by comparing the width it has with breakpoi
 
 Resizing only compares numbers, so the result depends on the widths alone: refitting after a refit, or after the sidebar has become a drawer, can't give a different answer. The breakpoints are measured again when the header's content changes (section, title, buttons shown, language) and when web fonts have loaded, since labels change width then.
 
-The sidebar's width in that comparison is the one it has now, read from the `--sx-rail-width` variable on the sidebar, not the saved setting: while the border is dragged only the variable follows the pointer, and the setting is saved on release, so the saved width would lag one drag behind.
+The sidebar's width in that comparison is the one it has now, read from the `--qx-rail-width` variable on the sidebar, not the saved setting: while the border is dragged only the variable follows the pointer, and the setting is saved on release, so the saved width would lag one drag behind.
 
 <option outcome="rejected">
 
@@ -1327,7 +1327,7 @@ Add only the icons `getIcon()` doesn't find, under their plain names, and remove
 
 <option id="register-all-prefixed" outcome="rejected">
 
-Add every bundled icon under a plugin prefix (`shixu-check`) and draw only those: the icons would stop following Obsidian's own Lucide version, and every call site would need the prefix.
+Add every bundled icon under a plugin prefix (`qx-check`) and draw only those: the icons would stop following Obsidian's own Lucide version, and every call site would need the prefix.
 
 </option>
 
@@ -1420,7 +1420,7 @@ Clicking the circle of an open task completes and saves it at once, then plays t
 
 The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task shown as completed at once loses its row before any animation on it is seen. The store therefore holds the completion back from the view: [[packages/plugin/src/store.ts#TaskStore#toggle]] with a hold time writes the task completed (see [[decisions#Optimistic saves with rollback]]), then sets its status in memory back to open and remembers the real one. [[packages/plugin/src/store.ts#TaskStore#releaseHold]] shows the completion, at the latest after 2 seconds. Every other store operation shows held completions first, so none reads a held task as open, and saving a list never writes one back as open. Toggling a held task (e.g. "Complete" in its menu, which still offers it) only shows the completion.
 
-[[packages/plugin/src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.sx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
+[[packages/plugin/src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.qx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
 
 <option outcome="chosen">
 
@@ -1468,7 +1468,7 @@ Svelte `out:` and `animate:flip` transitions on the rows: they would have to be 
 
 ## Sidebar width only on the sidebar
 
-The sidebar's width is the custom property `--sx-rail-width`, set on the sidebar element and registered as not inherited, so dragging its border restyles the sidebar alone.
+The sidebar's width is the custom property `--qx-rail-width`, set on the sidebar element and registered as not inherited, so dragging its border restyles the sidebar alone.
 
 While the border is dragged the width changes on every pointer move. Set on the view, the inherited property made the browser recalculate the style of every element in it for each move (about 1,400 on "My day" with 3 days shown, 7 ms of the 13 ms a move took in Obsidian). On the sidebar, and not inherited, a move restyles only about 60 elements (0.6 ms), and the whole move takes about 5 ms. [[packages/plugin/src/view/rail/rail.ts#setRailWidth]] sets it; the header reads it there too, see [[decisions#Header steps at measured breakpoints]].
 
@@ -1690,7 +1690,7 @@ A top-level task row is split while another task is dragged over it: its right h
 
 "Drop on the right half of a task to make it a subtask" turns the split off per device.
 
-[[packages/plugin/src/view/task/dragDrop.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/dragDrop.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.sx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/plugin/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/plugin/src/store.ts#TaskStore#moveSubtask]] and [[packages/plugin/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
+[[packages/plugin/src/view/task/dragDrop.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/dragDrop.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.qx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/plugin/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/plugin/src/store.ts#TaskStore#moveSubtask]] and [[packages/plugin/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
 
 On the left half of the line a top-level task keeps the row's meaning (list or day order, or the card or quadrant around it). A dragged subtask becomes a top-level task before the row ([[packages/plugin/src/view/task/dragDrop.ts#topLevelHere]]): list rows move it into their list, day rows lift it to the top level of its own list right after its former top-level task and reschedule it into the day ([[packages/plugin/src/store.ts#TaskStore#rescheduleIntoDay]] and [[packages/plugin/src/store.ts#TaskStore#batchRescheduleIntoDay]] with `toTopLevel`, one undo step), and on other boards [[packages/plugin/src/view/task/dragDrop.ts#liftBefore]] moves it before the row in the row's list. `subtaskDropTarget` gets `placesTopLevel` from the row, so it leaves the left half to the list and day targets where they exist instead of depending on the order of the listeners. The list and day targets return early on the right half, so only one place is marked.
 
@@ -1704,13 +1704,13 @@ Split the line in halves left and right: reordering is about the vertical positi
 
 ## Commands are available only where they act
 
-Commands that act on the view or its selected task check, through `checkCallback`, that the Shixu view is the active tab (and that there is a task to act on); elsewhere Obsidian hides them from the palette and ignores their hotkeys.
+Commands that act on the view or its selected task check, through `checkCallback`, that the Quiet Tasks view is the active tab (and that there is a task to act on); elsewhere Obsidian hides them from the palette and ignores their hotkeys.
 
 A hotkey such as Alt+T can then mean something else in a note, and a key pressed in a note never changes a task the user is not looking at. Commands that open the view, search and copy reports work everywhere, since they make sense from a note. "Undo last change" is a view command: undoing from a note would change a file the user cannot see.
 
 <option outcome="rejected">
 
-Commands that are always available and show a notice ("Open the Shixu view first"): they clutter the palette in every note.
+Commands that are always available and show a notice ("Open the Quiet Tasks view first"): they clutter the palette in every note.
 
 </option>
 
@@ -1780,13 +1780,13 @@ A device with an older plugin version that reads a synced `data.json` with a new
 
 ## Computed list figures in the frontmatter
 
-While "Write list figures to frontmatter" is on, every save of a list file also sets five computed `shixu_…` properties in its frontmatter, so a Bases or Dataview view of the task folder becomes a dashboard with no code.
+While "Write list figures to frontmatter" is on, every save of a list file also sets five computed `tasks-…` properties in its frontmatter, so a Bases or Dataview view of the task folder becomes a dashboard with no code.
 
-The figures are a pure function of the list's top-level tasks ([[packages/plugin/src/store.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[packages/plugin/src/store.ts#setFrontmatterProps]] inside [[packages/plugin/src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `shixu_next_due:` so the set of lines and the property types stay the same. The prefix `shixu_` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
+The figures are a pure function of the list's top-level tasks ([[packages/plugin/src/store.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[packages/plugin/src/store.ts#setFrontmatterProps]] inside [[packages/plugin/src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `tasks-next-due:` so the set of lines and the property types stay the same. The prefix `tasks-` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
 
 <option outcome="rejected">
 
-Store clock-dependent figures (overdue count, days left, completions in the last 30 days): they change at midnight without a task change, so every device would rewrite many files each day. Overdue is a formula in the dashboard instead (`shixu_next_due` before `today()`).
+Store clock-dependent figures (overdue count, days left, completions in the last 30 days): they change at midnight without a task change, so every device would rewrite many files each day. Overdue is a formula in the dashboard instead (`tasks-next-due` before `today()`).
 
 </option>
 
@@ -1804,7 +1804,7 @@ Remove the date lines when there is no date: the lines would come and go, move t
 
 <option outcome="rejected">
 
-Configurable property names as for `icon` and `color`: the dashboard and users' own bases depend on the names, and a rename would leave the old lines in every file. Underscores, because Bases reads `shixu-open` as a subtraction.
+Configurable property names as for `icon` and `color`: the dashboard and users' own bases depend on the names, and a rename would leave the old lines in every file. Bases reads `tasks-open` in a formula as a subtraction, so the dashboard writes `note["tasks-open"]`.
 
 </option>
 
@@ -2511,24 +2511,24 @@ The task's own goals replace its list's goals.
 
 ## Today panel as a second view type
 
-The Today panel is its own Obsidian view type with its own small root component, registered beside the Shixu view; it is neither a second Shixu view nor a section of it.
+The Today panel is its own Obsidian view type with its own small root component, registered beside the Quiet Tasks view; it is neither a second Quiet Tasks view nor a section of it.
 
 It has no sidebar, search or filters, the sort mode is a shared setting, undo belongs to the store and details open in a dialog, so nothing that "One view with sections" keeps in one place is duplicated.
 
 <option outcome="rejected">
 
-The Shixu view dragged into a sidebar: the whole application in 300 pixels, and since only one exists it would leave the main tab.
+The Quiet Tasks view dragged into a sidebar: the whole application in 300 pixels, and since only one exists it would leave the main tab.
 
 </option>
 
 <option outcome="rejected">
 
-A second Shixu view locked to "My day": two contexts with their own filters, selection and Escape handling.
+A second Quiet Tasks view locked to "My day": two contexts with their own filters, selection and Escape handling.
 
 </option>
 
 - motivated_by:: [[decisions#One view with sections]] {weight: primary}
-- motivated_by:: [[view#Shixu view]]
+- motivated_by:: [[view#Quiet Tasks view]]
 
 ## Row host instead of the view context
 
@@ -2599,7 +2599,7 @@ One shared item for the count and the focus timer: one click target for two thin
 
 The phone rules of boards, task groups and the detail drawer apply on phone windows or when the view's container has the class set for a view at most 760 pixels wide.
 
-The size observer of the header sets the class by the view's width alone, on the parent of `.sx-root`, and the `view-phone` mixin in `packages/plugin/src/styles/_breakpoints.scss` writes each rule for both cases. Dialogs are outside the view and keep the window's width; task rows follow their own width.
+The size observer of the header sets the class by the view's width alone, on the parent of `.qx-root`, and the `view-phone` mixin in `packages/plugin/src/styles/_breakpoints.scss` writes each rule for both cases. Dialogs are outside the view and keep the window's width; task rows follow their own width.
 
 <option outcome="rejected">
 
@@ -2635,7 +2635,7 @@ Ids are assigned when the files are read and change after outside edits, so they
 
 ## Block ids only on request
 
-The plugin writes a block id (`^sx-` and six characters) into a task line only when a script calls `pin` for that task. The one other case is [[decisions#Block ids only on blockers]].
+The plugin writes a block id (`^qx-` and six characters) into a task line only when a script calls `pin` for that task. The one other case is [[decisions#Block ids only on blockers]].
 
 The rejected option of [[decisions#Task identity from content]], an id in every task line, stays rejected: ids appear only on lines a script or the user asked for, short and last on the line. A pin is an undo step, because undo restores file snapshots and would otherwise drop it.
 
@@ -2671,7 +2671,7 @@ Obsidian loads plugins in no fixed order and reads the lists asynchronously, so 
 
 The view, the commands and the API work on the plugin's one task store and settings object, also after the plugin was disabled and enabled with the view open.
 
-A view made by an earlier instance of the plugin would keep that instance's store, so changes through the API would not show and settings would differ. When the plugin loads, it rebuilds open Shixu views whose store is not its own ([[packages/plugin/src/main.ts#ShixuPlugin#adoptOpenViews]]). The list the previous new task went to is kept by the store, so the API's default list follows the view's.
+A view made by an earlier instance of the plugin would keep that instance's store, so changes through the API would not show and settings would differ. When the plugin loads, it rebuilds open Quiet Tasks views whose store is not its own ([[packages/plugin/src/main.ts#QxPlugin#adoptOpenViews]]). The list the previous new task went to is kept by the store, so the API's default list follows the view's.
 
 - motivated_by:: [[decisions#API as a facade of plain copies]]
 
@@ -2700,7 +2700,7 @@ The query functions under `plugin.api.query`: one entry point, but a second set 
 
 "Statistics" shows a calendar week (Monday to Sunday), month, quarter or year that the user pages through, or a custom range, instead of a rolling window ending today.
 
-The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/stats.ts#periodContaining]].
+The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/stats.ts#periodContaining]].
 
 Specified in [[openspec:statistics-and-reports#Statistics period]].
 
@@ -2814,7 +2814,7 @@ Specified in [[openspec:statistics-and-reports#Year heatmap]].
 
 The tag, list and goal filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
 
-The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#filterBy]], like the chips of task rows.
+The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
 
 Specified in [[openspec:statistics-and-reports#Statistics filters]], [[openspec:statistics-and-reports#Filtering from the breakdowns]].
 
@@ -2836,7 +2836,7 @@ A tag picked in the sidebar no longer jumps from "Statistics" to "All".
 
 A click on a bar, a heatmap day or a weekday row selects it for the completed log alone, shown as a removable pill in the log card and cleared when the period changes.
 
-The selection is view state ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#setStatsPeriod]] clears it).
+The selection is view state ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#setStatsPeriod]] clears it).
 
 Specified in [[openspec:statistics-and-reports#Log selection]].
 
@@ -2922,7 +2922,7 @@ Keeping a task locked until an unknown link is removed: stale links would lock t
 
 For a link into a list, the blocker is the task with that block id in the store. For a link into any other note, the plugin asks Obsidian's metadata cache for the file, its block and the list item on that line with its task character.
 
-The plugin neither reads nor indexes other notes for their state, and it follows the cache's `changed` event to update locks. Only the title of a linked task line is read once from the file, for the chips. There is no "now unblocked" notice for changes outside the plugin: the notice answers an action the user just took in Shixu. Open means a task character other than `x`, `X` or `-`, the same rule as in the lists.
+The plugin neither reads nor indexes other notes for their state, and it follows the cache's `changed` event to update locks. Only the title of a linked task line is read once from the file, for the chips. There is no "now unblocked" notice for changes outside the plugin: the notice answers an action the user just took in Quiet Tasks. Open means a task character other than `x`, `X` or `-`, the same rule as in the lists.
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 
@@ -3000,7 +3000,7 @@ A quick filter "Waiting" on the list boards: it could not group by person.
 
 A task's planned length and spent time are the inline fields `[estimate::…]` and `[spent::…]`, written after `[order::N]` and before the completion date.
 
-They have configurable names and the built-in Chinese names `预计` and `耗时`. The Tasks plugin has no emoji for a duration, and inline fields are what Shixu uses wherever it has none. `estimate` was chosen by the user over `duration` and `planned`; the name is fixed once files contain it.
+They have configurable names and the built-in Chinese names `预计` and `耗时`. The Tasks plugin has no emoji for a duration, and inline fields are what Quiet Tasks uses wherever it has none. `estimate` was chosen by the user over `duration` and `planned`; the name is fixed once files contain it.
 
 <option outcome="rejected">
 
@@ -3022,7 +3022,7 @@ A line that already has `[spent::…]` or `[estimate::…]` with a duration as t
 
 A duration is stored in whole minutes and written as `45m`, `2h` or `1h30m`; `90m`, `1.5h`, `1h 30m`, `1:30` and `90` are read and written canonically on the next save.
 
-`3 pomodoros` is accepted in the drawer only and converted with the focus length of that moment. Dataview reads the written form as a duration, so `[spent::1h30m]` can be summed in its queries (checked against Dataview 0.5.70: `1:30` stays text and `90` a number, which Shixu reads but never writes).
+`3 pomodoros` is accepted in the drawer only and converted with the focus length of that moment. Dataview reads the written form as a duration, so `[spent::1h30m]` can be summed in its queries (checked against Dataview 0.5.70: `1:30` stays text and `90` a number, which Quiet Tasks reads but never writes).
 
 <option outcome="rejected">
 
@@ -3127,13 +3127,13 @@ The timer is a service of the plugin class. The view, the status bar item and th
 
 - motivated_by:: [[decisions#One view with sections]] {weight: primary, note: "the one view can be closed while a session runs"}
 
-## One status bar item for Shixu
+## One status bar item for Quiet Tasks
 
 The timer shows in the status bar item that holds today's progress: while a session or break exists, the item shows the timer, and its click and context menu act on the timer.
 
 <option outcome="rejected">
 
-One item per feature: two Shixu items would compete for a narrow status bar.
+One item per feature: two Quiet Tasks items would compete for a narrow status bar.
 
 </option>
 
@@ -3817,13 +3817,13 @@ An incomplete link, such as an unclosed `[[`, is ordinary text.
 
 ## What now as a layer of the view
 
-The "What now?" screen is a layer inside the one Shixu view that covers the sidebar, the header and the board. It is not a section, a modal or a view of its own.
+The "What now?" screen is a layer inside the one Quiet Tasks view that covers the sidebar, the header and the board. It is not a section, a modal or a view of its own.
 
 The board below keeps its section, filters, selection and scroll position, so closing the screen returns to exactly what was shown. The view's key handler, undo and the detail drawer serve the screen as they serve a board.
 
 <option outcome="chosen">
 
-A layer of the Shixu view, with two new levels at the top of the Escape order (the drawer opened from the screen, then the screen).
+A layer of the Quiet Tasks view, with two new levels at the top of the Escape order (the drawer opened from the screen, then the screen).
 
 </option>
 
@@ -4048,7 +4048,7 @@ This is the second case of [[decisions#Block ids only on request]]: the user ask
 
 - motivated_by:: [[decisions#Block ids only on request]] {weight: primary, note: "extends it to a user request"}
 - motivated_by:: [[decisions#Task references by block id or title]] {weight: secondary}
-- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary, note: "Shixu's undo covers only the list file"}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary, note: "Quiet Tasks' undo covers only the list file"}
 
 ## Several list items without a dialog
 
@@ -4066,9 +4066,9 @@ One "New task" dialog per item: slow for long lists.
 
 ## Links ask before adding
 
-An `obsidian://shixu` link that adds a task opens the prefilled "New task" dialog unless "Add tasks from links without asking" is on; the first such link asks once and its answer sets the option.
+An `obsidian://quiet-tasks` link that adds a task opens the prefilled "New task" dialog unless "Add tasks from links without asking" is on; the first such link asks once and its answer sets the option.
 
-"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/uri.ts#handleShixuLink]]).
+"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/uri.ts#handleQxLink]]).
 
 <option id="always-dialog" outcome="rejected">
 
@@ -4095,7 +4095,7 @@ Turning "Show again" on forgets the answer but keeps the setting it chose; "Rese
 
 ## Capture not offered in list files
 
-"Add to Shixu" and "Add task about this note" are not offered for Markdown files inside the task folder, since capturing a task line of a list file would duplicate a task the plugin already knows.
+"Add to Quiet Tasks" and "Add task about this note" are not offered for Markdown files inside the task folder, since capturing a task line of a list file would duplicate a task the plugin already knows.
 
 The check is [[packages/plugin/src/captureUi.ts#canCaptureFrom]].
 
@@ -4223,7 +4223,7 @@ ical.js treats an unregistered zone as floating, so the plugin converts named zo
 
 ## Refresh without background work
 
-Feeds refresh at start, every 30 minutes while a Shixu view is open, when the window becomes visible after more than 30 minutes, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
+Feeds refresh at start, every 30 minutes while a Quiet Tasks view is open, when the window becomes visible after more than 30 minutes, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
 
 - motivated_by:: [[constraints#No background execution on phones]] {weight: primary}
 - motivated_by:: [[constraints#Obsidian notices are short-lived]] {weight: secondary}
@@ -4234,7 +4234,7 @@ Swipes on task rows are on when the primary pointer is coarse, whatever the wind
 
 - motivated_by:: [[constraints#Touch devices and small screens]] {weight: primary}
 
-It is the test that turns dragging off ([[packages/plugin/src/view/mobile.ts#isCoarsePointer]], used by `packages/plugin/src/view/task/dragDrop.ts`); [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#swipesOn]] adds the setting and batch mode. Tablets in the wide layout get swipes; a narrow desktop window does not.
+It is the test that turns dragging off ([[packages/plugin/src/view/mobile.ts#isCoarsePointer]], used by `packages/plugin/src/view/task/dragDrop.ts`); [[packages/plugin/src/view/context.svelte.ts#QxViewContext#swipesOn]] adds the setting and batch mode. Tablets in the wide layout get swipes; a narrow desktop window does not.
 
 <option outcome="rejected">
 
@@ -4248,7 +4248,7 @@ The view listens for touches once on the board, finds the row under the finger a
 
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: primary}
 
-Rows are mounted by the hundred, and per-row listeners were a measurable part of rendering. [[packages/plugin/src/view/task/swipe.ts#rowSwipes]] is attached to `.sx-board` in `Body.svelte`; rows of such a board get `touch-action: pan-y`, so the browser keeps vertical scrolling and hands sideways movement to the view. The long press keeps its per-row timer, which a recognized swipe cancels through [[packages/plugin/src/view/mobile.ts#cancelPendingLongPress]], since the board keeps the swipe's later touch events from the row.
+Rows are mounted by the hundred, and per-row listeners were a measurable part of rendering. [[packages/plugin/src/view/task/swipe.ts#rowSwipes]] is attached to `.qx-board` in `Body.svelte`; rows of such a board get `touch-action: pan-y`, so the browser keeps vertical scrolling and hands sideways movement to the view. The long press keeps its per-row timer, which a recognized swipe cancels through [[packages/plugin/src/view/mobile.ts#cancelPendingLongPress]], since the board keeps the swipe's later touch events from the row.
 
 <option outcome="rejected">
 
@@ -4341,3 +4341,31 @@ The swipe is taught by a usage hint shown after the user completed three tasks w
 - motivated_by:: [[decisions#Features report events, hints interpret them]] {weight: primary}
 
 A swipe is invisible, and a first-run tour is a separate change. The row reports `row.circleCompleted` with whether swipes apply to it, the recognizer reports `row.swiped`; the hint in [[packages/plugin/src/hints/definitions.ts#HINTS]] counts them with [[packages/plugin/src/hints/detectors.ts#countWithin]].
+
+## Named Quiet Tasks, prefixed Qx
+
+The plugin "Shixu" is named "Quiet Tasks", with the id `quiet-tasks`, `Qx` as the prefix of classes and types and `qx-` as the prefix of CSS classes and variables. The old names have no fallback.
+
+- motivated_by:: [[constraints#Hotkeys are stored per command id]] {note: "the new id costs users their hotkeys once"}
+
+The name is the same in every interface language. New vaults get the folders `Projects/Tasks`, `Projects/Goals` and `Projects/Memos` in English and `项目/事项`, `项目/目标` and `项目/备忘录` in Chinese; saved folders and the older Chinese folders under `时序/` stay in use. The list figures are named after what they count (`tasks-open`), not after the plugin.
+
+<option outcome="rejected">
+
+Keep handling `obsidian://shixu` links and replacing `shixu_…` figures: more code to carry for names users can change once.
+
+</option>
+
+<option outcome="rejected">
+
+Keep the id `shixu` under a new display name: no migration, but the old name would stay in links, scripts, hotkeys and the settings folder.
+
+</option>
+
+## Shixu migration in one removable module
+
+Everything that knows the plugin's former names is in one module with one call at the start of `onload`, so it can be deleted once installations have moved over.
+
+- motivated_by:: [[decisions#Named Quiet Tasks, prefixed Qx]] {weight: primary}
+
+[[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.

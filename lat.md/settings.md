@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events]
+openspec: [shixu-migration, what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events]
 ---
 # Settings and language
 
@@ -54,7 +54,7 @@ The description of "Date emoji" says that the date is the day a task is planned 
 
 Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`, which only settings descriptions may contain, and the tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
-"Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view. The second, "Batch selection" ("Per view" by default, or "All views"), chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view. The third, "Animate checking a task" ("On" by default), turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once. The fourth, "Fill checked batch checkboxes in the list color" ("On" by default), chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Shixu view#Task row]]); a change redraws the open view. After the toggle "Ask before dragged subtasks become top-level tasks", the last entry, "Drop on the right half of a task to make it a subtask" ("On" by default), chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]); it is read during the drag. The other four selectors are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only; the batch click and the checking animation are read at click time.
+"Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view. The second, "Batch selection" ("Per view" by default, or "All views"), chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view. The third, "Animate checking a task" ("On" by default), turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once. The fourth, "Fill checked batch checkboxes in the list color" ("On" by default), chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Quiet Tasks view#Task row]]); a change redraws the open view. After the toggle "Ask before dragged subtasks become top-level tasks", the last entry, "Drop on the right half of a task to make it a subtask" ("On" by default), chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]); it is read during the drag. The other four selectors are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only; the batch click and the checking animation are read at click time.
 
 It is a `PlatformChoice` ([[packages/plugin/src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[packages/plugin/src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
 
@@ -70,7 +70,7 @@ It is a `PlatformChoice` ([[packages/plugin/src/settings.ts#PlatformChoice]]): "
 
 ### Day planning
 
-The section "Day planning", right after "General", holds the settings of "Fit my day" ([[view#The Shixu view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length" (30 minutes) and "Break between tasks" (10 minutes).
+The section "Day planning", right after "General", holds the settings of "Fit my day" ([[view#The Quiet Tasks view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length" (30 minutes) and "Break between tasks" (10 minutes).
 
 Each is a text input committed when it is left. [[packages/plugin/src/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
 
@@ -124,7 +124,7 @@ The "Calendars" section after "Task groups": the "Store feed URLs as secrets" to
 
 "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 
-A new or changed source is fetched once and the row shows "42 events · Updated 10:00" or the error; an address the device has no secret for reads "Enter the address on this device". Deleting a feed asks first and removes its secret and its cache file. Code: `calendarDefinitions` in [[packages/plugin/src/settings-view.ts#ShixuSettingTab]], the dialog [[packages/plugin/src/view/modals/calendarFeed.ts#CalendarFeedModal]].
+A new or changed source is fetched once and the row shows "42 events · Updated 10:00" or the error; an address the device has no secret for reads "Enter the address on this device". Deleting a feed asks first and removes its secret and its cache file. Code: `calendarDefinitions` in [[packages/plugin/src/settings-view.ts#QxSettingTab]], the dialog [[packages/plugin/src/view/modals/calendarFeed.ts#CalendarFeedModal]].
 
 - defines:: [[openspec:calendar-events#Calendar feeds]]
 - defines:: [[openspec:calendar-events#Checking a new feed]]
@@ -161,7 +161,7 @@ The group "Today panel and status bar" holds `statusBarProgress` (show the statu
 
 On phones both are disabled with a note. The panel's day span is saved as `todayPanelDaySpan`, apart from the span of "My day".
 
-Saving any setting redraws the status bar item and the Today panel ([[packages/plugin/src/main.ts#ShixuPlugin#saveSettings]]); invalid saved values fall back to the defaults on load.
+Saving any setting redraws the status bar item and the Today panel ([[packages/plugin/src/main.ts#QxPlugin#saveSettings]]); invalid saved values fall back to the defaults on load.
 
 - defines:: [[openspec:settings#Today panel and status bar settings]]
 
@@ -177,7 +177,7 @@ Saving any setting redraws the status bar item and the Today panel ([[packages/p
 
 When a sync service or another device changes `data.json`, Obsidian calls the plugin's `onExternalSettingsChange` hook and the plugin loads the file again without a restart.
 
-[[packages/plugin/src/main.ts#ShixuPlugin#onExternalSettingsChange]] reads the file through the same `loadSettings()` as startup, so defaults and initial values are filled in alike, but nothing is saved: writing back while the file is being synced could undo the synced change. A file that cannot be read keeps the current settings instead of falling back to defaults. The lists are read again only when a setting that changes how they are read differs (task or memo folder, field names, emoji shorthands, date emoji); a changed language re-labels the commands and remounts open views as the Language setting does; every change refreshes the open view, and [[packages/plugin/src/settings-view.ts#ShixuSettingTab#refreshIfShown]] redraws the settings tab while it is open.
+[[packages/plugin/src/main.ts#QxPlugin#onExternalSettingsChange]] reads the file through the same `loadSettings()` as startup, so defaults and initial values are filled in alike, but nothing is saved: writing back while the file is being synced could undo the synced change. A file that cannot be read keeps the current settings instead of falling back to defaults. The lists are read again only when a setting that changes how they are read differs (task or memo folder, field names, emoji shorthands, date emoji); a changed language re-labels the commands and remounts open views as the Language setting does; every change refreshes the open view, and [[packages/plugin/src/settings-view.ts#QxSettingTab#refreshIfShown]] redraws the settings tab while it is open.
 
 - defines:: [[openspec:settings#Settings changed outside the plugin]]
 
@@ -196,10 +196,16 @@ They are chosen so that an existing vault keeps reading its data and a new vault
 
 ### Older installation
 
-A vault that used Shixu before its English defaults existed: the settings file holds other settings, or `时序/事项` or `时序/备忘录` exists. Such vaults keep the Chinese folder and field names.
+A vault that used Quiet Tasks before its English defaults existed: the settings file holds other settings, or `时序/事项` or `时序/备忘录` exists. Such vaults keep the Chinese folder and field names.
 
 - defines:: [[openspec:settings#Initial field names]]
 - defines:: [[openspec:settings#Initial folders]]
+
+### Data of the former plugin
+
+On its first start the plugin copies the settings, history files and focus timer of its former id `shixu`, before the initial settings are chosen. Temporary, see [[decisions#Shixu migration in one removable module]].
+
+- defines:: [[openspec:shixu-migration#Data of the former plugin]]
 
 ## Interface language
 
@@ -217,7 +223,7 @@ The quick-add languages are a separate setting: a user with an English interface
 
 "Language", the first entry under "General", overrides Obsidian's language: "Same as Obsidian (English)" (the default, naming the language it stands for), "English" or "中文", each language named in itself.
 
-It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[packages/plugin/src/main.ts#ShixuPlugin#onload]] before any setting default is read and before the saved contexts and their order are checked. A change applies at once through [[packages/plugin/src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[packages/plugin/src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
+It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[packages/plugin/src/main.ts#QxPlugin#onload]] before any setting default is read and before the saved contexts and their order are checked. A change applies at once through [[packages/plugin/src/main.ts#QxPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[packages/plugin/src/view/view.ts#QxView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
 
 Switching never moves data: the folders and field names saved on first launch stay (see [[decisions#Freeze defaults on first launch]]). Only placeholders and "Reset to defaults" use the new language's defaults.
 

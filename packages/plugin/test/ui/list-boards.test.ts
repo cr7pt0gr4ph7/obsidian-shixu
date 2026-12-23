@@ -5,12 +5,12 @@ import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
-const sections = (h: Harness) => h.$$(".sx-list-section").map((s) => s.dataset.list);
-const columns = (h: Harness) => h.$$(".sx-col[data-list]").map((c) => c.dataset.list);
-const pill = (h: Harness, label: string) => h.byText(".sx-filter-pill", label);
-const search = (h: Harness, q: string) => h.type(h.$(".sx-search") as HTMLInputElement, q);
-const section = (h: Harness, list: string) => h.$(`.sx-list-section[data-list='${list}']`)!;
-const head = (h: Harness, list: string) => h.$(":scope > .sx-list-sec-head", section(h, list))!;
+const sections = (h: Harness) => h.$$(".qx-list-section").map((s) => s.dataset.list);
+const columns = (h: Harness) => h.$$(".qx-col[data-list]").map((c) => c.dataset.list);
+const pill = (h: Harness, label: string) => h.byText(".qx-filter-pill", label);
+const search = (h: Harness, q: string) => h.type(h.$(".qx-search") as HTMLInputElement, q);
+const section = (h: Harness, list: string) => h.$(`.qx-list-section[data-list='${list}']`)!;
+const head = (h: Harness, list: string) => h.$(":scope > .qx-list-sec-head", section(h, list))!;
 const h$ = (h: Harness, sel: string, root?: ParentNode) => h.$(sel, root)!;
 
 describe("list boards", () => {
@@ -18,25 +18,25 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Layout switch#Switch to the board]]
     it("switches to the kanban layout and keeps it after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: ALL });
-      expect(h.$(".sx-list-section")).not.toBeNull();
+      expect(h.$(".qx-list-section")).not.toBeNull();
       await h.click(h.button("Board"));
       expect(columns(h)).toEqual(["Home", "Work"]);
       expect(h.saved.boardLayout).toBe("kanban");
       await h.restart();
-      expect(h.$(".sx-col.sx-col-all")).not.toBeNull();
-      expect(h.$(".sx-list-section")).toBeNull();
+      expect(h.$(".qx-col.qx-col-all")).not.toBeNull();
+      expect(h.$(".qx-list-section")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:list-boards#Layout switch#Switch back to the list]]
     it("switches back to the list layout and keeps it after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { ...ALL, boardLayout: "kanban" } });
-      expect(h.$(".sx-col.sx-col-all")).not.toBeNull();
+      expect(h.$(".qx-col.qx-col-all")).not.toBeNull();
       await h.click(h.button("List"));
       expect(sections(h)).toEqual(["Home", "Work"]);
       expect(h.saved.boardLayout).toBe("list");
       await h.restart();
       expect(sections(h)).toEqual(["Home", "Work"]);
-      expect(h.$(".sx-col")).toBeNull();
+      expect(h.$(".qx-col")).toBeNull();
     });
   });
 
@@ -58,22 +58,22 @@ describe("list boards", () => {
         settings: { ...ALL, listOrder: ["Inbox", "Work", "Home"] },
       });
       expect(sections(h)).toEqual(["Inbox", "Work", "Home"]);
-      for (const head of h.$$(".sx-list-section > .sx-list-sec-head")) {
-        expect(h.$(".sx-list-ic", head)).not.toBeNull();
-        expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
-        expect(h.$(".sx-sec-more-btn", head)).not.toBeNull();
+      for (const head of h.$$(".qx-list-section > .qx-list-sec-head")) {
+        expect(h.$(".qx-list-ic", head)).not.toBeNull();
+        expect(h.$(".qx-sec-add-btn", head)).not.toBeNull();
+        expect(h.$(".qx-sec-more-btn", head)).not.toBeNull();
       }
-      expect(h.$$(".sx-list-sec-head .sx-col-name").map(text)).toEqual(["Inbox", "Work", "Home"]);
-      expect(h.$$(".sx-list-sec-head .sx-col-count").map(text)).toEqual(["2", "1", "1"]);
+      expect(h.$$(".qx-list-sec-head .qx-col-name").map(text)).toEqual(["Inbox", "Work", "Home"]);
+      expect(h.$$(".qx-list-sec-head .qx-col-count").map(text)).toEqual(["2", "1", "1"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#Section icon opens List appearance]]
     it("opens List appearance from the section icon without collapsing the section", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
-      await h.click(h.$(".sx-list-ic", head(h, "Work"))!);
+      await h.click(h.$(".qx-list-ic", head(h, "Work"))!);
       expect(h.modals).toHaveLength(1);
       expect(h.modal.titleEl.textContent).toBe("List appearance");
-      expect(text(h.modal.contentEl.querySelector(".sx-appear-name"))).toBe("Work");
+      expect(text(h.modal.contentEl.querySelector(".qx-appear-name"))).toBe("Work");
       h.modal.close();
       expect(h.queryRow("w")).not.toBeNull();
     });
@@ -81,15 +81,15 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#List layout#New task from a section]]
     it("opens New task with the section's list preset from +", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
-      await h.click(h.$(".sx-sec-add-btn", head(h, "Home"))!);
+      await h.click(h.$(".qx-sec-add-btn", head(h, "Home"))!);
       expect(h.modal.titleEl.textContent).toBe("New task");
-      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Home");
+      expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Home");
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#Section menu]]
     it("opens the list menu from ⋯ and from a right-click on the header", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
-      await h.click(h.$(".sx-sec-more-btn", head(h, "Home"))!);
+      await h.click(h.$(".qx-sec-more-btn", head(h, "Home"))!);
       await h.chooseMenu("Rename list");
       expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("Home");
       h.modal.close();
@@ -130,7 +130,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#List layout#Tag filter hides empty lists]]
     it("hides lists without matching tasks while a tag filter is active", async () => {
       const h = await setup({ files: { Home: "- [ ] stamps #errand\n- [ ] cook", Work: "- [ ] report" }, settings: ALL });
-      await h.click(h.byText(".sx-filter-tag", "#errand"));
+      await h.click(h.byText(".qx-filter-tag", "#errand"));
       expect(sections(h)).toEqual(["Home"]);
       expect(h.titles(h.board)).toEqual(["stamps"]);
     });
@@ -140,9 +140,9 @@ describe("list boards", () => {
       const work = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
       const h = await setup({ files: { Home: "- [ ] cook", Inbox: "- [ ] call #work", Work: "- [ ] report #work" }, settings: { ...ALL, contexts: [work] } });
       expect(sections(h)).toEqual(["Home", "Inbox", "Work"]);
-      await h.click(h.$(`.sx-rail-contexts [data-rail-key="contexts:Work"]`)!);
+      await h.click(h.$(`.qx-rail-contexts [data-rail-key="contexts:Work"]`)!);
       expect(sections(h)).toEqual(["Inbox", "Work"]);
-      await h.click(h.$(`.sx-rail-contexts [data-rail-key="contexts:Work"]`)!);
+      await h.click(h.$(`.qx-rail-contexts [data-rail-key="contexts:Work"]`)!);
       expect(sections(h)).toEqual(["Home", "Inbox", "Work"]);
     });
 
@@ -150,8 +150,8 @@ describe("list boards", () => {
     it("keeps lists without tasks to show under the All filter, with the Add task line", async () => {
       const h = await setup({ files: { Home: "- [x] done ✅ 2026-12-01", Work: "- [ ] w" }, settings: ALL });
       expect(sections(h)).toEqual(["Home", "Work"]);
-      expect(h.titles(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual([]);
-      expect(text(h.$(".sx-list-sec-body", section(h, "Home")))).toBe("Add task");
+      expect(h.titles(h.$(".qx-list-sec-body", section(h, "Home"))!)).toEqual([]);
+      expect(text(h.$(".qx-list-sec-body", section(h, "Home")))).toBe("Add task");
     });
 
     // @tg: verifies:: [[openspec:list-boards#List layout#Drop on a section]]
@@ -171,29 +171,29 @@ describe("list boards", () => {
     it("places a dragged column before the target, in the board and in the sidebar", async () => {
       const h = await setup({ files: { A: "", B: "", C: "" }, settings: KANBAN });
       expect(columns(h)).toEqual(["A", "B", "C"]);
-      await h.drag(h.$(".sx-col[data-list='C'] .sx-col-head")!, h.$(".sx-col[data-list='A']")!);
+      await h.drag(h.$(".qx-col[data-list='C'] .qx-col-head")!, h.$(".qx-col[data-list='A']")!);
       expect(columns(h)).toEqual(["C", "A", "B"]);
-      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["C", "A", "B"]);
+      expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["C", "A", "B"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#Columns of the board]]
     it("shows an All column, one column per list with its header controls and a New list column at the end", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a", Work: "- [ ] b\n- [ ] c" }, settings: KANBAN });
-      const cols = h.$$(".sx-board > .sx-col");
-      expect(cols[0].classList).toContain("sx-col-all");
-      expect(cols[cols.length - 1].classList).toContain("sx-col-add");
+      const cols = h.$$(".qx-board > .qx-col");
+      expect(cols[0].classList).toContain("qx-col-all");
+      expect(cols[cols.length - 1].classList).toContain("qx-col-add");
       expect(cols.slice(1, -1).map((c) => c.dataset.list)).toEqual(["Inbox", "Work"]);
 
       const all = cols[0];
-      expect(text(h.$(".sx-col-name", all))).toBe("All");
+      expect(text(h.$(".qx-col-name", all))).toBe("All");
       expect(h.titles(all).sort()).toEqual(["a", "b", "c"]);
       for (const [name, count] of [["Inbox", "1"], ["Work", "2"]]) {
-        const head = h.$(`.sx-col[data-list='${name}'] .sx-col-head`)!;
-        expect(h.$(".sx-list-ic", head)).not.toBeNull();
-        expect(text(h.$(".sx-col-name", head))).toBe(name);
-        expect(text(h.$(".sx-col-count", head))).toBe(count);
-        expect(h.$(".sx-sec-add-btn", head)).not.toBeNull();
-        expect(h.$(".sx-sec-more-btn", head)).not.toBeNull();
+        const head = h.$(`.qx-col[data-list='${name}'] .qx-col-head`)!;
+        expect(h.$(".qx-list-ic", head)).not.toBeNull();
+        expect(text(h.$(".qx-col-name", head))).toBe(name);
+        expect(text(h.$(".qx-col-count", head))).toBe(count);
+        expect(h.$(".qx-sec-add-btn", head)).not.toBeNull();
+        expect(h.$(".qx-sec-more-btn", head)).not.toBeNull();
       }
       expect(text(cols[cols.length - 1])).toBe("New list");
     });
@@ -201,18 +201,18 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#Column menu]]
     it("opens the list menu from the ⋯ button or a right-click on a column header", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a", Work: "- [ ] b" }, settings: KANBAN });
-      const head = h.$(".sx-col[data-list='Work'] .sx-col-head")!;
+      const head = h.$(".qx-col[data-list='Work'] .qx-col-head")!;
       await h.contextmenu(head);
       expect(h.menu.titles()[0]).toBe("New task");
       expect(h.menu.titles()).toContain("Rename list");
-      await h.click(h.$(".sx-sec-more-btn", head)!);
+      await h.click(h.$(".qx-sec-more-btn", head)!);
       expect(h.menu.titles()).toContain("Rename list");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#New list column]]
     it("creates a list from the New list column and shows it as a new column", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a" }, settings: KANBAN });
-      await h.click(h.$(".sx-col-add")!);
+      await h.click(h.$(".qx-col-add")!);
       expect(h.modal.titleEl.textContent).toBe("New list");
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Garden");
       await h.click(h.button("OK", h.modal.contentEl));
@@ -223,10 +223,10 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#Drop a task on a column]]
     it("moves a task dropped on a column to that list", async () => {
       const h = await setup({ files: { Inbox: "- [ ] stray\n- [ ] keep", Work: "- [ ] w" }, settings: KANBAN });
-      await h.drag(h.row("stray", h.$(".sx-col[data-list='Inbox']")!), h.$(".sx-col[data-list='Work']")!);
+      await h.drag(h.row("stray", h.$(".qx-col[data-list='Inbox']")!), h.$(".qx-col[data-list='Work']")!);
       expect(h.lines("Inbox")).toEqual(["- [ ] keep"]);
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] stray"]);
-      expect(h.titles(h.$(".sx-col[data-list='Work']")!)).toContain("stray");
+      expect(h.titles(h.$(".qx-col[data-list='Work']")!)).toContain("stray");
     });
   });
 
@@ -235,7 +235,7 @@ describe("list boards", () => {
     it("shows only the clicked list's tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] dishes\n- [ ] laundry", Work: "- [ ] report" }, settings: ALL });
       await h.click(h.railItem("Home"));
-      expect(h.$$(".sx-list-section")).toHaveLength(1);
+      expect(h.$$(".qx-list-section")).toHaveLength(1);
       expect(h.titles(h.board)).toEqual(["dishes", "laundry"]);
     });
 
@@ -243,8 +243,8 @@ describe("list boards", () => {
     it("shows the list's icon and name in the header", async () => {
       const h = await setup({ files: { Home: "- [ ] dishes", Work: "- [ ] report" }, settings: ALL });
       await h.click(h.railItem("Home"));
-      expect(h.$(".sx-title-wrap .sx-list-ic", h.header)).not.toBeNull();
-      expect(text(h.$(".sx-title", h.header))).toBe("Home");
+      expect(h.$(".qx-title-wrap .qx-list-ic", h.header)).not.toBeNull();
+      expect(text(h.$(".qx-title", h.header))).toBe("Home");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Single list#List no longer exists]]
@@ -252,14 +252,14 @@ describe("list boards", () => {
       const h = await setup({ files: { Home: "- [ ] dishes", Inbox: "- [ ] read" }, settings: { ...ALL, listOrder: ["Inbox", "Home"] } });
       await h.click(h.railItem("Home"));
       expect(h.titles(h.board)).toEqual(["dishes"]);
-      await h.vault.delete(h.vault.getAbstractFileByPath("Shixu/Tasks/Home.md")!);
+      await h.vault.delete(h.vault.getAbstractFileByPath("Projects/Tasks/Home.md")!);
       await h.store.load();
       await h.view.render();
       expect(h.titles(h.board)).toEqual(["read"]);
       // Bug: the header is built before the board falls back to the first list, so it still looks up the
       // deleted list and shows the generic title "List" without an icon (see bugs-to-fix.md)
-      expect(text(h.$(".sx-title", h.header))).toBe("Inbox");
-      expect(h.$(".sx-title-wrap .sx-list-ic", h.header)).not.toBeNull();
+      expect(text(h.$(".qx-title", h.header))).toBe("Inbox");
+      expect(h.$(".qx-title-wrap .qx-list-ic", h.header)).not.toBeNull();
     });
   });
 
@@ -320,17 +320,17 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Quick filters#Favorites only in All]]
     it("does not offer Favorites in a single list", async () => {
       const h = await setup({ files: { Home: "- [ ] h" }, settings: ALL });
-      expect(h.queryByText(".sx-filter-pill", "Favorites")).not.toBeNull();
+      expect(h.queryByText(".qx-filter-pill", "Favorites")).not.toBeNull();
       await h.click(h.railItem("Home"));
-      expect(h.queryByText(".sx-filter-pill", "Today")).not.toBeNull();
-      expect(h.queryByText(".sx-filter-pill", "Favorites")).toBeNull();
+      expect(h.queryByText(".qx-filter-pill", "Today")).not.toBeNull();
+      expect(h.queryByText(".qx-filter-pill", "Favorites")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:list-boards#Quick filters#Favorites with no pinned list]]
     it("shows an empty state asking to pin a list when none is pinned", async () => {
       const h = await setup({ files: { Work: "- [ ] w", Home: "- [ ] h" }, settings: ALL });
       await h.click(pill(h, "Favorites"));
-      expect(h.$(".sx-list-section")).toBeNull();
+      expect(h.$(".qx-list-section")).toBeNull();
       expect(text(h.board)).toContain("No pinned lists yet (right-click a list → Pin to favorites)");
     });
 
@@ -345,10 +345,10 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Quick filters#Quick filter clears the tag filter]]
     it("clears the tag filter when a quick filter is picked", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work [urgent::yes]\n- [ ] b [urgent::yes]\n- [ ] c #work" }, settings: ALL });
-      await h.click(h.byText(".sx-filter-tag", "#work"));
+      await h.click(h.byText(".qx-filter-tag", "#work"));
       expect(h.titles(h.board)).toEqual(["a", "c"]);
       await h.click(pill(h, "Urgent"));
-      expect(h.$(".sx-filter-tag.is-active")).toBeNull();
+      expect(h.$(".qx-filter-tag.is-active")).toBeNull();
       expect(h.titles(h.board)).toEqual(["a", "b"]);
     });
   });
@@ -357,12 +357,12 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Tag pills#Tag pill]]
     it("sets and clears the tag filter", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work\n- [ ] b" }, settings: ALL });
-      await h.click(h.byText(".sx-filter-tag", "#work"));
+      await h.click(h.byText(".qx-filter-tag", "#work"));
       expect(h.titles(h.board)).toEqual(["a"]);
-      expect(h.byText(".sx-filter-tag", "#work").classList).toContain("is-active");
-      await h.click(h.byText(".sx-filter-tag", "#work"));
+      expect(h.byText(".qx-filter-tag", "#work").classList).toContain("is-active");
+      await h.click(h.byText(".qx-filter-tag", "#work"));
       expect(h.titles(h.board)).toEqual(["a", "b"]);
-      expect(h.byText(".sx-filter-tag", "#work").classList).not.toContain("is-active");
+      expect(h.byText(".qx-filter-tag", "#work").classList).not.toContain("is-active");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Tag pills#Top eight tags]]
@@ -371,10 +371,10 @@ describe("list boards", () => {
       for (let i = 1; i <= 10; i++) for (let n = 0; n < i; n++) lines.push(`- [ ] t${i}-${n} #tag${i}`);
       for (let n = 0; n < 20; n++) lines.push(`- [x] old${n} #closed ✅ 2026-12-01`);
       const h = await setup({ files: { Home: lines.join("\n") }, settings: ALL });
-      expect(h.$$(".sx-filter-tag").map(text)).toEqual(["#tag10", "#tag9", "#tag8", "#tag7", "#tag6", "#tag5", "#tag4", "#tag3"]);
-      const pills = h.$$(".sx-filter-pill, .sx-filter-tag");
-      const firstTag = pills.findIndex((p) => p.classList.contains("sx-filter-tag"));
-      expect(pills.slice(firstTag).every((p) => p.classList.contains("sx-filter-tag"))).toBe(true);
+      expect(h.$$(".qx-filter-tag").map(text)).toEqual(["#tag10", "#tag9", "#tag8", "#tag7", "#tag6", "#tag5", "#tag4", "#tag3"]);
+      const pills = h.$$(".qx-filter-pill, .qx-filter-tag");
+      const firstTag = pills.findIndex((p) => p.classList.contains("qx-filter-tag"));
+      expect(pills.slice(firstTag).every((p) => p.classList.contains("qx-filter-tag"))).toBe(true);
       expect(pills.slice(0, firstTag).map(text)).toContain("Recurring");
     });
   });
@@ -385,43 +385,43 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Hidden by default]]
     it("shows no completed group and no task rows for a list with only completed tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Done: "- [x] c ✅ 2026-12-01" }, settings: ALL });
-      expect(h.$(".sx-done-head")).toBeNull();
-      expect(h.titles(h.$(".sx-list-section[data-list='Done'] .sx-list-sec-body")!)).toEqual([]);
+      expect(h.$(".qx-done-head")).toBeNull();
+      expect(h.titles(h.$(".qx-list-section[data-list='Done'] .qx-list-sec-body")!)).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Shown with Hide completed off]]
     it("lists open tasks followed by a collapsed Completed (3) group", async () => {
       const h = await setup({ files: { Home: "- [x] d1 ✅ 2026-12-01\n- [ ] a\n- [-] d2 ❌ 2026-12-02\n- [ ] b\n- [x] d3 ✅ 2026-12-03" }, settings: ALL });
-      await h.click(h.$(".sx-header .sx-hide-done-btn")!);
-      const body = h.$(".sx-list-section[data-list='Home'] .sx-list-sec-body")!;
+      await h.click(h.$(".qx-header .qx-hide-done-btn")!);
+      const body = h.$(".qx-list-section[data-list='Home'] .qx-list-sec-body")!;
       expect(h.titles(body)).toEqual(["a", "b"]);
-      expect(text(h.$(".sx-done-head", body))).toBe("Completed (3)");
-      expect(body.lastElementChild!.classList).toContain("sx-done-group");
+      expect(text(h.$(".qx-done-head", body))).toBe("Completed (3)");
+      expect(body.lastElementChild!.classList).toContain("qx-done-group");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Order of the completed group]]
     it("lists the newest completion first and a task without a completion date last", async () => {
       const h = await setup({ files: { Home: "- [x] tenth ✅ 2026-12-10\n- [x] nodate\n- [x] fifteenth ✅ 2026-12-15" }, settings: SHOW_DONE });
-      expect(text(h.$(".sx-done-head"))).toBe("Completed (3)");
-      await h.click(h.$(".sx-done-head")!);
-      expect(h.titles(h.$(".sx-done-group")!)).toEqual(["fifteenth", "tenth", "nodate"]);
+      expect(text(h.$(".qx-done-head"))).toBe("Completed (3)");
+      await h.click(h.$(".qx-done-head")!);
+      expect(h.titles(h.$(".qx-done-group")!)).toEqual(["fifteenth", "tenth", "nodate"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Undated completed tasks by their date]]
     it("orders completed tasks without a completion date by their dates", async () => {
       const h = await setup({ files: { Home: "- [x] eighth 📅 2026-12-08\n- [x] twelfth 📅 2026-12-12" }, settings: SHOW_DONE });
-      await h.click(h.$(".sx-done-head")!);
-      expect(h.titles(h.$(".sx-done-group")!)).toEqual(["twelfth", "eighth"]);
+      await h.click(h.$(".qx-done-head")!);
+      expect(h.titles(h.$(".qx-done-group")!)).toEqual(["twelfth", "eighth"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Failed tasks in the group]]
     it("lists a failed task in the completed group, not among the open tasks", async () => {
       const h = await setup({ files: { Home: "- [-] Call back\n- [ ] Open one" }, settings: SHOW_DONE });
-      const body = h.$(".sx-list-sec-body", section(h, "Home"))!;
+      const body = h.$(".qx-list-sec-body", section(h, "Home"))!;
       expect(h.titles(body)).toEqual(["Open one"]);
-      expect(text(h.$(".sx-done-head", body))).toBe("Completed (1)");
-      await h.click(h.$(".sx-done-head", body)!);
-      expect(h.titles(h.$(".sx-done-group")!)).toEqual(["Call back"]);
+      expect(text(h.$(".qx-done-head", body))).toBe("Completed (1)");
+      await h.click(h.$(".qx-done-head", body)!);
+      expect(h.titles(h.$(".qx-done-group")!)).toEqual(["Call back"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Same grouping in Unscheduled and Recurring]]
@@ -429,27 +429,27 @@ describe("list boards", () => {
       const files = { Home: "- [x] old undated ✅ 2026-12-01\n- [ ] undated\n- [x] old daily 📅 2026-12-04 🔁 every day ✅ 2026-12-04\n- [ ] daily 📅 2026-12-05 🔁 every day" };
       const groupsOpenFirst = (h: Harness, container: HTMLElement) => {
         const kids = [...container.children];
-        const group = kids.findIndex((k) => k.classList.contains("sx-done-group"));
+        const group = kids.findIndex((k) => k.classList.contains("qx-done-group"));
         expect(group).toBe(kids.length - 1);
-        expect(kids.slice(0, group).some((k) => k.classList.contains("sx-task"))).toBe(true);
-        expect(text(h.$(".sx-done-head", container))).toBe("Completed (1)");
+        expect(kids.slice(0, group).some((k) => k.classList.contains("qx-task"))).toBe(true);
+        expect(text(h.$(".qx-done-head", container))).toBe("Completed (1)");
       };
 
       const u = await setup({ files, settings: { ...SHOW_DONE, defaultSection: "unscheduled" } });
-      groupsOpenFirst(u, h$(u, ".sx-list-section .sx-list-sec-body"));
+      groupsOpenFirst(u, h$(u, ".qx-list-section .qx-list-sec-body"));
 
       const r = await setup({ files, settings: { ...SHOW_DONE, defaultSection: "recurring" } });
-      const daily = r.$$(".sx-col").find((c) => text(c.querySelector(".sx-col-name")) === "Daily")!;
-      groupsOpenFirst(r, h$(r, ".sx-col-body", daily));
+      const daily = r.$$(".qx-col").find((c) => text(c.querySelector(".qx-col-name")) === "Daily")!;
+      groupsOpenFirst(r, h$(r, ".qx-col-body", daily));
     });
 
     // @tg: verifies:: [[openspec:list-boards#Completed tasks in a group#Empty list]]
     it("shows No tasks in the section of a list without tasks in batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Empty: "" }, settings: ALL });
       await h.click(h.button("Batch"));
-      const body = h.$(".sx-list-sec-body", section(h, "Empty"))!;
+      const body = h.$(".qx-list-sec-body", section(h, "Empty"))!;
       expect(h.titles(body)).toEqual([]);
-      expect(text(h.$(".sx-empty", body))).toBe("No tasks");
+      expect(text(h.$(".qx-empty", body))).toBe("No tasks");
     });
   });
 
@@ -460,59 +460,59 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Load more]]
     it("shows all 45 completed tasks after Load more", async () => {
       const h = await setup({ files: { Home: many(45) }, settings: SHOW_DONE });
-      await h.click(h.$(".sx-done-head")!);
-      await h.click(h.$(".sx-load-more-btn")!);
-      expect(h.$$(".sx-done-group .sx-task")).toHaveLength(45);
-      expect(h.$(".sx-load-more-btn")).toBeNull();
+      await h.click(h.$(".qx-done-head")!);
+      await h.click(h.$(".qx-load-more-btn")!);
+      expect(h.$$(".qx-done-group .qx-task")).toHaveLength(45);
+      expect(h.$(".qx-load-more-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Search expands the group]]
     it("expands the group with only matching completed tasks while searching", async () => {
       const h = await setup({ files: { Home: "- [ ] invoice open\n- [x] pay invoice ✅ 2026-12-01\n- [x] other ✅ 2026-12-01" }, settings: ALL });
       await search(h, "invoice");
-      const group = h.$(".sx-done-group")!;
-      expect(text(h.$(".sx-done-head", group))).toBe("Completed (1)");
+      const group = h.$(".qx-done-group")!;
+      expect(text(h.$(".qx-done-head", group))).toBe("Completed (1)");
       expect(h.titles(group)).toEqual(["pay invoice"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Collapsed by default]]
     it("is collapsed by default and expands and collapses on heading clicks", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01\n- [x] c ✅ 2026-12-02" }, settings: SHOW_DONE });
-      expect(h.$$(".sx-done-group .sx-task")).toHaveLength(0);
-      await h.click(h.$(".sx-done-head")!);
-      expect(h.titles(h.$(".sx-done-group")!)).toEqual(["c", "b"]);
-      await h.click(h.$(".sx-done-head")!);
-      expect(h.$$(".sx-done-group .sx-task")).toHaveLength(0);
+      expect(h.$$(".qx-done-group .qx-task")).toHaveLength(0);
+      await h.click(h.$(".qx-done-head")!);
+      expect(h.titles(h.$(".qx-done-group")!)).toEqual(["c", "b"]);
+      await h.click(h.$(".qx-done-head")!);
+      expect(h.$$(".qx-done-group .qx-task")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#First twenty tasks]]
     it("shows 20 completed tasks and Load more (25 left) when expanded", async () => {
       const h = await setup({ files: { Home: many(45) }, settings: SHOW_DONE });
-      await h.click(h.$(".sx-done-head")!);
-      expect(h.$$(".sx-done-group .sx-task")).toHaveLength(20);
-      expect(text(h.$(".sx-load-more-btn"))).toBe("Load more (25 left)");
-      expect(h.$(".sx-done-group")!.lastElementChild!.classList).toContain("sx-load-more-btn");
+      await h.click(h.$(".qx-done-head")!);
+      expect(h.$$(".qx-done-group .qx-task")).toHaveLength(20);
+      expect(text(h.$(".qx-load-more-btn"))).toBe("Load more (25 left)");
+      expect(h.$(".qx-done-group")!.lastElementChild!.classList).toContain("qx-load-more-btn");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#State kept until reopening]]
     it("keeps each group's state and page size when switching sections, until the view is reopened", async () => {
       const h = await setup({ files: { Home: "- [x] h ✅ 2026-12-01", Work: many(60) }, settings: SHOW_DONE });
-      const group = (l: string) => h.$(`.sx-list-section[data-list='${l}'] .sx-done-group`)!;
-      await h.click(h.$(".sx-done-head", group("Work"))!);
-      await h.click(h.$(".sx-load-more-btn", group("Work"))!);
-      expect(h.$$(".sx-task", group("Work"))).toHaveLength(50);
-      expect(h.$$(".sx-task", group("Home"))).toHaveLength(0);
+      const group = (l: string) => h.$(`.qx-list-section[data-list='${l}'] .qx-done-group`)!;
+      await h.click(h.$(".qx-done-head", group("Work"))!);
+      await h.click(h.$(".qx-load-more-btn", group("Work"))!);
+      expect(h.$$(".qx-task", group("Work"))).toHaveLength(50);
+      expect(h.$$(".qx-task", group("Home"))).toHaveLength(0);
 
       await h.click(h.railItem("Matrix"));
-      expect(h.$(".sx-list-section")).toBeNull();
+      expect(h.$(".qx-list-section")).toBeNull();
       await h.click(h.railItem("All"));
-      expect(h.$$(".sx-task", group("Work"))).toHaveLength(50);
-      expect(text(h.$(".sx-load-more-btn", group("Work")))).toBe("Load more (10 left)");
-      expect(h.$$(".sx-task", group("Home"))).toHaveLength(0);
+      expect(h.$$(".qx-task", group("Work"))).toHaveLength(50);
+      expect(text(h.$(".qx-load-more-btn", group("Work")))).toBe("Load more (10 left)");
+      expect(h.$$(".qx-task", group("Home"))).toHaveLength(0);
 
       await h.closeView();
       await h.openView();
-      expect(h.$$(".sx-task", group("Work"))).toHaveLength(0);
+      expect(h.$$(".qx-task", group("Work"))).toHaveLength(0);
     });
   });
 
@@ -520,7 +520,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Drag and drop in list boards#Drop at the end]]
     it("makes a task dropped on the end zone the last task and switches to Manual", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: ALL });
-      await h.drag(h.row("w"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
+      await h.drag(h.row("w"), h.$(".qx-list-section[data-list='Home'] .qx-task-drop-end")!);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] w"]);
       expect(h.saved.sortMode).toBe("manual");
     });
@@ -536,8 +536,8 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Drag and drop in list boards#No dragging on touch devices]]
     it("makes task rows not draggable on a device with a coarse pointer only", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL, coarse: true });
-      expect(h.$$(".sx-task").length).toBeGreaterThan(0);
-      for (const row of h.$$(".sx-task")) expect(row.draggable).toBe(false);
+      expect(h.$$(".qx-task").length).toBeGreaterThan(0);
+      for (const row of h.$$(".qx-task")) expect(row.draggable).toBe(false);
     });
   });
 
@@ -550,8 +550,8 @@ describe("list boards", () => {
     /** Group headers (`# Header`) and titles of the top-level task rows of a list section, in document order */
     const layout = (h: Harness, list: string) =>
       h
-        .$$(":scope > .sx-task-group-head, :scope > .sx-task", h$(h, ".sx-list-sec-body", section(h, list)))
-        .map((el) => (el.classList.contains("sx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))));
+        .$$(":scope > .qx-task-group-head, :scope > .qx-task", h$(h, ".qx-list-sec-body", section(h, list)))
+        .map((el) => (el.classList.contains("qx-task-group-head") ? `# ${text(el)}` : text(el.querySelector(":scope > .qx-task-line .qx-title-text"))));
 
     // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#Headers between runs of tasks]]
     it("shows a header before every run of tasks of the same group", async () => {
@@ -581,7 +581,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#No headers while the toggle is off]]
     it("shows no headers while the toggle is off", async () => {
       const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupingRules: RULES } });
-      expect(h.$(".sx-task-group-head")).toBeNull();
+      expect(h.$(".qx-task-group-head")).toBeNull();
       expect(layout(h, "Home")).toEqual(["Task 1", "Task 2", "Task 3", "Task 4"]);
     });
 
@@ -590,15 +590,15 @@ describe("list boards", () => {
         files: { Home: "- [x] d1 #one ✅ 2026-12-03\n- [x] d2 #two ✅ 2026-12-02" },
         settings: { ...ALL, groupTasks: true, groupingRules: RULES, hideDoneByView: { tasks: false, plan: true, month: false } },
       });
-      await h.click(h$(h, ".sx-done-head", section(h, "Home")));
-      expect(h.$$(".sx-done-group > .sx-task-group-head", section(h, "Home")).map(text)).toEqual(["Header 1", "Header 2"]);
+      await h.click(h$(h, ".qx-done-head", section(h, "Home")));
+      expect(h.$$(".qx-done-group > .qx-task-group-head", section(h, "Home")).map(text)).toEqual(["Header 1", "Header 2"]);
     });
 
     it("shows group headers in the kanban layout and in a single list", async () => {
       const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, boardLayout: "kanban", groupTasks: true, groupingRules: RULES } });
-      expect(h.$$(".sx-col[data-list='Home'] .sx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
+      expect(h.$$(".qx-col[data-list='Home'] .qx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
       await h.click(h.railItem("Home"));
-      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Groups toggle#Turn groups on]]
@@ -607,30 +607,30 @@ describe("list boards", () => {
       const btn = () => h.button("Groups");
       expect(btn().classList.contains("is-active-btn")).toBe(false);
       await h.click(btn());
-      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work"]);
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Work"]);
       expect(btn().classList.contains("is-active-btn")).toBe(true);
       expect(h.saved.groupTasks).toBe(true);
       await h.restart();
-      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work"]);
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Work"]);
       await h.click(btn());
-      expect(h.$(".sx-task-group-head")).toBeNull();
+      expect(h.$(".qx-task-group-head")).toBeNull();
       expect(h.saved.groupTasks).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Groups from the menu]]
     it("offers Show groups and Hide groups in the mobile menu", async () => {
       const h = await setup({ files: { Home: "- [ ] w #Work" }, settings: { ...ALL, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] } });
-      await h.click(h$(h, ".sx-mobile-more-btn", h.header));
+      await h.click(h$(h, ".qx-mobile-more-btn", h.header));
       await h.chooseMenu("Show groups");
-      expect(h.$$(".sx-task-group-head").map(text)).toEqual(["Work"]);
-      await h.click(h$(h, ".sx-mobile-more-btn", h.header));
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Work"]);
+      await h.click(h$(h, ".qx-mobile-more-btn", h.header));
       await h.chooseMenu("Hide groups");
-      expect(h.$(".sx-task-group-head")).toBeNull();
+      expect(h.$(".qx-task-group-head")).toBeNull();
     });
 
     it("shows the Groups button with the group icon", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
-      expect(h.button("Groups").querySelector(".sx-btn-ic")?.getAttribute("data-icon")).toBe("group");
+      expect(h.button("Groups").querySelector(".qx-btn-ic")?.getAttribute("data-icon")).toBe("group");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Groups toggle#In the planning boards]]
@@ -638,14 +638,14 @@ describe("list boards", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
       for (const board of ["My day", "My week", "My month"]) {
         await h.click(h.railItem(board));
-        expect(h.queryByText(".sx-header button", "Groups")).not.toBeNull();
+        expect(h.queryByText(".qx-header button", "Groups")).not.toBeNull();
       }
     });
 
     it("offers Show groups in the mobile menu of My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
       await h.click(h.railItem("My month"));
-      await h.click(h$(h, ".sx-mobile-more-btn", h.header));
+      await h.click(h$(h, ".qx-mobile-more-btn", h.header));
       await h.chooseMenu("Show groups");
       expect(h.saved.groupTasks).toBe(true);
     });
@@ -654,7 +654,7 @@ describe("list boards", () => {
     it("has no Groups button in Schedule", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
       await h.click(h.railItem("Schedule"));
-      expect(h.queryByText(".sx-header button", "Groups")).toBeNull();
+      expect(h.queryByText(".qx-header button", "Groups")).toBeNull();
     });
   });
 });

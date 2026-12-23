@@ -2,7 +2,7 @@ schema: spec-driven
 
 # Project context: constraints for OpenSpec artifacts that cannot be read from the code.
 context: |
-  Shixu is an Obsidian community plugin (desktop and mobile). All task and memo data lives in
+  Quiet Tasks is an Obsidian community plugin (desktop and mobile). All task and memo data lives in
   plain Markdown files in the user's vault; the plugin keeps no other database. The only
   other persisted state is the plugin's settings (data.json).
   The interface is localized in English and Chinese; specs quote English UI texts.

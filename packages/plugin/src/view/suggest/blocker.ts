@@ -69,12 +69,12 @@ export class BlockerSuggest extends PickerSuggest<{ list: ListInfo; task: TaskNo
   }
 
   renderSuggestion(c: { list: ListInfo; task: TaskNode }, el: HTMLElement) {
-    el.addClass("sx-task-suggestion");
-    el.createSpan({ cls: "sx-task-suggestion-title", text: c.task.title });
+    el.addClass("qx-task-suggestion");
+    el.createSpan({ cls: "qx-task-suggestion-title", text: c.task.title });
     const color = this.store.colorOf(c.list.name);
-    const listEl = el.createSpan({ cls: `sx-task-suggestion-list ${listColorClass(color)}`, text: c.list.name });
+    const listEl = el.createSpan({ cls: `qx-task-suggestion-list ${listColorClass(color)}`, text: c.list.name });
     const cssColor = listColorVar(color);
-    if (cssColor) listEl.style.setProperty("--sx-c", cssColor);
+    if (cssColor) listEl.style.setProperty("--qx-c", cssColor);
   }
 
   selectSuggestion(c: { list: ListInfo; task: TaskNode }, evt: MouseEvent | KeyboardEvent) {
@@ -153,10 +153,10 @@ export class PersonSuggest extends PickerSuggest<PersonChoice> {
   }
 
   renderSuggestion(c: PersonChoice, el: HTMLElement) {
-    el.addClass("sx-person-suggestion");
-    el.createSpan({ cls: "sx-person-suggestion-name", text: c.label });
-    if (c.kind === "name") el.createSpan({ cls: "sx-person-suggestion-hint", text: tr("view.plainName") });
-    else if (c.hint) el.createSpan({ cls: "sx-person-suggestion-hint", text: c.hint });
+    el.addClass("qx-person-suggestion");
+    el.createSpan({ cls: "qx-person-suggestion-name", text: c.label });
+    if (c.kind === "name") el.createSpan({ cls: "qx-person-suggestion-hint", text: tr("view.plainName") });
+    else if (c.hint) el.createSpan({ cls: "qx-person-suggestion-hint", text: c.hint });
   }
 
   selectSuggestion(c: PersonChoice, evt: MouseEvent | KeyboardEvent) {

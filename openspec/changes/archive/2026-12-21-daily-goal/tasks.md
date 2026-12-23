@@ -3,7 +3,7 @@ helper, days off).
 
 ## 1. Setting
 
-- [x] 1.1 Add `dailyGoal: number` (0 = off, default 0) to `ShixuSettings` in `src/settings.ts`,
+- [x] 1.1 Add `dailyGoal: number` (0 = off, default 0) to `QxSettings` in `src/settings.ts`,
       reading anything but a whole number from 1 to 10 as 0, and the selector to "Motivation" in
       `src/settings-view.ts` with English and Chinese texts. Verify: tests for every scenario of
       "Daily goal setting".

@@ -9,7 +9,7 @@ use the mobile toolbar, or drive Obsidian with Commander or Advanced URI have no
 
 ## What Changes
 
-25 new commands, none with a default hotkey. Obsidian shows them as "Shixu: <name>".
+25 new commands, none with a default hotkey. Obsidian shows them as "Quiet Tasks: <name>".
 
 **Available everywhere**
 
@@ -22,7 +22,7 @@ use the mobile toolbar, or drive Obsidian with Commander or Advanced URI have no
 | Copy weekly report | 复制周报 | `report-copy-weekly` |
 | Copy monthly report | 复制本月月报 | `report-copy-monthly` |
 
-**Only while the Shixu view is the active tab**
+**Only while the Quiet Tasks view is the active tab**
 
 | Command | Chinese | Id | Also needs |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ use the mobile toolbar, or drive Obsidian with Commander or Advanced URI have no
 | Switch between list and board layout | 切换列表 / 看板布局 | `view-switch-layout` | "All" |
 | Undo last change | 撤销上一步操作 | `view-undo` | something to undo |
 
-**Only while the Shixu view is the active tab and a task is selected** (shown in the detail drawer),
+**Only while the Quiet Tasks view is the active tab and a task is selected** (shown in the detail drawer),
 or tasks are ticked in batch mode
 
 | Command | Chinese | Id | Batch mode |
@@ -92,15 +92,15 @@ Further changes:
   task actions shared with the task menu in `src/view/task/row.ts`, the report actions in
   `src/view/header/actions.ts`, batch actions in `src/view/task/batchSelect.ts`, a list picker modal
   in `src/view/modals/`, the sidebar's hidden state in `src/view/context.svelte.ts`,
-  `src/view/ShixuApp.svelte`, `src/settings.ts` and the styles, and new texts in
+  `src/view/QxApp.svelte`, `src/settings.ts` and the styles, and new texts in
   `src/locales/en.json` and `src/locales/zh.json`.
 - Tests: unit tests for availability and effect of each command against an in-memory store and view
   context; component test for the hidden sidebar.
 - Users' files: task files change only through the same store operations the menu uses. `data.json`
   gains the hidden-sidebar preference.
 - README: the keyboard shortcuts section lists the commands.
-- lat.md sections: [[architecture#Architecture#Plugin entry]], [[view#The Shixu view#Keyboard]],
-  [[view#The Shixu view#Shixu view]], [[view#The Shixu view#Report]], the sidebar section of
+- lat.md sections: [[architecture#Architecture#Plugin entry]], [[view#The Quiet Tasks view#Keyboard]],
+  [[view#The Quiet Tasks view#Quiet Tasks view]], [[view#The Quiet Tasks view#Report]], the sidebar section of
   `view.md`, [[settings]].
 - Decisions and constraints that bind the area: [[constraints#Obsidian keymap runs first]] (a bound
   hotkey reaches Obsidian before the view's key handler; see the design),

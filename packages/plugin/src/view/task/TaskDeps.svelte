@@ -63,57 +63,57 @@
 </script>
 
 {#if info.open || info.blockers.length}
-  <div class="sx-detail-label">{tr("view.blockedBy")}</div>
-  <div class="sx-detail-deps sx-field-tag-box sx-deps-blockers">
+  <div class="qx-detail-label">{tr("view.blockedBy")}</div>
+  <div class="qx-detail-deps qx-field-tag-box qx-deps-blockers">
     {#each info.blockers as b (b.link)}
-      <span class="sx-dep-chip" class:is-done={!!b.target && !b.open} class:is-unknown={!b.target} data-link={b.link}>
+      <span class="qx-dep-chip" class:is-done={!!b.target && !b.open} class:is-unknown={!b.target} data-link={b.link}>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span class="sx-dep-chip-label" onclick={() => openBlocker(b)}>{b.label}</span>
-        {#if !b.target}<span class="sx-dep-chip-note">{tr("view.notFound")}</span>{:else if b.circular}<span class="sx-dep-chip-note">{tr("view.circular")}</span>{/if}
+        <span class="qx-dep-chip-label" onclick={() => openBlocker(b)}>{b.label}</span>
+        {#if !b.target}<span class="qx-dep-chip-note">{tr("view.notFound")}</span>{:else if b.circular}<span class="qx-dep-chip-note">{tr("view.circular")}</span>{/if}
         {#if info.open}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="sx-tag-rm sx-dep-rm" onclick={() => void ctx.store.removeBlocker(task.id, b.link)}>×</span>
+          <span class="qx-tag-rm qx-dep-rm" onclick={() => void ctx.store.removeBlocker(task.id, b.link)}>×</span>
         {/if}
       </span>
     {/each}
     {#if info.open}
-      <input class="sx-tag-input sx-blocker-input" type="text" placeholder={tr("view.addBlocker")} data-focus-key="blocker-input" onkeydown={stopEnter} {@attach blockerInput} />
+      <input class="qx-tag-input qx-blocker-input" type="text" placeholder={tr("view.addBlocker")} data-focus-key="blocker-input" onkeydown={stopEnter} {@attach blockerInput} />
     {/if}
   </div>
 {/if}
 {#if info.blocks.length}
-  <div class="sx-detail-label">{tr("view.blocks")}</div>
-  <div class="sx-detail-deps sx-field-tag-box sx-deps-blocks">
+  <div class="qx-detail-label">{tr("view.blocks")}</div>
+  <div class="qx-detail-deps qx-field-tag-box qx-deps-blocks">
     {#each info.blocks as d (d.id)}
-      <span class="sx-dep-chip" class:is-done={d.done}>
+      <span class="qx-dep-chip" class:is-done={d.done}>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span class="sx-dep-chip-label" onclick={() => ctx.selectTask(d.id)}>{d.title}</span>
+        <span class="qx-dep-chip-label" onclick={() => ctx.selectTask(d.id)}>{d.title}</span>
       </span>
     {/each}
   </div>
 {/if}
 {#if info.open || info.people.length}
-  <div class="sx-detail-label">{tr("view.waitingFor")}</div>
-  <div class="sx-detail-deps sx-field-tag-box sx-deps-people">
+  <div class="qx-detail-label">{tr("view.waitingFor")}</div>
+  <div class="qx-detail-deps qx-field-tag-box qx-deps-people">
     {#each info.people as p (p.key)}
-      <span class="sx-dep-chip sx-person-chip" class:has-note={!!p.path}>
+      <span class="qx-dep-chip qx-person-chip" class:has-note={!!p.path}>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span class="sx-dep-chip-label" onclick={() => p.path && ctx.openFile(p.path)}>{p.display}</span>
+        <span class="qx-dep-chip-label" onclick={() => p.path && ctx.openFile(p.path)}>{p.display}</span>
         {#if info.open}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="sx-tag-rm sx-dep-rm" onclick={() => void ctx.store.removeWaiting(task.id, p.entry)}>×</span>
+          <span class="qx-tag-rm qx-dep-rm" onclick={() => void ctx.store.removeWaiting(task.id, p.entry)}>×</span>
         {/if}
       </span>
     {/each}
     {#if info.open}
-      <input class="sx-tag-input sx-person-input" type="text" placeholder={tr("view.addPerson")} data-focus-key="person-input" onkeydown={stopEnter} {@attach personInput} />
+      <input class="qx-tag-input qx-person-input" type="text" placeholder={tr("view.addPerson")} data-focus-key="person-input" onkeydown={stopEnter} {@attach personInput} />
     {/if}
   </div>
   {#if info.open && info.people.length}
-    <div class="sx-detail-row sx-waiting-since">
-      <span class="sx-add-field-cap">{tr("view.since")}</span>
-      <input class="sx-field-date sx-since-input" type="date" value={info.since || ""} data-focus-key="since" onchange={onSince} />
-      <button class="sx-btn sx-btn-xs sx-answer-btn" data-focus-key="answer" onclick={() => void ctx.store.answerReceived(task.id)}>{tr("view.answerReceived")}</button>
+    <div class="qx-detail-row qx-waiting-since">
+      <span class="qx-add-field-cap">{tr("view.since")}</span>
+      <input class="qx-field-date qx-since-input" type="date" value={info.since || ""} data-focus-key="since" onchange={onSince} />
+      <button class="qx-btn qx-btn-xs qx-answer-btn" data-focus-key="answer" onclick={() => void ctx.store.answerReceived(task.id)}>{tr("view.answerReceived")}</button>
     </div>
   {/if}
 {/if}

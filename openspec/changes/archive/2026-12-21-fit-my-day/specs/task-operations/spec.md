@@ -76,9 +76,9 @@ and reopening a task SHALL keep its time and marker.
 
 ### Requirement: Automatic postponing of overdue tasks
 
-With the setting "Auto-postpone overdue tasks" on (the default), when Shixu first loads the task
+With the setting "Auto-postpone overdue tasks" on (the default), when Quiet Tasks first loads the task
 lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
-Shixu view is open, every open task (including subtasks) whose date is before today, except shelved
+Quiet Tasks view is open, every open task (including subtasks) whose date is before today, except shelved
 tasks, SHALL get today's date, and the number of days it was overdue SHALL be added to its postponed count.
 A proposed time of such a task SHALL be removed with its marker (see "Proposed times belong to their
 day"); other times SHALL be kept.
@@ -86,7 +86,7 @@ When at least one task was moved, a notice SHALL say how many. This SHALL NOT be
 
 #### Scenario: Overdue task on opening
 - **GIVEN** today is 2026-12-05 and the open task `- [ ] a 📅 2026-12-03`
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** the line becomes `- [ ] a 📅 2026-12-05 [postponed::2]`
 
 #### Scenario: Setting off
@@ -95,17 +95,17 @@ When at least one task was moved, a notice SHALL say how many. This SHALL NOT be
 
 #### Scenario: Shelved task keeps its date
 - **GIVEN** today is 2026-12-05 and the open shelved task `- [ ] a 📅 2026-12-03 [shelved::yes]`
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** the line stays unchanged
 
 #### Scenario: Overdue subtask
 - **GIVEN** today is 2026-12-05 and the open subtask `  - [ ] b 📅 2026-12-04`
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** the subtask becomes `  - [ ] b 📅 2026-12-05 [postponed::1]`
 
 #### Scenario: Completed tasks are not postponed
 - **GIVEN** today is 2026-12-05 and the task `- [x] a 📅 2026-12-03 ✅ 2026-12-03`
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** the line is unchanged
 
 #### Scenario: Date change while open
@@ -114,12 +114,12 @@ When at least one task was moved, a notice SHALL say how many. This SHALL NOT be
 - **THEN** the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
 
 #### Scenario: Without the view
-- **GIVEN** today is 2026-12-05, the open task `- [ ] a 📅 2026-12-03` and the Shixu view is not open
+- **GIVEN** today is 2026-12-05, the open task `- [ ] a 📅 2026-12-03` and the Quiet Tasks view is not open
 - **WHEN** Obsidian starts
 - **THEN** the line becomes `- [ ] a 📅 2026-12-05 [postponed::2]`
 
 #### Scenario: Date change without the view
-- **GIVEN** Obsidian runs on 2026-12-05 with the task `- [ ] a 📅 2026-12-05` and the Shixu view is not open
+- **GIVEN** Obsidian runs on 2026-12-05 with the task `- [ ] a 📅 2026-12-05` and the Quiet Tasks view is not open
 - **WHEN** the date changes to 2026-12-06
 - **THEN** within a minute the line becomes `- [ ] a 📅 2026-12-06 [postponed::1]`
 
@@ -139,12 +139,12 @@ When at least one task was moved, a notice SHALL say how many. This SHALL NOT be
 
 #### Scenario: Proposed time is dropped
 - **GIVEN** today is 2026-12-22 and the open task `- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]`
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** the line becomes `- [ ] a 📅 2026-12-22 [postponed::1]`
 
 #### Scenario: Chosen time is kept
 - **GIVEN** today is 2026-12-22 and the open task `- [ ] b 📅 2026-12-21 ⏰ 15:00`
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** the line becomes `- [ ] b 📅 2026-12-22 ⏰ 15:00 [postponed::1]`
 
 ### Requirement: Next occurrence of repeating tasks

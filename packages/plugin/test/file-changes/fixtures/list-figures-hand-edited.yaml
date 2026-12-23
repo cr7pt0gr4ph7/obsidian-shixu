@@ -10,11 +10,11 @@ files:
   Home.md:
     before: |
       ---
-      shixu_open: 99
-      shixu_done: 0
-      shixu_progress: 0
-      shixu_next_due:
-      shixu_last_done:
+      tasks-open: 99
+      tasks-done: 0
+      tasks-progress: 0
+      tasks-next-due:
+      tasks-last-done:
       ---
       # Home
 
@@ -22,11 +22,11 @@ files:
       - [ ] b
     after: |
       ---
-      shixu_open: 2
-      shixu_done: 0
-      shixu_progress: 0
-      shixu_next_due:
-      shixu_last_done:
+      tasks-open: 2
+      tasks-done: 0
+      tasks-progress: 0
+      tasks-next-due:
+      tasks-last-done:
       ---
       # Home
 

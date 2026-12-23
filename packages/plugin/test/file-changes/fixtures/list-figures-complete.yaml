@@ -11,11 +11,11 @@ files:
     before: |
       ---
       icon: home
-      shixu_open: 2
-      shixu_done: 0
-      shixu_progress: 0
-      shixu_next_due: 2026-12-20
-      shixu_last_done:
+      tasks-open: 2
+      tasks-done: 0
+      tasks-progress: 0
+      tasks-next-due: 2026-12-20
+      tasks-last-done:
       ---
       # Home
 
@@ -24,11 +24,11 @@ files:
     after: |
       ---
       icon: home
-      shixu_open: 1
-      shixu_done: 1
-      shixu_progress: 50
-      shixu_next_due: 2026-12-23
-      shixu_last_done: 2026-12-19
+      tasks-open: 1
+      tasks-done: 1
+      tasks-progress: 50
+      tasks-next-due: 2026-12-23
+      tasks-last-done: 2026-12-19
       ---
       # Home
 

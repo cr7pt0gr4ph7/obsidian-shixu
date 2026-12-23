@@ -35,7 +35,7 @@ containing `:` or a line break, starting with `#` or `-`, or equal to the other 
 (case-insensitive) SHALL be rejected with a notice and the previous value restored.
 
 #### Scenario: Rename the color property
-- **GIVEN** a list file has `color: teal` and the color property is renamed to `shixu-color`
+- **GIVEN** a list file has `color: teal` and the color property is renamed to `qx-color`
 - **THEN** the list no longer reads `color: teal` and the file is not changed
 
 #### Scenario: Name used by the other property

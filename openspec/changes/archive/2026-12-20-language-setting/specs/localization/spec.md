@@ -35,7 +35,7 @@ after restarting Obsidian.
 
 The "Language" setting SHALL offer "Same as Obsidian", followed in parentheses by the language that
 stands for, and every interface language under its own name ("English", "中文") whatever the
-interface language. A chosen language SHALL apply at once to open Shixu views, the settings tab, the
+interface language. A chosen language SHALL apply at once to open Quiet Tasks views, the settings tab, the
 commands and the ribbon button, and SHALL be kept after restarting Obsidian. Changing it SHALL NOT
 change the saved folders, field names or quick-add languages.
 
@@ -45,7 +45,7 @@ change the saved folders, field names or quick-add languages.
 - **THEN** it offers "Same as Obsidian (English)", "English" and "中文", and "Same as Obsidian (English)" is selected
 
 #### Scenario: Choose Chinese
-- **GIVEN** Obsidian is set to English and the Shixu view is open on "My day"
+- **GIVEN** Obsidian is set to English and the Quiet Tasks view is open on "My day"
 - **WHEN** the user sets "Language" to "中文"
 - **THEN** the open view is titled "我的一天", the settings tab's first heading is "基础设置" and the command to open the view is named "打开任务面板", without reopening or restarting anything
 
@@ -65,6 +65,6 @@ change the saved folders, field names or quick-add languages.
 - **THEN** the plugin's interface is English
 
 #### Scenario: Saved settings unchanged
-- **GIVEN** the task folder is `Shixu/Tasks` and the field names are English
+- **GIVEN** the task folder is `Projects/Tasks` and the field names are English
 - **WHEN** the user sets "Language" to "中文"
-- **THEN** the task folder is still `Shixu/Tasks` and an important task is still written with `[important::yes]`
+- **THEN** the task folder is still `Projects/Tasks` and an important task is still written with `[important::yes]`

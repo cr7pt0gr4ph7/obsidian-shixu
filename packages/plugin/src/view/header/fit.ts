@@ -5,7 +5,7 @@
 export const PHONE_MAX_WIDTH = 760;
 
 /**
- * Classes set on `.sx-header`, one per collapse step, in the order they are applied:
+ * Classes set on `.qx-header`, one per collapse step, in the order they are applied:
  * 1. "Report", sort, "Groups", "Undo" and "Batch" buttons show only their icon,
  * 2. the day span buttons read "1", "3", "7",
  * 3. the `⋯` button appears and takes over everything but the search box, the date navigation, the day spans
@@ -13,19 +13,19 @@ export const PHONE_MAX_WIDTH = 760;
  * 4. the phone header: a single row with menu, search and `⋯` buttons.
  * Step n keeps the classes of all steps before it.
  */
-export const HEADER_COMPACT_CLASSES = ["sx-cmp-btns", "sx-cmp-span", "sx-cmp-more", "sx-cmp-phone"] as const;
+export const HEADER_COMPACT_CLASSES = ["qx-cmp-btns", "qx-cmp-span", "qx-cmp-more", "qx-cmp-phone"] as const;
 
-/** Class on `.sx-root` while the sidebar is a drawer */
-export const RAIL_DRAWER_CLASS = "sx-rail-drawer";
+/** Class on `.qx-root` while the sidebar is a drawer */
+export const RAIL_DRAWER_CLASS = "qx-rail-drawer";
 
 /**
- * Class on the view's container (the parent of `.sx-root`) while the view is at most `PHONE_MAX_WIDTH` wide: the
+ * Class on the view's container (the parent of `.qx-root`) while the view is at most `PHONE_MAX_WIDTH` wide: the
  * phone styles of boards, task groups and the detail drawer apply then, in a window of any width
  */
-export const NARROW_VIEW_CLASS = "sx-narrow-view";
+export const NARROW_VIEW_CLASS = "qx-narrow-view";
 
-/** Class on `.sx-header` while `measureHeader()` lays it out on one line at its natural width */
-export const HEADER_MEASURE_CLASS = "sx-header-measure";
+/** Class on `.qx-header` while `measureHeader()` lays it out on one line at its natural width */
+export const HEADER_MEASURE_CLASS = "qx-header-measure";
 
 /**
  * The header's breakpoints: the width it needs on one line with no collapse step, with the first step, and so
@@ -59,11 +59,11 @@ export function applyHeaderLevel(el: HTMLElement, level: number) {
 }
 
 /**
- * The width the sidebar has now: `--sx-rail-width` on the sidebar element `rail`, which follows the pointer while
+ * The width the sidebar has now: `--qx-rail-width` on the sidebar element `rail`, which follows the pointer while
  * the sidebar is dragged (the setting is only saved on release), or `fallback` (the saved width) when it isn't set.
  */
 export function currentRailWidth(rail: HTMLElement | null, fallback: number): number {
-  const w = parseFloat(rail?.style.getPropertyValue("--sx-rail-width") ?? "");
+  const w = parseFloat(rail?.style.getPropertyValue("--qx-rail-width") ?? "");
   return isFinite(w) ? w : fallback;
 }
 

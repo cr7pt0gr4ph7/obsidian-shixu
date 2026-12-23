@@ -6,7 +6,7 @@ import { flushSync } from "svelte";
 import { humanDate, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { isHistorySection } from "../sections";
 import { dayOrderIds } from "../boards/days";
 import { batchSelection } from "./batchSelect";
@@ -14,7 +14,7 @@ import { batchSelection } from "./batchSelect";
 export type MoveDir = -1 | 1;
 
 /** Cards whose open top-level tasks have a manual order: day cards of "My day" and "My week" and list cards */
-const ORDERED_CARD = ".sx-day-card[data-date], .sx-list-section[data-list], .sx-col[data-list]";
+const ORDERED_CARD = ".qx-day-card[data-date], .qx-list-section[data-list], .qx-col[data-list]";
 
 /** The quadrants of "Matrix" in the order Ⅰ, Ⅱ, Ⅲ, Ⅳ, with their flags and titles */
 export const QUADRANTS = [
@@ -33,7 +33,7 @@ export function quadrantOf(t: TaskNode): number {
 const UNORDERED = new Set(["recurring", "month", "schedule", "waiting", "goals"]);
 
 /** Whether the shown board has no manual order; the timeline of "My day" and "My week" places tasks by their time */
-const isUnordered = (ctx: ShixuViewContext) => UNORDERED.has(ctx.section) || ctx.planBoard();
+const isUnordered = (ctx: QxViewContext) => UNORDERED.has(ctx.section) || ctx.planBoard();
 
 /** The undo group of a run of keyboard moves of these tasks (see `TaskStore.groupUndo`) */
 function undoGroup(ids: string[]): string {
@@ -41,25 +41,25 @@ function undoGroup(ids: string[]): string {
 }
 
 /** The shown row of a task */
-function rowOf(ctx: ShixuViewContext, id: string): HTMLElement | null {
-  return ctx.contentEl.querySelector<HTMLElement>(`.sx-task[data-id="${CSS.escape(id)}"]`);
+function rowOf(ctx: QxViewContext, id: string): HTMLElement | null {
+  return ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(id)}"]`);
 }
 
 /** Ids of the open top-level task rows a card shows, in display order */
-function openRows(ctx: ShixuViewContext, card: HTMLElement): string[] {
-  return [...card.querySelectorAll<HTMLElement>(".sx-task[data-id]")]
-    .filter((el) => !el.parentElement?.closest(".sx-task"))
+function openRows(ctx: QxViewContext, card: HTMLElement): string[] {
+  return [...card.querySelectorAll<HTMLElement>(".qx-task[data-id]")]
+    .filter((el) => !el.parentElement?.closest(".qx-task"))
     .map((el) => el.dataset.id!)
     .filter((id) => ctx.store.find(id)?.task.status === " ");
 }
 
 /** The open tasks of a day card's date in display order: the numbers a move in that day writes */
-function dayIdsOf(ctx: ShixuViewContext, date: string): string[] {
+function dayIdsOf(ctx: QxViewContext, date: string): string[] {
   return dayOrderIds(ctx, date, date === today(), true);
 }
 
 /** Switch to the sort mode "Manual" before a move, as a drop on a row does; the notice says why the rows jump */
-async function ensureManualSort(ctx: ShixuViewContext) {
+async function ensureManualSort(ctx: QxViewContext) {
   const st = ctx.store.getSettings();
   if (st.sortMode === "manual") return;
   st.sortMode = "manual";
@@ -68,7 +68,7 @@ async function ensureManualSort(ctx: ShixuViewContext) {
 }
 
 /** Keep the moved task in view after the board shows it in its new place */
-function reveal(ctx: ShixuViewContext, id: string) {
+function reveal(ctx: QxViewContext, id: string) {
   flushSync();
   rowOf(ctx, id)?.scrollIntoView({ block: "nearest" });
 }
@@ -78,13 +78,13 @@ function reveal(ctx: ShixuViewContext, id: string) {
  * tasks have a manual order and in "Matrix". The commands "Move selected task up/down" are available then
  */
 // @tg: implements:: [[openspec:commands#Clipboard and keyboard move commands]]
-export function keyMoveApplies(ctx: ShixuViewContext, t: TaskNode): boolean {
+export function keyMoveApplies(ctx: QxViewContext, t: TaskNode): boolean {
   if (t.status !== " ") return false;
   return !!ctx.store.parentOf(t.id) || boardMoves(ctx);
 }
 
 /** Whether the board moves top-level tasks with Alt+↑/↓ (reordering them, or changing the quadrant in "Matrix") */
-export function boardMoves(ctx: ShixuViewContext): boolean {
+export function boardMoves(ctx: QxViewContext): boolean {
   return !isUnordered(ctx) && ctx.section !== "stats" && ctx.section !== "memos" && !isHistorySection(ctx.section);
 }
 
@@ -93,7 +93,7 @@ export function boardMoves(ctx: ShixuViewContext): boolean {
  * reorder (subtasks move among their siblings on every board)
  */
 // @tg: implements:: [[openspec:task-rows#Task menu]]
-export function menuMoves(ctx: ShixuViewContext, t: TaskNode): boolean {
+export function menuMoves(ctx: QxViewContext, t: TaskNode): boolean {
   if (t.status !== " ") return false;
   if (ctx.store.parentOf(t.id)) return true;
   if (isUnordered(ctx) || ctx.section === "matrix") return false;
@@ -107,7 +107,7 @@ export function menuMoves(ctx: ShixuViewContext, t: TaskNode): boolean {
  */
 // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
 // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
-export async function moveSelection(ctx: ShixuViewContext, dir: MoveDir, { id, repeat = false }: { id?: string; repeat?: boolean } = {}): Promise<void> {
+export async function moveSelection(ctx: QxViewContext, dir: MoveDir, { id, repeat = false }: { id?: string; repeat?: boolean } = {}): Promise<void> {
   const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
   const hits = ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
   if (!hits.length) return;
@@ -167,7 +167,7 @@ export async function moveSelection(ctx: ShixuViewContext, dir: MoveDir, { id, r
  * expanded. Nothing happens at the first and the last card.
  */
 // @tg: implements:: [[openspec:task-operations#Keyboard moves across cards]]
-async function moveAcrossCards(ctx: ShixuViewContext, id: string, card: HTMLElement, dir: MoveDir, group: string) {
+async function moveAcrossCards(ctx: QxViewContext, id: string, card: HTMLElement, dir: MoveDir, group: string) {
   const kind = card.dataset.date ? "[data-date]" : "[data-list]";
   const cards = [...ctx.contentEl.querySelectorAll<HTMLElement>(ORDERED_CARD)].filter((c) => c.matches(kind));
   const next = cards[cards.indexOf(card) + dir];
@@ -193,7 +193,7 @@ async function moveAcrossCards(ctx: ShixuViewContext, id: string, card: HTMLElem
 
 /** Move a subtask one place among the open subtasks of its parent; it stops at the first and the last place */
 // @tg: implements:: [[openspec:task-operations#Keyboard moves of subtasks]]
-async function moveSubtask(ctx: ShixuViewContext, t: TaskNode, dir: MoveDir) {
+async function moveSubtask(ctx: QxViewContext, t: TaskNode, dir: MoveDir) {
   const parent = ctx.store.parentOf(t.id);
   if (!parent) return;
   const siblings = parent.children.filter((c) => c.status === " ");
@@ -208,7 +208,7 @@ async function moveSubtask(ctx: ShixuViewContext, t: TaskNode, dir: MoveDir) {
  * press, as a drop on that quadrant does; selected subtasks are left out. The sort mode stays as it is.
  */
 // @tg: implements:: [[openspec:matrix-board#Changing priority with the keyboard]]
-async function moveQuadrant(ctx: ShixuViewContext, tasks: TaskNode[], dir: MoveDir, repeat: boolean) {
+async function moveQuadrant(ctx: QxViewContext, tasks: TaskNode[], dir: MoveDir, repeat: boolean) {
   if (repeat) return;
   const top = tasks.filter((t) => !ctx.store.parentOf(t.id));
   const nextOf = (t: TaskNode) => QUADRANTS[quadrantOf(t) + dir] ?? null;

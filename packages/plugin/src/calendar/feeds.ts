@@ -82,5 +82,5 @@ export function normalizeFeeds(value: unknown): CalendarFeed[] {
 
 /** The name of the secret that holds a feed's address (lowercase letters, digits and dashes, as secret storage asks) */
 export function secretName(feed: CalendarFeed): string {
-  return `shixu-calendar-${feed.id}`;
+  return `quiet-tasks-calendar-${feed.id}`;
 }

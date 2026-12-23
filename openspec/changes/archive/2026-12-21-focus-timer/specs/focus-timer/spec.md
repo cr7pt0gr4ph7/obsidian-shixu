@@ -5,7 +5,7 @@
 The plugin SHALL start a focus session on an open task or subtask from: "Start focus" in the task
 menu, the "Start focus" button of the detail drawer, the key `F` for the selected task, and the
 command "Start focus on selected task", which like the other `task-` commands is available only while
-the Shixu view is the active tab and an open task is selected (see commands "Command availability"). A
+the Quiet Tasks view is the active tab and an open task is selected (see commands "Command availability"). A
 focus session always belongs to one task; the plugin SHALL NOT offer a session without a task. The
 session SHALL use the mode set in the settings.
 
@@ -162,7 +162,7 @@ the previous session if that task is still open.
 On desktop, while a session or break exists and "Show timer in status bar" is on, the plugin's status
 bar item (see status-bar) SHALL show the timer in place of today's progress: the remaining time (elapsed time for a stopwatch) and the task's
 title, shortened to 30 characters: `18:42 · Write report`; a paused session SHALL be marked as
-paused and a break SHALL read `Break 04:12`. Clicking the item SHALL open the Shixu view with the
+paused and a break SHALL read `Break 04:12`. Clicking the item SHALL open the Quiet Tasks view with the
 focused task in the detail drawer. Its context menu SHALL offer "Pause" or "Resume", "Stop" and,
 during a break, "Skip break". With no session or break the timer SHALL show nothing in the status bar,
 and the item SHALL show today's progress again as status-bar describes.
@@ -172,7 +172,7 @@ and the item SHALL show today's progress again as status-bar describes.
 - **THEN** the status bar shows `18:42 · Write report`
 
 #### Scenario: Click the item
-- **GIVEN** the Shixu view is closed and a session runs for `Write report`
+- **GIVEN** the Quiet Tasks view is closed and a session runs for `Write report`
 - **WHEN** the user clicks the status bar item
 - **THEN** the view opens and `Write report` is shown in the detail drawer
 
@@ -196,12 +196,12 @@ and the item SHALL show today's progress again as status-bar describes.
 
 ### Requirement: Timer outside the view
 
-The timer SHALL belong to the plugin, not to the Shixu view: it SHALL keep running, end and record
+The timer SHALL belong to the plugin, not to the Quiet Tasks view: it SHALL keep running, end and record
 time while the view is closed, and the commands SHALL work then.
 
 #### Scenario: View closed during a countdown
 - **GIVEN** a countdown of 25 minutes runs for `Write report`
-- **WHEN** the user closes the Shixu view and the countdown reaches zero
+- **WHEN** the user closes the Quiet Tasks view and the countdown reaches zero
 - **THEN** 25m is recorded for `Write report` and the notice is shown
 
 ### Requirement: Timer kept per device
@@ -224,7 +224,7 @@ the timer.
 
 #### Scenario: Another device
 - **GIVEN** a session runs on the desktop and the vault is synced to a phone
-- **WHEN** the user opens Shixu on the phone
+- **WHEN** the user opens Quiet Tasks on the phone
 - **THEN** no session is shown there
 
 ### Requirement: Return after a missed end

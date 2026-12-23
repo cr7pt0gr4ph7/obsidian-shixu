@@ -12,7 +12,7 @@ SHALL become the drawer only when, in addition, the view is at most 760 pixels w
 stays beside the board and the phone header shows no menu button. Both SHALL return to the desktop
 layout together once the header fits beside the sidebar again. The rest of the view's phone
 styles (boards, task groups and the detail drawer) SHALL apply whenever the view is at most 760
-pixels wide, in a window of any width, so a Shixu view placed in a sidebar or a narrow pane looks as
+pixels wide, in a window of any width, so a Quiet Tasks view placed in a sidebar or a narrow pane looks as
 it does on a phone. Dialogs SHALL keep following the window width; task rows follow their own width
 (see task-rows).
 
@@ -62,16 +62,16 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **THEN** the header stays the phone header and the sidebar stays a drawer
 
 #### Scenario: Boards in a narrow view
-- **GIVEN** the window is 1400 pixels wide and the Shixu view was dragged into the right sidebar, 320 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view was dragged into the right sidebar, 320 pixels wide
 - **WHEN** "My day" is shown
 - **THEN** the header is the phone header, the sidebar is a drawer and the day cards are laid out as on a phone 320 pixels wide
 
 #### Scenario: Detail drawer in a narrow view
-- **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
 - **WHEN** the user clicks a task
 - **THEN** the detail drawer covers the whole view, with a "‹ Back" button at the top, and nothing outside the view
 
 #### Scenario: Dialogs follow the window
-- **GIVEN** the window is 1400 pixels wide and the Shixu view is 320 pixels wide
+- **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
 - **WHEN** the user opens "New task"
 - **THEN** the dialog has its desktop layout

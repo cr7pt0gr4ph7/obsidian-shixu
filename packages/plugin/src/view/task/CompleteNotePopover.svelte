@@ -83,23 +83,23 @@
 </script>
 
 <div
-  class="sx-popover sx-completed-on sx-complete-note"
+  class="qx-popover qx-completed-on qx-complete-note"
   role="dialog"
   tabindex="-1"
   aria-labelledby="{uid}-label"
   {onkeydown}
   {@attach placeAbove(anchor, () => onCancel())}
 >
-  <label class="sx-popover-label">
+  <label class="qx-popover-label">
     <span id="{uid}-label">{tr("view.completionNote")}</span>
     <textarea rows="1" placeholder={Platform.isMobile ? "" : tr("view.completionNoteHint")} bind:value={note} {@attach autoSize(34, 160, note)}></textarea>
   </label>
-  <div class="sx-complete-note-dates">
+  <div class="qx-complete-note-dates">
     <PillGroup {pills} {selected} onSelect={onPill} />
-    <input class="sx-complete-note-picker" type="date" tabindex="-1" aria-hidden="true" max={now} bind:this={picker} onchange={onPicked} />
+    <input class="qx-complete-note-picker" type="date" tabindex="-1" aria-hidden="true" max={now} bind:this={picker} onchange={onPicked} />
   </div>
-  <div class="sx-popover-btns">
-    <button class="sx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
-    <button class="sx-btn-primary" onclick={commit}>{tr("common.complete")}</button>
+  <div class="qx-popover-btns">
+    <button class="qx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
+    <button class="qx-btn-primary" onclick={commit}>{tr("common.complete")}</button>
   </div>
 </div>

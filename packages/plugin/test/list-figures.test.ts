@@ -14,11 +14,11 @@ describe("listFigures", () => {
 
   it("counts top-level tasks only and leaves failed tasks out", () => {
     expect(figures("- [ ] a 📅 2026-12-22\n    - [ ] a1 📅 2026-12-20\n- [ ] b 📅 2026-12-24\n- [ ] c\n- [x] d ✅ 2026-12-18\n- [x] e ✅ 2026-12-10\n- [-] f")).toEqual({
-      shixu_open: "3",
-      shixu_done: "2",
-      shixu_progress: "40",
-      shixu_next_due: "2026-12-22",
-      shixu_last_done: "2026-12-18",
+      "tasks-open": "3",
+      "tasks-done": "2",
+      "tasks-progress": "40",
+      "tasks-next-due": "2026-12-22",
+      "tasks-last-done": "2026-12-18",
     });
   });
 
@@ -28,22 +28,22 @@ describe("listFigures", () => {
     ["- [-] a", "0"],
     ["", "0"],
   ])("rounds the progress of %j to %s", (text, progress) => {
-    expect(figures(text).shixu_progress).toBe(progress);
+    expect(figures(text)["tasks-progress"]).toBe(progress);
   });
 
   it("does not depend on today's date", () => {
-    expect(figures("- [ ] a 📅 2020-01-01").shixu_next_due).toBe("2020-01-01");
+    expect(figures("- [ ] a 📅 2020-01-01")["tasks-next-due"]).toBe("2020-01-01");
   });
 
   it("leaves shelved and undated tasks out of the next due date", () => {
-    expect(figures("- [ ] a 📅 2026-12-20 📑\n- [ ] b")).toMatchObject({ shixu_open: "2", shixu_next_due: "" });
+    expect(figures("- [ ] a 📅 2026-12-20 📑\n- [ ] b")).toMatchObject({ "tasks-open": "2", "tasks-next-due": "" });
   });
 });
 
 describe("frontmatter lines of the figures", () => {
   it("writes an empty value with nothing after the colon", () => {
-    expect(setFrontmatterProps("", [["shixu_next_due", ""]])).toBe("---\nshixu_next_due:\n---\n");
-    expect(setFrontmatterProps("---\nshixu_next_due: 2026-12-01\n---\n", [["shixu_next_due", ""]])).toBe("---\nshixu_next_due:\n---\n");
+    expect(setFrontmatterProps("", [["tasks-next-due", ""]])).toBe("---\ntasks-next-due:\n---\n");
+    expect(setFrontmatterProps("---\ntasks-next-due: 2026-12-01\n---\n", [["tasks-next-due", ""]])).toBe("---\ntasks-next-due:\n---\n");
   });
 
   it("gives the same bytes when the same figures are set twice", () => {
@@ -52,12 +52,12 @@ describe("frontmatter lines of the figures", () => {
   });
 
   it("removes only the named top-level lines and keeps CRLF line ends", () => {
-    expect(removeFrontmatterProps("---\r\nicon: home\r\nshixu_open: 1\r\n---\r\n", LIST_FIGURE_NAMES)).toBe("---\r\nicon: home\r\n---\r\n");
-    expect(removeFrontmatterProps("---\nnote: shixu_open: 1\n  shixu_open: 1\n---\n", LIST_FIGURE_NAMES)).toBe("---\nnote: shixu_open: 1\n  shixu_open: 1\n---\n");
+    expect(removeFrontmatterProps("---\r\nicon: home\r\ntasks-open: 1\r\n---\r\n", LIST_FIGURE_NAMES)).toBe("---\r\nicon: home\r\n---\r\n");
+    expect(removeFrontmatterProps("---\nnote: tasks-open: 1\n  tasks-open: 1\n---\n", LIST_FIGURE_NAMES)).toBe("---\nnote: tasks-open: 1\n  tasks-open: 1\n---\n");
   });
 
   it("drops a block that is left empty and returns an unchanged block as it is", () => {
-    expect(removeFrontmatterProps("---\nshixu_open: 1\nshixu_done: 0\n---\n", LIST_FIGURE_NAMES)).toBe("");
+    expect(removeFrontmatterProps("---\ntasks-open: 1\ntasks-done: 0\n---\n", LIST_FIGURE_NAMES)).toBe("");
     const fm = "---\nicon: home\n---\n";
     expect(removeFrontmatterProps(fm, LIST_FIGURE_NAMES)).toBe(fm);
     expect(removeFrontmatterProps("", LIST_FIGURE_NAMES)).toBe("");
@@ -73,14 +73,14 @@ describe("the setting", () => {
 describe("listDashboardBase", () => {
   it("filters on the task folder and Markdown files and defines both views", () => {
     setLang("en");
-    const base = parse(listDashboardBase("Shixu/Tasks"));
-    expect(base.filters).toEqual({ and: ['file.inFolder("Shixu/Tasks")', 'file.ext == "md"'] });
-    expect(base.formulas.overdue).toBe("if(note.shixu_next_due, date(note.shixu_next_due) < today(), false)");
+    const base = parse(listDashboardBase("Projects/Tasks"));
+    expect(base.filters).toEqual({ and: ['file.inFolder("Projects/Tasks")', 'file.ext == "md"'] });
+    expect(base.formulas.overdue).toBe('if(note["tasks-next-due"], date(note["tasks-next-due"]) < today(), false)');
     expect(base.views.map((v: { type: string; name: string }) => [v.type, v.name])).toEqual([
       ["table", "Lists"],
       ["cards", "Active"],
     ]);
-    expect(base.views[1].sort).toEqual([{ property: "note.shixu_next_due", direction: "ASC" }]);
+    expect(base.views[1].sort).toEqual([{ property: "note.tasks-next-due", direction: "ASC" }]);
   });
 
   it("escapes quotes in the folder name and has no folder filter for the vault root", () => {

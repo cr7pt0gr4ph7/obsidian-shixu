@@ -7,7 +7,7 @@ through `TaskStore.persist`, which marks the path as the plugin's own write, so 
 follows does not trigger a re-read. Undo snapshots hold `ListInfo.source`, the file's text as last
 read or written.
 
-Bases reads frontmatter properties as note properties (`note.shixu_open`, or just `shixu_open`) and
+Bases reads frontmatter properties as note properties (`note.tasks-open`, or just `tasks-open`) and
 shows numbers, dates and checkboxes well. Its formulas can compare a date property with `today()`,
 so a clock-dependent value can be computed in the view instead of being stored. Dataview reads the
 same properties; YAML dates in `YYYY-MM-DD` form become dates in both.
@@ -37,11 +37,11 @@ list properties are decided in the changes that add them.
 
 ## Decisions
 
-1. **Figures depend only on the file's tasks.** `shixu_open`, `shixu_done`, `shixu_progress`,
-   `shixu_next_due` and `shixu_last_done` are a pure function of the list's top-level tasks. The
+1. **Figures depend only on the file's tasks.** `tasks-open`, `tasks-done`, `tasks-progress`,
+   `tasks-next-due` and `tasks-last-done` are a pure function of the list's top-level tasks. The
    same task section gives the same five values on every device and every day. Overdue is a formula
-   in the dashboard (`shixu_next_due < today()`).
-   - *Alternative:* store `shixu_overdue` and days left. They change at midnight with no task
+   in the dashboard (`note["tasks-next-due"] < today()`).
+   - *Alternative:* store `tasks-overdue` and days left. They change at midnight with no task
      change, so every device would rewrite many files each day. Rejected.
    - *Alternative:* progress as on the Statistics page (completed in the last 30 days). Also
      clock-dependent. Rejected; the README says that the two figures differ.
@@ -60,19 +60,19 @@ list properties are decided in the changes that add them.
    - *Consequence (bad):* figures are outdated after hand edits until the list's next save or
      "Update list figures". The setting's description says so.
    - *Consequence (bad):* automatic postponing, which already writes files when the day changes,
-     now also changes `shixu_next_due` in those files. It adds no write.
+     now also changes `tasks-next-due` in those files. It adds no write.
 3. **Line-level edits in a stable form.** The figures are set with `setFrontmatterProps`: an
    existing line keeps its place, missing ones are appended in a fixed order, a missing block is
    created. Values are plain YAML scalars: whole numbers, unquoted `YYYY-MM-DD` dates, and nothing
-   after the colon for "no date" (`shixu_next_due:`), so the line set and the property types stay
+   after the colon for "no date" (`tasks-next-due:`), so the line set and the property types stay
    the same whether or not a date exists. Equal lists give equal bytes.
    - *Alternative:* remove the date lines when there is no date. The lines would come and go, move
      to the end when re-added, and Bases would lose the column type for files without it. Rejected.
    - *Alternative:* `FileManager.processFrontMatter`. Rejected for the reasons recorded in
      [[lat.md/decisions#Decisions#List appearance in the frontmatter]].
-4. **Fixed names with the prefix `shixu_`.** The prefix marks properties the plugin computes and
-   overwrites; it is reserved for them. Underscores, because a Bases formula reads `shixu-open` as
-   a subtraction and would need `note["shixu-open"]`. The names are not configurable: the dashboard
+4. **Fixed names with the prefix `tasks-`.** The prefix marks properties the plugin computes and
+   overwrites; it is reserved for them. A Bases formula reads `tasks-open` as a subtraction, so the
+   dashboard writes `note["tasks-open"]`. The names are not configurable: the dashboard
    file and users' own bases depend on them, and a rename would leave the old lines in every file.
    - *Alternative:* configurable names as for `icon` and `color`. Rejected: those are stored values
      that may clash with another plugin's property; a prefixed, computed name does not.

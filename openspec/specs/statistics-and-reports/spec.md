@@ -266,7 +266,7 @@ view opens, and SHALL keep the chosen period until the view is closed.
 - **GIVEN** the user chose "Quarter" and clicked ‹
 - **WHEN** the user switches to "All" and back to "Statistics"
 - **THEN** the previous quarter is still shown
-- **WHEN** the user closes and reopens the Shixu view
+- **WHEN** the user closes and reopens the Quiet Tasks view
 - **THEN** the current month is shown
 
 ### Requirement: Period summary

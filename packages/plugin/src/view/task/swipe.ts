@@ -20,7 +20,7 @@ import { toggleFromCircle } from "./checkPop";
 import { openTaskMenu } from "./row";
 
 /** Rows in these places get no swipe: calendar entries of "My month" and tasks placed on a timeline */
-const NO_SWIPE = ".sx-month-board, .sx-tlb, .sx-tl-slot";
+const NO_SWIPE = ".qx-month-board, .qx-tlb, .qx-tl-slot";
 
 /** How long moving back or away takes, without reduced motion (ms) */
 const SNAP_MS = 180;
@@ -38,9 +38,9 @@ function scrollsSideways(el: HTMLElement): boolean {
  */
 // @tg: implements:: [[openspec:mobile#Where swipes apply]] {confidence: partial}
 // @tg: implements:: [[decisions#Swipes are off where the board scrolls sideways]]
-export function lineSwipeable(line: HTMLElement, board: HTMLElement | null = line.closest<HTMLElement>(".sx-board")): boolean {
+export function lineSwipeable(line: HTMLElement, board: HTMLElement | null = line.closest<HTMLElement>(".qx-board")): boolean {
   if (!board || !board.contains(line)) return false;
-  if (line.querySelector(".sx-inline-edit") || line.closest(NO_SWIPE)) return false;
+  if (line.querySelector(".qx-inline-edit") || line.closest(NO_SWIPE)) return false;
   for (let el: HTMLElement | null = line.parentElement; el; el = el.parentElement) {
     if (scrollsSideways(el)) return false;
     if (el === board) break;
@@ -77,7 +77,7 @@ interface Touch {
 }
 
 /**
- * The recognizer for the rows of one board (`.sx-board`), attached while the host allows swipes. Detaching it (the
+ * The recognizer for the rows of one board (`.qx-board`), attached while the host allows swipes. Detaching it (the
  * setting turned off, batch mode turned on, the view closed) moves a swiped row back and closes the tray.
  */
 // @tg: implements:: [[openspec:mobile#Swipe recognition]] {confidence: partial}
@@ -107,7 +107,7 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
       const cleanup = () => {
         m.strip?.remove();
         m.tray?.remove();
-        m.row.classList.remove("sx-swipe-row");
+        m.row.classList.remove("qx-swipe-row");
         m.line.style.transition = m.line.style.background = "";
       };
       if (slide && m.line.style.transition !== "none") window.setTimeout(cleanup, SNAP_MS);
@@ -143,7 +143,7 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
       if (!row || !id) return null;
       if (moved?.line === line) return moved;
       close(false);
-      row.classList.add("sx-swipe-row");
+      row.classList.add("qx-swipe-row");
       line.style.background = background(line);
       moved = { row, line, id, offset: 0, strip: null, tray: null };
       return moved;
@@ -161,12 +161,12 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
       if (m.strip) return m.strip;
       const open = ctx.store.find(m.id)?.task.status === " ";
       const el = document.createElement("div");
-      el.className = "sx-swipe-strip";
+      el.className = "qx-swipe-strip";
       const check = document.createElement("span");
-      check.className = "sx-swipe-check";
+      check.className = "qx-swipe-check";
       check.textContent = "✓";
       const label = document.createElement("span");
-      label.className = "sx-swipe-label";
+      label.className = "qx-swipe-label";
       label.textContent = open ? tr("common.complete") : tr("common.reopen");
       el.append(check, label);
       return (m.strip = behind(m, el));
@@ -175,10 +175,10 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
     const tray = (m: Moved): HTMLElement => {
       if (m.tray) return m.tray;
       const el = document.createElement("div");
-      el.className = "sx-swipe-tray";
+      el.className = "qx-swipe-tray";
       el.style.width = `${SWIPE_TRAY_PX}px`;
       const more = document.createElement("button");
-      more.className = "sx-swipe-more";
+      more.className = "qx-swipe-more";
       more.setAttribute("aria-label", tr("view.moreOptions"));
       more.addEventListener("click", (ev) => {
         ev.preventDefault();
@@ -223,7 +223,7 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
         // The tray's own button acts on its click
         if (moved?.tray?.contains(target)) return;
         const p = ev.touches[0];
-        const line = target.closest<HTMLElement>(".sx-task-line");
+        const line = target.closest<HTMLElement>(".qx-task-line");
         const swipeable = !!line && ctx.swipesOn() && lineSwipeable(line, board) && !nearScreenEdge(p.clientX, window.innerWidth);
         if (moved && moved.line !== line) {
           // A tap elsewhere only closes the tray; a swipe on another row may start right away

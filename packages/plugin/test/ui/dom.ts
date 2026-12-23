@@ -230,10 +230,10 @@ function cssForWidth(width: number): string {
  */
 export function setViewWidth(width: number | null) {
   media.width = width ?? 1200;
-  document.getElementById("sx-test-styles")?.remove();
+  document.getElementById("qx-test-styles")?.remove();
   if (width === null) return;
   const style = document.createElement("style");
-  style.id = "sx-test-styles";
+  style.id = "qx-test-styles";
   style.textContent = cssForWidth(width);
   document.head.appendChild(style);
 }

@@ -3,7 +3,7 @@
     label: string;
     /** Identifies the pill while its label changes; the label by default */
     key?: string;
-    /** Extra classes of the pill button, e.g. "sx-pri-pill is-q1" */
+    /** Extra classes of the pill button, e.g. "qx-pri-pill is-q1" */
     cls?: string;
     /** Show a colored dot before the label (priority pills) */
     dot?: boolean;
@@ -21,7 +21,7 @@
     pills,
     selected,
     onSelect,
-    class: cls = "sx-add-pills",
+    class: cls = "qx-add-pills",
     focusGroup,
   }: {
     pills: Pill[];
@@ -83,7 +83,7 @@
   {#each pills as p, i (p.key ?? p.label)}
     <button
       bind:this={buttons[i]}
-      class="sx-add-pill {p.cls ?? ''}"
+      class="qx-add-pill {p.cls ?? ''}"
       class:is-on={i === selected}
       role="radio"
       aria-checked={i === selected}
@@ -93,9 +93,9 @@
       data-focus-group={focusGroup}
       onclick={() => onSelect(i)}
     >
-      {#if p.dot}<span class="sx-pri-dot"></span>{/if}
-      <!-- An invisible bold copy of the text (see .sx-pill-label::after) reserves the bold width, so the pill doesn't jitter when selected -->
-      <span class="sx-pill-label" data-text={p.label}>{p.label}</span>
+      {#if p.dot}<span class="qx-pri-dot"></span>{/if}
+      <!-- An invisible bold copy of the text (see .qx-pill-label::after) reserves the bold width, so the pill doesn't jitter when selected -->
+      <span class="qx-pill-label" data-text={p.label}>{p.label}</span>
     </button>
   {/each}
 </div>

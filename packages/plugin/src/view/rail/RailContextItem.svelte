@@ -6,7 +6,7 @@
 <script lang="ts">
   // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { listColorClass, listColorVar } from "../../store";
   import { moveContext } from "../../contexts";
@@ -24,7 +24,7 @@
     index,
     draggable,
   }: {
-    ctx: ShixuViewContext;
+    ctx: QxViewContext;
     name: string;
     color: string;
     iconId: string;
@@ -36,7 +36,7 @@
     draggable: boolean;
   } = $props();
 
-  const DRAG_TYPE = "text/shixu-context";
+  const DRAG_TYPE = "text/qx-context";
   let dragging = $state(false);
   /** Where a dragged entry would land: before this entry (moved up) or after it (moved down) */
   let dropSide = $state<"before" | "after" | null>(null);
@@ -100,7 +100,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
-  class="sx-rail-item sx-rail-context-item sx-rail-has-more"
+  class="qx-rail-item qx-rail-context-item qx-rail-has-more"
   class:is-active={active}
   class:is-dragging={dragging}
   class:is-drop-before={dropSide === "before"}
@@ -119,15 +119,15 @@
   {onclick}
   oncontextmenu={openMenu}
 >
-  <div class="sx-rail-left">
-    <span class="sx-list-ic sx-list-ic-xs {listColorClass(color)}" style:--sx-c={listColorVar(color)} {@attach tooltip(tr("view.editContext"), { placement: "top" })} onclick={openEdit} {@attach icon(iconId)}></span>
-    <span class="sx-rail-label">{name}</span>
+  <div class="qx-rail-left">
+    <span class="qx-list-ic qx-list-ic-xs {listColorClass(color)}" style:--qx-c={listColorVar(color)} {@attach tooltip(tr("view.editContext"), { placement: "top" })} onclick={openEdit} {@attach icon(iconId)}></span>
+    <span class="qx-rail-label">{name}</span>
   </div>
-  <span class="sx-rail-trail">
-    <span class="sx-rail-slot">
-      {#if count > 0}<span class="sx-rail-badge">{count}</span>{/if}
+  <span class="qx-rail-trail">
+    <span class="qx-rail-slot">
+      {#if count > 0}<span class="qx-rail-badge">{count}</span>{/if}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
+      <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>
   </span>
 </div>

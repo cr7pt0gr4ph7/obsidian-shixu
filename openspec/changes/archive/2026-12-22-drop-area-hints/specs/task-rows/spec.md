@@ -6,7 +6,7 @@ While a task (or a batch selection) is dragged over the own line of a top-level 
 that drag (see task-operations "Making a task a subtask by drag and drop"), two hints SHALL be shown over
 that line: "Insert as top-level task" over its left half and "Insert as sub-task" over its right half, the
 one under the pointer highlighted. They SHALL be shown only while the pointer is on the line
-(`.sx-task-line`), not over the rest of the row such as its shown subtasks, and not over a subtask's line,
+(`.qx-task-line`), not over the rest of the row such as its shown subtasks, and not over a subtask's line,
 the dragged task's own line, or a line where the setting does not apply. They SHALL NOT keep the row from
 taking the drop, and SHALL go away when the pointer leaves the line, and when the task is dropped or the
 drag is cancelled.

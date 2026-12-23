@@ -237,10 +237,10 @@
   // ---------- Priority ----------
 
   const PRIORITIES = [
-    { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "sx-pri-pill is-q1", dot: true },
-    { label: tr("common.important"), imp: true, urg: false, cls: "sx-pri-pill is-q2", dot: true },
-    { label: tr("common.urgent"), imp: false, urg: true, cls: "sx-pri-pill is-q3", dot: true },
-    { label: tr("common.normal"), imp: false, urg: false, cls: "sx-pri-pill is-q4", dot: true },
+    { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "qx-pri-pill is-q1", dot: true },
+    { label: tr("common.important"), imp: true, urg: false, cls: "qx-pri-pill is-q2", dot: true },
+    { label: tr("common.urgent"), imp: false, urg: true, cls: "qx-pri-pill is-q3", dot: true },
+    { label: tr("common.normal"), imp: false, urg: false, cls: "qx-pri-pill is-q4", dot: true },
   ];
   let important = $state(!!initial.important);
   let urgent = $state(!!initial.urgent);
@@ -370,7 +370,7 @@
       if (!withMod && ev.target === listEl && listSuggest?.consumes(ev)) return;
       // Enter in the subtask input adds a subtask instead, in the goal input it picks a goal
       if (!withMod && ev.target === subAddEl) return;
-      if (!withMod && (ev.target as HTMLElement).matches?.(".sx-goal-input")) return;
+      if (!withMod && (ev.target as HTMLElement).matches?.(".qx-goal-input")) return;
       const inSingleLine = ev.target instanceof HTMLInputElement && !ev.shiftKey && !ev.altKey;
       if (!withMod && !inSingleLine) return;
       ev.preventDefault();
@@ -408,17 +408,17 @@
 <HintHost placement="newTaskDialog" root={() => modalEl} />
 
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
-<div class="sx-add-editor-card">
-  <input class="sx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
+<div class="qx-add-editor-card">
+  <input class="qx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
   <SmartPreview text={title} />
   {#if links.length}
-    <div class="sx-add-links">
+    <div class="qx-add-links">
       {#each links as l (l.target)}
-        <div class="sx-add-link" data-link-type={l.type} data-target={l.target}>
-          <span class="sx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label), { placement: "top" })} {@attach icon(LINK_TYPES[l.type].icon)}></span>
-          <span class="sx-add-link-label">{describeLink(l.target).label}</span>
+        <div class="qx-add-link" data-link-type={l.type} data-target={l.target}>
+          <span class="qx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label), { placement: "top" })} {@attach icon(LINK_TYPES[l.type].icon)}></span>
+          <span class="qx-add-link-label">{describeLink(l.target).label}</span>
           <button
-            class="sx-add-link-remove clickable-icon"
+            class="qx-add-link-remove clickable-icon"
             aria-label={tr("modal.leaveOutLink")}
             {@attach tooltip(tr("modal.leaveOutLink"), { placement: "top" })}
             onclick={() => (links = links.filter((x) => x !== l))}
@@ -428,63 +428,63 @@
       {/each}
     </div>
   {/if}
-  <textarea class="sx-add-note-inp sx-auto-ta" placeholder={tr("modal.noteOptional")} rows="1" bind:value={note} {@attach autoSize(34, 220)}></textarea>
+  <textarea class="qx-add-note-inp qx-auto-ta" placeholder={tr("modal.noteOptional")} rows="1" bind:value={note} {@attach autoSize(34, 220)}></textarea>
 </div>
 
 <!-- 2. Subtasks, added like in the detail drawer -->
-<div class="sx-add-sec sx-add-subs">
-  <div class="sx-add-sec-head">
-    <CollapseToggle label={tr("view.subtasks")} labelClass="sx-add-sec-lbl" bind:collapsed={subsCollapsed} typeTarget={() => subAddEl} />
+<div class="qx-add-sec qx-add-subs">
+  <div class="qx-add-sec-head">
+    <CollapseToggle label={tr("view.subtasks")} labelClass="qx-add-sec-lbl" bind:collapsed={subsCollapsed} typeTarget={() => subAddEl} />
     {#if subs.length}<ColCount n={subs.length} text="{subs.filter((x) => x.done).length}/{subs.length}" />{/if}
   </div>
   {#if !subsCollapsed}
-    <div class="sx-sub-list" {@attach reorderSubs}>
+    <div class="qx-sub-list" {@attach reorderSubs}>
       {#each subs as c, i (c.key)}
-        <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.key}>
-          <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
+        <div class="qx-subtask" class:is-done={c.done} data-sort-key={c.key}>
+          <span class="qx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
           <input type="checkbox" bind:checked={c.done} />
           <input type="text" value={c.title} onchange={(ev) => onSubTitleChange(ev, i)} />
           <button {@attach tooltip(tr("common.delete"), { placement: "top" })} onclick={() => removeSub(i)}>×</button>
         </div>
       {/each}
     </div>
-    <div class="sx-quickadd-box sx-sub-add-box">
-      <span class="sx-quickadd-ic" {@attach icon("plus")}></span>
-      <input class="sx-sub-add" type="text" placeholder="" bind:this={subAddEl} bind:value={subDraft} onkeydown={onAddSubKey} />
+    <div class="qx-quickadd-box qx-sub-add-box">
+      <span class="qx-quickadd-ic" {@attach icon("plus")}></span>
+      <input class="qx-sub-add" type="text" placeholder="" bind:this={subAddEl} bind:value={subDraft} onkeydown={onAddSubKey} />
     </div>
   {/if}
 </div>
 
 <!-- 3. Quick date pills + precise start/end date/time (soft light sky blue) -->
-<div class="sx-add-sec sx-prop-group sx-prop-date">
-  <div class="sx-add-sec-head">
-    <div class="sx-add-sec-lbl">{tr("modal.dateDuration")}</div>
-    <span class="sx-add-span-badge" class:sx-hidden={!spanDays}>{spanDays ? tr("common.durationDays", { days: spanDays }) : ""}</span>
+<div class="qx-add-sec qx-prop-group qx-prop-date">
+  <div class="qx-add-sec-head">
+    <div class="qx-add-sec-lbl">{tr("modal.dateDuration")}</div>
+    <span class="qx-add-span-badge" class:qx-hidden={!spanDays}>{spanDays ? tr("common.durationDays", { days: spanDays }) : ""}</span>
   </div>
   <PillGroup pills={datePresets} selected={start ? -1 : datePresets.findIndex((p) => p.val === due)} onSelect={pickPreset} />
-  <div class="sx-add-row sx-add-date-grid">
-    <div class="sx-add-field-col">
-      <span class="sx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
-      <input class="sx-add-field sx-field-date" type="date" value={start} onchange={onStartChange} />
+  <div class="qx-add-row qx-add-date-grid">
+    <div class="qx-add-field-col">
+      <span class="qx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
+      <input class="qx-add-field qx-field-date" type="date" value={start} onchange={onStartChange} />
     </div>
-    <div class="sx-add-field-col">
-      <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
-      <input class="sx-add-field sx-field-date" type="date" value={due} onchange={(ev) => (due = ev.currentTarget.value)} />
+    <div class="qx-add-field-col">
+      <span class="qx-add-field-cap">{tr("common.dueDate")}</span>
+      <input class="qx-add-field qx-field-date" type="date" value={due} onchange={(ev) => (due = ev.currentTarget.value)} />
     </div>
-    <div class="sx-add-field-col">
-      <span class="sx-add-field-cap">{tr("common.deadline")}</span>
-      <input class="sx-add-field sx-field-date sx-field-deadline" type="date" bind:value={deadline} />
+    <div class="qx-add-field-col">
+      <span class="qx-add-field-cap">{tr("common.deadline")}</span>
+      <input class="qx-add-field qx-field-date qx-field-deadline" type="date" bind:value={deadline} />
     </div>
-    <div class="sx-add-field-col sx-add-time-col">
-      <span class="sx-add-field-cap">{tr("modal.timeOptional")}</span>
-      <input class="sx-add-field sx-field-date" type="time" bind:value={time} />
+    <div class="qx-add-field-col qx-add-time-col">
+      <span class="qx-add-field-cap">{tr("modal.timeOptional")}</span>
+      <input class="qx-add-field qx-field-date" type="time" bind:value={time} />
     </div>
   </div>
 </div>
 
 <!-- 4. One-click quadrant priority pills -->
-<div class="sx-add-sec">
-  <div class="sx-add-sec-lbl">{tr("common.priority")}</div>
+<div class="qx-add-sec">
+  <div class="qx-add-sec-lbl">{tr("common.priority")}</div>
   <PillGroup
     pills={PRIORITIES}
     selected={PRIORITIES.findIndex((o) => o.imp === important && o.urg === urgent)}
@@ -496,23 +496,23 @@
 </div>
 
 <!-- 5. List (follows list theme color) · Repeat (light purple) · Tags (light cyan) -->
-<div class="sx-add-sec">
-  <div class="sx-add-sec-lbl">{tr("modal.listRepeatTags")}</div>
-  <div class="sx-add-row">
+<div class="qx-add-sec">
+  <div class="qx-add-sec-lbl">{tr("modal.listRepeatTags")}</div>
+  <div class="qx-add-row">
     <input
-      class="sx-add-field sx-field-list {listColorClass(store.colorOf(listName))}"
-      style:--sx-c={listColorVar(store.colorOf(listName))}
+      class="qx-add-field qx-field-list {listColorClass(store.colorOf(listName))}"
+      style:--qx-c={listColorVar(store.colorOf(listName))}
       type="text"
       {@attach tooltip(tr("view.changeList"), { placement: "top" })}
       value={listName}
       bind:this={listEl}
       {@attach listInput}
     />
-    <select class="sx-add-field sx-field-repeat" bind:value={repeat}>
+    <select class="qx-add-field qx-field-repeat" bind:value={repeat}>
       {#each REPEATS as o (o)}<option value={o}>{o ? humanRepeat(o) : tr("common.noRepeat")}</option>{/each}
     </select>
     <input
-      class="sx-add-field sx-add-tag-inp sx-field-tag"
+      class="qx-add-field qx-add-tag-inp qx-field-tag"
       type="text"
       placeholder={tr("modal.tagPlaceholder")}
       value={initialTagText}
@@ -523,8 +523,8 @@
 </div>
 
 <!-- 6. Goals the task is linked to -->
-<div class="sx-add-sec sx-add-goals">
-  <div class="sx-add-sec-lbl">{tr("goals.goals")}</div>
+<div class="qx-add-sec qx-add-goals">
+  <div class="qx-add-sec-lbl">{tr("goals.goals")}</div>
   <GoalPicker
     {app}
     {store}
@@ -538,16 +538,16 @@
 </div>
 
 {#if initial.replaceSelection}
-  <label class="sx-toggle sx-add-replace">
-    <input type="checkbox" role="switch" class="sx-add-replace-inp" bind:checked={replaceSelection} />
+  <label class="qx-toggle qx-add-replace">
+    <input type="checkbox" role="switch" class="qx-add-replace-inp" bind:checked={replaceSelection} />
     <span>{tr("capture.replaceSelection")}</span>
   </label>
 {/if}
 
-<div class="sx-modal-btns sx-add-btns">
+<div class="qx-modal-btns qx-add-btns">
   <!-- svelte-ignore a11y_consider_explicit_label -->
   <button
-    class="sx-add-keep-open clickable-icon"
+    class="qx-add-keep-open clickable-icon"
     class:is-active={keepOpen}
     {@attach tooltip(tr("modal.keepOpen"), { placement: "top" })}
     aria-pressed={keepOpen}
@@ -555,12 +555,12 @@
     onclick={toggleKeepOpen}
     {@attach icon("infinity")}
   ></button>
-  <button class="sx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
+  <button class="qx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
   {#if presetDone}
-    <button class="sx-btn sx-btn-create-open" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
-    <button class="sx-btn-primary sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+    <button class="qx-btn qx-btn-create-open" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+    <button class="qx-btn-primary qx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
   {:else}
-    <button class="sx-btn sx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
-    <button class="sx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
+    <button class="qx-btn qx-btn-done-add" {@attach tooltip(tips.createAsDone, { placement: "top" })} onclick={() => void submit(true)}>{tr("modal.createAsDone")}</button>
+    <button class="qx-btn-primary" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>
   {/if}
 </div>

@@ -1,5 +1,5 @@
 // The details dialog: a task's details in an Obsidian modal, for the Today panel. It has a row host of its own, so the
-// Shixu view's selection and drawer are left as they are; both read the store, so edits show in both at once.
+// Quiet Tasks view's selection and drawer are left as they are; both read the store, so edits show in both at once.
 import { App, Modal, Platform } from "obsidian";
 import { mount, unmount } from "svelte";
 import type { TaskStore } from "../../store";
@@ -39,12 +39,12 @@ export class TaskDetailModal extends Modal {
   }
 
   onOpen() {
-    this.modalEl.addClass("sx-detail-modal");
+    this.modalEl.addClass("qx-detail-modal");
     if (Platform.isMobile) this.modalEl.addClass("is-fullscreen");
     this.contentEl.empty();
     const ref = this.host.store.on("update", () => this.host.refresh());
     this.offUpdate = () => this.host.store.offref(ref);
-    // Obsidian's keymap handles keys before element listeners: claim them in the modal's scope, as the Shixu view's
+    // Obsidian's keymap handles keys before element listeners: claim them in the modal's scope, as the Quiet Tasks view's
     // scope does for the drawer. Escape closes (saving first, in onClose); fields that handle Escape themselves
     // (suggestion lists) push scopes of their own above this one.
     const onModEnter = (ev: KeyboardEvent) => {

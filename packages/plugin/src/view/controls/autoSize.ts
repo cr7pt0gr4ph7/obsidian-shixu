@@ -1,12 +1,12 @@
 // Textareas that grow with their content, between a minimum and maximum height
 import type { Attachment } from "svelte/attachments";
 
-/** Resize a textarea to its content, through the --sx-ta-h custom property (Obsidian's guidelines ask for no inline styles) */
+/** Resize a textarea to its content, through the --qx-ta-h custom property (Obsidian's guidelines ask for no inline styles) */
 export function resizeTextarea(el: HTMLTextAreaElement, minPx = 56, maxPx = 280) {
   const set = (val: string) => {
     const maybe = el as HTMLTextAreaElement & { setCssProps?: (props: Record<string, string>) => void };
-    if (typeof maybe.setCssProps === "function") maybe.setCssProps({ "--sx-ta-h": val });
-    else el.style.setProperty("--sx-ta-h", val);
+    if (typeof maybe.setCssProps === "function") maybe.setCssProps({ "--qx-ta-h": val });
+    else el.style.setProperty("--qx-ta-h", val);
   };
   set("0px");
   const sh = el.scrollHeight || minPx;

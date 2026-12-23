@@ -56,7 +56,7 @@ that are not valid tags SHALL be ignored, and the plugin SHALL NOT change the fi
 - **THEN** the list has only the default tag `#out`
 
 #### Scenario: Defaults edited outside the plugin
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user changes `default-date: today` to `default-date: tomorrow` in the list file in the editor
 - **THEN** the next new task in that list is preset with tomorrow's date
 

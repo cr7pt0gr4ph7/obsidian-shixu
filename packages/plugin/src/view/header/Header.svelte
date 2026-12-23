@@ -8,7 +8,7 @@
   import { SECTIONS, isHistorySection } from "../sections";
   import { GoalDialogModal } from "../goals/goalDialog";
   import { clearLog, logHasEntries, purgeDeleted } from "../history";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import SearchBox from "./SearchBox.svelte";
   import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
@@ -42,7 +42,7 @@
   import { eventsButtonTooltip, hasEventsButton, toggleEvents } from "../calendar/events";
 
   // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:13423c485998"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   // Global batch selection: the number of selected tasks in all views, for the chip next to the batch button
   // @tg: implements:: [[openspec:task-rows#Global batch selection]] {reviewed: "fp:13423c485998"}
@@ -78,7 +78,7 @@
   const title = $derived.by(() => {
     if (ctx.section === "month") return fmtMonth(ctx.monthCursor.getFullYear(), ctx.monthCursor.getMonth());
     if (ctx.section === "single-list") return info.list ? info.list.name : tr("view.listTitle");
-    return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.shixu");
+    return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.pluginName");
   });
   const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && !isHistorySection(ctx.section));
 
@@ -104,7 +104,7 @@
     }
     if (remeasure || !breakpoints) breakpoints = measureHeader(el);
     // The width the sidebar has now, not the saved one: while it is dragged, only the CSS variable follows
-    const railWidth = currentRailWidth(ctx.contentEl.querySelector(".sx-rail"), clampRailWidth(ctx.store.getSettings().railWidth));
+    const railWidth = currentRailWidth(ctx.contentEl.querySelector(".qx-rail"), clampRailWidth(ctx.store.getSettings().railWidth));
     let { level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, railWidth, isPhoneWindow(el));
     // A hidden sidebar leaves its width to the header, unless the sidebar is a drawer, where hiding it has no effect
     if (!drawer && untrack(() => ctx.sidebarHidden())) ({ level, drawer } = fitLayout(ctx.contentEl, el, breakpoints, RAIL_HANDLE_WIDTH, false));
@@ -157,7 +157,7 @@
   function toggleMobileSearch() {
     ctx.mobileSearchOpen = !ctx.mobileSearchOpen;
     ctx.render();
-    if (ctx.mobileSearchOpen) ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search")?.focus();
+    if (ctx.mobileSearchOpen) ctx.contentEl.querySelector<HTMLInputElement>(".qx-header .qx-search")?.focus();
   }
 
   // @tg: implements:: [[openspec:main-view#Header search and toggles]]
@@ -209,17 +209,17 @@
 </script>
 
 {#snippet navBtn(label: string, onclick: () => void, title?: string)}
-  <button class="sx-btn" {@attach tooltip(title)} {onclick}>{label}</button>
+  <button class="qx-btn" {@attach tooltip(title)} {onclick}>{label}</button>
 {/snippet}
 
 {#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string, hintTarget?: string)}
-  <button class={cls} {@attach tooltip(title)} {onclick} data-hint-target={hintTarget}><span class="sx-btn-ic" {@attach icon(ic)}></span><span class="sx-btn-label">{label}</span></button>
+  <button class={cls} {@attach tooltip(title)} {onclick} data-hint-target={hintTarget}><span class="qx-btn-ic" {@attach icon(ic)}></span><span class="qx-btn-label">{label}</span></button>
 {/snippet}
 
 <!-- The layout switch of "My day" and "My week": same label, icon and tooltip as the one of "All" -->
 {#snippet planLayoutBtn()}
   {@render iconBtn(
-    "sx-btn sx-plan-layout-btn",
+    "qx-btn qx-plan-layout-btn",
     info.planBoard ? "list" : "columns",
     info.planBoard ? tr("view.listLayout") : tr("view.board"),
     () => void togglePlanLayout(ctx),
@@ -229,30 +229,30 @@
 
 <!-- "What now?": in every section, right before `+`; icon only from the first collapse step, in the `⋯` menu on phones -->
 {#snippet whatNowBtn()}
-  {@render iconBtn("sx-btn sx-whatnow-btn", "sparkles", tr("whatNow.title"), () => void openWhatNow(ctx), withShortcut(tr("whatNow.title"), "W", cmd("open-what-now")))}
+  {@render iconBtn("qx-btn qx-whatnow-btn", "sparkles", tr("whatNow.title"), () => void openWhatNow(ctx), withShortcut(tr("whatNow.title"), "W", cmd("open-what-now")))}
 {/snippet}
 
-<div class="sx-header" bind:this={headerEl}>
-  <div class="sx-title-wrap">
+<div class="qx-header" bind:this={headerEl}>
+  <div class="qx-title-wrap">
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-mobile-menu-btn" {@attach tooltip(tr("view.menu"))} onclick={toggleMobileNav} {@attach icon("menu")}></button>
+    <button class="qx-mobile-menu-btn" {@attach tooltip(tr("view.menu"))} onclick={toggleMobileNav} {@attach icon("menu")}></button>
     {#if info.list}
       {@const l = info.list}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span
-        class="sx-list-ic {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)}
+        class="qx-list-ic {listColorClass(l.color)}" style:--qx-c={listColorVar(l.color)}
         {@attach tooltip(tr("view.changeIconColor"))}
         onclick={() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()}
         {@attach icon(l.icon)}
       ></span>
     {/if}
-    <div class="sx-title">{title}</div>
+    <div class="qx-title">{title}</div>
   </div>
 
-  <div class="sx-nav">
+  <div class="qx-nav">
     {#if ctx.section === "all"}
       {@render iconBtn(
-        "sx-btn",
+        "qx-btn",
         info.layout === "list" ? "columns" : "list",
         info.layout === "list" ? tr("view.board") : tr("view.listLayout"),
         toggleLayout,
@@ -262,27 +262,27 @@
       {@render navBtn("‹", () => moveMonth(ctx, -1), tr("view.previousMonth"))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
       {@render navBtn("›", () => moveMonth(ctx, 1), tr("view.nextMonth"))}
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
+      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
     {:else if ctx.section === "day"}
       {@render navBtn("‹", () => movePlan(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
       {@render navBtn("›", () => movePlan(ctx, 1), tr("common.nextDay"))}
-      <div class="sx-seg-group">
+      <div class="qx-seg-group">
         {#each [1, 3, 7] as const as sp (sp)}
           {@const label = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp })}
           <button
-            class="sx-seg-btn"
+            class="qx-seg-btn"
             class:is-on={info.daySpan === sp}
             {@attach tooltip(compact >= 2 ? label : undefined)}
             data-short={sp}
             onclick={() => setDaySpan(ctx, sp)}
           >
-            <span class="sx-seg-long">{label}</span>
+            <span class="qx-seg-long">{label}</span>
           </button>
         {/each}
       </div>
       {@render planLayoutBtn()}
-      {@render iconBtn("sx-btn sx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
+      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7), tr("view.previousWeek"))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
@@ -296,20 +296,20 @@
 
     {#if ctx.section === "deleted"}
       {#if ctx.deletedEntries.length}
-        {@render iconBtn("sx-btn sx-empty-deleted-btn sx-collapsible", "trash-2", tr("deleted.empty"), () => purgeDeleted(ctx, null))}
+        {@render iconBtn("qx-btn qx-empty-deleted-btn qx-collapsible", "trash-2", tr("deleted.empty"), () => purgeDeleted(ctx, null))}
       {/if}
     {:else if ctx.section === "activity"}
       {#if logHasEntries(ctx)}
-        {@render iconBtn("sx-btn sx-clear-log-btn sx-collapsible", "eraser", tr("activity.clearLog"), () => clearLog(ctx))}
+        {@render iconBtn("qx-btn qx-clear-log-btn qx-collapsible", "eraser", tr("activity.clearLog"), () => clearLog(ctx))}
       {/if}
     {/if}
     {#if isHistorySection(ctx.section) && info.canUndo}
-      {@render iconBtn("sx-btn sx-undo-btn sx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
+      {@render iconBtn("qx-btn qx-undo-btn qx-collapsible", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
     {/if}
     {#if isTaskView}
       {#if ctx.section !== "schedule"}
         {@render iconBtn(
-          "sx-btn sx-sort sx-collapsible",
+          "qx-btn qx-sort qx-collapsible",
           "arrow-up-down",
           info.sortLabel,
           () => cycleSortMode(ctx),
@@ -318,7 +318,7 @@
       {/if}
       {#if info.hasGroups}
         {@render iconBtn(
-          "sx-btn sx-groups-btn sx-collapsible" + (info.groupTasks ? " is-active-btn" : ""),
+          "qx-btn qx-groups-btn qx-collapsible" + (info.groupTasks ? " is-active-btn" : ""),
           "group",
           tr("view.groups"),
           () => void toggleGroupTasks(ctx),
@@ -327,7 +327,7 @@
       {/if}
       {#if info.canUndo}
         {@render iconBtn(
-          "sx-btn sx-undo-btn sx-collapsible",
+          "qx-btn qx-undo-btn qx-collapsible",
           "undo-2",
           tr("view.undo"),
           () => void ctx.doUndo(),
@@ -336,7 +336,7 @@
       {/if}
       {#if info.hasBatch}
         {@render iconBtn(
-          "sx-btn sx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
+          "qx-btn qx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx),
@@ -345,15 +345,15 @@
         )}
       {/if}
       <!-- Global batch selection: how many tasks are selected in all views; it stays when the button collapses -->
-      {#if globalSelected > 0}<span class="sx-batch-chip sx-header-batch-chip">{tr("view.tasksSelected", { count: globalSelected })}</span>{/if}
+      {#if globalSelected > 0}<span class="qx-batch-chip qx-header-batch-chip">{tr("view.tasksSelected", { count: globalSelected })}</span>{/if}
     {/if}
   </div>
 
-  <div class="sx-header-right">
+  <div class="qx-header-right">
     {#if isTaskView}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-mobile-search-btn"
+        class="qx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.query}
         {@attach tooltip(withShortcut(tr("view.search"), "/", cmd("search-tasks")))}
         onclick={toggleMobileSearch}
@@ -361,16 +361,16 @@
       ></button>
       <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} query operators />
       {#if ctx.section === "month"}
-        <label class="sx-toggle sx-month-done-toggle">
+        <label class="qx-toggle qx-month-done-toggle">
           <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
           <span>{tr("view.completedOnly")}</span>
         </label>
       {/if}
-      <div class="sx-view-toggles">
+      <div class="qx-view-toggles">
       {#if ctx.section !== "month"}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
-          class="sx-btn sx-hide-done-btn"
+          class="qx-btn qx-hide-done-btn"
           class:is-on={!info.hideDone}
           {@attach tooltip(withShortcut(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"), null, cmd("view-toggle-hide-completed")))}
           aria-pressed={!info.hideDone}
@@ -380,7 +380,7 @@
       {/if}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-btn sx-row-tags-btn"
+        class="qx-btn qx-row-tags-btn"
         class:is-on={info.showTags}
         {@attach tooltip(info.showTags ? tr("view.hideTags") : tr("view.showTags"))}
         aria-pressed={info.showTags}
@@ -390,7 +390,7 @@
       {#if ctx.section === "unscheduled"}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
-          class="sx-btn sx-deadline-only-btn"
+          class="qx-btn qx-deadline-only-btn"
           class:is-on={info.showDeadlineOnly}
           {@attach tooltip(info.showDeadlineOnly ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly"))}
           aria-pressed={info.showDeadlineOnly}
@@ -401,7 +401,7 @@
       {#if rowsShowLists(ctx)}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
-          class="sx-btn sx-row-lists-btn"
+          class="qx-btn qx-row-lists-btn"
           class:is-on={info.showLists}
           {@attach tooltip(info.showLists ? tr("view.hideLists") : tr("view.showLists"))}
           aria-pressed={info.showLists}
@@ -413,7 +413,7 @@
       {#if info.eventsButton}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
-          class="sx-btn sx-events-btn"
+          class="qx-btn qx-events-btn"
           class:is-on={info.showEvents}
           class:has-warning={info.eventsWarning}
           {@attach tooltip(info.eventsTooltip)}
@@ -425,7 +425,7 @@
       </div>
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-mobile-more-btn"
+        class="qx-mobile-more-btn"
         data-hint-target="batch"
         {@attach tooltip(tr("view.moreOptions"))}
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
@@ -433,11 +433,11 @@
       ></button>
       {@render whatNowBtn()}
       <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="sx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
+      <button class="qx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
     {:else if ctx.section === "memos"}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-mobile-search-btn"
+        class="qx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.memoQuery}
         {@attach tooltip(withShortcut(tr("view.search"), "/"))}
         onclick={toggleMobileSearch}
@@ -449,7 +449,7 @@
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-mobile-search-btn"
+        class="qx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.query}
         {@attach tooltip(withShortcut(tr("view.search"), "/"))}
         onclick={toggleMobileSearch}
@@ -457,14 +457,14 @@
       ></button>
       <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if info.canUndo}
-        {@render iconBtn("sx-btn sx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
+        {@render iconBtn("qx-btn qx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
       {/if}
       {@render whatNowBtn()}
-      {@render iconBtn("sx-btn sx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
+      {@render iconBtn("qx-btn qx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
     {:else if isHistorySection(ctx.section)}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-mobile-search-btn"
+        class="qx-mobile-search-btn"
         class:is-on={ctx.mobileSearchOpen || !!ctx.historyQuery}
         {@attach tooltip(withShortcut(tr("view.search"), "/"))}
         onclick={toggleMobileSearch}
@@ -473,7 +473,7 @@
       <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
-        class="sx-mobile-more-btn"
+        class="qx-mobile-more-btn"
         {@attach tooltip(tr("view.moreOptions"))}
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
         {@attach icon("ellipsis")}

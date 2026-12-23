@@ -2,14 +2,14 @@
   // Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned
   import { tr } from "../../i18n";
   import type { ListInfo } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { isRailGroupCollapsed } from "./rail";
   import RailGroupHead from "./RailGroupHead.svelte";
   import RailListItem from "./RailListItem.svelte";
   import RailTagItem from "./RailTagItem.svelte";
 
   // @tg: implements:: [[openspec:sidebar#My favorites]] {reviewed: "fp:71077ad805de"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const fav = $derived.by(() => {
     void ctx.rev;
@@ -24,7 +24,7 @@
 <RailGroupHead {ctx} key="favorites" label={tr("view.myFavorites")} />
 {#if !fav.collapsed}
   {#if !fav.lists.length && !fav.tags.length}
-    <div class="sx-rail-empty-tag">{tr("view.noFavoritesYet")}</div>
+    <div class="qx-rail-empty-tag">{tr("view.noFavoritesYet")}</div>
   {:else}
     {#each fav.lists as l (l.name)}
       <RailListItem {ctx} list={l} label={l.name} depth={0} group="favorites" />

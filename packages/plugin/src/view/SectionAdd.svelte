@@ -24,13 +24,13 @@
 
 {#if resetOrder?.enabled}
   <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="sx-sec-add-btn sx-reset-order-btn" {@attach tooltip(tr("view.resetManualOrder"))} onclick={reset} {@attach icon("rotate-ccw")}></button>
+  <button class="qx-sec-add-btn qx-reset-order-btn" {@attach tooltip(tr("view.resetManualOrder"))} onclick={reset} {@attach icon("rotate-ccw")}></button>
 {/if}
 {#if onAdd}
   <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="sx-sec-add-btn" {@attach tooltip(title)} onclick={add} {@attach icon("plus")}></button>
+  <button class="qx-sec-add-btn" {@attach tooltip(title)} onclick={add} {@attach icon("plus")}></button>
 {/if}
 {#if onMore}
   <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="sx-sec-more-btn" {@attach tooltip(tr("view.moreOptions"))} onclick={onMore} {@attach icon("ellipsis")}></button>
+  <button class="qx-sec-more-btn" {@attach tooltip(tr("view.moreOptions"))} onclick={onMore} {@attach icon("ellipsis")}></button>
 {/if}

@@ -20,7 +20,7 @@ describe("TaskRow", () => {
   it("shows the title, tags and subtask count", () => {
     const { container } = setup("- [ ] Write report #work\n  - [ ] Outline\n  - [x] Sources\n");
     expect(screen.getByText("Write report")).toBeTruthy();
-    expect(container.querySelector(".sx-task")?.getAttribute("data-id")).toBe("Inbox:0");
+    expect(container.querySelector(".qx-task")?.getAttribute("data-id")).toBe("Inbox:0");
     expect(container.textContent).toContain("work");
   });
 
@@ -34,17 +34,17 @@ describe("TaskRow", () => {
 
   it("selects the task on click", async () => {
     const { ctx, container } = setup("- [ ] Pick me\n");
-    await fireEvent.click(container.querySelector(".sx-title-text")!);
+    await fireEvent.click(container.querySelector(".qx-title-text")!);
     expect(ctx.selectedId).toBe("Inbox:0");
-    expect(container.querySelector(".sx-task")?.classList.contains("is-selected")).toBe(true);
+    expect(container.querySelector(".qx-task")?.classList.contains("is-selected")).toBe(true);
   });
 
   it("shows a batch checkbox in batch mode that selects the task", async () => {
     const { ctx, container } = setup("- [ ] Batch me\n");
     ctx.batchMode = true;
     flushSync();
-    expect(container.querySelector(".sx-circle")).toBeNull();
-    await fireEvent.click(container.querySelector(".sx-batch-chk")!);
+    expect(container.querySelector(".qx-circle")).toBeNull();
+    await fireEvent.click(container.querySelector(".qx-batch-chk")!);
     expect(ctx.batchIds.has("Inbox:0")).toBe(true);
   });
 
@@ -58,16 +58,16 @@ describe("TaskRow", () => {
     ctx.batchMode = true;
     ctx.refresh();
     flushSync();
-    const chk = container.querySelector<HTMLInputElement>(".sx-batch-chk")!;
+    const chk = container.querySelector<HTMLInputElement>(".qx-batch-chk")!;
     if (cls) expect(chk.classList.contains(cls)).toBe(true);
-    expect(chk.style.getPropertyValue("--sx-c") || undefined).toBe(inline);
+    expect(chk.style.getPropertyValue("--qx-c") || undefined).toBe(inline);
   });
 
   it("completes the task with its checkbox circle", async () => {
     const { container, store } = setup("- [ ] Finish me\n");
     const calls: string[] = [];
     store.toggle = async (id: string) => void calls.push(id);
-    await fireEvent.click(container.querySelector(".sx-circle")!);
+    await fireEvent.click(container.querySelector(".qx-circle")!);
     expect(calls).toEqual(["Inbox:0"]);
   });
 
@@ -75,12 +75,12 @@ describe("TaskRow", () => {
     const { container, store } = setup("- [ ] Rename me\n");
     const calls: unknown[] = [];
     store.update = (async (...args: unknown[]) => void calls.push(args)) as never;
-    await fireEvent.dblClick(container.querySelector(".sx-title-text")!);
-    const input = container.querySelector<HTMLInputElement>(".sx-inline-edit")!;
+    await fireEvent.dblClick(container.querySelector(".qx-title-text")!);
+    const input = container.querySelector<HTMLInputElement>(".qx-inline-edit")!;
     expect(input.value).toBe("Rename me");
     input.value = "Renamed";
     await fireEvent.keyDown(input, { key: "Escape" });
-    expect(container.querySelector(".sx-inline-edit")).toBeNull();
+    expect(container.querySelector(".qx-inline-edit")).toBeNull();
     expect(calls).toEqual([]);
     expect(screen.getByText("Rename me")).toBeTruthy();
   });
@@ -100,16 +100,16 @@ describe("Move to new task", () => {
     ctx.expanded.add("Inbox:0");
     flushSync();
     const menuOf = (title: string) => {
-      const line = [...r.container.querySelectorAll<HTMLElement>(".sx-task-line")].find((el) => el.querySelector(".sx-title-text")?.textContent === title)!;
+      const line = [...r.container.querySelectorAll<HTMLElement>(".qx-task-line")].find((el) => el.querySelector(".qx-title-text")?.textContent === title)!;
       fireEvent.contextMenu(line);
       return Menu.last!.items.filter((i) => !i.isSeparator);
     };
-    const titles = () => [...r.container.querySelectorAll(".sx-task:not(.sx-is-subtask) > .sx-task-line .sx-title-text")].map((el) => el.textContent);
+    const titles = () => [...r.container.querySelectorAll(".qx-task:not(.qx-is-subtask) > .qx-task-line .qx-title-text")].map((el) => el.textContent);
     const choose = async (title: string) => {
       menuOf(title).find((i) => i.title === tr("view.moveToNewTask"))!.callback!();
       await vi.waitFor(() => expect(ctx.newTaskDraft).not.toBeNull());
       flushSync();
-      return r.container.querySelector<HTMLInputElement>(".sx-newtask-input")!;
+      return r.container.querySelector<HTMLInputElement>(".qx-newtask-input")!;
     };
     return { ...made, ...r, menuOf, titles, choose };
   };
@@ -131,14 +131,14 @@ describe("Move to new task", () => {
     expect(document.activeElement).toBe(input);
     await fireEvent.keyDown(input, { key: "Enter" });
     flushSync();
-    expect(container.querySelector(".sx-newtask-input")).toBeNull();
+    expect(container.querySelector(".qx-newtask-input")).toBeNull();
     expect(ctx.newTaskDraft).toBeNull();
     expect(titles()).toEqual(["Plan trip", "Plan trip", "Other"]);
     const created = store.lists[0].tasks[1];
     expect(created).toMatchObject({ title: "Plan trip", tags: ["travel"] });
     expect(created.children.map((c) => c.title)).toEqual(["Book hotel"]);
     // Expanded, so the moved subtask shows
-    expect(container.querySelector(`.sx-task[data-id="${created.id}"] .sx-is-subtask .sx-title-text`)?.textContent).toBe("Book hotel");
+    expect(container.querySelector(`.qx-task[data-id="${created.id}"] .qx-is-subtask .qx-title-text`)?.textContent).toBe("Book hotel");
   });
 
   // @tg: verifies:: [[openspec:task-rows#Moving a subtask to a new task#Type a title]]
@@ -166,6 +166,6 @@ describe("Move to new task", () => {
     flushSync();
     expect(cancelled).toEqual([newId]);
     expect(ctx.newTaskDraft).toBeNull();
-    expect(container.querySelector(".sx-newtask-input")).toBeNull();
+    expect(container.querySelector(".qx-newtask-input")).toBeNull();
   });
 });

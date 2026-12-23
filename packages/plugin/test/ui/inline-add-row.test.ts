@@ -6,24 +6,24 @@ import { settle, setup, text } from "./harness";
 
 const ALL = { defaultSection: "all" as const };
 const KANBAN = { ...ALL, boardLayout: "kanban" as const };
-const section = (h: Harness, list: string) => h.$(`.sx-list-section[data-list='${list}']`)!;
-const column = (h: Harness, list: string) => h.$(`.sx-col[data-list='${list}']`)!;
-const line = (h: Harness, root: ParentNode = h.root) => h.$("button.sx-addrow", root);
-const field = (h: Harness, root: ParentNode = h.root) => h.$(".sx-addrow-input", root) as HTMLInputElement | null;
-const chip = (h: Harness, root: ParentNode = h.root) => h.$(".sx-addrow-list", root) as HTMLInputElement | null;
-const cards = (h: Harness) => h.$$(".sx-day-card");
-const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+const section = (h: Harness, list: string) => h.$(`.qx-list-section[data-list='${list}']`)!;
+const column = (h: Harness, list: string) => h.$(`.qx-col[data-list='${list}']`)!;
+const line = (h: Harness, root: ParentNode = h.root) => h.$("button.qx-addrow", root);
+const field = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow-input", root) as HTMLInputElement | null;
+const chip = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow-list", root) as HTMLInputElement | null;
+const cards = (h: Harness) => h.$$(".qx-day-card");
+const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
 const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
 /** The children of a section body, as task titles, "No tasks", "+ Add task" (the line) and "Completed" */
 const bodyItems = (body: Element) =>
   [...body.children].map((el) =>
-    el.classList.contains("sx-addrow")
+    el.classList.contains("qx-addrow")
       ? "+ Add task"
-      : el.classList.contains("sx-done-group")
+      : el.classList.contains("qx-done-group")
         ? "Completed"
-        : el.classList.contains("sx-empty")
+        : el.classList.contains("qx-empty")
           ? text(el)
-          : text(el.querySelector(":scope > .sx-task-line .sx-title-text"))
+          : text(el.querySelector(":scope > .qx-task-line .qx-title-text"))
   ).filter(Boolean);
 
 async function openField(h: Harness, root: ParentNode) {
@@ -41,7 +41,7 @@ describe("inline add row", () => {
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Line in a list section]]
     it("shows Add task below the open tasks and above Completed in a list section", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [x] c" }, settings: { ...ALL, hideDoneByView: { tasks: false } } });
-      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["a", "b", "+ Add task", "Completed"]);
+      expect(bodyItems(h.$(".qx-list-sec-body", section(h, "Home"))!)).toEqual(["a", "b", "+ Add task", "Completed"]);
       expect(line(h)!.getAttribute("aria-label")).toBe("Add task (Shift+N)");
     });
 
@@ -49,37 +49,37 @@ describe("inline add row", () => {
     it("shows the line and no text field in each of five sections", async () => {
       const files = Object.fromEntries(["A", "B", "C", "D", "E"].map((n) => [n, "- [ ] t"]));
       const h = await setup({ files, settings: ALL });
-      expect(h.$$(".sx-list-section").map((s) => text(line(h, s)))).toEqual(Array(5).fill("Add task"));
-      expect(h.$$("input.sx-addrow-input")).toHaveLength(0);
+      expect(h.$$(".qx-list-section").map((s) => text(line(h, s)))).toEqual(Array(5).fill("Add task"));
+      expect(h.$$("input.qx-addrow-input")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Empty card]]
     it("shows only the line, without No tasks, in the section of a list without tasks", async () => {
       const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
-      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["+ Add task"]);
-      expect(h.$(".sx-empty", section(h, "Home"))).toBeNull();
+      expect(bodyItems(h.$(".qx-list-sec-body", section(h, "Home"))!)).toEqual(["+ Add task"]);
+      expect(h.$(".qx-empty", section(h, "Home"))).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Empty kanban column]]
     it("shows only the line, without No tasks, in the kanban column of a list without tasks", async () => {
       const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: KANBAN });
       expect(line(h, column(h, "Home"))).not.toBeNull();
-      expect(h.$(".sx-empty", column(h, "Home"))).toBeNull();
+      expect(h.$(".qx-empty", column(h, "Home"))).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Empty card in batch mode]]
     it("shows No tasks in place of the line in batch mode", async () => {
       const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
       await h.click(h.button("Batch"));
-      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["No tasks"]);
+      expect(bodyItems(h.$(".qx-list-sec-body", section(h, "Home"))!)).toEqual(["No tasks"]);
     });
 
     it("shows only the line, without No tasks, in an empty day card", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
-      const empty = cards(h).find((c) => !c.querySelector(".sx-task-line"))!;
-      expect(bodyItems(empty.querySelector(".sx-day-card-body")!)).toEqual(["+ Add task"]);
+      const empty = cards(h).find((c) => !c.querySelector(".qx-task-line"))!;
+      expect(bodyItems(empty.querySelector(".qx-day-card-body")!)).toEqual(["+ Add task"]);
       await h.click(h.button("Batch"));
-      expect(text(empty.querySelector(".sx-empty"))).toBe("No tasks");
+      expect(text(empty.querySelector(".qx-empty"))).toBe("No tasks");
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Pinned in a kanban column]]
@@ -87,23 +87,23 @@ describe("inline add row", () => {
       const many = Array.from({ length: 30 }, (_, i) => `- [ ] w${i}`).join("\n");
       const h = await setup({ files: { Work: many }, settings: KANBAN });
       const col = column(h, "Work");
-      const foot = h.$(":scope > .sx-col-foot", col)!;
+      const foot = h.$(":scope > .qx-col-foot", col)!;
       expect(line(h, foot)).not.toBeNull();
       // Not inside the scrolling body
-      expect(line(h, h.$(".sx-col-body", col)!)).toBeNull();
+      expect(line(h, h.$(".qx-col-body", col)!)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Kanban All column]]
     it("shows no line in the All column of the kanban layout", async () => {
       const h = await setup({ files: { Work: "- [ ] w" }, settings: KANBAN });
-      expect(line(h, h.$(".sx-col-all")!)).toBeNull();
+      expect(line(h, h.$(".qx-col-all")!)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Day cards]]
     it("shows the line below the open tasks of each expanded day card in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
       expect(cards(h).map((c) => !!line(h, c))).toEqual([true, true, true]);
-      expect(bodyItems(cardFor(h, "Today").querySelector(".sx-day-card-body")!)).toEqual(["a", "+ Add task"]);
+      expect(bodyItems(cardFor(h, "Today").querySelector(".qx-day-card-body")!)).toEqual(["a", "+ Add task"]);
       await h.click(h.railItem("My week"));
       expect(cards(h).filter((c) => line(h, c))).toHaveLength(7);
     });
@@ -113,13 +113,13 @@ describe("inline add row", () => {
         files: { Home: "- [x] done 📅 2026-12-05 ✅ 2026-12-05\n- [ ] open 📅 2026-12-05" },
         settings: { hideDoneByView: { plan: false } },
       });
-      expect(bodyItems(cardFor(h, "Today").querySelector(".sx-day-card-body")!)).toEqual(["open", "+ Add task", "done"]);
+      expect(bodyItems(cardFor(h, "Today").querySelector(".qx-day-card-body")!)).toEqual(["open", "+ Add task", "done"]);
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Collapsed card]]
     it("shows no line in a collapsed section", async () => {
       const h = await setup({ files: { Work: "- [ ] w", Home: "- [ ] h" }, settings: ALL });
-      await h.click(h.$(":scope > .sx-list-sec-head", section(h, "Work"))!);
+      await h.click(h.$(":scope > .qx-list-sec-head", section(h, "Work"))!);
       expect(line(h, section(h, "Work"))).toBeNull();
       expect(line(h, section(h, "Home"))).not.toBeNull();
     });
@@ -141,13 +141,13 @@ describe("inline add row", () => {
     // @tg: verifies:: [[openspec:inline-add-row#Add task line#Other boards]]
     it.each(["day", "week"])("shows no line in the board layout of the section %s", async (defaultSection) => {
       const h = await setup({ files: { Home: "- [ ] h 📅 2026-12-05" }, settings: { defaultSection, dayLayout: "board", weekLayout: "board" } });
-      expect(h.$(".sx-tlb")).not.toBeNull();
+      expect(h.$(".qx-tlb")).not.toBeNull();
       expect(line(h)).toBeNull();
     });
 
     it("shows the line in a single list", async () => {
       const h = await setup({ files: { Home: "- [ ] h" } });
-      await h.click(h.$(`.sx-rail-lists [data-rail-key="lists:list:Home"]`)!);
+      await h.click(h.$(`.qx-rail-lists [data-rail-key="lists:list:Home"]`)!);
       expect(h.ctx.section).toBe("single-list");
       const input = await openField(h, h.board);
       await add(h, input, "x");
@@ -415,8 +415,8 @@ describe("inline add row", () => {
       await h.press("Enter", {}, chip(h)!);
       await add(h, input, "Send report");
       await h.click(h.railItem("All"));
-      await h.click(h.$(".sx-header-add")!);
-      expect((h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value).toBe("Work");
+      await h.click(h.$(".qx-header-add")!);
+      expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Work");
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#List chip#No chip in a list section]]
@@ -433,27 +433,27 @@ describe("inline add row", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       const input = await openField(h, section(h, "Home"));
       await h.type(input, "Report tomorrow 3pm #work");
-      expect(h.$$(".sx-addrow .sx-smart-chip").map(text)).toEqual(["📅 Tomorrow", "⏰ 15:00", "#work"]);
+      expect(h.$$(".qx-addrow .qx-smart-chip").map(text)).toEqual(["📅 Tomorrow", "⏰ 15:00", "#work"]);
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Live preview in the field#Nothing recognized in the field]]
     it("shows no preview when nothing is recognized", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await h.type(await openField(h, section(h, "Home")), "Buy bread");
-      expect(h.$(".sx-addrow .sx-smart-preview")!.classList).toContain("sx-hidden");
+      expect(h.$(".qx-addrow .qx-smart-preview")!.classList).toContain("qx-hidden");
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Live preview in the field#Preview gone after adding]]
     it("clears the preview after adding", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       await add(h, await openField(h, section(h, "Home")), "Report tomorrow");
-      expect(h.$(".sx-addrow .sx-smart-preview")!.classList).toContain("sx-hidden");
+      expect(h.$(".qx-addrow .qx-smart-preview")!.classList).toContain("qx-hidden");
     });
   });
 
   describe("handing over to the dialog", () => {
-    const dialogTitle = (h: Harness) => (h.modal.contentEl.querySelector(".sx-add-title-inp") as HTMLInputElement).value;
-    const dialogList = (h: Harness) => (h.modal.contentEl.querySelector(".sx-field-list") as HTMLInputElement).value;
+    const dialogTitle = (h: Harness) => (h.modal.contentEl.querySelector(".qx-add-title-inp") as HTMLInputElement).value;
+    const dialogList = (h: Harness) => (h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value;
 
     // @tg: verifies:: [[openspec:inline-add-row#Handing over to the dialog#Alt+Enter opens the dialog]]
     it("opens New task with the text and the list on Alt+Enter", async () => {
@@ -488,7 +488,7 @@ describe("inline add row", () => {
       await h.press("ArrowDown", {}, chip(h)!);
       await h.press("Enter", {}, chip(h)!);
       await h.type(input, "Plan trip");
-      const expand = h.$(".sx-addrow-expand")!;
+      const expand = h.$(".qx-addrow-expand")!;
       expect(expand.getAttribute("aria-label")).toBe('Open in "New task" (Alt+Enter)');
       await h.click(expand);
       expect(dialogTitle(h)).toBe("Plan trip");
@@ -564,7 +564,7 @@ describe("inline add row", () => {
     it("shows the new task directly above the field with the sort mode Manual", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { ...ALL, sortMode: "manual" } });
       await add(h, await openField(h, section(h, "Home")), "Buy bread");
-      expect(bodyItems(h.$(".sx-list-sec-body", section(h, "Home"))!)).toEqual(["a", "b", "Buy bread", "+ Add task"]);
+      expect(bodyItems(h.$(".qx-list-sec-body", section(h, "Home"))!)).toEqual(["a", "b", "Buy bread", "+ Add task"]);
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Focus and scroll after adding#Field stays in view]]
@@ -581,11 +581,11 @@ describe("inline add row", () => {
     it("keeps the scroll position of the kanban column and the focus in the field", async () => {
       const many = Array.from({ length: 30 }, (_, i) => `- [ ] w${i}`).join("\n");
       const h = await setup({ files: { Work: many }, settings: KANBAN });
-      const body = h.$(".sx-col-body", column(h, "Work"))!;
+      const body = h.$(".qx-col-body", column(h, "Work"))!;
       body.scrollTop = 200;
       const input = await openField(h, column(h, "Work"));
       await add(h, input, "Buy bread");
-      expect(h.$(".sx-col-body", column(h, "Work"))).toBe(body);
+      expect(h.$(".qx-col-body", column(h, "Work"))).toBe(body);
       expect(body.scrollTop).toBe(200);
       expect(document.activeElement).toBe(input);
     });
@@ -637,7 +637,7 @@ describe("inline add row", () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, ...PHONE });
       const input = await openField(h, section(h, "Home"));
       await h.type(input, "Buy bread");
-      const send = h.$(".sx-addrow-send")!;
+      const send = h.$(".qx-addrow-send")!;
       expect(getComputedStyle(send).display).not.toBe("none");
       await h.click(send);
       expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
@@ -657,13 +657,13 @@ describe("inline add row", () => {
     it("hides the send button on the desktop", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, width: 1200 });
       await openField(h, section(h, "Home"));
-      expect(getComputedStyle(h.$(".sx-addrow-send")!).display).toBe("none");
+      expect(getComputedStyle(h.$(".qx-addrow-send")!).display).toBe("none");
     });
   });
 
   describe("list defaults", () => {
     const NOW = "2026-12-18T10:00"; // a Friday
-    const ERRANDS = { "Shixu/Tasks/Errands.md": "---\ndefault-date: today\ndefault-tags: [out]\n---\n# Errands\n" };
+    const ERRANDS = { "Projects/Tasks/Errands.md": "---\ndefault-date: today\ndefault-tags: [out]\n---\n# Errands\n" };
     const tasksOf = (h: Harness) => h.lines("Errands").filter((l) => l.startsWith("- "));
 
     // @tg: verifies:: [[openspec:inline-add-row#Defaults from the card#List defaults]]
@@ -677,7 +677,7 @@ describe("inline add row", () => {
     it("adds Buy stamps from the card of 2026-12-21 with that date and #out", async () => {
       const h = await setup({ files: ERRANDS, settings: { defaultSection: "week" }, now: NOW });
       h.ctx.lastAddList = "Errands";
-      if (!cards(h).some((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 21"))) await h.click(h.byText(".sx-header button", "›"));
+      if (!cards(h).some((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 21"))) await h.click(h.byText(".qx-header button", "›"));
       const card = cardFor(h, "Dec 21");
       const input = await openField(h, card);
       expect(chip(h, card)!.value).toBe("Errands");

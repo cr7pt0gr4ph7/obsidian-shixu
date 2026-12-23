@@ -2,13 +2,13 @@
 type: Concept
 openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links, calendar-events]
 ---
-# The Shixu view
+# The Quiet Tasks view
 
 The single Obsidian tab where the user works with tasks and memos: a sidebar, a header and one board at a time, with a detail drawer over it.
 
 The view only presents and edits what is in the list files; closing it loses nothing but session state such as collapsed sections. See [[architecture#View]].
 
-## Shixu view
+## Quiet Tasks view
 
 The plugin's one workspace tab, opened from the ribbon or a command ("Open task panel" or one per section, Unscheduled, Recurring and Memos included). There is never more than one: opening it again reveals the existing tab and focuses it.
 
@@ -262,7 +262,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 
 A context ("Work", "Home") is a named set of tags, listed under "My contexts" in the sidebar. Choosing one narrows every board, the sidebar counts and the statistics to the tasks in it.
 
-A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[packages/plugin/src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[packages/plugin/src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[packages/plugin/src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] and [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
+A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[packages/plugin/src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[packages/plugin/src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[packages/plugin/src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] and [[packages/plugin/src/view/context.svelte.ts#QxViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
 
 While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[packages/plugin/src/contexts.ts#inNoContext]]). The choice is a [[packages/plugin/src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
 
@@ -270,7 +270,7 @@ The filter bar of "All" repeats the choice: after its tag pills come a pill per 
 
 An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[packages/plugin/src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
 
-A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[packages/plugin/src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[packages/plugin/src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Move up" and "Move down" in the entry's menu do the same, also on touch devices. "Unassigned" stays last.
+A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[packages/plugin/src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[packages/plugin/src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Move up" and "Move down" in the entry's menu do the same, also on touch devices. "Unassigned" stays last.
 
 Each context has a color and an icon chosen like a list's (`packages/plugin/src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[packages/plugin/src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
@@ -307,7 +307,7 @@ The section's own buttons come first, then sort, "Groups", "Undo" and last "Batc
 
 ### View toggles
 
-Three icon buttons next to the search box, in `.sx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[packages/plugin/src/view/header/actions.ts#rowsShowLists]]).
+Three icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[packages/plugin/src/view/header/actions.ts#rowsShowLists]]).
 
 "Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
 
@@ -323,7 +323,7 @@ A fourth button, events (`calendar`), follows the lists button in "My day", "My 
 
 The header never wraps: it collapses controls step by step at breakpoints, the widths it needs on one line with each step, which [[packages/plugin/src/view/header/fit.ts#measureHeader]] measures whenever its content changes; [[packages/plugin/src/view/header/fit.ts#headerLevel]] picks the step on every resize. See [[decisions#Header steps at measured breakpoints]].
 
-The steps, in order: "Report", sort, "Groups", "Undo", "Batch" and "What now?" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch, the "What now?" icon and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.sx-header`, so the breakpoints are measured synchronously, with `.sx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
+The steps, in order: "Report", sort, "Groups", "Undo", "Batch" and "What now?" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch, the "What now?" icon and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.qx-header`, so the breakpoints are measured synchronously, with `.qx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
 - defines:: [[openspec:main-view#Header stays on one line]]
 
@@ -456,7 +456,7 @@ The icon of the section's input switches between adding subtasks and adding link
 
 ### Details dialog
 
-Outside the Shixu view, from the Today panel, the same detail component opens in an Obsidian modal with a row host of its own, so the view's selection and drawer stay as they are.
+Outside the Quiet Tasks view, from the Today panel, the same detail component opens in an Obsidian modal with a row host of its own, so the view's selection and drawer stay as they are.
 
 The modal's scope claims Escape, Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter, closing saves pending edits first, and "Open file" closes the dialog before opening the file. The dialog closes once its task is gone; on phones it is full screen. See [[decisions#Details open in a dialog from the panel]] and [[packages/plugin/src/view/modals/taskDetail.ts#TaskDetailModal]].
 
@@ -466,7 +466,7 @@ The modal's scope claims Escape, Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter, closin
 
 A layer over the whole view that shows one task to do now, the reasons it was picked and a few big buttons, so starting needs no choice among many rows. It opens from the header, the key `W` and a command.
 
-The layer is `packages/plugin/src/view/whatnow/WhatNow.svelte`, drawn by `ShixuApp.svelte` over the sidebar, the header and the board while `ctx.whatNow` holds its state ([[packages/plugin/src/view/whatnow/screen.ts#WhatNowScreen]]); the board keeps its section, filters, selection and scroll below it. See [[decisions#What now as a layer of the view]].
+The layer is `packages/plugin/src/view/whatnow/WhatNow.svelte`, drawn by `QxApp.svelte` over the sidebar, the header and the board while `ctx.whatNow` holds its state ([[packages/plugin/src/view/whatnow/screen.ts#WhatNowScreen]]); the board keeps its section, filters, selection and scroll below it. See [[decisions#What now as a layer of the view]].
 
 Today's open top-level tasks, and those whose deadline is today or past, are the candidates ([[packages/plugin/src/whatNow.ts#candidates]]); [[packages/plugin/src/whatNow.ts#orderSuggestions]] orders them by fixed rules, and [[packages/plugin/src/whatNow.ts#reasons]] names up to three that decided, as the why line ([[decisions#Suggestions ordered by rules, not scores]]). The shown task stays until it stops being a candidate or the user moves on ([[packages/plugin/src/view/whatnow/screen.ts#keepShown]]).
 
@@ -611,7 +611,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | "Report" of "My day" | – | `copy-daily-report` |
 | "What now?" | `W` | `open-what-now` |
 
-[[packages/plugin/src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[packages/plugin/src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
+[[packages/plugin/src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[packages/plugin/src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
 
 - defines:: [[openspec:main-view#Shortcuts in tooltips]]
 - defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]
@@ -664,7 +664,7 @@ The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "�
 
 Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
 
-In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[packages/plugin/src/view/header/fit.ts#fitLayout]] decides both and sets `.sx-cmp-phone` on the header and `.sx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, their filter bar, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.sx-narrow-view` on the view's container set by [[packages/plugin/src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[packages/plugin/src/view/header/fit.ts#fitLayout]] decides both and sets `.qx-cmp-phone` on the header and `.qx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, their filter bar, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.qx-narrow-view` on the view's container set by [[packages/plugin/src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
 
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap. The header's backdrop filter makes it a stacking context, so it has a z-index between the detail drawer and the sidebar drawer (the [[view#What now]] screen lies above both); without it, what opens below the search box would lie under the board, also on desktop.
 
@@ -698,7 +698,7 @@ On touch devices a task or subtask row swiped right uncovers a green "✓ Comple
 
 Touch devices means a coarse pointer, so tablets in the wide layout get swipes too.
 
-The recognizer is [[packages/plugin/src/view/task/swipe.ts#rowSwipes]], one per board, attached in `Body.svelte` while [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#swipesOn]] holds ("Swipe actions on task rows" on, not in batch mode) and the board is neither "My month" nor a timeline. A touch becomes a swipe at 10 pixels if it moved 1.5 times further sideways than vertically ([[packages/plugin/src/view/mobile.ts#decideSwipe]]), never within 24 pixels of the screen's edges ([[packages/plugin/src/view/mobile.ts#nearScreenEdge]]), and never on rows edited in place or inside a container that scrolls sideways ([[packages/plugin/src/view/task/swipe.ts#lineSwipeable]]). A recognized swipe cancels the row's long press, keeps its touch events from scrolling the board and from Obsidian, and swallows the click after it, so a swipe that starts on a chip or a link only swipes.
+The recognizer is [[packages/plugin/src/view/task/swipe.ts#rowSwipes]], one per board, attached in `Body.svelte` while [[packages/plugin/src/view/context.svelte.ts#QxViewContext#swipesOn]] holds ("Swipe actions on task rows" on, not in batch mode) and the board is neither "My month" nor a timeline. A touch becomes a swipe at 10 pixels if it moved 1.5 times further sideways than vertically ([[packages/plugin/src/view/mobile.ts#decideSwipe]]), never within 24 pixels of the screen's edges ([[packages/plugin/src/view/mobile.ts#nearScreenEdge]]), and never on rows edited in place or inside a container that scrolls sideways ([[packages/plugin/src/view/task/swipe.ts#lineSwipeable]]). A recognized swipe cancels the row's long press, keeps its touch events from scrolling the board and from Obsidian, and swallows the click after it, so a swipe that starts on a chip or a link only swipes.
 
 The strip and the tray are built behind the row's line when needed and removed afterwards; the line gets an opaque background while it moves, since row tints are translucent. The tray is 56 pixels wide and stays open after a left swipe of 40 pixels; it closes on a tap anywhere (which does nothing else), on scrolling, on a swipe of another row, on a swipe back and when batch mode starts. Released rows snap back with a short transition, or at once with reduced motion. The thresholds are named constants in `packages/plugin/src/view/mobile.ts`.
 
@@ -730,9 +730,9 @@ See [[decisions#Today panel as a second view type]] and [[decisions#The panel sh
 
 On the desktop the plugin shows today's progress in Obsidian's status bar, such as `3/8 today · 14:30 Call Anna · 2 overdue`, or `8/8 ✓` once every task of today is done, and nothing on a day without tasks.
 
-It counts as the progress bar of "My day" does, in the chosen context, names the next open timed task whose time has not passed (title cut to 24 characters) and the open tasks dated before today. The plugin redraws it on every store update, a new day, saved settings and every minute. A click, Enter or Space opens the Today panel or "My day", as a setting chooses. See [[decisions#Status bar item with a chosen click action]], [[packages/plugin/src/today.ts#todaySummary]], [[packages/plugin/src/today.ts#statusBarText]] and [[packages/plugin/src/main.ts#ShixuPlugin#updateStatusBar]].
+It counts as the progress bar of "My day" does, in the chosen context, names the next open timed task whose time has not passed (title cut to 24 characters) and the open tasks dated before today. The plugin redraws it on every store update, a new day, saved settings and every minute. A click, Enter or Space opens the Today panel or "My day", as a setting chooses. See [[decisions#Status bar item with a chosen click action]], [[packages/plugin/src/today.ts#todaySummary]], [[packages/plugin/src/today.ts#statusBarText]] and [[packages/plugin/src/main.ts#QxPlugin#updateStatusBar]].
 
-While a focus session or break exists and "Show timer in status bar" is on, the same item shows the timer instead (`18:42 · Write report`, `Break 04:12`): a click opens the focused task, or the "While you were away" dialog, and its context menu pauses, stops or skips the break. Today's progress comes back when the session ends; see [[decisions#One status bar item for Shixu]].
+While a focus session or break exists and "Show timer in status bar" is on, the same item shows the timer instead (`18:42 · Write report`, `Break 04:12`): a click opens the focused task, or the "While you were away" dialog, and its context menu pauses, stops or skips the break. Today's progress comes back when the session ends; see [[decisions#One status bar item for Quiet Tasks]].
 
 - defines:: [[openspec:status-bar#Today's progress in the status bar]]
 - defines:: [[openspec:status-bar#Next timed task in the status bar]]
@@ -763,7 +763,7 @@ When the focus log holds sessions in the report's period, its summary line ends 
 
 The plugin's entries in Obsidian's command palette, to which users bind hotkeys. Each has a stable id with a prefix: `open-*`, `view-*`, `task-*`, `report-*`.
 
-Commands that open the view, "Quick add task", "Search tasks" and the report commands work anywhere. `view-*` commands work only while the Shixu view is the active tab, and only where the shown section has the control they repeat ("Toggle batch mode" not in "My month"); `task-*` commands also need a selected task, the one in the detail drawer, or in batch mode at least one ticked task. An unavailable command is missing from the palette and its hotkey does nothing in the plugin. See [[decisions#Commands are available only where they act]].
+Commands that open the view, "Quick add task", "Search tasks" and the report commands work anywhere. `view-*` commands work only while the Quiet Tasks view is the active tab, and only where the shown section has the control they repeat ("Toggle batch mode" not in "My month"); `task-*` commands also need a selected task, the one in the detail drawer, or in batch mode at least one ticked task. An unavailable command is missing from the palette and its hotkey does nothing in the plugin. See [[decisions#Commands are available only where they act]].
 
 The task commands do what the task menu's entries do, through the shared actions in [[packages/plugin/src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[packages/plugin/src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[packages/plugin/src/view/task/keyMove.ts#moveSelection]], [[packages/plugin/src/view/task/clipboard.ts#copyToClipboard]] and [[packages/plugin/src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[packages/plugin/src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
 
@@ -773,7 +773,7 @@ The focus timer's commands follow the same rules: "Start focus on selected task"
 
 Every section has an `open-*` command. Sections without tasks to act on ("Goals", "Recently deleted", "Activity") offer neither batch mode nor "Hide completed" nor "Paste tasks", and "Search tasks" switches from them to "All", since their own search boxes look through something else.
 
-"Add to Shixu" (`capture-selection`) is available in a note's editor outside the reading view, and "Add task about this note" (`capture-note`) for any note shown; both are missing for list files ([[decisions#Capture not offered in list files]], [[task-lifecycle#Task lifecycle#Creating a task#Capture from notes]]).
+"Add to Quiet Tasks" (`capture-selection`) is available in a note's editor outside the reading view, and "Add task about this note" (`capture-note`) for any note shown; both are missing for list files ([[decisions#Capture not offered in list files]], [[task-lifecycle#Task lifecycle#Creating a task#Capture from notes]]).
 
 "Next section" and "Previous section" skip "Recently deleted" and "Activity", which are not in the cycle the spec lists; from them, the cycle starts over as from a list ([[packages/plugin/src/view/sections.ts#adjacentSection]]).
 

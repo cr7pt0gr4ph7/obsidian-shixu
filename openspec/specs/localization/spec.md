@@ -39,7 +39,7 @@ after restarting Obsidian.
 
 The "Language" setting SHALL offer "Same as Obsidian", followed in parentheses by the language that
 stands for, and every interface language under its own name ("English", "中文") whatever the
-interface language. A chosen language SHALL apply at once to open Shixu views and Today panels,
+interface language. A chosen language SHALL apply at once to open Quiet Tasks views and Today panels,
 including the titles of their tabs and panes, the settings tab, the
 commands and the ribbon button, and SHALL be kept after restarting Obsidian. Changing it SHALL NOT
 change the saved folders, field names or quick-add languages.
@@ -50,14 +50,14 @@ change the saved folders, field names or quick-add languages.
 - **THEN** it offers "Same as Obsidian (English)", "English" and "中文", and "Same as Obsidian (English)" is selected
 
 #### Scenario: Choose Chinese
-- **GIVEN** Obsidian is set to English and the Shixu view is open on "My day"
+- **GIVEN** Obsidian is set to English and the Quiet Tasks view is open on "My day"
 - **WHEN** the user sets "Language" to "中文"
 - **THEN** the open view is titled "我的一天", the settings tab's first heading is "基础设置" and the command to open the view is named "打开任务面板", without reopening or restarting anything
 
 #### Scenario: Pane titles
-- **GIVEN** Obsidian is set to English and the Shixu view is open
+- **GIVEN** Obsidian is set to English and the Quiet Tasks view is open
 - **WHEN** the user sets "Language" to "中文"
-- **THEN** the title in the header of the view's pane reads "时序"
+- **THEN** the title in the header of the view's pane reads "Quiet Tasks"
 
 #### Scenario: Chosen language after a restart
 - **GIVEN** Obsidian is set to English and "Language" is "中文"
@@ -75,9 +75,9 @@ change the saved folders, field names or quick-add languages.
 - **THEN** the plugin's interface is English
 
 #### Scenario: Saved settings unchanged
-- **GIVEN** the task folder is `Shixu/Tasks` and the field names are English
+- **GIVEN** the task folder is `Projects/Tasks` and the field names are English
 - **WHEN** the user sets "Language" to "中文"
-- **THEN** the task folder is still `Shixu/Tasks` and an important task is still written with `[important::yes]`
+- **THEN** the task folder is still `Projects/Tasks` and an important task is still written with `[important::yes]`
 
 ### Requirement: Complete translations
 
@@ -106,8 +106,8 @@ interpolated values shown as plain text.
 ### Requirement: Language-dependent defaults
 
 The default task and memo folders, the default field names and the list name "Inbox" SHALL follow the
-interface language (`Shixu/Tasks`, `Shixu/Memos`, `[important::yes]` in English; `时序/事项`,
-`时序/备忘录`, `[重要::是]` in Chinese). Dates, weekdays and month names SHALL be formatted in the
+interface language (`Projects/Tasks`, `Projects/Memos`, `[important::yes]` in English; `项目/事项`,
+`项目/备忘录`, `[重要::是]` in Chinese). Dates, weekdays and month names SHALL be formatted in the
 interface language (e.g. "Dec 9" / "12月9日").
 
 #### Scenario: Chinese month title
@@ -120,11 +120,11 @@ interface language (e.g. "Dec 9" / "12月9日").
 
 #### Scenario: English defaults
 - **GIVEN** the interface is English and a new vault
-- **THEN** the task folder is `Shixu/Tasks`, the memo folder `Shixu/Memos`, an important task is written with `[important::yes]` and the placeholder list is "Inbox"
+- **THEN** the task folder is `Projects/Tasks`, the memo folder `Projects/Memos`, an important task is written with `[important::yes]` and the placeholder list is "Inbox"
 
 #### Scenario: Chinese defaults
 - **GIVEN** the interface is Chinese and a new vault
-- **THEN** the task folder is `时序/事项`, the memo folder `时序/备忘录`, an important task is written with `[重要::是]` and the placeholder list is "收件箱"
+- **THEN** the task folder is `项目/事项`, the memo folder `项目/备忘录`, an important task is written with `[重要::是]` and the placeholder list is "收件箱"
 
 #### Scenario: Dates and weekdays
 - **GIVEN** today is 2026-12-05

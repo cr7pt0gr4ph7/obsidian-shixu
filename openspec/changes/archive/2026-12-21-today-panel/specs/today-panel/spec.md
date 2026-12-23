@@ -7,12 +7,12 @@ its ribbon icon (see main-view "Opening the view"). They SHALL open the Today pa
 "Today" with its own icon, in the right sidebar and reveal it. Only one Today panel SHALL exist: if
 one is open anywhere in the workspace it SHALL be revealed where it is. The user MAY move the panel
 like any Obsidian view (left sidebar, a tab, a split); its place SHALL be restored with the
-workspace when Obsidian restarts. Opening or revealing the panel SHALL NOT open the Shixu view.
+workspace when Obsidian restarts. Opening or revealing the panel SHALL NOT open the Quiet Tasks view.
 
 #### Scenario: Open by command
 - **GIVEN** no Today panel is open and the right sidebar is collapsed
 - **WHEN** the user runs "Open Today panel"
-- **THEN** the right sidebar expands and shows the Today panel, and no Shixu view is opened
+- **THEN** the right sidebar expands and shows the Today panel, and no Quiet Tasks view is opened
 
 #### Scenario: Only one panel
 - **GIVEN** the user moved the Today panel to the left sidebar
@@ -22,7 +22,7 @@ workspace when Obsidian restarts. Opening or revealing the panel SHALL NOT open 
 #### Scenario: Restored after a restart
 - **GIVEN** the Today panel is open in the left sidebar
 - **WHEN** Obsidian restarts
-- **THEN** the Today panel is in the left sidebar again and shows today's tasks without the Shixu view being opened
+- **THEN** the Today panel is in the left sidebar again and shows today's tasks without the Quiet Tasks view being opened
 
 #### Scenario: Open from the ribbon menu
 - **WHEN** the user right-clicks the ribbon icon and chooses "Open Today panel"
@@ -33,7 +33,7 @@ workspace when Obsidian restarts. Opening or revealing the panel SHALL NOT open 
 The Today panel SHALL show a header and a stack of day cards starting at today. The header SHALL
 show the buttons "Today only", "3 days" and "7 days", which choose the number of cards (saved for
 the panel on its own, apart from the day span of "My day"; "Today only" by default), and a button
-"Open My day" that opens the Shixu view on "My day". The panel SHALL have no ‹ and › buttons: its
+"Open My day" that opens the Quiet Tasks view on "My day". The panel SHALL have no ‹ and › buttons: its
 first card is always today.
 
 Each card SHALL show the date with "Today", "Tomorrow" or "In 2 days" where it applies, the number
@@ -43,8 +43,8 @@ tasks on no card), in the same order (the current sort mode, the shared day orde
 with group headers while "Groups" is on. Cards after the first SHALL be collapsible. Completed and
 failed tasks SHALL NOT be shown in the cards. The panel SHALL NOT show the "Shelved tasks" card.
 
-While a context is chosen in the Shixu view, the panel SHALL show only that context's tasks. The
-search, the tag and list filters and the quick filters of the Shixu view SHALL NOT narrow the panel.
+While a context is chosen in the Quiet Tasks view, the panel SHALL show only that context's tasks. The
+search, the tag and list filters and the quick filters of the Quiet Tasks view SHALL NOT narrow the panel.
 
 #### Scenario: Today only by default
 - **GIVEN** a new installation, today is 2026-12-21, and the tasks `- [ ] a 📅 2026-12-21` and `- [ ] b 📅 2026-12-22`
@@ -85,12 +85,12 @@ search, the tag and list filters and the quick filters of the Shixu view SHALL N
 
 #### Scenario: Search does not narrow the panel
 - **GIVEN** today's card in the panel shows `a` and `b`
-- **WHEN** the user searches for `a` in the Shixu view
+- **WHEN** the user searches for `a` in the Quiet Tasks view
 - **THEN** the panel still shows `a` and `b`
 
 #### Scenario: Open My day
 - **WHEN** the user clicks "Open My day" in the panel
-- **THEN** the Shixu view comes to the front on "My day"
+- **THEN** the Quiet Tasks view comes to the front on "My day"
 
 ### Requirement: Today panel progress
 
@@ -116,7 +116,7 @@ apart from the same list in "My day".
 
 ### Requirement: Task rows in the Today panel
 
-The rows of the panel SHALL be the task rows of the Shixu view (task-rows "Row content", "Row meta
+The rows of the panel SHALL be the task rows of the Quiet Tasks view (task-rows "Row content", "Row meta
 information", "Subtasks in rows"), including the list name after the tags as in "My day". In a row
 the user SHALL be able to: complete or reopen the task with its circle; rename it with a
 double-click on the title; expand its subtasks and complete them; open the links in its title; and
@@ -126,7 +126,7 @@ the task's details (see "Task details from the panel").
 
 The panel SHALL NOT offer batch mode, dragging of tasks, or filtering by a click on a tag or list
 name: Shift+click selects nothing and tags and list names in its rows are not clickable. The
-keyboard shortcuts of the Shixu view (`N`, `/`, `↑`/`↓`, Space, Escape) SHALL NOT act in the panel.
+keyboard shortcuts of the Quiet Tasks view (`N`, `/`, `↑`/`↓`, Space, Escape) SHALL NOT act in the panel.
 
 #### Scenario: Complete in the panel
 - **GIVEN** today's card in the panel shows `a`
@@ -149,7 +149,7 @@ keyboard shortcuts of the Shixu view (`N`, `/`, `↑`/`↓`, Space, Escape) SHAL
 #### Scenario: Tags are not filters
 - **GIVEN** the row of `a` in the panel shows the tag `#work`
 - **WHEN** the user clicks `#work`
-- **THEN** no filter is set in the Shixu view and the panel shows the same tasks
+- **THEN** no filter is set in the Quiet Tasks view and the panel shows the same tasks
 
 #### Scenario: No batch mode
 - **WHEN** the user Shift+clicks a row in the panel
@@ -163,17 +163,17 @@ keyboard shortcuts of the Shixu view (`N`, `/`, `↑`/`↓`, Space, Escape) SHAL
 
 A click on a task row of the panel, "Edit details" in its menu, or a click on a task of the done
 list SHALL open the task's details in a dialog over the workspace (task-detail "Details dialog"),
-without opening or changing the Shixu view and without moving the note the user works in.
+without opening or changing the Quiet Tasks view and without moving the note the user works in.
 
 #### Scenario: Click a row
-- **GIVEN** a note is open in the editor and the Shixu view is not open
+- **GIVEN** a note is open in the editor and the Quiet Tasks view is not open
 - **WHEN** the user clicks the row of `a` in the panel
-- **THEN** the details of `a` open in a dialog, the note stays in its tab and no Shixu view is opened
+- **THEN** the details of `a` open in a dialog, the note stays in its tab and no Quiet Tasks view is opened
 
-#### Scenario: Shixu view keeps its selection
-- **GIVEN** the Shixu view shows the detail drawer of `b`
+#### Scenario: Quiet Tasks view keeps its selection
+- **GIVEN** the Quiet Tasks view shows the detail drawer of `b`
 - **WHEN** the user clicks the row of `a` in the panel
-- **THEN** the dialog shows `a` and the Shixu view still shows the drawer of `b`
+- **THEN** the dialog shows `a` and the Quiet Tasks view still shows the drawer of `b`
 
 ### Requirement: Adding tasks in the Today panel
 
@@ -181,7 +181,7 @@ Each expanded card of the panel SHALL show the "Add task" line of the day cards 
 with the same field, keys, live preview, list chip, hand-over to the "New task" dialog and behavior
 on phones. A task added there SHALL get the card's date, and the list of the list chip; the picked
 list SHALL be the one remembered for the next new task everywhere. The active tag and list filters
-of the Shixu view SHALL NOT be applied to tasks added in the panel. Shift+`N` SHALL NOT open the
+of the Quiet Tasks view SHALL NOT be applied to tasks added in the panel. Shift+`N` SHALL NOT open the
 panel's field.
 
 #### Scenario: Add for today
@@ -200,7 +200,7 @@ panel's field.
 - **THEN** the task is added with the date 2026-12-22 and a notice names that date
 
 #### Scenario: Filters of the view are not applied
-- **GIVEN** the tag filter `#errand` is active in the Shixu view
+- **GIVEN** the tag filter `#errand` is active in the Quiet Tasks view
 - **WHEN** the user adds `Buy bread` in the panel
 - **THEN** the task has no tag
 
@@ -211,14 +211,14 @@ panel's field.
 ### Requirement: Today panel stays up to date
 
 The panel SHALL show every change to the tasks at once, whether it was made in the panel, in the
-Shixu view, in a dialog or in a list file changed outside the plugin, and a change made in the
-panel SHALL show in an open Shixu view at once. It SHALL follow the sort mode, the "Groups" toggle,
+Quiet Tasks view, in a dialog or in a list file changed outside the plugin, and a change made in the
+panel SHALL show in an open Quiet Tasks view at once. It SHALL follow the sort mode, the "Groups" toggle,
 the grouping rules, the row visibility toggles for tags and lists, the chosen context and the
-interface language as the Shixu view does. On a new day (main-view "Day rollover") the panel SHALL
+interface language as the Quiet Tasks view does. On a new day (main-view "Day rollover") the panel SHALL
 show the new day within a minute. Redrawing SHALL keep the panel's scroll position and the focus of
 an open field.
 
-#### Scenario: Completed in the Shixu view
+#### Scenario: Completed in the Quiet Tasks view
 - **GIVEN** the panel and "My day" both show `a`
 - **WHEN** the user completes `a` in "My day"
 - **THEN** `a` leaves today's card in the panel and its progress bar counts it
@@ -234,7 +234,7 @@ an open field.
 - **THEN** `a` leaves today's card in the panel
 
 #### Scenario: Sort mode
-- **WHEN** the user switches the sort mode to "Date first" in the Shixu view
+- **WHEN** the user switches the sort mode to "Date first" in the Quiet Tasks view
 - **THEN** the cards of the panel are sorted "Date first"
 
 #### Scenario: New day
@@ -244,7 +244,7 @@ an open field.
 
 #### Scenario: Undo
 - **GIVEN** the user completed `a` in the panel
-- **WHEN** the user presses Ctrl+Z in the Shixu view
+- **WHEN** the user presses Ctrl+Z in the Quiet Tasks view
 - **THEN** `a` is open again in the panel and in the view
 
 ### Requirement: Today panel on phones

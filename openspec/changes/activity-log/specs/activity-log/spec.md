@@ -29,7 +29,7 @@ SHALL be logged. A change SHALL succeed even if the log cannot be written.
 
 #### Scenario: Automatic postponing
 - **GIVEN** today is 2026-12-20 and four open tasks are dated 2026-12-18
-- **WHEN** the user opens the Shixu view
+- **WHEN** the user opens the Quiet Tasks view
 - **THEN** "Activity" shows one entry `Auto-postponed 4 tasks to today`, and each of its tasks shows `2026-12-18 → 2026-12-20`
 
 #### Scenario: Deleting a list
@@ -85,7 +85,7 @@ the file that is not an entry SHALL be kept unchanged and SHALL NOT be shown.
 #### Scenario: Default location
 - **GIVEN** the setting "Activity log file" is empty and the vault's configuration folder is `.obsidian`
 - **WHEN** the user completes a task
-- **THEN** the entry is written to `.obsidian/plugins/shixu/activity-log.md`
+- **THEN** the entry is written to `.obsidian/plugins/quiet-tasks/activity-log.md`
 
 #### Scenario: Line of a rescheduled task
 - **GIVEN** the task `Send invoice 📅 2026-12-18` in the list `Work`

@@ -3,7 +3,7 @@ import { today } from "../../parser/dates";
 import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
 import { isUnscheduled, planDate, taskCoversDate } from "../../store";
 import type { Section } from "../sections";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { waitingCount } from "../task/waiting";
 
 const RAIL_MIN_WIDTH = 150;
@@ -19,21 +19,21 @@ export function clampRailWidth(w: unknown): number {
 }
 
 /**
- * Sets the sidebar's width (`--sx-rail-width`) on the sidebar element of the view `root`. It is set there, not on
+ * Sets the sidebar's width (`--qx-rail-width`) on the sidebar element of the view `root`. It is set there, not on
  * the view, because changing an inherited custom property restyles every element below it: on the view that
  * was the whole board for every pointer move while the border is dragged.
  */
 export function setRailWidth(root: HTMLElement, w: number) {
-  root.querySelector<HTMLElement>(".sx-rail")?.style.setProperty("--sx-rail-width", `${w}px`);
+  root.querySelector<HTMLElement>(".qx-rail")?.style.setProperty("--qx-rail-width", `${w}px`);
 }
 
-export function isRailGroupCollapsed(ctx: ShixuViewContext, key: RailGroupKey): boolean {
+export function isRailGroupCollapsed(ctx: QxViewContext, key: RailGroupKey): boolean {
   return !!ctx.store.getSettings().collapsedRailGroups?.[key];
 }
 
 /** Collapse or expand a sidebar group; the state is saved in the settings */
 // @tg: implements:: [[openspec:sidebar#Collapsible groups]]
-export async function setRailGroupCollapsed(ctx: ShixuViewContext, key: RailGroupKey, collapsed: boolean) {
+export async function setRailGroupCollapsed(ctx: QxViewContext, key: RailGroupKey, collapsed: boolean) {
   const st = ctx.store.getSettings();
   st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: collapsed };
   await ctx.saveSettings();
@@ -44,16 +44,16 @@ export async function setRailGroupCollapsed(ctx: ShixuViewContext, key: RailGrou
  * Only recorded when the sidebar is currently scrollable (has a scrollbar); otherwise the entry moves naturally with the content.
  */
 // @tg: implements:: [[openspec:sidebar#Stable position when favorites change]]
-export function anchorRailRow(ctx: ShixuViewContext, row: HTMLElement | null) {
+export function anchorRailRow(ctx: QxViewContext, row: HTMLElement | null) {
   const key = row?.dataset.railKey;
-  const rail = row?.closest<HTMLElement>(".sx-rail");
+  const rail = row?.closest<HTMLElement>(".qx-rail");
   const scrollable = !!rail && rail.scrollHeight > rail.clientHeight;
   ctx.railAnchor = row && key && scrollable ? { key, top: row.getBoundingClientRect().top } : null;
 }
 
 /** After the height of "My favorites" changes, adjust the sidebar scroll so the recorded entry keeps its original screen position; if the entry no longer exists, keep the original scroll position */
 // @tg: implements:: [[openspec:sidebar#Stable position when favorites change]]
-export function applyRailAnchor(ctx: ShixuViewContext, rail: HTMLElement) {
+export function applyRailAnchor(ctx: QxViewContext, rail: HTMLElement) {
   const anchor = ctx.railAnchor;
   if (!anchor) return;
   ctx.railAnchor = null;
@@ -65,12 +65,12 @@ export function applyRailAnchor(ctx: ShixuViewContext, rail: HTMLElement) {
 export function railRowOf(ev: MouseEvent): HTMLElement | null {
   const target = ev.target instanceof HTMLElement ? ev.target : null;
   const row = target?.closest<HTMLElement>("[data-rail-key]") || null;
-  return row && row.closest(".sx-rail") ? row : null;
+  return row && row.closest(".qx-rail") ? row : null;
 }
 
 /** Match a name against the input in the sidebar search box (case-insensitive) */
 // @tg: implements:: [[openspec:sidebar#Sidebar search results]]
-export function railSearchMatches(ctx: ShixuViewContext, key: "lists" | "tags", name: string): boolean {
+export function railSearchMatches(ctx: QxViewContext, key: "lists" | "tags", name: string): boolean {
   const q = ctx.railSearch[key].query.toLowerCase();
   return !q || name.toLowerCase().includes(q);
 }
@@ -79,7 +79,7 @@ export function railSearchMatches(ctx: ShixuViewContext, key: "lists" | "tags", 
 // @tg: implements:: [[openspec:sidebar#Section counts]] {reviewed: "fp:815eaecc68d0"}
 // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
 // @tg: implements:: [[openspec:task-dependencies#Actionable tasks]] {reviewed: "fp:e0bd02eb8519"}
-export function sectionCount(ctx: ShixuViewContext, key: Section): number | null {
+export function sectionCount(ctx: QxViewContext, key: Section): number | null {
   const now = today();
   let n = 0;
   const each = (test: (t: import("../../store").TaskNode) => boolean) => {

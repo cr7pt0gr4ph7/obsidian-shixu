@@ -42,12 +42,12 @@ async function withFeed(opts: SetupOptions & { feed?: string; feeds?: unknown[] 
   return h;
 }
 
-const eventTitles = (h: Harness, root: ParentNode = h.root) => h.$$(".sx-event .sx-event-title", root).map((e) => text(e));
-const event = (h: Harness, title: string, root: ParentNode = h.root) => h.$$(".sx-event", root).find((e) => text(e.querySelector(".sx-event-title")) === title)!;
-const cards = (h: Harness) => h.$$(".sx-day-card");
-const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
-const line = (el: Element | null | undefined) => text(el?.querySelector(".sx-event-line-text"));
-const eventsButton = (h: Harness) => h.$(".sx-header .sx-events-btn");
+const eventTitles = (h: Harness, root: ParentNode = h.root) => h.$$(".qx-event .qx-event-title", root).map((e) => text(e));
+const event = (h: Harness, title: string, root: ParentNode = h.root) => h.$$(".qx-event", root).find((e) => text(e.querySelector(".qx-event-title")) === title)!;
+const cards = (h: Harness) => h.$$(".qx-day-card");
+const cardFor = (h: Harness, label: string) => cards(h).find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
+const line = (el: Element | null | undefined) => text(el?.querySelector(".qx-event-line-text"));
+const eventsButton = (h: Harness) => h.$(".qx-header .qx-events-btn");
 
 async function show(h: Harness, label: string) {
   await h.click(h.railItem(label));
@@ -63,9 +63,9 @@ function settingsTab(h: Harness) {
   return {
     el,
     setting,
-    rows: () => [...el.querySelectorAll<HTMLElement>(".sx-feed-row")],
-    row: (name: string) => [...el.querySelectorAll<HTMLElement>(".sx-feed-row")].find((r) => r.querySelector<HTMLInputElement>(".sx-feed-name-input")?.value === name)!,
-    status: (name: string) => text([...el.querySelectorAll<HTMLElement>(".sx-feed-row")].find((r) => r.querySelector<HTMLInputElement>(".sx-feed-name-input")?.value === name)?.querySelector(".sx-feed-status")),
+    rows: () => [...el.querySelectorAll<HTMLElement>(".qx-feed-row")],
+    row: (name: string) => [...el.querySelectorAll<HTMLElement>(".qx-feed-row")].find((r) => r.querySelector<HTMLInputElement>(".qx-feed-name-input")?.value === name)!,
+    status: (name: string) => text([...el.querySelectorAll<HTMLElement>(".qx-feed-row")].find((r) => r.querySelector<HTMLInputElement>(".qx-feed-name-input")?.value === name)?.querySelector(".qx-feed-status")),
     redraw: () => tab.display(),
   };
 }
@@ -75,9 +75,9 @@ async function addFeed(h: Harness, name: string, source: string) {
   const t = settingsTab(h);
   await h.click(t.setting("Add calendar").querySelector("button")!);
   const m = h.modal.contentEl;
-  await h.type(m.querySelector(".sx-feed-name") as HTMLInputElement, name);
-  await h.type(m.querySelector(".sx-feed-source") as HTMLInputElement, source);
-  await h.click(m.querySelector(".sx-feed-save")!);
+  await h.type(m.querySelector(".qx-feed-name") as HTMLInputElement, name);
+  await h.type(m.querySelector(".qx-feed-source") as HTMLInputElement, source);
+  await h.click(m.querySelector(".qx-feed-save")!);
   await settle();
   t.redraw();
   return t;
@@ -89,46 +89,46 @@ describe("calendar events", () => {
     it("shows a timed event in the row of its start hour, before a later task", async () => {
       const h = await withFeed();
       await show(h, "Schedule");
-      const row = (hh: string) => h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === hh)!;
-      expect([...row("11:00").querySelectorAll(".sx-event, .sx-tl-event")].map((e) => text(e.querySelector(".sx-event-title, .sx-tl-title")))).toEqual(["Review", "Call bank"]);
-      expect(text(row("11:00").querySelector(".sx-event .sx-event-time"))).toBe("11:00–12:30");
-      expect(row("12:00").querySelectorAll(".sx-event, .sx-tl-event")).toHaveLength(0);
+      const row = (hh: string) => h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === hh)!;
+      expect([...row("11:00").querySelectorAll(".qx-event, .qx-tl-event")].map((e) => text(e.querySelector(".qx-event-title, .qx-tl-title")))).toEqual(["Review", "Call bank"]);
+      expect(text(row("11:00").querySelector(".qx-event .qx-event-time"))).toBe("11:00–12:30");
+      expect(row("12:00").querySelectorAll(".qx-event, .qx-tl-event")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events in Schedule#All-day event]]
     it("shows all-day events at the top of All day / no time, counting tasks only", async () => {
       const h = await withFeed();
       await show(h, "Schedule");
-      const allDay = h.$(".sx-timeline-allday")!;
-      expect(text(allDay.querySelector(".sx-timeline-allday-body > *"))).toContain("Public holiday");
-      expect(text(allDay.querySelector(".sx-col-count"))).toBe("1");
+      const allDay = h.$(".qx-timeline-allday")!;
+      expect(text(allDay.querySelector(".qx-timeline-allday-body > *"))).toContain("Public holiday");
+      expect(text(allDay.querySelector(".qx-col-count"))).toBe("1");
     });
   });
 
   describe("events in Schedule, early and overnight", () => {
-    const row = (h: Harness, label: string) => h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === label)!;
+    const row = (h: Harness, label: string) => h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === label)!;
 
     // @tg: verifies:: [[openspec:calendar-events#Events in Schedule#Early event]]
     it("shows an event before 07:00 in the 07:00 row with its real time", async () => {
       const h = await withFeed({ feed: ics("UID:e\nSUMMARY:Run\nDTSTART:20261218T060000\nDTEND:20261218T064500") });
       await show(h, "Schedule");
-      const ev = row(h, "07:00").querySelector<HTMLElement>(".sx-event")!;
-      expect(text(ev.querySelector(".sx-event-title"))).toBe("Run");
-      expect(text(ev.querySelector(".sx-event-time"))).toBe("06:00–06:45");
+      const ev = row(h, "07:00").querySelector<HTMLElement>(".qx-event")!;
+      expect(text(ev.querySelector(".qx-event-title"))).toBe("Run");
+      expect(text(ev.querySelector(".qx-event-time"))).toBe("06:00–06:45");
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events in Schedule#Event that started the day before]]
     it("shows the rest of an overnight event in today's 07:00 row", async () => {
       const h = await withFeed({ feed: ics("UID:n\nSUMMARY:Night shift\nDTSTART:20261217T220000\nDTEND:20261218T010000") });
       await show(h, "Schedule");
-      const ev = row(h, "07:00").querySelector<HTMLElement>(".sx-event")!;
-      expect(text(ev.querySelector(".sx-event-title"))).toBe("Night shift");
-      expect(text(ev.querySelector(".sx-event-time"))).toBe("until 01:00");
+      const ev = row(h, "07:00").querySelector<HTMLElement>(".qx-event")!;
+      expect(text(ev.querySelector(".qx-event-title"))).toBe("Night shift");
+      expect(text(ev.querySelector(".qx-event-time"))).toBe("until 01:00");
     });
   });
 
   describe("mobile menu", () => {
-    const more = (h: Harness) => h.$(".sx-mobile-more-btn")!;
+    const more = (h: Harness) => h.$(".qx-mobile-more-btn")!;
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Events from the menu]]
     it("hides and shows events from the ⋯ menu", async () => {
@@ -136,7 +136,7 @@ describe("calendar events", () => {
       await show(h, "Schedule");
       await h.click(more(h));
       await h.chooseMenu("Hide events");
-      expect(h.$(".sx-event")).toBeNull();
+      expect(h.$(".qx-event")).toBeNull();
       await h.click(more(h));
       expect(h.menuItem("Show events")).toBeTruthy();
       await h.chooseMenu("Show events");
@@ -218,9 +218,9 @@ describe("calendar events", () => {
       const h = await withFeed();
       await show(h, "Schedule");
       const t = settingsTab(h);
-      await h.change(t.row("Team").querySelector<HTMLInputElement>(".sx-feed-color")!, "#ef4444");
+      await h.change(t.row("Team").querySelector<HTMLInputElement>(".qx-feed-color")!, "#ef4444");
       expect(h.saved.calendarFeeds[0].color).toBe("#ef4444");
-      expect(event(h, "Review").style.getPropertyValue("--sx-ev")).toBe("#ef4444");
+      expect(event(h, "Review").style.getPropertyValue("--qx-ev")).toBe("#ef4444");
     });
   });
 
@@ -240,14 +240,14 @@ describe("calendar events", () => {
       const t = settingsTab(h);
       await h.click(t.setting("Add calendar").querySelector("button")!);
       const m = h.modal.contentEl;
-      await h.type(m.querySelector(".sx-feed-name") as HTMLInputElement, "School");
-      const source = m.querySelector(".sx-feed-source") as HTMLInputElement;
+      await h.type(m.querySelector(".qx-feed-name") as HTMLInputElement, "School");
+      const source = m.querySelector(".qx-feed-source") as HTMLInputElement;
       await h.type(source, "Sch");
       const items = [...document.querySelectorAll(".suggestion-item")];
       expect(items.map(text)).toEqual(["Calendars/School.ics"]);
       await h.click(items[0]);
       expect(source.value).toBe("Calendars/School.ics");
-      await h.click(m.querySelector(".sx-feed-save")!);
+      await h.click(m.querySelector(".qx-feed-save")!);
       await settle();
       expect(h.saved.calendarFeeds[0].source).toBe("Calendars/School.ics");
       await show(h, "Schedule");
@@ -260,10 +260,10 @@ describe("calendar events", () => {
       const t = settingsTab(h);
       await h.click(t.setting("Add calendar").querySelector("button")!);
       const m = h.modal.contentEl;
-      const source = m.querySelector(".sx-feed-source") as HTMLInputElement;
+      const source = m.querySelector(".qx-feed-source") as HTMLInputElement;
       await h.type(source, "ftp://example.com/a.ics");
       expect(source.classList.contains("is-invalid")).toBe(true);
-      expect((m.querySelector(".sx-feed-save") as HTMLButtonElement).disabled).toBe(true);
+      expect((m.querySelector(".qx-feed-save") as HTMLButtonElement).disabled).toBe(true);
       await h.press("Enter", {}, source);
       expect(h.saved.calendarFeeds ?? []).toEqual([]);
     });
@@ -326,7 +326,7 @@ describe("calendar events", () => {
       visible("visible");
       await settle();
       expect(requestUrlMock.calls).toEqual([]);
-      // 45 minutes in the background (the timer does not run there: no Shixu view is open)
+      // 45 minutes in the background (the timer does not run there: no Quiet Tasks view is open)
       await h.closeView();
       visible("hidden");
       await h.advance(45 * 60 * 1000);
@@ -337,7 +337,7 @@ describe("calendar events", () => {
       expect(requestUrlMock.calls).toEqual([URL]);
     });
 
-    it("refreshes every 30 minutes while a Shixu view is open", async () => {
+    it("refreshes every 30 minutes while a Quiet Tasks view is open", async () => {
       const h = await withFeed();
       requestUrlMock.calls.length = 0;
       await h.advance(29 * 60 * 1000);
@@ -460,15 +460,15 @@ describe("calendar events", () => {
 
     // @tg: verifies:: [[openspec:calendar-events#Feed URLs as secrets#Second device]]
     it("asks for the address on a device that has no secret for it", async () => {
-      const synced = { ...FEED, source: "", secret: "shixu-calendar-feed-1" };
+      const synced = { ...FEED, source: "", secret: "quiet-tasks-calendar-feed-1" };
       const h = await withFeed({ feeds: [synced], settings: { storeFeedUrlsAsSecrets: true } });
       await show(h, "Schedule");
       expect(eventTitles(h)).toEqual([]);
       const t = settingsTab(h);
       expect(t.status("Team")).toBe("Enter the address on this device");
       await h.click([...t.row("Team").querySelectorAll("button")].find((b) => text(b) === "Enter address")!);
-      await h.type(h.modal.contentEl.querySelector(".sx-feed-source") as HTMLInputElement, URL);
-      await h.click(h.modal.contentEl.querySelector(".sx-feed-save")!);
+      await h.type(h.modal.contentEl.querySelector(".qx-feed-source") as HTMLInputElement, URL);
+      await h.click(h.modal.contentEl.querySelector(".qx-feed-save")!);
       await settle();
       expect(eventTitles(h)).toContain("Review");
       expect(JSON.stringify(h.saved)).not.toContain(URL);
@@ -491,7 +491,7 @@ describe("calendar events", () => {
     it("shows only the host of a saved address", async () => {
       const h = await withFeed({ feeds: [{ ...FEED, name: "Work", source: PRIVATE }], responses: { [PRIVATE]: TEAM } });
       const row = settingsTab(h).row("Work");
-      expect(text(row.querySelector(".sx-feed-source-text"))).toBe("calendar.google.com");
+      expect(text(row.querySelector(".qx-feed-source-text"))).toBe("calendar.google.com");
       expect(row.textContent).not.toContain("private-123");
       expect(row.innerHTML).not.toContain("private-123");
     });
@@ -523,14 +523,14 @@ describe("calendar events", () => {
     it("shows a calendar icon, the time range and the title in the feed's color, next to a task's circle", async () => {
       const h = await withFeed({ files: { Work: "- [ ] Standup notes ⏰ 09:00 📅 2026-12-18" } });
       await show(h, "Schedule");
-      const row = h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === "09:00")!;
-      const task = row.querySelector(".sx-tl-event")!;
-      expect(task.querySelector(".sx-circle")).not.toBeNull();
+      const row = h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === "09:00")!;
+      const task = row.querySelector(".qx-tl-event")!;
+      expect(task.querySelector(".qx-circle")).not.toBeNull();
       const ev = event(h, "Standup");
-      expect(ev.querySelector(".sx-circle")).toBeNull();
-      expect(ev.querySelector(".sx-event-ic")!.getAttribute("data-icon")).toBe("calendar");
-      expect(text(ev.querySelector(".sx-event-time"))).toBe("09:30–10:15");
-      expect(ev.style.getPropertyValue("--sx-ev")).toBe("#3b82f6");
+      expect(ev.querySelector(".qx-circle")).toBeNull();
+      expect(ev.querySelector(".qx-event-ic")!.getAttribute("data-icon")).toBe("calendar");
+      expect(text(ev.querySelector(".qx-event-time"))).toBe("09:30–10:15");
+      expect(ev.style.getPropertyValue("--qx-ev")).toBe("#3b82f6");
       expect(ev.getAttribute("aria-label")).toContain("Team");
       expect(ev.getAttribute("draggable")).toBe("false");
     });
@@ -538,7 +538,7 @@ describe("calendar events", () => {
     it("shows no time range for an all-day event", async () => {
       const h = await withFeed();
       await show(h, "Schedule");
-      expect(event(h, "Public holiday").querySelector(".sx-event-time")).toBeNull();
+      expect(event(h, "Public holiday").querySelector(".qx-event-time")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Event appearance#Batch mode]]
@@ -547,9 +547,9 @@ describe("calendar events", () => {
       await h.click(line_(h));
       await h.runCommand("Toggle batch mode");
       const card = cardFor(h, "Today");
-      expect(card.querySelectorAll(".sx-event")).toHaveLength(3);
-      for (const e of card.querySelectorAll(".sx-event")) expect(e.querySelector("input[type=checkbox]")).toBeNull();
-      await h.click(card.querySelector(".sx-batch-all")!);
+      expect(card.querySelectorAll(".qx-event")).toHaveLength(3);
+      for (const e of card.querySelectorAll(".qx-event")) expect(e.querySelector("input[type=checkbox]")).toBeNull();
+      await h.click(card.querySelector(".qx-batch-all")!);
       expect(h.ctx.batchIds.size).toBe(2);
     });
   });
@@ -560,7 +560,7 @@ describe("calendar events", () => {
       const h = await withFeed();
       const card = cardFor(h, "Today");
       expect(line(card)).toBe("3 events · Public holiday · 09:30 Standup · 11:00 Review");
-      expect(card.querySelector(".sx-day-card-head")!.nextElementSibling!.classList.contains("sx-event-line-wrap")).toBe(true);
+      expect(card.querySelector(".qx-day-card-head")!.nextElementSibling!.classList.contains("qx-event-line-wrap")).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events in day cards#One event]]
@@ -573,14 +573,14 @@ describe("calendar events", () => {
     it("expands the line to one line per event and collapses it again", async () => {
       const h = await withFeed();
       const card = () => cardFor(h, "Today");
-      await h.click(card().querySelector(".sx-event-line")!);
-      expect(h.$$(".sx-event", card()).map((e) => [text(e.querySelector(".sx-event-time")), text(e.querySelector(".sx-event-title"))])).toEqual([
+      await h.click(card().querySelector(".qx-event-line")!);
+      expect(h.$$(".qx-event", card()).map((e) => [text(e.querySelector(".qx-event-time")), text(e.querySelector(".qx-event-title"))])).toEqual([
         ["", "Public holiday"],
         ["09:30–10:15", "Standup"],
         ["11:00–12:30", "Review"],
       ]);
-      await h.press("Enter", {}, card().querySelector(".sx-event-line"));
-      expect(card().querySelectorAll(".sx-event")).toHaveLength(0);
+      await h.press("Enter", {}, card().querySelector(".qx-event-line"));
+      expect(card().querySelectorAll(".qx-event")).toHaveLength(0);
       expect(line(card())).toContain("3 events");
       // Not saved
       expect(JSON.stringify(h.saved)).not.toContain("expanded");
@@ -589,30 +589,30 @@ describe("calendar events", () => {
     // @tg: verifies:: [[openspec:calendar-events#Events in day cards#Collapsed card]]
     it("shows no event line in a collapsed card", async () => {
       const h = await withFeed();
-      await h.click(cardFor(h, "Tomorrow").querySelector(".sx-day-card-head")!);
-      expect(cardFor(h, "Tomorrow").querySelector(".sx-event-line")).toBeNull();
+      await h.click(cardFor(h, "Tomorrow").querySelector(".qx-day-card-head")!);
+      expect(cardFor(h, "Tomorrow").querySelector(".qx-event-line")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events in day cards#Header number]]
     it("counts tasks only in the card header", async () => {
       const h = await withFeed();
-      expect(text(cardFor(h, "Today").querySelector(".sx-day-card-head .sx-col-count"))).toBe("2");
+      expect(text(cardFor(h, "Today").querySelector(".qx-day-card-head .qx-col-count"))).toBe("2");
     });
 
     it("shows the line in My week and no events in the Shelved tasks card", async () => {
       const h = await withFeed({ files: { Work: "- [ ] Later [shelved::yes]" } });
       await show(h, "My week");
-      const fri = h.$('.sx-day-card[data-date="2026-12-18"]')!;
+      const fri = h.$('.qx-day-card[data-date="2026-12-18"]')!;
       expect(line(fri)).toContain("3 events");
-      const shelf = h.$(".sx-shelf-card");
-      if (shelf) expect(shelf.querySelector(".sx-event, .sx-event-line")).toBeNull();
+      const shelf = h.$(".qx-shelf-card");
+      if (shelf) expect(shelf.querySelector(".qx-event, .qx-event-line")).toBeNull();
     });
 
     it("shows events in the timeline layout of My day", async () => {
       const h = await withFeed({ settings: { dayLayout: "board", daySpan: 1 } });
-      const chips = h.$(".sx-tlb-chips")!;
+      const chips = h.$(".qx-tlb-chips")!;
       expect(eventTitles(h, chips)).toEqual(["Public holiday"]);
-      const cell = h.$$(".sx-tlb-cell").find((c) => c.dataset.hour === "11")!;
+      const cell = h.$$(".qx-tlb-cell").find((c) => c.dataset.hour === "11")!;
       expect(eventTitles(h, cell)).toEqual(["Review"]);
     });
   });
@@ -624,7 +624,7 @@ describe("calendar events", () => {
       "UID:b\nSUMMARY:Party\nDTSTART:20261212T200000",
       "UID:c\nSUMMARY:Call\nDTSTART:20261203T090000"
     );
-    const monthCard = (h: Harness, ds: string) => h.$(`.sx-month-day-card[data-date="${ds}"]`);
+    const monthCard = (h: Harness, ds: string) => h.$(`.qx-month-day-card[data-date="${ds}"]`);
 
     // @tg: verifies:: [[openspec:calendar-events#Events in My month#Stream card]]
     it("shows the event line above the tasks of a stream card", async () => {
@@ -632,7 +632,7 @@ describe("calendar events", () => {
       await show(h, "My month");
       const card = monthCard(h, "2026-12-09")!;
       expect(line(card)).toBe("1 event · 14:00 Dentist");
-      expect(card.querySelector(".sx-event-line-wrap")!.compareDocumentPosition(card.querySelector(".sx-day-card-body")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(card.querySelector(".qx-event-line-wrap")!.compareDocumentPosition(card.querySelector(".qx-day-card-body")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events in My month#Calendar unchanged]]
@@ -640,26 +640,26 @@ describe("calendar events", () => {
     it("gives a day with events only a card, but leaves the calendar unchanged", async () => {
       const h = await withFeed({ feed: MONTH, files: { Work: "" } });
       await show(h, "My month");
-      expect(text(monthCard(h, "2026-12-12")!.querySelector(".sx-col-count"))).toBe("2 events");
-      const cell = h.$$(".sx-hm-cell").find((c) => text(c.querySelector(".sx-hm-num")) === "12")!;
+      expect(text(monthCard(h, "2026-12-12")!.querySelector(".qx-col-count"))).toBe("2 events");
+      const cell = h.$$(".qx-hm-cell").find((c) => text(c.querySelector(".qx-hm-num")) === "12")!;
       expect(cell.classList.contains("hm-0")).toBe(true);
-      expect(cell.querySelector(".sx-hm-open-dot")).toBeNull();
+      expect(cell.querySelector(".qx-hm-open-dot")).toBeNull();
       expect(cell.getAttribute("aria-label")).toContain("0");
-      expect(text(h.$(".sx-hm-stat"))).toContain("0");
+      expect(text(h.$(".qx-hm-stat"))).toContain("0");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month day stream#Tasks and events]]
     it("adds the events to the card's badge", async () => {
       const h = await withFeed({ now: "2026-12-03T08:00", feed: MONTH, files: { Work: "- [x] A 📅 2026-12-03 ✅ 2026-12-03\n- [x] B 📅 2026-12-03 ✅ 2026-12-03\n- [ ] C 📅 2026-12-03" } });
       await show(h, "My month");
-      expect(text(monthCard(h, "2026-12-03")!.querySelector(".sx-col-count"))).toBe("2 done · 1 open · 1 event");
+      expect(text(monthCard(h, "2026-12-03")!.querySelector(".qx-col-count"))).toBe("2 done · 1 open · 1 event");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month day stream#Free day]]
     it("reads Free for a day without tasks and events", async () => {
       const h = await withFeed({ feed: MONTH, files: { Work: "" } });
       await show(h, "My month");
-      expect(text(monthCard(h, "2026-12-18")!.querySelector(".sx-col-count"))).toBe("Free");
+      expect(text(monthCard(h, "2026-12-18")!.querySelector(".qx-col-count"))).toBe("Free");
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month day stream#Events hidden]]
@@ -668,15 +668,15 @@ describe("calendar events", () => {
       await show(h, "My month");
       await h.click(eventsButton(h)!);
       expect(monthCard(h, "2026-12-12")).toBeNull();
-      expect(text(monthCard(h, "2026-12-18")!.querySelector(".sx-col-count"))).toBe("Free");
+      expect(text(monthCard(h, "2026-12-18")!.querySelector(".qx-col-count"))).toBe("Free");
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events in My month#Completed only]]
     it("shows no events while Completed only is on", async () => {
       const h = await withFeed({ feed: MONTH, files: { Work: "" } });
       await show(h, "My month");
-      await h.toggle(h.$(".sx-month-done-toggle input") as HTMLInputElement);
-      expect(h.$(".sx-event-line")).toBeNull();
+      await h.toggle(h.$(".qx-month-done-toggle input") as HTMLInputElement);
+      expect(h.$(".qx-event-line")).toBeNull();
       expect(monthCard(h, "2026-12-12")).toBeNull();
     });
   });
@@ -687,12 +687,12 @@ describe("calendar events", () => {
       const h = await withFeed();
       await show(h, "Schedule");
       await h.click(event(h, "Review"));
-      const p = h.$(".sx-event-details")!;
-      expect(text(p.querySelector(".sx-event-details-title"))).toBe("Review");
-      expect(text(p.querySelector(".sx-event-details-when"))).toBe("2026-12-18 Fri 11:00–12:30");
-      expect(text(p.querySelector(".sx-event-details-location"))).toBe("Room 4");
-      expect(text(p.querySelector(".sx-event-details-feed"))).toBe("Team");
-      expect(text(p.querySelector(".sx-event-details-desc"))).toBe("Quarterly review of the roadmap");
+      const p = h.$(".qx-event-details")!;
+      expect(text(p.querySelector(".qx-event-details-title"))).toBe("Review");
+      expect(text(p.querySelector(".qx-event-details-when"))).toBe("2026-12-18 Fri 11:00–12:30");
+      expect(text(p.querySelector(".qx-event-details-location"))).toBe("Room 4");
+      expect(text(p.querySelector(".qx-event-details-feed"))).toBe("Team");
+      expect(text(p.querySelector(".qx-event-details-desc"))).toBe("Quarterly review of the roadmap");
       expect([...p.querySelectorAll("button")].map(text).filter(Boolean)).toEqual(["Create task"]);
       // Not "New task" of the hour slot
       expect(h.modals).toHaveLength(0);
@@ -704,14 +704,14 @@ describe("calendar events", () => {
       await show(h, "Schedule");
       await h.click(event(h, "Review"));
       await h.press("Escape", {}, event(h, "Review"));
-      expect(h.$(".sx-event-details")).toBeNull();
+      expect(h.$(".qx-event-details")).toBeNull();
       expect(h.ctx.section).toBe("schedule");
       await h.click(event(h, "Review"));
-      await h.click(h.$(".sx-timeline-datebar")!);
-      expect(h.$(".sx-event-details")).toBeNull();
+      await h.click(h.$(".qx-timeline-datebar")!);
+      expect(h.$(".qx-event-details")).toBeNull();
       await h.click(event(h, "Review"));
       await h.click(event(h, "Review"));
-      expect(h.$(".sx-event-details")).toBeNull();
+      expect(h.$(".qx-event-details")).toBeNull();
     });
 
     it("lands under its event when an ancestor moves fixed elements", async () => {
@@ -722,17 +722,17 @@ describe("calendar events", () => {
       const box = (left: number, top: number, width: number, height: number) =>
         ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {} }) as DOMRect;
       Element.prototype.getBoundingClientRect = function (this: Element) {
-        if (this.classList.contains("sx-event-details")) {
+        if (this.classList.contains("qx-event-details")) {
           const st = (this as HTMLElement).style;
           return box(parseFloat(st.left) + 90, parseFloat(st.top) + 50, 320, 200);
         }
-        if (this.classList.contains("sx-event")) return box(200, 300, 400, 30);
+        if (this.classList.contains("qx-event")) return box(200, 300, 400, 30);
         return orig.call(this);
       };
       try {
         await h.click(event(h, "Review"));
         await settle();
-        const p = h.$(".sx-event-details")!;
+        const p = h.$(".qx-event-details")!;
         expect(p.style.left).toBe("110px");
         expect(p.style.top).toBe("286px");
       } finally {
@@ -744,7 +744,7 @@ describe("calendar events", () => {
       const h = await withFeed();
       await show(h, "Schedule");
       await h.press("Enter", {}, event(h, "Review"));
-      expect(h.$(".sx-event-details")).not.toBeNull();
+      expect(h.$(".qx-event-details")).not.toBeNull();
     });
   });
 
@@ -757,10 +757,10 @@ describe("calendar events", () => {
       await show(h, "Schedule");
       await h.click(event(h, "Review"));
       await h.click(h.button("Create task"));
-      expect((dialog(h).querySelector(".sx-add-title-inp") as HTMLInputElement).value).toBe("Prepare for Review");
+      expect((dialog(h).querySelector(".qx-add-title-inp") as HTMLInputElement).value).toBe("Prepare for Review");
       expect([...dialog(h).querySelectorAll<HTMLInputElement>("input[type=date]")].map((i) => i.value)).toContain("2026-12-18");
       expect((dialog(h).querySelector("input[type=time]") as HTMLInputElement).value).toBe("11:00");
-      expect(h.$(".sx-event-details")).toBeNull();
+      expect(h.$(".qx-event-details")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Task from an event#All-day event]]
@@ -769,7 +769,7 @@ describe("calendar events", () => {
       await show(h, "Schedule");
       await h.click(event(h, "Conference"));
       await h.click(h.button("Create task"));
-      expect((dialog(h).querySelector(".sx-add-title-inp") as HTMLInputElement).value).toBe("Prepare for Conference");
+      expect((dialog(h).querySelector(".qx-add-title-inp") as HTMLInputElement).value).toBe("Prepare for Conference");
       expect([...dialog(h).querySelectorAll<HTMLInputElement>("input[type=date]")].map((i) => i.value)).toContain("2026-12-09");
       expect(dialog(h).querySelector<HTMLInputElement>("input[type=time]")?.value ?? "").toBe("");
     });
@@ -780,7 +780,7 @@ describe("calendar events", () => {
       await show(h, "Schedule");
       await h.click(event(h, "Review"));
       await h.click(h.button("Create task"));
-      await h.press("Enter", {}, dialog(h).querySelector(".sx-add-title-inp"));
+      await h.press("Enter", {}, dialog(h).querySelector(".qx-add-title-inp"));
       await settle();
       expect(h.lines("Work")).toContain("- [ ] Prepare for Review 📅 2026-12-18 ⏰ 11:00");
       expect(eventTitles(h)).toContain("Review");
@@ -797,20 +797,20 @@ describe("calendar events", () => {
       expect(b.getAttribute("aria-label")).toBe("Hide events");
       expect(b.getAttribute("data-icon")).toBe("calendar");
       await h.click(b);
-      expect(h.$(".sx-event-line")).toBeNull();
+      expect(h.$(".qx-event-line")).toBeNull();
       expect(eventsButton(h)!.classList.contains("is-on")).toBe(false);
       expect(eventsButton(h)!.getAttribute("aria-label")).toBe("Show events");
       await show(h, "Schedule");
-      expect(h.$(".sx-event")).toBeNull();
+      expect(h.$(".qx-event")).toBeNull();
       await show(h, "My week");
-      expect(h.$(".sx-event-line")).toBeNull();
+      expect(h.$(".qx-event-line")).toBeNull();
     });
 
     it("sits after the lists button", async () => {
       const h = await withFeed();
       await show(h, "My week");
-      const btns = [...h.$(".sx-view-toggles")!.querySelectorAll("button")];
-      expect(btns.indexOf(h.$(".sx-row-lists-btn") as HTMLButtonElement) + 1).toBe(btns.indexOf(eventsButton(h) as HTMLButtonElement));
+      const btns = [...h.$(".qx-view-toggles")!.querySelectorAll("button")];
+      expect(btns.indexOf(h.$(".qx-row-lists-btn") as HTMLButtonElement) + 1).toBe(btns.indexOf(eventsButton(h) as HTMLButtonElement));
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events button#No feeds]]
@@ -824,7 +824,7 @@ describe("calendar events", () => {
       const h = await withFeed();
       await show(h, "All");
       expect(eventsButton(h)).toBeNull();
-      expect(h.$(".sx-event, .sx-event-line")).toBeNull();
+      expect(h.$(".qx-event, .qx-event-line")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:settings#View preferences#Events choice survives a restart]]
@@ -834,14 +834,14 @@ describe("calendar events", () => {
       expect(h.saved.showEvents).toBe(false);
       await h.restart();
       await settle();
-      expect(h.$(".sx-event-line")).toBeNull();
+      expect(h.$(".qx-event-line")).toBeNull();
       expect(eventsButton(h)!.getAttribute("aria-label")).toBe("Show events");
     });
   });
 
   describe("searching events", () => {
     const search = async (h: Harness, q: string) => {
-      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, q);
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, q);
       await settle();
     };
 
@@ -880,7 +880,7 @@ describe("calendar events", () => {
       await show(h, "All");
       await search(h, "standup");
       expect(h.root.textContent).not.toContain("Standup ·");
-      expect(h.$(".sx-event")).toBeNull();
+      expect(h.$(".qx-event")).toBeNull();
     });
   });
 
@@ -888,13 +888,13 @@ describe("calendar events", () => {
     // @tg: verifies:: [[openspec:calendar-events#Events are not tasks#Day progress]]
     it("leaves events out of the day progress", async () => {
       const h = await withFeed({ files: { Work: "- [x] Done 📅 2026-12-18 ✅ 2026-12-18\n- [ ] Open 📅 2026-12-18" } });
-      expect(text(h.$(".sx-day-progress-text"))).toBe("1/2 (50%)");
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/2 (50%)");
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events are not tasks#Sidebar counts]]
     it("leaves events out of the sidebar counts", async () => {
       const h = await withFeed();
-      const badge = (el: HTMLElement) => el.querySelector(".sx-rail-badge")?.textContent ?? null;
+      const badge = (el: HTMLElement) => el.querySelector(".qx-rail-badge")?.textContent ?? null;
       expect(badge(h.railItem("My day"))).toBe("2");
       expect(badge(h.railItem("Schedule"))).toBe("1");
     });
@@ -929,12 +929,12 @@ describe("calendar events", () => {
       const h = await withFeed({ width: 400, coarse: true });
       await h.click(line_(h));
       await h.click(event(h, "Review"));
-      const p = h.$(".sx-event-details")!;
+      const p = h.$(".qx-event-details")!;
       expect(getComputedStyle(p).left).toBe("8px");
       expect(getComputedStyle(p).width).toBe("auto");
       expect(h.button("Create task", p)).toBeTruthy();
-      await h.click(p.querySelector(".sx-event-details-close")!);
-      expect(h.$(".sx-event-details")).toBeNull();
+      await h.click(p.querySelector(".qx-event-details-close")!);
+      expect(h.$(".qx-event-details")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events on phones#Long-press]]
@@ -949,7 +949,7 @@ describe("calendar events", () => {
 
 /** The event line of today's card */
 function line_(h: Harness): HTMLElement {
-  return cardFor(h, "Today").querySelector(".sx-event-line")!;
+  return cardFor(h, "Today").querySelector(".qx-event-line")!;
 }
 
 function Notice_clear(h: Harness) {

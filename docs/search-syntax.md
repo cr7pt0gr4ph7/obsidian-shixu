@@ -1,6 +1,6 @@
 # Search syntax
 
-The search box in the top right of the Shixu view filters the tasks of the current board. Plain
+The search box in the top right of the Quiet Tasks view filters the tasks of the current board. Plain
 words work as in any search field. On top of that the box understands a query language modeled
 after [Obsidian's search](https://obsidian.md/help/plugins/search): phrases, `OR`, exclusion,
 parentheses, regular expressions and operators such as `tag:#work` or `date:this-week`.
@@ -263,7 +263,7 @@ task being tested. Without parentheses `is:` and `has:` work as listed above (`i
 
 ## Differences from Obsidian
 
-| Obsidian | In Shixu |
+| Obsidian | In Quiet Tasks |
 | --- | --- |
 | A query matches a note | A query matches a task or a subtask |
 | `tag:#work` includes `#work/client` | `tag:#work` is exact; `tag:#work/` asks for nested tags |
@@ -272,7 +272,7 @@ task being tested. Without parentheses `is:` and `has:` work as listed above (`i
 | `line:` | The title, or one line of the note |
 | `task:`, `task-todo:`, `task-done:` | The same, see [Status and flags](#status-and-flags) |
 | `[property:value]` | The task's fields, see [Fields in square brackets](#fields-in-square-brackets) |
-| `section:`, `block:` | Not supported: a task has no sections or blocks. The box reports "Not supported in Shixu" |
+| `section:`, `block:` | Not supported: a task has no sections or blocks. The box reports "Not supported in Quiet Tasks" |
 
 A word followed by a colon that is not an operator, such as `10:30` or `https://example.com`, is
 searched as plain text.

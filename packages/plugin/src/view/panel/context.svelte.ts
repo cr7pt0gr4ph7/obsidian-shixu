@@ -9,7 +9,7 @@ import { TaskHost } from "../host.svelte";
 import { TaskDetailModal } from "../modals/taskDetail";
 
 // The row host's defaults are the panel's behavior: no batch mode, dragging or tag filters, the shelf offered, and
-// new tasks without the Shixu view's tag and list filters
+// new tasks without the Quiet Tasks view's tag and list filters
 // @tg: implements:: [[openspec:today-panel#Task rows in the Today panel]]
 // @tg: implements:: [[openspec:today-panel#Adding tasks in the Today panel]]
 export class TodayPanelContext extends TaskHost {
@@ -23,7 +23,7 @@ export class TodayPanelContext extends TaskHost {
     contentEl: HTMLElement,
     store: TaskStore,
     readonly saveSettings: () => Promise<void>,
-    /** Open the Shixu view on "My day" */
+    /** Open the Quiet Tasks view on "My day" */
     readonly openMyDay: () => void,
     focus: FocusTimer | null = null
   ) {
@@ -43,7 +43,7 @@ export class TodayPanelContext extends TaskHost {
     await this.saveSettings();
   }
 
-  /** Details open in a dialog over the workspace; the Shixu view and its selection are left as they are */
+  /** Details open in a dialog over the workspace; the Quiet Tasks view and its selection are left as they are */
   // @tg: implements:: [[openspec:today-panel#Task details from the panel]]
   selectTask(id: string) {
     new TaskDetailModal(this.app, this.store, id).open();

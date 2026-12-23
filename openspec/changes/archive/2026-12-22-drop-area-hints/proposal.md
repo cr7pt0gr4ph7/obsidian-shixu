@@ -8,7 +8,7 @@ nothing new. Dragged subtasks had no way to become top-level tasks by drag and d
 
 - While a task is dragged over the line of a top-level task, two hints are shown over the line:
   "Insert as top-level task" over its left half and "Insert as sub-task" over its right half, the
-  one under the pointer highlighted. They are shown only over the line (`.sx-task-line`).
+  one under the pointer highlighted. They are shown only over the line (`.qx-task-line`).
 - A task dropped anywhere on the right half of a top-level task row becomes its subtask: on its line
   the last subtask, among its shown subtasks at the marked place (change `drop-task-among-subtasks`).
 - Dragged subtasks are split the same way: on the left half of a top-level task's line they become

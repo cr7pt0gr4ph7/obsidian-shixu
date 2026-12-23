@@ -181,7 +181,7 @@ describe("renderSettingPages", () => {
     const { el, row, back } = pages(items);
     expect(names(el)).toEqual(["Top", "Format", "Field names", "Emoji"]);
     expect(row("Field names").querySelector(".setting-item-description")!.textContent).toBe("Names of the fields");
-    expect(row("Field names").querySelector(".sx-settings-page-value")!.textContent).toBe("Default");
+    expect(row("Field names").querySelector(".qx-settings-page-value")!.textContent).toBe("Default");
     expect(row("Field names").querySelector("button")!.getAttribute("aria-label")).toBe("Field names");
     expect(back()).toBeNull();
   });
@@ -192,7 +192,7 @@ describe("renderSettingPages", () => {
     row("Field names").click();
     expect(state.path).toEqual(["names"]);
     expect(names(el)).toEqual(["Field names", "Task fields", "Important field", "Deeper"]);
-    expect(el.querySelector(".sx-settings-page-header .setting-item-name")!.textContent).toBe("Field names");
+    expect(el.querySelector(".qx-settings-page-header .setting-item-name")!.textContent).toBe("Field names");
     back()!.click();
     expect(state.path).toEqual([]);
     expect(names(el)).toEqual(["Top", "Format", "Field names", "Emoji"]);
@@ -219,7 +219,7 @@ describe("renderSettingPages", () => {
     value = "2 custom names";
     back()!.click();
     expect(state.path).toEqual([]);
-    expect(row("Field names").querySelector(".sx-settings-page-value")!.textContent).toBe("2 custom names");
+    expect(row("Field names").querySelector(".qx-settings-page-value")!.textContent).toBe("2 custom names");
   });
 
   it("shows the nearest page that exists when the path leads nowhere", () => {

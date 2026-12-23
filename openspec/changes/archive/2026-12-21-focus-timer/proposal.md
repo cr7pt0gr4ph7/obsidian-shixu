@@ -1,6 +1,6 @@
 ## Why
 
-Shixu covers planning (My day, the matrix, the schedule) and review (statistics, reports), but
+Quiet Tasks covers planning (My day, the matrix, the schedule) and review (statistics, reports), but
 nothing for the time in between, when the user works on a task. Nothing records how long a task
 took, so statistics count tasks and never hours, and a day's plan has no size. A focus timer on a
 task closes that gap: it shows what is being worked on, records the time on the task, and lets
@@ -29,7 +29,7 @@ plans be compared with what happened.
 - **Time on the task.** Two new fields on a task line: `[spent::1h30m]` and `[estimate::2h]`. Rows
   show `1h30m / 2h`, highlighted when over. Both can be edited in the drawer, which also accepts
   `90m`, `1.5h`, `1:30` and `3 pomodoros`. Subtasks have their own time; the parent shows the sum.
-- **A focus log.** One line per session in a Markdown file (`Shixu/Focus log.md`), so time can be
+- **A focus log.** One line per session in a Markdown file (`Projects/Focus log.md`), so time can be
   counted per day.
 - **Statistics and reports.** A "Focused time" card (today, this week, per list and tag), focused
   time in the daily, weekly and monthly report, and the planned time of a day in the day cards.

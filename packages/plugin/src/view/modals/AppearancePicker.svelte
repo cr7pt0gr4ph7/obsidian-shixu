@@ -63,29 +63,29 @@
   }
 </script>
 
-<div class="sx-appear-sec-title">{tr("modal.color")}</div>
-<div class="sx-appear-colors">
+<div class="qx-appear-sec-title">{tr("modal.color")}</div>
+<div class="qx-appear-colors">
   {#each PALETTE as c (c)}
-    <button class="sx-appear-swatch {listColorClass(c)}" class:is-on={c === color} {@attach tooltip(swatchTitle(c))} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
+    <button class="qx-appear-swatch {listColorClass(c)}" class:is-on={c === color} {@attach tooltip(swatchTitle(c))} onclick={() => (color = c)}>{c === color ? "✓" : ""}</button>
   {/each}
-  <span class="sx-appear-custom-wrap">
+  <span class="qx-appear-custom-wrap">
     <button
-      class="sx-appear-swatch sx-appear-custom"
+      class="qx-appear-swatch qx-appear-custom"
       class:is-empty={!custom}
       class:is-on={custom !== null && color === custom}
-      style:--sx-c={custom ?? undefined}
+      style:--qx-c={custom ?? undefined}
       {@attach tooltip(customTitle())}
       onclick={openPicker}
-      >{#if custom !== null && color === custom}✓{:else}<span class="sx-appear-plus" {@attach icon("plus")}></span>{/if}</button
+      >{#if custom !== null && color === custom}✓{:else}<span class="qx-appear-plus" {@attach icon("plus")}></span>{/if}</button
     >
-    <input class="sx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
+    <input class="qx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
   </span>
 </div>
-<div class="sx-appear-sec-title">{tr("modal.icon")}</div>
-<div class="sx-appear-icons {listColorClass(color)}" style:--sx-c={listColorVar(color)}>
+<div class="qx-appear-sec-title">{tr("modal.icon")}</div>
+<div class="qx-appear-icons {listColorClass(color)}" style:--qx-c={listColorVar(color)}>
   {#each LIST_ICONS as ic (ic.id)}
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-appear-icon-btn" class:is-on={ic.id === iconId} {@attach tooltip(ic.label)} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
+    <button class="qx-appear-icon-btn" class:is-on={ic.id === iconId} {@attach tooltip(ic.label)} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
   {/each}
 </div>
 

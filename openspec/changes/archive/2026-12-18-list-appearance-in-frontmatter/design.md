@@ -4,7 +4,7 @@
 the list name; `colorOf` assigns and saves the first unused palette color for a list without one,
 and `iconOf` falls back to an icon guessed from the name. Renaming and deleting a list move or remove
 those entries. Colors are palette names (`blue` … `slate`), icons are ids from `LIST_ICONS`. Every place that
-shows a list color sets the class `c-<name>`, which only sets the CSS variable `--sx-c`; all tints
+shows a list color sets the class `c-<name>`, which only sets the CSS variable `--qx-c`; all tints
 are derived from that variable with `color-mix`.
 
 The list file's frontmatter is kept as a raw string and written back unchanged in front of the
@@ -57,7 +57,7 @@ heading. The plugin does not parse it.
    property does not rewrite files, as for task fields.
 5. **Colors are palette names or hex values.** A color value is valid if it is one of the 12
    palette names (case-insensitive) or a hex color `#rgb` or `#rrggbb` (case-insensitive). A
-   palette color is shown with its `c-<name>` class as today; a hex color sets `--sx-c` to that
+   palette color is shown with its `c-<name>` class as today; a hex color sets `--qx-c` to that
    value directly on the same elements, so icons, pills, circles and tints work unchanged. Hex
    colors are not palette colors: they don't count as "used" when an automatic color is chosen,
    and the dialog doesn't list a hex list as using a palette color. The dialog shows a list's hex

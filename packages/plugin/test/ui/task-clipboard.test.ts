@@ -5,7 +5,7 @@ import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const ALL = { defaultSection: "all", sortMode: "manual" } as const;
 
 /** Select a task by clicking its row; the focus goes to the view */
@@ -22,9 +22,9 @@ async function batch(h: Harness, ...titles: string[]) {
   h.root.focus();
 }
 
-const dimmed = (h: Harness) => h.$$(".sx-task.is-cut").map((r) => text(r.querySelector(".sx-title-text")));
-const quad = (h: Harness, cls: string) => h.$(`.sx-quad-card.${cls}`)!;
-const dayCard = (h: Harness, title: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(title))!;
+const dimmed = (h: Harness) => h.$$(".qx-task.is-cut").map((r) => text(r.querySelector(".qx-title-text")));
+const quad = (h: Harness, cls: string) => h.$(`.qx-quad-card.${cls}`)!;
+const dayCard = (h: Harness, title: string) => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(title))!;
 
 describe("task clipboard", () => {
   describe("copying tasks", () => {
@@ -62,7 +62,7 @@ describe("task clipboard", () => {
     // @tg: verifies:: [[openspec:task-clipboard#Copying tasks#Copy a subtask]]
     it("copies a subtask without its parent and without indentation", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c" }, settings: ALL });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await select(h, "c");
       await copy(h);
       expect(h.clipboard.text).toBe("- [ ] c");
@@ -92,7 +92,7 @@ describe("task clipboard", () => {
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard text of tasks#Completed task]]
     it("keeps the completion and its date", async () => {
       const h = await setup({ files: { Home: "- [x] Send invoice ✅ 2026-12-05" }, settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await select(h, "Send invoice");
       await copy(h);
       expect(h.clipboard.text).toBe("- [x] Send invoice ✅ 2026-12-05");
@@ -170,7 +170,7 @@ describe("task clipboard", () => {
       await select(h, "a");
       await cut(h);
       await h.advance(2000);
-      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] b\n");
+      await h.vault.externalModify("Projects/Tasks/Home.md", "# Home\n\n- [ ] b\n");
       await h.advance(1000);
       expect(dimmed(h)).toEqual([]);
       await select(h, "w");
@@ -202,7 +202,7 @@ describe("task clipboard", () => {
     // @tg: verifies:: [[openspec:task-clipboard#Pasting cut tasks#Cut and paste to another list]]
     it("moves a cut task with its block id and subtask right after the selected task", async () => {
       const h = await setup({ files: { Work: "- [ ] Plan ^plan\n  - [ ] Outline", Home: "- [ ] a\n- [ ] b" }, settings: ALL });
-      await h.click(h.$(".sx-chevron", h.row("Plan"))!);
+      await h.click(h.$(".qx-chevron", h.row("Plan"))!);
       await select(h, "Plan");
       await cut(h);
       await select(h, "a");
@@ -424,7 +424,7 @@ describe("task clipboard", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21" }, settings: { defaultSection: "week" }, now: "2026-12-21T10:00" });
       await select(h, "a");
       await cut(h);
-      await h.click(h.$(".sx-sec-more-btn", dayCard(h, "Sat"))!);
+      await h.click(h.$(".qx-sec-more-btn", dayCard(h, "Sat"))!);
       await h.chooseMenu("Paste (Ctrl+V)");
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] a 📅 2026-12-26/);
     });
@@ -434,7 +434,7 @@ describe("task clipboard", () => {
       const h = await setup({ files: { Work: "- [ ] a" }, settings: { defaultSection: "matrix" } });
       await select(h, "a");
       await copy(h);
-      await h.click(h.$(".sx-sec-more-btn", quad(h, "q3"))!);
+      await h.click(h.$(".qx-sec-more-btn", quad(h, "q3"))!);
       await h.chooseMenu("Paste (Ctrl+V)");
       expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] a [urgent::yes]"]);
     });
@@ -445,12 +445,12 @@ describe("task clipboard", () => {
       h.ctx.selectedId = h.store.lists[0].tasks[0].id;
       h.ctx.render();
       await cut(h);
-      const head = h.$(".sx-tlb-head[data-date='2026-12-26']")!;
+      const head = h.$(".qx-tlb-head[data-date='2026-12-26']")!;
       await h.contextmenu(head);
       const titles = h.menu.titles();
       expect(titles).toEqual(["New task", "Paste (Ctrl+V)"]);
       h.menu.hide();
-      await h.click(h.$(".sx-sec-more-btn", head)!);
+      await h.click(h.$(".qx-sec-more-btn", head)!);
       expect(h.menu.titles()).toEqual(titles);
       await h.chooseMenu("Paste (Ctrl+V)");
       expect(h.lines("Work")[0]).toContain("📅 2026-12-26");
@@ -470,11 +470,11 @@ describe("task clipboard", () => {
 
     // @tg: verifies:: [[openspec:task-clipboard#Paste target#No Paste in task menus without a target]]
     it.each([
-      ["recurring", ".sx-task"],
-      ["goals", ".sx-goal-task"],
+      ["recurring", ".qx-task"],
+      ["goals", ".qx-goal-task"],
     ])("offers no Paste in the task menu in %s", async (defaultSection, row) => {
-      const h = await setup({ files: { Home: "- [ ] a 🔁 every day [goal::[[G]]]\n- [ ] b [goal::[[G]]]", "Shixu/Goals/G.md": "" }, settings: { defaultSection } as never });
-      await h.contextmenu(h.$(row)!.querySelector(".sx-task-line")!);
+      const h = await setup({ files: { Home: "- [ ] a 🔁 every day [goal::[[G]]]\n- [ ] b [goal::[[G]]]", "Projects/Goals/G.md": "" }, settings: { defaultSection } as never });
+      await h.contextmenu(h.$(row)!.querySelector(".qx-task-line")!);
       expect(h.menu.titles()).toContain("Copy (Ctrl+C)");
       expect(h.menu.titles()).not.toContain("Paste (Ctrl+V)");
     });
@@ -513,7 +513,7 @@ describe("task clipboard", () => {
       await select(h, "a");
       await paste(h);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::1]", "- [ ] b 📅 2026-12-05 [order::3]", "- [ ] x 📅 2026-12-05 [order::2]"]);
-      expect(h.titles(dayCard(h, "Today").querySelector(".sx-day-card-body")!)).toEqual(["a", "x", "b"]);
+      expect(h.titles(dayCard(h, "Today").querySelector(".qx-day-card-body")!)).toEqual(["a", "x", "b"]);
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Paste position#After a subtask]]
@@ -521,7 +521,7 @@ describe("task clipboard", () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n  - [ ] d", Work: "- [ ] x" }, settings: ALL });
       await select(h, "x");
       await copy(h);
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await select(h, "c");
       await paste(h);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] c", "  - [ ] x", "  - [ ] d"]);
@@ -530,7 +530,7 @@ describe("task clipboard", () => {
     // @tg: verifies:: [[openspec:task-clipboard#Paste position#Cut subtask to the top level]]
     it("makes a cut subtask a top-level task after the selected top-level task", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] a" }, settings: ALL });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await select(h, "c");
       await cut(h);
       await select(h, "a");
@@ -547,7 +547,7 @@ describe("task clipboard", () => {
       await paste(h);
       expect(h.settings.sortMode).toBe("smart");
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] x [important::yes]"]);
-      expect(h.titles(h.$(".sx-list-section[data-list='Home']")!)).toEqual(["x", "a"]);
+      expect(h.titles(h.$(".qx-list-section[data-list='Home']")!)).toEqual(["x", "a"]);
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Paste position#Several tasks keep their order]]
@@ -637,7 +637,7 @@ describe("task clipboard", () => {
       await select(h, "a");
       // Text selected with the mouse outside a text field (jsdom has no rendered note preview: the row's title stands in)
       const range = document.createRange();
-      range.selectNodeContents(h.row("a").querySelector(".sx-title-text")!);
+      range.selectNodeContents(h.row("a").querySelector(".qx-title-text")!);
       document.getSelection()!.removeAllRanges();
       document.getSelection()!.addRange(range);
       await copy(h);
@@ -650,7 +650,7 @@ describe("task clipboard", () => {
     it("pastes into the search box", async () => {
       const h = await setup({ files: { Home: "- [ ] b" }, settings: ALL });
       h.clipboard.text = "- [ ] a";
-      const search = h.$<HTMLInputElement>(".sx-header .sx-search")!;
+      const search = h.$<HTMLInputElement>(".qx-header .qx-search")!;
       search.focus();
       await paste(h);
       expect(search.value).toBe("- [ ] a");
@@ -661,7 +661,7 @@ describe("task clipboard", () => {
     it("cuts text from the drawer's title field", async () => {
       const h = await setup({ files: { Home: "- [ ] invoice" }, settings: ALL });
       await select(h, "invoice");
-      const title = h.$<HTMLTextAreaElement>(".sx-detail-title")!;
+      const title = h.$<HTMLTextAreaElement>(".qx-detail-title")!;
       title.focus();
       title.setSelectionRange(0, 3);
       await cut(h);
@@ -697,7 +697,7 @@ describe("task clipboard", () => {
         await h.contextmenu(line(h.row("a")));
         expect(h.menu.titles()).toContain("Copy (Cmd+C)");
         await h.click(h.button("Batch"));
-        expect(h.$(".sx-batch-copy")!.getAttribute("aria-label")).toBe("Copy (Cmd+C)");
+        expect(h.$(".qx-batch-copy")!.getAttribute("aria-label")).toBe("Copy (Cmd+C)");
       } finally {
         platform.isMacOS = false;
       }
@@ -720,8 +720,8 @@ describe("task clipboard", () => {
     it("cuts the selection with the batch bar's Cut button", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await batch(h, "a", "b");
-      expect(h.$(".sx-batch-cut")!.getAttribute("aria-label")).toBe("Cut (Ctrl+X)");
-      await h.click(h.$(".sx-batch-cut")!);
+      expect(h.$(".qx-batch-cut")!.getAttribute("aria-label")).toBe("Cut (Ctrl+X)");
+      await h.click(h.$(".qx-batch-cut")!);
       expect(h.ctx.batchMode).toBe(false);
       expect(dimmed(h)).toEqual(["a", "b"]);
       expect(h.notices.some((n) => n.startsWith("Cut 2 tasks"))).toBe(true);
@@ -730,8 +730,8 @@ describe("task clipboard", () => {
     it("disables Cut and Copy in the batch bar while nothing is selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await h.click(h.button("Batch"));
-      expect((h.$(".sx-batch-cut") as HTMLButtonElement).disabled).toBe(true);
-      expect((h.$(".sx-batch-copy") as HTMLButtonElement).disabled).toBe(true);
+      expect((h.$(".qx-batch-cut") as HTMLButtonElement).disabled).toBe(true);
+      expect((h.$(".qx-batch-copy") as HTMLButtonElement).disabled).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard controls#Menu on a selected batch row]]
@@ -749,7 +749,7 @@ describe("task clipboard", () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" }, coarse: true, width: 400 });
       await h.click(h.railItem("Home"));
       h.clipboard.text = "- [ ] w";
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       await h.chooseMenu("Paste");
       expect(h.lines("Home")).toEqual(["- [ ] w"]);
     });

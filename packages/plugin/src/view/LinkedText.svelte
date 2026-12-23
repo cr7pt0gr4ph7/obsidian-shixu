@@ -7,7 +7,7 @@
 </script>
 
 {#each parts as p, i (i)}{#if p.link}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><span
-      class="sx-wikilink"
+      class="qx-wikilink"
       {@attach tooltip(p.link)}
       onclick={(ev) => {
         ev.stopPropagation();

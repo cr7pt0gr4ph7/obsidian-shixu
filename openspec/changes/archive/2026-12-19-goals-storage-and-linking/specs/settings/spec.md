@@ -16,15 +16,15 @@ from the new folder, and no file SHALL be moved or rewritten.
 #### Scenario: Empty means the default
 - **GIVEN** the interface is English
 - **WHEN** the user clears "Goal folder" and leaves the field
-- **THEN** the goals are read from `Shixu/Goals`
+- **THEN** the goals are read from `Projects/Goals`
 
 #### Scenario: Same folder as the tasks
-- **GIVEN** the task folder is `Shixu/Tasks`
-- **WHEN** the user types `Shixu/Tasks` in "Goal folder" and leaves the field
+- **GIVEN** the task folder is `Projects/Tasks`
+- **WHEN** the user types `Projects/Tasks` in "Goal folder" and leaves the field
 - **THEN** a notice says the goal folder must differ from the task and memo folders, and the previous folder is restored
 
 #### Scenario: Links after moving the folder
-- **GIVEN** the task `- [ ] a [goal::[[Ship v2]]]` and the goal note `Shixu/Goals/Ship v2.md`
+- **GIVEN** the task `- [ ] a [goal::[[Ship v2]]]` and the goal note `Projects/Goals/Ship v2.md`
 - **WHEN** the user sets "Goal folder" to `Planning/Goals`, which holds no such note
 - **THEN** the list file is unchanged and the task shows `Ship v2` as an unknown goal
 
@@ -89,20 +89,20 @@ with the new names the next time the plugin saves that line or property.
 When the plugin starts and "Goal folder", the goal field name, a goal property name or a state word
 has no saved value, the plugin SHALL choose an initial value and save it right away (see "Initial
 values of unsaved settings"). The initial "Goal folder" SHALL be `时序/目标` if that folder or
-`时序/事项` exists in the vault, otherwise the default of the interface language (`Shixu/Goals` in
+`时序/事项` exists in the vault, otherwise the default of the interface language (`Projects/Goals` in
 English). The goal field name SHALL be completed like the other field names (see "Initial field
 names" and "Completing partly saved field names"). The goal property names and the state words SHALL
 be the Chinese ones if the goal field name is `目标` after that, otherwise the English ones.
 
 #### Scenario: New English vault
-- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Shixu folders
+- **GIVEN** Obsidian is in English, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the goal folder `Shixu/Goals`, the goal field name `goal`, the property names `period`, `start`, `end`, `state`, `target` and `unit` and the state words `active`, `reached` and `dropped` are saved
+- **THEN** the goal folder `Projects/Goals`, the goal field name `goal`, the property names `period`, `start`, `end`, `state`, `target` and `unit` and the state words `active`, `reached` and `dropped` are saved
 
 #### Scenario: New Chinese vault
-- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Shixu folders
+- **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the goal folder `时序/目标`, the goal field name `目标`, the property names `周期`, `开始`, `结束`, `状态`, `目标值` and `单位` and the state words `进行中`, `已达成` and `已放弃` are saved
+- **THEN** the goal folder `项目/目标`, the goal field name `目标`, the property names `周期`, `开始`, `结束`, `状态`, `目标值` and `单位` and the state words `进行中`, `已达成` and `已放弃` are saved
 
 #### Scenario: Existing vault with Chinese field names
 - **GIVEN** Obsidian is in English, the saved field names are `重要`, `紧急`, `搁置`, `顺延`, `排序` and `是`, and the vault contains `时序/事项`
@@ -110,7 +110,7 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 - **THEN** the goal folder `时序/目标`, the goal field name `目标`, the Chinese property names and the Chinese state words are saved
 
 #### Scenario: Existing vault with English field names
-- **GIVEN** Obsidian is in Chinese, the saved field names are `important`, `urgent`, `shelved`, `postponed`, `order` and `yes`, and the task folder is saved as `Shixu/Tasks`
+- **GIVEN** Obsidian is in Chinese, the saved field names are `important`, `urgent`, `shelved`, `postponed`, `order` and `yes`, and the task folder is saved as `Projects/Tasks`
 - **WHEN** the plugin starts after the update
 - **THEN** the goal field name `goal`, the English property names and the English state words are saved
 

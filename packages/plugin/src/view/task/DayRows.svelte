@@ -44,7 +44,7 @@
   {#if it.kind === "row"}
     <TaskRow {ctx} list={it.row.list} task={it.row.task} {contextDate} {dayIds} />
   {:else}
-    <div class="sx-task-group-head" class:is-other={it.other} role="heading" aria-level={4}>{it.header}</div>
+    <div class="qx-task-group-head" class:is-other={it.other} role="heading" aria-level={4}>{it.header}</div>
   {/if}
 {/snippet}
 
@@ -53,7 +53,7 @@
 {/each}
 <!-- The "Add task" line is enough to show that the card has no tasks -->
 {#if !items.length && !addRow && emptyText}
-  <div class="sx-empty sx-empty-compact">{emptyText}</div>
+  <div class="qx-empty qx-empty-compact">{emptyText}</div>
 {/if}
 <!-- Outside the blocks above, so the field is not remounted (and keeps the focus) when a task is added -->
 {@render addRow?.()}

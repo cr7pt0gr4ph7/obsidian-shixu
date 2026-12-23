@@ -141,7 +141,7 @@ no other board SHALL show it.
 
 #### Scenario: Opening the view on a complete day
 - **GIVEN** today is complete
-- **WHEN** the user opens the Shixu view on "My day"
+- **WHEN** the user opens the Quiet Tasks view on "My day"
 - **THEN** the line is shown with its check mark, without the drawing
 
 #### Scenario: Reduced motion

@@ -30,20 +30,20 @@
   }
 </script>
 
-<div class="sx-modal-msg">{tr("modal.subtasksToTopLevelMessage", { count: subtasks.length })}</div>
-<ul class="sx-subtask-list">
+<div class="qx-modal-msg">{tr("modal.subtasksToTopLevelMessage", { count: subtasks.length })}</div>
+<ul class="qx-subtask-list">
   {#each shown as s, i (i)}
-    <li><span class="sx-subtask-list-title">{s.title}</span> <span class="sx-subtask-list-parent">{tr("modal.subtaskOf", { parent: s.parent })}</span></li>
+    <li><span class="qx-subtask-list-title">{s.title}</span> <span class="qx-subtask-list-parent">{tr("modal.subtaskOf", { parent: s.parent })}</span></li>
   {/each}
   {#if hidden > 0}
-    <li><button class="sx-subtask-list-more" onclick={() => (showAll = true)}>{tr("modal.andMore", { count: hidden })}</button></li>
+    <li><button class="qx-subtask-list-more" onclick={() => (showAll = true)}>{tr("modal.andMore", { count: hidden })}</button></li>
   {/if}
 </ul>
-<label class="sx-modal-check"><input type="checkbox" bind:checked={dontAsk} />{tr("modal.doNotAskAgain")}</label>
-<div class="sx-modal-btns">
-  <button class="sx-btn" aria-label={withShortcut(tr("common.cancel"), "Esc")} data-tooltip-position="top" onclick={() => onAnswer(false, false)}>{tr("common.cancel")}</button>
+<label class="qx-modal-check"><input type="checkbox" bind:checked={dontAsk} />{tr("modal.doNotAskAgain")}</label>
+<div class="qx-modal-btns">
+  <button class="qx-btn" aria-label={withShortcut(tr("common.cancel"), "Esc")} data-tooltip-position="top" onclick={() => onAnswer(false, false)}>{tr("common.cancel")}</button>
   <button
-    class="sx-btn-primary"
+    class="qx-btn-primary"
     aria-label={withShortcut(tr("modal.subtasksToTopLevelConfirm"), "Enter")}
     data-tooltip-position="top"
     onclick={() => onAnswer(true, dontAsk)}

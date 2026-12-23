@@ -2,7 +2,7 @@
 import type { ListInfo, TaskNode } from "../../store";
 import { dayCounts, rowsOnDay, sortForDay } from "../../today";
 import type { TaskHost } from "../host.svelte";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
 import { matchesQuery } from "../filters";
 import { taskTime } from "../../duration";
@@ -26,13 +26,13 @@ export function sortDayRows<T extends { task: TaskNode }>(ctx: TaskHost, rows: T
 }
 
 /** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
-export function dayOrderIds(ctx: ShixuViewContext, d: string, isToday: boolean, skipShelved = false): string[] {
+export function dayOrderIds(ctx: QxViewContext, d: string, isToday: boolean, skipShelved = false): string[] {
   return sortDayRows(ctx, rowsForDay(ctx, d, isToday, skipShelved).filter((r) => r.task.status === " ")).map((r) => r.task.id);
 }
 
 /** Reset-order options for the header of the day card of `d` */
 // @tg: implements:: [[openspec:task-operations#Shared day order and reset]]
-export function dayResetOrder(ctx: ShixuViewContext, d: string, isToday: boolean, skipShelved = false): ResetOrder {
+export function dayResetOrder(ctx: QxViewContext, d: string, isToday: boolean, skipShelved = false): ResetOrder {
   const ids = rowsForDay(ctx, d, isToday, skipShelved)
     .filter((r) => r.task.order !== null && r.task.order !== undefined)
     .map((r) => r.task.id);
@@ -41,7 +41,7 @@ export function dayResetOrder(ctx: ShixuViewContext, d: string, isToday: boolean
 
 /** Shelved top-level tasks of all lists, whatever their date, unaffected by search and "hide completed" */
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
-export function shelvedRows(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode }[] {
+export function shelvedRows(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
   const rows: { list: ListInfo; task: TaskNode }[] = [];
   for (const l of ctx.store.lists) for (const t of l.tasks) if (t.shelved) rows.push({ list: l, task: t });
   return rows;
@@ -49,7 +49,7 @@ export function shelvedRows(ctx: ShixuViewContext): { list: ListInfo; task: Task
 
 /** The rows the "Shelved tasks" card lists: shelved tasks matching the search and the tag and list filters, by "hide completed" */
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
-export function visibleShelvedRows(ctx: ShixuViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
+export function visibleShelvedRows(ctx: QxViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
   const hideDone = ctx.hideDone();
   return all.filter((r) => matchesQuery(ctx, r.task, r.list.name, false) && (!hideDone || r.task.status === " "));
 }
@@ -61,7 +61,7 @@ export function visibleShelvedRows(ctx: ShixuViewContext, all = shelvedRows(ctx)
  * not complete.
  */
 // @tg: implements:: [[openspec:planning-boards#Day complete]]
-export function dayCompleteCount(ctx: ShixuViewContext, todayStr: string): number {
+export function dayCompleteCount(ctx: QxViewContext, todayStr: string): number {
   const c = dayCounts(rowsForDay(ctx, todayStr, true, true), todayStr, ctx.store.dayOffTag());
   return c.done > 0 && c.openEnds === 0 ? c.done : 0;
 }

@@ -5,7 +5,7 @@ import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { TaskStore } from "../../store";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "../../stats";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
@@ -14,13 +14,13 @@ import { isHistorySection } from "../sections";
 import { clearLog, logHasEntries, purgeDeleted } from "../history";
 import { openWhatNow } from "../whatnow/screen";
 
-export function sortLabel(ctx: ShixuViewContext): string {
+export function sortLabel(ctx: QxViewContext): string {
   const m = ctx.sortMode();
   return m === "smart" ? tr("common.priorityFirst") : m === "time" ? tr("common.dateFirst") : tr("common.manual");
 }
 
 // @tg: implements:: [[openspec:main-view#Sort mode]]
-export async function cycleSortMode(ctx: ShixuViewContext) {
+export async function cycleSortMode(ctx: QxViewContext) {
   const st = ctx.store.getSettings();
   const cur = ctx.sortMode();
   st.sortMode = cur === "smart" ? "time" : cur === "time" ? "manual" : "smart";
@@ -29,7 +29,7 @@ export async function cycleSortMode(ctx: ShixuViewContext) {
 }
 
 // @tg: implements:: [[openspec:main-view#Hide completed tasks]]
-export async function setHideDone(ctx: ShixuViewContext, hide: boolean) {
+export async function setHideDone(ctx: QxViewContext, hide: boolean) {
   const st = ctx.store.getSettings();
   st.hideDoneByView = st.hideDoneByView || { tasks: true, plan: true, month: false };
   st.hideDoneByView[ctx.hideKey()] = hide;
@@ -37,26 +37,26 @@ export async function setHideDone(ctx: ShixuViewContext, hide: boolean) {
   ctx.render();
 }
 
-export async function setDaySpan(ctx: ShixuViewContext, sp: 1 | 3 | 7) {
+export async function setDaySpan(ctx: QxViewContext, sp: 1 | 3 | 7) {
   ctx.store.getSettings().daySpan = sp;
   await ctx.saveSettings();
   ctx.render();
 }
 
 /** Sections whose header has the "Hide completed" toggle */
-export function hasHideCompletedToggle(ctx: ShixuViewContext): boolean {
+export function hasHideCompletedToggle(ctx: QxViewContext): boolean {
   return ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
 }
 
 /** Sections whose header has the "Batch" button */
-export function hasBatchButton(ctx: ShixuViewContext): boolean {
+export function hasBatchButton(ctx: QxViewContext): boolean {
   // The timeline has no batch mode (see "Planning board layouts")
   if (ctx.planBoard()) return false;
   return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
 }
 
 // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}
-export function toggleBatchMode(ctx: ShixuViewContext) {
+export function toggleBatchMode(ctx: QxViewContext) {
   setBatchMode(ctx, !ctx.batchMode);
   ctx.render();
 }
@@ -66,7 +66,7 @@ export function toggleBatchMode(ctx: ShixuViewContext) {
  * board. The board layout has no batch mode: switching to it ends batch mode
  */
 // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
-export async function togglePlanLayout(ctx: ShixuViewContext) {
+export async function togglePlanLayout(ctx: QxViewContext) {
   if (ctx.section !== "day" && ctx.section !== "week") return;
   const next = ctx.planBoard() ? "list" : "board";
   const st = ctx.store.getSettings();
@@ -80,7 +80,7 @@ export async function togglePlanLayout(ctx: ShixuViewContext) {
 }
 
 /** Sections whose boards are made of task groups, where the "Groups" toggle has an effect (not the timeline) */
-export function hasTaskGroups(ctx: ShixuViewContext): boolean {
+export function hasTaskGroups(ctx: QxViewContext): boolean {
   if (ctx.planBoard()) return false;
   switch (ctx.section) {
     case "all":
@@ -97,7 +97,7 @@ export function hasTaskGroups(ctx: ShixuViewContext): boolean {
 }
 
 // @tg: implements:: [[openspec:list-boards#Groups toggle]]
-export async function toggleGroupTasks(ctx: ShixuViewContext) {
+export async function toggleGroupTasks(ctx: QxViewContext) {
   const st = ctx.store.getSettings();
   st.groupTasks = !ctx.groupTasks();
   await ctx.saveSettings();
@@ -105,7 +105,7 @@ export async function toggleGroupTasks(ctx: ShixuViewContext) {
 }
 
 // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
-export async function toggleRowTags(ctx: ShixuViewContext) {
+export async function toggleRowTags(ctx: QxViewContext) {
   ctx.store.getSettings().showRowTags = !ctx.showRowTags();
   await ctx.saveSettings();
   ctx.render();
@@ -113,7 +113,7 @@ export async function toggleRowTags(ctx: ShixuViewContext) {
 
 /** "Unscheduled": also list the tasks with only a deadline, saved like the other view preferences */
 // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
-export async function toggleDeadlineOnly(ctx: ShixuViewContext) {
+export async function toggleDeadlineOnly(ctx: QxViewContext) {
   const s = ctx.store.getSettings();
   s.showDeadlineOnly = !s.showDeadlineOnly;
   await ctx.saveSettings();
@@ -121,7 +121,7 @@ export async function toggleDeadlineOnly(ctx: ShixuViewContext) {
 }
 
 // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
-export async function toggleRowLists(ctx: ShixuViewContext) {
+export async function toggleRowLists(ctx: QxViewContext) {
   ctx.store.getSettings().showRowLists = !ctx.showRowLists();
   await ctx.saveSettings();
   ctx.render();
@@ -129,7 +129,7 @@ export async function toggleRowLists(ctx: ShixuViewContext) {
 
 /** Switch "All" between the list and the board (kanban) layout */
 // @tg: implements:: [[openspec:list-boards#Layout switch]]
-export async function toggleBoardLayout(ctx: ShixuViewContext) {
+export async function toggleBoardLayout(ctx: QxViewContext) {
   if (ctx.section === "day" || ctx.section === "week") return togglePlanLayout(ctx);
   ctx.store.getSettings().boardLayout = ctx.boardLayout() === "list" ? "kanban" : "list";
   await ctx.saveSettings();
@@ -137,12 +137,12 @@ export async function toggleBoardLayout(ctx: ShixuViewContext) {
 }
 
 /** Sections whose task rows name their list, where the lists button has an effect */
-export function rowsShowLists(ctx: ShixuViewContext): boolean {
+export function rowsShowLists(ctx: QxViewContext): boolean {
   return ctx.section === "day" || ctx.section === "week" || ctx.section === "month";
 }
 
 /** Move the month board by `delta` months, or back to this month when `delta` is null */
-export function moveMonth(ctx: ShixuViewContext, delta: number | null) {
+export function moveMonth(ctx: QxViewContext, delta: number | null) {
   if (delta === null) {
     const d = new Date();
     ctx.monthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -156,13 +156,13 @@ export function moveMonth(ctx: ShixuViewContext, delta: number | null) {
 }
 
 /** Move the day / week board by `delta` days, or back to today when `delta` is null */
-export function movePlan(ctx: ShixuViewContext, delta: number | null) {
+export function movePlan(ctx: QxViewContext, delta: number | null) {
   ctx.planOffset = delta === null ? 0 : ctx.planOffset + delta;
   ctx.render();
 }
 
 /** Move the schedule board by `delta` days, or back to today when `delta` is null */
-export function moveSchedule(ctx: ShixuViewContext, delta: number | null) {
+export function moveSchedule(ctx: QxViewContext, delta: number | null) {
   const offset = delta === null ? 0 : ctx.scheduleOffset + delta;
   // A preview belongs to its day
   if (offset !== ctx.scheduleOffset) ctx.timetable = null;
@@ -207,7 +207,7 @@ export async function copyMonthlyReport(store: TaskStore, year: number, monthInd
 }
 
 /** Copy the report of the month "My month" shows */
-export function copyShownMonthReport(ctx: ShixuViewContext, done?: string) {
+export function copyShownMonthReport(ctx: QxViewContext, done?: string) {
   return copyMonthlyReport(ctx.store, ctx.monthCursor.getFullYear(), ctx.monthCursor.getMonth(), done);
 }
 
@@ -216,14 +216,14 @@ export function copyShownMonthReport(ctx: ShixuViewContext, done?: string) {
  * sections without a task search ("Memos", "Statistics").
  */
 // @tg: implements:: [[openspec:commands#Search tasks command]]
-export function focusSearch(ctx: ShixuViewContext) {
+export function focusSearch(ctx: QxViewContext) {
   ctx.render();
-  const header = ctx.contentEl.querySelector(".sx-header");
-  if (isPhoneWindow(ctx.contentEl) || header?.classList.contains("sx-cmp-phone")) {
+  const header = ctx.contentEl.querySelector(".qx-header");
+  if (isPhoneWindow(ctx.contentEl) || header?.classList.contains("qx-cmp-phone")) {
     ctx.mobileSearchOpen = true;
     ctx.render();
   }
-  const input = ctx.contentEl.querySelector<HTMLInputElement>(".sx-header .sx-search");
+  const input = ctx.contentEl.querySelector<HTMLInputElement>(".qx-header .qx-search");
   input?.focus();
   input?.select();
 }
@@ -231,7 +231,7 @@ export function focusSearch(ctx: ShixuViewContext) {
 /** "Copy year in review" of the statistics board, for the shown year */
 // @tg: implements:: [[openspec:statistics-and-reports#Year in review]]
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
-export async function copyYearReview(ctx: ShixuViewContext, year: number) {
+export async function copyYearReview(ctx: QxViewContext, year: number) {
   try {
     await navigator.clipboard.writeText(buildYearReviewMarkdown(ctx.store, year));
     new Notice(tr("stats.yearReviewCopied"));
@@ -242,7 +242,7 @@ export async function copyYearReview(ctx: ShixuViewContext, year: number) {
 
 /** "Board layout" / "List layout" in the mobile menu of "All", "My day" and "My week" */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]]
-function addLayoutItem(menu: Menu, ctx: ShixuViewContext) {
+function addLayoutItem(menu: Menu, ctx: QxViewContext) {
   const board = ctx.section === "all" ? ctx.boardLayout() === "kanban" : ctx.planBoard();
   menu.addItem((m) =>
     m
@@ -252,7 +252,7 @@ function addLayoutItem(menu: Menu, ctx: ShixuViewContext) {
   );
 }
 
-function addSortItem(menu: Menu, ctx: ShixuViewContext) {
+function addSortItem(menu: Menu, ctx: QxViewContext) {
   menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
 }
 
@@ -261,7 +261,7 @@ function addSortItem(menu: Menu, ctx: ShixuViewContext) {
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 // @tg: implements:: [[openspec:mobile#Focus timer on phones]] {confidence: partial}
 // @tg: implements:: [[openspec:planning-boards#Fit my day button]]
-export function openMobileMoreMenu(ctx: ShixuViewContext, ev: MouseEvent) {
+export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
   const menu = new Menu();
 
   // "What now?" first, in every section

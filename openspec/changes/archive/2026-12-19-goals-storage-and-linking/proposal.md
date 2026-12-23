@@ -8,7 +8,7 @@ and a measure updated by hand follow in their own changes.
 
 ## What Changes
 
-- A goal is a note: every Markdown file in a new "Goal folder" (`Shixu/Goals`, or `时序/目标`) is a
+- A goal is a note: every Markdown file in a new "Goal folder" (`Projects/Goals`, or `项目/目标`) is a
   goal named like the file. Its frontmatter can hold a period (`period: 2027-Q1`, or `start:` /
   `end:` dates), a state (`state: reached`), a target number and a unit. The rest of the note is the
   user's.

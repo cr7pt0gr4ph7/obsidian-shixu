@@ -46,7 +46,7 @@ export class NotACalendarError extends Error {
 }
 
 /** The plugin's own task export marks its events with this identifier suffix */
-const OWN_EXPORT_SUFFIX = "@shixu-tasks";
+const OWN_EXPORT_SUFFIX = "@quiet-tasks";
 
 function zoneOf(prop: ICAL.Property | null): ZoneRef {
   if (!prop) return { kind: "floating" };

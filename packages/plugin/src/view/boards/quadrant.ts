@@ -1,7 +1,7 @@
 // Date filter of the matrix board
 import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../parser/dates";
 import { deadlinePassed, isUnscheduled, planDate, taskCoversDate, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board, together with its toggle "Actionable" */
 // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:2f80540f9ebe"}
@@ -9,7 +9,7 @@ import type { ShixuViewContext } from "../context.svelte";
 // @tg: implements:: [[openspec:matrix-board#Actionable filter in the matrix]]
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
-export function quadDateMatches(ctx: ShixuViewContext, t: TaskNode): boolean {
+export function quadDateMatches(ctx: QxViewContext, t: TaskNode): boolean {
   if (ctx.quadActionable && !ctx.store.deps.isActionable(t)) return false;
   if (ctx.quadDateFilter === "all") return true;
   const now = today();

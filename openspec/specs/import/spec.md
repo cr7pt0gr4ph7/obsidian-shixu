@@ -3,7 +3,7 @@
 ## Purpose
 
 Defines the command-line tool `tools/import-shiguangxu.cjs`, which converts a JSON export of the
-Shiguangxu (时光序) app into Shixu list and memo files.
+Shiguangxu (时光序) app into Quiet Tasks list and memo files.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ then the completed and failed tasks, newest first.
 
 ### Requirement: Task conversion
 
-Each record SHALL become a task line in Shixu's format: status from the finish state (open, `[x]`,
+Each record SHALL become a task line in Quiet Tasks' format: status from the finish state (open, `[x]`,
 `[-]`), `📅` date (the postponed date if present) and `⏰` time unless the record is undated, `🔁`
 rule for repeating records (day, week, month, year), `[重要::是]` / `[紧急::是]` from the importance,
 `✅` / `❌` with the finish date, its remark as `  > ` note lines and its non-deleted subtasks as

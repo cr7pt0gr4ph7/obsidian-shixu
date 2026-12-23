@@ -6,7 +6,7 @@ import { flushSync } from "svelte";
 import { addDays, fmtDate, pad, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { clipboardText, findTask, parseClipboardTasks, type ListInfo, type PasteSpec, type TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { dayOrderIds } from "../boards/days";
 import { shortcutKeys } from "../shortcuts";
 import { batchSelection, menuActsOnBatch, setBatchMode } from "./batchSelect";
@@ -19,7 +19,7 @@ export type PasteCard = { list: string } | { date: string } | { quad: number };
 const NO_PASTE = new Set(["recurring", "stats", "memos", "goals", "deleted", "activity"]);
 
 /** Whether tasks can be pasted on the current board (for the phone's `⋯` menu) */
-export function canPasteHere(ctx: ShixuViewContext): boolean {
+export function canPasteHere(ctx: QxViewContext): boolean {
   return !NO_PASTE.has(ctx.section);
 }
 
@@ -39,12 +39,12 @@ export interface ClipboardSelection {
  * batch selection in batch mode, else the selected task. In the order shown; a selected subtask of a selected task
  * goes with it. Null when there is nothing to take.
  */
-export function clipboardSelection(ctx: ShixuViewContext, id?: string): ClipboardSelection | null {
+export function clipboardSelection(ctx: QxViewContext, id?: string): ClipboardSelection | null {
   const ids = id ? (menuActsOnBatch(ctx, id) ? batchSelection(ctx) : [id]) : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
   let hits = ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
   hits = hits.filter((h, i) => hits.findIndex((o) => o.task === h.task) === i && !hits.some((o) => o !== h && findTask(o.task.children, h.task.id)));
   if (!hits.length) return null;
-  const shown = [...ctx.contentEl.querySelectorAll<HTMLElement>(".sx-task[data-id]")].map((el) => el.dataset.id);
+  const shown = [...ctx.contentEl.querySelectorAll<HTMLElement>(".qx-task[data-id]")].map((el) => el.dataset.id);
   const pos = (t: TaskNode) => {
     const i = shown.indexOf(t.id);
     return i < 0 ? Infinity : i;
@@ -55,14 +55,14 @@ export function clipboardSelection(ctx: ShixuViewContext, id?: string): Clipboar
 
 /** End a pending cut: the tasks stay where they are and their rows are no longer dimmed */
 // @tg: implements:: [[openspec:task-clipboard#Cutting tasks]]
-export function endCut(ctx: ShixuViewContext) {
+export function endCut(ctx: QxViewContext) {
   ctx.cut = null;
   ctx.cutIds.clear();
 }
 
 /** End the pending cut when one of its tasks can no longer be found (deleted, or its file changed outside the plugin) */
 // @tg: implements:: [[openspec:task-clipboard#Cutting tasks]]
-export function checkCut(ctx: ShixuViewContext) {
+export function checkCut(ctx: QxViewContext) {
   if (ctx.cut && ctx.cut.ids.some((id) => !ctx.store.find(id))) endCut(ctx);
 }
 
@@ -72,7 +72,7 @@ export function checkCut(ctx: ShixuViewContext) {
  */
 // @tg: implements:: [[openspec:task-clipboard#Copying tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Cutting tasks]]
-export function finishCopy(ctx: ShixuViewContext, sel: ClipboardSelection, cut: boolean) {
+export function finishCopy(ctx: QxViewContext, sel: ClipboardSelection, cut: boolean) {
   endCut(ctx);
   const text = normalize(sel.text);
   const ids = sel.tasks.map((h) => h.task.id);
@@ -95,7 +95,7 @@ export function finishCopy(ctx: ShixuViewContext, sel: ClipboardSelection, cut: 
  */
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard failures]]
-export async function copyToClipboard(ctx: ShixuViewContext, cut: boolean, id?: string): Promise<void> {
+export async function copyToClipboard(ctx: QxViewContext, cut: boolean, id?: string): Promise<void> {
   const sel = clipboardSelection(ctx, id);
   if (!sel) return;
   try {
@@ -113,7 +113,7 @@ export async function copyToClipboard(ctx: ShixuViewContext, cut: boolean, id?: 
  */
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard failures]]
-export async function pasteFromClipboard(ctx: ShixuViewContext, opts: { afterId?: string; card?: PasteCard } = {}): Promise<void> {
+export async function pasteFromClipboard(ctx: QxViewContext, opts: { afterId?: string; card?: PasteCard } = {}): Promise<void> {
   if (!canPasteHere(ctx) && !opts.card) {
     new Notice(tr("view.cannotPasteHere"));
     return;
@@ -129,17 +129,17 @@ export async function pasteFromClipboard(ctx: ShixuViewContext, opts: { afterId?
 }
 
 /** The day "Schedule" shows */
-function scheduleDate(ctx: ShixuViewContext): string {
+function scheduleDate(ctx: QxViewContext): string {
   return fmtDate(addDays(parseDateOrToday(today()), ctx.scheduleOffset));
 }
 
 /** The day card's numbering to renumber after a paste, in the sort mode "Manual" only */
-function dayIds(ctx: ShixuViewContext, date: string): string[] | null {
+function dayIds(ctx: QxViewContext, date: string): string[] | null {
   return ctx.sortMode() === "manual" && (ctx.section === "day" || ctx.section === "week") ? dayOrderIds(ctx, date, date === today(), true) : null;
 }
 
 /** What a card sets on pasted tasks */
-function cardSpec(ctx: ShixuViewContext, card: PasteCard): PasteSpec {
+function cardSpec(ctx: QxViewContext, card: PasteCard): PasteSpec {
   if ("list" in card) return { list: card.list };
   if ("date" in card) return { date: card.date, dayIds: dayIds(ctx, card.date) };
   const q = QUADRANTS[card.quad];
@@ -148,7 +148,7 @@ function cardSpec(ctx: ShixuViewContext, card: PasteCard): PasteSpec {
 
 /** The card a shown task row is in, as a paste target */
 function cardOfRow(row: HTMLElement): PasteCard | null {
-  const card = row.closest<HTMLElement>(".sx-list-section[data-list], .sx-col[data-list], .sx-day-card[data-date], .sx-month-day-card[data-date], .sx-quad-card[data-quad]");
+  const card = row.closest<HTMLElement>(".qx-list-section[data-list], .qx-col[data-list], .qx-day-card[data-date], .qx-month-day-card[data-date], .qx-quad-card[data-quad]");
   if (!card) return null;
   if (card.dataset.list) return { list: card.dataset.list };
   if (card.dataset.date) return { date: card.dataset.date };
@@ -161,12 +161,12 @@ function cardOfRow(row: HTMLElement): PasteCard | null {
  */
 // @tg: implements:: [[openspec:task-clipboard#Paste target]]
 // @tg: implements:: [[openspec:task-clipboard#Paste position]]
-export function pasteTarget(ctx: ShixuViewContext, opts: { afterId?: string; card?: PasteCard } = {}): PasteSpec | null {
+export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?: PasteCard } = {}): PasteSpec | null {
   if (opts.card) return cardSpec(ctx, opts.card);
   if (!canPasteHere(ctx)) return null;
   const selected = opts.afterId ?? ctx.selectedId;
   const hit = selected ? ctx.store.find(selected) : null;
-  const row = hit ? ctx.contentEl.querySelector<HTMLElement>(`.sx-task[data-id="${CSS.escape(hit.task.id)}"]`) : null;
+  const row = hit ? ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(hit.task.id)}"]`) : null;
   // The hour slots of "Schedule" show tasks without task rows
   const shown = !!row || (!!hit && !!ctx.boardTaskIds?.has(hit.task.id));
   const fallbackList = (ctx.section === "matrix" && ctx.quadListFilter) || ctx.filterOrLastList();
@@ -210,7 +210,7 @@ export function pasteTarget(ctx: ShixuViewContext, opts: { afterId?: string; car
 // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Pasting task lines from outside]]
-export async function pasteText(ctx: ShixuViewContext, text: string, opts: { afterId?: string; card?: PasteCard } = {}): Promise<void> {
+export async function pasteText(ctx: QxViewContext, text: string, opts: { afterId?: string; card?: PasteCard } = {}): Promise<void> {
   const norm = normalize(text);
   const cut = ctx.cut;
   // The clipboard changed elsewhere since the cut: the cut ends
@@ -240,7 +240,7 @@ export async function pasteText(ctx: ShixuViewContext, text: string, opts: { aft
   ctx.render();
   if (!ctx.batchMode) {
     flushSync();
-    ctx.contentEl.querySelector(`.sx-task[data-id="${CSS.escape(ids[ids.length - 1])}"]`)?.scrollIntoView({ block: "nearest" });
+    ctx.contentEl.querySelector(`.qx-task[data-id="${CSS.escape(ids[ids.length - 1])}"]`)?.scrollIntoView({ block: "nearest" });
   }
   new Notice(tr("view.pastedTasks", { count: ids.length }));
 }
@@ -261,7 +261,7 @@ function leftToBrowser(ev: ClipboardEvent): boolean {
 // @tg: implements:: [[openspec:task-clipboard#Copying tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Cutting tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Browser clipboard keys kept]]
-export function onClipboardEvent(ctx: ShixuViewContext, ev: ClipboardEvent) {
+export function onClipboardEvent(ctx: QxViewContext, ev: ClipboardEvent) {
   if (ev.defaultPrevented || leftToBrowser(ev)) return;
   // The board's clipboard keys do nothing on the "What now?" screen
   // @tg: implements:: [[openspec:what-now#Keys on the screen]]

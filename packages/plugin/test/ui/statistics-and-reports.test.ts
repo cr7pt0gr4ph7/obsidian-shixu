@@ -6,40 +6,40 @@ import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
 
 const STATS = { defaultSection: "stats" as const };
-const kpi = (h: Harness, label: string) => h.$$(".sx-kpi-card").find((c) => text(c.querySelector(".sx-kpi-label")) === label)!;
-const kpiVal = (h: Harness, label: string) => text(kpi(h, label).querySelector(".sx-kpi-val"));
-const kpiSub = (h: Harness, label: string) => text(kpi(h, label).querySelector(".sx-kpi-sub"));
-const card = (h: Harness, title: string) => h.$$(".sx-stats-card").find((c) => text(c.querySelector(".sx-stats-card-title")).startsWith(title))!;
+const kpi = (h: Harness, label: string) => h.$$(".qx-kpi-card").find((c) => text(c.querySelector(".qx-kpi-label")) === label)!;
+const kpiVal = (h: Harness, label: string) => text(kpi(h, label).querySelector(".qx-kpi-val"));
+const kpiSub = (h: Harness, label: string) => text(kpi(h, label).querySelector(".qx-kpi-sub"));
+const card = (h: Harness, title: string) => h.$$(".qx-stats-card").find((c) => text(c.querySelector(".qx-stats-card-title")).startsWith(title))!;
 // Friday 2026-12-18, the "now" of most of the newer scenarios
 const FRI = { now: "2026-12-18T10:00" };
 /** Lines of `n` tasks completed on `date` */
 const done = (n: number, date: string, prefix = "t") => Array.from({ length: n }, (_, i) => `- [x] ${prefix}${i} ✅ ${date}`);
 const lines = (...groups: (string | string[])[]) => groups.flat().join("\n");
 /** Columns of the chart, empty slots included */
-const bars = (h: Harness) => h.$$(".sx-bar-col");
+const bars = (h: Harness) => h.$$(".qx-bar-col");
 /** Bars of the chart without the empty slots */
-const realBars = (h: Harness) => h.$$(".sx-bar-col:not(.is-empty)");
-const bar = (h: Harness, start: string) => h.$(`.sx-bar-col[data-start="${start}"]`)!;
-const barCounts = (h: Harness) => bars(h).map((c) => text(c.querySelector(".sx-bar-val")));
-const cell = (h: Harness, date: string) => h.$(`.sx-yhm-cell[data-date="${date}"]`)!;
-const valueLine = (h: Harness) => text(h.$(".sx-chart-value"));
-const periodLabel = (h: Harness) => text(h.$(".sx-period-label"));
-const summary = (h: Harness) => text(h.$(".sx-period-done"));
-const chooseKind = (h: Harness, label: string) => h.click(h.byText(".sx-period-kinds .sx-seg-btn", label));
+const realBars = (h: Harness) => h.$$(".qx-bar-col:not(.is-empty)");
+const bar = (h: Harness, start: string) => h.$(`.qx-bar-col[data-start="${start}"]`)!;
+const barCounts = (h: Harness) => bars(h).map((c) => text(c.querySelector(".qx-bar-val")));
+const cell = (h: Harness, date: string) => h.$(`.qx-yhm-cell[data-date="${date}"]`)!;
+const valueLine = (h: Harness) => text(h.$(".qx-chart-value"));
+const periodLabel = (h: Harness) => text(h.$(".qx-period-label"));
+const summary = (h: Harness) => text(h.$(".qx-period-done"));
+const chooseKind = (h: Harness, label: string) => h.click(h.byText(".qx-period-kinds .qx-seg-btn", label));
 const setRange = async (h: Harness, from: string, to: string) => {
-  await h.change(h.$(".sx-period-from") as HTMLInputElement, from);
-  await h.change(h.$(".sx-period-to") as HTMLInputElement, to);
+  await h.change(h.$(".qx-period-from") as HTMLInputElement, from);
+  await h.change(h.$(".qx-period-to") as HTMLInputElement, to);
 };
-const previousToggle = (h: Harness) => h.$(".sx-period-toggle input") as HTMLInputElement;
-const repeatingSwitch = (h: Harness) => h.$(".sx-stats-switch input") as HTMLInputElement;
-const tab = (h: Harness, label: string) => h.byText(".sx-stats-tabs .sx-seg-btn", label);
-const listRow = (h: Harness, name: string) => h.$$(".sx-completed-by .sx-list-stat-row").find((r) => text(r.querySelector(".sx-list-stat-name")) === name)!;
-const tagRow = (h: Harness, tag: string) => h.$(`.sx-tag-rows .sx-count-row[data-tag="${tag}"]`)!;
-const countRows = (h: Harness, sel: string) => h.$$(`${sel} .sx-count-row`).map((r) => `${text(r.querySelector(".sx-count-name"))}: ${text(r.querySelector(".sx-count-val"))}`);
-const tagRows = (h: Harness) => countRows(h, ".sx-tag-rows");
-const weekdayRows = (h: Harness) => countRows(h, ".sx-weekday-rows");
-const logTitles = (h: Harness) => h.$$(".sx-done-log-title").map(text);
-const logDays = (h: Harness) => h.$$(".sx-done-log-date").map(text);
+const previousToggle = (h: Harness) => h.$(".qx-period-toggle input") as HTMLInputElement;
+const repeatingSwitch = (h: Harness) => h.$(".qx-stats-switch input") as HTMLInputElement;
+const tab = (h: Harness, label: string) => h.byText(".qx-stats-tabs .qx-seg-btn", label);
+const listRow = (h: Harness, name: string) => h.$$(".qx-completed-by .qx-list-stat-row").find((r) => text(r.querySelector(".qx-list-stat-name")) === name)!;
+const tagRow = (h: Harness, tag: string) => h.$(`.qx-tag-rows .qx-count-row[data-tag="${tag}"]`)!;
+const countRows = (h: Harness, sel: string) => h.$$(`${sel} .qx-count-row`).map((r) => `${text(r.querySelector(".qx-count-name"))}: ${text(r.querySelector(".qx-count-val"))}`);
+const tagRows = (h: Harness) => countRows(h, ".qx-tag-rows");
+const weekdayRows = (h: Harness) => countRows(h, ".qx-weekday-rows");
+const logTitles = (h: Harness) => h.$$(".qx-done-log-title").map(text);
+const logDays = (h: Harness) => h.$$(".qx-done-log-date").map(text);
 const setFilters = async (h: Harness, ...filters: ViewFilter[]) => {
   h.ctx.filters = filters;
   await settle();
@@ -58,7 +58,7 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics header]]
     it("shows the date, the 30-day average and the total, and copies the daily report", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-01\n- [x] b ✅ 2026-11-20\n- [x] old ✅ 2025-01-01\n  - [x] sub ✅ 2026-12-01" }, settings: STATS });
-      expect(text(h.$(".sx-stats-sub"))).toBe("2026-12-05 Sat · 0.1 per day (last 30 days) · 3 done in total");
+      expect(text(h.$(".qx-stats-sub"))).toBe("2026-12-05 Sat · 0.1 per day (last 30 days) · 3 done in total");
       await h.click(h.button("Copy daily report"));
       expect(h.clipboard.text.split("\n")[0]).toBe("## Daily report · 2026-12-05 Sat");
       expect(h.notices.at(-1)).toBe("Daily report copied to clipboard");
@@ -72,7 +72,7 @@ describe("statistics and reports", () => {
         files: { Home: lines(done(30, "2026-12-18", "a"), done(15, "2026-11-19", "b"), done(5, "2026-11-18", "c"), done(150, "2025-01-01", "d")) },
         settings: STATS,
       });
-      expect(text(h.$(".sx-stats-sub"))).toBe("2026-12-18 Fri · 1.5 per day (last 30 days) · 200 done in total");
+      expect(text(h.$(".qx-stats-sub"))).toBe("2026-12-18 Fri · 1.5 per day (last 30 days) · 200 done in total");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics header#Copy the daily report from Statistics]]
@@ -213,25 +213,25 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       expect(realBars(h)).toHaveLength(18);
       expect(realBars(h).map((b) => b.classList.contains("is-today"))).toEqual([...Array(17).fill(false), true]);
-      expect(h.$$(".sx-bar-col.is-empty")).toHaveLength(13);
-      expect(bars(h).map((c) => text(c.querySelector(".sx-bar-lbl"))).filter(Boolean)).toEqual(["1", "5", "10", "15", "20", "25", "30", "31"]);
+      expect(h.$$(".qx-bar-col.is-empty")).toHaveLength(13);
+      expect(bars(h).map((c) => text(c.querySelector(".qx-bar-lbl"))).filter(Boolean)).toEqual(["1", "5", "10", "15", "20", "25", "30", "31"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Trend chart#Week]]
     it("shows the bars Mon to Fri with Friday highlighted and empty slots for Sat and Sun", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await chooseKind(h, "Week");
-      expect(bars(h).map((c) => text(c.querySelector(".sx-bar-lbl")))).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+      expect(bars(h).map((c) => text(c.querySelector(".qx-bar-lbl")))).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
       expect(realBars(h)).toHaveLength(5);
       expect(realBars(h).at(-1)!.classList).toContain("is-today");
-      expect(h.$$(".sx-bar-col.is-empty").map((c) => text(c.querySelector(".sx-bar-lbl")))).toEqual(["Sat", "Sun"]);
+      expect(h.$$(".qx-bar-col.is-empty").map((c) => text(c.querySelector(".qx-bar-lbl")))).toEqual(["Sat", "Sun"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Trend chart#Quarter]]
     it("shows 14 weekly bars for Q3 2026, cut at the ends of the quarter", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await chooseKind(h, "Quarter");
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(periodLabel(h)).toBe("Q3 2026");
       expect(realBars(h)).toHaveLength(14);
       expect(realBars(h)[0].getAttribute("aria-label")).toBe("2026-07-01 ~ 2026-07-05: 0 done");
@@ -259,7 +259,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(2, "2026-12-16")) }, settings: STATS });
       await chooseKind(h, "Week");
       expect(bar(h, "2026-12-16").getAttribute("aria-label")).toBe("2026-12-16: 2 done");
-      expect(text(bar(h, "2026-12-16").querySelector(".sx-bar-val"))).toBe("2");
+      expect(text(bar(h, "2026-12-16").querySelector(".qx-bar-val"))).toBe("2");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Trend chart#Tooltip of a week]]
@@ -272,9 +272,9 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Trend chart#Counts with many bars]]
     it("shows the count of a day with 10 completions but not of a day with 2 in November", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(10, "2026-11-10", "a"), done(2, "2026-11-25", "b")) }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
-      expect(text(bar(h, "2026-11-10").querySelector(".sx-bar-val"))).toBe("10");
-      expect(text(bar(h, "2026-11-25").querySelector(".sx-bar-val"))).toBe("");
+      await h.click(h.$(".qx-period-prev")!);
+      expect(text(bar(h, "2026-11-10").querySelector(".qx-bar-val"))).toBe("10");
+      expect(text(bar(h, "2026-11-25").querySelector(".qx-bar-val"))).toBe("");
       expect(barCounts(h).filter(Boolean)).toEqual(["10"]);
     });
 
@@ -291,9 +291,9 @@ describe("statistics and reports", () => {
     it("highlights the current week of a quarter and leaves weeks after today as empty slots", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(3, "2026-12-15")) }, settings: STATS });
       await chooseKind(h, "Quarter");
-      expect(h.$$(".sx-bar-col.is-today").map((b) => b.dataset.start)).toEqual(["2026-12-14"]);
-      expect(h.$$(".sx-bar-col.is-empty")).toHaveLength(2);
-      expect(text(bar(h, "2026-12-14").querySelector(".sx-bar-val"))).toBe("3");
+      expect(h.$$(".qx-bar-col.is-today").map((b) => b.dataset.start)).toEqual(["2026-12-14"]);
+      expect(h.$$(".qx-bar-col.is-empty")).toHaveLength(2);
+      expect(text(bar(h, "2026-12-14").querySelector(".qx-bar-val"))).toBe("3");
     });
   });
 
@@ -302,8 +302,8 @@ describe("statistics and reports", () => {
     it("puts the progress bar of a list with 3 open tasks and 1 completion in the period at 25%", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [x] d ✅ 2026-12-01\n- [x] old ✅ 2025-01-01" }, settings: STATS });
       const row = listRow(h, "Home");
-      expect((row.querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
-      expect(text(row.querySelector(".sx-list-stat-meta"))).toBe("3 open · 1 done in this period · 2 total");
+      expect((row.querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
+      expect(text(row.querySelector(".qx-list-stat-meta"))).toBe("3 open · 1 done in this period · 2 total");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
@@ -312,23 +312,23 @@ describe("statistics and reports", () => {
         files: { Home: "- [ ] q1 [important::yes] [urgent::yes]\n- [ ] q2 [important::yes]\n- [ ] q4a\n- [ ] q4b\n- [x] done [important::yes] ✅ 2026-12-01", Old: "- [x] ancient ✅ 2025-01-01" },
         settings: STATS,
       });
-      expect(h.$$(".sx-quad-stat-row").map((r) => `${text(r.querySelector(".sx-quad-stat-name"))}: ${text(r.querySelector(".sx-quad-stat-val"))}`)).toEqual([
+      expect(h.$$(".qx-quad-stat-row").map((r) => `${text(r.querySelector(".qx-quad-stat-name"))}: ${text(r.querySelector(".qx-quad-stat-val"))}`)).toEqual([
         "Ⅰ Important & urgent: 1 (25%)",
         "Ⅱ Important, not urgent: 1 (25%)",
         "Ⅲ Urgent, not important: 0 (0%)",
         "Ⅳ Neither important nor urgent: 2 (50%)",
       ]);
-      expect(h.byText(".sx-stats-tabs .sx-seg-btn", "Lists").classList).toContain("is-on");
-      expect(h.$$(".sx-completed-by .sx-list-stat-name").map(text)).toEqual(["Home", "Old"]);
-      expect((listRow(h, "Old").querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("100%");
+      expect(h.byText(".qx-stats-tabs .qx-seg-btn", "Lists").classList).toContain("is-on");
+      expect(h.$$(".qx-completed-by .qx-list-stat-name").map(text)).toEqual(["Home", "Old"]);
+      expect((listRow(h, "Old").querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("100%");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Quadrant distribution and list progress#Quadrant distribution]]
     it("shows a stacked bar and the counts 1 (25%), 1 (25%), 0 (0%) and 2 (50%)", async () => {
       const h = await setup({ files: { Home: "- [ ] q1 [important::yes] [urgent::yes]\n- [ ] q2 [important::yes]\n- [ ] n1\n- [ ] n2" }, settings: STATS });
       const c = card(h, "Open tasks by quadrant");
-      expect([...c.querySelectorAll(".sx-quad-stat-val")].map(text)).toEqual(["1 (25%)", "1 (25%)", "0 (0%)", "2 (50%)"]);
-      const segs = [...c.querySelectorAll<HTMLElement>(".sx-stack-seg")];
+      expect([...c.querySelectorAll(".qx-quad-stat-val")].map(text)).toEqual(["1 (25%)", "1 (25%)", "0 (0%)", "2 (50%)"]);
+      const segs = [...c.querySelectorAll<HTMLElement>(".qx-stack-seg")];
       expect(segs.map((s) => s.style.width).filter((w) => w && w !== "0%")).toEqual(["25%", "25%", "50%"]);
     });
 
@@ -339,25 +339,25 @@ describe("statistics and reports", () => {
         settings: { ...STATS, listIcons: { Work: "briefcase" } },
       });
       const row = listRow(h, "Work");
-      expect(row.querySelector(".sx-list-ic")!.getAttribute("data-icon")).toBe("briefcase");
-      expect((row.querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
-      expect(text(row.querySelector(".sx-list-stat-meta"))).toBe("3 open · 1 done in this period · 5 total");
+      expect(row.querySelector(".qx-list-ic")!.getAttribute("data-icon")).toBe("briefcase");
+      expect((row.querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
+      expect(text(row.querySelector(".qx-list-stat-meta"))).toBe("3 open · 1 done in this period · 5 total");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Quadrant distribution and list progress#Only completed tasks outside the period]]
     it("puts the progress bar of a list with only completions before the period at 100%", async () => {
       const h = await setup({ files: { Old: lines(done(2, "2026-10-01")) }, settings: STATS });
       const row = listRow(h, "Old");
-      expect((row.querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("100%");
-      expect(text(row.querySelector(".sx-list-stat-meta"))).toBe("0 open · 0 done in this period · 2 total");
+      expect((row.querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("100%");
+      expect(text(row.querySelector(".qx-list-stat-meta"))).toBe("0 open · 0 done in this period · 2 total");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Quadrant distribution and list progress#Follows the period]]
     it("puts the bar at 50% for November with 3 open tasks and 3 completions in November", async () => {
       const h = await setup({ ...FRI, files: { Home: lines("- [ ] a", "- [ ] b", "- [ ] c", done(1, "2026-12-02", "d"), done(3, "2026-11-12", "n")) }, settings: STATS });
-      expect((listRow(h, "Home").querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
-      await h.click(h.$(".sx-period-prev")!);
-      expect((listRow(h, "Home").querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("50%");
+      expect((listRow(h, "Home").querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
+      await h.click(h.$(".qx-period-prev")!);
+      expect((listRow(h, "Home").querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("50%");
     });
   });
 
@@ -376,10 +376,10 @@ describe("statistics and reports", () => {
       });
       expect(logDays(h)).toEqual(["12-04 Fri"]);
       await chooseKind(h, "Week");
-      const days = h.$$(".sx-done-log-day");
-      expect(days.map((d) => text(d.querySelector(".sx-done-log-date")))).toEqual(["12-04 Fri", "11-30 Mon"]);
-      const fri2 = [...days[0].querySelectorAll(".sx-done-log-row")].find((r) => text(r.querySelector(".sx-done-log-title")) === "fri2")!;
-      expect(fri2.querySelector(".sx-done-log-check")!.classList).toContain("c-green");
+      const days = h.$$(".qx-done-log-day");
+      expect(days.map((d) => text(d.querySelector(".qx-done-log-date")))).toEqual(["12-04 Fri", "11-30 Mon"]);
+      const fri2 = [...days[0].querySelectorAll(".qx-done-log-row")].find((r) => text(r.querySelector(".qx-done-log-title")) === "fri2")!;
+      expect(fri2.querySelector(".qx-done-log-check")!.classList).toContain("c-green");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Completed log#Grouped by day]]
@@ -390,21 +390,21 @@ describe("statistics and reports", () => {
         settings: { ...STATS, listColors: { Work: "red", Home: "blue" } },
       });
       await chooseKind(h, "Week");
-      const days = h.$$(".sx-done-log-day");
-      expect(days.map((d) => text(d.querySelector(".sx-done-log-date")))).toEqual(["12-17 Thu", "12-15 Tue"]);
-      expect([...days[0].querySelectorAll(".sx-done-log-title")].map(text).sort()).toEqual(["cook", "shop"]);
-      expect([...days[1].querySelectorAll(".sx-done-log-title")].map(text)).toEqual(["review"]);
-      for (const check of days[0].querySelectorAll(".sx-done-log-check")) {
+      const days = h.$$(".qx-done-log-day");
+      expect(days.map((d) => text(d.querySelector(".qx-done-log-date")))).toEqual(["12-17 Thu", "12-15 Tue"]);
+      expect([...days[0].querySelectorAll(".qx-done-log-title")].map(text).sort()).toEqual(["cook", "shop"]);
+      expect([...days[1].querySelectorAll(".qx-done-log-title")].map(text)).toEqual(["review"]);
+      for (const check of days[0].querySelectorAll(".qx-done-log-check")) {
         expect(text(check)).toBe("✓");
         expect(check.classList).toContain("c-blue");
       }
-      expect(days[1].querySelector(".sx-done-log-check")!.classList).toContain("c-red");
+      expect(days[1].querySelector(".qx-done-log-check")!.classList).toContain("c-red");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Completed log#Past month]]
     it("lists a task completed on 2026-11-03 under 11-03 when November is shown", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] nov ✅ 2026-11-03" }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(logDays(h)).toEqual(["11-03 Tue"]);
       expect(logTitles(h)).toEqual(["nov"]);
     });
@@ -434,9 +434,9 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics period#Current month by default]]
     it("shows the current month with › disabled when first shown", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
-      expect(h.byText(".sx-period-kinds .sx-seg-btn", "Month").classList).toContain("is-on");
+      expect(h.byText(".qx-period-kinds .qx-seg-btn", "Month").classList).toContain("is-on");
       expect(periodLabel(h)).toBe("Dec 2026");
-      expect((h.$(".sx-period-next") as HTMLButtonElement).disabled).toBe(true);
+      expect((h.$(".qx-period-next") as HTMLButtonElement).disabled).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics period#Previous month]]
@@ -444,9 +444,9 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await h.click(h.button("‹"));
       expect(periodLabel(h)).toBe("Nov 2026");
-      expect((h.$(".sx-period-next") as HTMLButtonElement).disabled).toBe(false);
+      expect((h.$(".qx-period-next") as HTMLButtonElement).disabled).toBe(false);
       expect(bars(h)).toHaveLength(30);
-      expect(h.$$(".sx-bar-col.is-empty")).toHaveLength(0);
+      expect(h.$$(".qx-bar-col.is-empty")).toHaveLength(0);
       await h.click(h.button("This month"));
       expect(periodLabel(h)).toBe("Dec 2026");
     });
@@ -467,7 +467,7 @@ describe("statistics and reports", () => {
     it("shows January 2025 after choosing Month while the year 2025 is shown", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await chooseKind(h, "Year");
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(periodLabel(h)).toBe("2025");
       await chooseKind(h, "Month");
       expect(periodLabel(h)).toBe("Jan 2025");
@@ -476,22 +476,22 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics period#Custom range]]
     it("fills From and To with the shown month and swaps them when From is later", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       await chooseKind(h, "Custom");
-      expect((h.$(".sx-period-from") as HTMLInputElement).value).toBe("2026-11-01");
-      expect((h.$(".sx-period-to") as HTMLInputElement).value).toBe("2026-11-30");
-      expect(h.$(".sx-period-prev")).toBeNull();
-      expect(h.$(".sx-period-next")).toBeNull();
+      expect((h.$(".qx-period-from") as HTMLInputElement).value).toBe("2026-11-01");
+      expect((h.$(".qx-period-to") as HTMLInputElement).value).toBe("2026-11-30");
+      expect(h.$(".qx-period-prev")).toBeNull();
+      expect(h.$(".qx-period-next")).toBeNull();
       await setRange(h, "2026-11-10", "2026-11-05");
       expect(h.ctx.statsShownPeriod()).toEqual({ kind: "custom", start: "2026-11-05", end: "2026-11-10" });
-      expect((h.$(".sx-period-from") as HTMLInputElement).value).toBe("2026-11-05");
-      expect((h.$(".sx-period-to") as HTMLInputElement).value).toBe("2026-11-10");
+      expect((h.$(".qx-period-from") as HTMLInputElement).value).toBe("2026-11-05");
+      expect((h.$(".qx-period-to") as HTMLInputElement).value).toBe("2026-11-10");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics period#KPI cards do not follow the period]]
     it("keeps \"Done today\" at 2 while November is shown", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(2, "2026-12-18")) }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(periodLabel(h)).toBe("Nov 2026");
       expect(kpiVal(h, "Done today")).toBe("2");
     });
@@ -500,13 +500,13 @@ describe("statistics and reports", () => {
     it("keeps the previous quarter when switching boards, and shows the current month after reopening the view", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await chooseKind(h, "Quarter");
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       await h.click(h.railItem("All"));
       await h.click(h.railItem("Statistics"));
       expect(periodLabel(h)).toBe("Q3 2026");
       await h.closeView();
       await h.openView();
-      if (!h.$(".sx-stats")) await h.click(h.railItem("Statistics"));
+      if (!h.$(".qx-stats")) await h.click(h.railItem("Statistics"));
       expect(periodLabel(h)).toBe("Dec 2026");
     });
 
@@ -514,13 +514,13 @@ describe("statistics and reports", () => {
     it("applies the period to the summary, the chart, Completed by and the log, but not to the KPI cards", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] dec #a ✅ 2026-12-02\n- [x] nov #b ✅ 2026-11-12" }, settings: STATS });
       expect(summary(h)).toBe("1 done · same as the same days of the previous month");
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(summary(h)).toBe("1 done");
       expect(logTitles(h)).toEqual(["nov"]);
       await h.click(tab(h, "Tags"));
       expect(tagRows(h)).toEqual(["#b: 1"]);
       expect(kpiVal(h, "Done this week")).toBe("0");
-      expect(text(h.$(".sx-stats-sub"))).toContain("2 done in total");
+      expect(text(h.$(".qx-stats-sub"))).toContain("2 done in total");
     });
   });
 
@@ -528,7 +528,7 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Period summary#Past period]]
     it("reads \"40 done · +8 vs previous month\" for November", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(40, "2026-11-12", "n"), done(32, "2026-10-12", "o")) }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(summary(h)).toBe("40 done · +8 vs previous month");
     });
 
@@ -542,8 +542,8 @@ describe("statistics and reports", () => {
     it("reads \"12 done · same as previous week\"", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(12, "2026-12-02", "w"), done(12, "2026-11-23", "p")) }, settings: STATS });
       await chooseKind(h, "Week");
-      await h.click(h.$(".sx-period-prev")!);
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(periodLabel(h)).toBe("2026-11-30 ~ 2026-12-06");
       expect(summary(h)).toBe("12 done · same as previous week");
     });
@@ -559,7 +559,7 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Period summary#Nothing before the period]]
     it("leaves out the comparison when nothing was completed before the period", async () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(40, "2026-11-03")) }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(summary(h)).toBe("40 done");
     });
   });
@@ -570,7 +570,7 @@ describe("statistics and reports", () => {
       const h = await setup({ now: "2026-12-03T10:00", files: { Home: "" }, settings: STATS });
       await h.toggle(previousToggle(h));
       expect(bars(h)).toHaveLength(31);
-      expect(h.$$(".sx-bar-col.is-empty")).toHaveLength(0);
+      expect(h.$$(".qx-bar-col.is-empty")).toHaveLength(0);
       expect(bars(h)[0].dataset.start).toBe("2026-11-03");
       expect(bars(h).at(-1)!.dataset.start).toBe("2026-12-03");
       expect(bars(h).map((b) => b.classList.contains("is-previous"))).toEqual([...Array(28).fill(true), false, false, false]);
@@ -582,13 +582,13 @@ describe("statistics and reports", () => {
       const h = await setup({ now: "2026-12-03T10:00", files: { Home: "" }, settings: STATS });
       expect(previousToggle(h).checked).toBe(false);
       expect(realBars(h).map((b) => b.dataset.start)).toEqual(["2026-12-01", "2026-12-02", "2026-12-03"]);
-      expect(h.$$(".sx-bar-col.is-empty")).toHaveLength(28);
+      expect(h.$$(".qx-bar-col.is-empty")).toHaveLength(28);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Previous period in the chart#Disabled for a past period]]
     it("disables the toggle for November and shows its 30 days", async () => {
       const h = await setup({ now: "2026-12-03T10:00", files: { Home: "" }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(previousToggle(h).disabled).toBe(true);
       expect(realBars(h)).toHaveLength(30);
     });
@@ -600,8 +600,8 @@ describe("statistics and reports", () => {
       await h.toggle(previousToggle(h));
       expect(bars(h)).toHaveLength(14);
       expect(bars(h).at(-1)!.dataset.start).toBe("2026-10-12");
-      expect(h.$$(".sx-bar-col.is-previous")).toHaveLength(11);
-      expect(h.$$(".sx-bar-col.is-previous").at(-1)!.dataset.start).toBe("2026-09-28");
+      expect(h.$$(".qx-bar-col.is-previous")).toHaveLength(11);
+      expect(h.$$(".qx-bar-col.is-previous").at(-1)!.dataset.start).toBe("2026-09-28");
     });
   });
 
@@ -610,12 +610,12 @@ describe("statistics and reports", () => {
     it("shows 12 rows of days at 360 pixels without sideways scrolling", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS, width: 360 });
       await chooseKind(h, "Year");
-      const rows = h.$$(".sx-yhm-months .sx-yhm-row:not(.sx-yhm-head)");
+      const rows = h.$$(".qx-yhm-months .qx-yhm-row:not(.qx-yhm-head)");
       expect(rows).toHaveLength(12);
-      expect(rows[0].querySelectorAll(".sx-yhm-cell")).toHaveLength(31);
-      expect(rows[1].querySelectorAll(".sx-yhm-cell")).toHaveLength(28);
-      expect(h.$(".sx-yhm-scroll")).toBeNull();
-      expect(h.$$(".sx-yhm-head .sx-yhm-daynum").map(text).slice(0, 3)).toEqual(["1", "2", "3"]);
+      expect(rows[0].querySelectorAll(".qx-yhm-cell")).toHaveLength(31);
+      expect(rows[1].querySelectorAll(".qx-yhm-cell")).toHaveLength(28);
+      expect(h.$(".qx-yhm-scroll")).toBeNull();
+      expect(h.$$(".qx-yhm-head .qx-yhm-daynum").map(text).slice(0, 3)).toEqual(["1", "2", "3"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Year heatmap#Levels and tooltip]]
@@ -636,7 +636,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await chooseKind(h, "Year");
       expect(cell(h, "2026-12-18").classList).toContain("is-today");
-      expect(h.$$(".sx-yhm-months .sx-yhm-cell.is-future").map((c) => c.dataset.date)).toEqual(
+      expect(h.$$(".qx-yhm-months .qx-yhm-cell.is-future").map((c) => c.dataset.date)).toEqual(
         Array.from({ length: 13 }, (_, i) => `2026-12-${19 + i}`)
       );
       expect(cell(h, "2026-12-19").tagName).not.toBe("BUTTON");
@@ -646,16 +646,16 @@ describe("statistics and reports", () => {
     it("shows one column per week with Monday at the top, kept when switching boards", async () => {
       const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS });
       await chooseKind(h, "Year");
-      await h.click(h.byText(".sx-year-layout .sx-seg-btn", "Weeks"));
-      const cols = h.$$(".sx-yhm-weeks .sx-yhm-col");
+      await h.click(h.byText(".qx-year-layout .qx-seg-btn", "Weeks"));
+      const cols = h.$$(".qx-yhm-weeks .qx-yhm-col");
       expect(cols).toHaveLength(53);
       // The first column starts on Monday 2025-12-29: January 1, 2026 is its fourth cell
-      expect(cols[0].querySelectorAll(".sx-yhm-cell")[3].getAttribute("data-date")).toBe("2026-01-01");
-      expect(cols[1].querySelector(".sx-yhm-cell")!.getAttribute("data-date")).toBe("2026-01-05");
-      expect(text(cols[0].querySelector(".sx-yhm-month"))).toBe("Jan");
+      expect(cols[0].querySelectorAll(".qx-yhm-cell")[3].getAttribute("data-date")).toBe("2026-01-01");
+      expect(cols[1].querySelector(".qx-yhm-cell")!.getAttribute("data-date")).toBe("2026-01-05");
+      expect(text(cols[0].querySelector(".qx-yhm-month"))).toBe("Jan");
       await h.click(h.railItem("All"));
       await h.click(h.railItem("Statistics"));
-      expect(h.$(".sx-yhm-weeks")).not.toBeNull();
+      expect(h.$(".qx-yhm-weeks")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Year heatmap#Weeks layout on a phone]]
@@ -670,12 +670,12 @@ describe("statistics and reports", () => {
       try {
         const h = await setup({ ...FRI, files: { Home: "" }, settings: STATS, width: 360 });
         await chooseKind(h, "Year");
-        await h.click(h.byText(".sx-year-layout .sx-seg-btn", "Weeks"));
-        const scroller = h.$(".sx-yhm-scroll")!;
-        expect(scroller.contains(h.$('.sx-yhm-weeks [data-date="2026-12-18"]'))).toBe(true);
+        await h.click(h.byText(".qx-year-layout .qx-seg-btn", "Weeks"));
+        const scroller = h.$(".qx-yhm-scroll")!;
+        expect(scroller.contains(h.$('.qx-yhm-weeks [data-date="2026-12-18"]'))).toBe(true);
         expect(css(scroller).overflowX).toBe("auto");
         // Week 50 (from 2026-12-14) holds today: its right edge plus a margin ends at the card's right edge
-        const col = h.$('.sx-yhm-col[data-week="50"]')!;
+        const col = h.$('.qx-yhm-col[data-week="50"]')!;
         expect(col.querySelector('[data-date="2026-12-18"]')).not.toBeNull();
         expect(scrolled.at(-1)).toBe(50 * 13 + 11 - 320 + 8);
       } finally {
@@ -696,8 +696,8 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: lines(done(3, "2026-03-03", "a"), done(1, "2026-03-10", "b")) }, settings: STATS });
       await chooseKind(h, "Year");
       expect(summary(h)).toBe("4 done");
-      expect(text(h.$(".sx-period-active"))).toBe("2 active days");
-      expect(text(h.$(".sx-yhm-legend"))).toBe("LessMore");
+      expect(text(h.$(".qx-period-active"))).toBe("2 active days");
+      expect(text(h.$(".qx-yhm-legend"))).toBe("LessMore");
     });
   });
 
@@ -707,7 +707,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] a #y #x ✅ 2026-12-10\n- [x] b #x ✅ 2026-12-11\n- [x] c ✅ 2026-12-12\n  - [x] c1 #y ✅ 2026-12-12" }, settings: STATS });
       await h.click(tab(h, "Tags"));
       expect(tagRows(h)).toEqual(["#x: 2", "#y: 2"]);
-      expect(h.$$(".sx-tag-rows .sx-count-fill").map((f) => f.style.width)).toEqual(["100%", "100%"]);
+      expect(h.$$(".qx-tag-rows .qx-count-fill").map((f) => f.style.width)).toEqual(["100%", "100%"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Completed by tags and weekdays#More than 8 tags]]
@@ -715,7 +715,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: lines(Array.from({ length: 11 }, (_, i) => `- [x] t${i} #tag${String(i).padStart(2, "0")} ✅ 2026-12-10`)) }, settings: STATS });
       await h.click(tab(h, "Tags"));
       expect(tagRows(h)).toHaveLength(8);
-      expect(text(h.$(".sx-count-more"))).toBe("and 3 more tags");
+      expect(text(h.$(".qx-count-more"))).toBe("and 3 more tags");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Completed by tags and weekdays#Nested tag]]
@@ -731,7 +731,7 @@ describe("statistics and reports", () => {
       await chooseKind(h, "Week");
       await h.click(tab(h, "Weekdays"));
       expect(weekdayRows(h)).toEqual(["Mon: 3", "Tue: 0", "Wed: 0", "Thu: 1", "Fri: 0", "Sat: 0", "Sun: 0"]);
-      expect(h.$$(".sx-weekday-rows .sx-count-fill").map((f) => f.style.width)).toEqual(["100%", "0%", "0%", "33%", "0%", "0%", "0%"]);
+      expect(h.$$(".qx-weekday-rows .qx-count-fill").map((f) => f.style.width)).toEqual(["100%", "0%", "0%", "33%", "0%", "0%", "0%"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Completed by tags and weekdays#Nothing completed]]
@@ -739,7 +739,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: "- [ ] open #x" }, settings: STATS });
       for (const t of ["Tags", "Weekdays"]) {
         await h.click(tab(h, t));
-        expect(text(h.$(".sx-completed-by .sx-empty"))).toBe("Nothing completed in this period");
+        expect(text(h.$(".qx-completed-by .qx-empty"))).toBe("Nothing completed in this period");
       }
     });
 
@@ -758,7 +758,7 @@ describe("statistics and reports", () => {
     it("leaves the completed copies of a repeating task out of Tags but not out of the summary", async () => {
       const habit = Array.from({ length: 20 }, (_, i) => `- [x] Water plants #home 📅 2026-11-${String(i + 1).padStart(2, "0")} 🔁 every day ✅ 2026-11-${String(i + 1).padStart(2, "0")}`);
       const h = await setup({ ...FRI, files: { Home: lines(habit, "- [x] Fix tap #home ✅ 2026-11-21") }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       await h.click(tab(h, "Tags"));
       expect(tagRows(h)).toEqual(["#home: 21"]);
       expect(repeatingSwitch(h).checked).toBe(true);
@@ -773,8 +773,8 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: lines("- [ ] a", "- [ ] b", "- [ ] c", habit, "- [x] Fix tap ✅ 2026-12-02") }, settings: STATS });
       await h.toggle(repeatingSwitch(h));
       const row = listRow(h, "Home");
-      expect(text(row.querySelector(".sx-list-stat-meta"))).toBe("3 open · 1 done in this period · 21 total");
-      expect((row.querySelector(".sx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
+      expect(text(row.querySelector(".qx-list-stat-meta"))).toBe("3 open · 1 done in this period · 21 total");
+      expect((row.querySelector(".qx-list-stat-fill") as HTMLElement).style.width).toBe("25%");
     });
   });
 
@@ -804,8 +804,8 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Completion day#Neither date]]
     it("counts a completed task without dates only in the totals", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] a" }, settings: STATS });
-      expect(text(h.$(".sx-stats-sub"))).toContain("1 done in total");
-      expect(text(listRow(h, "Home").querySelector(".sx-list-stat-meta"))).toBe("0 open · 0 done in this period · 1 total");
+      expect(text(h.$(".qx-stats-sub"))).toContain("1 done in total");
+      expect(text(listRow(h, "Home").querySelector(".qx-list-stat-meta"))).toBe("0 open · 0 done in this period · 1 total");
       expect(summary(h)).toBe("0 done");
       expect(barCounts(h).filter(Boolean)).toEqual([]);
       expect(logTitles(h)).toEqual([]);
@@ -836,7 +836,7 @@ describe("statistics and reports", () => {
         settings: STATS,
       });
       await chooseKind(h, "Year");
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       await h.click(h.button("Copy year in review"));
       expect(h.clipboard.text).toBe(
         [
@@ -895,8 +895,8 @@ describe("statistics and reports", () => {
     it("says that nothing was completed in 2024 and adds no further sections", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] a ✅ 2026-02-02" }, settings: STATS });
       await chooseKind(h, "Year");
-      await h.click(h.$(".sx-period-prev")!);
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       await h.click(h.button("Copy year in review"));
       expect(h.clipboard.text).toBe(["## Year in review · 2024", "", "- **Done**: 0 | **Active days**: 0 | **Failed**: 0", "- (nothing completed this year)"].join("\n"));
     });
@@ -963,7 +963,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Work: lines(Array.from({ length: 3 }, (_, i) => `- [ ] w${i}`)), Home: lines(Array.from({ length: 5 }, (_, i) => `- [ ] h${i}`)) }, settings: STATS });
       await setFilters(h, { kind: "list", value: "Work", negated: false });
       expect(kpiVal(h, "Open tasks")).toBe("3");
-      expect(h.$$(".sx-completed-by .sx-list-stat-name").map(text)).toEqual(["Work"]);
+      expect(h.$$(".qx-completed-by .qx-list-stat-name").map(text)).toEqual(["Work"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics filters#Excluded tag]]
@@ -976,15 +976,15 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics filters#Pills in Statistics]]
     it("keeps the filters of My day in Statistics and shows their pills", async () => {
       const h = await setup({ files: { Work: "- [ ] w #x 📅 2026-12-05\n- [ ] w2 📅 2026-12-05", Home: "- [ ] h #x 📅 2026-12-05" } });
-      await h.click(h.$(".sx-task-tag", h.row("w"))!);
-      await h.click(h.$(".sx-task-list", h.row("w"))!, { shiftKey: true });
+      await h.click(h.$(".qx-task-tag", h.row("w"))!);
+      await h.click(h.$(".qx-task-list", h.row("w"))!, { shiftKey: true });
       expect(h.ctx.filters.map((f) => f.value)).toEqual(["x", "Work"]);
       await h.click(h.railItem("Statistics"));
-      expect(h.$$(".sx-filterbar .sx-filter-pill").map(text)).toEqual(["#x ×", "Work ×"]);
+      expect(h.$$(".qx-filterbar .qx-filter-pill").map(text)).toEqual(["#x ×", "Work ×"]);
       expect(kpiVal(h, "Open tasks")).toBe("1");
-      await h.click(h.byText(".sx-filterbar .sx-filter-pill", "Work ×"));
+      await h.click(h.byText(".qx-filterbar .qx-filter-pill", "Work ×"));
       expect(kpiVal(h, "Open tasks")).toBe("2");
-      expect(h.$(".sx-stats")).not.toBeNull();
+      expect(h.$(".qx-stats")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics filters#Remove all filters]]
@@ -992,20 +992,20 @@ describe("statistics and reports", () => {
       const h = await setup({ files: { Work: "- [ ] w #x", Home: "- [ ] h #x\n- [ ] o" }, settings: STATS });
       await setFilters(h, { kind: "tag", value: "x", negated: false }, { kind: "list", value: "Work", negated: true });
       expect(kpiVal(h, "Open tasks")).toBe("1");
-      await h.click(h.$(".sx-filter-clear-all")!);
+      await h.click(h.$(".qx-filter-clear-all")!);
       expect(h.ctx.filters).toEqual([]);
       expect(kpiVal(h, "Open tasks")).toBe("3");
-      expect(h.$(".sx-filterbar")).toBeNull();
+      expect(h.$(".qx-filterbar")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics filters#Search is not applied]]
     it("ignores the search text and shows no pill for it", async () => {
       const h = await setup({ files: { Home: "- [ ] invoice\n- [ ] other" }, settings: { defaultSection: "list" } });
-      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, "invoice");
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, "invoice");
       expect(h.titles()).toEqual(["invoice"]);
       await h.click(h.railItem("Statistics"));
       expect(kpiVal(h, "Open tasks")).toBe("2");
-      expect(h.queryByText(".sx-filter-pill", /invoice/)).toBeNull();
+      expect(h.queryByText(".qx-filter-pill", /invoice/)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Statistics filters#Reports are not filtered]]
@@ -1021,8 +1021,8 @@ describe("statistics and reports", () => {
     it("filters the header figures, the quadrant card and the period summary too", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] a #w ✅ 2026-12-01\n- [x] b ✅ 2026-12-01\n- [ ] c #w [important::yes]\n- [ ] d" }, settings: STATS });
       await setFilters(h, { kind: "tag", value: "w", negated: false });
-      expect(text(h.$(".sx-stats-sub"))).toContain("1 done in total");
-      expect(h.$$(".sx-quad-stat-val").map(text)).toEqual(["0 (0%)", "1 (100%)", "0 (0%)", "0 (0%)"]);
+      expect(text(h.$(".qx-stats-sub"))).toContain("1 done in total");
+      expect(h.$$(".qx-quad-stat-val").map(text)).toEqual(["0 (0%)", "1 (100%)", "0 (0%)", "0 (0%)"]);
       expect(summary(h)).toBe("1 done");
     });
   });
@@ -1037,7 +1037,7 @@ describe("statistics and reports", () => {
       expect(tagRows(h)).toEqual(["#x: 5", "#y: 3"]);
       await h.click(tagRow(h, "x"));
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
-      expect(h.byText(".sx-filterbar .sx-filter-pill", "#x ×")).toBeTruthy();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "#x ×")).toBeTruthy();
       expect(summary(h)).toBe("5 done");
       expect(tagRows(h)).toEqual(["#x: 5"]);
     });
@@ -1054,10 +1054,10 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Filtering from the breakdowns#Click a list]]
     it("filters to Work by clicking its row on Lists", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: STATS });
-      expect(h.$$(".sx-completed-by .sx-list-stat-name").map(text)).toEqual(["Home", "Work"]);
+      expect(h.$$(".qx-completed-by .qx-list-stat-name").map(text)).toEqual(["Home", "Work"]);
       await h.click(listRow(h, "Work"));
       expect(h.ctx.filters).toEqual([{ kind: "list", value: "Work", negated: false }]);
-      expect(h.$$(".sx-completed-by .sx-list-stat-name").map(text)).toEqual(["Work"]);
+      expect(h.$$(".qx-completed-by .qx-list-stat-name").map(text)).toEqual(["Work"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Filtering from the breakdowns#Add with Shift]]
@@ -1075,7 +1075,7 @@ describe("statistics and reports", () => {
       await h.click(tab(h, "Tags"));
       await h.click(tagRow(h, "habit"), { ctrlKey: true });
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "habit", negated: true }]);
-      expect(h.byText(".sx-filterbar .sx-filter-pill", "-#habit ×")).toBeTruthy();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "-#habit ×")).toBeTruthy();
       expect(summary(h)).toBe("1 done");
     });
 
@@ -1098,7 +1098,7 @@ describe("statistics and reports", () => {
       await h.click(bar(h, "2026-12-16"));
       expect(bar(h, "2026-12-16").classList).toContain("is-selected");
       expect(logTitles(h)).toEqual(["wed0", "wed1"]);
-      expect(text(h.$(".sx-log-pill"))).toBe("2026-12-16 ×");
+      expect(text(h.$(".qx-log-pill"))).toBe("2026-12-16 ×");
       expect(summary(h)).toBe("3 done");
     });
 
@@ -1107,10 +1107,10 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: WEEK }, settings: STATS });
       await chooseKind(h, "Week");
       await h.click(bar(h, "2026-12-16"));
-      await h.click(h.$(".sx-log-pill")!);
+      await h.click(h.$(".qx-log-pill")!);
       expect(logTitles(h)).toHaveLength(3);
-      expect(h.$$(".sx-bar-col.is-selected")).toHaveLength(0);
-      expect(h.$(".sx-log-pill")).toBeNull();
+      expect(h.$$(".qx-bar-col.is-selected")).toHaveLength(0);
+      expect(h.$(".qx-log-pill")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Log selection#Clear by clicking again]]
@@ -1129,7 +1129,7 @@ describe("statistics and reports", () => {
       await chooseKind(h, "Quarter");
       await h.click(bar(h, "2026-10-05"));
       expect(logTitles(h)).toEqual(["b0", "a0"]);
-      expect(text(h.$(".sx-log-pill"))).toBe("2026-10-05 ~ 2026-10-11 ×");
+      expect(text(h.$(".qx-log-pill"))).toBe("2026-10-05 ~ 2026-10-11 ×");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Log selection#Select a heatmap day]]
@@ -1138,19 +1138,19 @@ describe("statistics and reports", () => {
       await chooseKind(h, "Year");
       await h.click(cell(h, "2026-03-14"));
       expect(logTitles(h)).toEqual(["t0", "t1", "t2"]);
-      expect(text(h.$(".sx-log-pill"))).toBe("2026-03-14 ×");
+      expect(text(h.$(".qx-log-pill"))).toBe("2026-03-14 ×");
       expect(cell(h, "2026-03-14").classList).toContain("is-selected");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Log selection#Select a weekday]]
     it("narrows the log to the Wednesdays of November", async () => {
       const h = await setup({ ...FRI, files: { Home: "- [x] w1 ✅ 2026-11-04\n- [x] w2 ✅ 2026-11-18\n- [x] thu ✅ 2026-11-19" }, settings: STATS });
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       await h.click(tab(h, "Weekdays"));
-      await h.click(h.byText(".sx-weekday-rows .sx-count-row", /^Wed/));
+      await h.click(h.byText(".qx-weekday-rows .qx-count-row", /^Wed/));
       expect(logTitles(h)).toEqual(["w2", "w1"]);
-      expect(text(h.$(".sx-log-pill"))).toBe("Wed ×");
-      expect(h.byText(".sx-weekday-rows .sx-count-row", /^Wed/).classList).toContain("is-selected");
+      expect(text(h.$(".qx-log-pill"))).toBe("Wed ×");
+      expect(h.byText(".qx-weekday-rows .qx-count-row", /^Wed/).classList).toContain("is-selected");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Log selection#Another selection replaces it]]
@@ -1159,8 +1159,8 @@ describe("statistics and reports", () => {
       await chooseKind(h, "Week");
       await h.click(bar(h, "2026-12-16"));
       await h.click(bar(h, "2026-12-15"));
-      expect(h.$$(".sx-bar-col.is-selected").map((b) => b.dataset.start)).toEqual(["2026-12-15"]);
-      expect(text(h.$(".sx-log-pill"))).toBe("2026-12-15 ×");
+      expect(h.$$(".qx-bar-col.is-selected").map((b) => b.dataset.start)).toEqual(["2026-12-15"]);
+      expect(text(h.$(".qx-log-pill"))).toBe("2026-12-15 ×");
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Log selection#Changing the period clears it]]
@@ -1168,9 +1168,9 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Home: lines(WEEK, "- [x] before ✅ 2026-12-09") }, settings: STATS });
       await chooseKind(h, "Week");
       await h.click(bar(h, "2026-12-16"));
-      await h.click(h.$(".sx-period-prev")!);
+      await h.click(h.$(".qx-period-prev")!);
       expect(h.ctx.statsSelection).toBeNull();
-      expect(h.$(".sx-log-pill")).toBeNull();
+      expect(h.$(".qx-log-pill")).toBeNull();
       expect(logTitles(h)).toEqual(["before"]);
     });
 
@@ -1180,13 +1180,13 @@ describe("statistics and reports", () => {
       await h.toggle(previousToggle(h));
       await h.click(bar(h, "2026-11-20"));
       expect(h.ctx.statsSelection).toBeNull();
-      expect(h.$(".sx-log-pill")).toBeNull();
+      expect(h.$(".qx-log-pill")).toBeNull();
       expect(logTitles(h)).toEqual(["b"]);
       // Empty slots are no buttons
-      await h.click(h.$(".sx-period-prev")!);
-      await h.click(h.$(".sx-period-next")!);
+      await h.click(h.$(".qx-period-prev")!);
+      await h.click(h.$(".qx-period-next")!);
       await h.toggle(previousToggle(h));
-      expect(h.$$(".sx-bar-col.is-empty").every((b) => b.tagName !== "BUTTON")).toBe(true);
+      expect(h.$$(".qx-bar-col.is-empty").every((b) => b.tagName !== "BUTTON")).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Log selection#With a filter]]
@@ -1203,7 +1203,7 @@ describe("statistics and reports", () => {
       await chooseKind(h, "Custom");
       await setRange(h, "2025-06-01", "2026-11-30");
       await h.click(bar(h, "2026-02-01"));
-      expect(text(h.$(".sx-log-pill"))).toBe("Feb 2026 ×");
+      expect(text(h.$(".qx-log-pill"))).toBe("Feb 2026 ×");
       expect(logTitles(h)).toEqual(["a"]);
       await h.click(tab(h, "Tags"));
       expect(tagRows(h)).toEqual(["#x: 1", "#y: 1"]);
@@ -1214,16 +1214,16 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Opening a task from the completed log#Open a completed task]]
     it("opens the clicked task in the detail drawer and stays in Statistics", async () => {
       const h = await setup({ files: { Home: "- [x] Pay rent ✅ 2026-12-04" }, settings: STATS });
-      await h.click(h.byText(".sx-done-log-row", "Pay rent"));
+      await h.click(h.byText(".qx-done-log-row", "Pay rent"));
       expect(h.detail).not.toBeNull();
-      expect((h.detail!.querySelector(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Pay rent");
-      expect(h.$(".sx-stats")).not.toBeNull();
+      expect((h.detail!.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Pay rent");
+      expect(h.$(".qx-stats")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Opening a task from the completed log#Reopened in the drawer]]
     it("drops the task from the log when it is reopened in the drawer", async () => {
       const h = await setup({ files: { Home: "- [x] Pay rent ✅ 2026-12-04" }, settings: STATS });
-      await h.click(h.byText(".sx-done-log-row", "Pay rent"));
+      await h.click(h.byText(".qx-done-log-row", "Pay rent"));
       await h.click(h.button("Reopen", h.detail!));
       expect(logTitles(h)).toEqual([]);
       expect(h.lines("Home")).toEqual(["- [ ] Pay rent"]);
@@ -1234,7 +1234,7 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Daily report#Copy from My day]]
     it("copies the daily report from My day and confirms it", async () => {
       const h = await setup({ files: { Home: "- [x] done 📅 2026-12-05 ✅ 2026-12-05" } });
-      await h.click(h.byText(".sx-header button", "Report"));
+      await h.click(h.byText(".qx-header button", "Report"));
       expect(h.clipboard.text).toContain("## Daily report · 2026-12-05 Sat");
       expect(h.notices.at(-1)).toBe("Daily report copied to clipboard");
     });
@@ -1329,7 +1329,7 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Daily report#Copy from the mobile menu]]
     it("copies the daily report from the ⋯ menu of My day on a phone", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-05" }, coarse: true });
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       await h.chooseMenu("Copy daily report");
       expect(h.clipboard.text.split("\n")[0]).toBe("## Daily report · 2026-12-05 Sat");
       expect(h.clipboard.text).toContain("- [x] [Home] a");
@@ -1393,8 +1393,8 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Monthly report#Report of a past month]]
     it("copies the report for November 2026 from My month", async () => {
       const h = await setup({ files: { Home: "- [x] nov ✅ 2026-11-12\n- [x] dec ✅ 2026-12-01" }, settings: { defaultSection: "month" } });
-      await h.click(h.byText(".sx-header button", "‹"));
-      await h.click(h.byText(".sx-header button", "Report"));
+      await h.click(h.byText(".qx-header button", "‹"));
+      await h.click(h.byText(".qx-header button", "Report"));
       expect(h.clipboard.text.split("\n")[0]).toBe("## Monthly report · Nov 2026");
       expect(h.clipboard.text).toContain("nov");
       expect(h.clipboard.text).not.toContain("dec (");
@@ -1403,7 +1403,7 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Monthly report]]
     it("counts completions and active days and lists them by list, sorted by completion date", async () => {
       const h = await setup({ files: { Home: "- [x] later ✅ 2026-12-04\n- [x] first ✅ 2026-12-01\n- [x] same day ✅ 2026-12-01" }, settings: { defaultSection: "month" } });
-      await h.click(h.byText(".sx-header button", "Report"));
+      await h.click(h.byText(".qx-header button", "Report"));
       const t = h.clipboard.text;
       expect(t).toContain("- **Done this month**: 3 | **Active days**: 2");
       const items = t.split("\n").filter((l) => l.startsWith("  - [x]"));
@@ -1414,8 +1414,8 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Monthly report#Report contents]]
     it("heads the November report, counts 3 done on 2 active days and lists them by list, by date", async () => {
       const h = await setup({ files: { Work: "- [x] B ✅ 2026-11-20\n- [x] A ✅ 2026-11-03", Home: "- [x] C ✅ 2026-11-20" }, settings: { defaultSection: "month" } });
-      await h.click(h.byText(".sx-header button", "‹"));
-      await h.click(h.byText(".sx-header button", "Report"));
+      await h.click(h.byText(".qx-header button", "‹"));
+      await h.click(h.byText(".qx-header button", "Report"));
       const t = h.clipboard.text;
       const l = t.split("\n");
       expect(l[0]).toBe("## Monthly report · Nov 2026");
@@ -1427,8 +1427,8 @@ describe("statistics and reports", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Monthly report#Nothing completed in the month]]
     it("says that nothing was completed in November 2026", async () => {
       const h = await setup({ files: { Home: "- [x] dec ✅ 2026-12-01\n- [ ] open 📅 2026-11-10" }, settings: { defaultSection: "month", autoPostpone: false } });
-      await h.click(h.byText(".sx-header button", "‹"));
-      await h.click(h.byText(".sx-header button", "Report"));
+      await h.click(h.byText(".qx-header button", "‹"));
+      await h.click(h.byText(".qx-header button", "Report"));
       const l = h.clipboard.text.split("\n");
       expect(l[0]).toBe("## Monthly report · Nov 2026");
       expect(l).toContain("- (nothing completed this month)");
@@ -1445,7 +1445,7 @@ describe("statistics and reports", () => {
       await h.click(h.button("Copy weekly report"));
       expect(h.notices.at(-1)).toBe("Weekly report generated");
       await h.click(h.railItem("My month"));
-      await h.click(h.byText(".sx-header button", "Report"));
+      await h.click(h.byText(".qx-header button", "Report"));
       expect(h.notices.some((n) => /copied/i.test(n))).toBe(false);
     });
 
@@ -1455,7 +1455,7 @@ describe("statistics and reports", () => {
     it("shows a generated notice when copying from the mobile menu fails", async () => {
       const h = await setup({ files: { Home: "" }, coarse: true });
       h.clipboard.failing = true;
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       await h.chooseMenu("Copy daily report");
       expect(h.notices.at(-1)).toBe("Daily report generated");
     });
@@ -1480,7 +1480,7 @@ describe("statistics and reports: streak care and daily goal", () => {
       .flatMap(([d, n]) => done(n, `2026-12-${d.padStart(2, "0")}`, `d${d}-`))
       .join("\n");
   const at = (date: string) => ({ now: `${date}T10:00` });
-  const records = (h: Harness) => text(h.$(".sx-stats-records"));
+  const records = (h: Harness) => text(h.$(".qx-stats-records"));
   const WORK = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
 
   describe("streak card", () => {
@@ -1517,7 +1517,7 @@ describe("statistics and reports: streak care and daily goal", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Streak and open tasks cards#Chinese texts]]
     it("reads 今天休息 in Chinese", async () => {
       const h = await setup({ ...at("2026-12-19"), files: { Home: onDays(18) }, lang: "zh", settings: { ...STATS, restDays: [6] } });
-      expect(text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-sub"))).toBe("今天休息");
+      expect(text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-sub"))).toBe("今天休息");
     });
   });
 
@@ -1580,7 +1580,7 @@ describe("statistics and reports: streak care and daily goal", () => {
     // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Nothing completed]]
     it("is not shown while nothing was ever completed", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: STATS });
-      expect(h.$(".sx-stats-records")).toBeNull();
+      expect(h.$(".qx-stats-records")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Personal records#Records in a context]]
@@ -1604,8 +1604,8 @@ describe("statistics and reports: streak care and daily goal", () => {
   });
 
   describe("goal streak", () => {
-    const streakSub = (h: Harness) => text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-sub"));
-    const streakVal = (h: Harness) => text(h.$$(".sx-kpi-card")[2].querySelector(".sx-kpi-val"));
+    const streakSub = (h: Harness) => text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-sub"));
+    const streakVal = (h: Harness) => text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-val"));
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Goal streak#Both figures]]
     it("shows the streak and the goal streak", async () => {

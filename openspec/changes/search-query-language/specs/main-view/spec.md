@@ -195,7 +195,7 @@ Escape SHALL NOT make Obsidian switch to another tab.
 #### Scenario: Escape closes the drawer
 - **GIVEN** a task is open in the detail drawer and no field has focus
 - **WHEN** the user presses Escape
-- **THEN** pending edits are saved, the drawer closes and the Shixu tab stays active
+- **THEN** pending edits are saved, the drawer closes and the Quiet Tasks tab stays active
 
 #### Scenario: Escape in a field
 - **GIVEN** the search box has focus
@@ -277,7 +277,7 @@ query has no problem. On phones the line SHALL be shown below the header row.
 #### Scenario: Only a problem
 - **GIVEN** the search box is empty
 - **WHEN** the user pastes `block:x`
-- **THEN** the line reads "Not supported in Shixu: block:x", the board shows all its tasks and no other matches are listed
+- **THEN** the line reads "Not supported in Quiet Tasks: block:x", the board shows all its tasks and no other matches are listed
 
 #### Scenario: Still typing a value
 - **WHEN** the user has typed `invoice tag:` and the cursor is behind the colon

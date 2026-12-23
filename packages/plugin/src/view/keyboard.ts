@@ -1,6 +1,6 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
 import { reportToggle } from "./hints/report";
-import type { ShixuViewContext } from "./context.svelte";
+import type { QxViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
 import { setBatchMode } from "./task/batchSelect";
 import { focusSearch } from "./header/actions";
@@ -11,7 +11,7 @@ import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, w
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
 // @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:b491dc7b7030"}
-export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
+export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
   // A component handler called stopPropagation(): Svelte delegates component events to the view's root element,
   // where this listener also is, so the propagation stop alone doesn't keep the event from reaching it
   if (ev.cancelBubble) return;
@@ -87,7 +87,7 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
   }
 
   if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
-    if (ctx.contentEl.querySelector(".sx-header .sx-search")) {
+    if (ctx.contentEl.querySelector(".qx-header .qx-search")) {
       ev.preventDefault();
       focusSearch(ctx);
     }
@@ -160,11 +160,11 @@ export function onGlobalKey(ctx: ShixuViewContext, ev: KeyboardEvent) {
  */
 // @tg: implements:: [[openspec:inline-add-row#Opening the field]]
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]]
-export function openAddRowForSelection(ctx: ShixuViewContext): boolean {
+export function openAddRowForSelection(ctx: QxViewContext): boolean {
   const root = ctx.contentEl;
-  const selected = ctx.selectedId ? root.querySelector(`.sx-task[data-id="${CSS.escape(ctx.selectedId)}"]`) : null;
-  const card = selected?.closest(".sx-list-section, .sx-col, .sx-day-card");
-  const row = card?.querySelector<HTMLElement>(".sx-addrow") ?? root.querySelector<HTMLElement>(".sx-addrow");
+  const selected = ctx.selectedId ? root.querySelector(`.qx-task[data-id="${CSS.escape(ctx.selectedId)}"]`) : null;
+  const card = selected?.closest(".qx-list-section, .qx-col, .qx-day-card");
+  const row = card?.querySelector<HTMLElement>(".qx-addrow") ?? root.querySelector<HTMLElement>(".qx-addrow");
   const key = row?.dataset.card;
   return key ? ctx.openAddRow(key) : false;
 }
@@ -177,10 +177,10 @@ export function openAddRowForSelection(ctx: ShixuViewContext): boolean {
 // @tg: implements:: [[openspec:planning-boards#Timeline clicks]]
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {confidence: partial}
 function navigableTasks(root: HTMLElement): HTMLElement[] {
-  const timeline = root.querySelector(".sx-tlb");
+  const timeline = root.querySelector(".qx-tlb");
   const items = timeline
-    ? [...timeline.querySelectorAll<HTMLElement>(".sx-tlb-item[data-id]")].sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder))
-    : [...root.querySelectorAll<HTMLElement>(".sx-task[data-id], .sx-tl-event[data-id]")];
+    ? [...timeline.querySelectorAll<HTMLElement>(".qx-tlb-item[data-id]")].sort((a, b) => Number(a.dataset.navOrder) - Number(b.dataset.navOrder))
+    : [...root.querySelectorAll<HTMLElement>(".qx-task[data-id], .qx-tl-event[data-id]")];
   const seen = new Set<string>();
   return items.filter((el) => {
     const id = el.dataset.id!;
@@ -199,7 +199,7 @@ const plain = (ev: KeyboardEvent) => !ev.ctrlKey && !ev.metaKey && !ev.altKey &&
  * while the drawer opened from it is shown.
  */
 // @tg: implements:: [[openspec:what-now#Keys on the screen]]
-function onWhatNowKey(ctx: ShixuViewContext, ev: KeyboardEvent, target: HTMLElement | null) {
+function onWhatNowKey(ctx: QxViewContext, ev: KeyboardEvent, target: HTMLElement | null) {
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey && !ev.altKey) {
     if (ctx.store.canUndo) {
       ev.preventDefault();

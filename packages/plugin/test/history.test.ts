@@ -32,9 +32,9 @@ describe("history files", () => {
     it.each([
       ["", ""],
       ["  ", ""],
-      ["Shixu/Deleted", "Shixu/Deleted.md"],
-      ["Shixu/Deleted.md", "Shixu/Deleted.md"],
-      ["/Shixu//Log", "Shixu/Log.md"],
+      ["Projects/Deleted", "Projects/Deleted.md"],
+      ["Projects/Deleted.md", "Projects/Deleted.md"],
+      ["/Projects//Log", "Projects/Log.md"],
     ])("normalizes the path %j to %j", (input, out) => {
       expect(normalizeFilePath(input)).toBe(out);
     });

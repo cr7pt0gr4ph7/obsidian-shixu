@@ -3,7 +3,7 @@
   import type { Snippet } from "svelte";
   import { tr } from "../../i18n";
   import type { ListInfo, TaskNode } from "../../store";
-  import { FIRST_PAINT_ROWS, type ShixuViewContext } from "../context.svelte";
+  import { FIRST_PAINT_ROWS, type QxViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import { groupRows } from "../../grouping";
@@ -22,7 +22,7 @@
     addRow,
     addRowBelow = false,
   }: {
-    ctx: ShixuViewContext;
+    ctx: QxViewContext;
     rows: { list: ListInfo; task: TaskNode }[];
     /** Key for the expanded state of the completed tasks and their page size */
     colKey: string;
@@ -57,7 +57,7 @@
 </script>
 
 {#snippet groupHead(header: string, other: boolean)}
-  <div class="sx-task-group-head" class:is-other={other} role="heading" aria-level={4}>{header}</div>
+  <div class="qx-task-group-head" class:is-other={other} role="heading" aria-level={4}>{header}</div>
 {/snippet}
 
 {#if !openRows.length && !doneRows.length}
@@ -72,16 +72,16 @@
     {/if}
   {/each}
   {#if inlineDropList && openRows.length}
-    <div class="sx-task-drop-end" {@attach taskDropEnd(ctx, inlineDropList)}></div>
+    <div class="qx-task-drop-end" {@attach taskDropEnd(ctx, inlineDropList)}></div>
   {/if}
 {/if}
 <!-- Outside the blocks above, so the field is not remounted (and keeps the focus) when the first task is added -->
 {@render addRow?.()}
 {#if doneRows.length}
-  <div class="sx-done-group">
+  <div class="qx-done-group">
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="sx-done-head" onclick={toggleDone}>
-      <span class="sx-done-chev" {@attach icon(expanded ? "chevron-down" : "chevron-right")}></span>
+    <div class="qx-done-head" onclick={toggleDone}>
+      <span class="qx-done-chev" {@attach icon(expanded ? "chevron-down" : "chevron-right")}></span>
       <span>{tr("view.completedCount", { n: doneRows.length })}</span>
     </div>
     {#if expanded}
@@ -93,7 +93,7 @@
         {/if}
       {/each}
       {#if sortedDone.length > limit}
-        <button class="sx-load-more-btn" onclick={() => ctx.donePageLimits.set(colKey, limit + 30)}>
+        <button class="qx-load-more-btn" onclick={() => ctx.donePageLimits.set(colKey, limit + 30)}>
           {tr("view.loadMoreLeft", { remain: sortedDone.length - limit })}
         </button>
       {/if}

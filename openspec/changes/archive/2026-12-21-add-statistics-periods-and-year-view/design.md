@@ -2,7 +2,7 @@
 
 `computeStats` in `src/stats.ts` walks all top-level tasks once and returns everything
 `StatsBoard.svelte` shows; the only view state is `statsTrendDays` (14 or 30) on the view context.
-The charts are plain HTML blocks sized with CSS (`.sx-bar-chart`, `.sx-stack-bar`), not SVG, and the
+The charts are plain HTML blocks sized with CSS (`.qx-bar-chart`, `.qx-stack-bar`), not SVG, and the
 plugin has no chart library. The "My month" heatmap shades days in five levels (`.hm-0` … `.hm-4`).
 
 What the data supports: every completed task has a `✅` date unless its line was written by hand or
@@ -36,7 +36,7 @@ reset in several situations.
    - *Rejected:* rolling windows (last 7, 30, 90, 365 days), as the chart works today. They always
      fill the chart, but they cannot show a past period, and "the last 365 days" is not a year a
      report can be named after.
-   - motivated_by [[view#The Shixu view#Report]]: the reports and "My month" already use calendar
+   - motivated_by [[view#The Quiet Tasks view#Report]]: the reports and "My month" already use calendar
      weeks and months.
 2. **A running period is compared with the same days of the period before.** On December 18 the
    month is compared with November 1 to 18. A past period is compared with the whole period before,

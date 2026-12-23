@@ -6,14 +6,14 @@
   import { tr } from "../../../i18n";
   import type { StatsData } from "../../../stats";
   import { icon, tooltip } from "../../attach";
-  import type { ShixuViewContext } from "../../context.svelte";
+  import type { QxViewContext } from "../../context.svelte";
   import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "../../filters";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
   // @tg: implements:: [[openspec:statistics-and-reports#Completed by tags and weekdays]]
   // @tg: implements:: [[openspec:statistics-and-reports#Repeating tasks in the breakdowns]]
   // @tg: implements:: [[openspec:statistics-and-reports#Filtering from the breakdowns]]
-  let { ctx, s }: { ctx: ShixuViewContext; s: StatsData } = $props();
+  let { ctx, s }: { ctx: QxViewContext; s: StatsData } = $props();
 
   const TABS = [
     { key: "lists", label: () => tr("stats.tabLists") },
@@ -32,12 +32,12 @@
   }
 </script>
 
-<div class="sx-stats-card sx-completed-by">
-  <div class="sx-stats-card-head">
-    <div class="sx-stats-card-title">{tr("stats.completedBy")}</div>
-    <div class="sx-seg-group sx-stats-tabs" role="tablist">
+<div class="qx-stats-card qx-completed-by">
+  <div class="qx-stats-card-head">
+    <div class="qx-stats-card-title">{tr("stats.completedBy")}</div>
+    <div class="qx-seg-group qx-stats-tabs" role="tablist">
       {#each TABS as t (t.key)}
-        <button class="sx-seg-btn" role="tab" class:is-on={ctx.statsTab === t.key} aria-selected={ctx.statsTab === t.key} onclick={() => (ctx.statsTab = t.key)}
+        <button class="qx-seg-btn" role="tab" class:is-on={ctx.statsTab === t.key} aria-selected={ctx.statsTab === t.key} onclick={() => (ctx.statsTab = t.key)}
           >{t.label()}</button
         >
       {/each}
@@ -45,33 +45,33 @@
   </div>
 
   {#if ctx.statsTab === "lists"}
-    <div class="sx-list-stat-rows">
+    <div class="qx-list-stat-rows">
       {#each s.lists as l (l.name)}
         <button
-          class="sx-list-stat-row sx-stats-filter-row"
+          class="qx-list-stat-row qx-stats-filter-row"
           class:is-negating={ctx.negateHeld}
           {@attach tooltip(filterTip(ctx, "list", l.name))}
           onmouseenter={(ev) => ctx.trackNegate(ev)}
           onmousedown={keepShiftClickFromSelecting}
           onclick={(ev) => filterBy(ev, "list", l.name)}
         >
-          <span class="sx-list-stat-left"
-            ><span class="sx-list-ic {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)} {@attach icon(l.icon)}></span><span class="sx-list-stat-name"
+          <span class="qx-list-stat-left"
+            ><span class="qx-list-ic {listColorClass(l.color)}" style:--qx-c={listColorVar(l.color)} {@attach icon(l.icon)}></span><span class="qx-list-stat-name"
               >{l.name}</span
             ></span
           >
-          <span class="sx-list-stat-track"><span class="sx-list-stat-fill {listColorClass(l.color)}" style:--sx-c={listColorVar(l.color)} style:width="{l.pct}%"></span></span>
-          <span class="sx-list-stat-meta">{tr("stats.listProgress", { open: l.open, donePeriod: l.donePeriod, done: l.done })}</span>
+          <span class="qx-list-stat-track"><span class="qx-list-stat-fill {listColorClass(l.color)}" style:--qx-c={listColorVar(l.color)} style:width="{l.pct}%"></span></span>
+          <span class="qx-list-stat-meta">{tr("stats.listProgress", { open: l.open, donePeriod: l.donePeriod, done: l.done })}</span>
         </button>
       {/each}
     </div>
   {:else if !s.breakdownDone}
-    <div class="sx-empty sx-empty-compact">{tr("stats.nothingInPeriod")}</div>
+    <div class="qx-empty qx-empty-compact">{tr("stats.nothingInPeriod")}</div>
   {:else if ctx.statsTab === "tags"}
-    <div class="sx-count-rows sx-tag-rows">
+    <div class="qx-count-rows qx-tag-rows">
       {#each s.tags as t (t.tag)}
         <button
-          class="sx-count-row sx-stats-filter-row"
+          class="qx-count-row qx-stats-filter-row"
           class:is-negating={ctx.negateHeld}
           data-tag={t.tag}
           {@attach tooltip(filterTip(ctx, "tag", t.tag))}
@@ -79,27 +79,27 @@
           onmousedown={keepShiftClickFromSelecting}
           onclick={(ev) => filterBy(ev, "tag", t.tag)}
         >
-          <span class="sx-count-name">#{t.tag}</span><span class="sx-count-track"><span class="sx-count-fill" style:width="{t.width}%"></span></span><span
-            class="sx-count-val">{t.count}</span
+          <span class="qx-count-name">#{t.tag}</span><span class="qx-count-track"><span class="qx-count-fill" style:width="{t.width}%"></span></span><span
+            class="qx-count-val">{t.count}</span
           >
         </button>
       {/each}
-      {#if s.moreTags}<div class="sx-count-more">{tr("stats.moreTags", { count: s.moreTags })}</div>{/if}
+      {#if s.moreTags}<div class="qx-count-more">{tr("stats.moreTags", { count: s.moreTags })}</div>{/if}
     </div>
   {:else}
-    <div class="sx-count-rows sx-weekday-rows">
+    <div class="qx-count-rows qx-weekday-rows">
       {#each s.weekdays as d (d.day)}
         {@const on = ctx.statsSelection?.kind === "weekday" && ctx.statsSelection.day === d.day}
-        <button class="sx-count-row" class:is-selected={on} aria-pressed={on} {@attach tooltip(tr("stats.selectTip"))} onclick={() => selectWeekday(d.day)}>
-          <span class="sx-count-name">{d.label}</span><span class="sx-count-track"><span class="sx-count-fill" style:width="{d.width}%"></span></span><span
-            class="sx-count-val">{d.count}</span
+        <button class="qx-count-row" class:is-selected={on} aria-pressed={on} {@attach tooltip(tr("stats.selectTip"))} onclick={() => selectWeekday(d.day)}>
+          <span class="qx-count-name">{d.label}</span><span class="qx-count-track"><span class="qx-count-fill" style:width="{d.width}%"></span></span><span
+            class="qx-count-val">{d.count}</span
           >
         </button>
       {/each}
     </div>
   {/if}
 
-  <label class="sx-stats-switch"
+  <label class="qx-stats-switch"
     ><input type="checkbox" checked={ctx.statsIncludeRepeating} onchange={(e) => (ctx.statsIncludeRepeating = e.currentTarget.checked)} /><span
       >{tr("stats.includeRepeating")}</span
     ></label

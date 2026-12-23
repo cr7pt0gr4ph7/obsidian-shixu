@@ -1,5 +1,5 @@
 // Row host: what task rows, the day rows, the task menu, the "Add task" line and the detail component need from the
-// place that shows them. The Shixu view's context (`context.svelte.ts`) extends it with the whole main view's state;
+// place that shows them. The Quiet Tasks view's context (`context.svelte.ts`) extends it with the whole main view's state;
 // the Today panel (`panel/context.svelte.ts`) and the details dialog (`modals/taskDetail.ts`) use it nearly as it is.
 // The defaults here are those of a host without batch mode, dragging or filters: the panel's behavior.
 import { App, MarkdownView, Menu, TFile } from "obsidian";
@@ -194,7 +194,7 @@ export class TaskHost {
     return true;
   }
 
-  /** Whether task rows can be swiped here now (see `task/swipe.ts`): only in the Shixu view */
+  /** Whether task rows can be swiped here now (see `task/swipe.ts`): only in the Quiet Tasks view */
   swipesOn(): boolean {
     return false;
   }
@@ -227,7 +227,7 @@ export class TaskHost {
     return false;
   }
 
-  /** Add the task menu's entries that only this host offers (the Shixu view: moving with Alt+↑/↓, the clipboard) */
+  /** Add the task menu's entries that only this host offers (the Quiet Tasks view: moving with Alt+↑/↓, the clipboard) */
   addTaskMenuItems(_menu: Menu, _t: TaskNode) {}
 
   /** Tasks that were deleted: drop them from any selection the host keeps */
@@ -294,7 +294,7 @@ export class TaskHost {
     this.expanded.add(id);
     this.newTaskDraft = { id, placeholder };
     flushSync();
-    const input = this.contentEl.querySelector<HTMLInputElement>(`.sx-task[data-id="${CSS.escape(id)}"] .sx-newtask-input`);
+    const input = this.contentEl.querySelector<HTMLInputElement>(`.qx-task[data-id="${CSS.escape(id)}"] .qx-newtask-input`);
     if (input) {
       input.focus();
       input.scrollIntoView({ block: "nearest" });
@@ -329,8 +329,8 @@ export class TaskHost {
   openAddRow(key: string): boolean {
     this.addRowKey = key;
     flushSync();
-    const row = [...this.contentEl.querySelectorAll<HTMLElement>(".sx-addrow")].find((el) => el.dataset.card === key);
-    const input = row?.querySelector<HTMLInputElement>(".sx-addrow-input");
+    const row = [...this.contentEl.querySelectorAll<HTMLElement>(".qx-addrow")].find((el) => el.dataset.card === key);
+    const input = row?.querySelector<HTMLInputElement>(".qx-addrow-input");
     if (!input) {
       this.addRowKey = null;
       return false;

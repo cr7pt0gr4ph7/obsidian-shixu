@@ -1,12 +1,12 @@
 ## Context
 
-Shixu orders tasks on its boards by one of three sort modes and leaves the choice of the next task
+Quiet Tasks orders tasks on its boards by one of three sort modes and leaves the choice of the next task
 to the user. Since the idea was first written down, most of what the screen needs has landed on
 `v2`: estimates and the focus timer, contexts as named sets of tags, blocked and waiting tasks with
 one rule for "actionable", deadlines next to dates, and commands for hotkeys. This change adds no
 attribute to a task; it reads what is there.
 
-The user decided on 2026-12-19: the screen is a layer inside the Shixu view; the day's manual order
+The user decided on 2026-12-19: the screen is a layer inside the Quiet Tasks view; the day's manual order
 is a setting with the values "Always first" and "Only as a tie-breaker"; "Later today" stays, with
 two hours; skips are saved in `data.json`; on phones the entry is the first item of the `⋯` menu;
 the time chips use tags now and estimates once they exist. Estimates exist by now, so the chips use
@@ -47,7 +47,7 @@ No new constraint is needed.
 
 ### What now as a layer of the view
 
-The "What now?" screen is a layer inside the one Shixu view that covers the sidebar, the header and
+The "What now?" screen is a layer inside the one Quiet Tasks view that covers the sidebar, the header and
 the board. It is not a section, a modal or a view of its own.
 
 The board below keeps its section, filters, selection and scroll position, so closing the screen
@@ -56,7 +56,7 @@ screen as they serve a board.
 
 <option outcome="chosen">
 
-A layer of the Shixu view, with two new levels at the top of the Escape order (the drawer opened
+A layer of the Quiet Tasks view, with two new levels at the top of the Escape order (the drawer opened
 from the screen, then the screen).
 
 </option>

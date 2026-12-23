@@ -2,7 +2,7 @@
 @use "breakpoints" as *;
 @use "mixins" as *;
 
-.sx-history {
+.qx-history {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -11,34 +11,34 @@
   width: 100%;
 }
 
-.sx-history-day {
+.qx-history-day {
   @include card-surface;
   padding: 6px 0;
 }
 
-.theme-dark .sx-history-day {
+.theme-dark .qx-history-day {
   @include card-surface-dark;
 }
 
-.sx-history-day-head {
+.qx-history-day-head {
   padding: 6px 14px 4px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--sx-muted);
+  color: var(--qx-muted);
 }
 
-.sx-history-row {
+.qx-history-row {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 8px 14px;
-  border-top: 1px solid var(--sx-border);
+  border-top: 1px solid var(--qx-border);
   &:first-of-type {
     border-top: none;
   }
 }
 
-.sx-history-main {
+.qx-history-main {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -47,48 +47,48 @@
   gap: 4px 8px;
 }
 
-.sx-history-title {
+.qx-history-title {
   flex-basis: 100%;
   color: var(--text-normal);
   overflow-wrap: anywhere;
 }
 
-.sx-history-meta {
+.qx-history-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
   font-size: 12px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
 }
 
-.sx-history-list {
+.qx-history-list {
   font-size: 12px;
-  color: var(--sx-c, var(--sx-muted));
+  color: var(--qx-c, var(--qx-muted));
   &.is-gone {
-    color: var(--sx-muted);
+    color: var(--qx-muted);
   }
 }
 
-.sx-history-actions {
+.qx-history-actions {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
 }
 
-.sx-log-time {
+.qx-log-time {
   font-size: 12px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
   font-variant-numeric: tabular-nums;
   padding-top: 2px;
 }
 
-.sx-log-text {
+.qx-log-text {
   color: var(--text-normal);
   overflow-wrap: anywhere;
 }
 
-button.sx-log-text,
-button.sx-log-open {
+button.qx-log-text,
+button.qx-log-open {
   all: unset;
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -100,13 +100,13 @@ button.sx-log-open {
   }
 }
 
-.sx-log-toggle {
+.qx-log-toggle {
   display: inline-flex;
   align-items: center;
   gap: 2px;
 }
 
-.sx-log-caret {
+.qx-log-caret {
   display: inline-flex;
   svg {
     width: 14px;
@@ -114,12 +114,12 @@ button.sx-log-open {
   }
 }
 
-.sx-log-change {
+.qx-log-change {
   font-size: 12px;
-  color: var(--sx-meta-ink);
+  color: var(--qx-meta-ink);
 }
 
-.sx-log-tasks {
+.qx-log-tasks {
   flex-basis: 100%;
   margin: 4px 0 0;
   padding-left: 18px;
@@ -128,7 +128,7 @@ button.sx-log-open {
   gap: 2px;
 }
 
-.sx-log-task {
+.qx-log-task {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 8px;
@@ -136,10 +136,10 @@ button.sx-log-open {
 }
 
 @include view-phone {
-  .sx-history-row {
+  .qx-history-row {
     flex-wrap: wrap;
   }
-  .sx-history-actions .sx-btn-label {
+  .qx-history-actions .qx-btn-label {
     display: none;
   }
 }

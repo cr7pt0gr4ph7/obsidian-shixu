@@ -4,17 +4,17 @@ import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { GOALS, TASKS, settle, setup, text } from "./harness";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 /** Fill in and submit the "New task" dialog */
 async function addViaDialog(h: Harness, title: string, fields: { start?: string; due?: string; list?: string } = {}) {
-  await h.click(h.$(".sx-header-add")!);
+  await h.click(h.$(".qx-header-add")!);
   const m = h.modal.contentEl;
   const dates = m.querySelectorAll<HTMLInputElement>("input[type=date]");
   if (fields.start !== undefined) await h.change(dates[0], fields.start);
   if (fields.due !== undefined) await h.change(dates[1], fields.due);
-  if (fields.list !== undefined) await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, fields.list);
-  await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, title);
+  if (fields.list !== undefined) await h.change(m.querySelector(".qx-field-list") as HTMLInputElement, fields.list);
+  await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, title);
   await h.click(h.button("Create task", m));
 }
 
@@ -63,18 +63,18 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Adding a task]]
     it("appends the task to the end of the chosen list or the parent's subtasks, combining tags", async () => {
       const h = await setup({ files: { Home: "- [ ] first #a", Work: "" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       const m = h.modal.contentEl;
-      await h.change(m.querySelector(".sx-field-list") as HTMLInputElement, "Home");
-      await h.change(m.querySelector(".sx-add-tag-inp") as HTMLInputElement, "#dialog");
-      await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "second #parsed");
+      await h.change(m.querySelector(".qx-field-list") as HTMLInputElement, "Home");
+      await h.change(m.querySelector(".qx-add-tag-inp") as HTMLInputElement, "#dialog");
+      await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, "second #parsed");
       await h.click(h.button("Create task", m));
       expect(h.lines("Home")).toEqual(["- [ ] first #a", "- [ ] second #dialog #parsed"]);
 
       const drawer = await openDrawer(h, "first");
       // "first" has no subtasks, so the section starts collapsed
-      await h.click(drawer.querySelector(".sx-collapse-toggle")!);
-      const sub = drawer.querySelector(".sx-sub-add") as HTMLInputElement;
+      await h.click(drawer.querySelector(".qx-collapse-toggle")!);
+      const sub = drawer.querySelector(".qx-sub-add") as HTMLInputElement;
       sub.value = "child !!";
       await h.press("Enter", {}, sub);
       expect(h.lines("Home")).toEqual(["- [ ] first #a", "  - [ ] child [important::yes] [urgent::yes]", "- [ ] second #dialog #parsed"]);
@@ -91,7 +91,7 @@ describe("task operations", () => {
     it("writes a new subtask after the parent's last subtask", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] x\n- [ ] q" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "p");
-      const sub = drawer.querySelector(".sx-sub-add") as HTMLInputElement;
+      const sub = drawer.querySelector(".qx-sub-add") as HTMLInputElement;
       sub.value = "y";
       await h.press("Enter", {}, sub);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x", "  - [ ] y", "- [ ] q"]);
@@ -100,10 +100,10 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Tags combined]]
     it("combines the tags of the dialog's tags input with the tags parsed from the text", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       const m = h.modal.contentEl;
-      await h.change(m.querySelector(".sx-add-tag-inp") as HTMLInputElement, "#family");
-      await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "Plan trip #travel");
+      await h.change(m.querySelector(".qx-add-tag-inp") as HTMLInputElement, "#family");
+      await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, "Plan trip #travel");
       await h.click(h.button("Create task", m));
       expect(h.lines("Home")).toEqual(["- [ ] Plan trip #family #travel"]);
     });
@@ -111,11 +111,11 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Adding a task#Context values without parsed values]]
     it("saves the dialog's date and priority when the text contains none", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-header-add")!);
+      await h.click(h.$(".qx-header-add")!);
       const m = h.modal.contentEl;
       await h.change(m.querySelectorAll<HTMLInputElement>("input[type=date]")[1], "2026-12-10");
-      await h.click(h.byText(".sx-pri-pill", "Important", m));
-      await h.type(m.querySelector(".sx-add-title-inp") as HTMLInputElement, "Call Anna");
+      await h.click(h.byText(".qx-pri-pill", "Important", m));
+      await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, "Call Anna");
       await h.click(h.button("Create task", m));
       expect(h.lines("Home")).toEqual(["- [ ] Call Anna 📅 2026-12-10 [important::yes]"]);
     });
@@ -126,12 +126,12 @@ describe("task operations", () => {
     it("keeps the previous title when the title is cleared", async () => {
       const h = await setup({ files: { Home: "- [ ] keep me" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "keep me");
-      const title = drawer.querySelector(".sx-detail-title") as HTMLTextAreaElement;
+      const title = drawer.querySelector(".qx-detail-title") as HTMLTextAreaElement;
       title.focus();
       await h.change(title, "");
       await h.blur(title);
       expect(h.lines("Home")).toEqual(["- [ ] keep me"]);
-      expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("keep me");
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("keep me");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Editing a task]]
@@ -139,15 +139,15 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await openDrawer(h, "a");
       const d = () => h.detail!;
-      await h.change(d().querySelector(".sx-detail-title") as HTMLTextAreaElement, "renamed");
+      await h.change(d().querySelector(".qx-detail-title") as HTMLTextAreaElement, "renamed");
       await h.change(d().querySelector("input[data-focus-key=due]") as HTMLInputElement, "2026-12-09");
       await h.change(d().querySelector("input[data-focus-key=time]") as HTMLInputElement, "08:15");
-      await h.change(d().querySelector(".sx-field-repeat") as HTMLSelectElement, "every month");
-      await h.click(h.byText(".sx-pri-pill", "Urgent", d()));
-      const tag = d().querySelector(".sx-tag-input") as HTMLInputElement;
+      await h.change(d().querySelector(".qx-field-repeat") as HTMLSelectElement, "every month");
+      await h.click(h.byText(".qx-pri-pill", "Urgent", d()));
+      const tag = d().querySelector(".qx-tag-input") as HTMLInputElement;
       tag.value = "#home";
       await h.press("Enter", {}, tag);
-      const note = d().querySelector(".sx-detail-note") as HTMLTextAreaElement;
+      const note = d().querySelector(".qx-detail-note") as HTMLTextAreaElement;
       note.focus();
       await h.type(note, "details");
       await h.blur(note);
@@ -159,7 +159,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
       await h.change(drawer.querySelector("input[data-focus-key=time]") as HTMLInputElement, "14:00");
-      const tag = h.detail!.querySelector(".sx-tag-input") as HTMLInputElement;
+      const tag = h.detail!.querySelector(".qx-tag-input") as HTMLInputElement;
       tag.value = "#call";
       await h.press("Enter", {}, tag);
       const saved = h.lines("Home")[0];
@@ -171,7 +171,7 @@ describe("task operations", () => {
     it("writes the note as a quoted line below the task", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "a");
-      const note = drawer.querySelector(".sx-detail-note") as HTMLTextAreaElement;
+      const note = drawer.querySelector(".qx-detail-note") as HTMLTextAreaElement;
       note.focus();
       await h.type(note, "bring receipt");
       await h.blur(note);
@@ -183,14 +183,14 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Complete a task]]
     it("marks the task done with today's completion date", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Reopen a failed task]]
     it("reopens a failed task and removes its date", async () => {
       const h = await setup({ files: { Home: "- [-] a ❌ 2026-12-05" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Reopen");
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
@@ -215,8 +215,8 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Completing, failing and reopening#Reopen a completed task]]
     it("reopens a completed task and removes its completion date when its circle is clicked", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-05" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-done-head")!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
     });
   });
@@ -282,7 +282,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Complete a weekly task]]
     it("inserts the next open occurrence right after the completed task", async () => {
       const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week\n- [ ] other" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      await h.click(h.$(".qx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual([
         "- [x] Review 📅 2026-12-05 🔁 every week ✅ 2026-12-05",
         "- [ ] Review 📅 2026-12-12 🔁 every week",
@@ -296,13 +296,13 @@ describe("task operations", () => {
         files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week" },
         settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
-      await h.click(h.$(".sx-circle", h.row("Review"))!);
-      await h.click(h.$(".sx-done-head")!);
-      const doneRow = h.$$(".sx-done-group .sx-task")[0];
-      await h.click(h.$(".sx-circle", doneRow)!); // reopen
+      await h.click(h.$(".qx-circle", h.row("Review"))!);
+      await h.click(h.$(".qx-done-head")!);
+      const doneRow = h.$$(".qx-done-group .qx-task")[0];
+      await h.click(h.$(".qx-circle", doneRow)!); // reopen
       expect(h.lines("Home")).toEqual(["- [ ] Review 📅 2026-12-05 🔁 every week", "- [ ] Review 📅 2026-12-12 🔁 every week"]);
-      const first = h.$$(".sx-task").find((r) => text(r.querySelector(".sx-task-meta")).includes("Today"))!;
-      await h.click(h.$(".sx-circle", first)!); // complete again
+      const first = h.$$(".qx-task").find((r) => text(r.querySelector(".qx-task-meta")).includes("Today"))!;
+      await h.click(h.$(".qx-circle", first)!); // complete again
       expect(h.lines("Home").filter((l) => l.startsWith("- [ ] Review 📅 2026-12-12"))).toHaveLength(1);
     });
 
@@ -320,8 +320,8 @@ describe("task operations", () => {
         },
         settings: { defaultSection: "all", sortMode: "manual" },
       });
-      await h.click(h.$(".sx-circle", h.row("Standup"))!);
-      await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+      await h.click(h.$(".qx-circle", h.row("Standup"))!);
+      await h.click(h.$(".qx-circle", h.row("Water plants"))!);
       await h.contextmenu(line(h.row("Fail me")));
       await h.chooseMenu("Mark failed");
       expect(h.lines("Home")).toEqual([
@@ -343,7 +343,7 @@ describe("task operations", () => {
         files: { Home: "- [ ] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2]\n  > agenda\n  - [x] Notes ✅ 2026-12-05" },
         settings: { defaultSection: "all" },
       });
-      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      await h.click(h.$(".qx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual([
         "- [x] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2] ✅ 2026-12-05",
         "  > agenda",
@@ -357,7 +357,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Undated repeating task]]
     it("dates the next occurrence of an undated daily task from today", async () => {
       const h = await setup({ files: { Home: "- [ ] Water plants 🔁 every day" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+      await h.click(h.$(".qx-circle", h.row("Water plants"))!);
       expect(h.lines("Home")).toEqual(["- [x] Water plants 🔁 every day ✅ 2026-12-05", "- [ ] Water plants 📅 2026-12-06 🔁 every day"]);
     });
 
@@ -372,14 +372,14 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Postponed count not copied]]
     it("writes the copy without the postponed field", async () => {
       const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week [postponed::2]" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      await h.click(h.$(".qx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual(["- [x] Review 📅 2026-12-05 🔁 every week [postponed::2] ✅ 2026-12-05", "- [ ] Review 📅 2026-12-12 🔁 every week"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Proposed time not copied]]
     it("writes the copy without a proposed time", async () => {
       const h = await setup({ files: { Home: "- [ ] Review 📅 2026-12-21 ⏰ 10:10 🔁 every week [proposed::yes]" }, now: "2026-12-21T10:00", settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("Review"))!);
+      await h.click(h.$(".qx-circle", h.row("Review"))!);
       expect(h.lines("Home")).toEqual([
         "- [x] Review 📅 2026-12-21 ⏰ 10:10 🔁 every week [proposed::yes] ✅ 2026-12-21",
         "- [ ] Review 📅 2026-12-28 🔁 every week",
@@ -452,7 +452,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Postponed counter on rescheduling#Reschedule earlier]]
     it("removes the count when a task is dropped on an earlier day", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { daySpan: 7 } });
-      const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 8"))!;
+      const card = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 8"))!;
       const source = h.row("a");
       await h.drag(source, card);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08"]);
@@ -464,7 +464,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a [postponed::2]\n- [ ] b 📅 2026-12-07 [postponed::2]" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
-      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+      await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
       const drawer = await openDrawer(h, "b");
       await h.click(h.button("Tomorrow", drawer));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06"]);
@@ -485,7 +485,7 @@ describe("task operations", () => {
       const dt = dragData();
       fire(h.row("a"), "dragstart", dt);
       await h.click(h.railItem("My day"));
-      const card = h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 8"))!;
+      const card = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 8"))!;
       fire(card, "dragover", dt);
       fire(card, "drop", dt);
       await settle();
@@ -497,7 +497,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-10 [postponed::3]" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
-      await h.click(h.button("Today", h.$(".sx-batchbar")!));
+      await h.click(h.button("Today", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
     });
   });
@@ -512,14 +512,14 @@ describe("task operations", () => {
         "- [x] done 📅 2026-12-01 ✅ 2026-12-01",
       ]);
       // not part of the undo history
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      expect(h.$(".qx-undo-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Setting off]]
     it("keeps overdue dates and shows them as overdue when the setting is off", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false } });
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03"]);
-      expect(h.$(".sx-meta-due", h.row("a"))!.classList).toContain("is-overdue");
+      expect(h.$(".qx-meta-due", h.row("a"))!.classList).toContain("is-overdue");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Shelved task keeps its date]]
@@ -532,7 +532,7 @@ describe("task operations", () => {
     it("removes a proposed time when it moves the task to today", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]" }, now: "2026-12-22T08:00" });
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-22 [postponed::1]"]);
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      expect(h.$(".qx-undo-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Automatic postponing of overdue tasks#Chosen time is kept]]
@@ -593,7 +593,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-07\n- [ ] b\n- [x] c 📅 2026-12-01 ✅ 2026-12-01" }, now: "2026-12-05T23:59" });
       expect(h.notices).toEqual([]);
       await h.advance(60_000);
-      expect(text(h.$(".sx-day-card-title"))).toBe("Today · Dec 6 Sun");
+      expect(text(h.$(".qx-day-card-title"))).toBe("Today · Dec 6 Sun");
       expect(h.notices).toEqual([]);
       const off = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: { autoPostpone: false } });
       expect(off.notices).toEqual([]);
@@ -604,7 +604,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" } });
       const postponed = h.file("Home");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [postponed::2]"]);
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      expect(h.$(".qx-undo-btn")).toBeNull();
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
       expect(h.file("Home")).toBe(postponed);
@@ -680,10 +680,10 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("t1")));
       await h.chooseMenu("Move to list", "B");
       const drawer = await openDrawer(h, "t2");
-      await h.change(drawer.querySelector(".sx-detail-list-input") as HTMLInputElement, "B");
-      await h.drag(h.row("t3"), h.$(".sx-list-section[data-list='B']")!);
+      await h.change(drawer.querySelector(".qx-detail-list-input") as HTMLInputElement, "B");
+      await h.drag(h.row("t3"), h.$(".qx-list-section[data-list='B']")!);
       await h.click(h.button("Board"));
-      await h.drag(h.row("t4", h.$(".sx-col[data-list='A']")!), h.$(".sx-col[data-list='B']")!);
+      await h.drag(h.row("t4", h.$(".qx-col[data-list='A']")!), h.$(".qx-col[data-list='B']")!);
       expect(h.lines("A")).toEqual([]);
       expect(h.lines("B")).toEqual(["- [ ] b", "- [ ] t1", "- [ ] t2", "- [ ] t3", "- [ ] t4"]);
     });
@@ -701,7 +701,7 @@ describe("task operations", () => {
     it("moves a task to the end of the list picked in the drawer's list pill", async () => {
       const h = await setup({ files: { Work: "- [ ] report", Home: "- [ ] dishes" }, settings: { defaultSection: "all" } });
       const drawer = await openDrawer(h, "report");
-      await h.change(drawer.querySelector(".sx-detail-list-input") as HTMLInputElement, "Home");
+      await h.change(drawer.querySelector(".qx-detail-list-input") as HTMLInputElement, "Home");
       expect(h.lines("Work")).toEqual([]);
       expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] report"]);
     });
@@ -709,10 +709,10 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Moving tasks between lists#Drop on a list section or column]]
     it("moves a task dropped on a list's section in All or its column in the kanban board", async () => {
       const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2", Home: "- [ ] h" }, settings: { defaultSection: "all" } });
-      await h.drag(h.row("w1"), h.$(".sx-list-section[data-list='Home']")!);
+      await h.drag(h.row("w1"), h.$(".qx-list-section[data-list='Home']")!);
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1"]);
       await h.click(h.button("Board"));
-      await h.drag(h.row("w2", h.$(".sx-col[data-list='Work']")!), h.$(".sx-col[data-list='Home']")!);
+      await h.drag(h.row("w2", h.$(".qx-col[data-list='Work']")!), h.$(".qx-col[data-list='Home']")!);
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w2"]);
       expect(h.lines("Work")).toEqual([]);
     });
@@ -730,7 +730,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2\n- [ ] w3", Home: "- [ ] h" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["w1", "w3"]) await h.click(line(h.row(t)));
-      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Home");
+      await h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Home");
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w3"]);
       expect(h.lines("Work")).toEqual(["- [ ] w2"]);
     });
@@ -743,19 +743,19 @@ describe("task operations", () => {
       await h.drag(h.row("c"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] c", "- [ ] a", "- [ ] b"]);
       expect(h.saved.sortMode).toBe("manual");
-      expect(text(h.$(".sx-sort"))).toBe("Manual");
+      expect(text(h.$(".qx-sort"))).toBe("Manual");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists]]
     it("moves a task to the end zone, onto rows of other lists, and never onto itself or its subtasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n  - [ ] a1\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
-      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
+      await h.drag(h.row("a"), h.$(".qx-list-section[data-list='Home'] .qx-task-drop-end")!);
       expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a", "  - [ ] a1"]);
       await h.drag(h.row("w"), h.row("b"));
       expect(h.lines("Home")).toEqual(["- [ ] w", "- [ ] b", "- [ ] a", "  - [ ] a1"]);
       expect(h.lines("Work")).toEqual([]);
       await h.drag(h.row("a"), h.row("a"));
-      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
       await h.drag(h.row("a"), h.row("a1"));
       expect(h.lines("Home")).toEqual(["- [ ] w", "- [ ] b", "- [ ] a", "  - [ ] a1"]);
     });
@@ -763,10 +763,10 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Move to the end]]
     it("moves a task dropped on the end zone to the end of the list and switches to Manual", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all", sortMode: "smart" } });
-      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!);
+      await h.drag(h.row("a"), h.$(".qx-list-section[data-list='Home'] .qx-task-drop-end")!);
       expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] c", "- [ ] a"]);
       expect(h.saved.sortMode).toBe("manual");
-      expect(text(h.$(".sx-sort"))).toBe("Manual");
+      expect(text(h.$(".qx-sort"))).toBe("Manual");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within lists#Drop onto itself]]
@@ -783,7 +783,7 @@ describe("task operations", () => {
     it("changes nothing when a task is dropped onto the row of its own subtask", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] q" }, settings: { defaultSection: "all" } });
       const before = h.file("Home");
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await h.drag(h.row("p"), h.row("c"));
       expect(h.file("Home")).toBe(before);
     });
@@ -793,7 +793,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Reorder a day]]
     it("numbers the day's open tasks in the new order and shows them so", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05" } });
-      const today = () => h.$(".sx-day-card.is-today .sx-day-card-body")!;
+      const today = () => h.$(".qx-day-card.is-today .qx-day-card-body")!;
       expect(h.titles(today())).toEqual(["a", "b", "c"]);
       await h.drag(h.row("c"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::2]", "- [ ] b 📅 2026-12-05 [order::3]", "- [ ] c 📅 2026-12-05 [order::1]"]);
@@ -808,27 +808,27 @@ describe("task operations", () => {
         settings: { sortMode: "manual" },
       });
       const writes = h.vault.writes.length;
-      await h.drag(h.row("a"), h.$(".sx-day-card.is-today")!);
+      await h.drag(h.row("a"), h.$(".qx-day-card.is-today")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::3]", "- [ ] b 📅 2026-12-05 [order::1]"]);
       expect(h.lines("Work")).toEqual(["- [ ] c 📅 2026-12-05 [order::2]"]);
-      expect(h.titles(h.$(".sx-day-card.is-today .sx-day-card-body")!)).toEqual(["b", "c", "a"]);
+      expect(h.titles(h.$(".qx-day-card.is-today .qx-day-card-body")!)).toEqual(["b", "c", "a"]);
       expect(h.vault.writes.length - writes).toBe(2);
 
       // In My week, too
       await h.click(h.railItem("My week"));
-      const card = h.$(".sx-day-card.is-today")!;
+      const card = h.$(".qx-day-card.is-today")!;
       await h.drag(h.row("a", card), h.row("b", card));
-      expect(h.titles(h.$(".sx-day-card.is-today .sx-day-card-body")!)).toEqual(["a", "b", "c"]);
+      expect(h.titles(h.$(".qx-day-card.is-today .qx-day-card-body")!)).toEqual(["a", "b", "c"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Drop on the day card]]
     it("numbers the day's tasks with the dropped task last when it is dropped on its own day card", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] c 📅 2026-12-05" } });
-      const today = () => h.$(".sx-day-card.is-today")!;
-      expect(h.titles(h.$(".sx-day-card-body", today())!)).toEqual(["a", "b", "c"]);
+      const today = () => h.$(".qx-day-card.is-today")!;
+      expect(h.titles(h.$(".qx-day-card-body", today())!)).toEqual(["a", "b", "c"]);
       await h.drag(h.row("a"), today());
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::3]", "- [ ] b 📅 2026-12-05 [order::1]", "- [ ] c 📅 2026-12-05 [order::2]"]);
-      expect(h.titles(h.$(".sx-day-card-body", today())!)).toEqual(["b", "c", "a"]);
+      expect(h.titles(h.$(".qx-day-card-body", today())!)).toEqual(["b", "c", "a"]);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Only changed numbers rewritten]]
@@ -848,7 +848,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Manual order within a day#In My week]]
     it("numbers a day's tasks when they are reordered in My week and switches to Manual", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09\n- [ ] b 📅 2026-12-09" }, settings: { defaultSection: "week", sortMode: "smart" }, now: "2026-12-07T10:00" });
-      const wed = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Wed · Dec 9"))!;
+      const wed = () => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Wed · Dec 9"))!;
       expect(h.titles(wed())).toEqual(["a", "b"]);
       await h.drag(h.row("b", wed()), h.row("a", wed()));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-09 [order::2]", "- [ ] b 📅 2026-12-09 [order::1]"]);
@@ -859,7 +859,7 @@ describe("task operations", () => {
 
   describe("dropping a task onto a task of another day", () => {
     const card = (h: Harness, label: string) =>
-      h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+      h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
     const FILES = { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-06" };
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within a day#Drop on a task of another day]]
@@ -870,8 +870,8 @@ describe("task operations", () => {
       await finish();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [order::1]", "- [ ] b 📅 2026-12-05 [order::3]"]);
       expect(h.lines("Work")).toEqual(["- [ ] c 📅 2026-12-05 [order::2]"]);
-      expect(h.titles(h.$(".sx-day-card-body", card(h, "Today"))!)).toEqual(["a", "c", "b"]);
-      expect(h.titles(h.$(".sx-day-card-body", card(h, "Tomorrow"))!)).toEqual([]);
+      expect(h.titles(h.$(".qx-day-card-body", card(h, "Today"))!)).toEqual(["a", "c", "b"]);
+      expect(h.titles(h.$(".qx-day-card-body", card(h, "Tomorrow"))!)).toEqual([]);
       expect(h.notices.at(-1)).toBe("Rescheduled to Today");
       expect(h.saved.sortMode).toBe("manual");
     });
@@ -880,7 +880,7 @@ describe("task operations", () => {
     it("undoes the reschedule and the new order in one step", async () => {
       const h = await setup({ files: FILES, settings: { daySpan: 3 } });
       await h.drag(h.row("c", card(h, "Tomorrow")), h.row("b", card(h, "Today")));
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
       expect(h.lines("Work")).toEqual(["- [ ] c 📅 2026-12-06"]);
     });
@@ -896,23 +896,23 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-03 [order::2]", "- [ ] b 📅 2026-12-03 [order::1]"]);
       expect(h.titles(thu())).toEqual(["b", "a"]);
 
-      await h.drag(h.row("s", h.$(".sx-shelf-card")!), h.row("a", thu()));
+      await h.drag(h.row("s", h.$(".qx-shelf-card")!), h.row("a", thu()));
       expect(h.lines("Work")).toEqual(["- [ ] s 📅 2026-12-03 [order::2]"]);
       expect(h.titles(thu())).toEqual(["b", "s", "a"]);
-      expect(h.$(".sx-shelf-card")).toBeNull();
+      expect(h.$(".qx-shelf-card")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Manual order within a day]]
     it("leaves a dropped subtask to the subtask order", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] p 📅 2026-12-06\n  - [ ] s" }, settings: { daySpan: 3 } });
-      await h.click(h.$(".sx-chevron", h.row("p"))!);
+      await h.click(h.$(".qx-chevron", h.row("p"))!);
       await h.drag(h.row("s"), h.row("a"), { x: 100 });
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  - [ ] s", "- [ ] p 📅 2026-12-06"]);
     });
   });
 
   describe("manual order of subtasks", () => {
-    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+    const expand = (h: Harness, title: string) => h.click(h.$(".qx-chevron", h.row(title))!);
 
     // @tg: verifies:: [[openspec:task-operations#Manual order of subtasks#Reorder subtasks of a task]]
     it("places a subtask dropped on another subtask before it", async () => {
@@ -951,7 +951,7 @@ describe("task operations", () => {
     it("expands the completed subtasks of the task a completed subtask is dropped on", async () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [x] a\n- [ ] q 📅 2026-12-05\n  - [ ] x" } });
       await expand(h, "p");
-      await h.click(h.$(".sx-sub-done-toggle", h.row("p"))!);
+      await h.click(h.$(".qx-sub-done-toggle", h.row("p"))!);
       await h.drag(h.row("a"), h.row("q"), { x: 100 });
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "- [ ] q 📅 2026-12-05", "  - [ ] x", "  - [x] a"]);
       expect(h.titles(h.row("q"))).toEqual(["x", "a"]);
@@ -987,9 +987,9 @@ describe("task operations", () => {
       const before = { home: h.file("Home"), work: h.file("Work") };
       const writes = h.vault.writes.length;
       const targets = [
-        h.$(".sx-list-section[data-list='Home'] .sx-task-drop-end")!,
-        h.$(".sx-list-section[data-list='Home']")!,
-        h.$(".sx-list-section[data-list='Work']")!,
+        h.$(".qx-list-section[data-list='Home'] .qx-task-drop-end")!,
+        h.$(".qx-list-section[data-list='Home']")!,
+        h.$(".qx-list-section[data-list='Work']")!,
         h.railItem("Work"),
       ];
       for (const target of targets) {
@@ -1014,7 +1014,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] p 📅 2026-12-05\n  - [ ] a", Work: "- [ ] q 📅 2026-12-05" } });
       await expand(h, "p");
       await h.drag(h.row("a"), h.row("q"), { x: 100 });
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05", "  - [ ] a"]);
       expect(h.lines("Work")).toEqual(["- [ ] q 📅 2026-12-05"]);
     });
@@ -1026,8 +1026,8 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] a", "  - [ ] b", "- [ ] q 📅 2026-12-05 [order::1]"]);
 
       await h.click(h.railItem("My month"));
-      const card = h.$(".sx-month-day-card[data-date='2026-12-05']")!;
-      await h.click(h.$(".sx-chevron", h.row("p", card))!);
+      const card = h.$(".qx-month-day-card[data-date='2026-12-05']")!;
+      await h.click(h.$(".qx-chevron", h.row("p", card))!);
       await h.drag(h.row("b", card), h.row("a", card));
       expect(h.lines("Home").slice(0, 3)).toEqual(["- [ ] p 📅 2026-12-05 [order::2]", "  - [ ] b", "  - [ ] a"]);
     });
@@ -1065,7 +1065,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop]]
     it("nests a completed task and shows the completed subtasks", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n- [x] q" }, settings: { ...list, hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await h.drag(h.row("q"), line(h.row("p")), RIGHT);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [x] q"]);
       expect(h.titles(h.row("p"))).toEqual(["q"]);
@@ -1112,7 +1112,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] p", Work: "- [ ] q" }, settings: list });
       await h.drag(h.row("q"), line(h.row("p")), RIGHT);
       expect(h.lines("Work")).toEqual([]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p"]);
       expect(h.lines("Work")).toEqual(["- [ ] q"]);
     });
@@ -1121,7 +1121,7 @@ describe("task operations", () => {
   describe("both halves of a task's line", () => {
     const list = { defaultSection: "all" as const };
     const RIGHT = { x: 100 };
-    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+    const expand = (h: Harness, title: string) => h.click(h.$(".qx-chevron", h.row(title))!);
 
     // @tg: verifies:: [[openspec:task-operations#Making a task a subtask by drag and drop#Anywhere on the right half]]
     it("nests a task dropped anywhere on the right half of a task row, not only on its line", async () => {
@@ -1145,7 +1145,7 @@ describe("task operations", () => {
       await expand(h, "p");
       await h.drag(h.row("a"), line(h.row("q")));
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-06", "- [ ] a 📅 2026-12-05 [order::1]", "- [ ] q 📅 2026-12-05 [order::2]"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p 📅 2026-12-06", "  - [ ] a", "- [ ] q 📅 2026-12-05"]);
     });
 
@@ -1182,7 +1182,7 @@ describe("task operations", () => {
 
   describe("dropping a task among subtasks", () => {
     const list = { defaultSection: "all" as const };
-    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+    const expand = (h: Harness, title: string) => h.click(h.$(".qx-chevron", h.row(title))!);
 
     // @tg: verifies:: [[openspec:task-operations#Dropping a task among subtasks#Top-level task on a subtask]]
     it("places a top-level task before or after the subtask it is dropped on", async () => {
@@ -1203,7 +1203,7 @@ describe("task operations", () => {
       await h.drag(h.row("w"), line(h.row("x")));
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] w", "  - [ ] x"]);
       expect(h.lines("Work")).toEqual(["- [ ] v"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] x"]);
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] v"]);
     });
@@ -1224,20 +1224,20 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Reset the order]]
     it("removes the order fields of the day's tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [order::2]\n- [ ] b 📅 2026-12-05 [order::1]\n- [ ] c 📅 2026-12-06 [order::1]" } });
-      const todayCard = h.$(".sx-day-card.is-today")!;
-      await h.click(h.$(".sx-reset-order-btn", todayCard)!);
+      const todayCard = h.$(".qx-day-card.is-today")!;
+      await h.click(h.$(".qx-reset-order-btn", todayCard)!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-06 [order::1]"]);
-      expect(h.$(".sx-reset-order-btn", h.$(".sx-day-card.is-today")!)).toBeNull();
+      expect(h.$(".qx-reset-order-btn", h.$(".qx-day-card.is-today")!)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Shared day order and reset]]
     it("shares one order value across the days of a multi-day task and enables the menu item only for ordered days", async () => {
       const h = await setup({ files: { Home: "- [ ] trip 🛫 2026-12-05 📅 2026-12-06 [order::1]\n- [ ] x 📅 2026-12-07" } });
-      const cards = h.$$(".sx-day-card");
-      expect(h.$(".sx-reset-order-btn", cards[1])).not.toBeNull(); // Dec 6 also has the ordered trip
-      await h.contextmenu(h.$(".sx-day-card-head", cards[2])!);
+      const cards = h.$$(".qx-day-card");
+      expect(h.$(".qx-reset-order-btn", cards[1])).not.toBeNull(); // Dec 6 also has the ordered trip
+      await h.contextmenu(h.$(".qx-day-card-head", cards[2])!);
       expect(h.menuItem("Reset manual order").disabled).toBe(true);
-      await h.contextmenu(h.$(".sx-day-card-head", h.$$(".sx-day-card")[1])!);
+      await h.contextmenu(h.$(".qx-day-card-head", h.$$(".qx-day-card")[1])!);
       expect(h.menuItem("Reset manual order").disabled).toBe(false);
       await h.chooseMenu("Reset manual order");
       expect(h.lines("Home")[0]).toBe("- [ ] trip 🛫 2026-12-05 📅 2026-12-06");
@@ -1256,7 +1256,7 @@ describe("task operations", () => {
         },
         settings: { daySpan: 7, sortMode: "manual" },
       });
-      const day = (label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+      const day = (label: string) => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
       expect(h.titles(day("Dec 8"))).toEqual(["trip", "x"]);
       expect(h.titles(day("Dec 9"))).toEqual(["trip", "y"]);
       expect(h.titles(day("Dec 10"))).toEqual(["trip", "z"]);
@@ -1265,7 +1265,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Reset from the day menu]]
     it("removes the order fields of the day's tasks with Reset manual order in the day header's menu", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [order::2]\n- [ ] b 📅 2026-12-05 [order::1]\n- [ ] c 📅 2026-12-06 [order::1]" } });
-      await h.contextmenu(h.$(".sx-day-card.is-today .sx-day-card-head")!);
+      await h.contextmenu(h.$(".qx-day-card.is-today .qx-day-card-head")!);
       await h.chooseMenu("Reset manual order");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-06 [order::1]"]);
     });
@@ -1273,9 +1273,9 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Shared day order and reset#Nothing to reset]]
     it("shows no reset button and disables the menu item for a day without order fields", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });
-      const todayCard = h.$(".sx-day-card.is-today")!;
-      expect(h.$(".sx-reset-order-btn", todayCard)).toBeNull();
-      await h.contextmenu(h.$(".sx-day-card-head", todayCard)!);
+      const todayCard = h.$(".qx-day-card.is-today")!;
+      expect(h.$(".qx-reset-order-btn", todayCard)).toBeNull();
+      await h.contextmenu(h.$(".qx-day-card-head", todayCard)!);
       expect(h.menuItem("Reset manual order").disabled).toBe(true);
     });
   });
@@ -1299,8 +1299,8 @@ describe("task operations", () => {
       expect(h.lines("Home")).toEqual([original, "  > note", "  - [ ] sub"]);
     });
 
-    const dayCard = (h: Harness, label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
-    const cardTitles = (card: Element) => [...card.querySelectorAll(".sx-day-card-body > .sx-task")].map((r) => text(r.querySelector(":scope > .sx-task-line .sx-title-text")));
+    const dayCard = (h: Harness, label: string) => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
+    const cardTitles = (card: Element) => [...card.querySelectorAll(".qx-day-card-body > .qx-task")].map((r) => text(r.querySelector(":scope > .qx-task-line .qx-title-text")));
 
     // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Moving to a day unshelves]]
     it("takes a task off the shelf when it is moved to a day from the menu or the batch bar", async () => {
@@ -1312,9 +1312,9 @@ describe("task operations", () => {
 
       await h.click(h.button("Batch"));
       await h.click(line(h.row("b")));
-      await h.click(h.button("Today", h.$(".sx-batchbar")!));
+      await h.click(h.button("Today", h.$(".qx-batchbar")!));
       expect(h.lines("Home")[1]).toBe("- [ ] b 📅 2026-12-05");
-      expect(h.$$(".sx-day-card-title").map((e) => text(e))).not.toContain("Shelved tasks");
+      expect(h.$$(".qx-day-card-title").map((e) => text(e))).not.toContain("Shelved tasks");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Shelving tasks#Dropped on its own day]]
@@ -1339,7 +1339,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Move to shelf");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
     });
   });
@@ -1360,7 +1360,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("gone")));
       await h.chooseMenu("Delete");
       expect(h.notices.at(-1)).toBe("Deleted");
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] gone"]);
     });
 
@@ -1381,7 +1381,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("p")));
       await h.chooseMenu("Delete");
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] q"]);
-      await h.click(h.$(".sx-undo-btn", h.header)!);
+      await h.click(h.$(".qx-undo-btn", h.header)!);
       expect(h.file("Home")).toBe(before);
     });
   });
@@ -1394,10 +1394,10 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-09\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+      await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06", "- [ ] c 📅 2026-12-06 [postponed::1]"]);
       expect(h.notices.at(-1)).toBe("Moved 3 tasks to tomorrow");
-      expect(h.$(".sx-batchbar")).toBeNull();
+      expect(h.$(".qx-batchbar")).toBeNull();
       expect(text(h.button(/Batch/))).toBe("Batch");
     });
 
@@ -1411,22 +1411,22 @@ describe("task operations", () => {
         // The header may still (wrongly) show "Exit batch" after an action, see the test above;
         // either button turns batch mode on here.
         await h.click(h.button(/^(Batch|Exit batch)$/));
-        expect(h.$(".sx-batchbar")).not.toBeNull();
+        expect(h.$(".qx-batchbar")).not.toBeNull();
         for (const t of titles) await h.click(line(h.row(t)));
         await action();
       };
-      await batch(["a1", "a2"], () => h.click(h.button("Complete", h.$(".sx-batchbar")!)));
+      await batch(["a1", "a2"], () => h.click(h.button("Complete", h.$(".qx-batchbar")!)));
       expect(h.notices.at(-1)).toBe("Completed 2 tasks");
       expect(h.lines("A")).toEqual(["- [x] a1 📅 2026-12-05 🔁 every day ✅ 2026-12-05", "- [ ] a1 📅 2026-12-06 🔁 every day", "- [x] a2 ✅ 2026-12-05", "- [ ] a3"]);
 
-      await batch(["a3", "b1"], () => h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "B"));
+      await batch(["a3", "b1"], () => h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "B"));
       expect(h.notices.at(-1)).toBe('Moved 1 task to "B"');
       expect(h.lines("B")).toEqual(["- [ ] b1", "- [ ] a3"]);
 
-      await batch(["b1", "a3"], () => h.click(h.button("Delete", h.$(".sx-batchbar")!)));
+      await batch(["b1", "a3"], () => h.click(h.button("Delete", h.$(".qx-batchbar")!)));
       expect(h.notices.at(-1)).toBe("Deleted 2 tasks");
       expect(h.lines("B")).toEqual([]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("B")).toEqual(["- [ ] b1", "- [ ] a3"]);
     });
 
@@ -1436,10 +1436,10 @@ describe("task operations", () => {
         files: { Home: "- [ ] open\n- [x] done ✅ 2026-12-04\n- [ ] daily 📅 2026-12-05 🔁 every day" },
         settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       await h.click(h.button("Batch"));
       for (const t of ["open", "done", "daily"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Complete", h.$(".sx-batchbar")!));
+      await h.click(h.button("Complete", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual([
         "- [x] open ✅ 2026-12-05",
         "- [x] done ✅ 2026-12-04",
@@ -1454,7 +1454,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w1\n- [ ] w2" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["h", "w1", "w2"]) await h.click(line(h.row(t)));
-      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Home");
+      await h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Home");
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w2"]);
       expect(h.lines("Work")).toEqual([]);
       expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Home"');
@@ -1467,10 +1467,10 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Delete", h.$(".sx-batchbar")!));
+      await h.click(h.button("Delete", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] d"]);
       expect(h.notices.at(-1)).toBe("Deleted 3 tasks");
-      expect(h.$(".sx-batchbar")).toBeNull();
+      expect(h.$(".qx-batchbar")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions#One undo step]]
@@ -1479,11 +1479,11 @@ describe("task operations", () => {
       const before = h.file("Home");
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Today", h.$(".sx-batchbar")!));
+      await h.click(h.button("Today", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05", "- [ ] c 📅 2026-12-05"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.file("Home")).toBe(before);
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      expect(h.$(".qx-undo-btn")).toBeNull();
     });
   });
 
@@ -1492,7 +1492,7 @@ describe("task operations", () => {
     it("disables every action until a task is selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a", [`${GOALS}/G.md`]: "" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch", h.header));
-      const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".sx-batch-acts > *");
+      const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".qx-batch-acts > *");
       expect(actions()).toHaveLength(8);
       expect(actions().filter((el) => !el.disabled)).toEqual([]);
       await h.click(line(h.row("a")));
@@ -1505,17 +1505,17 @@ describe("task operations", () => {
       await h.click(h.button("Batch", h.header));
       await h.click(line(h.row("a")));
       await h.click(h.railItem("My week"));
-      expect(h.$(".sx-batchbar")).toBeNull();
+      expect(h.$(".qx-batchbar")).toBeNull();
       await h.click(h.railItem("Goals"));
-      expect(h.$(".sx-batchbar")).toBeNull();
+      expect(h.$(".qx-batchbar")).toBeNull();
       await h.click(h.railItem("All"));
-      expect(text(h.$(".sx-batch-count"))).toBe("1 selected");
+      expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
     });
   });
 
   describe("batch actions on subtasks", () => {
-    const bar = (h: Harness) => h.$(".sx-batchbar")!;
-    const expand = (h: Harness, title: string) => h.click(h.$(".sx-chevron", h.row(title))!);
+    const bar = (h: Harness) => h.$(".qx-batchbar")!;
+    const expand = (h: Harness, title: string) => h.click(h.$(".qx-chevron", h.row(title))!);
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions on subtasks#Complete a selected subtask]]
     it("completes a selected subtask without its parent", async () => {
@@ -1534,7 +1534,7 @@ describe("task operations", () => {
       await expand(h, "p");
       await h.click(h.button("Batch"));
       await h.click(line(h.row("s")));
-      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work");
+      await h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Work");
       expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] t"]);
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] s"]);
     });
@@ -1546,7 +1546,7 @@ describe("task operations", () => {
       await h.click(h.button("Batch"));
       // the subtask first, so the order of the selection doesn't decide it
       for (const t of ["s", "p"]) await h.click(line(h.row(t)));
-      await h.change(h.$(".sx-batchbar select") as HTMLSelectElement, "Work");
+      await h.change(h.$(".qx-batchbar select") as HTMLSelectElement, "Work");
       expect(h.lines("Home")).toEqual(["- [ ] h"]);
       expect(h.lines("Work")).toEqual(["- [ ] p", "  - [ ] s"]);
       expect(h.notices.at(-1)).toBe('Moved 1 task to "Work"');
@@ -1558,7 +1558,7 @@ describe("task operations", () => {
       await expand(h, "p");
       await h.click(h.button("Batch"));
       for (const t of ["s", "p", "b"]) await h.click(line(h.row(t)));
-      expect(text(h.$(".sx-batch-count"))).toBe("3 selected");
+      expect(text(h.$(".qx-batch-count"))).toBe("3 selected");
       await h.click(h.button("Delete", bar(h)));
       expect(h.lines("Home")).toEqual(["- [ ] c"]);
       expect(h.notices.at(-1)).toBe("Deleted 2 tasks");
@@ -1609,7 +1609,7 @@ describe("task operations", () => {
       // Already in place: nothing changes
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c", "- [ ] d"]);
       await select(h, "a", "c");
-      await h.drag(h.row("a"), h.$(".sx-list-section[data-list='Work'] .sx-task-drop-end")!);
+      await h.drag(h.row("a"), h.$(".qx-list-section[data-list='Work'] .qx-task-drop-end")!);
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a", "- [ ] c"]);
       expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] d"]);
     });
@@ -1617,7 +1617,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection#Reschedule the selection onto a day]]
     it("reschedules the selection and places it in the day's order", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06\n- [ ] y 📅 2026-12-06" } });
-      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      const tomorrow = () => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Tomorrow"))!;
       await select(h, "a", "b");
       await h.drag(h.row("a"), line(h.row("y", tomorrow())));
       expect(h.titles(tomorrow())).toEqual(["x", "a", "b", "y"]);
@@ -1634,9 +1634,9 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Dragging a batch selection]]
     it("only reschedules a selection dropped on another day's card as a whole", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05\n- [ ] x 📅 2026-12-06" } });
-      const tomorrow = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Tomorrow"))!;
+      const tomorrow = () => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Tomorrow"))!;
       await select(h, "a", "b");
-      await h.drag(h.row("a"), tomorrow().querySelector(".sx-day-card-head")!);
+      await h.drag(h.row("a"), tomorrow().querySelector(".qx-day-card-head")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]", "- [ ] b 📅 2026-12-06 [postponed::1]", "- [ ] x 📅 2026-12-06"]);
       expect(h.notices.at(-1)).toMatch(/^Rescheduled 2 tasks to /);
     });
@@ -1645,7 +1645,7 @@ describe("task operations", () => {
     it("gives every selected task the quadrant's priority in one undo step", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "matrix" } });
       await select(h, "a", "b");
-      await h.drag(h.row("a"), h.$(".sx-quad-card.q1")!);
+      await h.drag(h.row("a"), h.$(".qx-quad-card.q1")!);
       expect(h.lines("Home")).toEqual(["- [ ] a [important::yes] [urgent::yes]", "- [ ] b [important::yes] [urgent::yes]", "- [ ] c"]);
       expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Important & urgent"');
       await h.ctx.store.undo();
@@ -1661,18 +1661,18 @@ describe("task operations", () => {
       const before = { A: h.file("A"), B: h.file("B") };
       await h.click(h.button("Batch"));
       for (const t of ["a1", "a2", "b1"]) await h.click(line(h.row(t)));
-      await h.click(h.button("Delete", h.$(".sx-batchbar")!));
+      await h.click(h.button("Delete", h.$(".qx-batchbar")!));
       expect(h.lines("A")).toEqual([]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect({ A: h.file("A"), B: h.file("B") }).toEqual(before);
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      expect(h.$(".qx-undo-btn")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Undo]]
     it("restores the exact text of a hand-written list file with Ctrl+Z", async () => {
       const original = "# Home\nAbout this list\n\n\n- [ ] a\n    plain note under a\n- [ ] b\n\n\nFooter\n";
       const h = await setup({ files: { [`${TASKS}/Home.md`]: original }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("b"))!);
+      await h.click(h.$(".qx-circle", h.row("b"))!);
       expect(h.file("Home")).not.toBe(original);
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
@@ -1687,7 +1687,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("report")));
       await h.chooseMenu("Move to list", "Home");
       expect(h.lines("Home")).toContain("- [ ] report");
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect({ Work: h.file("Work"), Home: h.file("Home") }).toEqual({ Work: work, Home: home });
     });
 
@@ -1699,8 +1699,8 @@ describe("task operations", () => {
       for (const d of dates) await h.change(drawer.querySelector("input[data-focus-key=due]") as HTMLInputElement, d);
       expect(h.lines("Home")[0]).toContain(`📅 ${dates[31]}`);
       let undos = 0;
-      while (h.$(".sx-undo-btn") && undos < 40) {
-        await h.click(h.$(".sx-undo-btn")!);
+      while (h.$(".qx-undo-btn") && undos < 40) {
+        await h.click(h.$(".qx-undo-btn")!);
         undos++;
       }
       expect(undos).toBe(30);
@@ -1729,7 +1729,7 @@ describe("task operations", () => {
       await h.contextmenu(line(h.row("report")));
       await h.chooseMenu("Move to list", "Home");
       expect(h.lines("Work")).toEqual(["- [ ] other"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect({ Work: h.file("Work"), Home: h.file("Home") }).toEqual(before);
     });
 
@@ -1738,7 +1738,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("c"), h.row("a"));
       expect(h.lines("Home")).toEqual(["- [ ] c", "- [ ] a", "- [ ] b"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
     });
   });
@@ -1747,7 +1747,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo a completion]]
     it("reopens a completed task with Ctrl+Z and names the undone step", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
@@ -1757,7 +1757,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope]]
     it("does not record list creation, renaming, deletion or settings changes", async () => {
       const h = await setup({ files: { Home: "", Old: "" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-rail-plus[aria-label='New list']")!);
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Fresh");
       await h.click(h.button("OK", h.modal.contentEl));
       await h.contextmenu(h.railItem("Home"));
@@ -1767,17 +1767,17 @@ describe("task operations", () => {
       await h.contextmenu(h.railItem("Old"));
       await h.chooseMenu("Delete list");
       await h.click(h.button("Delete", h.modal.contentEl));
-      await h.click(h.$(".sx-sort")!);
-      expect(h.railLabels(".sx-rail-lists .sx-rail-item").sort()).toEqual(["Family", "Fresh"]);
-      expect(h.$(".sx-undo-btn")).toBeNull();
+      await h.click(h.$(".qx-sort")!);
+      expect(h.railLabels(".qx-rail-lists .qx-rail-item").sort()).toEqual(["Family", "Fresh"]);
+      expect(h.$(".qx-undo-btn")).toBeNull();
       expect(h.store.canUndo).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo button]]
     it("reopens a completed task with the header's Undo button and names the undone step", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
-      await h.click(h.$(".sx-undo-btn", h.header)!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-undo-btn", h.header)!);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
       expect(h.notices.at(-1)).toBe('Undone: complete "a"');
     });
@@ -1785,9 +1785,9 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Undo from the mobile menu]]
     it("reopens a task completed on a phone with Undo in the ⋯ menu", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true, width: 400 });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home")[0]).toMatch(/^- \[x\] a/);
-      await h.click(h.$(".sx-mobile-more-btn")!);
+      await h.click(h.$(".qx-mobile-more-btn")!);
       await h.chooseMenu(/^Undo: /);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
     });
@@ -1801,7 +1801,7 @@ describe("task operations", () => {
       await h.click(h.button("OK", h.modal.contentEl));
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
-      expect(h.railLabels(".sx-rail-lists .sx-rail-item")).toEqual(["Family"]);
+      expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["Family"]);
       expect(h.file("Family")).toBeDefined();
       expect(h.file("Home")).toBeUndefined();
     });
@@ -1825,7 +1825,7 @@ describe("task operations", () => {
     it("undoes the completion before Update list figures, restoring the file from before the completion", async () => {
       const original = "# Home\n\n- [ ] a\n- [ ] b\n";
       const h = await setup({ files: { [`${TASKS}/Home.md`]: original, Work: "- [ ] w" }, settings: { defaultSection: "list", listFiguresInFrontmatter: true } });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       await h.advance(2000);
       await h.runCommand("Update list figures");
       await h.click(h.button("Update", h.modal.contentEl));
@@ -1836,7 +1836,7 @@ describe("task operations", () => {
       expect(h.store.list("Home")!.tasks[0].status).toBe(" ");
       expect(h.vault.text(`${TASKS}/Home.md`)).toBe(original);
       // The figures written to Work by the update stay
-      expect(h.file("Work")).toMatch(/^---\nshixu_open: 1\n/);
+      expect(h.file("Work")).toMatch(/^---\ntasks-open: 1\n/);
     });
   });
 
@@ -1844,12 +1844,12 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#Open a subtask in its file]]
     it("opens the list file with the cursor on the subtask's line", async () => {
       const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] first child\n  - [ ] second child" }, settings: { defaultSection: "all" } });
-      await h.click(h.$(".sx-chevron", h.row("parent"))!);
+      await h.click(h.$(".qx-chevron", h.row("parent"))!);
       await h.contextmenu(line(h.row("second child")));
       await h.chooseMenu("Open file");
       const leaf = h.app.workspace.activeLeaf!;
       const view = leaf.view as unknown as { file: { path: string }; editor: { cursor: { line: number } | null; focused: boolean } };
-      expect(view.file.path).toBe("Shixu/Tasks/Home.md");
+      expect(view.file.path).toBe("Projects/Tasks/Home.md");
       expect(h.file("Home")!.split("\n")[view.editor.cursor!.line]).toBe("  - [ ] second child");
       expect(view.editor.focused).toBe(true);
     });
@@ -1857,7 +1857,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file]]
     it("falls back to the first line with the same title", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const path = "Shixu/Tasks/Home.md";
+      const path = "Projects/Tasks/Home.md";
       const cursor = () => (h.app.workspace.activeLeaf!.view as unknown as { editor: { cursor: { line: number } | null } }).editor.cursor;
       // The file changed outside the plugin and has not been re-read yet: "b" is no longer the second task
       h.vault.setSilently(path, "# Home\n\n- [ ] new\n- [ ] other\n- [ ] b\n");
@@ -1870,7 +1870,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file]]
     it("opens the file without moving the cursor when the task is not found", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const path = "Shixu/Tasks/Home.md";
+      const path = "Projects/Tasks/Home.md";
       const cursor = () => (h.app.workspace.activeLeaf!.view as unknown as { editor: { cursor: { line: number } | null } }).editor.cursor;
       h.vault.setSilently(path, "# Home\n\n- [ ] x\n- [ ] y\n");
       await h.contextmenu(line(h.row("a")));
@@ -1883,7 +1883,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#Task line moved outside the plugin]]
     it("places the cursor on the first line with the title after a line was inserted above it", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "all" } });
-      const path = "Shixu/Tasks/Home.md";
+      const path = "Projects/Tasks/Home.md";
       h.vault.setSilently(path, "# Home\n\n- [ ] a\n- [ ] inserted\n- [ ] Pay rent\n");
       await h.contextmenu(line(h.row("Pay rent")));
       await h.chooseMenu("Open file");
@@ -1895,7 +1895,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#No matching line]]
     it("opens the list file without moving the cursor when the task's line was removed", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] Pay rent" }, settings: { defaultSection: "all" } });
-      const path = "Shixu/Tasks/Home.md";
+      const path = "Projects/Tasks/Home.md";
       h.vault.setSilently(path, "# Home\n\n- [ ] a\n");
       await h.contextmenu(line(h.row("Pay rent")));
       await h.chooseMenu("Open file");
@@ -1912,12 +1912,12 @@ describe("task operations", () => {
     const tasksOf = (h: Harness, name: string) => h.lines(name).filter((l) => /^\s*- /.test(l));
     /** Add `title` from the "Add task" line of a list section or a day card: without the dialog's fields */
     async function addInline(h: Harness, root: ParentNode, title: string) {
-      await h.click(h.$("button.sx-addrow", root)!);
-      const input = h.$(".sx-addrow-input", root) as HTMLInputElement;
+      await h.click(h.$("button.qx-addrow", root)!);
+      const input = h.$(".qx-addrow-input", root) as HTMLInputElement;
       await h.type(input, title);
       await h.press("Enter", {}, input);
     }
-    const section = (h: Harness, name: string) => h.$(`.sx-list-section[data-list='${name}']`)!;
+    const section = (h: Harness, name: string) => h.$(`.qx-list-section[data-list='${name}']`)!;
 
     describe("adding a task", () => {
       // @tg: verifies:: [[openspec:task-operations#Adding a task#List defaults without the dialog]]
@@ -1938,8 +1938,8 @@ describe("task operations", () => {
       it("saves the date of the day card 2026-12-22 and the tag #out", async () => {
         const h = await setup({ files: errands("---\ndefault-date: today\ndefault-tags: [out]\n---\n"), settings: { defaultSection: "week" }, now: NOW });
         h.ctx.lastAddList = "Errands";
-        const find = () => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes("Dec 22"));
-        if (!find()) await h.click(h.byText(".sx-header button", "›"));
+        const find = () => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 22"));
+        if (!find()) await h.click(h.byText(".qx-header button", "›"));
         await addInline(h, find()!, "Buy stamps");
         expect(tasksOf(h, "Errands")).toEqual(["- [ ] Buy stamps #out 📅 2026-12-22"]);
       });
@@ -1967,7 +1967,7 @@ describe("task operations", () => {
       it("writes the subtask Milk without a date and a tag", async () => {
         const h = await setup({ files: errands(DEFAULTS, "- [ ] Shopping"), settings: ALL, now: NOW });
         const drawer = await openDrawer(h, "Shopping");
-        const toggle = h.$(".sx-collapse-toggle", drawer)!;
+        const toggle = h.$(".qx-collapse-toggle", drawer)!;
         if (toggle.getAttribute("aria-expanded") === "false") await h.click(toggle);
         const input = h.$('[data-focus-key="sub-add"]', drawer) as HTMLInputElement;
         await h.type(input, "Milk");
@@ -1981,7 +1981,7 @@ describe("task operations", () => {
         const h = await setup({ files: errands(DEFAULTS), settings: ALL, now: NOW });
         await h.vault.externalModify(`${TASKS}/Errands.md`, content);
         await h.advance(250);
-        expect(h.$$(".sx-task-tag", h.row("Post office"))).toHaveLength(0);
+        expect(h.$$(".qx-task-tag", h.row("Post office"))).toHaveLength(0);
         expect(h.store.lists.find((l) => l.name === "Errands")!.tasks[0].tags).toEqual([]);
         await h.advance(1000);
         expect(h.file("Errands")).toBe(content);
@@ -1990,16 +1990,16 @@ describe("task operations", () => {
       // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Next occurrence keeps the copied values]]
       it("creates the next occurrence of Water plants without #out", async () => {
         const h = await setup({ files: errands("---\ndefault-tags: [out]\n---\n", "- [ ] Water plants 📅 2026-12-18 🔁 every week"), settings: ALL, now: NOW });
-        await h.click(h.$(".sx-circle", h.row("Water plants"))!);
+        await h.click(h.$(".qx-circle", h.row("Water plants"))!);
         expect(tasksOf(h, "Errands")).toEqual(["- [x] Water plants 📅 2026-12-18 🔁 every week ✅ 2026-12-18", "- [ ] Water plants 📅 2026-12-25 🔁 every week"]);
       });
 
       // @tg: verifies:: [[openspec:task-operations#List defaults apply to new top-level tasks only#Changing the defaults keeps existing tasks]]
       it("leaves - [ ] Buy stamps unchanged when the default tag #out is applied", async () => {
         const h = await setup({ files: { Errands: "- [ ] Buy stamps" }, settings: ALL, now: NOW });
-        await h.contextmenu(h.$('.sx-rail-lists [data-rail-key="lists:list:Errands"]')!);
+        await h.contextmenu(h.$('.qx-rail-lists [data-rail-key="lists:list:Errands"]')!);
         await h.chooseMenu("Icon & color");
-        await h.type(h.modal.contentEl.querySelector(".sx-appear-default-tags") as HTMLInputElement, "#out");
+        await h.type(h.modal.contentEl.querySelector(".qx-appear-default-tags") as HTMLInputElement, "#out");
         await h.click(h.button("Apply", h.modal.contentEl));
         expect(h.file("Errands")).toBe("---\ndefault-tags: [out]\n---\n# Errands\n\n- [ ] Buy stamps\n");
       });
@@ -2012,7 +2012,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps the goal]]
     it("keeps the task's goal links on the copy", async () => {
       const h = await setup({ now: NOW19, files: { Home: "- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]" }, settings: { defaultSection: "list" } });
-      await h.click(h.$(".sx-circle", h.row("Long run"))!);
+      await h.click(h.$(".qx-circle", h.row("Long run"))!);
       expect(h.lines("Home")).toEqual([
         "- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19",
         "- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]",
@@ -2022,7 +2022,7 @@ describe("task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Next occurrence keeps goals#Copy keeps a subtask's goal]]
     it("keeps the goal links of the subtasks on the copy", async () => {
       const h = await setup({ now: NOW19, files: { Home: "- [ ] Weekly review 📅 2026-12-19 🔁 every week\n  - [ ] Update roadmap [goal::[[Ship v2]]]" }, settings: { defaultSection: "list" } });
-      await h.click(h.$(".sx-circle", h.row("Weekly review"))!);
+      await h.click(h.$(".qx-circle", h.row("Weekly review"))!);
       const lines = h.lines("Home");
       const copy = lines.indexOf("- [ ] Weekly review 📅 2026-12-26 🔁 every week");
       expect(copy).toBeGreaterThan(0);
@@ -2033,33 +2033,33 @@ describe("task operations", () => {
   describe("undo of goal changes", () => {
     // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Reached"]]
     it("restores the goal note after Reached", async () => {
-      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Projects/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
       await h.click(h.railItem("Goals"));
-      await h.click(h.button("Reached", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
+      await h.click(h.button("Reached", h.$('.qx-goal-card[data-goal="Ship v2"]')!));
       expect(h.store.goals[0].state).toBe("reached");
-      await h.click(h.$(".sx-header .sx-undo-btn")!);
-      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+      await h.click(h.$(".qx-header .qx-undo-btn")!);
+      expect(h.vault.text("Projects/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
       expect(h.store.goals[0].state).toBe("active");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Undo of goal changes#Undo "Extend"]]
     it("restores the period after Extend", async () => {
-      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Shixu/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
+      const h = await setup({ now: "2027-04-03T10:00", files: { Home: "", "Projects/Goals/Ship v2.md": "---\nperiod: 2027-Q1\n---\n" } });
       await h.click(h.railItem("Goals"));
-      await h.click(h.button("Extend", h.$('.sx-goal-card[data-goal="Ship v2"]')!));
-      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q2\n---\n");
+      await h.click(h.button("Extend", h.$('.qx-goal-card[data-goal="Ship v2"]')!));
+      expect(h.vault.text("Projects/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q2\n---\n");
       await h.ctx.doUndo();
       await settle();
-      expect(h.vault.text("Shixu/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
+      expect(h.vault.text("Projects/Goals/Ship v2.md")).toBe("---\nperiod: 2027-Q1\n---\n");
     });
   });
 
   describe("batch goal action", () => {
-    const GOAL = { "Shixu/Goals/Ship v2.md": "" };
+    const GOAL = { "Projects/Goals/Ship v2.md": "" };
     async function linkInBatch(h: import("./harness").Harness, titles: string[]) {
       await h.click(h.button("Batch"));
       for (const t of titles) await h.click(line(h.row(t)));
-      await h.change(h.$(".sx-batchbar .sx-batch-goal") as HTMLSelectElement, "Ship v2");
+      await h.change(h.$(".qx-batchbar .qx-batch-goal") as HTMLSelectElement, "Ship v2");
     }
 
     // @tg: verifies:: [[openspec:task-operations#Batch goal action#Link three tasks]]
@@ -2093,9 +2093,9 @@ describe("fit my day: task operations", () => {
   const DAY = "2026-12-21";
   const fit = async (h: Harness) => {
     await h.click(h.railItem("Schedule"));
-    await h.click(h.$(".sx-fit-btn")!);
+    await h.click(h.$(".qx-fit-btn")!);
   };
-  const block = (h: Harness, title: string) => h.$$(".sx-tl-block").find((b) => text(b.querySelector(".sx-tl-title")) === title)!;
+  const block = (h: Harness, title: string) => h.$$(".qx-tl-block").find((b) => text(b.querySelector(".qx-tl-title")) === title)!;
 
   describe("applying a proposed timetable", () => {
     // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#Apply writes times and markers]]
@@ -2105,17 +2105,17 @@ describe("fit my day: task operations", () => {
         now: `${DAY}T08:40`,
       });
       await fit(h);
-      expect(h.$$(".sx-tl-block").map((b) => text(b.querySelector(".sx-tl-time")))).toEqual(["09:00–09:30", "10:10–10:40"]);
-      await h.click(h.$(".sx-fit-apply")!);
+      expect(h.$$(".qx-tl-block").map((b) => text(b.querySelector(".qx-tl-time")))).toEqual(["09:00–09:30", "10:10–10:40"]);
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Home")).toEqual([
         "- [ ] a 📅 2026-12-21 ⏰ 09:00 [important::yes] [proposed::yes]",
         "- [ ] Standup 📅 2026-12-21 ⏰ 09:30",
         "- [ ] b 📅 2026-12-21 ⏰ 10:10 [proposed::yes]",
       ]);
       expect(h.notices.at(-1)).toBe("Scheduled 2 tasks");
-      expect(h.$(".sx-fit-bar")).toBeNull();
-      expect(h.$$(".sx-tl-block")).toHaveLength(0);
-      expect(h.$$(".sx-tl-event.is-proposed")).toHaveLength(2);
+      expect(h.$(".qx-fit-bar")).toBeNull();
+      expect(h.$$(".qx-tl-block")).toHaveLength(0);
+      expect(h.$$(".qx-tl-event.is-proposed")).toHaveLength(2);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Applying a proposed timetable#One undo step]]
@@ -2124,9 +2124,9 @@ describe("fit my day: task operations", () => {
       const work = "- [ ] d 📅 2026-12-21 [order::2]\n- [ ] e 📅 2026-12-21 [postponed::1]";
       const h = await setup({ files: { Home: home, Work: work }, now: `${DAY}T08:40` });
       await fit(h);
-      await h.click(h.$(".sx-fit-apply")!);
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Work")).toEqual(["- [ ] d 📅 2026-12-21 ⏰ 11:00 [proposed::yes] [order::2]", "- [ ] e 📅 2026-12-21 ⏰ 11:40 [proposed::yes] [postponed::1]"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       expect(h.lines("Home")).toEqual(home.split("\n"));
       expect(h.lines("Work")).toEqual(work.split("\n"));
       expect(h.notices.at(-1)).toBe("Undone: fit my day (5 tasks)");
@@ -2136,7 +2136,7 @@ describe("fit my day: task operations", () => {
     it("keeps the date of an overdue task", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-18" }, now: `${DAY}T08:40`, settings: { autoPostpone: false } });
       await fit(h);
-      await h.click(h.$(".sx-fit-apply")!);
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-18 ⏰ 09:00 [proposed::yes]"]);
     });
 
@@ -2144,9 +2144,9 @@ describe("fit my day: task operations", () => {
     it("removes the proposed time of a task taken out of the proposal", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-21" }, now: `${DAY}T08:40` });
       await fit(h);
-      expect(text(h.$(".sx-fit-btn"))).toBe("Re-fit from now");
-      await h.click(block(h, "a").querySelector(".sx-tl-block-remove")!);
-      await h.click(h.$(".sx-fit-apply")!);
+      expect(text(h.$(".qx-fit-btn"))).toBe("Re-fit from now");
+      await h.click(block(h, "a").querySelector(".qx-tl-block-remove")!);
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21", "- [ ] b 📅 2026-12-21 ⏰ 09:00 [proposed::yes]"]);
       expect(h.notices.at(-1)).toBe("Scheduled 1 task");
     });
@@ -2158,8 +2158,8 @@ describe("fit my day: task operations", () => {
         now: `${DAY}T08:40`,
       });
       await fit(h);
-      expect(text(h.$(".sx-fit-btn"))).toBe("Re-fit from now");
-      await h.click(h.$(".sx-fit-apply")!);
+      expect(text(h.$(".qx-fit-btn"))).toBe("Re-fit from now");
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 09:00 [proposed::yes] ^a1", "- [ ] b 📅 2026-12-21 [blockedBy::[[Work#^a1]]]"]);
     });
 
@@ -2167,7 +2167,7 @@ describe("fit my day: task operations", () => {
     it("removes the proposed time of a task that no longer fits", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]\n- [ ] b 📅 2026-12-21" }, now: `${DAY}T17:20` });
       await fit(h);
-      await h.click(h.$(".sx-fit-apply")!);
+      await h.click(h.$(".qx-fit-apply")!);
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 ⏰ 17:20 [proposed::yes]", "- [ ] b 📅 2026-12-21"]);
     });
   });
@@ -2196,7 +2196,7 @@ describe("fit my day: task operations", () => {
       const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
-      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+      await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-22 [postponed::1]"]);
     });
 
@@ -2220,9 +2220,9 @@ describe("fit my day: task operations", () => {
     it("keeps the time of a drop on an hour slot and removes the marker", async () => {
       const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "schedule" } });
       const dt = dragData();
-      fire(h.$(".sx-tl-event")!, "dragstart", dt);
-      await h.click(h.byText(".sx-header button", "›"));
-      const slot = h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === "14:00")!.querySelector(".sx-tl-slot")!;
+      fire(h.$(".qx-tl-event")!, "dragstart", dt);
+      await h.click(h.byText(".qx-header button", "›"));
+      const slot = h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === "14:00")!.querySelector(".qx-tl-slot")!;
       fire(slot, "dragover", dt);
       fire(slot, "drop", dt);
       await settle();
@@ -2240,10 +2240,10 @@ describe("fit my day: task operations", () => {
     // @tg: verifies:: [[openspec:task-operations#Proposed times belong to their day#Completing keeps the time]]
     it("keeps the time and the marker when the task is completed and reopened", async () => {
       const h = await setup({ files: { Home: PROPOSED }, now: `${DAY}T08:00`, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes] ✅ 2026-12-21"]);
-      await h.click(h.$(".sx-done-head")!);
-      await h.click(h.$(".sx-circle", h.row("a"))!);
+      await h.click(h.$(".qx-done-head")!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
       expect(h.lines("Home")).toEqual([PROPOSED]);
     });
   });
@@ -2262,7 +2262,7 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Deadline-only tasks#Today filter]]
     it("shows a deadline-only task due today under the quick filter Today, not a task dated later", async () => {
       const h = await setup({ files: { Home: "- [ ] a 🗓️ 2026-12-18\n- [ ] b 📅 2026-12-20 🗓️ 2026-12-18" }, settings: ALL, now: "2026-12-18T10:00" });
-      await h.click(h.byText(".sx-filter-pill", "Today"));
+      await h.click(h.byText(".qx-filter-pill", "Today"));
       expect(h.titles(h.board)).toEqual(["a"]);
     });
 
@@ -2301,8 +2301,8 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Drop on a day keeps the deadline]]
     it("moves only the date on a drop on a day", async () => {
       const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11" }, settings: { defaultSection: "week", autoPostpone: false } });
-      await h.click(h.byText(".sx-header button", "›"));
-      const card = (label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
+      await h.click(h.byText(".qx-header button", "›"));
+      const card = (label: string) => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
       await h.drag(h.row("Report"), card("Dec 9"));
       expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-09 🗓️ 2026-12-11 [postponed::1]"]);
     });
@@ -2310,7 +2310,7 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Deadlines are never moved by rescheduling#Editing the deadline keeps the postponed count]]
     it("keeps the postponed count when the deadline is edited", async () => {
       const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11 [postponed::3]" }, settings: ALL });
-      await h.click(h.row("Report").querySelector(".sx-task-line")!);
+      await h.click(h.row("Report").querySelector(".qx-task-line")!);
       await h.change(h.$("[data-focus-key=deadline]", h.detail!) as HTMLInputElement, "2026-12-18");
       expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-08 🗓️ 2026-12-18 [postponed::3]"]);
     });
@@ -2321,7 +2321,7 @@ describe("deadlines", () => {
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(line(h.row("b")));
-      await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+      await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06 🗓️ 2026-12-11", "- [ ] b 📅 2026-12-06 🗓️ 2026-12-31"]);
     });
   });
@@ -2330,9 +2330,9 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Planning a deadline-only task#Drop a deadline-only task on a day]]
     it("gives a deadline-only task dropped on a day that date", async () => {
       const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-11" }, settings: { defaultSection: "week", autoPostpone: false } });
-      await h.click(h.byText(".sx-header button", "›"));
-      const card = (label: string) => h.$$(".sx-day-card").find((c) => text(c.querySelector(".sx-day-card-title")).includes(label))!;
-      const titles = (label: string) => [...card(label).querySelectorAll(".sx-day-card-body > .sx-task .sx-title-text")].map(text);
+      await h.click(h.byText(".qx-header button", "›"));
+      const card = (label: string) => h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes(label))!;
+      const titles = (label: string) => [...card(label).querySelectorAll(".qx-day-card-body > .qx-task .qx-title-text")].map(text);
       expect(titles("Dec 11")).toEqual(["Tax return"]);
       await h.drag(h.row("Tax return"), card("Dec 9"));
       expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-09 🗓️ 2026-12-11"]);
@@ -2343,7 +2343,7 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Planning a deadline-only task#Tomorrow from the menu]]
     it("gives it tomorrow from the menu, without a postponed field", async () => {
       const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-15" }, settings: { defaultSection: "all" }, now: "2026-12-18T10:00" });
-      await h.contextmenu(h.$(".sx-circle", h.row("Tax return"))!);
+      await h.contextmenu(h.$(".qx-circle", h.row("Tax return"))!);
       await h.chooseMenu("Move to tomorrow");
       expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-19 🗓️ 2026-12-15"]);
     });
@@ -2354,8 +2354,8 @@ describe("deadlines", () => {
       const dt = dragData();
       fire(h.row("Tax return"), "dragstart", dt);
       await h.click(h.railItem("Schedule"));
-      for (let i = 0; i < 4; i++) await h.click(h.byText(".sx-header button", "›"));
-      const slot = h.$$(".sx-tl-row").find((r) => text(r.querySelector(".sx-tl-label")) === "10:00")!.querySelector(".sx-tl-slot")!;
+      for (let i = 0; i < 4; i++) await h.click(h.byText(".qx-header button", "›"));
+      const slot = h.$$(".qx-tl-row").find((r) => text(r.querySelector(".qx-tl-label")) === "10:00")!.querySelector(".qx-tl-slot")!;
       fire(slot, "dragover", dt);
       fire(slot, "drop", dt);
       await settle();
@@ -2367,7 +2367,7 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Overdue by deadline#Postponed filter with a passed deadline]]
     it("shows a task whose deadline passed under Postponed", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20 🗓️ 2026-12-16\n- [ ] b 📅 2026-12-20 🗓️ 2026-12-22" }, settings: ALL, now: "2026-12-18T10:00" });
-      await h.click(h.byText(".sx-filter-pill", "Postponed"));
+      await h.click(h.byText(".qx-filter-pill", "Postponed"));
       expect(h.titles(h.board)).toEqual(["a"]);
     });
 
@@ -2378,15 +2378,15 @@ describe("deadlines", () => {
         settings: { ...ALL, hideDoneByView: { tasks: false, plan: false, month: false } },
         now: "2026-12-18T10:00",
       });
-      await h.click(h.byText(".sx-filter-pill", "Postponed"));
+      await h.click(h.byText(".qx-filter-pill", "Postponed"));
       expect(h.queryRow("a")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-operations#Overdue by deadline]]
     it("counts a passed deadline under Postponed in the matrix and in Statistics", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20 🗓️ 2026-12-16\n- [ ] b 📅 2026-12-20" }, settings: { defaultSection: "matrix", autoPostpone: false }, now: "2026-12-18T10:00" });
-      await h.click(h.byText(".sx-filter-pill", "Postponed"));
-      expect(h.titles(h.$(".sx-quad-card.q4")!)).toEqual(["a"]);
+      await h.click(h.byText(".qx-filter-pill", "Postponed"));
+      expect(h.titles(h.$(".qx-quad-card.q4")!)).toEqual(["a"]);
       await h.click(h.railItem("Statistics"));
       expect(h.root.textContent).toContain("1 postponed");
     });
@@ -2395,7 +2395,7 @@ describe("deadlines", () => {
   describe("next occurrence", () => {
     async function completeAndGetNext(task: string, now: string) {
       const h = await setup({ files: { Home: `- [ ] ${task}` }, settings: { defaultSection: "all", autoPostpone: false }, now: `${now}T10:00` });
-      await h.click(h.$(".sx-circle", h.row(task.split(" ")[0]))!);
+      await h.click(h.$(".qx-circle", h.row(task.split(" ")[0]))!);
       return h.lines("Home").filter((l) => l.startsWith("- [ ] "));
     }
 
@@ -2419,7 +2419,7 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Deadline of the next occurrence]]
     it("creates no second copy when the next deadline-only occurrence exists", async () => {
       const h = await setup({ files: { Home: "- [ ] Rent 🗓️ 2026-12-31 🔁 every month\n- [ ] Rent 🗓️ 2027-01-31 🔁 every month" }, settings: { defaultSection: "all" }, now: "2026-12-09T10:00" });
-      await h.click(h.$(".sx-circle", h.row("Rent"))!);
+      await h.click(h.$(".qx-circle", h.row("Rent"))!);
       expect(h.lines("Home").filter((l) => l.startsWith("- [ ] "))).toEqual(["- [ ] Rent 🗓️ 2027-01-31 🔁 every month"]);
     });
   });
@@ -2428,8 +2428,8 @@ describe("deadlines", () => {
 describe("task operations: undo notice on touch devices", () => {
   const X = 200;
   const swipeRight = (h: Harness, row: HTMLElement) => h.swipe(line(row), [{ x: X, y: 100 }, { x: X + 100, y: 100 }]);
-  const undoButton = (h: Harness) => h.undoNotice!.messageEl.querySelector<HTMLElement>(".sx-undo-notice-btn")!;
-  const noticeText = (h: Harness) => text(h.undoNotice!.messageEl.querySelector(".sx-undo-notice-text"));
+  const undoButton = (h: Harness) => h.undoNotice!.messageEl.querySelector<HTMLElement>(".qx-undo-notice-btn")!;
+  const noticeText = (h: Harness) => text(h.undoNotice!.messageEl.querySelector(".qx-undo-notice-text"));
 
   // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Undo a swiped completion]]
   it("names a swiped completion and reopens the task from its Undo button", async () => {
@@ -2463,7 +2463,7 @@ describe("task operations: undo notice on touch devices", () => {
     const h = await setup({ files, coarse: true, settings: { defaultSection: "all" } });
     await h.click(h.button("Batch"));
     for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
-    await h.click(h.button("Tomorrow", h.$(".sx-batchbar")!));
+    await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
     expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06", "- [ ] c 📅 2026-12-06 [postponed::1]"]);
     // one notice: the batch bar's message, with "Undo"
     expect(noticeText(h)).toBe("Moved 3 tasks to tomorrow");
@@ -2475,10 +2475,10 @@ describe("task operations: undo notice on touch devices", () => {
   // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Notice goes away]]
   it("shows the notice for 6 seconds, and the header's Undo still undoes the completion", async () => {
     const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true });
-    await h.click(h.$(".sx-circle", h.row("a"))!);
+    await h.click(h.$(".qx-circle", h.row("a"))!);
     expect(h.undoNotice!.duration).toBe(6000);
     h.undoNotice!.hide(); // Obsidian hides it after its duration
-    await h.click(h.$(".sx-header .sx-mobile-more-btn, .sx-header .sx-more-btn")!);
+    await h.click(h.$(".qx-header .qx-mobile-more-btn, .qx-header .qx-more-btn")!);
     await h.chooseMenu('Undo: complete "a"');
     expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
   });
@@ -2486,9 +2486,9 @@ describe("task operations: undo notice on touch devices", () => {
   // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Newer notice replaces the older]]
   it("replaces the notice of a completion by that of the next one, whose Undo reopens only that task", async () => {
     const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, coarse: true });
-    await h.click(h.$(".sx-circle", h.row("a"))!);
+    await h.click(h.$(".qx-circle", h.row("a"))!);
     const first = h.undoNotice!;
-    await h.click(h.$(".sx-circle", h.row("b"))!);
+    await h.click(h.$(".qx-circle", h.row("b"))!);
     expect(first.hidden).toBe(true);
     expect(noticeText(h)).toBe('Complete "b"');
     await h.click(undoButton(h));
@@ -2506,7 +2506,7 @@ describe("task operations: undo notice on touch devices", () => {
   // @tg: verifies:: [[openspec:task-operations#Undo notice on touch devices#Desktop shows no undo notice]]
   it("shows no undo notice with a fine pointer", async () => {
     const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
-    await h.click(h.$(".sx-circle", h.row("a"))!);
+    await h.click(h.$(".qx-circle", h.row("a"))!);
     expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05"]);
     expect(h.undoNotice).toBeNull();
   });

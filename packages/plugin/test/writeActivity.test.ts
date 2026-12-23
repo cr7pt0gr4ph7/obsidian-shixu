@@ -94,7 +94,7 @@ describe("TaskStore write tracking", () => {
 
   // @tg: verifies:: [[openspec:main-view#Progress indicator for slow saves#Move to shelf on a slow vault]]
   it("triggers writing while a slow list write runs", async () => {
-    const file = { path: "Shixu/Inbox.md" };
+    const file = { path: "Projects/Inbox.md" };
     let content = "";
     const app = {
       vault: {

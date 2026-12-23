@@ -46,7 +46,7 @@ None.
   "Created and completed", "Age of open tasks".
 - Related requirements, unchanged: [[openspec:task-file-format#Created date]],
   [[openspec:task-operations#Next occurrence of repeating tasks]].
-- lat.md sections to update: [[view#The Shixu view#Section#Statistics]],
+- lat.md sections to update: [[view#The Quiet Tasks view#Section#Statistics]],
   [[data-model#Data model#Task dates]].
 - Decisions that bind the area: [[decisions#Count top-level tasks in statistics]],
   [[decisions#Next occurrence as a new copy]] (why repeating tasks are left out here),

@@ -164,7 +164,7 @@ describe("list and tag operators", () => {
 
   // @tg: verifies:: [[openspec:search-query#List and tag operators#File and path]]
   it("matches file: in the file name and path: in the vault path", () => {
-    const files = { "Shixu/Projects/Alpha.md": "- [ ] a", "Shixu/Home.md": "- [ ] h" };
+    const files = { "Lists/Projects/Alpha.md": "- [ ] a", "Lists/Home.md": "- [ ] h" };
     expect(shown("path:Projects/", files)).toEqual(["a"]);
     expect(shown("file:ho", files)).toEqual(["h"]);
     expect(shown("file:md", files)).toEqual([]);

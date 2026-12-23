@@ -1,6 +1,6 @@
 <div align="center">
 
-# Shixu · 时序
+# Quiet Tasks
 
 **Minimalist, local-first task management & daily planning inside your Markdown vault.**
 
@@ -10,15 +10,15 @@
 [Obsidian](https://obsidian.md)
 
 
-[English](#-why-shixu) · [Views](#-purpose-built-views) · [Markdown Syntax](#-pure-markdown-syntax) · [Installation](#-installation) · [简体中文](#-简体中文)
+[English](#-why-quiet-tasks) · [Views](#-purpose-built-views) · [Markdown Syntax](#-pure-markdown-syntax) · [Installation](#-installation) · [简体中文](#-简体中文)
 
 </div>
 
-## ✨ Why Shixu?
+## ✨ Why Quiet Tasks?
 
-Most task plugins force a trade-off: either raw text lists that lack visual planning tools, or heavy databases that lock your tasks away from plain Markdown. **Shixu** gives you the speed and polish of a dedicated task app—while keeping every single task, subtask, note, and memo as clean, human-readable Markdown right in your vault.
+Most task plugins force a trade-off: either raw text lists that lack visual planning tools, or heavy databases that lock your tasks away from plain Markdown. **Quiet Tasks** gives you the speed and polish of a dedicated task app—while keeping every single task, subtask, note, and memo as clean, human-readable Markdown right in your vault.
 
-* **100% Pure Local Markdown, Zero Lock-in** — Every list is a standard `.md` file in your chosen folder (default `Shixu/Tasks`, or `时序/事项` with a Chinese interface). YAML frontmatter and preamble content are always preserved. No hidden database, no cloud sync required, and **no auto-archiving**—full-history search always hits every completed task.
+* **100% Pure Local Markdown, Zero Lock-in** — Every list is a standard `.md` file in your chosen folder (default `Projects/Tasks`, or `项目/事项` with a Chinese interface). YAML frontmatter and preamble content are always preserved. No hidden database, no cloud sync required, and **no auto-archiving**—full-history search always hits every completed task.
 
 * **From Daily Focus to Monthly Reflection** — Seamlessly switch between views for planning and review: My Day, All & Custom Lists (List + Kanban), Eisenhower Matrix, Hourly Schedule, My Week, My Month Heatmap, Goals, Unscheduled, Recurring, Waiting For, Memos, and Statistics.
 
@@ -40,7 +40,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **Recurring** (`重复`) | Manage habits & routines | Smart deduplication and automatic next-occurrence spawning on completion |
 | **Waiting For** (`等待中`) | Follow up with people | Open tasks and subtasks waiting for someone, one card per person with the longest wait first; **Follow up** and **Answer received** in the task menu |
 | **Goals** (`目标`) | Work toward something bigger | One note per goal with a period and an optional target; cards show progress, time left and the next tasks, and mark goals you have not worked on for a while |
-| **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Shixu/Memos`, or `时序/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
+| **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Projects/Memos`, or `项目/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
 | **Statistics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag` and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
 | **Recently Deleted** (`最近删除`) | Undo a deletion days later | Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
 | **Activity** (`活动记录`) | See what changed, and when | Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
@@ -57,7 +57,7 @@ A proposed time belongs to its day: it is removed when the task's date changes (
 
 ### 🎯 What Now?
 
-Too many rows to choose from? Press **What now?** in the header (the ✨ button, or `W`) and Shixu covers the view with **one task to do now**, a short line saying why it was picked ("Starts at 14:00 · Important", "Postponed 3 days") and four big buttons: **Done**, **Not now**, **Later today** and **Open**. It picks from today's open top-level tasks and from tasks whose deadline is today or past, leaving out shelved, blocked, waiting and day-off tasks; a task with subtasks marks its first open one as the **Next step**.
+Too many rows to choose from? Press **What now?** in the header (the ✨ button, or `W`) and Quiet Tasks covers the view with **one task to do now**, a short line saying why it was picked ("Starts at 14:00 · Important", "Postponed 3 days") and four big buttons: **Done**, **Not now**, **Later today** and **Open**. It picks from today's open top-level tasks and from tasks whose deadline is today or past, leaving out shelved, blocked, waiting and day-off tasks; a task with subtasks marks its first open one as the **Next step**.
 
 * **Done** completes the task and pauses on "Done. Another?" with **Next**, **That's enough** and **Undo**.
 * **Not now** sets the task aside until tomorrow, **Later today** for two hours. Neither changes the task or its postponed count; **Start over** brings skipped tasks back.
@@ -67,7 +67,7 @@ Too many rows to choose from? Press **What now?** in the header (the ✨ button,
 
 ### 📅 Multi-Day Continuous Tasks
 
-Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Shixu automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
+Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Quiet Tasks automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
 
 ### 🗓️ Dates and Deadlines
 
@@ -162,23 +162,24 @@ Important and urgent are written as the `⏫` / `🔺` emojis shown above when *
 
 ### 📊 List figures for Bases and Dataview
 
-With **Settings → Markdown settings → Write list figures to frontmatter** turned on (it is off by default), every time Shixu saves a list it also keeps five figures in the list file's frontmatter:
+With **Settings → Markdown settings → Write list figures to frontmatter** turned on (it is off by default), every time Quiet Tasks saves a list it also keeps five figures in the list file's frontmatter:
 
 ```yaml
-shixu_open: 5             # open top-level tasks
-shixu_done: 12            # completed top-level tasks
-shixu_progress: 71        # done / (open + done), in percent
-shixu_next_due: 2026-12-22  # earliest date of an open task that is not shelved
-shixu_last_done: 2026-12-18 # latest completion date
+tasks-open: 5              # open top-level tasks
+tasks-done: 12             # completed top-level tasks
+tasks-progress: 71         # done / (open + done), in percent
+tasks-next-due: 2026-12-22  # earliest date of an open task that is not shelved
+tasks-last-done: 2026-12-18 # latest completion date
 ```
 
-Subtasks and failed tasks are not counted, and a missing date leaves the value empty. The progress counts all completed tasks of the list, so it differs from the list rows on the Statistics page, which count completions of the last 30 days. The figures depend only on the tasks, never on today's date: a Bases formula such as `shixu_next_due < today()` shows whether a list is overdue without any file being written.
+Subtasks and failed tasks are not counted, and a missing date leaves the value empty. The progress counts all completed tasks of the list, so it differs from the list rows on the Statistics page, which count completions of the last 30 days. The figures depend only on the tasks, never on today's date: a Bases formula such as `note["tasks-next-due"] < today()` shows whether a list is overdue without any file being written.
 
-- The figures are updated only when you change a list in Shixu (including undo and automatic postponing), in the same write. After you edit a list file by hand, its figures stay as they were until the list's next change in Shixu, or until you run the command **Update list figures**. Values you change by hand are overwritten; Shixu never reads them.
+- The figures are updated only when you change a list in Quiet Tasks (including undo and automatic postponing), in the same write. After you edit a list file by hand, its figures stay as they were until the list's next change in Quiet Tasks, or until you run the command **Update list figures**. Values you change by hand are overwritten; Quiet Tasks never reads them.
 - Turning the setting on asks whether to write the figures to all lists now; turning it off asks whether to remove them from all lists. Both are also buttons under the setting (**Update all lists**, **Remove from all lists**), and both change only the figure lines of each file. While the setting is off, existing figure lines are left alone.
-- If two devices change the same list while offline, the sync tool may merge the figure lines into values that fit neither, or leave Git conflict markers in the frontmatter; the next change to the list in Shixu writes correct figures again.
+- If two devices change the same list while offline, the sync tool may merge the figure lines into values that fit neither, or leave Git conflict markers in the frontmatter; the next change to the list in Quiet Tasks writes correct figures again.
 - **Create list dashboard** (a command and a button under the setting) writes a ready-made Bases file, `Lists.base` in the task folder by default, with a table of all lists and cards of the lists with open tasks. It needs Obsidian 1.9 or later with the Bases core plugin. An existing file is never overwritten.
-- With Dataview: `TABLE shixu_open, shixu_progress, shixu_next_due FROM "Shixu/Tasks"` (use your task folder).
+- In Bases formulas and filters, write `note["tasks-open"]`: Bases reads `tasks-open` as a subtraction.
+- With Dataview: `TABLE tasks-open, tasks-progress, tasks-next-due FROM "Projects/Tasks"` (use your task folder).
 
 ## 💻 Desktop & Mobile Experience
 
@@ -206,19 +207,19 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
 | `Esc` | Close **What now?**, cancel a cut, close detail drawer, exit batch/zoom mode, or clear search & filters |
 
-These keys work while the Shixu view has focus. For other keys, bind hotkeys to the plugin's commands in **Settings → Hotkeys** (filter by `Shixu`); none has a hotkey by default, and their ids stay the same across versions:
+These keys work while the Quiet Tasks view has focus. For other keys, bind hotkeys to the plugin's commands in **Settings → Hotkeys** (filter by `Quiet Tasks`); none has a hotkey by default, and their ids stay the same across versions:
 
 * **Anywhere in Obsidian:** open the task panel, the Today panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), What now?, Quick add task, Search tasks, Copy daily / weekly / monthly report, Pause or resume focus, Stop focus, Start focus on last task and, while **Write list figures to frontmatter** is on, Update list figures and Create list dashboard.
-* **While the Shixu view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout (All, My day and My week), Paste tasks, Undo last change.
+* **While the Quiet Tasks view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout (All, My day and My week), Paste tasks, Undo last change.
 * **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow, Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
 
 ## 🧩 API for Scripts
 
-Other plugins and scripts (QuickAdd, Templater, Dataview JS, the developer console) can add, find, change and open tasks through `app.plugins.plugins["shixu"].api`. Changes made through it are saved like changes made in the view: an open view shows them at once, and **Ctrl/Cmd+Z** in the view takes them back.
+Other plugins and scripts (QuickAdd, Templater, Dataview JS, the developer console) can add, find, change and open tasks through `app.plugins.plugins["quiet-tasks"].api`. Changes made through it are saved like changes made in the view: an open view shows them at once, and **Ctrl/Cmd+Z** in the view takes them back.
 
 ```js
-const api = app.plugins.plugins["shixu"]?.api; // undefined while Shixu is disabled or not loaded yet
-if (!api) throw new Error("Shixu is not enabled");
+const api = app.plugins.plugins["quiet-tasks"]?.api; // undefined while Quiet Tasks is disabled or not loaded yet
+if (!api) throw new Error("Quiet Tasks is not enabled");
 await api.addTask("Call Anna tomorrow #phone", { list: "Work" });
 const today = await api.tasks({ date: "today" });
 ```
@@ -240,7 +241,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `setStatus(ref, status)` | Sets `"open"`, `"done"` or `"failed"`. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags` and `note`. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
-| `pin(ref)` | Gives the task a block id (`^sx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Shixu writes are those of tasks you choose as blockers. |
+| `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |
 | `open(target?)` | Opens the view on `{ section }`, `{ list }` or `{ task }` (the task's list, with the task in the detail drawer). Sections: `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals`, `stats`. |
 | `on("change", callback)` | Calls `callback` (without arguments) after tasks or lists changed: through the API, in the view, by undo or after a list file was edited elsewhere. One call per change step. Returns a function that removes the callback. |
 
@@ -255,7 +256,7 @@ A task is a plain copy that does not follow later changes; ask again after a cha
 Every function that takes a task accepts:
 
 * its **`id`**: exact, but only valid until the next change event;
-* its **`ref`**, to store in a note or a script: `Work#^sx-k3m9q2` for a task with a block id, otherwise `Work#Call Anna`, which breaks when the task is renamed (use `pin` for references you keep);
+* its **`ref`**, to store in a note or a script: `Work#^qx-k3m9q2` for a task with a block id, otherwise `Work#Call Anna`, which breaks when the task is renamed (use `pin` for references you keep);
 * **`{ list, title }`**, the same as the title form, for list names that contain `#`;
 * a **task object** returned by the API.
 
@@ -282,7 +283,7 @@ A failing call rejects with an `Error` whose `code` is `not-found` (no task matc
 
 ### What stays the same
 
-The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["shixu"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`ShixuApi`, `ShixuTask`, `ShixuTaskQuery`, …) are in [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts).
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts).
 
 A change callback that changes tasks is called again by its own change: avoid such loops in your script.
 
@@ -292,8 +293,8 @@ A change callback that changes tasks is called again by its own change: avoid su
 
 ```js
 module.exports = async ({ app, quickAddApi, obsidian }) => {
-  const api = app.plugins.plugins["shixu"]?.api;
-  if (!api) return new obsidian.Notice("Shixu is not enabled");
+  const api = app.plugins.plugins["quiet-tasks"]?.api;
+  if (!api) return new obsidian.Notice("Quiet Tasks is not enabled");
   const text = await quickAddApi.inputPrompt("New task");
   if (!text) return;
   const lists = await api.lists();
@@ -308,7 +309,7 @@ module.exports = async ({ app, quickAddApi, obsidian }) => {
 
 ```
 <%*
-const api = app.plugins.plugins["shixu"]?.api;
+const api = app.plugins.plugins["quiet-tasks"]?.api;
 if (api) {
   const tasks = await api.tasks({ date: "today" });
   tR += tasks.map((t) => `- ${t.title} (${t.list})`).join("\n");
@@ -320,7 +321,7 @@ if (api) {
 
 ```
 <%*
-const api = app.plugins.plugins["shixu"]?.api;
+const api = app.plugins.plugins["quiet-tasks"]?.api;
 if (api) await api.addTask({ title: `Follow up on [[${tp.file.title}]]`, list: "Inbox", date: tp.date.now("YYYY-MM-DD", 1) });
 %>
 ```
@@ -328,9 +329,9 @@ if (api) await api.addTask({ title: `Follow up on [[${tp.file.title}]]`, list: "
 **Dataview JS**: the open tasks of a list, redrawn after every change:
 
 ```js
-const api = app.plugins.plugins["shixu"]?.api;
+const api = app.plugins.plugins["quiet-tasks"]?.api;
 if (!api) {
-  dv.paragraph("Shixu is not enabled");
+  dv.paragraph("Quiet Tasks is not enabled");
 } else {
   const render = async () => {
     const tasks = await api.tasks({ list: "Work" });
@@ -349,7 +350,7 @@ if (!api) {
 
 1. Open **Settings → Community plugins → Browse**.
 
-2. Search for **Shixu**.
+2. Search for **Quiet Tasks**.
 
 3. Click **Install**, then **Enable**.
 
@@ -357,17 +358,30 @@ if (!api) {
 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub Release](https://github.com/HowellZhao/obsidian-shixu/releases/latest).
 
-2. Create the folder `<YourVault>/.obsidian/plugins/shixu/` and copy all three files into it.
+2. Create the folder `<YourVault>/.obsidian/plugins/quiet-tasks/` and copy all three files into it.
 
-3. Reload Obsidian and enable **Shixu** under **Settings → Community plugins**.
+3. Reload Obsidian and enable **Quiet Tasks** under **Settings → Community plugins**.
+
+### Upgrading from Shixu
+
+Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with the id `quiet-tasks`:
+
+1. Disable **Shixu**, then install and enable **Quiet Tasks**. Don't run both at once: they would edit the same list files.
+2. On its first start, Quiet Tasks copies your settings, the recently deleted tasks, the activity log and the focus timer from `.obsidian/plugins/shixu/`. Your lists stay in their folders. Uninstall Shixu once everything is there.
+3. Change these by hand:
+   * **Hotkeys**: bind them again in **Settings → Hotkeys**.
+   * **Links**: `obsidian://shixu?…` is now `obsidian://quiet-tasks?…`.
+   * **Scripts**: `app.plugins.plugins["shixu"]` is now `app.plugins.plugins["quiet-tasks"]`.
+   * **CSS snippets**: classes and variables start with `qx-` instead of `sx-`.
+   * **List figures**: `shixu_open`, `shixu_next_due` etc. are now `tasks-open`, `tasks-next-due` etc. The old properties stay in your list files and are no longer updated. Create the list dashboard again, or change the names in your own bases.
 
 ### ⚙️ Key Settings
 
 * **Default View**: Choose which view opens first (default: `My Day`).
 
-* **Tasks Folder**: Vault folder storing your list `.md` files (default: `Shixu/Tasks`; `时序/事项` with a Chinese interface).
+* **Tasks Folder**: Vault folder storing your list `.md` files (default: `Projects/Tasks`; `项目/事项` with a Chinese interface).
 
-* **Memos Folder**: Vault folder storing categorized memo notes (default: `Shixu/Memos`; `时序/备忘录` with a Chinese interface).
+* **Memos Folder**: Vault folder storing categorized memo notes (default: `Projects/Memos`; `项目/备忘录` with a Chinese interface).
 
   The default folders are chosen from Obsidian's language on the plugin's first start and saved, so changing the language later does not move your data. Vaults that already contain `时序/事项` or `时序/备忘录` keep using them.
 
@@ -375,7 +389,7 @@ if (!api) {
 
 * **Auto-Postpone Overdue Tasks**: Automatically carry unfinished past tasks into today's focus. A time proposed by **Fit my day** is removed when its task is moved; a time you chose stays.
 
-* **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/shixu/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Deleted tasks file** and **Activity log file** move them, e.g. into the vault. The log repeats task titles until its entries expire or it is cleared.
+* **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/quiet-tasks/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Deleted tasks file** and **Activity log file** move them, e.g. into the vault. The log repeats task titles until its entries expire or it is cleared.
 
 * **What now?**: **Day's manual order** (only as a tie-breaker, the default, or always first) and the **Duration tags** that give tasks without an estimate a length for the time chips. Skipped tasks are kept in the plugin's settings file until the day ends.
 
@@ -399,7 +413,7 @@ npm run build
 
 The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`.
 
-`npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/shixu`.
+`npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/quiet-tasks`.
 
 `npm test` runs the unit and UI tests; add a path in `packages/plugin/` to run only some of them, for example `npm test -- test/quick-add`.
 
@@ -438,13 +452,13 @@ Notes:
 
 ## 🇨🇳 简体中文
 
-**Shixu（时序）** 是一款专为 Obsidian 打造的**极简、高颜值、纯本地 Markdown** 任务管理与日程规划插件。
+**Quiet Tasks** 是一款专为 Obsidian 打造的**极简、高颜值、纯本地 Markdown** 任务管理与日程规划插件。
 
 它把「我的一天、四象限、日程时间轴、绿色月度热力图、目标、备忘录、统计复盘」融为一体，同时坚持 **100% 纯本地 Markdown 存储**——没有专有数据库、不自动归档隐藏历史任务，你的每一条任务、子任务与备注，永远是你库里干净可读的标准 `.md` 文件。
 
 ### 🌟 核心亮点
 
-* **纯本地 Markdown，数据零锁定**：每个清单就是一个 `.md` 文件（中文界面默认存于 `时序/事项`，其他语言为 `Shixu/Tasks`；首次启动时按当时的语言确定并保存），完整保留 YAML Frontmatter 与正文前言；不自动归档，历史已完成任务随时全文检索命中。
+* **纯本地 Markdown，数据零锁定**：每个清单就是一个 `.md` 文件（中文界面默认存于 `项目/事项`，其他语言为 `Projects/Tasks`；首次启动时按当时的语言确定并保存），完整保留 YAML Frontmatter 与正文前言；不自动归档，历史已完成任务随时全文检索命中。
 
 * **多个核心视图，覆盖「计划 → 执行 → 复盘」全闭环**：
 
@@ -498,24 +512,28 @@ Notes:
 
 ### ⌨️ 快捷键与命令
 
-在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Shixu`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Quiet Tasks`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
 
 * **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、现在做什么？、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
-* **Shixu 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。
+* **Quiet Tasks 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。
 * **作用于详情抽屉中的事项**（批量模式下作用于所有勾选的事项）：完成或重新打开、改期到今天 / 明天、顺延一周、搁置或取消搁置、移动到清单…（带搜索的清单选择器）、上移 / 下移、剪切、复制、删除。批量模式下不可用：标记失败、切换重要 / 紧急、开始专注、在文件中打开。
 
 ### 📦 安装方式
 
-1. **社区插件市场（推荐）**：打开 Obsidian `设置 → 第三方插件 → 浏览`，搜索 **Shixu** 并安装启用。
+1. **社区插件市场（推荐）**：打开 Obsidian `设置 → 第三方插件 → 浏览`，搜索 **Quiet Tasks** 并安装启用。
 
-2. **手动安装**：前往 [Releases 页面](https://github.com/HowellZhao/obsidian-shixu/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/shixu/` 目录后重启 Obsidian 启用即可。
+2. **手动安装**：前往 [Releases 页面](https://github.com/HowellZhao/obsidian-shixu/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`，放入 `<你的库>/.obsidian/plugins/quiet-tasks/` 目录后重启 Obsidian 启用即可。
+
+### 从 Shixu 升级
+
+Quiet Tasks 原名 **Shixu（时序）**，新的插件 ID 为 `quiet-tasks`，Obsidian 会将其视为新插件。请先停用 Shixu，再安装并启用 Quiet Tasks（不要同时启用两者）。首次启动时会从 `.obsidian/plugins/shixu/` 复制设置、最近删除、活动日志和专注计时；清单文件保持原位。快捷键需重新绑定，`obsidian://shixu` 链接、脚本中的 `plugins["shixu"]`、CSS 片段中的 `sx-` 前缀以及 `shixu_…` 属性需手动改为 `obsidian://quiet-tasks`、`plugins["quiet-tasks"]`、`qx-` 和 `tasks-…`。
 
 ### 🧩 脚本 API
 
-其他插件与脚本（QuickAdd、Templater、Dataview JS、开发者控制台）可以通过 `app.plugins.plugins["shixu"].api` 新建、查询、修改和打开任务。通过它做出的修改与在视图中操作一样保存：已打开的视图立即显示，在视图中按 **Ctrl/Cmd+Z** 即可撤销。
+其他插件与脚本（QuickAdd、Templater、Dataview JS、开发者控制台）可以通过 `app.plugins.plugins["quiet-tasks"].api` 新建、查询、修改和打开任务。通过它做出的修改与在视图中操作一样保存：已打开的视图立即显示，在视图中按 **Ctrl/Cmd+Z** 即可撤销。
 
 ```js
-const api = app.plugins.plugins["shixu"]?.api; // 插件未启用或尚未加载时为 undefined
+const api = app.plugins.plugins["quiet-tasks"]?.api; // 插件未启用或尚未加载时为 undefined
 await api.addTask("明天给 Anna 打电话 #电话", { list: "工作" });
 const today = await api.tasks({ date: "today" });
 ```
@@ -535,20 +553,20 @@ const today = await api.tasks({ date: "today" });
 | `setStatus(ref, status)` | 设为 `"open"`、`"done"` 或 `"failed"`。 |
 | `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note`；`null` 删除日期、时间或重复规则。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
-| `pin(ref)` | 为任务写入块 ID（`^sx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |
+| `pin(ref)` | 为任务写入块 ID（`^qx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |
 | `open(target?)` | 打开视图并显示 `{ section }`（`all`、`matrix`、`schedule`、`unscheduled`、`recurring`、`waiting`、`memos`、`day`、`week`、`month`、`goals`、`stats`）、`{ list }` 或 `{ task }`（在详情抽屉中显示该任务）。 |
 | `on("change", callback)` | 任务或清单变化后（通过 API、在视图中、撤销、或清单文件在别处被编辑后）调用 `callback`，每个修改步骤调用一次；返回取消订阅的函数。 |
 
 **任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（`"open"`、`"done"`、`"failed"`，以后可能增加取值）、`date`、`startDate`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`tags`、`note`、`blockId`、`parent`、`subtasks`。
 
-**引用任务**：可使用 `id`（到下一次变化事件前有效）、`ref`（有块 ID 时为 `工作#^sx-k3m9q2`，否则为 `工作#给 Anna 打电话`，改名后失效；需要长期保存的引用请先 `pin`）、`{ list, title }` 或 API 返回的任务对象。同名任务有多个时，取其中唯一未完成的那个；仍无法确定时，`get` 与 `open` 取文件中的第一个，修改任务的函数则以 `ambiguous` 拒绝。
+**引用任务**：可使用 `id`（到下一次变化事件前有效）、`ref`（有块 ID 时为 `工作#^qx-k3m9q2`，否则为 `工作#给 Anna 打电话`，改名后失效；需要长期保存的引用请先 `pin`）、`{ list, title }` 或 API 返回的任务对象。同名任务有多个时，取其中唯一未完成的那个；仍无法确定时，`get` 与 `open` 取文件中的第一个，修改任务的函数则以 `ambiguous` 拒绝。
 
 **错误**：失败的调用以带 `code` 的 `Error` 拒绝：`not-found`、`ambiguous`、`unknown-list`（API 不会新建清单）、`invalid`（参数缺失或格式错误）；失败的调用不会修改任何文件。
 
-**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["shixu"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
+**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["quiet-tasks"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
 
 <div align="center">
 
-If **Shixu** helps you stay calm and focused, consider giving it a ⭐ on [GitHub](https://github.com/HowellZhao/obsidian-shixu)!
+If **Quiet Tasks** helps you stay calm and focused, consider giving it a ⭐ on [GitHub](https://github.com/HowellZhao/obsidian-shixu)!
 
 </div>

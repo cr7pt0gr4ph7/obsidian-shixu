@@ -2,7 +2,7 @@
   import { tooltip } from "../attach";
   // Batch mode: card header checkbox that selects or deselects every task row the card shows
   import { tr } from "../../i18n";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
 
   // @tg: implements:: [[openspec:task-rows#Select all tasks of a card]]
   let {
@@ -10,7 +10,7 @@
     ids,
     showEmpty = false,
   }: {
-    ctx: ShixuViewContext;
+    ctx: QxViewContext;
     ids: string[];
     /** Show a disabled checkbox while the card has no rows (matrix quadrants, where it stands in for the number) */
     showEmpty?: boolean;
@@ -28,7 +28,7 @@
 
 {#if ctx.batchMode && (ids.length || showEmpty)}
   <input
-    class="sx-batch-all"
+    class="qx-batch-all"
     type="checkbox"
     checked={all}
     indeterminate={selected > 0 && !all}

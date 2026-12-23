@@ -17,7 +17,7 @@ import {
   type AddTaskDefaults,
 } from "../../src/store";
 import { setQuickAddLanguages } from "../../src/parser/quickAdd";
-import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES, ShixuSettings } from "../../src/settings";
+import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES, QxSettings } from "../../src/settings";
 import { FakeApp } from "../ui/app";
 
 // ---------- Format ----------
@@ -56,7 +56,7 @@ export interface Fixture {
   /** Local date-time of "now" (default 2026-12-05T10:00, a Saturday) */
   now: string;
   /** Settings over the English defaults; `setCreatedDate` defaults to false */
-  settings: Partial<ShixuSettings>;
+  settings: Partial<QxSettings>;
   changes: Change[];
   /** Files relative to the task folder → their text before and after the changes */
   files: Record<string, { before: string; after: string }>;
@@ -222,7 +222,7 @@ export function parseFixture(name: string, source: string): Fixture {
   }
   if (raw.known_failure !== undefined && (typeof raw.known_failure !== "string" || !raw.known_failure))
     fail(name, "known_failure: must say why the fixture fails");
-  return { name, description: String(raw.description ?? name), knownFailure: raw.known_failure as string | undefined, tasks, now, settings: settings as Partial<ShixuSettings>, changes, files: outFiles };
+  return { name, description: String(raw.description ?? name), knownFailure: raw.known_failure as string | undefined, tasks, now, settings: settings as Partial<QxSettings>, changes, files: outFiles };
 }
 
 // ---------- Running ----------
@@ -238,7 +238,7 @@ export interface FixtureRun {
 
 /** Set up a store over the fixture's files, perform its changes and return the files */
 export async function runFixture(fx: Fixture): Promise<FixtureRun> {
-  const settings: ShixuSettings = {
+  const settings: QxSettings = {
     ...DEFAULT_SETTINGS,
     fieldNames: { ...ENGLISH_FIELD_NAMES },
     setCreatedDate: false,

@@ -5,15 +5,15 @@ import { describe, expect, it } from "vitest";
 import FilterBar from "../../src/view/header/FilterBar.svelte";
 import { makeContext } from "./context";
 
-const pills = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".sx-filter-pill")];
+const pills = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".qx-filter-pill")];
 
 describe("FilterBar", () => {
   it("shows the quick filters and the most used tags on the list boards", () => {
     const { ctx } = makeContext({ Inbox: "- [ ] a #work\n- [ ] b #work #home\n" });
     ctx.section = "all";
     const { container } = render(FilterBar, { props: { ctx } });
-    expect(pills(container).filter((p) => !p.classList.contains("sx-filter-tag"))).toHaveLength(8);
-    expect(pills(container).filter((p) => p.classList.contains("sx-filter-tag")).map((p) => p.textContent?.trim())).toEqual(["#work", "#home"]);
+    expect(pills(container).filter((p) => !p.classList.contains("qx-filter-tag"))).toHaveLength(8);
+    expect(pills(container).filter((p) => p.classList.contains("qx-filter-tag")).map((p) => p.textContent?.trim())).toEqual(["#work", "#home"]);
     expect(pills(container)[0].classList.contains("is-active")).toBe(true);
   });
 
@@ -31,7 +31,7 @@ describe("FilterBar", () => {
     await fireEvent.click(pills(container)[1]);
     expect(ctx.quickFilter).toBe("today");
     expect(pills(container)[1].classList.contains("is-active")).toBe(true);
-    const tag = container.querySelector<HTMLElement>(".sx-filter-tag")!;
+    const tag = container.querySelector<HTMLElement>(".qx-filter-tag")!;
     await fireEvent.click(tag);
     expect(ctx.activeTag).toBe("work");
     expect(pills(container)[1].classList.contains("is-active")).toBe(false);
@@ -52,7 +52,7 @@ describe("FilterBar", () => {
     expect(ctx.activeTag).toBeNull();
     await fireEvent.click(pills(container)[0]);
     expect(ctx.query).toBe("");
-    expect(container.querySelector(".sx-filterbar")).toBeNull();
+    expect(container.querySelector(".qx-filterbar")).toBeNull();
   });
 
   it("is empty on the memo board", () => {
@@ -60,6 +60,6 @@ describe("FilterBar", () => {
     ctx.section = "memos";
     ctx.query = "x";
     const { container } = render(FilterBar, { props: { ctx } });
-    expect(container.querySelector(".sx-filterbar")).toBeNull();
+    expect(container.querySelector(".qx-filterbar")).toBeNull();
   });
 });

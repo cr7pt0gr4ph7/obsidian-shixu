@@ -2,13 +2,13 @@
 // "Quick add task" and "Copy daily report" (see main.ts): which ids they have, where each is available and what it does.
 //
 // Ids are stable: Obsidian stores hotkeys by `<plugin id>:<command id>`, and other plugins and scripts call commands by
-// id. Prefixes: `open-*` opens a section, `view-*` acts on the active Shixu view, `task-*` on its selected task (or its
+// id. Prefixes: `open-*` opens a section, `view-*` acts on the active Quiet Tasks view, `task-*` on its selected task (or its
 // batch selection), `report-*` copies a report. None has a default hotkey.
 import type { App, Command } from "obsidian";
 import { tr } from "./i18n";
 import { today } from "./parser/dates";
 import type { ListInfo, TaskNode, TaskStore } from "./store";
-import type { ShixuViewContext } from "./view/context.svelte";
+import type { QxViewContext } from "./view/context.svelte";
 import { copyMonthlyReport, copyWeeklyReport, focusSearch, hasBatchButton, hasHideCompletedToggle, setHideDone, toggleBatchMode, toggleBoardLayout } from "./view/header/actions";
 import { ListPickerModal } from "./view/modals/listPicker";
 import { adjacentSection, isHistorySection, type Section } from "./view/sections";
@@ -35,7 +35,7 @@ import {
 import { batchSelection } from "./view/task/batchSelect";
 import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./view/task/clipboard";
 import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
-import { ShixuView } from "./view/view";
+import { QxView } from "./view/view";
 import { openWhatNow } from "./view/whatnow/screen";
 import type { FocusTimer } from "./focus/timer";
 
@@ -45,8 +45,8 @@ export interface CommandHost {
   store: TaskStore;
   /** Load the task lists unless they are loaded already */
   ensureTasksLoaded(): Promise<void>;
-  /** Open (or reveal) the Shixu view, make it the active tab and show `section`; resolves to the view */
-  activate(section?: Section): Promise<ShixuView | null>;
+  /** Open (or reveal) the Quiet Tasks view, make it the active tab and show `section`; resolves to the view */
+  activate(section?: Section): Promise<QxView | null>;
   /** The plugin's focus timer */
   focus: FocusTimer;
 }
@@ -60,7 +60,7 @@ export type TaskTarget = { kind: "task"; task: TaskNode; list: ListInfo } | { ki
  */
 // @tg: implements:: [[openspec:commands#Command availability]]
 // @tg: implements:: [[decisions#Task commands act on the batch selection]]
-export function taskTarget(ctx: ShixuViewContext): TaskTarget {
+export function taskTarget(ctx: QxViewContext): TaskTarget {
   if (ctx.batchMode) {
     // The ticked tasks the batch actions apply to: those the board shows
     const ids = batchSelection(ctx);
@@ -79,17 +79,17 @@ interface AnywhereCommand {
   run(host: CommandHost): Promise<unknown> | unknown;
 }
 
-/** A command available while the Shixu view is the active tab (and `available` says so) */
+/** A command available while the Quiet Tasks view is the active tab (and `available` says so) */
 interface ViewCommand {
   scope: "view";
   id: string;
   name: () => string;
-  available?(ctx: ShixuViewContext): boolean;
-  run(ctx: ShixuViewContext): Promise<unknown> | unknown;
+  available?(ctx: QxViewContext): boolean;
+  run(ctx: QxViewContext): Promise<unknown> | unknown;
 }
 
 /**
- * A command on the selected task (`single`) or the ticked tasks of batch mode (`batch`), available while the Shixu
+ * A command on the selected task (`single`) or the ticked tasks of batch mode (`batch`), available while the Quiet Tasks
  * view is the active tab, there is such a target and the form for it exists and is available
  */
 interface TaskCommand {
@@ -97,12 +97,12 @@ interface TaskCommand {
   id: string;
   name: () => string;
   single: {
-    available?(ctx: ShixuViewContext, task: TaskNode, list: ListInfo): boolean;
-    run(ctx: ShixuViewContext, task: TaskNode, list: ListInfo): Promise<unknown> | unknown;
+    available?(ctx: QxViewContext, task: TaskNode, list: ListInfo): boolean;
+    run(ctx: QxViewContext, task: TaskNode, list: ListInfo): Promise<unknown> | unknown;
   };
   batch?: {
-    available?(ctx: ShixuViewContext): boolean;
-    run(ctx: ShixuViewContext): Promise<unknown> | unknown;
+    available?(ctx: QxViewContext): boolean;
+    run(ctx: QxViewContext): Promise<unknown> | unknown;
   };
 }
 
@@ -117,7 +117,7 @@ const openSection = (id: string, name: () => string, section: Section): Anywhere
 });
 
 /** The picker of "Move selected task to list…": every list but `except`, in the order of the sidebar */
-function pickList(ctx: ShixuViewContext, except: string | null, onPick: (name: string) => unknown) {
+function pickList(ctx: QxViewContext, except: string | null, onPick: (name: string) => unknown) {
   const names = ctx.store.lists.map((l) => l.name).filter((n) => n !== except);
   new ListPickerModal(ctx.app, names, (name) => void onPick(name)).open();
 }
@@ -181,7 +181,7 @@ export const COMMANDS: readonly CommandDef[] = [
     },
   },
 
-  // ---------- While the Shixu view is the active tab ----------
+  // ---------- While the Quiet Tasks view is the active tab ----------
   // @tg: implements:: [[openspec:commands#View commands]]
   { scope: "view", id: "view-new-task", name: () => tr("command.newTaskInSection"), run: (ctx) => ctx.openContextAddModal() },
   // @tg: implements:: [[openspec:commands#Section cycling]]
@@ -363,7 +363,7 @@ export const COMMANDS: readonly CommandDef[] = [
 /** Whether a view or task command is available in the view `ctx` (commands available everywhere always are) */
 // @tg: implements:: [[openspec:commands#Command availability]]
 // @tg: implements:: [[decisions#Commands are available only where they act]]
-export function commandAvailable(def: CommandDef, ctx: ShixuViewContext | null): boolean {
+export function commandAvailable(def: CommandDef, ctx: QxViewContext | null): boolean {
   if (def.scope === "anywhere") return true;
   if (!ctx) return false;
   if (def.scope === "view") return def.available?.(ctx) ?? true;
@@ -377,7 +377,7 @@ export function commandAvailable(def: CommandDef, ctx: ShixuViewContext | null):
  * Run a view or task command in the view `ctx` if it is available there. Task commands save the detail drawer's
  * pending edits first: a hotkey with modifiers also fires while one of its fields has the focus.
  */
-export async function runInView(def: ViewCommand | TaskCommand, ctx: ShixuViewContext): Promise<void> {
+export async function runInView(def: ViewCommand | TaskCommand, ctx: QxViewContext): Promise<void> {
   if (def.scope === "view") {
     if (commandAvailable(def, ctx)) await def.run(ctx);
     return;
@@ -411,7 +411,7 @@ export function obsidianCommands(host: CommandHost): Command[] {
       id: def.id,
       name,
       checkCallback: (checking: boolean) => {
-        const view = host.app.workspace.getActiveViewOfType(ShixuView);
+        const view = host.app.workspace.getActiveViewOfType(QxView);
         if (!view || !commandAvailable(def, view.ctx)) return false;
         if (!checking) void runInView(def, view.ctx);
         return true;
@@ -422,7 +422,7 @@ export function obsidianCommands(host: CommandHost): Command[] {
 
 /** "Next section" (`delta` 1) and "Previous section" (-1): the neighbour in the sidebar's order; pending edits are saved as when a section is chosen in the sidebar */
 // @tg: implements:: [[openspec:commands#Section cycling]]
-async function cycleSection(ctx: ShixuViewContext, delta: 1 | -1) {
+async function cycleSection(ctx: QxViewContext, delta: 1 | -1) {
   if (ctx.pendingMemoFlush) {
     await ctx.pendingMemoFlush();
     ctx.pendingMemoFlush = null;
@@ -432,7 +432,7 @@ async function cycleSection(ctx: ShixuViewContext, delta: 1 | -1) {
 
 /** "Toggle sidebar": hide or show the sidebar in the desktop layout; open or close the drawer in the phone layout */
 // @tg: implements:: [[openspec:sidebar#Hiding the sidebar]]
-async function toggleSidebar(ctx: ShixuViewContext) {
+async function toggleSidebar(ctx: QxViewContext) {
   if (ctx.railDrawer) ctx.mobileNavOpen = !ctx.mobileNavOpen;
   else await ctx.setSidebarHidden(!ctx.sidebarHidden());
 }

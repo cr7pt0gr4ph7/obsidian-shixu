@@ -191,7 +191,7 @@ describe("event times", () => {
 describe("what a feed's events are", () => {
   // @tg: verifies:: [[openspec:calendar-events#Events from the plugin's own export#Own export as a feed]]
   it("leaves out the plugin's own exported tasks", () => {
-    const f = ics("UID:a1b2c3@shixu-tasks\nSUMMARY:Task\nDTSTART:20261218T090000", "UID:other\nSUMMARY:Meeting\nDTSTART:20261218T100000");
+    const f = ics("UID:a1b2c3@quiet-tasks\nSUMMARY:Task\nDTSTART:20261218T090000", "UID:other\nSUMMARY:Meeting\nDTSTART:20261218T100000");
     expect(titles(f, "2026-12-18")).toEqual(["Meeting"]);
   });
 

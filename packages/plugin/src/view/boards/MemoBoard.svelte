@@ -5,14 +5,14 @@
   import { tr } from "../../i18n";
   import { icon } from "../attach";
   import { isCoarsePointer } from "../mobile";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import Empty from "../Empty.svelte";
   import { matchesName, parseQuery, withoutErrors } from "../../query";
   import MemoEditor from "./MemoEditor.svelte";
   import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemo, promptNewCategory, promptNewMemo } from "./memo";
 
   // @tg: implements:: [[openspec:memos#Memo list]] {reviewed: "fp:a06580ea4e09"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const files = $derived.by(() => {
     void ctx.rev;
@@ -51,7 +51,7 @@
   }
 
   function onDragOver(ev: DragEvent, value: string) {
-    if (!ev.dataTransfer?.types.includes("text/shixu-memo")) return;
+    if (!ev.dataTransfer?.types.includes("text/qx-memo")) return;
     ev.preventDefault();
     dragOver = value;
   }
@@ -59,7 +59,7 @@
   // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:a06580ea4e09"}
   async function onDrop(ev: DragEvent, value: string) {
     dragOver = null;
-    const memoPath = ev.dataTransfer?.getData("text/shixu-memo");
+    const memoPath = ev.dataTransfer?.getData("text/qx-memo");
     if (!memoPath) return;
     ev.preventDefault();
     const f = ctx.app.vault.getAbstractFileByPath(memoPath);
@@ -77,7 +77,7 @@
 {#snippet category(label: string, value: string | null, count: number)}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="sx-rail-item"
+    class="qx-rail-item"
     class:is-active={ctx.memoFolder === value}
     class:is-drag-over={value !== null && dragOver === value}
     onclick={() => void selectCategory(value)}
@@ -90,49 +90,49 @@
     ondrop={value !== null ? (ev) => void onDrop(ev, value) : undefined}
   >
     <span>{label}</span>
-    <span class="sx-col-count">{count}</span>
+    <span class="qx-col-count">{count}</span>
   </div>
 {/snippet}
 
-<div class="sx-memo">
-  <div class="sx-memo-side">
+<div class="qx-memo">
+  <div class="qx-memo-side">
     {@render category(tr("common.all"), null, files.length)}
     {#each categories as c (c)}
       {@render category(categoryLabel(c), c, files.filter((x) => memoCategory(ctx, x) === c).length)}
     {/each}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="sx-rail-item sx-rail-add" onclick={() => promptNewCategory(ctx)}>{tr("view.newCategory")}</div>
+    <div class="qx-rail-item qx-rail-add" onclick={() => promptNewCategory(ctx)}>{tr("view.newCategory")}</div>
   </div>
 
-  <div class="sx-memo-list" data-scroll-key="memo:list">
+  <div class="qx-memo-list" data-scroll-key="memo:list">
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="sx-memo-add" onclick={() => promptNewMemo(ctx)}>
-      <span class="sx-btn-ic" {@attach icon("plus")}></span><span>{tr("common.newMemo")}</span>
+    <div class="qx-memo-add" onclick={() => promptNewMemo(ctx)}>
+      <span class="qx-btn-ic" {@attach icon("plus")}></span><span>{tr("common.newMemo")}</span>
     </div>
     {#each shown as f (f.path)}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div
-        class="sx-memo-item"
+        class="qx-memo-item"
         class:is-selected={ctx.selectedMemo === f.path}
         class:is-dragging={dragging === f.path}
         draggable={isCoarsePointer() ? undefined : "true"}
         ondragstart={(ev) => {
-          ev.dataTransfer?.setData("text/shixu-memo", f.path);
+          ev.dataTransfer?.setData("text/qx-memo", f.path);
           if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
           dragging = f.path;
         }}
         ondragend={() => (dragging = null)}
         onclick={() => void selectMemo(f)}
       >
-        <div class="sx-memo-title">{f.basename}</div>
-        <div class="sx-memo-meta">{categoryLabel(memoCategory(ctx, f)) + " · " + humanDate(fmtDate(new Date(f.stat.mtime)))}</div>
+        <div class="qx-memo-title">{f.basename}</div>
+        <div class="qx-memo-meta">{categoryLabel(memoCategory(ctx, f)) + " · " + humanDate(fmtDate(new Date(f.stat.mtime)))}</div>
       </div>
     {:else}
       {#if ctx.memoQuery.trim()}<Empty text={tr("history.noMatches")} icon="search" />{:else}<Empty text={tr("view.noMemos")} />{/if}
     {/each}
   </div>
 
-  <div class="sx-memo-detail">
+  <div class="qx-memo-detail">
     {#if file}
       {#key file.path}
         <MemoEditor {ctx} {file} categories={categories.filter((c) => c !== memoCategory(ctx, file))} />

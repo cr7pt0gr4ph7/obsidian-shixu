@@ -22,28 +22,28 @@
 </script>
 
 {#if ctx.focus}
-  <div class="sx-detail-row sx-detail-focus">
+  <div class="qx-detail-row qx-detail-focus">
     {#if shown && shown.phase === "focus"}
-      <span class="sx-detail-focus-clock" class:is-paused={shown.paused}>{shown.clock}</span>
+      <span class="qx-detail-focus-clock" class:is-paused={shown.paused}>{shown.clock}</span>
       <button
-        class="sx-btn sx-btn-xs sx-focus-pause"
+        class="qx-btn qx-btn-xs qx-focus-pause"
         data-focus-key="focus-pause"
         {@attach tooltip(withShortcut(shown.paused ? tr("focus.resume") : tr("focus.pause"), "F"))}
         onclick={() => ctx.focus?.togglePause()}
-        ><span class="sx-btn-ic" {@attach icon(shown.paused ? "play" : "pause")}></span><span>{shown.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
+        ><span class="qx-btn-ic" {@attach icon(shown.paused ? "play" : "pause")}></span><span>{shown.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
       >
-      <button class="sx-btn sx-btn-xs sx-focus-stop" data-focus-key="focus-stop" onclick={() => void ctx.focus?.stop()}
-        ><span class="sx-btn-ic" {@attach icon("square")}></span><span>{tr("focus.stop")}</span></button
+      <button class="qx-btn qx-btn-xs qx-focus-stop" data-focus-key="focus-stop" onclick={() => void ctx.focus?.stop()}
+        ><span class="qx-btn-ic" {@attach icon("square")}></span><span>{tr("focus.stop")}</span></button
       >
     {:else if shown && shown.phase === "away"}
-      <button class="sx-btn sx-btn-xs sx-focus-away" data-focus-key="focus-away" onclick={() => ctx.showFocusAway()}>{tr("focus.awayShort")}</button>
+      <button class="qx-btn qx-btn-xs qx-focus-away" data-focus-key="focus-away" onclick={() => ctx.showFocusAway()}>{tr("focus.awayShort")}</button>
     {:else if open}
       <button
-        class="sx-btn sx-btn-xs sx-focus-start"
+        class="qx-btn qx-btn-xs qx-focus-start"
         data-focus-key="focus-start"
         {@attach tooltip(withShortcut(tr("focus.startFocus"), "F"))}
         onclick={() => void ctx.focus?.start(task.id)}
-        ><span class="sx-btn-ic" {@attach icon("timer")}></span><span>{tr("focus.startFocus")}</span></button
+        ><span class="qx-btn-ic" {@attach icon("timer")}></span><span>{tr("focus.startFocus")}</span></button
       >
     {/if}
   </div>

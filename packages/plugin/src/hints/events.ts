@@ -67,7 +67,7 @@ export class HintEvents {
     try {
       this.listener({ name, data, time: this.now() } as HintEvent);
     } catch (e) {
-      console.error(`[Shixu] Usage hints failed on the event "${name}":`, e);
+      console.error(`[Quiet Tasks] Usage hints failed on the event "${name}":`, e);
     }
   }
 }

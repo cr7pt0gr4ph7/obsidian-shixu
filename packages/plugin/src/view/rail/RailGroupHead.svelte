@@ -3,11 +3,11 @@
   import type { Snippet } from "svelte";
   import { tr } from "../../i18n";
   import type { RailGroupKey } from "../../settings";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
-  let { ctx, key, label, children }: { ctx: ShixuViewContext; key: RailGroupKey; label: string; children?: Snippet } = $props();
+  let { ctx, key, label, children }: { ctx: QxViewContext; key: RailGroupKey; label: string; children?: Snippet } = $props();
 
   const collapsed = $derived.by(() => {
     void ctx.rev;
@@ -21,10 +21,10 @@
   }
 </script>
 
-<div class="sx-rail-group sx-rail-group-row" class:is-collapsed={collapsed}>
-  <button class="sx-rail-group-toggle" aria-expanded={!collapsed} {@attach tooltip(collapsed ? tr("common.expand") : tr("common.collapse"), { placement: "top" })} onclick={toggle}>
+<div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed}>
+  <button class="qx-rail-group-toggle" aria-expanded={!collapsed} {@attach tooltip(collapsed ? tr("common.expand") : tr("common.collapse"), { placement: "top" })} onclick={toggle}>
     <span>{label}</span>
-    <span class="sx-rail-group-chevron" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+    <span class="qx-rail-group-chevron" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
   </button>
   {@render children?.()}
 </div>

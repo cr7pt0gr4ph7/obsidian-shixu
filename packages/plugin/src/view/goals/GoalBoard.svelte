@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "../../goalStats";
   import { DEFAULT_SETTINGS } from "../../settings";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import GoalCard from "./GoalCard.svelte";
@@ -12,7 +12,7 @@
 
   // @tg: implements:: [[openspec:goals#Goals section]]
   // @tg: implements:: [[openspec:goals#Past goals]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   let pastOpen = $state(false);
 
@@ -37,11 +37,11 @@
   }
 </script>
 
-<div class="sx-goals" data-scroll-key="goals">
+<div class="qx-goals" data-scroll-key="goals">
   {#if !data.any}
-    <div class="sx-goals-empty">
-      <div class="sx-goals-empty-text">{tr("goals.noGoalsYet")}</div>
-      <button class="sx-btn-primary sx-goals-new" onclick={newGoal}>{tr("goals.newGoal")}</button>
+    <div class="qx-goals-empty">
+      <div class="qx-goals-empty-text">{tr("goals.noGoalsYet")}</div>
+      <button class="qx-btn-primary qx-goals-new" onclick={newGoal}>{tr("goals.newGoal")}</button>
     </div>
   {:else}
     {#if !data.active.length && !data.past.length}<Empty text={tr("history.noMatches")} icon="search" />{/if}
@@ -49,9 +49,9 @@
       <GoalCard {ctx} goal={c.goal} figures={c.figures} />
     {/each}
     {#if data.past.length}
-      <div class="sx-goals-past">
-        <button class="sx-goals-past-toggle" aria-expanded={pastOpen} onclick={() => (pastOpen = !pastOpen)}
-          ><span class="sx-done-chev" {@attach icon(pastOpen ? "chevron-down" : "chevron-right")}></span><span>{tr("goals.pastGoals", { count: data.past.length })}</span></button
+      <div class="qx-goals-past">
+        <button class="qx-goals-past-toggle" aria-expanded={pastOpen} onclick={() => (pastOpen = !pastOpen)}
+          ><span class="qx-done-chev" {@attach icon(pastOpen ? "chevron-down" : "chevron-right")}></span><span>{tr("goals.pastGoals", { count: data.past.length })}</span></button
         >
         {#if pastOpen}
           {#each data.past as c (c.goal.path)}

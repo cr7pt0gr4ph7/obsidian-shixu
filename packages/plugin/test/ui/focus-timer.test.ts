@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Platform } from "obsidian";
 import { Harness, SetupOptions, setup, text } from "./harness";
 
-const LOG = "Shixu/Focus log.md";
+const LOG = "Projects/Focus log.md";
 const MIN = 60_000;
 
 interface Effects {
@@ -28,7 +28,7 @@ async function boot(files: Record<string, string>, opts: SetupOptions = {}): Pro
   return h;
 }
 
-const line = (h: Harness, title: string) => h.row(title).querySelector(":scope > .sx-task-line")!;
+const line = (h: Harness, title: string) => h.row(title).querySelector(":scope > .qx-task-line")!;
 
 async function menuOf(h: Harness, title: string) {
   await h.contextmenu(line(h, title));
@@ -40,12 +40,12 @@ async function startFocus(h: Harness, title: string) {
   await h.chooseMenu("Start focus");
 }
 
-const chip = (h: Harness) => text(h.$(".sx-focus-chip"));
-/** Shixu's status bar item, which shows the timer in place of today's progress while a session or break exists */
-const statusItem = (h: Harness) => h.app.__statusBar!.querySelector<HTMLElement>(".sx-status-bar")!;
+const chip = (h: Harness) => text(h.$(".qx-focus-chip"));
+/** Quiet Tasks' status bar item, which shows the timer in place of today's progress while a session or break exists */
+const statusItem = (h: Harness) => h.app.__statusBar!.querySelector<HTMLElement>(".qx-status-bar")!;
 /** What the status bar shows of the timer: the item's text while it shows the timer, otherwise nothing */
 const statusBar = (h: Harness) => {
-  const el = h.app.__statusBar!.querySelector<HTMLElement>(".sx-status-bar.sx-status-focus");
+  const el = h.app.__statusBar!.querySelector<HTMLElement>(".qx-status-bar.qx-status-focus");
   return el && el.style.display !== "none" ? (el.textContent ?? "") : "";
 };
 const logText = (h: Harness) => h.vault.text(LOG) ?? "";
@@ -69,7 +69,7 @@ describe("focus timer", () => {
     // @tg: verifies:: [[openspec:focus-timer#Starting focus#Start on a subtask]]
     it("starts a session that belongs to a subtask", async () => {
       const h = await boot({ Work: "- [ ] Write report\n  - [ ] Outline" });
-      await h.click(h.$(".sx-chevron", h.row("Write report"))!);
+      await h.click(h.$(".qx-chevron", h.row("Write report"))!);
       await startFocus(h, "Outline");
       expect(chip(h)).toContain("Outline");
       expect(h.store.find(h.plugin.focus.taskId!)!.task.title).toBe("Outline");
@@ -78,7 +78,7 @@ describe("focus timer", () => {
     // @tg: verifies:: [[openspec:focus-timer#Starting focus#Not offered for closed tasks]]
     it("offers no Start focus in the menu of completed and failed tasks", async () => {
       const h = await boot({ Work: "- [x] done ✅ 2026-12-01\n- [-] failed ❌ 2026-12-01" }, { settings: { hideDoneByView: { tasks: false, plan: false, month: false } } });
-      await h.click(h.$(".sx-done-head")!);
+      await h.click(h.$(".qx-done-head")!);
       expect(await menuOf(h, "done")).not.toContain("Start focus");
       expect(await menuOf(h, "failed")).not.toContain("Start focus");
     });
@@ -155,10 +155,10 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report" });
       await startFocus(h, "Write report");
       await h.advance(10 * MIN);
-      await h.click(h.$(".sx-focus-chip .sx-focus-pause")!);
+      await h.click(h.$(".qx-focus-chip .qx-focus-pause")!);
       await h.advance(20 * MIN);
       expect(chip(h)).toContain("15:00 · Write report");
-      await h.click(h.$(".sx-focus-chip .sx-focus-pause")!);
+      await h.click(h.$(".qx-focus-chip .qx-focus-pause")!);
       expect(chip(h)).toContain("15:00 · Write report");
       await h.advance(MIN);
       expect(chip(h)).toContain("14:00");
@@ -169,10 +169,10 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report" });
       await startFocus(h, "Write report");
       await h.advance(12 * MIN + 40_000);
-      await h.click(h.$(".sx-focus-chip .sx-focus-stop")!);
+      await h.click(h.$(".qx-focus-chip .qx-focus-stop")!);
       expect(h.lines("Work")).toEqual(["- [ ] Write report [spent::12m]"]);
       expect(h.plugin.focus.active).toBe(false);
-      expect(h.$(".sx-focus-chip")).toBeNull();
+      expect(h.$(".qx-focus-chip")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:focus-timer#Pausing and stopping#Very short session]]
@@ -299,7 +299,7 @@ describe("focus timer", () => {
       expect(h.notices).toContain("Break over");
       expect(h.plugin.focus.active).toBe(false);
       expect(h.fx.sounds).toBe(2);
-      expect(h.$(".sx-focus-chip")).toBeNull();
+      expect(h.$(".qx-focus-chip")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:focus-timer#Breaks#Skip the break]]
@@ -307,7 +307,7 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report" });
       await startFocus(h, "Write report");
       await h.advance(25 * MIN);
-      await h.click(h.byText(".sx-focus-chip button", "Skip break"));
+      await h.click(h.byText(".qx-focus-chip button", "Skip break"));
       expect(h.plugin.focus.active).toBe(false);
       expect(h.notices).not.toContain("Break over");
     });
@@ -319,7 +319,7 @@ describe("focus timer", () => {
       await h.advance(25 * MIN);
       expect(h.plugin.focus.session).toBeNull();
       expect(statusBar(h)).toBe("");
-      await h.click(h.byText(".sx-focus-chip button", "Start break"));
+      await h.click(h.byText(".qx-focus-chip button", "Start break"));
       expect(chip(h)).toContain("Break 05:00");
     });
 
@@ -360,7 +360,7 @@ describe("focus timer", () => {
       await h.closeView();
       await h.click(statusItem(h));
       expect(h.leaf).not.toBeNull();
-      expect((h.$(".sx-detail-title") as HTMLTextAreaElement).value).toBe("Write report");
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Write report");
     });
 
     // @tg: verifies:: [[openspec:focus-timer#Status bar item#Idle]]
@@ -438,7 +438,7 @@ describe("focus timer", () => {
       await h.advance(20 * MIN);
       expect(h.vault.writes.length).toBe(writes);
       expect(h.data.saves).toBe(saves);
-      expect(h.app.__localStorage.has("shixu-focus")).toBe(true);
+      expect(h.app.__localStorage.has("quiet-tasks-focus")).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:focus-timer#Timer kept per device#Another device]]
@@ -448,7 +448,7 @@ describe("focus timer", () => {
       // The same vault and settings on a device whose local storage is its own
       h.app.__localStorage.clear();
       await h.restart();
-      expect(h.$(".sx-focus-chip")).toBeNull();
+      expect(h.$(".qx-focus-chip")).toBeNull();
       expect(h.plugin.focus.active).toBe(false);
     });
   });
@@ -488,7 +488,7 @@ describe("focus timer", () => {
       await startFocus(h, "Write report");
       jump(60 * MIN);
       await h.advance(1000);
-      const input = h.modal.contentEl.querySelector<HTMLInputElement>(".sx-away-input")!;
+      const input = h.modal.contentEl.querySelector<HTMLInputElement>(".qx-away-input")!;
       await h.type(input, "10m");
       await h.click(h.byText("button", "Set time", h.modal.contentEl));
       expect(h.lines("Work")).toEqual(["- [ ] Write report [spent::10m]"]);
@@ -560,7 +560,7 @@ describe("focus timer", () => {
       await h.advance(MIN);
       expect(h.lines("Work")).toEqual(["- [ ] Write report"]);
       expect(h.modals).toHaveLength(0);
-      const again = h.byText(".sx-focus-chip button", "While you were away…");
+      const again = h.byText(".qx-focus-chip button", "While you were away…");
       await h.click(again);
       expect(h.modal.titleEl.textContent).toBe("While you were away");
       h.modal.close();
@@ -611,7 +611,7 @@ describe("focus timer", () => {
       await startFocus(h, "Write report");
       await h.advance(MIN);
       // Synced from another device, not yet seen by the plugin
-      h.vault.setSilently("Shixu/Tasks/Work.md", "# Work\n\n- [ ] Write report [spent::1h]\n- [ ] New\n");
+      h.vault.setSilently("Projects/Tasks/Work.md", "# Work\n\n- [ ] Write report [spent::1h]\n- [ ] New\n");
       await h.advance(24 * MIN);
       expect(h.lines("Work")).toEqual(["- [ ] Write report [spent::1h25m]", "- [ ] New"]);
     });
@@ -634,7 +634,7 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report" });
       await startFocus(h, "Write report");
       await h.click(line(h, "Write report"));
-      await h.change(h.$(".sx-detail-title") as HTMLTextAreaElement, "Write annual report");
+      await h.change(h.$(".qx-detail-title") as HTMLTextAreaElement, "Write annual report");
       expect(statusBar(h)).toBe("25:00 · Write annual report");
       await h.advance(5 * MIN);
       await h.runCommand("Stop focus");
@@ -658,7 +658,7 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report" });
       await startFocus(h, "Write report");
       await h.advance(MIN);
-      await h.vault.externalModify("Shixu/Tasks/Work.md", "# Work\n\n- [ ] Draft the report\n");
+      await h.vault.externalModify("Projects/Tasks/Work.md", "# Work\n\n- [ ] Draft the report\n");
       await h.advance(24 * MIN);
       expect(h.file("Work")).toBe("# Work\n\n- [ ] Draft the report\n");
       expect(logLines(h)).toEqual(["- 2026-12-05 10:00 25m [[Work]] Write report"]);
@@ -670,7 +670,7 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report ^rep1" });
       await startFocus(h, "Write report");
       await h.advance(MIN);
-      await h.vault.externalModify("Shixu/Tasks/Work.md", "# Work\n\n- [ ] Draft the report ^rep1\n");
+      await h.vault.externalModify("Projects/Tasks/Work.md", "# Work\n\n- [ ] Draft the report ^rep1\n");
       await h.advance(24 * MIN);
       expect(h.lines("Work")).toEqual(["- [ ] Draft the report [spent::25m] ^rep1"]);
     });
@@ -692,7 +692,7 @@ describe("focus timer", () => {
       const h = await boot({ Work: "- [ ] Write report" }, { now: "2026-12-19T09:00" });
       await startFocus(h, "Write report");
       await h.advance(18 * MIN);
-      await h.click(h.$(".sx-circle", h.row("Write report"))!);
+      await h.click(h.$(".qx-circle", h.row("Write report"))!);
       expect(h.lines("Work")).toEqual(["- [x] Write report [spent::18m] ✅ 2026-12-19"]);
       expect(h.plugin.focus.active).toBe(false);
       expect(logLines(h)).toEqual(["- 2026-12-19 09:00 18m [[Work]] Write report"]);
@@ -745,7 +745,7 @@ describe("focus timer", () => {
     // @tg: verifies:: [[openspec:focus-timer#Focus log#Subtask]]
     it("writes a subtask with its top-level task's title and tags", async () => {
       const h = await boot({ Work: "- [ ] Write report #client\n  - [ ] Outline" }, { now: "2026-12-19T10:00" });
-      await h.click(h.$(".sx-chevron", h.row("Write report"))!);
+      await h.click(h.$(".qx-chevron", h.row("Write report"))!);
       await startFocus(h, "Outline");
       await h.advance(25 * MIN);
       expect(logLines(h).at(-1)).toBe("- 2026-12-19 10:00 25m [[Work]] Write report › Outline [tags::client]");

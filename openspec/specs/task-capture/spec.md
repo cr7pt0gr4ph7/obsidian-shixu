@@ -2,40 +2,40 @@
 
 ## Purpose
 
-Defines how tasks are captured from notes: "Add to Shixu" takes the selected text or the current
+Defines how tasks are captured from notes: "Add to Quiet Tasks" takes the selected text or the current
 line of a note into the "New task" dialog, or several list items into a list at once, with a source
 link back to the note; "Add task about this note" creates a task about a whole note.
 
 ## Requirements
 
-### Requirement: Add to Shixu
+### Requirement: Add to Quiet Tasks
 
-The plugin SHALL add "Add to Shixu" to the context menu of the Markdown editor, with the plugin's
-icon, and as the command `capture-selection` "Add to Shixu". Both SHALL take the selected text, or
+The plugin SHALL add "Add to Quiet Tasks" to the context menu of the Markdown editor, with the plugin's
+icon, and as the command `capture-selection` "Add to Quiet Tasks". Both SHALL take the selected text, or
 the current line when nothing is selected, and open the "New task" dialog prefilled with it (see "Text
 taken from the note"), with a source link to the note (see "Source link"). With text, the dialog SHALL
 be headed "New task from selection" instead of "New task". The dialog SHALL work
-whether or not the Shixu view is open. In the reading view the entry and the command SHALL NOT be
+whether or not the Quiet Tasks view is open. In the reading view the entry and the command SHALL NOT be
 offered.
 
 #### Scenario: Selected text
 - **GIVEN** the note `Meeting notes` is open in the editor and the user selected `Send the slides to Anna`
-- **WHEN** the user right-clicks the selection and chooses "Add to Shixu"
+- **WHEN** the user right-clicks the selection and chooses "Add to Quiet Tasks"
 - **THEN** the dialog "New task from selection" opens with the title `Send the slides to Anna` and the source link `[[Meeting notes]]`
 
 #### Scenario: Current line
 - **GIVEN** nothing is selected and the cursor is in the line `Call the plumber tomorrow`
-- **WHEN** the user runs "Add to Shixu" from the command palette
+- **WHEN** the user runs "Add to Quiet Tasks" from the command palette
 - **THEN** the dialog opens with the title `Call the plumber tomorrow` and the preview shows tomorrow's date
 
 #### Scenario: Empty line
 - **GIVEN** nothing is selected and the cursor is in an empty line of `Project X`
-- **WHEN** the user runs "Add to Shixu"
+- **WHEN** the user runs "Add to Quiet Tasks"
 - **THEN** the dialog opens with an empty title and the source link `[[Project X]]`
 
 #### Scenario: View not open
-- **GIVEN** the Shixu view is not open
-- **WHEN** the user runs "Add to Shixu" in a note
+- **GIVEN** the Quiet Tasks view is not open
+- **WHEN** the user runs "Add to Quiet Tasks" in a note
 - **THEN** the dialog opens, and creating the task adds it to the selected list without opening the view
 
 ### Requirement: Text taken from the note
@@ -74,7 +74,7 @@ title and the other lines the note.
 
 ### Requirement: Several list items
 
-When the selection holds two or more list items at its lowest indentation, "Add to Shixu" SHALL NOT
+When the selection holds two or more list items at its lowest indentation, "Add to Quiet Tasks" SHALL NOT
 open the dialog. It SHALL open the list picker (see commands "List picker"), titled "Add N tasks to
 list…" and listing all lists, and on a choice SHALL add one task per such item to the end of that list,
 in the order of the note, as one undo step. Each item SHALL be read as in "Text taken from the note",
@@ -86,7 +86,7 @@ Escape in the picker SHALL add nothing.
 
 #### Scenario: Plain list
 - **GIVEN** the selection in `Party` is `- Buy balloons`, `- Order cake friday` and `- Invite neighbours`, and today is Tuesday 2026-12-22
-- **WHEN** the user chooses "Add to Shixu" and picks `Home`
+- **WHEN** the user chooses "Add to Quiet Tasks" and picks `Home`
 - **THEN** `Home.md` ends with the tasks `Buy balloons`, `Order cake` dated 2026-12-25 and `Invite neighbours`, each with the source link `[[Party]]`
 - **AND** the notice reads "Added 3 tasks to "Home""
 
@@ -97,15 +97,15 @@ Escape in the picker SHALL add nothing.
 
 #### Scenario: One undo step
 - **GIVEN** three tasks were added to `Home` from a selection
-- **WHEN** the user presses Ctrl+Z in the Shixu view
+- **WHEN** the user presses Ctrl+Z in the Quiet Tasks view
 - **THEN** all three tasks are removed
 
 #### Scenario: Cancel the picker
-- **WHEN** the user chooses "Add to Shixu" on a selection of two list items and presses Escape in the picker
+- **WHEN** the user chooses "Add to Quiet Tasks" on a selection of two list items and presses Escape in the picker
 - **THEN** no task is added and the note is unchanged
 
 #### Scenario: One item
-- **WHEN** the user selects the single item `- Buy balloons` and chooses "Add to Shixu"
+- **WHEN** the user selects the single item `- Buy balloons` and chooses "Add to Quiet Tasks"
 - **THEN** the dialog "New task from selection" opens with the title `Buy balloons`
 
 ### Requirement: Source link
@@ -138,7 +138,7 @@ SHALL NOT write anything into the note for the source link.
 
 ### Requirement: Replace selection with link
 
-When the dialog was opened by "Add to Shixu" with text, it SHALL show the toggle "Replace selection
+When the dialog was opened by "Add to Quiet Tasks" with text, it SHALL show the toggle "Replace selection
 with link", on or off as the user left it last time (see settings "Capture settings"). When the
 task is created with it on, the task SHALL get a block id (see task-file-format "Block ids written
 on request") and the captured text in the note SHALL be replaced by `[[<list link>#^<block id>|<title>]]`,
@@ -151,17 +151,17 @@ in the note undoes; it SHALL NOT be part of the undo step of the task.
 #### Scenario: Replace a sentence
 - **GIVEN** "Replace selection with link" is on and the user selected `Send the slides` in `Meeting notes`
 - **WHEN** the user creates the task in the list `Work`
-- **THEN** `Work.md` gets `- [ ] Send the slides ↪️[[Meeting notes]] ^sx-` followed by six lower-case letters or digits
-- **AND** the selection in the note reads `[[Work#^sx-…|Send the slides]]` with that block id
+- **THEN** `Work.md` gets `- [ ] Send the slides ↪️[[Meeting notes]] ^qx-` followed by six lower-case letters or digits
+- **AND** the selection in the note reads `[[Work#^qx-…|Send the slides]]` with that block id
 
 #### Scenario: Replace a checkbox line
 - **GIVEN** "Replace selection with link" is on
 - **WHEN** the user captures the line `  - [ ] Pay rent 📅 2026-12-28` into `Home`
-- **THEN** the line in the note reads `  - [[Home#^sx-…|Pay rent]]`
+- **THEN** the line in the note reads `  - [[Home#^qx-…|Pay rent]]`
 
 #### Scenario: Remembered
 - **GIVEN** the user turned "Replace selection with link" off and created a task
-- **WHEN** the user runs "Add to Shixu" again
+- **WHEN** the user runs "Add to Quiet Tasks" again
 - **THEN** the toggle is off
 
 #### Scenario: Undo in the note
@@ -170,7 +170,7 @@ in the note undoes; it SHALL NOT be part of the undo step of the task.
 - **THEN** the note shows the captured text again and the task stays in its list
 
 #### Scenario: Not without text
-- **WHEN** the dialog is opened by "Add to Shixu" on an empty line, or by "Add task about this note"
+- **WHEN** the dialog is opened by "Add to Quiet Tasks" on an empty line, or by "Add task about this note"
 - **THEN** it shows no "Replace selection with link" toggle
 
 ### Requirement: Add task about this note
@@ -189,13 +189,13 @@ the "New task" dialog with an empty title and the source link `[[Note]]`.
 
 ### Requirement: Not offered in list files
 
-"Add to Shixu" and "Add task about this note" SHALL NOT be offered, as menu entries or commands, for
+"Add to Quiet Tasks" and "Add task about this note" SHALL NOT be offered, as menu entries or commands, for
 files in the task folder.
 
 #### Scenario: List file in the editor
 - **GIVEN** the list file `Tasks/Work.md` is open in the editor
 - **WHEN** the user right-clicks a task line
-- **THEN** the menu has no "Add to Shixu" and the command palette offers neither command
+- **THEN** the menu has no "Add to Quiet Tasks" and the command palette offers neither command
 
 ### Requirement: Capture on phones
 
@@ -205,6 +205,6 @@ menu, the entries SHALL be shown there too. The list picker and the dialog SHALL
 layout (see mobile).
 
 #### Scenario: Command from the mobile toolbar
-- **GIVEN** the user added "Add to Shixu" to the mobile toolbar and selected a line on a phone
+- **GIVEN** the user added "Add to Quiet Tasks" to the mobile toolbar and selected a line on a phone
 - **WHEN** the user taps it
 - **THEN** the "New task" dialog opens prefilled with the line

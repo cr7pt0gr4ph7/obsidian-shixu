@@ -3,7 +3,7 @@
 import type { Attachment } from "svelte/attachments";
 
 /**
- * Pad the board's content by the filter bar's height `h` (`--sx-filterbar-h` on the view's body), so that
+ * Pad the board's content by the filter bar's height `h` (`--qx-filterbar-h` on the view's body), so that
  * scrolled to the top it is shown below the bar. When the board is scrolled down, scroll it by the change
  * in height as well, so that its content stays where it was on screen
  */
@@ -13,7 +13,7 @@ export function applyFilterBarHeight(body: HTMLElement, board: HTMLElement | nul
   const top = board?.scrollTop ?? 0;
   // Chromium's scroll anchoring could also adjust the position: turn it off while adjusting it here
   if (board && top > 0) board.style.overflowAnchor = "none";
-  body.style.setProperty("--sx-filterbar-h", `${h}px`);
+  body.style.setProperty("--qx-filterbar-h", `${h}px`);
   if (board && top > 0) {
     board.scrollTop = top + h - prev;
     const restore = () => (board.style.overflowAnchor = "");

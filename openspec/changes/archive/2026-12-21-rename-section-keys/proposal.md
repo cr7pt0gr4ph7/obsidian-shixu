@@ -46,7 +46,7 @@ be implemented after this change.
 - Tests: tests that set or expect a section key; a new test for reading old values.
 - Users' files: `data.json` gets the new value of `defaultSection` on the next save. Task and memo
   files are not touched.
-- lat.md sections: [[view#The Shixu view#Shixu view]], [[architecture#Architecture#View]],
+- lat.md sections: [[view#The Quiet Tasks view#Quiet Tasks view]], [[architecture#Architecture#View]],
   [[settings]] (the saved settings).
 - Decisions and constraints that bind the area:
   [[decisions#Plain Markdown as the only data store]] (`data.json` holds only settings and view

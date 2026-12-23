@@ -145,10 +145,10 @@
     const target = ev.target as HTMLElement;
     if (!(ev.ctrlKey || ev.metaKey)) {
       if (ev.shiftKey) return;
-      if (!target.matches(".sx-detail-title")) {
+      if (!target.matches(".qx-detail-title")) {
         if (!(target instanceof HTMLInputElement)) return;
         if (!["text", "date", "time"].includes(target.type)) return;
-        if (target.matches(".sx-sub-add, .sx-tag-input, .sx-goal-input, .sx-detail-list-input")) return;
+        if (target.matches(".qx-sub-add, .qx-tag-input, .qx-goal-input, .qx-detail-list-input")) return;
       }
       ev.preventDefault();
       saveAndClose(false);
@@ -411,7 +411,7 @@
   async function switchAddMode() {
     addsLinks = !addsLinks;
     await tick();
-    root.querySelector<HTMLInputElement>(".sx-sub-add")?.focus();
+    root.querySelector<HTMLInputElement>(".qx-sub-add")?.focus();
   }
 
   async function addLink(target: string) {
@@ -628,7 +628,7 @@
   function cancelCompletePopover() {
     const anchor = completePopover?.anchor;
     completePopover = null;
-    if (anchor?.isConnected && document.activeElement?.closest(".sx-completed-on")) anchor.focus();
+    if (anchor?.isConnected && document.activeElement?.closest(".qx-completed-on")) anchor.focus();
   }
 
   // @tg: implements:: [[openspec:task-detail#Drawer footer]]
@@ -639,51 +639,51 @@
 
 {#snippet subtask(c: { id: string; title: string; done: boolean })}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="sx-subtask" class:is-done={c.done} data-sort-key={c.id} oncontextmenu={(ev) => openSubMenu(ev, c.id)} {@attach longPress((pos) => pressSub(pos, c.id))}>
-    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
+  <div class="qx-subtask" class:is-done={c.done} data-sort-key={c.id} oncontextmenu={(ev) => openSubMenu(ev, c.id)} {@attach longPress((pos) => pressSub(pos, c.id))}>
+    <span class="qx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-sub-more" data-focus-key="sub-more:{c.id}" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openSubMenu(ev, c.id)} {@attach icon("ellipsis")}></button>
+    <button class="qx-sub-more" data-focus-key="sub-more:{c.id}" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openSubMenu(ev, c.id)} {@attach icon("ellipsis")}></button>
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
   </div>
 {/snippet}
 
 {#snippet linkRow(key: string, l: { type: keyof typeof LINK_TYPES; target: string; label: string; note?: string; url?: string })}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="sx-subtask sx-link-row" data-sort-key={key} oncontextmenu={(ev) => openLinkMenu(ev, l)} {@attach longPress((pos) => openLinkMenu(pos, l))}>
-    <span class="sx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
-    <span class="sx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label))} {@attach icon(LINK_TYPES[l.type].icon)}></span>
+  <div class="qx-subtask qx-link-row" data-sort-key={key} oncontextmenu={(ev) => openLinkMenu(ev, l)} {@attach longPress((pos) => openLinkMenu(pos, l))}>
+    <span class="qx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
+    <span class="qx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label))} {@attach icon(LINK_TYPES[l.type].icon)}></span>
     <button
-      class="sx-link-label"
+      class="qx-link-label"
       data-focus-key={key}
       {@attach tooltip(l.label === (l.url ?? l.note) ? undefined : (l.url ?? l.note), { placement: "top" })}
       onclick={() => openLink(l)}>{l.label}</button
     >
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-sub-more" data-focus-key="{key}:more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openLinkMenu(ev, l)} {@attach icon("ellipsis")}></button>
+    <button class="qx-sub-more" data-focus-key="{key}:more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openLinkMenu(ev, l)} {@attach icon("ellipsis")}></button>
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-link-rm" {@attach tooltip(tr("links.removeLink"))} onclick={() => void ctx.store.removeLink(task.id, l.target)} {@attach icon("x")}></button>
+    <button class="qx-link-rm" {@attach tooltip(tr("links.removeLink"))} onclick={() => void ctx.store.removeLink(task.id, l.target)} {@attach icon("x")}></button>
   </div>
 {/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="sx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)}>
-  <div class="sx-detail-head">
-    <button class="sx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
+<div class="qx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)}>
+  <div class="qx-detail-head">
+    <button class="qx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
     <!-- The list pill can be clicked to change the task's list directly -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div
-      class="sx-detail-listpill sx-detail-list-picker {listColorClass(listInfo.color)}"
-      style:--sx-c={listColorVar(listInfo.color)}
+      class="qx-detail-listpill qx-detail-list-picker {listColorClass(listInfo.color)}"
+      style:--qx-c={listColorVar(listInfo.color)}
       {@attach tooltip(tr("view.clickToChangeList"), { placement: "top" })}
       onclick={(ev) => {
         if (ev.target !== listEl) listEl?.focus();
       }}
     >
-      <span class="sx-list-ic sx-list-ic-sm {listColorClass(listInfo.color)}" style:--sx-c={listColorVar(listInfo.color)} {@attach icon(listInfo.icon)}></span>
+      <span class="qx-list-ic qx-list-ic-sm {listColorClass(listInfo.color)}" style:--qx-c={listColorVar(listInfo.color)} {@attach icon(listInfo.icon)}></span>
       <input
-        class="sx-detail-list-input"
+        class="qx-detail-list-input"
         type="text"
         {@attach tooltip(tr("view.changeList"), { placement: "top" })}
         data-focus-key="list"
@@ -691,15 +691,15 @@
         bind:this={listEl}
         {@attach listInput}
       />
-      <span class="sx-detail-list-chev" {@attach icon("chevron-down")}></span>
+      <span class="qx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="sx-icon-btn" {@attach tooltip(tips.close)} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+    <button class="qx-icon-btn" {@attach tooltip(tips.close)} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
   </div>
 
-  <div class="sx-detail-body">
+  <div class="qx-detail-body">
     <textarea
-      class="sx-detail-title sx-auto-ta"
+      class="qx-detail-title qx-auto-ta"
       placeholder={tr("view.taskName")}
       data-focus-key="title"
       rows="1"
@@ -710,10 +710,10 @@
       {@attach autoSize(36, 220, titleText)}
     ></textarea>
 
-    <div class="sx-detail-label">{tr("view.note")}</div>
+    <div class="qx-detail-label">{tr("view.note")}</div>
     <textarea
       bind:this={noteEl}
-      class="sx-detail-note sx-auto-ta"
+      class="qx-detail-note qx-auto-ta"
       placeholder={tr("view.addANote")}
       data-focus-key="note"
       rows="1"
@@ -723,43 +723,43 @@
       {@attach autoSize(38, 320, noteText)}
     ></textarea>
 
-    <div class="sx-detail-subhead">
+    <div class="qx-detail-subhead">
       <CollapseToggle
         label={tr("links.subtasksAndLinks")}
-        labelClass="sx-detail-label"
+        labelClass="qx-detail-label"
         bind:collapsed={subsCollapsed}
-        typeTarget={() => root.querySelector<HTMLInputElement>(".sx-sub-add")}
+        typeTarget={() => root.querySelector<HTMLInputElement>(".qx-sub-add")}
       />
-      <span class="sx-detail-counts">
+      <span class="qx-detail-counts">
         {#if t.links.length}
-          <span class="sx-col-count sx-link-count" {@attach tooltip(tr("links.count", { count: t.links.length }))}
-            ><span class="sx-link-count-ic" {@attach icon("link-interlocked")}></span>{t.links.length}</span
+          <span class="qx-col-count qx-link-count" {@attach tooltip(tr("links.count", { count: t.links.length }))}
+            ><span class="qx-link-count-ic" {@attach icon("link-interlocked")}></span>{t.links.length}</span
           >
         {/if}
         {#if t.subs.length}<ColCount n={t.subs.length} text="{doneSubs.length}/{t.subs.length}" />{/if}
       </span>
     </div>
     {#if !subsCollapsed}
-      <div class="sx-sub-list" {@attach reorderSubs}>
+      <div class="qx-sub-list" {@attach reorderSubs}>
         {#each openItems as it (it.key)}{#if it.sub}{@render subtask(it.sub)}{:else if it.link}{@render linkRow(it.key, it.link)}{/if}{/each}
       </div>
       {#if doneSubs.length}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div class="sx-sub-done-toggle sx-sub-done-detail" onclick={toggleDoneSubs}>
-          <span class="sx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+        <div class="qx-sub-done-toggle qx-sub-done-detail" onclick={toggleDoneSubs}>
+          <span class="qx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
           <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
         </div>
         {#if showDoneSubs}
-          <div class="sx-sub-list" {@attach reorderSubs}>
+          <div class="qx-sub-list" {@attach reorderSubs}>
             {#each doneSubs as c (c.id)}{@render subtask(c)}{/each}
           </div>
         {/if}
       {/if}
 
-      <div class="sx-quickadd-box sx-sub-add-box">
+      <div class="qx-quickadd-box qx-sub-add-box">
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
-          class="sx-quickadd-ic sx-add-mode"
+          class="qx-quickadd-ic qx-add-mode"
           data-focus-key="add-mode"
           {@attach tooltip(tr(addsLinks ? "links.addsLinks" : "links.addsSubtasks"), { placement: "top" })}
           {@attach icon(addsLinks ? "link-interlocked" : "plus")}
@@ -767,7 +767,7 @@
         ></button>
         {#if addsLinks}
           <input
-            class="sx-sub-add sx-link-add"
+            class="qx-sub-add qx-link-add"
             type="text"
             placeholder={tr("links.addLink")}
             data-focus-key="link-add"
@@ -776,24 +776,24 @@
             {@attach linkInput}
           />
         {:else}
-          <input class="sx-sub-add" type="text" placeholder="" data-focus-key="sub-add" bind:value={addText} onkeydown={onAddSubKey} />
+          <input class="qx-sub-add" type="text" placeholder="" data-focus-key="sub-add" bind:value={addText} onkeydown={onAddSubKey} />
         {/if}
       </div>
     {/if}
 
     <!-- Grouped card for date, time and repeat attributes -->
-    <div class="sx-detail-sec sx-prop-group sx-prop-date">
-      <div class="sx-detail-date-head">
-        <span class="sx-detail-label">{tr("view.dateRepeat")}</span>
+    <div class="qx-detail-sec qx-prop-group qx-prop-date">
+      <div class="qx-detail-date-head">
+        <span class="qx-detail-label">{tr("view.dateRepeat")}</span>
         {#if t.startDate && t.due && t.startDate < t.due}
-          <span class="sx-add-span-badge">{tr("common.durationDays", { days: diffDays(t.startDate, t.due) + 1 })}</span>
+          <span class="qx-add-span-badge">{tr("common.durationDays", { days: diffDays(t.startDate, t.due) + 1 })}</span>
         {/if}
       </div>
-      <div class="sx-detail-row sx-detail-pair">
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
+      <div class="qx-detail-row qx-detail-pair">
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
           <input
-            class="sx-field-date"
+            class="qx-field-date"
             type="date"
             value={t.startDate || ""}
             {@attach tooltip(tr("view.startDateOptionalForMultiDay"), { placement: "top" })}
@@ -801,16 +801,16 @@
             {@attach startSave}
           />
         </div>
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("common.dueDate")}</span>
-          <input class="sx-field-date" type="date" value={t.due || ""} {@attach tooltip(tr("common.dueDate"), { placement: "top" })} data-focus-key="due" {@attach dueSave} />
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("common.dueDate")}</span>
+          <input class="qx-field-date" type="date" value={t.due || ""} {@attach tooltip(tr("common.dueDate"), { placement: "top" })} data-focus-key="due" {@attach dueSave} />
         </div>
       </div>
-      <div class="sx-detail-row sx-detail-pair">
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("common.deadline")}</span>
+      <div class="qx-detail-row qx-detail-pair">
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("common.deadline")}</span>
           <input
-            class="sx-field-date sx-field-deadline"
+            class="qx-field-date qx-field-deadline"
             type="date"
             value={t.deadline || ""}
             {@attach tooltip(tr("common.deadlineTip"), { placement: "top" })}
@@ -819,15 +819,15 @@
           />
         </div>
       </div>
-      <div class="sx-detail-row sx-detail-pair">
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("view.time")}</span>
-          <input class="sx-field-date" type="time" value={t.time || ""} {@attach tooltip(tr("view.timeOptional"), { placement: "top" })} data-focus-key="time" {@attach timeSave} />
+      <div class="qx-detail-row qx-detail-pair">
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("view.time")}</span>
+          <input class="qx-field-date" type="time" value={t.time || ""} {@attach tooltip(tr("view.timeOptional"), { placement: "top" })} data-focus-key="time" {@attach timeSave} />
         </div>
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("view.repeat")}</span>
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("view.repeat")}</span>
           <select
-            class="sx-field-repeat"
+            class="qx-field-repeat"
             data-focus-key="repeat"
             value={t.repeat || ""}
             onchange={(ev) => void ctx.store.update(task.id, { repeat: ev.currentTarget.value || null })}
@@ -838,10 +838,10 @@
       </div>
       {#if t.status === " "}
         <!-- svelte-ignore a11y_interactive_supports_focus -->
-        <div class="sx-detail-row sx-detail-quick" role="toolbar" onkeydown={onQuickKey}>
+        <div class="qx-detail-row qx-detail-quick" role="toolbar" onkeydown={onQuickKey}>
           {#each quickDates as q, i (q.label)}
             <button
-              class="sx-btn sx-btn-xs"
+              class="qx-btn qx-btn-xs"
               data-focus-key="quick:{q.label}"
               data-focus-group="quick"
               tabindex={i === quickTabStop ? 0 : -1}
@@ -854,16 +854,16 @@
     </div>
 
     <!-- Time: the planned length, the time spent and the focus timer -->
-    <div class="sx-detail-sec sx-prop-group sx-prop-time">
-      <div class="sx-detail-date-head">
-        <span class="sx-detail-label">{tr("view.timeRow")}</span>
-        {#if timeTotal}<span class="sx-detail-time-total" class:is-over={timeTotal.over}>{tr("view.timeTotal", { time: timeTotal.text })}</span>{/if}
+    <div class="qx-detail-sec qx-prop-group qx-prop-time">
+      <div class="qx-detail-date-head">
+        <span class="qx-detail-label">{tr("view.timeRow")}</span>
+        {#if timeTotal}<span class="qx-detail-time-total" class:is-over={timeTotal.over}>{tr("view.timeTotal", { time: timeTotal.text })}</span>{/if}
       </div>
-      <div class="sx-detail-row sx-detail-pair">
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("view.estimate")}</span>
+      <div class="qx-detail-row qx-detail-pair">
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("view.estimate")}</span>
           <input
-            class="sx-field-time sx-field-estimate"
+            class="qx-field-time qx-field-estimate"
             type="text"
             placeholder="2h"
             value={t.estimate ? formatDuration(t.estimate) : ""}
@@ -871,10 +871,10 @@
             onchange={(ev) => onTimeChange(ev, "estimate")}
           />
         </div>
-        <div class="sx-add-field-col">
-          <span class="sx-add-field-cap">{tr("view.spent")}</span>
+        <div class="qx-add-field-col">
+          <span class="qx-add-field-cap">{tr("view.spent")}</span>
           <input
-            class="sx-field-time sx-field-spent"
+            class="qx-field-time qx-field-spent"
             type="text"
             placeholder="0m"
             value={t.spent ? formatDuration(t.spent) : ""}
@@ -887,13 +887,13 @@
     </div>
 
     <!-- Priority: colored quadrant pills consistent with the "New task" modal -->
-    <div class="sx-detail-date-head sx-detail-pri-head">
-      <span class="sx-detail-label">{tr("common.priority")}</span>
-      {#if t.postponed > 0}<span class="sx-detail-od-badge">{tr("view.postponedBadge", { count: t.postponed })}</span>{/if}
+    <div class="qx-detail-date-head qx-detail-pri-head">
+      <span class="qx-detail-label">{tr("common.priority")}</span>
+      {#if t.postponed > 0}<span class="qx-detail-od-badge">{tr("view.postponedBadge", { count: t.postponed })}</span>{/if}
     </div>
     <PillGroup
-      class="sx-detail-pri-pills"
-      pills={PRIORITIES.map((o) => ({ label: o.label, cls: `sx-pri-pill ${o.cls}`, dot: true }))}
+      class="qx-detail-pri-pills"
+      pills={PRIORITIES.map((o) => ({ label: o.label, cls: `qx-pri-pill ${o.cls}`, dot: true }))}
       selected={PRIORITIES.findIndex((o) => o.imp === t.important && o.urg === t.urgent)}
       focusGroup="pri"
       onSelect={(i) => {
@@ -902,20 +902,20 @@
       }}
     />
 
-    <div class="sx-detail-label">{tr("common.tags")}</div>
-    <div class="sx-detail-tags sx-field-tag-box">
+    <div class="qx-detail-label">{tr("common.tags")}</div>
+    <div class="qx-detail-tags qx-field-tag-box">
       {#each t.tags as tg (tg)}
-        <span class="sx-detail-tag-pill">
+        <span class="qx-detail-tag-pill">
           <span>#{tg}</span>
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="sx-tag-rm" onclick={() => removeTag(tg)}>×</span>
+          <span class="qx-tag-rm" onclick={() => removeTag(tg)}>×</span>
         </span>
       {/each}
-      <input class="sx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
+      <input class="qx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
     </div>
 
-    <div class="sx-detail-label">{tr("goals.goals")}</div>
-    <div class="sx-detail-goals">
+    <div class="qx-detail-label">{tr("goals.goals")}</div>
+    <div class="qx-detail-goals">
       <GoalPicker
         app={ctx.app}
         store={ctx.store}
@@ -931,9 +931,9 @@
     <TaskDeps {ctx} {list} {task} />
   </div>
 
-  <div class="sx-detail-btns">
+  <div class="qx-detail-btns">
     <button
-      class="sx-btn-primary"
+      class="qx-btn-primary"
       {@attach tooltip(t.status === " " ? tips.complete : undefined, { placement: "top" })}
       data-focus-key="btn:done"
       data-focus-group="bottom"
@@ -946,13 +946,13 @@
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
     {#if t.status === " "}
-      <button class="sx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => {
+      <button class="qx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => {
         reportToggle(ctx.store, task.id, "drawer", true);
         void ctx.store.toggle(task.id, true);
       }}>{tr("view.failed")}</button>
     {/if}
-    <button class="sx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
-    <button class="sx-btn sx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
+    <button class="qx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
+    <button class="qx-btn qx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
   </div>
 </div>
 

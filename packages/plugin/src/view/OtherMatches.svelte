@@ -1,18 +1,18 @@
 <script lang="ts">
   // "Matches in other views": compact, grayed out list of the tasks matching the search that the current board doesn't
-  // show, below the board's cards (at the end of its `.sx-stream-wrap`, or below the board for boards without one).
+  // show, below the board's cards (at the end of its `.qx-stream-wrap`, or below the board for boards without one).
   // Clicking a task opens it in the detail drawer; right-clicking or long-pressing it opens the task menu. Clicking
   // the header runs the search in "All"; clicking "and N more" lists more of the matches
   import { humanDate } from "../parser/dates";
   import { tr } from "../i18n";
-  import type { ShixuViewContext } from "./context.svelte";
+  import type { QxViewContext } from "./context.svelte";
   import { icon, longPress } from "./attach";
   import { openTaskMenu } from "./task/row";
   import type { ListInfo, TaskNode } from "../store";
   import { otherMatches, otherMatchesListed, otherMatchesListedMore, otherMatchesShown } from "./searchMatches.svelte";
 
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   const rows = $derived.by(() => {
     void ctx.rev;
@@ -62,16 +62,16 @@
 </script>
 
 {#if rows.length}
-  <section class="sx-other-matches" aria-label={tr("view.otherMatches")}>
-    <button class="sx-other-matches-head" onclick={showAll}>
+  <section class="qx-other-matches" aria-label={tr("view.otherMatches")}>
+    <button class="qx-other-matches-head" onclick={showAll}>
       <span>{tr("view.otherMatches")}</span>
-      <span class="sx-other-matches-count">{rows.length}</span>
+      <span class="qx-other-matches-count">{rows.length}</span>
     </button>
-    <ul class="sx-other-matches-list">
+    <ul class="qx-other-matches-list">
       {#each shown as r (r.id)}
         <li>
           <button
-            class="sx-other-match"
+            class="qx-other-match"
             class:is-done={r.status !== " "}
             data-task-id={r.id}
             onclick={() => {
@@ -80,15 +80,15 @@
             oncontextmenu={(ev) => openMenu(ev, r.task, r.listInfo)}
             {@attach longPress((pos) => openMenu(pos, r.task, r.listInfo))}
           >
-            <span class="sx-other-match-ic" {@attach icon(r.status === "x" ? "check-circle-2" : r.status === "-" ? "x-circle" : "circle")}></span>
-            <span class="sx-other-match-title">{r.title}</span>
-            <span class="sx-other-match-meta">{r.listName}{r.date ? ` · ${r.date}` : ""}</span>
+            <span class="qx-other-match-ic" {@attach icon(r.status === "x" ? "check-circle-2" : r.status === "-" ? "x-circle" : "circle")}></span>
+            <span class="qx-other-match-title">{r.title}</span>
+            <span class="qx-other-match-meta">{r.listName}{r.date ? ` · ${r.date}` : ""}</span>
           </button>
         </li>
       {/each}
     </ul>
     {#if rows.length > shown.length}
-      <button class="sx-other-matches-more" onclick={listMore}>{tr("view.moreMatches", { n: rows.length - shown.length })}</button>
+      <button class="qx-other-matches-more" onclick={listMore}>{tr("view.moreMatches", { n: rows.length - shown.length })}</button>
     {/if}
   </section>
 {/if}

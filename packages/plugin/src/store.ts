@@ -4,7 +4,7 @@ import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } 
 import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, ShixuSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
+import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
 import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { extractTags, firstTagIndex } from "./tags";
@@ -82,7 +82,7 @@ export interface ListInfo {
 /** A save found the list file changed since the store last read or wrote it */
 export class SaveConflictError extends Error {
   constructor(path: string) {
-    super(`List file changed outside Shixu: ${path}`);
+    super(`List file changed outside Quiet Tasks: ${path}`);
     this.name = "SaveConflictError";
   }
 }
@@ -119,7 +119,7 @@ export interface AddTaskDefaults {
   noDate?: boolean;
   /** Links of the new task, in this order before its subtasks (e.g. the source link of a captured task) */
   links?: { type: TaskLink["type"]; target: string }[];
-  /** Give the new task a block id (`^sx-…`, see `pin`), e.g. for "Replace selection with link" */
+  /** Give the new task a block id (`^qx-…`, see `pin`), e.g. for "Replace selection with link" */
   withBlockId?: boolean;
   /** Attributes of a captured task line that the dialog has no field for, taken over as they are */
   extra?: Partial<Pick<TaskNode, "shelved" | "estimate" | "spent" | "waiting" | "since" | "blockedBy" | "goals">>;
@@ -395,7 +395,7 @@ export function getSubtaskIndent(): SubtaskIndent {
 
 let _uidSeq = 1;
 export function nextUid(): string {
-  return `sx_${_uidSeq++}`;
+  return `qx_${_uidSeq++}`;
 }
 
 export function blankNode(): TaskNode {
@@ -498,7 +498,7 @@ export function removeFrontmatterProps(frontmatter: string, names: readonly stri
 }
 
 /** Names of the list figures, in the order they are added to a frontmatter block */
-export const LIST_FIGURE_NAMES = ["shixu_open", "shixu_done", "shixu_progress", "shixu_next_due", "shixu_last_done"] as const;
+export const LIST_FIGURE_NAMES = ["tasks-open", "tasks-done", "tasks-progress", "tasks-next-due", "tasks-last-done"] as const;
 
 /**
  * The list figures of a list from its top-level tasks, as `[name, value]` pairs in the order of `LIST_FIGURE_NAMES`:
@@ -1624,7 +1624,7 @@ export function listColorClass(color: string): string {
   return isHexColor(color) ? "" : `c-${color}`;
 }
 
-/** Inline value of `--sx-c` for a hex list color (use with `style:--sx-c`); undefined for a theme color, which `listColorClass` sets */
+/** Inline value of `--qx-c` for a hex list color (use with `style:--qx-c`); undefined for a theme color, which `listColorClass` sets */
 export function listColorVar(color: string): string | undefined {
   return isHexColor(color) ? color : undefined;
 }
@@ -1766,9 +1766,9 @@ export class TaskStore extends Events {
 
   constructor(
     public app: App,
-    public getSettings: () => ShixuSettings,
+    public getSettings: () => QxSettings,
     /** The plugin's own folder, which holds the deleted tasks file and the activity log by default */
-    public pluginDir = ".obsidian/plugins/shixu"
+    public pluginDir = ".obsidian/plugins/quiet-tasks"
   ) {
     super();
     this.deleted = new DeletedTasks(this);
@@ -3269,7 +3269,7 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Give a task a block id (`sx-` and six lower-case letters or digits that no block of its file uses), written last on
+   * Give a task a block id (`qx-` and six lower-case letters or digits that no block of its file uses), written last on
    * its line, as one undo step. Returns the task's block id; a task that has one keeps it and nothing is written
    */
   // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:ff931ddbdcd0"}
@@ -3286,7 +3286,7 @@ export class TaskStore extends Events {
   }
 
   /**
-   * A block id for a task of `list` written on request (`pin`, "Replace selection with link"): `sx-` and six lower-case
+   * A block id for a task of `list` written on request (`pin`, "Replace selection with link"): `qx-` and six lower-case
    * letters or digits that no block of the file and no id in `taken` uses
    */
   // @tg: implements:: [[openspec:task-file-format#Block ids written on request]]
@@ -3298,7 +3298,7 @@ export class TaskStore extends Events {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let blockId = "";
     do {
-      blockId = "sx-";
+      blockId = "qx-";
       for (let i = 0; i < 6; i++) blockId += chars[Math.floor(Math.random() * chars.length)];
     } while (used.has(blockId));
     return blockId;

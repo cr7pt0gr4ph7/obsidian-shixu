@@ -6,7 +6,7 @@
 ## 1. Looking up and formatting hotkeys
 
 - [x] 1.1 In `src/view/shortcuts.ts`, add `commandHotkey(app, commandId)`: the first hotkey the user
-      bound to `shixu:<commandId>`, read from `app.hotkeyManager` behind a guard that returns
+      bound to `quiet-tasks:<commandId>`, read from `app.hotkeyManager` behind a guard that returns
       nothing when the manager is missing or throws. Check the manager's current shape in
       Obsidian's source first (see "reading Obsidian's minified source" in
       `docs/agents/testing-in-obsidian.md`).
@@ -39,7 +39,7 @@
 
 ## 4. Documentation
 
-- [x] 4.1 lat.md: extend [[view#The Shixu view#Keyboard#Shortcut tooltips]] with the user's
+- [x] 4.1 lat.md: extend [[view#The Quiet Tasks view#Keyboard#Shortcut tooltips]] with the user's
       hotkeys and the control-to-command table.
 - [x] 4.2 Record the decision "User hotkeys named after the fixed key" in `lat.md/decisions.md`
       (`type: Decision`) with `- refines:: [[decisions#Shortcuts named in tooltips]]` and the

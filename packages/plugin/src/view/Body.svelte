@@ -2,7 +2,7 @@
   // Body of the main view: the filter bar over the top of the board, the board of the current section and the
   // floating detail drawer of the selected task
   import { untrack } from "svelte";
-  import type { ShixuViewContext } from "./context.svelte";
+  import type { QxViewContext } from "./context.svelte";
   import MemoBoard from "./boards/MemoBoard.svelte";
   import DayBoard from "./boards/DayBoard.svelte";
   import KanbanBoard from "./boards/KanbanBoard.svelte";
@@ -28,7 +28,7 @@
   import { rowSwipes } from "./task/swipe";
 
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:6ccf0d09d068"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   let board: HTMLElement;
 
@@ -43,26 +43,26 @@
   });
 
   const boardClass = $derived.by(() => {
-    if (timeline) return "sx-timeline-board";
+    if (timeline) return "qx-timeline-board";
     switch (ctx.section) {
       case "all":
-        return kanban ? "" : "sx-single-col-board";
+        return kanban ? "" : "qx-single-col-board";
       case "single-list":
       case "unscheduled":
       case "waiting":
       case "schedule":
       case "day":
       case "week":
-        return "sx-single-col-board";
+        return "qx-single-col-board";
       case "month":
-        return "sx-month-board";
+        return "qx-month-board";
       case "stats":
-        return "sx-stats-board";
+        return "qx-stats-board";
       case "goals":
-        return "sx-single-col-board sx-goals-board";
+        return "qx-single-col-board qx-goals-board";
       case "deleted":
       case "activity":
-        return "sx-single-col-board sx-history-board";
+        return "qx-single-col-board qx-history-board";
       default:
         return "";
     }
@@ -77,7 +77,7 @@
   });
 
   // A search lists the matches the board doesn't show below the board's cards: boards with a
-  // `.sx-stream-wrap` show them at its end themselves, the others below the board
+  // `.qx-stream-wrap` show them at its end themselves, the others below the board
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
   const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
 
@@ -102,13 +102,13 @@
    */
   // @tg: implements:: [[openspec:planning-boards#Scrolling to today]] {reviewed: "fp:4d8127031cea"}
   function scrollTodayIntoView() {
-    const card = board.querySelector<HTMLElement>(".sx-day-card.is-today");
+    const card = board.querySelector<HTMLElement>(".qx-day-card.is-today");
     if (!card) return;
     // Rows off screen skip their layout (`content-visibility: auto`) and measure as a placeholder height, then
     // change height once shown, e.g. while the smooth scroll passes over them. Lay out the rows of today's card
     // and of the cards above it for real while measuring and until two frames later, so that the browser
     // remembers their real height and the card stays where it was scrolled to
-    const lines = [...board.querySelectorAll<HTMLElement>(".sx-task-line")].filter(
+    const lines = [...board.querySelectorAll<HTMLElement>(".qx-task-line")].filter(
       (l) => card.contains(l) || l.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING
     );
     for (const l of lines) l.style.contentVisibility = "visible";
@@ -132,7 +132,7 @@
    */
   // @tg: implements:: [[openspec:planning-boards#Current time in the timeline]]
   function scrollTimelineToNow() {
-    const target = board.querySelector<HTMLElement>(".sx-tlb-cell.is-now") ?? board.querySelector<HTMLElement>(".sx-tlb-head.is-today");
+    const target = board.querySelector<HTMLElement>(".qx-tlb-cell.is-now") ?? board.querySelector<HTMLElement>(".qx-tlb-head.is-today");
     target?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
   }
 
@@ -156,8 +156,8 @@
       // The calendar's selected day only scrolls within the feed, never pushing the heatmap calendar off screen
       if (section === "month" && month) {
         ctx.needScrollMonthToSelected = false;
-        const stream = board.querySelector<HTMLElement>(".sx-month-stream");
-        const targetDay = stream?.querySelector<HTMLElement>(`.sx-month-day-card[data-date="${ctx.monthSelectedDate}"]`);
+        const stream = board.querySelector<HTMLElement>(".qx-month-stream");
+        const targetDay = stream?.querySelector<HTMLElement>(`.qx-month-day-card[data-date="${ctx.monthSelectedDate}"]`);
         if (stream && targetDay) {
           const top = targetDay.offsetTop - Math.max(0, (stream.clientHeight - targetDay.offsetHeight) / 2);
           stream.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
@@ -170,15 +170,15 @@
       }
       if (section === "schedule" && schedule) {
         ctx.needScrollScheduleToNow = false;
-        board.querySelector(".sx-tl-row.is-now-hour")?.scrollIntoView({ block: "center", behavior: "smooth" });
+        board.querySelector(".qx-tl-row.is-now-hour")?.scrollIntoView({ block: "center", behavior: "smooth" });
       }
     });
   });
 </script>
 
-<div class="sx-body" class:has-other-matches={belowBoard}>
-  <div class="sx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
-  <div class="sx-board {boardClass}" bind:this={board} class:sx-row-swipes={swipes} {@attach swipes && rowSwipes(ctx)}>
+<div class="qx-body" class:has-other-matches={belowBoard}>
+  <div class="qx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
+  <div class="qx-board {boardClass}" bind:this={board} class:qx-row-swipes={swipes} {@attach swipes && rowSwipes(ctx)}>
     {#if ctx.section === "all"}
       {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
     {:else if ctx.section === "single-list"}
@@ -214,7 +214,7 @@
   {#if belowBoard}<OtherMatches {ctx} />{/if}
   {#if hit}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="sx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>
+    <div class="qx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>
     {#key hit.task.id}
       <TaskDetail {ctx} list={hit.list} task={hit.task} />
     {/key}

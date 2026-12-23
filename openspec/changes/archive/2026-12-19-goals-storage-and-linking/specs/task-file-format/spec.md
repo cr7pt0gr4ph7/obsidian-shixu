@@ -39,7 +39,7 @@ adds SHALL use the link text Obsidian generates for the goal note.
 
 #### Scenario: Path and alias are kept
 - **GIVEN** emoji shorthands are off
-- **WHEN** the plugin reads and writes `- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]`
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune [goal::[[Projects/Goals/2027/Read 12 books|Books]]]`
 - **THEN** the line is written unchanged
 
 #### Scenario: Chinese field name
@@ -120,7 +120,7 @@ reading.
 
 #### Scenario: Path and alias are kept
 - **GIVEN** emoji shorthands are on
-- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🎯[[Shixu/Goals/2027/Read 12 books|Books]]`
+- **WHEN** the plugin reads and writes `- [ ] Finish Dune 🎯[[Projects/Goals/2027/Read 12 books|Books]]`
 - **THEN** the line is written unchanged
 
 #### Scenario: Before the completion date and the block id

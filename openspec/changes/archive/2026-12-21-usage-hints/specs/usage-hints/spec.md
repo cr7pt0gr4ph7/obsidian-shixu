@@ -8,7 +8,7 @@ lightbulb icon, the hint text, a close button and the buttons "Got it" and "Don'
 "Don't show again" SHALL close it and keep the hint from ever showing again (until "Reset hints").
 "Show me" SHALL briefly highlight the button the hint is about and keep the card open. A card SHALL
 stay until it is closed, until its view or dialog closes, or until the user uses the feature it is
-about. Hints about the Shixu view SHALL show in the view, at its bottom right on desktop and along
+about. Hints about the Quiet Tasks view SHALL show in the view, at its bottom right on desktop and along
 its bottom on phones; the hint about the "New task" dialog SHALL show inside that dialog, below its
 buttons.
 

@@ -4,7 +4,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { planDate, taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
-  import type { ShixuViewContext } from "../context.svelte";
+  import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
@@ -39,7 +39,7 @@
 
   // @tg: implements:: [[openspec:planning-boards#Schedule timeline]] {reviewed: "fp:2b62e96564fc"}
   // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
-  let { ctx }: { ctx: ShixuViewContext } = $props();
+  let { ctx }: { ctx: QxViewContext } = $props();
 
   type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string; proposed: boolean };
   /** An event or a block of the preview in an hour row */
@@ -188,27 +188,27 @@
   );
 </script>
 
-<div class="sx-timeline-wrap" data-scroll-key="schedule:timeline">
-  <div class="sx-timeline-datebar"><span class="sx-timeline-date">{data.title}</span></div>
+<div class="qx-timeline-wrap" data-scroll-key="schedule:timeline">
+  <div class="qx-timeline-datebar"><span class="qx-timeline-date">{data.title}</span></div>
 
   {#if data.proposal}
     <!-- "Fit my day" preview: nothing is written until "Apply" -->
-    <div class="sx-fit-bar" role="region" aria-label={tr("view.fitMyDay")}>
-      <span class="sx-fit-summary">{proposalSummary(data.proposal)}</span>
-      <span class="sx-fit-actions">
-        <button class="sx-btn sx-btn-xs sx-fit-discard" onclick={() => discardTimetable(ctx)}>{tr("view.fitDiscard")}</button>
-        <button class="sx-btn-primary sx-fit-apply" onclick={() => void applyTimetable(ctx)}>{tr("view.fitApply")}</button>
+    <div class="qx-fit-bar" role="region" aria-label={tr("view.fitMyDay")}>
+      <span class="qx-fit-summary">{proposalSummary(data.proposal)}</span>
+      <span class="qx-fit-actions">
+        <button class="qx-btn qx-btn-xs qx-fit-discard" onclick={() => discardTimetable(ctx)}>{tr("view.fitDiscard")}</button>
+        <button class="qx-btn-primary qx-fit-apply" onclick={() => void applyTimetable(ctx)}>{tr("view.fitApply")}</button>
       </span>
     </div>
     {#if data.proposal.notFit.length}
-      <div class="sx-fit-notfit">
-        <div class="sx-fit-notfit-head">
+      <div class="qx-fit-notfit">
+        <div class="qx-fit-notfit-head">
           <span>{tr("view.didNotFit")}</span>
-          <button class="sx-btn sx-btn-xs sx-fit-tomorrow" onclick={() => void moveNotFitToNextDay(ctx)}>{tr("view.fitMoveToTomorrow")}</button>
+          <button class="qx-btn qx-btn-xs qx-fit-tomorrow" onclick={() => void moveNotFitToNextDay(ctx)}>{tr("view.fitMoveToTomorrow")}</button>
         </div>
-        <ul class="sx-fit-notfit-list">
+        <ul class="qx-fit-notfit-list">
           {#each data.proposal.notFit as r (r.task.id)}
-            <li class="sx-fit-notfit-item {listColorClass(ctx.store.colorOf(r.list.name))}" style:--sx-c={listColorVar(ctx.store.colorOf(r.list.name))}>{r.task.title}</li>
+            <li class="qx-fit-notfit-item {listColorClass(ctx.store.colorOf(r.list.name))}" style:--qx-c={listColorVar(ctx.store.colorOf(r.list.name))}>{r.task.title}</li>
           {/each}
         </ul>
       </div>
@@ -216,12 +216,12 @@
   {/if}
 
   <!-- All-day / no specific time (can be dragged to an hour slot below to set the time) -->
-  <div class="sx-timeline-allday">
-    <div class="sx-timeline-allday-head">
+  <div class="qx-timeline-allday">
+    <div class="qx-timeline-allday-head">
       <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
       <span>{tr("view.allDayNoTime")}</span><ColCount n={dayProgress(data.allDay, data.dStr, ctx.store.dayOffTag()).open} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
       <button
-        class="sx-btn sx-btn-xs sx-fit-btn"
+        class="qx-btn qx-btn-xs qx-fit-btn"
         class:is-disabled={!!data.fit.disabled}
         aria-disabled={!!data.fit.disabled}
         onclick={(ev) => (data.fit.disabled ? ev.stopPropagation() : fitMyDay(ev))}
@@ -229,7 +229,7 @@
       >{data.fit.label}</button>
     </div>
     {#if data.allDay.length || data.allDayEvents.length}
-      <div class="sx-timeline-allday-body">
+      <div class="qx-timeline-allday-body">
         {#each data.allDayEvents as e (e.key)}<EventRow {ctx} event={e} />{/each}
         {#each data.allDay as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} contextDate={data.dStr} />
@@ -238,24 +238,24 @@
     {/if}
   </div>
 
-  <div class="sx-timeline-grid">
+  <div class="qx-timeline-grid">
     {#each data.hours as hour (hour.h)}
-      <div class="sx-tl-row" class:is-now-hour={hour.isNow}>
-        <div class="sx-tl-label">{hour.label}</div>
+      <div class="qx-tl-row" class:is-now-hour={hour.isNow}>
+        <div class="qx-tl-label">{hour.label}</div>
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div
-          class="sx-tl-slot"
+          class="qx-tl-slot"
           {@attach taskDropZone(ctx, (taskId, group) => void ondrop(taskId, group, hour.label))}
           {@attach data.proposal && blockDropZone(ctx, (taskId) => moveBlock(ctx, taskId, { hour: hour.h }))}
           onclick={(ev) => onSlotClick(ev, hour.label)}
         >
-          {#if hour.isNow}<div class="sx-tl-nowline" style:top={data.nowTop}></div>{/if}
+          {#if hour.isNow}<div class="qx-tl-nowline" style:top={data.nowTop}></div>{/if}
           {#each hour.items as item (item.key)}
             {#if item.kind === "event"}
               {@const r = item.row}
               <div
-                class="sx-tl-event {listColorClass(r.color)}"
-                style:--sx-c={listColorVar(r.color)}
+                class="qx-tl-event {listColorClass(r.color)}"
+                style:--qx-c={listColorVar(r.color)}
                 class:is-done={r.status !== " "}
                 class:is-proposed={r.proposed}
                 class:is-selected={ctx.selectedId === r.task.id}
@@ -269,11 +269,11 @@
                 {@attach taskDrag(ctx, r.task.id)}
                 {@attach r.proposed && tooltip(tr("view.proposedTime"))}
               >
-                <button class="sx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--sx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
-                <span class="sx-tl-time">{r.time || hour.label}</span>
-                <span class="sx-tl-title">{r.title}</span>
+                <button class="qx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--qx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
+                <span class="qx-tl-time">{r.time || hour.label}</span>
+                <span class="qx-tl-title">{r.title}</span>
                 <!-- svelte-ignore a11y_consider_explicit_label -->
-                <button class="sx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, r)}></button>
+                <button class="qx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, r)}></button>
               </div>
             {:else if item.kind === "calendar"}
               <EventRow {ctx} event={item.event} variant="slot" />
@@ -281,17 +281,17 @@
               {@const b = item.block}
               <!-- A proposed block of the preview: drag it (mouse) or use its menu; ✕ takes it out of the proposal -->
               <div
-                class="sx-tl-event sx-tl-block {listColorClass(item.color)}"
-                style:--sx-c={listColorVar(item.color)}
+                class="qx-tl-event qx-tl-block {listColorClass(item.color)}"
+                style:--qx-c={listColorVar(item.color)}
                 data-task-id={b.task.id}
                 onclick={(ev) => onBlockClick(ev, b)}
                 {@attach blockDrag(b.task.id)}
               >
-                <span class="sx-tl-time">{item.range}</span>
-                <span class="sx-tl-title">{b.task.title}</span>
+                <span class="qx-tl-time">{item.range}</span>
+                <span class="qx-tl-title">{b.task.title}</span>
                 <!-- svelte-ignore a11y_consider_explicit_label (the tooltip attachment sets aria-label) -->
-                <button class="clickable-icon sx-tl-block-menu" {@attach tooltip(tr("view.blockMenu"))} onclick={(ev) => onBlockMenu(ev, b)} {@attach icon("ellipsis")}></button>
-                <button class="clickable-icon sx-tl-block-remove" onclick={(ev) => onBlockRemove(ev, b.task.id)} {@attach tooltip(tr("view.blockRemove"))}>✕</button>
+                <button class="clickable-icon qx-tl-block-menu" {@attach tooltip(tr("view.blockMenu"))} onclick={(ev) => onBlockMenu(ev, b)} {@attach icon("ellipsis")}></button>
+                <button class="clickable-icon qx-tl-block-remove" onclick={(ev) => onBlockRemove(ev, b.task.id)} {@attach tooltip(tr("view.blockRemove"))}>✕</button>
               </div>
             {/if}
           {/each}

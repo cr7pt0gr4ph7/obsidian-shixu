@@ -20,7 +20,7 @@ export interface HintCardData {
   target?: string;
 }
 
-/** A place that shows cards: the Shixu view, or an open "New task" dialog */
+/** A place that shows cards: the Quiet Tasks view, or an open "New task" dialog */
 export interface HintHost {
   /** Whether a card may appear now (e.g. not while a task is dragged) */
   canShow(): boolean;

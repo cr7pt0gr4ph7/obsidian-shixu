@@ -12,21 +12,21 @@ files:
     before: |
       # Work
 
-      - [ ] Pay rent 📅 2026-12-07 ^sx-k3m9q2
+      - [ ] Pay rent 📅 2026-12-07 ^qx-k3m9q2
     after: |
       # Work
 
-      - [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^sx-k3m9q2
+      - [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^qx-k3m9q2
 tasks:
   before:
     Work.md:
       - title: Pay rent
         due: 2026-12-07
-        blockId: sx-k3m9q2
+        blockId: qx-k3m9q2
   after:
     Work.md:
       - title: Pay the rent
         status: x
         due: 2026-12-07
         completedAt: 2026-12-07
-        blockId: sx-k3m9q2
+        blockId: qx-k3m9q2

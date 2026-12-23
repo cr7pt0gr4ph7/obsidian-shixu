@@ -5,7 +5,7 @@ import { Events, Notice } from "obsidian";
 import { today } from "../parser/dates";
 import { formatClock, formatDuration } from "../duration";
 import { tr } from "../i18n";
-import type { FocusMode, ShixuSettings } from "../settings";
+import type { FocusMode, QxSettings } from "../settings";
 import type { TaskNode, TaskRef, TaskStore } from "../store";
 
 /** A running or paused focus session or break */
@@ -80,6 +80,8 @@ export interface FocusStorage {
 export const MISSED_END_MS = 60_000;
 /** A running stopwatch asks again after Obsidian was suspended for longer than this */
 export const STOPWATCH_SUSPEND_MS = 5 * 60_000;
+/** The key of the timer's state in Obsidian's device-local storage */
+export const FOCUS_STORAGE_KEY = "quiet-tasks-focus";
 
 const emptyState = (): FocusState => ({ session: null, pendingBreak: null, away: null, count: { day: "", n: 0 }, last: null });
 
@@ -97,7 +99,7 @@ export class FocusTimer extends Events {
 
   constructor(
     private store: TaskStore,
-    private getSettings: () => ShixuSettings,
+    private getSettings: () => QxSettings,
     private storage: FocusStorage,
     public effects: FocusEffects
   ) {

@@ -7,12 +7,12 @@ import { DEFAULT_DELETED, deletedFile, flush, historyFile, openSection } from ".
 const DEFAULT_FILE = DEFAULT_DELETED;
 const LIST = { defaultSection: "list" };
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 /** Delete the subtask `title` of `parent` with its × button in the detail drawer */
 async function deleteSubtask(h: Harness, parent: string, title: string) {
   await h.click(line(h.row(parent)));
-  const sub = h.$$(".sx-subtask", h.detail!).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title)!;
+  const sub = h.$$(".qx-subtask", h.detail!).find((r) => (r.querySelector("input[type=text]") as HTMLInputElement).value === title)!;
   await h.click(h.byText("button", "×", sub));
   await flush(h);
 }
@@ -25,10 +25,10 @@ async function deleteTask(h: Harness, title: string) {
 
 const openDeleted = (h: Harness) => openSection(h, "Recently deleted");
 
-const rows = (h: Harness) => h.$$(".sx-deleted-row");
-const rowTitles = (h: Harness) => rows(h).map((r) => text(r.querySelector(".sx-history-title")));
+const rows = (h: Harness) => h.$$(".qx-deleted-row");
+const rowTitles = (h: Harness) => rows(h).map((r) => text(r.querySelector(".qx-history-title")));
 function row(h: Harness, title: string): HTMLElement {
-  const r = rows(h).find((x) => text(x.querySelector(".sx-history-title")) === title);
+  const r = rows(h).find((x) => text(x.querySelector(".qx-history-title")) === title);
   if (!r) throw new Error(`No row "${title}" (have: ${rowTitles(h).join(", ")})`);
   return r;
 }
@@ -46,7 +46,7 @@ async function withKept(opts: Parameters<typeof setup>[0], entries: [string, str
 async function batchDelete(h: Harness, titles: string[]) {
   await h.click(h.button(/^(Batch|Exit batch)$/));
   for (const t of titles) await h.click(line(h.row(t)));
-  await h.click(h.button("Delete", h.$(".sx-batchbar")!));
+  await h.click(h.button("Delete", h.$(".qx-batchbar")!));
   await flush(h);
 }
 
@@ -105,7 +105,7 @@ describe("recently deleted", () => {
     // @tg: verifies:: [[openspec:recently-deleted#Keeping deleted tasks#Task removed in the editor]]
     it("adds nothing for a line removed in the editor", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: LIST });
-      await h.vault.externalModify("Shixu/Tasks/Home.md", "# Home\n\n- [ ] b\n");
+      await h.vault.externalModify("Projects/Tasks/Home.md", "# Home\n\n- [ ] b\n");
       await h.advance(500);
       expect(h.titles()).toEqual(["b"]);
       await openDeleted(h);
@@ -120,7 +120,7 @@ describe("recently deleted", () => {
       await h.chooseMenu("Delete list");
       await h.click(h.button("Delete", h.modal.contentEl));
       await flush(h);
-      expect(h.app.fileManager.trashed).toEqual(["Shixu/Tasks/Old.md"]);
+      expect(h.app.fileManager.trashed).toEqual(["Projects/Tasks/Old.md"]);
       await openDeleted(h);
       expect(rows(h)).toHaveLength(0);
     });
@@ -141,7 +141,7 @@ describe("recently deleted", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: LIST });
       await deleteTask(h, "a");
       expect(h.vault.hiddenText(DEFAULT_FILE)).toContain("- [ ] a");
-      expect(h.vault.getMarkdownFiles().map((f) => f.path)).toEqual(["Shixu/Tasks/Home.md"]);
+      expect(h.vault.getMarkdownFiles().map((f) => f.path)).toEqual(["Projects/Tasks/Home.md"]);
     });
 
     // @tg: verifies:: [[openspec:recently-deleted#Deleted tasks file#Entry of a task]]
@@ -226,7 +226,7 @@ describe("recently deleted", () => {
       const h = await withKept({ now: "2026-12-20T10:00", settings: { keepDeletedTasks: "forever" } }, [["2025-01-10 10:00", "Home", ["- [ ] a"]]]);
       await openDeleted(h);
       expect(rowTitles(h)).toEqual(["a"]);
-      expect(row(h, "a").querySelector(".sx-history-left")).toBeNull();
+      expect(row(h, "a").querySelector(".qx-history-left")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:recently-deleted#Retention period#Switched off with entries left]]
@@ -254,7 +254,7 @@ describe("recently deleted", () => {
         ["2026-12-20 08:00", "Home", ["- [ ] a"]],
       ]);
       await openDeleted(h);
-      const days = h.$$(".sx-history-day").map((d) => ({ day: d.dataset.day, rows: [...d.querySelectorAll(".sx-history-title")].map(text) }));
+      const days = h.$$(".qx-history-day").map((d) => ({ day: d.dataset.day, rows: [...d.querySelectorAll(".qx-history-title")].map(text) }));
       expect(days).toEqual([
         { day: "2026-12-20", rows: ["a"] },
         { day: "2026-12-18", rows: ["c", "b"] },
@@ -268,8 +268,8 @@ describe("recently deleted", () => {
       ]);
       await openDeleted(h);
       const r = row(h, "Send invoice");
-      expect(r.querySelector(".sx-history-date")).not.toBeNull();
-      const list = r.querySelector(".sx-history-list")!;
+      expect(r.querySelector(".qx-history-date")).not.toBeNull();
+      const list = r.querySelector(".qx-history-list")!;
       expect(text(list)).toBe("Work");
       expect(list.classList).toContain("c-rose");
       expect(text(r)).toContain("2 subtasks");
@@ -282,7 +282,7 @@ describe("recently deleted", () => {
     it("opens the row's menu from its ⋯ button and on a long-press", async () => {
       const h = await withKept({ files: { Work: "" }, coarse: true }, [["2026-12-04 10:00", "Work", ["- [ ] a"]]]);
       await openDeleted(h);
-      await h.click(row(h, "a").querySelector<HTMLElement>(".sx-deleted-more")!);
+      await h.click(row(h, "a").querySelector<HTMLElement>(".qx-deleted-more")!);
       const titles = h.menu.titles();
       expect(titles).toEqual(["Restore", "Restore to list", "Delete forever"]);
       h.menu.hide();
@@ -294,9 +294,9 @@ describe("recently deleted", () => {
     it("has no checkbox and opens no drawer", async () => {
       const h = await withKept({}, [["2026-12-04 10:00", "Home", ["- [ ] a"]]]);
       await openDeleted(h);
-      await h.click(row(h, "a").querySelector(".sx-history-title")!);
+      await h.click(row(h, "a").querySelector(".qx-history-title")!);
       expect(h.detail).toBeNull();
-      expect(row(h, "a").querySelector("input[type=checkbox], .sx-circle")).toBeNull();
+      expect(row(h, "a").querySelector("input[type=checkbox], .qx-circle")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:recently-deleted#Recently deleted section#Search]]
@@ -306,7 +306,7 @@ describe("recently deleted", () => {
         ["2026-12-04 11:00", "Home", ["- [ ] Buy milk"]],
       ]);
       await openDeleted(h);
-      await h.type(h.$(".sx-header .sx-search") as HTMLInputElement, "milk");
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, "milk");
       expect(rowTitles(h)).toEqual(["Buy milk"]);
     });
 
@@ -314,14 +314,14 @@ describe("recently deleted", () => {
     it("says that deleted tasks appear here and are kept for 30 days", async () => {
       const h = await setup({ settings: { keepDeletedTasks: "30" } });
       await openDeleted(h);
-      expect(text(h.$(".sx-empty"))).toBe("Deleted tasks appear here and are kept for 30 days.");
+      expect(text(h.$(".qx-empty"))).toBe("Deleted tasks appear here and are kept for 30 days.");
     });
 
     // @tg: verifies:: [[openspec:recently-deleted#Recently deleted section#List no longer exists]]
     it("shows a list that no longer exists without a color", async () => {
       const h = await withKept({ files: { Home: "" } }, [["2026-12-04 10:00", "Old", ["- [ ] a"]]]);
       await openDeleted(h);
-      const list = row(h, "a").querySelector(".sx-history-list")!;
+      const list = row(h, "a").querySelector(".qx-history-list")!;
       expect(text(list)).toBe("Old");
       expect(list.classList).toContain("is-gone");
     });
@@ -429,7 +429,7 @@ describe("recently deleted", () => {
       await flush(h);
       expect(rows(h)).toHaveLength(0);
       expect(file(h)).not.toContain("## ");
-      expect(h.queryByText(".sx-header button", "Empty")).toBeNull();
+      expect(h.queryByText(".qx-header button", "Empty")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:recently-deleted#Removing deleted tasks for good#Not undoable]]
@@ -467,7 +467,7 @@ describe("recently deleted", () => {
     it("puts the task back and takes it out of Recently deleted", async () => {
       const h = await setup({ files: { Home: "- [ ] x\n- [ ] a\n- [ ] y" }, settings: LIST });
       await deleteTask(h, "a");
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       await flush(h);
       expect(h.lines("Home")).toEqual(["- [ ] x", "- [ ] a", "- [ ] y"]);
       await openDeleted(h);
@@ -478,7 +478,7 @@ describe("recently deleted", () => {
     it("puts all three back in one step", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] c" }, settings: LIST });
       await batchDelete(h, ["a", "b", "c"]);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       await flush(h);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
       expect(h.lines("Work")).toEqual(["- [ ] c"]);
@@ -497,7 +497,7 @@ describe("recently deleted", () => {
       await flush(h);
       expect(h.lines("Home")).toEqual([]);
       expect(h.notices.at(-1)).toBe('Undone: restore "a"');
-      expect(h.$$(".sx-history-day").map((d) => d.dataset.day)).toEqual(["2026-12-18"]);
+      expect(h.$$(".qx-history-day").map((d) => d.dataset.day)).toEqual(["2026-12-18"]);
       expect(rowTitles(h)).toEqual(["a"]);
     });
 
@@ -510,7 +510,7 @@ describe("recently deleted", () => {
       await h.click(h.button("Delete forever", h.modal.contentEl));
       await flush(h);
       const before = file(h);
-      await h.click(h.$(".sx-undo-btn")!);
+      await h.click(h.$(".qx-undo-btn")!);
       await flush(h);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
       expect(file(h)).toBe(before);

@@ -8,7 +8,7 @@ Defines goals: notes in the goal folder with a period, a state, a target and a u
 
 ### Requirement: Goal notes
 
-Every Markdown file in the goal folder (setting "Goal folder", default `Shixu/Goals`, or `时序/目标`
+Every Markdown file in the goal folder (setting "Goal folder", default `Projects/Goals`, or `项目/目标`
 with a Chinese interface) and its subfolders SHALL be a goal, named like the file without its
 extension. A goal note needs no frontmatter. The plugin SHALL NOT change a goal note unless the user
 changes the goal in the plugin.
@@ -122,9 +122,9 @@ containing one of `\ / : * ? " < > |` or `# ^ [ ]`, and the name of an existing 
 SHALL be rejected with a notice, and no note SHALL be created.
 
 #### Scenario: Create a goal
-- **GIVEN** the goal folder `Shixu/Goals` does not exist
+- **GIVEN** the goal folder `Projects/Goals` does not exist
 - **WHEN** the user creates the goal `Ship v2`
-- **THEN** `Shixu/Goals/Ship v2.md` exists and `Ship v2` is an active goal
+- **THEN** `Projects/Goals/Ship v2.md` exists and `Ship v2` is an active goal
 
 #### Scenario: Name with a link character
 - **WHEN** the user creates the goal `Ship #2`
@@ -143,11 +143,11 @@ an unknown goal: it SHALL be kept in the file and shown, but SHALL NOT be sugges
 link in a subtask line SHALL belong to the subtask, not to its parent task.
 
 #### Scenario: Link by name
-- **GIVEN** the goal note `Shixu/Goals/Ship v2.md` and the task `- [ ] Write release notes [goal::[[Ship v2]]]`
+- **GIVEN** the goal note `Projects/Goals/Ship v2.md` and the task `- [ ] Write release notes [goal::[[Ship v2]]]`
 - **THEN** the task is linked to the goal `Ship v2`
 
 #### Scenario: Link by path with an alias
-- **GIVEN** the goal note `Shixu/Goals/2027/Read 12 books.md` and the task `- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]`
+- **GIVEN** the goal note `Projects/Goals/2027/Read 12 books.md` and the task `- [ ] Finish Dune [goal::[[Projects/Goals/2027/Read 12 books|Books]]]`
 - **THEN** the task is linked to the goal `Read 12 books`
 
 #### Scenario: Several goals
@@ -196,7 +196,7 @@ shown in the title.
 - **THEN** the subtask's row shows the chip `◎ Ship v2` and the task's row shows none
 
 #### Scenario: Alias is not shown
-- **GIVEN** the task `- [ ] Finish Dune [goal::[[Shixu/Goals/2027/Read 12 books|Books]]]`
+- **GIVEN** the task `- [ ] Finish Dune [goal::[[Projects/Goals/2027/Read 12 books|Books]]]`
 - **THEN** its chip reads `◎ Read 12 books`
 
 ### Requirement: Goals in the drawer

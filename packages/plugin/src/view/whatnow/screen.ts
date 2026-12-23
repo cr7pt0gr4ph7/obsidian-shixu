@@ -3,7 +3,7 @@
 // the suggestions and their reasons come from `src/whatNow.ts`.
 import { today } from "../../parser/dates";
 import type { ListInfo, TaskNode, TaskRef } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { moveToDate, toggleComplete } from "../task/actions";
 import {
   candidates,
@@ -22,7 +22,7 @@ import {
   type WhatNowRow,
 } from "../../whatNow";
 
-/** The state of the shown "What now?" screen (`ShixuViewContext.whatNow`) */
+/** The state of the shown "What now?" screen (`QxViewContext.whatNow`) */
 export interface WhatNowScreen {
   /** The task being shown: it stays until the user acts on it or it stops being a suggestion */
   shown: TaskRef | null;
@@ -49,19 +49,19 @@ function minutesOf(ms: number): number {
 }
 
 /** The top-level task of the running or paused focus session */
-function focusTopId(ctx: ShixuViewContext): string | null {
+function focusTopId(ctx: QxViewContext): string | null {
   const id = ctx.focus?.taskId ?? null;
   const hit = id ? ctx.store.find(id) : null;
   return hit ? ctx.store.topLevelOf(hit.list, hit.task).id : null;
 }
 
 /** The skips saved for today; those of another day count as none */
-export function todaysSkips(ctx: ShixuViewContext) {
+export function todaysSkips(ctx: QxViewContext) {
   return validSkips(ctx.store.getSettings().whatNowSkips, today());
 }
 
 /** What the candidates and their order depend on now: the settings, the time, the focus session and the hints */
-export function whatNowOptions(ctx: ShixuViewContext, now = Date.now()): WhatNowOptions {
+export function whatNowOptions(ctx: QxViewContext, now = Date.now()): WhatNowOptions {
   const st = ctx.store.getSettings();
   const skips = todaysSkips(ctx).skips;
   return {
@@ -79,7 +79,7 @@ export function whatNowOptions(ctx: ShixuViewContext, now = Date.now()): WhatNow
 }
 
 /** The row of the shown task among `rows`, if it is still one of them */
-function shownRow(ctx: ShixuViewContext, rows: readonly WhatNowRow[]): WhatNowRow | null {
+function shownRow(ctx: QxViewContext, rows: readonly WhatNowRow[]): WhatNowRow | null {
   const ref = ctx.whatNow?.shown;
   const hit = ref ? ctx.store.findByRef(ref) : null;
   return hit ? (rows.find((r) => r.task === hit.task) ?? null) : null;
@@ -91,7 +91,7 @@ function shownRow(ctx: ShixuViewContext, rows: readonly WhatNowRow[]): WhatNowRo
  */
 // @tg: implements:: [[openspec:what-now#Suggested task]]
 // @tg: implements:: [[openspec:what-now#Suggestions from Unscheduled]]
-export function whatNowView(ctx: ShixuViewContext, now = Date.now()): WhatNowView {
+export function whatNowView(ctx: QxViewContext, now = Date.now()): WhatNowView {
   const ws = ctx.whatNow;
   if (ws?.done) return { kind: "done" };
   const o = whatNowOptions(ctx, now);
@@ -110,7 +110,7 @@ export function whatNowView(ctx: ShixuViewContext, now = Date.now()): WhatNowVie
 }
 
 /** Remember the task the screen shows, so it stays while the suggestions change */
-export function keepShown(ctx: ShixuViewContext, row: WhatNowRow | null) {
+export function keepShown(ctx: QxViewContext, row: WhatNowRow | null) {
   const ws = ctx.whatNow;
   if (!ws) return;
   if (!row) {
@@ -126,7 +126,7 @@ export function keepShown(ctx: ShixuViewContext, row: WhatNowRow | null) {
  * selection and batch mode stay as they are
  */
 // @tg: implements:: [[openspec:what-now#Opening What now]]
-export async function openWhatNow(ctx: ShixuViewContext) {
+export async function openWhatNow(ctx: QxViewContext) {
   await ctx.flushPendingEdits();
   ctx.selectedId = null;
   ctx.mobileNavOpen = false;
@@ -136,7 +136,7 @@ export async function openWhatNow(ctx: ShixuViewContext) {
 
 /** Close the screen: the board shown before is there as it was */
 // @tg: implements:: [[openspec:what-now#Leaving the screen]]
-export function closeWhatNow(ctx: ShixuViewContext) {
+export function closeWhatNow(ctx: QxViewContext) {
   if (!ctx.whatNow) return;
   // A drawer opened from the screen closes with it
   if (ctx.selectedId) void ctx.flushPendingEdits().then(() => (ctx.selectedId = null));
@@ -146,14 +146,14 @@ export function closeWhatNow(ctx: ShixuViewContext) {
 }
 
 /** The task the screen shows, if any */
-export function shownTask(ctx: ShixuViewContext): { list: ListInfo; task: TaskNode } | null {
+export function shownTask(ctx: QxViewContext): { list: ListInfo; task: TaskNode } | null {
   const v = whatNowView(ctx);
   return v.kind === "task" ? { list: v.row.list, task: v.row.task } : null;
 }
 
 /** "Done": complete the shown task as its circle does, then show "Done. Another?" */
 // @tg: implements:: [[openspec:what-now#Done]]
-export async function whatNowDone(ctx: ShixuViewContext) {
+export async function whatNowDone(ctx: QxViewContext) {
   const ws = ctx.whatNow;
   const hit = shownTask(ctx);
   if (!ws || !hit) return;
@@ -163,7 +163,7 @@ export async function whatNowDone(ctx: ShixuViewContext) {
 }
 
 /** "Next" after "Done": the next suggestion */
-export function whatNowNext(ctx: ShixuViewContext) {
+export function whatNowNext(ctx: QxViewContext) {
   const ws = ctx.whatNow;
   if (!ws) return;
   ws.done = null;
@@ -172,7 +172,7 @@ export function whatNowNext(ctx: ShixuViewContext) {
 
 /** "Undo" after "Done" (or Ctrl/Cmd+Z): undo the last change and show the completed task again */
 // @tg: implements:: [[openspec:what-now#Done]]
-export async function whatNowUndo(ctx: ShixuViewContext) {
+export async function whatNowUndo(ctx: QxViewContext) {
   const ws = ctx.whatNow;
   if (!ctx.store.canUndo) return;
   const done = ws?.done ?? null;
@@ -187,7 +187,7 @@ export async function whatNowUndo(ctx: ShixuViewContext) {
 // @tg: implements:: [[openspec:what-now#Not now]]
 // @tg: implements:: [[openspec:what-now#Later today]]
 // @tg: implements:: [[decisions#Skipping never changes the task]]
-export async function whatNowSkip(ctx: ShixuViewContext, later: boolean, now = Date.now()) {
+export async function whatNowSkip(ctx: QxViewContext, later: boolean, now = Date.now()) {
   const ws = ctx.whatNow;
   const hit = shownTask(ctx);
   if (!ws || !hit) return;
@@ -200,7 +200,7 @@ export async function whatNowSkip(ctx: ShixuViewContext, later: boolean, now = D
 }
 
 /** "Start over": forget today's skips */
-export async function whatNowStartOver(ctx: ShixuViewContext) {
+export async function whatNowStartOver(ctx: QxViewContext) {
   ctx.store.getSettings().whatNowSkips = { day: today(), skips: [] };
   if (ctx.whatNow) ctx.whatNow.shown = null;
   await ctx.saveSettings();
@@ -209,7 +209,7 @@ export async function whatNowStartOver(ctx: ShixuViewContext) {
 
 /** Choose a time hint, or clear it when it is the chosen one; the suggestion is picked again */
 // @tg: implements:: [[openspec:what-now#Time hint]]
-export function setWhatNowHint(ctx: ShixuViewContext, minutes: number | null) {
+export function setWhatNowHint(ctx: QxViewContext, minutes: number | null) {
   const ws = ctx.whatNow;
   if (!ws) return;
   ws.hint = ws.hint === minutes ? null : minutes;
@@ -217,7 +217,7 @@ export function setWhatNowHint(ctx: ShixuViewContext, minutes: number | null) {
 }
 
 /** "Pull something from Unscheduled" */
-export function whatNowPull(ctx: ShixuViewContext) {
+export function whatNowPull(ctx: QxViewContext) {
   const ws = ctx.whatNow;
   if (!ws) return;
   ws.pulling = true;
@@ -226,7 +226,7 @@ export function whatNowPull(ctx: ShixuViewContext) {
 
 /** "Do today": give the shown unscheduled task today's date, then show it as today's suggestion */
 // @tg: implements:: [[openspec:what-now#Suggestions from Unscheduled]]
-export async function whatNowDoToday(ctx: ShixuViewContext) {
+export async function whatNowDoToday(ctx: QxViewContext) {
   const ws = ctx.whatNow;
   const hit = shownTask(ctx);
   if (!ws || !hit) return;
@@ -237,14 +237,14 @@ export async function whatNowDoToday(ctx: ShixuViewContext) {
 
 /** "Open": the shown task in the detail drawer above the screen */
 // @tg: implements:: [[openspec:what-now#Opening the task from the screen]]
-export function whatNowOpen(ctx: ShixuViewContext) {
+export function whatNowOpen(ctx: QxViewContext) {
   const hit = shownTask(ctx);
   if (hit) ctx.selectedId = hit.task.id;
 }
 
 /** "Start focus" (or the F key): start a session on the shown task, or pause and resume its session */
 // @tg: implements:: [[openspec:what-now#Focus from the screen]]
-export async function whatNowFocus(ctx: ShixuViewContext) {
+export async function whatNowFocus(ctx: QxViewContext) {
   const hit = shownTask(ctx);
   if (hit) await ctx.focusTask(hit.task.id);
 }

@@ -33,22 +33,23 @@ SHALL rewrite no file.
 
 "Focus log file" SHALL be the vault path of the focus log, committed when the input is left. Its
 initial value SHALL be chosen and saved on first launch like the folders: `时序/专注记录.md` where
-the Chinese folders are used, otherwise `Shixu/Focus log.md`. A path SHALL be cleaned like a list
+the older Chinese folder `时序/事项` is used, otherwise the default of the interface language
+(`Projects/Focus log.md` in English, `项目/专注记录.md` in Chinese). A path SHALL be cleaned like a list
 name, get `.md` if it has no extension, and an empty input SHALL restore the initial value. Changing
 it SHALL NOT move or rewrite the old file; statistics SHALL read only the file set.
 
 #### Scenario: New vault
 - **GIVEN** Obsidian is in English and the plugin is started for the first time in a new vault
-- **THEN** "Focus log file" is `Shixu/Focus log.md` and the file does not exist yet
+- **THEN** "Focus log file" is `Projects/Focus log.md` and the file does not exist yet
 
 #### Scenario: Older installation
 - **GIVEN** the task folder was initially set to `时序/事项`
 - **THEN** "Focus log file" is `时序/专注记录.md`
 
 #### Scenario: Change the path
-- **GIVEN** `Shixu/Focus log.md` holds three sessions
+- **GIVEN** `Projects/Focus log.md` holds three sessions
 - **WHEN** the user sets "Focus log file" to `Journal/Focus`
-- **THEN** the setting is `Journal/Focus.md`, `Shixu/Focus log.md` is unchanged, and "Statistics" counts no session until one is recorded
+- **THEN** the setting is `Journal/Focus.md`, `Projects/Focus log.md` is unchanged, and "Statistics" counts no session until one is recorded
 
 ## MODIFIED Requirements
 
@@ -68,7 +69,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 - **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
-- **GIVEN** the important field name is `prio` and the list color property is `shixu-color`
+- **GIVEN** the important field name is `prio` and the list color property is `qx-color`
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** "Field names" shows "2 custom names"
 

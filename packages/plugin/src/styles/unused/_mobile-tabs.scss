@@ -7,14 +7,14 @@
 @use "../breakpoints" as *;
 
 // Fully hide mobile-only elements on desktop
-.sx-mobile-tabs {
+.qx-mobile-tabs {
   display: none !important;
 }
 
 // 4. Mobile-only top quick view pill bar (switch frequently used views in 1 second, 0% covered by the bottom
 // bar)
 @include phone {
-  .sx-mobile-tabs {
+  .qx-mobile-tabs {
     display: flex !important;
     align-items: center;
     gap: 6px;
@@ -29,21 +29,21 @@
 }
 
 @include phone {
-  .sx-mobile-tabs::-webkit-scrollbar {
+  .qx-mobile-tabs::-webkit-scrollbar {
     display: none;
   }
 }
 
 @include phone {
-  .theme-dark .sx-mobile-tabs {
+  .theme-dark .qx-mobile-tabs {
     background: rgba(20, 21, 24, 0.85);
     border-bottom-color: rgba(255, 255, 255, 0.05);
   }
 }
 
 @include phone {
-  .sx-root button.sx-mobile-tab,
-  .sx-root button.sx-mobile-tab:not(.clickable-icon) {
+  .qx-root button.qx-mobile-tab,
+  .qx-root button.qx-mobile-tab:not(.clickable-icon) {
     flex-shrink: 0;
     height: 28px;
     padding: 0 12px;
@@ -59,8 +59,8 @@
 }
 
 @include phone {
-  .sx-root button.sx-mobile-tab.is-active,
-  .sx-root button.sx-mobile-tab.is-active:not(.clickable-icon) {
+  .qx-root button.qx-mobile-tab.is-active,
+  .qx-root button.qx-mobile-tab.is-active:not(.clickable-icon) {
     background-color: #ffffff !important;
     color: #111827 !important;
     font-weight: 500;
@@ -69,20 +69,20 @@
 }
 
 @include phone {
-  .theme-dark .sx-root button.sx-mobile-tab {
+  .theme-dark .qx-root button.qx-mobile-tab {
     color: #8b93a5 !important;
   }
 }
 
 @include phone {
-  .theme-dark .sx-root button.sx-mobile-tab.is-active {
+  .theme-dark .qx-root button.qx-mobile-tab.is-active {
     background-color: #252832 !important;
     color: #ffffff !important;
   }
 }
 
 @include phone {
-  .sx-mobile-tabs {
+  .qx-mobile-tabs {
     user-select: none;
     -webkit-user-select: none;
   }
@@ -91,7 +91,7 @@
 // 2. Prevent accidentally triggering Obsidian vertical / horizontal swipes: horizontal scrollbars lock
 // horizontal gestures, main content area isolates overscroll
 @include phone {
-  .sx-mobile-tabs {
+  .qx-mobile-tabs {
     touch-action: pan-x;
     overscroll-behavior-x: contain;
   }

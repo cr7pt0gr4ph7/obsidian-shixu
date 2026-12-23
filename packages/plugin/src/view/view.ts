@@ -2,12 +2,12 @@
 import { SORT_KEY } from "./controls/sortable";
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
-import ShixuApp from "./ShixuApp.svelte";
+import QxApp from "./QxApp.svelte";
 import { tr } from "../i18n";
 import { isImeEvent } from "./ime";
 import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
-import { ShixuViewContext } from "./context.svelte";
+import { QxViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
 import { onPointerTypeChange } from "./mobile";
@@ -17,11 +17,11 @@ import { negateKey } from "./filters";
 import { updateViewTitles } from "./widgets";
 import type { FocusTimer } from "../focus/timer";
 
-export const VIEW_TYPE_SHIXU = "shixu-view";
+export const VIEW_TYPE_QX = "quiet-tasks-view";
 
-export class ShixuView extends ItemView {
+export class QxView extends ItemView {
   /** State and helpers shared with the sidebar, header, boards and task widgets */
-  readonly ctx: ShixuViewContext;
+  readonly ctx: QxViewContext;
   private minuteTimer: number | null = null;
   private app_: ReturnType<typeof mount> | null = null;
 
@@ -37,7 +37,7 @@ export class ShixuView extends ItemView {
     focus: FocusTimer | null = null
   ) {
     super(leaf);
-    this.ctx = new ShixuViewContext(this.app, this.contentEl, store, saveSettings, openSettings, focus);
+    this.ctx = new QxViewContext(this.app, this.contentEl, store, saveSettings, openSettings, focus);
     // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
     // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes,
     // and in an "Add task" field the task is added
@@ -47,12 +47,12 @@ export class ShixuView extends ItemView {
       if (isImeEvent(ev)) return;
       // An "Add task" field: Ctrl/Cmd+Enter adds the task, with Shift as completed
       const active = document.activeElement;
-      if (ctx.addRowSubmit && active instanceof HTMLElement && active.classList.contains("sx-addrow-input") && this.contentEl.contains(active)) {
+      if (ctx.addRowSubmit && active instanceof HTMLElement && active.classList.contains("qx-addrow-input") && this.contentEl.contains(active)) {
         ctx.addRowSubmit(ev.shiftKey);
         return false;
       }
       if (!ctx.detailSaveAndClose) return;
-      const detail = this.contentEl.querySelector(".sx-detail");
+      const detail = this.contentEl.querySelector(".qx-detail");
       if (!detail || !detail.contains(document.activeElement)) return;
       ctx.detailSaveAndClose(ev.shiftKey);
       return false;
@@ -77,17 +77,17 @@ export class ShixuView extends ItemView {
     this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
       const active = document.activeElement;
       if (isImeEvent(ev) || !this.ctx.addRowHandOver || !(active instanceof HTMLElement)) return;
-      if (!active.classList.contains("sx-addrow-input") || !this.contentEl.contains(active)) return;
+      if (!active.classList.contains("qx-addrow-input") || !this.contentEl.contains(active)) return;
       this.ctx.addRowHandOver();
       return false;
     });
   }
 
   getViewType() {
-    return VIEW_TYPE_SHIXU;
+    return VIEW_TYPE_QX;
   }
   getDisplayText() {
-    return tr("common.shixu");
+    return tr("common.pluginName");
   }
   getIcon() {
     return "calendar-check";
@@ -128,7 +128,7 @@ export class ShixuView extends ItemView {
       })
     );
     this.registerDomEvent(document, "keydown", (ev) => {
-      if (this.app.workspace.getActiveViewOfType(ShixuView) !== this) return;
+      if (this.app.workspace.getActiveViewOfType(QxView) !== this) return;
       const plainEscape = ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey;
       // When no element has focus, the key press doesn't pass through contentEl: hand it to the view here. That happens
       // after opening the view by a command, after Escape blurs an input, and when the focused element goes away,
@@ -141,7 +141,7 @@ export class ShixuView extends ItemView {
     // Cut, copy and paste with nothing focused: the event goes to the body, not through contentEl
     for (const type of ["copy", "cut", "paste"] as const) {
       this.registerDomEvent(document, type, (ev: ClipboardEvent) => {
-        if (this.app.workspace.getActiveViewOfType(ShixuView) !== this || ev.target !== document.body) return;
+        if (this.app.workspace.getActiveViewOfType(QxView) !== this || ev.target !== document.body) return;
         onClipboardEvent(this.ctx, ev);
       });
     }
@@ -164,9 +164,9 @@ export class ShixuView extends ItemView {
     await this.loadTasks();
     await this.ctx.loadHistory();
     this.contentEl.empty();
-    this.contentEl.classList.add("sx-root");
+    this.contentEl.classList.add("qx-root");
     this.ctx.deferRowsUntilPainted();
-    this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
+    this.app_ = mount(QxApp, { target: this.contentEl, props: { ctx: this.ctx } });
     // Svelte handles component events with listeners on this same element (event delegation): add the view's
     // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
     this.contentEl.addEventListener("keydown", this.keyHandler);
@@ -175,7 +175,7 @@ export class ShixuView extends ItemView {
     this.minuteTimer = window.setInterval(() => {
       this.ctx.clock = Date.now();
       if (this.ctx.section === "schedule" && this.ctx.scheduleOffset === 0) {
-        const nowLine = this.contentEl.querySelector<HTMLElement>(".sx-tl-nowline");
+        const nowLine = this.contentEl.querySelector<HTMLElement>(".qx-tl-nowline");
         if (nowLine) {
           nowLine.style.top = `${Math.round((new Date().getMinutes() / 60) * 100)}%`;
         }
@@ -207,7 +207,7 @@ export class ShixuView extends ItemView {
     await this.unmountApp();
     this.contentEl.empty();
     this.ctx.deferRowsUntilPainted();
-    this.app_ = mount(ShixuApp, { target: this.contentEl, props: { ctx: this.ctx } });
+    this.app_ = mount(QxApp, { target: this.contentEl, props: { ctx: this.ctx } });
     // After mounting, as in onOpen: component handlers run first
     this.contentEl.addEventListener("keydown", this.keyHandler);
     for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);

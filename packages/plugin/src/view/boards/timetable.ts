@@ -5,7 +5,7 @@ import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "../../pars
 import { tr } from "../../i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "../../planning";
 import type { ListInfo, TaskNode } from "../../store";
-import type { ShixuViewContext } from "../context.svelte";
+import type { QxViewContext } from "../context.svelte";
 import { matchesQuery } from "../filters";
 import { rowsForDay, sortDayRows } from "./days";
 
@@ -25,7 +25,7 @@ export interface TimetableProposal {
 }
 
 /** The date the Schedule board shows and whether it is today */
-export function scheduleDay(ctx: ShixuViewContext): { date: string; isToday: boolean } {
+export function scheduleDay(ctx: QxViewContext): { date: string; isToday: boolean } {
   const todayStr = today();
   const date = fmtDate(addDays(parseDateOrToday(todayStr), ctx.scheduleOffset));
   return { date, isToday: date === todayStr };
@@ -36,13 +36,13 @@ export function scheduleDay(ctx: ShixuViewContext): { date: string; isToday: boo
  * time or with a proposed one, except shelved, blocked and waiting tasks and multi-day tasks that end after the day
  */
 // @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
-export function fitCandidates(ctx: ShixuViewContext, date: string, isToday: boolean): Row[] {
+export function fitCandidates(ctx: QxViewContext, date: string, isToday: boolean): Row[] {
   const rows = planRows(ctx, date, isToday).filter(({ task: t }) => !ctx.store.onHold(t));
   return sortDayRows(ctx, rows);
 }
 
 /** Open top-level tasks listed for the day without a time or with a proposed one, not shelved and not ending later */
-function planRows(ctx: ShixuViewContext, date: string, isToday: boolean): Row[] {
+function planRows(ctx: QxViewContext, date: string, isToday: boolean): Row[] {
   return rowsForDay(ctx, date, isToday).filter(
     ({ list, task: t }) =>
       t.status === " " && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name, false)
@@ -50,13 +50,13 @@ function planRows(ctx: ShixuViewContext, date: string, isToday: boolean): Row[] 
 }
 
 /** Whether the day has an open task with a proposed time ("Re-fit") */
-function hasProposed(ctx: ShixuViewContext, date: string, isToday: boolean): boolean {
+function hasProposed(ctx: QxViewContext, date: string, isToday: boolean): boolean {
   return rowsForDay(ctx, date, isToday).some((r) => r.task.status === " " && r.task.proposed && !!r.task.time);
 }
 
 /** Label of the button and why it is disabled (null: enabled) */
 // @tg: implements:: [[openspec:planning-boards#Fit my day button]]
-export function fitButtonState(ctx: ShixuViewContext): { label: string; disabled: string | null } {
+export function fitButtonState(ctx: QxViewContext): { label: string; disabled: string | null } {
   const { date, isToday } = scheduleDay(ctx);
   const label = hasProposed(ctx, date, isToday) ? (isToday ? tr("view.refitFromNow") : tr("view.refit")) : tr("view.fitMyDay");
   let disabled: string | null = null;
@@ -69,7 +69,7 @@ export function fitButtonState(ctx: ShixuViewContext): { label: string; disabled
 
 /** Open the preview for the shown day, if the button is enabled */
 // @tg: implements:: [[openspec:planning-boards#Fit my day button]]
-export function openTimetable(ctx: ShixuViewContext): boolean {
+export function openTimetable(ctx: QxViewContext): boolean {
   if (fitButtonState(ctx).disabled) return false;
   const { date, isToday } = scheduleDay(ctx);
   const now = new Date();
@@ -82,7 +82,7 @@ export function openTimetable(ctx: ShixuViewContext): boolean {
  * list file places the blocks again, keeping what the user moved or removed
  */
 // @tg: implements:: [[openspec:planning-boards#Timetable preview]]
-export function computeTimetable(ctx: ShixuViewContext): TimetableProposal | null {
+export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
   const tt = ctx.timetable;
   const { date, isToday } = scheduleDay(ctx);
   if (!tt || tt.date !== date) return null;
@@ -127,7 +127,7 @@ export function proposalSummary(p: TimetableProposal): string {
 
 /** Save the proposal as one undo step and close the preview */
 // @tg: implements:: [[openspec:task-operations#Applying a proposed timetable]]
-export async function applyTimetable(ctx: ShixuViewContext) {
+export async function applyTimetable(ctx: QxViewContext) {
   const p = computeTimetable(ctx);
   ctx.timetable = null;
   if (!p) return;
@@ -137,13 +137,13 @@ export async function applyTimetable(ctx: ShixuViewContext) {
   new Notice(tr("view.scheduledTasks", { count: n }));
 }
 
-export function discardTimetable(ctx: ShixuViewContext) {
+export function discardTimetable(ctx: QxViewContext) {
   ctx.timetable = null;
 }
 
 /** Move the tasks that did not fit to the day after the shown day, as its own undo step; the preview stays open */
 // @tg: implements:: [[openspec:planning-boards#Tasks that did not fit]]
-export async function moveNotFitToNextDay(ctx: ShixuViewContext) {
+export async function moveNotFitToNextDay(ctx: QxViewContext) {
   const p = computeTimetable(ctx);
   if (!p || !p.notFit.length) return;
   const next = fmtDate(addDays(parseDateOrToday(scheduleDay(ctx).date), 1));
@@ -156,7 +156,7 @@ export async function moveNotFitToNextDay(ctx: ShixuViewContext) {
 
 /** Move a block to an hour or a half of the day; it keeps that place while the others are placed around it */
 // @tg: implements:: [[openspec:planning-boards#Adjusting the timetable preview]]
-export function moveBlock(ctx: ShixuViewContext, id: string, move: BlockMove) {
+export function moveBlock(ctx: QxViewContext, id: string, move: BlockMove) {
   const tt = ctx.timetable;
   if (!tt) return;
   tt.moves[id] = move;
@@ -165,7 +165,7 @@ export function moveBlock(ctx: ShixuViewContext, id: string, move: BlockMove) {
 
 /** Take a task out of the proposal ("✕", "Not today"): it stays without a time */
 // @tg: implements:: [[openspec:planning-boards#Adjusting the timetable preview]]
-export function removeBlock(ctx: ShixuViewContext, id: string) {
+export function removeBlock(ctx: QxViewContext, id: string) {
   const tt = ctx.timetable;
   if (!tt || tt.removed.includes(id)) return;
   delete tt.moves[id];
@@ -174,7 +174,7 @@ export function removeBlock(ctx: ShixuViewContext, id: string) {
 
 /** The menu of a block: earlier, later, morning, afternoon, not today */
 // @tg: implements:: [[openspec:planning-boards#Adjusting the timetable preview]]
-export function openBlockMenu(ctx: ShixuViewContext, block: TimetableBlock, ev: MouseEvent) {
+export function openBlockMenu(ctx: QxViewContext, block: TimetableBlock, ev: MouseEvent) {
   const hour = Math.floor(block.start / 60);
   const id = block.task.id;
   const menu = new Menu();

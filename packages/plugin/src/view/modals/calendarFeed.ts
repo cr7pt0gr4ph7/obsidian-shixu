@@ -30,22 +30,22 @@ export class CalendarFeedModal extends Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.addClass("sx-modal", "sx-feed-modal");
+    contentEl.addClass("qx-modal", "qx-feed-modal");
     this.titleEl.setText(this.opts.title);
 
     let nameInput: HTMLInputElement | null = null;
     if (this.opts.name !== null) {
-      contentEl.createDiv({ cls: "sx-feed-modal-label", text: tr("calendar.name") });
-      nameInput = contentEl.createEl("input", { cls: "sx-modal-input sx-feed-name", type: "text", placeholder: tr("calendar.namePlaceholder"), value: this.opts.name });
+      contentEl.createDiv({ cls: "qx-feed-modal-label", text: tr("calendar.name") });
+      nameInput = contentEl.createEl("input", { cls: "qx-modal-input qx-feed-name", type: "text", placeholder: tr("calendar.namePlaceholder"), value: this.opts.name });
     }
-    contentEl.createDiv({ cls: "sx-feed-modal-label", text: tr("calendar.source") });
-    const sourceInput = contentEl.createEl("input", { cls: "sx-modal-input sx-feed-source", type: "text", placeholder: tr("calendar.sourcePlaceholder"), value: this.opts.source });
-    const hint = contentEl.createDiv({ cls: "sx-feed-hint", text: tr("calendar.sourceHint") });
+    contentEl.createDiv({ cls: "qx-feed-modal-label", text: tr("calendar.source") });
+    const sourceInput = contentEl.createEl("input", { cls: "qx-modal-input qx-feed-source", type: "text", placeholder: tr("calendar.sourcePlaceholder"), value: this.opts.source });
+    const hint = contentEl.createDiv({ cls: "qx-feed-hint", text: tr("calendar.sourceHint") });
 
-    const btns = contentEl.createDiv("sx-modal-btns");
-    const cancel = btns.createEl("button", { cls: "sx-btn", text: tr("common.cancel") });
+    const btns = contentEl.createDiv("qx-modal-btns");
+    const cancel = btns.createEl("button", { cls: "qx-btn", text: tr("common.cancel") });
     cancel.addEventListener("click", () => this.close());
-    const ok = btns.createEl("button", { cls: "mod-cta sx-feed-save", text: this.opts.confirmText });
+    const ok = btns.createEl("button", { cls: "mod-cta qx-feed-save", text: this.opts.confirmText });
 
     const valid = () => sourceKind(sourceInput.value) !== null;
     const validate = () => {
