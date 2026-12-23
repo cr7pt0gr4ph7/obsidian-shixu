@@ -243,6 +243,13 @@ describe("task operations", () => {
       expect(store.lists[0].tasks[0]).toMatchObject({ title: "Call Anna", note: ["agenda", "", "✅ no answer", "try again on Monday"] });
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Completing with a note#Several lines on a failed task]]
+    it("marks the paragraph of a failed task with a cross", async () => {
+      const { h, store, id } = await start("- [ ] Call Anna");
+      await store.completeWithNote(id, "no answer\nnumber is wrong", undefined, true);
+      expect(h.lines("Home")).toEqual(["- [-] Call Anna ❌ 2026-12-05", "  > ❌ no answer", "  > number is wrong"]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Completing with a note]]
     it("just completes the task without a note, and leaves a closed task alone", async () => {
       const { h, store, id } = await start("- [ ] a");

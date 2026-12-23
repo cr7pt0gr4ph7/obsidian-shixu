@@ -1176,15 +1176,16 @@ export function normalizeNoteLines(lines: string[]): string[] {
 }
 
 /**
- * Add what the user wrote on completing a task: a single line goes to the end of the title (`Call Anna -> no answer`),
- * several lines become a paragraph of their own at the end of the task's note, starting with `✅`
+ * Add what the user wrote on completing or failing a task: a single line goes to the end of the title
+ * (`Call Anna -> no answer`), several lines become a paragraph of their own at the end of the task's note, starting with
+ * `✅`, or with `❌` if the task failed
  */
 // @tg: implements:: [[openspec:task-operations#Completing with a note]]
-export function addCompletionNote(t: Pick<TaskNode, "title" | "note">, text: string) {
+export function addCompletionNote(t: Pick<TaskNode, "title" | "note" | "status">, text: string) {
   const lines = normalizeNoteLines(text.split(/\r\n|\r|\n/));
   if (!lines.length) return;
   if (lines.length === 1) t.title = `${t.title} -> ${lines[0].trim()}`;
-  else t.note = normalizeNoteLines([...t.note, "", `✅ ${lines[0].trimStart()}`, ...lines.slice(1)]);
+  else t.note = normalizeNoteLines([...t.note, "", `${t.status === "-" ? "❌" : "✅"} ${lines[0].trimStart()}`, ...lines.slice(1)]);
 }
 
 /** Remove empty lines at both ends */
@@ -3385,15 +3386,16 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Complete an open task with a completion note (see `addCompletionNote`), as one undo step; a repeating task's next
-   * occurrence is made without the note. An empty note just completes the task. A task that isn't open is left alone.
+   * Complete (or with `fail`, fail) an open task with a completion note (see `addCompletionNote`), as one undo step; a
+   * repeating task's next occurrence is made without the note. An empty note just closes the task. A task that isn't open
+   * is left alone.
    */
   // @tg: implements:: [[openspec:task-operations#Completing with a note]]
   // @tg: implements:: [[decisions#Completion note in the title or the note]]
-  async completeWithNote(id: string, note: string, completedAt?: string) {
+  async completeWithNote(id: string, note: string, completedAt?: string, fail = false) {
     this.releaseHolds();
     if (this.find(id)?.task.status !== " ") return;
-    return this.reportUnblocked(() => this.toggleTask(id, false, completedAt, undefined, note));
+    return this.reportUnblocked(() => this.toggleTask(id, fail, completedAt, undefined, note));
   }
 
   private async toggleTask(id: string, fail: boolean, completedAt?: string, holdOpenMs?: number, completionNote = "") {

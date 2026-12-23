@@ -1,9 +1,10 @@
 <script lang="ts">
   /**
-   * Floating popover of the detail drawer's "Complete with note" menu entry: a text field for the completion note, pills
-   * for the completion date and "Complete" and "Cancel". It is placed above the anchor (the footer's "Complete" button).
-   * Enter completes the task and Shift+Enter starts a new line; on mobile, whose keyboards have no Shift+Enter, Enter
-   * starts a new line. Ctrl/Cmd+Enter always completes. Escape, "Cancel" or a click outside closes the popover.
+   * Floating popover of the detail drawer's "Complete with note" and "Fail with note" menu entries: a text field for the
+   * note, pills for the date and "Complete" (with `fail`, "Mark failed") and "Cancel". It is placed above the anchor (the
+   * footer's "Complete" or "Failed" button). Enter commits and Shift+Enter starts a new line; on mobile, whose
+   * keyboards have no Shift+Enter, Enter starts a new line. Ctrl/Cmd+Enter always commits. Escape, "Cancel" or a click
+   * outside closes the popover.
    */
   import { Platform } from "obsidian";
   import { tr } from "../../i18n";
@@ -16,9 +17,10 @@
   // @tg: implements:: [[openspec:task-detail#Completing with a note]]
   let {
     anchor,
+    fail = false,
     onCommit,
     onCancel,
-  }: { anchor: HTMLElement; onCommit: (note: string, date: string) => void; onCancel: () => void } = $props();
+  }: { anchor: HTMLElement; fail?: boolean; onCommit: (note: string, date: string) => void; onCancel: () => void } = $props();
 
   // Names the dialog by its visible label: Obsidian would show an aria-label as a tooltip over the whole popover
   const uid = $props.id();
@@ -91,7 +93,7 @@
   {@attach placeAbove(anchor, () => onCancel())}
 >
   <label class="qx-popover-label">
-    <span id="{uid}-label">{tr("view.completionNote")}</span>
+    <span id="{uid}-label">{fail ? tr("view.failureNote") : tr("view.completionNote")}</span>
     <textarea rows="1" placeholder={Platform.isMobile ? "" : tr("view.completionNoteHint")} bind:value={note} {@attach autoSize(34, 160, note)}></textarea>
   </label>
   <div class="qx-complete-note-dates">
@@ -100,6 +102,6 @@
   </div>
   <div class="qx-popover-btns">
     <button class="qx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
-    <button class="qx-btn-primary" onclick={commit}>{tr("common.complete")}</button>
+    <button class="qx-btn-primary" onclick={commit}>{fail ? tr("view.markFailed") : tr("common.complete")}</button>
   </div>
 </div>

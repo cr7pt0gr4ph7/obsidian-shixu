@@ -1,4 +1,4 @@
-// Placement of the popovers opened from the menu of the detail drawer's "Complete" button
+// Placement of the popovers opened from the menus of the detail drawer's "Complete" and "Failed" buttons
 
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
