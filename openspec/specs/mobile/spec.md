@@ -183,11 +183,6 @@ batch mode nor the groups entry.
 - **WHEN** the user chooses "Board layout" in `⋯`
 - **THEN** the timeline is shown, and the menu then offers "List layout" and neither "Batch edit" nor "Show groups" or "Hide groups"
 
-#### Scenario: Deadline-only tasks from the menu
-- **GIVEN** "Unscheduled" is shown on a phone and the list `Home` holds `- [ ] a 🗓️ 2026-12-31`
-- **WHEN** the user chooses "Show deadline-only tasks" in `⋯`
-- **THEN** `a` is shown, and the menu then offers "Hide deadline-only tasks"
-
 #### Scenario: What now from the menu
 - **GIVEN** "Matrix" is shown on a phone
 - **WHEN** the user opens `⋯`
