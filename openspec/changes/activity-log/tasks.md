@@ -1,7 +1,7 @@
 ## 1. Log file
 
 - [x] 1.1 Add the settings `keepActivityLog` (default `30`) and `activityLogFile` (default empty)
-      with initial values for older installations. Verify: a test in `packages/plugin/test/settings.test.ts`.
+      with initial values for older installations. Verify: a test in `packages/plugin/test/settings/index.test.ts`.
 - [x] 1.2 Add a codec for the log file: days, entries, nested task lines, fields, escaping of
       titles, text that is no entry kept in place. Verify: tests for the scenarios of
       [[openspec:activity-log#Activity log file]], and a round trip of titles with `"` and `]`.

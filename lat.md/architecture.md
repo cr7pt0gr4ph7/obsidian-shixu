@@ -32,7 +32,7 @@ It owns the [[architecture#Focus timer]]: it creates the timer with its device-l
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
-Code: [[packages/plugin/src/main.ts#QxPlugin]]; initial settings in [[packages/plugin/src/settings.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings-view.ts#QxSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings-compat.ts#renderSettingPages]] and [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]].
+Code: [[packages/plugin/src/main.ts#QxPlugin]]; initial settings in [[packages/plugin/src/settings/index.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings/view.ts#QxSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings/compat.ts#renderSettingPages]] and [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]].
 
 It creates the [[api#API object]] as `plugin.api` and removes its change callbacks on unload, and rebuilds open Quiet Tasks views that an earlier instance of the plugin made, so that they use its store ([[decisions#One store for the view and the API]]).
 

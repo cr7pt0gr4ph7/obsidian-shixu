@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLang } from "../src/i18n";
-import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "../src/settings";
+import { setLang } from "../../src/i18n";
+import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "../../src/settings";
 
 // The localized DEFAULT_SETTINGS follow the current interface language, which test/setup.ts sets to Chinese
 beforeEach(() => setLang("en"));

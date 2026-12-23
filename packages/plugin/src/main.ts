@@ -48,7 +48,7 @@ import {
   SUBTASK_INDENTS,
   type TaskNode,
 } from "./store";
-import { QxSettingTab } from "./settings-view";
+import { QxSettingTab } from "./settings/view";
 import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
 import { statusBarText, todaySummary } from "./today";

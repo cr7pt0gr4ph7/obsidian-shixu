@@ -1,8 +1,8 @@
 ## 1. Deleted tasks file
 
 - [x] 1.1 Add the settings `keepDeletedTasks` (`7`, `30`, `90`, `forever`, `off`; default `30`) and
-      `deletedTasksFile` (default empty) in `packages/plugin/src/settings.ts`, with initial values for older
-      installations. Verify: a test in `packages/plugin/test/settings.test.ts` for "Older installation".
+      `deletedTasksFile` (default empty) in `packages/plugin/src/settings/index.ts`, with initial values for older
+      installations. Verify: a test in `packages/plugin/test/settings/index.test.ts` for "Older installation".
 - [x] 1.2 Add a module that parses and writes the deleted tasks file: entries (time, list, parent,
       lines), text that is no entry kept in place, fence length. Verify: tests for the scenarios of
       [[openspec:recently-deleted#Deleted tasks file]] and "Other text is kept".

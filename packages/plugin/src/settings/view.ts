@@ -1,8 +1,8 @@
 import { App, Notice, Platform, PluginSettingTab, SearchComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
-import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "./parser/quickAdd";
-import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "./i18n";
-import { ConfirmModal } from "./view/modals/confirm";
+import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "../parser/quickAdd";
+import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "../i18n";
+import { ConfirmModal } from "../view/modals/confirm";
 import {
   DEFAULT_SETTINGS,
   DayEmoji,
@@ -28,17 +28,17 @@ import {
   toRestDays,
   ONE_TIME_DIALOGS,
   type DialogAnswers,
-} from "./settings";
-import { isValidTag } from "./tags";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "./store";
-import { GroupingRule, parseGroupMatch } from "./features/grouping/grouping";
-import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "./whatNow";
-import { FolderSuggest } from "./view/suggest/folder";
-import { TagSuggest } from "./view/suggest/tag";
-import { groupDescription, renderSettingPages } from "./settings-compat";
-import { dateChipDefinitions } from "./settings-chips";
-import { setStableSuggestPopups } from "./view/suggest/placement";
-import { html } from "./utilities/html-fragments";
+} from ".";
+import { isValidTag } from "../tags";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../store";
+import { GroupingRule, parseGroupMatch } from "../features/grouping/grouping";
+import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "../whatNow";
+import { FolderSuggest } from "../view/suggest/folder";
+import { TagSuggest } from "../view/suggest/tag";
+import { groupDescription, renderSettingPages } from "./compat";
+import { dateChipDefinitions } from "./chips";
+import { setStableSuggestPopups } from "../view/suggest/placement";
+import { html } from "../utilities/html-fragments";
 import {
   BREAK_MINUTES_RANGE,
   DEFAULT_BREAK_MINUTES,
@@ -48,11 +48,11 @@ import {
   normalizeWorkingHours,
   parseMinutes,
   planningOptions,
-} from "./planning";
-import type QxPlugin from "./main";
-import { normalizeFilePath, type Retention } from "./history/file";
-import { CalendarFeedModal } from "./view/modals/calendarFeed";
-import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "./calendar/feeds";
+} from "../planning";
+import type QxPlugin from "../main";
+import { normalizeFilePath, type Retention } from "../history/file";
+import { CalendarFeedModal } from "../view/modals/calendarFeed";
+import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "../calendar/feeds";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {
