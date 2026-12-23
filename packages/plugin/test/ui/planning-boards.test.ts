@@ -471,6 +471,36 @@ describe("planning boards", () => {
   });
 
   describe("My week", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Shown day of each board#Moving My week leaves My day]]
+    it("keeps the day of My day while My week is moved, and the other way round", async () => {
+      const h = await setup({ files: { Home: "" }, now: "2026-12-18T10:00" });
+      await h.click(h.railItem("My week"));
+      await h.click(navBtn(h, "›"));
+      expect(cardTitles(h)[0]).toBe("Mon · Dec 21");
+      await h.click(h.railItem("My day"));
+      expect(cardTitles(h)[0]).toBe("Today · Dec 18 Fri");
+      await h.click(navBtn(h, "›"));
+      await h.click(navBtn(h, "›"));
+      await h.click(h.railItem("My week"));
+      expect([cardTitles(h)[0], cardTitles(h)[6]]).toEqual(["Mon · Dec 21", "Sun · Dec 27"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Day cards#Collapse a card of My week]]
+    it("collapses and expands a card of My week, apart from My day", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-16\n- [ ] b 📅 2026-12-17" }, now: "2026-12-15T10:00" });
+      await h.click(h.railItem("My week"));
+      const head = () => h.$(".qx-day-card-head", cardFor(h, "Dec 16"))!;
+      await h.click(head());
+      expect(cardFor(h, "Dec 16").querySelector(".qx-day-card-body")).toBeNull();
+      expect(text(cardFor(h, "Dec 16").querySelector(".qx-col-count"))).toBe("1");
+      expect(bodyTitles(cardFor(h, "Dec 17"))).toEqual(["b"]);
+      await h.click(h.railItem("My day"));
+      expect(bodyTitles(cardFor(h, "Dec 16"))).toEqual(["a"]);
+      await h.click(h.railItem("My week"));
+      await h.click(head());
+      expect(bodyTitles(cardFor(h, "Dec 16"))).toEqual(["a"]);
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#My week#Week starts on Monday]]
     it("shows Monday 2026-11-30 to Sunday 2026-12-06 on Sunday 2026-12-06", async () => {
       const h = await setup({ files: { Home: "" }, now: "2026-12-06T10:00" });
@@ -1577,7 +1607,7 @@ describe("planning boards: motivation", () => {
       const h = await setup({ files: { Home: "- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31" }, now: MON, settings: { ...OFF, daySpan: 7 } });
       const off = h.store.dayOffDates();
       expect([...off].sort()).toEqual(["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]);
-      h.ctx.planOffset = 7;
+      h.ctx.planOffset.day = 7;
       flushSync();
       for (const d of ["Dec 28", "Dec 29", "Dec 30", "Dec 31"]) expect(bodyTitles(cardFor(h, d))).toEqual(["Vacation"]);
       expect(bodyTitles(cardFor(h, "Jan 1"))).toEqual([]);

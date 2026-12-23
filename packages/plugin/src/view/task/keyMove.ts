@@ -174,7 +174,7 @@ async function moveAcrossCards(ctx: QxViewContext, id: string, card: HTMLElement
   if (!next) return;
   const date = next.dataset.date;
   if (date) {
-    ctx.collapsedGroups.delete(`day:${date}`);
+    ctx.collapsedGroups.delete(`${ctx.section}:${date}`);
     const dayIds = dayIdsOf(ctx, date).filter((x) => x !== id);
     await ensureManualSort(ctx);
     const moved = await ctx.store.groupUndo(group, () => ctx.store.rescheduleIntoDay(id, date, dayIds, dir > 0 ? (dayIds[0] ?? null) : null));

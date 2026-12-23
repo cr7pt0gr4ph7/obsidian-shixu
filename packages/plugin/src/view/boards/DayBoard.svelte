@@ -91,7 +91,7 @@
   const days = $derived.by(() => {
     void ctx.rev;
     const todayStr = today();
-    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
+    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset.day);
     const hideDone = ctx.hideDone();
     const dayOffTag = ctx.store.dayOffTag();
     const out = [];
@@ -117,7 +117,7 @@
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
         open: counts.openEnds + counts.openContinues,
-        planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
+        planned: plannedMinutes(all),
         done,
         total,
         hasProgress: done + counts.failed + counts.openEnds + counts.openContinues > 0,

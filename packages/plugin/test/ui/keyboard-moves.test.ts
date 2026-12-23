@@ -171,6 +171,16 @@ describe("moving tasks with the keyboard", () => {
       expect(h.notices.some((n) => n.startsWith("Rescheduled to"))).toBe(true);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Keyboard moves across cards]]
+    it("expands a collapsed card of My week the task moves into", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] c 📅 2026-12-06" }, settings: { ...MY_DAY, defaultSection: "week" } });
+      await h.click(h.$('.qx-day-card[data-date="2026-12-06"] .qx-day-card-head')!);
+      expect(h.titles()).toEqual(["a"]);
+      await select(h, "a");
+      await altDown(h);
+      expect(h.titles()).toEqual(["a", "c"]);
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Keyboard moves across cards#To the previous day]]
     it("moves the first task of a day below the open tasks of the day before", async () => {
       const h = await setup({

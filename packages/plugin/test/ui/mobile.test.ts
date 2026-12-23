@@ -302,10 +302,10 @@ describe("mobile", () => {
       await h.click(h.$(".qx-mobile-more-btn")!);
       expect(h.menu.titles().filter(Boolean).slice(0, 4)).toEqual(["What now?", "Previous week", "Back to this week", "Next week"]);
       await h.chooseMenu("Next week");
-      expect(h.ctx.planOffset).not.toBe(0);
+      expect(h.ctx.planOffset.week).toBe(7);
       await h.click(h.$(".qx-mobile-more-btn")!);
       await h.chooseMenu("Back to this week");
-      expect(h.ctx.planOffset).toBe(0);
+      expect(h.ctx.planOffset.week).toBe(0);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My week]]

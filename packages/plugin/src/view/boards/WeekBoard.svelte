@@ -5,6 +5,7 @@
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
+  import { icon } from "../attach";
   import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
@@ -47,7 +48,7 @@
         title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}`,
         rows,
         open: dayProgress(rows, d, ctx.store.dayOffTag()).open,
-        planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
+        planned: plannedMinutes(rows),
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
         events: events.get(d) ?? [],
@@ -62,6 +63,13 @@
     return ctx.planBoard();
   });
 
+  // @tg: implements:: [[openspec:planning-boards#Day cards]]
+  function toggleCollapsed(d: string) {
+    const key = `week:${d}`;
+    if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
+    else ctx.collapsedGroups.add(key);
+  }
+
   reportBoardTasks(() => ctx, () => [...days.flatMap((d) => d.rows), ...visibleShelvedRows(ctx)]);
 </script>
 
@@ -70,23 +78,27 @@
 {:else}
 <div class="qx-stream-wrap" data-scroll-key="week:stream">
   {#each days as day (day.d)}
+    {@const collapsed = ctx.collapsedGroups.has(`week:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
     {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
     <div class="qx-day-card" class:is-today={day.isToday} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="qx-day-card-head" oncontextmenu={onMenu}>
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="qx-day-card-head is-clickable" onclick={() => toggleCollapsed(day.d)} oncontextmenu={onMenu}>
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
+        <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
         <span class="qx-day-card-title">{day.title}{day.isToday ? tr("view.todaySuffix") : ""}</span>
         <ColCount n={day.open} />
         {#if day.planned}<span class="qx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}
         <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />
         <SectionAdd title={tr("common.newTaskOn", { d: day.d })} {onAdd} resetOrder={day.resetOrder} onMore={onMenu} />
       </div>
-      <EventLine {ctx} date={day.d} events={day.events} />
-      <div class="qx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
-        {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
-        <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
-      </div>
+      {#if !collapsed}
+        <EventLine {ctx} date={day.d} events={day.events} />
+        <div class="qx-day-card-body" {@attach orderedBody(ctx, dayBodyDrop(ctx, day.d, day.dayIds))}>
+          {#snippet addRow()}<AddRow {ctx} cardKey="day:{day.d}" date={day.d} />{/snippet}
+          <DayRows {ctx} rows={day.rows} contextDate={day.d} dayIds={day.dayIds} emptyText={tr("common.noTasks")} addRow={ctx.batchMode ? undefined : addRow} />
+        </div>
+      {/if}
     </div>
   {/each}
   <ShelfCard {ctx} />

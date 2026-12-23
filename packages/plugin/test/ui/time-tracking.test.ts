@@ -522,6 +522,17 @@ describe("planned time of a day", () => {
     expect(planned(h)).toBe("3h30m planned");
   });
 
+  // @tg: verifies:: [[openspec:planning-boards#Planned time of a day#Planned time follows the filters]]
+  it.each(["day", "week"] as const)("adds up only the tasks %s shows", async (section) => {
+    const h = await boot({ Home: "- [ ] a #x 📅 2026-12-19 [estimate::2h]\n- [ ] b 📅 2026-12-19 [estimate::1h]" }, { now: "2026-12-19T09:00", settings: { defaultSection: section } });
+    expect(planned(h)).toBe("3h planned");
+    await h.click(h.$(".qx-task-tag", h.row("a"))!);
+    expect(planned(h)).toBe("2h planned");
+    await h.click(h.$(".qx-task-tag", h.row("a"))!);
+    await h.type(h.$(".qx-search") as HTMLInputElement, "b");
+    expect(planned(h)).toBe("1h planned");
+  });
+
   // @tg: verifies:: [[openspec:planning-boards#Planned time of a day#No estimates]]
   it("shows nothing without estimates", async () => {
     const h = await boot({ Home: "- [ ] a 📅 2026-12-19" }, { now: "2026-12-19T09:00", settings: DAY });

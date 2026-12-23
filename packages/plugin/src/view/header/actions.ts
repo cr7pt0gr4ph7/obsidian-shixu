@@ -151,9 +151,11 @@ export function moveMonth(ctx: QxViewContext, delta: number | null) {
   ctx.render();
 }
 
-/** Move the day / week board by `delta` days, or back to today when `delta` is null */
+/** Move the shown day / week board by `delta` days, or back to today when `delta` is null */
+// @tg: implements:: [[openspec:planning-boards#Shown day of each board]]
 export function movePlan(ctx: QxViewContext, delta: number | null) {
-  ctx.planOffset = delta === null ? 0 : ctx.planOffset + delta;
+  const board = ctx.section === "week" ? "week" : "day";
+  ctx.planOffset[board] = delta === null ? 0 : ctx.planOffset[board] + delta;
   ctx.render();
 }
 

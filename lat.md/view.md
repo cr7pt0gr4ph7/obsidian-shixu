@@ -94,12 +94,16 @@ The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shel
 
 Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
 
+Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
+
 The timed tasks of "Schedule" act like the events of the timeline: task menu on right-click, long-press and their `⋯` button, a mark on the selected one, and ↑ / ↓ step through the untimed rows and then the events (`navigableTasks` in [[packages/plugin/src/view/keyboard.ts]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#My day]]
 - defines:: [[openspec:planning-boards#Shelved tasks card]]
 - defines:: [[openspec:planning-boards#My week]]
+- defines:: [[openspec:planning-boards#Shown day of each board]]
+- defines:: [[openspec:planning-boards#Day cards]]
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]

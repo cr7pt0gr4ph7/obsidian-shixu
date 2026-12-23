@@ -124,9 +124,22 @@ current sort mode.
 - **WHEN** the user clicks `+` on the card of 2026-12-20
 - **THEN** "New task" opens with the date 2026-12-20
 
+### Requirement: Shown day of each board
+
+"My day", "My week", "Schedule" and "My month" SHALL each keep the day, week or month they were moved
+to until the view is closed; moving one of them SHALL NOT move another.
+
+#### Scenario: Moving My week leaves My day
+- **GIVEN** today is 2026-12-18
+- **WHEN** the user clicks › in "My week" and then opens "My day"
+- **THEN** the first card of "My day" is 2026-12-18
+- **WHEN** the user clicks › twice in "My day" and opens "My week" again
+- **THEN** "My week" still shows Monday 2026-12-21 to Sunday 2026-12-27
+
 ### Requirement: Day cards
 
-In "My day", cards after the first SHALL be collapsible. Each card SHALL be a drop target: tasks from
+In "My day" the cards after the first, and in "My week" every card, SHALL be collapsible: a click on the
+header SHALL hide or show the card's tasks. Each board SHALL keep its collapsed cards for the session. Each card SHALL be a drop target: tasks from
 other days are rescheduled to it. A task dropped on the card's header SHALL be moved to the end of the day
 if it is on that day already; in the card's body it SHALL be placed where the line shows (see task-rows
 "Drop indicators").
@@ -143,6 +156,13 @@ if it is on that day already; in the card's body it SHALL be placed where the li
 #### Scenario: First card is not collapsible
 - **WHEN** the user clicks the header of the first card
 - **THEN** its tasks stay visible
+
+#### Scenario: Collapse a card of My week
+- **GIVEN** "My week" shows tasks on Wednesday and Thursday
+- **WHEN** the user clicks the header of Wednesday's card
+- **THEN** its tasks are hidden, its number of open tasks stays, and Thursday's tasks and the card of the same day in "My day" are unchanged
+- **WHEN** the user clicks the header again
+- **THEN** its tasks are shown
 
 #### Scenario: Drop on the same day
 - **GIVEN** the tasks `A` and `B` on today, in this order
@@ -577,9 +597,16 @@ Right-clicking or long-pressing an event of "Schedule" SHALL open the task menu,
 ### Requirement: Planned time of a day
 
 The header of a day card in "My day" and "My week" SHALL show the planned time of the day: the sum of
-the estimates of the day's open top-level tasks, each as shown on its row (see task-rows "Time on
-rows"), as `<time> planned`. A day whose open tasks have no estimate SHALL show nothing. Shelved
-tasks SHALL NOT count.
+the estimates of the open top-level tasks the card shows, each as shown on its row (see task-rows "Time on
+rows"), as `<time> planned`. Tasks hidden by the search, a filter or the chosen context SHALL NOT count, and
+neither SHALL shelved tasks. A card whose open tasks have no estimate SHALL show nothing.
+
+#### Scenario: Planned time follows the filters
+- **GIVEN** today has `- [ ] a #x 📅 2026-12-19 [estimate::2h]` and `- [ ] b 📅 2026-12-19 [estimate::1h]`
+- **WHEN** the user filters by `#x` in "My day" or "My week"
+- **THEN** today's card header shows `2h planned`
+- **WHEN** the user removes the filter and searches for `b`
+- **THEN** it shows `1h planned`
 
 #### Scenario: Sum of the estimates
 - **GIVEN** today is 2026-12-19 with the open tasks `- [ ] a 📅 2026-12-19 [estimate::2h]`, `- [ ] b 📅 2026-12-19 [estimate::1h30m]` and `- [ ] c 📅 2026-12-19`
