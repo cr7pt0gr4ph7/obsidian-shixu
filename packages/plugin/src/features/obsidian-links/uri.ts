@@ -3,14 +3,14 @@
 // Any app or web page can open such a link, so a link only adds a task without the "New task" dialog when the user
 // turned that on, and the first adding link asks.
 import { Notice, type App } from "obsidian";
-import { tr } from "./i18n";
-import { linkFromText } from "./parser/links";
-import { defaultListName, resolveTaskRef } from "./entry";
-import type { QxSettings } from "./settings";
-import type { TaskStore } from "./store";
-import { AddTaskModal } from "./view/modals/addTask";
-import { ConfirmModal } from "./view/modals/confirm";
-import { SECTION_NAMES, type Section, type SectionName } from "./view/sections";
+import { tr } from "../../i18n";
+import { linkFromText } from "../../parser/links";
+import { defaultListName, resolveTaskRef } from "../../entry";
+import type { QxSettings } from "../../settings";
+import type { TaskStore } from "../../store";
+import { AddTaskModal } from "../../view/modals/addTask";
+import { ConfirmModal } from "../../view/modals/confirm";
+import { SECTION_NAMES, type Section, type SectionName } from "../../view/sections";
 
 /** What the link handler needs from the plugin */
 export interface LinkHost {

@@ -64,7 +64,7 @@ import { normalizeHintSettings } from "./features/hints/state";
 import { createApi, type ApiHandle, type QxApi } from "./plugin-api/api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./features/capture/captureUi";
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
-import { handleQxLink, type LinkHost } from "./uri";
+import { handleQxLink, type LinkHost } from "./features/obsidian-links/uri";
 import type { CaptureHost } from "./features/capture/captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "./calendar/feeds";
@@ -192,7 +192,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.registerDomEvent(document, "dragover", allowTaskOverNote);
     this.registerEvent(this.app.workspace.on("window-open", (_, win) => this.registerDomEvent(win.document, "dragover", allowTaskOverNote)));
     this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
-    // `obsidian://quiet-tasks?…` links (see src/uri.ts)
+    // `obsidian://quiet-tasks?…` links (see src/features/obsidian-links/uri.ts)
     // @tg: implements:: [[openspec:obsidian-links#Link action]]
     this.registerObsidianProtocolHandler("quiet-tasks", (params) => void handleQxLink(this, params));
 

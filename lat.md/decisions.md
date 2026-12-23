@@ -4593,7 +4593,7 @@ One "New task" dialog per item: slow for long lists.
 
 An `obsidian://quiet-tasks` link that adds a task opens the prefilled "New task" dialog unless "Add tasks from links without asking" is on; the first such link asks once and its answer sets the option.
 
-"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/uri.ts#handleQxLink]]).
+"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/features/obsidian-links/uri.ts#handleQxLink]]).
 
 <option id="always-dialog" outcome="rejected">
 
