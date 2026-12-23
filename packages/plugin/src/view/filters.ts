@@ -157,13 +157,13 @@ export function matchesFilters(ctx: QxViewContext, t: TaskNode, listName?: strin
 
 /**
  * Whether a task passes the tag and list filters and the search query: the task or one of its subtasks must match the
- * query. `queryMatchesList`: a word of the query may match the list's name, and so all of its tasks
+ * query, whose words may also match the list's name (on every board, see decisions#Words match list names on every board)
  */
 // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:0639607d4827"}
 // @tg: implements:: [[openspec:main-view#Search problems]] {confidence: partial}
-export function matchesQuery(ctx: QxViewContext, t: TaskNode, listName?: string, queryMatchesList = true): boolean {
+export function matchesQuery(ctx: QxViewContext, t: TaskNode, listName?: string): boolean {
   if (!matchesFilters(ctx, t, listName)) return false;
-  return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName), { listText: queryMatchesList });
+  return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName));
 }
 
 /** The name and path of a list, as a query reads them */

@@ -233,6 +233,8 @@ export class QxViewContext extends TaskHost {
   logDays: LogDay[] = $state.raw([]);
   /** Search of "Recently deleted" and "Activity" */
   historyQuery = $state("");
+  /** Search of "Goals", apart from the query of the task boards */
+  goalQuery = $state("");
   /** Expanded batch entries of "Activity", by key */
   readonly expandedLogEntries = new SvelteSet<string>();
   private historyToken = 0;

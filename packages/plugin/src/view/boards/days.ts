@@ -59,7 +59,7 @@ export function shelvedRows(ctx: QxViewContext): { list: ListInfo; task: TaskNod
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
 export function visibleShelvedRows(ctx: QxViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
   const hideDone = ctx.hideDone();
-  return all.filter((r) => matchesQuery(ctx, r.task, r.list.name, false) && (!hideDone || r.task.status === " "));
+  return all.filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || r.task.status === " "));
 }
 
 /**

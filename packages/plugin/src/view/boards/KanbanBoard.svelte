@@ -25,14 +25,14 @@
     void ctx.rev;
     const lists = visibleLists(ctx);
     const all: { list: ListInfo; task: TaskNode }[] = [];
-    for (const l of lists) for (const t of l.tasks) if (isTaskVisible(ctx, t, l.name, false)) all.push({ list: l, task: t });
+    for (const l of lists) for (const t of l.tasks) if (isTaskVisible(ctx, t, l.name)) all.push({ list: l, task: t });
     const allRows = ctx.sortRows(all);
     return {
       empty: noPinnedLists(ctx),
       allRows,
       allOpen: allRows.filter((r) => r.task.status === " ").length,
       cols: lists.map((l) => {
-        const rows = ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, l.name, false));
+        const rows = ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, l.name));
         return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
       }),
     };

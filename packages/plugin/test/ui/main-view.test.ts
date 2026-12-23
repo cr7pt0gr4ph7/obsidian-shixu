@@ -795,6 +795,18 @@ describe("main view", () => {
       expect(h.titles().filter((t) => t !== "Send invoice")).toEqual(["Call bank", "Pay", "Taxes", "Review"]);
     });
 
+    // @tg: verifies:: [[openspec:main-view#Search#List name on every board]]
+    it.each(["all", "day", "week", "month", "matrix", "schedule"] as const)("finds a task by its list's name in %s", async (section) => {
+      const h = await setup({ files: { Work: "- [ ] Report 📅 2026-12-05", Home: "- [ ] Rest 📅 2026-12-05" } });
+      h.ctx.setSection(section);
+      await settle();
+      expect(h.board.textContent).toContain("Rest");
+      await h.type(h.$(".qx-search") as HTMLInputElement, "work");
+      expect(h.board.textContent).toContain("Report");
+      expect(h.board.textContent).not.toContain("Rest");
+      expect(h.$$(".qx-other-match-title")).toHaveLength(0);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Search#Clear the search]]
     it("clears the search with × and shows all tasks again", async () => {
       const h = await setup({ files: { Home: "- [ ] Send invoice\n- [ ] Other" }, settings: { defaultSection: "all" } });
@@ -1653,9 +1665,9 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape clears the search of a section]]
-    it("clears the search of Memos, Recently deleted and Activity", async () => {
+    it("clears the search of Goals, Memos, Recently deleted and Activity", async () => {
       const h = await setup({ files: { Home: "- [ ] a", "Projects/Memos/One.md": "1" } });
-      for (const label of ["Memos", "Recently deleted", "Activity"]) {
+      for (const label of ["Goals", "Memos", "Recently deleted", "Activity"]) {
         await h.click(h.railItem(label));
         const box = () => h.$(".qx-header .qx-search") as HTMLInputElement;
         await h.type(box(), "one");
@@ -2599,6 +2611,10 @@ describe("filter pills in the matrix", () => {
     h.ctx.quadListFilter = "Work";
     h.ctx.query = "work";
     h.ctx.render();
+    expect(h.titles()).toEqual(["work plan", "Report"]);
+    expect(text(h.$(".qx-quad-match-cnt"))).toContain("2");
+    h.ctx.query = "plan";
+    h.ctx.render();
     expect(h.titles()).toEqual(["work plan"]);
     expect(text(h.$(".qx-quad-match-cnt"))).toContain("1");
   });
@@ -2655,10 +2671,9 @@ describe("nothing matches the search or filters", () => {
   it("says No matches in Goals and Memos", async () => {
     const h = await setup({ files: { ...files, [`${GOALS}/Ship v2.md`]: "", [`${MEMOS}/Meeting.md`]: "x" } });
     h.ctx.setSection("goals");
-    h.ctx.query = "zzz";
+    h.ctx.goalQuery = "zzz";
     h.ctx.render();
     expect(empties(h)).toEqual(["No matches"]);
-    h.ctx.query = "";
     h.ctx.setSection("memos");
     h.ctx.memoQuery = "zzz";
     h.ctx.render();

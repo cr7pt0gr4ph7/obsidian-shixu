@@ -69,7 +69,7 @@
     };
     for (const { list: l, task: t } of rowsForDay(ctx, dStr, isToday)) {
       if (hideDone && t.status !== " ") continue;
-      if (!matchesQuery(ctx, t, l.name, false)) continue;
+      if (!matchesQuery(ctx, t, l.name)) continue;
       // While a preview plans a task again, its proposed time is shown only as its block
       if (t.time && !proposal?.planned.has(t.id)) {
         const h = clampHour(Number(t.time.split(":")[0]) || 9);

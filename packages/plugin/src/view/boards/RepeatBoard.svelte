@@ -33,7 +33,7 @@
     ];
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
-        if (!t.repeat || (hideDone && t.status !== " ") || !matchesQuery(ctx, t, l.name, false)) continue;
+        if (!t.repeat || (hideDone && t.status !== " ") || !matchesQuery(ctx, t, l.name)) continue;
         const r = canonicalRepeat(t.repeat);
         const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
         bucket.items.push({ list: l, task: t });

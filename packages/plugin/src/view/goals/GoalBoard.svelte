@@ -22,7 +22,7 @@
     const items = goalWorkItems(store);
     const now = today();
     const days = store.getSettings().goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays;
-    const q = ctx.query.trim().toLowerCase();
+    const q = ctx.goalQuery.trim().toLowerCase();
     const shown = store.goals.filter((g) => !q || g.name.toLowerCase().includes(q));
     const card = (goal: (typeof shown)[number]) => ({ goal, figures: goalFigures(goal, items.get(goal) ?? [], now, days) });
     return {

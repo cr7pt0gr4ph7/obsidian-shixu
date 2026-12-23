@@ -196,6 +196,12 @@
     return tip !== tr("view.batch") || level >= 1 ? tip : undefined;
   }
 
+  // @tg: implements:: [[openspec:goals#Goals section]] {confidence: partial}
+  function setGoalQuery(v: string) {
+    ctx.goalQuery = v;
+    ctx.render();
+  }
+
   function setMemoQuery(v: string) {
     ctx.memoQuery = v;
     ctx.render();
@@ -451,12 +457,12 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="qx-mobile-search-btn"
-        class:is-on={ctx.mobileSearchOpen || !!ctx.query}
+        class:is-on={ctx.mobileSearchOpen || !!ctx.goalQuery}
         {@attach tooltip(withShortcut(tr("view.search"), "/"))}
         onclick={toggleMobileSearch}
         {@attach icon("search")}
       ></button>
-      <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.goalQuery} onChange={setGoalQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if info.canUndo}
         {@render iconBtn("qx-btn qx-undo-btn", "undo-2", tr("view.undo"), () => void ctx.doUndo(), withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")))}
       {/if}

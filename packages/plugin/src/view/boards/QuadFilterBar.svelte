@@ -37,7 +37,7 @@
     let n = 0;
     for (const l of ctx.store.lists) {
       if (data.listValue && l.name !== data.listValue) continue;
-      for (const t of l.tasks) if ((!hideDone || t.status === " ") && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name, false)) n++;
+      for (const t of l.tasks) if ((!hideDone || t.status === " ") && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) n++;
     }
     return n;
   });

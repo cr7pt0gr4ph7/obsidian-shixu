@@ -2557,6 +2557,14 @@ A chip click that filters instead of opening the note may surprise users who exp
 
 - motivated_by:: [[view#Task row]]
 
+## Goals have a search text of their own
+
+The search box of "Goals" keeps its own text, like that of "Memos"; the query of the task boards is untouched while it is shown. Decided by the user.
+
+A query for tasks (`tag:#work invoice`) says nothing about goal names and emptied the section, and a goal's name typed there filtered every board afterwards.
+
+- motivated_by:: [[decisions#Goals and projects are different things in the interface]] {weight: secondary}
+
 ## The sidebar badge counts active goals
 
 The entry "Goals" shows the number of active goals, like "Memos" counts memos.
