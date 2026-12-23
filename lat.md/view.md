@@ -162,6 +162,8 @@ Quadrant titles stay on one line and end in "…" when the header is too narrow,
 
 The board for triage: top-level tasks with neither a date, a start date nor a deadline, grouped by list.
 
+A group has the same heading as a list's section in "All" (`ListSectionHead.svelte`): it collapses, its icon opens "List appearance", `+` adds a task to the list, here without a date. The collapsed groups are kept per board.
+
 The header's toggle "Show deadline-only tasks" (calendar-clock icon, also in the phone's ⋯ menu) adds the tasks with only a deadline to their lists' groups, with their deadline mark. It is off by default, saved as a view preference, and leaves the sidebar count alone ([[decisions#Deadline-only tasks sit on their deadline]]).
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]

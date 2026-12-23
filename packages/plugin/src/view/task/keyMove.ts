@@ -183,7 +183,7 @@ async function moveAcrossCards(ctx: QxViewContext, id: string, card: HTMLElement
     return;
   }
   const list = next.dataset.list!;
-  if (ctx.collapsedGroups.delete(`all:${list}`)) flushSync();
+  if (ctx.collapsedGroups.delete(`${ctx.section === "unscheduled" ? "undated" : "all"}:${list}`)) flushSync();
   const target = openRows(ctx, next);
   const ref = dir > 0 ? (target[0] ? { before: target[0] } : {}) : target.length ? { after: target[target.length - 1] } : {};
   await ensureManualSort(ctx);

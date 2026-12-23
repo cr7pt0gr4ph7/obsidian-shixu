@@ -1,22 +1,15 @@
 <script lang="ts">
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
-  import { listColorClass, listColorVar, type TaskNode } from "../../store";
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
-  import { icon } from "../attach";
-  import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
+  import ListSectionHead from "./ListSectionHead.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { groupRowIds } from "../task/group";
   import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
-  import { openListMenu } from "../rail/menus";
   import { emptyState, matchesQuery } from "../filters";
-  import { isDeadlineOnly, isUnscheduled } from "../../store";
+  import { isDeadlineOnly, isUnscheduled, type TaskNode } from "../../store";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]] {reviewed: "fp:59ce43072bc9"}
@@ -33,7 +26,7 @@
         const rows = ctx.sortRows(
           l.tasks.filter((t) => shown(t) && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
         );
-        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
+        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length };
       })
       .filter((s) => s.rows.length);
   });
@@ -43,7 +36,7 @@
     let n = 0;
     return sections.map((s) => {
       const above = n;
-      n += s.open;
+      n += ctx.collapsedGroups.has(`undated:${s.list.name}`) ? 0 : s.open;
       return above;
     });
   });
@@ -54,27 +47,14 @@
 <div class="qx-stream-wrap" data-scroll-key="undated:main">
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
-    {@const onMenu = (ev: MouseEvent) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      openListMenu(ctx, ev, l);
-    }}
+    {@const collapsed = ctx.collapsedGroups.has(`undated:${l.name}`)}
     <div class="qx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div
-        class="qx-list-sec-head"
-        oncontextmenu={onMenu}
-      >
-        <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `undated:${l.name}`)} />
-        <span class="qx-list-ic {listColorClass(s.color)}" style:--qx-c={listColorVar(s.color)} {@attach icon(s.icon)}></span>
-        <span class="qx-col-name">{l.name}</span>
-        <ColCount n={s.open} />
-        <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
-        <SectionAdd onMore={onMenu} />
-      </div>
-      <div class="qx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
-        <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
-      </div>
+      <ListSectionHead {ctx} list={l} rows={s.rows} open={s.open} groupKey="undated:{l.name}" />
+      {#if !collapsed}
+        <div class="qx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
+          <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
+        </div>
+      {/if}
     </div>
   {:else}
     <Empty {...emptyState(ctx, tr("view.noUnscheduledTasks"))} />

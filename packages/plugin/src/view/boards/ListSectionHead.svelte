@@ -1,0 +1,63 @@
+<script lang="ts">
+  // Heading of a list's section in "All" and "Unscheduled": a click collapses it, the icon opens the list appearance dialog
+  import { listColorClass, listColorVar, type ListInfo } from "../../store";
+  import { tr } from "../../i18n";
+  import { ListAppearanceModal } from "../modals/appearance";
+  import type { QxViewContext } from "../context.svelte";
+  import { icon } from "../attach";
+  import ColCount from "../ColCount.svelte";
+  import SectionAdd from "../SectionAdd.svelte";
+  import SelectAll from "../task/SelectAll.svelte";
+  import BatchChip from "../task/BatchChip.svelte";
+  import { groupRowIds, type GroupRow } from "../task/group";
+  import { openListMenu } from "../rail/menus";
+
+  let {
+    ctx,
+    list: l,
+    rows,
+    open,
+    groupKey,
+  }: {
+    ctx: QxViewContext;
+    list: ListInfo;
+    rows: GroupRow[];
+    /** Number of open tasks */
+    open: number;
+    /** Identifies the section among the collapsed ones (`ctx.collapsedGroups`), e.g. `all:Home` */
+    groupKey: string;
+  } = $props();
+
+  const look = $derived.by(() => {
+    void ctx.rev;
+    return { color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
+  });
+  const collapsed = $derived(ctx.collapsedGroups.has(groupKey));
+
+  function toggle() {
+    if (ctx.collapsedGroups.has(groupKey)) ctx.collapsedGroups.delete(groupKey);
+    else ctx.collapsedGroups.add(groupKey);
+  }
+
+  function onMenu(ev: MouseEvent) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openListMenu(ctx, ev, l);
+  }
+
+  function openAppearance(ev: MouseEvent) {
+    ev.stopPropagation();
+    new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
+  }
+</script>
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="qx-list-sec-head" onclick={toggle} oncontextmenu={onMenu}>
+  <SelectAll {ctx} ids={groupRowIds(ctx, rows, groupKey)} />
+  <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+  <span class="qx-list-ic {listColorClass(look.color)}" style:--qx-c={listColorVar(look.color)} onclick={openAppearance} {@attach icon(look.icon)}></span>
+  <span class="qx-col-name">{l.name}</span>
+  <ColCount n={open} />
+  <BatchChip {ctx} tasks={rows.map((r) => r.task)} />
+  <SectionAdd title={tr("common.newTaskIn", { name: l.name })} onAdd={() => ctx.openContextAddModal({ defaultList: l.name })} onMore={onMenu} />
+</div>
