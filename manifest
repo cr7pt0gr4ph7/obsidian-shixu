@@ -1,3 +1,2 @@
-base fe2e854ef470f19842e676887ac123e0331b9fe8
+base 3417cbe52f35ff304d7980a022346c2963d66958
 options build_conflicts=1 build_all=0 claude_resolve=0 claude_fix=0 resolve_limits=1m/30/1 fix_limits=2m/60/3
-pr 135 7ad17c56cbbfe91000c3e31c3d70d2cfcaa6e2e5
