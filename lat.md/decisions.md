@@ -1792,6 +1792,23 @@ The parser must therefore not flatten (`(a b) c` stays nested), and a word escap
 
 - motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
 
+## Core query syntax in its own package
+
+The package `packages/query-parser/` reads the core syntax of a query without knowing what operators mean; its caller passes the known operators. Asked for by the user.
+
+An operator definition has a name and two flags: whether it accepts a query in parentheses (`name:(…)`) and whether it accepts a single value (`name:word`, `name:"a phrase"`). A form that it does not accept is still read, and marked, so the caller decides what to report. Names that are not in the list are text, so `10:30` and `https://example.com` need no rule of their own.
+
+- motivated_by:: [[decisions#Search query modeled after Obsidian]] {weight: secondary}
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+
+Parentheses around a single value count as the value (`list:(Work)` is `list:Work`), because `(a)` means `a` everywhere.
+
+<option id="any-name-operator" outcome="rejected">
+
+Read every `name:value` as an operator and let the caller turn unknown ones back into text: a link such as `https://example.com` would start an empty regular expression after its colon, and the text would have to be read twice.
+
+</option>
+
 ## Unreadable terms are error nodes
 
 A term that cannot be read becomes an `error` node in its place, holding its complete text as typed and a problem code; the terms around it are read as usual. Chosen by the user.
