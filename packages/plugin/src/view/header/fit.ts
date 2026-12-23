@@ -18,6 +18,9 @@ export const HEADER_COMPACT_CLASSES = ["qx-cmp-btns", "qx-cmp-span", "qx-cmp-mor
 /** Class on `.qx-root` while the sidebar is a drawer */
 export const RAIL_DRAWER_CLASS = "qx-rail-drawer";
 
+/** The narrowest board the sidebar stays beside; in a view that would give it less, the sidebar becomes a drawer */
+export const BOARD_MIN_WIDTH = 360;
+
 /**
  * Class on the view's container (the parent of `.qx-root`) while the view is at most `PHONE_MAX_WIDTH` wide: the
  * phone styles of boards, task groups and the detail drawer apply then, in a window of any width
@@ -81,12 +84,16 @@ export function widthBesideRail(root: HTMLElement, railWidth: number): number {
  * Windows at most `PHONE_MAX_WIDTH` wide always get the phone header and the drawer. Otherwise the level is the
  * one whose breakpoint fits beside the sidebar, whether the sidebar is shown or a drawer, so the result depends
  * on the widths alone and hiding the sidebar can't switch it back; the sidebar becomes a drawer once the header
- * is the phone header and the view is at most `PHONE_MAX_WIDTH` wide.
+ * is the phone header and the view is at most `PHONE_MAX_WIDTH` wide. In such a view the header is also the phone header
+ * when the board would get less than `BOARD_MIN_WIDTH`: short headers ("Statistics") fit beside the sidebar when the board
+ * no longer does, and only the phone header has the button that opens the drawer.
  */
 // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:e3b276ff24d1"}
 export function fitLayout(root: HTMLElement, header: HTMLElement, breakpoints: readonly number[], railWidth: number, phoneWindow: boolean): { level: number; drawer: boolean } {
-  const level = phoneWindow ? HEADER_COMPACT_CLASSES.length : headerLevel(breakpoints, widthBesideRail(root, railWidth));
-  const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && root.clientWidth <= PHONE_MAX_WIDTH);
+  const width = widthBesideRail(root, railWidth);
+  const narrow = root.clientWidth <= PHONE_MAX_WIDTH;
+  const level = phoneWindow || (narrow && width < BOARD_MIN_WIDTH) ? HEADER_COMPACT_CLASSES.length : headerLevel(breakpoints, width);
+  const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && narrow);
   applyHeaderLevel(header, level);
   root.classList.toggle(RAIL_DRAWER_CLASS, drawer);
   markNarrowView(root);

@@ -1062,11 +1062,13 @@ The upstream `List: text` prefix: not part of quick-add parsing, invisible, and 
 
 ## Header and sidebar switch separately
 
-The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
+The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. In such a view both also switch when the board would get less than 360 pixels.
 
 A single window-width breakpoint ignored the pane: a narrow Quiet Tasks pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own breakpoints decide its layout, so it changes exactly when needed, per section.
 
-The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
+The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. The header alone was not enough: the short header of "Statistics" fits beside the sidebar in panes where the board does not, and its cards were squeezed into a strip. The 360 pixels are the width of a small phone, for which every board has a layout. The rule asks for the width, not for the section, since "Memos" and "Goals" have short headers too.
+
+Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
 
 <option outcome="rejected">
 
