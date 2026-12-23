@@ -31,6 +31,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { goalChips } from "../goalChips";
   import type { GoalSuggest } from "../suggest/goal";
+  import { priorityOptions, repeatOptions } from "./fields";
   import FocusControls from "./FocusControls.svelte";
   import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../duration";
 
@@ -79,15 +80,8 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   // @tg: implements:: [[decisions#Subtasks collapsed until needed]] {reviewed: "fp:0fe0ff040c4d"}
   let subsCollapsed = $state(untrack(() => task.children.length === 0 && task.links.length === 0));
 
-  const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
-  const repeatOptions = $derived(t.repeat && !REPEATS.includes(t.repeat) ? [...REPEATS, t.repeat] : REPEATS);
-
-  const PRIORITIES = [
-    { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "is-q1" },
-    { label: tr("common.important"), imp: true, urg: false, cls: "is-q2" },
-    { label: tr("common.urgent"), imp: false, urg: true, cls: "is-q3" },
-    { label: tr("common.normal"), imp: false, urg: false, cls: "is-q4" },
-  ];
+  const repeatChoices = $derived(repeatOptions(t.repeat));
+  const PRIORITIES = priorityOptions();
 
   // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:0fe0ff040c4d"}
   const quickDates = $derived.by(() => {
@@ -849,7 +843,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
             value={t.repeat || ""}
             onchange={(ev) => void ctx.store.update(task.id, { repeat: ev.currentTarget.value || null })}
           >
-            {#each repeatOptions as o (o)}<option value={o}>{o ? humanRepeat(o) : tr("common.noRepeat")}</option>{/each}
+            {#each repeatChoices as o (o)}<option value={o}>{o ? humanRepeat(o) : tr("common.noRepeat")}</option>{/each}
           </select>
         </div>
       </div>
@@ -910,7 +904,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
     </div>
     <PillGroup
       class="qx-detail-pri-pills"
-      pills={PRIORITIES.map((o) => ({ label: o.label, cls: `qx-pri-pill ${o.cls}`, dot: true }))}
+      pills={PRIORITIES}
       selected={PRIORITIES.findIndex((o) => o.imp === t.important && o.urg === t.urgent)}
       focusGroup="pri"
       onSelect={(i) => {

@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
-  import { batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
+  import { batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
   import { copyToClipboard } from "../task/clipboard";
   import { tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
@@ -96,6 +96,9 @@
         {#each goals as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     {/if}
+    <button class="qx-btn qx-btn-xs qx-batch-details" disabled={!selection.length} onclick={() => batchEditDetails(ctx)}>
+      {tr("view.editDetails")}
+    </button>
     <button class="qx-btn qx-btn-xs qx-batch-cut" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.cut"), "Mod+X"))} onclick={() => void copyToClipboard(ctx, true)}>
       {tr("view.cut")}
     </button>

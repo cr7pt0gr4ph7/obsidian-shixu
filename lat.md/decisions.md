@@ -2721,11 +2721,31 @@ Counting neglected goals: it would read as an alarm, and it is empty when the ne
 
 </option>
 
-## Batch mode only adds a goal
+## The batch bar only adds a goal
 
-"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal is left to the detail drawer.
+"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Goals are removed from many tasks in the batch details, not in the menu of the selection.
 
 - motivated_by:: [[decisions#Undo by file snapshots]] {note: "one batch action is one undo step"}
+
+## Batch details apply at once
+
+The details of several tasks save nothing until "Apply", which makes all changes in one undo step and ends batch mode; the details of one task save every field as it is left.
+
+An edit of twenty tasks is worth a look before it happens, and one undo has to take all of it back. Fields the tasks differ in read "Mixed" and are left out of the edit unless touched, so nothing is overwritten by opening and applying the dialog. Entries of tags, goals, blockers and people are added or removed one by one for the same reason.
+
+<option outcome="rejected">
+
+Saving each field at once, as the details of one task do: every field would be an undo step and an entry of the activity log, and a slip would change all tasks at once.
+
+</option>
+
+<option outcome="rejected">
+
+Showing the values of the first task: the user could not see that the others differ.
+
+</option>
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary, note: "one batch action is one undo step"}
 
 ## A list names its goals in its frontmatter
 

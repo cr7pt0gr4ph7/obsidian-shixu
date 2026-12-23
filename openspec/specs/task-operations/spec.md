@@ -811,7 +811,7 @@ confirmation, and show a "Deleted" notice. It SHALL be undoable.
 In batch mode the user SHALL be able to select several tasks, top-level tasks and subtasks (see
 "Batch actions on subtasks"), and apply one action to all of them: "Complete" (open tasks only; repeating tasks spawn their next occurrence), "Today" and
 "Tomorrow" (reschedule; completed and failed tasks: see task-rows "Completion date from the task menu"), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
-(tasks already in it are skipped) and "Delete". The actions SHALL apply only to the selected tasks the current
+(tasks already in it are skipped), "Edit details" (see "Editing several tasks at once") and "Delete". The actions SHALL apply only to the selected tasks the current
 board shows (see "Batch selection per view" in task-rows); while no such task is selected, every action SHALL be
 disabled. After the action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
 action SHALL be one undo step.
@@ -844,6 +844,52 @@ action SHALL be one undo step.
 - **GIVEN** the user moved three tasks to today with a batch action
 - **WHEN** the user undoes once
 - **THEN** all three tasks have their previous dates again
+
+### Requirement: Editing several tasks at once
+
+"Edit details" in the batch bar and in the menu of the selection SHALL open the batch details (see
+task-detail "Batch details dialog"). Applying them SHALL change the chosen fields of every selected
+task, subtasks included, as the same edit of that one task in its details would: the postponed count
+follows each task's own old date, a quick date button follows the rules of the buttons for open
+tasks, a start date gives a task without a date its date, a proposed time is dropped with its day,
+the first person of a task sets its "since" date to today and removing the last one clears it.
+Blockers and people SHALL only change on open tasks. A chosen list SHALL move the tasks with their
+subtasks as "Move to" does, with links of tasks they block kept. All changes of one apply SHALL be one
+undo step and one entry of the activity log. Afterwards batch mode SHALL end and a notice SHALL
+report how many tasks were changed; tasks that have all the values already SHALL NOT count, and
+without a changed task there SHALL be no undo step.
+
+#### Scenario: One undo step and one log entry
+- **GIVEN** three tasks of two lists are selected
+- **WHEN** the user picks "Tomorrow", adds the tag `trip` and applies
+- **THEN** all three have both, the notice reads "Changed 3 tasks" and the activity log has one new entry for 3 tasks
+- **WHEN** the user undoes once
+- **THEN** both list files are as before
+
+#### Scenario: Postponed count per task
+- **GIVEN** a is due 2026-12-06 and was postponed 2 days, b is due 2026-12-09, and c is due 2026-12-20 and was postponed 4 days
+- **WHEN** the user sets the date of all three to 2026-12-10
+- **THEN** a is postponed 6 days, b 1 day and c still 4 days
+
+#### Scenario: Clear the dates
+- **GIVEN** a with start date, date and deadline, and b with a date are selected
+- **WHEN** the user clicks "Clear" and applies
+- **THEN** neither has a start date, date or postponed count, and a keeps its deadline
+
+#### Scenario: Start date without a date
+- **GIVEN** a without a date and b due 2026-12-09 are selected
+- **WHEN** the user sets the start date 2026-12-07
+- **THEN** a has the date 2026-12-07 and b keeps its date
+
+#### Scenario: Move to a list with blockers
+- **GIVEN** a of `Home` with its subtask s and w of `Work` are selected, and b is blocked by a
+- **WHEN** the user picks `Work` as the list and applies
+- **THEN** a is in `Work.md` with s as its subtask, w stays in its place and b is still blocked by a
+
+#### Scenario: Nothing to change
+- **GIVEN** all selected tasks have tomorrow's date
+- **WHEN** the user clicks "Tomorrow" and applies
+- **THEN** nothing changes and there is no new undo step
 
 ### Requirement: Batch actions on subtasks
 
@@ -1154,68 +1200,6 @@ undo step.
 - **WHEN** the user presses Alt+↓
 - **THEN** nothing changes
 
-### Requirement: Undo of keyboard moves
-
-Keyboard moves of the same task, or of the same batch selection, that follow each other without
-another task change in between SHALL be one undo step, moves to another card or quadrant included. Undoing it
-SHALL restore the list files as they were before the first of these moves. The sort mode SHALL NOT be
-restored (see "Undo access and scope").
-
-#### Scenario: Several presses, one step
-- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
-- **WHEN** the user selects a, presses Alt+↓ three times and undoes once
-- **THEN** `Home.md` lists a, b, c, d again
-
-#### Scenario: Another change starts a new step
-- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
-- **WHEN** the user moves a down once, completes d, moves a down again and undoes once
-- **THEN** `Home.md` lists b, a, c, d with d completed
-
-#### Scenario: Across a card
-- **GIVEN** the user moved a task down within today and then to tomorrow with Alt+↓
-- **WHEN** the user undoes once
-- **THEN** the task has its previous date and place again
-
-#### Scenario: Sort mode stays
-- **GIVEN** the sort mode was "Priority first" and a keyboard move switched it to "Manual"
-- **WHEN** the user undoes the move
-- **THEN** the sort mode is still "Manual"
-
-### Requirement: Next occurrence keeps goals
-
-The copy that "Next occurrence of repeating tasks" inserts SHALL keep the goal links of the task and
-of its subtasks.
-
-#### Scenario: Copy keeps the goal
-- **GIVEN** today is 2026-12-19
-- **WHEN** the user completes `- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]`
-- **THEN** the list contains `- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19` followed by `- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]`
-
-#### Scenario: Copy keeps a subtask's goal
-- **GIVEN** today is 2026-12-19
-- **WHEN** the user completes `- [ ] Weekly review 📅 2026-12-19 🔁 every week` with the subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
-- **THEN** the copy dated 2026-12-26 has the open subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
-
-### Requirement: Undo of goal changes
-
-Changing a goal's period, state, target or unit in the plugin ("Reached", "Dropped", "Extend",
-"Reactivate", "Save" in "Edit goal") SHALL be one undo step that restores the goal note as it was.
-Creating, renaming and deleting a goal SHALL NOT be undo steps.
-
-#### Scenario: Undo "Reached"
-- **GIVEN** the active goal `Ship v2` whose note has the frontmatter `period: 2027-Q1`
-- **WHEN** the user clicks "Reached" and then undoes
-- **THEN** the note's frontmatter is `period: 2027-Q1` again and the goal is active
-
-#### Scenario: Undo "Extend"
-- **GIVEN** today is 2027-04-03 and `Ship v2` has `period: 2027-Q1`
-- **WHEN** the user clicks "Extend" and then undoes
-- **THEN** the note has `period: 2027-Q1` again
-
-### Requirement: Batch goal action
-
-In batch mode the batch bar SHALL offer "Goal", which lets the user pick an active goal and links
-every selected task to it; tasks that already name the goal SHALL be skipped. Afterwards batch mode
 ### Requirement: Indenting tasks with the keyboard
 
 While the view has focus, Alt+→ SHALL make the selected open top-level task the last subtask of the
@@ -1319,6 +1303,68 @@ a held key SHALL NOT repeat it.
 - **WHEN** the user presses Alt+←
 - **THEN** nothing changes
 
+### Requirement: Undo of keyboard moves
+
+Keyboard moves of the same task, or of the same batch selection, that follow each other without
+another task change in between SHALL be one undo step, moves to another card or quadrant included. Undoing it
+SHALL restore the list files as they were before the first of these moves. The sort mode SHALL NOT be
+restored (see "Undo access and scope").
+
+#### Scenario: Several presses, one step
+- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
+- **WHEN** the user selects a, presses Alt+↓ three times and undoes once
+- **THEN** `Home.md` lists a, b, c, d again
+
+#### Scenario: Another change starts a new step
+- **GIVEN** the sort mode is "Manual" and the list `Home` contains a, b, c, d
+- **WHEN** the user moves a down once, completes d, moves a down again and undoes once
+- **THEN** `Home.md` lists b, a, c, d with d completed
+
+#### Scenario: Across a card
+- **GIVEN** the user moved a task down within today and then to tomorrow with Alt+↓
+- **WHEN** the user undoes once
+- **THEN** the task has its previous date and place again
+
+#### Scenario: Sort mode stays
+- **GIVEN** the sort mode was "Priority first" and a keyboard move switched it to "Manual"
+- **WHEN** the user undoes the move
+- **THEN** the sort mode is still "Manual"
+
+### Requirement: Next occurrence keeps goals
+
+The copy that "Next occurrence of repeating tasks" inserts SHALL keep the goal links of the task and
+of its subtasks.
+
+#### Scenario: Copy keeps the goal
+- **GIVEN** today is 2026-12-19
+- **WHEN** the user completes `- [ ] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]]`
+- **THEN** the list contains `- [x] Long run 📅 2026-12-19 🔁 every week [goal::[[Half marathon]]] ✅ 2026-12-19` followed by `- [ ] Long run 📅 2026-12-26 🔁 every week [goal::[[Half marathon]]]`
+
+#### Scenario: Copy keeps a subtask's goal
+- **GIVEN** today is 2026-12-19
+- **WHEN** the user completes `- [ ] Weekly review 📅 2026-12-19 🔁 every week` with the subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
+- **THEN** the copy dated 2026-12-26 has the open subtask `  - [ ] Update roadmap [goal::[[Ship v2]]]`
+
+### Requirement: Undo of goal changes
+
+Changing a goal's period, state, target or unit in the plugin ("Reached", "Dropped", "Extend",
+"Reactivate", "Save" in "Edit goal") SHALL be one undo step that restores the goal note as it was.
+Creating, renaming and deleting a goal SHALL NOT be undo steps.
+
+#### Scenario: Undo "Reached"
+- **GIVEN** the active goal `Ship v2` whose note has the frontmatter `period: 2027-Q1`
+- **WHEN** the user clicks "Reached" and then undoes
+- **THEN** the note's frontmatter is `period: 2027-Q1` again and the goal is active
+
+#### Scenario: Undo "Extend"
+- **GIVEN** today is 2027-04-03 and `Ship v2` has `period: 2027-Q1`
+- **WHEN** the user clicks "Extend" and then undoes
+- **THEN** the note has `period: 2027-Q1` again
+
+### Requirement: Batch goal action
+
+In batch mode the batch bar SHALL offer "Goal", which lets the user pick an active goal and links
+every selected task to it; tasks that already name the goal SHALL be skipped. Afterwards batch mode
 SHALL end and a notice SHALL report how many tasks were changed. The action SHALL be one undo step.
 
 #### Scenario: Link three tasks

@@ -33,7 +33,7 @@
   }
 
   const blockerInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new BlockerSuggest(ctx.app, el, ctx.store, { taskId: () => task.id, onPick: (id) => void ctx.store.addBlocker(task.id, id) });
+    const s = new BlockerSuggest(ctx.app, el, ctx.store, { candidates: () => ctx.store.blockerCandidates(task.id), onPick: (id) => void ctx.store.addBlocker(task.id, id) });
     return () => s.close();
   };
 

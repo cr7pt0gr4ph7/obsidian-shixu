@@ -1653,7 +1653,7 @@ describe("task rows", () => {
       await h.click(h.$(".qx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
       // Home holds every selected task, so it is left out
       expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
       await h.chooseMenu("Move to list", "Work");

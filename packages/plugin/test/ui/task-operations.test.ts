@@ -1517,7 +1517,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a", [`${GOALS}/G.md`]: "" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch", h.header));
       const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".qx-batch-acts > *");
-      expect(actions()).toHaveLength(8);
+      expect(actions()).toHaveLength(9);
       expect(actions().filter((el) => !el.disabled)).toEqual([]);
       await h.click(line(h.row("a")));
       expect(actions().filter((el) => el.disabled)).toEqual([]);

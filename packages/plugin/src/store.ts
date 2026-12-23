@@ -1,4 +1,5 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
+import { blockerKey, editedCopy, sharedBlockerCandidates, type BatchEdit } from "./batchEdit";
 import { hintEvents } from "./hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
@@ -1871,7 +1872,7 @@ const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "�
  * Give a task the date `dateStr` (a drop on a day, a quick date, "Today"/"Tomorrow"): later dates add to its postponed
  * counter, today, an earlier date or a first date reset it, and a shelved task comes off the shelf
  */
-function rescheduleTask(t: TaskNode, dateStr: string) {
+export function rescheduleTask(t: TaskNode, dateStr: string) {
   const now = today();
   dropProposedTime(t, dateStr);
   if (t.shelved && t.due === dateStr) {
@@ -1907,7 +1908,7 @@ function countPostponed(t: TaskNode, due: string | null) {
  * ignored. A time set by hand is the user's (the proposed marker goes); a date change without a time drops a proposed time
  */
 // @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
-function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
+export function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
   if (patch.time !== undefined) {
     if (patch.proposed === undefined) patch = { ...patch, proposed: false };
   } else if (patch.due !== undefined) {
@@ -5486,6 +5487,54 @@ export class TaskStore extends Events {
     for (const l of affected) await this.persist(l, false);
     this.trigger("update");
     return hits.length;
+  }
+
+  /**
+   * Change the fields of `edit` on every task among `ids`, each as an edit of that one task in its details would, and
+   * move them to `edit.list` as `batchMove` does. One undo step and one log entry; returns how many tasks changed
+   */
+  // @tg: implements:: [[openspec:task-operations#Editing several tasks at once]]
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  async batchEdit(ids: string[], edit: BatchEdit): Promise<number> {
+    this.releaseHolds();
+    const target = edit.list !== undefined ? this.list(edit.list) : undefined;
+    const hits = ids.map((id) => this.find(id)).filter((h) => !!h);
+    const moving = target ? this.outermostHits(ids).filter((h) => h.list !== target) : [];
+    const candidates = edit.blockers?.add.length ? new Set(sharedBlockerCandidates(this, hits.filter((h) => h.task.status === " ")).map((c) => c.task.id)) : null;
+    const fields = (t: TaskNode) => JSON.stringify({ ...t, children: undefined });
+    const changes = hits
+      .map((h) => {
+        const list = target ?? h.list;
+        const own = h.task.status === " " && edit.blockers ? this.deps.blockers(h.task).map((b) => ({ link: b.link, key: blockerKey(b) })) : [];
+        const removed = own.filter((b) => edit.blockers!.remove.includes(b.key)).map((b) => b.link);
+        const added = h.task.status !== " " ? [] : (edit.blockers?.add ?? []).filter((id) => candidates!.has(id) && !own.some((b) => b.key === id)).map((id) => this.find(id)!);
+        return { ...h, target: list, next: editedCopy(this, h, edit, list), removed, added };
+      })
+      .filter((c) => c.removed.length || c.added.length || fields(c.next) !== fields(c.task) || moving.some((m) => m.task === c.task));
+    if (!changes.length) return 0;
+    const links = moving.map((h) => this.blockerLinksTo([h.task], h.list, target!));
+    const affected = [...new Set([...changes.flatMap((c) => [c.list, ...c.added.filter((b) => !b.task.blockId).map((b) => b.list)]), ...(moving.length ? [target!] : []), ...links.flatMap((x) => x.lists)])];
+    const count = changes.length;
+    const only = (key: keyof BatchEdit) => Object.keys(edit).every((k) => k === key || (key === "due" && k === "quickDate"));
+    const kind = only("list") ? "move" : only("due") && edit.due ? "reschedule" : "edit";
+    const title = changes[0].task.title;
+    const label =
+      kind === "move"
+        ? count === 1 ? tr("undo.move", { title, targetName: target!.name }) : tr("undo.moveTasks", { count, targetName: target!.name })
+        : kind === "reschedule"
+          ? count === 1 ? tr("undo.reschedule", { title }) : tr("undo.rescheduleTasks", { count })
+          : count === 1 ? tr("undo.edit", { title }) : tr("undo.editTasks", { count });
+    this.pushUndo(label, affected, { kind, hits: changes });
+    for (const c of changes) Object.assign(c.task, c.next, { blockedBy: c.task.blockedBy.filter((l) => !c.removed.includes(l)) });
+    for (const h of moving) {
+      const d = detachTask(h.list.tasks, h.task.id);
+      if (d) target!.tasks.push(d);
+    }
+    for (const x of links) x.apply();
+    for (const c of changes) if (c.added.length) c.task.blockedBy = uniq([...c.task.blockedBy, ...c.added.map((b) => this.blockerLink(b, c.target))]);
+    for (const l of affected) await this.persist(l, false);
+    this.trigger("update");
+    return count;
   }
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
