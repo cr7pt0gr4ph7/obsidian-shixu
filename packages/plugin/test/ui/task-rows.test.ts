@@ -1633,18 +1633,20 @@ describe("task rows", () => {
       await h.chooseMenu("Move to tomorrow");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b", "- [ ] c 📅 2026-12-06"]);
       expect(h.notices).toContain("Moved 2 tasks to tomorrow");
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Copy the selection from a row's menu]]
-    it("copies every selected task from a selected row's menu and ends batch mode", async () => {
+    it("copies every selected task from a selected row's menu and keeps batch mode", async () => {
       const h = await setup(opts({ Home: "- [ ] a\n- [ ] b\n- [ ] c" }));
       await select(h, "a", "c");
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Copy (Ctrl+C)");
       expect(h.clipboard.text).toBe("- [ ] a\n- [ ] c");
       expect(h.notices).toContain("Copied 2 tasks");
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Menu items of a batch selection]]

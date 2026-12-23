@@ -5,7 +5,8 @@ status: deferred
 
 When a batch selection is dragged and dropped on the board, batch mode stays on and the same tasks
 stay selected, so the selection can be dragged on (task-rows "Dragging a batch selection"). Dropping
-it on a list in the sidebar is the one exception: batch mode ends, as after a batch action. That was
+it on the sidebar is the one exception: batch mode ends, though since `keep-batch-mode` nothing else but the user
+leaving it ends batch mode. That was
 chosen because the moved tasks may then be on a list the current board doesn't show, leaving a
 selection the user can't see.
 
@@ -19,7 +20,6 @@ it is decided.
   same tasks stay selected, as after a drop on the board.
 - Requirement task-rows "Dragging a batch selection": the sentence on drops in the sidebar changes,
   and scenario "Drag the selection to a list in the sidebar" ends with batch mode still on.
-- The task menu and the batch bar are unchanged: their actions still end batch mode.
 
 ## Open questions
 
@@ -31,7 +31,7 @@ it is decided.
   selected tasks the user can no longer see. Is that acceptable, or should actions apply to the
   visible selected tasks only?
 - **Consistency with the menu:** "Move to list" in the task menu of a selection does the same thing
-  as a drop on a sidebar list but ends batch mode. Should it keep batch mode too?
+  as a drop on a sidebar list and keeps batch mode.
 
 ## Impact
 

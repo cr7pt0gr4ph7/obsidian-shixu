@@ -12,8 +12,8 @@ lines pasted from outside, the controls, and clipboard failures.
 
 While the view has focus, Ctrl/Cmd+C SHALL copy the selected task, or in batch mode the selected
 tasks, to the system clipboard as text (see "Clipboard text of tasks"). No list file SHALL change.
-A notice SHALL report the number, e.g. "Copied 2 tasks". A copy in batch mode SHALL end batch mode,
-as the batch actions do. With no task selected nothing SHALL happen. A subtask SHALL be copied
+A notice SHALL report the number, e.g. "Copied 2 tasks". A copy or cut in batch mode SHALL keep
+batch mode and the selection. With no task selected nothing SHALL happen. A subtask SHALL be copied
 without its parent.
 
 #### Scenario: Copy the selected task
@@ -24,7 +24,7 @@ without its parent.
 #### Scenario: Copy a batch selection
 - **GIVEN** batch mode is on with the tasks a and b selected
 - **WHEN** the user presses Ctrl+C
-- **THEN** the clipboard holds two task lines, batch mode ends and the notice reads "Copied 2 tasks"
+- **THEN** the clipboard holds two task lines, batch mode stays on with a and b selected and the notice reads "Copied 2 tasks"
 
 #### Scenario: Nothing selected
 - **GIVEN** no task is selected
@@ -110,7 +110,7 @@ clipboard no longer holds the text the cut put there, or when one of the tasks c
 #### Scenario: Cut a batch selection
 - **GIVEN** batch mode is on with a and b selected
 - **WHEN** the user presses Ctrl+X
-- **THEN** batch mode ends and the rows of a and b are dimmed
+- **THEN** the rows of a and b are dimmed, and batch mode stays on with both selected
 
 ### Requirement: Pasting cut tasks
 
@@ -149,12 +149,18 @@ dates, time, repeat rule, priority, shelved marker, completion, estimate, spent 
 subtasks of the lines. Each new task SHALL get today as its created date when the setting "Set created date" is on
 and its line has none. The paste SHALL be one undo step and SHALL show a notice with the number,
 e.g. "Pasted 2 tasks". Outside batch mode the last pasted task SHALL become the selected task and
-be scrolled into view; a paste in batch mode SHALL end batch mode.
+be scrolled into view; a paste in batch mode SHALL keep batch mode and the
+selection as they are.
 
 #### Scenario: Duplicate in place
 - **GIVEN** the sort mode is "Manual", the list `Home` contains a, b and a is selected
 - **WHEN** the user presses Ctrl+C and then Ctrl+V
 - **THEN** `Home.md` lists a, a, b and the second a is selected
+
+#### Scenario: Paste in batch mode
+- **GIVEN** the list `Home` is shown in batch mode with a selected, and the clipboard holds `- [ ] x`
+- **WHEN** the user pastes
+- **THEN** `Home.md` gets the task x, and batch mode stays on with only a selected
 
 #### Scenario: What a copy drops
 - **GIVEN** today is 2026-12-18, "Set created date" is on and the task `- [ ] Pay rent ➕ 2026-12-01 📅 2026-12-07 [postponed::2] ^rent`
@@ -184,7 +190,8 @@ be scrolled into view; a paste in batch mode SHALL end batch mode.
 ### Requirement: Paste target
 
 A paste SHALL go to the card of the selected task, or, with no task selected or shown, to the place
-"New task" would add to (see main-view "Context defaults for new tasks"). "Paste" in the menu of a list, a day card, a day of
+"New task" would add to (see main-view "Context defaults for new tasks"). In batch mode, unless a task is open in the
+detail drawer, the row clicked last SHALL take the place of the selected task. "Paste" in the menu of a list, a day card, a day of
 "My month" or a quadrant SHALL paste into that list, day or quadrant, after its last open task. The target SHALL
 set on the pasted tasks what a drop there sets:
 
@@ -205,6 +212,11 @@ preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "
 - **GIVEN** today is 2026-12-18, "My day" shows a task b on 2026-12-19, and the user cut the task a of the list `Work` dated 2026-12-18
 - **WHEN** the user selects b and pastes
 - **THEN** a is dated 2026-12-19 with `[postponed::1]` and is still in `Work.md`
+
+#### Scenario: Paste after the row clicked last in batch mode
+- **GIVEN** batch mode in "All" with x and y of `Work` selected, and the user cut them
+- **WHEN** the user clicks the row a of `Home` and pastes
+- **THEN** `Home.md` lists a, x, y, and batch mode stays on
 
 #### Scenario: Paste into a quadrant
 - **GIVEN** the user copied the task `- [ ] a` of the list `Work`, and a task of quadrant Ⅰ is selected in "Matrix"
@@ -429,12 +441,12 @@ SHALL NOT.
 #### Scenario: Batch bar buttons
 - **GIVEN** batch mode is on with two tasks selected
 - **WHEN** the user clicks "Cut" in the batch bar
-- **THEN** batch mode ends, both rows are dimmed and the notice names 2 tasks
+- **THEN** batch mode stays on, both rows are dimmed and the notice names 2 tasks
 
 #### Scenario: Menu on a selected batch row
 - **GIVEN** batch mode is on with a and b selected
 - **WHEN** the user chooses "Copy" in the menu of a
-- **THEN** the clipboard holds the lines of a and b and batch mode ends
+- **THEN** the clipboard holds the lines of a and b and batch mode stays on
 
 #### Scenario: Paste from the phone menu
 - **GIVEN** a phone showing the list `Home`, and the user copied a task

@@ -398,14 +398,11 @@ describe("planning boards", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05 [shelved::yes]", "- [ ] b 📅 2026-12-06 [shelved::yes]"]);
       expect(bodyTitles(shelf(h)).sort()).toEqual(["a", "b"]);
 
-      await h.click(h.button(/^(Batch|Exit batch)$/));
-      for (const t of ["a", "b"]) await h.click(line(h.row(t)));
       await h.click(h.button("Unshelve", h.$(".qx-batchbar")!));
       expect(h.notices.at(-1)).toBe("Moved 2 tasks out of the shelf");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-06"]);
 
       await h.click(h.railItem("My week"));
-      await h.click(h.button(/^(Batch|Exit batch)$/));
       await h.click(line(h.row("a")));
       await h.click(h.button("Shelve", h.$(".qx-batchbar")!));
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-05 [shelved::yes]");
@@ -1190,14 +1187,17 @@ describe("planning boards", () => {
       expect([tlDates(h)[0], tlDates(h)[6]]).toEqual(["2026-12-14", "2026-12-20"]);
     });
 
-    // @tg: verifies:: [[openspec:planning-boards#Planning board layouts#Batch mode ends]]
-    it("ends batch mode when switching My day to the board", async () => {
+    // @tg: verifies:: [[openspec:planning-boards#Planning board layouts#Batch mode after switching the layout]]
+    it("hides batch mode in the board layout of My day and shows it again in the list", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
       await h.click(h.button("Batch", h.header));
-      expect(h.ctx.batchMode).toBe(true);
+      await h.click(h.$(".qx-task-line", h.row("a"))!);
       await h.click(h.button("Board", h.header));
-      expect(h.ctx.batchMode).toBe(false);
-      expect(h.$(".qx-batch-bar")).toBeNull();
+      expect(h.$(".qx-batchbar")).toBeNull();
+      expect(h.$$(".qx-batch-chk")).toHaveLength(0);
+      await h.click(h.button("List", h.header));
+      expect(h.$(".qx-batchbar")).not.toBeNull();
+      expect(h.$$(".qx-task.is-selected")).toEqual([h.row("a")]);
     });
   });
 

@@ -139,8 +139,9 @@ export class QxView extends ItemView {
       const plainEscape = ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey;
       // When no element has focus, the key press doesn't pass through contentEl: hand it to the view here. That happens
       // after opening the view by a command, after Escape blurs an input, and when the focused element goes away,
-      // e.g. the checkbox of a task row that completing it hides (Ctrl/Cmd+Z must still undo that)
-      if (ev.target === document.body && !ev.defaultPrevented) onGlobalKey(this.ctx, ev);
+      // e.g. the checkbox of a task row that completing it hides (Ctrl/Cmd+Z must still undo that). While a dialog is
+      // open the keys are the dialog's, also after a click on an empty place in it, when nothing has focus
+      if (ev.target === document.body && !ev.defaultPrevented && !menus.dialogClosing()) onGlobalKey(this.ctx, ev);
       // Obsidian listens for Escape on window: if the current view is not a navigation view (e.g. an editor), it switches to the most recently used note tab,
       // hiding/deactivating this view. Intercept on document (before window): while this view is active, Escape is handled only by this view
       if (plainEscape) ev.preventDefault();
@@ -148,7 +149,7 @@ export class QxView extends ItemView {
     // Cut, copy and paste with nothing focused: the event goes to the body, not through contentEl
     for (const type of ["copy", "cut", "paste"] as const) {
       this.registerDomEvent(document, type, (ev: ClipboardEvent) => {
-        if (this.app.workspace.getActiveViewOfType(QxView) !== this || ev.target !== document.body) return;
+        if (this.app.workspace.getActiveViewOfType(QxView) !== this || ev.target !== document.body || menus.dialogClosing()) return;
         onClipboardEvent(this.ctx, ev);
       });
     }

@@ -10,7 +10,7 @@ import type { TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 import { reportChange, reportReschedule, rescheduleValue } from "../hints/report";
 import { runBatchOn, type BatchAction } from "./batchSelect";
-import { clearDropMarks, confirmSubtasksToTopLevel, FROM_DAY, listeners, markDrop, MARKS, ON_BOARD, TASK } from "./dragBase";
+import { clearDropMarks, confirmSubtasksToTopLevel, FROM_DAY, listeners, markDrop, MARKS, TASK } from "./dragBase";
 import { setCardEffect, taskDropZone } from "./dropZone";
 import { peopleOf, samePerson, type WaitingCard } from "./waiting";
 
@@ -42,7 +42,7 @@ export async function dropTasks(
   }
   if (!keepsSubtasks && !(await confirmSubtasksToTopLevel(ctx, group))) return 0;
   let n = 0;
-  await runBatchOn(ctx, group, async (ids) => (n = await change(ids)), many, { keepBatch: !fromSidebar, action });
+  await runBatchOn(ctx, group, async (ids) => (n = await change(ids)), many, { endBatch: fromSidebar, action });
   return n;
 }
 

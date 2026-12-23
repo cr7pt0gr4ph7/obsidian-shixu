@@ -2207,7 +2207,7 @@ Removing the fixed keys and shipping them as default hotkeys: bare keys as globa
 
 In batch mode with tasks ticked, the task commands with a batch form act on all ticked tasks like the batch bar; those without one ("Mark failed", the flags, "Open in file") are unavailable then.
 
-The batch forms are "Complete or reopen", the date moves, "Shelve or unshelve", "Move to list…" and "Delete": one undo step, a notice with the count, and batch mode ends.
+The batch forms are "Complete or reopen", the date moves, "Shelve or unshelve", "Move to list…" and "Delete": one undo step and a notice with the count; batch mode stays on ([[decisions#Only the user ends batch mode]]).
 
 The user chose this over disabling task commands in batch mode: a hotkey for "move to tomorrow" is most useful on many tasks at once. "Postpone one week" uses the batch form the batch menu already has. While batch mode is on, the task in the detail drawer is not a target, so a command never acts on a task the user did not tick.
 
@@ -2567,15 +2567,25 @@ paste asks for the checkbox.
 
 - motivated_by:: [[decisions#Read leniently, write canonically]]
 
-## Cut and copy end batch mode, keyboard moves keep it
+## Only the user ends batch mode
 
-Cutting or copying a batch selection ends batch mode, as the batch actions do; moving it with
-Alt+↑/↓ keeps batch mode and the selection.
+Batch mode and its selection last until the user leaves them with the "Batch" button, the menu, the command or Escape; actions, dialogs, the clipboard and layout switches keep them.
 
-After a cut or copy the next thing the user does is choose where to paste, and in batch mode a click
-on a row selects it for the batch instead. A move is repeated until the block is in place.
+The user asked for it: applying the batch details threw away a selection that was often needed again, for example to reschedule tasks and then move them. Deleted tasks drop out of the selection; tasks the board no longer shows stay selected but are not counted or changed. The one exception left is a selection dropped on the sidebar, which the deferred change `keep-batch-mode-on-sidebar-drops` covers.
 
 - motivated_by:: [[task-lifecycle#Batch actions]]
+
+<option outcome="rejected">
+
+Ending batch mode after each action, as before: right for a single action, but every further one meant selecting the same tasks again.
+
+</option>
+
+<option outcome="rejected">
+
+Ending it after cut and copy only, because a click on a row then ticks it instead of choosing where to paste: a paste in batch mode goes after the row clicked last instead.
+
+</option>
 
 ## A goal is a note in a goal folder
 
@@ -2784,7 +2794,7 @@ Counting neglected goals: it would read as an alarm, and it is empty when the ne
 
 ## Batch details apply at once
 
-The details of several tasks save nothing until "Apply", which makes all changes in one undo step and ends batch mode; the details of one task save every field as it is left.
+The details of several tasks save nothing until "Apply", which makes all changes in one undo step; the details of one task save every field as it is left.
 
 An edit of twenty tasks is worth a look before it happens, and one undo has to take all of it back. Fields the tasks differ in read "Mixed" and are left out of the edit unless touched, so nothing is overwritten by opening and applying the dialog. Entries of tags, goals, blockers and people are added or removed one by one for the same reason.
 
@@ -3798,7 +3808,7 @@ A column can be 120 pixels wide, too narrow for meta information, subtasks and i
 
 <consequence kind="bad">
 
-No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and switching to it ends batch mode. Opening a board that already has this layout keeps batch mode for the other views and shows no batch bar.
+No selection checkboxes and no group headers: the board layout has no "Batch" and no "Groups", and shows no batch bar; batch mode goes on in the other views and in the list layout.
 
 </consequence>
 

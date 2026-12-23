@@ -3,7 +3,7 @@
 // requirements after it, task-operations "Editing several tasks at once")
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
-import { GOALS, setup, text } from "./harness";
+import { GOALS, settle, setup, text } from "./harness";
 import { DEFAULT_LOG, flush, historyFile } from "./history";
 
 const ALL = { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } as const;
@@ -192,7 +192,7 @@ describe("sets of several tasks", () => {
 describe("applying the batch details", () => {
   // @tg: verifies:: [[openspec:task-detail#Applying the batch details#Apply]]
   // @tg: verifies:: [[openspec:task-operations#Editing several tasks at once#One undo step and one log entry]]
-  it("changes all tasks in one undo step and one log entry, and ends batch mode", async () => {
+  it("changes all tasks in one undo step and one log entry, and keeps batch mode", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-04", Work: "- [ ] c #x" }, settings: ALL });
     const before = [h.file("Home"), h.file("Work")];
     await open(h, "a", "b", "c");
@@ -201,7 +201,8 @@ describe("applying the batch details", () => {
     await h.click(h.$$(".qx-detail-pri-pills button", dialog(h))[1]);
     await apply(h);
     expect(h.modals).toHaveLength(0);
-    expect(h.ctx.batchMode).toBe(false);
+    expect(h.ctx.batchMode).toBe(true);
+    expect(h.ctx.batchIds.size).toBe(3);
     expect(h.notices.at(-1)).toBe("Changed 3 tasks");
     expect(h.lines("Home")[0]).toBe("- [ ] a #trip 📅 2026-12-06 [important::yes]");
     expect(h.lines("Work")[0]).toBe("- [ ] c #x #trip 📅 2026-12-06 [important::yes]");
@@ -224,6 +225,37 @@ describe("applying the batch details", () => {
     expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b"]);
     expect(h.ctx.batchMode).toBe(true);
     expect(h.ctx.batchIds.size).toBe(2);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Escape key#Keys in a dialog don't reach the board]]
+  it("keeps keys pressed with nothing focused in the dialog away from the board", async () => {
+    const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+    await open(h, "a", "b");
+    (document.activeElement as HTMLElement | null)?.blur();
+    document.body.dispatchEvent(new Event("cut", { bubbles: true, cancelable: true }));
+    await h.press("w", {}, document.body);
+    expect(h.ctx.cutIds.size).toBe(0);
+    expect(h.ctx.whatNow).toBeFalsy();
+    expect(h.modals).toHaveLength(1);
+    expect(h.ctx.batchIds.size).toBe(2);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Escape key#Escape closes a dialog only]]
+  // @tg: verifies:: [[openspec:task-rows#Leaving batch mode#Batch mode outlasts a dialog]]
+  it.each(["before", "after"])("keeps batch mode on Escape with nothing focused, when Obsidian closes the dialog %s the view sees the key", async (when) => {
+    const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+    await open(h, "a", "b");
+    (document.activeElement as HTMLElement | null)?.blur();
+    const modal = h.modal;
+    if (when === "before") window.addEventListener("keydown", () => modal.close(), { capture: true, once: true });
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    if (when === "after") modal.close();
+    await settle();
+    expect(h.modals).toHaveLength(0);
+    expect(h.ctx.batchMode).toBe(true);
+    expect(h.ctx.batchIds.size).toBe(2);
+    await h.press("Escape", {}, document.body);
+    expect(h.ctx.batchMode).toBe(false);
   });
 
   // @tg: verifies:: [[openspec:task-detail#Applying the batch details#Apply with the keyboard]]

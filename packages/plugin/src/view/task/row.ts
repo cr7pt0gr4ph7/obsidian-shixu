@@ -239,7 +239,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
 
 /**
  * Task menu of a row that is part of the batch selection, also opened by the batch bar's `⋯`: every action applies to all
- * selected tasks, like the bar's buttons, and ends batch mode; "Edit details" opens the batch details dialog. "Open
+ * selected tasks, like the bar's buttons; "Edit details" opens the batch details dialog. "Open
  * file" is for a single task and left out, and goals are edited in the details.
  */
 // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]] {reviewed: "fp:bb1412c7dc0c"}
@@ -290,7 +290,6 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
 
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => batchEditDetails(ctx)));
-  // Cut and copy end batch mode in finishCopy, as the other actions do
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true)));
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => void batchDelete(ctx)));

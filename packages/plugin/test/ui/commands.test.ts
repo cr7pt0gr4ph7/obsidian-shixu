@@ -564,7 +564,7 @@ describe("commands", () => {
 
   describe("task commands in batch mode", () => {
     // @tg: verifies:: [[openspec:commands#Task commands in batch mode#Complete the ticked tasks]]
-    it("completes the open ticked tasks, leaves the completed one and ends batch mode", async () => {
+    it("completes the open ticked tasks, leaves the completed one and keeps batch mode", async () => {
       const h = await setup({
         files: { Home: "- [ ] A\n- [ ] B\n- [x] C ✅ 2026-12-04" },
         settings: { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } },
@@ -573,7 +573,7 @@ describe("commands", () => {
       await tick(h, "A", "B", "C");
       await h.runCommand("Complete or reopen selected task");
       expect(h.lines("Home")).toEqual(["- [x] A ✅ 2026-12-05", "- [x] B ✅ 2026-12-05", "- [x] C ✅ 2026-12-04"]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
       expect(h.notices.at(-1)).toBe("Completed 2 tasks");
     });
 
@@ -596,7 +596,8 @@ describe("commands", () => {
       await tick(h, "a", "b");
       await h.runCommand(command);
       expect(h.lines("Home").map((l) => l.match(/📅 (\S+)/)![1])).toEqual([date, date]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
     });
 
     // @tg: verifies:: [[openspec:commands#Task commands in batch mode]]
@@ -605,7 +606,6 @@ describe("commands", () => {
       await tick(h, "a", "b");
       await h.runCommand("Shelve or unshelve selected task");
       expect(h.store.lists[0].tasks.map((t) => t.shelved)).toEqual([true, true]);
-      await tick(h, "a", "b");
       await h.runCommand("Shelve or unshelve selected task");
       expect(h.store.lists[0].tasks.map((t) => t.shelved)).toEqual([false, false]);
     });
@@ -679,12 +679,12 @@ describe("commands", () => {
     });
 
     // @tg: verifies:: [[openspec:commands#Clipboard and keyboard move commands#Copy the ticked tasks]]
-    it("copies the ticked tasks and ends batch mode", async () => {
+    it("copies the ticked tasks and keeps batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await tick(h, "a", "b");
       await h.runCommand("Copy selected tasks");
       expect(h.clipboard.text).toBe("- [ ] a\n- [ ] b");
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:commands#Task commands in batch mode]]

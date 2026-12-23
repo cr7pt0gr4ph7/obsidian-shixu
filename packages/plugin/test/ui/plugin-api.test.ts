@@ -659,6 +659,20 @@ describe("plugin API", () => {
       expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("Pay rent");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Leaving batch mode#Task opened by a script]]
+    it("keeps batch mode and the selection when a script opens a task", async () => {
+      const { h, api } = await start({ files: { Home: "- [ ] a\n- [ ] b" } });
+      await api.open({ list: "Home" });
+      await settle();
+      await h.click(h.button("Batch"));
+      await h.click(h.$(".qx-task-line", h.row("a"))!);
+      await api.open({ task: "Home#b" });
+      await settle();
+      expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("b");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.$$(".qx-task.is-selected")).toEqual([h.row("a")]);
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Opening the view from a script#Open a subtask]]
     it("expands the parent of a subtask and shows the subtask in the drawer", async () => {
       const { h, api } = await start({ files: { Home: "- [ ] Trip\n  - [ ] Book flight" } });

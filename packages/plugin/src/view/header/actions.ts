@@ -65,7 +65,8 @@ export function toggleBatchMode(ctx: QxViewContext) {
 
 /**
  * Switch the shown planning board ("My day" or "My week") between the list and the board layout, saved for that
- * board. The board layout has no batch mode: switching to it ends batch mode
+ * board. The board layout has no batch mode: it shows no checkboxes and no batch bar, and batch mode goes on in the
+ * list layout and on the other boards
  */
 // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
 export async function togglePlanLayout(ctx: QxViewContext) {
@@ -74,7 +75,6 @@ export async function togglePlanLayout(ctx: QxViewContext) {
   const st = ctx.store.getSettings();
   if (ctx.section === "day") st.dayLayout = next;
   else st.weekLayout = next;
-  if (next === "board" && ctx.batchMode) setBatchMode(ctx, false);
   // Opening the timeline scrolls to today and the current hour, as opening the board does
   ctx.needScrollToToday = true;
   await ctx.saveSettings();

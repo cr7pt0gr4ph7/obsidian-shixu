@@ -11,7 +11,7 @@ its subtasks and its note, saving behavior, keyboard handling and the footer act
 
 Selecting a task (clicking its row, "Edit details", `↑`/`↓`) SHALL open the detail drawer over the
 board, without narrowing it, on every section except "Memos" and "Statistics". In batch mode only
-"Edit details" SHALL open it (see task-rows "Edit details in batch mode").
+"Edit details" and a script or link that opens a task SHALL open it (see task-rows "Edit details in batch mode").
 The drawer SHALL close with its close button, a click on the backdrop, Escape, the mobile "Back"
 button or a swipe to the right on touch devices, saving pending edits first. If the task no longer
 exists, the drawer SHALL close. Turning batch mode on or switching to "Memos" or "Statistics" SHALL
@@ -892,12 +892,12 @@ Unlike the details of one task, the batch details SHALL save nothing until "Appl
 disabled while nothing is changed. Ctrl/Cmd+Enter, and Enter in a date, time or length input, SHALL
 apply; a tag or name typed but not entered yet SHALL count, and a length that cannot be read SHALL be
 rejected with a notice. "Cancel", the close button, Escape and a click outside the dialog SHALL close it
-without a change, with batch mode and the selection kept.
+without a change. Batch mode and the selection SHALL be kept, also after "Apply".
 
 #### Scenario: Apply
 - **GIVEN** the user changed the date, a tag and the priority of three tasks
 - **WHEN** the user clicks "Apply"
-- **THEN** the dialog closes, all three tasks are changed and batch mode ends
+- **THEN** the dialog closes, all three tasks are changed and batch mode stays on with the three tasks selected
 
 #### Scenario: Cancel
 - **GIVEN** the user changed the date in the batch details

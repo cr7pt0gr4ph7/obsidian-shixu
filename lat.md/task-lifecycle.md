@@ -264,10 +264,11 @@ The entry leaves the deleted tasks file, and restoring is an undo step of its ow
 
 In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, cuts, copies or deletes them at once, as a single undo step.
 
-Cut and copy end batch mode as the other actions do; Alt with the arrow keys keeps it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
+Actions, cut, copy and paste keep batch mode and the selection, so several can follow each other; only the user ends it, and, for now, a drop on the sidebar ([[decisions#Only the user ends batch mode]]).
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
+- defines:: [[openspec:task-rows#Leaving batch mode]]
 - defines:: [[openspec:task-rows#Select all tasks of a card]]
 
 A checkbox in each card header (day card, "Shelved tasks" card, list section, column, quadrant) selects or deselects every row the card shows at once, or would show when expanded if the card is collapsed. Completed tasks in a collapsed completed group are left out; [[packages/plugin/src/view/task/group.ts#groupRowIds]] computes them with the same rules the card uses to render its rows.

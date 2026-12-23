@@ -9,7 +9,7 @@ import { clipboardText, findTask, parseClipboardTasks, type ListInfo, type Paste
 import type { QxViewContext } from "../context.svelte";
 import { dayOrderIds } from "../boards/days";
 import { shortcutKeys } from "../shortcuts";
-import { batchSelection, setBatchMode } from "./batchSelect";
+import { batchSelection } from "./batchSelect";
 import { QUADRANTS } from "./keyMove";
 
 /** A card whose menu offers "Paste": a list, a day (of a day card or of "My month"; `time`: one of its hours) or a quadrant */
@@ -67,7 +67,7 @@ export function checkCut(ctx: QxViewContext) {
 
 /**
  * Finish a cut or copy whose text is on the clipboard now: mark the tasks as cut (or end a pending cut), remember the
- * lists the tasks come from, end batch mode and report it
+ * lists the tasks come from and report it. Batch mode and the selection stay
  */
 // @tg: implements:: [[openspec:task-clipboard#Copying tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Cutting tasks]]
@@ -80,7 +80,6 @@ export function finishCopy(ctx: QxViewContext, sel: ClipboardSelection, cut: boo
     ctx.cut = { ids, text };
     for (const x of ids) ctx.cutIds.add(x);
   }
-  if (ctx.batchMode) setBatchMode(ctx, false);
   ctx.render();
   const n = ids.length;
   if (!cut) new Notice(tr("view.copiedTasks", { count: n }));
@@ -155,15 +154,17 @@ function cardOfRow(row: HTMLElement): PasteCard | null {
 }
 
 /**
- * Where a paste goes: the card of the task `afterId` (text dropped on its row) or of the selected task, right after it; the card of a menu, after its last open task; with no task
- * selected or shown, where "New task" would add. Null on boards without a target.
+ * Where a paste goes: the card of the task `afterId` (text dropped on its row) or of
+ * the selected task (in batch mode: the row clicked last), right after it; the card of a menu,
+ * after its last open task; with no task selected or shown, where "New task" would add. Null on boards without a target.
  */
 // @tg: implements:: [[openspec:task-clipboard#Paste target]]
 // @tg: implements:: [[openspec:task-clipboard#Paste position]]
 export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?: PasteCard } = {}): PasteSpec | null {
   if (opts.card) return cardSpec(ctx, opts.card);
   if (!canPasteHere(ctx)) return null;
-  const selected = opts.afterId ?? ctx.selectedId;
+  // In batch mode a click ticks the row instead of selecting it: the last clicked row is the place to paste
+  const selected = opts.afterId ?? ctx.selectedId ?? (ctx.batchMode ? ctx.batchRange?.anchor : null);
   const hit = selected ? ctx.store.find(selected) : null;
   const row = hit ? ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(hit.task.id)}"]`) : null;
   // The hour slots of "Schedule" show tasks without task rows
@@ -235,8 +236,7 @@ export async function pasteText(ctx: QxViewContext, text: string, opts: { afterI
   const sourceLists = ctx.lastCopy?.text === norm ? ctx.lastCopy.lists : undefined;
   const ids = await ctx.store.pasteTasks({ ...target, newTasks: tasks, sourceLists });
   if (!ids.length) return;
-  if (ctx.batchMode) setBatchMode(ctx, false);
-  else ctx.selectedId = ids[ids.length - 1];
+  if (!ctx.batchMode) ctx.selectedId = ids[ids.length - 1];
   ctx.render();
   if (!ctx.batchMode) {
     flushSync();

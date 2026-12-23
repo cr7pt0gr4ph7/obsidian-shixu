@@ -928,7 +928,8 @@ field, close the detail drawer opened from the "What now?" screen, close the "Wh
 what-now "Leaving the screen"), leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
 close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
 In "Goals", "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
-menu is open, Escape SHALL close the menu and do nothing else. While the view is the active tab,
+menu is open, Escape SHALL close the menu and do nothing else. While a dialog is open, keys SHALL act only in the
+dialog, also when nothing in it has the focus. While the view is the active tab,
 Escape SHALL NOT make Obsidian switch to another tab.
 
 #### Scenario: Escape closes the drawer
@@ -979,6 +980,16 @@ Escape SHALL NOT make Obsidian switch to another tab.
 - **THEN** the menu closes, and batch mode, the selection and the search are unchanged
 - **WHEN** the user presses Escape again
 - **THEN** batch mode ends
+
+#### Scenario: Keys in a dialog don't reach the board
+- **GIVEN** batch mode is on with two tasks selected, and the user opened the batch details and clicked an empty place in them
+- **WHEN** the user presses Ctrl+X or W
+- **THEN** no task is cut, "What now?" does not open and batch mode stays on
+
+#### Scenario: Escape closes a dialog only
+- **GIVEN** batch mode is on with two tasks selected, and the user opened the batch details and clicked an empty place in them
+- **WHEN** the user presses Escape
+- **THEN** the dialog closes, and batch mode and the selection are unchanged
 
 #### Scenario: Escape clears the search of a section
 - **GIVEN** no field has focus and "Goals", "Memos", "Recently deleted" or "Activity" is shown with a search entered
