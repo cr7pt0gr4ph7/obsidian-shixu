@@ -14,7 +14,7 @@ fixture:
    store reads from the files after them, with that block.
 
 ```bash
-npx vitest run test/file-changes
+npm test -- test/file-changes
 ```
 
 ## Example

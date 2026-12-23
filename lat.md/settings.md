@@ -32,7 +32,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Daily goal setting]]
 - defines:: [[openspec:settings#Day planning settings]]
 
-"General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[src/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
+"General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[packages/plugin/src/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
@@ -41,7 +41,7 @@ Right before "Show usage hints", "Dialogs" opens a page of the one-time dialogs,
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#Dialogs page]]
 
-"Warn before a deadline", after "Auto-postpone overdue tasks", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is ignored ([[src/settings.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
+"Warn before a deadline", after "Auto-postpone overdue tasks", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is ignored ([[packages/plugin/src/settings.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
 
 The description of "Date emoji" says that the date is the day a task is planned for, that the deadline is always `🗓️`, and that with `📅` the Tasks plugin reads both as its due date, so `⏳` is the choice for vaults that also use it (the exception under [[constraints#Tasks plugin task format]]).
 
@@ -56,23 +56,23 @@ Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-0
 
 "Customizations", right after "General", holds opt-in changes to how the view reacts to input. Its first entry, "Click selects only one task in batch mode", turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]). The view reads it at click time, so it applies without reopening the view. The second, "Batch selection" ("Per view" by default, or "All views"), chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view. The third, "Animate checking a task" ("On" by default), turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once. The fourth, "Fill checked batch checkboxes in the list color" ("On" by default), chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Shixu view#Task row]]); a change redraws the open view. After the toggle "Ask before dragged subtasks become top-level tasks", the last entry, "Drop on the right half of a task to make it a subtask" ("On" by default), chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]); it is read during the drag. The other four selectors are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only; the batch click and the checking animation are read at click time.
 
-It is a `PlatformChoice` ([[src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
+It is a `PlatformChoice` ([[packages/plugin/src/settings.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[packages/plugin/src/settings.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
 
 "Focus", after "Markdown settings", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
 
-"What now?", after "Focus", holds "Day's manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added, moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
+"What now?", after "Focus", holds "Day's manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added, moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[packages/plugin/src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
 
 - defines:: [[openspec:settings#What now settings]]
 
-"Motivation", right after "Customizations", holds optional encouragement in the view: 'Show "Day complete"' (on), "Daily goal" (off, or 1 to 10 tasks a day), "Rest days" (one toggle per weekday, Monday to Sunday), "Allow one missed day a week" (off), "Day-off tag" (empty) and "Remind me in the evening when a streak is at risk" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[src/settings.ts#toDailyGoal]]).
+"Motivation", right after "Customizations", holds optional encouragement in the view: 'Show "Day complete"' (on), "Daily goal" (off, or 1 to 10 tasks a day), "Rest days" (one toggle per weekday, Monday to Sunday), "Allow one missed day a week" (off), "Day-off tag" (empty) and "Remind me in the evening when a streak is at risk" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[packages/plugin/src/settings.ts#toDailyGoal]]).
 
-"Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[src/view/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
+"Quirks & workarounds", after "Quick add parsing" and before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[packages/plugin/src/view/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 
 ### Day planning
 
 The section "Day planning", right after "General", holds the settings of "Fit my day" ([[view#The Shixu view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length" (30 minutes) and "Break between tasks" (10 minutes).
 
-Each is a text input committed when it is left. [[src/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
+Each is a text input committed when it is left. [[packages/plugin/src/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
 
 - defines:: [[openspec:settings#Day planning settings]]
 
@@ -80,7 +80,7 @@ Each is a text input committed when it is left. [[src/planning.ts#parseWorkingHo
 
 "History", after "Quirks & workarounds", holds "Keep deleted tasks" and "Keep activity log" ("7 days", "30 days" by default, "90 days", "∞" — "永久" in Chinese — and "Off") and the paths "Deleted tasks file" and "Activity log file".
 
-A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
+A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/plugin/src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
 
 - defines:: [[openspec:settings#History settings]]
 
@@ -124,7 +124,7 @@ The "Calendars" section after "Task groups": the "Store feed URLs as secrets" to
 
 "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 
-A new or changed source is fetched once and the row shows "42 events · Updated 10:00" or the error; an address the device has no secret for reads "Enter the address on this device". Deleting a feed asks first and removes its secret and its cache file. Code: `calendarDefinitions` in [[src/settings-view.ts#ShixuSettingTab]], the dialog [[src/view/modals/calendarFeed.ts#CalendarFeedModal]].
+A new or changed source is fetched once and the row shows "42 events · Updated 10:00" or the error; an address the device has no secret for reads "Enter the address on this device". Deleting a feed asks first and removes its secret and its cache file. Code: `calendarDefinitions` in [[packages/plugin/src/settings-view.ts#ShixuSettingTab]], the dialog [[packages/plugin/src/view/modals/calendarFeed.ts#CalendarFeedModal]].
 
 - defines:: [[openspec:calendar-events#Calendar feeds]]
 - defines:: [[openspec:calendar-events#Checking a new feed]]
@@ -135,9 +135,9 @@ A new or changed source is fetched once and the row shows "42 events · Updated 
 
 The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
 
-How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[src/contexts.ts#validContextSort]]).
+How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[packages/plugin/src/contexts.ts#validContextSort]]).
 
-Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[src/contexts.ts#normalizeContexts]]), and reads the choice with [[src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/plugin/src/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/plugin/src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
 
 ### View preferences
 
@@ -151,7 +151,7 @@ The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or 
 
 The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists and events buttons (`showRowTags`, `showRowLists`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
-The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
+The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/plugin/src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
 
 - defines:: [[openspec:settings#View preferences]]
 
@@ -161,7 +161,7 @@ The group "Today panel and status bar" holds `statusBarProgress` (show the statu
 
 On phones both are disabled with a note. The panel's day span is saved as `todayPanelDaySpan`, apart from the span of "My day".
 
-Saving any setting redraws the status bar item and the Today panel ([[src/main.ts#ShixuPlugin#saveSettings]]); invalid saved values fall back to the defaults on load.
+Saving any setting redraws the status bar item and the Today panel ([[packages/plugin/src/main.ts#ShixuPlugin#saveSettings]]); invalid saved values fall back to the defaults on load.
 
 - defines:: [[openspec:settings#Today panel and status bar settings]]
 
@@ -169,7 +169,7 @@ Saving any setting redraws the status bar item and the Today panel ([[src/main.t
 
 "Default view" is saved under the readable section names `all`, `matrix`, `schedule`, `unscheduled`, `recurring`, `waiting`, `memos`, `day`, `week`, `month`, `goals` and `stats`, which are also the view's internal section keys.
 
-[[src/view/sections.ts#toSectionName]] reads a name saved by an earlier version (`list`, `quadrant`, `undated`, `repeat`, `memo`) as its new name when the settings are loaded, and an unknown name as unset ("My day"). The new name reaches `data.json` with the next save of the settings; loading alone writes nothing. See [[decisions#Readable section names]].
+[[packages/plugin/src/view/sections.ts#toSectionName]] reads a name saved by an earlier version (`list`, `quadrant`, `undated`, `repeat`, `memo`) as its new name when the settings are loaded, and an unknown name as unset ("My day"). The new name reaches `data.json` with the next save of the settings; loading alone writes nothing. See [[decisions#Readable section names]].
 
 - defines:: [[openspec:settings#Section names in saved settings]]
 
@@ -177,7 +177,7 @@ Saving any setting redraws the status bar item and the Today panel ([[src/main.t
 
 When a sync service or another device changes `data.json`, Obsidian calls the plugin's `onExternalSettingsChange` hook and the plugin loads the file again without a restart.
 
-[[src/main.ts#ShixuPlugin#onExternalSettingsChange]] reads the file through the same `loadSettings()` as startup, so defaults and initial values are filled in alike, but nothing is saved: writing back while the file is being synced could undo the synced change. A file that cannot be read keeps the current settings instead of falling back to defaults. The lists are read again only when a setting that changes how they are read differs (task or memo folder, field names, emoji shorthands, date emoji); a changed language re-labels the commands and remounts open views as the Language setting does; every change refreshes the open view, and [[src/settings-view.ts#ShixuSettingTab#refreshIfShown]] redraws the settings tab while it is open.
+[[packages/plugin/src/main.ts#ShixuPlugin#onExternalSettingsChange]] reads the file through the same `loadSettings()` as startup, so defaults and initial values are filled in alike, but nothing is saved: writing back while the file is being synced could undo the synced change. A file that cannot be read keeps the current settings instead of falling back to defaults. The lists are read again only when a setting that changes how they are read differs (task or memo folder, field names, emoji shorthands, date emoji); a changed language re-labels the commands and remounts open views as the Language setting does; every change refreshes the open view, and [[packages/plugin/src/settings-view.ts#ShixuSettingTab#refreshIfShown]] redraws the settings tab while it is open.
 
 - defines:: [[openspec:settings#Settings changed outside the plugin]]
 
@@ -217,11 +217,11 @@ The quick-add languages are a separate setting: a user with an English interface
 
 "Language", the first entry under "General", overrides Obsidian's language: "Same as Obsidian (English)" (the default, naming the language it stands for), "English" or "中文", each language named in itself.
 
-It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[src/main.ts#ShixuPlugin#onload]] before any setting default is read and before the saved contexts and their order are checked. A change applies at once through [[src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
+It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[packages/plugin/src/main.ts#ShixuPlugin#onload]] before any setting default is read and before the saved contexts and their order are checked. A change applies at once through [[packages/plugin/src/main.ts#ShixuPlugin#setLanguage]]: the commands are registered again under their new names, the ribbon button gets its new tooltip, open views are rebuilt by [[packages/plugin/src/view/view.ts#ShixuView#remount]] on the same board, and the settings tab renders itself again. See [[decisions#Plugin language applies at once]].
 
 Switching never moves data: the folders and field names saved on first launch stay (see [[decisions#Freeze defaults on first launch]]). Only placeholders and "Reset to defaults" use the new language's defaults.
 
-Tables of texts that modules build once (sidebar sections, quick filters, list icons) are made with [[src/i18n.ts#translatedTable]], which rebuilds them on a language change; the localized defaults in `DEFAULT_SETTINGS` and weekday names are translated when read.
+Tables of texts that modules build once (sidebar sections, quick filters, list icons) are made with [[packages/plugin/src/i18n.ts#translatedTable]], which rebuilds them on a language change; the localized defaults in `DEFAULT_SETTINGS` and weekday names are translated when read.
 
 - defines:: [[openspec:localization#Language setting]]
 - defines:: [[openspec:settings#General settings]]

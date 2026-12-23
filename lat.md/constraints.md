@@ -70,7 +70,7 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 - constrains:: [[openspec:inline-add-row#Handing over to the dialog]] {strength: must, note: "Alt+Enter is Follow link in Obsidian"}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
 - constrains:: [[openspec:main-view#Search operator list]] {strength: must, note: "Enter and the arrow keys stay with the input method"}
-- constrains:: [[src/view/header/searchQuery.ts#shownProblem]] {strength: must, note: "the search box reads nothing while a character is composed"}
+- constrains:: [[packages/plugin/src/view/header/searchQuery.ts#shownProblem]] {strength: must, note: "the search box reads nothing while a character is composed"}
 - constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must, note: "Alt+↑/↓ are often bound to Move line up/down; the view's Scope claims them"}
 - constrains:: [[decisions#Clipboard events instead of key handlers]] {strength: must}
 - constrains:: [[openspec:what-now#Keys on the screen]] {strength: must, note: "Escape on the screen must not switch tabs"}
@@ -82,7 +82,7 @@ Chinese and other input methods send key events while a character is being compo
 The view's key handler checks this before any shortcut, Escape included, so leaving batch mode or closing the drawer with Escape never cancels a composition by accident.
 
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must, source: "DOM composition events"}
-- constrains:: [[src/view/keyboard.ts#onGlobalKey]] {strength: must}
+- constrains:: [[packages/plugin/src/view/keyboard.ts#onGlobalKey]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Input method editors in the field]] {strength: must}
 - constrains:: [[decisions#Keys of the add field]] {strength: must}
 - constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must}
@@ -277,6 +277,12 @@ Obsidian removes a plugin's folder when the plugin is uninstalled, and Obsidian 
 - constrains:: [[openspec:settings#History settings]] {strength: must, note: "the path descriptions say so"}
 - constrains:: [[openspec:activity-log#Activity log file]] {strength: must}
 
+## Manifest at the repository root
+
+Obsidian's community plugin directory reads `manifest.json` and `versions.json` from the root of the plugin's repository, and `main.js`, `manifest.json` and `styles.css` from the GitHub release. Source: Obsidian plugin submission and release rules.
+
+- constrains:: [[decisions#One npm workspace for all packages]] {strength: must}
+
 ## Fixed overlays are not placed against the window
 
 In Obsidian an ancestor of the view can be the containing block of `position: fixed` elements, so such an element placed with window coordinates lands offset. Source: Obsidian workspace layout.
@@ -284,7 +290,7 @@ In Obsidian an ancestor of the view can be the containing block of `position: fi
 The drop area hints are placed with the row's window coordinates and then shifted by the difference between where they should be and where they landed.
 
 - constrains:: [[openspec:task-rows#Drop area hints]] {strength: must, source: "Obsidian workspace"}
-- constrains:: [[src/view/task/dragDrop.ts#showDropHints]] {strength: must}
+- constrains:: [[packages/plugin/src/view/task/dragDrop.ts#showDropHints]] {strength: must}
 - constrains:: [[openspec:calendar-events#Event details]] {strength: must, note: "the details panel measures where it landed once and corrects for it"}
 
 ## Obsidian URIs come from anywhere
@@ -305,7 +311,7 @@ Whether Obsidian mobile shows plugin entries in the editor's long-press menu has
 
 Calendar feeds are iCalendar (RFC 5545) text in the variations of each provider: Google, Outlook and iCloud differ in time zone names, recurrence exceptions and what they put in a feed. Source: RFC 5545 and the providers' exports.
 
-The plugin reads leniently: an event it cannot read is skipped, the others are shown ([[src/calendar/ics.ts#parseFeed]]).
+The plugin reads leniently: an event it cannot read is skipped, the others are shown ([[packages/plugin/src/calendar/ics.ts#parseFeed]]).
 
 - constrains:: [[openspec:calendar-events#Events on a day]] {strength: must, source: "RFC 5545"}
 - constrains:: [[openspec:calendar-events#Recurring events]] {strength: must}
@@ -322,7 +328,7 @@ Obsidian's secret storage (`app.secretStorage`) exists only since Obsidian 1.11.
 
 Obsidian Mobile opens its left and right sidebars on a horizontal swipe, and the system uses swipes from the screen edges to go back. Source: Obsidian Mobile; not yet checked on a device.
 
-What Obsidian does with a horizontal swipe that starts inside a view, away from the edges and outside sideways-scrolling elements, is not known: the comments in `src/styles/_sidebar.scss` and `_toolbar.scss` suggest it leaves swipes inside sideways-scrolling elements alone. An Android test build is to confirm it; iOS is unverified.
+What Obsidian does with a horizontal swipe that starts inside a view, away from the edges and outside sideways-scrolling elements, is not known: the comments in `packages/plugin/src/styles/_sidebar.scss` and `_toolbar.scss` suggest it leaves swipes inside sideways-scrolling elements alone. An Android test build is to confirm it; iOS is unverified.
 
 - constrains:: [[openspec:mobile#Swipe recognition]] {strength: must, note: "unconfirmed until tested on a device"}
 - constrains:: [[openspec:mobile#Where swipes apply]] {strength: must, note: "unconfirmed until tested on a device"}

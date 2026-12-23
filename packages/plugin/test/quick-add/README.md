@@ -5,7 +5,7 @@ recognize in them for a given set of quick-add languages and a given "today". [`
 runs every input through `parseSmartInput` as its own test, named `<file>: <description> > <group> > "<input>"`.
 
 ```bash
-npx vitest run test/quick-add
+npm test -- test/quick-add
 ```
 
 ## Example

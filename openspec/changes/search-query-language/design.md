@@ -1,15 +1,15 @@
 ## Context
 
-The header's search box keeps its text in `ctx.query`. `matchesText` (`src/view/filters.ts`) tests it
+The header's search box keeps its text in `ctx.query`. `matchesText` (`packages/plugin/src/view/filters.ts`) tests it
 as one lowercase substring against a task's title, note, tags and list name, and against its
 subtasks. `matchesQuery` combines it with the tag and list filters in `ctx.filters`; the boards add
 their quick filters, and four of them (`ListBoard`, `QuadrantBoard`, `QuadFilterBar`,
 `UndatedBoard`) show closed tasks while `ctx.query` is not empty. `otherMatches`
-(`src/view/searchMatches.svelte.ts`) runs the same text over all lists. The memo list filters memo
+(`packages/plugin/src/view/searchMatches.svelte.ts`) runs the same text over all lists. The memo list filters memo
 names with the same box.
 
 Relative dates exist only inside the quick-add parser (`parseSmartInput` in
-`src/parser/quickAdd.ts`), which finds date words anywhere in a title and removes them. Its keyword
+`packages/plugin/src/parser/quickAdd.ts`), which finds date words anywhere in a title and removes them. Its keyword
 tables cover English and Chinese.
 
 The plugin offers nothing to other plugins yet.

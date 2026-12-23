@@ -7,7 +7,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-const TOOL = path.resolve(__dirname, "../../tools/import-shiguangxu.cjs");
+const TOOL = path.resolve(__dirname, "../../../../tools/import-shiguangxu.cjs");
 
 interface Rec {
   shortTitle: string;

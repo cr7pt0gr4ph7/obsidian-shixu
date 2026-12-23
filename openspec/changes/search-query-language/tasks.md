@@ -2,8 +2,8 @@
 
 - [x] 1.1 Move the date keyword tables and the resolution of a single date word (today, weekdays
       with `this` / `coming` / `next`, weekends, end of month, `M/D`, `M月D日`, `YYYY-MM-DD`) out of
-      `src/parser/quickAdd.ts` into a shared module, and make `parseSmartInput` use it. Verify: the
-      tests in `test/quick-add/` and `test/parser/` pass unchanged.
+      `packages/plugin/src/parser/quickAdd.ts` into a shared module, and make `parseSmartInput` use it. Verify: the
+      tests in `packages/plugin/test/quick-add/` and `packages/plugin/test/parser/` pass unchanged.
 - [x] 1.2 Add the date value type of the query tree (day, period, comparison, range, `none`, `any`)
       with a reader for the value text (hyphenated, quoted with spaces, Chinese words) and a writer
       for its canonical form.
@@ -15,7 +15,7 @@
 
 ## 2. Query module
 
-- [x] 2.1 Create the query module (e.g. `src/query/`) without imports from `src/view` or
+- [x] 2.1 Create the query module (e.g. `packages/plugin/src/query/`) without imports from `packages/plugin/src/view` or
       `obsidian`: node types as plain data, the `error` node with its codes.
 - [x] 2.2 Tokenizer and parser: words with backslash escapes, phrases, regular expressions, `OR`,
       `-`, parentheses, operators, square brackets, punctuation variants, closing of open quotes and
@@ -48,8 +48,8 @@
 - [x] 3.1 Keep the compiled query in the view context: derived from `ctx.query`, recompiled when
       the text or the day changes, compiled from the tree without its errors.
       Do not parse while an input method is composing.
-- [x] 3.2 Replace `matchesText` in `matchesQuery` (`src/view/filters.ts`) and in `otherMatches`
-      (`src/view/searchMatches.svelte.ts`) by the compiled query. Keep `ctx.filters` and the quick
+- [x] 3.2 Replace `matchesText` in `matchesQuery` (`packages/plugin/src/view/filters.ts`) and in `otherMatches`
+      (`packages/plugin/src/view/searchMatches.svelte.ts`) by the compiled query. Keep `ctx.filters` and the quick
       filters as they are.
 - [x] 3.3 Replace `!ctx.query` in `ListBoard`, `QuadrantBoard`, `QuadFilterBar` and `UndatedBoard`
       by the function of 2.6.
@@ -60,11 +60,11 @@
       rules.
 - [x] 3.6 `SearchBox.svelte`: the operator list for the empty focused box on task boards, with
       click, tap, arrow keys and Enter, "Syntax help" opening the documentation, and Escape closing
-      it first (`src/view/keyboard.ts`). Use the existing suggestion popup code in `src/view/suggest`
+      it first (`packages/plugin/src/view/keyboard.ts`). Use the existing suggestion popup code in `packages/plugin/src/view/suggest`
       where it fits.
-- [x] 3.7 Texts in `src/locales/en.json` and `src/locales/zh.json`: one sentence per problem code,
-      the operator descriptions, "Syntax help", the memo note. Verify: `test/i18n.test.ts` passes.
-- [x] 3.8 Component tests (`test/view/`) for the scenarios of main-view "Search", "Hide completed
+- [x] 3.7 Texts in `packages/plugin/src/locales/en.json` and `packages/plugin/src/locales/zh.json`: one sentence per problem code,
+      the operator descriptions, "Syntax help", the memo note. Verify: `packages/plugin/test/i18n.test.ts` passes.
+- [x] 3.8 Component tests (`packages/plugin/test/view/`) for the scenarios of main-view "Search", "Hide completed
       tasks", "Matches in other views", "Escape key", "Search problems" and "Search operator list",
       and of memos "Memo list", each annotated with `@tg: verifies::`. Keep the existing tests of
       these requirements passing.
@@ -74,7 +74,7 @@
 
 ## 4. API for other plugins
 
-- [x] 4.1 Add `api` to the plugin class in `src/main.ts` with `parseQuery`, `serializeQuery` and
+- [x] 4.1 Add `api` to the plugin class in `packages/plugin/src/main.ts` with `parseQuery`, `serializeQuery` and
       `queryTasks` (text or tree; top-level tasks with their list name, in file order; nothing for
       a tree with an `error`). Annotate with
       `@tg: implements:: [[openspec:search-query#Query functions for other plugins]]`.

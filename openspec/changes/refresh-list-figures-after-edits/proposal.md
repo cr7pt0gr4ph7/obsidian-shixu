@@ -54,8 +54,8 @@ None.
 
 ## Impact
 
-- Code: the vault event handler and reload scheduling in `src/main.ts`, `TaskStore` in
-  `src/store.ts` (reusing the frontmatter-only edit of "Update all lists").
+- Code: the vault event handler and reload scheduling in `packages/plugin/src/main.ts`, `TaskStore` in
+  `packages/plugin/src/store.ts` (reusing the frontmatter-only edit of "Update all lists").
 - Decisions that bind the area: [[lat.md/decisions#Decisions#Ignore own writes when syncing]],
   [[lat.md/decisions#Decisions#List appearance in the frontmatter]],
   [[lat.md/decisions#Decisions#Undo by file snapshots]] (a refresh must not become an undo step, and

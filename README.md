@@ -282,7 +282,7 @@ A failing call rejects with an `Error` whose `code` is `not-found` (no task matc
 
 ### What stays the same
 
-The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["shixu"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`ShixuApi`, `ShixuTask`, `ShixuTaskQuery`, …) are in [`src/api.ts`](src/api.ts).
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["shixu"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`ShixuApi`, `ShixuTask`, `ShixuTaskQuery`, …) are in [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts).
 
 A change callback that changes tasks is called again by its own change: avoid such loops in your script.
 
@@ -385,7 +385,7 @@ if (!api) {
 
 Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Quick add parsing** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
 
-Translations are managed with [i18next](https://www.i18next.com/) and live in `src/locales/en.json` and `src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
+Translations are managed with [i18next](https://www.i18next.com/) and live in `packages/plugin/src/locales/en.json` and `packages/plugin/src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
 
 ### 🛠️ Build from Source
 
@@ -397,7 +397,11 @@ npm run build
 
 ```
 
-`npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `src/styles/` (one partial per UI component, imported in cascade order by `src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`.
+The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`.
+
+`npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/shixu`.
+
+`npm test` runs the unit and UI tests; add a path in `packages/plugin/` to run only some of them, for example `npm test -- test/quick-add`.
 
 ### 🤖 Claude Credentials for the `v2-staging` Branch
 
@@ -541,7 +545,7 @@ const today = await api.tasks({ date: "today" });
 
 **错误**：失败的调用以带 `code` 的 `Error` 拒绝：`not-found`、`ambiguous`、`unknown-list`（API 不会新建清单）、`invalid`（参数缺失或格式错误）；失败的调用不会修改任何文件。
 
-**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["shixu"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`src/api.ts`](src/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
+**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["shixu"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/api.ts`](packages/plugin/src/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
 
 <div align="center">
 

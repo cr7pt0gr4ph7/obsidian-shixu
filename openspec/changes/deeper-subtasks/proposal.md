@@ -28,5 +28,5 @@ Ask the developer about the details before writing specs or code, among them:
 
 ## Impact
 
-- `src/view/task/dragDrop.ts` (`splitsRow`, `dropHints`, `subtaskDropTarget`), `TaskRow.svelte`
+- `packages/plugin/src/view/task/dragDrop.ts` (`splitsRow`, `dropHints`, `subtaskDropTarget`), `TaskRow.svelte`
 - Specs: task-operations "Making a task a subtask by drag and drop", task-rows "Drop area hints"

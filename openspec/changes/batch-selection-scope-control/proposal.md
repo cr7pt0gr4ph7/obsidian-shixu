@@ -27,4 +27,4 @@ control in the view itself. It is open and nothing in it is decided.
 ## Impact
 
 - `openspec/specs/task-rows/spec.md`: "Batch mode" and "Global batch selection".
-- `src/view/header/BatchBar.svelte`, `src/view/header/actions.ts`.
+- `packages/plugin/src/view/header/BatchBar.svelte`, `packages/plugin/src/view/header/actions.ts`.

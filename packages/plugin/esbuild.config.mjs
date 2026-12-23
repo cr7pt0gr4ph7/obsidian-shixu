@@ -7,6 +7,10 @@ import sveltePlugin from "esbuild-svelte";
 
 const prod = process.argv[2] === "production";
 
+// npm runs this script in packages/plugin, so all paths are relative to it. manifest.json stays at the root of the
+// repository, where Obsidian looks for it; the copy next to main.js makes this folder a complete plugin folder.
+fs.copyFileSync("../../manifest.json", "manifest.json");
+
 // styles.css is generated from the SCSS partials in src/styles (Dart Sass)
 const STYLES_DIR = "src/styles";
 function buildStyles() {

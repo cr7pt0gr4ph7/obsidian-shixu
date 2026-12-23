@@ -13,7 +13,7 @@
       undo steps. Verify: component tests and file change fixtures for the writing scenarios of
       "Target counted by hand".
 - [ ] 2.2 Add "Count" to the goal dialog. Verify: component tests for "Count choice in the goal dialog".
-- [ ] 2.3 Add the English and Chinese texts to `src/locales/`.
+- [ ] 2.3 Add the English and Chinese texts to `packages/plugin/src/locales/`.
 - [ ] 2.4 Annotate with `@tg: implements::` for [[openspec:goals#Count choice in the goal dialog]],
       and each test with `@tg: verifies::`.
 

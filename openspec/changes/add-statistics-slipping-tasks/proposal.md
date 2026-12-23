@@ -46,6 +46,6 @@ None.
   [[decisions#Auto-postpone overdue tasks]], [[decisions#Shelving keeps the date]] (shelved tasks
   are set aside on purpose and are left out).
 - Constraints that bind the area: [[constraints#Touch devices and small screens]].
-- Code: `src/stats.ts` (`computeStats`), `src/view/boards/StatsBoard.svelte`,
-  `src/styles/_stats.scss`, `src/locales/`.
+- Code: `packages/plugin/src/stats.ts` (`computeStats`), `packages/plugin/src/view/boards/StatsBoard.svelte`,
+  `packages/plugin/src/styles/_stats.scss`, `packages/plugin/src/locales/`.
 - Depends on `add-statistics-periods-and-year-view` for the period summary.

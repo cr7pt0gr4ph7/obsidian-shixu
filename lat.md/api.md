@@ -21,7 +21,7 @@ Every change goes through a store operation the view also uses, so an API call w
 - defines:: [[openspec:plugin-api#Errors]]
 - defines:: [[openspec:plugin-api#Stability]]
 
-Code: [[src/api.ts#createApi]], the plugin creates it in [[src/main.ts#ShixuPlugin#onload]].
+Code: [[packages/plugin/src/api.ts#createApi]], the plugin creates it in [[packages/plugin/src/main.ts#ShixuPlugin#onload]].
 
 ## API task
 
@@ -29,7 +29,7 @@ A plain copy of a [[data-model#Task]] with public field names: `status` is `"ope
 
 - defines:: [[openspec:plugin-api#Task objects]]
 
-Code: [[src/api.ts#toApiTask]].
+Code: [[packages/plugin/src/api.ts#toApiTask]].
 
 ## Task reference
 
@@ -42,7 +42,7 @@ A title that several tasks of the list carry means the one open task among them;
 - defines:: [[openspec:plugin-api#Task references]]
 - defines:: [[openspec:plugin-api#Pinning a task]]
 
-Code: [[src/entry.ts#resolveTaskRef]] and [[src/entry.ts#taskRef]], in the module of entry points that `obsidian://` links will share.
+Code: [[packages/plugin/src/entry.ts#resolveTaskRef]] and [[packages/plugin/src/entry.ts#taskRef]], in the module of entry points that `obsidian://` links will share.
 
 ## Change event
 
@@ -54,9 +54,9 @@ The store counts such changes in its `revision`; the API delivers one call per s
 
 ## Opening from a script
 
-`open` shows a section by its name (`all`, `matrix`, ...), the section of a list, or a task in the detail drawer with its parent expanded. The names are those of [[src/view/sections.ts#SECTION_NAMES]], see [[decisions#Readable section names]]; the old names are not accepted.
+`open` shows a section by its name (`all`, `matrix`, ...), the section of a list, or a task in the detail drawer with its parent expanded. The names are those of [[packages/plugin/src/view/sections.ts#SECTION_NAMES]], see [[decisions#Readable section names]]; the old names are not accepted.
 
 - defines:: [[openspec:plugin-api#Opening the view from a script]]
 - defines:: [[openspec:plugin-api#Shared state with the view]]
 
-Code: [[src/main.ts#ShixuPlugin#showInView]], [[src/view/context.svelte.ts#ShixuViewContext#showTask]]. The view, the commands and the API share one store: see [[decisions#One store for the view and the API]].
+Code: [[packages/plugin/src/main.ts#ShixuPlugin#showInView]], [[packages/plugin/src/view/context.svelte.ts#ShixuViewContext#showTask]]. The view, the commands and the API share one store: see [[decisions#One store for the view and the API]].

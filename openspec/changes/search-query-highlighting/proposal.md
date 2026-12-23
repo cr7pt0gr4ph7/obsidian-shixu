@@ -40,7 +40,7 @@ None.
 
 ## Impact
 
-- Code: `src/view/header/SearchBox.svelte` (a plain `<input>` cannot color its text: this needs a
+- Code: `packages/plugin/src/view/header/SearchBox.svelte` (a plain `<input>` cannot color its text: this needs a
   colored layer behind a transparent input, or an editable element), the query module that
   `search-query-language` adds, styles for the colors in both themes.
 - Docs: [[lat.md/view#The Shixu view#Header]], [[lat.md/view#The Shixu view#Filters]],
