@@ -137,11 +137,6 @@ export async function toggleBoardLayout(ctx: QxViewContext) {
   ctx.render();
 }
 
-/** Sections whose task rows name their list, where the lists button has an effect */
-export function rowsShowLists(ctx: QxViewContext): boolean {
-  return ctx.section === "day" || ctx.section === "week" || ctx.section === "month";
-}
-
 /** Move the month board by `delta` months, or back to this month when `delta` is null */
 export function moveMonth(ctx: QxViewContext, delta: number | null) {
   if (delta === null) {
@@ -380,7 +375,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
         .setIcon("tag")
         .onClick(() => void toggleRowTags(ctx))
     );
-    if (rowsShowLists(ctx)) {
+    if (ctx.rowsNameLists()) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))

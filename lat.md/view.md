@@ -317,7 +317,7 @@ The section's own buttons come first, then sort, "Groups", "Undo" and last "Batc
 
 ### View toggles
 
-Three icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[packages/plugin/src/view/header/actions.ts#rowsShowLists]]).
+Three icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the boards whose rows name their list; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#rowsNameLists]]).
 
 "Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
 
@@ -343,7 +343,7 @@ How a task appears on every board: a completion circle in its list's color, the 
 
 The deadline mark follows the date, see [[data-model#Task dates#Deadline]].
 
-On the planning boards the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
+On the boards that mix the tasks of all lists (the planning boards, "Matrix", "Recurring" and "Waiting for") the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
 
 The header's tags and lists buttons hide the tag chips and the list names of all rows ([[settings#Settings#View preferences]]).
 

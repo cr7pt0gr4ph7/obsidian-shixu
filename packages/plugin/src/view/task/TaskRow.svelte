@@ -93,7 +93,7 @@
   const openChildren = $derived(t.children.filter((c) => c.status === " "));
   const expanded = $derived(ctx.expanded.has(t.id));
   const showDoneSubs = $derived(!!ctx.rowQuery() || ctx.expandedDoneSubs.has(t.id));
-  // The planning boards and the Today panel mix tasks of all lists: their rows name the list after the tags. The
+  // Boards that mix tasks of all lists, and the Today panel: their rows name the list after the tags. The
   // header's tags and lists buttons hide either.
   // @tg: implements:: [[openspec:task-rows#Tag and list visibility]] {reviewed: "fp:60624bb9ea8c"}
   const showTags = $derived.by(() => {

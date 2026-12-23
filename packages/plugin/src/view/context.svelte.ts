@@ -593,9 +593,24 @@ export class QxViewContext extends TaskHost {
     this.negateHeld = negateKey(ev);
   }
 
-  /** The planning boards mix tasks of all lists: their rows name the list after the tags */
+  /** Whether the board mixes tasks of all lists: its rows name the list after the tags, and the header has the lists button */
+  // @tg: implements:: [[openspec:main-view#List filter]] {confidence: partial}
+  rowsNameLists(): boolean {
+    switch (this.section) {
+      case "day":
+      case "week":
+      case "month":
+      case "matrix":
+      case "recurring":
+      case "waiting":
+        return true;
+      default:
+        return false;
+    }
+  }
+
   showListName(): boolean {
-    return (this.section === "day" || this.section === "week" || this.section === "month") && this.showRowLists();
+    return this.rowsNameLists() && this.showRowLists();
   }
 
   /** In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again */

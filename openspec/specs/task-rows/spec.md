@@ -49,8 +49,8 @@ title. The completion circle SHALL be named after what it does, "Complete" or "R
 ### Requirement: Row meta information
 
 For an
-open task the meta SHALL be: a note icon (tooltip: the note), a link icon (see `task-links`), its tags as chips, on "My day", "My
-week" and "My month" the name of its list after a small folder icon, the repeat rule
+open task the meta SHALL be: a note icon (tooltip: the note), a link icon (see `task-links`), its tags as chips, on the boards
+that mix lists (see main-view "List filter") the name of its list after a small folder icon, the repeat rule
 (`↻ Weekly`), its date (relative, e.g. "Today", "Tomorrow", a weekday, `12/9 Wed`) with its time,
 a multi-day range, or "From <date>" for a start date only, and "Postponed N days" if it was postponed
 or is overdue. Overdue dates SHALL be highlighted.
@@ -94,7 +94,7 @@ or is overdue. Overdue dates SHALL be highlighted.
 ### Requirement: Tag and list visibility
 
 The header's tags button SHALL hide or show the tag chips of all task rows, and its lists button
-the list names in the rows of "My day", "My week" and "My month". Both are shown by default, apply
+the list names in the rows of "My day", "My week", "My month", "Matrix", "Recurring" and "Waiting for". Both are shown by default, apply
 to every board and are remembered as settings. Hiding them changes only the rows, not filtering
 or search.
 
@@ -107,6 +107,11 @@ or search.
 - **GIVEN** the task `a` of the list `Home` is shown in "My day"
 - **WHEN** the user clicks the lists button ("Hide lists")
 - **THEN** its row no longer names `Home`, the button's icon is no longer blue, and its tooltip is "Show lists"
+
+#### Scenario: Hide lists in Matrix, Recurring and Waiting for
+- **GIVEN** "Matrix", "Recurring" or "Waiting for" shows the task `a` of the list `Home`
+- **WHEN** the user clicks the lists button ("Hide lists")
+- **THEN** its row no longer names `Home`
 
 #### Scenario: Remembered after a restart
 - **GIVEN** the user hid tags and lists

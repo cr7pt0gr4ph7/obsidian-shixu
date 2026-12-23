@@ -37,7 +37,6 @@
     toggleRowTags,
     toggleDeadlineOnly,
     toggleRowLists,
-    rowsShowLists,
   } from "./actions";
   import { openWhatNow } from "../whatnow/screen";
   import { eventsButtonTooltip, hasEventsButton, toggleEvents } from "../calendar/events";
@@ -400,7 +399,7 @@
           {@attach icon("calendar-clock")}
         ></button>
       {/if}
-      {#if rowsShowLists(ctx)}
+      {#if ctx.rowsNameLists()}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="qx-btn qx-row-lists-btn"
