@@ -18,7 +18,6 @@ import {
   listeners,
   markDrop,
   MARKS,
-  ON_BOARD,
   refuse,
   TASK,
   TASKS,
@@ -67,7 +66,7 @@ async function nestUnder(ctx: QxViewContext, parentId: string) {
   const done = ids.some((id) => ctx.store.find(id)?.task.status !== " ");
   ctx.expanded.add(parentId);
   if (done) ctx.expandedDoneSubs.add(parentId);
-  if (group) return void runBatchOn(ctx, group, (sel) => ctx.store.nestTasks(sel, parentId), undefined, ON_BOARD);
+  if (group) return void runBatchOn(ctx, group, (sel) => ctx.store.nestTasks(sel, parentId));
   await ctx.store.nestTasks(ids, parentId);
 }
 
@@ -167,9 +166,8 @@ function subtasksFit(ctx: QxViewContext, taskId: string): boolean {
 
 /**
  * Drop a dragged batch selection into the list `listName`, before its top-level task `beforeId` (null: at the end);
- * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are; `fromSidebar`: the
- * drop is on the sidebar's list, which ends batch mode. Asks first when subtasks would become top-level tasks;
- * cancelling leaves batch mode and the selection as they are
+ * `keepInList`: a drop on the list as a whole, which leaves its own top-level tasks where they are. Asks
+ * first when subtasks would become top-level tasks; cancelling leaves batch mode and the selection as they are
  */
 // @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
 export function dropGroupInList(
@@ -177,7 +175,7 @@ export function dropGroupInList(
   group: string[],
   listName: string,
   beforeId: string | null,
-  { keepInList = false, fromSidebar = false }: { keepInList?: boolean; fromSidebar?: boolean } = {}
+  { keepInList = false }: { keepInList?: boolean } = {}
 ) {
   void (async () => {
     if (!(await confirmSubtasksToTopLevel(ctx, group))) return;
@@ -187,7 +185,7 @@ export function dropGroupInList(
       group,
       (ids) => ctx.store.batchMoveTo(ids, listName, beforeId, keepInList),
       keepInList ? (n) => tr("view.movedTasksTo", { count: n, target: listName }) : undefined,
-      { keepBatch: !fromSidebar, action: { action: "move", value: listName } }
+      { action: { action: "move", value: listName } }
     );
   })();
 }
@@ -205,7 +203,7 @@ function dropGroupInDay(ctx: QxViewContext, group: string[], dateStr: string, da
       group,
       (ids) => ctx.store.batchRescheduleIntoDay(ids, dateStr, dayIds, beforeId, { toTopLevel: true }),
       (n) => tr("view.rescheduledTasksTo", { count: n, date: humanDate(dateStr) }),
-      { ...ON_BOARD, action: { action: "reschedule", value: rescheduleValue(dateStr) } }
+      { action: { action: "reschedule", value: rescheduleValue(dateStr) } }
     );
   })();
 }
@@ -214,7 +212,7 @@ function dropGroupInDay(ctx: QxViewContext, group: string[], dateStr: string, da
 function dropGroupAsSubtasks(ctx: QxViewContext, group: string[], parentId: string, beforeId: string | null) {
   ctx.expanded.add(parentId);
   if (group.some((id) => ctx.store.find(id)?.task.status !== " ")) ctx.expandedDoneSubs.add(parentId);
-  void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId), undefined, ON_BOARD);
+  void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId));
 }
 
 /** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */

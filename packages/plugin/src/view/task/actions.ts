@@ -115,7 +115,7 @@ export function openInFile(ctx: TaskHost, id: string): Promise<void> {
 
 // ---------- The batch selection ----------
 // Each runs on the selected tasks the board shows (`batchSelection`) as one undo step, reports how many tasks changed
-// and ends batch mode (`runBatch`)
+// and leaves batch mode on with the same tasks selected (`runBatch`)
 
 /** The selected tasks batch actions apply to */
 export function batchTasks(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {

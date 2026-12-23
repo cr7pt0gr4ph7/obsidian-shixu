@@ -132,6 +132,7 @@ export function batchClick(ctx: QxViewContext, id: string, rowEl: HTMLElement, m
  */
 // @tg: implements:: [[openspec:task-detail#Opening and closing]]
 // @tg: implements:: [[openspec:task-rows#Batch selection per view]]
+// @tg: implements:: [[openspec:task-rows#Leaving batch mode]]
 export function setBatchMode(ctx: QxViewContext, on: boolean) {
   if (on && !ctx.batchMode) hintEvents.trigger("batch.entered", {});
   if (on && ctx.selectedId) ctx.closeDetail();
@@ -191,17 +192,19 @@ export function enterBatchWith(ctx: QxViewContext, id: string, rowEl: HTMLElemen
 export type BatchAction = { action: TaskChange; value?: string };
 
 /**
- * Apply a batch action to every selected task, then end batch mode and report how many tasks `fn` changed. Used by
- * the batch bar and by the task menu of a selected row.
+ * Apply a batch action to every selected task and report how many tasks `fn` changed. Batch mode and the selection
+ * stay, so another action can follow. Used by the batch bar and by the task menu of a selected row.
  */
 // @tg: implements:: [[openspec:task-operations#Batch actions]]
+// @tg: implements:: [[decisions#Only the user ends batch mode]]
+// @tg: implements:: [[openspec:task-rows#Leaving batch mode]]
 export async function runBatch(ctx: QxViewContext, fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) {
   await runBatchOn(ctx, batchSelection(ctx), fn, msg, { action });
 }
 
 /**
  * `runBatch` on the tasks `ids` taken from the selection (e.g. a dragged selection without nested subtasks); `msg` is
- * optional. With `keepBatch`, batch mode and the selection stay as they are (a selection dropped on the board).
+ * optional. Tasks that `fn` deleted drop out of the selection.
  * `action`, if given, is reported to the usage hints
  */
 export async function runBatchOn(
@@ -209,7 +212,7 @@ export async function runBatchOn(
   ids: string[],
   fn: (ids: string[]) => Promise<number>,
   msg?: (n: number) => string,
-  { keepBatch = false, action }: { keepBatch?: boolean; action?: BatchAction } = {}
+  { action }: { action?: BatchAction } = {}
 ) {
   if (!ids.length) return;
   if (action) hintEvents.trigger("batch.action", { ...action, count: ids.length });
@@ -218,7 +221,7 @@ export async function runBatchOn(
   let n = 0;
   const run = async () => (n = await fn(ids));
   const undoShown = action ? await withUndoNotice(ctx.store, run, () => (n > 0 && msg ? msg(n) : null)) : (await run(), false);
-  if (!keepBatch) setBatchMode(ctx, false);
+  ctx.forgetTasks(ids.filter((id) => !ctx.store.find(id)));
   ctx.render();
   if (n > 0 && msg && !undoShown) new Notice(msg(n));
 }

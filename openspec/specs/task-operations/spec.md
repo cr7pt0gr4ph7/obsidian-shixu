@@ -898,12 +898,13 @@ In batch mode the user SHALL be able to select several tasks, top-level tasks an
 "Tomorrow" (reschedule; completed and failed tasks: see task-rows "Completion date from the task menu"), in "My day" and "My week" "Shelve" or "Unshelve" (see "Shelving tasks"), "Move to" a list
 (tasks already in it are skipped), "Edit details" (see "Editing several tasks at once") and "Delete". The actions SHALL apply only to the selected tasks the current
 board shows (see "Batch selection per view" in task-rows); while no such task is selected, every action SHALL be
-disabled. After the action, batch mode SHALL end and a notice SHALL report how many tasks were changed. Each batch
+disabled. After the action, batch mode SHALL stay on with the same tasks selected, except deleted ones, so that another action can
+follow (see task-rows "Leaving batch mode"), and a notice SHALL report how many tasks were changed. Each batch
 action SHALL be one undo step.
 
 #### Scenario: Batch reschedule
 - **WHEN** the user selects three tasks and clicks "Tomorrow"
-- **THEN** all three get tomorrow's date, a notice reports 3 tasks moved to tomorrow and batch mode ends
+- **THEN** all three get tomorrow's date, a notice reports 3 tasks moved to tomorrow, and batch mode stays on with the three tasks selected
 
 #### Scenario: Nothing selected
 - **WHEN** batch mode is on and no task is selected
@@ -923,7 +924,12 @@ action SHALL be one undo step.
 
 #### Scenario: Batch delete
 - **WHEN** the user selects three tasks and clicks "Delete"
-- **THEN** the three tasks are removed, the notice reads "Deleted 3 tasks" and batch mode ends
+- **THEN** the three tasks are removed, the notice reads "Deleted 3 tasks", and batch mode stays on with nothing selected
+
+#### Scenario: Two batch actions in a row
+- **GIVEN** batch mode with two tasks of `Home` selected
+- **WHEN** the user clicks "Tomorrow" and then picks `Work` in "Move to"
+- **THEN** both tasks are in `Work` with tomorrow's date and still selected, and "Move to" shows its label again
 
 #### Scenario: One undo step
 - **GIVEN** the user moved three tasks to today with a batch action
@@ -944,7 +950,7 @@ SHALL be disabled while nothing is selected.
 #### Scenario: One selected task
 - **GIVEN** batch mode with only `a` selected
 - **WHEN** the user clicks `⋯` in the batch bar and chooses "Postpone one week"
-- **THEN** `a` is postponed by a week and batch mode ends
+- **THEN** `a` is postponed by a week, and batch mode stays on with `a` selected
 
 ### Requirement: Editing several tasks at once
 
@@ -956,7 +962,7 @@ tasks, a start date gives a task without a date its date, a proposed time is dro
 the first person of a task sets its "since" date to today and removing the last one clears it.
 Blockers and people SHALL only change on open tasks. A chosen list SHALL move the tasks with their
 subtasks as "Move to" does, with links of tasks they block kept. All changes of one apply SHALL be one
-undo step and one entry of the activity log. Afterwards batch mode SHALL end and a notice SHALL
+undo step and one entry of the activity log. Afterwards batch mode SHALL stay on with the same tasks selected and a notice SHALL
 report how many tasks were changed; tasks that have all the values already SHALL NOT count, and
 without a changed task there SHALL be no undo step.
 

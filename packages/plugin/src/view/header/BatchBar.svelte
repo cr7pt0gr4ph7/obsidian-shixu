@@ -43,10 +43,19 @@
     return ctx.store.activeGoals().map((g) => g.name);
   });
 
+  /** The entry chosen in a select of the bar, which then shows its label again and gives up the focus, so keys reach the view */
+  function takeChoice(ev: Event): string {
+    const el = ev.currentTarget as HTMLSelectElement;
+    const value = el.value;
+    el.value = "";
+    el.blur();
+    return value;
+  }
+
   // Link every selected task to one goal; tasks that name it already are skipped
   // @tg: implements:: [[openspec:task-operations#Batch goal action]]
   function onGoal(ev: Event) {
-    const name = (ev.currentTarget as HTMLSelectElement).value;
+    const name = takeChoice(ev);
     const goal = name ? ctx.store.goalByName(name) : undefined;
     if (!goal) return;
     // Not a task change the usage hints know, so nothing is reported to them
@@ -54,7 +63,7 @@
   }
 
   function onMove(ev: Event) {
-    const target = (ev.currentTarget as HTMLSelectElement).value;
+    const target = takeChoice(ev);
     if (!target) return;
     void run((ids) => ctx.store.batchMove(ids, target), (n) => tr("view.movedTasksTo", { count: n, target }), { action: "move", value: target });
   }

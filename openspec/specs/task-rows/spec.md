@@ -702,6 +702,28 @@ have a border in its task's list color, as the circle it replaces has.
 - **WHEN** the user turns batch mode on, on a desktop or a phone
 - **THEN** the subtask's checkbox has the size and position of the subtask's smaller circle
 
+### Requirement: Leaving batch mode
+
+Batch mode SHALL end when the user leaves it: with the "Batch" button or "Exit batch mode" in the `⋯` menu, the command
+"Toggle batch mode", or Escape (see main-view "Escape key"). Nothing else SHALL end it: not a batch action, a drop of the selection on the board or the sidebar, applying or cancelling the batch details, cutting,
+copying or pasting, switching the view or its layout, nor a task opened by a script or a link. Sections and layouts
+without batch mode SHALL show no checkboxes and no batch bar until the user switches back.
+
+#### Scenario: Batch mode outlasts a dialog
+- **GIVEN** batch mode with `a` and `c` selected
+- **WHEN** the user clicks "Edit details" in the batch bar and leaves the dialog with "Apply", "Cancel" or Escape
+- **THEN** batch mode is on with `a` and `c` selected
+
+#### Scenario: Leave batch mode
+- **GIVEN** batch mode with `a` selected, after a batch action
+- **WHEN** the user clicks "Batch" again
+- **THEN** batch mode is off and nothing is selected
+
+#### Scenario: Task opened by a script
+- **GIVEN** batch mode with `a` selected
+- **WHEN** a script opens the task `b`
+- **THEN** the detail drawer shows `b`, and batch mode stays on with `a` selected
+
 ### Requirement: Edit details in batch mode
 
 In batch mode, "Edit details" in the usual task menu of a row (a row that is not selected, or the only selected row)
@@ -882,14 +904,14 @@ tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected tas
 (see task-operations "Editing several tasks at once"), "Cut" and "Copy" (see task-clipboard "Clipboard controls"), and "Delete". With no open task selected, "Move to
 yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
 from the task menu"). "Open file" SHALL be left out. The batch bar's `⋯` opens the same menu (see task-operations "Batch bar menu"). As with the batch bar's actions, each action SHALL be one
-undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
+undo step, after it batch mode SHALL stay on with the same tasks selected, except deleted ones, and a notice SHALL report how many tasks were changed. The menu of a row
 that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch
 mode SHALL stay on and the selection SHALL stay as it is, except that a deleted task is no longer selected.
 
 #### Scenario: Reschedule the selection from a row's menu
 - **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not
 - **WHEN** the user right-clicks `a` and chooses "Move to tomorrow"
-- **THEN** `a` and `c` get tomorrow's date, `b` keeps its date, a notice reports 2 tasks moved to tomorrow and batch mode ends
+- **THEN** `a` and `c` get tomorrow's date, `b` keeps its date, a notice reports 2 tasks moved to tomorrow, and batch mode stays on with `a` and `c` selected
 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
@@ -914,7 +936,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Copy the selection from a row's menu
 - **GIVEN** batch mode with the tasks `a` and `c` selected
 - **WHEN** the user right-clicks `a` and chooses "Copy"
-- **THEN** the clipboard holds the lines of `a` and `c`, a notice reports 2 tasks and batch mode ends
+- **THEN** the clipboard holds the lines of `a` and `c`, a notice reports 2 tasks and batch mode stays on
 
 ### Requirement: Enter batch mode with Shift+click
 
@@ -946,8 +968,8 @@ the drag SHALL carry every selected task, and every selected row SHALL be shown 
 whose task (or a task above it) is selected too SHALL count as not selected: it moves with that task, under it.
 Otherwise the drag SHALL carry only that row, as outside batch mode, and batch mode SHALL stay on. A drop of the
 selection SHALL apply to all its tasks as described in task-operations ("Dragging a batch selection"), as one
-undo step. After a drop on the board, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
-selection can be dragged on; after a drop on a list, a tag or "My day" in the sidebar, batch mode SHALL end, as after a batch action.
+undo step. After a drop on the board or the sidebar, batch mode SHALL stay on and the same tasks SHALL stay selected, so the
+selection can be dragged on.
 
 Where the selection would be placed among top-level tasks (a list in the sidebar, a list section or column, a
 row, gap or end zone of a list board, a day, an hour, a quadrant, a column of "Recurring", a card of "Waiting for" or the
@@ -978,7 +1000,7 @@ too (see task-operations "Dropping a task among subtasks").
 #### Scenario: Drag the selection to a list in the sidebar
 - **GIVEN** batch mode with the tasks `a` and `c` of `Home` selected
 - **WHEN** the user drags `a` onto `Work` in the sidebar
-- **THEN** `a` and `c` are at the end of `Work`, and batch mode ends
+- **THEN** `a` and `c` are at the end of `Work`, and batch mode stays on with `a` and `c` selected
 
 #### Scenario: Drag an unselected row in batch mode
 - **GIVEN** batch mode with the tasks `a` and `c` selected and `b` not

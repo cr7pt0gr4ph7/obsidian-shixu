@@ -95,13 +95,6 @@ export async function confirmSubtasksToTopLevel(ctx: QxViewContext, ids: string[
   return ok;
 }
 
-/**
- * Batch mode after a dropped selection: a drop on the board keeps batch mode and the selection, so the selection can
- * be dragged on; a drop outside it (a list in the sidebar) ends batch mode, as a batch action does
- */
-// @tg: implements:: [[openspec:task-rows#Dragging a batch selection]]
-export const ON_BOARD = { keepBatch: true };
-
 /** Switch to manual sort before a manual reorder, with a notice: every list and day changes its order with it */
 // @tg: implements:: [[openspec:task-operations#Notice of the switch to manual sorting]]
 export async function ensureManualSort(ctx: QxViewContext) {

@@ -40,12 +40,13 @@ describe("task clipboard", () => {
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Copying tasks#Copy a batch selection]]
-    it("copies a batch selection and ends batch mode", async () => {
+    it("copies a batch selection and keeps batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await batch(h, "a", "b");
       await copy(h);
       expect(h.clipboard.text).toBe("- [ ] a\n- [ ] b");
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
       expect(h.notices).toContain("Copied 2 tasks");
     });
 
@@ -179,11 +180,12 @@ describe("task clipboard", () => {
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Cutting tasks#Cut a batch selection]]
-    it("cuts a batch selection and ends batch mode", async () => {
+    it("cuts a batch selection and keeps batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
       await batch(h, "a", "b");
       await cut(h);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
       expect(dimmed(h)).toEqual(["a", "b"]);
     });
 
@@ -213,15 +215,17 @@ describe("task clipboard", () => {
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Pasting cut tasks#Undo a paste of cut tasks]]
+    // @tg: verifies:: [[openspec:task-clipboard#Paste target#Paste after the row clicked last in batch mode]]
     it("takes back the paste in both files with one undo", async () => {
       const h = await setup({ files: { Work: "- [ ] x\n- [ ] y", Home: "- [ ] a" }, settings: ALL });
       const work = h.file("Work");
       const home = h.file("Home");
       await batch(h, "x", "y");
       await cut(h);
-      await select(h, "a");
+      await h.click(line(h.row("a")));
       await paste(h);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] x", "- [ ] y"]);
+      expect(h.ctx.batchMode).toBe(true);
       await h.press("z", { ctrl: true });
       expect(h.file("Work")).toBe(work);
       expect(h.file("Home")).toBe(home);
@@ -321,15 +325,18 @@ describe("task clipboard", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] x", "- [ ] x"]);
     });
 
-    it("ends batch mode when pasting in batch mode", async () => {
+    // @tg: verifies:: [[openspec:task-clipboard#Pasting copied tasks#Paste in batch mode]]
+    it("keeps batch mode and the selection when pasting in batch mode", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.click(h.railItem("Home"));
       h.clipboard.text = "- [ ] x";
-      await h.click(h.button("Batch"));
+      await batch(h, "a");
       h.root.focus();
       await paste(h);
-      expect(h.ctx.batchMode).toBe(false);
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] x"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.$$(".qx-task.is-selected")).toEqual([h.row("a")]);
+      expect(h.detail).toBeNull();
     });
   });
 
@@ -717,7 +724,7 @@ describe("task clipboard", () => {
       await batch(h, "a", "b");
       expect(h.$(".qx-batch-cut")!.getAttribute("aria-label")).toBe("Cut (Ctrl+X)");
       await h.click(h.$(".qx-batch-cut")!);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
       expect(dimmed(h)).toEqual(["a", "b"]);
       expect(h.notices.some((n) => n.startsWith("Cut 2 tasks"))).toBe(true);
     });
@@ -736,7 +743,7 @@ describe("task clipboard", () => {
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Copy (Ctrl+C)");
       expect(h.clipboard.text).toBe("- [ ] a\n- [ ] b");
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard controls#Paste from the phone menu]]

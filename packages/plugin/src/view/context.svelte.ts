@@ -16,7 +16,7 @@ import type { Section } from "./sections";
 import type { DeletedEntry } from "../history/deleted";
 import type { LogDay } from "../history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
-import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, setBatchMode, type BatchRange } from "./task/batchSelect";
+import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "./task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
 import { dropHints } from "./task/splitRow";
@@ -324,10 +324,9 @@ export class QxViewContext extends TaskHost {
     this.setSection("single-list");
   }
 
-  /** Select a task and show it in the detail drawer, expanding its parent tasks (also if "Hide completed" hides it) */
+  /** Select a task and show it in the detail drawer, expanding its parent tasks (also if "Hide completed" hides it); batch mode stays on */
   // @tg: implements:: [[openspec:plugin-api#Opening the view from a script]]
   showTask(id: string) {
-    if (this.batchMode) setBatchMode(this, false);
     for (let p = this.store.parentOf(id); p; p = this.store.parentOf(p.id)) this.expanded.add(p.id);
     this.selectedId = id;
   }

@@ -361,7 +361,7 @@ task to today", "Move selected task to tomorrow", "Postpone selected task one we
 unshelve selected task" (in "My day" and "My week"), "Move selected task to list…" and "Delete
 selected task" SHALL be available and SHALL act on all ticked tasks like the batch bar's actions
 (see task-operations "Batch actions"): as one undo step, with a notice of how many tasks were
-changed, and ending batch mode. "Move selected task to tomorrow" and "Postpone selected task one
+changed, and keeping batch mode and the selection. "Move selected task to tomorrow" and "Postpone selected task one
 week" SHALL need an open ticked task (see task-rows "Completion date from the task menu").
 "Complete or reopen" SHALL complete the open ticked tasks and leave the others; "Shelve or unshelve" SHALL shelve the ticked tasks unless all of them are shelved, and
 then unshelve them. "Move selected task up" and "down", "Cut selected tasks" and "Copy selected
@@ -371,7 +371,7 @@ no task is ticked.
 #### Scenario: Complete the ticked tasks
 - **GIVEN** batch mode is on in "All" and the open tasks `A` and `B` and the completed task `C` are ticked
 - **WHEN** the user runs "Complete or reopen selected task"
-- **THEN** `A` and `B` are completed, `C` stays completed, batch mode ends and a notice reports 2 tasks
+- **THEN** `A` and `B` are completed, `C` stays completed, batch mode stays on and a notice reports 2 tasks
 
 #### Scenario: Postpone the ticked tasks
 - **GIVEN** today is 2026-12-05, batch mode is on and two tasks are ticked
@@ -458,7 +458,7 @@ SHALL be available on boards where tasks can be pasted, also with no task select
 #### Scenario: Copy the ticked tasks
 - **GIVEN** batch mode is on with a and b ticked
 - **WHEN** the user runs "Copy selected tasks"
-- **THEN** the clipboard holds the lines of a and b and batch mode ends
+- **THEN** the clipboard holds the lines of a and b and batch mode stays on
 
 #### Scenario: Paste with nothing selected
 - **GIVEN** the list `Home` is shown, no task is selected and the clipboard holds `- [ ] x`

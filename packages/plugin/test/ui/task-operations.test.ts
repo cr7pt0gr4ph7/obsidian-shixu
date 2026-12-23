@@ -489,6 +489,7 @@ describe("task operations", () => {
       await h.click(h.button("Batch"));
       await h.click(line(h.row("a")));
       await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
+      await h.click(h.button("Exit batch"));
       const drawer = await openDrawer(h, "b");
       await h.click(h.button("Tomorrow", drawer));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06"]);
@@ -1415,15 +1416,33 @@ describe("task operations", () => {
     // Fails on the current implementation: BatchBar clears batch mode only after the store has
     // already triggered the re-render, so the batch bar and "Exit batch" stay visible.
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch reschedule]]
-    it("reschedules all selected tasks to tomorrow, reports it and ends batch mode", async () => {
+    it("reschedules all selected tasks to tomorrow, reports it and keeps them selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-09\n- [ ] c 📅 2026-12-05" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
       await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06", "- [ ] c 📅 2026-12-06 [postponed::1]"]);
       expect(h.notices.at(-1)).toBe("Moved 3 tasks to tomorrow");
+      expect(h.$$(".qx-task.is-selected")).toEqual(["a", "b", "c"].map((t) => h.row(t)));
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Two batch actions in a row]]
+    // @tg: verifies:: [[openspec:task-rows#Leaving batch mode#Leave batch mode]]
+    it("applies a second action to the same tasks and ends batch mode only with the Batch button", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c", Work: "" }, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "b"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Tomorrow", h.$(".qx-batchbar")!));
+      const move = () => h.$(".qx-batchbar select") as HTMLSelectElement;
+      await h.change(move(), "Work");
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06"]);
+      expect(h.$$(".qx-task.is-selected")).toEqual([h.row("a"), h.row("b")]);
+      expect(move().value).toBe("");
+      await h.change(move(), "Home");
+      expect(h.lines("Work")).toEqual([]);
+      await h.click(h.$(".qx-header .is-active-btn")!);
       expect(h.$(".qx-batchbar")).toBeNull();
-      expect(text(h.button(/Batch/))).toBe("Batch");
+      expect(h.ctx.batchIds.size).toBe(0);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions]]
@@ -1433,12 +1452,10 @@ describe("task operations", () => {
         settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       const batch = async (titles: string[], action: () => Promise<void>) => {
-        // The header may still (wrongly) show "Exit batch" after an action, see the test above;
-        // either button turns batch mode on here.
-        await h.click(h.button(/^(Batch|Exit batch)$/));
-        expect(h.$(".qx-batchbar")).not.toBeNull();
+        await h.click(h.button("Batch"));
         for (const t of titles) await h.click(line(h.row(t)));
         await action();
+        await h.click(h.button("Exit batch"));
       };
       await batch(["a1", "a2"], () => h.click(h.button("Complete", h.$(".qx-batchbar")!)));
       expect(h.notices.at(-1)).toBe("Completed 2 tasks");
@@ -1485,17 +1502,16 @@ describe("task operations", () => {
       expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Home"');
     });
 
-    // Fails on the current implementation for the same reason as "reschedules all selected tasks to tomorrow…":
-    // the batch bar stays visible after the action (see bugs-to-fix.md, "Batch mode stays on after a batch action").
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch delete]]
-    it("deletes the three selected tasks, reports it and ends batch mode", async () => {
+    it("deletes the three selected tasks, reports it and keeps batch mode with nothing selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
       await h.click(h.button("Delete", h.$(".qx-batchbar")!));
       expect(h.lines("Home")).toEqual(["- [ ] d"]);
       expect(h.notices.at(-1)).toBe("Deleted 3 tasks");
-      expect(h.$(".qx-batchbar")).toBeNull();
+      expect(h.$(".qx-batchbar")).not.toBeNull();
+      expect(h.ctx.batchIds.size).toBe(0);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Batch actions#One undo step]]
@@ -1527,7 +1543,7 @@ describe("task operations", () => {
       expect(h.menu.titles()).toEqual(fromRow);
       await h.chooseMenu("Mark failed");
       expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-05", "- [ ] b", "- [-] c ❌ 2026-12-05"]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:task-operations#Batch bar menu#One selected task]]
@@ -1538,7 +1554,8 @@ describe("task operations", () => {
       await h.click(more(h));
       await h.chooseMenu("Postpone one week");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-12", "- [ ] b"]);
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(1);
     });
   });
 
@@ -2121,7 +2138,8 @@ describe("task operations", () => {
       await linkInBatch(h, ["a", "b", "c"]);
       expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20 [goal::[[Ship v2]]]"]);
       expect(h.notices.at(-1)).toBe('Linked 2 tasks to "Ship v2"');
-      expect(h.ctx.batchMode).toBe(false);
+      expect(h.ctx.batchMode).toBe(true);
+      expect((h.$(".qx-batchbar .qx-batch-goal") as HTMLSelectElement).value).toBe("");
       await h.ctx.doUndo();
       await settle();
       expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b [goal::[[Ship v2]]]", "- [ ] c #x 📅 2026-12-20"]);

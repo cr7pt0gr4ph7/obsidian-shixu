@@ -1286,8 +1286,8 @@ outline and the tooltip "Proposed time", so that the user can tell which times "
 layout (the timeline of "Timeline columns"). The header button ("Board" / "List") SHALL switch the
 shown board between them. The choice SHALL be saved for each of the two boards on its own,
 independently of the layout of "All"; the list layout is the default. The board layout SHALL show
-the same days as the list layout, with the same date navigation and day span. Switching to the board
-layout SHALL end batch mode.
+the same days as the list layout, with the same date navigation and day span. The board layout
+SHALL show no batch mode, but switching to it SHALL NOT end it (see task-rows "Leaving batch mode").
 
 #### Scenario: Switch My week to the board
 - **GIVEN** today is Saturday 2026-12-19
@@ -1322,10 +1322,12 @@ layout SHALL end batch mode.
 - **WHEN** the user clicks "This week"
 - **THEN** the columns show Monday 2026-12-14 to Sunday 2026-12-20 again
 
-#### Scenario: Batch mode ends
-- **GIVEN** batch mode is on in the list layout of "My day"
+#### Scenario: Batch mode after switching the layout
+- **GIVEN** batch mode is on in the list layout of "My day" with a task selected
 - **WHEN** the user clicks "Board"
-- **THEN** batch mode is off
+- **THEN** no checkboxes and no batch bar are shown
+- **WHEN** the user clicks "List"
+- **THEN** batch mode is on with the task selected
 
 ### Requirement: Timeline columns
 

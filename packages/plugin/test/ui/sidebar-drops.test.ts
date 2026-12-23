@@ -40,14 +40,15 @@ describe("dropping tasks on the sidebar", () => {
   });
 
   // @tg: verifies:: [[openspec:sidebar#Dropping tasks on tags and My day#Selection on a tag]]
-  it("adds the tag to a selection in one step and ends batch mode", async () => {
+  it("adds the tag to a selection in one step and keeps batch mode", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b #work\n- [ ] c" }, settings: { defaultSection: "all" } });
     await h.click(h.button("Batch", h.header));
     for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
     await h.drag(h.row("a"), h.railItem("work"));
     expect(h.lines("Home")).toEqual(["- [ ] a #work", "- [ ] b #work", "- [ ] c #work"]);
     expect(h.notices.at(-1)).toBe("Added #work to 2 tasks");
-    expect(h.ctx.batchMode).toBe(false);
+    expect(h.ctx.batchMode).toBe(true);
+    expect(h.ctx.batchIds.size).toBe(3);
     await h.click(h.$(".qx-undo-btn")!);
     expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b #work", "- [ ] c"]);
   });
