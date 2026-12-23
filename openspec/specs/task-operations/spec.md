@@ -146,7 +146,8 @@ SHALL keep the completion note.
 Completing (not failing) a repeating task SHALL insert a new open copy right after it, with the
 next date computed from the task's date (or today if it has none) by its repeat rule. The copy SHALL
 keep the title, time, repeat rule, priority, manual order, tags, note and subtasks (subtasks reset
-to open, without dates). A proposed time SHALL NOT be copied. No copy SHALL be created if an open sibling with the same title, date and
+to open, with their priority and without dates). The copy of a multi-day task SHALL keep its length:
+its start date SHALL be as many days before the new date as the completed task's was before its date. A proposed time SHALL NOT be copied. No copy SHALL be created if an open sibling with the same title, date and
 repeat rule already exists, so reopening and completing again does not create duplicates.
 
 #### Scenario: Complete a weekly task
@@ -162,6 +163,16 @@ repeat rule already exists, so reopening and completing again does not create du
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user completes `- [ ] Review #work 📅 2026-12-05 ⏰ 09:00 🔁 every week [important::yes] [order::2]` with the note `  > agenda` and the completed subtask `  - [x] Notes ✅ 2026-12-05`
 - **THEN** the copy `- [ ] Review #work 📅 2026-12-12 ⏰ 09:00 🔁 every week [important::yes] [order::2]` is inserted after it, with the note `  > agenda` and the open subtask `  - [ ] Notes`
+
+#### Scenario: Multi-day task keeps its length
+- **GIVEN** today is 2026-12-10
+- **WHEN** the user completes `- [ ] Trip 🛫 2026-12-08 📅 2026-12-10 🔁 every week`
+- **THEN** the copy is `- [ ] Trip 🛫 2026-12-15 📅 2026-12-17 🔁 every week`
+
+#### Scenario: Subtasks keep their priority
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user completes `- [ ] Review 📅 2026-12-05 🔁 every week` with the subtask `  - [x] Numbers 📅 2026-12-05 [important::yes] [urgent::yes] ✅ 2026-12-05`
+- **THEN** the subtask of the copy is `  - [ ] Numbers [important::yes] [urgent::yes]`
 
 #### Scenario: Undated repeating task
 - **GIVEN** today is 2026-12-05

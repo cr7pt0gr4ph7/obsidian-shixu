@@ -374,6 +374,8 @@ Moving the same task to its next date: a shorter file, but the completion would 
 
 </option>
 
+The copy is the same work again, so it keeps what was planned: a multi-day task its length (the start date moves with the date) and subtasks their priority. What belongs to one occurrence is dropped, such as the time spent and the dates of subtasks.
+
 - motivated_by:: [[data-model#Repeat rule]] {weight: primary}
 
 ## Auto-postpone overdue tasks

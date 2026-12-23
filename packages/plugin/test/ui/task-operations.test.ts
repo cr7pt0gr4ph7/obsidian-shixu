@@ -354,6 +354,23 @@ describe("task operations", () => {
       ]);
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Multi-day task keeps its length]]
+    it("moves the start date of a multi-day task along", async () => {
+      const h = await setup({ files: { Home: "- [ ] Trip 🛫 2026-12-08 📅 2026-12-10 🔁 every week" }, settings: { defaultSection: "all" }, now: "2026-12-10T10:00" });
+      await h.click(h.$(".qx-circle", h.row("Trip"))!);
+      expect(h.lines("Home")[1]).toBe("- [ ] Trip 🛫 2026-12-15 📅 2026-12-17 🔁 every week");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Subtasks keep their priority]]
+    it("keeps the priority of the subtasks, without their dates", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] Review 📅 2026-12-05 🔁 every week\n  - [x] Numbers 📅 2026-12-05 [important::yes] [urgent::yes] ✅ 2026-12-05" },
+        settings: { defaultSection: "all" },
+      });
+      await h.click(h.$(".qx-circle", h.row("Review"))!);
+      expect(h.lines("Home").at(-1)).toBe("  - [ ] Numbers [important::yes] [urgent::yes]");
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Next occurrence of repeating tasks#Undated repeating task]]
     it("dates the next occurrence of an undated daily task from today", async () => {
       const h = await setup({ files: { Home: "- [ ] Water plants 🔁 every day" }, settings: { defaultSection: "all" } });

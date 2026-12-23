@@ -4127,6 +4127,8 @@ export class TaskStore extends Events {
     const next = nextOccurrence(t.repeat, baseDate);
     if (!next) return null;
     const nextDue = deadlineOnly ? null : next;
+    // A multi-day task keeps its length: the start date moves by as many days as the date
+    const nextStart = t.startDate && t.due ? fmtDate(addDays(parseDate(next)!, diffDays(t.due, t.startDate))) : null;
     const nextDeadline = deadlineOnly ? next : t.deadline ? fmtDate(addDays(parseDate(next)!, diffDays(baseDate, t.deadline))) : null;
     const siblings = findSiblingsOf(list.tasks, t) || list.tasks;
     const alreadyExists = siblings.some(
@@ -4146,6 +4148,8 @@ export class TaskStore extends Events {
         ...blankNode(),
         createdAt,
         title: c.title,
+        important: c.important,
+        urgent: c.urgent,
         estimate: c.estimate,
         tags: [...(c.tags || [])],
         note: [...c.note],
@@ -4159,6 +4163,7 @@ export class TaskStore extends Events {
       ...blankNode(),
       createdAt,
       title: t.title,
+      startDate: nextStart,
       due: nextDue,
       deadline: nextDeadline,
       // A proposed time belongs to its day

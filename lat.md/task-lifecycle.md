@@ -107,7 +107,7 @@ Date and time inputs save only when they are left, so a half-typed date is never
 
 Completing sets `[x]` and today's `✅` date; failing sets `[-]` and today's `❌` date. Reopening removes the status and the date. Completing (not failing) a repeating task also creates its next occurrence.
 
-The next occurrence keeps the distance between date and deadline; a deadline-only task repeats from its deadline.
+The next occurrence keeps the distance between date and deadline; a deadline-only task repeats from its deadline. A multi-day task keeps its length, and subtasks their priority.
 
 Completing or failing the task of a running focus session ends the session and adds its time to the task in the same step; deleting it keeps the session in the focus log only.
 
