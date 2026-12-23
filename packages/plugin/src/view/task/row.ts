@@ -32,7 +32,7 @@ import {
   setShelved,
   toggleComplete,
 } from "./actions";
-import { isWaiting } from "../../dependencies";
+import { isWaiting } from "../../features/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
 import { menuShortcut } from "../widgets";

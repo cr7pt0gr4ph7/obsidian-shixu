@@ -1,7 +1,7 @@
 // The task fields of the plugin API that need more than a copy: the times, and what links a task to goals, other tasks,
 // people, notes and web pages. Reading them for a task object, and checking and converting them for `addTask` and `update`
 import { parseDuration } from "../duration";
-import { personOf, parseLink } from "../dependencies";
+import { personOf, parseLink } from "../features/blockers/dependencies";
 import { taskRef, type TaskHit } from "../entry";
 import type { Goal } from "../goals";
 import { linkFromText, type TaskLink } from "../links";

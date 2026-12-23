@@ -7,7 +7,7 @@
   import { SvelteMap } from "svelte/reactivity";
   import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "../../batchEdit";
   import { dateChipDate, dateChipLabel } from "../../dateChips";
-  import { personOf } from "../../dependencies";
+  import { personOf } from "../../features/blockers/dependencies";
   import { formatDuration, parseDurationInput } from "../../duration";
   import type { Goal } from "../../goals";
   import { tr } from "../../i18n";

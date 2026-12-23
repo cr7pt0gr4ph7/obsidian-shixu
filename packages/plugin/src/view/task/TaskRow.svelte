@@ -15,7 +15,7 @@
   import { goalChips } from "../goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
-  import { isWaiting } from "../../dependencies";
+  import { isWaiting } from "../../features/blockers/dependencies";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { setPendingLongPress, vibrate } from "../mobile";

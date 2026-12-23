@@ -1,7 +1,7 @@
-// Unit tests for the link helpers of src/dependencies.ts and src/store.ts
+// Unit tests for the link helpers of src/features/blockers/dependencies.ts and src/store.ts
 import { describe, expect, it } from "vitest";
-import { parseLink } from "../src/dependencies";
-import { splitFieldList, wikilinkInner } from "../src/store";
+import { parseLink } from "../../../src/features/blockers/dependencies";
+import { splitFieldList, wikilinkInner } from "../../../src/store";
 
 describe("parseLink", () => {
   it.each([

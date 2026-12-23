@@ -10,7 +10,7 @@ import {
 } from "./parser/placeholders";
 import { literalInput, parseSmartInput } from "./parser/quickAdd";
 import { noFields, type QuickFields } from "./parser/quickFields";
-import { findBlockerByTitle } from "./blockerByTitle";
+import { findBlockerByTitle } from "./features/blockers/blockerByTitle";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
@@ -19,7 +19,7 @@ import { extractTags, firstTagIndex } from "./tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";
 import { WriteActivity } from "./writeActivity";
-import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
+import { DependencyIndex, isWaiting, parseLink } from "./features/blockers/dependencies";
 import { formatDuration, parseDuration } from "./duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
 import { hideInLinks, copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
