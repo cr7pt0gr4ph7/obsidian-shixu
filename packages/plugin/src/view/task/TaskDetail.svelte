@@ -571,7 +571,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   let notePopover = $state<CompleteNotePopover>();
 
   /**
-   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task yesterday, on its due date (unless it
+   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task yesterday, on its planned date (unless it
    * has none or it is still to come), on a date picked in a popover, or with a note
    */
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]

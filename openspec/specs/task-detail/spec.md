@@ -607,10 +607,10 @@ without confirmation and closes the drawer).
 ### Requirement: Completing on another day
 
 Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Completed
-yesterday", "Completed on due date" and "Completed on…" and, after a separator, "Complete with note" (see
+yesterday", "Completed on planned date" and "Completed on…" and, after a separator, "Complete with note" (see
 "Completing with a note").
 "Completed yesterday" SHALL complete the task with yesterday's date as its completion date.
-"Completed on due date" SHALL complete it with the task's date, as the drawer shows it, as its completion
+"Completed on planned date" SHALL complete it with the task's date, as the drawer shows it, as its completion
 date (for a postponed task, the day it was postponed to); the entry SHALL be missing if the task has no
 date or its date is after today. "Completed on…" SHALL open a popover above the button with a date field (yesterday by default, no later than today), "Complete" and "Cancel". Committing the popover
 with "Complete" or Enter SHALL complete the task with the entered date; Escape, "Cancel" or a click
@@ -622,20 +622,20 @@ when it is completed today. "Reopen" SHALL have no such menu.
 - **WHEN** the user right-clicks "Complete" on `- [ ] a` and chooses "Completed yesterday"
 - **THEN** the line becomes `- [x] a ✅ 2026-12-04` and the footer shows "Reopen"
 
-#### Scenario: Completed on due date
+#### Scenario: Completed on planned date
 - **GIVEN** today is 2026-12-05 and "Auto-postpone overdue tasks" is off
-- **WHEN** the user right-clicks "Complete" on `- [ ] a 📅 2026-12-01` and chooses "Completed on due date"
+- **WHEN** the user right-clicks "Complete" on `- [ ] a 📅 2026-12-01` and chooses "Completed on planned date"
 - **THEN** the line becomes `- [x] a 📅 2026-12-01 ✅ 2026-12-01`
 
-#### Scenario: Due date of a postponed task
+#### Scenario: Planned date of a postponed task
 - **GIVEN** `- [ ] a 📅 2026-12-01` was postponed automatically to today, 2026-12-05
-- **WHEN** the user chooses "Completed on due date"
+- **WHEN** the user chooses "Completed on planned date"
 - **THEN** the line becomes `- [x] a 📅 2026-12-05 [postponed::4] ✅ 2026-12-05`
 
-#### Scenario: No due date in the past
+#### Scenario: No planned date in the past
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user right-clicks "Complete" on a task without a date, or dated 2026-12-06
-- **THEN** the menu has no "Completed on due date"
+- **THEN** the menu has no "Completed on planned date"
 
 #### Scenario: Completed on a picked date
 - **GIVEN** today is 2026-12-05
@@ -690,10 +690,10 @@ Escape, "Cancel" or a click outside SHALL close the popover without changing the
 ### Requirement: Failing on another day or with a note
 
 Right-clicking "Failed" in the drawer footer SHALL open a menu with "Failed yesterday",
-"Failed on due date" and "Failed on…" and, after a separator, "Fail with note". They SHALL work as the entries of the menu of
+"Failed on planned date" and "Failed on…" and, after a separator, "Fail with note". They SHALL work as the entries of the menu of
 "Complete" do (see "Completing on another day" and "Completing with a note"), with the same popovers,
-but mark the task as failed, with the chosen date as its failure date. "Failed on due date" SHALL be
-missing when "Completed on due date" is. The popovers SHALL open above "Failed" and have "Mark
+but mark the task as failed, with the chosen date as its failure date. "Failed on planned date" SHALL be
+missing when "Completed on planned date" is. The popovers SHALL open above "Failed" and have "Mark
 failed" instead of "Complete".
 
 #### Scenario: Failed yesterday
@@ -701,9 +701,9 @@ failed" instead of "Complete".
 - **WHEN** the user right-clicks "Failed" on `- [ ] a` and chooses "Failed yesterday"
 - **THEN** the line becomes `- [-] a ❌ 2026-12-04` and the footer shows "Reopen"
 
-#### Scenario: Failed on due date
+#### Scenario: Failed on planned date
 - **GIVEN** today is 2026-12-05 and "Auto-postpone overdue tasks" is off
-- **WHEN** the user right-clicks "Failed" on `- [ ] a 📅 2026-12-01 🔁 every week` and chooses "Failed on due date"
+- **WHEN** the user right-clicks "Failed" on `- [ ] a 📅 2026-12-01 🔁 every week` and chooses "Failed on planned date"
 - **THEN** the line becomes `- [-] a 📅 2026-12-01 🔁 every week ❌ 2026-12-01`, and no next occurrence is added
 
 #### Scenario: Failed on a picked date

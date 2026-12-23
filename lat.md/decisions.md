@@ -1458,9 +1458,9 @@ A "Shelve" button in the details, as every other way to change a task has one: i
 
 ## Completion date from the Complete button's menu
 
-A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" and "Completed on due date" at once, "Completed on…" through a date popover.
+A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" and "Completed on planned date" at once, "Completed on…" through a date popover.
 
-Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The day the task was planned for has an entry too, since a task done on time but ticked off late is the usual reason to backdate; "Completed on due date" is left out for a task without a date or with a later one, as no task is completed in the future. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date takes the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
+Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The day the task was planned for has an entry too, since a task done on time but ticked off late is the usual reason to backdate; "Completed on planned date" is left out for a task without a date or with a later one, as no task is completed in the future. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date takes the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
 
 The menu has no `⋯` button, unlike [[decisions#Menu button for every context menu]]: the footer has no room for one on phones, where its four buttons share one row, and a split button would make "Complete" a smaller target.
 
@@ -1484,7 +1484,7 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 <option outcome="rejected">
 
-"Completed on due date" as the date minus the postponed days, the day the task was first planned for: the entry would name another date than the drawer shows, and the count leaves out days off. So with "Auto-postpone overdue tasks" on, the entry gives the day the task was moved to, usually today.
+"Completed on planned date" as the date minus the postponed days, the day the task was first planned for: the entry would name another date than the drawer shows, and the count leaves out days off. So with "Auto-postpone overdue tasks" on, the entry gives the day the task was moved to, usually today.
 
 </option>
 
@@ -1510,7 +1510,7 @@ Leaving "Postpone one week" out of the menu: disabled, it stays where users expe
 
 ## Failed has the menu of Complete
 
-Right-clicking "Failed" in the drawer offers the same entries as "Complete": yesterday, on the due date, on a picked date or with a note. They mark the task as failed instead.
+Right-clicking "Failed" in the drawer offers the same entries as "Complete": yesterday, on the planned date, on a picked date or with a note. They mark the task as failed instead.
 
 A task is noticed as failed late just as often as it is ticked off late, and why it failed is as worth keeping as what came of it. Both menus share their code and popovers, so they stay alike. A failure note of several lines starts with `❌` instead of `✅`, the emoji of the failure date, so it does not read as a success.
 

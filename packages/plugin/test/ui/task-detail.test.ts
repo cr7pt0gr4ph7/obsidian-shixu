@@ -1384,37 +1384,37 @@ describe("task detail", () => {
       expect(footer(h)[0]).toBe("Reopen");
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on due date]]
-    it("completes the task on its due date", async () => {
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on planned date]]
+    it("completes the task on its planned date", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: false } });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on due date", "Completed on…", "Complete with note"]);
-      await h.chooseMenu("Completed on due date");
+      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on planned date", "Completed on…", "Complete with note"]);
+      await h.chooseMenu("Completed on planned date");
       expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-01 ✅ 2026-12-01"]);
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Due date of a postponed task]]
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Planned date of a postponed task]]
     it("takes the date an overdue task was postponed to", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: true } });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      await h.chooseMenu("Completed on due date");
+      await h.chooseMenu("Completed on planned date");
       expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 [postponed::4] ✅ 2026-12-05"]);
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No due date in the past]]
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No planned date in the past]]
     it.each([
       ["- [ ] a", false],
       ["- [ ] a 📅 2026-12-06", false],
       ["- [ ] a 📅 2026-12-05", true],
-    ])("offers the due date only if it is not after today: %s", async (line, offered) => {
+    ])("offers the planned date only if it is not after today: %s", async (line, offered) => {
       const h = await setup({ files: { Home: line }, settings: SHOW_DONE });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles().includes("Completed on due date")).toBe(offered);
+      expect(h.menu.titles().includes("Completed on planned date")).toBe(offered);
       await h.contextmenu(h.button("Failed", d(h)));
-      expect(h.menu.titles().includes("Failed on due date")).toBe(offered);
+      expect(h.menu.titles().includes("Failed on planned date")).toBe(offered);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on a picked date]]
@@ -1508,9 +1508,9 @@ describe("task detail", () => {
       expect(text(h.$(".qx-detail-btns button", d(h))!)).toBe("Reopen");
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed on due date]]
-    it("fails the task on its due date without a next occurrence", async () => {
-      const h = await choose("- [ ] a 📅 2026-12-01 🔁 every week", "a", "Failed on due date");
+    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed on planned date]]
+    it("fails the task on its planned date without a next occurrence", async () => {
+      const h = await choose("- [ ] a 📅 2026-12-01 🔁 every week", "a", "Failed on planned date");
       expect(h.lines("Home")).toEqual(["- [-] a 📅 2026-12-01 🔁 every week ❌ 2026-12-01"]);
     });
 
