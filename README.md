@@ -199,6 +199,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `/` | Focus full-history instant search |
 | `↑` / `↓` | Navigate through visible tasks; in the sidebar (reached with `Tab`): move between its entries, `Enter` opens, `Space` expands or collapses |
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
+| `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
@@ -211,7 +212,7 @@ These keys work while the Quiet Tasks view has focus. For other keys, bind hotke
 
 * **Anywhere in Obsidian:** open the task panel, the Today panel or a section (My day, All tasks, Matrix, My week, My month, Schedule, Statistics, Unscheduled, Recurring, Memos), What now?, Quick add task, Search tasks, Copy daily / weekly / monthly report, Pause or resume focus, Stop focus, Start focus on last task and, while **Write list figures to frontmatter** is on, Update list figures and Create list dashboard.
 * **While the Quiet Tasks view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch between list and board layout (All, My day and My week), Paste tasks, Undo last change.
-* **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow (for a completed task, "today" sets its completion date), Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
+* **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow (for a completed task, "today" sets its completion date), Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Indent / Unindent, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
 
 ## 🧩 API for Scripts
 

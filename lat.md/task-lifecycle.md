@@ -208,6 +208,15 @@ At the edge of a card a fresh key press moves the task into the next day card, l
 - defines:: [[openspec:task-operations#Keyboard moves of a batch selection]]
 - defines:: [[openspec:matrix-board#Changing priority with the keyboard]]
 
+### Indenting with the keyboard
+
+Alt+→ makes the selected task the last subtask of the task shown above it in its card, Alt+← puts a subtask right after the task it belongs to. See [[decisions#Alt with the arrow keys indents]].
+
+[[packages/plugin/src/view/task/keyIndent.ts#indentSelection]] calls the store's `nestTasks`, [[packages/plugin/src/view/task/keyIndent.ts#unindentSelection]] the operations of a drop on a day card or in a list, so both follow the rules of dragging. They act on a batch selection of one card, or of one task's subtasks, too.
+
+- defines:: [[openspec:task-operations#Indenting tasks with the keyboard]]
+- defines:: [[openspec:task-operations#Unindenting subtasks with the keyboard]]
+
 ## Clipboard
 
 Ctrl/Cmd+X, C and V cut, copy and paste the selected task or the batch selection; the clipboard holds them as task lines of a list file, so they can go into a note and come back.
@@ -248,7 +257,7 @@ The entry leaves the deleted tasks file, and restoring is an undo step of its ow
 
 In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, cuts, copies or deletes them at once, as a single undo step.
 
-Cut and copy end batch mode as the other actions do; Alt+↑/↓ keep it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
+Cut and copy end batch mode as the other actions do; Alt with the arrow keys keeps it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]

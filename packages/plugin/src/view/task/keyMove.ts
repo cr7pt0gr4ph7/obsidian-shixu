@@ -5,7 +5,7 @@ import { Notice } from "obsidian";
 import { flushSync } from "svelte";
 import { humanDate, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { TaskNode } from "../../store";
+import type { ListInfo, TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 import { isHistorySection } from "../sections";
 import { dayOrderIds } from "../boards/days";
@@ -41,12 +41,12 @@ function undoGroup(ids: string[]): string {
 }
 
 /** The shown row of a task */
-function rowOf(ctx: QxViewContext, id: string): HTMLElement | null {
+export function rowOf(ctx: QxViewContext, id: string): HTMLElement | null {
   return ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(id)}"]`);
 }
 
 /** Ids of the open top-level task rows a card shows, in display order */
-function openRows(ctx: QxViewContext, card: HTMLElement): string[] {
+export function openRows(ctx: QxViewContext, card: HTMLElement): string[] {
   return [...card.querySelectorAll<HTMLElement>(".qx-task[data-id]")]
     .filter((el) => !el.parentElement?.closest(".qx-task"))
     .map((el) => el.dataset.id!)
@@ -54,12 +54,18 @@ function openRows(ctx: QxViewContext, card: HTMLElement): string[] {
 }
 
 /** The open tasks of a day card's date in display order: the numbers a move in that day writes */
-function dayIdsOf(ctx: QxViewContext, date: string): string[] {
+export function dayIdsOf(ctx: QxViewContext, date: string): string[] {
   return dayOrderIds(ctx, date, date === today(), true);
 }
 
+/** The tasks the keys act on: the task `id`, in batch mode the selected tasks, otherwise the selected task */
+export function keyTargets(ctx: QxViewContext, id?: string): { list: ListInfo; task: TaskNode }[] {
+  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
+  return ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
+}
+
 /** Switch to the sort mode "Manual" before a move, as a drop on a row does; the notice says why the rows jump */
-async function ensureManualSort(ctx: QxViewContext) {
+export async function ensureManualSort(ctx: QxViewContext) {
   const st = ctx.store.getSettings();
   if (st.sortMode === "manual") return;
   st.sortMode = "manual";
@@ -68,7 +74,7 @@ async function ensureManualSort(ctx: QxViewContext) {
 }
 
 /** Keep the moved task in view after the board shows it in its new place */
-function reveal(ctx: QxViewContext, id: string) {
+export function reveal(ctx: QxViewContext, id: string) {
   flushSync();
   rowOf(ctx, id)?.scrollIntoView({ block: "nearest" });
 }
@@ -96,8 +102,7 @@ export function boardMoves(ctx: QxViewContext): boolean {
 // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
 // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
 export async function moveSelection(ctx: QxViewContext, dir: MoveDir, { id, repeat = false }: { id?: string; repeat?: boolean } = {}): Promise<void> {
-  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
-  const hits = ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
+  const hits = keyTargets(ctx, id);
   if (!hits.length) return;
 
   if (hits.length === 1) {

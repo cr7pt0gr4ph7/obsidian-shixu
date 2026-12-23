@@ -2257,6 +2257,26 @@ the sort button first, and a drop does not ask for that either.
 - motivated_by:: [[data-model#Manual order]] {weight: primary}
 - motivated_by:: [[decisions#Group headers follow the row order]]
 
+## Alt with the arrow keys indents
+
+Alt+→ makes the selected task a subtask of the task above, Alt+← makes a subtask a top-level task again, next to Alt+↑/↓, which move it. Only top-level tasks take subtasks, as with a drop.
+
+The keys act whether or not a drop on the right half of a row nests: that setting is about aiming with the mouse. The task above is the one the card shows, so in "My day" a task may move to another list, as when it is dragged. Boards without rows answer with a notice.
+
+<option outcome="rejected">
+
+Tab and Shift+Tab, as in Obsidian's editor and in outliners: Tab moves the focus through the view, its sidebar and the open details, and a user of the keyboard alone would lose the way out of a row.
+
+</option>
+
+<option outcome="rejected">
+
+Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on keyboard layouts where the brackets need a modifier.
+
+</option>
+
+- motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: primary}
+
 ## Alt+↑/↓ change the quadrant in the matrix
 
 In "Matrix" Alt+↓ moves the selected task to the next quadrant in the order Ⅰ, Ⅱ, Ⅲ, Ⅳ and Alt+↑ to

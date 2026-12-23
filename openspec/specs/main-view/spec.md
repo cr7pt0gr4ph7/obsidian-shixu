@@ -756,7 +756,8 @@ with defaults from the current section; Shift+`N` opens the "Add task" field of 
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
 previous/next visible task (wrapping around; in the sidebar they move the focus, see sidebar "Sidebar by keyboard") and open it in the detail drawer, except in batch mode, and
 stop once at a task that is shown in several places, at the first of them; Alt+`↑`/`↓` move the
-selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
+selected task (see task-operations "Moving tasks with the keyboard"); Alt+`→`/`←` make it a subtask of
+the task above and a top-level task again (see task-operations "Indenting tasks with the keyboard"); Space completes or reopens the
 selected task, except on a focused button or another control that uses the key itself; `F` starts focus on the selected open task, or pauses and resumes the session if that
 task is the focused one (see focus-timer "Starting focus"); `W` opens "What now?" (see what-now "Opening What now"); Ctrl/Cmd+X, C and V cut, copy and paste tasks (see task-clipboard); Ctrl/Cmd+Z undoes. While the view is the active tab and no element has the focus (after
 opening it by a command, or when the focused element went away, e.g. the checkbox of a task that
