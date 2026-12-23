@@ -400,6 +400,7 @@ its task menu (see "Task menu"), without "Move to shelf" and "Move out of shelf"
 list 5 more of them while at least 10 are left, otherwise all of them; switching the board or changing the search SHALL list the
 first matches again. Clicking the header "Matches in other views" SHALL switch to "All" with the search kept and the tag filter
 and quick filters cleared. The list SHALL NOT be shown when the board shows every match, or on the notes and statistics boards.
+The list SHALL be a region named "Matches in other views" for screen readers, without a tooltip that repeats that name.
 
 #### Scenario: Board without matches
 - **GIVEN** the list `Work` holds the undated open task `Send invoice` and the completed task `Pay invoice`
@@ -439,6 +440,11 @@ and quick filters cleared. The list SHALL NOT be shown when the board shows ever
 - **GIVEN** "My day" is shown with the search `invoice`, the tag filter `#billing` and "Matches in other views" below the board
 - **WHEN** the user clicks the header "Matches in other views"
 - **THEN** "All" is shown with the search `invoice`, without the tag filter, and lists every match
+
+#### Scenario: No tooltip over the other matches
+- **GIVEN** `Send invoice` is listed under "Matches in other views"
+- **WHEN** the pointer rests on the list
+- **THEN** no tooltip is shown
 
 #### Scenario: Open a match
 - **GIVEN** `Send invoice` is listed under "Matches in other views"

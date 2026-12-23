@@ -29,4 +29,13 @@ describe("styles", () => {
       expect(own.map((r) => r.body).join()).not.toMatch(/max-width|field-sizing/);
     }
   });
+
+  // Obsidian shows no tooltip for an `aria-label` whose element has the computed style `--no-tooltip: true`. The property
+  // is inherited, so the controls inside have to turn it off again
+  // @tg: verifies:: [[openspec:main-view#Matches in other views#No tooltip over the other matches]]
+  it("turns off the tooltip of the other matches' label, but not the tooltips inside", () => {
+    const { css } = compile("src/styles/main.scss");
+    expect(css).toMatch(/\.qx-other-matches \{[^}]*--no-tooltip: true;/);
+    expect(css).toMatch(/\.qx-other-matches > \* \{\s*--no-tooltip: false;/);
+  });
 });

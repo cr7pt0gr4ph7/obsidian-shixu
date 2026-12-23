@@ -623,6 +623,8 @@ Tooltips and accessible names of the view's controls come from `aria-label`, nev
 
 The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `{@attach tooltip(text, options)}` ([[packages/plugin/src/view/attach.ts#tooltip]]); the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
 
+The "Matches in other views" section has an `aria-label` only to name the region for screen readers, so it shows no tooltip; see [[decisions#Tooltips turned off with --no-tooltip]].
+
 Each tooltip opens where it hides no directly adjacent control, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does). Controls in a row (toolbars, the header, filter bars, task rows, group heads of the sidebar) get their tooltip above or below; items in a column (the sidebar's sections, lists, tags and folders, menu items) get it to the right:
 
 - **Right** of the sidebar's sections, lists, tags, folders and contexts (including "Unassigned"), of the `⋯` button at the end of a sidebar row, of the sidebar's resize handle, and of the "no manually ordered tasks" hint in the section `+` menu.
