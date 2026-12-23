@@ -102,7 +102,7 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 #### Scenario: New Chinese vault
 - **GIVEN** Obsidian is in Chinese, there is no settings file and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
-- **THEN** the goal folder `Quiet Tasks/目标`, the goal field name `目标`, the property names `周期`, `开始`, `结束`, `状态`, `目标值` and `单位` and the state words `进行中`, `已达成` and `已放弃` are saved
+- **THEN** the goal folder `项目/目标`, the goal field name `目标`, the property names `周期`, `开始`, `结束`, `状态`, `目标值` and `单位` and the state words `进行中`, `已达成` and `已放弃` are saved
 
 #### Scenario: Existing vault with Chinese field names
 - **GIVEN** Obsidian is in English, the saved field names are `重要`, `紧急`, `搁置`, `顺延`, `排序` and `是`, and the vault contains `时序/事项`

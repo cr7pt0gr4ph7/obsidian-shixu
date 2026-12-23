@@ -18,7 +18,7 @@
 
 Most task plugins force a trade-off: either raw text lists that lack visual planning tools, or heavy databases that lock your tasks away from plain Markdown. **Quiet Tasks** gives you the speed and polish of a dedicated task app—while keeping every single task, subtask, note, and memo as clean, human-readable Markdown right in your vault.
 
-* **100% Pure Local Markdown, Zero Lock-in** — Every list is a standard `.md` file in your chosen folder (default `Projects/Tasks`, or `Quiet Tasks/事项` with a Chinese interface). YAML frontmatter and preamble content are always preserved. No hidden database, no cloud sync required, and **no auto-archiving**—full-history search always hits every completed task.
+* **100% Pure Local Markdown, Zero Lock-in** — Every list is a standard `.md` file in your chosen folder (default `Projects/Tasks`, or `项目/事项` with a Chinese interface). YAML frontmatter and preamble content are always preserved. No hidden database, no cloud sync required, and **no auto-archiving**—full-history search always hits every completed task.
 
 * **From Daily Focus to Monthly Reflection** — Seamlessly switch between views for planning and review: My Day, All & Custom Lists (List + Kanban), Eisenhower Matrix, Hourly Schedule, My Week, My Month Heatmap, Goals, Unscheduled, Recurring, Waiting For, Memos, and Statistics.
 
@@ -40,7 +40,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **Recurring** (`重复`) | Manage habits & routines | Smart deduplication and automatic next-occurrence spawning on completion |
 | **Waiting For** (`等待中`) | Follow up with people | Open tasks and subtasks waiting for someone, one card per person with the longest wait first; **Follow up** and **Answer received** in the task menu |
 | **Goals** (`目标`) | Work toward something bigger | One note per goal with a period and an optional target; cards show progress, time left and the next tasks, and mark goals you have not worked on for a while |
-| **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Projects/Memos`, or `Quiet Tasks/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
+| **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Projects/Memos`, or `项目/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
 | **Statistics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag` and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
 | **Recently Deleted** (`最近删除`) | Undo a deletion days later | Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
 | **Activity** (`活动记录`) | See what changed, and when | Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
@@ -379,9 +379,9 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 * **Default View**: Choose which view opens first (default: `My Day`).
 
-* **Tasks Folder**: Vault folder storing your list `.md` files (default: `Projects/Tasks`; `Quiet Tasks/事项` with a Chinese interface).
+* **Tasks Folder**: Vault folder storing your list `.md` files (default: `Projects/Tasks`; `项目/事项` with a Chinese interface).
 
-* **Memos Folder**: Vault folder storing categorized memo notes (default: `Projects/Memos`; `Quiet Tasks/备忘录` with a Chinese interface).
+* **Memos Folder**: Vault folder storing categorized memo notes (default: `Projects/Memos`; `项目/备忘录` with a Chinese interface).
 
   The default folders are chosen from Obsidian's language on the plugin's first start and saved, so changing the language later does not move your data. Vaults that already contain `时序/事项` or `时序/备忘录` keep using them.
 
@@ -458,7 +458,7 @@ Notes:
 
 ### 🌟 核心亮点
 
-* **纯本地 Markdown，数据零锁定**：每个清单就是一个 `.md` 文件（中文界面默认存于 `Quiet Tasks/事项`，其他语言为 `Projects/Tasks`；首次启动时按当时的语言确定并保存），完整保留 YAML Frontmatter 与正文前言；不自动归档，历史已完成任务随时全文检索命中。
+* **纯本地 Markdown，数据零锁定**：每个清单就是一个 `.md` 文件（中文界面默认存于 `项目/事项`，其他语言为 `Projects/Tasks`；首次启动时按当时的语言确定并保存），完整保留 YAML Frontmatter 与正文前言；不自动归档，历史已完成任务随时全文检索命中。
 
 * **多个核心视图，覆盖「计划 → 执行 → 复盘」全闭环**：
 

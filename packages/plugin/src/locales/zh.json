@@ -260,9 +260,9 @@
       "spent": "耗时",
       "proposed": "建议"
     },
-    "memoFolder": "Quiet Tasks/备忘录",
-    "taskFolder": "Quiet Tasks/事项",
-    "goalFolder": "Quiet Tasks/目标",
+    "memoFolder": "项目/备忘录",
+    "taskFolder": "项目/事项",
+    "goalFolder": "项目/目标",
     "goal": {
       "period": "周期",
       "start": "开始",
@@ -274,7 +274,7 @@
       "reached": "已达成",
       "dropped": "已放弃"
     },
-    "focusLogFile": "Quiet Tasks/专注记录.md"
+    "focusLogFile": "项目/专注记录.md"
   },
   "figures": {
     "keep": "保留",

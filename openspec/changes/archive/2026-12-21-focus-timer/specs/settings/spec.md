@@ -34,7 +34,7 @@ SHALL rewrite no file.
 "Focus log file" SHALL be the vault path of the focus log, committed when the input is left. Its
 initial value SHALL be chosen and saved on first launch like the folders: `时序/专注记录.md` where
 the older Chinese folder `时序/事项` is used, otherwise the default of the interface language
-(`Projects/Focus log.md` in English, `Quiet Tasks/专注记录.md` in Chinese). A path SHALL be cleaned like a list
+(`Projects/Focus log.md` in English, `项目/专注记录.md` in Chinese). A path SHALL be cleaned like a list
 name, get `.md` if it has no extension, and an empty input SHALL restore the initial value. Changing
 it SHALL NOT move or rewrite the old file; statistics SHALL read only the file set.
 

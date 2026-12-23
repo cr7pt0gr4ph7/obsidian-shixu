@@ -15,7 +15,7 @@ a user, a script or a contributor meets it, and existing users should keep their
   `^sx-…` block ids keep working.
 - New vaults get the folders `Projects/Tasks`, `Projects/Goals`, `Projects/Memos` and
   `Projects/Focus log.md`; with a Chinese interface the same Chinese names as before under
-  `Quiet Tasks/` instead of `时序/`. Saved folders do not change.
+  `项目/` instead of `时序/`. Saved folders do not change.
 - On its first start the plugin copies the settings, the deleted tasks file, the activity log and the
   focus timer of the old plugin.
 - In the code, the prefix of classes and types is `Qx` instead of `Shixu`.

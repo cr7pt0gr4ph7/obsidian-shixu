@@ -4348,7 +4348,7 @@ The plugin "Shixu" is named "Quiet Tasks", with the id `quiet-tasks`, `Qx` as th
 
 - motivated_by:: [[constraints#Hotkeys are stored per command id]] {note: "the new id costs users their hotkeys once"}
 
-The name is the same in every interface language. New vaults get the folders `Projects/Tasks`, `Projects/Goals` and `Projects/Memos` in English and `Quiet Tasks/事项`, `Quiet Tasks/目标` and `Quiet Tasks/备忘录` in Chinese; saved folders and the older Chinese folders under `时序/` stay in use. The list figures are named after what they count (`tasks-open`), not after the plugin.
+The name is the same in every interface language. New vaults get the folders `Projects/Tasks`, `Projects/Goals` and `Projects/Memos` in English and `项目/事项`, `项目/目标` and `项目/备忘录` in Chinese; saved folders and the older Chinese folders under `时序/` stay in use. The list figures are named after what they count (`tasks-open`), not after the plugin.
 
 <option outcome="rejected">
 

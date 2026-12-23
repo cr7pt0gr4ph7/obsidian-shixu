@@ -9,7 +9,7 @@ Defines the "Memos" section: Markdown notes in the memo folder, organized in cat
 
 ### Requirement: Memo files and categories
 
-Every Markdown file in the memo folder (setting "Memo folder", default `Projects/Memos`, or `Quiet Tasks/备忘录`
+Every Markdown file in the memo folder (setting "Memo folder", default `Projects/Memos`, or `项目/备忘录`
 with a Chinese interface) and its subfolders SHALL be a memo, except files in the task folder when
 it lies inside the memo folder.
 
@@ -23,7 +23,7 @@ it lies inside the memo folder.
 
 #### Scenario: Chinese default memo folder
 - **GIVEN** the setting "Memo folder" was never changed and the interface is Chinese
-- **THEN** the memos are read from `Quiet Tasks/备忘录`
+- **THEN** the memos are read from `项目/备忘录`
 
 #### Scenario: Task folder inside the memo folder
 - **GIVEN** the memo folder is `Notes` and the task folder is `Notes/Tasks`

@@ -8,7 +8,7 @@ Defines goals: notes in the goal folder with a period, a state, a target and a u
 
 ### Requirement: Goal notes
 
-Every Markdown file in the goal folder (setting "Goal folder", default `Projects/Goals`, or `Quiet Tasks/目标`
+Every Markdown file in the goal folder (setting "Goal folder", default `Projects/Goals`, or `项目/目标`
 with a Chinese interface) and its subfolders SHALL be a goal, named like the file without its
 extension. A goal note needs no frontmatter. The plugin SHALL NOT change a goal note unless the user
 changes the goal in the plugin.

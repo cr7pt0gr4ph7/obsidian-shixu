@@ -57,15 +57,15 @@ describe("memos", () => {
     });
 
     // @tg: verifies:: [[openspec:memos#Memo files and categories#Chinese default memo folder]]
-    it("reads the memos from Quiet Tasks/备忘录 when the memo folder was never changed in Chinese", async () => {
+    it("reads the memos from 项目/备忘录 when the memo folder was never changed in Chinese", async () => {
       // The defaults are fixed when the settings module loads, so load the plugin anew with Obsidian set to Chinese.
       localStorage.setItem("language", "zh");
       vi.resetModules();
       try {
         const fresh: typeof import("./harness") = await import("./harness");
-        const h = await fresh.setup({ files: { "Quiet Tasks/备忘录/想法.md": "", "Projects/Memos/other.md": "" }, rawData: { defaultSection: "memos" }, lang: "zh" });
+        const h = await fresh.setup({ files: { "项目/备忘录/想法.md": "", "Projects/Memos/other.md": "" }, rawData: { defaultSection: "memos" }, lang: "zh" });
         try {
-          expect(h.saved.memoFolder).toBe("Quiet Tasks/备忘录");
+          expect(h.saved.memoFolder).toBe("项目/备忘录");
           expect(items(h)).toEqual(["想法"]);
         } finally {
           for (const leaf of [...h.app.workspace.leaves]) await leaf.detach();

@@ -1537,10 +1537,10 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Initial folders#New Chinese vault]]
-    it("saves Quiet Tasks/事项 and Quiet Tasks/备忘录 in a new Chinese vault", async () => {
+    it("saves 项目/事项 and 项目/备忘录 in a new Chinese vault", async () => {
       await withChinese({ files: {}, rawData: undefined }, (h) => {
-        expect(h.saved.folder).toBe("Quiet Tasks/事项");
-        expect(h.saved.memoFolder).toBe("Quiet Tasks/备忘录");
+        expect(h.saved.folder).toBe("项目/事项");
+        expect(h.saved.memoFolder).toBe("项目/备忘录");
       });
     });
 
@@ -2119,7 +2119,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial goal settings#New Chinese vault]]
     it("saves the Chinese goal settings in a new Chinese vault", async () => {
       await withChinese({ files: {}, rawData: undefined }, (h) => {
-        expect(h.saved.goalFolder).toBe("Quiet Tasks/目标");
+        expect(h.saved.goalFolder).toBe("项目/目标");
         expect(h.saved.fieldNames.goal).toBe("目标");
         expect(h.saved.goalNames).toEqual(GOAL_ZH);
       });

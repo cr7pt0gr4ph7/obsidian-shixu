@@ -20,7 +20,7 @@ The store reads every goal note into `TaskStore.goals` with [[packages/plugin/sr
 
 ### Goal folder
 
-The folder whose Markdown files are goals: `Projects/Goals` by default, `Quiet Tasks/目标` in Chinese. It is only created with the first goal.
+The folder whose Markdown files are goals: `Projects/Goals` by default, `项目/目标` in Chinese. It is only created with the first goal.
 
 Nested folders are kept apart: goal notes are neither lists nor memos, and a task or memo folder inside the goal folder holds no goals.
 

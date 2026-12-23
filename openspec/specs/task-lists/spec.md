@@ -11,7 +11,7 @@ changes made to list files outside the plugin.
 ### Requirement: List discovery
 
 Every Markdown file in the task folder (setting "Task folder", default `Projects/Tasks`, or
-`Quiet Tasks/事项` with a Chinese interface; `/` means the vault root) and in all of its subfolders SHALL be
+`项目/事项` with a Chinese interface; `/` means the vault root) and in all of its subfolders SHALL be
 a list. Files inside the memo folder SHALL NOT be lists when the memo folder lies inside the task
 folder. A list's name SHALL be the file path relative to the task folder without the `.md`
 extension, so lists in subfolders carry the path (`Work/Projects`).
@@ -30,7 +30,7 @@ extension, so lists in subfolders carry the path (`Work/Projects`).
 
 #### Scenario: Chinese default task folder
 - **GIVEN** the setting "Task folder" was never changed and the interface is Chinese
-- **THEN** the lists are read from `Quiet Tasks/事项`
+- **THEN** the lists are read from `项目/事项`
 
 #### Scenario: Vault root as task folder
 - **GIVEN** the task folder is `/` and the vault contains `Inbox.md` and `Work/Projects.md`

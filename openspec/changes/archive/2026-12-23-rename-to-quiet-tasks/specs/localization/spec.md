@@ -3,8 +3,8 @@
 ### Requirement: Language-dependent defaults
 
 The default task and memo folders, the default field names and the list name "Inbox" SHALL follow the
-interface language (`Projects/Tasks`, `Projects/Memos`, `[important::yes]` in English; `Quiet Tasks/事项`,
-`Quiet Tasks/备忘录`, `[重要::是]` in Chinese). Dates, weekdays and month names SHALL be formatted in the
+interface language (`Projects/Tasks`, `Projects/Memos`, `[important::yes]` in English; `项目/事项`,
+`项目/备忘录`, `[重要::是]` in Chinese). Dates, weekdays and month names SHALL be formatted in the
 interface language (e.g. "Dec 9" / "12月9日").
 
 #### Scenario: Chinese month title
@@ -21,7 +21,7 @@ interface language (e.g. "Dec 9" / "12月9日").
 
 #### Scenario: Chinese defaults
 - **GIVEN** the interface is Chinese and a new vault
-- **THEN** the task folder is `Quiet Tasks/事项`, the memo folder `Quiet Tasks/备忘录`, an important task is written with `[重要::是]` and the placeholder list is "收件箱"
+- **THEN** the task folder is `项目/事项`, the memo folder `项目/备忘录`, an important task is written with `[重要::是]` and the placeholder list is "收件箱"
 
 #### Scenario: Dates and weekdays
 - **GIVEN** today is 2026-12-05

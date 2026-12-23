@@ -298,13 +298,13 @@ describe("localization", () => {
     });
 
     // @tg: verifies:: [[openspec:localization#Language-dependent defaults#Chinese defaults]]
-    it("uses Quiet Tasks/事项, Quiet Tasks/备忘录, [重要::是] and 收件箱 in a new Chinese vault", async () => {
+    it("uses 项目/事项, 项目/备忘录, [重要::是] and 收件箱 in a new Chinese vault", async () => {
       const harness = await startObsidianWith("zh-CN");
       const h = await harness.setup({ rawData: undefined, lang: "zh" });
-      expect(h.saved).toMatchObject({ folder: "Quiet Tasks/事项", memoFolder: "Quiet Tasks/备忘录" });
+      expect(h.saved).toMatchObject({ folder: "项目/事项", memoFolder: "项目/备忘录" });
       expect(h.store.lists.map((l) => l.name)).toEqual(["收件箱"]);
       await addTask(h, "a", "创建事项", "重要");
-      expect(h.vault.text("Quiet Tasks/事项/收件箱.md")).toMatch(/^- \[ \] a .*\[重要::是\]$/m);
+      expect(h.vault.text("项目/事项/收件箱.md")).toMatch(/^- \[ \] a .*\[重要::是\]$/m);
       await h.closeView();
     });
 

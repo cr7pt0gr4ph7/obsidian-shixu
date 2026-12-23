@@ -99,7 +99,7 @@ Free text between a list file's heading and its first task line. It belongs to t
 
 ### Task folder
 
-The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Projects/Tasks` (`Quiet Tasks/事项` in Chinese); `/` means the vault root.
+The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Projects/Tasks` (`项目/事项` in Chinese); `/` means the vault root.
 
 If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round. The [[data-model#Deleted tasks file]] and the [[data-model#Activity log]] are neither lists nor memos, wherever they lie.
 
@@ -458,7 +458,7 @@ Lists and tags the user pinned to the sidebar's "My favorites" group, kept in pi
 
 A free-form Markdown note in the memo folder, edited in the "Memos" section. Memos are not tasks and have no syntax of their own.
 
-The memo folder defaults to `Projects/Memos` (`Quiet Tasks/备忘录` in Chinese).
+The memo folder defaults to `Projects/Memos` (`项目/备忘录` in Chinese).
 
 - defines:: [[openspec:memos#Memo files and categories]]
 
