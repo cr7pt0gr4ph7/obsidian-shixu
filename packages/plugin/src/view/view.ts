@@ -8,11 +8,10 @@ import { isImeEvent } from "./ime";
 import type { TaskStore } from "../store";
 import { Section, SECTIONS } from "./sections";
 import { QxViewContext } from "./context.svelte";
-import { onGlobalKey } from "./keyboard";
+import { onAltArrowKey, onGlobalKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
 import { onPointerTypeChange } from "./mobile";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
-import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
 import { updateViewTitles } from "./widgets";
 import type { FocusTimer } from "../focus/timer";
@@ -60,19 +59,25 @@ export class QxView extends ItemView {
     this.scope.register(["Mod"], "Enter", onModEnter);
     this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
     // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
+    // @tg: implements:: [[openspec:task-operations#Indenting tasks with the keyboard]]
     // Alt+↑/↓ move the selected task. Obsidian has no default hotkey on them, but they are often bound to "Move line
     // up/down", and Obsidian's keymap would run that command before the view sees the key; a focused text field keeps them
     const onAltArrow = (ev: KeyboardEvent) => {
       const active = document.activeElement;
       if (isImeEvent(ev) || !(active instanceof HTMLElement) || !this.contentEl.contains(active)) return;
-      if (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable) return;
+      // Ticking a row in batch mode leaves the focus on its checkbox, which has no use for these keys
+      const field = active.tagName === "INPUT" && !active.matches(".qx-batch-chk");
+      if (field || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable) return;
       // On a subtask's or link's button in the drawer, the keys move that row (see controls/sortable.ts)
       if (active.closest(`[${SORT_KEY}]`)) return;
-      void moveSelection(this.ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
+      onAltArrowKey(this.ctx, ev);
       return false;
     };
     this.scope.register(["Alt"], "ArrowUp", onAltArrow);
     this.scope.register(["Alt"], "ArrowDown", onAltArrow);
+    // Alt+→ and Alt+← make the selected task a subtask and a top-level task again
+    this.scope.register(["Alt"], "ArrowRight", onAltArrow);
+    this.scope.register(["Alt"], "ArrowLeft", onAltArrow);
     // Alt+Enter is Obsidian's "Follow link": in an "Add task" field it opens the "New task" dialog instead
     this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
       const active = document.activeElement;

@@ -72,6 +72,10 @@ describe("command availability", () => {
   const MOVES = ["move-up", "move-down"];
   const BATCH = ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", ...MOVES];
 
+  // Alt+← applies to every open subtask; Alt+→ needs the rows of a board, which this context has not (see
+  // test/ui/keyboard-indent.test.ts)
+  const SUB = [...MOVES, "unindent"];
+
   it.each([
     ["nothing selected", { select: undefined }, []],
     ["an open task in All", { select: "open" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
@@ -81,13 +85,13 @@ describe("command availability", () => {
     ["an open task in Recurring", { select: "open", section: "recurring" }, [...ALWAYS, "mark-failed", "move-to-list"]],
     ["an open task in Waiting for", { select: "open", section: "waiting" }, [...ALWAYS, "mark-failed", "move-to-list"]],
     ["an open task in Goals", { select: "open", section: "goals" }, [...ALWAYS, "mark-failed", "move-to-list"]],
-    ["a subtask in My day", { select: "sub", section: "day" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
-    ["a subtask in My month", { select: "sub", section: "month" }, [...ALWAYS, ...MOVES, "mark-failed", "move-to-list"]],
+    ["a subtask in My day", { select: "sub", section: "day" }, [...ALWAYS, ...SUB, "mark-failed", "move-to-list"]],
+    ["a subtask in My month", { select: "sub", section: "month" }, [...ALWAYS, ...SUB, "mark-failed", "move-to-list"]],
     ["the only list's task", { select: "a", lists: { Inbox: "- [ ] a" } }, [...ALWAYS, ...MOVES, "mark-failed"]],
     ["two ticked tasks in All", { batch: ["open", "report"] }, [...BATCH, "move-to-list"]],
     ["two ticked tasks in My day", { batch: ["open", "report"], section: "day" }, [...BATCH, "toggle-shelved", "move-to-list"]],
     ["two ticked tasks in Schedule", { batch: ["open", "report"], section: "schedule" }, ["toggle-complete", "move-to-today", "move-to-tomorrow", "postpone-one-week", "delete", "cut", "copy", "move-to-list"]],
-    ["a ticked subtask in My day", { batch: ["sub"], section: "day" }, [...BATCH, "move-to-list"]],
+    ["a ticked subtask in My day", { batch: ["sub"], section: "day" }, [...BATCH, "unindent", "move-to-list"]],
     ["a ticked completed task in Schedule", { batch: ["done"], section: "schedule" }, ["toggle-complete", "move-to-today", "delete", "cut", "copy", "move-to-list"]],
     ["batch mode without ticked tasks, a task in the drawer", { batch: [], select: "open" }, []],
     ["a ticked task of the only list", { batch: ["a"], lists: { Inbox: "- [ ] a" } }, BATCH],

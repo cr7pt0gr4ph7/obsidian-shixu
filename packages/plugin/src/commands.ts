@@ -19,6 +19,7 @@ import {
   batchHasOpen,
   batchMoveToList,
   batchPostponeOneWeek,
+  batchTasks,
   batchToggleShelved,
   batchToToday,
   batchToTomorrow,
@@ -36,6 +37,7 @@ import {
 } from "./view/task/actions";
 import { batchSelection } from "./view/task/batchSelect";
 import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./view/task/clipboard";
+import { canIndent, canUnindent, indentSelection, unindentSelection } from "./view/task/keyIndent";
 import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
 import { QxView } from "./view/view";
 import { openWhatNow } from "./view/whatnow/screen";
@@ -308,6 +310,20 @@ export const COMMANDS: readonly CommandDef[] = [
     name: () => tr("command.moveDown"),
     single: { available: keyMoveApplies, run: (ctx, t) => moveSelection(ctx, 1, { id: t.id }) },
     batch: { available: boardMoves, run: (ctx) => moveSelection(ctx, 1) },
+  },
+  {
+    scope: "task",
+    id: "task-indent",
+    name: () => tr("command.indent"),
+    single: { available: canIndent, run: (ctx) => indentSelection(ctx) },
+    batch: { available: (ctx) => batchTasks(ctx).some((h) => canIndent(ctx, h.task)), run: indentSelection },
+  },
+  {
+    scope: "task",
+    id: "task-unindent",
+    name: () => tr("command.unindent"),
+    single: { available: canUnindent, run: (ctx) => unindentSelection(ctx) },
+    batch: { available: (ctx) => batchTasks(ctx).some((h) => canUnindent(ctx, h.task)), run: unindentSelection },
   },
   {
     scope: "task",

@@ -208,6 +208,15 @@ At the edge of a card a fresh key press moves the task into the next day card, l
 - defines:: [[openspec:task-operations#Keyboard moves of a batch selection]]
 - defines:: [[openspec:matrix-board#Changing priority with the keyboard]]
 
+### Indenting with the keyboard
+
+Alt+→ makes the selected task the last subtask of the task shown above it in its card, Alt+← puts a subtask right after the task it belongs to. See [[decisions#Alt with the arrow keys indents]].
+
+[[packages/plugin/src/view/task/keyIndent.ts#indentSelection]] calls the store's `nestTasks`, [[packages/plugin/src/view/task/keyIndent.ts#unindentSelection]] the operations of a drop on a day card or in a list, so both follow the rules of dragging. They act on a batch selection of one card, or of one task's subtasks, too.
+
+- defines:: [[openspec:task-operations#Indenting tasks with the keyboard]]
+- defines:: [[openspec:task-operations#Unindenting subtasks with the keyboard]]
+
 ## Clipboard
 
 Ctrl/Cmd+X, C and V cut, copy and paste the selected task or the batch selection; the clipboard holds them as task lines of a list file, so they can go into a note and come back.
@@ -248,7 +257,7 @@ The entry leaves the deleted tasks file, and restoring is an undo step of its ow
 
 In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, cuts, copies or deletes them at once, as a single undo step.
 
-Cut and copy end batch mode as the other actions do; Alt+↑/↓ keep it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
+Cut and copy end batch mode as the other actions do; Alt with the arrow keys keeps it, so a block can be moved step by step ([[decisions#Cut and copy end batch mode, keyboard moves keep it]]).
 
 - defines:: [[openspec:task-operations#Batch actions]]
 - defines:: [[openspec:task-rows#Batch mode]]
@@ -261,14 +270,27 @@ A checkbox in each card header (day card, "Shelved tasks" card, list section, co
 In batch mode, the task menu of a selected row acts on the whole selection, like the batch bar; the menu of an unselected row, or of the only selected one, stays the usual one.
 
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
+- defines:: [[openspec:task-operations#Batch bar menu]]
 
-[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch menu leaves out the single-task items ("Edit details", "Open file") and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
+[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch bar's `⋯` opens the batch menu for any selection. It leaves out "Open file", opens [[task-lifecycle#Batch actions#Details of a selection]] with "Edit details", and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
 
 "Edit details" in the usual menu opens the detail drawer in batch mode too, over the kept selection.
 
 - defines:: [[openspec:task-rows#Edit details in batch mode]]
 
 Turning batch mode on closes the drawer ([[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]]); the drawer itself no longer checks batch mode, only whether a task is open. In batch mode rows are highlighted by `ctx.batchIds` alone, `↑`/`↓` don't open tasks, and Escape closes the drawer before it leaves batch mode.
+
+### Details of a selection
+
+"Edit details" in the batch bar and the batch menu opens a dialog with the fields of the task details for all selected tasks; "Apply" changes them in one undo step. See [[decisions#Batch details apply at once]].
+
+The dialog ([[packages/plugin/src/view/modals/batchDetail.ts#BatchDetailModal]], `BatchDetail.svelte`) collects only the fields the user changed into a [[packages/plugin/src/batchEdit.ts#BatchEdit]]. [[packages/plugin/src/store.ts#TaskStore#batchEdit]] computes each task's new fields on a copy with [[packages/plugin/src/batchEdit.ts#editedCopy]], which uses the same `applyPatch` and `rescheduleTask` as single edits, then records one step for the tasks that differ.
+
+- defines:: [[openspec:task-operations#Editing several tasks at once]]
+- defines:: [[openspec:task-detail#Batch details dialog]]
+- defines:: [[openspec:task-detail#Mixed fields in the batch details]]
+- defines:: [[openspec:task-detail#Tags, goals, blockers and people of several tasks]]
+- defines:: [[openspec:task-detail#Applying the batch details]]
 
 ### Dragging a selection
 

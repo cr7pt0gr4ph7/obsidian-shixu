@@ -46,8 +46,8 @@ export abstract class PickerSuggest<T> extends StableInputSuggest<T> {
 }
 
 /**
- * Suggestion input for a blocker of a task: the open top-level tasks it can be blocked by (see
- * `TaskStore.blockerCandidates`), the tasks of its own list first, narrowed by the typed words
+ * Suggestion input for a blocker of a task, or of several tasks: the open top-level tasks they can be blocked by (see
+ * `TaskStore.blockerCandidates`), the tasks of their own list first, narrowed by the typed words
  */
 // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]]
 export class BlockerSuggest extends PickerSuggest<{ list: ListInfo; task: TaskNode }> {
@@ -55,15 +55,15 @@ export class BlockerSuggest extends PickerSuggest<{ list: ListInfo; task: TaskNo
     app: App,
     inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { taskId: () => string; onPick: (blockerId: string) => void }
+    private opts: { candidates: () => { list: ListInfo; task: TaskNode }[]; onPick: (blockerId: string) => void }
   ) {
     super(app, inputEl);
   }
 
   protected getSuggestions(query: string): { list: ListInfo; task: TaskNode }[] {
     const q = query.trim();
-    return this.store
-      .blockerCandidates(this.opts.taskId())
+    return this.opts
+      .candidates()
       .filter((c) => !q || containsWords(c.task.title, q))
       .slice(0, MAX_SUGGESTIONS);
   }

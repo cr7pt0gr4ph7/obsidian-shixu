@@ -64,6 +64,8 @@ working.
 | `task-open-in-file` | Open selected task in its file |
 | `task-move-up` | Move selected task up |
 | `task-move-down` | Move selected task down |
+| `task-indent` | Indent selected task |
+| `task-unindent` | Unindent selected task |
 | `task-cut` | Cut selected tasks |
 | `task-copy` | Copy selected tasks |
 | `view-paste` | Paste tasks |
@@ -420,13 +422,16 @@ moving anything.
 
 ### Requirement: Clipboard and keyboard move commands
 
-The plugin SHALL offer the commands "Move selected task up", "Move selected task down", "Cut
-selected tasks", "Copy selected tasks" and "Paste tasks". The move commands SHALL do what a fresh
+The plugin SHALL offer the commands "Move selected task up", "Move selected task down",
+"Indent selected task", "Unindent selected task", "Cut selected tasks", "Copy selected tasks" and "Paste tasks". The move commands SHALL do what a fresh
 press of Alt+↑ and Alt+↓ does (see task-operations "Moving tasks with the keyboard" and matrix-board
 "Changing priority with the keyboard"), for the selected task or, in batch mode, for the ticked
 tasks, with batch mode kept. They SHALL be available for an open selected task on boards where the
 keys move it (a subtask on every board), and in batch mode on boards where the keys move tasks; not
-in "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the board layout of "My day" and "My week" except for a selected subtask. "Cut selected tasks" and
+in "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the board layout of "My day" and "My week" except for a selected subtask. "Indent selected task" and "Unindent selected task" SHALL do what
+Alt+→ and Alt+← do (see task-operations "Indenting tasks with the keyboard" and "Unindenting subtasks
+with the keyboard"); the first SHALL be available for an open top-level task shown as a row, the second for an
+open subtask, and in batch mode when such a task is ticked. "Cut selected tasks" and
 "Copy selected tasks" SHALL do what the cut and copy keys do (see task-clipboard
 "Cutting tasks" and "Copying tasks"), for the selected task or the ticked tasks. "Paste tasks" SHALL paste as the
 paste key does (see task-clipboard "Paste target"), reading the clipboard as a menu entry does, and
@@ -436,6 +441,14 @@ SHALL be available on boards where tasks can be pasted, also with no task select
 - **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c and a is selected
 - **WHEN** the user runs "Move selected task down"
 - **THEN** `Home.md` lists b, a, c and a is still selected
+
+#### Scenario: Indent and unindent by command
+- **GIVEN** the list `Home` contains a and b, and b is selected
+- **THEN** "Unindent selected task" is not offered
+- **WHEN** the user runs "Indent selected task"
+- **THEN** b is a subtask of a and "Indent selected task" is no longer offered
+- **WHEN** the user runs "Unindent selected task"
+- **THEN** `Home.md` lists a, b again
 
 #### Scenario: Cut and paste by command
 - **GIVEN** the task a of `Work` is selected

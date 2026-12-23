@@ -7,6 +7,7 @@ import { focusSearch } from "./header/actions";
 import { isHistorySection } from "./sections";
 import { endCut } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
+import { indentSelection, unindentSelection } from "./task/keyIndent";
 import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, whatNowNext, whatNowOpen, whatNowSkip, whatNowUndo, whatNowView } from "./whatnow/screen";
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
@@ -118,11 +119,11 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     return;
   }
 
-  if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
+  if (ev.key.startsWith("Arrow") && ev.altKey && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) {
     // Handled by the view's Scope already (see view.ts)
     if (ev.defaultPrevented) return;
     ev.preventDefault();
-    void moveSelection(ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
+    onAltArrowKey(ctx, ev);
     return;
   }
 
@@ -156,6 +157,16 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     reportToggle(ctx.store, ctx.selectedId, "key");
     void ctx.store.toggle(ctx.selectedId);
   }
+}
+
+/** Alt with an arrow key on the selected task or the batch selection: ↑/↓ move it, →/← make it a subtask or a top-level task */
+// @tg: implements:: [[openspec:task-operations#Indenting tasks with the keyboard]]
+export function onAltArrowKey(ctx: QxViewContext, ev: KeyboardEvent) {
+  // The board's keys do nothing while "What now?" is shown
+  if (ctx.whatNow) return;
+  if (ev.key === "ArrowUp" || ev.key === "ArrowDown") void moveSelection(ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
+  // Held down, the key would go on with the next level or the next task above
+  else if (!ev.repeat) void (ev.key === "ArrowRight" ? indentSelection(ctx) : unindentSelection(ctx));
 }
 
 /**

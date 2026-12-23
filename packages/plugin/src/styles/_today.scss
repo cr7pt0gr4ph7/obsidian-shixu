@@ -103,7 +103,9 @@
   overflow: hidden;
   // Obsidian's close button (`.modal-close-button` in older versions)
   > .modal-header-button,
-  .modal-close-button {
+  .modal-close-button,
+  // Obsidian's empty title takes space above the details, which would push the buttons below the edge of the dialog
+  > .modal-header {
     // The details have a close button of their own
     display: none;
   }

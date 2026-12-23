@@ -154,5 +154,7 @@ Filters keep the goal by name in `ctx.filters` (`kind: "goal"`); [[packages/plug
 
 The batch bar's "Goal" links every selected task at once as one undo step ([[packages/plugin/src/store.ts#TaskStore#batchAddGoal]]). The sidebar entry "Goals" counts the active goals.
 
+The batch details also remove goals from every selected task ([[task-lifecycle#Batch actions#Details of a selection]]).
+
 - defines:: [[openspec:task-operations#Batch goal action]]
 - defines:: [[openspec:sidebar#Section counts]]

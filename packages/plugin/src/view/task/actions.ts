@@ -3,12 +3,14 @@
 import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
+import type { BatchEdit } from "../../batchEdit";
 import type { ListInfo, TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 import type { ChangeVia } from "../../hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "../hints/report";
-import { batchSelection, runBatch } from "./batchSelect";
+import { batchSelection, runBatch, runBatchOn } from "./batchSelect";
+import { BatchDetailModal } from "../modals/batchDetail";
 import { withUndoNotice } from "../undoNotice";
 
 /**
@@ -193,4 +195,14 @@ export function batchMoveToList(ctx: QxViewContext, listName: string): Promise<v
 
 export function batchDelete(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" });
+}
+
+/** Open the details of all selected tasks in one dialog; its "Apply" is the batch action */
+// @tg: implements:: [[openspec:task-operations#Editing several tasks at once]]
+export function batchEditDetails(ctx: QxViewContext) {
+  const ids = batchSelection(ctx);
+  if (!ids.length) return;
+  const apply = (edit: BatchEdit) =>
+    void runBatchOn(ctx, ids, (sel) => ctx.store.batchEdit(sel, edit), (n) => tr("view.editedTasks", { count: n }), { action: { action: "edit" } });
+  new BatchDetailModal(ctx.app, ctx.store, ids, apply).open();
 }

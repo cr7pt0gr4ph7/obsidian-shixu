@@ -840,10 +840,10 @@ In batch mode, when more than one of the tasks the batch actions apply to (see "
 its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
 tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
-"Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, and
-"Delete", and "Cut" and "Copy" (see task-clipboard "Clipboard controls"). With no open task selected, "Move to
+"Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, "Edit details"
+(see task-operations "Editing several tasks at once"), "Cut" and "Copy" (see task-clipboard "Clipboard controls"), and "Delete". With no open task selected, "Move to
 yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
-from the task menu"). "Edit details" and "Open file" SHALL be left out. As with the batch bar's actions, each action SHALL be one
+from the task menu"). "Open file" SHALL be left out. The batch bar's `⋯` opens the same menu (see task-operations "Batch bar menu"). As with the batch bar's actions, each action SHALL be one
 undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
 that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch
 mode SHALL stay on and the selection SHALL stay as it is, except that a deleted task is no longer selected.
@@ -856,7 +856,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut", "Copy" and "Delete", and no "Edit details" or "Open file"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
 
 #### Scenario: Mark the selection as failed in one undo step
 - **GIVEN** batch mode with two open tasks selected
