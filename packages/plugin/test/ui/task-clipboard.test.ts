@@ -477,17 +477,6 @@ describe("task clipboard", () => {
       expect(h.notices).toContain("Tasks can't be pasted here");
     });
 
-    // @tg: verifies:: [[openspec:task-clipboard#Paste target#No Paste in task menus without a target]]
-    it.each([
-      ["recurring", ".qx-task"],
-      ["goals", ".qx-goal-task"],
-    ])("offers no Paste in the task menu in %s", async (defaultSection, row) => {
-      const h = await setup({ files: { Home: "- [ ] a 🔁 every day [goal::[[G]]]\n- [ ] b [goal::[[G]]]", "Projects/Goals/G.md": "" }, settings: { defaultSection } as never });
-      await h.contextmenu(h.$(row)!.querySelector(".qx-task-line")!);
-      expect(h.menu.titles()).toContain("Copy (Ctrl+C)");
-      expect(h.menu.titles()).not.toContain("Paste (Ctrl+V)");
-    });
-
     // @tg: verifies:: [[openspec:task-clipboard#Paste target#Board without a target]]
     it("refuses to paste in Recurring", async () => {
       const h = await setup({ files: { Home: "- [ ] a 🔁 every day" }, settings: { defaultSection: "recurring" } });
@@ -681,20 +670,14 @@ describe("task clipboard", () => {
   });
 
   describe("clipboard controls", () => {
-    // @tg: verifies:: [[openspec:task-clipboard#Clipboard controls#Copy from the menu]]
-    it("copies from the task menu", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
-      await h.contextmenu(line(h.row("a")));
-      await h.chooseMenu("Copy (Ctrl+C)");
-      expect(h.clipboard.text).toBe("- [ ] a");
-      expect(h.notices).toContain("Copied 1 task");
-    });
-
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard controls#Keys in the menu]]
     it("names the keys in the desktop app", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+      await h.contextmenu(h.railItem("Home"));
+      expect(h.menu.titles()).toContain("Paste (Ctrl+V)");
+      await batch(h, "a", "b");
       await h.contextmenu(line(h.row("a")));
-      expect(h.menu.titles()).toEqual(expect.arrayContaining(["Cut (Ctrl+X)", "Copy (Ctrl+C)", "Paste (Ctrl+V)"]));
+      expect(h.menu.titles()).toEqual(expect.arrayContaining(["Cut (Ctrl+X)", "Copy (Ctrl+C)"]));
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard controls#Cmd on macOS]]
@@ -702,10 +685,10 @@ describe("task clipboard", () => {
       const platform = Platform as { isMacOS?: boolean };
       platform.isMacOS = true;
       try {
-        const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+        await batch(h, "a", "b");
         await h.contextmenu(line(h.row("a")));
         expect(h.menu.titles()).toContain("Copy (Cmd+C)");
-        await h.click(h.button("Batch"));
         expect(h.$(".qx-batch-copy")!.getAttribute("aria-label")).toBe("Copy (Cmd+C)");
       } finally {
         platform.isMacOS = false;
@@ -713,13 +696,16 @@ describe("task clipboard", () => {
     });
 
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard controls#Phone menu]]
-    it("offers Cut, Copy and Paste without key names on a phone", async () => {
+    it("offers Cut and Copy without key names on a phone", async () => {
       const was = Platform.isMobile;
       Platform.isMobile = true;
       try {
-        const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL, coarse: true, width: 400 });
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL, coarse: true, width: 400 });
+        h.ctx.batchMode = true;
+        for (const x of ["a", "b"]) h.ctx.batchIds.add(h.row(x).dataset.id!);
+        h.ctx.render();
         await h.touch(line(h.row("a")), { x: 10, y: 10 }, { x: 10, y: 10 }, 600);
-        expect(h.menu.titles()).toEqual(expect.arrayContaining(["Cut", "Copy", "Paste"]));
+        expect(h.menu.titles()).toEqual(expect.arrayContaining(["Cut", "Copy"]));
       } finally {
         Platform.isMobile = was;
       }
@@ -767,8 +753,9 @@ describe("task clipboard", () => {
   describe("clipboard failures", () => {
     // @tg: verifies:: [[openspec:task-clipboard#Clipboard failures#Write refused]]
     it("reports a refused write and marks nothing as cut", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       h.clipboard.failing = true;
+      await batch(h, "a", "b");
       await h.contextmenu(line(h.row("a")));
       await h.chooseMenu("Cut (Ctrl+X)");
       expect(h.notices).toContain("Could not copy to the clipboard");
@@ -785,7 +772,7 @@ describe("task clipboard", () => {
       const before = h.file("Home");
       h.clipboard.text = "- [ ] x";
       h.clipboard.unreadable = true;
-      await h.contextmenu(line(h.row("a")));
+      await h.contextmenu(h.railItem("Home"));
       await h.chooseMenu("Paste (Ctrl+V)");
       expect(h.notices).toContain("Could not read the clipboard");
       expect(h.file("Home")).toBe(before);

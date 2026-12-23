@@ -32,12 +32,9 @@ import {
   toggleComplete,
 } from "./actions";
 import { isWaiting } from "../../dependencies";
-import { BlockedByModal, WaitingForModal } from "../modals/dependencies";
 import { samePerson } from "./waiting";
-import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./clipboard";
-import { menuMoves, moveSelection } from "./keyMove";
+import { copyToClipboard } from "./clipboard";
 import { menuShortcut } from "../widgets";
-import { TextPromptModal } from "../modals/prompt";
 import { taskTime, timeLabel } from "../../duration";
 
 interface SubmenuCapableItem {
@@ -130,8 +127,6 @@ export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskM
   };
 }
 
-// @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:86ce35113c23"}
-// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:86ce35113c23"}
 /** The days of "Follow up", in the task menu and under the button of the details */
 // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
 export function addFollowUpDays(ctx: TaskHost, menu: Menu, taskId: string) {
@@ -144,7 +139,8 @@ export function addFollowUpDays(ctx: TaskHost, menu: Menu, taskId: string) {
   }
 }
 
-// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:86ce35113c23"}
+// @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:86ce35113c23"}
 // @tg: implements:: [[openspec:focus-timer#Starting focus]] {confidence: partial}
 /**
  * The menu of a task row. `shelf: false` leaves out "Move to shelf" / "Move out of shelf", e.g. for tasks listed under
@@ -222,26 +218,16 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
       }
     });
   }
-  addGoalsSubmenu(ctx, menu, t, list);
-  // Moving with Alt+↑/↓ and the clipboard belong to the Quiet Tasks view (see `addViewMenuItems`)
-  ctx.addTaskMenuItems(menu, t);
 
   menu.addSeparator();
-  // Blockers and waiting for people (open tasks only)
-  // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]] {reviewed: "fp:b966b4c17d91"}
-  // @tg: implements:: [[openspec:waiting-for#Marking a task as waiting]] {reviewed: "fp:b966b4c17d91"}
-  // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]] {reviewed: "fp:b966b4c17d91"}
-  if (t.status === " ") {
-    menu.addItem((m) => m.setTitle(tr("view.blockedByMenu")).setIcon("lock").onClick(() => new BlockedByModal(ctx.app, ctx.store, t.id).open()));
-    menu.addItem((m) => m.setTitle(tr("view.waitingForMenu")).setIcon("hourglass").onClick(() => openWaitingFor(ctx, t.id)));
-    if (isWaiting(t)) {
-      menu.addItem((m) => {
-        m.setTitle(tr("view.followUp")).setIcon("calendar-clock");
-        const sub = (m as SubmenuCapableItem).setSubmenu?.();
-        if (sub) addFollowUpDays(ctx, sub, t.id);
-      });
-      menu.addItem((m) => m.setTitle(tr("view.answerReceived")).setIcon("message-circle-reply").onClick(() => void ctx.store.answerReceived(t.id)));
-    }
+  // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
+  if (t.status === " " && isWaiting(t)) {
+    menu.addItem((m) => {
+      m.setTitle(tr("view.followUp")).setIcon("calendar-clock");
+      const sub = (m as SubmenuCapableItem).setSubmenu?.();
+      if (sub) addFollowUpDays(ctx, sub, t.id);
+    });
+    menu.addItem((m) => m.setTitle(tr("view.answerReceived")).setIcon("message-circle-reply").onClick(() => void ctx.store.answerReceived(t.id)));
     menu.addSeparator();
   }
   menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => ctx.selectTask(t.id)));
@@ -308,64 +294,9 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
   return menu;
 }
 
-/**
- * "Goals" in the task menu: the active goals and the task's other goals, checked where the task names them, and "New
- * goal". Choosing one adds or removes the link at once.
- */
-// @tg: implements:: [[openspec:task-rows#Goals in the task menu]] {reviewed: "fp:1335d9716900"}
-function addGoalsSubmenu(ctx: TaskHost, menu: Menu, t: TaskNode, list: ListInfo) {
-  const own = ctx.store.goalsOf(t, list);
-  const goals = [...new Set([...ctx.store.activeGoals(), ...own])].sort((a, b) => a.name.localeCompare(b.name, "zh"));
-  if (!ctx.store.lists.some((l) => l.name !== list.name)) menu.addSeparator();
-  menu.addItem((m) => {
-    m.setTitle(tr("goals.goals")).setIcon("target");
-    const sub = (m as SubmenuCapableItem).setSubmenu?.();
-    if (!sub) return;
-    for (const g of goals) {
-      const on = own.includes(g);
-      sub.addItem((s: MenuItem) => s.setTitle(g.name).setChecked(on).onClick(() => void ctx.store.setTaskGoal(t.id, g, !on)));
-    }
-    if (goals.length) sub.addSeparator();
-    sub.addItem((s: MenuItem) =>
-      s
-        .setTitle(tr("goals.newGoal"))
-        .setIcon("plus")
-        .onClick(() => {
-          new TextPromptModal(ctx.app, {
-            title: tr("goals.newGoal"),
-            onSubmit: async (name) => {
-              const goal = await ctx.store.createGoal(name);
-              if (goal) await ctx.store.setTaskGoal(t.id, goal, true);
-            },
-          }).open();
-        })
-    );
-  });
-}
-
-/** "Waiting for…": ask for a person and let the task wait for them */
-export function openWaitingFor(ctx: TaskHost, id: string) {
-  new WaitingForModal(ctx.app, ctx.store, id, (entry) => void addPerson(ctx, id, entry)).open();
-}
-
 /** Let the task `id` wait for the person `entry` too, unless it waits for them already */
 export async function addPerson(ctx: TaskHost, id: string, entry: string) {
   const hit = ctx.store.find(id);
   if (!hit) return;
   await ctx.store.addWaiting(id, entry, (a, b) => samePerson(ctx, hit.list, a, b));
-}
-
-/** The entries of a task's menu that need the Quiet Tasks view: moving it up or down, and cut, copy and paste */
-export function addViewMenuItems(ctx: QxViewContext, menu: Menu, t: TaskNode) {
-  if (menuMoves(ctx, t)) {
-    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveUp"), "Alt+↑")).setIcon("arrow-up").onClick(() => void moveSelection(ctx, -1, { id: t.id })));
-    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.moveDown"), "Alt+↓")).setIcon("arrow-down").onClick(() => void moveSelection(ctx, 1, { id: t.id })));
-  }
-
-  menu.addSeparator();
-  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true, t.id)));
-  menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false, t.id)));
-  if (canPasteHere(ctx)) {
-    menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { afterId: t.id })));
-  }
 }

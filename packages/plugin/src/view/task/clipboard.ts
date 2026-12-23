@@ -9,7 +9,7 @@ import { clipboardText, findTask, parseClipboardTasks, type ListInfo, type Paste
 import type { QxViewContext } from "../context.svelte";
 import { dayOrderIds } from "../boards/days";
 import { shortcutKeys } from "../shortcuts";
-import { batchSelection, menuActsOnBatch, setBatchMode } from "./batchSelect";
+import { batchSelection, setBatchMode } from "./batchSelect";
 import { QUADRANTS } from "./keyMove";
 
 /** A card whose menu offers "Paste": a list, a day (of a day card or of "My month") or a quadrant */
@@ -35,12 +35,11 @@ export interface ClipboardSelection {
 }
 
 /**
- * What a cut or copy takes: the task `id` (of a task menu; the batch selection where that menu acts on it), else the
- * batch selection in batch mode, else the selected task. In the order shown; a selected subtask of a selected task
- * goes with it. Null when there is nothing to take.
+ * What a cut or copy takes: the task `id`, else the batch selection in batch mode, else the selected task. In the order
+ * shown; a selected subtask of a selected task goes with it. Null when there is nothing to take.
  */
 export function clipboardSelection(ctx: QxViewContext, id?: string): ClipboardSelection | null {
-  const ids = id ? (menuActsOnBatch(ctx, id) ? batchSelection(ctx) : [id]) : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
+  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
   let hits = ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
   hits = hits.filter((h, i) => hits.findIndex((o) => o.task === h.task) === i && !hits.some((o) => o !== h && findTask(o.task.children, h.task.id)));
   if (!hits.length) return null;
@@ -108,12 +107,12 @@ export async function copyToClipboard(ctx: QxViewContext, cut: boolean, id?: str
 }
 
 /**
- * Paste from a menu: read the text with the asynchronous clipboard API, which can be refused. `opts`: the task of a
- * task menu, or the card of a list, day or quadrant menu. Exported so that commands can call it.
+ * Paste from a menu: read the text with the asynchronous clipboard API, which can be refused. `opts`: the card of a list,
+ * day or quadrant menu. Exported so that commands can call it.
  */
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard failures]]
-export async function pasteFromClipboard(ctx: QxViewContext, opts: { afterId?: string; card?: PasteCard } = {}): Promise<void> {
+export async function pasteFromClipboard(ctx: QxViewContext, opts: { card?: PasteCard } = {}): Promise<void> {
   if (!canPasteHere(ctx) && !opts.card) {
     new Notice(tr("view.cannotPasteHere"));
     return;
@@ -156,15 +155,15 @@ function cardOfRow(row: HTMLElement): PasteCard | null {
 }
 
 /**
- * Where a paste goes: the card of the task `afterId` (or of the selected task), right after it; the card of a menu,
- * after its last open task; with no task selected or shown, where "New task" would add. Null on boards without a target.
+ * Where a paste goes: the card of the selected task, right after it; the card of a menu, after its last open task; with no task
+ * selected or shown, where "New task" would add. Null on boards without a target.
  */
 // @tg: implements:: [[openspec:task-clipboard#Paste target]]
 // @tg: implements:: [[openspec:task-clipboard#Paste position]]
-export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?: PasteCard } = {}): PasteSpec | null {
+export function pasteTarget(ctx: QxViewContext, opts: { card?: PasteCard } = {}): PasteSpec | null {
   if (opts.card) return cardSpec(ctx, opts.card);
   if (!canPasteHere(ctx)) return null;
-  const selected = opts.afterId ?? ctx.selectedId;
+  const selected = ctx.selectedId;
   const hit = selected ? ctx.store.find(selected) : null;
   const row = hit ? ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(hit.task.id)}"]`) : null;
   // The hour slots of "Schedule" show tasks without task rows
@@ -210,7 +209,7 @@ export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?:
 // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Pasting task lines from outside]]
-export async function pasteText(ctx: QxViewContext, text: string, opts: { afterId?: string; card?: PasteCard } = {}): Promise<void> {
+export async function pasteText(ctx: QxViewContext, text: string, opts: { card?: PasteCard } = {}): Promise<void> {
   const norm = normalize(text);
   const cut = ctx.cut;
   // The clipboard changed elsewhere since the cut: the cut ends

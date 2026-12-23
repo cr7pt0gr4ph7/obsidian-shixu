@@ -19,7 +19,7 @@ import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, setBatchMode, type BatchRange } from "./task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, dropHints, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
-import { addViewMenuItems, batchTaskMenu } from "./task/row";
+import { batchTaskMenu } from "./task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "../focus/timer";
 import { queryFacts } from "../queryFacts";
@@ -680,10 +680,6 @@ export class QxViewContext extends TaskHost {
   /** A deleted task, and its subtasks, drop out of every view's batch selection */
   isCut(id: string): boolean {
     return this.cutIds.has(id);
-  }
-
-  addTaskMenuItems(menu: Menu, t: TaskNode) {
-    addViewMenuItems(this, menu, t);
   }
 
   forgetTasks(ids: string[]) {

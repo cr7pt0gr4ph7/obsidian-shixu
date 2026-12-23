@@ -569,14 +569,6 @@ describe("task rows", () => {
         "Move to tomorrow",
         "Postpone one week",
         "Move to list",
-        "Goals",
-        "Move up (Alt+↑)",
-        "Move down (Alt+↓)",
-        "Cut (Ctrl+X)",
-        "Copy (Ctrl+C)",
-        "Paste (Ctrl+V)",
-        "Blocked by…",
-        "Waiting for…",
         "Edit details",
         "Open file",
         "Delete",
@@ -593,8 +585,6 @@ describe("task rows", () => {
       expect(h.menuItem("Postpone one week").disabled).toBe(true);
       expect(h.menu.titles()).not.toContain("Mark failed");
       expect(h.menu.titles()).not.toContain("Move to tomorrow");
-      expect(h.menu.titles()).not.toContain("Blocked by…");
-      expect(h.menu.titles()).not.toContain("Waiting for…");
       await h.chooseMenu("Edit details");
       expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("b");
     });
@@ -627,36 +617,6 @@ describe("task rows", () => {
       expect(h.menu.titles()[0]).toBe("Mark complete");
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
       expect(h.vault.writes).toEqual([]);
-    });
-
-    // @tg: verifies:: [[openspec:task-rows#Task menu#No move entries where tasks are not reordered]]
-    it("offers no Move up and Move down in Matrix, in Recurring and for completed tasks", async () => {
-      const h = await setup({
-        files: { Home: "- [ ] a 🔁 every day\n- [x] b ✅ 2026-12-01" },
-        settings: { defaultSection: "quadrant", hideDoneByView: { tasks: false, plan: true, month: false } },
-      });
-      await h.contextmenu(line(h.row("a")));
-      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
-      await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
-      await h.click(h.railItem("Recurring"));
-      await h.contextmenu(line(h.row("a")));
-      expect(h.menu.titles().some((t) => t.startsWith("Move up") || t.startsWith("Move down"))).toBe(false);
-    });
-
-    // @tg: verifies:: [[openspec:task-rows#Task menu#Move entries on a phone]]
-    it("reorders with Move up from a long-press on a phone", async () => {
-      const was = Platform.isMobile;
-      Platform.isMobile = true;
-      try {
-        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" }, coarse: true, width: 400 });
-        await h.click(h.railItem("Home"));
-        await h.touch(line(h.row("b")), { x: 10, y: 10 }, { x: 10, y: 10 }, 600);
-        await h.chooseMenu("Move up");
-        expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
-      } finally {
-        Platform.isMobile = was;
-      }
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu button on hover]]
@@ -2416,49 +2376,6 @@ describe("task rows", () => {
         expect(px(css(head).columnGap) + px(css(all).marginRight), headClass).toBe(firstColumn + px(row.columnGap));
         expect(px(css(all).marginRight), headClass).toBeGreaterThan(0);
       }
-    });
-  });
-
-  describe("goals in the task menu", () => {
-    const GOALS = { "Projects/Goals/Learn Rust.md": "", "Projects/Goals/Ship v2.md": "" };
-    const ALL = { defaultSection: "list" as const, hideDoneByView: { tasks: false, plan: true, month: false } };
-
-    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Link from the menu]]
-    it("links the task to a goal chosen in Goals", async () => {
-      const h = await setup({ files: { Home: "- [ ] a", ...GOALS }, settings: ALL });
-      await h.contextmenu(h.$(":scope > .qx-task-line", h.row("a"))!);
-      expect(h.menuItem("Goals").submenu!.titles()).toEqual(["Learn Rust", "Ship v2", "New goal"]);
-      await h.chooseMenu("Goals", "Ship v2");
-      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship v2]]]"]);
-    });
-
-    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Remove from the menu]]
-    it("checks the goals of the task and removes one when chosen", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]", ...GOALS }, settings: ALL });
-      await h.contextmenu(h.$(":scope > .qx-task-line", h.row("a"))!);
-      const sub = h.menuItem("Goals").submenu!;
-      expect(sub.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Ship v2"]);
-      await h.chooseMenu("Goals", "Ship v2");
-      expect(h.lines("Home")).toEqual(["- [ ] a"]);
-    });
-
-    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Link a subtask]]
-    it("links a subtask from its own menu", async () => {
-      const h = await setup({ files: { Home: "- [ ] Release\n  - [ ] Write changelog", ...GOALS }, settings: ALL });
-      await h.click(h.$(".qx-chevron", h.row("Release"))!);
-      await h.contextmenu(h.$(":scope > .qx-task-line", h.row("Write changelog"))!);
-      await h.chooseMenu("Goals", "Ship v2");
-      expect(h.lines("Home")).toEqual(["- [ ] Release", "  - [ ] Write changelog [goal::[[Ship v2]]]"]);
-    });
-
-    // @tg: verifies:: [[openspec:task-rows#Goals in the task menu#Past goal of the task]]
-    it("offers a past goal the task names, checked", async () => {
-      const h = await setup({ files: { Home: "- [x] a [goal::[[Ship v1]]] ✅ 2026-10-01", "Projects/Goals/Ship v1.md": "---\nstate: reached\n---\n", "Projects/Goals/Ship v2.md": "" }, settings: ALL });
-      await h.click(h.$(".qx-done-head")!);
-      await h.contextmenu(h.$(":scope > .qx-task-line", h.row("a"))!);
-      const sub = h.menuItem("Goals").submenu!;
-      expect(sub.titles()).toEqual(["Ship v1", "Ship v2", "New goal"]);
-      expect(sub.items.find((i) => i.title === "Ship v1")!.checked).toBe(true);
     });
   });
 });

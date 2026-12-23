@@ -80,7 +80,7 @@ link if it has one, otherwise by that name.
 
 ### Requirement: Marking a task as waiting
 
-For an open task or subtask, "Waiting for…" in the task menu SHALL open a dialog with a suggestion
+For an open task or subtask, the row "Waiting for" of the detail drawer SHALL have a suggestion
 input for a person: first the people other tasks wait for, then the notes of the vault, narrowed by
 the typed text, and the typed text itself as a plain name. Choosing a note SHALL add a wikilink with
 the shortest link text Obsidian resolves to it; choosing a plain name SHALL add the name. Adding
@@ -89,12 +89,12 @@ the task already waits for SHALL NOT be added twice.
 
 #### Scenario: Wait for a person with a note
 - **GIVEN** today is 2026-12-10, the note `People/Alice.md` and the task `- [ ] Budget figures`
-- **WHEN** the user chooses "Waiting for…" and picks the note `Alice`
+- **WHEN** the user clicks the input of "Waiting for" in the task's drawer and picks the note `Alice`
 - **THEN** the line becomes `- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]`
 
 #### Scenario: Wait for a plain name
 - **GIVEN** today is 2026-12-10 and the task `- [ ] a`
-- **WHEN** the user chooses "Waiting for…", types `Bob` and confirms
+- **WHEN** the user types `Bob` in the input of "Waiting for" and presses Enter
 - **THEN** the line becomes `- [ ] a [waiting::Bob] [since::2026-12-10]`
 
 #### Scenario: Second person keeps the since date
@@ -227,7 +227,7 @@ says how to mark a task as waiting (while filtering see main-view "Nothing match
 #### Scenario: Nobody to wait for
 - **GIVEN** no open task is waiting
 - **WHEN** the user opens "Waiting for"
-- **THEN** an empty state says that "Waiting for…" in a task's menu marks a task as waiting
+- **THEN** an empty state says that a person added under "Waiting for" in a task's details marks it as waiting
 
 #### Scenario: Answer received on the board
 - **GIVEN** the card of `Bob` lists only the task `a`
@@ -284,7 +284,7 @@ which take them as subtasks (see task-operations "Manual order of subtasks" and 
 and drop"). A subtask that has a row of its own here SHALL take a dragged subtask as it does below its task:
 before it on the upper half of its line, right after it on the lower half, under the same parent. The cards are
 ordered by waiting time, so their headings and the gaps between rows SHALL refuse a dragged task, without a mark;
-the person is changed with "Waiting for…" in the task menu.
+the person is changed under "Waiting for" in the detail drawer.
 
 #### Scenario: Subtask on a subtask's row
 - **GIVEN** the task `p` with the subtasks `x [waiting::Bob]` and `y`, and the task `q` with the subtask `s [waiting::Bob]`

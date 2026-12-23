@@ -184,8 +184,7 @@ be scrolled into view; a paste in batch mode SHALL end batch mode.
 ### Requirement: Paste target
 
 A paste SHALL go to the card of the selected task, or, with no task selected or shown, to the place
-"New task" would add to (see main-view "Context defaults for new tasks"). "Paste" in a task's menu
-SHALL use that task as the selected task; "Paste" in the menu of a list, a day card, a day of
+"New task" would add to (see main-view "Context defaults for new tasks"). "Paste" in the menu of a list, a day card, a day of
 "My month" or a quadrant SHALL paste into that list, day or quadrant, after its last open task. The target SHALL
 set on the pasted tasks what a drop there sets:
 
@@ -200,7 +199,7 @@ set on the pasted tasks what a drop there sets:
 Everything else SHALL stay as it is. A new task that the target gives no list SHALL go to the list
 of the task it was copied from, while that is known, and otherwise to the list "New task" would
 preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "Activity" tasks SHALL NOT be pasted: the notice
-"Tasks can't be pasted here" SHALL be shown, and task menus there SHALL NOT offer "Paste".
+"Tasks can't be pasted here" SHALL be shown.
 
 #### Scenario: Paste into a day
 - **GIVEN** today is 2026-12-18, "My day" shows a task b on 2026-12-19, and the user cut the task a of the list `Work` dated 2026-12-18
@@ -261,10 +260,6 @@ preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "
 - **GIVEN** "Goals", "Recently deleted" or "Activity" is shown and the user copied a task
 - **WHEN** the user presses Ctrl+V
 - **THEN** nothing changes and the notice "Tasks can't be pasted here" is shown
-
-#### Scenario: No Paste in task menus without a target
-- **WHEN** the user opens the menu of a task in "Recurring" or "Goals"
-- **THEN** it offers "Cut" and "Copy", but no "Paste"
 
 #### Scenario: Board without a target
 - **GIVEN** "Recurring" is shown and the user copied a task
@@ -374,9 +369,8 @@ an input method editor SHALL be ignored. Alt+↑ and Alt+↓ SHALL be left to a 
 
 ### Requirement: Clipboard controls
 
-The task menu SHALL offer "Cut", "Copy" and "Paste" (see task-rows "Task menu"); "Cut" and "Copy"
-act on that task, or on the whole batch selection where the menu of a selected row does (see
-task-rows "Task menu of a batch selection"). In batch mode
+The task menu of a batch selection SHALL offer "Cut" and "Copy", which act on the whole selection (see
+task-rows "Task menu of a batch selection"); the menu of a single task offers no clipboard entries. In batch mode
 the batch bar SHALL show "Cut" and "Copy" buttons, enabled while tasks are selected, whose tooltips
 name the keys: "Cut (Ctrl+X)" and "Copy (Ctrl+C)". The menus of lists (sidebar, list sections of
 "All" and "Unscheduled", kanban column headers), of day cards, of the day headings of the timeline, of the days of "My month" and of
@@ -385,22 +379,18 @@ menus"), and so SHALL the phone layout's `⋯` menu on boards where tasks can be
 keys after the text, e.g. "Copy (Ctrl+C)", with Cmd for Ctrl on macOS; on phones and tablets they
 SHALL NOT.
 
-#### Scenario: Copy from the menu
-- **WHEN** the user chooses "Copy" in the menu of the task a
-- **THEN** the clipboard holds the line of a and the notice "Copied 1 task" is shown
-
 #### Scenario: Keys in the menu
 - **GIVEN** the desktop app on Windows
-- **THEN** the task menu shows "Cut (Ctrl+X)", "Copy (Ctrl+C)" and "Paste (Ctrl+V)"
+- **THEN** the task menu of a batch selection shows "Cut (Ctrl+X)" and "Copy (Ctrl+C)", and the menu of a list "Paste (Ctrl+V)"
 
 #### Scenario: Cmd on macOS
 - **GIVEN** Obsidian runs on macOS
-- **THEN** the task menu shows "Copy (Cmd+C)" and the batch bar's button has the tooltip "Copy (Cmd+C)"
+- **THEN** the task menu of a batch selection shows "Copy (Cmd+C)" and the batch bar's button has the tooltip "Copy (Cmd+C)"
 
 #### Scenario: Phone menu
-- **GIVEN** a phone
-- **WHEN** the user long-presses a task row
-- **THEN** the menu offers "Cut", "Copy" and "Paste" without key names
+- **GIVEN** a phone in batch mode with two tasks selected
+- **WHEN** the user long-presses one of them
+- **THEN** the menu offers "Cut" and "Copy" without key names
 
 #### Scenario: Batch bar buttons
 - **GIVEN** batch mode is on with two tasks selected
@@ -431,5 +421,5 @@ the clipboard" and change nothing.
 
 #### Scenario: Read refused
 - **GIVEN** the clipboard cannot be read
-- **WHEN** the user chooses "Paste" in a task's menu
+- **WHEN** the user chooses "Paste" in a list's menu
 - **THEN** the notice "Could not read the clipboard" is shown and no file changes

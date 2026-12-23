@@ -294,11 +294,7 @@ touch device (cancelled if the finger moves more than 10 pixels; the device vibr
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
 session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow" (completed and failed tasks: "Move to yesterday"; see "Completion date from the task menu"), in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists; "Goals" (see "Goals in the task menu"); "Move up" and "Move down" (open tasks, on boards
-where Alt+↑/↓ reorder the task; see task-operations "Moving tasks with the keyboard"); "Cut", "Copy"
-and "Paste" (see task-clipboard "Clipboard controls"); for open tasks "Blocked by…" (see `task-dependencies`) and "Waiting for…", and for open waiting tasks also "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In the
-desktop app "Move up", "Move down", "Cut", "Copy" and "Paste" SHALL name their keys, e.g.
-"Move up (Alt+↑)". In batch mode the menu
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists; for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
 selection").
 
@@ -310,11 +306,11 @@ selection").
 #### Scenario: Menu items of an open task
 - **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Goals", "Move up (Alt+↑)", "Move down (Alt+↓)", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Paste (Ctrl+V)", "Blocked by…", "Waiting for…", "Edit details", "Open file" and "Delete"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Open file" and "Delete", and nothing else
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
-- **THEN** the menu offers "Reopen", "Move to today", "Move to yesterday" and a disabled "Postpone one week", and no "Mark failed", "Move to tomorrow", "Blocked by…" or "Waiting for…"
+- **THEN** the menu offers "Reopen", "Move to today", "Move to yesterday" and a disabled "Postpone one week", and no "Mark failed" or "Move to tomorrow"
 
 #### Scenario: Move to list submenu
 - **GIVEN** the lists `Inbox`, `Work` and `Home`, and a task in `Inbox`
@@ -349,15 +345,6 @@ selection").
 - **GIVEN** a touch device
 - **WHEN** the user touches a task row and moves the finger 20 pixels within 500 ms
 - **THEN** no menu opens
-
-#### Scenario: No move entries where tasks are not reordered
-- **WHEN** the user right-clicks a top-level task's row in "Matrix" or "Recurring", or a completed task's row
-- **THEN** the menu offers no "Move up" and no "Move down"
-
-#### Scenario: Move entries on a phone
-- **GIVEN** a phone showing the list `Home` with the open tasks a, b
-- **WHEN** the user long-presses b and chooses "Move up"
-- **THEN** `Home.md` lists b, a
 
 #### Scenario: Menu of a waiting task
 - **WHEN** the user right-clicks the row of the open task `- [ ] a [waiting::[[Alice]]]`
@@ -856,8 +843,7 @@ tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected tas
 "Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, and
 "Delete", and "Cut" and "Copy" (see task-clipboard "Clipboard controls"). With no open task selected, "Move to
 yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
-from the task menu"). "Edit details", "Open file", "Move up",
-"Move down" and "Paste" SHALL be left out. As with the batch bar's actions, each action SHALL be one
+from the task menu"). "Edit details" and "Open file" SHALL be left out. As with the batch bar's actions, each action SHALL be one
 undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
 that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch
 mode SHALL stay on and the selection SHALL stay as it is, except that a deleted task is no longer selected.
@@ -870,7 +856,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut", "Copy" and "Delete", and no "Edit details", "Open file", "Move up", "Move down" or "Paste"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Cut", "Copy" and "Delete", and no "Edit details" or "Open file"
 
 #### Scenario: Mark the selection as failed in one undo step
 - **GIVEN** batch mode with two open tasks selected
@@ -1125,35 +1111,6 @@ matrix-board). "My month" and the schedule offer no
 - **GIVEN** batch mode is on, on a desktop or a phone
 - **THEN** each card's header checkbox is as large as the row checkboxes below it and starts at the same horizontal position
 - **AND** the space between the header checkbox and what follows it equals the space between a row's checkbox and its title
-
-### Requirement: Goals in the task menu
-
-The task menu of a task or subtask SHALL offer "Goals" after "Move to list", with a submenu of the
-active goals (by name) and the task's other goals, each with a check mark if the task names it, and
-"New goal" at the end. Choosing a goal SHALL add or remove the link and save at once; "New goal"
-SHALL ask for a name, create the goal and link it.
-
-#### Scenario: Link from the menu
-- **GIVEN** the active goals `Learn Rust` and `Ship v2` and the task `- [ ] a`
-- **WHEN** the user opens "Goals" in the task menu and chooses `Ship v2`
-- **THEN** the line is `- [ ] a [goal::[[Ship v2]]]`
-
-#### Scenario: Remove from the menu
-- **GIVEN** the task `- [ ] a [goal::[[Ship v2]]]`
-- **WHEN** the user opens "Goals" in the task menu
-- **THEN** `Ship v2` has a check mark
-- **WHEN** the user chooses `Ship v2`
-- **THEN** the line is `- [ ] a`
-
-#### Scenario: Link a subtask
-- **GIVEN** the task `- [ ] Release` with the subtask `  - [ ] Write changelog`
-- **WHEN** the user opens the menu of the subtask's row and chooses `Ship v2` under "Goals"
-- **THEN** the subtask line is `  - [ ] Write changelog [goal::[[Ship v2]]]` and the task line is unchanged
-
-#### Scenario: Past goal of the task
-- **GIVEN** the reached goal `Ship v1`, the active goal `Ship v2` and the task `- [x] a [goal::[[Ship v1]]] ✅ 2026-10-01`
-- **WHEN** the user opens "Goals" in the task menu
-- **THEN** the submenu offers `Ship v1` with a check mark, `Ship v2` and "New goal"
 
 ### Requirement: Time on rows
 

@@ -42,11 +42,9 @@ async function pick(h: Harness, name: string) {
   await h.advance(0);
 }
 
-/** Open "Waiting for…" for the task `title` and type `typed` into its input */
+/** Open the drawer of the task `title` and type `typed` into the input of "Waiting for" */
 async function openWaitingFor(h: Harness, title: string, typed = ""): Promise<HTMLInputElement> {
-  await h.contextmenu(line(h.row(title)));
-  await h.chooseMenu("Waiting for…");
-  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".qx-person-input")!;
+  const input = (await openDrawer(h, title)).querySelector<HTMLInputElement>(".qx-person-input")!;
   await h.type(input, typed);
   return input;
 }
@@ -161,7 +159,6 @@ describe("waiting for", () => {
       await openWaitingFor(h, "Budget figures", "Ali");
       await pick(h, "Alice");
       expect(h.lines("Work")).toEqual(["- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]"]);
-      expect(h.modals).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Wait for a plain name]]
@@ -358,7 +355,7 @@ describe("waiting for", () => {
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Nobody to wait for]]
     it("explains how to mark a task as waiting when nobody is waited for", async () => {
       const h = await boot({ Work: "- [ ] a" }, { settings: WAITING });
-      expect(text(h.$(".qx-empty"))).toContain('"Waiting for…" in a task\'s menu');
+      expect(text(h.$(".qx-empty"))).toContain('under "Waiting for" in a task\'s details');
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Answer received on the board]]
@@ -444,7 +441,7 @@ describe("waiting tasks elsewhere", () => {
   it("offers Follow up and Answer received in the menu of a waiting task", async () => {
     const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]]\n- [ ] b" });
     await h.contextmenu(line(h.row("a")));
-    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Blocked by…", "Waiting for…", "Follow up", "Answer received"]));
+    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Follow up", "Answer received"]));
     expect(h.menuItem("Follow up").submenu!.titles()).toEqual(["Today", "Tomorrow", "Next week"]);
     await h.contextmenu(line(h.row("b")));
     expect(h.menu.titles()).not.toContain("Follow up");

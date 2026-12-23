@@ -1,4 +1,4 @@
-// Moving tasks with the keyboard (Alt+↑/↓) and with the task menu's "Move up" / "Move down": the result of dropping the
+// Moving tasks with the keyboard (Alt+↑/↓) and with the commands "Move selected task up" / "down": the result of dropping the
 // task on the neighbouring row, across the edge of a card on a fresh key press, among the siblings of a subtask, as a
 // block in batch mode, and from quadrant to quadrant in "Matrix"
 import { Notice } from "obsidian";
@@ -89,20 +89,8 @@ export function boardMoves(ctx: QxViewContext): boolean {
 }
 
 /**
- * Whether the task menu of `t` offers "Move up" and "Move down": open tasks shown in a card whose tasks Alt+↑/↓
- * reorder (subtasks move among their siblings on every board)
- */
-// @tg: implements:: [[openspec:task-rows#Task menu]]
-export function menuMoves(ctx: QxViewContext, t: TaskNode): boolean {
-  if (t.status !== " ") return false;
-  if (ctx.store.parentOf(t.id)) return true;
-  if (isUnordered(ctx) || ctx.section === "matrix") return false;
-  return !!rowOf(ctx, t.id)?.closest(ORDERED_CARD);
-}
-
-/**
- * Move the selected task, or in batch mode the selected tasks, one place up (`dir` -1) or down (1); `id`: the task of
- * a task menu instead. `repeat`: the key is held down, so the task stops at the edge of its card (and of its quadrant).
+ * Move the selected task, or in batch mode the selected tasks, one place up (`dir` -1) or down (1); `id`: this
+ * task instead. `repeat`: the key is held down, so the task stops at the edge of its card (and of its quadrant).
  * Exported so that commands can call it.
  */
 // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]

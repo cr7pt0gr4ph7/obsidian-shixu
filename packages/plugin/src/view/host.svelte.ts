@@ -232,9 +232,6 @@ export class TaskHost {
     return false;
   }
 
-  /** Add the task menu's entries that only this host offers (the Quiet Tasks view: moving with Alt+↑/↓, the clipboard) */
-  addTaskMenuItems(_menu: Menu, _t: TaskNode) {}
-
   /** Tasks that were deleted: drop them from any selection the host keeps */
   forgetTasks(_ids: string[]) {}
 

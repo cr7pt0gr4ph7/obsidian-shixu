@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for moving tasks with the keyboard (openspec/specs/task-operations/spec.md "Moving tasks with the keyboard"
-// and the requirements after it, matrix-board "Changing priority with the keyboard") and for the menu's "Move up" and
-// "Move down"
+// and the requirements after it, matrix-board "Changing priority with the keyboard")
 import { describe, expect, it } from "vitest";
 import type { Harness, Mods } from "./harness";
 import { GOALS, setup, text } from "./harness";
@@ -126,14 +125,6 @@ describe("moving tasks with the keyboard", () => {
       await select(h, "b");
       await altDown(h);
       expect(h.lines("Home")).toEqual(["- [ ] a #x", "- [ ] c #y", "- [ ] b #x"]);
-    });
-
-    // @tg: verifies:: [[openspec:task-operations#Moving tasks with the keyboard#Move up from the menu]]
-    it("moves a task up with Move up in its menu", async () => {
-      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
-      await h.contextmenu(line(h.row("b")));
-      await h.chooseMenu("Move up (Alt+↑)");
-      expect(h.lines("Home")).toEqual(["- [ ] b", "- [ ] a"]);
     });
 
     it("leaves Alt+Up and Alt+Down to a focused text field", async () => {
