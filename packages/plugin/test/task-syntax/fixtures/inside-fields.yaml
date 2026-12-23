@@ -1,0 +1,165 @@
+# @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole]]
+description: "Nothing is read from inside [other:: fields]"
+
+groups:
+  - name: In a field of the user
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [slot:: a ➕ 2026-12-01 b] y'
+          - '- [ ] x [slot:: a 🛫 2026-12-02 b] y'
+          - '- [ ] x [slot:: a 📅 2026-12-03 b] y'
+          - '- [ ] x [slot:: a ⏳ 2026-12-03 b] y'
+          - '- [ ] x [slot:: a 🗓️ 2026-12-04 b] y'
+          - '- [ ] x [slot:: a ⏰ 09:30 b] y'
+          - '- [ ] x [slot:: a 🔁 every day b] y'
+          - '- [ ] x [slot:: a 🔁 full moon b] y'
+          - '- [ ] x [slot:: a ✅ 2026-12-05 b] y'
+          - '- [ ] x [slot:: a ❌ 2026-12-05 b] y'
+        expect: {}
+      # Flags
+      - input:
+          - '- [ ] x [slot:: a ⏫ b] y'
+          - '- [ ] x [slot:: a 🔺 b] y'
+          - '- [ ] x [slot:: a 📑 b] y'
+        expect: {}
+      # Emojis of links
+      - input:
+          - '- [ ] x [slot:: a 🎯 b] y'
+          - '- [ ] x [slot:: a ⛔ b] y'
+          - '- [ ] x [slot:: a 🔗 b] y'
+          - '- [ ] x [slot:: a ↪️ b] y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [slot:: a #work b] y'
+          - '- [ ] x [slot:: a #work/home b b] y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [slot:: a ^id b] y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [slot:: a {{c}} b] y'
+          - '- [ ] x [slot:: a ⏰ {{c}} b] y'
+          - '- [ ] x [slot:: a 📅 {{c}} b b] y'
+        expect: {}
+      # Fields
+      - input:
+          - '- [ ] x [slot:: a [important::yes] b] y'
+          - '- [ ] x [slot:: a [urgent::yes] b] y'
+          - '- [ ] x [slot:: a [shelved::yes] b] y'
+          - '- [ ] x [slot:: a [postponed::2] b] y'
+          - '- [ ] x [slot:: a [order::3] b] y'
+          - '- [ ] x [slot:: a [estimate::2h] b] y'
+          - '- [ ] x [slot:: a [spent::30m] b] y'
+          - '- [ ] x [slot:: a [waiting::Bob] b] y'
+          - '- [ ] x [slot:: a [goal::Ship] b] y'
+          - '- [ ] x [slot:: a [effort::3] b] y'
+        expect: {}
+      # Links
+      - input:
+          - '- [ ] x [slot:: a 🎯[[c]] b] y'
+          - '- [ ] x [slot:: a ⛔[[c]] b] y'
+          - '- [ ] x [slot:: a 🔗[[c]] b] y'
+          - '- [ ] x [slot:: a ↪️[[c]] b] y'
+        expect: {}
+      # Fields with links
+      - input:
+          - '- [ ] x [slot:: a [goal::[[c]]] b] y'
+          - '- [ ] x [slot:: a [blockedBy::[[c]]] b] y'
+          - '- [ ] x [slot:: a [waiting::[[c]]] [since::2026-12-10] b] y'
+          - '- [ ] x [slot:: a [link::[[c]]] b] y'
+          - '- [ ] x [slot:: a [source::[[c]]] b] y'
+        expect: {}
+      # Emojis of links with addresses
+      - input:
+          - '- [ ] x [slot:: a 🔗https://example.com b] y'
+          - '- [ ] x [slot:: a ↪️https://example.com b] y'
+        expect: {}
+
+  - name: In a known field with another value
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [estimate:: a ➕ 2026-12-01 b] y'
+          - '- [ ] x [estimate:: a 🛫 2026-12-02 b] y'
+          - '- [ ] x [estimate:: a 📅 2026-12-03 b] y'
+          - '- [ ] x [estimate:: a ⏳ 2026-12-03 b] y'
+          - '- [ ] x [estimate:: a 🗓️ 2026-12-04 b] y'
+          - '- [ ] x [estimate:: a ⏰ 09:30 b] y'
+          - '- [ ] x [estimate:: a 🔁 every day b] y'
+          - '- [ ] x [estimate:: a 🔁 full moon b] y'
+          - '- [ ] x [estimate:: a ✅ 2026-12-05 b] y'
+          - '- [ ] x [estimate:: a ❌ 2026-12-05 b] y'
+        expect: {}
+      # Flags
+      - input:
+          - '- [ ] x [estimate:: a ⏫ b] y'
+          - '- [ ] x [estimate:: a 🔺 b] y'
+          - '- [ ] x [estimate:: a 📑 b] y'
+        expect: {}
+      # Emojis of links
+      - input:
+          - '- [ ] x [estimate:: a 🎯 b] y'
+          - '- [ ] x [estimate:: a ⛔ b] y'
+          - '- [ ] x [estimate:: a 🔗 b] y'
+          - '- [ ] x [estimate:: a ↪️ b] y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [estimate:: a #work b] y'
+          - '- [ ] x [estimate:: a #work/home b b] y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [estimate:: a ^id b] y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [estimate:: a {{c}} b] y'
+          - '- [ ] x [estimate:: a ⏰ {{c}} b] y'
+          - '- [ ] x [estimate:: a 📅 {{c}} b b] y'
+        expect: {}
+      # Fields
+      - input:
+          - '- [ ] x [estimate:: a [important::yes] b] y'
+          - '- [ ] x [estimate:: a [urgent::yes] b] y'
+          - '- [ ] x [estimate:: a [shelved::yes] b] y'
+          - '- [ ] x [estimate:: a [postponed::2] b] y'
+          - '- [ ] x [estimate:: a [order::3] b] y'
+          - '- [ ] x [estimate:: a [estimate::2h] b] y'
+          - '- [ ] x [estimate:: a [spent::30m] b] y'
+          - '- [ ] x [estimate:: a [waiting::Bob] b] y'
+          - '- [ ] x [estimate:: a [goal::Ship] b] y'
+          - '- [ ] x [estimate:: a [effort::3] b] y'
+        expect: {}
+      # Links
+      - input:
+          - '- [ ] x [estimate:: a 🎯[[c]] b] y'
+          - '- [ ] x [estimate:: a ⛔[[c]] b] y'
+          - '- [ ] x [estimate:: a 🔗[[c]] b] y'
+          - '- [ ] x [estimate:: a ↪️[[c]] b] y'
+        expect: {}
+      # Fields with links
+      - input:
+          - '- [ ] x [estimate:: a [goal::[[c]]] b] y'
+          - '- [ ] x [estimate:: a [blockedBy::[[c]]] b] y'
+          - '- [ ] x [estimate:: a [waiting::[[c]]] [since::2026-12-10] b] y'
+          - '- [ ] x [estimate:: a [link::[[c]]] b] y'
+          - '- [ ] x [estimate:: a [source::[[c]]] b] y'
+        expect: {}
+      # Emojis of links with addresses
+      - input:
+          - '- [ ] x [estimate:: a 🔗https://example.com b] y'
+          - '- [ ] x [estimate:: a ↪️https://example.com b] y'
+        expect: {}
+
+  - name: Around fields
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole#Attributes around unknown fields]]
+      - input: "- [ ] A #work [x::#a  ⏫] b [estimate::2h] ⏰ 9:30"
+        expect: { title: "A [x::#a  ⏫] b", tags: [work], estimate: 120, time: "09:30" }
+      - input: "- [ ] x [slot::📅 2026-12-03 ⏰ 09:30] 📅 2026-12-10 ⏰ 10:00"
+        expect: { title: "x [slot::📅 2026-12-03 ⏰ 09:30]", due: 2026-12-10, time: "10:00" }

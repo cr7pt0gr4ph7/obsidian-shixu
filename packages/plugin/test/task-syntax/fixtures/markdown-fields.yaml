@@ -1,0 +1,64 @@
+description: "Fields written as [name::value]"
+
+groups:
+  # @tg: verifies:: [[openspec:task-file-format#Status and field attributes]]
+  - name: Flags
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Configurable field names#Case-insensitive names]]
+      - input: "- [ ] a [Important::YES]"
+        expect: { title: a, important: true }
+      - input: ["- [ ] a [important::yes]", "- [ ] [important::yes] a", "- [ ] a [important:: yes ]", "- [ ] a [important::true]", "- [ ] a [important::1]"]
+        expect: { title: a, important: true }
+      - input: "- [ ] a [urgent::yes]"
+        expect: { title: a, urgent: true }
+      - input: "- [ ] a [shelved::yes]"
+        expect: { title: a, shelved: true }
+      # @tg: verifies:: [[openspec:task-file-format#Proposed time marker]]
+      - input: "- [ ] a ⏰ 10:10 [proposed::yes]"
+        expect: { title: a, time: "10:10", proposed: true }
+      - input: "- [ ] a [proposed::yes]"
+        expect: { title: a }
+
+  - name: Numbers
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Postponed field]]
+      - input: "- [ ] a [postponed::3]"
+        expect: { title: a, postponed: 3 }
+      # @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Order field]]
+      - input: "- [ ] a [order::-1.5]"
+        expect: { title: a, order: -1.5 }
+      - input: "- [ ] a [order::0]"
+        expect: { title: a, order: 0 }
+
+  # @tg: verifies:: [[openspec:task-file-format#Time fields]]
+  - name: Durations
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Time fields#Estimate and spent time]]
+      - input: "- [ ] Write report [estimate::2h] [spent::1h30m]"
+        expect: { title: Write report, estimate: 120, spent: 90 }
+      - input: ["- [ ] a [spent::90m]", "- [ ] a [spent::1.5h]", "- [ ] a [spent::1h 30m]", "- [ ] a [spent::1:30]", "- [ ] a [spent::90]"]
+        expect: { title: a, spent: 90 }
+      - input: "- [ ] a [estimate::0]"
+        expect: { title: a }
+
+  # @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line]]
+  - name: Waiting
+    cases:
+      # @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#One person as a link]]
+      - input: "- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]"
+        expect: { title: Budget figures, waiting: ["[[Alice]]"], since: 2026-12-10 }
+      # @tg: verifies:: [[openspec:waiting-for#Waiting fields in a task line#Several people, links and plain names]]
+      - input: "- [ ] a [waiting::[[People/Alice|Al]],Bob Smith]"
+        expect: { title: a, waiting: ["[[People/Alice|Al]]", Bob Smith] }
+      - input: "- [ ] a [since::2026-12-3] [waiting:: Bob ]"
+        expect: { title: a, waiting: [Bob], since: 2026-12-03 }
+      - input: ["- [ ] Job [since::2020-01-01]", "- [ ] a [waiting::] [since::2026-12-10]"]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:task-file-format#Unknown fields are kept whole]]
+  - name: Left in the title
+    cases:
+      - input: ["- [ ] a [effort::3]", "- [ ] a [slot:: x  y ] b", "- [ ] a [important::no]", "- [ ] a [postponed::x]", "- [ ] a [order::first]", "- [ ] a [spent::a lot]"]
+        expect: {}
+      - input: ["- [ ] a [important:yes]", "- [ ] a [important]", "- [ ] a important::yes", "- [ ] a (important::yes)", "- [ ] a [important::yes"]
+        expect: {}

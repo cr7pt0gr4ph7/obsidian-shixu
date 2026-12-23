@@ -1,0 +1,74 @@
+description: Links in the title and links read as attributes
+
+groups:
+  - name: Links in the title
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Links stay in the title]]
+      - input: "- [ ] Read [[Note#Section]] #123"
+        expect: {}
+      - input:
+          - "- [ ] Read [[Note]]"
+          - "- [ ] [[Folder/Note#Part#Sub part|the note]] and [[Other#^block]]"
+          - "- [ ] See ![[Image.png|100]]"
+          - "- [ ] Read [the page](https://example.com/a_(b)?c=d#e)"
+          - '- [ ] Read [the page](https://example.com "A title")'
+          - "- [ ] Read [the note](Folder/Note.md) and [another](<My note.md>)"
+          - "- [ ] See ![image](a.png)"
+          - "- [ ] Read https://example.com/a?b=c#d"
+          - "- [ ] Read <https://example.com>"
+        expect: {}
+      - input: "- [ ] Read [[Note]] #work 📅 2026-12-03 [page](https://example.com) [important::yes] now"
+        expect: { title: "Read [[Note]] [page](https://example.com) now", tags: [work], due: 2026-12-03, important: true }
+
+  # @tg: verifies:: [[openspec:task-links#Links in a task line]]
+  - name: Links of a task
+    cases:
+      # @tg: verifies:: [[openspec:task-links#Links in a task line#Field form]]
+      - input: "- [ ] a [link::[[Plan#Budget|Budget]], https://example.com/x#y, [Site](https://example.com)]"
+        expect: { title: a, links: ["[[Plan#Budget|Budget]]", "https://example.com/x#y", "[Site](https://example.com)"] }
+      # @tg: verifies:: [[openspec:task-links#Links in a task line#Emoji form]]
+      - input: "- [ ] a 🔗[[Plan]] 🔗https://example.com 📅 2026-12-07"
+        expect: { title: a, links: ["[[Plan]]", "https://example.com"], due: 2026-12-07 }
+      - input: ["- [ ] a 🔗 [Site](https://example.com)", "- [ ] a 🔗[Site](https://example.com) [link::[Site](https://example.com)]"]
+        expect: { title: a, links: ["[Site](https://example.com)"] }
+      - input: ["- [ ] a ↪\uFE0F[[Meeting]]", "- [ ] a ↪[[Meeting]]", "- [ ] a [source::[[Meeting]]]"]
+        expect: { title: a, sources: ["[[Meeting]]"] }
+      # @tg: verifies:: [[openspec:task-links#Links in a task line#Other values stay in the title]]
+      - input: "- [ ] a [link::see below]"
+        expect: {}
+      - input: ["- [ ] a 🔗 b", "- [ ] a ↪️ b", "- [ ] a [link::[note](Note.md)]"]
+        expect: {}
+      # @tg: verifies:: [[openspec:task-links#Links in a task line#Task with nothing but links]]
+      - input: "- [ ] [link::[[Plan]]]"
+        expect: {}
+
+  # @tg: verifies:: [[openspec:task-file-format#Goal field]]
+  # @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand]]
+  - name: Goals
+    cases:
+      - input: ["- [ ] a [goal::[[Ship v2]]]", "- [ ] a [goal::Ship v2]", "- [ ] a 🎯[[Ship v2]]", "- [ ] a 🎯\uFE0F [[Ship v2]]", "- [ ] a 🎯[[Ship v2]] [goal::[[Ship v2]]]"]
+        expect: { title: a, goals: [Ship v2] }
+      - input: ["- [ ] a [goal::[[Ship v2]], [[Goals/Read|Books]]]", "- [ ] a [goal::[[Ship v2]]] 🎯[[Goals/Read|Books]]"]
+        expect: { title: a, goals: [Ship v2, Goals/Read|Books] }
+      # @tg: verifies:: [[openspec:task-file-format#Goal field#Empty value]]
+      - input: "- [ ] a [goal::]"
+        expect: {}
+      # @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Emoji without a link]]
+      - input: "- [ ] Hit the 🎯 in May"
+        expect: {}
+
+  # @tg: verifies:: [[openspec:task-dependencies#Blocked-by links in a task line]]
+  - name: Blockers
+    cases:
+      # @tg: verifies:: [[openspec:task-dependencies#Blocked-by links in a task line#Field form]]
+      - input: "- [ ] Book payment [blockedBy::[[Work#^inv1]], [[Home#^key]]]"
+        expect: { title: Book payment, blockedBy: ["Work#^inv1", "Home#^key"] }
+      # @tg: verifies:: [[openspec:task-dependencies#Blocked-by links in a task line#Emoji form]]
+      - input: "- [ ] Book payment ⛔[[Work#^inv1]] ⛔ [[Home#^key]]"
+        expect: { title: Book payment, blockedBy: ["Work#^inv1", "Home#^key"] }
+      # @tg: verifies:: [[openspec:task-dependencies#Blocked-by links in a task line#Both forms on one line]]
+      - input: "- [ ] b ⛔[[Work#^inv1]] [blockedBy::[[Work#^inv1]], [[Home#^key]]]"
+        expect: { title: b, blockedBy: ["Work#^inv1", "Home#^key"] }
+      # @tg: verifies:: [[openspec:task-dependencies#Blocked-by links in a task line#Tasks plugin id stays in the title]]
+      - input: "- [ ] b ⛔ abc123"
+        expect: {}

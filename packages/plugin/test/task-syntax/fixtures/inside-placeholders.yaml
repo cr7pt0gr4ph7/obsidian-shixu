@@ -1,0 +1,79 @@
+# @tg: verifies:: [[openspec:task-file-format#Template placeholders#Nothing read from inside a placeholder]]
+description: "Nothing is read from inside {{template placeholders}}"
+
+groups:
+  - name: In a placeholder
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x {{a*➕ 2026-12-01 b}} y'
+          - '- [ ] x {{a*🛫 2026-12-02 b}} y'
+          - '- [ ] x {{a*📅 2026-12-03 b}} y'
+          - '- [ ] x {{a*⏳ 2026-12-03 b}} y'
+          - '- [ ] x {{a*🗓️ 2026-12-04 b}} y'
+          - '- [ ] x {{a*⏰ 09:30 b}} y'
+          - '- [ ] x {{a*🔁 every day b}} y'
+          - '- [ ] x {{a*🔁 full moon b}} y'
+          - '- [ ] x {{a*✅ 2026-12-05 b}} y'
+          - '- [ ] x {{a*❌ 2026-12-05 b}} y'
+        expect: {}
+      # Flags
+      - input:
+          - '- [ ] x {{a*⏫ b}} y'
+          - '- [ ] x {{a*🔺 b}} y'
+          - '- [ ] x {{a*📑 b}} y'
+        expect: {}
+      # Emojis of links
+      - input:
+          - '- [ ] x {{a*🎯 b}} y'
+          - '- [ ] x {{a*⛔ b}} y'
+          - '- [ ] x {{a*🔗 b}} y'
+          - '- [ ] x {{a*↪️ b}} y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x {{a*#work b}} y'
+          - '- [ ] x {{a*#work/home b b}} y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x {{a*^id b}} y'
+        expect: {}
+      # Fields
+      - input:
+          - '- [ ] x {{a*[important::yes] b}} y'
+          - '- [ ] x {{a*[urgent::yes] b}} y'
+          - '- [ ] x {{a*[shelved::yes] b}} y'
+          - '- [ ] x {{a*[postponed::2] b}} y'
+          - '- [ ] x {{a*[order::3] b}} y'
+          - '- [ ] x {{a*[estimate::2h] b}} y'
+          - '- [ ] x {{a*[spent::30m] b}} y'
+          - '- [ ] x {{a*[waiting::Bob] b}} y'
+          - '- [ ] x {{a*[goal::Ship] b}} y'
+          - '- [ ] x {{a*[effort::3] b}} y'
+        expect: {}
+      # Links
+      - input:
+          - '- [ ] x {{a*🎯[[c]] b}} y'
+          - '- [ ] x {{a*⛔[[c]] b}} y'
+          - '- [ ] x {{a*🔗[[c]] b}} y'
+          - '- [ ] x {{a*↪️[[c]] b}} y'
+        expect: {}
+      # Fields with links
+      - input:
+          - '- [ ] x {{a*[goal::[[c]]] b}} y'
+          - '- [ ] x {{a*[blockedBy::[[c]]] b}} y'
+          - '- [ ] x {{a*[waiting::[[c]]] [since::2026-12-10] b}} y'
+          - '- [ ] x {{a*[link::[[c]]] b}} y'
+          - '- [ ] x {{a*[source::[[c]]] b}} y'
+        expect: {}
+      # Emojis of links with addresses
+      - input:
+          - '- [ ] x {{a*🔗https://example.com b}} y'
+          - '- [ ] x {{a*↪️https://example.com b}} y'
+        expect: {}
+
+  - name: Around placeholders
+    cases:
+      - input: "- [ ] x {{a 📅 2026-12-03 #b ⏫}} #work 📅 2026-12-10 🔺"
+        expect: { title: "x {{a 📅 2026-12-03 #b ⏫}}", tags: [work], due: 2026-12-10, urgent: true }

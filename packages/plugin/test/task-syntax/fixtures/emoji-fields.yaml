@@ -1,0 +1,89 @@
+description: Dates, times and flags written with emojis
+
+groups:
+  # @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line]]
+  - name: Dates and times
+    cases:
+      - input: ["- [ ] a ➕ 2026-12-01", "- [ ] ➕ 2026-12-01 a"]
+        expect: { title: a, createdAt: 2026-12-01 }
+      - input: "- [ ] a 🛫 2026-12-02"
+        expect: { title: a, startDate: 2026-12-02 }
+      - input: ["- [ ] a 📅 2026-12-03", "- [ ] a ⏳ 2026-12-03"]
+        expect: { title: a, due: 2026-12-03 }
+      # With and without the variation selector
+      - input: ["- [ ] a 🗓\uFE0F 2026-12-04", "- [ ] a 🗓 2026-12-04"]
+        expect: { title: a, deadline: 2026-12-04 }
+      - input: "- [ ] a ⏰ 09:30"
+        expect: { title: a, time: "09:30" }
+      # @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Completion date]]
+      - input: "- [x] a ✅ 2026-12-05"
+        expect: { title: a, status: done, completedAt: 2026-12-05 }
+      # @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Failed task date]]
+      - input: "- [-] a ❌ 2026-12-05"
+        expect: { title: a, status: failed, completedAt: 2026-12-05 }
+      # @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Attributes in any order]]
+      - input: "- [ ] t ⏰ 10:00 📅 2026-12-03 🛫 2026-12-02 ➕ 2026-12-01"
+        expect: { title: t, createdAt: 2026-12-01, startDate: 2026-12-02, due: 2026-12-03, time: "10:00" }
+      # @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Date and deadline]]
+      - input: "- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11"
+        expect: { title: Report, due: 2026-12-08, deadline: 2026-12-11 }
+
+  # @tg: verifies:: [[openspec:task-file-format#Attribute value formats]]
+  - name: Value formats
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Attribute value formats#Compact dates]]
+      - input: "- [ ] a 📅2026-12-5 ⏰9:30"
+        expect: { title: a, due: 2026-12-05, time: "09:30" }
+      # @tg: verifies:: [[openspec:task-file-format#Attribute value formats#One-digit month]]
+      - input: "- [ ] a 📅 2026-1-5 ⏰ 9:05"
+        expect: { title: a, due: 2026-01-05, time: "09:05" }
+      # @tg: verifies:: [[openspec:task-file-format#Attribute value formats#Compact created and start dates]]
+      - input: "- [ ] a ➕2026-12-01 🛫2026-12-02"
+        expect: { title: a, createdAt: 2026-12-01, startDate: 2026-12-02 }
+
+  - name: Not a value
+    cases:
+      - input: ["- [ ] a 📅", "- [ ] a 📅 tomorrow", "- [ ] a 📅 12-03", "- [ ] a ⏰ 9", "- [ ] a ⏰ noon", "- [ ] a ✅ done", "- [ ] a 📅 b 2026-12-03"]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:task-file-format#Selectable date emoji]]
+  - name: Date emoji
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Both emojis present]]
+      - input: "- [ ] a 📅 2026-12-01 ⏳ 2026-12-02"
+        expect: { title: a ⏳ 2026-12-02, due: 2026-12-01 }
+      - input: ["- [ ] a 📅 2026-12-02", "- [ ] a ⏳ 2026-12-02"]
+        date_emoji: ⏳
+        expect: { title: a, due: 2026-12-02 }
+      - input: "- [ ] a ⏳ 2026-12-02 📅 2026-12-04"
+        date_emoji: ⏳
+        expect: { title: a, due: 2026-12-02, deadline: 2026-12-04 }
+      # @tg: verifies:: [[openspec:task-file-format#Selectable date emoji#Due emoji beside the scheduled emoji and a deadline]]
+      - input: "- [ ] a ⏳ 2026-12-02 📅 2026-12-03 🗓️ 2026-12-04"
+        date_emoji: ⏳
+        expect: { title: a 📅 2026-12-03, due: 2026-12-02, deadline: 2026-12-04 }
+
+  - name: Repeated emoji
+    cases:
+      - input: "- [ ] a 📅 2026-12-01 📅 2026-12-02"
+        expect: { title: a 📅 2026-12-02, due: 2026-12-01 }
+      - input: "- [ ] a 🗓️ 2026-12-01 🗓️ 2026-12-02"
+        expect: { title: a 🗓️ 2026-12-02, deadline: 2026-12-01 }
+
+  # @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority]]
+  - name: Flags
+    cases:
+      - input: ["- [ ] a ⏫", "- [ ] ⏫ a", "- [ ] a⏫", "- [ ] a ⏫\uFE0F"]
+        expect: { title: a, important: true }
+      - input: ["- [ ] a 🔺", "- [ ] a 🔺\uFE0F"]
+        expect: { title: a, urgent: true }
+      - input: ["- [ ] a 📑", "- [ ] a 📑\uFE0F"]
+        expect: { title: a, shelved: true }
+      # @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Priority emojis]]
+      - input: "- [ ] a ⏫ 🔺"
+        expect: { title: a, important: true, urgent: true }
+
+  - name: Emojis without a meaning
+    cases:
+      - input: ["- [ ] a 🎉 b", "- [ ] a 🔼 🔽 ⏬", "- [ ] a 🆔 abc123", "- [ ] a 🏁 delete", "- [ ] a 📆 2026-12-03"]
+        expect: {}
