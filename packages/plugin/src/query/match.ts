@@ -1,6 +1,7 @@
 // Matching a search query tree against tasks: leaving out the terms with problems, compiling a tree once (dates
 // resolved, regular expressions built) and testing it against each task and subtask on its own
 import { hasContextTag, type ContextTags } from "../contextTags";
+import { taskTime } from "../duration";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
 import type { DateField, QueryNode, Reach, TextField, TextTerm } from "./types";
 
@@ -11,6 +12,7 @@ export interface QueryTask {
   createdAt: string | null;
   startDate: string | null;
   due: string | null;
+  deadline: string | null;
   time: string | null;
   repeat: string | null;
   important: boolean;
@@ -18,8 +20,13 @@ export interface QueryTask {
   shelved: boolean;
   completedAt: string | null;
   postponed: number;
+  estimate: number;
+  spent: number;
   tags: string[];
   note: string[];
+  /** The goal links of the task's line */
+  goals: string[];
+  links: { target: string }[];
   children: QueryTask[];
 }
 
@@ -34,15 +41,39 @@ export interface QueryContext extends ContextTags {
   name: string;
 }
 
-/** What a compiled query needs besides the day: the contexts that `context:` looks up by name */
-export interface CompileOptions {
-  contexts?: readonly QueryContext[];
+/**
+ * What a query asks about a task that its own fields do not tell, because it depends on links into other notes and lists
+ * (see `queryFacts.ts` for the answers from the task store)
+ */
+export interface QueryFacts {
+  /** The names of the goals the task's own line links to */
+  goals(t: QueryTask, list: QueryList): string[];
+  /** The names of the goals the list is linked to */
+  listGoals(list: QueryList): string[];
+  /** The names of the people an open task waits for, with the alias a link gives them; none for a task that does not wait */
+  people(t: QueryTask, list: QueryList): string[];
+  isBlocked(t: QueryTask): boolean;
+  isActionable(t: QueryTask): boolean;
 }
 
-/** Options of a match: whether the task is a subtask, and whether a word may match the list's name (default: yes) */
+/** Without facts no task has a goal or person, and none is blocked */
+const NO_FACTS: QueryFacts = {
+  goals: () => [],
+  listGoals: () => [],
+  people: () => [],
+  isBlocked: () => false,
+  isActionable: (t) => t.status === " ",
+};
+
+/** What a compiled query needs besides the day: the contexts that `context:` looks up by name, and the facts of tasks */
+export interface CompileOptions {
+  contexts?: readonly QueryContext[];
+  facts?: QueryFacts;
+}
+
+/** Options of a match: whether the task is a subtask */
 export interface MatchOptions {
   subtask?: boolean;
-  listText?: boolean;
   /** The top-level task a subtask belongs to, for `is:(…)`; the task itself by default */
   root?: QueryTask;
 }
@@ -52,7 +83,6 @@ interface Env {
   subtask: boolean;
   /** The top-level task the tested task belongs to (itself for a top-level task), for `is:(…)` */
   root: QueryTask;
-  listText: boolean;
   now: string;
   /** The places text terms look at: every place, or the ones an `in` node names */
   scope: "all" | Exclude<TextField, "line">;
@@ -107,11 +137,8 @@ function places(t: QueryTask, env: Env): string[] {
       return t.note;
     case "content":
       return [t.title, ...t.note];
-    default: {
-      const out = [t.title, ...t.note, ...(t.tags || []).map((tag) => "#" + tag)];
-      if (env.listText) out.push(env.list.name);
-      return out;
-    }
+    default:
+      return [t.title, ...t.note, ...(t.tags || []).map((tag) => "#" + tag), env.list.name];
   }
 }
 
@@ -127,7 +154,15 @@ function textTest(term: TextTerm, sensitive: boolean): (s: string) => boolean {
 }
 
 function dateOf(t: QueryTask, field: Exclude<DateField, "date">): string | null {
-  return field === "start" ? t.startDate : field === "completed" ? t.completedAt : t.createdAt;
+  return field === "start" ? t.startDate : field === "deadline" ? t.deadline : field === "completed" ? t.completedAt : t.createdAt;
+}
+
+/** The first and last day a task is planned for, as the "Today" filter sees them (`taskCoversDate` in the store) */
+// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
+function plannedDays(t: QueryTask): [string, string] | null {
+  const end = t.due || t.startDate || t.deadline;
+  if (!end) return null;
+  return [t.startDate && t.startDate <= end ? t.startDate : end, end];
 }
 
 function dateTest(field: DateField, r: ResolvedDates): Test {
@@ -137,10 +172,9 @@ function dateTest(field: DateField, r: ResolvedDates): Test {
       const d = dateOf(t, field);
       return d ? [d, d] : null;
     }
-    if (!t.due) return null;
-    // A comparison looks at the date itself, not the span from the start date
-    if (r.kind === "span" && r.cmp) return [t.due, t.due];
-    return [t.startDate && t.startDate <= t.due ? t.startDate : t.due, t.due];
+    const planned = plannedDays(t);
+    // A comparison looks at the last day, not at the span from the start date
+    return planned && r.kind === "span" && r.cmp ? [planned[1], planned[1]] : planned;
   };
   if (r.kind === "none") return (t) => !days(t);
   if (r.kind === "any") return (t) => !!days(t);
@@ -153,6 +187,7 @@ function dateTest(field: DateField, r: ResolvedDates): Test {
 interface Compile {
   now: string;
   contexts: readonly QueryContext[];
+  facts: QueryFacts;
   /** Under an odd number of `not`: `auto` reach then looks at the task itself only */
   negated: boolean;
   /** Inside `is:(…)` or `has:(…)`: `tag` and `context` look at the one task tested, whatever their reach */
@@ -264,7 +299,14 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
         case "postponed":
           return (t) => t.postponed > 0;
         case "overdue":
-          return (t, env) => t.status === " " && !!t.due && t.due < env.now;
+          // The rule of `isOverdue` in the store: the date or the deadline has passed
+          return (t, env) => t.status === " " && ((!!t.due && t.due < env.now) || (!!t.deadline && t.deadline < env.now));
+        case "waiting":
+          return (t, env) => cx.facts.people(t, env.list).length > 0;
+        case "blocked":
+          return (t) => cx.facts.isBlocked(t);
+        case "actionable":
+          return (t) => cx.facts.isActionable(t);
         case "subtask":
           return (_t, env) => env.subtask;
       }
@@ -283,11 +325,25 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
           return (t) => !!t.startDate;
         case "time":
           return (t) => !!t.time;
+        case "deadline":
+          return (t) => !!t.deadline;
+        case "goal":
+          return (t) => t.goals.length > 0;
+        case "link":
+          return (t) => t.links.length > 0;
+        case "estimate":
+          return (t) => taskTime(t).estimate > 0;
       }
       break;
     case "number": {
       const v = n.value;
-      const get = n.field === "postponed" ? (t: QueryTask) => t.postponed || 0 : (t: QueryTask) => t.children.length;
+      // A task without an estimate has none to compare: NaN fails every test below
+      const get =
+        n.field === "postponed"
+          ? (t: QueryTask) => t.postponed || 0
+          : n.field === "estimate"
+            ? (t: QueryTask) => taskTime(t).estimate || NaN
+            : (t: QueryTask) => t.children.length;
       if (v.kind === "eq") return (t) => get(t) === v.n;
       if (v.kind === "range") return (t) => get(t) >= v.from && get(t) <= v.to;
       switch (v.op) {
@@ -306,6 +362,24 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
       const test = textTest(n.term, sensitive);
       return (t) => !!t.repeat && test(t.repeat);
     }
+    case "goal": {
+      // As the goal filter: the task or a task below it names the goal, or its list is linked to it; under an odd number
+      // of `-` only the task's own line counts. Inside `is:(…)` and `has:(…)`: the one task tested
+      const name = n.term.value.toLowerCase();
+      const own = (t: QueryTask, env: Env) => cx.facts.goals(t, env.list).some((g) => g.toLowerCase() === name);
+      if (cx.negated && !cx.single) return own;
+      const linked = (env: Env) => !env.subtask && cx.facts.listGoals(env.list).some((g) => g.toLowerCase() === name);
+      const deep = (t: QueryTask, env: Env): boolean => own(t, env) || (!cx.single && t.children.some((c) => deep(c, env)));
+      return (t, env) => linked(env) || deep(t, env);
+    }
+    case "waiting": {
+      const test = textTest(n.term, sensitive);
+      return (t, env) => cx.facts.people(t, env.list).some(test);
+    }
+    case "link": {
+      const test = textTest(n.term, sensitive);
+      return (t) => t.links.some((l) => test(l.target));
+    }
     case "date":
       return dateTest(n.field, resolveDateValue(n.value, now));
   }
@@ -322,14 +396,16 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
 // @tg: implements:: [[openspec:search-query#Context operator]] {reviewed: "fp:9c3cac9c6fef"}
 // @tg: implements:: [[openspec:search-query#Reach of tag and context operators]] {reviewed: "fp:9c3cac9c6fef"}
 // @tg: implements:: [[openspec:search-query#Top-level and whole-tree groups]]
+// @tg: implements:: [[openspec:search-query#Goal, waiting and link operators]]
+// @tg: implements:: [[openspec:search-query#Estimate operator]]
 export function compileQuery(tree: QueryNode, now: string, opts: CompileOptions = {}): CompiledQuery {
-  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [], negated: false, single: false }) };
+  return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [], facts: opts.facts ?? NO_FACTS, negated: false, single: false }) };
 }
 
 /** Whether one task or subtask matches, on its own: its own title, note, tags, flags and dates, and the list it is in */
 // @tg: implements:: [[openspec:search-query#Subtasks in queries]]
 export function matches(q: CompiledQuery, task: QueryTask, list: QueryList, opts: MatchOptions = {}): boolean {
-  return q.test(task, { list, subtask: !!opts.subtask, root: opts.root ?? task, listText: opts.listText ?? true, now: q.now, scope: "all" });
+  return q.test(task, { list, subtask: !!opts.subtask, root: opts.root ?? task, now: q.now, scope: "all" });
 }
 
 /** Whether a top-level task or any task below it matches */
@@ -342,7 +418,7 @@ export function matchesDeep(q: CompiledQuery, task: QueryTask, list: QueryList, 
 
 /**
  * Whether a query shows closed tasks under "Hide completed": it looks for text (a word, phrase or regular expression
- * other than the value of `list:`, `file:`, `path:` or `repeat:`) or asks for closed tasks (`status:` done, failed or
+ * other than the value of an operator such as `list:`, `repeat:` or `waiting:`) or asks for closed tasks (`status:` done, failed or
  * closed, or `completed:`). Call it with the tree without its errors
  */
 // @tg: implements:: [[openspec:main-view#Hide completed tasks]] {reviewed: "fp:5a15935a93ab"}

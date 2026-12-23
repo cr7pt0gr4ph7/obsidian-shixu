@@ -2,6 +2,7 @@
 // shown while the box is empty
 import packageJson from "../../../package.json" with { type: "json" };
 import { tr } from "../../i18n";
+import { recognizedFieldNames } from "../../store";
 import { locateProblems, type LocatedProblem } from "../../query";
 
 /** The user documentation of the query language, opened by "Syntax help" */
@@ -21,8 +22,12 @@ export const OPERATOR_LIST = [
   "has",
   "date",
   "start",
+  "deadline",
   "completed",
   "created",
+  "goal",
+  "waiting",
+  "link",
   "title",
   "note",
   "content",
@@ -30,6 +35,7 @@ export const OPERATOR_LIST = [
   "file",
   "path",
   "repeat",
+  "estimate",
   "postponed",
   "subtasks",
   "task",
@@ -44,7 +50,7 @@ export function operatorDescription(name: (typeof OPERATOR_LIST)[number]): strin
   return tr(`query.op.${name}`);
 }
 
-const DATE_OPS = new Set(["date", "start", "completed", "created"]);
+const DATE_OPS = new Set(["date", "scheduled", "start", "deadline", "due", "completed", "created"]);
 const NUMBER_OPS = new Set(["postponed", "subtasks"]);
 
 /** The problem shown for a text: its first one, except a missing value at the end with the cursor behind it */
@@ -67,6 +73,7 @@ export function problemMessage(p: LocatedProblem): string {
     case "bad-value": {
       const name = /^\[?\s*([^:：\]\s]+)/.exec(term)?.[1].toLowerCase() ?? "";
       if (DATE_OPS.has(name)) return tr("query.problem.badDate", { term });
+      if (recognizedFieldNames("estimate").some((n) => n.toLowerCase() === name)) return tr("query.problem.badDuration", { term });
       if (NUMBER_OPS.has(name)) return tr("query.problem.badNumber", { term });
       return tr("query.problem.badValue", { term });
     }

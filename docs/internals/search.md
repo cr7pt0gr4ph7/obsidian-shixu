@@ -17,8 +17,8 @@ filters, commands, links and other plugins use the same code.
 | `problemsOf(tree)` | The `error` nodes of a tree, in their order |
 | `withoutErrors(tree)` | The tree with its `error` nodes left out, for matching what could be read |
 | `serializeQuery(tree)` | Writes a tree as its canonical text |
-| `compileQuery(tree, now, { contexts })` | Prepares a tree for matching: resolves dates against `now`, looks up the contexts `context:` names, lowercases text, compiles regular expressions. It takes a tree without `error` nodes |
-| `matches(compiled, task, list, opts)` | Whether one task or subtask matches. `opts.subtask` says whether it is a subtask (for `is:subtask`), `opts.listText: false` keeps words off the list's name |
+| `compileQuery(tree, now, { contexts, facts })` | Prepares a tree for matching: resolves dates against `now`, looks up the contexts `context:` names, keeps the `facts` for goals, people and blockers (see [Facts](#facts)), lowercases text, compiles regular expressions. It takes a tree without `error` nodes |
+| `matches(compiled, task, list, opts)` | Whether one task or subtask matches. `opts.subtask` says whether it is a subtask (for `is:subtask`) |
 | `matchesDeep(compiled, task, list, opts)` | Whether a top-level task or any task below it matches |
 | `locateProblems(text)` | The `error` nodes of a text with their start and end |
 | `queryShowsClosed(tree)` | Whether a query shows closed tasks under "Hide completed" (see [In the view](#in-the-view)) |
@@ -94,7 +94,7 @@ An `error` holds the term's text as typed and a code:
 | Code | Term | Example of `text` |
 | --- | --- | --- |
 | `missing-value` | An operator without a value | `tag:` |
-| `bad-value` | A value the operator does not take | `status:maybe`, `date:tomorow`, `postponed:many`, `tag:#12`, `list:(a b)`, `[postponed:many]` |
+| `bad-value` | A value the operator does not take | `status:maybe`, `date:tomorow`, `postponed:many`, `estimate:long`, `tag:#12`, `list:(a b)`, `[postponed:many]` |
 | `unsupported` | Obsidian's `section:` and `block:`, with their value | `block:(dog cat)` |
 | `unknown-field` | A name in square brackets that is no field | `[colour:red]` |
 | `bad-regex` | A regular expression that does not compile | `/(/` |
@@ -142,14 +142,17 @@ Details:
 | `context` | `term` (a `word` or `phrase`: the context's name as typed); `reach`: `auto`, `any` or `self` | `context:Work`, `context-any:"Deep work"`, `context-self:Work` |
 | `tag` | `tag` (a valid tag, without `#`); `nested`; `reach`: `auto`, `any` or `self` | `tag:#work`, `tag-any:#work/`, `tag-self:#work` |
 | `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
-| `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue` or `subtask` | `is:important` |
-| `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start` or `time` | `has:note` |
-| `number` | `field`: `postponed` or `subtasks`; `value` | `postponed:>2` |
+| `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue`, `waiting`, `blocked`, `actionable` or `subtask` | `is:important` |
+| `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start`, `time`, `deadline`, `goal`, `link` or `estimate` | `has:note` |
+| `number` | `field`: `postponed`, `subtasks` or `estimate`; `value` | `postponed:>2`, `estimate:<=1h30m` |
 | `repeat` | `term` (a `word`, `phrase` or `regex`) | `repeat:week` |
-| `date` | `field`: `date`, `start`, `completed` or `created`; `value` | `date:this-week` |
+| `goal` | `term` (a `word` or `phrase`: the goal's name as typed) | `goal:"Ship v2"` |
+| `waiting`, `link` | `term` (a `word`, `phrase` or `regex`) | `waiting:Alice`, `link:example.com` |
+| `date` | `field`: `date`, `start`, `deadline`, `completed` or `created`; `value` | `date:this-week` |
 
 A **number value** is an exact number, a comparison (`<`, `<=`, `>`, `>=` with a number) or a range
-of two numbers. Numbers are whole and not negative.
+of two numbers. Numbers are whole and not negative. For `estimate` they are minutes, read and written
+as a duration (`90` is `1h30m`).
 
 A **date value** is one of:
 
@@ -187,7 +190,10 @@ Spellings that mean the same read as the same tree:
 | Text | Tree of |
 | --- | --- |
 | `is:open`, `is:done`, `is:failed`, `is:closed` | `status:` with that value |
-| `has:subtask`, `has:tags` | `has:subtasks`, `has:tag` |
+| `has:subtask`, `has:tags`, `has:goals`, `has:links` | `has:subtasks`, `has:tag`, `has:goal`, `has:link` |
+| `scheduled:today`, `due:today` | `date:today`, `deadline:today` |
+| `estimate:90m` | `estimate:1h30m` |
+| `[goal::[[Ship v2]]]`, `[waiting::[[Alice]]]` | `goal:"Ship v2"`, `waiting:Alice` |
 | `task:call` | `call` |
 | `task-todo:call`, `task-done:call` | `(call status:open)`, `(call status:closed)`: an `and` node |
 | `[important]`, `[important:yes]`, `[important::yes]` | `is:important` |
@@ -240,9 +246,12 @@ when it or any task below it matches; this is the same rule the tag filter follo
 | `context` | One of the tags of the context of that name (ignoring case) is on the task, or on a task below it as the reach says. A name that is no context matches nothing |
 | `tag` | The task has exactly that tag (ignoring case), or with `nested` a tag that starts with it and `/`; or a task below it does, as the reach says |
 | `status` | The task's status. `closed` is `done` or `failed` |
-| `is` | `postponed`: the postponed count is above zero. `overdue`: the task is open and its date is before today. `subtask`: the task has a parent |
-| `has` | `subtasks`: at least one direct subtask. `date`: the task has its date, whether or not it has a start date |
-| `number` | `subtasks` counts direct subtasks, open and closed |
+| `is` | `postponed`: the postponed count is above zero. `overdue`: the task is open and its date or deadline is before today. `waiting`, `blocked`, `actionable`: as the view's icons and filters say, from the [facts](#facts). `subtask`: the task has a parent |
+| `has` | `subtasks`: at least one direct subtask. `date`: the task has its date, whether or not it has a start date. `goal`: the task's own line names one, also when its note is missing. `estimate`: an own estimate or one on a subtask |
+| `number` | `subtasks` counts direct subtasks, open and closed. `estimate` is the time the row shows: the task's own, or the sum of its subtasks'; without one no value matches, `<` and `0m` included |
+| `goal` | As the goal filter: the task or a task below it names the goal (ignoring case), or the list is linked to it (not for a subtask). Under an odd number of `not` nodes only the task's own line counts; inside a `scope` node only the one task tested |
+| `waiting` | The task is open and waits for a person whose name contains the text |
+| `link` | One of the task's links, as written in the file (`[[Note]]`, `[Title](address)`), contains the text |
 | `repeat` | The task has a repeat rule and the rule's text (`every 2 weeks`) matches the term |
 | `date` | See [Dates](#dates) |
 
@@ -258,9 +267,7 @@ Consequences worth knowing:
 - **Otherwise a subtask inherits nothing from its parent** except the list, and a task nothing from
   its subtasks: `title:call status:open` needs both on the same task.
 - **The list name matches subtasks too**, so the word `work` shows every task of the list "Work",
-  as before the query language existed. As before, the planning boards, "My month", "Schedule",
-  "Recurring", "Matrix" and the shelf do not match words against the list's name
-  (`listText: false`); `list:` works everywhere.
+  on every board.
 - **Exclusion looks at one task.** `-tag:#x` and `-context:Work` are true for a parent without the
   tag itself, even when a subtask has it; the parent is shown with all its subtasks. This is what the
   negative tag filter does.
@@ -283,6 +290,14 @@ Consequences worth knowing:
   a title with "ask" and a note line with "invoice".
 - **`case` reaches everything below it**, regular expressions included, and an inner `case` wins.
 
+### Facts
+
+Goals, people and blockers are links into other notes and lists, which a task's own fields do not
+resolve. `compileQuery` takes functions that answer for them (`QueryFacts`): the goals a task and a
+list name, the people an open task waits for, and whether a task is blocked or actionable.
+`src/queryFacts.ts` answers from the task store, with the same functions the view uses, and the search
+box and `queryTasks` pass it along. Without facts no task has a goal or a person and none is blocked.
+
 ### Dates
 
 `compileQuery` turns a date value into a first and a last day, either of which can be open.
@@ -303,12 +318,13 @@ A task's days for each field:
 
 | Field | Days of the task |
 | --- | --- |
-| `date` | From its start date to its date; the date alone without a start date; nothing without a date, even if there is a start date |
-| `start`, `completed`, `created` | That one day |
+| `date` | From its start date to its date; one of them alone; the deadline if it has neither. These are the days on which the "Today" filter shows the task |
+| `start`, `deadline`, `completed`, `created` | That one day |
 
 A day, period or range matches when the task's days and the value's days share a day. A comparison
-on `date:` looks at the task's date only, so `date:<today` means "should have been done by
-yesterday" and not "started before today". `none` matches a task without that date; `any` one with
+on `date:` looks at the last of the task's days only, so `date:<today` means "was planned to be done
+by yesterday" and not "started before today". Unlike `is:overdue` it includes closed tasks and leaves
+out a passed deadline of a task with a later date. `none` matches a task without that date; `any` one with
 it.
 
 Dates are compared as `YYYY-MM-DD` strings. A view left open compiles its query again when the day
@@ -344,7 +360,7 @@ A feature that stores queries decides for itself and says so in its own specific
 - **Problems.** While the tree has an `error` node, the box is marked and a line below it shows the
   first problem as a sentence that quotes the node's text. For `bad-value` the sentence says what
   was expected: "Unknown date" for the date operators, "Not a number" for `postponed:` and
-  `subtasks:`, "Unknown value" otherwise. The boards filter by the tree without
+  `subtasks:`, "Not a duration" for `estimate:`, "Unknown value" otherwise. The boards filter by the tree without
   its errors, so the rows follow the rest of the query and do not vanish at a typing mistake. A
   `missing-value` error at the very end of the text, with the cursor behind it, is not shown: the
   value is about to be typed.
@@ -354,7 +370,7 @@ A feature that stores queries decides for itself and says so in its own specific
 - **The pill** shows the text as typed, not the canonical text.
 - **"Hide completed".** The list boards, "Unscheduled" and "Matrix" show closed tasks during a
   search when the tree without its errors contains, anywhere, a `word`, `phrase` or `regex` that is not the value of
-  a `list`, `context` or `repeat` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
+  a `list`, `context`, `repeat`, `goal`, `waiting` or `link` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
   `completed`. Otherwise the toggle decides. `status:open` therefore does not unhide anything.
 - **"Matches in other views"** runs the same compiled query over the top-level tasks of all lists,
   with the subtask rule, ignoring the filters and "Hide completed".
@@ -380,5 +396,5 @@ nothing guards against that.
 3. Add it to the operator list of the box and to [../search-syntax.md](../search-syntax.md).
 
 A new name cannot change stored queries: a word with a colon is always stored with the colon
-escaped. Texts typed by hand that used the name as a plain word (`estimate:30`) change their
+escaped. Texts typed by hand that used the name as a plain word (`due:today`, `goal:x`) change their
 meaning; mention it in the release notes.

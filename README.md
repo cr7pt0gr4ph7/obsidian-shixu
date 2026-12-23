@@ -96,9 +96,9 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 ### 🔎 Search with a Query Language
 
-The search box understands a query language modeled after Obsidian's search: `"phrases"`, `OR`, `-exclusion`, `(groups)`, `/regular expressions/` and operators such as `tag:#work`, `list:Work`, `context:Home`, `is:important`, `status:open` or `date:this-week`. A term that cannot be read is named below the box, and the empty box lists every operator. See the [search syntax](docs/search-syntax.md).
+The search box understands a query language modeled after Obsidian's search: `"phrases"`, `OR`, `-exclusion`, `(groups)`, `/regular expressions/` and operators such as `tag:#work`, `list:Work`, `context:Home`, `is:important`, `status:open`, `date:this-week`, `deadline:next-7d` or `goal:"Ship v2"`. A term that cannot be read is named below the box, and the empty box lists every operator. See the [search syntax](docs/search-syntax.md).
 
-> **Changed:** several words no longer have to appear next to each other (`pay invoice` also finds "invoice" in the title and "pay" in the note; everything found before is still found). `"`, `(`, `)`, a leading `-`, `/…/`, `[…]`, `OR` and a known operator name followed by `:` now have a meaning; put such text in quotes to search for it literally.
+> **Changed:** `due:`, `deadline:`, `scheduled:`, `goal:`, `waiting:`, `link:` and `estimate:` are operators now: `due:` always means the deadline, `scheduled:` the date. Several words no longer have to appear next to each other (`pay invoice` also finds "invoice" in the title and "pay" in the note; everything found before is still found). `"`, `(`, `)`, a leading `-`, `/…/`, `[…]`, `OR` and a known operator name followed by `:` now have a meaning; put such text in quotes to search for it literally.
 
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 

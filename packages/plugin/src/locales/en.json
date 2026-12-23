@@ -408,6 +408,7 @@
     "operatorList": "Search operators",
     "problem": {
       "badDate": "Unknown date: {{term}}",
+      "badDuration": "Not a duration such as 30m or 1h30m: {{term}}",
       "badNumber": "Not a number: {{term}}",
       "badRegex": "Invalid regular expression: {{term}}",
       "badValue": "Unknown value: {{term}}",
@@ -423,12 +424,16 @@
       "context-any": "The task or a subtask is in the context, also with -",
       "context-self": "The task itself is in the context, also with -",
       "created": "Created on a date",
-      "date": "Planned for a date: today, this-week, next-7d",
+      "date": "Planned for a date, also scheduled: today, this-week, next-7d",
+      "deadline": "Has its deadline on a date, also due: today, this-week",
+      "estimate": "Estimated time: 30m, 1h30m, 1h..2h",
       "file": "In a list file whose name contains it",
-      "has": "Has a note, subtasks, tag, date, start or time; has:(…) the task or a subtask matches",
+      "goal": "Counts for the goal; -goal: looks at the task itself",
+      "has": "note, subtasks, tag, date, start, time, deadline, goal, link, estimate; has:(…) the task or a subtask matches",
       "ignore-case": "Ignoring upper and lower case",
-      "is": "important, urgent, overdue, repeating, shelved, subtask; is:(…) tests the top-level task alone",
+      "is": "important, urgent, overdue, waiting, blocked, actionable, repeating, shelved, subtask; is:(…) tests the top-level task alone",
       "line": "Within the title or a single note line",
+      "link": "Has a link that contains it",
       "list": "In the list with that name",
       "match-case": "With upper and lower case as written",
       "note": "In the note",
@@ -444,7 +449,8 @@
       "task": "The task matches it",
       "task-done": "A completed or failed task matches it",
       "task-todo": "An open task matches it",
-      "title": "In the title"
+      "title": "In the title",
+      "waiting": "Waits for a person whose name contains it"
     },
     "syntaxHelp": "Syntax help"
   },

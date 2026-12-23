@@ -1728,11 +1728,43 @@ The search box filters by the tree without its `error` nodes (and what they leav
 - motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: secondary}
 - -contradicts:: [[constraints#Obsidian search syntax]] {reason: "Obsidian's tag: includes nested tags; listed under the differences in docs/search-syntax.md"}
 
-## No due operator
+## Due means the deadline in queries
 
-`date:` matches the planned span from start date to date (so `date:today` equals the "Today" quick filter); comparisons use the date itself. There is no `due:`, so that a later deadline field can take the name. Decided by the user.
+`due:` is `deadline:` and `scheduled:` is `date:`; the tree keeps only `deadline` and `date`. Decided by the user: in every text of the plugin "due" is the day a task must be done by.
+
+`date:` covers the days the "Today" quick filter shows a task on: the span from start date to date, one of them alone, or the deadline of a task with neither. So `date:today` and "Today" always agree; comparisons use the last of these days. The operator was left out until the deadline existed, so no stored query changes its meaning.
 
 - motivated_by:: [[decisions#Search query modeled after Obsidian]] {weight: secondary}
+- motivated_by:: [[decisions#Deadline-only tasks sit on their deadline]] {weight: primary}
+
+<option id="due-as-date" outcome="rejected">
+
+`due:` as another name for `date:`, as the Tasks plugin uses it: `due:<today` would then miss a passed deadline, the one thing the word promises.
+
+</option>
+
+## Words match list names on every board
+
+A plain word of a query looks at title, note, tags and the list's name on every board. Decided by the user.
+
+Before, the planning boards, "My month", "Schedule", "Recurring", "Matrix" and the shelf left the list's name out, so the same search found a task on "All" and called it a match "in other views" on "My day".
+
+- motivated_by:: [[decisions#Queries test one task at a time]] {weight: secondary}
+
+<option id="never-list-names" outcome="rejected">
+
+Never match list names, since `list:` does it exactly: typing the name of a list is the quickest way to its tasks, and "All" always worked this way.
+
+</option>
+
+## Query facts come from the store
+
+Goals, people and blockers are links that only the task store resolves, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); the query module keeps no import of the store.
+
+`goal:` follows the goal filter and `is:actionable` the "Actionable" filter, through the same functions, so typed and clicked filters cannot drift apart.
+
+- motivated_by:: [[decisions#The goal filter follows the tag filter]] {weight: primary}
+- motivated_by:: [[decisions#One rule for actionable tasks]] {weight: secondary}
 
 ## English operator names
 

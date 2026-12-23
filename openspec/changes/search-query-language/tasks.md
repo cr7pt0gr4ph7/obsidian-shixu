@@ -92,7 +92,7 @@
       "Query and filter controls stay separate", "Queries test one task at a time", "Query tree with
       a canonical text" (motivated_by "Read leniently, write canonically"), "Unreadable terms are
       error nodes", "Queries with problems match leniently in the view", "Exact tags in queries" (with `-contradicts::` to "Obsidian search syntax"),
-      "No due operator" and "English operator names". Use only edge names `tg ontology` lists.
+      "Due means the deadline in queries" and "English operator names". Use only edge names `tg ontology` lists.
 - [x] 5.4 Update `lat.md/view.md` ("Filters", "Header", "Phone layout") and
       `lat.md/architecture.md` ("Parsers": the query module and the shared date values), and add
       `search-query` to the `openspec:` frontmatter of the file that explains it.

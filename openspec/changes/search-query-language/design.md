@@ -42,7 +42,6 @@ Constraints that bind the design:
 - Suggestions for operator values while typing, chips per term and coloring inside the box.
 - Chinese operator names.
 - Turning the filter controls into query text, or the other way round.
-- A `due:` operator, and operators for fields that do not exist yet (deadline, estimate, goal).
 - Sorting, grouping or limiting results in the query (`sort:`, `limit:`).
 - Protection against slow regular expressions.
 
@@ -129,10 +128,11 @@ Constraints that bind the design:
    - -contradicts: the new constraint "Obsidian search syntax", where `tag:#work` includes nested
      tags. Accepted knowingly; the user documentation lists it under the differences.
 
-8. **`date:` for the planned span, no `due:`.** A task's own date is called "date" in the data
+8. **`date:` for the planned days, `due:` for the deadline.** A task's own date is called "date" in the data
    model ([[lat.md/data-model#Data model#Task dates]]). `date:` matches when the span from start to
-   date touches the value, which makes `date:today` equal to the "Today" quick filter; comparisons
-   use the date itself. `due:` is not offered, so that a later deadline field can take the name.
+   date touches the value, and uses the deadline of a task with neither, which makes `date:today` equal
+   to the "Today" quick filter; comparisons use the last day. `due:` was not offered at first, so that
+   the deadline could take the name; it now means `deadline:`, and `scheduled:` means `date:`.
    Decided by the user.
 
 9. **Date values from quick add's words, hyphenated.** The date words of quick add (both languages)

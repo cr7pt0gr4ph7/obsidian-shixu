@@ -7,10 +7,10 @@ export type ProblemCode = "missing-value" | "bad-value" | "unsupported" | "unkno
 export type TextField = "title" | "note" | "content" | "line";
 export type ListBy = "name" | "file" | "path";
 export type StatusValue = "open" | "done" | "failed" | "closed";
-export type IsFlag = "important" | "urgent" | "repeating" | "shelved" | "postponed" | "overdue" | "subtask";
-export type HasWhat = "note" | "subtasks" | "tag" | "date" | "start" | "time";
-export type NumberField = "postponed" | "subtasks";
-export type DateField = "date" | "start" | "completed" | "created";
+export type IsFlag = "important" | "urgent" | "repeating" | "shelved" | "postponed" | "overdue" | "waiting" | "blocked" | "actionable" | "subtask";
+export type HasWhat = "note" | "subtasks" | "tag" | "date" | "start" | "time" | "deadline" | "goal" | "link" | "estimate";
+export type NumberField = "postponed" | "subtasks" | "estimate";
+export type DateField = "date" | "start" | "deadline" | "completed" | "created";
 /**
  * Which tasks `tag:` and `context:` look at: `auto` the task and the tasks below it, but only the task itself under an
  * odd number of `-` (as the tag filter does); `any` always the task and the tasks below it; `self` always the task itself
@@ -18,15 +18,15 @@ export type DateField = "date" | "start" | "completed" | "created";
 export type Reach = "auto" | "any" | "self";
 
 export const STATUS_VALUES: StatusValue[] = ["open", "done", "failed", "closed"];
-export const IS_FLAGS: IsFlag[] = ["important", "urgent", "repeating", "shelved", "postponed", "overdue", "subtask"];
-export const HAS_WHAT: HasWhat[] = ["note", "subtasks", "tag", "date", "start", "time"];
+export const IS_FLAGS: IsFlag[] = ["important", "urgent", "repeating", "shelved", "postponed", "overdue", "waiting", "blocked", "actionable", "subtask"];
+export const HAS_WHAT: HasWhat[] = ["note", "subtasks", "tag", "date", "start", "time", "deadline", "goal", "link", "estimate"];
 export const TEXT_FIELDS: TextField[] = ["title", "note", "content", "line"];
 export const LIST_BY: ListBy[] = ["name", "file", "path"];
-export const NUMBER_FIELDS: NumberField[] = ["postponed", "subtasks"];
-export const DATE_FIELDS: DateField[] = ["date", "start", "completed", "created"];
+export const NUMBER_FIELDS: NumberField[] = ["postponed", "subtasks", "estimate"];
+export const DATE_FIELDS: DateField[] = ["date", "start", "deadline", "completed", "created"];
 export const REACHES: Reach[] = ["auto", "any", "self"];
 
-/** A whole, non-negative number, a comparison with one, or a range of two (both included) */
+/** A whole, non-negative number (minutes for `estimate:`), a comparison with one, or a range of two (both included) */
 export type NumberValue =
   | { kind: "eq"; n: number }
   | { kind: "cmp"; op: "<" | "<=" | ">" | ">="; n: number }
@@ -65,7 +65,7 @@ export interface ErrorNode {
 export type WordNode = { type: "word"; value: string };
 export type PhraseNode = { type: "phrase"; value: string };
 export type RegexNode = { type: "regex"; source: string };
-/** The value of `list:`, `file:`, `path:` and `repeat:` */
+/** The value of `list:`, `file:`, `path:`, `repeat:`, `waiting:` and `link:` */
 export type TextTerm = WordNode | PhraseNode | RegexNode;
 
 export type QueryNode =
@@ -93,6 +93,12 @@ export type QueryNode =
   | { type: "has"; what: HasWhat }
   | { type: "number"; field: NumberField; value: NumberValue }
   | { type: "repeat"; term: TextTerm }
+  /** The tasks that count for a goal, by its name (a word or phrase), case ignored */
+  | { type: "goal"; term: WordNode | PhraseNode }
+  /** The tasks that wait for a person whose name contains the text */
+  | { type: "waiting"; term: TextTerm }
+  /** The tasks with a link that contains the text (a note's name, a title or a web address) */
+  | { type: "link"; term: TextTerm }
   | { type: "date"; field: DateField; value: DateValue };
 
 export type NodeType = QueryNode["type"];

@@ -24,12 +24,12 @@ grouping rules. They should share one language instead of each growing its own f
     `tag-self:`, `context-any:` and `context-self:` (whether subtasks count, also under `-`),
     `is:(…)` and `has:(…)` (a query on the top-level task alone, or on the task and each subtask), `title:`, `note:`, `status:` (`open`, `done`, `failed`,
     `closed`), `is:` (`important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue`,
-    `subtask`, and the status values), `has:` (`note`, `subtasks`, `tag`, `date`, `start`, `time`),
-    `postponed:`, `subtasks:` and `repeat:`.
-  - Date operators `date:`, `start:`, `completed:` and `created:` with days (`2026-12-31`, `today`,
+    `waiting`, `blocked`, `actionable`, `subtask`, and the status values), `has:` (`note`, `subtasks`,
+    `tag`, `date`, `start`, `deadline`, `time`, `goal`, `link`, `estimate`), `goal:`, `waiting:`,
+    `link:`, `postponed:`, `subtasks:`, `estimate:` and `repeat:`.
+  - Date operators `date:` (or `scheduled:`), `start:`, `deadline:` (or `due:`), `completed:` and `created:` with days (`2026-12-31`, `today`,
     `next-friday`, `+3d`), periods (`this-week`, `last-month`, `next-7d`), comparisons (`<today`),
-    ranges (`today..+7d`), `none` and `any`. There is no `due:` operator; the name stays free for a
-    future deadline.
+    ranges (`today..+7d`), `none` and `any`.
   - `tag:#work` matches exactly that tag, like a click on it; `tag:#work/` matches the tags nested
     below it.
   - Operator names are English. Chinese date words work as values, as in quick add. Chinese
@@ -111,7 +111,7 @@ None. `search-query-term-chips` and `search-query-highlighting` depend on this c
 - Docs: [[lat.md/view#The Quiet Tasks view#Filters]], [[lat.md/view#The Quiet Tasks view#Header]],
   [[lat.md/view#The Quiet Tasks view#Phone layout]], [[lat.md/architecture#Architecture#Parsers]],
   [[lat.md/task-lifecycle#Task lifecycle#Creating a task#Quick add]], and new decisions in
-  `lat.md/decisions.md` (query and controls stay separate; exact tags; no `due:`; round trip
+  `lat.md/decisions.md` (query and controls stay separate; exact tags; `due:` for the deadline; round trip
   between tree and text).
 - Constraints and decisions that bind the area:
   - [[lat.md/constraints#Constraints#Obsidian tag syntax]]: the value of `tag:` follows the same
