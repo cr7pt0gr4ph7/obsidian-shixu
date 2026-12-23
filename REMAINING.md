@@ -10,15 +10,13 @@ narrow desktop window, not from a phone.
   - [17. Different names for dates](#q17) (B23, U2-29, U2-31)
   - [19. Date formats](#q19) (U1-22)
   - [20. Chinese word for "task"](#q20) (D-30)
-- **Asked again, still open**
-  - [27. The `⋯` covers the date](#q27) (U1-17, U2-37)
-  - [29. Row hover in the light theme](#q29) (U1-35)
-  - [30. Numbers on tag groups](#q30) (U3-36)
   - [31. Cursor on draggable items](#q31) (DD-14)
-  - [32. The `N` key in Goals and Memos](#q32) (U3-41)
-  - [37. The `+` in the "Task groups" settings](#q37) (U2-41)
 - **May be reconsidered later**
   - [1. Faint details on task rows](#q1) (U1-02, U3-33)
+  - [27. The `⋯` covers the date](#q27) (U1-17, U2-37)
+  - [29. Row hover in the light theme](#q29) (U1-35)
+  - [32. The `N` key in Goals and Memos](#q32) (U3-41)
+  - [37. The `+` in the "Task groups" settings](#q37) (U2-41)
 
 ## Skipped: ignored for now
 
@@ -31,9 +29,10 @@ You skipped these on the choice cards.
 
 "New task" offers "In 2 days", "Next Monday" and "No date"; the details offer "Weekend", "Next week", "Next month" and "Clear". The menu says "Postpone one week" where the details say "Next week". The details have two "Time" headings.
 
-- a) **Unify all three: same presets, one name for +7 days, second heading "Effort"**
-- b) Only the headings and names, not the presets
-- c) Leave it
+Decided: the user chooses which date chips each of the two dialogs shows. Still open are the names.
+
+- a) **One name for +7 days, and the second heading becomes "Effort"**
+- b) Leave it
 
 <img src="shots/remaining/names.png" width="880" alt="Different names for dates">
 
@@ -63,9 +62,35 @@ Most texts say 事项, as in "New task". About 50 say 任务, as in the warnings
 
 <img src="shots/remaining/chinese-term.png" width="778" alt="Chinese word for &quot;task&quot;">
 
-## Asked again, still open
+<a id="q31"></a>
+### 31. Cursor on draggable items
 
-From the last card round. Until you answer, they count as "ignore for now".
+`DD-14`
+
+Rows, lists and memos can be dragged, but the cursor doesn't show it. (No picture: screenshots don't contain the cursor.)
+
+- a) **Show a hand cursor**
+- b) Leave it
+
+## May be reconsidered later
+
+Left as they are for now, kept here as a reminder.
+
+<a id="q1"></a>
+### 1. Faint details on task rows
+
+`U1-02` `U3-33`
+
+Dates, tags and list names on rows are very faint, in the light and the dark theme. How strong should they be? The pictures show the current state and the options a to c; the options are simulated with a style sheet, not built.
+
+Decided on 2026-12-23: leave it for now.
+
+- a) Stronger everywhere: use the normal muted text color
+- b) Only the date stronger; tags and lists stay faint
+- c) In between: the color the details already get when you point at a row
+- d) Leave it
+
+<img src="shots/remaining/row-contrast.png" width="764" alt="Faint details on task rows">
 
 <a id="q27"></a>
 ### 27. The `⋯` covers the date
@@ -92,28 +117,6 @@ A row without a priority color turns mid-gray when you point at it.
 
 <img src="shots/remaining/row-hover.png" width="830" alt="Row hover in the light theme">
 
-<a id="q30"></a>
-### 30. Numbers on tag groups
-
-`U3-36`
-
-The list folder "Work" shows a number, and so does the tag `#work`. A group that isn't a tag itself, "project" here, shows none.
-
-- a) **Show the number of tasks in the group**
-- b) Leave it
-
-<img src="shots/remaining/tag-counts.png" width="398" alt="Numbers on tag groups">
-
-<a id="q31"></a>
-### 31. Cursor on draggable items
-
-`DD-14`
-
-Rows, lists and memos can be dragged, but the cursor doesn't show it. (No picture: screenshots don't contain the cursor.)
-
-- a) **Show a hand cursor**
-- b) Leave it
-
 <a id="q32"></a>
 ### 32. The `N` key in Goals and Memos
 
@@ -138,23 +141,3 @@ The `+` stands alone in a row, between the explanation and "Add a header with th
 - c) Leave it
 
 <img src="shots/remaining/task-groups-add.png" width="693" alt="The + in the &quot;Task groups&quot; settings">
-
-## May be reconsidered later
-
-Left as they are for now, kept here as a reminder.
-
-<a id="q1"></a>
-### 1. Faint details on task rows
-
-`U1-02` `U3-33`
-
-Dates, tags and list names on rows are very faint, in the light and the dark theme. How strong should they be? The pictures show the current state and the options a to c; the options are simulated with a style sheet, not built.
-
-Decided on 2026-12-23: leave it for now.
-
-- a) Stronger everywhere: use the normal muted text color
-- b) Only the date stronger; tags and lists stay faint
-- c) In between: the color the details already get when you point at a row
-- d) Leave it
-
-<img src="shots/remaining/row-contrast.png" width="764" alt="Faint details on task rows">

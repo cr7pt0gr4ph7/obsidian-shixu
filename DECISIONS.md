@@ -53,6 +53,7 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | B27 | No shelve button in the details | Leave it. Document it as intentional and record the button as a rejected alternative: shelving is a temporary state, not really part of the task itself |
 | B25, U2-25 | Menus of contexts and tags | Add "New task" to contexts only. Add a "default list" option per context |
 | U2-32, U2-42 | The menu entry "Icon & color" opens "List appearance", which also sets defaults | The dialog's heading becomes "List details". The existing menu entries stay, and a new entry "Edit defaults" opens the dialog too. The default date can also be a specific date. The button names stay |
+| B23, U2-29 | "New task" and the details offer different date chips | The user chooses which chips each of the two dialogs shows, separately, from all chips that exist today |
 
 ### Filters, search and API
 
@@ -92,6 +93,7 @@ Findings already settled by pull requests #125 to #130 are left out. IDs lead to
 | U1-15 | The current-time line is behind tasks in Schedule, in front of them in the timeline | In front and half transparent in both |
 | C-35, U3-29 | Done lists are slim lines in My day, full rows in the Today panel | Slim lines in both |
 | U1-37 | Schedule lists shelved tasks like any other task | They stay and get the shelf icon |
+| U3-36 | Tag groups that aren't tags themselves show no number | They show their open tasks, each counted once |
 
 ### Drop effects for DD-9
 
@@ -125,18 +127,19 @@ Accepted. What a drop on the left half of a row would do:
 
 | ID | Question |
 | --- | --- |
-| B23, U2-29, U2-31 | Different names for the same date: presets, "Next week", two "Time" headings |
 | U1-22 | Date formats per board |
 | D-30 | One Chinese word for "task" |
-| U1-17, U2-37 | The `⋯` of a row covers the end of the date |
-| U1-35 | Lighter row hover in the light theme |
-| U3-36 | Counts on tag groups |
 | DD-14 | Grab cursor on draggable items |
-| U3-41 | `N` makes a goal or memo in Goals and Memos (not selected) |
-| U2-41 | The lone `+` in the "Task groups" settings |
+| U2-29, U2-31 | Left over from the date chips, not answered separately: "Postpone one week" and "Next week" mean the same, and the details have two "Time" headings |
 
 ### May be reconsidered later
 
+Left as they are for now.
+
 | ID | Question |
 | --- | --- |
-| U1-02, U3-33 | Faint dates, tags and list names on task rows. Left as they are for now |
+| U1-02, U3-33 | Faint dates, tags and list names on task rows |
+| U1-17, U2-37 | The `⋯` of a row covers the end of the date |
+| U1-35 | Lighter row hover in the light theme |
+| U3-41 | `N` makes a goal or memo in Goals and Memos |
+| U2-41 | The lone `+` in the "Task groups" settings |
