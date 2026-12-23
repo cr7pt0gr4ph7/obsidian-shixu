@@ -1935,6 +1935,24 @@ Showing an empty shelf during a drag, as a target: the board would jump the mome
 
 "Custom" in "Recurring" stands for no single rule and takes nothing. In "Waiting for" only the person whose card the task came from is replaced, so a task that waits for several people keeps the others.
 
+## A notice only for tasks that a filter hides
+
+After a change, one notice names a task that was shown and is now hidden by the search, a filter, the context or "Hide completed", because it otherwise seems lost. A task that left the board for another reason gives none.
+
+[[packages/plugin/src/view/hiddenNotice.ts#watchHidden]] compares the tasks a board shows before and after each change and asks the filters why one is missing. The filter is asked again with the task's former dates and list: if it would have passed, the new day or list took the task out of view, which is what the user did. The full rule is in [[openspec:main-view#Notice when a change hides a task]]. This is one check in one place, for every action there is and every new one; the store counts changes made through the plugin (`changes`), so undo, edited files and changed filters are left out.
+
+<option outcome="rejected">
+
+A notice whenever a task leaves the board: completing with "Hide completed", moving to another list or postponing would each be announced.
+
+</option>
+
+<option outcome="rejected">
+
+A check in every action that can hide a task: there are dozens, and the next one would be forgotten.
+
+</option>
+
 ## Commands are available only where they act
 
 Commands that act on the view or its selected task check, through `checkCallback`, that the Quiet Tasks view is the active tab (and that there is a task to act on); elsewhere Obsidian hides them from the palette and ignores their hotkeys.

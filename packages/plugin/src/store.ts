@@ -1999,6 +1999,8 @@ export class TaskStore extends Events {
   private goalLinkCache = new Map<string, Goal | null>();
   saveSettings: () => Promise<void> = async () => {};
   private undoStack: UndoEntry[] = [];
+  /** Counts the changes made through the plugin (undo steps started): not undos, and not changes read from the files */
+  changes = 0;
   private selfWriteTimestamps = new Map<string, number>();
   /** Writes to Markdown files in progress; triggers `"writing"` with `true` once they take long, `false` when done */
   readonly writes = new WriteActivity((busy) => this.trigger("writing", busy));
@@ -2218,6 +2220,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Undo of keyboard moves]]
   // @tg: implements:: [[openspec:activity-log#Logging changes]]
   private pushUndo(label: string, lists: ListInfo[], change?: Change | LogDraft): UndoEntry {
+    this.changes++;
     const draft = change && ("hits" in change ? this.draftAfter(change) : () => change);
     const logged = (undo: UndoEntry) => {
       // Operations change the tasks right after this call and before their first `await`, so then the change is made

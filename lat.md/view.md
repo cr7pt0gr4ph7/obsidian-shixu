@@ -572,6 +572,7 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#Search operator list]]
 - defines:: [[openspec:main-view#Matches in other views]]
 - defines:: [[openspec:main-view#Nothing matches the search or filters]]
+- defines:: [[openspec:main-view#Notice when a change hides a task]]
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]

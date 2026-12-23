@@ -127,17 +127,17 @@ export function clearAllFilters(ctx: QxViewContext) {
 /**
  * Whether a task passes the chosen context and the tag and list filters: it must belong to the chosen context, needs every tag filtered for (directly or through a
  * subtask), must be in one of the lists filtered for, and must not have a negated tag itself or be in a
- * negated list
+ * negated list. `filters`: other filters than the active ones; `inContext` false: whatever the context
  */
 // @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:2ac0b687f306"}
 // @tg: implements:: [[openspec:main-view#List filter]] {reviewed: "fp:2ac0b687f306"}
 // @tg: implements:: [[openspec:main-view#Goal filter]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
-export function matchesFilters(ctx: QxViewContext, t: TaskNode, listName?: string): boolean {
-  if (!ctx.inActiveContext(t)) return false;
+export function matchesFilters(ctx: QxViewContext, t: TaskNode, listName?: string, filters = ctx.filters, inContext = true): boolean {
+  if (inContext && !ctx.inActiveContext(t)) return false;
   let lists = 0;
   let inList = false;
-  for (const f of ctx.filters) {
+  for (const f of filters) {
     if (f.kind === "goal") {
       if (f.negated ? namesGoal(ctx, t, listName, f.value) : !hasGoalDeep(ctx, t, listName, f.value)) return false;
     } else if (f.kind === "tag") {

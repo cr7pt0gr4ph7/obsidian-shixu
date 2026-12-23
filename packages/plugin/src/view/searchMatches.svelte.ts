@@ -3,6 +3,8 @@
 import type { ListInfo, TaskNode } from "../store";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep } from "../query";
+import { untrack } from "svelte";
+import { watchHidden } from "./hiddenNotice";
 
 /** Up to this many other matches are all listed */
 export const OTHER_MATCHES_ALL_UP_TO = 10;
@@ -25,13 +27,19 @@ export function otherMatchesListedMore(listed: number, total: number): number {
 
 /**
  * Let a board report the task rows it shows (call it while the board's component is created). They are cleared
- * when the board goes away, so a board without tasks (notes, statistics) never reports any
+ * when the board goes away, so a board without tasks (notes, statistics) never reports any. A change that hides one of
+ * them gives a notice (see `watchHidden`)
  */
 // @tg: implements:: [[openspec:main-view#Matches in other views]]
 export function reportBoardTasks(getCtx: () => QxViewContext, rows: () => { task: TaskNode }[]) {
+  let watch: ReturnType<typeof watchHidden> | null = null;
   $effect(() => {
     const ctx = getCtx();
-    ctx.boardTaskIds = new Set(rows().map((r) => r.task.id));
+    const shown = rows();
+    ctx.boardTaskIds = new Set(shown.map((r) => r.task.id));
+    watch ??= watchHidden(ctx);
+    const seen = watch;
+    untrack(() => seen(shown));
     return () => {
       ctx.boardTaskIds = null;
     };
