@@ -503,7 +503,7 @@ export const LIST_FIGURE_NAMES = ["tasks-open", "tasks-done", "tasks-progress", 
 /**
  * The list figures of a list from its top-level tasks, as `[name, value]` pairs in the order of `LIST_FIGURE_NAMES`:
  * open and completed tasks (failed tasks and subtasks are not counted), progress in percent, the earliest date of an
- * open task that is not shelved and the latest completion date ("" for no date). They do not depend on today's date.
+ * open task that is not shelved (the deadline of a deadline-only task) and the latest completion date ("" for no date). They do not depend on today's date.
  */
 // @tg: implements:: [[openspec:list-figures#List figures]]
 export function listFigures(tasks: TaskNode[]): [name: string, value: string][] {
@@ -514,7 +514,8 @@ export function listFigures(tasks: TaskNode[]): [name: string, value: string][] 
   for (const t of tasks) {
     if (t.status === " ") {
       open++;
-      if (t.due && !t.shelved && (!nextDue || t.due < nextDue)) nextDue = t.due;
+      const day = t.shelved ? null : planDate(t);
+      if (day && (!nextDue || day < nextDue)) nextDue = day;
     } else if (t.status === "x") {
       done++;
       const d = t.completedAt?.slice(0, 10) ?? "";

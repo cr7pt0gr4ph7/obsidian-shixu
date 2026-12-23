@@ -168,7 +168,7 @@ With **Settings → Markdown settings → Write list figures to frontmatter** tu
 tasks-open: 5              # open top-level tasks
 tasks-done: 12             # completed top-level tasks
 tasks-progress: 71         # done / (open + done), in percent
-tasks-next-due: 2026-12-22  # earliest date of an open task that is not shelved
+tasks-next-due: 2026-12-22  # earliest date of an open task that is not shelved (the deadline, if it has no date)
 tasks-last-done: 2026-12-18 # latest completion date
 ```
 

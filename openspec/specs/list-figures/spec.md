@@ -18,7 +18,7 @@ names in every interface language:
 | `tasks-open` | whole number | open top-level tasks of the list |
 | `tasks-done` | whole number | completed top-level tasks of the list |
 | `tasks-progress` | whole number from 0 to 100 | `tasks-done` / (`tasks-open` + `tasks-done`) in percent, rounded; 0 if both are 0 |
-| `tasks-next-due` | date `YYYY-MM-DD`, or empty | the earliest date of an open top-level task that is not shelved; empty if there is none |
+| `tasks-next-due` | date `YYYY-MM-DD`, or empty | the earliest date of an open top-level task that is not shelved, where a task with neither a date nor a start date counts by its deadline; empty if there is none |
 | `tasks-last-done` | date `YYYY-MM-DD`, or empty | the latest completion date of a completed top-level task; empty if there is none |
 
 Subtasks and failed tasks SHALL NOT be counted. A date in the past SHALL be kept as
@@ -48,6 +48,10 @@ figures: the tasks of the file are the only source of the list's state.
 - **GIVEN** today is 2026-12-19, "Auto-postpone overdue tasks" is off and the only open task of a
   list is `- [ ] a 📅 2026-12-03`
 - **THEN** the list's `tasks-next-due` is `2026-12-03`
+
+#### Scenario: Task with only a deadline
+- **GIVEN** a list has the open tasks `- [ ] a 📅 2026-12-24`, `- [ ] b 🗓️ 2026-12-21` and `- [ ] c 📅 2026-12-28 🗓️ 2026-12-20`
+- **THEN** its `tasks-next-due` is `2026-12-21`
 
 #### Scenario: Shelved task has no part in the next due date
 - **GIVEN** a list has the open tasks `- [ ] a 📅 2026-12-20 📑` and `- [ ] b 📅 2026-12-24`
