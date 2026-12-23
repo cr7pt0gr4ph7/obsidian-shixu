@@ -166,7 +166,7 @@ function captureListItems(host: CaptureHost, editor: Editor, file: TFile, block:
             taken.push(t.blockId);
           }
         }
-        const ids = await store.pasteTasks({ newTasks: tasks, list: name, undoLabel: tr("capture.undoAdd", { count: tasks.length }) });
+        const ids = await store.pasteTasks({ newTasks: tasks, typed: true, list: name, undoLabel: tr("capture.undoAdd", { count: tasks.length }) });
         if (!ids.length) return;
         store.lastAddList = name;
         new Notice(tr("capture.addedTasks", { count: tasks.length, listName: name }));

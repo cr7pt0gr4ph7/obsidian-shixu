@@ -13,6 +13,11 @@ export interface Parsed {
   important: boolean;
   urgent: boolean;
   tags: string[];
+  estimate: number;
+  waiting: string[];
+  since: string | null;
+  blockedBy: string[];
+  links: { type: "source" | "link"; target: string }[];
 }
 
 export interface QuickAddCase {
@@ -44,7 +49,7 @@ const DEFAULT_TODAY = "2026-12-05"; // Saturday
 const FILE_KEYS = ["description", "today", "languages", "groups"];
 const GROUP_KEYS = ["name", "description", "today", "languages", "cases"];
 const CASE_KEYS = ["input", "today", "languages", "expect", "known_failure"];
-const EXPECT_KEYS: (keyof Parsed)[] = ["title", "due", "deadline", "time", "repeat", "important", "urgent", "tags"];
+const EXPECT_KEYS: (keyof Parsed)[] = ["title", "due", "deadline", "time", "repeat", "important", "urgent", "tags", "estimate", "waiting", "since", "blockedBy", "links"];
 
 type Obj = Record<string, unknown>;
 
@@ -73,7 +78,7 @@ function languages(where: string, v: unknown): QuickAddLang[] {
 
 function expected(where: string, input: string, v: unknown): Parsed {
   const e = checkKeys(where, v ?? {}, EXPECT_KEYS);
-  const out: Parsed = { title: input.trim(), due: null, deadline: null, time: null, repeat: null, important: false, urgent: false, tags: [] };
+  const out: Parsed = { title: input.trim(), due: null, deadline: null, time: null, repeat: null, important: false, urgent: false, tags: [], estimate: 0, waiting: [], since: null, blockedBy: [], links: [] };
   if ("title" in e) out.title = str(`${where}.title`, e.title);
   if ("due" in e) out.due = date(`${where}.due`, e.due);
   if ("deadline" in e) out.deadline = date(`${where}.deadline`, e.deadline);
@@ -91,6 +96,19 @@ function expected(where: string, input: string, v: unknown): Parsed {
     if (!Array.isArray(e.tags)) throw new Error(`${where}.tags: expected a list`);
     out.tags = e.tags.map((t, i) => str(`${where}.tags[${i}]`, t));
   }
+  if ("estimate" in e) {
+    if (typeof e.estimate !== "number") throw new Error(`${where}.estimate: expected a number of minutes`);
+    out.estimate = e.estimate;
+  }
+  if ("since" in e) out.since = date(`${where}.since`, e.since);
+  const list = (k: "waiting" | "blockedBy" | "links") => {
+    const v = e[k] ?? [];
+    if (!Array.isArray(v)) throw new Error(`${where}.${k}: expected a list`);
+    return v.map((t, i) => str(`${where}.${k}[${i}]`, t));
+  };
+  out.waiting = list("waiting");
+  out.blockedBy = list("blockedBy");
+  out.links = list("links").map((target) => ({ type: "link", target }));
   return out;
 }
 

@@ -67,6 +67,11 @@ are rejected.
 | `repeat` | none; otherwise the rule, e.g. `every 2 weeks` |
 | `important`, `urgent` | `false` |
 | `tags` | `[]` |
+| `estimate` | `0`; otherwise the minutes |
+| `waiting` | `[]`; otherwise names and wikilinks as written (quote the links) |
+| `since` | none; otherwise `YYYY-MM-DD` |
+| `blockedBy` | `[]`; otherwise the links without brackets |
+| `links` | `[]`; otherwise the links as written (quote them) |
 
 ## Linking cases to the spec
 

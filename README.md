@@ -84,7 +84,7 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 ### ⚡ Frictionless Capture & Polished Detail Drawer
 
-* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview. Text inside links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) is left as it is.
+* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview, and also an estimate (`est 2h`), people you wait for (`waiting for Alice`), blockers (`blocked by [[Plan slides]]`, by the title of the other task) and links (`link: [[Note]]`). Other links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) stay in the title as they are.
 
 * **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 

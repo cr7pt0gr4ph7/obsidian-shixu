@@ -414,7 +414,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="qx-add-editor-card">
   <input class="qx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
-  <SmartPreview text={title} />
+  <SmartPreview text={title} {store} list={listName} />
   {#if links.length}
     <div class="qx-add-links">
       {#each links as l (l.target)}

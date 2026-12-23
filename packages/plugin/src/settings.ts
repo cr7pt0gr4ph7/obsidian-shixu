@@ -1,6 +1,6 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr, type LanguageChoice } from "./i18n";
-import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
+import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "./parser/quickAddLangs";
 import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";

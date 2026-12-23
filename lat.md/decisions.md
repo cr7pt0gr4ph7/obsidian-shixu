@@ -4159,6 +4159,22 @@ Elsewhere the word stays in the title, so `Stand by the door` keeps its `by`.
 
 The keyword's neighbor counts as a date only when the whole text is a date in a form quick add already knows, with nothing else in it ([[packages/plugin/src/parser/quickAdd.ts#takeDeadline]]); the rest of the text is parsed as before, so one text may give both a date and a deadline. A time belongs to the task.
 
+## Quick-add fields by keyword or written form
+
+Quick add reads an estimate, people, blockers and links after a keyword (`est 2h`, `waiting for Alice`) and in the form of a task line (`[estimate::2h]`), which works in every language setting. The "New task" dialog gets no inputs for them.
+
+- motivated_by:: [[decisions#Links are opaque to quick add and tags]] {weight: secondary}
+
+The keyword counts only next to a value of the right kind, as with deadlines: a duration with its unit, a link, or a name. A plain name counts only at the end of the text, because `Waiting for Bob to reply` is a title; and not in German, where every noun has a capital letter. Links need the colon of `link:`, since "link" and `[[Note]]` often stand next to each other in a title.
+
+A blocker is typed by the title of the other task ([[packages/plugin/src/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
+
+<option outcome="rejected">
+
+More fields in the "New task" dialog: it stays small, and the details have inputs for all of them.
+
+</option>
+
 ## Links are opaque to quick add and tags
 
 Quick add parses only the text around wikilinks, Markdown links and addresses. A keyword inside a link is part of the note's name or of the link's text, and taking it out would point the link at another note.
@@ -4180,7 +4196,7 @@ A field `[name::value]` that Quiet Tasks does not read belongs to the user or an
 [[packages/plugin/src/parser/fields.ts#maskFields]] hides fields behind placeholders before the parsers run, as links are hidden ([[decisions#Links are opaque to quick add and tags]]). A placeholder is still a pair of brackets, so text next to a field is read as it was next to the field itself: a custom repeat rule, a tag or an address ends there.
 
 - **Task lines** hide only the fields that are not read: an unknown name, or a value the field does not accept ([[packages/plugin/src/store.ts#isReadField]]). Known fields stay visible to the code that reads them.
-- **Quick add** hides every field, known ones too, since it recognizes words and not fields. The file is read back with the known ones.
+- **Quick add** reads the fields of an estimate, people, blockers and links ([[decisions#Quick-add fields by keyword or written form]]) and hides all others, known ones too. The file is read back with the known ones.
 
 Brackets in a value count in pairs, as in Dataview, so a value may hold wikilinks. A field inside another field belongs to the outer one. A field without its closing bracket is ordinary text.
 

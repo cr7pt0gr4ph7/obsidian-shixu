@@ -7,7 +7,9 @@ import {
   copyPlaceholders, dropPlaceholders, isMaskedPlaceholder, MASKED_SRC, MASKED_VALUE_SRC, maskPlaceholders, NOT_CONTINUED_SRC, settlePlaceholders,
   type PlaceholderKey, type Placeholders,
 } from "./parser/placeholders";
-import { parseSmartInput } from "./parser/quickAdd";
+import { literalInput, parseSmartInput } from "./parser/quickAdd";
+import { noFields, type QuickFields } from "./parser/quickFields";
+import { findBlockerByTitle } from "./blockerByTitle";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
@@ -151,6 +153,8 @@ export interface PasteSpec {
   sourceLists?: (string | null | undefined)[];
   /** The name of the undo step, instead of "Paste …" (e.g. for tasks captured from a note) */
   undoLabel?: string;
+  /** The new tasks were typed as text: a blocker without a block id names a task by its title (see `typedBlockers`) */
+  typed?: boolean;
   /** A list target: the pasted tasks go into this list */
   list?: string | null;
   /** The selected task: the pasted tasks go right after it */
@@ -771,13 +775,10 @@ export function parseTaskLine(line: string): TaskNode | null {
 
   // Time fields: the first field whose value is a duration; a field with any other value stays in the title
   for (const key of ["estimate", "spent"] as const) {
-    for (const m of rest.matchAll(fieldRe[key])) {
-      const minutes = parseDuration(m[1]);
-      if (minutes === null) continue;
-      node[key] = minutes;
-      rest = rest.slice(0, m.index) + rest.slice(m.index + m[0].length);
-      break;
-    }
+    const time = readTimeField(rest, key);
+    if (!time) continue;
+    node[key] = time.minutes;
+    rest = time.rest;
   }
 
   /** Take an emoji's value out of the line, for `key`: a date or time, or a placeholder. Whether there was one */
@@ -833,34 +834,15 @@ export function parseTaskLine(line: string): TaskNode | null {
     }
   }
 
-  // Blockers: `[blockedBy::[[a]], [[b]]]` fields and `⛔[[a]]` links, in both forms on one line; a link named twice counts once.
-  // A `⛔` not followed by a link (the Tasks plugin's `⛔ abc123`) stays in the title
-  const blockers: string[] = [];
-  rest = rest.replace(fieldRe.blockedBy, (_all, value: string) => {
-    for (const part of splitFieldList(value)) {
-      const inner = wikilinkInner(part);
-      if (inner) blockers.push(inner);
-    }
-    return "";
-  });
-  rest = rest.replace(BLOCKER_EMOJI_RE, (_all, inner: string) => {
-    blockers.push(inner);
-    return "";
-  });
-  node.blockedBy = uniq(blockers);
+  const blockers = readBlockers(rest);
+  node.blockedBy = blockers.links;
+  rest = blockers.rest;
 
-  // Waiting: a field naming at least one person; the since date only next to it, so fields of the user's own with these names stay
-  const wm = fieldRe.waiting.exec(rest);
-  const people = wm ? splitFieldList(wm[1]) : [];
-  if (wm && people.length) {
-    node.waiting = uniq(people.map((p) => (wikilinkInner(p) !== null ? `[[${wikilinkInner(p)}]]` : p)));
-    rest = rest.replace(wm[0], "");
-    const sm2 = fieldRe.since.exec(rest);
-    if (sm2) {
-      const p = sm2[1].split("-");
-      node.since = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-      rest = rest.replace(sm2[0], "");
-    }
+  const waiting = readWaiting(blockers.rest);
+  if (waiting.people.length) {
+    node.waiting = waiting.people;
+    if (waiting.since) node.since = waiting.since;
+    rest = waiting.rest;
   }
 
   if (!node.since && (node.waiting.length || placeholders.waiting)) takePlaceholderField("since", "since");
@@ -893,6 +875,90 @@ export function parseTaskLine(line: string): TaskNode | null {
   for (const l of node.links) l.target = templates.unmask(l.target);
   if (Object.keys(placeholders).length) node.placeholders = placeholders;
   return node;
+}
+
+/** The first `[estimate::…]` or `[spent::…]` field whose value is a duration, and the text without it; null for none */
+function readTimeField(text: string, key: "estimate" | "spent"): { minutes: number; rest: string } | null {
+  for (const m of text.matchAll(fieldRe[key])) {
+    const minutes = parseDuration(m[1]);
+    if (minutes !== null) return { minutes, rest: text.slice(0, m.index) + text.slice(m.index + m[0].length) };
+  }
+  return null;
+}
+
+/**
+ * Blockers: `[blockedBy::[[a]], [[b]]]` fields and `⛔[[a]]` links, in both forms on one line; a link named twice counts
+ * once. A `⛔` not followed by a link (the Tasks plugin's `⛔ abc123`) stays in the title
+ */
+function readBlockers(text: string): { links: string[]; rest: string } {
+  const links: string[] = [];
+  const rest = text
+    .replace(fieldRe.blockedBy, (_all, value: string) => {
+      for (const part of splitFieldList(value)) {
+        const inner = wikilinkInner(part);
+        if (inner) links.push(inner);
+      }
+      return "";
+    })
+    .replace(BLOCKER_EMOJI_RE, (_all, inner: string) => {
+      links.push(inner);
+      return "";
+    });
+  return { links: uniq(links), rest };
+}
+
+/**
+ * Waiting: a field naming at least one person; the since date only next to it, so fields of the user's own with these
+ * names stay
+ */
+function readWaiting(text: string): { people: string[]; since: string | null; rest: string } {
+  const wm = fieldRe.waiting.exec(text);
+  const people = wm ? splitFieldList(wm[1]) : [];
+  if (!wm || !people.length) return { people: [], since: null, rest: text };
+  const rest = text.replace(wm[0], "");
+  const sm = fieldRe.since.exec(rest);
+  return {
+    people: uniq(people.map((p) => (wikilinkInner(p) !== null ? `[[${wikilinkInner(p)}]]` : p))),
+    since: sm ? normDate(sm[1]) : null,
+    rest: sm ? rest.replace(sm[0], "") : rest,
+  };
+}
+
+/**
+ * The estimate, people, blockers and links written in a text as in a task line, and the text without them (for quick
+ * add). The text has its template placeholders masked, and so have the values
+ */
+// @tg: implements:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
+export function takeWrittenFields(text: string): { fields: QuickFields; rest: string } {
+  // Nothing is read from inside the other fields; a placeholder alone is read as a value from the written line only
+  const others = maskFields(text, { visible: (f) => isReadField(f) && !isMaskedPlaceholder(f.slice(f.indexOf("::") + 2, -1)), links: TASK_LINK_RE });
+  const { links, rest: a } = readTaskLinks(others.masked);
+  const estimate = readTimeField(a, "estimate");
+  const blockers = readBlockers(estimate?.rest ?? a);
+  const waiting = readWaiting(blockers.rest);
+  return {
+    fields: {
+      ...noFields(),
+      estimate: estimate?.minutes ?? 0,
+      waiting: waiting.people,
+      since: waiting.since,
+      blockedBy: blockers.links,
+      links: links.map(({ type, target }) => ({ type, target })),
+    },
+    rest: others.unmask(waiting.rest),
+  };
+}
+
+/** Give a new task what quick add recognized in its text besides dates, priority and tags */
+// @tg: implements:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
+export function applyQuickFields(t: TaskNode, f: QuickFields) {
+  if (f.estimate) t.estimate = f.estimate;
+  if (f.waiting.length) {
+    t.waiting = uniq([...(t.waiting ?? []), ...f.waiting]);
+    t.since = f.since ?? t.since ?? today();
+  }
+  if (f.blockedBy.length) t.blockedBy = uniq([...(t.blockedBy ?? []), ...f.blockedBy]);
+  for (const { type, target } of f.links) if (!t.links.some((l) => l.target === target)) t.links.push({ type, target, after: [] });
 }
 
 /**
@@ -1817,11 +1883,6 @@ function rescheduleTask(t: TaskNode, dateStr: string) {
   }
   t.due = dateStr;
   t.shelved = false;
-}
-
-/** A title taken as it is, in the shape of `parseSmartInput`'s result */
-function literalInput(title: string) {
-  return { title: title.trim(), due: null, deadline: null as string | null, time: null, repeat: null, important: false, urgent: false, tags: [] as string[] };
 }
 
 /**
@@ -3341,20 +3402,16 @@ export class TaskStore extends Events {
       if (extra.blockedBy?.length) node.blockedBy = [...extra.blockedBy];
       for (const g of extra.goals ?? []) if (!node.goals.includes(g)) node.goals.push(g);
     }
-    const blockers = defaults?.blockers ? this.planBlockers(defaults.blockers, null, list) : null;
-    if (blockers) node.blockedBy = blockers.links;
-    const seenLinks = new Set<string>();
-    for (const l of defaults?.links ?? []) {
-      if (seenLinks.has(l.target)) continue;
-      seenLinks.add(l.target);
-      node.links.push({ type: l.type, target: l.target, after: [] });
-    }
+    const planned = defaults?.blockers ? this.planBlockers(defaults.blockers, null, list) : null;
+    if (planned) node.blockedBy = planned.links;
+    applyQuickFields(node, { ...noFields(), links: defaults?.links ?? [] });
+    applyQuickFields(node, p);
     // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:1ee7128a56bc"}
     if (defaults?.withBlockId) node.blockId = this.freshBlockId(list);
     for (const sub of defaults?.subtasks || []) {
       if (!sub.title.trim()) continue;
       const sp = literal ? literalInput(sub.title) : parseSmartInput(sub.title);
-      node.children.push({
+      const child: TaskNode = {
         ...blankNode(),
         title: sp.title,
         status: sub.done ? "x" : " ",
@@ -3367,11 +3424,15 @@ export class TaskStore extends Events {
         urgent: sp.urgent,
         completedAt: sub.done ? today() : null,
         tags: sp.tags,
-      });
+      };
+      applyQuickFields(child, sp);
+      node.children.push(child);
     }
-    const blockerLists = blockers?.lists.filter((l) => l !== list) ?? [];
+    const typed = this.typedBlockers(literal ? [] : [{ task: node, list }], parentId, planned?.links);
+    const blockerLists = [...new Set([...(planned?.lists ?? []), ...typed.lists])].filter((l) => l !== list);
     const undo = this.pushUndo(tr("undo.add", { title: node.title }), [list, ...blockerLists]);
-    blockers?.assign();
+    planned?.assign();
+    typed.apply();
     if (parentId) {
       const parent = findTask(list.tasks, parentId);
       if (parent) parent.children.push(node);
@@ -4278,12 +4339,15 @@ export class TaskStore extends Events {
       const hit = this.find(c.id);
       if (hit && hit.task.order !== c.order) affected.add(hit.list);
     }
+    const typed = this.typedBlockers(spec.typed ? fresh.map((task, i) => ({ task, list: newLists[i]! })) : [], parent?.id);
+    for (const l of typed.lists) affected.add(l);
     const count = moving.length || fresh.length;
     this.pushUndo(
       spec.undoLabel ?? (count === 1 ? tr("undo.paste", { title: (moving[0]?.task ?? fresh[0]).title }) : tr("undo.pasteTasks", { count })),
       [...affected],
       moving.length ? { kind: "paste", hits: moving } : { kind: "paste", hits: fresh.map((task, i) => ({ task, list: newLists[i]! })), added: true }
     );
+    typed.apply();
 
     const placed: TaskNode[] = [];
     /** Tasks inserted right after the anchor so far: the next ones go after them, keeping the clipboard's order */
@@ -4458,6 +4522,43 @@ export class TaskStore extends Events {
     return out;
   }
 
+  /** The link to a task as a blocker of a task in `from`; the blocker gets a block id if it has none */
+  private blockerLink(blocker: { list: ListInfo; task: TaskNode }, from: ListInfo): string {
+    if (!blocker.task.blockId) blocker.task.blockId = this.newBlockId(blocker.list);
+    return `${this.deps.linkText(blocker.list.path, from.path)}#^${blocker.task.blockId}`;
+  }
+
+  /** The task that a blocker typed in quick add names by its title, for a task in the list `listName`; null for none */
+  // @tg: implements:: [[openspec:quick-add-parsing#Blockers by title]]
+  blockerByTitle(link: string, listName: string | null, parentId?: string): { list: ListInfo; task: TaskNode } | null {
+    const own = listName ? this.list(listName) : undefined;
+    const lists = own ? [own, ...this.lists.filter((l) => l !== own)] : this.lists;
+    return findBlockerByTitle(lists, link, (t) => !!parentId && !!findTask([t], parentId));
+  }
+
+  /**
+   * The blockers of new tasks (and their subtasks) that name a task by its title: `lists` are the lists of those tasks,
+   * and `apply` replaces each such link with one to the task, which gets a block id if it has none. The links `given` by
+   * a script stay as they are.
+   */
+  private typedBlockers(added: { task: TaskNode; list: ListInfo }[], parentId?: string, given: readonly string[] = []): { lists: ListInfo[]; apply: () => void } {
+    const found: { task: TaskNode; list: ListInfo; link: string; blocker: { list: ListInfo; task: TaskNode } }[] = [];
+    for (const { task: top, list } of added) {
+      walkTasks([top], (task) => {
+        for (const link of task.blockedBy ?? []) {
+          const blocker = given.includes(link) ? null : this.blockerByTitle(link, list.name, parentId);
+          if (blocker) found.push({ task, list, link, blocker });
+        }
+      });
+    }
+    return {
+      lists: [...new Set(found.map((f) => f.blocker.list))],
+      apply: () => {
+        for (const f of found) f.task.blockedBy = uniq(f.task.blockedBy!.map((l) => (l === f.link ? this.blockerLink(f.blocker, f.list) : l)));
+      },
+    };
+  }
+
   /**
    * Add the task `blockerId` as a blocker of the task `id`: the blocker gets a block id if it has none, and the task a
    * link to it with the shortest link text that leads to the blocker's file. One undo step, also across two lists.
@@ -4469,8 +4570,7 @@ export class TaskStore extends Events {
     const blocker = this.find(blockerId);
     if (!hit || !blocker || hit.task === blocker.task) return false;
     this.pushUndo(tr("undo.addBlocker", { title: hit.task.title }), [hit.list, blocker.list], { kind: "add-blocker", hits: [hit] });
-    if (!blocker.task.blockId) blocker.task.blockId = this.newBlockId(blocker.list);
-    const link = `${this.deps.linkText(blocker.list.path, hit.list.path)}#^${blocker.task.blockId}`;
+    const link = this.blockerLink(blocker, hit.list);
     hit.task.blockedBy = [...new Set([...(hit.task.blockedBy || []), link])];
     if (blocker.list !== hit.list) await this.persist(blocker.list, false);
     await this.persist(hit.list);

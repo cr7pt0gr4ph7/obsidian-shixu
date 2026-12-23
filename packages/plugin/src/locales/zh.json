@@ -296,7 +296,7 @@
         "title": "1. 新建事项与自然语言语法",
         "items": [
           "点击任意视图表头或卡片右侧「＋」按钮（或按快捷键 N），即可打开「新建事项」弹窗，一站式设置日期、时间、四象限、清单、重复、标签与备注",
-          "弹窗标题栏同时支持自然语言解析：如「明天下午3点 提交方案 #项目 重要」「每天早上8点 吃药」；「截止周五」设置截止日期；可在「快捷输入解析」中选择识别的语言"
+          "弹窗标题栏同时支持自然语言解析：如「明天下午3点 提交方案 #项目 重要」「每天早上8点 吃药」；「截止周五」设置截止日期，「预计2小时」设置预计用时，「等待 张三」设置等待的人，「受阻于[[事项标题]]」设置前置事项，「链接：[[笔记]]」添加链接；可在「快捷输入解析」中选择识别的语言"
         ]
       },
       {
@@ -564,14 +564,18 @@
     "memoFolderDesc": "存放备忘录 Markdown 的目录，子文件夹即分类（填 <code>/</code> 表示库根目录）",
     "propertyDefault": "默认值：<code>{{name}}</code>。",
     "propertyInvalid": "属性名不能为空、不能互相重复、不能包含 :，且不能以 # 或 - 开头",
-    "quickAddDesc": "新建事项时识别哪些语言的关键词，如“明天下午3点 提交方案 重要”。<code>#标签</code>、<code>15:30</code> 等时间以及 <code>12/9</code>、<code>2026-12-09</code> 等日期始终可识别。",
+    "quickAddDesc": "新建事项时识别哪些语言的关键词，如“明天下午3点 提交方案 重要”。<code>#标签</code>、<code>15:30</code> 等时间以及 <code>12/9</code>、<code>2026-12-09</code> 等日期始终可识别，像事项行中那样书写的字段（如 <code>[estimate::2h]</code>）也始终可识别。",
     "quickAddExampleSuffix": "（如 {{examples}}）",
     "quickAddGroup": {
+      "blockedBy": "受阻于",
       "dates": "日期",
       "deadlines": "截止日期",
+      "estimate": "预计用时",
+      "links": "链接",
       "priority": "优先级",
       "repeat": "重复",
       "times": "时间与日期",
+      "waiting": "等待",
       "weekdays": "星期"
     },
     "quickAddHeading": "快捷输入解析",
@@ -1251,6 +1255,8 @@
     "followUp": "跟进",
     "answerReceived": "已收到回复",
     "blockedByTitle": "选择阻塞「{{title}}」的事项",
+    "previewEstimate": "预计 {{time}}",
+    "previewWaiting": "等待 {{names}}",
     "waitingForTitle": "「{{title}}」在等待谁？",
     "searchTasks": "搜索未完成的事项",
     "personPlaceholder": "名字或笔记",

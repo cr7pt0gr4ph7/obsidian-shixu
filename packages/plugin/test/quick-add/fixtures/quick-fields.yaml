@@ -1,0 +1,132 @@
+# @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
+description: Estimate, people, blockers and links
+today: 2026-12-05        # Saturday
+languages: [zh, en]
+
+groups:
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Estimate in English]]
+  - name: Estimate in English
+    cases:
+      - input: [Report est 90m, Report takes 1h30m, "Report estimate: 1h 30m", Report est 1.5 hours, "Report est 1:30", est 90 min Report]
+        expect: { title: Report, estimate: 90 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Estimate in Chinese]]
+  - name: Estimate in Chinese
+    cases:
+      - input: [写报告 预计1.5小时, 写报告 预计1个半小时, 写报告 预计 90分钟, "写报告 预估：1小时30分"]
+        expect: { title: 写报告, estimate: 90 }
+      - input: 写报告 预计半小时
+        expect: { title: 写报告, estimate: 30 }
+      - input: 写报告 预计半个小时
+        expect: { title: 写报告, estimate: 30 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Keyword without a duration]]
+  - name: Keyword without a duration
+    cases:
+      - input: [It takes two, Report est 90, Send the estimate, best 2h of the day, Read 2h, Report est 0m, 预计完成]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Estimate next to a date and time]]
+  - name: Estimate next to a date and time
+    cases:
+      - input: "Report tomorrow 15:00 est 1:30"
+        expect: { title: Report, due: 2026-12-06, time: "15:00", estimate: 90 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#People in English]]
+  - name: People in English
+    cases:
+      - input: [Report waiting for Alice tomorrow, Report tomorrow waiting on Alice]
+        expect: { title: Report, due: 2026-12-06, waiting: [Alice] }
+      - input: "Report waiting for Alice Smith, [[Bob]]"
+        expect: { title: Report, waiting: [Alice Smith, "[[Bob]]"] }
+      - input: "Waiting for [[Bob]] Report"
+        expect: { title: Report, waiting: ["[[Bob]]"] }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#People in Chinese]]
+  - name: People in Chinese
+    cases:
+      - input: [写报告 等待 张三 明天, "写报告 明天 等待：张三"]
+        expect: { title: 写报告, due: 2026-12-06, waiting: [张三] }
+      - input: "写报告 等待[[张三]]、[[李四]]"
+        expect: { title: 写报告, waiting: ["[[张三]]", "[[李四]]"] }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Waiting for something else]]
+  - name: Waiting for something else
+    cases:
+      - input: [Read while waiting for the bus, Waiting for Bob to reply, 处理等待中的订单, 查看 等待中]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Blockers and links]]
+  - name: Blockers and links
+    cases:
+      - input: "Send [[Offer]] blocked by [[Plan slides]], [[Work#^abc123]] tomorrow"
+        expect: { title: "Send [[Offer]]", due: 2026-12-06, blockedBy: [Plan slides, "Work#^abc123"] }
+      - input: "发送报价 受阻于[[准备幻灯片]]"
+        expect: { title: 发送报价, blockedBy: [准备幻灯片] }
+      - input: "Report link: [[Note]], https://example.com/a"
+        expect: { title: Report, links: ["[[Note]]", "https://example.com/a"] }
+      - input: "写报告 链接：[[笔记]]"
+        expect: { title: 写报告, links: ["[[笔记]]"] }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Keyword without a link]]
+  - name: Keyword without a link
+    cases:
+      - input: [Blocked by traffic, "Fix the link [[Note]]", "Blocked by https://example.com"]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Written as in a task line]]
+  - name: Written as in a task line
+    languages: []
+    cases:
+      - input: "Report [estimate::2h] [waiting::[[Alice]], Bob] [since::2026-12-01] [blockedBy::[[Plan]]] [link::[[Note]]]"
+        expect: { title: Report, estimate: 120, waiting: ["[[Alice]]", Bob], since: 2026-12-01, blockedBy: [Plan], links: ["[[Note]]"] }
+      - input: ["Report ⛔[[Plan]] 🔗[[Note]]", "⛔[[Plan]] Report 🔗[[Note]]"]
+        expect: { title: Report, blockedBy: [Plan], links: ["[[Note]]"] }
+      - input: "Report [受阻于::[[Plan]]] [预计::45m]"
+        expect: { title: Report, blockedBy: [Plan], estimate: 45 }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Everything at once]]
+  - name: Everything at once
+    cases:
+      - input: "Send [[Offer]] friday est 2h waiting for Alice blocked by [[Plan]] link: [[Note]] #work !!"
+        expect: { title: "Send [[Offer]]", due: 2026-12-11, estimate: 120, waiting: [Alice], blockedBy: [Plan], links: ["[[Note]]"], tags: [work], important: true, urgent: true }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Title fallback#Only fields]]
+  - name: Only fields
+    cases:
+      - input: "waiting for Alice"
+        expect: { waiting: [Alice] }
+      - input: "est 2h tomorrow"
+        expect: { estimate: 120, due: 2026-12-06 }
+      - input: "blocked by [[Plan]]"
+        expect: { blockedBy: [Plan] }
+      - input: "[estimate::2h]"
+        expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#German]]
+  - name: German
+    languages: [de]
+    cases:
+      - input: [Bericht dauert 1 stunde 30 min, Bericht dauer 90 minuten, "Bericht schätzung: 1,5 std"]
+        expect: { title: Bericht, estimate: 90 }
+      - input: "Bericht warten auf [[Anna]] blockiert durch [[Plan]]"
+        expect: { title: Bericht, waiting: ["[[Anna]]"], blockedBy: [Plan] }
+      - input: Warten auf Antwort
+        expect: {}
+
+  - name: Keywords of languages that are off
+    languages: [de]
+    cases:
+      - input: [Report est 2h, "Report blocked by [[Plan]]", 写报告 预计2小时]
+        expect: {}
+
+  - name: Other fields and placeholders beside them
+    cases:
+      - input: "Report [x:: est 2h ] est 30m"
+        expect: { title: "Report [x:: est 2h ]", estimate: 30 }
+      - input: ["a [x:: ⛔[[b]] ]", "a [x:: waiting for Bob ]", "a [estimate:: {{ 2h }} ]", "a [waiting::{{who}}]", "写报告 等待 [x::1]", "写报告 等待 {{谁}}"]
+        expect: {}
+      - input: "a [x:: [[One]] ] [[Two]] blocked by [[Three]] link: [[Four]]"
+        expect: { title: "a [x:: [[One]] ] [[Two]]", blockedBy: [Three], links: ["[[Four]]"] }
+      - input: "a {{ b }} [estimate::2h] waiting for [[{{who}}]]"
+        expect: { title: "a {{ b }}", estimate: 120, waiting: ["[[{{who}}]]"] }
