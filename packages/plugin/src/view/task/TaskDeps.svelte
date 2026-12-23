@@ -2,7 +2,6 @@
   // Detail drawer rows for blockers and waiting: "Blocked by" (chips and the blocker input), "Blocks", and
   // "Waiting for" (people, the person input, the since date, "Follow up" and "Answer received")
   import { Menu } from "obsidian";
-  import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
   import type { ListInfo, TaskNode } from "../../tasks/model";
@@ -10,6 +9,7 @@
   import { BlockerSuggest, PersonSuggest } from "../suggest/blocker";
   import { addFollowUpDays, addPerson } from "./row";
   import { peopleOf } from "./waiting";
+  import { suggester } from "../suggest/picker";
 
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
   // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
@@ -32,24 +32,17 @@
     else if (b.target?.kind === "note") void ctx.openNoteAt(b.target.path, b.target.line);
   }
 
-  const blockerInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new BlockerSuggest(ctx.app, el, ctx.store, { candidates: () => ctx.store.blockerCandidates(task.id), onPick: (id) => void ctx.store.addBlocker(task.id, id) });
-    return () => s.close();
-  };
+  const blockerInput = suggester((el) => new BlockerSuggest(ctx.app, el, ctx.store, { candidates: () => ctx.store.blockerCandidates(task.id), onPick: (id) => void ctx.store.addBlocker(task.id, id) }));
 
   let personSuggest: PersonSuggest | null = null;
-  const personInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new PersonSuggest(ctx.app, el, ctx.store, {
+  const personInput = suggester(
+    (el) => new PersonSuggest(ctx.app, el, ctx.store, {
       sourcePath: () => list.path,
       current: () => task.waiting || [],
       onPick: (entry) => void addPerson(ctx, task.id, entry),
-    });
-    personSuggest = s;
-    return () => {
-      s.close();
-      personSuggest = null;
-    };
-  };
+    }),
+    (s) => (personSuggest = s)
+  );
 
   // Enter in these inputs belongs to them, not to the drawer's "Enter saves and closes"
   function stopEnter(ev: KeyboardEvent) {

@@ -42,7 +42,6 @@
 <script lang="ts">
   // Content of the "New task" modal: title with smart-parse preview, note, subtasks, dates, priority, list, repeat and tags
   import { Notice, type App } from "obsidian";
-  import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { diffDays, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
 import { dateChipDate, dateChipLabel } from "../../dateChips";
@@ -73,6 +72,8 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { fillPlaceholders, placeholderDate, placeholderTime } from "../../parser/templatePlaceholders";
   import { placeholderProblems } from "../templates";
   import { TemplateSuggest } from "../suggest/template";
+  import { suggester } from "../suggest/picker";
+  import { priorityOptions, repeatOptions } from "../task/fields";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:308301b7750b"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:308301b7750b"}
@@ -251,40 +252,22 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 
   // ---------- Priority ----------
 
-  const PRIORITIES = [
-    { label: tr("common.importantUrgent"), imp: true, urg: true, cls: "qx-pri-pill is-q1", dot: true },
-    { label: tr("common.important"), imp: true, urg: false, cls: "qx-pri-pill is-q2", dot: true },
-    { label: tr("common.urgent"), imp: false, urg: true, cls: "qx-pri-pill is-q3", dot: true },
-    { label: tr("common.normal"), imp: false, urg: false, cls: "qx-pri-pill is-q4", dot: true },
-  ];
+  const PRIORITIES = priorityOptions();
   let important = $state(!!initial.important);
   let urgent = $state(!!initial.urgent);
 
   // ---------- List, repeat, tags ----------
 
   // A captured task line may have another rule, which is offered as well
-  const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
-  if (initial.repeat && !REPEATS.includes(initial.repeat)) REPEATS.push(initial.repeat);
-  let repeat = $state(initial.repeat && REPEATS.includes(initial.repeat) ? initial.repeat : "");
+  const REPEATS = repeatOptions(initial.repeat);
+  let repeat = $state(initial.repeat ?? "");
 
   // The list is typed with suggestions of the existing lists and "New list"
   let listSuggest: ListSuggest | null = null;
-  const listInput: Attachment<HTMLInputElement> = (el) => {
-    listSuggest = new ListSuggest(app, el, store, { current: () => listName, onPick: chooseList });
-    return () => {
-      listSuggest?.close();
-      listSuggest = null;
-    };
-  };
+  const listInput = suggester((el) => new ListSuggest(app, el, store, { current: () => listName, onPick: chooseList }), (s) => (listSuggest = s));
 
   let tagSuggest: TagSuggest | null = null;
-  const tagInput: Attachment<HTMLInputElement> = (el) => {
-    tagSuggest = new TagSuggest(app, el, store, { multi: true });
-    return () => {
-      tagSuggest?.close();
-      tagSuggest = null;
-    };
-  };
+  const tagInput = suggester((el) => new TagSuggest(app, el, store, { multi: true }), (s) => (tagSuggest = s));
 
   // ---------- Goals ----------
 
@@ -302,13 +285,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   void taskTemplates(store).then((all) => (hasTemplates = all.length > 0));
 
   let templateSuggest: TemplateSuggest | null = null;
-  const titleInput: Attachment<HTMLInputElement> = (el) => {
-    templateSuggest = new TemplateSuggest(app, el, store, (tpl) => applyTemplate(tpl.task));
-    return () => {
-      templateSuggest?.close();
-      templateSuggest = null;
-    };
-  };
+  const titleInput = suggester((el) => new TemplateSuggest(app, el, store, (tpl) => applyTemplate(tpl.task)), (s) => (templateSuggest = s));
 
   /**
    * Fill the dialog from a template's task: the title and note as written, its tags, priority, repeat rule, time and

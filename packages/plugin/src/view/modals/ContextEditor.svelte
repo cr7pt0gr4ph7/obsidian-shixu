@@ -12,6 +12,7 @@
   import { TagSuggest } from "../suggest/tag";
   import { icon, tooltip } from "../attach";
   import AppearancePicker from "./AppearancePicker.svelte";
+  import { suggester } from "../suggest/picker";
 
   // @tg: implements:: [[openspec:contexts#Context dialog]] {reviewed: "fp:8d9ca1663658"}
   let {
@@ -67,13 +68,7 @@
   let defaultList = $state(existing?.defaultList ?? "");
   const listColor = $derived(defaultList && store.list(defaultList) ? store.colorOf(defaultList) : null);
   let listSuggest: ListSuggest | null = null;
-  const listInput: Attachment<HTMLInputElement> = (el) => {
-    listSuggest = new ListSuggest(app, el, store, { current: () => defaultList, onPick: (name) => (defaultList = name), optional: true });
-    return () => {
-      listSuggest?.close();
-      listSuggest = null;
-    };
-  };
+  const listInput = suggester((el) => new ListSuggest(app, el, store, { current: () => defaultList, onPick: (name) => (defaultList = name), optional: true }), (s) => (listSuggest = s));
 
   /** Other contexts whose color matches `matches`, for the swatch tooltips */
   function usedBy(matches: (c: string) => boolean): string {

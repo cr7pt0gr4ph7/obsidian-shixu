@@ -1,5 +1,5 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
-import { Menu, MenuItem, Notice } from "obsidian";
+import { Menu, Notice } from "obsidian";
 import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { ListInfo, TaskNode } from "../../tasks/model";
@@ -38,12 +38,8 @@ import { isWaiting } from "../../features/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
 import { promptSaveTaskTemplate } from "../templates";
-import { menuShortcut } from "../widgets";
+import { menuShortcut, addSubmenu, showMenu } from "../widgets";
 import { taskTime, timeLabel } from "../../parser/duration";
-
-interface SubmenuCapableItem {
-  setSubmenu?: () => Menu;
-}
 
 export interface TaskMeta {
   repeat: string | null;
@@ -158,8 +154,7 @@ export function openTaskMenu(
   { shelf = true }: { shelf?: boolean } = {}
 ) {
   const menu = ctx.batchMenu(t.id) ?? singleTaskMenu(ctx, t, list, shelf);
-  if ("pageX" in ev) menu.showAtMouseEvent(ev);
-  else menu.showAtPosition(ev);
+  showMenu(menu, ev);
 }
 
 function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
@@ -211,17 +206,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
 
   menu.addSeparator();
   const others = ctx.store.lists.filter((l) => l.name !== list.name);
-  if (others.length) {
-    menu.addItem((m) => {
-      m.setTitle(tr("view.moveToList")).setIcon("folder-input");
-      const sub = (m as SubmenuCapableItem).setSubmenu?.();
-      if (sub) {
-        for (const l of others) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void moveToList(ctx, t.id, l.name, "menu")));
-        }
-      }
-    });
-  }
+  addMoveToList(menu, others, (name) => void moveToList(ctx, t.id, name, "menu"));
   // @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void duplicateTask(ctx, t, "menu")));
 
@@ -231,11 +216,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   menu.addSeparator();
   // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
   if (t.status === " " && isWaiting(t)) {
-    menu.addItem((m) => {
-      m.setTitle(tr("view.followUp")).setIcon("calendar-clock");
-      const sub = (m as SubmenuCapableItem).setSubmenu?.();
-      if (sub) addFollowUpDays(ctx, sub, t.id);
-    });
+    addSubmenu(menu, (m) => m.setTitle(tr("view.followUp")).setIcon("calendar-clock"), (sub) => addFollowUpDays(ctx, sub, t.id));
     menu.addItem((m) => m.setTitle(tr("view.answerReceived")).setIcon("message-circle-reply").onClick(() => void ctx.store.answerReceived(t.id)));
     menu.addSeparator();
   }
@@ -243,6 +224,14 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => deleteTask(ctx, t, "menu")));
   return menu;
+}
+
+/** The "Move to list" submenu, with an entry per list; nothing without a list to move to */
+function addMoveToList(menu: Menu, lists: ListInfo[], move: (name: string) => void) {
+  if (!lists.length) return;
+  addSubmenu(menu, (m) => m.setTitle(tr("view.moveToList")).setIcon("folder-input"), (sub) => {
+    for (const l of lists) sub.addItem((s) => s.setTitle(l.name).onClick(() => move(l.name)));
+  });
 }
 
 /**
@@ -284,17 +273,7 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
   // Lists that hold every selected task are left out: moving there would change nothing
   const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));
   menu.addSeparator();
-  if (targets.length) {
-    menu.addItem((m) => {
-      m.setTitle(tr("view.moveToList")).setIcon("folder-input");
-      const sub = (m as SubmenuCapableItem).setSubmenu?.();
-      if (sub) {
-        for (const l of targets) {
-          sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void batchMoveToList(ctx, l.name)));
-        }
-      }
-    });
-  }
+  addMoveToList(menu, targets, (name) => void batchMoveToList(ctx, name));
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void batchDuplicate(ctx)));
 
   menu.addSeparator();

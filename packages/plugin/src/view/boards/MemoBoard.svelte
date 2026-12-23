@@ -9,7 +9,7 @@
   import Empty from "../Empty.svelte";
   import { matchesName, parseQuery, withoutErrors } from "../../query";
   import MemoEditor from "./MemoEditor.svelte";
-  import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemoTo, openMemoMenu, promptNewCategory, promptNewMemo } from "./memo";
+  import { categoryLabel, memoCategories, memoCategory, moveMemoTo, openMemoMenu, promptNewCategory, promptNewMemo } from "./memo";
 
   // @tg: implements:: [[openspec:memos#Memo list]] {reviewed: "fp:a06580ea4e09"}
   let { ctx }: { ctx: QxViewContext } = $props();
@@ -37,7 +37,7 @@
   let dragging: string | null = $state(null);
 
   async function selectCategory(value: string | null) {
-    await flushMemo(ctx);
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.memoFolder = value;
     ctx.selectedMemo = null;
     // Re-read the memo folder, like every other click on the board
@@ -45,7 +45,7 @@
   }
 
   async function selectMemo(f: TFile) {
-    await flushMemo(ctx);
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.selectedMemo = f.path;
     ctx.refresh();
   }

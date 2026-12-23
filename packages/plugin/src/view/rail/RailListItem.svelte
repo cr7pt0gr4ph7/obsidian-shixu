@@ -10,6 +10,7 @@
   import type { QxViewContext } from "../context.svelte";
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
+  import RailMore from "./RailMore.svelte";
   import { openListMenu } from "./menus";
   import { favoriteDrag } from "./railDrag";
   import { isCoarsePointer } from "../mobile";
@@ -91,10 +92,7 @@
   }
 
   async function onclick() {
-    if (ctx.pendingMemoFlush) {
-      await ctx.pendingMemoFlush();
-      ctx.pendingMemoFlush = null;
-    }
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.mobileNavOpen = false;
     reportNav(ctx, "list", list.name, group === "favorites" ? "favorites" : ctx.railSearch.lists.query ? "search" : "sidebar");
     ctx.activeListName = list.name;
@@ -153,10 +151,6 @@
   </div>
   <span class="qx-rail-trail">
     <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />
-    <span class="qx-rail-slot">
-      {#if info.open > 0}<span class="qx-rail-badge" id="{uid}-n">{info.open}</span>{/if}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
-    </span>
+    <RailMore count={info.open} badgeId="{uid}-n" onclick={openMenu} />
   </span>
 </div>

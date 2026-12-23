@@ -169,27 +169,27 @@ export function moveSchedule(ctx: QxViewContext, delta: number | null) {
   ctx.render();
 }
 
+/** Copy a report to the clipboard and say so with `done`, or with `failed` when it can't be written */
+async function copyReport(build: () => string, done: string, failed: string) {
+  try {
+    await navigator.clipboard.writeText(build());
+    new Notice(done);
+  } catch {
+    new Notice(failed);
+  }
+}
+
 // @tg: implements:: [[openspec:statistics-and-reports#Daily report]] {reviewed: "fp:6434064ab5d6"}
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:6434064ab5d6"}
 export async function copyDailyReport(store: TaskStore, done = tr("common.dailyReportCopiedToClipboard")) {
-  try {
-    await navigator.clipboard.writeText(buildDailyMarkdownReport(store));
-    new Notice(done);
-  } catch {
-    new Notice(tr("common.dailyReportGenerated"));
-  }
+  await copyReport(() => buildDailyMarkdownReport(store), done, tr("common.dailyReportGenerated"));
 }
 
 /** Copy the report of the week that holds `day` (default: this week) */
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]] {reviewed: "fp:c7c93887fe16"}
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:c7c93887fe16"}
 export async function copyWeeklyReport(store: TaskStore, day?: string) {
-  try {
-    await navigator.clipboard.writeText(buildWeeklyMarkdownReport(store, day));
-    new Notice(tr("stats.weeklyReportCopiedToClipboard"));
-  } catch {
-    new Notice(tr("stats.weeklyReportGenerated"));
-  }
+  await copyReport(() => buildWeeklyMarkdownReport(store, day), tr("stats.weeklyReportCopiedToClipboard"), tr("stats.weeklyReportGenerated"));
 }
 
 /** Copy the report of the week "My week" shows */
@@ -203,12 +203,7 @@ export function copyShownWeekReport(ctx: QxViewContext) {
 // @tg: implements:: [[openspec:statistics-and-reports#Monthly report]] {reviewed: "fp:0330d5cdb55a"}
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]] {reviewed: "fp:0330d5cdb55a"}
 export async function copyMonthlyReport(store: TaskStore, year: number, monthIndex: number, done?: string) {
-  try {
-    await navigator.clipboard.writeText(buildMonthlyMarkdownReport(store, year, monthIndex));
-    new Notice(done ?? tr("view.reportForCopiedToClipboard", { month: fmtMonth(year, monthIndex) }));
-  } catch {
-    new Notice(tr("view.monthlyReportGenerated"));
-  }
+  await copyReport(() => buildMonthlyMarkdownReport(store, year, monthIndex), done ?? tr("view.reportForCopiedToClipboard", { month: fmtMonth(year, monthIndex) }), tr("view.monthlyReportGenerated"));
 }
 
 /** Copy the report of the month "My month" shows */
@@ -237,12 +232,14 @@ export function focusSearch(ctx: QxViewContext) {
 // @tg: implements:: [[openspec:statistics-and-reports#Year in review]]
 // @tg: implements:: [[openspec:statistics-and-reports#Clipboard failure]]
 export async function copyYearReview(ctx: QxViewContext, year: number) {
-  try {
-    await navigator.clipboard.writeText(buildYearReviewMarkdown(ctx.store, year));
-    new Notice(tr("stats.yearReviewCopied"));
-  } catch {
-    new Notice(tr("stats.yearReviewGenerated"));
-  }
+  await copyReport(() => buildYearReviewMarkdown(ctx.store, year), tr("stats.yearReviewCopied"), tr("stats.yearReviewGenerated"));
+}
+
+/** "Undo: …" below a separator, while there is something to undo */
+function addUndoItem(ctx: QxViewContext, menu: Menu) {
+  if (!ctx.store.canUndo) return;
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("view.undoLabel", { lastUndoLabel: ctx.store.lastUndoLabel })).setIcon("undo-2").onClick(() => void ctx.doUndo()));
 }
 
 /** "Board layout" / "List layout" in the mobile menu of "All", "My day" and "My week" */
@@ -284,10 +281,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     if (ctx.section === "activity" && logHasEntries(ctx)) {
       menu.addItem((m) => m.setTitle(tr("activity.clearLog")).setIcon("eraser").onClick(() => clearLog(ctx)));
     }
-    if (ctx.store.canUndo) {
-      menu.addSeparator();
-      menu.addItem((m) => m.setTitle(tr("view.undoLabel", { lastUndoLabel: ctx.store.lastUndoLabel })).setIcon("undo-2").onClick(() => void ctx.doUndo()));
-    }
+    addUndoItem(ctx, menu);
     menu.showAtMouseEvent(ev);
     return;
   }
@@ -427,9 +421,6 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     addListEntries(ctx, menu, list);
   }
 
-  if (ctx.store.canUndo) {
-    menu.addSeparator();
-    menu.addItem((m) => m.setTitle(tr("view.undoLabel", { lastUndoLabel: ctx.store.lastUndoLabel })).setIcon("undo-2").onClick(() => void ctx.doUndo()));
-  }
+  addUndoItem(ctx, menu);
   menu.showAtMouseEvent(ev);
 }

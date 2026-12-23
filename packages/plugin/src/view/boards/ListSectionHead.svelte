@@ -12,6 +12,7 @@
   import BatchChip from "../task/BatchChip.svelte";
   import { groupRowIds, type GroupRow } from "../task/group";
   import { openListMenu } from "../rail/menus";
+  import { toggleIn } from "../../utilities/collections";
 
   let {
     ctx,
@@ -36,8 +37,7 @@
   const collapsed = $derived(ctx.collapsedGroups.has(groupKey));
 
   function toggle() {
-    if (ctx.collapsedGroups.has(groupKey)) ctx.collapsedGroups.delete(groupKey);
-    else ctx.collapsedGroups.add(groupKey);
+    toggleIn(ctx.collapsedGroups, groupKey);
   }
 
   function onMenu(ev: MouseEvent) {

@@ -402,15 +402,15 @@ export class TaskHost {
     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
   }
 
-  /** Open a note at a line (0-based), placing the cursor there: a blocker in a note outside the lists */
+  /** Open a note at a line (0-based), placing the cursor there: a blocker in a note outside the lists; null: just open it */
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]]
-  async openNoteAt(path: string, line: number) {
+  async openNoteAt(path: string, line: number | null) {
     const f = this.app.vault.getAbstractFileByPath(path);
     if (!(f instanceof TFile)) return;
     const leaf = this.app.workspace.getLeaf(false);
-    await leaf.openFile(f, { active: true, eState: { line } });
+    await leaf.openFile(f, line === null ? { active: true } : { active: true, eState: { line } });
     const view = leaf.view;
-    if (view instanceof MarkdownView && view.getMode() === "source") {
+    if (line !== null && view instanceof MarkdownView && view.getMode() === "source") {
       const pos = { line, ch: 0 };
       view.editor.setCursor(pos);
       view.editor.scrollIntoView({ from: pos, to: pos }, true);
@@ -422,19 +422,6 @@ export class TaskHost {
   // @tg: implements:: [[openspec:task-operations#Locating a task in its file]]
   async openTaskInFile(id: string) {
     const loc = await this.store.locateTask(id);
-    if (!loc) return;
-    const f = this.app.vault.getAbstractFileByPath(loc.path);
-    if (!(f instanceof TFile)) return;
-    const line = loc.line;
-    const leaf = this.app.workspace.getLeaf(false);
-    await leaf.openFile(f, line === null ? { active: true } : { active: true, eState: { line } });
-    if (line === null) return;
-    const view = leaf.view;
-    if (view instanceof MarkdownView && view.getMode() === "source") {
-      const pos = { line, ch: 0 };
-      view.editor.setCursor(pos);
-      view.editor.scrollIntoView({ from: pos, to: pos }, true);
-      view.editor.focus();
-    }
+    if (loc) await this.openNoteAt(loc.path, loc.line);
   }
 }

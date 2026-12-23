@@ -6,15 +6,13 @@
   import type { Attachment } from "svelte/attachments";
   import { SvelteMap } from "svelte/reactivity";
   import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "../../batchEdit";
-  import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { personOf } from "../../features/blockers/dependencies";
   import { formatDuration, parseDurationInput } from "../../parser/duration";
   import type { Goal } from "../../features/goals/goals";
   import { tr } from "../../i18n";
-  import { humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+  import { humanRepeat } from "../../parser/dates";
   import type { TaskStore } from "../../store";
   import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { isValidTag } from "../../parser/tags";
   import { icon, swipeClose, tooltip } from "../attach";
   import PillGroup from "../controls/PillGroup.svelte";
   import { isImeEvent } from "../ime";
@@ -25,8 +23,9 @@
   import { TagSuggest } from "../suggest/tag";
   import BatchField from "../task/BatchField.svelte";
   import BatchSet, { type SetChange } from "../task/BatchSet.svelte";
-  import { priorityOptions, repeatOptions } from "../task/fields";
+  import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "../task/fields";
   import { keepTab } from "../task/keepTab";
+  import { suggester } from "../suggest/picker";
 
   // @tg: implements:: [[openspec:task-detail#Batch details dialog]]
   // @tg: implements:: [[openspec:task-detail#Mixed fields in the batch details]]
@@ -120,8 +119,7 @@
   // @tg: implements:: [[openspec:task-detail#Batch details dialog]]
   const quickDates = $derived.by(() => {
     void rev;
-    const base = parseDateOrToday(today());
-    return store.getSettings().detailDateChips.map((c) => ({ label: c === "none" ? tr("common.clear") : dateChipLabel(c), date: dateChipDate(c, base) }));
+    return quickDateOptions(store.getSettings().detailDateChips);
   });
   /** "Clear" took the start date away: choosing another button, also on the way with the arrow keys, brings it back */
   let startCleared = false;
@@ -158,11 +156,7 @@
 
   let listEl: HTMLInputElement | undefined = $state();
   const listColor = $derived(shown("list") === null ? undefined : store.colorOf(text("list")));
-  const listInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new ListSuggest(app, el, store, { current: () => text("list"), onPick: (name) => set("list", name) });
-    registerModEnter(s);
-    return () => s.close();
-  };
+  const listInput = suggester((el) => new ListSuggest(app, el, store, { current: () => text("list"), onPick: (name) => set("list", name) }), (s: ListSuggest | null) => registerModEnter(s));
 
   // ---------- Tags, goals, blockers and people ----------
 
@@ -193,14 +187,9 @@
   }
 
   function addTag(raw: string) {
-    const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
-    if (!clean) return true;
-    if (!isValidTag(clean)) {
-      new Notice(tr("view.invalidTag"));
-      return false;
-    }
-    addEntry(tagEntries, tags, clean, `#${clean}`, hits.length);
-    return true;
+    const clean = typedTag(raw);
+    if (clean) addEntry(tagEntries, tags, clean, `#${clean}`, hits.length);
+    return clean !== null;
   }
   const addGoal = (g: Goal) => addEntry(goalEntries, goals, g.path, `◎ ${g.name}`, hits.length);
   function addBlocker(id: string) {
@@ -285,8 +274,8 @@
 
   // Obsidian's keymap handles keys before element listeners: claim Ctrl/Cmd+Enter in the scope of the dialog, and in that
   // of an open suggestion list
-  function registerModEnter(s: { close?(): void; scope: Scope }) {
-    s.scope.register(["Mod"], "Enter", (ev: KeyboardEvent) => {
+  function registerModEnter(s: { close?(): void; scope: Scope } | null) {
+    s?.scope.register(["Mod"], "Enter", (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       s.close?.();
       apply();

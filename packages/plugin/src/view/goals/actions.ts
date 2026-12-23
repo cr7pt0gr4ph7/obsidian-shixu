@@ -8,6 +8,7 @@ import type { QxViewContext } from "../context.svelte";
 import { ConfirmModal } from "../modals/confirm";
 import { TextPromptModal } from "../modals/prompt";
 import { GoalDialogModal } from "./goalDialog";
+import { showMenu } from "../widgets";
 
 /** Open the goal note in Obsidian */
 export function openGoalNote(ctx: QxViewContext, goal: Goal) {
@@ -93,6 +94,5 @@ export function openGoalMenu(ctx: QxViewContext, ev: MouseEvent | { x: number; y
   }
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("goals.deleteGoal")).setIcon("trash-2").onClick(() => confirmDeleteGoal(ctx, goal)));
-  if ("pageX" in ev) menu.showAtMouseEvent(ev);
-  else menu.showAtPosition(ev);
+  showMenu(menu, ev);
 }

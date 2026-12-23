@@ -61,10 +61,7 @@
 
   // @tg: implements:: [[openspec:sidebar#Section entries and counts]] {reviewed: "fp:26bd1b2a137f"}
   async function openSection(key: Section) {
-    if (ctx.pendingMemoFlush) {
-      await ctx.pendingMemoFlush();
-      ctx.pendingMemoFlush = null;
-    }
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.mobileNavOpen = false;
     ctx.setSection(key);
   }

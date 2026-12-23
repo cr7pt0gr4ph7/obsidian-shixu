@@ -8,6 +8,7 @@ import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "../../settings";
 import type { TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
+import { toggleIn } from "../../utilities/collections";
 
 /** The row the user last clicked without Shift: ranges start there */
 export interface BatchRange {
@@ -122,8 +123,7 @@ export function batchClick(ctx: QxViewContext, id: string, rowEl: HTMLElement, m
     return;
   }
   const sel = ctx.batchSelectionForEdit();
-  if (sel.has(id)) sel.delete(id);
-  else sel.add(id);
+  toggleIn(sel, id);
 }
 
 /**

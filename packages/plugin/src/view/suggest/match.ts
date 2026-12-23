@@ -122,3 +122,16 @@ export function rankByWords(names: readonly string[], query: string): string[] {
   );
   return scored.map((s) => s.name);
 }
+
+/** Whether every typed word is found in `text` (ignoring case) */
+export function containsWords(text: string, query: string): boolean {
+  const hay = text.toLowerCase();
+  return wordsOf(query).every((w) => hay.includes(w));
+}
+
+/** The items whose text contains `query` (ignoring case), those that start with it first, else in their order */
+export function prefixFirst<T>(items: readonly T[], query: string, textOf: (x: T) => string): T[] {
+  const q = query.toLowerCase();
+  const at = items.map((x) => textOf(x).toLowerCase().indexOf(q));
+  return [...items.filter((_, i) => at[i] === 0), ...items.filter((_, i) => at[i] > 0)];
+}

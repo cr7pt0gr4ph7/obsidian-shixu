@@ -4,8 +4,7 @@
   import { Menu, Notice } from "obsidian";
   import { tick, untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
-import { dateChipDate, dateChipLabel } from "../../dateChips";
+  import { addDays, diffDays, fmtDate, humanRepeat, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { autoSize, resizeTextarea } from "../controls/autoSize";
   import { fitInputText } from "../controls/middleEllipsis";
@@ -17,7 +16,6 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import type { ListInfo, TaskNode } from "../../tasks/model";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
-  import { isValidTag } from "../../parser/tags";
   import type { TaskHost } from "../host.svelte";
   import { icon, longPress, swipeClose, tooltip } from "../attach";
   import { describeLink, linkFromText } from "../../parser/links";
@@ -35,10 +33,11 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import TaskDeps from "./TaskDeps.svelte";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { goalChips } from "../goalChips";
-  import type { GoalSuggest } from "../suggest/goal";
-  import { priorityOptions, repeatOptions } from "./fields";
+  import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "./fields";
   import FocusControls from "./FocusControls.svelte";
   import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../parser/duration";
+  import { suggester, type PickerSuggest } from "../suggest/picker";
+  import { toggleIn } from "../../utilities/collections";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
@@ -91,11 +90,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   // @tg: implements:: [[openspec:task-detail#Quick date buttons]] {confidence: partial, reviewed: "fp:0fe0ff040c4d"}
   const quickDates = $derived.by(() => {
     void ctx.rev;
-    const base = parseDateOrToday(today());
-    return ctx.store
-      .getSettings()
-      .detailDateChips.filter((c) => c !== "none" || t.due || t.startDate)
-      .map((c) => ({ label: c === "none" ? tr("common.clear") : dateChipLabel(c), date: dateChipDate(c, base) }));
+    return quickDateOptions(ctx.store.getSettings().detailDateChips, !!(t.due || t.startDate));
   });
   const quickTabStop = $derived(Math.min(Math.max(ctx.detailQuickIndex, 0), quickDates.length - 1));
 
@@ -370,8 +365,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   // ---------- Subtasks ----------
 
   function toggleDoneSubs() {
-    if (ctx.expandedDoneSubs.has(doneKey)) ctx.expandedDoneSubs.delete(doneKey);
-    else ctx.expandedDoneSubs.add(doneKey);
+    toggleIn(ctx.expandedDoneSubs, doneKey);
   }
 
   // @tg: implements:: [[openspec:task-detail#Subtasks in the drawer]] {reviewed: "fp:fd429814e830"}
@@ -413,15 +407,10 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   }
 
   let linkSuggest: LinkSuggest | null = null;
-  const linkInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new LinkSuggest(ctx.app, el, ctx.store, { sourcePath: () => list.path, onPick: (target) => void addLink(target) });
-    registerModEnter(s);
-    linkSuggest = s;
-    return () => {
-      s.close();
-      linkSuggest = null;
-    };
-  };
+  const linkInput = suggester(
+    (el) => new LinkSuggest(ctx.app, el, ctx.store, { sourcePath: () => list.path, onPick: (target) => void addLink(target) }),
+    (s) => registerModEnter((linkSuggest = s))
+  );
 
   function onAddLinkKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
@@ -496,11 +485,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 
   // @tg: implements:: [[openspec:task-detail#Tags in the drawer]] {reviewed: "fp:fd429814e830"}
   function addTag(raw: string) {
-    const clean = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
-    if (clean && !isValidTag(clean)) {
-      new Notice(tr("view.invalidTag"));
-      return;
-    }
+    const clean = typedTag(raw);
     if (clean && !(task.tags || []).includes(clean)) void ctx.store.update(task.id, { tags: [...(task.tags || []), clean] });
   }
 
@@ -510,7 +495,8 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   }
 
   // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
-  function registerModEnter(s: ListSuggest | TagSuggest | GoalSuggest | LinkSuggest) {
+  function registerModEnter(s: PickerSuggest<unknown> | null) {
+    if (!s) return;
     const onModEnter = (ev: KeyboardEvent) => {
       if (isImeEvent(ev)) return;
       s.close();
@@ -524,22 +510,13 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   let listEl: HTMLInputElement | undefined = $state();
   /** The list's name cut in the middle, while it is too long for the pill */
   let shortListName = $state<string | null>(null);
-  const listInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new ListSuggest(ctx.app, el, ctx.store, { current: () => list.name, onPick: (name) => void moveToList(name) });
-    registerModEnter(s);
-    return () => s.close();
-  };
+  const listInput = suggester((el) => new ListSuggest(ctx.app, el, ctx.store, { current: () => list.name, onPick: (name) => void moveToList(name) }), registerModEnter);
 
   let tagSuggest: TagSuggest | null = null;
-  const tagInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new TagSuggest(ctx.app, el, ctx.store, { multi: false, exclude: () => task.tags || [], onPick: addTag });
-    registerModEnter(s);
-    tagSuggest = s;
-    return () => {
-      s.close();
-      tagSuggest = null;
-    };
-  };
+  const tagInput = suggester(
+    (el) => new TagSuggest(ctx.app, el, ctx.store, { multi: false, exclude: () => task.tags || [], onPick: addTag }),
+    (s) => registerModEnter((tagSuggest = s))
+  );
 
   function onTagKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;

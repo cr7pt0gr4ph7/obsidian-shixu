@@ -70,27 +70,9 @@
     ctx.setSection("single-list");
   }
 
-  // A long press (500 ms) opens the goal menu on touch devices, except on a task row, which has its own; moving the finger cancels it
+  /** A long press opens the goal menu on touch devices, except on a task row, which has its own */
   // @tg: implements:: [[openspec:goals#Goals section on phones]]
-  let lpTimer: number | null = null;
-  let lpX = 0;
-  let lpY = 0;
-  function cancelLongPress() {
-    if (lpTimer !== null) window.clearTimeout(lpTimer);
-    lpTimer = null;
-  }
-  function ontouchstart(ev: TouchEvent) {
-    if (ev.touches.length !== 1 || (ev.target as HTMLElement).closest(".qx-goal-task")) return;
-    lpX = ev.touches[0].clientX;
-    lpY = ev.touches[0].clientY;
-    lpTimer = window.setTimeout(() => {
-      lpTimer = null;
-      openGoalMenu(ctx, { x: lpX, y: lpY }, goal);
-    }, 500);
-  }
-  function ontouchmove(ev: TouchEvent) {
-    if (lpTimer !== null && ev.touches.length && Math.hypot(ev.touches[0].clientX - lpX, ev.touches[0].clientY - lpY) > 10) cancelLongPress();
-  }
+  const pressMenu = longPress((pos) => openGoalMenu(ctx, pos, goal));
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -100,10 +82,7 @@
   data-goal={goal.name}
   oncontextmenu={openMenu}
   {@attach !past && goalDrop(ctx, goal)}
-  {ontouchstart}
-  {ontouchmove}
-  ontouchend={cancelLongPress}
-  ontouchcancel={cancelLongPress}
+  {@attach pressMenu}
 >
   <div class="qx-goal-head">
     <!-- svelte-ignore a11y_click_events_have_key_events -->

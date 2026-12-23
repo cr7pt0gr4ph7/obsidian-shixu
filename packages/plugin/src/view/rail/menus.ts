@@ -25,6 +25,19 @@ export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
   menu.showAtMouseEvent(ev);
 }
 
+/** "Pin to favorites" or "Unpin from favorites", which keeps the sidebar entry `railRow` in its place on the screen */
+function addPinItem(ctx: QxViewContext, menu: Menu, railRow: HTMLElement | null, pinned: boolean, toggle: () => Promise<void>) {
+  menu.addItem((m) =>
+    m
+      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
+      .setIcon(pinned ? "pin-off" : "pin")
+      .onClick(() => {
+        anchorRailRow(ctx, railRow);
+        void toggle();
+      })
+  );
+}
+
 /** The entries of a list's menu that change the list itself; `railRow`: the sidebar entry the menu belongs to, if any */
 // @tg: implements:: [[openspec:task-lists#List menu]]
 export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, railRow: HTMLElement | null = null) {
@@ -34,15 +47,7 @@ export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, rail
   menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
   menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));
   const pinned = ctx.store.isListPinned(l.name);
-  menu.addItem((m) =>
-    m
-      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
-      .setIcon(pinned ? "pin-off" : "pin")
-      .onClick(() => {
-        anchorRailRow(ctx, railRow);
-        void ctx.store.setListPinned(l.name, !pinned);
-      })
-  );
+  addPinItem(ctx, menu, railRow, pinned, () => ctx.store.setListPinned(l.name, !pinned));
   menu.addItem((m) => m.setTitle(tr("templates.saveAsTemplate")).setIcon("layout-template").onClick(() => promptSaveListTemplate(ctx.app, ctx.store, l)));
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
   menu.addSeparator();
@@ -100,15 +105,7 @@ export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {
   const menu = new Menu();
   const railRow = railRowOf(ev);
   const pinned = ctx.store.isTagPinned(tag);
-  menu.addItem((m) =>
-    m
-      .setTitle(pinned ? tr("view.unpinFromFavorites") : tr("view.pinToFavorites"))
-      .setIcon(pinned ? "pin-off" : "pin")
-      .onClick(() => {
-        anchorRailRow(ctx, railRow);
-        void ctx.store.setTagPinned(tag, !pinned);
-      })
-  );
+  addPinItem(ctx, menu, railRow, pinned, () => ctx.store.setTagPinned(tag, !pinned));
   menu.showAtMouseEvent(ev);
 }
 

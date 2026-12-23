@@ -1,51 +1,12 @@
 import { App, TFile } from "obsidian";
-import { StableInputSuggest } from "./placement";
-import { wordsOf } from "./match";
+import { containsWords } from "./match";
 import type { TaskStore } from "../../store";
 import { listColorClass, listColorVar } from "../../lists/appearance";
 import type { TaskNode, TaskHit } from "../../tasks/model";
 import { isInFolder } from "../../lists/folders";
 import { personOf } from "../../features/blockers/dependencies";
-import { isImeEvent } from "../ime";
 import { tr } from "../../i18n";
-
-/** At most this many suggestions are shown */
-const MAX_SUGGESTIONS = 50;
-
-/** Whether every typed word is found in `text` (ignoring case) */
-export function containsWords(text: string, query: string): boolean {
-  const hay = text.toLowerCase();
-  return wordsOf(query).every((w) => hay.includes(w));
-}
-
-/** Common behavior of the blocker, person and link inputs: Enter and Escape belong to the open list, `consumes` tells */
-export abstract class PickerSuggest<T> extends StableInputSuggest<T> {
-  protected isOpen = false;
-  protected lastSelectEvent: Event | null = null;
-
-  constructor(
-    app: App,
-    protected inputEl: HTMLInputElement
-  ) {
-    super(app, inputEl);
-    this.limit = MAX_SUGGESTIONS + 1;
-  }
-
-  /** Whether this key press is handled by the suggestion list (it is open, or this key press just picked a suggestion) */
-  consumes(ev: KeyboardEvent): boolean {
-    return this.isOpen || ev.defaultPrevented || this.lastSelectEvent === ev;
-  }
-
-  open() {
-    super.open();
-    this.isOpen = true;
-  }
-
-  close() {
-    super.close();
-    this.isOpen = false;
-  }
-}
+import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
 
 /**
  * Suggestion input for a blocker of a task, or of several tasks: the open top-level tasks they can be blocked by (see
@@ -104,8 +65,7 @@ export class PersonSuggest extends PickerSuggest<PersonChoice> {
     private opts: { sourcePath: () => string; current: () => string[]; onPick: (entry: string) => void }
   ) {
     super(app, inputEl);
-    inputEl.addEventListener("keydown", (ev) => {
-      if (isImeEvent(ev) || this.consumes(ev) || ev.key !== "Enter") return;
+    this.onKeysWhileClosed((ev) => {
       ev.preventDefault();
       this.commitText();
     });

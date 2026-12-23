@@ -9,8 +9,8 @@
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
-  import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu } from "../task/row";
+  import TaskCircle from "../task/TaskCircle.svelte";
   import BatchChip from "../task/BatchChip.svelte";
   import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
@@ -115,11 +115,6 @@
   function onSlotClick(ev: MouseEvent, hourStr: string) {
     if (ev.target !== ev.currentTarget) return;
     ctx.openContextAddModal({ dateStr: data.dStr, timeStr: hourStr });
-  }
-
-  function toggle(ev: MouseEvent, id: string) {
-    ev.stopPropagation();
-    void toggleFromCircle(ctx, id);
   }
 
   function select(ev: MouseEvent, id: string) {
@@ -253,7 +248,7 @@
                 {@attach taskDrag(ctx, r.task.id)}
                 {@attach r.proposed && tooltip(tr("view.proposedTime"))}
               >
-                <button class="qx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--qx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
+                <TaskCircle {ctx} id={r.task.id} status={r.status} color={r.color} />
                 <span class="qx-tl-time">{r.time || hour.label}</span>
                 <span class="qx-tl-title">{r.title}</span>
                 {#if r.task.shelved}<span class="qx-meta-shelved" {@attach tooltip(tr("view.shelved"))} {@attach icon("archive")}></span>{/if}

@@ -476,10 +476,7 @@ export function obsidianCommands(host: CommandHost): Command[] {
 /** "Next section" (`delta` 1) and "Previous section" (-1): the neighbour in the sidebar's order; pending edits are saved as when a section is chosen in the sidebar */
 // @tg: implements:: [[openspec:commands#Section cycling]]
 async function cycleSection(ctx: QxViewContext, delta: 1 | -1) {
-  if (ctx.pendingMemoFlush) {
-    await ctx.pendingMemoFlush();
-    ctx.pendingMemoFlush = null;
-  }
+  if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
   ctx.setSection(adjacentSection(ctx.section, delta));
 }
 

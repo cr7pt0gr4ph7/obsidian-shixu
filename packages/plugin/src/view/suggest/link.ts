@@ -2,10 +2,8 @@ import { App, TFile } from "obsidian";
 import { linkFromText } from "../../parser/links";
 import type { TaskStore } from "../../store";
 import { tr } from "../../i18n";
-import { containsWords, PickerSuggest } from "./blocker";
-
-/** At most this many notes are suggested */
-const MAX_SUGGESTIONS = 50;
+import { containsWords } from "./match";
+import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
 
 /** A suggestion of the link input: a note of the vault, or what the typed text stands for */
 type LinkChoice = { target: string; label: string; hint?: string };

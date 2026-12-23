@@ -1,5 +1,5 @@
 import { App, setIcon } from "obsidian";
-import { StableInputSuggest } from "./placement";
+import { PickerSuggest } from "./picker";
 import type { TaskStore } from "../../store";
 import { matchTemplates, taskTemplates, templateQuery, type TaskTemplate } from "../../features/templates/templates";
 
@@ -11,23 +11,16 @@ import { matchTemplates, taskTemplates, templateQuery, type TaskTemplate } from 
  */
 // @tg: implements:: [[openspec:templates#Template suggestions]]
 // @tg: [[constraints#Vault files change outside the plugin]]
-export class TemplateSuggest extends StableInputSuggest<TaskTemplate> {
-  private isOpen = false;
-  private lastSelectEvent: Event | null = null;
+export class TemplateSuggest extends PickerSuggest<TaskTemplate> {
   private all = false;
 
   constructor(
     app: App,
-    private inputEl: HTMLInputElement,
+    inputEl: HTMLInputElement,
     private store: TaskStore,
     private onPick: (template: TaskTemplate) => void
   ) {
-    super(app, inputEl);
-  }
-
-  /** Whether the suggestions handle this key press (they are open, or it just picked one): Enter and Escape are theirs */
-  consumes(ev: KeyboardEvent): boolean {
-    return this.isOpen || this.lastSelectEvent === ev;
+    super(app, inputEl, 100);
   }
 
   /** Open the suggestions of all task templates, whatever the input holds */
@@ -35,18 +28,6 @@ export class TemplateSuggest extends StableInputSuggest<TaskTemplate> {
     this.all = true;
     this.inputEl.focus();
     this.inputEl.dispatchEvent(new Event("input"));
-  }
-
-  open() {
-    super.open();
-    this.isOpen = true;
-    this.inputEl.addClass("is-suggesting");
-  }
-
-  close() {
-    super.close();
-    this.isOpen = false;
-    this.inputEl.removeClass("is-suggesting");
   }
 
   protected async getSuggestions(query: string): Promise<TaskTemplate[]> {

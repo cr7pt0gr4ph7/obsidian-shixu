@@ -6,6 +6,8 @@
   import { eventLine } from "../../calendar/days";
   import { icon } from "../attach";
   import EventRow from "./EventRow.svelte";
+  import { toggleIn } from "../../utilities/collections";
+  import { onButtonKey } from "../widgets";
 
   // @tg: implements:: [[openspec:calendar-events#Events in day cards]]
   // @tg: implements:: [[openspec:calendar-events#Events in My month]]
@@ -16,21 +18,14 @@
 
   function toggle(ev: Event) {
     ev.stopPropagation();
-    if (ctx.expandedEventLines.has(date)) ctx.expandedEventLines.delete(date);
-    else ctx.expandedEventLines.add(date);
+    toggleIn(ctx.expandedEventLines, date);
   }
 
-  function onKey(ev: KeyboardEvent) {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      toggle(ev);
-    }
-  }
 </script>
 
 {#if events.length}
   <div class="qx-event-line-wrap" class:is-expanded={expanded}>
-    <div class="qx-event-line" role="button" tabindex="0" aria-expanded={expanded} onclick={toggle} onkeydown={onKey}
+    <div class="qx-event-line" role="button" tabindex="0" aria-expanded={expanded} onclick={toggle} onkeydown={onButtonKey(toggle)}
       ><span class="qx-event-line-ic" {@attach icon(expanded ? "chevron-down" : "calendar")}></span><span class="qx-event-line-text">{line}</span></div
     >
     {#if expanded}

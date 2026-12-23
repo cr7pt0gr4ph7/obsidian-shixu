@@ -1,7 +1,7 @@
 // Svelte attachments shared by the view's components
 import { setIcon, type TooltipOptions } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { bindDrawerSwipeClose } from "./mobile";
+import { bindDrawerSwipeClose, setPendingLongPress, vibrate } from "./mobile";
 
 /** Draws an Obsidian (Lucide) icon into the element */
 export function icon(name: string): Attachment<HTMLElement> {
@@ -63,9 +63,13 @@ export function swipeClose(dir: "left" | "right", onClose: () => void): Attachme
   return (el) => bindDrawerSwipeClose(el, dir, onClose);
 }
 
+/** Touches that a long press waits for already: of nested elements, only the innermost one gets the long press */
+const pressed = new WeakSet<TouchEvent>();
+
 /**
  * Long-press on a touch device: after 500 ms without moving the finger more than 10 pixels, vibrates briefly and calls
- * `onPress` with the touch position. The click that would follow the long-press is suppressed
+ * `onPress` with the touch position. The click that would follow the long-press is suppressed. A row swipe, recognized
+ * at 10 pixels by the board, cancels it too (`cancelPendingLongPress`)
  */
 // @tg: implements:: [[openspec:mobile#Touch gestures]]
 export function longPress(onPress: (pos: { x: number; y: number }) => void): Attachment<HTMLElement> {
@@ -82,18 +86,17 @@ export function longPress(onPress: (pos: { x: number; y: number }) => void): Att
     };
     const start = (ev: TouchEvent) => {
       cancel();
-      if (ev.touches.length !== 1) return;
+      if (ev.touches.length !== 1 || pressed.has(ev)) return;
+      pressed.add(ev);
+      setPendingLongPress(cancel);
       fired = false;
       x = ev.touches[0].clientX;
       y = ev.touches[0].clientY;
       timer = window.setTimeout(() => {
         timer = null;
         fired = true;
-        try {
-          if ("vibrate" in navigator && typeof navigator.vibrate === "function") navigator.vibrate(15);
-        } catch (e) {
-          console.debug(e);
-        }
+        setPendingLongPress(null);
+        vibrate(15);
         onPress({ x, y });
       }, 500);
     };

@@ -12,8 +12,8 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import { longPress, tooltip } from "../attach";
-  import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu } from "../task/row";
+  import TaskCircle from "../task/TaskCircle.svelte";
   import { pasteFromClipboard } from "../task/clipboard";
   import { timelineDrag, timelineDropTarget } from "../task/dragDrop";
   import { buildTimeline, FIRST_HOUR, LAST_HOUR, STRIP_CHIP_LIMIT, type TimelineDay } from "./timeline";
@@ -65,11 +65,6 @@
     ctx.selectedId = id;
   }
 
-  function toggle(ev: MouseEvent, id: string) {
-    ev.stopPropagation();
-    void toggleFromCircle(ctx, id);
-  }
-
   // @tg: implements:: [[openspec:planning-boards#Task menu in the timeline]]
   function openMenu(ev: MouseEvent, it: Item) {
     ev.preventDefault();
@@ -113,13 +108,7 @@
 </script>
 
 {#snippet itemBody(it: Item, showTime: boolean)}
-  <button
-    class="qx-circle {listColorClass(it.color)}"
-    class:is-popping={isPopping(it.id)}
-    style:--qx-c={listColorVar(it.color)}
-    aria-label={it.status === " " ? tr("common.complete") : tr("common.reopen")}
-    onclick={(ev) => toggle(ev, it.id)}
-  >{it.status === "x" || isPopping(it.id) ? "✓" : it.status === "-" ? "✕" : ""}</button>
+  <TaskCircle {ctx} id={it.id} status={it.status} color={it.color} />
   {#if showTime && it.time}<span class="qx-tlb-time">{it.time}</span>{/if}
   <span class="qx-tlb-title">{it.title}</span>
   <!-- svelte-ignore a11y_consider_explicit_label -->

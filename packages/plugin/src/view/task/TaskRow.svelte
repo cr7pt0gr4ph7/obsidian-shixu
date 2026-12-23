@@ -8,7 +8,7 @@
   import { listColorClass, listColorVar } from "../../lists/appearance";
   import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { TaskHost } from "../host.svelte";
-  import { icon, tooltip } from "../attach";
+  import { icon, tooltip, longPress } from "../attach";
   import { describeLink } from "../../parser/links";
   import { LINK_TYPES, type TaskLinkType } from "src/features/links/taskLinks";
   import LinkedText from "../LinkedText.svelte";
@@ -20,9 +20,9 @@
   import { isWaiting } from "../../features/blockers/dependencies";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
-  import { setPendingLongPress, vibrate } from "../mobile";
   import { rowSwipeable } from "./swipe";
   import { hintEvents } from "../../features/hints/index";
+  import { toggleIn } from "../../utilities/collections";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {
@@ -229,14 +229,12 @@
   // @tg: implements:: [[openspec:task-rows#Subtasks in rows]] {reviewed: "fp:60624bb9ea8c"}
   function toggleExpanded(ev: MouseEvent) {
     ev.stopPropagation();
-    if (ctx.expanded.has(t.id)) ctx.expanded.delete(t.id);
-    else ctx.expanded.add(t.id);
+    toggleIn(ctx.expanded, t.id);
   }
 
   function toggleDoneSubs(ev: MouseEvent) {
     ev.stopPropagation();
-    if (ctx.expandedDoneSubs.has(t.id)) ctx.expandedDoneSubs.delete(t.id);
-    else ctx.expandedDoneSubs.add(t.id);
+    toggleIn(ctx.expandedDoneSubs, t.id);
   }
 
   // Inline title editing (double-click the title)
@@ -290,44 +288,6 @@
     if (next?.classList.contains("qx-newtask-input")) return;
     void ctx.finishNewTaskDraft(true, (ev.currentTarget as HTMLInputElement).value);
   }
-
-  // Mobile long-press (500ms) opens the menu (replacing right-click; cancelled if the finger moves more than 10px, never
-  // interfering with vertical swiping). A row swipe, recognized at 10px by the board, cancels it too (`setPendingLongPress`)
-  let lpTimer: number | null = null;
-  let lpX = 0;
-  let lpY = 0;
-  let lpFired = false;
-  function cancelLongPress() {
-    if (lpTimer !== null) {
-      window.clearTimeout(lpTimer);
-      lpTimer = null;
-    }
-  }
-  // @tg: implements:: [[openspec:mobile#Touch gestures]] {reviewed: "fp:ef7a36d42aea"}
-  function ontouchstart(ev: TouchEvent) {
-    if (ev.touches.length !== 1) return;
-    lpFired = false;
-    lpX = ev.touches[0].clientX;
-    lpY = ev.touches[0].clientY;
-    // A subtask's line is inside its task's row: only the innermost row's long press runs
-    cancelLongPress();
-    setPendingLongPress(cancelLongPress);
-    lpTimer = window.setTimeout(() => {
-      lpTimer = null;
-      lpFired = true;
-      setPendingLongPress(null);
-      vibrate(15);
-      openTaskMenu(ctx, { x: lpX, y: lpY }, task, list);
-    }, 500);
-  }
-  function ontouchmove(ev: TouchEvent) {
-    if (lpTimer === null || !ev.touches.length) return;
-    if (Math.hypot(ev.touches[0].clientX - lpX, ev.touches[0].clientY - lpY) > 10) cancelLongPress();
-  }
-  function ontouchend(ev: TouchEvent) {
-    cancelLongPress();
-    if (lpFired) ev.preventDefault();
-  }
 </script>
 
 <!-- A goal chip filters the boards to its goal like a tag chip; a chip of an unknown goal doesn't -->
@@ -367,10 +327,7 @@
     onclick={onLineClick}
     onmousedown={onLineMouseDown}
     oncontextmenu={openMenu}
-    {ontouchstart}
-    {ontouchmove}
-    {ontouchend}
-    ontouchcancel={cancelLongPress}
+    {@attach longPress((pos) => openTaskMenu(ctx, pos, task, list))}
   >
     {#if batchRow}
       <input

@@ -1,10 +1,10 @@
 import { App, setIcon } from "obsidian";
-import { StableInputSuggest } from "./placement";
 import { tr } from "../../i18n";
 import type { Goal } from "../../features/goals/goals";
 import type { TaskStore } from "../../store";
 import { TextPromptModal } from "../modals/prompt";
-import { isImeEvent } from "../ime";
+import { PickerSuggest } from "./picker";
+import { prefixFirst } from "./match";
 
 /** A suggestion of a goal input: an active goal, or the "New goal" entry (with the typed name, if any) */
 export type GoalChoice = { goal: Goal | null; name: string };
@@ -19,55 +19,25 @@ const MAX_GOALS = 20;
  * picks it; other text is cleared when the input is left.
  */
 // @tg: implements:: [[openspec:goals#Goal suggestions]]
-export class GoalSuggest extends StableInputSuggest<GoalChoice> {
-  private isOpen = false;
-  private lastSelectEvent: Event | null = null;
-
+export class GoalSuggest extends PickerSuggest<GoalChoice> {
   /**
    * @param chosen Goals already chosen, which are not suggested
    * @param onPick Called with the goal the user chose (an active one, or one just created)
    */
   constructor(
     app: App,
-    private inputEl: HTMLInputElement,
+    inputEl: HTMLInputElement,
     private store: TaskStore,
     private opts: { chosen: () => Goal[]; onPick: (goal: Goal) => void }
   ) {
-    super(app, inputEl);
-    this.limit = MAX_GOALS + 1;
+    super(app, inputEl, MAX_GOALS + 1);
     inputEl.addEventListener("change", () => (inputEl.value = ""));
     inputEl.addEventListener("blur", () => (inputEl.value = ""));
-    inputEl.addEventListener("keydown", (ev) => {
-      if (isImeEvent(ev) || this.consumes(ev)) return;
-      if (ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey) {
-        ev.preventDefault();
-        this.commitText();
-      } else if (ev.key === "ArrowDown" && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
-        // Arrow down opens the suggestions again (e.g. after Escape closed them)
-        ev.preventDefault();
-        inputEl.dispatchEvent(new Event("input"));
-      }
+    this.onKeysWhileClosed((ev) => {
+      if (ev.ctrlKey || ev.metaKey) return;
+      ev.preventDefault();
+      this.commitText();
     });
-  }
-
-  /**
-   * Whether this key press is handled by the suggestion list (the list is open, or this key press just picked a
-   * suggestion): the outer handler should then no longer respond to Enter / Escape
-   */
-  consumes(ev: KeyboardEvent): boolean {
-    return this.isOpen || ev.defaultPrevented || this.lastSelectEvent === ev;
-  }
-
-  open() {
-    super.open();
-    this.isOpen = true;
-    this.inputEl.addClass("is-suggesting");
-  }
-
-  close() {
-    super.close();
-    this.isOpen = false;
-    this.inputEl.removeClass("is-suggesting");
   }
 
   /** Picks the active goal named like the typed text (ignoring case); a goal already chosen is ignored */
@@ -82,15 +52,10 @@ export class GoalSuggest extends StableInputSuggest<GoalChoice> {
   protected getSuggestions(query: string): GoalChoice[] {
     const q = query.trim().toLowerCase();
     const chosen = new Set(this.opts.chosen());
-    const prefix: Goal[] = [];
-    const contains: Goal[] = [];
-    for (const g of this.store.activeGoals()) {
-      if (chosen.has(g)) continue;
-      const name = g.name.toLowerCase();
-      if (!q || name.startsWith(q)) prefix.push(g);
-      else if (name.includes(q)) contains.push(g);
-    }
-    const goals = [...prefix, ...contains].slice(0, MAX_GOALS).map((goal) => ({ goal, name: goal.name }));
+    const free = this.store.activeGoals().filter((g) => !chosen.has(g));
+    const goals = prefixFirst(free, q, (g) => g.name)
+      .slice(0, MAX_GOALS)
+      .map((goal) => ({ goal, name: goal.name }));
     // No "New goal" for the name of a goal that exists: Enter then picks it, or leaves it alone if it is chosen already
     if (q && this.store.goalByName(q)) return goals;
     return [...goals, { goal: null, name: query.trim() }];

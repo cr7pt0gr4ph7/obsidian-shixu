@@ -1,5 +1,5 @@
 // Small building blocks shared by the boards
-import { Menu, Platform, setIcon, type ItemView } from "obsidian";
+import { Menu, type MenuItem, Platform, setIcon, type ItemView } from "obsidian";
 import { tr } from "../i18n";
 import { withShortcut } from "./shortcuts";
 
@@ -55,3 +55,26 @@ export function menuShortcut(label: string, keys: string): string {
   return Platform.isMobile ? label : withShortcut(label, keys);
 }
 
+/** A key handler for an element with the role of a button: Enter and Space do what a click does */
+export function onButtonKey(press: (ev: KeyboardEvent) => void) {
+  return (ev: KeyboardEvent) => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    ev.preventDefault();
+    press(ev);
+  };
+}
+
+/** Adds an entry, described by `entry`, with a submenu, which `fill` fills. Submenus are not in Obsidian's public API, so only where they exist */
+export function addSubmenu(menu: Menu, entry: (m: MenuItem) => unknown, fill: (sub: Menu) => void) {
+  menu.addItem((m) => {
+    entry(m);
+    const sub = (m as MenuItem & { setSubmenu?: () => Menu }).setSubmenu?.();
+    if (sub) fill(sub);
+  });
+}
+
+/** Shows a menu at the pointer of the event that asked for it, or at the position of a long press */
+export function showMenu(menu: Menu, at: MouseEvent | { x: number; y: number }) {
+  if ("pageX" in at) menu.showAtMouseEvent(at);
+  else menu.showAtPosition(at);
+}

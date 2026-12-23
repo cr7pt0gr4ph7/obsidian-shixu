@@ -2,12 +2,9 @@
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import Empty from "../Empty.svelte";
-  import ListSectionHead from "./ListSectionHead.svelte";
-  import TaskGroup from "../task/TaskGroup.svelte";
-  import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
+  import ListSections from "./ListSections.svelte";
   import { emptyState, matchesQuery } from "../filters";
   import { isDeadlineOnly, isUnscheduled } from "../../tasks/dates";
   import type { TaskNode } from "../../tasks/model";
@@ -31,34 +28,12 @@
       })
       .filter((s) => s.rows.length);
   });
-
-  /** Open task rows above each section, for the rows mounted before the first paint (`ctx.firstPaint`) */
-  const rowsAbove = $derived.by(() => {
-    let n = 0;
-    return sections.map((s) => {
-      const above = n;
-      n += ctx.collapsedGroups.has(`undated:${s.list.name}`) ? 0 : s.open;
-      return above;
-    });
-  });
-
-  reportBoardTasks(() => ctx, () => sections.flatMap((s) => s.rows));
 </script>
 
 <div class="qx-stream-wrap" data-scroll-key="undated:main">
-  {#each sections as s, i (s.list.name)}
-    {@const l = s.list}
-    {@const collapsed = ctx.collapsedGroups.has(`undated:${l.name}`)}
-    <div class="qx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
-      <ListSectionHead {ctx} list={l} rows={s.rows} open={s.open} groupKey="undated:{l.name}" />
-      {#if !collapsed}
-        <div class="qx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
-          <TaskGroup {ctx} rows={s.rows} colKey="undated:{l.name}" inlineDropList={l.name} rowsAbove={rowsAbove[i]} />
-        </div>
-      {/if}
-    </div>
-  {:else}
+  <ListSections {ctx} {sections} board="undated" />
+  {#if !sections.length}
     <Empty {...emptyState(ctx, tr("view.noUnscheduledTasks"))} />
-  {/each}
+  {/if}
   <OtherMatches {ctx} />
 </div>
