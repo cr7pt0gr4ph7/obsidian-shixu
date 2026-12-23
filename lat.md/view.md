@@ -257,7 +257,7 @@ The left column of the view: the sections with their open-task counts, then "My 
 
 "Recently deleted" counts the kept tasks it shows instead; "Activity" has no count.
 
-In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
+In tree display a parent path that no task uses as a tag is a group row with the number of open tasks below it, each counted once: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
 Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[packages/plugin/src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
 

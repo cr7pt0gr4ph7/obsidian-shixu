@@ -209,7 +209,8 @@ favorites").
 ### Requirement: Tag tree display
 
 With tree display on, tags SHALL be nested by `/`; parent paths that are not used as
-tags themselves SHALL be shown as collapsible group rows, and in each level tags without children
+tags themselves SHALL be shown as collapsible group rows with the number of open tasks with any tag below them, each task
+counted once (hidden when zero), and in each level tags without children
 SHALL come before groups. The tags without children and the groups SHALL each follow the chosen
 order of "Tags": by name, or by the open tasks of the tag or group, a group counting the open tasks
 with any tag below it, each task once (then by name).
@@ -218,6 +219,11 @@ with any tag below it, each task once (then by name).
 - **GIVEN** the tags `project/a` and `project/b`
 - **WHEN** tree display is on
 - **THEN** a group row `project` is shown with `a` and `b` below it
+
+#### Scenario: Number of a tag group
+- **GIVEN** the open tasks `- [ ] one #project/a #project/b`, `- [ ] two #project/b` and `- [ ] three #home #home/garden`, and the completed task `- [x] four #project/a`
+- **WHEN** tree display is on
+- **THEN** the group `project`, which is not a tag itself, shows 2, `a` shows 1 and `b` shows 2, and `home`, which is a tag, keeps its own number 1
 
 #### Scenario: Tags before groups
 - **GIVEN** the tags `project/a`, `home` and `area/x`

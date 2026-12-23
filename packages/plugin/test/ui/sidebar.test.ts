@@ -500,6 +500,16 @@ describe("sidebar", () => {
       expect(rows[1].querySelector<HTMLElement>(".qx-rail-left")!.style.getPropertyValue("--qx-depth")).toBe("1");
     });
 
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Number of a tag group]]
+    it.each(["count", "name"] as const)("counts each open task of a group row once (sorted by %s)", async (tagSort) => {
+      const h = await setup({
+        files: { Home: "- [ ] one #project/a #project/b\n- [ ] two #project/b\n- [ ] three #home #home/garden\n- [x] four #project/a ✅ 2026-12-05" },
+        settings: { tagTreeView: true, tagSort },
+      });
+      const counts = Object.fromEntries(h.$$(".qx-rail-tags .qx-rail-item").map((r) => [label(r), badge(r)]));
+      expect(counts).toEqual({ project: "2", a: "1", b: "2", home: "1", garden: "1" });
+    });
+
     // @tg: verifies:: [[openspec:sidebar#Names cut off in the sidebar#Tag group without a tag of its own]]
     it("gives a nested tag its path as tooltip and a group row without a tag none", async () => {
       const h = await setup({ files: { Home: "- [ ] a #project/a" }, settings: { tagTreeView: true } });
