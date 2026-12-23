@@ -172,10 +172,13 @@
 }
 
 .sx-detail .sx-detail-listpill {
-  // Top left of the task detail page: colored list pill that can be clicked to switch lists directly
+  // Top left of the task detail page: colored list pill that can be clicked to switch lists directly; fills
+  // the header next to its buttons
   &.sx-detail-list-picker {
     position: relative;
-    display: inline-flex;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
     align-items: center;
     gap: 6px;
     padding: 4px 10px 4px 6px;
@@ -184,7 +187,6 @@
     border: 1px solid color-mix(in srgb, var(--sx-c, #0071e3) 20%, transparent);
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
-    max-width: 210px;
   }
   &.sx-detail-list-picker:hover {
     background-color: color-mix(in srgb, var(--sx-c, #0071e3) 18%, transparent);
@@ -713,9 +715,9 @@
 }
 
 .sx-detail .sx-detail-list-picker input.sx-detail-list-input {
-  // Grows with the list name, up to max-width
-  field-sizing: content;
-  min-width: 3ch;
+  // Fills the pill, with the chevron at its right end
+  flex: 1 1 0;
+  min-width: 0;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -728,7 +730,6 @@
   color: var(--sx-c, #0071e3) !important;
   cursor: pointer;
   outline: none !important;
-  max-width: 145px;
   text-overflow: ellipsis;
   &:focus {
     cursor: text;
