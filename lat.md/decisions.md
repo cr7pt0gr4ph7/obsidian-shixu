@@ -922,7 +922,7 @@ Leaving shelved tasks out of "Schedule" too: their time would look free.
 
 Shelving a task in "My day" or "My week" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.
 
-Users shelve a task to get it off their days for a while, not to forget when it was due: taking it off the shelf puts it back on its day with everything it had. Moving a shelved task to a day (menu, batch bar, quick date buttons, drag and drop) takes it off the shelf, since the user has chosen a day for it; typing a date in the drawer only edits the date and keeps it shelved.
+Users shelve a task to get it off their days for a while, not to forget when it was planned: taking it off the shelf puts it back on its day with everything it had. Moving a shelved task to a day (menu, batch bar, quick date buttons, drag and drop) takes it off the shelf, since the user has chosen a day for it; typing a date in the drawer only edits the date and keeps it shelved.
 
 <option outcome="chosen">
 
@@ -1458,9 +1458,9 @@ A "Shelve" button in the details, as every other way to change a task has one: i
 
 ## Completion date from the Complete button's menu
 
-A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" and "Completed on due date" at once, "Completed on…" through a date popover.
+A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" and "Completed on planned date" at once, "Completed on…" through a date popover.
 
-Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The day the task was planned for has an entry too, since a task done on time but ticked off late is the usual reason to backdate; "Completed on due date" is left out for a task without a date or with a later one, as no task is completed in the future. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date takes the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
+Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The day the task was planned for has an entry too, since a task done on time but ticked off late is the usual reason to backdate; "Completed on planned date" is left out for a task without a date or with a later one, as no task is completed in the future. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date takes the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
 
 The menu has no `⋯` button, unlike [[decisions#Menu button for every context menu]]: the footer has no room for one on phones, where its four buttons share one row, and a split button would make "Complete" a smaller target.
 
@@ -1484,7 +1484,7 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 <option outcome="rejected">
 
-"Completed on due date" as the date minus the postponed days, the day the task was first planned for: the entry would name another date than the drawer shows, and the count leaves out days off. So with "Auto-postpone overdue tasks" on, the entry gives the day the task was moved to, usually today.
+"Completed on planned date" as the date minus the postponed days, the day the task was first planned for: the entry would name another date than the drawer shows, and the count leaves out days off. So with "Auto-postpone overdue tasks" on, the entry gives the day the task was moved to, usually today.
 
 </option>
 
@@ -1510,7 +1510,7 @@ Leaving "Postpone one week" out of the menu: disabled, it stays where users expe
 
 ## Failed has the menu of Complete
 
-Right-clicking "Failed" in the drawer offers the same entries as "Complete": yesterday, on the due date, on a picked date or with a note. They mark the task as failed instead.
+Right-clicking "Failed" in the drawer offers the same entries as "Complete": yesterday, on the planned date, on a picked date or with a note. They mark the task as failed instead.
 
 A task is noticed as failed late just as often as it is ticked off late, and why it failed is as worth keeping as what came of it. Both menus share their code and popovers, so they stay alike. A failure note of several lines starts with `❌` instead of `✅`, the emoji of the failure date, so it does not read as a success.
 
@@ -3972,6 +3972,24 @@ A change does not wait for the log and succeeds when the log cannot be written; 
 
 - motivated_by:: [[decisions#Optimistic saves with rollback]]
 
+## Date chips chosen per dialog
+
+Which date chips "New task" and the task details show is chosen for each of the two, from every chip that existed in either. By default each shows what it always showed.
+
+A new task is mostly planned for the coming days, while an open task is mostly put off, so one row does not fit both; which dates are used most differs from person to person.
+
+<option outcome="chosen">
+
+Two settings over one set of chips in a fixed order, "No date" (in the details "Clear") among them.
+
+</option>
+
+<option outcome="rejected">
+
+The same chips in both dialogs: one of the two would lose chips people use, or both would show eight.
+
+</option>
+
 ## Deadline as a second date with its own emoji
 
 A task may carry a deadline (`🗓️`, Dataview's shorthand for `due`) next to its date (`📅` or `⏳` by "Date emoji"), which stays the day the task is planned for. No existing line changes its meaning.
@@ -4016,6 +4034,26 @@ The matrix's "Today" used to include overdue tasks and the list boards' did not.
 <option id="today-with-overdue" outcome="rejected">
 
 "Today" with overdue tasks in both: one click for the day's work, but no way to see only what is planned for today.
+
+</option>
+
+## The planned date is called Date
+
+Every text calls the day a task is planned for "Date" (zh "日期"); "due" and "截止" always mean the deadline. The file format, frontmatter names, the API and the code keep `due` for the date.
+
+- motivated_by:: [[decisions#Deadline as a second date with its own emoji]]
+
+With a deadline next to the date, "Due date" on the date and "Due Fri" on the deadline used one word for two things. Names that are written to files or used by scripts stay, since renaming them would break both.
+
+<option outcome="chosen">
+
+"Date" and "Deadline", also in the names of the date emojis ("📅 Date").
+
+</option>
+
+<option outcome="rejected">
+
+"Due date" for the date and another word for the deadline: most people read "due" as the day something must be done by, which is the deadline.
 
 </option>
 
@@ -4121,6 +4159,34 @@ Elsewhere the word stays in the title, so `Stand by the door` keeps its `by`.
 
 The keyword's neighbor counts as a date only when the whole text is a date in a form quick add already knows, with nothing else in it ([[packages/plugin/src/parser/quickAdd.ts#takeDeadline]]); the rest of the text is parsed as before, so one text may give both a date and a deadline. A time belongs to the task.
 
+## Tab goes round inside the details
+
+While the details of a task are open, Tab stays among their controls. They cover the board, so focus moving to the sidebar behind them would act on something the user cannot see.
+
+Only the two ends are handled ([[packages/plugin/src/view/task/keepTab.ts#keepTab]]). Between them the browser moves the focus, because Tab also goes through the parts of a date field, which a plugin cannot see.
+
+<option outcome="rejected">
+
+`inert` on everything behind the drawer: after the last control, Tab would still leave the view for Obsidian's own controls.
+
+</option>
+
+## Quick-add fields by keyword or written form
+
+Quick add reads an estimate, people, blockers and links after a keyword (`est 2h`, `waiting for Alice`) and in the form of a task line (`[estimate::2h]`), which works in every language setting. The "New task" dialog gets no inputs for them.
+
+- motivated_by:: [[decisions#Links are opaque to quick add and tags]] {weight: secondary}
+
+The keyword counts only next to a value of the right kind, as with deadlines: a duration with its unit, a link, or a name. A plain name counts only at the end of the text, because `Waiting for Bob to reply` is a title; and not in German, where every noun has a capital letter. Links need the colon of `link:`, since "link" and `[[Note]]` often stand next to each other in a title.
+
+A blocker is typed by the title of the other task ([[packages/plugin/src/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
+
+<option outcome="rejected">
+
+More fields in the "New task" dialog: it stays small, and the details have inputs for all of them.
+
+</option>
+
 ## Links are opaque to quick add and tags
 
 Quick add parses only the text around wikilinks, Markdown links and addresses. A keyword inside a link is part of the note's name or of the link's text, and taking it out would point the link at another note.
@@ -4142,7 +4208,7 @@ A field `[name::value]` that Quiet Tasks does not read belongs to the user or an
 [[packages/plugin/src/parser/fields.ts#maskFields]] hides fields behind placeholders before the parsers run, as links are hidden ([[decisions#Links are opaque to quick add and tags]]). A placeholder is still a pair of brackets, so text next to a field is read as it was next to the field itself: a custom repeat rule, a tag or an address ends there.
 
 - **Task lines** hide only the fields that are not read: an unknown name, or a value the field does not accept ([[packages/plugin/src/store.ts#isReadField]]). Known fields stay visible to the code that reads them.
-- **Quick add** hides every field, known ones too, since it recognizes words and not fields. The file is read back with the known ones.
+- **Quick add** reads the fields of an estimate, people, blockers and links ([[decisions#Quick-add fields by keyword or written form]]) and hides all others, known ones too. The file is read back with the known ones.
 
 Brackets in a value count in pairs, as in Dataview, so a value may hold wikilinks. A field inside another field belongs to the outer one. A field without its closing bracket is ordinary text.
 

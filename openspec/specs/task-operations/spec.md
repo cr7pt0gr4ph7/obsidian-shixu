@@ -536,12 +536,12 @@ whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manu
 #### Scenario: Drop on a task of another day
 - **GIVEN** today's open tasks are shown as a, b and tomorrow's as c
 - **WHEN** the user drags c onto b
-- **THEN** c is due today, a gets `[order::1]`, c `[order::2]`, b `[order::3]`, the day is shown as a, c, b and the notice says it was rescheduled to today
+- **THEN** c is planned for today, a gets `[order::1]`, c `[order::2]`, b `[order::3]`, the day is shown as a, c, b and the notice says it was rescheduled to today
 
 #### Scenario: Undo a drop on a task of another day
 - **GIVEN** tomorrow's task c was dropped onto today's task b
 - **WHEN** the user undoes once
-- **THEN** c is due tomorrow again and no task of today has a changed `[order::n]`
+- **THEN** c is planned for tomorrow again and no task of today has a changed `[order::n]`
 
 ### Requirement: Manual order of subtasks
 
@@ -637,7 +637,7 @@ step. Where the setting does not apply, the row is not split and the whole line 
 #### Scenario: Subtask on the left half in My day
 - **GIVEN** "My day" shows today's task q and tomorrow's task p with the subtask a, all in `Home`
 - **WHEN** the user drags a onto the left half of q's line
-- **THEN** a is a top-level task right after p in `Home.md`, due today and placed before q in today's order
+- **THEN** a is a top-level task right after p in `Home.md`, planned for today and placed before q in today's order
 
 #### Scenario: Drop on the left half
 - **GIVEN** the list `Home` shows the tasks p and q

@@ -148,6 +148,21 @@ describe("task capture", () => {
       expect(h.notices).toContain('Added 3 tasks to "Home"');
     });
 
+    // @tg: verifies:: [[openspec:quick-add-parsing#Blockers by title#Captured list items]]
+    it("reads estimates, people and blockers of the items, in the same undo step", async () => {
+      const h = await boot({ files: { Home: "", Work: "- [ ] Book room" }, settings: { defaultSection: "all" } });
+      const items = "- Send invites blocked by [[Book room]]\n- Order cake est 30m waiting for Alice";
+      await h.openNote("Party.md", `${items}\n`, { select: items });
+      await h.runCommand("Add to Quiet Tasks");
+      await pick(h, "Home");
+      const [invites, cake] = h.store.list("Home")!.tasks;
+      expect(h.store.deps.blockers(invites)).toMatchObject([{ label: "Book room" }]);
+      expect(cake).toMatchObject({ title: "Order cake", estimate: 30, waiting: ["Alice"] });
+      expect(h.lines("Work")[0]).toMatch(/^- \[ \] Book room \^\w+$/);
+      await h.store.undo();
+      expect(h.lines("Work")).toEqual(["- [ ] Book room"]);
+    });
+
     // @tg: verifies:: [[openspec:task-capture#Several list items#Nested items and checked items]]
     it("makes nested items subtasks and completes checked items", async () => {
       const h = await boot({ now: "2026-12-22T10:00", files: { Travel: "" } });

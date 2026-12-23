@@ -4,7 +4,7 @@
 import { today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { mergeTags } from "./listDefaults";
-import { parseTaskLine, parseTaskSection, walkTasks, type TaskNode } from "./store";
+import { applyQuickFields, parseTaskLine, parseTaskSection, walkTasks, type TaskNode } from "./store";
 
 /** Quote markers at the start of a line: `>`, `> >`, … */
 const QUOTE_RE = /^[ \t]*(?:>[ \t]?)+/;
@@ -176,6 +176,7 @@ export function captureItems(text: string, now: string = today()): TaskNode[] {
       t.important = t.important || p.important;
       t.urgent = t.urgent || p.urgent;
       t.tags = mergeTags(t.tags, p.tags);
+      applyQuickFields(t, p);
     });
     out.push(...tasks);
   }

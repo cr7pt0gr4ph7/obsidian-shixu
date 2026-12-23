@@ -36,7 +36,7 @@ describe("quick-add fixture format", () => {
 
   it("fills in the fields a case leaves out", () => {
     const fx = one("      - input: ' x tomorrow '\n        expect: { due: 2026-12-06 }\n");
-    expect(fx.groups[0].cases[0].expect).toEqual({ title: "x tomorrow", due: "2026-12-06", deadline: null, time: null, repeat: null, important: false, urgent: false, tags: [] });
+    expect(fx.groups[0].cases[0].expect).toEqual({ title: "x tomorrow", due: "2026-12-06", deadline: null, time: null, repeat: null, important: false, urgent: false, tags: [], estimate: 0, waiting: [], since: null, blockedBy: [], links: [] });
   });
 
   it("makes one case per input and inherits today and languages from the group and the file", () => {

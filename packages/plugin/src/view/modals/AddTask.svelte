@@ -42,7 +42,8 @@
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
-  import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+  import { diffDays, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { listColorClass, listColorVar, type AddTaskDefaults, type TaskStore } from "../../store";
   import { describeLink, LINK_TYPES, type TaskLinkType } from "../../links";
   import { mergeTags, resolveDefaultDate } from "../../listDefaults";
@@ -149,13 +150,8 @@
 
   const nowStr = today();
   const nowDate = parseDateOrToday(nowStr);
-  const datePresets = [
-    { label: tr("common.today"), val: nowStr },
-    { label: tr("common.tomorrow"), val: fmtDate(addDays(nowDate, 1)) },
-    { label: tr("common.in2Days"), val: fmtDate(addDays(nowDate, 2)) },
-    { label: tr("modal.nextMonday"), val: fmtDate(addDays(nowDate, (8 - nowDate.getDay()) % 7 || 7)) },
-    { label: tr("common.noDate"), val: "" },
-  ];
+  // svelte-ignore state_referenced_locally
+  const datePresets = store.getSettings().newTaskDateChips.map((c) => ({ label: dateChipLabel(c), val: dateChipDate(c, nowDate) ?? "" }));
   // svelte-ignore state_referenced_locally
   let listName = $state(initial.defaultList && store.list(initial.defaultList) ? initial.defaultList : store.lists[0]?.name || "");
 
@@ -163,7 +159,7 @@
 
   // The chosen list's defaults are filled into the date and tags fields like any other value. What was filled in from a
   // list is remembered, so that choosing another list takes it out again if the user left it as it was.
-  /** The due date filled in from the list's default date, while it is unchanged */
+  /** The date filled in from the list's default date, while it is unchanged */
   let filledDate: string | null = null;
   /** The tags (without `#`) filled in from the list's default tags */
   let filledTags: string[] = [];
@@ -223,8 +219,16 @@
   let deadline = $state(initial.deadlineStr ?? "");
   const spanDays = $derived(start && due && start < due ? diffDays(start, due) + 1 : 0);
 
+  // Two chips can mean the same day (on a Thursday, "In 2 days" and "Weekend"): the one picked last is shown as selected
+  let pickedPreset = $state(-1);
+  const selectedPreset = $derived.by(() => {
+    if (start) return -1;
+    return datePresets[pickedPreset]?.val === due ? pickedPreset : datePresets.findIndex((p) => p.val === due);
+  });
+
   // @tg: implements:: [[openspec:new-task-dialog#Date presets and inputs]] {reviewed: "fp:8be926af6add"}
   function pickPreset(i: number) {
+    pickedPreset = i;
     due = datePresets[i].val;
     if (!due) start = "";
   }
@@ -410,7 +414,7 @@
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="qx-add-editor-card">
   <input class="qx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
-  <SmartPreview text={title} />
+  <SmartPreview text={title} {store} list={listName} />
   {#if links.length}
     <div class="qx-add-links">
       {#each links as l (l.target)}
@@ -461,7 +465,7 @@
     <div class="qx-add-sec-lbl">{tr("modal.dateDuration")}</div>
     <span class="qx-add-span-badge" class:qx-hidden={!spanDays}>{spanDays ? tr("common.durationDays", { days: spanDays }) : ""}</span>
   </div>
-  <PillGroup pills={datePresets} selected={start ? -1 : datePresets.findIndex((p) => p.val === due)} onSelect={pickPreset} />
+  {#if datePresets.length}<PillGroup pills={datePresets} selected={selectedPreset} onSelect={pickPreset} />{/if}
   <div class="qx-add-row qx-add-date-grid">
     <div class="qx-add-field-col">
       <span class="qx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>

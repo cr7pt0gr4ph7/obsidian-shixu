@@ -52,7 +52,7 @@ title and the other lines the note.
 
 #### Scenario: Checkbox line with attributes
 - **WHEN** the user captures the line `- [ ] Pay rent 📅 2026-12-28 ⏫ #home`
-- **THEN** the dialog shows the title `Pay rent`, the due date 2026-12-28, the priority "Important" and the tags `#home`
+- **THEN** the dialog shows the title `Pay rent`, the date 2026-12-28, the priority "Important" and the tags `#home`
 
 #### Scenario: Checked line
 - **WHEN** the user captures the line `- [x] Called the bank ✅ 2026-12-21`

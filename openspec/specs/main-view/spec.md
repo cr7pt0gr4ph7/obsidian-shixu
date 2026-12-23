@@ -430,7 +430,7 @@ The list SHALL be a region named "Matches in other views" for screen readers, wi
 - **THEN** "Matches in other views (1)" lists `Pay invoice`
 
 #### Scenario: Board with some matches
-- **GIVEN** the task `Send invoice` is due today and the task `Check invoice` has no date
+- **GIVEN** the task `Send invoice` is planned for today and the task `Check invoice` has no date
 - **WHEN** the user types `invoice` in "My day"
 - **THEN** today's card shows `Send invoice`, and "Matches in other views (1)" lists only `Check invoice`
 

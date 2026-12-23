@@ -36,6 +36,7 @@ import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "./wh
 import { FolderSuggest } from "./view/suggest/folder";
 import { TagSuggest } from "./view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./settings-compat";
+import { dateChipDefinitions } from "./settings-chips";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { html } from "./utilities/html-fragments";
 import {
@@ -946,6 +947,7 @@ export class QxSettingTab extends PluginSettingTab {
             options: platformChoiceOptions(),
           },
         },
+        ...dateChipDefinitions(this.plugin),
       ],
     };
   }
@@ -1216,8 +1218,8 @@ export class QxSettingTab extends PluginSettingTab {
             weekdays.forEach((name, i) => {
               const day = (i + 1) % 7;
               // One element per day, so that a line never ends between a name and its toggle
-              const dayEl = setting.controlEl.createSpan({ cls: "qx-rest-day" });
-              dayEl.createSpan({ cls: "qx-rest-day-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
+              const dayEl = setting.controlEl.createSpan({ cls: "qx-toggle-pair" });
+              dayEl.createSpan({ cls: "qx-toggle-pair-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
               setting.addToggle((toggle) => {
                 toggle
                   .setValue((this.plugin.settings.restDays || []).includes(day))

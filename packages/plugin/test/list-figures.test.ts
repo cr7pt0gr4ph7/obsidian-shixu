@@ -35,7 +35,7 @@ describe("listFigures", () => {
     expect(figures("- [ ] a 📅 2020-01-01")["tasks-next-due"]).toBe("2020-01-01");
   });
 
-  it("leaves shelved and undated tasks out of the next due date", () => {
+  it("leaves shelved and undated tasks out of the next date", () => {
     expect(figures("- [ ] a 📅 2026-12-20 📑\n- [ ] b")).toMatchObject({ "tasks-open": "2", "tasks-next-due": "" });
   });
 });

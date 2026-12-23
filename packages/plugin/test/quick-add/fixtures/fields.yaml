@@ -20,8 +20,8 @@ groups:
   - name: Around fields
     cases:
       # @tg: verifies:: [[openspec:quick-add-parsing#Inline fields in the text#Keywords around a field]]
-      - input: "Call [estimate::2h] tomorrow"
-        expect: { title: "Call [estimate::2h]", due: 2026-12-24 }
+      - input: "Call [slot::2h] tomorrow"
+        expect: { title: "Call [slot::2h]", due: 2026-12-24 }
       - input: "tomorrow [x:: 12/9 b] urgent [y:: !! ] 3pm #work"
         expect: { title: "[x:: 12/9 b] [y:: !! ]", due: 2026-12-24, time: "15:00", urgent: true, tags: [work] }
       - input: "明天[时段:: 9:00 ]"

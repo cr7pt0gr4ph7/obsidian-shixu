@@ -9,8 +9,8 @@ const quote = (value: string) => JSON.stringify(value);
 
 /**
  * The text of the dashboard file for the task folder `folder`: the Markdown files of the folder and its subfolders, a
- * formula "overdue" (next due date before today, so it needs no file change when the day changes), column names in the
- * interface language, a table "Lists" of all lists and cards "Active" of the lists with open tasks, by next due date.
+ * formula "overdue" (next date before today, so it needs no file change when the day changes), column names in the
+ * interface language, a table "Lists" of all lists and cards "Active" of the lists with open tasks, by next date.
  * Expressions write `note["tasks-open"]`: Bases reads `note.tasks-open` as a subtraction there.
  */
 // @tg: implements:: [[openspec:list-figures#List dashboard]]

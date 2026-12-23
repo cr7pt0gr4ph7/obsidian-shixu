@@ -52,7 +52,7 @@ Five computed properties in a list file's frontmatter (`tasks-open`, `tasks-done
 
 They are written only while "Write list figures to frontmatter" is on.
 
-Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next due date is the earliest date of an open task that is not shelved, for a deadline-only task its deadline; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
+Open and completed tasks are counted, failed tasks and subtasks are not; progress is done / (open + done) in whole percent; the next date is the earliest date of an open task that is not shelved, for a deadline-only task its deadline; the last completion is the latest `✅` date. A missing date leaves nothing after the colon. The figures never depend on today's date, and the plugin never reads them: the tasks are the only source. See [[decisions#Computed list figures in the frontmatter]].
 
 The list dashboard is a `.base` file the plugin writes once, on request ([[packages/plugin/src/dashboard.ts#listDashboardBase]]): a table of all list files of the task folder and cards of the lists with open tasks. Its "Overdue" column is a Bases formula over `tasks-next-due` and `today()`.
 
@@ -164,7 +164,7 @@ Hiding completed tasks hides both completed and failed tasks.
 
 A task has up to five dates: created (`➕`), start (`🛫`), date (`📅` or `⏳`), deadline (`🗓️`) and completion (`✅`/`❌`). The date is the one every board plans by; a time (`⏰`) refines it.
 
-"The date" is the day the task is planned for, written as due date or scheduled date depending on the selected date emoji; both mean the same to the plugin. See [[decisions#Tasks plugin emoji syntax with inline fields]].
+"The date" is the day the task is planned for, written with `📅` or `⏳` depending on the selected date emoji; both mean the same to the plugin. See [[decisions#Tasks plugin emoji syntax with inline fields]].
 
 - defines:: [[openspec:task-file-format#Date attributes in a task line]]
 - defines:: [[openspec:task-file-format#Selectable date emoji]]
@@ -180,7 +180,7 @@ Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a de
 
 With `⏳` selected, a `📅` next to the `⏳` date is read as the deadline, since the Tasks plugin writes the deadline that way ([[decisions#Due emoji beside the scheduled emoji is the deadline]]).
 
-The two are labelled apart in every interface language: "Due date" and "Deadline" in English, "日期" and "截止日期" in Chinese, where "截止日期" is only ever the deadline.
+The two are labelled apart in every interface language: "Date" and "Deadline" in English, "日期" and "截止日期" in Chinese, where "截止日期" is only ever the deadline.
 
 - defines:: [[openspec:task-file-format#Deadline attribute]]
 - defines:: [[openspec:task-operations#Deadline-only tasks]]

@@ -66,7 +66,7 @@ describe("list figures", () => {
     });
 
     // @tg: verifies:: [[openspec:list-figures#List figures#Overdue date is kept]]
-    it("keeps a date before today as the next due date", async () => {
+    it("keeps a date before today as the next date", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-03" }, settings: ON, now: "2026-12-19T10:00" });
       await updateAll(h);
       expect(frontmatter(h, "Home")).toContain("tasks-next-due: 2026-12-03");
@@ -79,8 +79,8 @@ describe("list figures", () => {
       expect(frontmatter(h, "Home")).toContain("tasks-next-due: 2026-12-21");
     });
 
-    // @tg: verifies:: [[openspec:list-figures#List figures#Shelved task has no part in the next due date]]
-    it("counts a shelved task as open but leaves its date out of the next due date", async () => {
+    // @tg: verifies:: [[openspec:list-figures#List figures#Shelved task has no part in the next date]]
+    it("counts a shelved task as open but leaves its date out of the next date", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-20 📑\n- [ ] b 📅 2026-12-24" }, settings: ON });
       await updateAll(h);
       expect(frontmatter(h, "Home")).toEqual(expect.arrayContaining(["tasks-open: 2", "tasks-next-due: 2026-12-24"]));
@@ -143,7 +143,7 @@ describe("list figures", () => {
     });
 
     // @tg: verifies:: [[openspec:list-figures#Writing the list figures#Automatic postponing carries the figures]]
-    it("writes the postponed task and its next due date in one write when the view opens", async () => {
+    it("writes the postponed task and its next date in one write when the view opens", async () => {
       const fm = ["tasks-open: 1", "tasks-done: 0", "tasks-progress: 0", "tasks-next-due: 2026-12-19", "tasks-last-done:"];
       const h = await setup({ files: { [path("Home")]: file(fm, "# Home\n\n- [ ] a 📅 2026-12-19\n") }, settings: { ...ON, autoPostpone: true }, now: "2026-12-20T10:00" });
       await h.advance(2000);
@@ -327,7 +327,7 @@ describe("list figures", () => {
     });
 
     // @tg: verifies:: [[openspec:list-figures#List dashboard#Overdue without a file change]]
-    it("computes Overdue in the base from the next due date and today, so no list file is written for it", async () => {
+    it("computes Overdue in the base from the next date and today, so no list file is written for it", async () => {
       // jsdom cannot run Bases: this checks the formula and that the day change writes nothing (see bugs-to-fix.md)
       const fm = ["tasks-open: 1", "tasks-done: 0", "tasks-progress: 0", "tasks-next-due: 2026-12-19", "tasks-last-done:"];
       const h = await setup({ files: { [path("Home")]: file(fm, "# Home\n\n- [ ] a 📅 2026-12-19\n") }, settings: ON, now: "2026-12-19T23:59" });

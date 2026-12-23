@@ -295,7 +295,7 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 The section SHALL also have "Use emoji shorthands", "Space after date emojis", the
-"Date emoji" ("📅 Due date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
+"Date emoji" ("📅 Date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
 "2 spaces", "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
 first three SHALL re-read the lists. The section SHALL end with "Set creation date on new tasks" (off by default; see
 task-file-format "Created date").
@@ -306,7 +306,7 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown settings"
-- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Due date" and "⏳ Scheduled date", and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
+- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Date" and "⏳ Scheduled date", and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting last
 - **GIVEN** a new installation
@@ -402,7 +402,8 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 ### Requirement: Customizations
 
 The settings tab SHALL have a "Customizations" section, with a description, right after "General" and
-before "Markdown settings", for optional changes to how the view responds to mouse and keyboard input. It SHALL offer "Click selects only one task in batch mode",
+before "Markdown settings", for optional changes to how the view responds to mouse and keyboard input and to the date chips of the
+task dialogs. It SHALL offer "Click selects only one task in batch mode",
 with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
 `on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
 desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
@@ -425,12 +426,13 @@ make it a subtask", with a description, as a selector with the same four choices
 default). Where it is on, the row of a top-level task is split while a task is dragged over it: a task dropped
 on its right half becomes its subtask, and a subtask dropped on the left half of its line becomes a top-level
 task (see task-operations, "Making a task a subtask by drag and drop", and task-rows, "Drop area hints");
-elsewhere the whole line reorders or moves a top-level task and nests a subtask. Changes SHALL be saved immediately and
+elsewhere the whole line reorders or moves a top-level task and nests a subtask. It SHALL end with the two
+rows of "Date chip settings". Changes SHALL be saved immediately and
 apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen
+- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" with the same four choices and "On" chosen, "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
@@ -690,7 +692,7 @@ the frontmatter"); its description SHALL say so.
 
 "Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
 after "Store list appearance in frontmatter", with the description "Keeps the number of open and
-completed tasks, the progress, the next due date and the last completion date as `tasks-…`
+completed tasks, the progress, the next date and the last completion date as `tasks-…`
 properties in each list file, for Bases and Dataview. They are updated when you change a list in
 Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
 "List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
@@ -1049,6 +1051,34 @@ and apply to an open view.
 - **GIVEN** the interface is Chinese
 - **THEN** the section is named "激励" and the toggle "显示“今日已完成”"
 
+### Requirement: Date chip settings
+
+At the end of "Customizations" the settings tab SHALL offer "Date chips in "New task"" and "Date chips
+in the task details", each with a description and one toggle per date chip, in the order in which the
+chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
+"No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
+the details "Today", "Tomorrow", "Weekend", "Next week", "Next month" and "No date", where "No date" is the
+button "Clear". The two choices SHALL be independent of each other, saved immediately (as `newTaskDateChips`
+and `detailDateChips`) and apply to open details at once and to the "New task" dialog when it is next
+opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL be ignored.
+
+#### Scenario: Defaults of the date chips
+- **WHEN** the user opens the settings tab of a new installation
+- **THEN** both rows have the eight toggles, and those of the chips each dialog shows by default are on
+
+#### Scenario: Chips chosen for each dialog
+- **WHEN** the user turns "Weekend" on and "In 2 days" off under "Date chips in "New task"" and "Next month" off under "Date chips in the task details"
+- **THEN** "New task" shows "Today", "Tomorrow", "Weekend", "Next Monday" and "No date", the details of a task with a date show "Today", "Tomorrow", "Weekend", "Next week" and "Clear", and both choices are kept after a restart
+
+#### Scenario: Open details follow
+- **GIVEN** the details of an open task are shown
+- **WHEN** the user turns "In 2 days" on under "Date chips in the task details"
+- **THEN** the details show "In 2 days" after "Tomorrow"
+
+#### Scenario: No chips
+- **WHEN** the user turns every toggle of "Date chips in "New task"" off
+- **THEN** the dialog shows no date chips, also after a restart, and its date inputs still work
+
 ### Requirement: Streak settings
 
 The "Motivation" section of the settings tab SHALL offer, each with a description: "Rest days", one
@@ -1148,7 +1178,7 @@ A change SHALL be saved immediately and update an open view.
 ### Requirement: Date emoji hint for deadlines
 
 The description of "Date emoji" SHALL say that the date is the day a task is planned for, that a
-deadline is always written as `🗓️`, and that with "📅 Due date" the Tasks plugin reads both the date
+deadline is always written as `🗓️`, and that with "📅 Date" the Tasks plugin reads both the date
 and the deadline of a task as its due date, so "⏳ Scheduled date" is the choice for vaults that
 also use the Tasks plugin.
 

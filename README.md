@@ -38,7 +38,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **My Month** (`我的一月`) | Track consistency over time | 5-level GitHub-style **green completion heatmap** + independent continuous day stream + `Completed only` filter + one-click **Copy Monthly Report** |
 | **Unscheduled** (`待排期`) | Triage your backlog | Surface tasks without dates and schedule them in one click |
 | **Recurring** (`重复`) | Manage habits & routines | Smart deduplication and automatic next-occurrence spawning on completion |
-| **Waiting For** (`等待中`) | Follow up with people | Open tasks and subtasks waiting for someone, one card per person with the longest wait first; **Follow up** and **Answer received** in the task menu |
+| **Waiting For** (`等待中`) | Follow up with people | Open tasks and subtasks waiting for someone, one card per person with the longest wait first; **Follow up** and **Answer received** in the task menu and the task details |
 | **Goals** (`目标`) | Work toward something bigger | One note per goal with a period and an optional target; cards show progress, time left and the next tasks, and mark goals you have not worked on for a while |
 | **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Projects/Memos`, or `项目/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
 | **Statistics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag` and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
@@ -84,7 +84,7 @@ Optional encouragement under **Settings → Motivation**, worked out from your t
 
 ### ⚡ Frictionless Capture & Polished Detail Drawer
 
-* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview. Text inside links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) is left as it is.
+* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview, and also an estimate (`est 2h`), people you wait for (`waiting for Alice`), blockers (`blocked by [[Plan slides]]`, by the title of the other task) and links (`link: [[Note]]`). Other links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) stay in the title as they are.
 
 * **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 
@@ -501,7 +501,7 @@ Notes:
 
 * **温和的激励（没有积分和徽章）**：在 **设置 → 激励** 中开启，一切都根据事项清单计算：
 
-  * **今日已完成**：今天没有到期的未完成事项且至少完成一项时，“我的一天”中今天的卡片显示一行“今日已完成 · 共 7 项”，勾号只绘制一次；不受筛选和情境影响。进度条不再计入失败的事项和今天之后才结束的多天事项，完成的一天会显示 100%。
+  * **今日已完成**：今天没有未完成的事项且至少完成一项时，“我的一天”中今天的卡片显示一行“今日已完成 · 共 7 项”，勾号只绘制一次；不受筛选和情境影响。进度条不再计入失败的事项和今天之后才结束的多天事项，完成的一天会显示 100%。
 
   * **允许休息的连续记录**：「休息日」中选择的星期几既不中断也不要求连续；开启「每周允许中断一天」后，每周（周一至周日）可以有一天不完成。连续卡片会显示“今天休息”或“本周已跳过 1 天”，统计复盘还会显示“最长连续 21 天 · 单日最多 9 项”。18:00 以后，若已连续 3 天以上且今天还没完成事项，今天的卡片会提醒你（可单独关闭）。
 

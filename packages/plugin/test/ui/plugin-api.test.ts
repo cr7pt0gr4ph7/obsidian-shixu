@@ -268,6 +268,17 @@ describe("plugin API", () => {
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script]]
+    it("combines the blockers of the defaults with one typed in the text", async () => {
+      const { h, api } = await start({ files: { Home: "- [ ] Draft\n- [ ] Pay", Work: "" } });
+      const t = await api.addTask("Review est 2h blocked by [[Pay]]", { list: "Work", defaults: { estimate: 30, blockedBy: ["Home#Draft"] } });
+      const [draft, pay] = [(await api.get("Home#Draft"))!, (await api.get("Home#Pay"))!];
+      expect(t).toMatchObject({ title: "Review", estimate: 120, blockedBy: [draft.ref, pay.ref] });
+      await h.store.undo();
+      expect(h.lines("Home")).toEqual(["- [ ] Draft", "- [ ] Pay"]);
+      expect(h.lines("Work")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Deadline, times and links from a script]]
     it("takes the same fields as defaults of a text", async () => {
       const { api } = await start({ files: { Work: "" } });
       expect(await api.addTask("Review #x", { list: "Work", defaults: { deadline: "2026-12-20", estimate: 30, spent: 5 } })).toMatchObject({

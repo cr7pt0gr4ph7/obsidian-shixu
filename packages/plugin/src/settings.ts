@@ -1,6 +1,6 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr, type LanguageChoice } from "./i18n";
-import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, QuickAddLang } from "./parser/quickAdd";
+import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "./parser/quickAddLangs";
 import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
@@ -8,6 +8,7 @@ import type { RailSort } from "./sidebarSort";
 import type { CalendarFeed } from "./calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "./planning";
 import type { Retention } from "./history/file";
+import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "./dateChips";
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "./whatNow";
 
 export type SortMode = "smart" | "time" | "manual";
@@ -292,6 +293,10 @@ export interface QxSettings {
   confirmSubtasksToTopLevel: boolean;
   /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
   dropRightHalfNests: PlatformChoice;
+  /** The date chips of the "New task" dialog */
+  newTaskDateChips: DateChip[];
+  /** The date chips of the task details */
+  detailDateChips: DateChip[];
   /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
   groupTasks: boolean;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
@@ -513,6 +518,12 @@ export const DEFAULT_SETTINGS: QxSettings = {
   batchCheckboxListColor: "on",
   confirmSubtasksToTopLevel: true,
   dropRightHalfNests: "on",
+  get newTaskDateChips() {
+    return [...DEFAULT_NEW_TASK_DATE_CHIPS];
+  },
+  get detailDateChips() {
+    return [...DEFAULT_DETAIL_DATE_CHIPS];
+  },
   pinnedLists: [],
   pinnedTags: [],
   groupTasks: false,

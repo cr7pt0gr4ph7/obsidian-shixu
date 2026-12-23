@@ -241,6 +241,17 @@ describe("waiting for", () => {
       expect(h.app.workspace.leaves.flatMap((l) => l.opened.map((o) => o.path))).toContain("Alice.md");
     });
 
+    // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Follow up in the drawer]]
+    it("follows up from the drawer, which stays open", async () => {
+      const h = await boot({ Work: "- [ ] a 📅 2026-12-15 [waiting::Bob] [since::2026-12-10]" }, { now: "2026-12-19T10:00" });
+      const d = await openDrawer(h, "a");
+      await h.click(d.querySelector(".qx-follow-up-btn")!);
+      expect(h.menu.titles()).toEqual(["Today", "Tomorrow", "Next week"]);
+      await h.chooseMenu("Tomorrow");
+      expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-20 [waiting::Bob] [since::2026-12-10]"]);
+      expect(h.$(".qx-detail")).not.toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:waiting-for#Waiting in the detail drawer#Change the since date]]
     it("saves a changed since date", async () => {
       const h = await boot(FILES);

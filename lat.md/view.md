@@ -448,7 +448,7 @@ The list pill fills the header's width beside the buttons, whatever the length o
 
 The "Subtasks & Links" heading collapses its section from a chevron after the label, and the number of links and the `done/total` count stay beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks and links (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 
-Right-clicking "Complete" of an open task opens a menu with "Completed yesterday", "Completed on due date" (for a task dated today or earlier) and "Completed on…" and, after a separator, "Complete with note". "Completed on…" opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]; "Complete with note" opens one with a text field and pills for the date, see [[decisions#Completion note in the title or the note]]. Each popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer. "Failed" has the same menu and popovers for failing the task, see [[decisions#Failed has the menu of Complete]].
+Right-clicking "Complete" of an open task opens a menu with "Completed yesterday", "Completed on planned date" (for a task dated today or earlier) and "Completed on…" and, after a separator, "Complete with note". "Completed on…" opens a small popover above the button with a date field, see [[decisions#Completion date from the Complete button's menu]]; "Complete with note" opens one with a text field and pills for the date, see [[decisions#Completion note in the title or the note]]. Each popover is a sibling of the drawer, positioned absolutely in the board body, because the drawer's backdrop filter would make a fixed position relative to the drawer. "Failed" has the same menu and popovers for failing the task, see [[decisions#Failed has the menu of Complete]].
 
 Below the start date and date, a "Deadline" input sets or removes the deadline and changes nothing else. "Clear" removes the start date and date and keeps the deadline.
 
@@ -468,8 +468,9 @@ Subtasks are reordered by the grip at the start of their row or with Alt+↑/↓
 - defines:: [[openspec:task-detail#Collapsible subtasks section]]
 - defines:: [[openspec:task-detail#Focus controls in the drawer]]
 - defines:: [[openspec:mobile#Detail drawer on phones]]
+- defines:: [[openspec:task-detail#Tab stays in the details]]
 
-Below the tags, "Blocked by" lists the task's blockers as chips (struck through when done, "Not found" or "Circular" where that applies) with a blocker input, "Blocks" the tasks it blocks, and "Waiting for" the people with a person input, the since date and "Answer received". Chips open what they name: a task in the drawer, a task in another note at its line, a person's note.
+Below the tags, "Blocked by" lists the task's blockers as chips (struck through when done, "Not found" or "Circular" where that applies) with a blocker input, "Blocks" the tasks it blocks, and "Waiting for" the people with a person input, the since date, "Follow up" and "Answer received". Chips open what they name: a task in the drawer, a task in another note at its line, a person's note.
 
 - defines:: [[openspec:task-dependencies#Blockers in the detail drawer]]
 - defines:: [[openspec:waiting-for#Waiting in the detail drawer]]

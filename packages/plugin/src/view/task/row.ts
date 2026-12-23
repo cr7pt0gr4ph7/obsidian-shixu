@@ -132,6 +132,18 @@ export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskM
 
 // @tg: implements:: [[openspec:task-rows#Task menu]] {reviewed: "fp:86ce35113c23"}
 // @tg: implements:: [[openspec:planning-boards#Shelving from My day and My week]] {reviewed: "fp:86ce35113c23"}
+/** The days of "Follow up", in the task menu and under the button of the details */
+// @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
+export function addFollowUpDays(ctx: TaskHost, menu: Menu, taskId: string) {
+  for (const [label, days] of [
+    [tr("common.today"), 0],
+    [tr("common.tomorrow"), 1],
+    [tr("view.nextWeek"), 7],
+  ] as const) {
+    menu.addItem((s) => s.setTitle(label).onClick(() => void ctx.store.followUp(taskId, daysFromToday(days))));
+  }
+}
+
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]] {reviewed: "fp:86ce35113c23"}
 // @tg: implements:: [[openspec:focus-timer#Starting focus]] {confidence: partial}
 /**
@@ -226,15 +238,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
       menu.addItem((m) => {
         m.setTitle(tr("view.followUp")).setIcon("calendar-clock");
         const sub = (m as SubmenuCapableItem).setSubmenu?.();
-        if (sub) {
-          for (const [label, days] of [
-            [tr("common.today"), 0],
-            [tr("common.tomorrow"), 1],
-            [tr("view.nextWeek"), 7],
-          ] as const) {
-            sub.addItem((s: MenuItem) => s.setTitle(label).onClick(() => void ctx.store.followUp(t.id, daysFromToday(days))));
-          }
-        }
+        if (sub) addFollowUpDays(ctx, sub, t.id);
       });
       menu.addItem((m) => m.setTitle(tr("view.answerReceived")).setIcon("message-circle-reply").onClick(() => void ctx.store.answerReceived(t.id)));
     }

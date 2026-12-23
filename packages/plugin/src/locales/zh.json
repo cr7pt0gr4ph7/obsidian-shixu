@@ -296,7 +296,7 @@
         "title": "1. 新建事项与自然语言语法",
         "items": [
           "点击任意视图表头或卡片右侧「＋」按钮（或按快捷键 N），即可打开「新建事项」弹窗，一站式设置日期、时间、四象限、清单、重复、标签与备注",
-          "弹窗标题栏同时支持自然语言解析：如「明天下午3点 提交方案 #项目 重要」「每天早上8点 吃药」；「截止周五」设置截止日期；可在「快捷输入解析」中选择识别的语言"
+          "弹窗标题栏同时支持自然语言解析：如「明天下午3点 提交方案 #项目 重要」「每天早上8点 吃药」；「截止周五」设置截止日期，「预计2小时」设置预计用时，「等待 张三」设置等待的人，「受阻于[[事项标题]]」设置前置事项，「链接：[[笔记]]」添加链接；可在「快捷输入解析」中选择识别的语言"
         ]
       },
       {
@@ -459,7 +459,7 @@
   },
   "settings": {
     "autoPostponeDesc": "打开及午夜跨天时自动把过期未完成的事项顺延到今天，并累计“已顺延 N 天”",
-    "autoPostponeOverdueTasks": "到期未完成自动顺延",
+    "autoPostponeOverdueTasks": "过期未完成自动顺延",
     "swipeActionsDesc": "在触屏设备上：向右滑动任务即可完成，向左滑动打开它的菜单",
     "swipeActions": "任务行滑动操作",
     "back": "返回",
@@ -485,10 +485,14 @@
     "dropRightHalfNests": "拖到任务右半边使其成为子任务",
     "dropRightHalfNestsDesc": "在开启的设备上，将任务拖到另一个任务所在行上时，左半边显示「作为顶级任务插入」，右半边显示「作为子任务插入」。拖到任务右半边任意位置松开，被拖动的任务连同其子任务和备注成为该任务的子任务。在左半边，任务照旧调整顺序或移动到其他清单或日期，被拖动的子任务则成为该任务之前的顶级任务。在其他设备上，整行用于调整顺序，被拖动的子任务成为该任务的最后一个子任务。",
     "customizations": "自定义",
-    "customizationsDesc": "调整视图对鼠标和键盘操作的响应方式。",
+    "customizationsDesc": "调整视图对鼠标和键盘操作的响应方式，以及事项弹窗中显示哪些日期按钮。",
+    "newTaskDateChips": "「新建事项」中的日期按钮",
+    "newTaskDateChipsDesc": "「新建事项」弹窗中日期输入框上方的按钮",
+    "detailDateChips": "事项详情中的日期按钮",
+    "detailDateChipsDesc": "未完成事项的日期输入框下方的按钮。「无日期」在那里显示为「清除」，且仅在事项有日期时显示",
     "dayEmoji": "日期 emoji",
     "dayEmojiDesc": "写在任务日期（准备处理任务的那一天）前的 emoji，如 <code>📅 2026-12-09</code>。截止日期总是写作 <code>🗓️</code>，如 <code>📅 2026-12-09 🗓️ 2026-12-11</code>。选 📅 时，Tasks 插件会把日期和截止日期都当作到期日期读取，因此若库中也使用 Tasks 插件，请选择 ⏳ 计划日期。读取时两者均识别；同一行同时出现时，以此处所选为准，另一个作为标题的一部分保留；但选 ⏳ 时，旁边的 📅 会被读作截止日期。已有文件只会在插件下次保存时以新 emoji 写入。",
-    "dayEmojiDue": "📅 到期日期",
+    "dayEmojiDue": "📅 日期",
     "dayEmojiScheduled": "⏳ 计划日期",
     "subtaskIndent": "子任务缩进",
     "subtaskIndentDesc": "写在每一层子任务前的缩进，如任务下的 <code>- [ ] 子任务</code>。「与 Obsidian 一致」按 Obsidian 编辑器设置中的「使用制表符」使用制表符或 4 个空格。读取时任何缩进均能识别。更改此项不会重写已有文件：清单仅在插件下次保存时按新缩进写入。",
@@ -560,14 +564,18 @@
     "memoFolderDesc": "存放备忘录 Markdown 的目录，子文件夹即分类（填 <code>/</code> 表示库根目录）",
     "propertyDefault": "默认值：<code>{{name}}</code>。",
     "propertyInvalid": "属性名不能为空、不能互相重复、不能包含 :，且不能以 # 或 - 开头",
-    "quickAddDesc": "新建事项时识别哪些语言的关键词，如“明天下午3点 提交方案 重要”。<code>#标签</code>、<code>15:30</code> 等时间以及 <code>12/9</code>、<code>2026-12-09</code> 等日期始终可识别。",
+    "quickAddDesc": "新建事项时识别哪些语言的关键词，如“明天下午3点 提交方案 重要”。<code>#标签</code>、<code>15:30</code> 等时间以及 <code>12/9</code>、<code>2026-12-09</code> 等日期始终可识别，像事项行中那样书写的字段（如 <code>[estimate::2h]</code>）也始终可识别。",
     "quickAddExampleSuffix": "（如 {{examples}}）",
     "quickAddGroup": {
+      "blockedBy": "受阻于",
       "dates": "日期",
       "deadlines": "截止日期",
+      "estimate": "预计用时",
+      "links": "链接",
       "priority": "优先级",
       "repeat": "重复",
       "times": "时间与日期",
+      "waiting": "等待",
       "weekdays": "星期"
     },
     "quickAddHeading": "快捷输入解析",
@@ -1247,6 +1255,8 @@
     "followUp": "跟进",
     "answerReceived": "已收到回复",
     "blockedByTitle": "选择阻塞「{{title}}」的事项",
+    "previewEstimate": "预计 {{time}}",
+    "previewWaiting": "等待 {{names}}",
     "waitingForTitle": "「{{title}}」在等待谁？",
     "searchTasks": "搜索未完成的事项",
     "personPlaceholder": "名字或笔记",

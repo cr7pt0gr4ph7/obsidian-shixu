@@ -611,12 +611,12 @@ describe("task detail", () => {
     });
 
     // @tg: verifies:: [[openspec:task-detail#Dates, time and repeat#Inputs]]
-    it("shows the start date, due date and time inputs and the repeat selector", async () => {
+    it("shows the start date, date and time inputs and the repeat selector", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       const card = h.$(".qx-prop-date", d(h))!;
       // The caption reads "Start date (optional, multi-day)"; the spec's wording is the input's tooltip
-      expect(h.$$(".qx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Due date", "Deadline", "Time", "Repeat"]);
+      expect(h.$$(".qx-add-field-cap", card).map(text)).toEqual(["Start date (optional, multi-day)", "Date", "Deadline", "Time", "Repeat"]);
       expect(field(h, "start").getAttribute("aria-label")).toBe("Start date (optional, for multi-day tasks)");
       expect([field(h, "start").type, field(h, "due").type, field(h, "time").type]).toEqual(["date", "date", "time"]);
       const rep = field<HTMLSelectElement>(h, "repeat");
@@ -668,7 +668,7 @@ describe("task detail", () => {
     // jsdom can't tell a date picked in a picker from one typed in: the pick is a change while the input has no
     // focus, as with a touch picker (see "Limits of the UI tests" in bugs-to-fix.md).
     // @tg: verifies:: [[openspec:task-detail#Saving date and time inputs#Picker saves immediately]]
-    it("saves a due date picked in the date picker right away", async () => {
+    it("saves a date picked in the date picker right away", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       const due = field(h, "due");
@@ -1199,7 +1199,7 @@ describe("task detail", () => {
     });
 
     // @tg: verifies:: [[openspec:task-detail#Keyboard saving#Enter in a date input]]
-    it("saves a typed due date and closes on Enter in the date input", async () => {
+    it("saves a typed date and closes on Enter in the date input", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       const due = field(h, "due");
@@ -1384,37 +1384,37 @@ describe("task detail", () => {
       expect(footer(h)[0]).toBe("Reopen");
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on due date]]
-    it("completes the task on its due date", async () => {
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on planned date]]
+    it("completes the task on its planned date", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: false } });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on due date", "Completed on…", "Complete with note"]);
-      await h.chooseMenu("Completed on due date");
+      expect(h.menu.titles()).toEqual(["Completed yesterday", "Completed on planned date", "Completed on…", "Complete with note"]);
+      await h.chooseMenu("Completed on planned date");
       expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-01 ✅ 2026-12-01"]);
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Due date of a postponed task]]
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Planned date of a postponed task]]
     it("takes the date an overdue task was postponed to", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: true } });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      await h.chooseMenu("Completed on due date");
+      await h.chooseMenu("Completed on planned date");
       expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 [postponed::4] ✅ 2026-12-05"]);
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No due date in the past]]
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No planned date in the past]]
     it.each([
       ["- [ ] a", false],
       ["- [ ] a 📅 2026-12-06", false],
       ["- [ ] a 📅 2026-12-05", true],
-    ])("offers the due date only if it is not after today: %s", async (line, offered) => {
+    ])("offers the planned date only if it is not after today: %s", async (line, offered) => {
       const h = await setup({ files: { Home: line }, settings: SHOW_DONE });
       await open(h, "a");
       await h.contextmenu(h.button("Complete", d(h)));
-      expect(h.menu.titles().includes("Completed on due date")).toBe(offered);
+      expect(h.menu.titles().includes("Completed on planned date")).toBe(offered);
       await h.contextmenu(h.button("Failed", d(h)));
-      expect(h.menu.titles().includes("Failed on due date")).toBe(offered);
+      expect(h.menu.titles().includes("Failed on planned date")).toBe(offered);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on a picked date]]
@@ -1508,9 +1508,9 @@ describe("task detail", () => {
       expect(text(h.$(".qx-detail-btns button", d(h))!)).toBe("Reopen");
     });
 
-    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed on due date]]
-    it("fails the task on its due date without a next occurrence", async () => {
-      const h = await choose("- [ ] a 📅 2026-12-01 🔁 every week", "a", "Failed on due date");
+    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed on planned date]]
+    it("fails the task on its planned date without a next occurrence", async () => {
+      const h = await choose("- [ ] a 📅 2026-12-01 🔁 every week", "a", "Failed on planned date");
       expect(h.lines("Home")).toEqual(["- [-] a 📅 2026-12-01 🔁 every week ❌ 2026-12-01"]);
     });
 

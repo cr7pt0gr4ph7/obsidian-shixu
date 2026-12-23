@@ -234,7 +234,7 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="qx-addrow-btn qx-addrow-expand clickable-icon" {@attach tooltip(tips.expand, { placement: "top" })} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
     </div>
-    <SmartPreview {text} />
+    <SmartPreview {text} store={ctx.store} list={targetList} />
   </div>
 {:else}
   <button class="qx-addrow" data-card={cardKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(cardKey)}>

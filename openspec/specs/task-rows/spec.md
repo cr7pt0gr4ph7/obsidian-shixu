@@ -540,7 +540,7 @@ the upper half SHALL place a dragged task before it and the lower half after it.
 - **WHEN** the user drags `c` into today's card body above `a`, then into the gap between `a` and `b`, then below `b` onto the "Add task" line
 - **THEN** a line is shown above `a`, then above `b`, then below `b`, and today's card is never highlighted
 - **WHEN** the user drops it there
-- **THEN** `c` is due today as the last of today's tasks
+- **THEN** `c` is planned for today as the last of today's tasks
 
 #### Scenario: Between subtasks
 - **GIVEN** the expanded task `p` with the subtasks `x` and `y`, and the subtask `s` of another task
@@ -764,7 +764,7 @@ usual task menu SHALL leave the selection of every view.
 - **THEN** `a` and `b` are still checked and the bar shows "2 selected"
 
 #### Scenario: Each view selects on its own
-- **GIVEN** batch mode is on, and the task `a`, due today, is selected in "All"
+- **GIVEN** batch mode is on, and the task `a`, planned for today, is selected in "All"
 - **WHEN** the user switches to "My day"
 - **THEN** `a` is not checked there and the bar shows "0 selected"
 
@@ -804,12 +804,12 @@ one) next to the batch button, also where the button is folded into the menu. Le
 selection. Changing the setting SHALL clear the selection in both scopes; batch mode stays as it is.
 
 #### Scenario: One selection for all views
-- **GIVEN** the setting "Batch selection" is "All views", batch mode is on, and the task `a`, due today, is selected in "All"
+- **GIVEN** the setting "Batch selection" is "All views", batch mode is on, and the task `a`, planned for today, is selected in "All"
 - **WHEN** the user switches to "My day"
 - **THEN** `a` is checked there and the bar shows "1 selected"
 
 #### Scenario: Actions change tasks of other views
-- **GIVEN** the setting "Batch selection" is "All views", and batch mode is on with the task `a`, due today, selected in "My day" and the undated task `b` selected in "All"
+- **GIVEN** the setting "Batch selection" is "All views", and batch mode is on with the task `a`, planned for today, selected in "My day" and the undated task `b` selected in "All"
 - **WHEN** the user clicks "Complete" in "My day"
 - **THEN** both `a` and `b` are completed and the notice reads "Completed 2 tasks"
 
@@ -1076,7 +1076,7 @@ matrix-board). "My month" and the schedule offer no
 "Batch" button but keep batch mode when the user switches to them, so their cards show it too.
 
 #### Scenario: Select a whole day
-- **GIVEN** batch mode is on in "My week" with three tasks due on Sunday and one on Saturday
+- **GIVEN** batch mode is on in "My week" with three tasks on Sunday and one on Saturday
 - **WHEN** the user clicks the checkbox in Sunday's header
 - **THEN** Sunday's three rows are checked, Saturday's row is not and the bar shows "3 selected"
 
@@ -1113,7 +1113,7 @@ matrix-board). "My month" and the schedule offer no
 - **THEN** the bar shows "2 selected" and the heading of `Alice` shows the chip "2 tasks selected"
 
 #### Scenario: Select all shelved tasks
-- **GIVEN** batch mode is on in "My day" with two shelved tasks and one task due today
+- **GIVEN** batch mode is on in "My day" with two shelved tasks and one task planned for today
 - **WHEN** the user clicks the checkbox in the header of "Shelved tasks"
 - **THEN** both shelved rows are checked, today's row is not, and the card stays expanded
 

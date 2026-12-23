@@ -6,14 +6,14 @@ import { fmtDate, pad, parseDate, today } from "./dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";
 import { maskFields } from "./fields";
 import { maskPlaceholders } from "./placeholders";
+import { QUICK_ADD_LANGS, type QuickAddLang } from "./quickAddLangs";
+import { noFields, quickFieldExamples, takeEstimate, takeLinkedFields, type QuickFields } from "./quickFields";
+import { takeWrittenFields } from "../store";
 
-/** Languages that can be enabled for quick-add parsing */
-export type QuickAddLang = "zh" | "en" | "de";
-export const QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en", "de"];
-/** Languages enabled when the setting was never saved (German is opt-in) */
-export const DEFAULT_QUICK_ADD_LANGS: QuickAddLang[] = ["zh", "en"];
+export { QUICK_ADD_LANGS, type QuickAddLang };
 
-interface ParsedInput {
+/** What is read from the text around the fields of `QuickFields` */
+interface ParsedText {
   title: string;
   due: string | null;
   /** A date given with a deadline keyword (`due friday`, `周五前`, `bis freitag`) */
@@ -23,6 +23,14 @@ interface ParsedInput {
   important: boolean;
   urgent: boolean;
   tags: string[];
+}
+
+/** What quick add recognized in a text */
+export type ParsedInput = ParsedText & QuickFields;
+
+/** A title taken as it is, in the shape of `parseSmartInput`'s result */
+export function literalInput(title: string): ParsedInput {
+  return { title: title.trim(), due: null, deadline: null, time: null, repeat: null, important: false, urgent: false, tags: [], ...noFields() };
 }
 
 /** Keyword categories recognized by quick add (each category has several synonyms) */
@@ -152,6 +160,9 @@ export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
   });
   lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.times"), items: QUICK_ADD_EXAMPLES[l].times.join(sep) }));
   lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.deadlines"), items: DEADLINE_KEYWORDS[l].examples.join(sep) }));
+  const fields = quickFieldExamples(l);
+  for (const group of ["estimate", "waiting", "blockedBy", "links"] as const)
+    lines.push(tr("settings.quickAddLine", { label: tr(`settings.quickAddGroup.${group}`), items: fields[group].join(sep) }));
   return createFragment((frag) => {
     for (const line of lines) frag.createDiv({ text: line });
   });
@@ -173,7 +184,8 @@ const alt = (words: string[]) =>
  * - Weekly repeat on a weekday: 每周一 / 每星期天 / every monday (repeat every week, date on the next such weekday)
  * - Priority: 重要 / 紧急 / 重要且紧急 / 紧急且重要 / !!
  * - Tags: #项目 #化学 #复盘
- * Links (`[[Note]]`, `[text](target)`, `https://…`) inline fields (`[name::value]`) and template placeholders (`{{…}}`) stay in the title as they are; only the text around them is parsed.
+ * - Estimate, people, blockers, links: est 2h / waiting for Alice / blocked by [[…]] / link: [[…]] (see `quickFields.ts`)
+ * Other links (`[[Note]]`, `[text](target)`, `https://…`), other inline fields (`[name::value]`) and template placeholders (`{{…}}`) stay in the title as they are; only the text around them is parsed.
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:07884dbab813"}
@@ -191,14 +203,30 @@ const alt = (words: string[]) =>
 // @tg: implements:: [[openspec:quick-add-parsing#Inline fields in the text]]
 // @tg: implements:: [[openspec:quick-add-parsing#Template placeholders in the text]]
 export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
-  // Placeholders first, as they may hold anything; then links: a field may hold links, and `[[a::b]]` is a link
+  // Placeholders first, as they may hold anything
   const templates = maskPlaceholders(raw.trim());
-  const links = maskLinks(templates.masked);
-  const { masked, unmask: unmaskFields } = maskFields(links.masked);
-  const found = takeDeadline(masked, now);
-  const p = parseInput(found ? found.title : masked, now);
-  const title = found && !p.rest ? found.title || masked : p.parsed.title;
-  return { ...p.parsed, title: templates.unmask(links.unmask(unmaskFields(title))), deadline: found?.deadline ?? null };
+  // Fields written as in a task line; a text of nothing else keeps them, so that it has a title
+  const written = takeWrittenFields(templates.masked);
+  const some = !!written.rest.trim();
+  const text = (some ? written.rest : templates.masked).trim();
+  const fields = some ? written.fields : noFields();
+
+  // Links before the other fields: a field may hold links, and `[[a::b]]` is a link
+  const { masked: linkless, links, unmask: unmaskLinks } = maskLinks(text);
+  const { masked, unmask: unmaskFields } = maskFields(linkless);
+  const unmask = (s: string) => templates.unmask(unmaskLinks(unmaskFields(s)));
+  const est = takeEstimate(masked, quickAddLangs);
+  fields.estimate ||= est.minutes;
+  const found = takeDeadline(est.rest, now);
+  const p = parseInput(found ? found.title : est.rest, now);
+  // Last, so that a name can be followed by a date or a tag: `Report waiting for Alice tomorrow`
+  const rest = takeLinkedFields(p.rest, links, quickAddLangs, fields, unmaskFields);
+  const own = est.rest !== masked || rest !== p.rest;
+  const title = own ? (rest ? unmask(rest) : templates.unmask(text)) : unmask(found && !p.rest ? found.title || masked : p.parsed.title);
+  fields.waiting = fields.waiting.map(templates.unmask);
+  fields.blockedBy = fields.blockedBy.map(templates.unmask);
+  fields.links = fields.links.map((l) => ({ ...l, target: templates.unmask(l.target) }));
+  return { ...p.parsed, ...fields, title, deadline: found?.deadline ?? null };
 }
 
 /**
@@ -245,7 +273,7 @@ function takeDeadline(title: string, now: string): { deadline: string; title: st
 }
 
 /** Quick-add parsing without deadlines; `rest` is what is left of the text (empty when everything was recognized) */
-function parseInput(raw: string, now: string): { parsed: Omit<ParsedInput, "deadline">; rest: string } {
+function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadline">; rest: string } {
   let title = raw.trim();
   let due: string | null = null;
   let time: string | null = null;

@@ -64,11 +64,15 @@ Weekday names take a prefix: `this friday` / `本周五` / `diesen Freitag` is t
 
 Links stay in the title untouched, and only the text around them is parsed: `Call [[Plan 12/9 review|plan]] tomorrow` is dated tomorrow, not December 9. See [[decisions#Links are opaque to quick add and tags]].
 
-Inline fields such as `[slot:: tomorrow 9:00]` stay untouched the same way ([[decisions#Unread inline fields are opaque]]), and so do template placeholders `{{…}}` ([[decisions#Placeholders are kept beside the values]]).
+Other inline fields such as `[slot:: tomorrow 9:00]` stay untouched the same way ([[decisions#Unread inline fields are opaque]]), and so do template placeholders `{{…}}` ([[decisions#Placeholders are kept beside the values]]).
+
+An estimate (`est 2h`, `预计2小时`), people (`waiting for Alice`), blockers (`blocked by [[Plan slides]]`) and links (`link: [[Note]]`) are recognized after a keyword or in their written form. A blocker without a block id names an open task by its title; adding the task gives that task a block id in the same undo step. See [[decisions#Quick-add fields by keyword or written form]].
 
 - defines:: [[openspec:quick-add-parsing#Recognized languages]]
 - defines:: [[openspec:quick-add-parsing#Whole-word keywords]]
 - defines:: [[openspec:quick-add-parsing#Title fallback]]
+- defines:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
+- defines:: [[openspec:quick-add-parsing#Blockers by title]]
 - defines:: [[openspec:quick-add-parsing#Live preview]]
 - defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
 - defines:: [[openspec:quick-add-parsing#German keywords and formats]]

@@ -4,7 +4,8 @@
   import { Menu, Notice } from "obsidian";
   import { tick, untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { addDays, diffDays, fmtDate, humanRepeat, nextSaturday, parseDateOrToday, today } from "../../parser/dates";
+  import { addDays, diffDays, fmtDate, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
+import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { tr } from "../../i18n";
   import { autoSize, resizeTextarea } from "../controls/autoSize";
   import PillGroup from "../controls/PillGroup.svelte";
@@ -23,6 +24,7 @@
   import CollapseToggle from "../controls/CollapseToggle.svelte";
   import { sortable } from "../controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
+  import { keepTab } from "./keepTab";
   import CompleteNotePopover from "./CompleteNotePopover.svelte";
   import TaskDeps from "./TaskDeps.svelte";
   import GoalPicker from "../controls/GoalPicker.svelte";
@@ -89,20 +91,10 @@
   const quickDates = $derived.by(() => {
     void ctx.rev;
     const base = parseDateOrToday(today());
-    const nextMonth = new Date(
-      base.getFullYear(),
-      base.getMonth() + 1,
-      Math.min(base.getDate(), new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate())
-    );
-    const q: { label: string; date: string | null }[] = [
-      { label: tr("common.today"), date: today() },
-      { label: tr("common.tomorrow"), date: fmtDate(addDays(base, 1)) },
-      { label: tr("view.weekend"), date: fmtDate(nextSaturday(base)) },
-      { label: tr("view.nextWeek"), date: fmtDate(addDays(base, 7)) },
-      { label: tr("view.nextMonth"), date: fmtDate(nextMonth) },
-    ];
-    if (t.due || t.startDate) q.push({ label: tr("common.clear"), date: null });
-    return q;
+    return ctx.store
+      .getSettings()
+      .detailDateChips.filter((c) => c !== "none" || t.due || t.startDate)
+      .map((c) => ({ label: c === "none" ? tr("common.clear") : dateChipLabel(c), date: dateChipDate(c, base) }));
   });
   const quickTabStop = $derived(Math.min(Math.max(ctx.detailQuickIndex, 0), quickDates.length - 1));
 
@@ -579,7 +571,7 @@
   let notePopover = $state<CompleteNotePopover>();
 
   /**
-   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task yesterday, on its due date (unless it
+   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task yesterday, on its planned date (unless it
    * has none or it is still to come), on a date picked in a popover, or with a note
    */
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]
@@ -683,7 +675,7 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="qx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)}>
+<div class="qx-detail" data-task-id={t.id} bind:this={root} {onkeydown} {@attach swipeClose("right", closeFlushed)} {@attach keepTab}>
   <div class="qx-detail-head">
     <button class="qx-mobile-back-btn" data-focus-key="back" onclick={closeFlushed}>{tr("view.back")}</button>
     <!-- The list pill can be clicked to change the task's list directly -->
@@ -851,7 +843,7 @@
           </select>
         </div>
       </div>
-      {#if t.status === " "}
+      {#if t.status === " " && quickDates.length}
         <!-- svelte-ignore a11y_interactive_supports_focus -->
         <div class="qx-detail-row qx-detail-quick" role="toolbar" onkeydown={onQuickKey}>
           {#each quickDates as q, i (q.label)}
