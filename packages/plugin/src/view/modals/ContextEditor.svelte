@@ -1,12 +1,13 @@
 <script lang="ts">
-  // Content of the context dialog: the name, the color and icon, and tag rows with "Include sub-tags" and a remove button
+  // Content of the context dialog: the name, the color and icon, tag rows with "Include sub-tags" and a remove button, and the default list
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "../../contexts";
-  import type { TaskStore } from "../../store";
+  import { listColorClass, listColorVar, type TaskStore } from "../../store";
   import { isImeEvent } from "../ime";
   import { withShortcut } from "../shortcuts";
+  import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
   import { icon, tooltip } from "../attach";
   import AppearancePicker from "./AppearancePicker.svelte";
@@ -58,6 +59,21 @@
     };
   }
 
+  // ---------- Default list ----------
+
+  // "" for none. The name of a list that doesn't exist (e.g. not synced yet) is kept until the user changes it
+  // @tg: implements:: [[openspec:contexts#Default list of a context]]
+  let defaultList = $state(existing?.defaultList ?? "");
+  const listColor = $derived(defaultList && store.list(defaultList) ? store.colorOf(defaultList) : null);
+  let listSuggest: ListSuggest | null = null;
+  const listInput: Attachment<HTMLInputElement> = (el) => {
+    listSuggest = new ListSuggest(app, el, store, { current: () => defaultList, onPick: (name) => (defaultList = name), optional: true });
+    return () => {
+      listSuggest?.close();
+      listSuggest = null;
+    };
+  };
+
   /** Other contexts whose color matches `matches`, for the swatch tooltips */
   function usedBy(matches: (c: string) => boolean): string {
     const taken = (store.getSettings().contexts || []).filter((c) => c !== existing && matches(c.color)).map((c) => c.name);
@@ -73,8 +89,10 @@
   }
 
   async function save() {
+    // Text typed in the list input counts if it names a list
+    listSuggest?.commitText();
     const st = store.getSettings();
-    const draft: TaskContext = { name, tags: rows.filter((r) => r.tag.trim().replace(/^#+/, "")), color, icon: iconId };
+    const draft: TaskContext = { name, tags: rows.filter((r) => r.tag.trim().replace(/^#+/, "")), color, icon: iconId, defaultList: defaultList || undefined };
     const problem = contextProblem(st.contexts || [], draft, existing ? existing.name : null);
     if (problem) {
       if (problem.kind === "noName") new Notice(tr("view.contextNeedsName"));
@@ -90,7 +108,7 @@
 
   function onkeydown(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter") return;
-    if ([...suggests].some((s) => s.consumes(ev))) return;
+    if ([...suggests].some((s) => s.consumes(ev)) || listSuggest?.consumes(ev)) return;
     ev.preventDefault();
     void save();
   }
@@ -114,6 +132,24 @@
     </div>
   {/each}
   <button class="qx-btn qx-context-add-tag" onclick={addRow}>{tr("view.addContextTag")}</button>
+</div>
+
+<div class="qx-appear-sec-title">{tr("view.contextDefaultList")}</div>
+<div class="qx-context-list-row">
+  <input
+    class="qx-add-field qx-context-list {listColor ? `qx-field-list ${listColorClass(listColor)}` : ''}"
+    style:--qx-c={listColor ? listColorVar(listColor) : null}
+    type="text"
+    placeholder={tr("modal.defaultNone")}
+    {@attach tooltip(tr("view.contextDefaultListTip"), { placement: "top" })}
+    value={defaultList}
+    {onkeydown}
+    {@attach listInput}
+  />
+  {#if defaultList}
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="qx-context-list-clear clickable-icon" {@attach tooltip(tr("view.clearContextDefaultList"), { placement: "top" })} onclick={() => (defaultList = "")} {@attach icon("x")}></button>
+  {/if}
 </div>
 
 <div class="qx-modal-btns">

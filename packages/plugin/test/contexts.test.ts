@@ -160,6 +160,13 @@ describe("normalizeContexts", () => {
   });
 });
 
+describe("default list", () => {
+  it("is loaded as saved, dropped when it is not a name", () => {
+    const lists = normalizeContexts([{ name: "a", defaultList: "Office" }, { name: "b", defaultList: "" }, { name: "c", defaultList: 3 }]).map((c) => c.defaultList);
+    expect(lists).toEqual(["Office", undefined, undefined]);
+  });
+});
+
 describe("context colors", () => {
   // @tg: verifies:: [[openspec:contexts#Context color and icon#Default color and icon]]
   it("gives a new context the first theme color no context has", () => {

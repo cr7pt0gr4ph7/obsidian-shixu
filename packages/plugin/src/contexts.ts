@@ -16,6 +16,8 @@ export interface TaskContext {
   color: string;
   /** One of the list icons */
   icon: string;
+  /** The list chosen at first by "New task" in the context's menu; left out without one */
+  defaultList?: string;
 }
 
 /** Icon of a context that has none (or an unknown one) */
@@ -69,6 +71,15 @@ export function contextTagsLabel(c: Pick<TaskContext, "tags">): string {
   if (!c.tags.length) return tr("view.contextNoTags");
   const tags = c.tags.map((t) => (t.includeSubtags ? tr("view.contextTagWithSubtags", { tag: `#${t.tag}` }) : `#${t.tag}`));
   return tr("view.contextTagsTip", { tags: tags.join(tr("view.contextTagSep")) });
+}
+
+/**
+ * The tag "New task" fills in so that the task is in the context: its first tag, or null when it has no tags or one of
+ * `present` (the tags filled in anyway) already puts the task in it
+ */
+// @tg: implements:: [[openspec:contexts#New task in a context]]
+export function contextTagToAdd(c: Pick<TaskContext, "tags">, present: string[]): string | null {
+  return hasContextTag({ tags: present }, c) ? null : (c.tags[0]?.tag ?? null);
 }
 
 /** The context named `name` (case ignored), or null */
@@ -130,6 +141,7 @@ function choosesContext(choice: ContextChoice | null, c: TaskContext): boolean {
  */
 export function saveContext(s: ContextSettings, c: TaskContext, original: string | null) {
   const saved: TaskContext = { name: c.name.trim(), tags: dedupeContextTags(c.tags), color: listColorValue(c.color) ?? nextContextColor(s.contexts), icon: contextIcon(c.icon) };
+  if (c.defaultList) saved.defaultList = c.defaultList;
   const old = findContext(s.contexts, original);
   if (old) {
     s.contexts = s.contexts.map((x) => (x === old ? saved : x));
@@ -188,7 +200,8 @@ export function deleteContext(s: ContextSettings, name: string) {
 
 /**
  * Contexts as loaded from data.json: drop malformed entries, empty and repeated names, invalid and repeated tags; a
- * missing or unknown color becomes the next free theme color, a missing or unknown icon the default icon
+ * missing or unknown color becomes the next free theme color, a missing or unknown icon the default icon, and a
+ * default list that is not a name is dropped
  */
 export function normalizeContexts(raw: unknown): TaskContext[] {
   if (!Array.isArray(raw)) return [];
@@ -204,7 +217,11 @@ export function normalizeContexts(raw: unknown): TaskContext[] {
         .map((t) => ({ tag: String(t.tag ?? ""), includeSubtags: t.includeSubtags !== false }))
     ).filter((t) => isValidTag(t.tag));
     const color = listColorValue((r as { color?: unknown }).color) ?? nextContextColor(out);
-    out.push({ name, tags, color, icon: contextIcon((r as { icon?: unknown }).icon) });
+    const context: TaskContext = { name, tags, color, icon: contextIcon((r as { icon?: unknown }).icon) };
+    // Kept when no such list exists: its file may only be missing for now (e.g. not synced yet)
+    const list = (r as { defaultList?: unknown }).defaultList;
+    if (typeof list === "string" && list) context.defaultList = list;
+    out.push(context);
   }
   return out;
 }

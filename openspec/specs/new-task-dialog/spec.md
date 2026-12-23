@@ -10,7 +10,7 @@ the context, "Create as done", "Keep open", keyboard submission and the "Quick a
 ### Requirement: Opening the dialog
 
 The dialog SHALL open from the header's `+`, `N`, the sidebar's `+`, the `+` buttons and "New task"
-menu items of sections, day cards and columns, empty schedule slots, the command "Quick add task"
+menu items of sections, day cards, columns and contexts, empty schedule slots, the command "Quick add task"
 (which works without the Quiet Tasks view being open), "Add to Quiet Tasks" and "Add task about this note" (see
 task-capture) and links that add a task (see obsidian-links "Adding from a link"), which also work
 without the view. The title input SHALL have focus.
