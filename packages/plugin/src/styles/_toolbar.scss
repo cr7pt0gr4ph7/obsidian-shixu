@@ -585,17 +585,7 @@
 
 @include phone-header {
   button.qx-mobile-search-btn:not(.clickable-icon) {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 999px;
-    border: none;
-    background-color: rgba(0, 0, 0, 0.045) !important;
-    color: #4b5563 !important;
-    box-shadow: none !important;
+    @include round-header-button;
   }
   button.qx-mobile-search-btn.is-on {
     background-color: rgba(0, 113, 227, 0.12) !important;
@@ -603,8 +593,7 @@
   }
   button.qx-mobile-search-btn {
     .theme-dark & {
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      color: #cbd5e1 !important;
+      @include round-header-button-dark;
     }
   }
 }
@@ -620,22 +609,11 @@
     display: none !important;
   }
   button.qx-mobile-more-btn:not(.clickable-icon) {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border-radius: 999px;
-    border: none;
-    background-color: rgba(0, 0, 0, 0.045) !important;
-    color: #4b5563 !important;
-    box-shadow: none !important;
+    @include round-header-button;
   }
   button.qx-mobile-more-btn {
     .theme-dark & {
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      color: #cbd5e1 !important;
+      @include round-header-button-dark;
     }
   }
 }

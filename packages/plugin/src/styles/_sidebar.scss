@@ -380,27 +380,7 @@
 }
 
 .qx-root button.qx-rail-plus {
-  width: 20px;
-  height: 20px;
-  min-height: 20px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--qx-meta-ink);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  svg {
-    width: 13px;
-    height: 13px;
-  }
-  &:hover {
-    background: var(--qx-hover);
-    color: var(--qx-primary);
-  }
+  @include rail-button;
 }
 
 .qx-root button.qx-rail-plus:not(.clickable-icon),
@@ -664,28 +644,8 @@
 }
 
 .qx-root button.qx-rail-tag-clear {
-  width: 20px;
-  height: 20px;
-  min-height: 20px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--qx-meta-ink);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-shadow: none;
-  svg {
-    width: 13px;
-    height: 13px;
-  }
-  &:hover {
-    background: var(--qx-hover);
-    color: var(--qx-primary);
-  }
+  @include rail-button;
 }
 
 .qx-rail-tags {

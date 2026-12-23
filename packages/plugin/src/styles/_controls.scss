@@ -1,28 +1,13 @@
 // Shared controls: buttons, icon buttons, search box, toggle switch, segmented control, empty states.
 
 @use "breakpoints" as *;
+@use "mixins" as *;
 
 .qx-root button.qx-btn,
 .qx-root select.qx-btn {
-  // Button system (high priority to prevent being stretched/distorted by Obsidian themes)
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0 10px;
-  margin: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  border: 1px solid var(--qx-border);
+  @include button-base;
   background: var(--qx-card);
   color: var(--text-normal);
-  font-size: 12px;
-  line-height: 1;
-  box-shadow: none;
-  transition: all 0.14s ease;
-  white-space: nowrap;
 }
 
 .qx-root button.qx-btn {
@@ -64,30 +49,8 @@
 }
 
 .qx-root button.qx-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 28px;
-  min-height: 28px;
-  padding: 0 10px;
-  margin: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  border: 1px solid var(--qx-border);
-  font-size: 12px;
-  line-height: 1;
-  box-shadow: none;
-  transition: all 0.14s ease;
-  white-space: nowrap;
-  background: var(--qx-primary);
-  border-color: var(--qx-primary);
-  color: #fff;
-  font-weight: 500;
-  &:hover {
-    background: var(--qx-primary-hover);
-    border-color: var(--qx-primary-hover);
-  }
+  @include button-base;
+  @include button-primary;
   &:not(.clickable-icon) {
     background-color: var(--qx-primary);
     color: #ffffff;
