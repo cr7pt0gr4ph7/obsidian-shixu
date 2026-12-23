@@ -2632,6 +2632,22 @@ export class TaskStore extends Events {
     this.trigger("update");
   }
 
+  /** Put a list or tag of "My favorites" in the place of another one of its kind: after it when moved down, before it when moved up */
+  // @tg: implements:: [[openspec:sidebar#Reordering favorites]]
+  async reorderFavorite(kind: "list" | "tag", from: string, to: string) {
+    const s = this.getSettings();
+    const key = kind === "list" ? "pinnedLists" : "pinnedTags";
+    const names = [...(s[key] || [])];
+    const fromIdx = names.indexOf(from);
+    const toIdx = names.indexOf(to);
+    if (from === to || fromIdx < 0 || toIdx < 0) return;
+    names.splice(fromIdx, 1);
+    names.splice(toIdx, 0, from);
+    s[key] = names;
+    await this.saveSettings();
+    this.trigger("update");
+  }
+
   // @tg: implements:: [[openspec:task-lists#List order]]
   private sortLists(entries: ListFile[]): ListFile[] {
     const order = this.getSettings().listOrder || [];

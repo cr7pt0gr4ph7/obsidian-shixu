@@ -1170,6 +1170,7 @@
     "dropHintWait": "等待 {{name}}",
     "dropHintWaitInstead": "改为等待 {{name}}（原为 {{old}}）",
     "completedNotLater": "已完成的事项不能移到以后的日期",
+    "taggedTasks_other": "已为 {{count}} 条事项添加 #{{tag}}",
     "rescheduledTo": "已改期至 {{date}}",
     "rescheduledTasksTo_other": "已将 {{count}} 条改期至 {{date}}",
     "reset": "重置",

@@ -10,6 +10,7 @@
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
   import { openListMenu } from "./menus";
+  import { favoriteDrag } from "./railDrag";
   import { isCoarsePointer } from "../mobile";
   import { reportMove, reportNav } from "../hints/report";
 
@@ -41,6 +42,7 @@
   const isActive = $derived(ctx.section === "single-list" && ctx.activeListName === list.name);
 
   function ondragstart(ev: DragEvent) {
+    if (!reorderable) return;
     ev.dataTransfer?.setData("text/qx-col", list.name);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
     ctx.draggingListName = list.name;
@@ -142,6 +144,7 @@
   {ondrop}
   {onclick}
   oncontextmenu={openMenu}
+  {@attach group === "favorites" && favoriteDrag(ctx, "list", list.name)}
 >
   <div class="qx-rail-left" style:--qx-depth={String(depth)}>
     <span class="qx-list-ic qx-list-ic-xs {listColorClass(info.color)}" style:--qx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>

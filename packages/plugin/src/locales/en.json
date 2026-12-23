@@ -1230,6 +1230,8 @@
     "dropHintWait": "Wait for {{name}}",
     "dropHintWaitInstead": "Wait for {{name}} instead of {{old}}",
     "completedNotLater": "A completed task can't move to a later day",
+    "taggedTasks_one": "Added #{{tag}} to {{count}} task",
+    "taggedTasks_other": "Added #{{tag}} to {{count}} tasks",
     "rescheduledTo": "Rescheduled to {{date}}",
     "rescheduledTasksTo_one": "Rescheduled {{count}} task to {{date}}",
     "rescheduledTasksTo_other": "Rescheduled {{count}} tasks to {{date}}",

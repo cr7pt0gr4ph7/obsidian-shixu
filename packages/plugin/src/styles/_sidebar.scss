@@ -455,7 +455,8 @@
   color: var(--qx-meta-ink);
 }
 
-.qx-rail-list-item {
+// A task dragged over a list, a tag or "My day"
+.qx-rail .qx-rail-item {
   &.is-drag-over {
     background: color-mix(in srgb, var(--qx-primary) 16%, transparent) !important;
     color: var(--qx-primary);
@@ -821,9 +822,10 @@
   }
 }
 
-// "My lists" and "My contexts": a line shows where the dragged entry will land, above the entry under the pointer when
+// "My lists", "My contexts" and "My favorites": a line shows where the dragged entry will land, above the entry under the pointer when
 // moved up, below it when moved down
 .qx-rail-list-item,
+.qx-rail-tag-item,
 .qx-rail-context-item {
   position: relative;
   &.is-dragging {
