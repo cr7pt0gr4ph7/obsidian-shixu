@@ -36,6 +36,10 @@ export class FakeVault extends Events {
 
   /** Obsidian's configuration folder; files in it (and in other hidden folders) are only reached through the adapter */
   configDir = ".obsidian";
+  /** Obsidian's own settings (not public API), e.g. `useTab` */
+  config: Record<string, unknown> = { useTab: true };
+  /** Not public API; undefined: an Obsidian version without it */
+  getConfig?: (key: string) => unknown = (key) => this.config[key];
   /** Files and folders in hidden folders, which the vault does not index: path → content (null for a folder) */
   hidden = new Map<string, string | null>();
   /** Paths in hidden folders written by the adapter, in order */

@@ -55,6 +55,7 @@ import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type Calendar
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {
+  obsidian: "settings.subtaskIndentObsidian",
   "2-spaces": "settings.subtaskIndentTwoSpaces",
   "4-spaces": "settings.subtaskIndentFourSpaces",
   tab: "settings.subtaskIndentTab",

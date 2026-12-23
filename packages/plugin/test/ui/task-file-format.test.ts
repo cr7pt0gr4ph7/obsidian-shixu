@@ -901,9 +901,35 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Default indentation]]
     it.each(LANGUAGES)("indents subtasks with a tab in a new installation of $obsidian Obsidian", async ({ language }) => {
       await newInstall(language, "- [ ] p\n  - [ ] c", async (h, save) => {
-        expect(h.settings.subtaskIndent).toBe("tab");
+        expect(h.settings.subtaskIndent).toBe("obsidian");
         expect(await save()).toEqual(["- [ ] p", "\t- [ ] c"]);
       });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Like Obsidian]]
+    it("follows Obsidian's Indent using tabs at each save", async () => {
+      const h = await boot(`- [ ] p\n  - [ ] c\n    > n\n- [ ] ${FILLER}\n- [ ] second`, { settings: { subtaskIndent: "obsidian" } });
+      h.vault.config.useTab = false;
+      await h.click(h.$(".qx-circle", h.row(FILLER))!);
+      expect(h.lines("Home").slice(0, 3)).toEqual(["- [ ] p", "    - [ ] c", "      > n"]);
+      h.vault.config.useTab = true;
+      await h.click(h.$(".qx-circle", h.row("second"))!);
+      expect(h.lines("Home").slice(0, 3)).toEqual(["- [ ] p", "\t- [ ] c", "\t  > n"]);
+    });
+
+    it("writes a tab like Obsidian when Obsidian's setting cannot be read", async () => {
+      const h = await boot(`- [ ] p\n  - [ ] c\n- [ ] ${FILLER}`, { settings: { subtaskIndent: "obsidian" } });
+      h.vault.getConfig = undefined;
+      expect(await save(h)).toEqual(["- [ ] p", "\t- [ ] c"]);
+    });
+
+    it.each([
+      ["2-spaces", "  "],
+      ["4-spaces", "    "],
+      ["tab", "\t"],
+    ] as const)("writes notes and links at every level with %s", async (subtaskIndent, unit) => {
+      const lines = ["- [ ] a", "  > n", "- [ ] p", `${unit}- [ ] c`, `${unit}  > n`, `${unit}${unit}- [ ] d`, `${unit}${unit}  > n`, `${unit}- [link::[[Plan]]]`];
+      expect(await roundTrip(lines.join("\n"), { settings: { subtaskIndent } })).toEqual(lines);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Subtask indentation#Four spaces]]

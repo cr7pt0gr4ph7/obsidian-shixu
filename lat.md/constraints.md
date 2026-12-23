@@ -201,6 +201,15 @@ Only the private `app.hotkeyManager` has them (`getHotkeys(id)` for the user's, 
 - constrains:: [[openspec:main-view#Shortcuts in tooltips]] {strength: should, note: "only the fixed keys when the hotkey manager is missing"}
 - constrains:: [[decisions#User hotkeys named after the fixed key]] {strength: must}
 
+## Editor settings are not in Obsidian's public API
+
+Obsidian's public API has no way to read the user's Editor settings, such as "Indent using tabs". Source: Obsidian API.
+
+Only the private `vault.getConfig("useTab")` has it, with Obsidian's default (on) filled in, and it may change in any update. Checked in Obsidian 1.15.1, whose editor indents with four spaces while the setting is off.
+
+- constrains:: [[openspec:task-file-format#Subtask indentation]] {strength: should, note: "a tab when the setting cannot be read"}
+- constrains:: [[decisions#Subtask indentation follows the editor]] {strength: must}
+
 ## Obsidian search syntax
 
 Obsidian's search reads words, `"phrases"`, `OR`, `-`, parentheses, `/regex/`, `name:value` and `[property:value]`; users guess Quiet Tasks' search from it. Source: Obsidian help, Search.

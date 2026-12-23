@@ -935,7 +935,7 @@ describe("settings", () => {
       );
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Due date", "⏳ Scheduled date"]);
       expect(section(t.el, "Markdown settings")).toContain("Subtask indentation");
-      expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["2 spaces", "4 spaces", "1 tab"]);
+      expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting last]]

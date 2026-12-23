@@ -41,6 +41,8 @@ import {
   setEmojiShorthands,
   setInsertSpaceAfterDateEmoji,
   setFieldNames,
+  readUseTab,
+  setEditorUsesTabs,
   setSubtaskIndent,
   SUBTASK_INDENTS,
   type TaskNode,
@@ -680,6 +682,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
     setSubtaskIndent(settings.subtaskIndent);
+    setEditorUsesTabs(() => readUseTab(this.app));
     setQuickAddLanguages(settings.quickAddLanguages);
     setStableSuggestPopups(settings.stableSuggestPopups);
     return Object.keys(initial).length > 0;

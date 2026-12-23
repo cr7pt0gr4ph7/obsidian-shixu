@@ -134,7 +134,7 @@ Batch actions are the exception: subtasks can be selected one by one, see [[task
 
 A task line indented deeper than the task line above it. Subtasks have the same attributes as tasks, are written one level deeper, and move, copy and delete together with their parent.
 
-The setting "Subtask indentation" chooses what one level is: a tab by default, two or four spaces. Any indentation is read.
+The setting "Subtask indentation" chooses what one level is: like Obsidian's editor by default (a tab or four spaces), or always a tab, two or four spaces (see [[decisions#Subtask indentation follows the editor]]). Any indentation is read.
 
 - defines:: [[openspec:task-file-format#Subtasks and note lines]]
 - defines:: [[openspec:task-file-format#Subtask indentation]]

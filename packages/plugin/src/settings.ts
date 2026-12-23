@@ -42,8 +42,8 @@ export type PlanLayout = "list" | "board";
 /** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
 export type DayEmoji = "📅" | "⏳";
 
-/** Indentation of each subtask level in written list files: two spaces, four spaces or one tab */
-export type SubtaskIndent = "2-spaces" | "4-spaces" | "tab";
+/** Indentation of each subtask level in written list files: what Obsidian's editor uses (one tab or four spaces), two spaces, four spaces or one tab */
+export type SubtaskIndent = "obsidian" | "2-spaces" | "4-spaces" | "tab";
 
 /** Names of the Markdown inline fields and the form of "yes", e.g. `[重要::是]` / `[important::yes]` */
 export interface FieldNames {
@@ -483,7 +483,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   stableSuggestPopups: "on",
   dayEmoji: "📅",
-  subtaskIndent: "tab",
+  subtaskIndent: "obsidian",
   defaultSection: "day",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },
