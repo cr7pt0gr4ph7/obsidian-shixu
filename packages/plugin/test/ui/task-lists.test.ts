@@ -241,6 +241,16 @@ describe("task lists", () => {
       expect(h.lines("Home")).toEqual(["- [ ] keep"]);
     });
 
+    // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files#New list file]]
+    it("shows a new list after the others, also when their order was never saved", async () => {
+      const h = await setup({ files: { Inbox: "", Work: "" }, settings: ALL });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "Garden");
+      expect(listLabels(h)).toEqual(["Inbox", "Work", "Garden"]);
+      expect(h.file("Garden")).toMatch(/^# Garden\n*$/);
+      expect(h.saved.listColors.Garden).toBeTruthy();
+    });
+
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files]]
     it("gives a new list a color and appends it to the list order", async () => {
       const h = await setup({ files: { B: "", A: "" }, settings: { ...ALL, listOrder: ["B", "A"] } });
