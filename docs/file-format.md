@@ -88,6 +88,10 @@ Fields of your own, such as `[slot::⏰ 09:00]`, stay in the title exactly as yo
 inside them is read as a date, time, tag or other attribute. The same goes for a field with a value that
 does not fit, such as `[estimate::by noon]`.
 
+Text between `{{` and `}}` is a placeholder for templates. Quiet Tasks does not fill it in and reads nothing
+from inside it. Where a value is expected, as in `⏰ {{time+5m}}` or `[estimate::{{length}}]`, it is kept as that
+value: the task counts as having no time or estimate until you set one, which replaces the placeholder.
+
 ## List properties
 
 All are optional and go into the frontmatter of a list file.

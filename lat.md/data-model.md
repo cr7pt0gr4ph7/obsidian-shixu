@@ -393,6 +393,14 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 - defines:: [[openspec:task-dependencies#Blocked-by field name]]
 - defines:: [[openspec:waiting-for#Waiting field names]]
 
+## Template placeholder
+
+Text of the form `{{…}}` that is to be filled in later. Where an attribute's value is expected (`⏰ {{time+5m}}`), it is that attribute's placeholder: the attribute is unset, and the text is written back.
+
+See [[decisions#Placeholders are kept beside the values]].
+
+- defines:: [[openspec:task-file-format#Template placeholders]]
+
 ## Time fields
 
 A task's planned length, `[estimate::2h]`, and the time spent on it, `[spent::1h30m]`, both in whole minutes and written as hours and minutes; zero is not written.

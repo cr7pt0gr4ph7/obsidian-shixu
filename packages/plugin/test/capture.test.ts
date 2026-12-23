@@ -16,6 +16,11 @@ describe("captureText", () => {
     expect([c.title, c.due, c.done, c.completedAt]).toEqual(["Pay rent", "2026-12-07", true, "2026-12-06"]);
   });
 
+  it("keeps the placeholders of a checkbox line", () => {
+    const c = captureText("- [ ] Pay rent ⏰ {{time}}");
+    expect([c.title, c.extra?.placeholders]).toEqual(["Pay rent", { time: "{{time}}" }]);
+  });
+
   it("takes the first line as the title and the rest as the note", () => {
     const c = captureText("Plan the offsite\nBook rooms\nAsk for budget");
     expect([c.title, c.note]).toEqual(["Plan the offsite", ["Book rooms", "Ask for budget"]]);

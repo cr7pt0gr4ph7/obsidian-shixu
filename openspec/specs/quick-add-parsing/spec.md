@@ -587,3 +587,25 @@ usual text.
 - **GIVEN** English is enabled and today is 2026-12-23
 - **WHEN** the user enters `Call [slot:: tomorrow 9:00`
 - **THEN** the title is `Call [slot::`, the date 2026-12-24 and the time 09:00
+
+### Requirement: Template placeholders in the text
+
+The plugin SHALL leave template placeholders `{{…}}` in the text as they are and SHALL NOT recognize
+anything inside them. The text around them SHALL be parsed as usual. A placeholder after an emoji or in a
+field stays in the title as typed; it is read as the attribute's value from the written task line. A `{{`
+without `}}` on the same line SHALL be parsed as usual text.
+
+#### Scenario: Keywords inside a placeholder
+- **GIVEN** English is enabled
+- **WHEN** the user enters `Call {{ tomorrow 9:00 !! #home }}`
+- **THEN** the title is the text as typed and nothing is recognized
+
+#### Scenario: Keywords around a placeholder
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Call {{ name }} tomorrow 3pm #work`
+- **THEN** the title is `Call {{ name }}`, the date 2026-12-24, the time 15:00 and the tag `work`
+
+#### Scenario: Unclosed placeholder
+- **GIVEN** English is enabled and today is 2026-12-23
+- **WHEN** the user enters `Call {{ tomorrow b`
+- **THEN** the title is `Call {{ b` and the date 2026-12-24

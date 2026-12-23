@@ -1099,6 +1099,38 @@ not a field.
 - **WHEN** the plugin reads `- [ ] A #work [x::#a  ⏫] b [estimate::2h] ⏰ 9:30`
 - **THEN** the title is `A [x::#a  ⏫] b`, the only tag is `work`, the estimate is 120 minutes, the time is 09:30 and the task is not important
 
+### Requirement: Template placeholders
+
+The plugin SHALL read nothing from the text inside a template placeholder `{{…}}`, which ends at the first
+`}}` on the same line. A placeholder that stands alone where the value of an attribute is expected, after
+its emoji or in its field, SHALL be read as the value of that attribute: the plugin SHALL take it out of
+the title, treat the attribute as not set, and write the placeholder back unchanged in the attribute's
+place. A value the user sets SHALL replace it, and removing the value SHALL NOT bring it back. Beside
+goals, blockers, people waited for and links, the placeholder SHALL stay when others are added.
+
+A placeholder that is only a part of a value (`⏰ {{hour}}:30`), a tag (`#{{tag}}`) or anywhere else SHALL
+stay where it is in the text. The plugin SHALL NOT fill in placeholders.
+
+#### Scenario: Placeholder as a time
+- **WHEN** the plugin reads and writes `- [ ] Call ⏰ {{time+5m}}`
+- **THEN** the title is `Call`, the placeholder of the time is `{{time+5m}}` and the written line is unchanged
+
+#### Scenario: Placeholder as a field value
+- **GIVEN** the field names are the English defaults
+- **WHEN** the plugin reads and writes `- [ ] Call [estimate:: {{datesomething*3}}]`
+- **THEN** the placeholder of the estimate is `{{datesomething*3}}` and the written line is `- [ ] Call [estimate::{{datesomething*3}}]`
+
+#### Scenario: Nothing read from inside a placeholder
+- **WHEN** the plugin reads `- [ ] Call {{ ⏰ 09:00 #home  [important::yes] }} b`
+- **THEN** the title is `Call {{ ⏰ 09:00 #home  [important::yes] }} b` and the task has no time, no tags and is not important
+
+#### Scenario: Placeholder replaced by a value
+- **GIVEN** a list contains `- [ ] A 📅 {{day}} ⏰ {{time}}`
+- **WHEN** the user sets the date 2099-12-01
+- **THEN** the line is `- [ ] A 📅 2099-12-01 ⏰ {{time}}`
+- **WHEN** the user removes the date
+- **THEN** the line is `- [ ] A ⏰ {{time}}`
+
 ### Requirement: Deadline attribute
 
 A task MAY have a deadline in addition to, or without, its date. The plugin SHALL read it from

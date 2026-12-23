@@ -3,6 +3,10 @@ import { hintEvents } from "./hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
 import { maskFields } from "./parser/fields";
+import {
+  copyPlaceholders, dropPlaceholders, isMaskedPlaceholder, MASKED_SRC, MASKED_VALUE_SRC, maskPlaceholders, NOT_CONTINUED_SRC, settlePlaceholders,
+  type PlaceholderKey, type Placeholders,
+} from "./parser/placeholders";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
@@ -62,6 +66,8 @@ export interface TaskNode {
   goals: string[];
   /** Links to notes and web pages, which stand among the subtasks (see `taskItems`) */
   links: TaskLink[];
+  /** Attributes whose value is a template placeholder (`⏰ {{time+5m}}`): they count as not set, but are written back */
+  placeholders?: Placeholders;
   children: TaskNode[];
   id: string;
 }
@@ -128,7 +134,7 @@ export interface AddTaskDefaults {
   /** Give the new task a block id (`^qx-…`, see `pin`), e.g. for "Replace selection with link" */
   withBlockId?: boolean;
   /** Attributes of a captured task line that the dialog has no field for, taken over as they are */
-  extra?: Partial<Pick<TaskNode, "shelved" | "estimate" | "spent" | "waiting" | "since" | "blockedBy" | "goals">>;
+  extra?: Partial<Pick<TaskNode, "shelved" | "estimate" | "spent" | "waiting" | "since" | "blockedBy" | "goals" | "placeholders">>;
 }
 
 /** Where and how `TaskStore.pasteTasks` pastes (see there) */
@@ -307,6 +313,11 @@ function buildFieldRegexes() {
 }
 buildFieldRegexes();
 
+/** `[name::{{…}}]` of the field `key` in masked text; the placeholder is captured */
+function placeholderFieldSrc(key: (typeof NAMED_FIELDS)[number]): string {
+  return `\\s*\\[(?:${recognizedFieldNames(key).map(escapeRe).join("|")})::\\s*(${MASKED_SRC})\\s*\\]`;
+}
+
 /** Emoji shorthand: ⏫ means important, 🔺 means urgent, 📑 means shelved (optionally with variation selector U+FE0F) */
 export const EMOJI_IMPORTANT = "⏫";
 export const EMOJI_URGENT = "🔺";
@@ -350,8 +361,19 @@ export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
 
 /** The deadline emoji, written with the variation selector (Dataview reads it with and without) */
 export const EMOJI_DEADLINE = "\u{1F5D3}\uFE0F";
-/** A `🗓️` date in a task line, with or without the variation selector and the space */
-const DEADLINE_RE = /\u{1F5D3}\uFE0F?\s*(\d{4}-\d{1,2}-\d{1,2})/u;
+/** An emoji (a regex fragment) and its value in masked text: a date or, for `⏰`, a time, or a placeholder */
+const emojiValueRe = (emoji: string, value = "\\d{4}-\\d{1,2}-\\d{1,2}") => new RegExp(`${emoji}\\s*(${value}${NOT_CONTINUED_SRC}|${MASKED_VALUE_SRC})`, "u");
+const VALUE_RE = {
+  created: emojiValueRe("➕"),
+  start: emojiValueRe("🛫"),
+  // With or without the variation selector
+  deadline: emojiValueRe("\\u{1F5D3}\\uFE0F?"),
+  "📅": emojiValueRe("📅"),
+  "⏳": emojiValueRe("⏳"),
+  time: emojiValueRe("⏰", "\\d{1,2}:\\d{2}"),
+  completed: emojiValueRe("✅"),
+  failed: emojiValueRe("❌"),
+};
 /** `YYYY-M-D` as `YYYY-MM-DD` */
 const normDate = (d: string) => {
   const p = d.split("-");
@@ -602,6 +624,9 @@ const TASK_LINK_RE = new RegExp(TASK_LINK_SRC, "giu");
 /** Whether `field` (`[name::value]`) has a name the plugin knows and a value that field accepts */
 // @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
 function isReadField(field: string): boolean {
+  if (isMaskedPlaceholder(field.slice(field.indexOf("::") + 2, -1))) {
+    return NAMED_FIELDS.some((k) => new RegExp(`^${placeholderFieldSrc(k)}$`, "iu").test(field));
+  }
   const key = (Object.keys(fieldRe) as (keyof typeof fieldRe)[]).find((k) => field.replace(fieldRe[k], "") === "");
   if (!key) return false;
   if (key === "goal") return readGoalLinks(field).links.length > 0;
@@ -629,11 +654,14 @@ function isReadField(field: string): boolean {
 // @tg: implements:: [[decisions#Deadline as a second date with its own emoji]]
 // @tg: implements:: [[decisions#Due emoji beside the scheduled emoji is the deadline]]
 // @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
+// @tg: implements:: [[openspec:task-file-format#Template placeholders]]
+// @tg: implements:: [[decisions#Placeholders are kept beside the values]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
   if (!m) return null;
   const node = blankNode();
+  const placeholders: Placeholders = {};
   const st = m[2] || " ";
   node.status = st === "x" || st === "X" ? "x" : st === "-" ? "-" : " ";
   let rest = m[3];
@@ -644,9 +672,31 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.slice(0, trailingBlock.index);
   }
 
+  // Template placeholders before everything else: whatever `{{…}}` holds is no attribute, link or bracket
+  const templates = maskPlaceholders(rest);
+  rest = templates.masked;
+
   // Fields that are not read below stay in the title as they are: hide them, so no attribute is read from inside them
   const fields = maskFields(rest, { visible: isReadField, links: TASK_LINK_RE });
   rest = fields.masked;
+
+  /** Take the first match of `re` with a placeholder as its first group out of the line, as the value of `key` */
+  const takePlaceholder = (key: PlaceholderKey, re: RegExp) => {
+    const found = placeholders[key] ? null : re.exec(rest);
+    if (!found) return;
+    placeholders[key] = templates.unmask(found[1] ?? found[2]);
+    rest = rest.slice(0, found.index) + " " + rest.slice(found.index + found[0].length);
+  };
+  const takePlaceholderField = (key: PlaceholderKey, field: (typeof NAMED_FIELDS)[number], emoji?: string) => {
+    if (!templates.masked.includes("{{")) return;
+    takePlaceholder(key, new RegExp(placeholderFieldSrc(field) + (emoji ? `|${emoji}\\uFE0F?\\s*(${MASKED_VALUE_SRC})` : ""), "iu"));
+  };
+  // Attributes with several values: a placeholder can stand beside them, and a plain name would take it in
+  takePlaceholderField("goals", "goal", "\\u{1F3AF}");
+  takePlaceholderField("blockedBy", "blockedBy", "\\u26D4");
+  takePlaceholderField("waiting", "waiting");
+  takePlaceholderField("source", "source", "\\u21AA");
+  takePlaceholderField("link", "link", EMOJI_LINK);
 
   // Goal links first: no other attribute (a custom repeat rule) takes them in, and text inside a link is never a tag
   const goals = readGoalLinks(rest);
@@ -694,52 +744,34 @@ export function parseTaskLine(line: string): TaskNode | null {
     }
   }
 
-  const crm = /➕\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
-  if (crm) {
-    const p = crm[1].split("-");
-    node.createdAt = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-    rest = rest.replace(crm[0], "");
-  }
-
-  const sm = /🛫\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
-  if (sm) {
-    const p = sm[1].split("-");
-    node.startDate = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-    rest = rest.replace(sm[0], "");
-  }
-
+  /** Take an emoji's value out of the line, for `key`: a date or time, or a placeholder. Whether there was one */
+  const takeValue = (key: "createdAt" | "startDate" | "deadline" | "due" | "time" | "completedAt", re: RegExp): boolean => {
+    const found = re.exec(rest);
+    if (!found) return false;
+    if (isMaskedPlaceholder(found[1])) placeholders[key] = templates.unmask(found[1]);
+    else node[key] = key === "time" ? found[1].padStart(5, "0") : normDate(found[1]);
+    rest = rest.replace(found[0], "");
+    return true;
+  };
+  takeValue("createdAt", VALUE_RE.created);
+  takeValue("startDate", VALUE_RE.start);
   // The deadline: the first `🗓️` date (with or without the variation selector); a second one stays in the title
-  const dlm = DEADLINE_RE.exec(rest);
-  if (dlm) {
-    node.deadline = normDate(dlm[1]);
-    rest = rest.replace(dlm[0], "");
-  }
+  const hasDeadline = takeValue("deadline", VALUE_RE.deadline);
 
   // Prefer the selected date emoji, falling back to the other; if both appear, the other is kept verbatim in the title so it isn't lost on write-back
-  const dateRe = (e: string) => new RegExp(`${e}\\s*(\\d{4}-\\d{1,2}-\\d{1,2})`, "u");
-  const otherEmoji = DAY_EMOJIS.find((e) => e !== dayEmoji)!;
-  const selected = dateRe(dayEmoji).exec(rest);
-  const dm = selected || dateRe(otherEmoji).exec(rest);
-  if (dm) {
-    node.due = normDate(dm[1]);
-    rest = rest.replace(dm[0], "");
-  }
+  const selected = takeValue("due", VALUE_RE[dayEmoji]);
+  if (!selected) takeValue("due", VALUE_RE[DAY_EMOJIS.find((e) => e !== dayEmoji)!]);
   // With `⏳` selected, a `📅` beside the `⏳` date is the deadline the Tasks plugin wrote in place of `🗓️`
-  if (selected && dayEmoji === "⏳" && !node.deadline) {
-    const due = dateRe("📅").exec(rest);
-    if (due) {
-      node.deadline = normDate(due[1]);
-      rest = rest.replace(due[0], "");
-    }
-  }
+  if (selected && dayEmoji === "⏳" && !hasDeadline) takeValue("deadline", VALUE_RE["📅"]);
 
-  const tm = /⏰\s*(\d{1,2}:\d{2})/.exec(rest);
-  if (tm) {
-    node.time = tm[1].padStart(5, "0");
-    rest = rest.replace(tm[0], "");
-  }
+  takeValue("time", VALUE_RE.time);
   // The proposed marker only means something with a time
-  if (!node.time) node.proposed = false;
+  if (!node.time && !placeholders.time) node.proposed = false;
+
+  // Fields with one value: a placeholder beside a real value stays in the title
+  for (const key of ["important", "urgent", "shelved", "proposed", "postponed", "order", "estimate", "spent"] as const) {
+    if (key === "order" ? node.order === null : !node[key]) takePlaceholderField(key, key);
+  }
 
   // A standard rule takes in the continuations the Tasks plugin knows (`on the 15th`, `when done`); other words after it are title text
   let standard = false;
@@ -759,7 +791,8 @@ export function parseTaskLine(line: string): TaskNode | null {
       const tagAt = firstTagIndex(rmFallback[1]);
       const rule = tagAt < 0 ? rmFallback[1] : rmFallback[1].slice(0, tagAt);
       const tail = tagAt < 0 ? "" : rmFallback[1].slice(tagAt);
-      node.repeat = rule.trim();
+      if (isMaskedPlaceholder(rule)) placeholders.repeat = templates.unmask(rule.trim());
+      else node.repeat = templates.unmask(rule.trim());
       rest = rest.slice(0, rmFallback.index) + " " + tail + rest.slice(rmFallback.index + rmFallback[0].length);
     }
   }
@@ -794,19 +827,10 @@ export function parseTaskLine(line: string): TaskNode | null {
     }
   }
 
-  const cm = /✅\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
-  if (cm) {
-    const p = cm[1].split("-");
-    node.completedAt = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-    rest = rest.replace(cm[0], "");
-  }
+  if (!node.since && (node.waiting.length || placeholders.waiting)) takePlaceholderField("since", "since");
 
-  const fm2 = /❌\s*(\d{4}-\d{1,2}-\d{1,2})/.exec(rest);
-  if (fm2) {
-    const p = fm2[1].split("-");
-    node.completedAt = `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-    rest = rest.replace(fm2[0], "");
-  }
+  takeValue("completedAt", VALUE_RE.completed);
+  takeValue("completedAt", VALUE_RE.failed);
 
   // Parse native Obsidian #tags (triggered by a space or line start; doesn't affect [[note#section]])
   const tags: string[] = [];
@@ -825,6 +849,13 @@ export function parseTaskLine(line: string): TaskNode | null {
   // A task that has nothing but links is titled with them, so it never shows without a title
   if (!node.title && links.text) node.title = links.text;
   else node.links = links.links;
+
+  node.title = templates.unmask(node.title);
+  node.goals = node.goals.map(templates.unmask);
+  node.blockedBy = node.blockedBy.map(templates.unmask);
+  node.waiting = node.waiting.map(templates.unmask);
+  for (const l of node.links) l.target = templates.unmask(l.target);
+  if (Object.keys(placeholders).length) node.placeholders = placeholders;
   return node;
 }
 
@@ -857,8 +888,9 @@ function readTaskLinks(text: string): { links: TaskLink[]; rest: string; text: s
 function parseLinkLine(line: string): TaskLink[] | null {
   const m = /^\s*-\s+(?!\[[ xX-]\](?:\s|$))(.*)$/.exec(line);
   if (!m) return null;
-  const { links, rest } = readTaskLinks(m[1]);
-  return links.length && !rest.trim() ? links : null;
+  const { masked, unmask } = maskPlaceholders(m[1]);
+  const { links, rest } = readTaskLinks(masked);
+  return links.length && !rest.trim() ? links.map((l) => ({ ...l, target: unmask(l.target) })) : null;
 }
 
 /**
@@ -888,6 +920,8 @@ function readGoalLinks(text: string): { links: string[]; rest: string } {
   const found: { index: number; length: number; links: string[] }[] = [];
   for (const m of text.matchAll(fieldRe.goal)) {
     const value = m[1];
+    // A second placeholder of the line: no name of a goal
+    if (isMaskedPlaceholder(value)) continue;
     let links: string[];
     if (value.includes("[[")) {
       if (value.replace(/\[\[[^[\]]*\]\]/g, "").replace(/[\s,，]/g, "")) continue;
@@ -969,31 +1003,54 @@ export function serializeTask(t: TaskNode, indent = 0): string {
     for (const tag of t.tags) s += ` #${tag}`;
   }
   const date = (emoji: string, value: string) => ` ${emoji}${insertSpaceAfterDateEmoji ? " " : ""}${value}`;
-  if (t.createdAt) s += date("➕", t.createdAt);
-  if (t.startDate) s += date("🛫", t.startDate);
-  if (t.due) s += date(dayEmoji, t.due);
-  if (t.deadline) s += date(EMOJI_DEADLINE, t.deadline);
-  if (t.time) s += date("⏰", t.time);
-  if (t.repeat) s += ` 🔁 ${t.repeat}`;
+  const ph = t.placeholders ?? {};
+  /** A placeholder as the value of a field, unless the attribute has a value; `emoji` instead of a name with shorthands on */
+  const field = (key: PlaceholderKey, name: string, isSet = false, emoji?: string) => {
+    if (ph[key] && !isSet) s += emoji && emojiShorthands ? ` ${emoji}${ph[key]}` : ` [${name}::${ph[key]}]`;
+  };
+  const dateOf = (key: "createdAt" | "startDate" | "due" | "deadline" | "time" | "completedAt", emoji: string) => {
+    const value = t[key] || ph[key];
+    if (value) s += date(emoji, value);
+  };
+  dateOf("createdAt", "➕");
+  dateOf("startDate", "🛫");
+  dateOf("due", dayEmoji);
+  dateOf("deadline", EMOJI_DEADLINE);
+  dateOf("time", "⏰");
+  if (t.repeat || ph.repeat) s += ` 🔁 ${t.repeat || ph.repeat}`;
   if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
+  field("important", fieldNames.important, t.important);
   if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
+  field("urgent", fieldNames.urgent, t.urgent);
   if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
+  field("shelved", fieldNames.shelved, t.shelved);
   // No emoji form: always a field, and only with a time
-  if (t.proposed && t.time) s += ` [${fieldNames.proposed}::${fieldNames.yes}]`;
+  if (t.proposed && (t.time || ph.time)) s += ` [${fieldNames.proposed}::${fieldNames.yes}]`;
+  field("proposed", fieldNames.proposed, t.proposed);
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
+  field("postponed", fieldNames.postponed, t.postponed > 0);
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
+  field("order", fieldNames.order, t.order !== null && t.order !== undefined);
   for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
+  field("goals", fieldNames.goal, false, EMOJI_GOAL);
   if (t.blockedBy?.length) {
     s += emojiShorthands ? t.blockedBy.map((l) => ` ${EMOJI_BLOCKED_BY}[[${l}]]`).join("") : ` [${fieldNames.blockedBy}::${t.blockedBy.map((l) => `[[${l}]]`).join(", ")}]`;
   }
+  field("blockedBy", fieldNames.blockedBy, false, EMOJI_BLOCKED_BY);
+  field("waiting", fieldNames.waiting);
   if (t.waiting?.length) {
     s += ` [${fieldNames.waiting}::${t.waiting.join(", ")}]`;
     if (t.since) s += ` [${fieldNames.since}::${t.since}]`;
   }
+  if (t.waiting?.length || ph.waiting) field("since", fieldNames.since, !!t.since);
   if (t.estimate > 0) s += ` [${fieldNames.estimate}::${formatDuration(t.estimate)}]`;
+  field("estimate", fieldNames.estimate, t.estimate > 0);
   if (t.spent > 0) s += ` [${fieldNames.spent}::${formatDuration(t.spent)}]`;
+  field("spent", fieldNames.spent, t.spent > 0);
+  field("source", fieldNames.source, false, EMOJI_SOURCE);
+  field("link", fieldNames.link, false, EMOJI_LINK);
   if (t.links?.length && !mixed) s += ` ${linkText(items.flatMap((it) => it.link ?? []))}`;
-  if (t.completedAt) s += date(t.status === "-" ? "❌" : "✅", t.completedAt);
+  dateOf("completedAt", t.status === "-" ? "❌" : "✅");
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
   lines.push(...noteLines(t.note, `${pad}  `));
@@ -1011,6 +1068,8 @@ export function serializeTask(t: TaskNode, indent = 0): string {
 // @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
 export function copyForClipboard(t: TaskNode): TaskNode {
   const children = t.children.map(copyForClipboard);
+  const copy = { ...t };
+  dropPlaceholders(copy, ["postponed", "order", "createdAt"]);
   return {
     ...t,
     id: nextUid(),
@@ -1018,6 +1077,7 @@ export function copyForClipboard(t: TaskNode): TaskNode {
     postponed: 0,
     order: null,
     createdAt: null,
+    placeholders: copy.placeholders,
     tags: [...t.tags],
     note: [...t.note],
     links: copyLinks(t, children),
@@ -1697,6 +1757,7 @@ export function dropProposedTime(t: TaskNode, newDue: string | null) {
   if (t.proposed && newDue !== t.due) {
     t.time = null;
     t.proposed = false;
+    dropPlaceholders(t, ["time"]);
   }
 }
 
@@ -1757,6 +1818,7 @@ function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
   if (patch.title !== undefined && !patch.title.trim()) {
     delete patch.title;
   }
+  dropPlaceholders(t, Object.keys(patch));
   Object.assign(t, patch);
 }
 
@@ -2867,6 +2929,7 @@ export class TaskStore extends Events {
   private async persist(list: ListInfo, emit = true) {
     // A held task is completed in the file: never write it back as open
     for (const [id, h] of this.held) if (findTask(list.tasks, id)) this.releaseHold(h.task.id);
+    walkTasks(list.tasks, settlePlaceholders);
     if (this.listFiguresOn()) list.frontmatter = setFrontmatterProps(list.frontmatter, listFigures(list.tasks));
     list.pending = this.formatListFile(list);
     this.revision++;
@@ -3159,7 +3222,7 @@ export class TaskStore extends Events {
     if (!parentId && !defaults?.listDefaultsApplied) {
       const fromList = this.listDefaults(listName);
       mergedTags = mergeTags(mergedTags, fromList.tags);
-      if (!dueVal && !defaults?.noDate && !defaults?.startDate && fromList.date) dueVal = resolveDefaultDate(fromList.date, today());
+      if (!dueVal && !defaults?.noDate && !defaults?.startDate && !defaults?.extra?.placeholders?.due && fromList.date) dueVal = resolveDefaultDate(fromList.date, today());
     }
     const startVal = defaults?.startDate || null;
     const finalStart = startVal && dueVal && startVal > dueVal ? dueVal : startVal;
@@ -3189,6 +3252,7 @@ export class TaskStore extends Events {
       if (extra.spent) node.spent = extra.spent;
       if (extra.waiting?.length) node.waiting = [...extra.waiting];
       if (extra.since) node.since = extra.since;
+      if (extra.placeholders) node.placeholders = { ...extra.placeholders };
       if (extra.blockedBy?.length) node.blockedBy = [...extra.blockedBy];
       for (const g of extra.goals ?? []) if (!node.goals.includes(g)) node.goals.push(g);
     }
@@ -3268,7 +3332,7 @@ export class TaskStore extends Events {
     if (!target) return false;
     const plan = blockers ? this.planBlockers(blockers, t, target) : null;
     if (plan) patch = { ...patch, blockedBy: plan.links };
-    const changed = (Object.keys(patch) as (keyof TaskNode)[]).filter((k) => JSON.stringify(patch[k]) !== JSON.stringify(t[k]));
+    const changed = (Object.keys(patch) as (keyof TaskNode)[]).filter((k) => JSON.stringify(patch[k]) !== JSON.stringify(t[k]) || (!patch[k] && k in (t.placeholders ?? {})));
     const moves = target !== hit.list;
     if (!changed.length && !moves) return false;
     const label = moves && !changed.length ? tr("undo.move", { title: t.title, targetName: target.name }) : tr("undo.edit", { title: t.title });
@@ -3283,6 +3347,7 @@ export class TaskStore extends Events {
     } else if (changed.includes("due")) {
       dropProposedTime(t, patch.due ?? null);
     }
+    dropPlaceholders(t, changed);
     for (const k of changed) (t as unknown as Record<string, unknown>)[k] = patch[k];
     if (moves) {
       const detached = detachTask(hit.list.tasks, id);
@@ -3794,6 +3859,7 @@ export class TaskStore extends Events {
       tags: [...parent.tags],
       note: [...parent.note],
       goals: [...(parent.goals || [])],
+      ...copyPlaceholders(parent, ["startDate", "due", "deadline", "time", "repeat", "important", "urgent", "shelved", "proposed", "completedAt", "postponed", "order", "goals"]),
       children: [detached],
     };
     hit.list.tasks.splice(hit.list.tasks.indexOf(top) + 1, 0, node);
@@ -4137,7 +4203,7 @@ export class TaskStore extends Events {
       const created = this.createdDate();
       if (created) {
         walkTasks(fresh, (t) => {
-          if (!t.createdAt) t.createdAt = created;
+          if (!t.createdAt && !t.placeholders?.createdAt) t.createdAt = created;
         });
       }
       fresh.forEach((t, i) => insert(newLists[i]!, [t]));
@@ -4211,6 +4277,7 @@ export class TaskStore extends Events {
         note: [...c.note],
         goals: [...(c.goals || [])],
         links: copyLinks(c, children),
+        ...copyPlaceholders(c, ["important", "urgent", "estimate", "goals", "source", "link"]),
         children,
       };
     };
@@ -4234,6 +4301,7 @@ export class TaskStore extends Events {
       tags: [...(t.tags || [])],
       note: [...t.note],
       goals: [...(t.goals || [])],
+      ...copyPlaceholders(t, ["startDate", "deadline", ...(t.proposed ? [] : ["time" as const]), "important", "urgent", "shelved", "order", "estimate", "goals", "source", "link"]),
       links: copyLinks(t, children),
       children,
     };
