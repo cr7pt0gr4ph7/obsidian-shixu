@@ -382,9 +382,9 @@ export function getInsertSpaceAfterDateEmoji(): boolean {
 }
 
 /** Subtask indentations that can be selected for writing (see `SubtaskIndent`) */
-export const SUBTASK_INDENTS: SubtaskIndent[] = ["2-spaces", "4-spaces", "tab"];
+export const SUBTASK_INDENTS: SubtaskIndent[] = ["obsidian", "2-spaces", "4-spaces", "tab"];
 
-const INDENT_TEXT: Record<SubtaskIndent, string> = { "2-spaces": "  ", "4-spaces": "    ", tab: "\t" };
+const INDENT_TEXT: Record<Exclude<SubtaskIndent, "obsidian">, string> = { "2-spaces": "  ", "4-spaces": "    ", tab: "\t" };
 
 let subtaskIndent: SubtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
 
@@ -396,6 +396,32 @@ export function setSubtaskIndent(indent: SubtaskIndent) {
 
 export function getSubtaskIndent(): SubtaskIndent {
   return subtaskIndent;
+}
+
+let editorUsesTabs: () => boolean = () => true;
+
+/** Set how to look up Obsidian's "Indent using tabs", which "Like Obsidian" follows; it is asked at each write */
+export function setEditorUsesTabs(read: () => boolean) {
+  editorUsesTabs = read;
+}
+
+/**
+ * Whether Obsidian's editor indents with tabs ("Indent using tabs" in its Editor settings) rather than four spaces.
+ * The public API has no way to read this: if the vault's `getConfig` is missing or fails, it is Obsidian's default, tabs.
+ */
+// @tg: implements:: [[decisions#Subtask indentation follows the editor]]
+export function readUseTab(app: App): boolean {
+  try {
+    return (app.vault as unknown as { getConfig?(key: string): unknown }).getConfig?.("useTab") !== false;
+  } catch {
+    return true;
+  }
+}
+
+/** The text written before each subtask level */
+// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
+function indentText(): string {
+  return INDENT_TEXT[subtaskIndent === "obsidian" ? (editorUsesTabs() ? "tab" : "4-spaces") : subtaskIndent];
 }
 
 let _uidSeq = 1;
@@ -939,7 +965,8 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:task-file-format#Deadline attribute]]
 // @tg: implements:: [[decisions#The date follows the date emoji next to a deadline]]
 export function serializeTask(t: TaskNode, indent = 0): string {
-  const pad = INDENT_TEXT[subtaskIndent].repeat(indent);
+  const unit = indentText();
+  const pad = unit.repeat(indent);
   // Links before all subtasks fit on the task line; as soon as one follows a subtask, each is a line of its own
   const items = taskItems(t);
   const firstSub = items.findIndex((it) => it.sub);
@@ -979,7 +1006,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   lines.push(...noteLines(t.note, `${pad}  `));
   for (const it of items) {
     if (it.sub) lines.push(serializeTask(it.sub, indent + 1));
-    else if (mixed) lines.push(`${pad}${INDENT_TEXT[subtaskIndent]}- ${linkText([it.link])}`);
+    else if (mixed) lines.push(`${pad}${unit}- ${linkText([it.link])}`);
   }
   return lines.join("\n");
 }

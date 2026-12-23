@@ -41,7 +41,7 @@ without its parent.
 The text the plugin puts on the clipboard SHALL be the tasks as lines of a list file (see
 task-file-format "Writing task lines"), written with the current settings for field names, emoji
 shorthands and the date emoji: one line per task in the order shown, each followed by its note lines
-and its subtasks, indented by two spaces per level, with the copied tasks themselves not indented.
+and its subtasks, indented per level as chosen in "Subtask indentation", with the copied tasks themselves not indented.
 The lines SHALL NOT contain the block id, `[postponed::N]`, `[order::N]` and the `➕` created date.
 The completion state, the `✅` or `❌` date and every other field, spent time included, SHALL be kept. The text SHALL be the same for a cut
 and a copy.

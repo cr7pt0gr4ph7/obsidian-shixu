@@ -213,6 +213,21 @@ One exception: turning "Write list figures to frontmatter" on or off asks whethe
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary}
 - motivated_by:: [[decisions#Read leniently, write canonically]]
 
+## Subtask indentation follows the editor
+
+"Subtask indentation" is "Like Obsidian" by default: a tab while Obsidian's "Indent using tabs" is on, four spaces while it is off, so list files look like lists typed in the editor.
+
+[[packages/plugin/src/store.ts#readUseTab]] asks Obsidian at each write, so a change there applies to the next save without a reload. If the setting cannot be read, it is a tab, Obsidian's default. A saved choice stays: the plugin saves every setting, so most existing installs keep "1 tab", which writes the same as before.
+
+<option outcome="rejected">
+
+Turning a saved "1 tab" into "Like Obsidian": it cannot be told apart from a tab chosen on purpose, and files would change for users who turned Obsidian's setting off.
+
+</option>
+
+- motivated_by:: [[constraints#Editor settings are not in Obsidian's public API]] {weight: secondary, note: "why there is a fallback"}
+- motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "a change in Obsidian waits for the next save"}
+
 ## Freeze defaults on first launch
 
 Settings without a saved value get an initial value on first launch, and it is saved at once. Existing vaults keep the Chinese folders and field names; new ones get those of the interface language.

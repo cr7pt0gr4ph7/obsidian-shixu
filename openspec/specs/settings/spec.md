@@ -295,8 +295,8 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 The section SHALL also have "Use emoji shorthands", "Space after date emojis", the
-"Date emoji" ("📅 Due date" or "⏳ Scheduled date") and "Subtask indentation" ("2 spaces", "4 spaces" or
-"1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
+"Date emoji" ("📅 Due date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
+"2 spaces", "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
 first three SHALL re-read the lists. The section SHALL end with "Set creation date on new tasks" (off by default; see
 task-file-format "Created date").
 
@@ -306,7 +306,7 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown settings"
-- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Due date" and "⏳ Scheduled date", and "Subtask indentation" with "2 spaces", "4 spaces" and "1 tab"
+- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Due date" and "⏳ Scheduled date", and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting last
 - **GIVEN** a new installation
