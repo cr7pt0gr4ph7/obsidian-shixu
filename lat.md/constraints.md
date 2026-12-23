@@ -117,6 +117,11 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:planning-boards#Timeline drops]] {strength: must}
 - constrains:: [[openspec:planning-boards#Timeline in narrow panes]] {strength: must}
 - constrains:: [[openspec:what-now#What now on phones]] {strength: must, note: "long press for the task menu, buttons above the mobile toolbar"}
+- constrains:: [[openspec:mobile#Swipe to complete]] {strength: must, note: "no hover: the strip shows what the release does"}
+- constrains:: [[openspec:mobile#Swipe tray]] {strength: must}
+- constrains:: [[openspec:mobile#Swipe recognition]] {strength: must}
+- constrains:: [[openspec:mobile#Where swipes apply]] {strength: must, note: "by pointer, since dragging is off on touch"}
+- constrains:: [[openspec:task-operations#Undo notice on touch devices]] {strength: must, note: "no Ctrl/Cmd+Z on phones"}
 ## System clipboard access
 
 A web view may read the clipboard freely only inside a `paste` event. Reading it from a menu click needs the asynchronous clipboard API, which can be refused and, on iOS, asks the user. Source: the Clipboard API and the mobile web views.
@@ -229,6 +234,7 @@ It can hold links and buttons, such as "Undo": the message may be a `DocumentFra
 A hint is placed in the view or in the dialog it is about, and stays open while the user tries "Show me". It can't be a notice because of the fixed place and because a stray click closes it, not because of its buttons.
 
 - constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
+- constrains:: [[openspec:task-operations#Undo notice on touch devices]] {strength: must, note: "the button is added to the message; the notice disappears after 6 seconds"}
 
 ## Obsidian's workspace owns view placement
 
@@ -311,3 +317,12 @@ Obsidian's secret storage (`app.secretStorage`) exists only since Obsidian 1.11.
 
 - constrains:: [[openspec:calendar-events#Feed URLs as secrets]] {strength: must, source: "Obsidian 1.11.4 API"}
 - constrains:: [[decisions#Feed addresses where the user chooses]] {strength: must}
+
+## Obsidian Mobile's sidebar swipe
+
+Obsidian Mobile opens its left and right sidebars on a horizontal swipe, and the system uses swipes from the screen edges to go back. Source: Obsidian Mobile; not yet checked on a device.
+
+What Obsidian does with a horizontal swipe that starts inside a view, away from the edges and outside sideways-scrolling elements, is not known: the comments in `src/styles/_sidebar.scss` and `_toolbar.scss` suggest it leaves swipes inside sideways-scrolling elements alone. An Android test build is to confirm it; iOS is unverified.
+
+- constrains:: [[openspec:mobile#Swipe recognition]] {strength: must, note: "unconfirmed until tested on a device"}
+- constrains:: [[openspec:mobile#Where swipes apply]] {strength: must, note: "unconfirmed until tested on a device"}

@@ -1,6 +1,6 @@
 // Detectors of the usage hints (src/hints/detectors.ts) and the patterns of the first hints (src/hints/definitions.ts)
 import { describe, expect, it } from "vitest";
-import { anyOf, frequentSet, once, sequence, streak, type Detector } from "../../src/hints/detectors";
+import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector } from "../../src/hints/detectors";
 import { HINTS } from "../../src/hints/definitions";
 import type { HintEvent, HintEventMap, HintEventName } from "../../src/hints/events";
 import { setLang } from "../../src/i18n";
@@ -192,5 +192,40 @@ describe("pin to favorites hint", () => {
   it("is known after pinning, or with pins saved before", () => {
     expect(feed(def("pin-favorites").known(), [ev("favorites.pinned", { kind: "list", name: "W", pinned: false }), ev("favorites.pinned", { kind: "tag", name: "w", pinned: true })])).toEqual([1]);
     expect(feed(def("pin-favorites").known(), [ev("favorites.loaded", { count: 0 }), ev("favorites.loaded", { count: 2 })])).toEqual([1]);
+  });
+});
+
+describe("countWithin", () => {
+  const circle = (taskId: string, time: number, swipeable = true) => ev("row.circleCompleted", { taskId, swipeable }, time);
+  const d = () => countWithin({ match: (e) => e.name === "row.circleCompleted", distinct: (e) => (e.name === "row.circleCompleted" ? e.data.taskId : ""), count: 3, within: 600_000 });
+
+  it("matches three distinct events within the window, first to last", () => {
+    expect(feed(d(), [circle("a", 0), circle("b", 300_000), circle("c", 600_000)])).toEqual([2]);
+    expect(feed(d(), [circle("a", 0), circle("b", 300_000), circle("c", 600_001)])).toEqual([]);
+    // the oldest drops out as new ones come
+    expect(feed(d(), [circle("a", 0), circle("b", 400_000), circle("c", 700_000), circle("d", 800_000)])).toEqual([3]);
+  });
+
+  it("counts a repeated value once", () => {
+    expect(feed(d(), [circle("a", 0), circle("a", 1), circle("b", 2)])).toEqual([]);
+  });
+});
+
+describe("swipe hint", () => {
+  const circle = (taskId: string, time: number, swipeable = true) => ev("row.circleCompleted", { taskId, swipeable }, time);
+
+  it("fires on three circles where swipes apply, within ten minutes", () => {
+    expect(feed(def("swipe-rows").trigger(), [circle("a", 0), circle("b", 60_000), circle("c", 120_000)])).toEqual([2]);
+    expect(feed(def("swipe-rows").trigger(), [circle("a", 0, false), circle("b", 60_000), circle("c", 120_000)])).toEqual([]);
+    expect(feed(def("swipe-rows").trigger(), [circle("a", 0), circle("b", 900_000), circle("c", 1_800_000)])).toEqual([]);
+  });
+
+  it("is known after a swipe of any kind", () => {
+    expect(feed(def("swipe-rows").known!(), [circle("a", 0), ev("row.swiped", { taskId: "a", action: "tray" })])).toEqual([1]);
+  });
+
+  it("doesn't count a swiped change for the batch hint", () => {
+    const t = def("batch-actions").trigger();
+    expect(feed(t, ["a", "b", "c"].map((id, i) => changed(id, "complete", undefined, i, "swipe")))).toEqual([]);
   });
 });

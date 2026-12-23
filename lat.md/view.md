@@ -343,7 +343,7 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
-On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do; see [[decisions#Menu button for every context menu]]. The menu offers "Move up" and "Move down" where Alt+↑/↓ reorder the task, and "Cut", "Copy" and "Paste"; in the desktop app these name their keys.
+On hover or focus a `⋯` button over the row's right end opens the task menu, as right-click and long-press do (on touch devices a left swipe reveals it, see [[view#Phone layout#Row swipes]]); see [[decisions#Menu button for every context menu]]. The menu offers "Move up" and "Move down" where Alt+↑/↓ reorder the task, and "Cut", "Copy" and "Paste"; in the desktop app these name their keys.
 
 A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
 
@@ -402,6 +402,8 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 ## Menu button
 
 The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.
+
+On touch devices, where hover doesn't exist, a task row's `⋯` sits in the tray a left swipe reveals ([[decisions#The tray holds the menu button]]).
 
 Anything with a right-click menu gets one unless every entry of that menu is already a visible button next to it; see [[decisions#Menu button for every context menu]].
 
@@ -637,11 +639,11 @@ The task store counts its writes in a [[src/writeActivity.ts#WriteActivity]], wh
 
 ## Usage hints
 
-Small cards that point to a faster way of doing what the user just did the slow way: batch mode, "Keep open" in the "New task" dialog, pinning to "My favorites". Each shows only when its pattern happens, and most never to users who know the feature.
+Small cards that point to a faster way of doing what the user just did the slow way: batch mode, "Keep open" in the "New task" dialog, pinning to "My favorites", row swipes. Each shows only when its pattern happens, most never to those who know it.
 
-Feature code only reports what happened: `plugin.hints.events.trigger(name, data)`, or [[src/hints/index.ts#hintEvents]] where there is no reference to the plugin. The events and their data are typed in [[src/hints/events.ts#HintEventMap]]: `task.changed` (one task changed from its menu, the drawer, a drag, a key or its circle, with the change and its target; reported by [[src/view/hints/report.ts#reportChange]] and its siblings right before the change), `undo.done` (the store's undo, which ends a series of changes since the task it restores can get a new id, see [[decisions#Task identity from content]]), `batch.entered` and `batch.action` ([[src/view/task/batchSelect.ts#setBatchMode]], [[src/view/task/batchSelect.ts#runBatchOn]]; also for a dragged selection dropped on a list or a day), `newTask.opened`, `newTask.created`, `newTask.closed` and `newTask.keepOpenToggled` ([[src/view/modals/addTask.ts#AddTaskModal]] and `AddTask.svelte`), `nav.selected` for lists and tags chosen in the sidebar, its search, "My favorites" or the filter bar of "All" ([[src/view/hints/report.ts#reportNav]]), and `favorites.pinned` and `favorites.loaded` (the store's pin methods and the plugin on load). See [[decisions#Features report events, hints interpret them]].
+Feature code only reports what happened: `plugin.hints.events.trigger(name, data)`, or [[src/hints/index.ts#hintEvents]] where there is no reference to the plugin. The events and their data are typed in [[src/hints/events.ts#HintEventMap]]: `task.changed` (one task changed from its menu, the drawer, a drag, a key, its circle or a swipe, with the change and its target; reported by [[src/view/hints/report.ts#reportChange]] and its siblings right before the change), `undo.done` (the store's undo, which ends a series of changes since the task it restores can get a new id, see [[decisions#Task identity from content]]), `batch.entered` and `batch.action` ([[src/view/task/batchSelect.ts#setBatchMode]], [[src/view/task/batchSelect.ts#runBatchOn]]; also for a dragged selection dropped on a list or a day), `newTask.opened`, `newTask.created`, `newTask.closed` and `newTask.keepOpenToggled` ([[src/view/modals/addTask.ts#AddTaskModal]] and `AddTask.svelte`), `nav.selected` for lists and tags chosen in the sidebar, its search, "My favorites" or the filter bar of "All" ([[src/view/hints/report.ts#reportNav]]), `favorites.pinned` and `favorites.loaded` (the store's pin methods and the plugin on load), and `row.circleCompleted` and `row.swiped` (a row's circle with whether swipes apply to the row, and [[src/view/task/swipe.ts#rowSwipes]]). See [[decisions#Features report events, hints interpret them]].
 
-A hint ([[src/hints/definitions.ts#HintDefinition]]) names a detector for its trigger and, except for the batch actions hint (see [[decisions#The batch hint doesn't retire when batch mode is used]]), one for "known", built from [[src/hints/detectors.ts#once]], [[src/hints/detectors.ts#streak]], [[src/hints/detectors.ts#sequence]] and [[src/hints/detectors.ts#frequentSet]]; the first three hints are in [[src/hints/definitions.ts#HINTS]]. The [[src/hints/manager.ts#HintManager]] feeds every event to them, keeps the statuses and decides when a triggered hint shows: one card at a time, each hint once per session, three minutes after the last card closed, not while "Show usage hints" is off, and only in an open place of its kind (a host). See [[decisions#The manager decides when a match becomes a card]] and [[decisions#Hint statuses from two saved facts and one session fact]].
+A hint ([[src/hints/definitions.ts#HintDefinition]]) names a detector for its trigger and, except for the batch actions hint (see [[decisions#The batch hint doesn't retire when batch mode is used]]), one for "known", built from [[src/hints/detectors.ts#once]], [[src/hints/detectors.ts#streak]], [[src/hints/detectors.ts#sequence]], [[src/hints/detectors.ts#frequentSet]] and [[src/hints/detectors.ts#countWithin]]; the hints are in [[src/hints/definitions.ts#HINTS]]. The swipe hint is available only on touch devices and has no "Show me" ([[decisions#The hint follows taps on circles]]). The [[src/hints/manager.ts#HintManager]] feeds every event to them, keeps the statuses and decides when a triggered hint shows: one card at a time, each hint once per session, three minutes after the last card closed, not while "Show usage hints" is off, and only in an open place of its kind (a host). See [[decisions#The manager decides when a match becomes a card]] and [[decisions#Hint statuses from two saved facts and one session fact]].
 
 The hosts are `HintHost.svelte`, mounted at the bottom of the view's main column (above the batch bar) and at the top of the "New task" dialog, above the title; they render `HintCard.svelte` and highlight the elements with the hint's `data-hint-target` for "Show me": the "Batch" button and the `⋯` button, or the "Keep open" toggle. A card in the view floats over the board from a host row of zero height, so it takes no space. The view's host shows nothing while a dialog covers the view. The batch hint names "Batch edit" in the `⋯` menu when the header has collapsed far enough to move "Batch" there.
 
@@ -654,6 +656,7 @@ The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "�
 - defines:: [[openspec:usage-hints#Batch actions hint]]
 - defines:: [[openspec:usage-hints#Keep open hint]]
 - defines:: [[openspec:usage-hints#Pin to favorites hint]]
+- defines:: [[openspec:usage-hints#Swipe hint]]
 
 ## Phone layout
 
@@ -665,7 +668,7 @@ The search box opens from the header's search button and spans the row below the
 
 The day span and "Completed only" are checked entries of the `⋯` menu.
 
-On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks, lists, kanban columns, contexts and memos is off. "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
+On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks, lists, kanban columns, contexts and memos is off. Task rows can be swiped instead (see [[view#Phone layout#Row swipes]]). "Move up" and "Move down" in the task menu are the way to reorder tasks there, and "Cut", "Copy" and "Paste" in the menus, with "Paste" also in the `⋯` menu, the way to use the clipboard ([[constraints#Touch devices and small screens]]).
 
 The `⋯` menu starts with "What now?" in every section. On the screen "‹ Back" replaces "Close", the buttons sit above the mobile toolbar, and a long press on the title opens the task menu.
 
@@ -686,6 +689,23 @@ The "Add task" line is shown on phones too; its field gets a send button, since 
 On phones and in the rail drawer the event details panel spans the screen's width at the bottom, with a close button; a long-press on an event starts no batch mode.
 
 - defines:: [[openspec:calendar-events#Events on phones]]
+
+### Row swipes
+
+On touch devices a task or subtask row swiped right uncovers a green "✓ Complete" strip ("Reopen" on a closed task) and completes it past 72 pixels; swiped left it reveals a tray with `⋯` for the task menu.
+
+Touch devices means a coarse pointer, so tablets in the wide layout get swipes too.
+
+The recognizer is [[src/view/task/swipe.ts#rowSwipes]], one per board, attached in `Body.svelte` while [[src/view/context.svelte.ts#ShixuViewContext#swipesOn]] holds ("Swipe actions on task rows" on, not in batch mode) and the board is neither "My month" nor a timeline. A touch becomes a swipe at 10 pixels if it moved 1.5 times further sideways than vertically ([[src/view/mobile.ts#decideSwipe]]), never within 24 pixels of the screen's edges ([[src/view/mobile.ts#nearScreenEdge]]), and never on rows edited in place or inside a container that scrolls sideways ([[src/view/task/swipe.ts#lineSwipeable]]). A recognized swipe cancels the row's long press, keeps its touch events from scrolling the board and from Obsidian, and swallows the click after it, so a swipe that starts on a chip or a link only swipes.
+
+The strip and the tray are built behind the row's line when needed and removed afterwards; the line gets an opaque background while it moves, since row tints are translucent. The tray is 56 pixels wide and stays open after a left swipe of 40 pixels; it closes on a tap anywhere (which does nothing else), on scrolling, on a swipe of another row, on a swipe back and when batch mode starts. Released rows snap back with a short transition, or at once with reduced motion. The thresholds are named constants in `src/view/mobile.ts`.
+
+See [[decisions#One gesture recognizer per board]] and [[decisions#Swipes follow the pointer, not the width]]. After an undoable action from a row, its menu or the batch bar, touch devices show the undo notice ([[task-lifecycle#Undo#Undo notice on touch devices]]).
+
+- defines:: [[openspec:mobile#Swipe to complete]]
+- defines:: [[openspec:mobile#Swipe tray]]
+- defines:: [[openspec:mobile#Swipe recognition]]
+- defines:: [[openspec:mobile#Where swipes apply]]
 
 ## Today panel
 

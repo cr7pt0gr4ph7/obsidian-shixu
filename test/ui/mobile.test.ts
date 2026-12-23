@@ -3,9 +3,9 @@
 // The phone layout itself (single-row header, sidebar as a drawer, full-screen detail drawer) is CSS
 // (`@media (max-width: 760px)`, and in wider windows the classes fitLayout() sets); tests of it use the harness's `width` option, which loads the stylesheet for that
 // width, and read computed styles.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import { css, Harness, MEMOS, setup, text } from "./harness";
+import { css, Harness, MEMOS, settle, setup, text } from "./harness";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
 
 /** A phone: a touch device with a view 400 pixels wide */
@@ -337,7 +337,7 @@ describe("mobile", () => {
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My month]]
     it("offers month navigation, Completed only and the monthly report in My month", async () => {
-      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-05 ✅ 2026-12-05" }, ...PHONE, settings: { defaultSection: "month" } });
+      const h = await setup({ files: { Home: "- [ ] z\n- [x] a 📅 2026-12-05 ✅ 2026-12-05" }, ...PHONE, settings: { defaultSection: "month" } });
       await h.click(h.$(".sx-mobile-more-btn")!);
       const titles = h.menu.titles().filter(Boolean);
       expect(titles.slice(0, 4)).toEqual(["What now?", "Previous month", "Back to this month", "Next month"]);
@@ -684,5 +684,356 @@ describe("mobile: Recently deleted and Activity", () => {
     await flush(h);
     await h.click(h.$(".sx-header .sx-mobile-more-btn")!);
     expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toContain("Clear log");
+  });
+});
+
+// Row swipes: the finger starts in the middle of the row's line (x = 200), away from the screen's edges
+const X = 200;
+const Y = 100;
+const line = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .sx-task-line")!;
+const swipeBy = (h: Harness, el: Element, dx: number, opts?: { holdMs?: number; lift?: boolean }) =>
+  h.swipe(el, [{ x: X, y: Y }, { x: X + dx, y: Y }], opts);
+const tray = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .sx-swipe-tray:not([hidden])");
+const strip = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .sx-swipe-strip:not([hidden])");
+const status = (h: Harness, title: string) => h.store.lists.flatMap((l) => l.tasks.flatMap((t) => [t, ...t.children])).find((t) => t.title === title)?.status;
+
+describe("mobile: row swipes", () => {
+  describe("swipe to complete", () => {
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete#Complete by swiping]]
+    it("completes a task swiped 100 pixels to the right and keeps the detail drawer closed", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const el = line(h, "a");
+      await swipeBy(h, el, 100);
+      await h.click(el); // the click a real swipe may cause
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 ✅ 2026-12-05"]);
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete#Strip while swiping]]
+    it("uncovers a strip with Complete at 40 pixels that turns solid green past 72", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const el = line(h, "a");
+      await swipeBy(h, el, 40, { lift: false });
+      expect(el.style.transform).toBe("translateX(40px)");
+      expect(text(strip(h, "a"))).toBe("✓Complete");
+      expect(strip(h, "a")!.classList).not.toContain("is-armed");
+      // the finger moves on (a touch on a moved row continues from where the row is)
+      await h.swipe(el, [{ x: X + 40, y: Y }, { x: X + 80, y: Y }], { lift: false });
+      expect(el.style.transform).toBe("translateX(80px)");
+      expect(strip(h, "a")!.classList).toContain("is-armed");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete#Short swipe to the right]]
+    it("moves the row back after a 50 pixel swipe and leaves the task open", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), 50);
+      expect(line(h, "a").style.transform).toBe("");
+      expect(strip(h, "a")).toBeNull();
+      expect(status(h, "a")).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete#Swiping back before lifting]]
+    it("leaves the task open when the row is moved to 100 pixels and back to 30 before lifting", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.swipe(line(h, "a"), [{ x: X, y: Y }, { x: X + 100, y: Y }, { x: X + 30, y: Y }]);
+      expect(status(h, "a")).toBe(" ");
+      expect(line(h, "a").style.transform).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete#Reopen by swiping]]
+    it("shows Reopen on a completed task and reopens it", async () => {
+      const h = await setup({ files: { Home: "- [ ] z\n- [x] a 📅 2026-12-05 ✅ 2026-12-05" }, ...PHONE, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: false, month: false } } });
+      await h.click(h.$(".sx-done-head")!);
+      const el = line(h, "a");
+      await swipeBy(h, el, 100, { lift: false });
+      expect(text(strip(h, "a"))).toBe("✓Reopen");
+      await h.lift(el, { x: X + 100, y: Y });
+      expect(h.lines("Home")).toEqual(["- [ ] z", "- [ ] a 📅 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete#Swipe a subtask]]
+    it("completes a subtask swiped to the right and leaves its task open", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] b" }, ...PHONE });
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      await swipeBy(h, line(h, "b"), 100);
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  - [x] b ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe to complete]]
+    it("completes like the circle, vibrating once when the strip turns green", async () => {
+      const vibrate = vi.fn();
+      Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), 120);
+      expect(vibrate).toHaveBeenCalledTimes(1);
+      expect(status(h, "a")).toBe("x");
+      delete (navigator as { vibrate?: unknown }).vibrate;
+    });
+  });
+
+  describe("swipe tray", () => {
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#Reveal the tray]]
+    it("leaves the row moved left with a ⋯ button after an 80 pixel swipe to the left", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -80);
+      expect(line(h, "a").style.transform).toBe("translateX(-56px)");
+      expect(tray(h, "a")!.querySelector(".sx-swipe-more")!.getAttribute("aria-label")).toBe("More options");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05"]);
+      expect(Menu.last).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#Open the menu from the tray]]
+    it("opens the task menu and closes the tray when ⋯ is tapped", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -80);
+      const more = tray(h, "a")!.querySelector(".sx-swipe-more")!;
+      await h.touch(more, { x: 380, y: Y });
+      await h.click(more);
+      expect(h.menu.titles()).toEqual(expect.arrayContaining(["Mark complete", "Delete"]));
+      expect(tray(h, "a")).toBeNull();
+      expect(line(h, "a").style.transform).toBe("");
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#Short swipe to the left]]
+    it("moves the row back and shows no tray after a 30 pixel swipe to the left", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -30);
+      expect(line(h, "a").style.transform).toBe("");
+      expect(tray(h, "a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#Tap the row to close the tray]]
+    it("closes the tray on a tap on the row without opening the detail drawer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -80);
+      await h.touch(line(h, "a"), { x: X, y: Y });
+      await h.click(line(h, "a"));
+      expect(tray(h, "a")).toBeNull();
+      expect(line(h, "a").style.transform).toBe("");
+      expect(h.detail).toBeNull();
+      // the next tap opens it as usual
+      await h.touch(line(h, "a"), { x: X, y: Y });
+      await h.click(line(h, "a"));
+      expect(h.detail).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#Scrolling closes the tray]]
+    it("closes the tray when the board scrolls", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -80);
+      h.board.dispatchEvent(new Event("scroll"));
+      expect(tray(h, "a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#One tray at a time]]
+    it("closes the tray of one row when another row is swiped to the left", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -80);
+      await swipeBy(h, line(h, "b"), -80);
+      expect(tray(h, "a")).toBeNull();
+      expect(line(h, "a").style.transform).toBe("");
+      expect(tray(h, "b")).not.toBeNull();
+      expect(h.$$(".sx-swipe-tray")).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray#Tray of a subtask]]
+    it("opens the subtask's own menu from its tray", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n  - [ ] b" }, ...PHONE });
+      await h.click(h.$(".sx-chevron", h.row("a"))!);
+      await swipeBy(h, line(h, "b"), -80);
+      const more = tray(h, "b")!.querySelector(".sx-swipe-more")!;
+      await h.touch(more, { x: 380, y: Y });
+      await h.click(more);
+      expect(h.menu.titles()).toContain("Move to new task");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe tray]]
+    it("closes the tray on a swipe back to the right, on a tap outside the board and when batch mode starts", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), -80);
+      await swipeBy(h, line(h, "a"), 60);
+      expect(tray(h, "a")).toBeNull();
+      expect(line(h, "a").style.transform).toBe("");
+      expect(status(h, "a")).toBe(" ");
+
+      await swipeBy(h, line(h, "a"), -80);
+      await h.touch(h.header, { x: X, y: 20 });
+      expect(tray(h, "a")).toBeNull();
+
+      await swipeBy(h, line(h, "a"), -80);
+      h.ctx.batchMode = true;
+      await settle();
+      expect(h.$(".sx-swipe-tray")).toBeNull();
+    });
+  });
+
+  describe("swipe recognition", () => {
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#Vertical scroll over rows]]
+    it("leaves a movement 100 down and 20 right to scrolling", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const moves = await h.swipe(line(h, "a"), [{ x: X, y: Y }, { x: X + 20, y: Y + 100 }]);
+      expect(moves.some((e) => e.defaultPrevented)).toBe(false);
+      expect(line(h, "a").style.transform).toBe("");
+      expect(status(h, "a")).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#Diagonal movement]]
+    it("doesn't complete on a movement 100 right and 80 down", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.swipe(line(h, "a"), [{ x: X, y: Y }, { x: X + 100, y: Y + 80 }]);
+      expect(status(h, "a")).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#Scroll that turns sideways]]
+    it("doesn't turn a scroll into a swipe when the finger turns sideways", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.swipe(line(h, "a"), [{ x: X, y: Y }, { x: X, y: Y + 60 }, { x: X + 120, y: Y + 60 }]);
+      expect(status(h, "a")).toBe(" ");
+      await h.swipe(line(h, "a"), [{ x: X, y: Y }, { x: X, y: Y + 60 }, { x: X - 120, y: Y + 60 }]);
+      expect(tray(h, "a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#Touch at the screen edge]]
+    it("ignores a swipe that starts 10 pixels from the left or right edge of the screen", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.swipe(line(h, "a"), [{ x: 10, y: Y }, { x: 130, y: Y }]);
+      expect(line(h, "a").style.transform).toBe("");
+      expect(status(h, "a")).toBe(" ");
+      const right = window.innerWidth - 10;
+      await h.swipe(line(h, "a"), [{ x: right, y: Y }, { x: right - 100, y: Y }]);
+      expect(tray(h, "a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#No long press during a swipe]]
+    it("opens no task menu when a row is held 30 pixels to the right for a second", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const el = line(h, "a");
+      await swipeBy(h, el, 30, { holdMs: 1000 });
+      expect(Menu.last).toBeNull();
+      expect(status(h, "a")).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#Swipe starting on a tag chip]]
+    it("completes a task swiped from its tag chip without setting a tag filter", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" }, ...PHONE });
+      const chip = h.$(".sx-task-tag", h.row("a"))!;
+      await swipeBy(h, chip, 100);
+      await h.click(chip); // the click a real swipe may cause
+      expect(status(h, "a")).toBe("x");
+      expect(h.ctx.filters ?? []).toEqual([]);
+      expect(h.$(".sx-filter-pill, .sx-filterbar .sx-pill")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition#Reduced motion]]
+    it("puts the row back at once, without sliding, while reduced motion is asked for", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await swipeBy(h, line(h, "a"), 50);
+      expect(line(h, "a").style.transform).toBe("");
+      expect(line(h, "a").style.transition).toBe("");
+      expect(strip(h, "a")).toBeNull();
+
+      // without reduced motion the row slides back
+      const m = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, motion: true });
+      await swipeBy(m, line(m, "a"), 50, { lift: false });
+      await m.lift(line(m, "a"), { x: X + 50, y: Y });
+      expect(line(m, "a").style.transition).toContain("transform");
+      await m.advance(300);
+      expect(line(m, "a").style.transition).toBe("");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Swipe recognition]]
+    it("keeps the moves of a recognized swipe from scrolling the board and from Obsidian", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      const outside: Event[] = [];
+      const listen = (ev: Event) => outside.push(ev);
+      document.addEventListener("touchmove", listen);
+      const moves = await swipeBy(h, line(h, "a"), -80);
+      document.removeEventListener("touchmove", listen);
+      // the first moves, below 10 pixels, are still undecided; every later one is kept
+      expect(moves.slice(2).every((e) => e.defaultPrevented)).toBe(true);
+      expect(outside).toHaveLength(1);
+    });
+  });
+
+  describe("where swipes apply", () => {
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Mouse on a narrow window]]
+    it("keeps dragging rows with a mouse in a narrow window, and touches there do nothing", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 400 });
+      expect(h.row("a").draggable).toBe(true);
+      expect(h.board.classList).not.toContain("sx-row-swipes");
+      await swipeBy(h, line(h, "a"), 100);
+      expect(status(h, "a")).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Tablet in the wide layout]]
+    it("completes a task swiped on a tablet in the wide layout", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, coarse: true, width: 1000 });
+      await swipeBy(h, line(h, "a"), 100);
+      expect(status(h, "a")).toBe("x");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Board that scrolls sideways]]
+    it("leaves a sideways movement to a board that scrolls sideways", async () => {
+      const h = await setup({
+        files: { A: "- [ ] a", B: "- [ ] b", C: "- [ ] c", D: "- [ ] d" },
+        coarse: true,
+        width: 1000,
+        settings: { defaultSection: "all", boardLayout: "kanban" },
+      });
+      Object.defineProperty(h.board, "scrollWidth", { value: 1300, configurable: true });
+      Object.defineProperty(h.board, "clientWidth", { value: 1000, configurable: true });
+      const moves = await swipeBy(h, line(h, "a"), -100);
+      expect(moves.some((e) => e.defaultPrevented)).toBe(false);
+      expect(tray(h, "a")).toBeNull();
+      // and the rows keep the board's sideways pan
+      expect(css(line(h, "a")).touchAction).not.toBe("pan-y");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Batch mode]]
+    it("neither completes nor shows a strip in batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      h.ctx.batchMode = true;
+      await settle();
+      await swipeBy(h, line(h, "a"), 100, { lift: false });
+      expect(strip(h, "a")).toBeNull();
+      await h.lift(line(h, "a"), { x: X + 100, y: Y });
+      expect(status(h, "a")).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Setting turned off]]
+    it("does nothing on a swipe with Swipe actions on task rows off", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { swipeActions: false } });
+      await swipeBy(h, line(h, "a"), 100);
+      await swipeBy(h, line(h, "a"), -100);
+      expect(status(h, "a")).toBe(" ");
+      expect(tray(h, "a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Month calendar]]
+    it("does nothing on a sideways movement over a task in My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE, settings: { defaultSection: "month" } });
+      await swipeBy(h, line(h, "a"), 100);
+      await swipeBy(h, line(h, "a"), -100);
+      expect(status(h, "a")).toBe(" ");
+      expect(tray(h, "a")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply#Long press still opens the menu]]
+    it("still opens the task menu on a 500 ms press", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.touch(line(h, "a"), { x: X, y: Y }, { x: X, y: Y }, 500);
+      expect(h.menu.titles()).toContain("Delete");
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Where swipes apply]]
+    it("gives the Today panel and timeline tasks no swipes", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, ...PHONE });
+      await h.openPanel();
+      const panelLine = h.row("a", h.panelRoot).querySelector(":scope > .sx-task-line")!;
+      await swipeBy(h, panelLine, 100);
+      expect(status(h, "a")).toBe(" ");
+      expect(h.panelRoot.querySelector(".sx-swipe-strip")).toBeNull();
+    });
   });
 });

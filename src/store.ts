@@ -1872,6 +1872,11 @@ export class TaskStore extends Events {
     return this.undoStack.length > 0;
   }
 
+  /** The latest undo step (compared by identity: a change that made a step leaves another one here) */
+  get lastUndoStep(): object | undefined {
+    return this.undoStack[this.undoStack.length - 1];
+  }
+
   get lastUndoLabel(): string {
     return this.undoStack.length ? this.undoStack[this.undoStack.length - 1].label : "";
   }
@@ -1992,6 +1997,16 @@ export class TaskStore extends Events {
       for (const t of tasks) delete t.fields.to;
       return { kind, title: null, count: tasks.length, fields: to === undefined ? fields : { to, ...fields }, tasks };
     };
+  }
+
+  /** Take back the undo step just recorded for a change that turned out to change nothing */
+  private discardUndo(entry: UndoEntry) {
+    if (this.undoStack[this.undoStack.length - 1] === entry) this.undoStack.pop();
+    for (const [path, entries] of this.unsavedUndo) {
+      const rest = entries.filter((e) => e !== entry);
+      if (rest.length) this.unsavedUndo.set(path, rest);
+      else this.unsavedUndo.delete(path);
+    }
   }
 
   /**
@@ -3511,9 +3526,16 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
+    // Moving a task to the day it has already, off the shelf and without a count to reset, changes nothing: no undo
+    // step and no write (so touch devices show no undo notice for it)
+    const was = JSON.stringify({ ...t, children: undefined });
     const undo = this.pushUndo(tr("undo.reschedule", { title: t.title }), [hit.list]);
     const before = { due: t.due, postponed: t.postponed || 0 };
     rescheduleTask(t, dateStr);
+    if (JSON.stringify({ ...t, children: undefined }) === was) {
+      this.discardUndo(undo);
+      return;
+    }
     this.log(rescheduleDraft(hit.list, t, before), undo);
     await this.persist(hit.list);
   }

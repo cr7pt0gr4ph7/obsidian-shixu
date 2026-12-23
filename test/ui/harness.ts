@@ -607,6 +607,42 @@ export class Harness {
     el.dispatchEvent(touchEvent("touchend", [], [to]));
     await settle();
   }
+
+  /**
+   * Move one finger over `el` along `points` (screen coordinates), in steps of at most 5 pixels as a real finger does,
+   * then lift it (unless `lift` is false). `holdMs`: wait at the last point before lifting. Returns the touchmove
+   * events, so a test can see which ones the view kept from scrolling (`defaultPrevented`).
+   */
+  async swipe(el: Element, points: { x: number; y: number }[], { holdMs = 0, lift = true }: { holdMs?: number; lift?: boolean } = {}): Promise<Event[]> {
+    const moves: Event[] = [];
+    el.dispatchEvent(touchEvent("touchstart", [points[0]]));
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1];
+      const b = points[i];
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 5));
+      for (let k = 1; k <= n; k++) {
+        const ev = touchEvent("touchmove", [{ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n }]);
+        el.dispatchEvent(ev);
+        moves.push(ev);
+      }
+    }
+    if (holdMs) await vi.advanceTimersByTimeAsync(holdMs);
+    if (lift) el.dispatchEvent(touchEvent("touchend", [], [points[points.length - 1]]));
+    await settle();
+    return moves;
+  }
+
+  /** Lift the finger of a `swipe(..., { lift: false })` at `at` */
+  async lift(el: Element, at: { x: number; y: number }) {
+    el.dispatchEvent(touchEvent("touchend", [], [at]));
+    await settle();
+  }
+
+  /** The newest undo notice (an Obsidian notice with an "Undo" button) that is still shown, or null */
+  get undoNotice(): (Notice & { messageEl: HTMLElement }) | null {
+    const n = [...Notice.instances].reverse().find((x) => !x.hidden && x.messageEl?.querySelector(".sx-undo-notice-btn"));
+    return (n as (Notice & { messageEl: HTMLElement }) | undefined) ?? null;
+  }
 }
 
 class FakeDataTransfer {
@@ -675,6 +711,7 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
   Notice.shown.length = 0;
   requestUrlMock.reset();
   for (const [url, r] of Object.entries(opts.responses ?? {})) requestUrlMock.responses.set(url, typeof r === "string" ? { status: 200, text: r } : r);
+  Notice.instances.length = 0;
   Menu.last = null;
   for (const m of [...Modal.openModals]) m.close();
   document.body.replaceChildren();

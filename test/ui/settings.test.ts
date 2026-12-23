@@ -103,7 +103,7 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#General section]]
-    it("offers Language, Default view, both folders, Default sort order, Auto-postpone and usage hints under General", async () => {
+    it("offers Language, Default view, both folders, Default sort order, Auto-postpone, swipe actions and usage hints under General", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
@@ -117,6 +117,7 @@ describe("settings", () => {
         "Default sort order",
         "Auto-postpone overdue tasks",
         "Warn before a deadline",
+        "Swipe actions on task rows",
         "Dialogs",
         "Show usage hints",
       ]);
@@ -124,10 +125,33 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Toggle defaults]]
-    it("has Auto-postpone on in a new installation", async () => {
+    it("has Auto-postpone and swipe actions on in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h);
       expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
+      expect(t.toggle("Swipe actions on task rows").checked).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#General settings#Swipe setting from an earlier version]]
+    it("has swipe actions on with settings saved before the setting existed", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: { folder: "Shixu/Tasks", memoFolder: "Shixu/Memos", autoPostpone: false } });
+      const t = settingsTab(h);
+      expect(t.toggle("Swipe actions on task rows").checked).toBe(true);
+      expect(h.settings.swipeActions).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#General settings#Swipe setting updates the open view]]
+    it("stops row swipes in the open view when swipe actions are turned off", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, coarse: true });
+      const swipe = (title: string) => h.swipe(h.row(title).querySelector(":scope > .sx-task-line")!, [{ x: 200, y: 100 }, { x: 300, y: 100 }]);
+      await h.toggle(settingsTab(h).toggle("Swipe actions on task rows"));
+      expect(h.saved.swipeActions).toBe(false);
+      await swipe("a");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
+      // and back on
+      await h.toggle(settingsTab(h).toggle("Swipe actions on task rows"));
+      await swipe("b");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [x] b 📅 2026-12-05 ✅ 2026-12-05"]);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Sort order updates the open view]]

@@ -8,6 +8,7 @@ import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import { platformChoiceApplies } from "../../settings";
 import type { TaskHost } from "../host.svelte";
+import { withUndoNotice } from "../undoNotice";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`sx-check-pop`) */
 export const CHECK_POP_MS = 280;
@@ -81,18 +82,20 @@ const isOpen = (ctx: TaskHost, id: string) => ctx.store.find(id)?.task.status ==
  * `row` (when given) out to the right and closes the gap it leaves while the store still shows the task as open;
  * the view shows it completed afterwards. Reopening a task, or any toggle with reduced motion or with the
  * "checkingAnimation" setting off on this device, happens at once. Further clicks while the animation plays are ignored.
+ * A swipe (`via`) acts the same way. On touch devices the change shows the undo notice.
  */
 // @tg: implements:: [[openspec:task-rows#Checking animation]] {reviewed: "fp:902d7e25021d"}
-export async function toggleFromCircle(ctx: TaskHost, id: string, row?: HTMLElement) {
+// @tg: implements:: [[openspec:task-operations#Undo notice on touch devices]] {confidence: partial}
+export async function toggleFromCircle(ctx: TaskHost, id: string, row?: HTMLElement, via: "circle" | "swipe" = "circle") {
   if (popping.has(id)) return;
-  reportToggle(ctx.store, id, "circle");
+  reportToggle(ctx.store, id, via);
   if (!isOpen(ctx, id) || reducedMotion() || !platformChoiceApplies(ctx.store.getSettings().checkingAnimation, Platform.isMobile)) {
-    void ctx.store.toggle(id);
+    await withUndoNotice(ctx.store, () => ctx.store.toggle(id));
     return;
   }
   popping.add(id);
   // Completed and saved right away; shown as open until `releaseHold` below
-  void ctx.store.toggle(id, false, undefined, HOLD_LIMIT_MS);
+  void withUndoNotice(ctx.store, () => ctx.store.toggle(id, false, undefined, HOLD_LIMIT_MS));
   // Ends early when something else shows the completion (another change, a failed save that reopens the task)
   const held = () => ctx.store.isCompletionHeld(id);
   const anims: (Animation | null)[] = [];

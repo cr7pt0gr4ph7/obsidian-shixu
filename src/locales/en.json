@@ -338,6 +338,7 @@
     "moveTo": "Move to {{list}}",
     "pinFavorites": "you often switch between {{names}}. Pin them to “My favorites” (right-click → Pin to favorites) to keep them at the top of the sidebar.",
     "showMe": "Show me",
+    "swipe": "swipe a task to the right to complete it, or to the left for its menu.",
     "tip": "Tip: {{text}}"
   },
   "icon": {
@@ -466,6 +467,8 @@
   "settings": {
     "autoPostponeDesc": "On open and at midnight, move overdue open tasks to today and count how many days they were postponed",
     "autoPostponeOverdueTasks": "Auto-postpone overdue tasks",
+    "swipeActionsDesc": "On touch devices: swipe a task to the right to complete it, to the left for its menu",
+    "swipeActions": "Swipe actions on task rows",
     "back": "Back",
     "batchClickSelectsOnly": "Click selects only one task in batch mode",
     "batchClickSelectsOnlyDesc": "Where it is on, clicking a task in batch mode selects only that task, as in file managers; Ctrl+Click (Cmd+Click on macOS) and the task's checkbox add or remove single tasks. Elsewhere a click adds or removes the task like Ctrl+Click. Shift+Click and Ctrl+Shift+Click select ranges either way.",

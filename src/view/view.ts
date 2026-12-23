@@ -10,6 +10,7 @@ import { Section, SECTIONS } from "./sections";
 import { ShixuViewContext } from "./context.svelte";
 import { onGlobalKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
+import { onPointerTypeChange } from "./mobile";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { moveSelection } from "./task/keyMove";
 import { negateKey } from "./filters";
@@ -111,6 +112,8 @@ export class ShixuView extends ItemView {
     if (this.ctx.calendar) this.registerEvent(this.ctx.calendar.on("update", () => this.render()));
     // The focus timer belongs to the plugin: the view follows its changes, and only the chip follows its ticks
     this.register(this.ctx.followFocus());
+    // Row swipes follow the pointer: attach or drop them when a touch screen becomes the primary pointer or stops being it
+    this.register(onPointerTypeChange(() => this.ctx.refresh()));
     // The plugin checks for a new day (and postpones overdue tasks); the view only follows it
     this.registerEvent(this.ctx.store.on("day-change", (prevDay: string, cur: string) => this.onDayChange(prevDay, cur)));
     this.contentEl.tabIndex = -1;
