@@ -7,6 +7,7 @@
   import type { QxViewContext } from "../context.svelte";
   import { icon, swipeClose, tooltip } from "../attach";
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
+  import { railKeys } from "./keys";
   import { promptNewList } from "./menus";
   import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "../../sidebarSort";
   import RailContexts from "./RailContexts.svelte";
@@ -21,6 +22,7 @@
   // @tg: implements:: [[openspec:sidebar#Sidebar header]] {reviewed: "fp:26bd1b2a137f"}
   let { ctx }: { ctx: QxViewContext } = $props();
   let railEl: HTMLElement;
+  const uid = $props.id();
 
   const groups: { label: string; items: typeof SECTIONS }[] = [];
   for (const s of SECTIONS) {
@@ -97,7 +99,7 @@
   }
 </script>
 
-<div class="qx-rail" class:is-mobile-open={ctx.mobileNavOpen} bind:this={railEl} {@attach ctx.mobileNavOpen && swipeClose("left", closeDrawer)}>
+<div class="qx-rail" class:is-mobile-open={ctx.mobileNavOpen} bind:this={railEl} {@attach ctx.mobileNavOpen && swipeClose("left", closeDrawer)} {@attach railKeys(ctx)}>
   <div class="qx-logo">
     <span class="qx-logo-icon" {@attach icon("calendar-check")}></span>
     <span class="qx-logo-text">{tr("common.pluginName")}</span>
@@ -109,13 +111,13 @@
     <div class="qx-rail-group">{g.label}</div>
     {#each g.items as s (s.key)}
       {@const cnt = info.counts.get(s.key)}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="qx-rail-item" class:is-active={ctx.section === s.key} onclick={() => openSection(s.key)}>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <div class="qx-rail-item" class:is-active={ctx.section === s.key} role="link" tabindex="0" aria-current={ctx.section === s.key ? "page" : undefined} aria-labelledby="{uid}-{s.key} {uid}-{s.key}-n" onclick={() => openSection(s.key)}>
         <div class="qx-rail-left">
           <span class="qx-rail-icon" {@attach icon(s.icon)}></span>
-          <span class="qx-rail-label">{s.label}</span>
+          <span class="qx-rail-label" id="{uid}-{s.key}">{s.label}</span>
         </div>
-        {#if cnt}<span class="qx-rail-badge">{cnt}</span>{/if}
+        {#if cnt}<span class="qx-rail-badge" id="{uid}-{s.key}-n">{cnt}</span>{/if}
       </div>
     {/each}
   {/each}

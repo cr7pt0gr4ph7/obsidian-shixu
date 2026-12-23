@@ -197,7 +197,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `N` | New task (inherits current list, date, or quadrant) |
 | `Shift + N` | Open the **Add task** field of a card |
 | `/` | Focus full-history instant search |
-| `↑` / `↓` | Navigate through visible tasks |
+| `↑` / `↓` | Navigate through visible tasks; in the sidebar (reached with `Tab`): move between its entries, `Enter` opens, `Space` expands or collapses |
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |

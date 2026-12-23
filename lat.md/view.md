@@ -265,6 +265,8 @@ Lists in the sidebar are drop targets for tasks and, in the manual order, can be
 
 In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
 
+Every entry takes the keyboard focus. One listener on the sidebar ([[packages/plugin/src/view/rail/keys.ts#railKeys]]) moves the focus with `↑` and `↓`, opens with Enter and expands with Space by clicking the row or its arrow; the rows only carry `tabindex`, `role` and `aria-expanded`. See [[decisions#Sidebar entries are focusable rows]].
+
 Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position. A name that is cut off is shown in full in a tooltip ([[packages/plugin/src/view/attach.ts#cutOffTooltip]], measured when the pointer enters the row).
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
@@ -275,6 +277,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#List and tag sort order]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
 - defines:: [[openspec:sidebar#Hiding the sidebar]]
+- defines:: [[openspec:sidebar#Sidebar by keyboard]]
 - defines:: [[openspec:sidebar#Names cut off in the sidebar]]
 
 ## Contexts

@@ -29,6 +29,7 @@
     group?: RailGroupKey;
   } = $props();
 
+  const uid = $props.id();
   let row: HTMLElement;
   const isOn = $derived(!!tag && ctx.activeTag === tag);
   const pinned = $derived.by(() => {
@@ -69,9 +70,14 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 <div
   bind:this={row}
+  role={tag ? "link" : "button"}
+  tabindex="0"
+  aria-current={isOn ? "true" : undefined}
+  aria-expanded={toggle ? !toggle.collapsed : undefined}
+  aria-labelledby="{uid} {uid}-n"
   class="qx-rail-item qx-rail-tag-item"
   class:qx-rail-tag-group={!!toggle}
   class:is-active={isOn}
@@ -88,19 +94,19 @@
     {:else}
       <span class="qx-rail-hash">#</span>
     {/if}
-    <span class="qx-rail-label">{label}</span>
+    <span class="qx-rail-label" id={uid}>{label}</span>
   </div>
   {#if tag}
     <!-- On hover the "More" button (⋯) replaces the count badge; both are stacked in one cell so the width stays the same -->
     <span class="qx-rail-trail">
       <PinButton {ctx} {pinned} row={() => row} toggle={() => ctx.store.setTagPinned(tag, !pinned)} />
       <span class="qx-rail-slot">
-        {#if count > 0}<span class="qx-rail-badge">{count}</span>{/if}
+        {#if count > 0}<span class="qx-rail-badge" id="{uid}-n">{count}</span>{/if}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
       </span>
     </span>
   {:else if count > 0}
-    <span class="qx-rail-badge">{count}</span>
+    <span class="qx-rail-badge" id="{uid}-n">{count}</span>
   {/if}
 </div>

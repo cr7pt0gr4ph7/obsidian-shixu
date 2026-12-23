@@ -754,7 +754,7 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
 inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
-previous/next visible task (wrapping around) and open it in the detail drawer, except in batch mode, and
+previous/next visible task (wrapping around; in the sidebar they move the focus, see sidebar "Sidebar by keyboard") and open it in the detail drawer, except in batch mode, and
 stop once at a task that is shown in several places, at the first of them; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Space completes or reopens the
 selected task, except on a focused button or another control that uses the key itself; `F` starts focus on the selected open task, or pauses and resumes the session if that

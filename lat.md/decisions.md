@@ -2196,6 +2196,26 @@ Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-li
 
 - motivated_by:: [[constraints#Hotkeys are stored per command id]] {weight: primary}
 
+## Sidebar entries are focusable rows
+
+Each sidebar row is one Tab stop with the role of a link, or of a button if it only expands. The pin and `⋯` buttons in it stay buttons of their own, and `↑`/`↓` move between rows.
+
+A link may hold other controls; a button may not, and a screen reader would then hide the pin and `⋯`. A row clicked with the mouse gives the focus back to the view: otherwise `↓` after a click would walk the sidebar instead of the tasks, and the clicked row would keep showing its buttons in place of its count.
+
+<option outcome="rejected">
+
+The tree pattern (`role="tree"`, one Tab stop, Left and Right to expand): it fits one tree, but the sidebar is several groups with sort, search and `+` buttons between them, and a tree item may not hold buttons.
+
+</option>
+
+<option outcome="rejected">
+
+A single Tab stop for all rows (roving tabindex): shorter to tab past, but the entries were asked to be reachable with Tab as well.
+
+</option>
+
+- motivated_by:: [[decisions#Menu button for every context menu]]
+
 ## Sidebar hidden only by command
 
 The desktop sidebar can be hidden only by the command "Toggle sidebar"; no button is added. While it is hidden, a narrow handle at the view's left edge shows it again, and the choice is saved.

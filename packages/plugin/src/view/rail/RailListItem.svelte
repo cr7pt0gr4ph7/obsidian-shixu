@@ -22,6 +22,7 @@
     reorderable = true,
   }: { ctx: QxViewContext; list: ListInfo; label: string; depth: number; group?: RailGroupKey; reorderable?: boolean } = $props();
 
+  const uid = $props.id();
   let row: HTMLElement;
   let dragging = $state(false);
   /** Where a dragged list would land: before this one (moved up) or after it (moved down) */
@@ -111,9 +112,14 @@
   }
 </script>
 
+<!-- A link, not a button: a button may not hold the buttons of the row -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div
   bind:this={row}
+  role="link"
+  tabindex="0"
+  aria-current={isActive ? "page" : undefined}
+  aria-labelledby="{uid} {uid}-n"
   class="qx-rail-item qx-rail-list-item"
   class:is-active={isActive}
   class:is-dragging={dragging}
@@ -139,12 +145,12 @@
 >
   <div class="qx-rail-left" style:--qx-depth={String(depth)}>
     <span class="qx-list-ic qx-list-ic-xs {listColorClass(info.color)}" style:--qx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
-    <span class="qx-rail-label">{label}</span>
+    <span class="qx-rail-label" id={uid}>{label}</span>
   </div>
   <span class="qx-rail-trail">
     <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />
     <span class="qx-rail-slot">
-      {#if info.open > 0}<span class="qx-rail-badge">{info.open}</span>{/if}
+      {#if info.open > 0}<span class="qx-rail-badge" id="{uid}-n">{info.open}</span>{/if}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
     </span>
