@@ -4299,7 +4299,9 @@ Quick add parses only the text around wikilinks, Markdown links and addresses. A
 
 Links are hidden from the parser before it runs ([[packages/plugin/src/links.ts#maskLinks]]) instead of each pattern avoiding them, so a new keyword or format cannot reach into a link. The character that stands for a link is not whitespace and cannot be in a tag, so words next to a link are recognized as they are next to a `[`.
 
-Reading a task line hides links the same way when it takes out tags ([[packages/plugin/src/tags.ts#extractTags]]). Otherwise a link like `[[Note #Heading]]` would survive quick add and break when the file is read again.
+Reading a task line hides what is inside links too, before any attribute is read ([[packages/plugin/src/links.ts#hideInLinks]]). Otherwise a link like `[[Note #Heading]]` or `[[Plan 📅 2026-12-03]]` would survive quick add and break when the file is read again.
+
+There a link keeps its form, such as `[[…]]`, because it can be the value of a field or an emoji (`🎯[[Ship v2]]`). A Markdown link that can't be such a value becomes a pair of brackets. Quick add reads the written fields of a task line the same way ([[packages/plugin/src/store.ts#takeWrittenFields]]).
 
 An incomplete link, such as an unclosed `[[`, is ordinary text.
 

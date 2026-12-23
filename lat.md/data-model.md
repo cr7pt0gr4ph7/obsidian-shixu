@@ -318,7 +318,7 @@ Tags are stored in the title text and written right after the title. A task matc
 
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
-A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/links.ts#maskLinks]]).
+A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
 
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]

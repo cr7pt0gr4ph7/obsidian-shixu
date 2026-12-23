@@ -48,9 +48,10 @@ export const LINK_MASK = "\u2063";
 /** The text of a Markdown link (may hold one more pair of brackets) and its target (`url`, `<url with spaces>`, with an optional title) */
 const MD_LABEL_SRC = "\\[(?:\\\\.|[^\\[\\]\\\\\\n]|\\[[^\\[\\]\\n]*\\])*\\]";
 const MD_TARGET_SRC = "\\([ \\t]*(?:<[^<>\\n]*>|(?:[^\\s()<>]|\\([^\\s()]*\\))*)(?:[ \\t]+(?:\"[^\"\\n]*\"|'[^'\\n]*'))?[ \\t]*\\)";
+const MD_LINK_SRC = `${MD_LABEL_SRC}${MD_TARGET_SRC}`;
 /** Any link in running text: a wikilink, a Markdown link to anything, or an address with any scheme (also `obsidian://`) */
 const LINK_IN_TEXT_RE = new RegExp(
-  `\\[\\[[^\\[\\]\\n]+\\]\\]|${MD_LABEL_SRC}${MD_TARGET_SRC}|\\b[a-z][a-z0-9+.-]*:\\/\\/[^\\s\\[\\]<>]+|${LINK_MASK}`,
+  `\\[\\[[^\\[\\]\\n]+\\]\\]|${MD_LINK_SRC}|\\b[a-z][a-z0-9+.-]*:\\/\\/[^\\s\\[\\]<>]+|${LINK_MASK}`,
   "gi"
 );
 
@@ -75,6 +76,34 @@ export function maskLinks(text: string): { masked: string; links: string[]; unma
       return s.replaceAll(LINK_MASK, () => links[i++] ?? "");
     },
   };
+}
+
+/** The parts of a link in a task line: the text in a wikilink, a whole Markdown link, or the scheme and the rest of an address up to a comma */
+const LINK_PARTS_RE = new RegExp(`\\[\\[([^\\[\\]\\n]*[^\\s\\[\\]][^\\[\\]\\n]*)\\]\\]|(${MD_LINK_SRC})|\\b([a-z][a-z0-9+.-]*:\\/\\/)([^\\s,\\[\\]<>]+)|\u2064`, "gi");
+/** A Markdown link that can be a link of a task, in its parts */
+const MD_TASK_LINK_RE = /^\[([^[\]\n]*)\]\((https?:\/\/)((?:[^()\s[\]]|\([^()\s[\]]*\))+)\)$/i;
+const HIDDEN_RE = /\[\u2064!(\d+)\u2064\]|\u2064(\d+)\u2064/g;
+
+/**
+ * `text` with the inside of every link hidden, and a function that puts it back into any part of the text. Unlike with
+ * `maskLinks`, a link keeps its form (`[[…]]`, `[…](https://…)`, `https://…`), so it can still be read as the value of a
+ * field or an emoji. A Markdown link that can't be such a value becomes a pair of brackets. Equal texts get equal masks.
+ */
+// @tg: implements:: [[openspec:task-file-format#Links are kept whole]]
+// @tg: implements:: [[decisions#Links are opaque to quick add and tags]]
+export function hideInLinks(text: string): { masked: string; unmask: (s: string) => string } {
+  const hidden: string[] = [];
+  const index = (s: string) => (hidden.includes(s) ? hidden.indexOf(s) : hidden.push(s) - 1);
+  const hide = (s: string) => `\u2064${index(s)}\u2064`;
+  const masked = text.replace(LINK_PARTS_RE, (all: string, wiki?: string, md?: string, scheme?: string, address?: string) => {
+    if (wiki) return `[[${hide(wiki)}]]`;
+    if (scheme && address) return scheme + hide(address);
+    const parts = md ? MD_TASK_LINK_RE.exec(md) : null;
+    if (parts) return `[${hide(parts[1])}](${parts[2]}${hide(parts[3])})`;
+    // A typed mask character is hidden too, so it is never taken for a mask
+    return md ? `[\u2064!${index(md)}\u2064]` : hide(all);
+  });
+  return { masked, unmask: (s) => s.replace(HIDDEN_RE, (_all, md?: string, part?: string) => hidden[Number(md ?? part)]) };
 }
 
 /** The links in a field's value, in their order */

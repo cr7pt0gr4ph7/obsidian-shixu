@@ -1110,6 +1110,35 @@ not a field.
 - **WHEN** the plugin reads `- [ ] A #work [x::#a  ⏫] b [estimate::2h] ⏰ 9:30`
 - **THEN** the title is `A [x::#a  ⏫] b`, the only tag is `work`, the estimate is 120 minutes, the time is 09:30 and the task is not important
 
+### Requirement: Links are kept whole
+
+The plugin SHALL read no date, time, repeat rule, priority, tag, field, block id or other attribute from inside
+a link on a task line, and SHALL write the link back unchanged, including its whitespace. A link is a wikilink
+(`[[Note#Heading|alias]]`), a Markdown link (`[text](target "title")`, whatever the target) or an address with
+a scheme (`https://…`, `obsidian://…`), which ends at whitespace, a comma, a bracket, `<` or `>`. This also
+applies to links that are the value of a field or an emoji. Attributes around links SHALL be read as usual.
+Text that is not a complete link, such as an unclosed `[[`, SHALL be read as usual.
+
+#### Scenario: Date in a wikilink
+- **WHEN** the plugin reads and writes `- [ ] Read [[Plan 📅 2026-12-03]]`
+- **THEN** the task has no date, its title is `Read [[Plan 📅 2026-12-03]]` and the written line is unchanged
+
+#### Scenario: Field in a Markdown link
+- **WHEN** the plugin reads `- [ ] Read [the [important::yes] page](https://example.com "due 📅 2026-12-03")`
+- **THEN** the task is not important, has no date and keeps the whole link in its title
+
+#### Scenario: Date beside a link with a date
+- **WHEN** the plugin reads and writes `- [ ] Read [[Plan 📅 2026-12-03]] 📅 2026-12-10`
+- **THEN** the task's date is 2026-12-10 and the written line is unchanged
+
+#### Scenario: Time in the link of a blocker
+- **WHEN** the plugin reads `- [ ] Book ⛔[[Call ⏰ 09:30]]`
+- **THEN** the task has no time and the blocker `[[Call ⏰ 09:30]]`
+
+#### Scenario: Unclosed wikilink
+- **WHEN** the plugin reads `- [ ] x [[a ⏰ 09:30`
+- **THEN** the time is 09:30 and the title is `x [[a`
+
 ### Requirement: Template placeholders
 
 The plugin SHALL read nothing from the text inside a template placeholder `{{…}}`, which ends at the first

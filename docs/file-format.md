@@ -84,6 +84,9 @@ indentation (a tab by default) and rename the fields under **Field names**. The 
 Chinese names (`important`, `重要`) are still read after renaming, unless you gave the name to another
 field.
 
+Links stay exactly as you wrote them: nothing inside `[[Plan 📅 2026-12-03]]`, `[text](address)` or a
+web address is read as a field or tag.
+
 Fields of your own, such as `[slot::⏰ 09:00]`, stay in the title exactly as you wrote them, and nothing
 inside them is read as a date, time, tag or other attribute. The same goes for a field with a value that
 does not fit, such as `[estimate::by noon]`.

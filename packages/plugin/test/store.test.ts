@@ -746,6 +746,24 @@ describe("inline fields the plugin does not know", () => {
   });
 });
 
+// @tg: verifies:: [[openspec:task-file-format#Links are kept whole]]
+describe("links on a task line", () => {
+  it.each([
+    "- [ ] Read [[Plan 📅 2026-12-03]]",
+    "- [ ] Read [[Plan 📅 2026-12-03]] 📅 2026-12-10",
+    "- [ ] Read [[a  ⏫#b 🔁 every day|c ⏰ 09:00]] #work",
+    '- [ ] Read [a [important::yes]  b](https://example.com "⏰ 09:00  c")',
+    "- [ ] Read [a](<b 🔺.md>) https://example.com/📅2026-12-03",
+  ])("writes %s unchanged", (line) => {
+    expect(serializeTask(parse(line))).toBe(line);
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Links are kept whole#Time in the link of a blocker]]
+  it("keeps the text in the link of a blocker", () => {
+    expect(parse("- [ ] Book ⛔[[Call ⏰ 09:30]]")).toMatchObject({ title: "Book", time: null, blockedBy: ["Call ⏰ 09:30"] });
+  });
+});
+
 // @tg: verifies:: [[openspec:task-file-format#Template placeholders]]
 describe("template placeholders {{…}}", () => {
   // @tg: verifies:: [[openspec:task-file-format#Template placeholders#Placeholder as a time]]

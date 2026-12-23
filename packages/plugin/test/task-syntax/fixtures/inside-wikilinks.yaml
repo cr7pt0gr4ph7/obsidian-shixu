@@ -1,4 +1,4 @@
-# @tg: verifies:: [[openspec:task-file-format#Tag recognition#`#` inside a link]] {confidence: partial}
+# @tg: verifies:: [[openspec:task-file-format#Links are kept whole]]
 # A wikilink holds no brackets, so fields and other links can't stand inside one.
 description: "Nothing is read from inside [[wikilinks]]"
 
@@ -18,14 +18,12 @@ groups:
           - '- [ ] x [[a ✅ 2026-12-05 b]] y'
           - '- [ ] x [[a ❌ 2026-12-05 b]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Flags
       - input:
           - '- [ ] x [[a ⏫ b]] y'
           - '- [ ] x [[a 🔺 b]] y'
           - '- [ ] x [[a 📑 b]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Emojis of links
       - input:
           - '- [ ] x [[a 🎯 b]] y'
@@ -50,7 +48,6 @@ groups:
           - '- [ ] x [[a ⏰ {{c}} b]] y'
           - '- [ ] x [[a 📅 {{c}} b b]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
 
   - name: In the heading
     cases:
@@ -67,14 +64,12 @@ groups:
           - '- [ ] x [[a#b ✅ 2026-12-05|c]] y'
           - '- [ ] x [[a#b ❌ 2026-12-05|c]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Flags
       - input:
           - '- [ ] x [[a#b ⏫|c]] y'
           - '- [ ] x [[a#b 🔺|c]] y'
           - '- [ ] x [[a#b 📑|c]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Emojis of links
       - input:
           - '- [ ] x [[a#b 🎯|c]] y'
@@ -99,7 +94,6 @@ groups:
       - input:
           - '- [ ] x [[a#b 📅 {{c}} b|c]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
 
   - name: In the alias
     cases:
@@ -116,14 +110,12 @@ groups:
           - '- [ ] x [[a#b|c ✅ 2026-12-05 d]] y'
           - '- [ ] x [[a#b|c ❌ 2026-12-05 d]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Flags
       - input:
           - '- [ ] x [[a#b|c ⏫ d]] y'
           - '- [ ] x [[a#b|c 🔺 d]] y'
           - '- [ ] x [[a#b|c 📑 d]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Emojis of links
       - input:
           - '- [ ] x [[a#b|c 🎯 d]] y'
@@ -148,24 +140,21 @@ groups:
           - '- [ ] x [[a#b|c ⏰ {{c}} d]] y'
           - '- [ ] x [[a#b|c 📅 {{c}} b d]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       # Emojis of links with addresses
       - input:
           - '- [ ] x [[a#b|c 🔗https://example.com d]] y'
           - '- [ ] x [[a#b|c ↪️https://example.com d]] y'
         expect: {}
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
 
   - name: Around wikilinks
     cases:
       - input: "- [ ] x [[a #b|c #d]] #work y 📅 2026-12-10 [important::yes]"
         expect: { title: "x [[a #b|c #d]] y", tags: [work], due: 2026-12-10, important: true }
+      # @tg: verifies:: [[openspec:task-file-format#Links are kept whole#Date beside a link with a date]]
       - input: "- [ ] x [[a 📅 2026-12-03]] 📅 2026-12-10"
         expect: { title: "x [[a 📅 2026-12-03]]", due: 2026-12-10 }
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       - input: "- [ ] x [[a ⏫|b ⏰ 09:30]] ⏰ 10:00 🔺"
         expect: { title: "x [[a ⏫|b ⏰ 09:30]]", time: "10:00", urgent: true }
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
 
   - name: In wikilinks that are values
     cases:
@@ -177,7 +166,24 @@ groups:
         expect: { title: x, sources: ["[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]"] }
       - input: ["- [ ] x ⛔[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]", "- [ ] x [blockedBy::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"]
         expect: { title: x, blockedBy: ["a #b ⏰ 09:30 ⏫|c 📅 2026-12-03"] }
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
       - input: "- [ ] x [waiting::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"
         expect: { title: x, waiting: ["[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]"] }
-        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # The same note twice is one goal
+      - input: "- [ ] x 🎯[[a ⏫|b]] 🎯[[a ⏫]]"
+        expect: { title: x, goals: ["a ⏫|b"] }
+
+  - name: Wikilinks as written
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Links are kept whole#Date in a wikilink]]
+      - input: "- [ ] Read [[Plan 📅 2026-12-03]]"
+        expect: {}
+      - input: ["- [ ] x [[a  b]]", "- [ ] x [[a::b]]", "- [ ] x [[a \u20640\u2064 b]] \u20640\u2064", "- [ ] x ![[a ⏫.png|100]]"]
+        expect: {}
+      - input: "- [ ] x 🔁 full moon [[a ⏫]]"
+        expect: { title: "x [[a ⏫]]", repeat: full moon }
+
+  - name: Not a wikilink
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Links are kept whole#Unclosed wikilink]]
+      - input: "- [ ] x [[a ⏰ 09:30"
+        expect: { title: "x [[a", time: "09:30" }
