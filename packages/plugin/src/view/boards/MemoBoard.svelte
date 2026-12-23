@@ -1,15 +1,15 @@
 <script lang="ts">
   // Memo board: Markdown notes in the memo folder, grouped by subfolder (drag to categorize), with an editor and preview (Ctrl/Cmd+E)
-  import { Notice, TFile } from "obsidian";
+  import { TFile } from "obsidian";
   import { fmtDate, humanDate } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { icon } from "../attach";
+  import { icon, longPress, tooltip } from "../attach";
   import { isCoarsePointer } from "../mobile";
   import type { QxViewContext } from "../context.svelte";
   import Empty from "../Empty.svelte";
   import { matchesName, parseQuery, withoutErrors } from "../../query";
   import MemoEditor from "./MemoEditor.svelte";
-  import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemo, promptNewCategory, promptNewMemo } from "./memo";
+  import { categoryLabel, flushMemo, memoCategories, memoCategory, moveMemoTo, openMemoMenu, promptNewCategory, promptNewMemo } from "./memo";
 
   // @tg: implements:: [[openspec:memos#Memo list]] {reviewed: "fp:a06580ea4e09"}
   let { ctx }: { ctx: QxViewContext } = $props();
@@ -64,13 +64,14 @@
     ev.preventDefault();
     const f = ctx.app.vault.getAbstractFileByPath(memoPath);
     if (!(f instanceof TFile)) return;
-    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
-    const from = f.path;
-    const target = await moveMemo(ctx, f, value);
-    if (target === from) return;
-    if (ctx.selectedMemo === from) ctx.selectedMemo = target;
-    new Notice(tr("view.movedToCategory", { category: categoryLabel(value) }));
-    ctx.refresh();
+    await moveMemoTo(ctx, f, value);
+  }
+
+  // @tg: implements:: [[openspec:memos#Memo menu]]
+  function openMenu(ev: MouseEvent, f: TFile) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openMemoMenu(ctx, ev, f, categories);
   }
 </script>
 
@@ -123,9 +124,13 @@
         }}
         ondragend={() => (dragging = null)}
         onclick={() => void selectMemo(f)}
+        oncontextmenu={(ev) => openMenu(ev, f)}
+        {@attach longPress((pos) => openMemoMenu(ctx, pos, f, categories))}
       >
         <div class="qx-memo-title">{f.basename}</div>
         <div class="qx-memo-meta">{categoryLabel(memoCategory(ctx, f)) + " · " + humanDate(fmtDate(new Date(f.stat.mtime)))}</div>
+        <!-- svelte-ignore a11y_consider_explicit_label -->
+        <button class="qx-memo-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, f)} {@attach icon("ellipsis")}></button>
       </div>
     {:else}
       {#if ctx.memoQuery.trim()}<Empty text={tr("history.noMatches")} icon="search" />{:else}<Empty text={tr("view.noMemos")} />{/if}

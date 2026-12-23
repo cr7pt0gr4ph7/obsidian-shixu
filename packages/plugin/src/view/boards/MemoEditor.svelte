@@ -1,14 +1,13 @@
 <script lang="ts">
   import { tooltip } from "../attach";
   // Editor of one memo: title (renames the file), text area or Markdown preview, status line and actions
-  import { normalizePath, Notice, type TFile } from "obsidian";
+  import type { TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
   import { lang, tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
-  import { ConfirmModal } from "../modals/confirm";
   import type { QxViewContext } from "../context.svelte";
   import MarkdownPreview from "./MarkdownPreview.svelte";
-  import { categoryLabel, moveMemo } from "./memo";
+  import { categoryLabel, confirmDeleteMemo, moveMemoTo, openMemoNote, renameMemo } from "./memo";
 
   // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
   let { ctx, file, categories }: { ctx: QxViewContext; file: TFile; categories: string[] } = $props();
@@ -72,22 +71,7 @@
 
   async function rename(ev: Event) {
     const input = ev.currentTarget as HTMLInputElement;
-    const v = input.value.trim().replace(/[\\/:*?"<>|]/g, "_");
-    if (!v || v === file.basename) {
-      input.value = file.basename;
-      return;
-    }
-    const parentPath = file.parent ? file.parent.path : "";
-    const target = normalizePath(parentPath ? `${parentPath}/${v}.md` : `${v}.md`);
-    if (ctx.app.vault.getAbstractFileByPath(target)) {
-      new Notice(tr("common.aMemoWithThisNameAlready"));
-      input.value = file.basename;
-      return;
-    }
-    await flushSave();
-    await ctx.store.writes.track(() => ctx.app.fileManager.renameFile(file, target));
-    ctx.selectedMemo = target;
-    ctx.refresh();
+    if (!(await renameMemo(ctx, file, input.value))) input.value = file.basename;
   }
 
   // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:96ac6b536ae9"}
@@ -96,40 +80,10 @@
     ctx.memoPreview = !ctx.memoPreview;
   }
 
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:96ac6b536ae9"}
-  async function move(ev: Event) {
-    const sel = ev.currentTarget as HTMLSelectElement;
-    if (!sel.value) return;
-    await flushSave();
-    const from = file.path;
-    const target = await moveMemo(ctx, file, sel.value);
-    ctx.selectedMemo = target;
-    if (target !== from) new Notice(tr("view.movedToCategory", { category: categoryLabel(sel.value) }));
-    ctx.refresh();
-  }
-
   // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
-  async function openNote() {
-    await flushSave();
-    ctx.openFile(file.path);
-  }
-
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
-  function remove() {
-    new ConfirmModal(ctx.app, {
-      title: tr("view.deleteMemo"),
-      message: tr("view.deleteTheMemo", { basename: file.basename }),
-      confirmText: tr("common.delete"),
-      danger: true,
-      onConfirm: async () => {
-        dirty = false;
-        if (saveTimer !== null) window.clearTimeout(saveTimer);
-        await ctx.store.writes.track(() => ctx.app.fileManager.trashFile(file));
-        ctx.selectedMemo = null;
-        ctx.refresh();
-        new Notice(tr("common.deleted"));
-      },
-    }).open();
+  function move(ev: Event) {
+    const category = (ev.currentTarget as HTMLSelectElement).value;
+    if (category) void moveMemoTo(ctx, file, category);
   }
 </script>
 
@@ -149,15 +103,15 @@
     <span class="qx-memo-status">{tr("view.memoLength", { count, status })}</span>
     <div class="qx-detail-btns">
       {#if categories.length}
-        <select class="qx-btn" onchange={(ev) => void move(ev)}>
+        <select class="qx-btn" onchange={move}>
           <option value="">{tr("view.moveToCategory")}</option>
           {#each categories as c (c)}
             <option value={c}>{categoryLabel(c)}</option>
           {/each}
         </select>
       {/if}
-      <button class="qx-btn" onclick={() => void openNote()}>{tr("view.openNote")}</button>
-      <button class="qx-btn qx-btn-danger" onclick={remove}>{tr("common.delete")}</button>
+      <button class="qx-btn" onclick={() => void openMemoNote(ctx, file)}>{tr("view.openNote")}</button>
+      <button class="qx-btn qx-btn-danger" onclick={() => confirmDeleteMemo(ctx, file)}>{tr("common.delete")}</button>
     </div>
   </div>
 {/if}

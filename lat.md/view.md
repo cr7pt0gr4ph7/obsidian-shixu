@@ -189,6 +189,9 @@ The section that edits memos: a category column, a memo list and an editor that 
 - defines:: [[openspec:memos#Memo list]]
 - defines:: [[openspec:memos#Editing memos]]
 - defines:: [[openspec:memos#Preview]]
+- defines:: [[openspec:memos#Memo menu]]
+
+A memo's menu (right-click, `⋯` on hover or focus, long press) and the editor's controls share their actions in `packages/plugin/src/view/boards/memo.ts`; each saves the open memo first.
 
 ### Statistics
 
@@ -404,7 +407,7 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 
 ## Menu button
 
-The `⋯` button that opens an item's context menu: on sidebar entries and task rows it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.
+The `⋯` button that opens an item's context menu: on sidebar entries, task rows and memos it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.
 
 On touch devices, where hover doesn't exist, a task row's `⋯` sits in the tray a left swipe reveals ([[decisions#The tray holds the menu button]]).
 

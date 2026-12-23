@@ -1,6 +1,7 @@
 // Memo board helpers: categories (subfolders of the memo folder), creating and moving memos
-import { normalizePath, Notice, TFile, TFolder } from "obsidian";
+import { Menu, normalizePath, Notice, TFile, TFolder, type MenuItem } from "obsidian";
 import { tr } from "../../i18n";
+import { ConfirmModal } from "../modals/confirm";
 import { TextPromptModal } from "../modals/prompt";
 import { getFolder, isRootFolder } from "../../store";
 import type { QxViewContext } from "../context.svelte";
@@ -40,8 +41,13 @@ export async function flushMemo(ctx: QxViewContext) {
   }
 }
 
+/** Write the open memo's pending edits; unlike `flushMemo`, its editor stays */
+async function saveMemo(ctx: QxViewContext) {
+  if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
+}
+
 /** Move a memo to a category folder (created if needed); returns the new path */
-export async function moveMemo(ctx: QxViewContext, f: TFile, category: string): Promise<string> {
+async function moveMemo(ctx: QxViewContext, f: TFile, category: string): Promise<string> {
   const folder = ctx.store.memoFolder;
   const dir = category === UNCATEGORIZED ? folder : `${folder}/${category}`;
   const target = normalizePath(`${dir}/${f.name}`);
@@ -50,6 +56,91 @@ export async function moveMemo(ctx: QxViewContext, f: TFile, category: string): 
     if (target !== f.path) await ctx.app.fileManager.renameFile(f, target);
   });
   return target;
+}
+
+/** Move a memo to another category, naming it in a notice; a selected memo stays selected */
+// @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
+export async function moveMemoTo(ctx: QxViewContext, f: TFile, category: string) {
+  await saveMemo(ctx);
+  const from = f.path;
+  const target = await moveMemo(ctx, f, category);
+  if (target === from) return;
+  if (ctx.selectedMemo === from) ctx.selectedMemo = target;
+  new Notice(tr("view.movedToCategory", { category: categoryLabel(category) }));
+  ctx.refresh();
+}
+
+/** Open a memo in Obsidian's editor */
+// @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
+export async function openMemoNote(ctx: QxViewContext, f: TFile) {
+  await saveMemo(ctx);
+  ctx.openFile(f.path);
+}
+
+/**
+ * Rename a memo's file, with characters not allowed in file names replaced; returns whether it was renamed (not to the
+ * name of another memo, which a notice says)
+ */
+// @tg: implements:: [[openspec:memos#Editing memos]]
+export async function renameMemo(ctx: QxViewContext, f: TFile, name: string): Promise<boolean> {
+  const v = name.trim().replace(/[\\/:*?"<>|]/g, "_");
+  if (!v || v === f.basename) return false;
+  const parentPath = f.parent ? f.parent.path : "";
+  const target = normalizePath(parentPath ? `${parentPath}/${v}.md` : `${v}.md`);
+  if (ctx.app.vault.getAbstractFileByPath(target)) {
+    new Notice(tr("common.aMemoWithThisNameAlready"));
+    return false;
+  }
+  await saveMemo(ctx);
+  const selected = ctx.selectedMemo === f.path;
+  await ctx.store.writes.track(() => ctx.app.fileManager.renameFile(f, target));
+  if (selected) ctx.selectedMemo = target;
+  ctx.refresh();
+  return true;
+}
+
+/** "Delete": move a memo to the trash after confirmation */
+// @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
+export function confirmDeleteMemo(ctx: QxViewContext, f: TFile) {
+  new ConfirmModal(ctx.app, {
+    title: tr("view.deleteMemo"),
+    message: tr("view.deleteTheMemo", { basename: f.basename }),
+    confirmText: tr("common.delete"),
+    danger: true,
+    onConfirm: async () => {
+      await saveMemo(ctx);
+      const selected = ctx.selectedMemo === f.path;
+      await ctx.store.writes.track(() => ctx.app.fileManager.trashFile(f));
+      if (selected) ctx.selectedMemo = null;
+      ctx.refresh();
+      new Notice(tr("common.deleted"));
+    },
+  }).open();
+}
+
+/** The menu of a memo in the list: right-click, its `⋯` button or a long press */
+// @tg: implements:: [[openspec:memos#Memo menu]]
+// @tg: implements:: [[decisions#Menu button for every context menu]]
+export function openMemoMenu(ctx: QxViewContext, ev: MouseEvent | { x: number; y: number }, f: TFile, categories: string[]) {
+  const menu = new Menu();
+  menu.addItem((m) => m.setTitle(tr("view.openNote")).setIcon("file-text").onClick(() => void openMemoNote(ctx, f)));
+  menu.addItem((m) =>
+    m.setTitle(tr("view.renameMemo")).setIcon("pencil").onClick(() => {
+      new TextPromptModal(ctx.app, { title: tr("view.renameMemo"), initial: f.basename, onSubmit: async (name) => void (await renameMemo(ctx, f, name)) }).open();
+    })
+  );
+  const others = categories.filter((c) => c !== memoCategory(ctx, f));
+  if (others.length) {
+    menu.addItem((m) => {
+      m.setTitle(tr("view.moveToCategoryMenu")).setIcon("folder-input");
+      const sub = (m as MenuItem & { setSubmenu?: () => Menu }).setSubmenu?.();
+      for (const c of sub ? others : []) sub!.addItem((s) => s.setTitle(categoryLabel(c)).onClick(() => void moveMemoTo(ctx, f, c)));
+    });
+  }
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => confirmDeleteMemo(ctx, f)));
+  if ("pageX" in ev) menu.showAtMouseEvent(ev);
+  else menu.showAtPosition(ev);
 }
 
 // @tg: implements:: [[openspec:memos#Creating memos and categories]]

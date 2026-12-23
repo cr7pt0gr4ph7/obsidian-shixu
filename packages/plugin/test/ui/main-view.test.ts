@@ -2113,6 +2113,12 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
+    it("gives memos a ⋯ button", async () => {
+      const h = await setup({ files: { Home: "", "Projects/Memos/a.md": "" }, settings: { defaultSection: "memos" } });
+      expect(h.$(".qx-memo-item .qx-memo-more")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Items with a menu button]]
     it("gives day cards, the days of My month and quadrants a ⋯ button", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "week" } });
       expect(h.$(".qx-day-card .qx-day-card-head .qx-sec-more-btn")).not.toBeNull();

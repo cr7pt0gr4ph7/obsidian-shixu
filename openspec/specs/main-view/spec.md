@@ -1077,14 +1077,14 @@ one second SHALL show nothing. The text SHALL be announced to screen readers.
 Everything in the view that opens a menu on right-click (or long-press) SHALL also show a `⋯` button
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
-entries, task rows, timed tasks). A header MAY go without one when every entry of its menu is also a visible
+entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
 The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
 since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** the "Daily" column of "Recurring"

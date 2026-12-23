@@ -115,8 +115,8 @@ an existing name with a notice. "New category" SHALL create a subfolder and sele
 The editor SHALL save the memo 600 ms after typing stops and before switching memo, category or
 section, closing the view or toggling the preview. The footer SHALL show the length (characters
 without whitespace in Chinese, words otherwise) and "Saving…", "Synced" or "Saved HH:MM".
-Changing the memo's name in the title field SHALL rename the file (refused with a notice if the name
-exists).
+Changing the memo's name in the title field, or with "Rename memo" in its menu (see "Memo menu"),
+SHALL rename the file (refused with a notice if the name exists).
 
 #### Scenario: Autosave
 - **WHEN** the user types in a memo and stops
@@ -169,9 +169,9 @@ bold and italic.
 
 ### Requirement: Moving, opening and deleting memos
 
-The user SHALL be able to move a memo to another category with the "Move to category" selector or by
-dragging it onto a category, open it in the editor ("Open note"), and delete it after confirmation
-(moved to the trash).
+The user SHALL be able to move a memo to another category with the "Move to category" selector, its menu
+(see "Memo menu") or by dragging it onto a category, open it in the editor ("Open note"), and delete it
+after confirmation (moved to the trash).
 
 #### Scenario: Drag to a category
 - **WHEN** the user drags a memo onto "Ideas"
@@ -192,6 +192,39 @@ dragging it onto a category, open it in the editor ("Open note"), and delete it 
 #### Scenario: Cancel deleting
 - **WHEN** the user clicks "Delete" and cancels the confirmation
 - **THEN** the memo is kept
+
+### Requirement: Memo menu
+
+Right-clicking a memo in the list, clicking its `⋯` button (shown on hover or focus) or long-pressing it on a
+touch device SHALL open a menu with the memo's actions: "Open note"; "Rename memo", which asks for the name;
+"Move to category" with a submenu of the other categories (left out when there are none); and "Delete", which asks
+for confirmation. They SHALL do what the editor's controls do for the open memo (see "Editing memos" and "Moving,
+opening and deleting memos"), for the memo the menu was opened on. Opening the menu SHALL NOT select the memo, and
+the memo open in the editor SHALL stay open unless it is the one deleted; its unsaved text SHALL be saved first.
+
+#### Scenario: Menu of a memo
+- **GIVEN** the memos `a.md` and `Ideas/b.md`
+- **WHEN** the user right-clicks `a`, or clicks its `⋯` button
+- **THEN** the menu offers "Open note", "Rename memo", "Move to category" with "Ideas" and "Delete", and the selection stays as it was
+
+#### Scenario: Long-press a memo
+- **GIVEN** a touch device
+- **WHEN** the user holds a memo for 500 ms
+- **THEN** its menu opens
+
+#### Scenario: Rename from the menu
+- **GIVEN** the memo `b` is open in the editor
+- **WHEN** the user chooses "Rename memo" in the menu of `a` and enters `c`
+- **THEN** the file `a.md` is renamed to `c.md` and `b` stays open
+
+#### Scenario: Move from the menu
+- **WHEN** the user chooses "Move to category" → "Ideas" in the menu of `a`
+- **THEN** the file is moved into the `Ideas` folder and the notice "Moved to "Ideas"" is shown
+
+#### Scenario: Delete from the menu
+- **GIVEN** the memo `b` is open in the editor with unsaved text
+- **WHEN** the user chooses "Delete" in the menu of `a` and confirms
+- **THEN** `a.md` is moved to the trash, and `b` stays open with its text saved
 
 ### Requirement: Goal notes are not memos
 
