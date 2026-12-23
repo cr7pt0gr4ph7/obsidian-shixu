@@ -8,7 +8,7 @@ feature is off, the plugin SHALL show nothing of it in the interface and offer n
 and its keys and hotkeys SHALL do nothing. Requirements about a feature apply only while it is on.
 
 #### Scenario: Off without a restart
-- **GIVEN** the Shixu view is open
+- **GIVEN** the Quiet Tasks view is open
 - **WHEN** the user switches "Memos" off in the settings
 - **THEN** the sidebar of the open view no longer shows "Memos"
 
@@ -39,9 +39,9 @@ What features add to a place of the interface SHALL always appear in the same or
 device and also after a feature was switched off and on again.
 
 #### Scenario: Order after switching
-- **GIVEN** the sidebar shows "Memos" between "Waiting for" and "My day"
+- **GIVEN** the sidebar shows "Memos" under Notes, between the groups Tasks and Planning
 - **WHEN** the user switches "Memos" off and on again
-- **THEN** "Memos" is again between "Waiting for" and "My day", and "Next section" follows the same order
+- **THEN** "Memos" is again under Notes, between Tasks and Planning, and "Next section" on "Waiting for" shows "Memos"
 
 ### Requirement: Feature that fails
 
