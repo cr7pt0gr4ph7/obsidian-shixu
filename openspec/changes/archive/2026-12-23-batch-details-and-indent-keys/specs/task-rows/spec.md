@@ -9,8 +9,7 @@ tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected tas
 "Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, "Edit details"
 (see task-operations "Editing several tasks at once"), "Cut" and "Copy" (see task-clipboard "Clipboard controls"), and "Delete". With no open task selected, "Move to
 yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
-from the task menu"). "Open file", "Move up",
-"Move down" and "Paste" SHALL be left out, and goals are edited in the details. The batch bar's `⋯` opens the same menu (see task-operations "Batch bar menu"). As with the batch bar's actions, each action SHALL be one
+from the task menu"). "Open file" SHALL be left out. The batch bar's `⋯` opens the same menu (see task-operations "Batch bar menu"). As with the batch bar's actions, each action SHALL be one
 undo step, after it batch mode SHALL end and a notice SHALL report how many tasks were changed. The menu of a row
 that is not selected, or that is the only selected row, SHALL be the usual task menu and act only on that row; batch
 mode SHALL stay on and the selection SHALL stay as it is, except that a deleted task is no longer selected.
@@ -23,7 +22,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Cut", "Copy" and "Delete", and no "Open file", "Move up", "Move down" or "Paste"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
 
 #### Scenario: Mark the selection as failed in one undo step
 - **GIVEN** batch mode with two open tasks selected
