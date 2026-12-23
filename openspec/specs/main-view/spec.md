@@ -114,7 +114,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 ### Requirement: Header
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
-appearance", and its name; for "My month": the month and year) and, depending on the section:
+appearance", and its name and a `⋯` button with the list's menu, see task-lists "List menu"; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
 day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My week", "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
@@ -139,7 +139,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of a single list
 - **WHEN** the list `Home` is shown
-- **THEN** the header title shows the icon and the name of `Home`
+- **THEN** the header title shows the icon and the name of `Home` and a `⋯` button
 - **WHEN** the user clicks the icon
 - **THEN** "List details" opens for `Home`
 
@@ -1120,7 +1120,7 @@ since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); t
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** the title of a list's page, sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Section header whose menu repeats its buttons
 - **GIVEN** the "Daily" column of "Recurring"

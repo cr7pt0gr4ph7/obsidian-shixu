@@ -104,6 +104,28 @@
   }
 }
 
+// The menu of the list whose page is shown
+.qx-root .qx-title-more {
+  align-self: center;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -2px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--qx-muted);
+  &:hover {
+    color: var(--text-normal);
+  }
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
 .qx-header-right {
   margin-left: auto;
   display: flex;
@@ -593,6 +615,10 @@
 }
 
 @include header-more {
+  // The header's `⋯` holds the list's menu too
+  .qx-title-more {
+    display: none !important;
+  }
   button.qx-mobile-more-btn:not(.clickable-icon) {
     display: inline-flex !important;
     align-items: center;

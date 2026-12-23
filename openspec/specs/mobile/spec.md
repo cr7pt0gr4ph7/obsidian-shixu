@@ -113,7 +113,8 @@ deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
 planning-boards "Fit my day button"), "Paste" where tasks can be pasted (see task-clipboard "Clipboard
-controls") and undo; right after "What now?", while a focus session exists, its entries (see "Focus timer on
+controls"), on a list's page the entries of the list's menu from "Icon & color" to "Delete list" (see
+task-lists "List menu") and undo; right after "What now?", while a focus session exists, its entries (see "Focus timer on
 phones"). The chosen day span and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
@@ -141,6 +142,11 @@ batch mode nor the groups entry.
 #### Scenario: Nothing in the menu
 - **GIVEN** "Recently deleted" is empty on a phone and there is nothing to undo
 - **THEN** the `⋯` menu holds only "What now?"
+
+#### Scenario: Menu on a list's page
+- **GIVEN** the list `Work` is shown on a phone
+- **WHEN** the user opens `⋯`
+- **THEN** the menu also offers "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list", and there is no second `⋯` beside the title
 
 #### Scenario: Batch mode from the menu
 - **GIVEN** "All" is shown on a phone

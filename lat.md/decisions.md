@@ -797,6 +797,7 @@ Where it applies:
 - Rows of subtasks and links in the drawer: over the row's end on hover, left of the button that removes them.
 - Memos in the memo list: the same overlay as on task rows; touch devices long-press the memo.
 - Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
+- The title of a list's page: always shown beside it. Where the header has its own `⋯` (phones, narrow views), that menu holds the list's entries and the one beside the title is hidden: two `⋯` in one row with different menus could not be told apart ([[packages/plugin/src/view/rail/menus.ts#addListEntries]]).
 - Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 - Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).

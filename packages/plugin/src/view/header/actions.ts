@@ -13,6 +13,7 @@ import { shownMonday } from "../boards/days";
 import { fitButtonState, openTimetable } from "../boards/timetable";
 import { isHistorySection } from "../sections";
 import { clearLog, logHasEntries, purgeDeleted } from "../history";
+import { addListEntries } from "../rail/menus";
 import { openWhatNow } from "../whatnow/screen";
 
 export function sortLabel(ctx: QxViewContext): string {
@@ -417,6 +418,13 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
   if (canPasteHere(ctx)) {
     menu.addSeparator();
     menu.addItem((m) => m.setTitle(tr("view.paste")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx)));
+  }
+
+  // The page of a list: its menu, which the title's own `⋯` holds in wider headers ("New task" and "Paste" are here already)
+  const list = ctx.section === "single-list" && ctx.activeListName ? ctx.store.list(ctx.activeListName) : undefined;
+  if (list) {
+    menu.addSeparator();
+    addListEntries(ctx, menu, list);
   }
 
   if (ctx.store.canUndo) {

@@ -653,6 +653,25 @@ describe("task lists", () => {
   });
 
   describe("list menu", () => {
+    // @tg: verifies:: [[openspec:task-lists#List menu#Menu on the list's page]]
+    it("opens from ⋯ beside the title and from a right-click on the title of the list's page", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
+      expect(h.$(".qx-title-more")).toBeNull();
+      await h.click(railEntry(h, "Work"));
+      await h.contextmenu(railEntry(h, "Work"));
+      const expected = h.menu.titles();
+      const more = h.$(".qx-title-wrap .qx-title-more")!;
+      expect(more.getAttribute("aria-label")).toBe("More options");
+      await h.click(more);
+      expect(h.menu.titles()).toEqual(expected);
+      await h.contextmenu(h.$(".qx-title")!);
+      expect(h.menu.titles()).toEqual(expected);
+      await h.chooseMenu("Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(text(h.$(".qx-title"))).toBe("All");
+      expect(h.$(".qx-title-more")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:task-lists#List menu#Open the list file]]
     it("opens the list's Markdown file in the editor", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });

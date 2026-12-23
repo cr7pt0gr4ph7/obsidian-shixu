@@ -361,11 +361,19 @@ settings only; changed defaults are written into the list file (see "Writing the
 
 ### Requirement: List menu
 
-A list's menu (right-click or `⋯` on a sidebar entry or a list section/column header) SHALL offer:
+A list's menu (right-click or `⋯` on a sidebar entry, a list section/column header or the title of the
+list's own page) SHALL offer:
 "New task" in that list, "Paste" into that list (see task-clipboard "Clipboard controls"), "Icon & color", "Edit defaults" (opens the same dialog with the focus on
 the list's default date, see "List defaults in the list dialog"), "Rename list", "Move up / left", "Move down / right",
 "Pin to favorites" or "Unpin from favorites", "Open file" (opens the list file in the editor) and
-"Delete list".
+"Delete list". Once the page's header shows its own `⋯` button (on phones and in narrow views), that
+menu SHALL hold these entries instead of a second `⋯` beside the title (see mobile "Mobile overflow
+menu").
+
+#### Scenario: Menu on the list's page
+- **GIVEN** the list `Work` is shown
+- **WHEN** the user clicks `⋯` beside the title, or right-clicks the title
+- **THEN** the same list menu opens
 
 #### Scenario: Open the list file
 - **WHEN** the user chooses "Open file" in a list's menu
