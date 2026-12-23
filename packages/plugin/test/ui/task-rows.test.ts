@@ -11,6 +11,7 @@ const meta = (row: HTMLElement) => text(line(row).querySelector(".qx-task-meta")
 describe("task rows", () => {
   describe("row content", () => {
     // @tg: verifies:: [[openspec:task-rows#Row content#Wikilink with alias]]
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Open a wikilink]]
     it("renders [[target|alias]] as a link showing the alias", async () => {
       const h = await setup({ files: { Home: "- [ ] Read [[Book notes|notes]]" }, settings: { defaultSection: "all" } });
       const title = h.$(".qx-title-text")!;
@@ -23,6 +24,7 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Row content]]
+    // @tg: verifies:: [[openspec:task-rows#Row content#Subtask count]]
     it("shows a circle in the list's color, ✓/✕ for completed/failed tasks and the subtask progress", async () => {
       const h = await setup({
         files: { Home: "- [ ] open\n  - [x] s1 ✅ 2026-12-01\n  - [ ] s2\n  - [ ] s3\n- [x] done ✅ 2026-12-04\n- [-] failed ❌ 2026-12-04" },
@@ -34,6 +36,36 @@ describe("task rows", () => {
       expect(h.$(".qx-circle", h.row("done"))!.textContent).toBe("✓");
       expect(h.$(".qx-circle", h.row("failed"))!.textContent).toBe("✕");
       expect(text(h.$(".qx-task-prog", h.row("open")))).toBe("1/3");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row content#Circle states]]
+    it("colors the circles of open, completed and failed tasks like their list and marks them ✓ and ✕", async () => {
+      const h = await setup({
+        files: { Work: "- [ ] open\n- [x] done ✅ 2026-12-04\n- [-] failed ❌ 2026-12-04", Home: "- [ ] other" },
+        settings: { defaultSection: "all", listColors: { Work: "#e11d48", Home: "blue" }, hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.click(h.$(".qx-done-head")!);
+      const circles = ["open", "done", "failed"].map((t) => h.$(".qx-circle", h.row(t))!);
+      expect(circles.map((c) => c.style.getPropertyValue("--qx-c"))).toEqual(["#e11d48", "#e11d48", "#e11d48"]);
+      expect(circles.map(text)).toEqual(["", "✓", "✕"]);
+      expect(h.$(".qx-circle", h.row("other"))!.classList).toContain("c-blue");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row content#Plain wikilink]]
+    it("renders [[target]] as a link showing the target", async () => {
+      const h = await setup({ files: { Home: "- [ ] Read [[Book notes]]" }, settings: { defaultSection: "all" } });
+      const title = h.$(".qx-title-text")!;
+      expect(title.textContent).toBe("Read Book notes");
+      expect(h.$$(".qx-wikilink", title).map(text)).toEqual(["Book notes"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row content#No count without subtasks]]
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#No chevron without subtasks]]
+    it("shows neither a subtask count nor a chevron for a task without subtasks", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n  - [ ] c" }, settings: { defaultSection: "all" } });
+      const parts = (title: string) => [".qx-task-prog", ".qx-chevron"].map((sel) => !!h.$(sel, h.row(title)));
+      expect(parts("a")).toEqual([false, false]);
+      expect(parts("b")).toEqual([true, true]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Row content#Name of the circle]]
@@ -65,6 +97,9 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Row meta information]]
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Note icon]]
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Date with time]]
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Multi-day range]]
     it("shows note icon, tags, repeat rule, relative date and time, ranges, start dates and the postponed count", async () => {
       const h = await setup({
         files: {
@@ -90,6 +125,36 @@ describe("task rows", () => {
       expect(meta(h.row("later"))).toBe("From 12/20 Sun");
       expect(meta(h.row("far"))).toBe("12/20 Sun");
       expect(meta(h.row("today"))).toBe("Today");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Tags and repeat rule]]
+    it("shows the tag as a chip and the repeat rule after ↻", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work 🔁 every week" }, settings: { defaultSection: "all" } });
+      expect(h.$$(".qx-task-tag", h.row("a")).map(text)).toEqual(["#work"]);
+      expect(text(h.$(".qx-meta-rep", h.row("a")))).toBe("↻ Weekly");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Relative dates]]
+    it("shows a near date by its name or weekday and a later one as a date", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-06\n- [ ] c 📅 2026-12-09\n- [ ] d 📅 2026-12-16" },
+        settings: { defaultSection: "all" },
+      });
+      expect(["a", "b", "c", "d"].map((t) => meta(h.row(t)))).toEqual(["Today", "Tomorrow", "Wed", "12/16 Wed"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Start date only]]
+    it("shows a start date without a date as From", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 🛫 2026-12-06" }, settings: { defaultSection: "all" } });
+      expect(meta(h.row("a"))).toBe("From Tomorrow");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row meta information#Postponed task not overdue]]
+    it("shows the postponed days of a task dated today without highlighting its date", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 [postponed::3]" }, settings: { defaultSection: "all" } });
+      expect(text(h.$(".qx-meta-od", h.row("a")))).toBe("Postponed 3 days");
+      expect(text(h.$(".qx-meta-due", h.row("a")))).toBe("Today");
+      expect(h.$(".qx-meta-due", h.row("a"))!.classList).not.toContain("is-overdue");
     });
   });
 
@@ -198,6 +263,27 @@ describe("task rows", () => {
       expect(h.row("q2").classList).toContain("qx-p2");
       expect(h.row("q3").classList).toContain("qx-p1");
       expect([...h.row("closed").classList].some((c) => /^qx-p\d$/.test(c))).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Meta of completed tasks#Failed task]]
+    // @tg: verifies:: [[openspec:task-rows#Meta of completed tasks#No tags or dates for completed tasks]]
+    it("shows only the completion or failure date for completed and failed tasks", async () => {
+      const h = await setup({
+        files: { Home: "- [-] failed ❌ 2026-12-05\n- [x] done #work 📅 2026-12-03 ✅ 2026-12-05" },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } },
+      });
+      await h.click(h.$(".qx-done-head")!);
+      expect(meta(h.row("failed"))).toBe("Failed 2026-12-05 Sat");
+      expect(meta(h.row("done"))).toBe("Completed 2026-12-05 Sat");
+      expect(h.$(".qx-task-tag", h.row("done"))).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Meta of completed tasks#Priority color]]
+    it("marks an important and urgent task with the color of quadrant Ⅰ and leaves a normal one unmarked", async () => {
+      const h = await setup({ files: { Home: "- [ ] a [important::yes] [urgent::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
+      const priority = (title: string) => [...h.row(title).classList].filter((c) => /^qx-p\d$/.test(c));
+      expect(priority("a")).toEqual(["qx-p3"]);
+      expect(priority("b")).toEqual([]);
     });
   });
 
@@ -310,6 +396,8 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Row actions]]
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Open the drawer]]
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Tag chip toggles the filter]]
     it("completes with the circle, opens the drawer on click, toggles the tag filter from a chip", async () => {
       const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".qx-task-tag", h.row("a"))!);
@@ -325,7 +413,18 @@ describe("task rows", () => {
       expect(h.lines("Home")[0]).toBe("- [x] a #x ✅ 2026-12-05");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Complete with the circle]]
+    it("completes a task with its circle and reopens it with another click", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".qx-circle", h.row("a"))!);
+      expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-05"]);
+      await h.click(h.$(".qx-done-head")!);
+      await h.click(h.$(".qx-circle", h.row("a"))!);
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Row actions]]
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Escape cancels renaming]]
     it("saves the inline title when leaving the field, but not when it is empty or Escape is pressed", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       await h.dblclick(h.$(".qx-title-text", h.row("a"))!);
@@ -347,10 +446,33 @@ describe("task rows", () => {
       await h.press("Enter", {}, input);
       expect(h.lines("Home")[2]).toBe("- [ ] c");
     });
+
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Leave the field to save]]
+    it("saves the title when the user clicks elsewhere", async () => {
+      const h = await setup({ files: { Home: "- [ ] Old" }, settings: { defaultSection: "all" } });
+      await h.dblclick(h.$(".qx-title-text", h.row("Old"))!);
+      await h.type(h.$(".qx-inline-edit") as HTMLInputElement, "New title");
+      await h.click(h.$(".qx-title")!);
+      expect(h.$(".qx-inline-edit")).toBeNull();
+      expect(h.lines("Home")).toEqual(["- [ ] New title"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Row actions#Empty title not saved]]
+    it("keeps the title when it is cleared and Enter is pressed", async () => {
+      const h = await setup({ files: { Home: "- [ ] Old" }, settings: { defaultSection: "all" } });
+      await h.dblclick(h.$(".qx-title-text", h.row("Old"))!);
+      const input = h.$(".qx-inline-edit") as HTMLInputElement;
+      await h.type(input, "");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [ ] Old"]);
+      expect(h.titles()).toEqual(["Old"]);
+    });
   });
 
   describe("subtasks", () => {
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Expand subtasks]]
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Collapse subtasks]]
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Show completed subtasks]]
     it("shows the open subtasks and a Completed subtasks toggle when expanded", async () => {
       const h = await setup({
         files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1\n  - [ ] open 2" },
@@ -401,6 +523,26 @@ describe("task rows", () => {
       await h.click(h.$(".qx-chevron", h.row("parent"))!);
       await h.type(h.$(".qx-search") as HTMLInputElement, "parent");
       expect(h.titles()).toEqual(["parent", "open 1", "done sub"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Search opens the completed subtasks]]
+    it("shows a completed subtask the search matches", async () => {
+      const h = await setup({ files: { Home: "- [ ] Project\n  - [x] Send invoice ✅ 2026-12-01\n  - [ ] Call" }, settings: { defaultSection: "all" } });
+      await h.click(h.$(".qx-chevron", h.row("Project"))!);
+      expect(h.queryRow("Send invoice")).toBeNull();
+      await h.type(h.$(".qx-search") as HTMLInputElement, "invoice");
+      expect(text(h.$(".qx-sub-done-toggle"))).toBe("Completed subtasks (1)");
+      expect(h.queryRow("Send invoice")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Expanded state is not saved]]
+    it("shows expanded subtasks collapsed again after the view is reopened", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "all" } });
+      await h.click(h.$(".qx-chevron", h.row("parent"))!);
+      expect(h.titles()).toEqual(["parent", "sub"]);
+      await h.closeView();
+      await h.openView();
+      expect(h.titles()).toEqual(["parent"]);
     });
   });
 
@@ -455,6 +597,36 @@ describe("task rows", () => {
       expect(h.menu.titles()).not.toContain("Waiting for…");
       await h.chooseMenu("Edit details");
       expect((h.$(".qx-detail-title") as HTMLTextAreaElement).value).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Move to list submenu]]
+    it("offers the other lists under Move to list", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a", Work: "", Home: "" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menuItem("Move to list").submenu!.titles().sort()).toEqual(["Home", "Work"]);
+      await h.chooseMenu("Move to list", "Work");
+      expect(h.lines("Work")).toEqual(["- [ ] a"]);
+      expect(h.lines("Inbox")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Move to today and tomorrow]]
+    it.each([
+      { item: "Move to today", date: "2026-12-05" },
+      { item: "Move to tomorrow", date: "2026-12-06" },
+    ])("dates the task $date with $item", async ({ item, date }) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu(item);
+      expect(h.lines("Home")).toEqual([`- [ ] a 📅 ${date}`]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Right-click the circle]]
+    it("opens the menu on a right-click on the circle without completing the task", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(h.$(".qx-circle", h.row("a"))!);
+      expect(h.menu.titles()[0]).toBe("Mark complete");
+      expect(h.lines("Home")).toEqual(["- [ ] a"]);
+      expect(h.vault.writes).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#No move entries where tasks are not reordered]]
@@ -512,6 +684,8 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu]]
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Long-press on a touch device]]
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Long-press cancelled by moving]]
     it("opens the menu on a 500 ms long-press, vibrating briefly, unless the finger moves", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, coarse: true });
       const vibrate = vi.fn();
