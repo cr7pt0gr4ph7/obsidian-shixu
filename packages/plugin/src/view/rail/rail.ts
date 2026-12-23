@@ -2,7 +2,7 @@
 import { today } from "../../parser/dates";
 import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
 import { isUnscheduled } from "../../store";
-import { dayOpenCount, rowsOnDay } from "../../today";
+import { dayOpenCount, rowsOnDay } from "../../features/today/today";
 import type { Section } from "../sections";
 import type { QxViewContext } from "../context.svelte";
 import { waitingCount } from "../task/waiting";

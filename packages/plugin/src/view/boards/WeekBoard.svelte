@@ -18,7 +18,7 @@
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, shownMonday, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
-  import { dayOpenCount } from "../../today";
+  import { dayOpenCount } from "../../features/today/today";
   import ShelfCard from "./ShelfCard.svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "../calendar/EventLine.svelte";

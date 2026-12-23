@@ -19,7 +19,7 @@
   import { matchesQuery } from "../filters";
   import { dayCompleteCount, dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
-  import { dayProgress } from "../../today";
+  import { dayProgress } from "../../features/today/today";
   import ShelfCard from "./ShelfCard.svelte";
   import { completionsByDay, streakFrom, streakRules } from "../../features/statistics/stats";
   import { untrack } from "svelte";

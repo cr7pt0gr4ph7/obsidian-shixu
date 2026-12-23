@@ -1,6 +1,6 @@
 // Helpers of the day and week boards: the tasks of a day and their manual order
 import type { ListInfo, TaskNode } from "../../store";
-import { dayCounts, rowsOnDay, sortForDay } from "../../today";
+import { dayCounts, rowsOnDay, sortForDay } from "../../features/today/today";
 import type { TaskHost } from "../host.svelte";
 import type { QxViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";

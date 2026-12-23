@@ -51,7 +51,7 @@ import {
 import { QxSettingTab } from "./settings/view";
 import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
-import { statusBarText, todaySummary } from "./today";
+import { statusBarText, todaySummary } from "./features/today/today";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";

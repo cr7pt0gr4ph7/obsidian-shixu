@@ -1,10 +1,10 @@
 // Today's tasks as "My day" counts them, as plain functions over the store and the settings: used by the day boards,
 // the Today panel and the status bar item, so that all three agree on what is on a day.
-import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays } from "./parser/dates";
-import { tr } from "./i18n";
-import { matchesChoice, validChoice } from "./features/contexts/contexts";
-import type { QxSettings, SortMode } from "./settings";
-import { isDayOffTask, planDate, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "./store";
+import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays } from "../../parser/dates";
+import { tr } from "../../i18n";
+import { matchesChoice, validChoice } from "../contexts/contexts";
+import type { QxSettings, SortMode } from "../../settings";
+import { isDayOffTask, planDate, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
 
 export interface DayRow {
   list: ListInfo;
