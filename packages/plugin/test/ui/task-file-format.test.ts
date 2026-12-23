@@ -91,17 +91,20 @@ async function create(h: Harness, title: string) {
   expect(h.modals).toHaveLength(0);
 }
 
-/** The input of a setting on the "Field names" page of the plugin's settings tab */
-function settingInput(h: Harness, name: string) {
+/** A setting of the plugin's settings tab, on its first page or on `page` */
+function setting(h: Harness, name: string, page?: string) {
   const tab = h.app.__settingTabs[0];
   document.body.appendChild(tab.containerEl);
   tab.hide();
   tab.display();
-  tab.containerEl.querySelector<HTMLElement>('.qx-settings-page-link[data-page="field-names"]')!.click();
+  if (page) tab.containerEl.querySelector<HTMLElement>(`.qx-settings-page-link[data-page="${page}"]`)!.click();
   const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
   if (!s) throw new Error(`No setting "${name}"`);
-  return s.querySelector("input:not([type=checkbox])") as HTMLInputElement;
+  return s;
 }
+
+/** The input of a setting on the "Field names" page */
+const settingInput = (h: Harness, name: string) => setting(h, name, "field-names").querySelector("input:not([type=checkbox])") as HTMLInputElement;
 
 describe("task file format", () => {
   describe("list file layout", () => {
@@ -175,6 +178,15 @@ describe("task file format", () => {
       expect(h.titles()).toEqual(["a", "b"]);
       expect(list.tasks[0].note).toEqual(["Some text"]);
     });
+
+    // @tg: verifies:: [[openspec:task-file-format#Reading the task section#File without tasks]]
+    it("keeps the text of a file without tasks as the preamble", async () => {
+      const h = await setup({ files: { [`${TASKS}/T.md`]: "# T\n\nSome text\n" }, settings: ALL });
+      const list = h.store.list("T")!;
+      expect(list.preamble.trim()).toBe("Some text");
+      expect(list.tasks).toEqual([]);
+      expect(h.titles()).toEqual([]);
+    });
   });
 
   describe("task lines", () => {
@@ -182,6 +194,18 @@ describe("task file format", () => {
     it("reads -[ ] a as the open task a", async () => {
       const h = await boot("-[ ] a");
       expect(task(h, "a").status).toBe(" ");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Status boxes]]
+    it("reads [ ] and no box as open, [x] and [X] as completed and [-] as failed", async () => {
+      const h = await boot("- [ ] a\n- [x] b\n- [X] c\n- [-] d\n- e");
+      expect(allTasks(h).map((t) => [t.title, t.status])).toEqual([
+        ["a", " "],
+        ["b", "x"],
+        ["c", "x"],
+        ["d", "-"],
+        ["e", " "],
+      ]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Task lines#Bare dash]]
@@ -196,6 +220,13 @@ describe("task file format", () => {
       const h = await boot("- [ ] a\n***\n___");
       expect(allTasks(h).map((t) => t.title)).toEqual(["a"]);
       expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Task lines#Horizontal rule]]
+    it.each(["---", "- - -"])("does not read %s as a task", async (rule) => {
+      const h = await boot(`- [ ] a\n\n${rule}\n\n- [ ] b`);
+      expect(allTasks(h).map((t) => t.title)).toEqual(["a", "b"]);
+      expect(h.titles()).toEqual(["a", "b"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Task lines#Task line in a code block]]
@@ -246,6 +277,21 @@ describe("task file format", () => {
       const h = await boot("- [ ] Buy   milk 📅 2026-12-03   today");
       expect(task(h, "Buy milk today").due).toBe("2026-12-03");
     });
+
+    // @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Full task line]]
+    it("reads every attribute of a full task line and leaves the title", async () => {
+      const h = await boot("- [ ] Prepare review #work 🛫 2026-12-08 📅 2026-12-10 ⏰ 14:00 🔁 every week [important::yes] [postponed::2]");
+      expect(task(h, "Prepare review")).toMatchObject({
+        tags: ["work"],
+        startDate: "2026-12-08",
+        due: "2026-12-10",
+        time: "14:00",
+        repeat: "every week",
+        important: true,
+        urgent: false,
+        postponed: 2,
+      });
+    });
   });
 
   describe("status and field attributes", () => {
@@ -267,6 +313,18 @@ describe("task file format", () => {
       expect(allTasks(h)[0]).toMatchObject({ title: "a", status: "x", completedAt: "2026-12-05" });
     });
 
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Failed task date]]
+    it("reads ❌ as the completion date of a failed task", async () => {
+      const h = await boot("- [-] a ❌ 2026-12-05");
+      expect(allTasks(h)[0]).toMatchObject({ title: "a", status: "-", completedAt: "2026-12-05" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Links stay in the title]]
+    it("leaves a wikilink to a heading and a numeric # in the title", async () => {
+      const h = await boot("- [ ] Read [[Note#Section]] #123");
+      expect(allTasks(h)[0]).toMatchObject({ title: "Read [[Note#Section]] #123", tags: [] });
+    });
+
     // @tg: verifies:: [[openspec:task-file-format#Status and field attributes#Postponed field]]
     it("reads [postponed::3] as 3 postponed days", async () => {
       const h = await boot("- [ ] a [postponed::3]");
@@ -279,6 +337,12 @@ describe("task file format", () => {
     it("normalizes a one-digit month, day and hour", async () => {
       const h = await boot("- [ ] a 📅 2026-1-5 ⏰ 9:05");
       expect(task(h, "a")).toMatchObject({ due: "2026-01-05", time: "09:05" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Attribute value formats#Compact dates]]
+    it("reads a one-digit day and hour without a space after the emoji", async () => {
+      const h = await boot("- [ ] a 📅2026-12-5 ⏰9:30");
+      expect(task(h, "a")).toMatchObject({ due: "2026-12-05", time: "09:30" });
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Attribute value formats#Compact created and start dates]]
@@ -398,6 +462,27 @@ describe("task file format", () => {
     it("ends a tag at an em dash", async () => {
       const h = await boot("- [ ] a #tag—more");
       expect(allTasks(h)[0].tags).toEqual(["tag"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag ends at punctuation]]
+    it("ends a tag at a comma", async () => {
+      const h = await boot("- [ ] a #tag, more");
+      expect(allTasks(h)[0].tags).toEqual(["tag"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Unicode and nested tags]]
+    it("reads tags with umlauts, Chinese characters and /", async () => {
+      const h = await boot("- [ ] a #Übung #项目/化学");
+      expect(task(h, "a").tags).toEqual(["Übung", "项目/化学"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Tag recognition#`#` inside a word]]
+    it("does not read a # inside a word as a tag", async () => {
+      const h = await boot("- [ ] see page#3\n- [ ] see page#three");
+      expect(allTasks(h).map((t) => [t.title, t.tags])).toEqual([
+        ["see page#3", []],
+        ["see page#three", []],
+      ]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag at the start]]
@@ -790,6 +875,12 @@ describe("task file format", () => {
       expect(h.titles()).toEqual(["a", "b", "c", "d", "e"]);
     });
 
+    // @tg: verifies:: [[openspec:task-file-format#Field values and renaming#Other values are not flags]]
+    it("does not take [important::no] for important", async () => {
+      const h = await boot("- [ ] a [important::no]\n- [ ] b [important::yes]");
+      expect(allTasks(h).map((t) => t.important)).toEqual([false, true]);
+    });
+
     // @tg: verifies:: [[openspec:task-file-format#Field values and renaming#Written with the configured names]]
     it("writes a field read under its built-in Chinese name with the configured name", async () => {
       expect(await roundTrip("- [ ] a [重要::是]", { settings: { fieldNames: EN_FIELDS } })).toEqual(["- [ ] a [important::yes]"]);
@@ -804,6 +895,27 @@ describe("task file format", () => {
       expect(h.vault.writes.length).toBe(writes);
       expect(h.file("Home")).toBe(before);
       expect(await save(h)).toEqual(["- [ ] a [prio::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Field values and renaming#Previous custom name is lost]]
+    it("no longer reads a field under its previous custom name and leaves it in the title", async () => {
+      const h = await boot("- [ ] a [prio::yes]", { settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
+      expect(task(h, "a").important).toBe(true);
+      await h.change(settingInput(h, "Important field"), "weight");
+      expect(task(h, "a [prio::yes]").important).toBe(false);
+    });
+  });
+
+  describe("writing task lines", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Round trip]]
+    it("writes a line in the standard order unchanged", async () => {
+      const line = "- [ ] a #t ➕ 2026-12-01 📅 2026-12-03 ⏰ 09:30 🔁 every month [important::yes]";
+      expect(await roundTrip(line)).toEqual([line]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Writing task lines#Completed task]]
+    it("ends the line of a completed task with its completion date", async () => {
+      expect(await roundTrip("- [x] a ✅ 2026-12-05 #t [important::yes]")).toEqual(["- [x] a #t [important::yes] ✅ 2026-12-05"]);
     });
   });
 
@@ -830,6 +942,13 @@ describe("task file format", () => {
       expect(await roundTrip("- [ ] a [important::yes] [urgent::yes] [postponed::2]", { settings: { emojiShorthands: true } })).toEqual([
         "- [ ] a ⏫ 🔺 [postponed::2]",
       ]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Switching the form]]
+    it("writes a field as its emoji the next time the list is saved after emoji shorthands are turned on", async () => {
+      const h = await boot(`- [ ] a [important::yes]\n- [ ] ${FILLER}`);
+      await h.toggle(setting(h, "Use emoji shorthands").querySelector("input[type=checkbox]") as HTMLInputElement);
+      expect(await save(h)).toEqual(["- [ ] a ⏫"]);
     });
   });
 
@@ -975,6 +1094,12 @@ describe("task file format", () => {
       expect(line.endsWith("✅2026-12-05")).toBe(true);
     });
 
+    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Compact writing]]
+    it("writes the date and the time without a space when the setting is off", async () => {
+      const lines = await roundTrip("- [ ] a 📅 2026-12-05 ⏰ 09:30", { settings: { insertSpaceAfterDateEmoji: false } });
+      expect(lines).toEqual(["- [ ] a 📅2026-12-05 ⏰09:30"]);
+    });
+
     // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Both forms read]]
     it("reads a date without a space while the setting is on", async () => {
       const h = await boot("- [ ] a 📅2026-12-05", { settings: { insertSpaceAfterDateEmoji: true } });
@@ -988,6 +1113,13 @@ describe("task file format", () => {
       const h = await boot("", { settings: { setCreatedDate: false } });
       await create(h, "a");
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Created date#New task gets a created date]]
+    it("writes a new task with today's date after ➕ when the setting is on", async () => {
+      const h = await boot("", { now: "2026-02-08T10:00", settings: { setCreatedDate: true } });
+      await create(h, "a");
+      expect(h.lines("Home")).toEqual(["- [ ] a ➕ 2026-02-08"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Created date#Next occurrence gets a created date]]
