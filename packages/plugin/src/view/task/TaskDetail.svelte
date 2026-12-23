@@ -7,6 +7,7 @@
   import { addDays, diffDays, fmtDate, humanRepeat, nextSaturday, parseDateOrToday, today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { autoSize, resizeTextarea } from "../controls/autoSize";
+  import { fitInputText } from "../controls/middleEllipsis";
   import PillGroup from "../controls/PillGroup.svelte";
   import { withShortcut } from "../shortcuts";
   import { isImeEvent } from "../ime";
@@ -529,6 +530,8 @@
   }
 
   let listEl: HTMLInputElement | undefined = $state();
+  /** The list's name cut in the middle, while it is too long for the pill */
+  let shortListName = $state<string | null>(null);
   const listInput: Attachment<HTMLInputElement> = (el) => {
     const s = new ListSuggest(ctx.app, el, ctx.store, { current: () => list.name, onPick: (name) => void moveToList(name) });
     registerModEnter(s);
@@ -697,15 +700,19 @@
       }}
     >
       <span class="qx-list-ic qx-list-ic-sm {listColorClass(listInfo.color)}" style:--qx-c={listColorVar(listInfo.color)} {@attach icon(listInfo.icon)}></span>
-      <input
-        class="qx-detail-list-input"
-        type="text"
-        {@attach tooltip(tr("view.changeList"), { placement: "top" })}
-        data-focus-key="list"
-        value={list.name}
-        bind:this={listEl}
-        {@attach listInput}
-      />
+      <span class="qx-detail-list-name">
+        <input
+          class={["qx-detail-list-input", shortListName !== null && "is-shortened"]}
+          type="text"
+          {@attach tooltip(tr("view.changeList"), { placement: "top" })}
+          data-focus-key="list"
+          value={list.name}
+          bind:this={listEl}
+          {@attach listInput}
+          {@attach fitInputText(list.name, (short) => (shortListName = short))}
+        />
+        {#if shortListName !== null}<span class="qx-detail-list-short" aria-hidden="true">{shortListName}</span>{/if}
+      </span>
       <span class="qx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
     <!-- svelte-ignore a11y_consider_explicit_label -->
