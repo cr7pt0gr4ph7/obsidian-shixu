@@ -51,8 +51,8 @@ export const SECTIONS = translatedTable<{ key: SectionName | HistorySection; lab
   { key: "day", label: tr("common.myDay"), group: tr("common.planning"), icon: "sun" },
   { key: "week", label: tr("common.myWeek"), group: tr("common.planning"), icon: "calendar-days" },
   { key: "month", label: tr("common.myMonth"), group: tr("common.planning"), icon: "calendar" },
-  { key: "goals", label: tr("goals.goals"), group: tr("common.planning"), icon: "target" },
   { key: "stats", label: tr("common.statistics"), group: tr("view.insights"), icon: "bar-chart-3" },
+  { key: "goals", label: tr("goals.goals"), group: tr("view.insights"), icon: "target" },
   // @tg: implements:: [[openspec:activity-log#Activity section]]
   { key: "activity", label: tr("common.activity"), group: tr("view.insights"), icon: "history" },
 ]);
@@ -60,7 +60,7 @@ export const SECTIONS = translatedTable<{ key: SectionName | HistorySection; lab
 /**
  * The section after (`delta` 1) or before (-1) `section` in the sidebar's order, wrapping around at the ends. A single
  * list's section, "Recently deleted" and "Activity" count as standing before the first section: next is "All", previous
- * "Statistics".
+ * "Goals".
  */
 // @tg: implements:: [[openspec:commands#Section cycling]]
 export function adjacentSection(section: Section, delta: 1 | -1): Section {

@@ -3,8 +3,8 @@
 ### Requirement: Sections
 
 The view SHALL offer these sections, grouped in the sidebar: Tasks — "All", "Matrix", "Schedule",
-"Unscheduled", "Recurring", "Waiting for", "Recently deleted"; Notes — "Memos"; Planning — "My day", "My week", "My month", "Goals";
-Insights — "Statistics"; plus one section per list (opened from the sidebar). On opening, the view
+"Unscheduled", "Recurring", "Waiting for", "Recently deleted"; Notes — "Memos"; Planning — "My day", "My week", "My month";
+Insights — "Statistics", "Goals"; plus one section per list (opened from the sidebar). On opening, the view
 SHALL show the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
 "Recently deleted" SHALL NOT be offered as a default view.
 
@@ -15,7 +15,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 #### Scenario: Sidebar groups
 - **WHEN** the view is shown
-- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted", the group Notes with "Memos", the group Planning with "My day", "My week", "My month" and "Goals", and the group Insights with "Statistics"
+- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics" and "Goals"
 
 #### Scenario: Default view by default
 - **GIVEN** the setting "Default view" was never changed

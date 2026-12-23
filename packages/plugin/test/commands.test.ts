@@ -114,11 +114,13 @@ describe("adjacentSection", () => {
   it.each([
     ["all", 1, "matrix"],
     ["matrix", 1, "schedule"],
-    ["stats", 1, "all"],
-    ["all", -1, "stats"],
+    ["month", 1, "stats"],
+    ["stats", 1, "goals"],
+    ["goals", 1, "all"],
+    ["all", -1, "goals"],
     ["memos", 1, "day"],
     ["single-list", 1, "all"],
-    ["single-list", -1, "stats"],
+    ["single-list", -1, "goals"],
   ] as [Section, 1 | -1, Section][])("%s %i → %s", (from, delta, to) => {
     expect(adjacentSection(from, delta)).toBe(to);
   });

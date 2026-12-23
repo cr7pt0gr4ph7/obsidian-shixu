@@ -23,7 +23,7 @@ On opening it loads the lists and shows the default section. Sections are keyed 
 
 One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos", "Goals", "Statistics", "Recently deleted" and "Activity" are not task boards.
 
-The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month", "Goals") and Insights ("Statistics"), plus one section per list. "Recently deleted" (under Tasks) and "Activity" (under Insights) show the history files and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics", "Goals"), plus one section per list. "Recently deleted" (under Tasks) and "Activity" (under Insights) show the history files and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
 
 - defines:: [[openspec:main-view#Sections]]
 
