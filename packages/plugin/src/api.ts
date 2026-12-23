@@ -1,6 +1,7 @@
 // The API for other plugins and scripts: `app.plugins.plugins["quiet-tasks"].api`. A facade over the task store that holds
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
+import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./apiFields";
 import { isValidTag } from "./tags";
 import { addDays, fmtDate, parseDate, today } from "./parser/dates";
 import { defaultListName, resolveTaskRef, taskRef, type TaskHit } from "./entry";
@@ -22,6 +23,7 @@ export interface QxTask {
   status: QxTaskStatus;
   date: string | null;
   startDate: string | null;
+  deadline: string | null;
   completedAt: string | null;
   createdAt: string | null;
   time: string | null;
@@ -30,8 +32,21 @@ export interface QxTask {
   urgent: boolean;
   shelved: boolean;
   postponed: number;
+  /** Planned length of the task itself in minutes; 0 for none */
+  estimate: number;
+  /** Time spent on the task itself in minutes; 0 for none */
+  spent: number;
   tags: string[];
   note: string;
+  /** Names of the goals the task names itself */
+  goals: string[];
+  /** The tasks it is blocked by: the `ref` of a task in the lists, otherwise the link as written (`[[Note#^block]]`) */
+  blockedBy: string[];
+  /** The people it waits for, as written: a name or a link (`[[Alice]]`) */
+  waitingFor: string[];
+  waitingSince: string | null;
+  /** Links to notes and web pages, as written */
+  links: string[];
   blockId: string | null;
   parent: string | null;
   subtasks: QxTask[];
@@ -40,8 +55,27 @@ export interface QxTask {
 /** What can refer to a task: its `id`, its `ref`, `{ list, title }` or a task object */
 export type QxTaskRef = string | { list: string; title: string } | QxTask;
 
+/** Fields that `addTask` and `update` take alike; a list of values replaces the old one */
+export interface QxPlanFields {
+  /** The day the task must be done by */
+  deadline?: string | null;
+  /** Whole minutes, or a duration such as `"1h30m"` */
+  estimate?: number | string | null;
+  spent?: number | string | null;
+  /** Names of goals */
+  goals?: string[];
+  /** The tasks it is blocked by; a link (`"[[Note#^block]]"`) for a task in a note outside the lists */
+  blockedBy?: QxTaskRef[];
+  /** People: names, or links to their notes (`"[[Alice]]"`) */
+  waitingFor?: string[];
+  /** The day since when it waits; today if not given */
+  waitingSince?: string | null;
+  /** Links to notes (`"[[Note]]"`) and web pages (an address or `"[Title](https://…)"`) */
+  links?: string[];
+}
+
 /** The fields of `addTask(fields)` */
-export interface QxNewTask {
+export interface QxNewTask extends QxPlanFields {
   title: string;
   list?: string;
   parent?: QxTaskRef;
@@ -64,8 +98,8 @@ export interface QxAddOptions {
   defaults?: Omit<QxNewTask, "title" | "list" | "parent" | "subtasks">;
 }
 
-/** The fields `update` may change; `null` removes a date, time or repeat rule */
-export interface QxTaskChanges {
+/** The fields `update` may change; `null` removes a date, deadline, time, repeat rule, estimate or time spent */
+export interface QxTaskChanges extends QxPlanFields {
   title?: string;
   list?: string;
   date?: string | null;
@@ -151,7 +185,7 @@ const fail = (code: QxErrorCode, message: string): never => {
 
 /** A plain copy of a task with the API's field names */
 // @tg: implements:: [[openspec:plugin-api#Task objects]]
-export function toApiTask(list: ListInfo, t: TaskNode, parent: string | null = null): QxTask {
+export function toApiTask(store: TaskStore, list: ListInfo, t: TaskNode, parent: string | null = null): QxTask {
   return {
     id: t.id,
     ref: taskRef(list.name, t),
@@ -161,6 +195,7 @@ export function toApiTask(list: ListInfo, t: TaskNode, parent: string | null = n
     status: STATUS_WORD[t.status] ?? "open",
     date: t.due,
     startDate: t.startDate,
+    deadline: t.deadline,
     completedAt: t.completedAt,
     createdAt: t.createdAt,
     time: t.time,
@@ -169,11 +204,14 @@ export function toApiTask(list: ListInfo, t: TaskNode, parent: string | null = n
     urgent: t.urgent,
     shelved: t.shelved,
     postponed: t.postponed || 0,
+    estimate: t.estimate || 0,
+    spent: t.spent || 0,
     tags: [...(t.tags || [])],
     note: t.note.join("\n"),
+    ...linkedFields(store, list, t),
     blockId: t.blockId ?? null,
     parent,
-    subtasks: t.children.map((c) => toApiTask(list, c, t.id)),
+    subtasks: t.children.map((c) => toApiTask(store, list, c, t.id)),
   };
 }
 
@@ -203,6 +241,8 @@ const noteLines = (note: string) => (note === "" ? [] : note.split(/\r?\n/));
 function checkFields(f: Record<string, unknown>) {
   checkNullable("date", f.date, isDate);
   checkNullable("startDate", f.startDate, isDate);
+  checkNullable("deadline", f.deadline, isDate);
+  checkNullable("waitingSince", f.waitingSince, isDate);
   checkNullable("time", f.time, isTime);
   checkNullable("repeat", f.repeat, isRepeat);
   checkBool("important", f.important);
@@ -219,9 +259,9 @@ function checkKeys(obj: Record<string, unknown>, allowed: readonly string[], wha
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
-const NEW_TASK_FIELDS = ["title", "list", "parent", "date", "startDate", "time", "repeat", "important", "urgent", "tags", "note", "subtasks"] as const;
-const DEFAULT_FIELDS = ["date", "startDate", "time", "repeat", "important", "urgent", "tags", "note"] as const;
-const CHANGE_FIELDS = ["title", "list", "date", "startDate", "time", "repeat", "important", "urgent", "shelved", "tags", "note"] as const;
+const NEW_TASK_FIELDS = ["title", "list", "parent", "date", "startDate", "deadline", "time", "repeat", "important", "urgent", "tags", "note", ...EXTRA_FIELDS, "subtasks"] as const;
+const DEFAULT_FIELDS = ["date", "startDate", "deadline", "time", "repeat", "important", "urgent", "tags", "note", ...EXTRA_FIELDS] as const;
+const CHANGE_FIELDS = ["title", "list", "date", "startDate", "deadline", "time", "repeat", "important", "urgent", "shelved", "tags", "note", ...EXTRA_FIELDS] as const;
 const QUERY_FIELDS = ["list", "tag", "status", "date", "unscheduled", "important", "urgent", "shelved", "text", "subtasks"] as const;
 
 /** Whether the task's own title, note, `#tags` or its list's name contain `q` (lowercase), not its subtasks' */
@@ -290,11 +330,20 @@ export function createApi(host: ApiHost): ApiHandle {
   /** The task a function that changes it is meant for: unknown and ambiguous references fail */
   const target = (ref: unknown): TaskHit => lookup(ref)!;
 
+  /** For the fields of `apiFields.ts` */
+  const fields: FieldContext = {
+    get store() {
+      return store();
+    },
+    fail: (message) => fail("invalid", message),
+    target,
+  };
+
   /** The task with this id as an API object, with its parent's id */
   const snapshot = (id: string): QxTask => {
     const hit = store().find(id);
     if (!hit) return fail("not-found", `The task ${id} is gone`);
-    return toApiTask(hit.list, hit.task, store().parentOf(id)?.id ?? null);
+    return toApiTask(store(), hit.list, hit.task, store().parentOf(id)?.id ?? null);
   };
 
   const listOrFail = (name: unknown): ListInfo => {
@@ -309,6 +358,7 @@ export function createApi(host: ApiHost): ApiHandle {
       let title: string;
       let listName: unknown;
       let parentRef: unknown;
+      let given: Record<string, unknown> = {};
       let defaults: AddTaskDefaults = {};
       if (literal) {
         checkKeys(arg, NEW_TASK_FIELDS, "field");
@@ -319,6 +369,7 @@ export function createApi(host: ApiHost): ApiHandle {
         title = arg.title;
         listName = arg.list;
         parentRef = arg.parent;
+        given = arg;
         defaults = toDefaults(arg);
         defaults.subtasks = ((arg.subtasks as string[] | undefined) ?? []).map((s) => ({ title: s }));
       } else {
@@ -330,6 +381,7 @@ export function createApi(host: ApiHost): ApiHandle {
           if (!isObject(o.defaults)) return fail("invalid", "defaults must be an object");
           checkKeys(o.defaults, DEFAULT_FIELDS, "default");
           checkFields(o.defaults);
+          given = o.defaults;
           defaults = toDefaults(o.defaults);
         }
         title = arg;
@@ -350,6 +402,7 @@ export function createApi(host: ApiHost): ApiHandle {
         const name = defaultListName(store());
         list = name ? listOrFail(name) : fail("unknown-list", "There is no list");
       }
+      Object.assign(defaults, extraDefaults(fields, given, list));
       const id = await store().addTask(list.name, title, parentId, defaults, literal);
       if (!id) return fail("invalid", "The task could not be added");
       store().lastAddList = list.name;
@@ -384,10 +437,10 @@ export function createApi(host: ApiHost): ApiHandle {
       for (const list of lists) {
         if (q.subtasks) {
           walkTasks(list.tasks, (t, parent) => {
-            if (matches(list, t)) out.push(toApiTask(list, t, parent?.id ?? null));
+            if (matches(list, t)) out.push(toApiTask(store(), list, t, parent?.id ?? null));
           });
         } else {
-          for (const t of list.tasks) if (matches(list, t)) out.push(toApiTask(list, t));
+          for (const t of list.tasks) if (matches(list, t)) out.push(toApiTask(store(), list, t));
         }
       }
       return out;
@@ -417,16 +470,17 @@ export function createApi(host: ApiHost): ApiHandle {
       if (changes.title !== undefined && (typeof changes.title !== "string" || !changes.title.trim())) return fail("invalid", "The title is empty");
       const hit = target(ref);
       const to = changes.list !== undefined ? listOrFail(changes.list) : hit.list;
-      const patch: Partial<TaskNode> = {};
+      const { patch, blockers } = extraPatch(fields, changes, hit, to);
       if (changes.title !== undefined) patch.title = (changes.title as string).trim();
       if (changes.date !== undefined) patch.due = changes.date as string | null;
       if (changes.startDate !== undefined) patch.startDate = changes.startDate as string | null;
+      if (changes.deadline !== undefined) patch.deadline = changes.deadline as string | null;
       if (changes.time !== undefined) patch.time = changes.time as string | null;
       if (changes.repeat !== undefined) patch.repeat = changes.repeat === null ? null : (changes.repeat as string).trim();
       for (const k of ["important", "urgent", "shelved"] as const) if (changes[k] !== undefined) patch[k] = changes[k] as boolean;
       if (changes.tags !== undefined) patch.tags = cleanTags(changes.tags as string[]);
       if (changes.note !== undefined) patch.note = noteLines(changes.note as string);
-      await store().edit(hit.task.id, patch, to === hit.list ? undefined : to.name);
+      await store().edit(hit.task.id, patch, to === hit.list ? undefined : to.name, blockers);
       return snapshot(hit.task.id);
     });
 
@@ -527,6 +581,7 @@ function toDefaults(f: Record<string, unknown>): AddTaskDefaults {
   const d: AddTaskDefaults = {};
   if (f.date !== undefined) d.due = f.date as string | null;
   if (f.startDate !== undefined) d.startDate = f.startDate as string | null;
+  if (f.deadline !== undefined) d.deadline = f.deadline as string | null;
   if (f.time !== undefined) d.time = f.time as string | null;
   if (f.repeat !== undefined) d.repeat = f.repeat as string | null;
   if (f.important !== undefined) d.important = f.important as boolean;

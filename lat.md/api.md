@@ -18,6 +18,7 @@ Every change goes through a store operation the view also uses, so an API call w
 - defines:: [[openspec:plugin-api#Adding tasks]]
 - defines:: [[openspec:plugin-api#Querying tasks]]
 - defines:: [[openspec:plugin-api#Changing tasks]]
+- defines:: [[openspec:plugin-api#Deadline, times and links from a script]]
 - defines:: [[openspec:plugin-api#Errors]]
 - defines:: [[openspec:plugin-api#Stability]]
 
@@ -26,6 +27,8 @@ Code: [[packages/plugin/src/api.ts#createApi]], the plugin creates it in [[packa
 ## API task
 
 A plain copy of a [[data-model#Task]] with public field names: `status` is `"open"`, `"done"` or `"failed"` instead of the status box's character, the date is `date`, the note one string. It does not follow later changes; scripts ask again after a change event.
+
+Times are whole minutes, goals are names, blockers are task references, people and links are as written; `addTask` and `update` take the same forms ([[decisions#Scripts name goals, blockers and people like the interface]]). [[packages/plugin/src/apiFields.ts]] reads and checks them.
 
 - defines:: [[openspec:plugin-api#Task objects]]
 

@@ -2757,6 +2757,27 @@ Documenting `plugin.store`: no new code, but it would freeze `TaskNode` and ever
 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {note: "the API keeps no state of its own"}
 
+## Scripts name goals, blockers and people like the interface
+
+The API gives a goal by its name, a blocker by its `ref` and a person or link as written, and takes the same forms back; `update` checks blockers as the drawer's suggestions do and gives a blocker its block id in the same undo step.
+
+A value read from one task can thus be set on another. Link texts depend on the file that holds them, so scripts never build them for goals and listed tasks.
+
+- motivated_by:: [[decisions#API as a facade of plain copies]] {weight: primary}
+- motivated_by:: [[decisions#Block ids only on blockers]] {weight: secondary}
+
+<option id="raw-links" outcome="rejected">
+
+The links of the file for all of them (`[[Work#^k3m9q2]]`): nothing to resolve, but a script would have to know block ids and vault paths, and write them itself for a task without one.
+
+</option>
+
+<option id="create-goals" outcome="rejected">
+
+Creating a goal whose name is unknown: a typing mistake would leave a note behind. It is an error, as an unknown list is.
+
+</option>
+
 ## Task references by block id or title
 
 A script refers to a stored task by `<list>#^<block id>` when the task line has a block id and by `<list>#<title>` otherwise; ids are only valid until the next change event.
