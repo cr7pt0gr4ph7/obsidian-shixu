@@ -380,7 +380,7 @@ describe("search query", () => {
       await h.advance(0);
       expect(h.$(".qx-header .qx-search-op.is-selected")).toBeNull();
       await h.click(h.byText(".qx-header .qx-search-op", "Syntax help"));
-      expect(open).toHaveBeenCalledWith(expect.stringMatching(/docs\/search-syntax\.md$/));
+      expect(open).toHaveBeenCalledWith("https://github.com/cr7pt0gr4ph7/obsidian-shixu/blob/v2/docs/search-syntax.md");
       open.mockRestore();
     });
   });
