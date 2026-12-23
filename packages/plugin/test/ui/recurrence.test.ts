@@ -139,7 +139,7 @@ describe("recurrence", () => {
     it("creates no second copy when the next occurrence of a rule with a continuation is already there", async () => {
       const next = "- [ ] x 📅 2027-01-15 🔁 every month on the 15th";
       const h = await setup({ files: { Home: `- [ ] x 📅 2026-12-15 🔁 every month on the 15th\n${next}` }, settings: ALL });
-      await h.click(h.$(".sx-circle", h.row("x"))!);
+      await h.click(h.$(".qx-circle", h.row("x"))!);
       expect(h.lines("Home")).toEqual(["- [x] x 📅 2026-12-15 🔁 every month on the 15th ✅ 2026-12-05", next]);
     });
   });
