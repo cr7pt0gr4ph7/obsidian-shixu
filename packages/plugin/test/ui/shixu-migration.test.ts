@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// UI tests for openspec/specs/shixu-migration/spec.md (temporary, see src/migration/shixu.ts)
+// UI tests for openspec/specs/shixu-migration/spec.md (temporary, see src/features/migration/shixu.ts)
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setup, type Harness } from "./harness";
 import { DEFAULT_DELETED, DEFAULT_LOG } from "./history";

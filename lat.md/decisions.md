@@ -4893,7 +4893,7 @@ Everything that knows the plugin's former names is in one module with one call a
 
 - motivated_by:: [[decisions#Named Quiet Tasks, prefixed Qx]] {weight: primary}
 
-[[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.
+[[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.
 
 ## Task menu without a second way to do things
 

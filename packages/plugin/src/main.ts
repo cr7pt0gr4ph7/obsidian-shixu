@@ -70,7 +70,7 @@ import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/sto
 import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
 import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
-import { migrateFromShixu } from "./migration/shixu";
+import { migrateFromShixu } from "./features/migration/shixu";
 
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: QxSettings = { ...DEFAULT_SETTINGS };
@@ -111,7 +111,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
-    await migrateFromShixu(this); // Temporary, see src/migration/shixu.ts
+    await migrateFromShixu(this); // Temporary, see src/features/migration/shixu.ts
     // First launch: save the initial values picked for settings without a saved value right away
     if (await this.loadSettings()) await this.saveSettings();
     this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());

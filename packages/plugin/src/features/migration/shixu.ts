@@ -3,8 +3,8 @@
 // `openspec/specs/shixu-migration/`, the decision "Shixu migration in one removable module" in `lat.md/decisions.md`
 // with the links to it, and "Upgrading from Shixu" in the README. Nothing else knows the old names.
 import { normalizePath, type Plugin } from "obsidian";
-import { FOCUS_STORAGE_KEY } from "../focus/timer";
-import { pluginFolder } from "../history/file";
+import { FOCUS_STORAGE_KEY } from "../../focus/timer";
+import { pluginFolder } from "../../history/file";
 
 const OLD_PLUGIN_ID = "shixu";
 const OLD_FOCUS_STORAGE_KEY = "shixu-focus";

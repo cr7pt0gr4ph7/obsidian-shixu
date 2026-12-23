@@ -20,7 +20,7 @@ Most commands come from the table in [[packages/plugin/src/commands.ts#COMMANDS]
 
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[packages/plugin/src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
-Before it loads the settings it runs the temporary [[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
+Before it loads the settings it runs the temporary [[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
 
 Loading the settings also cleans the saved contexts ([[packages/plugin/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/contexts.ts#validContextSort]]).
 
