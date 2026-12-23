@@ -186,7 +186,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 |  | Desktop | Mobile |
 | ----- | ----- | ----- |
 | **Layout** | Full sidebar + main workspace + right detail drawer | Compact 48px single-row header + slide-out `☰` drawer |
-| **Interactions** | Keyboard shortcuts, drag-and-drop list/schedule ordering | 40×40px circle touch targets, 500ms long-press task menu, swipe-to-close drawers |
+| **Interactions** | Keyboard shortcuts; drag tasks to lists, days, hours, quadrants, repeat rules, people, goals, tags or the shelf, or onto a note to link them; drop task lines from a note | 40×40px circle touch targets, 500ms long-press task menu, swipe-to-close drawers |
 | **Detail View** | Resizable/pinned side drawer with instant autosave | Full-screen sheet with pinned 4-button footer & safe-area clearance above mobile toolbar |
 | **Month View** | Split calendar heatmap + scrolling day stream | Fixed top heatmap + independently scrollable bottom day stream |
 

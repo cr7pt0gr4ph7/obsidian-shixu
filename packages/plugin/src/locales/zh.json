@@ -1269,6 +1269,8 @@
     "pastedTasks_other": "已粘贴 {{count}} 条事项",
     "cannotPasteHere": "此视图不能粘贴事项",
     "clipboardHoldsNoTasks": "剪贴板中没有事项",
+    "droppedTextHoldsNoTasks": "拖入的文本中没有事项",
+    "noLinksInLists": "不能将事项链接拖入清单文件",
     "couldNotCopy": "无法写入剪贴板",
     "couldNotReadClipboard": "无法读取剪贴板",
     "cannotReorderHere": "此视图中的事项不能调整顺序",

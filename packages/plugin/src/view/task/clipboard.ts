@@ -12,8 +12,8 @@ import { shortcutKeys } from "../shortcuts";
 import { batchSelection, setBatchMode } from "./batchSelect";
 import { QUADRANTS } from "./keyMove";
 
-/** A card whose menu offers "Paste": a list, a day (of a day card or of "My month") or a quadrant */
-export type PasteCard = { list: string } | { date: string } | { quad: number };
+/** A card whose menu offers "Paste": a list, a day (of a day card or of "My month"; `time`: one of its hours) or a quadrant */
+export type PasteCard = { list: string } | { date: string; time?: string } | { quad: number };
 
 /** Boards where tasks can't be pasted */
 const NO_PASTE = new Set(["recurring", "stats", "memos", "goals", "deleted", "activity"]);
@@ -140,7 +140,7 @@ function dayIds(ctx: QxViewContext, date: string): string[] | null {
 /** What a card sets on pasted tasks */
 function cardSpec(ctx: QxViewContext, card: PasteCard): PasteSpec {
   if ("list" in card) return { list: card.list };
-  if ("date" in card) return { date: card.date, dayIds: dayIds(ctx, card.date) };
+  if ("date" in card) return { date: card.date, time: card.time, dayIds: dayIds(ctx, card.date) };
   const q = QUADRANTS[card.quad];
   return { quad: { important: q.important, urgent: q.urgent } };
 }
@@ -155,15 +155,15 @@ function cardOfRow(row: HTMLElement): PasteCard | null {
 }
 
 /**
- * Where a paste goes: the card of the selected task, right after it; the card of a menu, after its last open task; with no task
+ * Where a paste goes: the card of the task `afterId` (text dropped on its row) or of the selected task, right after it; the card of a menu, after its last open task; with no task
  * selected or shown, where "New task" would add. Null on boards without a target.
  */
 // @tg: implements:: [[openspec:task-clipboard#Paste target]]
 // @tg: implements:: [[openspec:task-clipboard#Paste position]]
-export function pasteTarget(ctx: QxViewContext, opts: { card?: PasteCard } = {}): PasteSpec | null {
+export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?: PasteCard } = {}): PasteSpec | null {
   if (opts.card) return cardSpec(ctx, opts.card);
   if (!canPasteHere(ctx)) return null;
-  const selected = ctx.selectedId;
+  const selected = opts.afterId ?? ctx.selectedId;
   const hit = selected ? ctx.store.find(selected) : null;
   const row = hit ? ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(hit.task.id)}"]`) : null;
   // The hour slots of "Schedule" show tasks without task rows
@@ -204,14 +204,15 @@ export function pasteTarget(ctx: QxViewContext, opts: { card?: PasteCard } = {})
 
 /**
  * Paste the clipboard text `text`: the pending cut when the clipboard still holds its text, otherwise task lines
- * (copied in the view or elsewhere) as new tasks. Other text creates nothing. Exported so that commands can call it.
+ * (copied in the view or elsewhere) as new tasks. Other text creates nothing. `dropped`: the text was dropped on the
+ * view, which leaves a pending cut alone. Exported so that commands can call it.
  */
 // @tg: implements:: [[openspec:task-clipboard#Pasting cut tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Pasting copied tasks]]
 // @tg: implements:: [[openspec:task-clipboard#Pasting task lines from outside]]
-export async function pasteText(ctx: QxViewContext, text: string, opts: { card?: PasteCard } = {}): Promise<void> {
+export async function pasteText(ctx: QxViewContext, text: string, opts: { afterId?: string; card?: PasteCard; dropped?: boolean } = {}): Promise<void> {
   const norm = normalize(text);
-  const cut = ctx.cut;
+  const cut = opts.dropped ? null : ctx.cut;
   // The clipboard changed elsewhere since the cut: the cut ends
   if (cut && cut.text !== norm) endCut(ctx);
   const target = pasteTarget(ctx, opts);
@@ -228,7 +229,7 @@ export async function pasteText(ctx: QxViewContext, text: string, opts: { card?:
   }
   const tasks = parseClipboardTasks(norm);
   if (!tasks) {
-    new Notice(tr("view.clipboardHoldsNoTasks"));
+    new Notice(tr(opts.dropped ? "view.droppedTextHoldsNoTasks" : "view.clipboardHoldsNoTasks"));
     return;
   }
   const sourceLists = ctx.lastCopy?.text === norm ? ctx.lastCopy.lists : undefined;

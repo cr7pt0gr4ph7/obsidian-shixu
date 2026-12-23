@@ -1340,6 +1340,8 @@
     "pastedTasks_other": "Pasted {{count}} tasks",
     "cannotPasteHere": "Tasks can't be pasted here",
     "clipboardHoldsNoTasks": "The clipboard holds no tasks",
+    "droppedTextHoldsNoTasks": "The dropped text holds no tasks",
+    "noLinksInLists": "Links to tasks can't be dropped into list files",
     "couldNotCopy": "Could not copy to the clipboard",
     "couldNotReadClipboard": "Could not read the clipboard",
     "cannotReorderHere": "Tasks can't be reordered on this board",

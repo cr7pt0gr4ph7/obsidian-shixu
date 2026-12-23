@@ -36,6 +36,10 @@ A checkbox line keeps its attributes and a checked one is preset to "Create as d
 - defines:: [[openspec:task-capture#Source link]]
 - defines:: [[openspec:task-capture#Replace selection with link]]
 - defines:: [[openspec:task-capture#Add task about this note]]
+- defines:: [[openspec:task-clipboard#Dropping text on the view]]
+- defines:: [[openspec:obsidian-links#Dropping a task on a note]]
+
+Dragging does the same in both directions. Text from a note dropped on the view goes through the clipboard's paste with the place under the pointer as its target ([[packages/plugin/src/view/task/textDrop.ts#takeTextDrops]]). A task dropped on a note inserts the link that replacing a selection writes, through Obsidian's `editor-drop` event ([[packages/plugin/src/noteDrop.ts#dropTasksOnNote]]).
 - defines:: [[openspec:task-capture#Not offered in list files]]
 - defines:: [[openspec:task-capture#Capture on phones]]
 
