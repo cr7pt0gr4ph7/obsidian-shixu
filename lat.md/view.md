@@ -122,7 +122,7 @@ The timed tasks of "Schedule" act like the events of the timeline: task menu on 
 
 The button in the head of "Schedule"'s "All day / no time" proposes times for the shown day's open tasks without a time (and those with a [[data-model#Task dates#Proposed time]], as "Re-fit") and opens a preview; nothing is written until "Apply".
 
-The placement is first fit in the board's sort order ([[decisions#The sort mode steers the timetable]], [[decisions#First fit for the timetable]]): [[packages/plugin/src/planning.ts#placeTasks]] takes the tasks with their lengths, the busy time of the fixed tasks, the working periods, the break and the earliest start, and returns a start per task and the tasks that did not fit. It is pure, so lengths from an estimate field or events from a feed only change what is passed in. The settings come from [[packages/plugin/src/planning.ts#planningOptions]] ([[settings#Settings#Day planning]]).
+The placement is first fit in the board's sort order ([[decisions#The sort mode steers the timetable]], [[decisions#First fit for the timetable]]): [[packages/plugin/src/features/planning/planning.ts#placeTasks]] takes the tasks with their lengths, the busy time of the fixed tasks, the working periods, the break and the earliest start, and returns a start per task and the tasks that did not fit. It is pure, so lengths from an estimate field or events from a feed only change what is passed in. The settings come from [[packages/plugin/src/features/planning/planning.ts#planningOptions]] ([[settings#Settings#Day planning]]).
 
 Shelved, blocked and waiting tasks are left out ([[decisions#Blocked and waiting tasks are not planned]]).
 

@@ -48,7 +48,7 @@ import {
   normalizeWorkingHours,
   parseMinutes,
   planningOptions,
-} from "../planning";
+} from "../features/planning/planning";
 import type QxPlugin from "../main";
 import { normalizeFilePath, type Retention } from "../features/history/file";
 import { CalendarFeedModal } from "../view/modals/calendarFeed";

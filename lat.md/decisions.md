@@ -3739,7 +3739,7 @@ Each task, in order, takes the earliest start on a 5-minute step at which its wh
 
 The break is left after every block, fixed or proposed, before the next proposed block; a block may end exactly when a fixed task starts.
 
-Blocks the user moved are placed first and keep their place. "Morning" and "Afternoon" mean the working periods that start before or from noon, each as a whole, so `09:00-12:30` is morning. [[packages/plugin/src/planning.ts#placeTasks]] implements the rule.
+Blocks the user moved are placed first and keep their place. "Morning" and "Afternoon" mean the working periods that start before or from noon, each as a whole, so `09:00-12:30` is morning. [[packages/plugin/src/features/planning/planning.ts#placeTasks]] implements the rule.
 
 <option id="best-fit" outcome="rejected">
 

@@ -1,4 +1,4 @@
-// Placement rule of "Fit my day" and the parsing of the day planning settings (src/planning.ts)
+// Placement rule of "Fit my day" and the parsing of the day planning settings (src/features/planning/planning.ts)
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_WORKING_HOURS,
@@ -11,7 +11,7 @@ import {
   planningOptions,
   type PlacementInput,
   type PlacementItem,
-} from "../src/planning";
+} from "../../../src/features/planning/planning";
 
 const t = (s: string) => {
   const [h, m] = s.split(":").map(Number);
