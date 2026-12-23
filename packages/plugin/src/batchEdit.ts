@@ -124,9 +124,9 @@ function editSet(entries: readonly string[], keyOf: (entry: string) => string, e
 export function editedCopy(store: TaskStore, h: TaskHit, edit: BatchEdit, target: ListInfo): TaskNode {
   const t: TaskNode = { ...h.task };
   const patch: Partial<TaskNode> = {};
-  /** As in the details, a field that has the value already is not edited */
+  /** As in the details, a field that has the value already is not edited; removing a value removes a template placeholder too */
   const set = <K extends keyof TaskNode>(key: K, value: TaskNode[K] | undefined) => {
-    if (value !== undefined && (t[key] || null) !== (value || null)) patch[key] = value;
+    if (value !== undefined && ((t[key] || null) !== (value || null) || (!value && key in (t.placeholders ?? {})))) patch[key] = value;
   };
   set("startDate", edit.startDate);
   // A start date alone also gives a task without a date its date

@@ -268,6 +268,14 @@ describe("rules of single edits", () => {
     expect(h.lines("Home")).toEqual(["- [ ] a 🗓️ 2026-12-20", "- [ ] b"]);
   });
 
+  it("removes template placeholders with the value they stand for, and keeps the others", async () => {
+    const h = await setup({ files: { Home: "- [ ] a 📅 {{day}} ⏰ {{time}}\n- [ ] b 📅 2026-12-09" }, settings: ALL });
+    await open(h, "a", "b");
+    await chip(h, "Clear");
+    await apply(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a ⏰ {{time}}", "- [ ] b"]);
+  });
+
   // @tg: verifies:: [[openspec:task-operations#Editing several tasks at once#Start date without a date]]
   it("gives a task without a date the start date as its date", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b 📅 2026-12-09" }, settings: ALL });
