@@ -1,7 +1,8 @@
 // Left navigation sidebar: helpers shared by its components (counts, collapsed groups, width, keeping an entry in place)
 import { today } from "../../parser/dates";
 import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
-import { isUnscheduled, planDate, taskCoversDate } from "../../store";
+import { isUnscheduled } from "../../store";
+import { dayOpenCount, rowsOnDay } from "../../today";
 import type { Section } from "../sections";
 import type { QxViewContext } from "../context.svelte";
 import { waitingCount } from "../task/waiting";
@@ -78,7 +79,6 @@ export function railSearchMatches(ctx: QxViewContext, key: "lists" | "tags", nam
 /** Badge count of a section entry (open tasks), or null for none */
 // @tg: implements:: [[openspec:sidebar#Section counts]] {reviewed: "fp:815eaecc68d0"}
 // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
-// @tg: implements:: [[openspec:task-dependencies#Actionable tasks]] {reviewed: "fp:e0bd02eb8519"}
 export function sectionCount(ctx: QxViewContext, key: Section): number | null {
   const now = today();
   let n = 0;
@@ -86,17 +86,20 @@ export function sectionCount(ctx: QxViewContext, key: Section): number | null {
     for (const l of ctx.store.lists) for (const t of l.tasks) if (t.status === " " && ctx.inActiveContext(t) && test(t)) n++;
     return n;
   };
+  /** The tasks of today in the chosen context, overdue ones included, as "Schedule" and "My day" show them */
+  const todayRows = (skipShelved: boolean) =>
+    rowsOnDay(ctx.store.lists, now, true, skipShelved, ctx.store.dayOffTag()).filter((r) => ctx.inActiveContext(r.task));
   switch (key) {
     case "all":
       return each(() => true);
     case "matrix":
       return each((t) => t.important || t.urgent);
     case "schedule":
-      return each((t) => taskCoversDate(t, now) && !!t.time);
+      return todayRows(false).filter((r) => r.task.status === " " && r.task.time).length;
     case "unscheduled":
       return each(isUnscheduled);
     case "day":
-      return each((t) => (taskCoversDate(t, now) || (planDate(t) ?? now) < now) && ctx.store.deps.isActionable(t));
+      return dayOpenCount(todayRows(true), ctx.store.dayOffTag());
     case "recurring":
       return each((t) => !!t.repeat);
     case "waiting":

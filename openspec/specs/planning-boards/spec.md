@@ -256,8 +256,9 @@ or "Move out of shelf" for a shelved task. In batch mode, the batch bar SHALL of
 ### Requirement: Day progress bar
 
 The first card of "My day" SHALL show a progress bar with `done/total (pct%)` of that day's tasks,
-with a tooltip. `done` SHALL be the day's completed tasks. `total` SHALL be the day's tasks without
-failed tasks and without open multi-day tasks whose date is after that day. Clicking the bar (or
+with a tooltip. `done` SHALL be the day's completed tasks. `total` SHALL be the completed tasks and the open tasks that can be
+finished that day: without failed tasks, without blocked and waiting tasks (see task-dependencies "Actionable tasks") and without
+open multi-day tasks whose date is after that day. The bar SHALL be hidden while `total` is 0 and the day has no failed task. Clicking the bar (or
 Enter / Space on it) SHALL show or hide the list of the day's completed and failed tasks; clicking
 one of them SHALL open it in the detail drawer.
 
@@ -272,6 +273,14 @@ one of them SHALL open it in the detail drawer.
 - **THEN** the bar reads `1/3 (33%)`
 - **WHEN** the user expands the bar
 - **THEN** the completed and the failed task are listed below it
+
+#### Scenario: Blocked and waiting tasks are left out of the total
+- **GIVEN** today has a completed task and three open tasks, of which one is blocked and one is waiting
+- **THEN** the bar reads `1/2 (50%)` and the heading of the card shows 3
+
+#### Scenario: Only blocked and waiting tasks
+- **GIVEN** the only task of today is waiting
+- **THEN** the card shows no progress bar, and its heading shows 1
 
 #### Scenario: Multi-day task that continues
 - **GIVEN** today is 2026-12-21, with the completed task `- [x] a 📅 2026-12-21 ✅ 2026-12-21` and the open task `- [ ] b 🛫 2026-12-20 📅 2026-12-22`

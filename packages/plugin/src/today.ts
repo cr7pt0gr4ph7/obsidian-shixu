@@ -81,16 +81,29 @@ export function dayCounts(rows: Iterable<{ task: TaskNode }>, d: string, dayOffT
   return out;
 }
 
+/** The number in the heading of a day card and the badge of "My day": every open task but the day-off tasks */
+// @tg: implements:: [[openspec:planning-boards#Day cards]]
+// @tg: implements:: [[openspec:sidebar#Section counts]]
+// @tg: implements:: [[decisions#The number of a day counts all open tasks]]
+export function dayOpenCount(rows: readonly DayRow[], dayOffTag: string): number {
+  return rows.filter((r) => r.task.status === " " && !isDayOffTask(r.task, dayOffTag)).length;
+}
+
 /**
- * The counts of a day's progress bar: completed tasks out of the completed ones and the open ones that end on the day;
- * failed tasks, open multi-day tasks that continue after the day and day-off tasks are left out. `open` is every open
- * task of the day but the day-off tasks.
+ * The counts of a day's progress bar: completed tasks out of the completed ones and the open ones that end on the day
+ * and can be worked on (`isActionable`); failed, blocked and waiting tasks, open multi-day tasks that continue after the
+ * day and day-off tasks are left out. `open` is every open task of the day but the day-off tasks.
  */
 // @tg: implements:: [[openspec:planning-boards#Day progress bar]]
-export function dayProgress(rows: readonly DayRow[], d: string, dayOffTag = ""): DayProgress {
-  const c = dayCounts(rows, d, dayOffTag);
-  const total = c.done + c.openEnds;
-  return { done: c.done, total, open: c.openEnds + c.openContinues, pct: total ? Math.round((c.done / total) * 100) : 0 };
+// @tg: implements:: [[decisions#The number of a day counts all open tasks]]
+export function dayProgress(rows: readonly DayRow[], d: string, dayOffTag: string, isActionable: (t: TaskNode) => boolean): DayProgress {
+  const { done, openEnds } = dayCounts(
+    rows.filter((r) => r.task.status !== " " || isActionable(r.task)),
+    d,
+    dayOffTag
+  );
+  const total = done + openEnds;
+  return { done, total, open: dayOpenCount(rows, dayOffTag), pct: total ? Math.round((done / total) * 100) : 0 };
 }
 
 /** The title of a day card: "Today · 12/21 Mon", "Tomorrow · …", "In 2 days · …" or just the date */
@@ -141,11 +154,11 @@ export interface TodaySummary {
 // @tg: implements:: [[openspec:status-bar#Today's progress in the status bar]]
 // @tg: implements:: [[openspec:status-bar#Next timed task in the status bar]]
 // @tg: implements:: [[openspec:status-bar#Overdue tasks in the status bar]]
-export function todaySummary(lists: readonly ListInfo[], settings: QxSettings, todayStr: string, now: string): TodaySummary {
+export function todaySummary(lists: readonly ListInfo[], settings: QxSettings, todayStr: string, now: string, isActionable: (t: TaskNode) => boolean): TodaySummary {
   const inContext = contextFilter(settings);
   const dayOffTag = settings.dayOffTag || "";
   const rows = rowsOnDay(lists, todayStr, true, true, dayOffTag).filter((r) => inContext(r.task));
-  const progress = dayProgress(rows, todayStr, dayOffTag);
+  const progress = dayProgress(rows, todayStr, dayOffTag, isActionable);
   const timed = sortForDay(
     rows.filter((r) => r.task.status === " " && r.task.time && r.task.time >= now),
     sortModeOf(settings)
@@ -162,14 +175,14 @@ export function todaySummary(lists: readonly ListInfo[], settings: QxSettings, t
 /** Longest title the status bar item names */
 export const STATUS_TITLE_MAX = 24;
 
-/** The text of the status bar item, or null when today has no tasks (the item is hidden) */
+/** The text of the status bar item: the parts that have something to say, or null when none has (the item is hidden) */
 // @tg: implements:: [[openspec:status-bar#Today's progress in the status bar]]
 export function statusBarText(s: TodaySummary): string | null {
   const { done, total, open } = s.progress;
-  if (!total) return null;
   if (open === 0 && done > 0) return tr("statusBar.allDone", { done, total });
-  let text = tr("statusBar.progress", { done, total });
-  if (s.next) text += ` · ${s.next.time} ${cut(s.next.title, STATUS_TITLE_MAX)}`;
-  if (s.overdue > 0) text += ` · ${tr("statusBar.overdue", { count: s.overdue })}`;
-  return text;
+  const parts: string[] = [];
+  if (total > 0) parts.push(tr("statusBar.progress", { done, total }));
+  if (s.next) parts.push(`${s.next.time} ${cut(s.next.title, STATUS_TITLE_MAX)}`);
+  if (s.overdue > 0) parts.push(tr("statusBar.overdue", { count: s.overdue }));
+  return parts.join(" · ") || null;
 }

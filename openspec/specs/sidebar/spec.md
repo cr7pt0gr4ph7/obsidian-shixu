@@ -47,8 +47,8 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 Entries
 SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — all open tasks;
-"Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
-— open tasks with neither date, start date nor deadline; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
+"Matrix" — open important or urgent tasks; "Schedule" — open tasks on today or overdue with a time; "Unscheduled"
+— open tasks with neither date, start date nor deadline; "My day" — open tasks on today or overdue, blocked and waiting ones included, shelved and day-off tasks not, the same number as in the heading of today's card;
 "Recurring" — open repeating tasks; "Waiting for" — open waiting tasks, subtasks included (see `waiting-for`); "Memos" — the number of memos; "Goals" — the number of active
 goals. "My week", "My month" and "Statistics" SHALL show no count.
 
@@ -75,9 +75,13 @@ goals. "My week", "My month" and "Statistics" SHALL show no count.
 #### Scenario: Sections without a count
 - **THEN** "My week", "My month" and "Statistics" never show a badge
 
-#### Scenario: My day counts actionable tasks only
+#### Scenario: Overdue tasks in the count of Schedule
+- **GIVEN** automatic postponing is off, today is 2026-12-18 and the open tasks are `- [ ] late 📅 2026-12-16 ⏰ 09:00`, `- [ ] now 📅 2026-12-18 ⏰ 11:00` and `- [ ] untimed 📅 2026-12-16`
+- **THEN** "Schedule" shows the badge 2
+
+#### Scenario: My day counts blocked and waiting tasks
 - **GIVEN** today is 2026-12-05, the list `Work` with the open tasks `- [ ] a 📅 2026-12-05 ^a1`, `- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]` and `- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]`
-- **THEN** "My day" shows the badge 1
+- **THEN** "My day" shows the badge 3, also when a shelved and a day-off task are on today
 
 #### Scenario: Count of Waiting for
 - **GIVEN** the open task `- [ ] a [waiting::[[Alice]]]`, an open task `p` with the open subtask `  - [ ] s [waiting::Bob]` and the completed task `- [x] d [waiting::[[Alice]]] ✅ 2026-12-05`

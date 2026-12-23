@@ -915,7 +915,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     }
     const d = new Date();
     const now = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const summary = todaySummary(this.store.lists, this.settings, today(), now);
+    const summary = todaySummary(this.store.lists, this.settings, today(), now, (t) => this.store.deps.isActionable(t));
     const text = statusBarText(summary);
     this.statusBarEl.toggleClass("is-hidden", text === null);
     this.statusBarEl.style.display = text === null ? "none" : "";

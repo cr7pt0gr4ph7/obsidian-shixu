@@ -3013,9 +3013,23 @@ A link to a subtask's block id written by hand is still honoured, like a link to
 
 ## One rule for actionable tasks
 
-Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the "My day" count use the same function ([[packages/plugin/src/dependencies.ts#DependencyIndex#isActionable]]).
+Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the total of the day progress bar use the same function ([[packages/plugin/src/dependencies.ts#DependencyIndex#isActionable]]).
 
 - motivated_by:: [[decisions#Cheap setup per task row]]
+
+## The number of a day counts all open tasks
+
+The badge of "My day" and the heading of today's card count every open task of the day, blocked and waiting ones included, without shelved and day-off tasks. The total of the progress bar leaves blocked and waiting tasks out.
+
+The badge used to count actionable tasks only, so it showed a smaller number than the card it opens. A number next to a name says how much is in there, and blocked and waiting tasks are rows of the card; how much of the day is done is the question of the bar. "Schedule" follows the same idea: its badge counts the overdue tasks with a time it shows on today. All of them count the rows of [[packages/plugin/src/today.ts#rowsOnDay]].
+
+<option outcome="rejected">
+
+Counting only actionable tasks in both places: the heading would show fewer tasks than the card lists.
+
+</option>
+
+- motivated_by:: [[decisions#One rule for actionable tasks]]
 
 ## Blocked and waiting tasks keep their date
 
@@ -3282,9 +3296,9 @@ Save "celebrated on 2026-12-21" in `data.json`: user history in the settings fil
 
 ## Day progress leaves out what cannot be finished today
 
-The day progress bar's total leaves out failed tasks and open multi-day tasks whose date is after the day, so the bar reads 100% exactly when the day is complete (with no filter on).
+The day progress bar's total leaves out failed tasks, blocked and waiting tasks and open multi-day tasks whose date is after the day, so the bar reads 100% once everything that can be done that day is done.
 
-Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. The same counts decide "Day complete" ([[packages/plugin/src/today.ts#dayCounts]]).
+Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. "Day complete" uses the same counts ([[packages/plugin/src/today.ts#dayCounts]]) but looks at the whole day: a blocked or waiting task that ends today keeps the day open, although the bar reads 100% ([[decisions#The number of a day counts all open tasks]]).
 
 <option outcome="rejected">
 

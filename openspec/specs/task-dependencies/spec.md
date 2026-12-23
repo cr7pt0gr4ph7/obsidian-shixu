@@ -138,7 +138,7 @@ Completed and failed tasks are never blocked.
 
 An open task SHALL be actionable when it is neither blocked nor waiting (see "Waiting fields in a
 task line" in `waiting-for`). Every place that tells actionable tasks apart (the quick filter
-"Actionable", the matrix filter "Actionable", the count of "My day") SHALL use this one rule.
+"Actionable", the matrix filter "Actionable", the total of the day progress bar) SHALL use this one rule.
 
 #### Scenario: Blocked and waiting tasks are not actionable
 - **GIVEN** the list `Work` with the open tasks `- [ ] a ^a1`, `- [ ] b [blockedBy::[[Work#^a1]]]` and `- [ ] c [waiting::[[Alice]]]`

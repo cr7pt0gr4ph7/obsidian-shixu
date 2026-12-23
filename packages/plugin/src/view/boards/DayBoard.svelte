@@ -18,7 +18,7 @@
   import { matchesQuery } from "../filters";
   import { dayCompleteCount, dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
-  import { dayCounts } from "../../today";
+  import { dayProgress } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
   import { completionsByDay, streakFrom, streakRules } from "../../stats";
   import { untrack } from "svelte";
@@ -102,10 +102,8 @@
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
       const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name, false));
-      // Failed tasks and open multi-day tasks that continue after the day are left out of the total; day-off tasks too
-      const counts = dayCounts(all, d, dayOffTag);
-      const done = counts.done;
-      const total = done + counts.openEnds;
+      const progress = dayProgress(all, d, dayOffTag, (t) => ctx.store.deps.isActionable(t));
+      const doneRows = ctx.sortRows(all.filter((r) => r.task.status !== " "));
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
       const dayDate = `${fmtMonthDay(dateObj)} ${weekdayShort(dateObj.getDay())}`;
@@ -116,13 +114,10 @@
         title: rel ? `${rel} · ${dayDate}` : dayDate,
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
-        open: counts.openEnds + counts.openContinues,
+        ...progress,
         planned: plannedMinutes(all),
-        done,
-        total,
-        hasProgress: done + counts.failed + counts.openEnds + counts.openContinues > 0,
-        pct: total ? Math.round((done / total) * 100) : 0,
-        doneRows: ctx.sortRows(all.filter((r) => r.task.status === "x" || r.task.status === "-")),
+        hasProgress: progress.total + doneRows.length > 0,
+        doneRows,
         rows: sortDayRows(ctx, all.filter((r) => !hideDone || r.task.status === " ")),
         events: events.get(d) ?? [],
       });

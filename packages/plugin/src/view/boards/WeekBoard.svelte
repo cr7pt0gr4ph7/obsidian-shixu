@@ -18,7 +18,7 @@
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, shownMonday, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
-  import { dayProgress } from "../../today";
+  import { dayOpenCount } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "../calendar/EventLine.svelte";
@@ -47,7 +47,7 @@
         isToday,
         title: `${weekdayShort(dateObj.getDay())} · ${fmtMonthDay(dateObj)}`,
         rows,
-        open: dayProgress(rows, d, ctx.store.dayOffTag()).open,
+        open: dayOpenCount(rows, ctx.store.dayOffTag()),
         planned: plannedMinutes(rows),
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),

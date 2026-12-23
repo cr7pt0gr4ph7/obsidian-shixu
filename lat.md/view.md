@@ -66,7 +66,7 @@ A header goes before every row whose group differs from the row above, so the sa
 - defines:: [[openspec:planning-boards#Daily goal ring]]
 - defines:: [[openspec:planning-boards#Goal days in the heatmap]]
 
-The first card of "My day" has a progress bar of its day. Its total leaves out failed tasks and open multi-day tasks that continue after the day ([[decisions#Day progress leaves out what cannot be finished today]]), and it follows the filters like every count on a board.
+The first card of "My day" has a progress bar of its day. Its total leaves out failed, blocked and waiting tasks and open multi-day tasks that continue after the day ([[decisions#Day progress leaves out what cannot be finished today]]), while the number in the heading, the same as the badge of "My day", counts all open tasks ([[decisions#The number of a day counts all open tasks]]), and it follows the filters like every count on a board.
 
 Today's card can carry three quiet additions from the settings' "Motivation" section, all looking at the whole day whatever is filtered or chosen: the line "Day complete · N done" at the top of its body while nothing that ends today is open and something is done ([[decisions#A finished day is derived, not stored]]); from 18:00 the line "N-day streak · complete a task today to keep it" while a streak of 3 days or more would end without a completion today; and with a daily goal, a ring next to the open count that closes with a check mark at the goal ([[decisions#Daily goal as a number of completions]]). "My month" marks the days that reached the goal with a dot on top of the unchanged heatmap shading. Day-off tasks ([[data-model#Task dates#Day off]]) are shown as rows but count in none of these figures.
 
@@ -752,7 +752,7 @@ See [[decisions#Today panel as a second view type]] and [[decisions#The panel sh
 
 ## Status bar item
 
-On the desktop the plugin shows today's progress in Obsidian's status bar, such as `3/8 today · 14:30 Call Anna · 2 overdue`, or `8/8 ✓` once every task of today is done, and nothing on a day without tasks.
+On the desktop the plugin shows today's progress in Obsidian's status bar, such as `3/8 today · 14:30 Call Anna · 2 overdue`, or `8/8 ✓` once every task of today is done. A `0/0` count is left out, and the item is hidden when no other part is left.
 
 It counts as the progress bar of "My day" does, in the chosen context, names the next open timed task whose time has not passed (title cut to 24 characters) and the open tasks dated before today. The plugin redraws it on every store update, a new day, saved settings and every minute. A click, Enter or Space opens the Today panel or "My day", as a setting chooses. See [[decisions#Status bar item with a chosen click action]], [[packages/plugin/src/today.ts#todaySummary]], [[packages/plugin/src/today.ts#statusBarText]] and [[packages/plugin/src/main.ts#QxPlugin#updateStatusBar]].
 

@@ -306,7 +306,7 @@ Links have a place among the task's subtasks. Links before all subtasks are writ
 
 ## Actionable task
 
-An open task that is neither blocked nor waiting: one the user can work on now. The quick filter and the matrix toggle "Actionable" and the badge of "My day" use this one rule.
+An open task that is neither blocked nor waiting: one the user can work on now. The quick filter and the matrix toggle "Actionable" and the total of the day progress bar use this one rule.
 
 - defines:: [[openspec:task-dependencies#Actionable tasks]]
 

@@ -34,7 +34,7 @@
       const isToday = i === 0;
       // The tasks of the card of this day in "My day", narrowed by the chosen context but not by the view's search and filters
       const all = rowsOnDay(ctx.store.lists, d, isToday, true, ctx.store.dayOffTag()).filter((r) => ctx.inActiveContext(r.task));
-      const progress = dayProgress(all, d, ctx.store.dayOffTag());
+      const progress = dayProgress(all, d, ctx.store.dayOffTag(), (t) => ctx.store.deps.isActionable(t));
       const title = dayTitle(d, todayStr);
       return {
         i,
