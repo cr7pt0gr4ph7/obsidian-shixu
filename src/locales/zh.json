@@ -30,6 +30,7 @@
     }
   },
   "capture": {
+    "newTaskFromSelection": "从所选内容新建事项",
     "addToShixu": "添加到 Shixu",
     "addTaskAboutNote": "为此笔记新建事项",
     "replaceSelection": "用链接替换所选内容",
@@ -732,7 +733,7 @@
     "captureHeading": "采集",
     "addFromLinksWithoutAsking": "通过链接添加事项时不询问",
     "addFromLinksWithoutAskingDesc": "带有事项的 obsidian://shixu 链接会直接添加事项，而不显示“新建事项”对话框。链接可能来自任何应用或网页。",
-    "replaceSelectionDesc": "“添加到 Shixu”会把笔记中采集的文本替换为指向新事项的链接。对话框中的同名复选框也会更改此设置。",
+    "replaceSelectionDesc": "“添加到 Shixu”会把笔记中采集的文本替换为指向新事项的链接。对话框中的同名开关也会更改此设置。",
     "dialogs": "对话框",
     "dialogsDesc": "插件只询问一次的问题，以及你的回答。",
     "dialogsNoneAnswered": "尚未回答",

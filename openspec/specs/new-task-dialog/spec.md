@@ -38,7 +38,7 @@ without the view. The title input SHALL have focus.
 
 #### Scenario: From a note
 - **WHEN** the user chooses "Add to Shixu" on the line `Send the slides` of `Meeting notes`
-- **THEN** the "New task" dialog opens with that title, the source link `[[Meeting notes]]` and the focus in the title
+- **THEN** the dialog opens, headed "New task from selection", with that title, the source link `[[Meeting notes]]` and the focus in the title
 
 #### Scenario: From a link
 - **WHEN** the link `obsidian://shixu?add=Buy%20milk` is opened and adding without asking is off

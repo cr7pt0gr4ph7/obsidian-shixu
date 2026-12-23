@@ -591,12 +591,12 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 - **THEN** the line reads `- [x] Pay the rent 📅 2026-12-07 ✅ 2026-12-07 ^sx-k3m9q2`
 
 #### Scenario: Block id for a replaced selection
-- **GIVEN** "Replace selection with link" is checked
+- **GIVEN** "Replace selection with link" is on
 - **WHEN** the user captures `Send the slides` into `Work` without a source link
 - **THEN** `Work.md` gets `- [ ] Send the slides ^sx-` followed by six lower-case letters or digits
 
 #### Scenario: No block id without replacing
-- **GIVEN** "Replace selection with link" is unchecked
+- **GIVEN** "Replace selection with link" is off
 - **WHEN** the user captures `Send the slides` into `Work` without a source link
 - **THEN** `Work.md` gets `- [ ] Send the slides`
 

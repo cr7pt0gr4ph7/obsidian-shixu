@@ -43,7 +43,7 @@ describe("task capture", () => {
       const menu = h.editorMenu();
       expect(h.menuItem("Add to Shixu", menu).icon).toBe("calendar-check");
       await h.chooseMenu("Add to Shixu");
-      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(h.modal.titleEl.textContent).toBe("New task from selection");
       expect(title(h).value).toBe("Send the slides to Anna");
       expect(dialogLinks(h)).toEqual(["[[Meeting notes]]"]);
     });
@@ -193,7 +193,7 @@ describe("task capture", () => {
       const h = await boot();
       await h.openNote("Party.md", "- Buy balloons\n", { select: "- Buy balloons" });
       await h.runCommand("Add to Shixu");
-      expect(h.modal.titleEl.textContent).toBe("New task");
+      expect(h.modal.titleEl.textContent).toBe("New task from selection");
       expect(title(h).value).toBe("Buy balloons");
     });
   });
@@ -274,10 +274,12 @@ describe("task capture", () => {
     });
 
     // @tg: verifies:: [[openspec:task-capture#Replace selection with link#Remembered]]
-    it("remembers an unchecked box for the next capture", async () => {
+    it("remembers a toggle turned off for the next capture", async () => {
       const h = await boot({ settings: { replaceSelectionWithLink: true } });
       const { editor } = await h.openNote("Notes.md", "One\nTwo\n", { cursor: "One" });
       await h.runCommand("Add to Shixu");
+      expect(replaceBox(h)!.getAttribute("role")).toBe("switch");
+      expect(replaceBox(h)!.closest(".sx-toggle")).not.toBeNull();
       await h.toggle(replaceBox(h)!);
       await create(h);
       expect(editor.getValue()).toBe("One\nTwo\n");
@@ -304,10 +306,11 @@ describe("task capture", () => {
     });
 
     // @tg: verifies:: [[openspec:task-capture#Replace selection with link#Not without text]]
-    it("shows no checkbox on an empty line or for the whole note", async () => {
+    it("shows no toggle on an empty line or for the whole note", async () => {
       const h = await boot({ settings: { replaceSelectionWithLink: true } });
       await h.openNote("Project X.md", "a\n\nb\n", { cursor: 2 });
       await h.runCommand("Add to Shixu");
+      expect(h.modal.titleEl.textContent).toBe("New task");
       expect(replaceBox(h)).toBeNull();
       h.modal.close();
       await h.runCommand("Add task about this note");

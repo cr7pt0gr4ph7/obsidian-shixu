@@ -13,14 +13,15 @@ link back to the note; "Add task about this note" creates a task about a whole n
 The plugin SHALL add "Add to Shixu" to the context menu of the Markdown editor, with the plugin's
 icon, and as the command `capture-selection` "Add to Shixu". Both SHALL take the selected text, or
 the current line when nothing is selected, and open the "New task" dialog prefilled with it (see "Text
-taken from the note"), with a source link to the note (see "Source link"). The dialog SHALL work
+taken from the note"), with a source link to the note (see "Source link"). With text, the dialog SHALL
+be headed "New task from selection" instead of "New task". The dialog SHALL work
 whether or not the Shixu view is open. In the reading view the entry and the command SHALL NOT be
 offered.
 
 #### Scenario: Selected text
 - **GIVEN** the note `Meeting notes` is open in the editor and the user selected `Send the slides to Anna`
 - **WHEN** the user right-clicks the selection and chooses "Add to Shixu"
-- **THEN** the "New task" dialog opens with the title `Send the slides to Anna` and the source link `[[Meeting notes]]`
+- **THEN** the dialog "New task from selection" opens with the title `Send the slides to Anna` and the source link `[[Meeting notes]]`
 
 #### Scenario: Current line
 - **GIVEN** nothing is selected and the cursor is in the line `Call the plumber tomorrow`
@@ -105,7 +106,7 @@ Escape in the picker SHALL add nothing.
 
 #### Scenario: One item
 - **WHEN** the user selects the single item `- Buy balloons` and chooses "Add to Shixu"
-- **THEN** the "New task" dialog opens with the title `Buy balloons`
+- **THEN** the dialog "New task from selection" opens with the title `Buy balloons`
 
 ### Requirement: Source link
 
@@ -137,9 +138,9 @@ SHALL NOT write anything into the note for the source link.
 
 ### Requirement: Replace selection with link
 
-When the dialog was opened by "Add to Shixu" with text, it SHALL show the checkbox "Replace selection
-with link", checked or not as the user left it last time (see settings "Capture settings"). When the
-task is created with it checked, the task SHALL get a block id (see task-file-format "Block ids written
+When the dialog was opened by "Add to Shixu" with text, it SHALL show the toggle "Replace selection
+with link", on or off as the user left it last time (see settings "Capture settings"). When the
+task is created with it on, the task SHALL get a block id (see task-file-format "Block ids written
 on request") and the captured text in the note SHALL be replaced by `[[<list link>#^<block id>|<title>]]`,
 where `<list link>` is the shortest unambiguous link text of the list file. When the captured text was
 a list item, its indentation and list marker SHALL be kept and its checkbox removed. With "Several list
@@ -148,20 +149,20 @@ task, and its nested lines SHALL be removed. The replacement SHALL be one edit o
 in the note undoes; it SHALL NOT be part of the undo step of the task.
 
 #### Scenario: Replace a sentence
-- **GIVEN** "Replace selection with link" is checked and the user selected `Send the slides` in `Meeting notes`
+- **GIVEN** "Replace selection with link" is on and the user selected `Send the slides` in `Meeting notes`
 - **WHEN** the user creates the task in the list `Work`
 - **THEN** `Work.md` gets `- [ ] Send the slides ↪️[[Meeting notes]] ^sx-` followed by six lower-case letters or digits
 - **AND** the selection in the note reads `[[Work#^sx-…|Send the slides]]` with that block id
 
 #### Scenario: Replace a checkbox line
-- **GIVEN** "Replace selection with link" is checked
+- **GIVEN** "Replace selection with link" is on
 - **WHEN** the user captures the line `  - [ ] Pay rent 📅 2026-12-28` into `Home`
 - **THEN** the line in the note reads `  - [[Home#^sx-…|Pay rent]]`
 
 #### Scenario: Remembered
-- **GIVEN** the user unchecked "Replace selection with link" and created a task
+- **GIVEN** the user turned "Replace selection with link" off and created a task
 - **WHEN** the user runs "Add to Shixu" again
-- **THEN** the checkbox is unchecked
+- **THEN** the toggle is off
 
 #### Scenario: Undo in the note
 - **GIVEN** a selection was replaced with a link to the new task
@@ -170,7 +171,7 @@ in the note undoes; it SHALL NOT be part of the undo step of the task.
 
 #### Scenario: Not without text
 - **WHEN** the dialog is opened by "Add to Shixu" on an empty line, or by "Add task about this note"
-- **THEN** it shows no "Replace selection with link" checkbox
+- **THEN** it shows no "Replace selection with link" toggle
 
 ### Requirement: Add task about this note
 

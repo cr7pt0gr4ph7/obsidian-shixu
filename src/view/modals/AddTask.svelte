@@ -1,5 +1,7 @@
 <script lang="ts" module>
   export interface AddTaskOptions {
+    /** The dialog's heading in place of "New task", e.g. "New task from selection" */
+    heading?: string;
     dateStr?: string;
     startDateStr?: string;
     timeStr?: string;
@@ -536,8 +538,8 @@
 </div>
 
 {#if initial.replaceSelection}
-  <label class="sx-add-replace">
-    <input type="checkbox" class="sx-add-replace-inp" bind:checked={replaceSelection} />
+  <label class="sx-toggle sx-add-replace">
+    <input type="checkbox" role="switch" class="sx-add-replace-inp" bind:checked={replaceSelection} />
     <span>{tr("capture.replaceSelection")}</span>
   </label>
 {/if}

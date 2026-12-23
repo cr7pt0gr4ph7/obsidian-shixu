@@ -107,8 +107,8 @@ describe("new task dialog", () => {
       const h = await setup({ open: false, files: { Home: "" } });
       await h.openNote("Meeting notes.md", "Send the slides\n", { cursor: 0 });
       await h.runCommand("Add to Shixu");
-      expect(h.modal.titleEl.textContent).toBe("New task");
       await h.advance(30);
+      expect(h.modal.titleEl.textContent).toBe("New task from selection");
       expect(title(h).value).toBe("Send the slides");
       expect([...m(h).querySelectorAll<HTMLElement>(".sx-add-link")].map((el) => el.dataset.target)).toEqual(["[[Meeting notes]]"]);
       expect(document.activeElement).toBe(title(h));

@@ -1175,7 +1175,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 The settings tab SHALL have a group "Capture" after "Quick add parsing" with two toggles: "Add tasks
 from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
 description says that links can come from any app or web page, and "Replace selection with link" (off
-by default; see task-capture "Replace selection with link"), which the dialog's checkbox of the same
+by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
 name changes too. Changes SHALL be saved immediately.
 
 #### Scenario: Capture group
@@ -1183,9 +1183,9 @@ name changes too. Changes SHALL be saved immediately.
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** "Capture" offers "Add tasks from links without asking" and "Replace selection with link", both off
 
-#### Scenario: Dialog checkbox changes the setting
+#### Scenario: Dialog toggle changes the setting
 - **GIVEN** "Replace selection with link" is off
-- **WHEN** the user checks "Replace selection with link" in the "New task" dialog and creates the task
+- **WHEN** the user turns "Replace selection with link" on in the "New task from selection" dialog and creates the task
 - **THEN** "Replace selection with link" is on in the settings
 
 ### Requirement: Dialogs page

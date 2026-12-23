@@ -2569,7 +2569,7 @@ describe("capture settings", () => {
     expect(t.toggle("Replace selection with link").checked).toBe(false);
   });
 
-  // @tg: verifies:: [[openspec:settings#Capture settings#Dialog checkbox changes the setting]]
+  // @tg: verifies:: [[openspec:settings#Capture settings#Dialog toggle changes the setting]]
   it("turns Replace selection with link on when the dialog's checkbox was checked", async () => {
     const h = await setup({ open: false, files: { Work: "" } });
     await h.openNote("Meeting notes.md", "Send the slides\n", { select: "Send the slides" });

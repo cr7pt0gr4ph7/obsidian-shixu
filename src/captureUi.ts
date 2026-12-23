@@ -120,6 +120,7 @@ export async function captureSelection(host: CaptureHost, editor: Editor, file: 
     extra: captured.extra,
     done: captured.done,
     completedAt: captured.completedAt,
+    heading: hasText ? tr("capture.newTaskFromSelection") : undefined,
     replaceSelection: hasText
       ? {
           checked: host.settings.replaceSelectionWithLink === true,

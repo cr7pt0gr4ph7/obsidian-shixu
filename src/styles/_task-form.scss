@@ -155,14 +155,12 @@
   }
 }
 
-// "Replace selection with link": a checkbox with its label, above the buttons
-.sx-add-replace {
+// "Replace selection with link": a toggle with its label, above the buttons, its text in the gray of the pills
+.sx-modal .sx-toggle.sx-add-replace {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  width: fit-content;
   margin-top: 4px;
-  font-size: var(--font-ui-small);
-  cursor: pointer;
+  color: #6b7280;
 }
 
 .sx-add-sec {

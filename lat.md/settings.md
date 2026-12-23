@@ -34,7 +34,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Show usage hints", "Dialogs" opens a page of the one-time dialogs, showing "None answered" or how many were answered ([[decisions#One-time dialogs on their own page]]). "Capture", after "Quick add parsing", holds "Add tasks from links without asking" and "Replace selection with link", both off; the dialog's checkbox changes the latter.
+Right before "Show usage hints", "Dialogs" opens a page of the one-time dialogs, showing "None answered" or how many were answered ([[decisions#One-time dialogs on their own page]]). "Capture", after "Quick add parsing", holds "Add tasks from links without asking" and "Replace selection with link", both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#Dialogs page]]

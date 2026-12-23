@@ -31,6 +31,7 @@
     }
   },
   "capture": {
+    "newTaskFromSelection": "New task from selection",
     "addToShixu": "Add to Shixu",
     "addTaskAboutNote": "Add task about this note",
     "replaceSelection": "Replace selection with link",
@@ -750,7 +751,7 @@
     "captureHeading": "Capture",
     "addFromLinksWithoutAsking": "Add tasks from links without asking",
     "addFromLinksWithoutAskingDesc": "An obsidian://shixu link with a task adds it right away instead of showing the \"New task\" dialog. Links can come from any app or web page.",
-    "replaceSelectionDesc": "\"Add to Shixu\" replaces the captured text in the note with a link to the new task. The dialog's checkbox of the same name changes this too.",
+    "replaceSelectionDesc": "\"Add to Shixu\" replaces the captured text in the note with a link to the new task. The dialog's toggle of the same name changes this too.",
     "dialogs": "Dialogs",
     "dialogsDesc": "Questions the plugin asks only once, and how you answered them.",
     "dialogsNoneAnswered": "None answered",
