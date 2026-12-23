@@ -1,7 +1,7 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "./parser/quickAddLangs";
-import type { GroupingRule } from "./grouping";
+import type { GroupingRule } from "./features/grouping/grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./features/hints/state";
 import type { RailSort } from "./sidebarSort";

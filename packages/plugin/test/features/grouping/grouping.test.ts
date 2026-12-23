@@ -1,7 +1,7 @@
-// Unit tests for src/grouping.ts: grouping rules and group headers between task rows
+// Unit tests for src/features/grouping/grouping.ts: grouping rules and group headers between task rows
 import { describe, expect, it } from "vitest";
-import { activeGroupingRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "../src/grouping";
-import { parseTaskLine, type TaskNode } from "../src/store";
+import { activeGroupingRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "../../../src/features/grouping/grouping";
+import { parseTaskLine, type TaskNode } from "../../../src/store";
 
 function task(line: string): TaskNode {
   const t = parseTaskLine(line);

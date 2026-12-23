@@ -842,7 +842,7 @@ Collect each group's tasks under a single header: the list would no longer show 
 
 <consequence kind="good">
 
-Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/plugin/src/grouping.ts#groupRows]], tested without a view.
+Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/plugin/src/features/grouping/grouping.ts#groupRows]], tested without a view.
 
 </consequence>
 

@@ -53,7 +53,7 @@ In the list layout of "All", a list with no task left to show is hidden while a 
 
 Headers shown between the task rows of a list board or a planning board's day card while the header toggle "Groups" is on. Each task belongs to the first enabled grouping rule whose `#tag` it has.
 
-A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[packages/plugin/src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them in the list boards and `DayRows.svelte` in the day cards of "My day", "My week" and "My month". The toggle uses Lucide's `group` icon and is hidden where no rows are grouped ("Schedule", "Matrix", memos, statistics); [[packages/plugin/src/view/header/actions.ts#hasTaskGroups]] decides.
+A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[packages/plugin/src/features/grouping/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them in the list boards and `DayRows.svelte` in the day cards of "My day", "My week" and "My month". The toggle uses Lucide's `group` icon and is hidden where no rows are grouped ("Schedule", "Matrix", memos, statistics); [[packages/plugin/src/view/header/actions.ts#hasTaskGroups]] decides.
 
 - defines:: [[openspec:list-boards#Grouping rules]]
 - defines:: [[openspec:list-boards#Group headers in a task group]]

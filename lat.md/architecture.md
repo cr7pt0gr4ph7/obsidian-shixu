@@ -118,7 +118,7 @@ The view context extends the row host [[packages/plugin/src/view/host.svelte.ts#
 
 Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[packages/plugin/src/view/task/batchSelect.ts#batchClick]] and [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]].
 
-The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
+The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/features/grouping/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
 It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 

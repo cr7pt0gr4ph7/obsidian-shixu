@@ -8,7 +8,7 @@ import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import type { Attachment } from "svelte/attachments";
 import type { SortMode } from "../settings";
 import { TaskNode, TaskStore, smartSort } from "../store";
-import { activeGroupingRules, type ActiveGroupingRule } from "../grouping";
+import { activeGroupingRules, type ActiveGroupingRule } from "../features/grouping/grouping";
 import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "../contexts";
 import { AddTaskModal } from "./modals/addTask";
 import type { ViewFilter } from "./filters";
