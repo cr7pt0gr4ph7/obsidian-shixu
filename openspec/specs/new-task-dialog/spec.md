@@ -46,8 +46,10 @@ without the view. The title input SHALL have focus.
 
 ### Requirement: Dialog fields
 
-The dialog SHALL have: the title, with a placeholder while it is empty and live parsing preview; a growing note field; date presets
-"Today", "Tomorrow", "In 2 days", "Next Monday" (the coming Monday, 1–7 days ahead) and "No date";
+The dialog SHALL have: the title, with a placeholder while it is empty and live parsing preview; a growing note field; the date presets
+chosen in the settings (see settings "Date chip settings"), by default "Today", "Tomorrow", "In 2 days",
+"Next Monday" (the coming Monday, 1–7 days ahead) and "No date", with the dates task-detail "Quick date
+buttons" gives the others;
 start date, date and time inputs, with "N days" shown for a range; the four priority pills; the
 list input (in the list's color) with list suggestions; the repeat selector; and a tags input with
 tag suggestions that completes the tag under the cursor.
@@ -201,7 +203,8 @@ focus on, and Ctrl/Cmd+Enter SHALL keep its meaning in the dialog.
 
 ### Requirement: Date presets and inputs
 
-A preset SHALL be shown as selected only while no start date is set. Choosing "No date" SHALL also clear the start date; setting a start date with no date SHALL
+A preset SHALL be shown as selected only while no start date is set and its date is chosen; of two
+presets with the same date, the one the user picked. Choosing "No date" SHALL also clear the start date; setting a start date with no date SHALL
 set the date to it. Presets and priority pills SHALL be keyboard-navigable like in the detail
 drawer.
 
@@ -212,6 +215,11 @@ drawer.
 #### Scenario: Preset selected
 - **WHEN** the user picks "Tomorrow" and no start date is set
 - **THEN** "Tomorrow" is shown as selected
+
+#### Scenario: Two presets with the same date
+- **GIVEN** today is Thursday 2026-12-10 and the dialog shows "In 2 days" and "Weekend"
+- **WHEN** the user picks "Weekend"
+- **THEN** the date is 2026-12-12 and only "Weekend" is shown as selected
 
 #### Scenario: No preset selected with a start date
 - **GIVEN** the date is tomorrow

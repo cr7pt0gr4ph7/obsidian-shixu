@@ -146,13 +146,14 @@
   }
 }
 
-// "Rest days": seven toggles, Monday to Sunday, each after the weekday's short name
-.qx-rest-days .setting-item-control {
+// "Rest days" and the two "Date chips" settings: a row of toggles, each after its label
+.qx-rest-days .setting-item-control,
+.qx-date-chip-toggles .setting-item-control {
   flex-wrap: wrap;
   gap: 4px 12px;
 }
 
-.qx-rest-day {
+.qx-toggle-pair {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -171,7 +172,7 @@
   }
 }
 
-.qx-rest-day-label {
+.qx-toggle-pair-label {
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
 }

@@ -922,7 +922,7 @@ Leaving shelved tasks out of "Schedule" too: their time would look free.
 
 Shelving a task in "My day" or "My week" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.
 
-Users shelve a task to get it off their days for a while, not to forget when it was due: taking it off the shelf puts it back on its day with everything it had. Moving a shelved task to a day (menu, batch bar, quick date buttons, drag and drop) takes it off the shelf, since the user has chosen a day for it; typing a date in the drawer only edits the date and keeps it shelved.
+Users shelve a task to get it off their days for a while, not to forget when it was planned: taking it off the shelf puts it back on its day with everything it had. Moving a shelved task to a day (menu, batch bar, quick date buttons, drag and drop) takes it off the shelf, since the user has chosen a day for it; typing a date in the drawer only edits the date and keeps it shelved.
 
 <option outcome="chosen">
 
@@ -3971,6 +3971,24 @@ Remembering reverted tasks so auto-postpone skips them: hidden per-task state th
 A change does not wait for the log and succeeds when the log cannot be written; the first failed write of a session shows a notice.
 
 - motivated_by:: [[decisions#Optimistic saves with rollback]]
+
+## Date chips chosen per dialog
+
+Which date chips "New task" and the task details show is chosen for each of the two, from every chip that existed in either. By default each shows what it always showed.
+
+A new task is mostly planned for the coming days, while an open task is mostly put off, so one row does not fit both; which dates are used most differs from person to person.
+
+<option outcome="chosen">
+
+Two settings over one set of chips in a fixed order, "No date" (in the details "Clear") among them.
+
+</option>
+
+<option outcome="rejected">
+
+The same chips in both dialogs: one of the two would lose chips people use, or both would show eight.
+
+</option>
 
 ## Deadline as a second date with its own emoji
 

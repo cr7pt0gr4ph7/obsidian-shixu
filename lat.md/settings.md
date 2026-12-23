@@ -14,6 +14,8 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
+"Customizations" ends with the date chips of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
+
 "Swipe actions on task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
@@ -23,6 +25,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Markdown format settings]]
 - defines:: [[openspec:settings#Quick add settings and help]]
 - defines:: [[openspec:settings#Customizations]]
+- defines:: [[openspec:settings#Date chip settings]]
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
 - defines:: [[openspec:settings#History settings]]

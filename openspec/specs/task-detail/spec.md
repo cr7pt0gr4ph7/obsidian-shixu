@@ -335,9 +335,11 @@ immediately.
 
 ### Requirement: Quick date buttons
 
-For an open task the drawer SHALL offer "Today", "Tomorrow", "Weekend" (the coming Saturday, or
-today on a Saturday), "Next week" (+7 days), "Next month" (same day next month, clamped to its
-last day) and — if the task has a date or start date — "Clear" (removes both). They SHALL
+For an open task the drawer SHALL offer the date buttons chosen in the settings (see settings "Date chip
+settings") of "Today", "Tomorrow", "In 2 days", "Weekend" (the coming Saturday, or today on a Saturday),
+"Next Monday" (the coming Monday, 1–7 days ahead), "Next week" (+7 days), "Next month" (same day next
+month, clamped to its last day) and — if the task has a date or start date — "Clear" (removes both). By
+default all but "In 2 days" and "Next Monday" SHALL be shown. They SHALL
 reschedule like the task menu. The buttons SHALL form one Tab stop, navigable with the arrow keys,
 Home and End.
 
