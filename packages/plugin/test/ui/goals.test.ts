@@ -936,11 +936,52 @@ describe("goals", () => {
       await h.chooseMenu("Edit goal");
       const m = dlg(h);
       expect(h.modal.titleEl.textContent).toBe("Edit goal");
-      expect(m.querySelector(".qx-goal-name-input")).toBeNull();
+      expect(m.querySelector<HTMLInputElement>(".qx-goal-name-input")!.value).toBe("Ship v2");
       await h.click(kind(m, "Custom range"));
       await h.change(m.querySelector<HTMLInputElement>(".qx-goal-end")!, "2027-04-10");
       await h.click(h.button("Save", m));
       expect(h.vault.text(g("Ship v2"))).toBe("---\nend: 2027-04-10\n---\n");
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Rename in Edit goal]]
+    it("renames the goal, its links included, and writes the other changes", async () => {
+      const h = await boot({ Home: "- [ ] a [goal::[[Ship v2]]]", ...goals({ "Ship v2": "period: 2027-Q1" }) }, NOW);
+      await openGoals(h);
+      await h.contextmenu(card(h, "Ship v2"));
+      await h.chooseMenu("Edit goal");
+      const m = dlg(h);
+      await h.type(m.querySelector<HTMLInputElement>(".qx-goal-name-input")!, "Ship 2.0");
+      await h.change(m.querySelector<HTMLSelectElement>(".qx-goal-quarter")!, "2");
+      await h.click(h.button("Save", m));
+      expect(h.modals).toHaveLength(0);
+      expect(h.vault.has(g("Ship v2"))).toBe(false);
+      expect(h.vault.text(g("Ship 2.0"))).toBe("---\nperiod: 2027-Q2\n---\n");
+      expect(h.lines("Home")).toEqual(["- [ ] a [goal::[[Ship 2.0]]]"]);
+      expect(cardNames(h)).toEqual(["Ship 2.0"]);
+      // Undo takes back the period in the renamed note; the rename is not an undo step
+      await h.store.undo();
+      expect(h.vault.text(g("Ship 2.0"))).toBe("---\nperiod: 2027-Q1\n---\n");
+    });
+
+    // @tg: verifies:: [[openspec:goals#New goal dialog#Name not allowed in Edit goal]]
+    it("keeps the dialog open and the note unchanged for a name that is not allowed", async () => {
+      const h = await boot({ Home: "", ...goals({ "Ship v2": "period: 2027-Q1", "Learn piano": "" }) }, NOW);
+      await openGoals(h);
+      await h.contextmenu(card(h, "Ship v2"));
+      await h.chooseMenu("Edit goal");
+      const m = dlg(h);
+      await h.click(kind(m, "None"));
+      for (const [name, notice] of [
+        ["Learn piano", /already exists/],
+        ["Ship #2", /must not contain/],
+        ["", /must not be empty/],
+      ] as const) {
+        await h.type(m.querySelector<HTMLInputElement>(".qx-goal-name-input")!, name);
+        await h.click(h.button("Save", m));
+        expect(h.notices.at(-1)).toMatch(notice);
+        expect(h.modals).toHaveLength(1);
+      }
+      expect(h.vault.text(g("Ship v2"))).toContain("period: 2027-Q1");
     });
   });
 

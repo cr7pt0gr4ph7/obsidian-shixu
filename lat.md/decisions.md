@@ -2450,7 +2450,11 @@ A changed goal property replaces its line in the note's frontmatter and a missin
 
 ## Rename goal makes sure the links follow
 
-"Rename goal" renames the note through Obsidian, which updates links when the user allows it. Links in list files that still point at the old name afterwards get their goal fields rewritten by the plugin. Rename and delete are not undo steps.
+"Rename goal", or a changed name in "Edit goal", renames the note through Obsidian, which updates links when the user allows it. The plugin then rewrites goal fields that still name the old note.
+
+Rename and delete are not undo steps.
+
+"Edit goal" renames before it writes the other properties, so that the undo step for those holds the note under its new name.
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]]
 

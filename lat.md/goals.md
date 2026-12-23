@@ -132,7 +132,7 @@ The number of days before the neglected mark is the setting "Mark goals as negle
 
 "New goal" and "Edit goal" open the same dialog for the name, the period and a target; the goal menu also renames, closes, reopens and deletes goals, and an ended goal's card offers "Reached", "Dropped" and "Extend".
 
-[[packages/plugin/src/store.ts#TaskStore#setGoalProps]] writes changed properties line by line into the note's frontmatter as one undo step ([[decisions#Goal properties are edited in place and undone by snapshots]]); [[packages/plugin/src/store.ts#TaskStore#renameGoal]] makes the goal links follow a rename. The dialog is `packages/plugin/src/view/goals/GoalDialog.svelte`, the menu [[packages/plugin/src/view/goals/actions.ts#openGoalMenu]].
+[[packages/plugin/src/store.ts#TaskStore#setGoalProps]] writes changed properties line by line into the note's frontmatter as one undo step ([[decisions#Goal properties are edited in place and undone by snapshots]]); [[packages/plugin/src/store.ts#TaskStore#renameGoal]] makes the goal links follow a rename, from "Rename goal" or a changed name in "Edit goal". The dialog is `packages/plugin/src/view/goals/GoalDialog.svelte`, the menu [[packages/plugin/src/view/goals/actions.ts#openGoalMenu]].
 
 - defines:: [[openspec:goals#End of a goal's period]]
 - defines:: [[openspec:goals#New goal dialog]]
