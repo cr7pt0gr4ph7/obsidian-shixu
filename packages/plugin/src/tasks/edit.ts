@@ -25,13 +25,12 @@ export const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作�
  * counter, today, an earlier date or a first date reset it, and a shelved task comes off the shelf
  */
 export function rescheduleTask(t: TaskNode, dateStr: string) {
-  const now = today();
   dropProposedTime(t, dateStr);
   if (t.shelved && t.due === dateStr) {
     t.shelved = false;
   } else if (t.due && dateStr > t.due) {
     t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
-  } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
+  } else {
     t.postponed = 0;
   }
   t.due = dateStr;
