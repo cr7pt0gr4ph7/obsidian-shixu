@@ -423,7 +423,7 @@
       "is": "important、urgent、overdue、waiting、blocked、actionable、repeating、shelved、subtask；is:(…) 只检查顶层任务本身",
       "line": "在标题或同一行备注中",
       "link": "有包含该文本的链接",
-      "list": "在该名称的清单中",
+      "list": "在该名称的清单中，或在符合 list:(task:… tag:…) 的清单中",
       "match-case": "区分大小写",
       "note": "在备注中",
       "path": "清单文件路径包含该文本",

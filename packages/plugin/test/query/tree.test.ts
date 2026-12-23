@@ -53,11 +53,30 @@ describe("query problems", () => {
     expect(locateProblems("title:(bank date:tomorow)").map((p) => [p.start, p.end])).toEqual([[12, 24]]);
   });
 
+  it("reads list:(…) as a combination of list terms", () => {
+    expect(read("list:(Work OR -Home)")).toEqual(read("(list:Work OR -list:Home)"));
+    expect(read("list:(task:a tag:#x/)")).toEqual({
+      type: "and",
+      terms: [
+        { type: "list-task", term: word("a") },
+        { type: "list-tag", tag: "x", nested: true },
+      ],
+    });
+    // A problem in the query of task: stays there
+    expect(read("list:(task:(a date:soon))")).toEqual({ type: "list-task", term: { type: "and", terms: [word("a"), err("date:soon", "bad-value")] } });
+    expect(locateProblems("list:(task:(a date:soon))").map((p) => [p.start, p.end])).toEqual([[14, 23]]);
+  });
+
+  it("makes list:(…) one problem if a part says nothing about a list", () => {
+    for (const part of ["is:open", "goal:x", "tag-any:#x", "[important]", "file:x"]) expect(read(`list:(a ${part})`)).toEqual(err(`list:(a ${part})`, "bad-value"));
+    expect(read("list:()")).toEqual(err("list:()", "empty-group"));
+  });
+
   // @tg: verifies:: [[openspec:search-query#Query problems#Whole operator as problem]]
   it("makes an operator with a value it does not take one problem", () => {
-    expect(read("list:(a b)")).toEqual(err("list:(a b)", "bad-value"));
-    expect(read("list:(task:a)")).toEqual(err("list:(task:a)", "bad-value"));
-    expect(read("list:(a)")).toEqual(read("list:a"));
+    expect(read("goal:(a b)")).toEqual(err("goal:(a b)", "bad-value"));
+    expect(read("file:(task:a)")).toEqual(err("file:(task:a)", "bad-value"));
+    expect(read("file:(a)")).toEqual(read("file:a"));
   });
 
   // @tg: verifies:: [[openspec:search-query#Query problems#Open quote is no problem]]
@@ -206,6 +225,7 @@ describe("canonical query text", () => {
     expect(canonical("title:(-bank)")).toBe("title:(-bank)");
     expect(canonical("title:(tag:x)")).toBe("title:(tag:#x)");
     expect(canonical("title:/(/")).toBe("title:(/(/)");
+    expect(canonical("list:(task:(a) tag:x/) list:(task:(a -b))")).toBe("(list:(task:a) list:(tag:#x/)) list:(task:(a -b))");
     expect(canonical("list:a/b repeat:/week/ path:“x y”")).toBe('list:a/b repeat:/week/ path:"x y"');
     expect(canonical("date:today..+7d subtasks:2..5 postponed:>=1")).toBe("date:today..+7d subtasks:2..5 postponed:>=1");
   });
@@ -283,7 +303,7 @@ function rng(seed: number) {
 }
 
 /** Texts that read as one `error` node, standing wherever a term can */
-const ERROR_TEXTS = ["tag:", "Status:maybe", "date:tomorow", "block:(dog cat)", 'section:"a b"', "[colour:red]", "/(/", "()", '""', "[]", "list:(a b)", "postponed:many", "[important:maybe]", "Date：x"];
+const ERROR_TEXTS = ["tag:", "Status:maybe", "date:tomorow", "block:(dog cat)", 'section:"a b"', "[colour:red]", "/(/", "()", '""', "[]", "list:(a is:open)", "postponed:many", "[important:maybe]", "Date：x"];
 /** Characters that words and phrases are built from, the special ones included */
 const CHARS = ["a", "b", "Z", "1", "-", "/", ":", "：", "(", ")", '"', "“", "\\", " ", "[", "]", "#", "O", "R", "*", "é", "工"];
 const DATE_TEXTS = ["2026-12-31", "+3d", "-2w", "+0d", "12/24", "today", "tomorrow", "yesterday", "end-of-month", "friday", "next-friday", "coming-monday", "weekend", "this-weekend", "this-week", "last-month", "next-year", "next-7d", "last-2w", "2026-12", "2026", "<today", ">=2026-01-01", "today..+7d", "none", "any"];
@@ -319,6 +339,7 @@ function generate(rand: () => number, depth: number): QueryNode {
           const term = textTerm();
           return { type: "context", term: term.type === "regex" ? { type: "word", value: text() } : term, reach: pick(REACHES) };
         }
+        if (rand() < 0.2) return { type: "list-tag", tag: pick(["work", "a/b"]), nested: rand() < 0.5 };
         return { type: "list", by: pick(LIST_BY), term: textTerm() };
       }
       case 6:
@@ -358,6 +379,7 @@ function generate(rand: () => number, depth: number): QueryNode {
       return { type: "not", term: generate(rand, depth - 1) };
     case 3:
       if (rand() < 0.3) return { type: "scope", scope: rand() < 0.5 ? "top" : "tree", term: generate(rand, depth - 1) };
+      if (rand() < 0.2) return { type: "list-task", term: generate(rand, depth - 1) };
       return { type: "in", field: pick(TEXT_FIELDS), term: generate(rand, depth - 1) };
     default:
       return { type: "case", sensitive: rand() < 0.5, term: generate(rand, depth - 1) };

@@ -76,6 +76,10 @@ function write(n: QueryNode, place: Place): string {
       return `${n.scope === "top" ? "is" : "has"}:(${write(n.term, "top")})`;
     case "list":
       return `${n.by === "name" ? "list" : n.by}:${write(n.term, "other")}`;
+    case "list-task":
+      return `list:(task:${writeValue(n.term)})`;
+    case "list-tag":
+      return `list:(tag:#${n.tag}${n.nested ? "/" : ""})`;
     case "context":
       return `context${reachSuffix(n.reach)}:${write(n.term, "other")}`;
     case "tag":

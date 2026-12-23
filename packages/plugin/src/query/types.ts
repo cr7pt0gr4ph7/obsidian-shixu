@@ -85,6 +85,10 @@ export type QueryNode =
   | { type: "scope"; scope: "top" | "tree"; term: QueryNode }
   | { type: "case"; sensitive: boolean; term: QueryNode }
   | { type: "list"; by: ListBy; term: TextTerm }
+  /** `list:(task:…)`: the tasks of the lists in which a task or subtask matches the term */
+  | { type: "list-task"; term: QueryNode }
+  /** `list:(tag:…)`: the tasks of the lists whose file has the tag in its frontmatter */
+  | { type: "list-tag"; tag: string; nested: boolean }
   /** The tasks of a context ("Work"), by its name (a word or phrase), case ignored */
   | { type: "context"; term: WordNode | PhraseNode; reach: Reach }
   | { type: "tag"; tag: string; nested: boolean; reach: Reach }
