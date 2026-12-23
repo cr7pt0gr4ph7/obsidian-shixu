@@ -65,7 +65,9 @@ switches back.
 
 The drawer's top left SHALL show the task's list as a pill in the list's color with its icon and the
 list's name in a text input. The pill SHALL fill the width of the header that its buttons leave free,
-with the arrow at its right end; a name that does not fit SHALL be cut off. While the input has focus, the existing lists SHALL be suggested (all
+with the arrow at its right end. While the input does not have focus, a name that does not fit SHALL be
+shortened with an ellipsis in its middle, so that its start and its end stay visible; with focus, the input
+SHALL hold the full name. The pill's tooltip SHALL be the full name. While the input has focus, the existing lists SHALL be suggested (all
 of them until the user types, then those matching the text word by word, in the order of the
 task-lists spec's "Word-by-word list matching"), followed by "New list" with a plus icon. Picking a
 list, or leaving the input or pressing Enter with the name of an existing list typed (ignoring
@@ -87,6 +89,21 @@ SHALL open them again.
 #### Scenario: List pill fills the header
 - **WHEN** a task is open in the drawer
 - **THEN** the list pill reaches from the header's left edge to the "Close" button, on phones from the "Back" button to the right edge
+
+#### Scenario: Long list name shortened in the middle
+- **GIVEN** a task of a list whose name is wider than the list pill
+- **WHEN** the task is open in the drawer or the details dialog and the list pill does not have focus
+- **THEN** the pill shows the start and the end of the name with `…` between them
+
+#### Scenario: Full name in the tooltip
+- **GIVEN** a task of the list `Work` is open in the drawer or the details dialog
+- **WHEN** the pointer rests on the list pill
+- **THEN** a tooltip shows `Work`
+
+#### Scenario: Full name while focused
+- **GIVEN** the list pill shows a name shortened in the middle
+- **WHEN** the user focuses the list pill
+- **THEN** its input shows the full name without the shortening, selected
 
 #### Scenario: Lists matched word by word
 - **GIVEN** the lists `Home office`, `Office at home`, `Home garden office` and `Garden` exist

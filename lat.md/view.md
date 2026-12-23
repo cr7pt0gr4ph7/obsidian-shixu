@@ -444,7 +444,7 @@ The panel that edits one selected task: list, title, note, subtasks, dates, time
 
 It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it covers the board below the header, which stays visible. It has no shelve button, see [[decisions#No shelve button in the task details]].
 
-The list pill fills the header's width beside the buttons, whatever the length of the list's name, so it is an easy target and long names stay readable.
+The list pill fills the header's width beside the buttons, whatever the length of the list's name, so it is an easy target and long names stay readable. A name that still doesn't fit is cut in the middle while the pill has no focus, so lists whose names differ only at the end can be told apart; [[packages/plugin/src/view/controls/middleEllipsis.ts#fitInputText]] measures it and the result lies over the input, which always holds the full name. The pill's tooltip is the full name too; "Change list" is the input's description (`aria-describedby`), so screen readers still say what it does.
 
 The "Subtasks & Links" heading collapses its section from a chevron after the label, and the number of links and the `done/total` count stay beside it; the toggle spans the heading's full width, so a click anywhere on the row toggles it, and hovering it darkens the label and chevron slightly; the section opens collapsed for a task without subtasks and links (see [[decisions#Subtasks collapsed until needed]]). Typing on the focused heading expands it and sends the text to the subtask input (see [[decisions#Typing on the subtasks heading]]).
 

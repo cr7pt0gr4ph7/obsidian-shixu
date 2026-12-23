@@ -54,7 +54,7 @@ describe("styles", () => {
   it("lets the drawer's list pill and its input grow to the header's free width", () => {
     const { css } = compile("src/styles/main.scss");
     const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
-    for (const part of [".qx-detail-listpill.qx-detail-list-picker", "input.qx-detail-list-input"]) {
+    for (const part of [".qx-detail-listpill.qx-detail-list-picker", ".qx-detail-list-name", "input.qx-detail-list-input"]) {
       const own = rules.filter((r) => r.selector.endsWith(part));
       expect(own.some((r) => /flex: 1 1 0;/.test(r.body) && /min-width: 0;/.test(r.body))).toBe(true);
       expect(own.map((r) => r.body).join()).not.toMatch(/max-width|field-sizing/);

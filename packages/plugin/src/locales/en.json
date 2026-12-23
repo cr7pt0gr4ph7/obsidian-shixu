@@ -1036,7 +1036,6 @@
     "changeSortCurrent": "Change sort (current: {{sort}})",
     "clear": "Clear",
     "clearTagFilter": "Clear tag filters",
-    "clickToChangeList": "Click to change list",
     "close": "Close",
     "completedCount": "Completed ({{n}})",
     "completedOnly": "Completed only",

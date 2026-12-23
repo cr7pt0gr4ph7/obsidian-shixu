@@ -714,8 +714,36 @@
   flex: 1;
 }
 
-.qx-detail .qx-detail-list-picker input.qx-detail-list-input {
+.qx-detail .qx-detail-list-picker .qx-detail-list-name {
   // Fills the pill, with the chevron at its right end
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// A long name cut in the middle, over the input until that has the focus (an input can only cut its text at the end)
+.qx-detail .qx-detail-list-picker .qx-detail-list-short {
+  position: absolute;
+  inset-inline: 0;
+  padding: 0 2px;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--qx-c, #0071e3);
+  @include view-phone {
+    font-size: 14px;
+  }
+}
+
+.qx-detail .qx-detail-list-picker input.qx-detail-list-input:focus ~ .qx-detail-list-short {
+  display: none;
+}
+
+.qx-detail .qx-detail-list-picker input.qx-detail-list-input {
   flex: 1 1 0;
   min-width: 0;
   background: transparent !important;
@@ -733,6 +761,9 @@
   text-overflow: ellipsis;
   &:focus {
     cursor: text;
+  }
+  &.is-shortened:not(:focus) {
+    color: transparent !important;
   }
   @include view-phone {
     height: 34px !important;
