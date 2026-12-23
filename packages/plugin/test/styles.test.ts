@@ -18,6 +18,15 @@ describe("styles", () => {
     expect(css).not.toMatch(/qx-day-lunar|qx-month-cell|qx-agenda-sec|qx-mobile-tabs|qx-addbar/);
   });
 
+  // @tg: verifies:: [[openspec:main-view#Width of the boards#Switching between boards in a wide view]]
+  it("gives every board with one column the same width", () => {
+    const { css } = compile("src/styles/main.scss");
+    for (const board of ["stream-wrap", "timeline-wrap", "goals", "history"]) {
+      expect(css.match(new RegExp(`\\n\\.qx-${board} \\{([^}]*)\\}`))?.[1]).toMatch(/max-width: 820px;[^}]*margin: 0 auto;/);
+    }
+    expect(css.match(/\n\.qx-stats \{([^}]*)\}/)?.[1]).toContain("max-width: 1040px;");
+  });
+
   // The layout itself needs a browser; this checks that no width limit comes back
   // @tg: verifies:: [[openspec:task-detail#List selector#List pill fills the header]]
   it("lets the drawer's list pill and its input grow to the header's free width", () => {

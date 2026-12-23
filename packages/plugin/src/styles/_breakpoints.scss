@@ -3,6 +3,9 @@
 @use "sass:string";
 
 $phone-max: 760px;
+// Greatest width of the boards with one column ("Statistics" has a grid of cards and gets more)
+// @tg: implements:: [[openspec:main-view#Width of the boards]]
+$board-max: 820px;
 
 @mixin below($width) {
   @media (max-width: $width) {

@@ -8,6 +8,18 @@ rollover and how the view keeps scroll and focus when it updates.
 
 ## Requirements
 
+### Requirement: Width of the boards
+
+The boards with one column SHALL be centered and at most 820 pixels wide: "All" and the lists in list layout, "Schedule", "Unscheduled",
+"Waiting for", "My day" and "My week" in list layout, "Goals", "Recently deleted" and "Activity". "Statistics" MAY be up
+to 1040 pixels wide. Boards with columns side by side ("Matrix", "Recurring", "My month", the board layouts) and "Memos" SHALL use the
+full width.
+
+#### Scenario: Switching between boards in a wide view
+- **GIVEN** the view is 1400 pixels wide
+- **WHEN** the user switches from "All" to "Schedule", "My day", "Goals" and "Activity"
+- **THEN** each board is 820 pixels wide with its left edge at the same place
+
 ### Requirement: Opening the view
 
 The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Quiet Tasks view, and

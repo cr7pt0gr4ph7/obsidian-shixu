@@ -31,6 +31,9 @@ The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Rec
 
 A section that shows tasks as rows, grouped in a way of its own. Boards share the sort mode, search, tag filter, task rows and the detail drawer.
 
+Every board with one column is at most 820 pixels wide (`$board-max` in `_breakpoints.scss`), so the left edge stays in place when switching between them; "Statistics" gets 1040 pixels for its grid of cards, and boards with columns side by side the full width.
+
+- defines:: [[openspec:main-view#Width of the boards]]
 - defines:: [[openspec:task-rows#Row content]]
 
 ### List boards
