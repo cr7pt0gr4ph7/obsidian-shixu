@@ -11,6 +11,13 @@ The examples assume that today is Saturday, 2026-12-19.
 The query language is a module without Obsidian or view dependencies, so that the search box, saved
 filters, commands, links and other plugins use the same code.
 
+The core syntax (words, phrases, regular expressions, groups, `OR`, `-`, square brackets and
+`name:value`) is read by a package of its own, [`packages/query-parser`](../../packages/query-parser/README.md).
+It gets the list of operators from the caller: each has a name and says whether it accepts a query in
+parentheses (`name:(…)`) and whether it accepts a single value (`name:word`, `name:"a phrase"`). It
+returns a syntax tree with positions; `parseQuery` turns that into the tree described here, giving
+operators, fields and values their meaning and making `error` nodes.
+
 | Function | Does |
 | --- | --- |
 | `parseQuery(text)` | Reads a text into a tree. It never fails: a term that cannot be read becomes an `error` node in its place |
@@ -391,9 +398,11 @@ nothing guards against that.
 ## Adding an operator
 
 1. Add a node type, or a value to `is`, `has` or `status`, with its canonical text.
-2. Teach `parseQuery`, `serializeQuery`, `compileQuery` and `matches` about it. The round-trip test
+2. Add its name to `OPERATORS` in `packages/plugin/src/query/parse.ts`, with what it accepts. The
+   query-parser package needs no change.
+3. Teach `parseQuery`, `serializeQuery`, `compileQuery` and `matches` about it. The round-trip test
    generates trees from the node table and fails until all of them agree.
-3. Add it to the operator list of the box and to [../search-syntax.md](../search-syntax.md).
+4. Add it to the operator list of the box and to [../search-syntax.md](../search-syntax.md).
 
 A new name cannot change stored queries: a word with a colon is always stored with the colon
 escaped. Texts typed by hand that used the name as a plain word (`due:today`, `goal:x`) change their

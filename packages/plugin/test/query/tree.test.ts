@@ -56,6 +56,8 @@ describe("query problems", () => {
   // @tg: verifies:: [[openspec:search-query#Query problems#Whole operator as problem]]
   it("makes an operator with a value it does not take one problem", () => {
     expect(read("list:(a b)")).toEqual(err("list:(a b)", "bad-value"));
+    expect(read("list:(task:a)")).toEqual(err("list:(task:a)", "bad-value"));
+    expect(read("list:(a)")).toEqual(read("list:a"));
   });
 
   // @tg: verifies:: [[openspec:search-query#Query problems#Open quote is no problem]]

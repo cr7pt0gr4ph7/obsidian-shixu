@@ -1,5 +1,7 @@
-// Reading the text of a search query into a tree. It never fails: a term that cannot be read becomes an `error`
-// node in its place, holding its text as typed, and the terms around it are read as usual
+// Reading the text of a search query into a tree: the query-parser package reads the core syntax, this module gives its
+// operators and fields their meaning. It never fails: a term that cannot be read becomes an `error` node in its place,
+// holding its text as typed, and the terms around it are read as usual
+import { createQueryParser, type OperatorDefinition, type OperatorSyntax, type SyntaxNode } from "quiet-tasks-query-parser";
 import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "../settings";
 import { parseDuration } from "../parser/duration";
 import { isValidTag } from "../parser/tags";
@@ -19,46 +21,22 @@ import {
   StatusValue,
 } from "./types";
 
-/** Straight and curly double quotes: each opens and closes a phrase */
-export const QUOTE_CHARS = ['"', "“", "”", "„"];
-const QUOTES = new Set(QUOTE_CHARS);
-const isWs = (c: string) => /\s/.test(c);
-
 /** Operators whose value is a query (a word, phrase, regular expression or group) */
 export const QUERY_OPERATORS = ["title", "note", "content", "line", "match-case", "ignore-case", "task", "task-todo", "task-done"];
-/** Every operator name, Obsidian's unsupported `section:` and `block:` included */
-export const OPERATOR_NAMES = new Set([
-  ...QUERY_OPERATORS,
-  "list",
-  "file",
-  "path",
-  "context",
-  "context-any",
-  "context-self",
-  "tag",
-  "tag-any",
-  "tag-self",
-  "status",
-  "is",
-  "has",
-  "postponed",
-  "subtasks",
-  "estimate",
-  "repeat",
-  "goal",
-  "waiting",
-  "link",
-  "date",
-  "scheduled",
-  "start",
-  "deadline",
-  "due",
-  "completed",
-  "created",
-  "section",
-  "block",
-]);
-const QUERY_OPS = new Set(QUERY_OPERATORS);
+
+const define = (names: string[], acceptsSubexpressions: boolean): OperatorDefinition[] =>
+  names.map((name) => ({ name, acceptsSubexpressions, acceptsValues: true }));
+
+/** Every operator, Obsidian's unsupported `section:` and `block:` included */
+const OPERATORS: OperatorDefinition[] = [
+  ...define([...QUERY_OPERATORS, "is", "has", "section", "block"], true),
+  ...define(["list", "file", "path", "context", "context-any", "context-self", "tag", "tag-any", "tag-self", "status"], false),
+  ...define(["postponed", "subtasks", "estimate", "repeat", "goal", "waiting", "link"], false),
+  ...define(["date", "scheduled", "start", "deadline", "due", "completed", "created"], false),
+];
+export const OPERATOR_NAMES = new Set(OPERATORS.map((o) => o.name));
+const parseSyntax = createQueryParser(OPERATORS);
+
 /** Other names of an operator; the tree and the canonical text hold the name on the right */
 const ALIASES: Record<string, string> = { scheduled: "date", due: "deadline" };
 
@@ -97,298 +75,101 @@ export function setQueryFieldNames(names: FieldNames) {
 /** Where each `error` node of the last parsed trees stands in its text: [start, end) */
 const errorSpans = new WeakMap<ErrorNode, [number, number]>();
 
-class Parser {
-  pos = 0;
-  /** Closing characters added by the end of the text, innermost first: completes the text of an `error` node */
-  tail = "";
+function errorOf(n: SyntaxNode, code: ProblemCode): ErrorNode {
+  const node: ErrorNode = { type: "error", text: n.text, code };
+  errorSpans.set(node, [n.start, n.end]);
+  return node;
+}
 
-  constructor(readonly s: string) {}
-
-  get eof() {
-    return this.pos >= this.s.length;
-  }
-
-  skipWs() {
-    while (!this.eof && isWs(this.s[this.pos])) this.pos++;
-  }
-
-  error(start: number, tail0: number, code: ProblemCode): ErrorNode {
-    const text = this.s.slice(start, this.pos) + (this.pos >= this.s.length ? this.tail.slice(tail0) : "");
-    const node: ErrorNode = { type: "error", text, code };
-    errorSpans.set(node, [start, this.pos]);
-    return node;
-  }
-
-  /** `OR` in capital letters standing alone at the current position */
-  isOr(): boolean {
-    const s = this.s;
-    const p = this.pos;
-    if (!s.startsWith("OR", p)) return false;
-    const next = s[p + 2];
-    return next === undefined || isWs(next) || next === "(" || next === ")" || QUOTES.has(next);
-  }
-
-  /** Terms up to the end, or up to the `)` that closes the group at `depth` > 0; null when there are none */
-  seq(depth: number): QueryNode | null {
-    const groups: QueryNode[][] = [];
-    let cur: QueryNode[] = [];
-    for (;;) {
-      this.skipWs();
-      if (this.eof) break;
-      if (this.s[this.pos] === ")") {
-        if (depth > 0) break;
-        // A `)` without an opening one is left out
-        this.pos++;
-        continue;
+/** The meaning of a term */
+function interpret(n: SyntaxNode): QueryNode {
+  switch (n.type) {
+    case "and":
+    case "or":
+      return { type: n.type, terms: n.terms.map(interpret) };
+    case "not":
+      return { type: "not", term: interpret(n.term) };
+    case "group":
+      return n.term ? interpret(n.term) : errorOf(n, "empty-group");
+    case "word":
+      return { type: "word", value: n.value };
+    case "phrase":
+      return n.value ? { type: "phrase", value: n.value } : errorOf(n, "empty-group");
+    case "regex":
+      if (!n.source) return errorOf(n, "empty-group");
+      try {
+        new RegExp(n.source, "i");
+      } catch {
+        return errorOf(n, "bad-regex");
       }
-      if (this.isOr()) {
-        this.pos += 2;
-        // An `OR` without a term on one of its sides is left out: empty sides are dropped
-        if (cur.length) groups.push(cur);
-        cur = [];
-        continue;
-      }
-      cur.push(this.unary());
-    }
-    if (cur.length) groups.push(cur);
-    const ands = groups.map((g): QueryNode => (g.length === 1 ? g[0] : { type: "and", terms: g }));
-    if (!ands.length) return null;
-    return ands.length === 1 ? ands[0] : { type: "or", terms: ands };
+      return { type: "regex", source: n.source };
+    case "operator":
+      return interpretOperator(n);
+    case "bracket":
+      return interpretBracket(n);
   }
+}
 
-  unary(): QueryNode {
-    const s = this.s;
-    const next = s[this.pos + 1];
-    if (s[this.pos] === "-" && next !== undefined && !isWs(next) && next !== ")") {
-      this.pos++;
-      return { type: "not", term: this.unary() };
-    }
-    return this.primary();
+function interpretOperator(n: OperatorSyntax): QueryNode {
+  const name = n.name;
+  if (name === "section" || name === "block") return errorOf(n, "unsupported");
+  if (!n.value) return errorOf(n, "missing-value");
+  const value = interpret(n.value);
+  switch (name) {
+    case "title":
+    case "note":
+    case "content":
+    case "line":
+      return { type: "in", field: name, term: value };
+    case "match-case":
+    case "ignore-case":
+      return { type: "case", sensitive: name === "match-case", term: value };
+    case "task":
+      return value;
+    case "task-todo":
+    case "task-done":
+      return { type: "and", terms: [value, { type: "status", value: name === "task-todo" ? "open" : "closed" }] };
+    case "is":
+    case "has":
+      // `is:(…)` and `has:(…)` take a query: the top-level task, or the task and the tasks below it
+      if (n.value.type === "group") return { type: "scope", scope: name === "is" ? "top" : "tree", term: value };
   }
+  // Every other operator is one term: a value it does not take makes name and value one `error`
+  if (value.type === "error") return errorOf(n, value.code);
+  if (n.problem || (value.type !== "word" && value.type !== "phrase" && value.type !== "regex")) return errorOf(n, "bad-value");
+  switch (name) {
+    case "list":
+    case "file":
+    case "path":
+      return { type: "list", by: name === "list" ? "name" : name, term: value };
+    case "repeat":
+    case "waiting":
+    case "link":
+      return { type: name, term: value };
+  }
+  if (value.type === "regex") return errorOf(n, "bad-value");
+  if (name.startsWith("context")) return { type: "context", term: value, reach: reachOf(name) };
+  if (name === "goal") return { type: "goal", term: value };
+  return interpretValue(ALIASES[name] ?? name, value.value) ?? errorOf(n, "bad-value");
+}
 
-  primary(): QueryNode {
-    const c = this.s[this.pos];
-    if (c === "(") return this.group();
-    if (QUOTES.has(c)) return this.phrase();
-    if (c === "/") return this.regex();
-    if (c === "[") return this.bracket();
-    return this.wordOrOperator();
+function interpretBracket(n: SyntaxNode & { type: "bracket" }): QueryNode {
+  const raw = n.value;
+  if (!n.name && raw === null) return errorOf(n, "empty-group");
+  const field = bracketFields.get(n.name.toLowerCase());
+  if (!field) return errorOf(n, "unknown-field");
+  if (field === "important" || field === "urgent" || field === "shelved") {
+    const v = raw?.toLowerCase();
+    if (!v || yesWords.has(v)) return { type: "is", flag: field };
+    if (v === "null" || v === "no" || v === "false" || v === "0") return { type: "not", term: { type: "is", flag: field } };
+    return errorOf(n, "bad-value");
   }
-
-  group(): QueryNode {
-    const start = this.pos;
-    const tail0 = this.tail.length;
-    this.pos++;
-    const inner = this.seq(1);
-    if (this.s[this.pos] === ")") this.pos++;
-    else this.tail += ")";
-    return inner ?? this.error(start, tail0, "empty-group");
+  if (!raw) return errorOf(n, "missing-value");
+  if (field === "goal" || field === "waiting") {
+    const name = nameInField(raw);
+    return name ? { type: field, term: { type: /\s/.test(name) ? "phrase" : "word", value: name } } : errorOf(n, "bad-value");
   }
-
-  /** The text of a phrase at the current position (its quotes and escapes removed) */
-  phraseText(): string {
-    const s = this.s;
-    this.pos++;
-    let value = "";
-    for (;;) {
-      if (this.eof) {
-        this.tail += '"';
-        break;
-      }
-      const c = s[this.pos];
-      if (c === "\\" && this.pos + 1 < s.length && (QUOTES.has(s[this.pos + 1]) || s[this.pos + 1] === "\\")) {
-        value += s[this.pos + 1];
-        this.pos += 2;
-        continue;
-      }
-      this.pos++;
-      if (QUOTES.has(c)) break;
-      value += c;
-    }
-    return value;
-  }
-
-  phrase(): QueryNode {
-    const start = this.pos;
-    const tail0 = this.tail.length;
-    const value = this.phraseText();
-    return value ? { type: "phrase", value } : this.error(start, tail0, "empty-group");
-  }
-
-  regex(): QueryNode {
-    const s = this.s;
-    const start = this.pos;
-    const tail0 = this.tail.length;
-    this.pos++;
-    let source = "";
-    for (;;) {
-      if (this.eof) {
-        this.tail += "/";
-        break;
-      }
-      const c = s[this.pos];
-      if (c === "\\" && this.pos + 1 < s.length) {
-        source += s[this.pos + 1] === "/" ? "/" : c + s[this.pos + 1];
-        this.pos += 2;
-        continue;
-      }
-      this.pos++;
-      if (c === "/") break;
-      source += c;
-    }
-    if (!source) return this.error(start, tail0, "empty-group");
-    try {
-      new RegExp(source, "i");
-    } catch {
-      return this.error(start, tail0, "bad-regex");
-    }
-    return { type: "regex", source };
-  }
-
-  /** A word: characters up to whitespace, a parenthesis or a quote, a backslash making the next one ordinary */
-  word(): string {
-    const s = this.s;
-    let value = "";
-    while (!this.eof) {
-      const c = s[this.pos];
-      if (c === "\\") {
-        value += this.pos + 1 < s.length ? s[this.pos + 1] : "\\";
-        this.pos += 2;
-        continue;
-      }
-      if (isWs(c) || c === "(" || c === ")" || QUOTES.has(c)) break;
-      value += c;
-      this.pos++;
-    }
-    if (this.pos > s.length) this.pos = s.length;
-    return value;
-  }
-
-  wordOrOperator(): QueryNode {
-    const s = this.s;
-    const start = this.pos;
-    let p = start;
-    while (p < s.length && !/[\s()"“”„\\:：]/.test(s[p])) p++;
-    const name = s.slice(start, p).toLowerCase();
-    if (p > start && (s[p] === ":" || s[p] === "：") && OPERATOR_NAMES.has(name)) {
-      this.pos = p + 1;
-      return this.operator(name, start);
-    }
-    return { type: "word", value: this.word() };
-  }
-
-  /** The value of an operator: a group, phrase, regular expression or word, read as a term */
-  valueTerm(): QueryNode {
-    const c = this.s[this.pos];
-    if (c === "(") return this.group();
-    if (QUOTES.has(c)) return this.phrase();
-    if (c === "/") return this.regex();
-    return { type: "word", value: this.word() };
-  }
-
-  operator(name: string, start: number): QueryNode {
-    const tail0 = this.tail.length;
-    const c = this.s[this.pos];
-    if (this.eof || isWs(c) || c === ")") return this.error(start, tail0, name === "section" || name === "block" ? "unsupported" : "missing-value");
-    // `is:(…)` and `has:(…)` take a query: the top-level task, or the task and the tasks below it
-    if ((name === "is" || name === "has") && c === "(") return { type: "scope", scope: name === "is" ? "top" : "tree", term: this.group() };
-    const value = this.valueTerm();
-    if (name === "section" || name === "block") return this.error(start, tail0, "unsupported");
-    if (QUERY_OPS.has(name)) {
-      switch (name) {
-        case "title":
-        case "note":
-        case "content":
-        case "line":
-          return { type: "in", field: name, term: value };
-        case "match-case":
-        case "ignore-case":
-          return { type: "case", sensitive: name === "match-case", term: value };
-        case "task":
-          return value;
-        default:
-          return { type: "and", terms: [value, { type: "status", value: name === "task-todo" ? "open" : "closed" }] };
-      }
-    }
-    // Every other operator is one term: a value it does not take makes name and value one `error`
-    const bad = (code: ProblemCode = "bad-value") => this.error(start, tail0, code);
-    if (value.type === "error") return bad(value.code);
-    if (value.type !== "word" && value.type !== "phrase" && value.type !== "regex") return bad();
-    switch (name) {
-      case "list":
-      case "file":
-      case "path":
-        return { type: "list", by: name === "list" ? "name" : name, term: value };
-      case "repeat":
-      case "waiting":
-      case "link":
-        return { type: name, term: value };
-    }
-    if (value.type === "regex") return bad();
-    if (name.startsWith("context")) return { type: "context", term: value, reach: reachOf(name) };
-    if (name === "goal") return { type: "goal", term: value };
-    return interpretValue(ALIASES[name] ?? name, value.value) ?? bad();
-  }
-
-  bracket(): QueryNode {
-    const s = this.s;
-    const start = this.pos;
-    const tail0 = this.tail.length;
-    this.pos++;
-    let content = "";
-    let inQuote = false;
-    /** Inside a wikilink (`[goal::[[Ship v2]]]`), whose brackets do not end the field */
-    let inLink = false;
-    for (;;) {
-      if (this.eof) {
-        this.tail += (inQuote ? '"' : "") + (inLink ? "]]" : "") + "]";
-        break;
-      }
-      const c = s[this.pos];
-      if (inQuote && c === "\\" && this.pos + 1 < s.length) {
-        content += c + s[this.pos + 1];
-        this.pos += 2;
-        continue;
-      }
-      if (!inQuote && s.startsWith(inLink ? "]]" : "[[", this.pos)) {
-        content += c + c;
-        this.pos += 2;
-        inLink = !inLink;
-        continue;
-      }
-      this.pos++;
-      if (!inQuote && !inLink && c === "]") break;
-      if (QUOTES.has(c)) inQuote = !inQuote;
-      content += c;
-    }
-    if (!content.trim()) return this.error(start, tail0, "empty-group");
-    const colon = content.search(/[:：]/);
-    const fieldName = (colon < 0 ? content : content.slice(0, colon)).trim().toLowerCase();
-    let raw: string | null = null;
-    if (colon >= 0) {
-      raw = content.slice(colon + 1);
-      if (raw[0] === ":" || raw[0] === "：") raw = raw.slice(1);
-      raw = raw.trim();
-      if (raw && QUOTES.has(raw[0])) {
-        const sub = new Parser(raw);
-        raw = sub.phraseText();
-      }
-    }
-    const field = bracketFields.get(fieldName);
-    if (!field) return this.error(start, tail0, "unknown-field");
-    if (field === "important" || field === "urgent" || field === "shelved") {
-      const v = raw?.toLowerCase();
-      if (!v || yesWords.has(v)) return { type: "is", flag: field };
-      if (v === "null" || v === "no" || v === "false" || v === "0") return { type: "not", term: { type: "is", flag: field } };
-      return this.error(start, tail0, "bad-value");
-    }
-    if (!raw) return this.error(start, tail0, "missing-value");
-    if (field === "goal" || field === "waiting") {
-      const name = nameInField(raw);
-      return name ? { type: field, term: { type: /\s/.test(name) ? "phrase" : "word", value: name } } : this.error(start, tail0, "bad-value");
-    }
-    return interpretValue(field, raw) ?? this.error(start, tail0, "bad-value");
-  }
+  return interpretValue(field, raw) ?? errorOf(n, "bad-value");
 }
 
 /** The reach of `tag:` / `context:` (`auto`), and of their `-any` and `-self` variants */
@@ -477,7 +258,8 @@ function interpretValue(name: string, v: string): QueryNode | null {
 // @tg: implements:: [[openspec:search-query#Query problems]]
 // @tg: implements:: [[openspec:search-query#Query tree]]
 export function parseQuery(text: string): QueryNode {
-  return new Parser(text).seq(0) ?? { type: "all" };
+  const syntax = parseSyntax(text);
+  return syntax ? interpret(syntax) : { type: "all" };
 }
 
 /** The `error` nodes of a tree, in their order */

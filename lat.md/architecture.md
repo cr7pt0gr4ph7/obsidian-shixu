@@ -100,6 +100,8 @@ The search query module (`packages/plugin/src/query/`) reads a query into a plai
 
 It has no view or Obsidian imports, so the search box, other plugins and later features share it.
 
+The core syntax is read by the package `packages/query-parser/` ([[packages/query-parser/src/parse.ts#createQueryParser]]), which gets the operators as definitions and returns a syntax tree with positions. `parseQuery` interprets that tree: it knows what each operator, field and value means and makes the `error` nodes. See [[decisions#Core query syntax in its own package]].
+
 A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. `date` holds the planned days and `deadline` the deadline, with `scheduled:` and `due:` as other names ([[decisions#Due means the deadline in queries]]); goals, people and blockers come from the caller as facts ([[decisions#Query facts come from the store]]). `tag` and `context` nodes carry a reach; compiling tracks whether a node stands under an odd number of `not` nodes, where `auto` looks at the task alone. `scope` nodes (`is:(…)`, `has:(…)`) test their term on the top-level task, which `matches` receives as the root, or on the task and each task below it. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
 
 Code: [[packages/plugin/src/query/parse.ts#parseQuery]], [[packages/plugin/src/query/serialize.ts#serializeQuery]], [[packages/plugin/src/query/match.ts#compileQuery]], [[packages/plugin/src/query/match.ts#matchesDeep]], [[packages/plugin/src/query/dateValue.ts#resolveDateValue]], [[packages/plugin/src/query/api.ts#queryTasks]].
@@ -230,9 +232,11 @@ Realizes: [[import]].
 
 ## Packages
 
-The repository is an npm workspace with its packages in `packages/`. So far there is one, the plugin in `packages/plugin/`; the paths in these files start at the repository root.
+The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`.
+They are the plugin in `packages/plugin/` and the core query syntax in `packages/query-parser/`, which the plugin imports as `quiet-tasks-query-parser`.
+
+The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The query parser has no build output: its `build` only checks types, and the plugin bundles its TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
@@ -241,6 +245,8 @@ Realizes: [[decisions#One npm workspace for all packages]].
 ## Tests
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
+
+The core query syntax has its own unit tests in `packages/query-parser/test/`.
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 
