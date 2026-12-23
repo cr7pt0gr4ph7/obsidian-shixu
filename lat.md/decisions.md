@@ -3823,6 +3823,20 @@ An inline field `[deadline::…]`: no other task tool reads it as a due date.
 
 </option>
 
+## Today and Overdue are separate filters
+
+The filter "Today" shows the tasks planned for today and "Overdue" those whose date or deadline has passed, in the list boards and the matrix alike. Decided by the user.
+
+The matrix's "Today" used to include overdue tasks and the list boards' did not. The boards of a day keep showing overdue tasks on today, where they are work to be done; a filter answers what is planned. "Postponed" stays as it is, since it also finds tasks that were moved and are not late.
+
+- motivated_by:: [[data-model#Task dates#Overdue task]] {weight: primary}
+
+<option id="today-with-overdue" outcome="rejected">
+
+"Today" with overdue tasks in both: one click for the day's work, but no way to see only what is planned for today.
+
+</option>
+
 ## The date follows the date emoji next to a deadline
 
 A task with both dates writes its date with the selected emoji, `📅 2026-12-08 🗓️ 2026-12-11` by default, rather than switching the date to `⏳` whenever a deadline is present.

@@ -212,9 +212,9 @@ Dropped in the timeline, a multi-day task keeps its length: its start date moves
 
 ### Overdue task
 
-An open task whose date is before today. Overdue tasks also appear on today; with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
+An open task whose date is before today. Overdue tasks also appear on today on the planning boards, but not with the filter "Today" ([[decisions#Today and Overdue are separate filters]]); with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
 
-A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Postponed" filters and in "Statistics" ([[packages/plugin/src/store.ts#deadlinePassed]]).
+A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Overdue" and "Postponed" filters and in "Statistics" ([[packages/plugin/src/store.ts#deadlinePassed]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]

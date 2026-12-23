@@ -576,6 +576,8 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#Hide completed tasks]]
 - defines:: [[openspec:main-view#Completed only in My month]]
 
+The list boards and the matrix both offer "Today" and "Overdue" ([[decisions#Today and Overdue are separate filters]]). A quick filter stays highlighted while a tag, list or goal filter narrows it further.
+
 The quick filter "Actionable" of the list boards and the toggle "Actionable" after the matrix's date pills hide blocked and waiting tasks; the toggle counts as a matrix filter that "Reset" turns off ([[decisions#One rule for actionable tasks]]).
 
 - defines:: [[openspec:matrix-board#Actionable filter in the matrix]]

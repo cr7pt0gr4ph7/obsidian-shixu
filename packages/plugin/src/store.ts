@@ -1488,6 +1488,12 @@ export function deadlinePassed(t: TaskNode, now = today()): boolean {
   return t.status === " " && !!t.deadline && t.deadline < now;
 }
 
+/** Whether a task is overdue: open, with its date or its deadline before `now` */
+// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
+export function isOverdue(t: TaskNode, now = today()): boolean {
+  return (t.status === " " && !!t.due && t.due < now) || deadlinePassed(t, now);
+}
+
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
 // @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
 export function taskCoversDate(t: TaskNode, dateStr: string): boolean {

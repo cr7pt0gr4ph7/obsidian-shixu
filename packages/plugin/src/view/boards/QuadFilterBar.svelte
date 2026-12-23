@@ -12,9 +12,10 @@
   const dateOpts: { key: QuadDateFilter; label: string }[] = [
     { key: "all", label: tr("common.all") },
     { key: "today", label: tr("common.today") },
+    { key: "overdue", label: tr("view.overdue") },
     { key: "week", label: tr("common.thisWeek") },
     { key: "month", label: tr("common.thisMonth") },
-    { key: "overdue", label: tr("common.postponed") },
+    { key: "postponed", label: tr("common.postponed") },
     { key: "dated", label: tr("view.dated") },
     { key: "undated", label: tr("common.noDate") },
   ];

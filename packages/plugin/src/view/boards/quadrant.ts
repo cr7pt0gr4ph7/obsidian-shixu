@@ -1,6 +1,6 @@
 // Date filter of the matrix board
-import { addDays, fmtDate, overdueDays, parseDateOrToday, today } from "../../parser/dates";
-import { deadlinePassed, isUnscheduled, planDate, taskCoversDate, TaskNode } from "../../store";
+import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
+import { isOverdue, isUnscheduled, planDate, taskCoversDate, TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board, together with its toggle "Actionable" */
@@ -16,7 +16,9 @@ export function quadDateMatches(ctx: QxViewContext, t: TaskNode): boolean {
   const nowObj = parseDateOrToday(now);
   switch (ctx.quadDateFilter) {
     case "today":
-      return taskCoversDate(t, now) || ((planDate(t) ?? now) < now && t.status === " ");
+      return taskCoversDate(t, now);
+    case "overdue":
+      return isOverdue(t, now);
     case "week": {
       const mon = fmtDate(addDays(nowObj, -((nowObj.getDay() + 6) % 7)));
       const sun = fmtDate(addDays(parseDateOrToday(mon), 6));
@@ -32,8 +34,8 @@ export function quadDateMatches(ctx: QxViewContext, t: TaskNode): boolean {
       const e = planDate(t) || t.startDate;
       return !!(s && e && s <= mEnd && e >= mStart);
     }
-    case "overdue":
-      return t.status === " " && (t.postponed > 0 || overdueDays(t.due, now) > 0 || deadlinePassed(t, now));
+    case "postponed":
+      return t.status === " " && (t.postponed > 0 || isOverdue(t, now));
     case "dated":
       return !isUnscheduled(t);
     case "undated":

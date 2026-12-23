@@ -93,7 +93,8 @@ button ("Back to 2×2", with the tooltip "Back to 2×2 (Esc)") or Escape SHALL r
 
 The matrix SHALL have its own filter bar with: a list selector ("All lists" or one list), a tag
 selector ("All tags" or a tag with its open count; shared with the tag filter), date pills "All",
-"Today" (on today or overdue and open), "This week" (overlapping the current Monday–Sunday week, or
+"Today" (on today, including multi-day tasks covering it; an overdue task is not on today), "Overdue"
+(open tasks whose date or deadline is before today), "This week" (overlapping the current Monday–Sunday week, or
 overdue and open), "This month" (overlapping the current month), "Postponed" (open and postponed or
 overdue), "Dated" and "No date", and a date input that shows the tasks on a chosen day. While one of them is
 active, the bar SHALL show how many tasks the quadrants show.
@@ -105,6 +106,8 @@ active, the bar SHALL show how many tasks the quadrants show.
 #### Scenario: Number of matching tasks
 - **GIVEN** the list `Work` has the tasks `work plan` and `Report`, and the list selector is on `Work`
 - **WHEN** the user searches for `work`
+- **THEN** the quadrants show both tasks, `Report` by its list's name, and the filter bar says that 2 tasks match
+- **WHEN** the user searches for `plan`
 - **THEN** the quadrants show `work plan` only and the filter bar says that 1 task matches
 
 #### Scenario: Tag selector
@@ -117,7 +120,12 @@ active, the bar SHALL show how many tasks the quadrants show.
 #### Scenario: Today pill
 - **GIVEN** today is 2026-12-18, an open task dated 2026-12-18, an open task dated 2026-12-15, a completed task dated 2026-12-15 and an open task dated 2026-12-19
 - **WHEN** the user picks "Today"
-- **THEN** only the open tasks dated 2026-12-18 and 2026-12-15 are shown
+- **THEN** only the task dated 2026-12-18 is shown
+
+#### Scenario: Overdue pill
+- **GIVEN** today is 2026-12-18, the open tasks `a 📅 2026-12-18`, `b 📅 2026-12-15`, `c 📅 2026-12-20 🗓️ 2026-12-16` and `d 📅 2026-12-20 [postponed::2]`, and a completed task dated 2026-12-15
+- **WHEN** the user picks "Overdue"
+- **THEN** only `b` and `c` are shown
 
 #### Scenario: This week pill
 - **GIVEN** today is Friday 2026-12-18, open tasks dated 2026-12-14, 2026-12-20, 2026-12-21 and 2026-12-10, and a completed task dated 2026-12-10

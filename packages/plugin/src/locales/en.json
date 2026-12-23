@@ -1228,6 +1228,7 @@
     "urgentNotImportant": "Urgent, not important",
     "weekend": "Weekend",
     "otherMatches": "Matches in other views",
+    "overdue": "Overdue",
     "moreMatches": "and {{n}} more",
     "hideTags": "Hide tags",
     "showTags": "Show tags",
