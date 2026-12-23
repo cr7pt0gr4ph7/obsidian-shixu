@@ -40,17 +40,22 @@ export function railKeys(ctx: QxViewContext): Attachment<HTMLElement> {
       if (wasDrawer && !ctx.mobileNavOpen) ctx.contentEl.focus({ preventScroll: true });
     }
 
-    /** A click on an entry leaves the focus on the view, as if the entry took none, so its keys keep acting on the tasks */
-    function onfocusin(ev: FocusEvent) {
-      const row = ev.target as HTMLElement;
-      if (row.matches(".qx-rail-item") && !row.matches(":focus-visible")) ctx.contentEl.focus({ preventScroll: true });
+    /**
+     * A click on an entry leaves the focus on the view, as if the entry took none, so its keys keep acting on the tasks.
+     * Not as soon as the entry gets the focus: Chromium starts no drag once the focus moves while the button is pressed.
+     */
+    function returnFocus() {
+      const row = rail.ownerDocument.activeElement;
+      if (row?.matches(".qx-rail-item") && rail.contains(row) && !row.matches(":focus-visible")) ctx.contentEl.focus({ preventScroll: true });
     }
+    // `contextmenu` in the capture phase: before the menu opens
+    const RETURN_ON = ["pointerup", "contextmenu", "dragend"] as const;
 
     rail.addEventListener("keydown", onkeydown);
-    rail.addEventListener("focusin", onfocusin);
+    for (const type of RETURN_ON) rail.addEventListener(type, returnFocus, true);
     return () => {
       rail.removeEventListener("keydown", onkeydown);
-      rail.removeEventListener("focusin", onfocusin);
+      for (const type of RETURN_ON) rail.removeEventListener(type, returnFocus, true);
     };
   };
 }

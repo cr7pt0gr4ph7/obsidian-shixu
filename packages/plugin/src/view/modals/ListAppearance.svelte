@@ -114,7 +114,10 @@
       class="qx-add-field qx-field-date qx-appear-default-day"
       type="date"
       value={isCalendarDate(defaultDate) ? defaultDate : ""}
-      onchange={(ev) => (defaultDate = ev.currentTarget.value || null)}
+      onchange={(ev) => {
+        // A date typed halfway reads as empty; taking that over would clear the parts already typed
+        if (!ev.currentTarget.validity.badInput) defaultDate = ev.currentTarget.value || null;
+      }}
     />
   </label>
   {#if passed}<div class="qx-appear-day-passed">{tr("modal.defaultDayPassed")}</div>{/if}

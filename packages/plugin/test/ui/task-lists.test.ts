@@ -1046,6 +1046,18 @@ describe("task lists", () => {
         expect(document.activeElement).toBe(day(h));
       });
 
+      it("keeps the default while a new date is typed halfway", async () => {
+        const h = await setup({ files: errands("---\ndefault-date: 2027-01-31\n---\n"), settings: FM, now: NOW });
+        const before = h.file("Errands");
+        await listMenu(h, "Errands", "Edit defaults");
+        // jsdom has no date segments: the browser reports a date typed halfway as empty with bad input
+        Object.defineProperty(day(h), "validity", { value: { badInput: true }, configurable: true });
+        await h.change(day(h), "");
+        expect(selectedDate(h)).toEqual([]);
+        await h.click(h.button("Apply", dm(h)));
+        expect(h.file("Errands")).toBe(before);
+      });
+
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Pill replaces the date]]
       it("empties the date when a pill is picked, and selects None when the date is emptied", async () => {
         const h = await setup({ files: errands("---\ndefault-date: 2027-01-31\n---\n"), settings: FM, now: NOW });

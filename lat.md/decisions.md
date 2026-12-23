@@ -2201,7 +2201,7 @@ Because `open-list` ("Open All tasks") is taken, no other id ends in a bare `-li
 
 Each sidebar row is one Tab stop with the role of a link, or of a button if it only expands. The pin and `⋯` buttons in it stay buttons of their own, and `↑`/`↓` move between rows.
 
-A link may hold other controls; a button may not, and a screen reader would then hide the pin and `⋯`. A row clicked with the mouse gives the focus back to the view: otherwise `↓` after a click would walk the sidebar instead of the tasks, and the clicked row would keep showing its buttons in place of its count.
+A link may hold other controls; a button may not, and a screen reader would then hide the pin and `⋯`. A row clicked with the mouse gives the focus back to the view: otherwise `↓` after a click would walk the sidebar instead of the tasks, and the clicked row would keep showing its buttons in place of its count. The focus goes back when the button is released, not as soon as the row gets it: Chromium starts no drag once the focus moves during the press.
 
 <option outcome="rejected">
 

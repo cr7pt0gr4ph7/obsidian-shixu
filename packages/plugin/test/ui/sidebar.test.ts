@@ -916,8 +916,13 @@ describe("sidebar", () => {
       // jsdom takes every focus for one by keyboard
       const matches = row.matches.bind(row);
       row.matches = (sel: string) => sel !== ":focus-visible" && matches(sel);
-      await h.click(row);
+      row.focus();
+      // Not while the button is pressed: Chromium would start no drag then
+      expect(focused()).toBe(row);
+      row.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
       expect(focused()).toBe(h.ctx.contentEl);
+      row.click();
+      await settle();
       await h.press("ArrowDown");
       expect(h.ctx.selectedId).toBe(h.store.list("Home")!.tasks[0].id);
     });

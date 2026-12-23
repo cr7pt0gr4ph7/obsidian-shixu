@@ -44,7 +44,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 ### Requirement: Header
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
-appearance", and its name; for "My month": the month and year) and, depending on the section:
+details", and its name and a `⋯` button with the list's menu, see task-lists "List menu"; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule", "Recently deleted" and "Activity"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Empty" button ("Recently deleted", while it holds
