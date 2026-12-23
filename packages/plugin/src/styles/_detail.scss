@@ -978,10 +978,16 @@
 
 .qx-detail .qx-waiting-since {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 6px;
   .qx-since-input {
     flex: 0 1 auto;
+  }
+  // The two buttons go to a line of their own together
+  .qx-waiting-btns {
+    display: flex;
+    gap: 8px;
   }
 }

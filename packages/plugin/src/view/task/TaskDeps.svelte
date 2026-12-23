@@ -1,13 +1,14 @@
 <script lang="ts">
   // Detail drawer rows for blockers and waiting: "Blocked by" (chips and the blocker input), "Blocks", and
-  // "Waiting for" (people, the person input, the since date and "Answer received")
+  // "Waiting for" (people, the person input, the since date, "Follow up" and "Answer received")
+  import { Menu } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
   import type { ListInfo, TaskNode } from "../../store";
   import type { TaskHost } from "../host.svelte";
   import { BlockerSuggest, PersonSuggest } from "../suggest/blocker";
-  import { addPerson } from "./row";
+  import { addFollowUpDays, addPerson } from "./row";
   import { peopleOf } from "./waiting";
 
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
@@ -54,6 +55,15 @@
   function stopEnter(ev: KeyboardEvent) {
     if (ev.key === "Enter" && !isImeEvent(ev) && !ev.ctrlKey && !ev.metaKey) ev.stopPropagation();
     if (ev.key === "Escape" && personSuggest?.consumes(ev)) ev.stopPropagation();
+  }
+
+  /** The days of "Follow up" below its button, also when it was pressed with the keyboard */
+  // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]]
+  function openFollowUp(ev: MouseEvent) {
+    const menu = new Menu();
+    addFollowUpDays(ctx, menu, task.id);
+    const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+    menu.showAtPosition({ x: r.left, y: r.bottom + 4 });
   }
 
   function onSince(ev: Event) {
@@ -113,7 +123,10 @@
     <div class="qx-detail-row qx-waiting-since">
       <span class="qx-add-field-cap">{tr("view.since")}</span>
       <input class="qx-field-date qx-since-input" type="date" value={info.since || ""} data-focus-key="since" onchange={onSince} />
-      <button class="qx-btn qx-btn-xs qx-answer-btn" data-focus-key="answer" onclick={() => void ctx.store.answerReceived(task.id)}>{tr("view.answerReceived")}</button>
+      <span class="qx-waiting-btns">
+        <button class="qx-btn qx-btn-xs qx-follow-up-btn" aria-haspopup="menu" data-focus-key="follow-up" onclick={openFollowUp}>{tr("view.followUp")}</button>
+        <button class="qx-btn qx-btn-xs qx-answer-btn" data-focus-key="answer" onclick={() => void ctx.store.answerReceived(task.id)}>{tr("view.answerReceived")}</button>
+      </span>
     </div>
   {/if}
 {/if}
