@@ -4,22 +4,21 @@ import { Menu, Notice } from "obsidian";
 import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "../../features/planning/planning";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { TaskHit } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { matchesQuery } from "../filters";
 import { rowsForDay, sortDayRows } from "./days";
 
-type Row = { list: ListInfo; task: TaskNode };
 
 /** A task of the proposal with its start and end in minutes */
-export interface TimetableBlock extends Row {
+export interface TimetableBlock extends TaskHit {
   start: number;
   end: number;
 }
 
 export interface TimetableProposal {
   blocks: TimetableBlock[];
-  notFit: Row[];
+  notFit: TaskHit[];
   /** Ids of every task planned by the preview: placed, not fitting or removed, and blocked or waiting tasks whose proposed time goes */
   planned: Set<string>;
 }
@@ -36,13 +35,13 @@ export function scheduleDay(ctx: QxViewContext): { date: string; isToday: boolea
  * time or with a proposed one, except shelved, blocked and waiting tasks and multi-day tasks that end after the day
  */
 // @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
-export function fitCandidates(ctx: QxViewContext, date: string, isToday: boolean): Row[] {
+export function fitCandidates(ctx: QxViewContext, date: string, isToday: boolean): TaskHit[] {
   const rows = planRows(ctx, date, isToday).filter(({ task: t }) => !ctx.store.onHold(t));
   return sortDayRows(ctx, rows);
 }
 
 /** Open top-level tasks listed for the day without a time or with a proposed one, not shelved and not ending later */
-function planRows(ctx: QxViewContext, date: string, isToday: boolean): Row[] {
+function planRows(ctx: QxViewContext, date: string, isToday: boolean): TaskHit[] {
   return rowsForDay(ctx, date, isToday).filter(
     ({ list, task: t }) =>
       t.status === " " && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name)

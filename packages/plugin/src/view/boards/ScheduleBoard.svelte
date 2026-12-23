@@ -3,7 +3,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { ListInfo, TaskNode } from "../../tasks/model";
+  import type { TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -41,7 +41,7 @@
   // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
   let { ctx }: { ctx: QxViewContext } = $props();
 
-  type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string; proposed: boolean };
+  type Row = TaskHit & { color: string; status: string; time: string | null; title: string; proposed: boolean };
   /** An event or a block of the preview in an hour row */
   type Item =
     | { kind: "event"; key: string; sort: string; row: Row }
@@ -59,7 +59,7 @@
     const isToday = dStr === todayStr;
     const hideDone = ctx.hideDone();
     const proposal = computeTimetable(ctx);
-    const allDay: { list: ListInfo; task: TaskNode }[] = [];
+    const allDay: TaskHit[] = [];
     const byHour = new Map<number, Item[]>();
     const clampHour = (h: number) => Math.max(7, Math.min(23, h));
     const push = (h: number, item: Item) => {

@@ -3,7 +3,7 @@
 // the suggestions and their reasons come from `src/features/whatnow/whatNow.ts`.
 import { today } from "../../parser/dates";
 import type { TaskRef } from "../../store";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { TaskHit } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { moveToDate, toggleComplete } from "../task/actions";
 import {
@@ -147,7 +147,7 @@ export function closeWhatNow(ctx: QxViewContext) {
 }
 
 /** The task the screen shows, if any */
-export function shownTask(ctx: QxViewContext): { list: ListInfo; task: TaskNode } | null {
+export function shownTask(ctx: QxViewContext): TaskHit | null {
   const v = whatNowView(ctx);
   return v.kind === "task" ? { list: v.row.list, task: v.row.task } : null;
 }

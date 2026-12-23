@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
   import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { ListInfo, TaskNode } from "../../tasks/model";
+  import type { TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
@@ -25,7 +25,7 @@
   const data = $derived.by(() => {
     void ctx.rev;
     const lists = visibleLists(ctx);
-    const all: { list: ListInfo; task: TaskNode }[] = [];
+    const all: TaskHit[] = [];
     for (const l of lists) for (const t of l.tasks) if (isTaskVisible(ctx, t, l.name)) all.push({ list: l, task: t });
     const allRows = ctx.sortRows(all);
     return {

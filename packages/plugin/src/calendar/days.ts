@@ -1,5 +1,5 @@
 // Calendar events as the planning boards show them: the occurrences on one day, with their time range, badge and order
-import { addDays, diffDays, fmtDate, pad, parseDateOrToday } from "../parser/dates";
+import { addDays, diffDays, fmtDate, parseDateOrToday, fmtTime } from "../parser/dates";
 import { tr } from "../i18n";
 import type { Occurrence } from "./ics";
 
@@ -46,10 +46,7 @@ export interface FeedInfo {
   color: string;
 }
 
-const hm = (ms: number) => {
-  const d = new Date(ms);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
+const hm = (ms: number) => fmtTime(new Date(ms));
 
 /** "12/8~12/10 · day 2/3" for a run of dates (first and last included) shown on `day` */
 function spanText(first: string, last: string, day: string): string {

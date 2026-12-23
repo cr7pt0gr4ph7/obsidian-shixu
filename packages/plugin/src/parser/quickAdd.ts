@@ -9,6 +9,7 @@ import { maskPlaceholders } from "./placeholders";
 import { QUICK_ADD_LANGS, type QuickAddLang } from "./quickAddLangs";
 import { noFields, quickFieldExamples, takeEstimate, takeLinkedFields, type QuickFields } from "./quickFields";
 import { takeWrittenFields } from "../tasks/format/taskLine";
+import { escapeRe } from "../utilities/text";
 
 export { QUICK_ADD_LANGS, type QuickAddLang };
 
@@ -171,7 +172,6 @@ export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
 const UNIT_KEYS: [KeywordKey, string][] = [["unitDay", "day"], ["unitWeek", "week"], ["unitMonth", "month"], ["unitYear", "year"]];
 const CJK_END = /[㐀-鿿豈-﫿]$/;
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Synonym alternation: longer words first; spaces inside a word match any whitespace */
 const alt = (words: string[]) =>
   [...words].sort((a, b) => b.length - a.length).map((w) => escapeRe(w).replace(/ /g, "\\s+")).join("|");

@@ -1,5 +1,5 @@
 // A single task line: reading it into a task, and writing a task with its note and subtasks
-import { leadingRepeatRule, pad, today } from "../../parser/dates";
+import { leadingRepeatRule, pad, today, normDate } from "../../parser/dates";
 import { maskFields } from "../../parser/fields";
 import { isMaskedPlaceholder, MASKED_VALUE_SRC, maskPlaceholders, type PlaceholderKey, type Placeholders } from "../../parser/placeholders";
 import { noFields, type QuickFields } from "../../parser/quickFields";
@@ -9,9 +9,10 @@ import { extractTags, firstTagIndex } from "../../parser/tags";
 import { formatDuration, parseDuration } from "../../parser/duration";
 import { hideInLinks, linksIn } from "../../parser/links";
 import { taskItems, type TaskLink } from "../../features/links/taskLinks";
-import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, normDate, placeholderFieldSrc, splitFieldList, uniq, VALUE_RE, wikilinkInner } from "./options";
+import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
 import { CALLOUT_RE, type Fence, fenceCloses, fenceOpen, indentWidth } from "./listFile";
 import { blankNode, type TaskNode } from "../model";
+import { uniq } from "../../utilities/text";
 
 const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
 /** Markdown horizontal rules (`---`, `- - -`, `***`, `___` etc.), which must not be parsed as tasks */

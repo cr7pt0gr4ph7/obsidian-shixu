@@ -3,9 +3,10 @@
 import { TFile } from "obsidian";
 import { diffDays } from "../../parser/dates";
 import type { TaskStore } from "../../store";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
 import { parseTaskLine } from "../../tasks/format/taskLine";
 import { walkTasks } from "../../tasks/tree";
+import { lastSegment, noteName } from "../../utilities/paths";
 
 /** The parts of a link's inner text `path#^block|alias` */
 export interface ParsedLink {
@@ -68,7 +69,7 @@ type MetadataCacheLike = {
 // @tg: implements:: [[decisions#Blockers outside the lists from the metadata cache]]
 export class DependencyIndex {
   private resolved: Map<TaskNode, Blocker[]> | null = null;
-  private dependents = new Map<TaskNode, { list: ListInfo; task: TaskNode }[]>();
+  private dependents = new Map<TaskNode, TaskHit[]>();
   private notePathsUsed = new Set<string>();
   /** Titles of task lines in other notes, by `path:line`, read once per change of the note */
   private noteTitles = new Map<string, string | null>();
@@ -122,14 +123,14 @@ export class DependencyIndex {
   }
 
   private build() {
-    const byBlock = new Map<string, { list: ListInfo; task: TaskNode }>();
+    const byBlock = new Map<string, TaskHit>();
     for (const l of this.store.lists) {
       walkTasks(l.tasks, (t) => {
         if (t.blockId) byBlock.set(`${l.path}#${t.blockId.toLowerCase()}`, { list: l, task: t });
       });
     }
     const resolved = new Map<TaskNode, Blocker[]>();
-    const dependents = new Map<TaskNode, { list: ListInfo; task: TaskNode }[]>();
+    const dependents = new Map<TaskNode, TaskHit[]>();
     this.notePathsUsed = new Set();
     for (const l of this.store.lists) {
       walkTasks(l.tasks, (t) => {
@@ -246,7 +247,7 @@ export class DependencyIndex {
   }
 
   /** The tasks in the lists that name this task as a blocker */
-  blocks(t: TaskNode): { list: ListInfo; task: TaskNode }[] {
+  blocks(t: TaskNode): TaskHit[] {
     this.ensure();
     return this.dependents.get(t) ?? [];
   }
@@ -323,6 +324,6 @@ export function personOf(store: TaskStore, entry: string, sourcePath: string): P
   }
   const parsed = parseLink(m[1]);
   const path = parsed.path ? store.deps.resolveNote(parsed.path, sourcePath) : null;
-  const name = path ? path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/, "") : parsed.path.slice(parsed.path.lastIndexOf("/") + 1);
+  const name = path ? noteName(path) : lastSegment(parsed.path);
   return { key: name.toLowerCase(), name, display: parsed.alias ?? name, path };
 }

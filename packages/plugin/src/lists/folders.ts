@@ -1,5 +1,6 @@
 // The folders and names of list files
 import { TFolder, Vault } from "obsidian";
+import { lastSegment } from "../utilities/paths";
 
 /** The vault root is written as "/" in settings (the path of the root folder in Obsidian) */
 export const ROOT_FOLDER = "/";
@@ -22,7 +23,7 @@ export function getFolder(vault: Vault, folder: string): TFolder | null {
 
 /** Level-1 heading in a list file: the last segment of the list name (without the subfolder path) */
 export function listTitle(name: string): string {
-  return name.slice(name.lastIndexOf("/") + 1);
+  return lastSegment(name);
 }
 
 /** A typed list or template name made fit for a file path: `/` separates folders, other characters files can't have become `_` */

@@ -3,7 +3,7 @@ import { StableInputSuggest } from "./placement";
 import { wordsOf } from "./match";
 import type { TaskStore } from "../../store";
 import { listColorClass, listColorVar } from "../../lists/appearance";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { TaskNode, TaskHit } from "../../tasks/model";
 import { isInFolder } from "../../lists/folders";
 import { personOf } from "../../features/blockers/dependencies";
 import { isImeEvent } from "../ime";
@@ -52,17 +52,17 @@ export abstract class PickerSuggest<T> extends StableInputSuggest<T> {
  * `TaskStore.blockerCandidates`), the tasks of their own list first, narrowed by the typed words
  */
 // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]]
-export class BlockerSuggest extends PickerSuggest<{ list: ListInfo; task: TaskNode }> {
+export class BlockerSuggest extends PickerSuggest<TaskHit> {
   constructor(
     app: App,
     inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { candidates: () => { list: ListInfo; task: TaskNode }[]; onPick: (blockerId: string) => void }
+    private opts: { candidates: () => TaskHit[]; onPick: (blockerId: string) => void }
   ) {
     super(app, inputEl);
   }
 
-  protected getSuggestions(query: string): { list: ListInfo; task: TaskNode }[] {
+  protected getSuggestions(query: string): TaskHit[] {
     const q = query.trim();
     return this.opts
       .candidates()
@@ -70,7 +70,7 @@ export class BlockerSuggest extends PickerSuggest<{ list: ListInfo; task: TaskNo
       .slice(0, MAX_SUGGESTIONS);
   }
 
-  renderSuggestion(c: { list: ListInfo; task: TaskNode }, el: HTMLElement) {
+  renderSuggestion(c: TaskHit, el: HTMLElement) {
     el.addClass("qx-task-suggestion");
     el.createSpan({ cls: "qx-task-suggestion-title", text: c.task.title });
     const color = this.store.colorOf(c.list.name);
@@ -79,7 +79,7 @@ export class BlockerSuggest extends PickerSuggest<{ list: ListInfo; task: TaskNo
     if (cssColor) listEl.style.setProperty("--qx-c", cssColor);
   }
 
-  selectSuggestion(c: { list: ListInfo; task: TaskNode }, evt: MouseEvent | KeyboardEvent) {
+  selectSuggestion(c: TaskHit, evt: MouseEvent | KeyboardEvent) {
     this.lastSelectEvent = evt;
     this.close();
     this.inputEl.value = "";

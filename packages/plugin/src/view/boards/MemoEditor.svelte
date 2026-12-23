@@ -8,6 +8,7 @@
   import type { QxViewContext } from "../context.svelte";
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, confirmDeleteMemo, moveMemoTo, openMemoNote, renameMemo } from "./memo";
+  import { fmtTime } from "../../parser/dates";
 
   // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
   let { ctx, file, categories }: { ctx: QxViewContext; file: TFile; categories: string[] } = $props();
@@ -48,9 +49,7 @@
     if (!dirty || content === null) return;
     dirty = false;
     await ctx.app.vault.modify(file, content);
-    const now = new Date();
-    const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    status = tr("view.memoSaved", { hm });
+    status = tr("view.memoSaved", { hm: fmtTime(new Date()) });
   }
   $effect.pre(() => {
     ctx.pendingMemoFlush = flushSave;

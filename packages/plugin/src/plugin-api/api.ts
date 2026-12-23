@@ -4,10 +4,10 @@
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
 import { isValidTag } from "../parser/tags";
 import { addDays, fmtDate, parseDate, today } from "../parser/dates";
-import { defaultListName, resolveTaskRef, taskRef, type TaskHit } from "../entry";
+import { defaultListName, resolveTaskRef, taskRef } from "../entry";
 import type { AddTaskDefaults, TaskStore } from "../store";
 import { isUnscheduled, planDate } from "../tasks/dates";
-import type { ListInfo, TaskNode, TaskStatus } from "../tasks/model";
+import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "../tasks/model";
 import { walkTasks } from "../tasks/tree";
 import { SECTION_NAMES, type Section, type SectionName } from "../view/sections";
 

@@ -2,7 +2,7 @@
   // Recurring board: repeating tasks grouped by repeat rule
   import { canonicalRepeat, humanRepeat, today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import type { ListInfo, TaskNode } from "../../tasks/model";
+  import type { TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";
@@ -23,7 +23,7 @@
     void ctx.rev;
     const hideDone = ctx.hideDone();
     // key is the standard repeat rule (custom rules go under "custom"), label is the display name
-    const buckets: { key: string; label: string; icon: string; items: { list: ListInfo; task: TaskNode }[] }[] = [
+    const buckets: { key: string; label: string; icon: string; items: TaskHit[] }[] = [
       { key: "every day", label: humanRepeat("every day"), icon: "sun", items: [] },
       { key: "every weekday", label: humanRepeat("every weekday"), icon: "briefcase", items: [] },
       { key: "every week", label: humanRepeat("every week"), icon: "calendar-days", items: [] },

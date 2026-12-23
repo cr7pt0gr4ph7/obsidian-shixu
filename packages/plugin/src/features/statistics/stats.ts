@@ -1,7 +1,7 @@
 // Statistics and reports: the figures of the statistics board (KPI cards and the quadrant card for the present; the
 // period summary, the chart or year heatmap, the "Completed by" card and the completed log for a chosen period),
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
-import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
+import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort, startOfWeek, weekdayIndex } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { TaskStore } from "../../store";
 import { deadlinePassed, isDayOffTask, planDate } from "../../tasks/dates";
@@ -40,11 +40,6 @@ export function deepTags(t: TaskNode, into = new Set<string>()): Set<string> {
   return into;
 }
 
-/** Monday-first index of a date's weekday: 0 = Monday … 6 = Sunday */
-function weekdayIndex(d: Date): number {
-  return (d.getDay() + 6) % 7;
-}
-
 /** Short name of a Monday-first weekday index */
 export function weekdayName(i: number): string {
   return weekdayShort((i + 1) % 7);
@@ -75,7 +70,7 @@ export function periodContaining(kind: Exclude<PeriodKind, "custom">, day: strin
   const m = d.getMonth();
   switch (kind) {
     case "week": {
-      const s = addDays(d, -weekdayIndex(d));
+      const s = startOfWeek(d);
       return { kind, start: fmtDate(s), end: fmtDate(addDays(s, 6)) };
     }
     case "month":
@@ -279,7 +274,7 @@ export interface StreakResult {
 
 /** Monday of the week of `d`, as `YYYY-MM-DD` */
 function weekOf(d: Date): string {
-  return fmtDate(addDays(d, -((d.getDay() + 6) % 7)));
+  return fmtDate(startOfWeek(d));
 }
 
 /**
@@ -521,7 +516,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
   const counted = opts.counted ?? (() => true);
   const includeRepeating = opts.includeRepeating !== false;
   const nowDate = parseDateOrToday(now);
-  const weekStartDate = addDays(nowDate, -weekdayIndex(nowDate));
+  const weekStartDate = startOfWeek(nowDate);
   const weekStart = fmtDate(weekStartDate);
   const lastWeekStart = fmtDate(addDays(weekStartDate, -7));
   const lastWeekEnd = fmtDate(addDays(weekStartDate, -1));
@@ -724,7 +719,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
     }));
     const weeks: StatsYearHeatmap["weeks"] = [];
     const first = date(period.start);
-    let monday = addDays(first, -weekdayIndex(first));
+    let monday = startOfWeek(first);
     let focusWeek = -1;
     while (fmtDate(monday) <= period.end) {
       const cells: (StatsHeatCell | null)[] = [];
@@ -865,7 +860,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
 export function buildWeeklyMarkdownReport(store: TaskStore, day?: string): string {
   const now = today();
   const dayDate = parseDateOrToday(day);
-  const weekStartDate = addDays(dayDate, -weekdayIndex(dayDate));
+  const weekStartDate = startOfWeek(dayDate);
   const weekStart = fmtDate(weekStartDate);
   const weekEnd = fmtDate(addDays(weekStartDate, 6));
   const nextWeekEnd = fmtDate(addDays(weekStartDate, 13));
@@ -966,7 +961,7 @@ export interface FocusStats {
 export function computeFocusStats(entries: readonly FocusEntry[], now = today()): FocusStats | null {
   if (!entries.length) return null;
   const nowDate = parseDateOrToday(now);
-  const weekStartDate = addDays(nowDate, -((nowDate.getDay() + 6) % 7));
+  const weekStartDate = startOfWeek(nowDate);
   const weekStart = fmtDate(weekStartDate);
   const lastWeekStart = fmtDate(addDays(weekStartDate, -7));
   const lastWeekEnd = fmtDate(addDays(weekStartDate, -1));

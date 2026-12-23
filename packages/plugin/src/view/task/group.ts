@@ -1,9 +1,9 @@
 // Task groups: which rows a group shows (open tasks, then completed tasks while expanded, one page at a time)
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { TaskNode, TaskHit } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 
 /** `parent`: the task of a subtask listed on its own (the "Waiting for" board), named in its meta */
-export type GroupRow = { list: ListInfo; task: TaskNode; parent?: TaskNode | null };
+export type GroupRow = TaskHit & { parent?: TaskNode | null };
 
 /** Default number of completed tasks a group shows before "Load more" */
 export const DONE_PAGE = 20;

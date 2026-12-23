@@ -54,6 +54,7 @@ import type QxPlugin from "../main";
 import { normalizeFilePath, type Retention } from "../features/history/file";
 import { CalendarFeedModal } from "../view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "../calendar/feeds";
+import { fmtDate, fmtTime, today } from "../parser/dates";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {
@@ -1494,11 +1495,7 @@ export class QxSettingTab extends PluginSettingTab {
     if (st.missingAddress || (feed.secret && this.plugin.calendar.sourceOf(feed) === null)) return { text: tr("calendar.enterAddress"), error: true };
     const time = (ms: number) => {
       const d = new Date(ms);
-      const p = (n: number) => String(n).padStart(2, "0");
-      const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
-      const ymd = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-      const now = new Date();
-      return ymd === `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}` ? hm : `${ymd} ${hm}`;
+      return fmtDate(d) === today() ? fmtTime(d) : `${fmtDate(d)} ${fmtTime(d)}`;
     };
     const updated = st.updatedAt ? tr("calendar.updated", { time: time(st.updatedAt) }) : "";
     if (st.error) return { text: [st.error, updated].filter(Boolean).join(" · "), error: true };

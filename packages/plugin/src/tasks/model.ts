@@ -64,6 +64,12 @@ export interface ListInfo {
   pending?: string;
 }
 
+/** A task and the list it is in */
+export interface TaskHit {
+  list: ListInfo;
+  task: TaskNode;
+}
+
 let _uidSeq = 1;
 export function nextUid(): string {
   return `qx_${_uidSeq++}`;

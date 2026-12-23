@@ -1,12 +1,23 @@
 // Dates: parsing, formatting and arithmetic (end-of-month clamping, timezone-safe) and repeat rules
 import { tr } from "../i18n";
 
+/** A number from 0 to 99 with two digits */
 export function pad(n: number): string {
   return n < 10 ? "0" + n : String(n);
 }
 
 export function fmtDate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** The time of day as `HH:MM` */
+export function fmtTime(d: Date): string {
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** A date written `YYYY-M-D` as `YYYY-MM-DD` */
+export function normDate(s: string): string {
+  return s.split("-").map((x) => x.padStart(2, "0")).join("-");
 }
 
 export function parseDate(s: string | null | undefined): Date | null {
@@ -33,6 +44,16 @@ export function today(): string {
 
 export function addDays(d: Date, n: number): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
+
+/** The position of a day in its week: 0 for Monday to 6 for Sunday */
+export function weekdayIndex(d: Date): number {
+  return (d.getDay() + 6) % 7;
+}
+
+/** The Monday of the week `d` is in */
+export function startOfWeek(d: Date): Date {
+  return addDays(d, -weekdayIndex(d));
 }
 
 /** The coming Saturday: `d` itself on a Saturday, otherwise the next Saturday after it (6 days ahead on a Sunday) */

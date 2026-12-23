@@ -7,7 +7,7 @@ import { addDays, fmtDate, pad, parseDateOrToday, today } from "../../parser/dat
 import { tr } from "../../i18n";
 import type { PasteSpec } from "../../store";
 import { clipboardText, parseClipboardTasks } from "../../tasks/format/clipboard";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { TaskNode, TaskHit } from "../../tasks/model";
 import { findTask } from "../../tasks/tree";
 import type { QxViewContext } from "../context.svelte";
 import { dayOrderIds } from "../boards/days";
@@ -33,7 +33,7 @@ function normalize(text: string): string {
 
 /** Tasks to cut or copy, prepared before the clipboard is written */
 export interface ClipboardSelection {
-  tasks: { list: ListInfo; task: TaskNode }[];
+  tasks: TaskHit[];
   text: string;
 }
 

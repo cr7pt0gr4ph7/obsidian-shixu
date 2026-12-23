@@ -3,6 +3,7 @@
 import { App, TFile, normalizePath } from "obsidian";
 import { tr } from "./i18n";
 import { isRootFolder } from "./lists/folders";
+import { parentFolder } from "./utilities/paths";
 
 /** A YAML double-quoted scalar (JSON strings are valid YAML) */
 const quote = (value: string) => JSON.stringify(value);
@@ -75,8 +76,7 @@ export async function createListDashboard(app: App, path: string, folder: string
     if (file) await app.workspace.getLeaf(false).openFile(file);
     return { created: false, file };
   }
-  const slash = path.lastIndexOf("/");
-  const dir = slash < 0 ? "" : path.slice(0, slash);
+  const dir = parentFolder(path);
   if (dir && !app.vault.getAbstractFileByPath(dir)) await app.vault.createFolder(dir).catch(() => {});
   const file = await app.vault.create(path, listDashboardBase(folder));
   await app.workspace.getLeaf(false).openFile(file);

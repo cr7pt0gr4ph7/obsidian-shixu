@@ -29,13 +29,15 @@ import { LIST_ICONS, listColorValue, PALETTE } from "./lists/appearance";
 import { dayOffDates, isDayOffTask, isDeadlineOnly, postponedDays, taskCoversDate } from "./tasks/dates";
 import { applyPatch, copyForDuplicate, countPostponed, dropAtHour, dropOnDate, dropProposedTime, FAKE_REPEAT_NAMES, rescheduleTask } from "./tasks/edit";
 import { cleanListName, isInFolder, isRootFolder, listTitle, ROOT_FOLDER } from "./lists/folders";
-import { setDayEmoji, setEmojiShorthands, setFieldNames, uniq } from "./tasks/format/options";
+import { setDayEmoji, setEmojiShorthands, setFieldNames } from "./tasks/format/options";
 import { parseFrontmatter, removeFrontmatterProps, replaceFrontmatterProp, setFrontmatterProps, splitFrontmatter, yamlScalar } from "./tasks/format/frontmatter";
 import { LIST_FIGURE_NAMES, listFigures } from "./lists/figures";
 import { addCompletionNote, collapseBlankLines, parseMarkdown, parseTaskSection, serializeTaskSection, splitListFile } from "./tasks/format/listFile";
-import { blankNode, type ListInfo, type TaskNode, type TaskStatus } from "./tasks/model";
+import { blankNode, type ListInfo, type TaskNode, type TaskStatus, type TaskHit } from "./tasks/model";
 import { applyQuickFields, serializeTask } from "./tasks/format/taskLine";
 import { detachTask, findSiblingsOf, findTask, removeTask, subtreeIdSet, walkTasks } from "./tasks/tree";
+import { noteName, parentFolder } from "./utilities/paths";
+import { uniq } from "./utilities/text";
 
 /** A save found the list file changed since the store last read or wrote it */
 export class SaveConflictError extends Error {
@@ -157,9 +159,6 @@ interface UndoEntry extends UndoStep {
 /** An activity log entry before it gets its time */
 export type LogDraft = Omit<LogEntry, "time">;
 
-/** A task and its list */
-type Hit = { list: ListInfo; task: TaskNode };
-
 /** The text of a list file with its heading changed to the list name `name` */
 function withHeading(text: string, name: string): string {
   const { frontmatter, body } = splitFrontmatter(text);
@@ -169,7 +168,7 @@ function withHeading(text: string, name: string): string {
 /** A change about to be made to tasks, for `pushUndo` to log with their values before and after it */
 interface Change {
   kind: string;
-  hits: Hit[];
+  hits: TaskHit[];
   /** Fields of the entry, besides those the tasks' changes give */
   fields?: Record<string, string>;
   /** The entry's sentence gives a number of tasks, not a title, even for one task: list the task under it */
@@ -311,7 +310,7 @@ export class TaskStore extends Events {
     walkTasks(subtrees, (t) => {
       if (t.blockId) ids.add(t.blockId.toLowerCase());
     });
-    const fixes: { list: ListInfo; task: TaskNode }[] = [];
+    const fixes: TaskHit[] = [];
     if (ids.size) {
       for (const l of this.lists) {
         walkTasks(l.tasks, (t) => {
@@ -568,7 +567,7 @@ export class TaskStore extends Events {
   }
 
   /** A batch entry for `hits`: `fields` for the entry, `taskFields` for each task */
-  private batchDraft(kind: string, hits: Hit[], fields: Record<string, string>, taskFields: (h: Hit) => Record<string, string>): LogDraft {
+  private batchDraft(kind: string, hits: TaskHit[], fields: Record<string, string>, taskFields: (h: TaskHit) => Record<string, string>): LogDraft {
     return { kind, title: null, count: hits.length, fields, tasks: hits.map((h) => ({ title: h.task.title, fields: taskFields(h) })) };
   }
 
@@ -1095,8 +1094,7 @@ export class TaskStore extends Events {
 
   /** Create the file's folder (e.g. the list folder) if missing, so folders only appear once content is actually written */
   private async ensureParentFolder(path: string) {
-    const slash = path.lastIndexOf("/");
-    const dir = slash < 0 ? "" : path.slice(0, slash);
+    const dir = parentFolder(path);
     if (dir && !this.app.vault.getAbstractFileByPath(dir)) {
       await this.app.vault.createFolder(dir).catch(() => {});
     }
@@ -1186,7 +1184,7 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:focus-timer#Finding the focused task]]
   // @tg: implements:: [[decisions#Timer finds its task by content]]
-  findByRef(ref: TaskRef): { list: ListInfo; task: TaskNode } | null {
+  findByRef(ref: TaskRef): TaskHit | null {
     if (ref.id) {
       const hit = this.find(ref.id);
       if (hit) return hit;
@@ -1215,7 +1213,7 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:focus-timer#Recording spent time]]
   // @tg: implements:: [[decisions#Spent time written once, after a fresh read]]
-  async addSpent(ref: TaskRef, minutes: number): Promise<{ list: ListInfo; task: TaskNode } | null> {
+  async addSpent(ref: TaskRef, minutes: number): Promise<TaskHit | null> {
     this.releaseHolds();
     await this.whenSaved();
     await this.readLists();
@@ -1387,7 +1385,7 @@ export class TaskStore extends Events {
     return this.lists.find((l) => l.name === name);
   }
 
-  find(id: string): { list: ListInfo; task: TaskNode } | null {
+  find(id: string): TaskHit | null {
     for (const l of this.lists) {
       const t = findTask(l.tasks, id);
       if (t) return { list: l, task: t };
@@ -1949,7 +1947,7 @@ export class TaskStore extends Events {
   }
 
   /** Give a task another status (with a completion note, if closed), as one logged undo step; the caller saves its list */
-  private changeStatus({ list, task: t }: Hit, status: TaskStatus, completedAt?: string, completionNote = "") {
+  private changeStatus({ list, task: t }: TaskHit, status: TaskStatus, completedAt?: string, completionNote = "") {
     const kind = status === " " ? "reopen" : status === "-" ? "fail" : "complete";
     const undo = this.pushUndo(phraseOf(kind, t.title, null, {}), [list]);
     const fields: Record<string, string> = { list: list.name, from: statusWord(t.status) };
@@ -2074,7 +2072,7 @@ export class TaskStore extends Events {
   }
 
   /** The entry of the deleted tasks file for a task about to be deleted */
-  private deletedEntry(h: Hit): DeletedEntry {
+  private deletedEntry(h: TaskHit): DeletedEntry {
     const { day, time } = localStamp();
     const parent = h.list.tasks.includes(h.task) ? null : this.parentOf(h.task.id);
     return { time: `${day} ${time}`, list: h.list.name, parent: parent?.title ?? null, lines: serializeTask(h.task).split("\n") };
@@ -2085,7 +2083,7 @@ export class TaskStore extends Events {
    * the file cannot be written, none, after telling the plugin (`"keep-failed"`)
    */
   // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
-  private async keepDeleted(hits: Hit[]): Promise<DeletedEntry[]> {
+  private async keepDeleted(hits: TaskHit[]): Promise<DeletedEntry[]> {
     if (this.deleted.retention === "off" || !hits.length) return [];
     const entries = hits.map((h) => this.deletedEntry(h));
     try {
@@ -2186,7 +2184,7 @@ export class TaskStore extends Events {
     if (!kind) return { reverted: 0, missed: records.length };
     const line = formatLogEntry(e).join("\n");
     const listOf = await this.loggedLists({ day, time: e.time, is: (x) => formatLogEntry(x).join("\n") === line });
-    const plans: { rec: (typeof records)[number]; hit: Hit; target?: ListInfo }[] = [];
+    const plans: { rec: (typeof records)[number]; hit: TaskHit; target?: ListInfo }[] = [];
     const claimed = new Set<TaskNode>();
     for (const rec of records) {
       const f = rec.fields;
@@ -2558,7 +2556,7 @@ export class TaskStore extends Events {
     if (at >= 0) ids.splice(at, 0, id);
     else ids.push(id);
 
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    const changes: (TaskHit & { order: number })[] = [];
     ids.forEach((tid, i) => {
       const h = tid === id ? hit : this.find(tid);
       if (h && h.task.order !== i + 1) changes.push({ ...h, order: i + 1 });
@@ -2583,7 +2581,7 @@ export class TaskStore extends Events {
     if (at >= 0) ids.splice(at, 0, id);
     else ids.push(id);
 
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    const changes: (TaskHit & { order: number })[] = [];
     ids.forEach((tid, i) => {
       const hit = this.find(tid);
       if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
@@ -2605,7 +2603,7 @@ export class TaskStore extends Events {
     this.releaseHolds();
     const hits = ids
       .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.order !== null && x.task.order !== undefined);
+      .filter((x): x is TaskHit => !!x && x.task.order !== null && x.task.order !== undefined);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     const undo = this.pushUndo(tr("undo.resetOrder", { count: hits.length }), affected);
@@ -2630,7 +2628,7 @@ export class TaskStore extends Events {
     if (!target) return false;
     const hits = ids
       .map((id) => this.find(id))
-      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h && h.list.tasks.includes(h.task));
+      .filter((h): h is TaskHit => !!h && h.list.tasks.includes(h.task));
     if (!hits.length) return false;
     const block = hits.map((h) => h.task);
     const rest = target.tasks.filter((t) => !block.includes(t));
@@ -2680,13 +2678,13 @@ export class TaskStore extends Events {
       at = ref.before ? i : i + 1;
     }
     const order = [...rest.slice(0, at), ...block, ...rest.slice(at)];
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    const changes: (TaskHit & { order: number })[] = [];
     order.forEach((tid, i) => {
       const hit = this.find(tid);
       if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
     });
     if (!changes.length) return false;
-    const hits = block.map((id) => this.find(id)).filter((h): h is Hit => !!h);
+    const hits = block.map((id) => this.find(id)).filter((h): h is TaskHit => !!h);
     const first = hits[0];
     const affected = [...new Set(changes.map((c) => c.list))];
     this.pushUndo(block.length > 1 ? tr("undo.reorderTasks", { count: block.length }) : tr("undo.reorder", { title: first ? first.task.title : "" }), affected, { kind: "reorder", hits });
@@ -2705,7 +2703,7 @@ export class TaskStore extends Events {
     this.releaseHolds();
     const changes = ids
       .map((id) => this.find(id))
-      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h)
+      .filter((h): h is TaskHit => !!h)
       .map((h) => ({ ...h, flags: flags(h.task) }))
       .filter((c) => c.flags && (c.flags.important !== c.task.important || c.flags.urgent !== c.task.urgent));
     if (!changes.length) return 0;
@@ -2750,7 +2748,7 @@ export class TaskStore extends Events {
     if (!moving.length && (!fresh.length || newLists.some((l) => !l))) return [];
 
     /** Where a placed task goes: under the anchor's parent, into a list (after the anchor if it is there), or nowhere (stays) */
-    const destOf = (h: { list: ListInfo; task: TaskNode }): ListInfo | null => {
+    const destOf = (h: TaskHit): ListInfo | null => {
       if (parent) return anchor!.list;
       if (listTarget) return listTarget;
       // A cut subtask becomes a top-level task of its own list; a cut top-level task stays in its place
@@ -2983,12 +2981,12 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]]
   // @tg: implements:: [[decisions#Only top-level tasks are offered as blockers]]
-  blockerCandidates(id: string): { list: ListInfo; task: TaskNode }[] {
+  blockerCandidates(id: string): TaskHit[] {
     const hit = this.find(id);
     if (!hit) return [];
     const parent = this.parentOf(id);
     const current = new Set(this.deps.blockers(hit.task).flatMap((b) => (b.target?.kind === "task" ? [b.target.task] : [])));
-    const out: { list: ListInfo; task: TaskNode }[] = [];
+    const out: TaskHit[] = [];
     const lists = [hit.list, ...this.lists.filter((l) => l !== hit.list)];
     for (const l of lists) {
       for (const t of l.tasks) {
@@ -3001,14 +2999,14 @@ export class TaskStore extends Events {
   }
 
   /** The link to a task as a blocker of a task in `from`; the blocker gets a block id if it has none */
-  private blockerLink(blocker: { list: ListInfo; task: TaskNode }, from: ListInfo): string {
+  private blockerLink(blocker: TaskHit, from: ListInfo): string {
     if (!blocker.task.blockId) blocker.task.blockId = this.newBlockId(blocker.list);
     return `${this.deps.linkText(blocker.list.path, from.path)}#^${blocker.task.blockId}`;
   }
 
   /** The task that a blocker typed in quick add names by its title, for a task in the list `listName`; null for none */
   // @tg: implements:: [[openspec:quick-add-parsing#Blockers by title]]
-  blockerByTitle(link: string, listName: string | null, parentId?: string): { list: ListInfo; task: TaskNode } | null {
+  blockerByTitle(link: string, listName: string | null, parentId?: string): TaskHit | null {
     const own = listName ? this.list(listName) : undefined;
     const lists = own ? [own, ...this.lists.filter((l) => l !== own)] : this.lists;
     return findBlockerByTitle(lists, link, (t) => !!parentId && !!findTask([t], parentId));
@@ -3020,7 +3018,7 @@ export class TaskStore extends Events {
    * a script stay as they are.
    */
   private typedBlockers(added: { task: TaskNode; list: ListInfo }[], parentId?: string, given: readonly string[] = []): { lists: ListInfo[]; apply: () => void } {
-    const found: { task: TaskNode; list: ListInfo; link: string; blocker: { list: ListInfo; task: TaskNode } }[] = [];
+    const found: { task: TaskNode; list: ListInfo; link: string; blocker: TaskHit }[] = [];
     for (const { task: top, list } of added) {
       walkTasks([top], (task) => {
         for (const link of task.blockedBy ?? []) {
@@ -3342,7 +3340,7 @@ export class TaskStore extends Events {
     return (t.goals || []).map((link) => {
       const goal = this.resolveGoal(link, list.path);
       const path = goalLinkPath(link);
-      return { link, goal, name: goal?.name ?? path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "") };
+      return { link, goal, name: goal?.name ?? noteName(path) };
     });
   }
 
@@ -3474,7 +3472,7 @@ export class TaskStore extends Events {
     if (clean === goal.name) return false;
     const file = this.app.vault.getAbstractFileByPath(goal.path);
     if (!(file instanceof TFile)) return false;
-    const folder = goal.path.slice(0, Math.max(0, goal.path.lastIndexOf("/")));
+    const folder = parentFolder(goal.path);
     const target = normalizePath(folder ? `${folder}/${clean}.md` : `${clean}.md`);
     const oldKeys = new Set([goal.name.toLowerCase(), goal.path.replace(/\.md$/i, "").toLowerCase()]);
     this.releaseHolds();
@@ -3538,7 +3536,7 @@ export class TaskStore extends Events {
     this.releaseHolds();
     const hits = ids
       .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && !this.goalsOf(x.task, x.list).includes(goal));
+      .filter((x): x is TaskHit => !!x && !this.goalsOf(x.task, x.list).includes(goal));
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     this.pushUndo(tr("undo.linkGoalTasks", { count: hits.length, name: goal.name }), affected, { kind: "link-goal", hits, fields: { goal: goal.name }, counted: true });
@@ -3573,7 +3571,7 @@ export class TaskStore extends Events {
 
   private async completeTasks(ids: string[]) {
     this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
+    const hits = ids.map((id) => this.find(id)).filter((x): x is TaskHit => !!x && x.task.status === " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     const undo = this.pushUndo(tr("undo.completeTasks", { count: hits.length }), affected);
@@ -3607,7 +3605,7 @@ export class TaskStore extends Events {
 
   private async failTasks(ids: string[]) {
     this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
+    const hits = ids.map((id) => this.find(id)).filter((x): x is TaskHit => !!x && x.task.status === " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     const undo = this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
@@ -3628,7 +3626,7 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
   async batchReopen(ids: string[]) {
     this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status !== " ");
+    const hits = ids.map((id) => this.find(id)).filter((x): x is TaskHit => !!x && x.task.status !== " ");
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     const undo = this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
@@ -3667,7 +3665,7 @@ export class TaskStore extends Events {
   async batchPostpone(ids: string[], dateStr: string, { completion = false }: { completion?: boolean } = {}) {
     this.releaseHolds();
     const now = today();
-    const all = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    const all = ids.map((id) => this.find(id)).filter((x): x is TaskHit => !!x);
     const hits = completion ? all.filter((h) => h.task.status === " ") : all;
     const closed = completion && dateStr <= now ? all.filter((h) => h.task.status !== " " && h.task.completedAt !== dateStr) : [];
     const count = hits.length + closed.length;
@@ -3711,7 +3709,7 @@ export class TaskStore extends Events {
     const cleared = clear
       .filter((id) => !times.has(id))
       .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.proposed);
+      .filter((x): x is TaskHit => !!x && x.task.proposed);
     const hits = [...timed.map((x) => x.hit!), ...cleared];
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
@@ -3735,7 +3733,7 @@ export class TaskStore extends Events {
     this.releaseHolds();
     const hits = ids
       .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.list.tasks.includes(x.task) && x.task.shelved !== shelved);
+      .filter((x): x is TaskHit => !!x && x.list.tasks.includes(x.task) && x.task.shelved !== shelved);
     if (!hits.length) return 0;
     const affected = [...new Set(hits.map((h) => h.list))];
     const label =
@@ -3761,8 +3759,8 @@ export class TaskStore extends Events {
    * with it when the selection is moved or deleted
    */
   // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
-  private outermostHits(ids: string[]): { list: ListInfo; task: TaskNode }[] {
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+  private outermostHits(ids: string[]): TaskHit[] {
+    const hits = ids.map((id) => this.find(id)).filter((x): x is TaskHit => !!x);
     const inner = new Set<string>();
     const walk = (t: TaskNode) => {
       for (const c of t.children) {
@@ -3920,10 +3918,10 @@ export class TaskStore extends Events {
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     // A completed task can't go to a later day, and one that is on the day already stays as it is (see dropOnDate)
-    const goes = (h: Hit) => h.task.status === " " || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
+    const goes = (h: TaskHit) => h.task.status === " " || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
     const resched = hits.filter((h) => !dayIds.includes(h.task.id) && goes(h));
     // With `toTopLevel` subtasks are top-level tasks of the day afterwards, so they get a place in its order too
-    const topLevel = (h: { list: ListInfo; task: TaskNode }) => toTopLevel || h.list.tasks.includes(h.task);
+    const topLevel = (h: TaskHit) => toTopLevel || h.list.tasks.includes(h.task);
     const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && topLevel(h))).map((h) => h.task.id);
     const set = new Set(ordered);
     const i = beforeId ? dayIds.indexOf(beforeId) : -1;
@@ -3932,7 +3930,7 @@ export class TaskStore extends Events {
     const at = anchor ? rest.indexOf(anchor) : rest.length;
     const next = [...rest.slice(0, at), ...ordered, ...rest.slice(at)];
 
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
+    const changes: (TaskHit & { order: number })[] = [];
     next.forEach((tid, k) => {
       const h = this.find(tid);
       if (h && h.task.order !== k + 1) changes.push({ ...h, order: k + 1 });

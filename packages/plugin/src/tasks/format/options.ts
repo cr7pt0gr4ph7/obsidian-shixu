@@ -5,11 +5,9 @@ import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "../../parser/pl
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, SubtaskIndent } from "../../settings";
 import { setQueryFieldNames } from "../../query/parse";
 import { TASK_LINK_SRC } from "../../parser/links";
+import { escapeRe, uniq } from "../../utilities/text";
 
 const BUILTIN_YES = ["是", "true", "yes", "1"];
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-export const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 
 export let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
 export let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g, source: /$^/g };
@@ -159,12 +157,6 @@ export const VALUE_RE = {
   completed: emojiValueRe("✅"),
   failed: emojiValueRe("❌"),
 };
-/** `YYYY-M-D` as `YYYY-MM-DD` */
-export const normDate = (d: string) => {
-  const p = d.split("-");
-  return `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-};
-
 export let dayEmoji: DayEmoji = "📅";
 
 /** Set the date emoji used when writing files (both are recognized when parsing; the selected one takes precedence) */

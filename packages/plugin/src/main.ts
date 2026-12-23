@@ -5,7 +5,7 @@ import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebar/sort";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
-import { today } from "./parser/dates";
+import { today, fmtTime } from "./parser/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { ConfirmModal } from "./view/modals/confirm";
 import { TextPromptModal } from "./view/modals/prompt";
@@ -61,6 +61,7 @@ import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
 import { normalizeFilePath, pluginFolder, toRetention } from "./features/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
+import { lastSegment } from "./utilities/paths";
 
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: QxSettings = { ...DEFAULT_SETTINGS };
@@ -543,7 +544,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       onSubmit: async (value) => {
         const path = dashboardPath(value);
         const { created } = await createListDashboard(this.app, path, folder);
-        if (!created) new Notice(tr("dashboard.exists", { name: path.slice(path.lastIndexOf("/") + 1) }));
+        if (!created) new Notice(tr("dashboard.exists", { name: lastSegment(path) }));
       },
     }).open();
   }
@@ -923,8 +924,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       setTooltip(this.statusBarEl, tr("focus.statusBarTooltip"), { placement: "top" });
       return;
     }
-    const d = new Date();
-    const now = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const now = fmtTime(new Date());
     const summary = todaySummary(this.store.lists, this.settings, today(), now, (t) => this.store.deps.isActionable(t));
     const text = statusBarText(summary);
     this.statusBarEl.toggleClass("is-hidden", text === null);

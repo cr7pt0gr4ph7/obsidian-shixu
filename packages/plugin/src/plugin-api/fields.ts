@@ -2,14 +2,14 @@
 // people, notes and web pages. Reading them for a task object, and checking and converting them for `addTask` and `update`
 import { parseDuration } from "../parser/duration";
 import { personOf, parseLink } from "../features/blockers/dependencies";
-import { taskRef, type TaskHit } from "../entry";
+import { taskRef } from "../entry";
 import type { Goal } from "../features/goals/goals";
 import { linkFromText } from "../parser/links";
 import { type TaskLink } from "src/features/links/taskLinks";
 import { today } from "../parser/dates";
 import type { AddTaskDefaults, BlockerSpec, TaskStore } from "../store";
 import { wikilinkInner } from "../tasks/format/options";
-import type { ListInfo, TaskNode } from "../tasks/model";
+import type { ListInfo, TaskNode, TaskHit } from "../tasks/model";
 
 /** Fields that name goals, tasks, people, notes and web pages, as a task object has them */
 export interface LinkedFields {

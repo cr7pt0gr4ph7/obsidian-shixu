@@ -5,7 +5,7 @@ import { Notice } from "obsidian";
 import { flushSync } from "svelte";
 import { humanDate, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { TaskNode, TaskHit } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { isHistorySection } from "../sections";
 import { dayOrderIds } from "../boards/days";
@@ -60,7 +60,7 @@ export function dayIdsOf(ctx: QxViewContext, date: string): string[] {
 }
 
 /** The tasks the keys act on: the task `id`, in batch mode the selected tasks, otherwise the selected task */
-export function keyTargets(ctx: QxViewContext, id?: string): { list: ListInfo; task: TaskNode }[] {
+export function keyTargets(ctx: QxViewContext, id?: string): TaskHit[] {
   const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
   return ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
 }

@@ -8,6 +8,7 @@
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
+  import { listTitle } from "../../lists/folders";
 
   // @tg: implements:: [[openspec:sidebar#My lists]] {reviewed: "fp:55f2fb35e97d"}
   let { ctx }: { ctx: QxViewContext } = $props();
@@ -58,7 +59,7 @@
   const isFolder = (c: FolderNode | ListInfo): c is FolderNode => "folders" in c;
   // A folder counts the open tasks of every list below it; a task is in one list only, so the counts add up
   const openCount = (node: FolderNode): number => node.children.reduce((n, c) => n + (isFolder(c) ? openCount(c) : listOpen(c)), 0);
-  const leafName = (l: ListInfo) => l.name.slice(l.name.lastIndexOf("/") + 1);
+  const leafName = (l: ListInfo) => listTitle(l.name);
   // Lists before folders; each part in the chosen order (the manual one keeps the list order, folders by their first list)
   // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
   const ordered = (node: FolderNode) => [

@@ -1,7 +1,7 @@
 // Goals: what a goal note holds (period, state, target, unit), goal links in task lines and list frontmatter,
 // goal names, and the date figures of a goal (period label, time left, extending a period)
 import { tr } from "../../i18n";
-import { diffDays, fmtDate, parseDate } from "../../parser/dates";
+import { diffDays, fmtDate, parseDate, pad } from "../../parser/dates";
 import { BUILTIN_GOAL_NAMES, GOAL_PROPERTY_KEYS, type GoalNames, type GoalPropertyKey } from "../../settings";
 
 export type GoalState = "active" | "reached" | "dropped";
@@ -44,16 +44,15 @@ const QUARTER_RE = /^(\d{4})-?[qQ]([1-4])$/;
 const YEAR_RE = /^(\d{4})$/;
 
 const lastDayOfMonth = (y: number, m: number) => new Date(y, m, 0).getDate();
-const pad2 = (n: number) => String(n).padStart(2, "0");
 
 /** A year, quarter or month period from its parts */
 export function makePeriod(kind: PeriodKind, year: number, n = 1): Period {
   if (kind === "year") return { kind, key: String(year), start: `${year}-01-01`, end: `${year}-12-31` };
   if (kind === "quarter") {
     const first = (n - 1) * 3 + 1;
-    return { kind, key: `${year}-Q${n}`, start: `${year}-${pad2(first)}-01`, end: `${year}-${pad2(first + 2)}-${lastDayOfMonth(year, first + 2)}` };
+    return { kind, key: `${year}-Q${n}`, start: `${year}-${pad(first)}-01`, end: `${year}-${pad(first + 2)}-${lastDayOfMonth(year, first + 2)}` };
   }
-  return { kind, key: `${year}-${pad2(n)}`, start: `${year}-${pad2(n)}-01`, end: `${year}-${pad2(n)}-${lastDayOfMonth(year, n)}` };
+  return { kind, key: `${year}-${pad(n)}`, start: `${year}-${pad(n)}-01`, end: `${year}-${pad(n)}-${lastDayOfMonth(year, n)}` };
 }
 
 /** The period of a period property: `2027`, `2027-Q1` (also `2027Q1`, `2027-q1`) or `2027-03`; null for anything else */

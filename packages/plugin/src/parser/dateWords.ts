@@ -1,6 +1,6 @@
 // Date words shared by quick add and the search query language: the keyword tables of relative days (today, weekdays,
 // weekends, end of month) per language, and how one such word resolves to a day
-import { addDays, nextSaturday } from "./dates";
+import { addDays, nextSaturday, startOfWeek } from "./dates";
 
 /** Languages with date words */
 export type DateWordLang = "zh" | "en" | "de";
@@ -95,13 +95,13 @@ export const DATE_WORDS: Record<DateWordLang, Record<DateWordKey, string[]>> = {
 
 /** The given weekday (0 = Sunday) in the calendar week after the one containing `d`; weeks run from Monday to Sunday */
 export function inNextWeek(d: Date, weekday: number): Date {
-  const monday = addDays(d, -((d.getDay() + 6) % 7));
+  const monday = startOfWeek(d);
   return addDays(monday, 7 + ((weekday + 6) % 7));
 }
 
 /** The Monday of the calendar week containing `d` */
 export function mondayOf(d: Date): Date {
-  return addDays(d, -((d.getDay() + 6) % 7));
+  return startOfWeek(d);
 }
 
 /** The day a relative day word names, seen from `t` */

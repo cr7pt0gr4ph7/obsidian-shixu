@@ -5,7 +5,7 @@
   import { tr } from "../../i18n";
   import { pad } from "../../parser/dates";
   import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { ListInfo, TaskNode } from "../../tasks/model";
+  import type { TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -20,7 +20,7 @@
   import ShelfCard from "./ShelfCard.svelte";
   import EventRow from "../calendar/EventRow.svelte";
 
-  type Item = { list: ListInfo; task: TaskNode; id: string; color: string; status: string; time: string | null; title: string };
+  type Item = TaskHit & { id: string; color: string; status: string; time: string | null; title: string };
 
   // @tg: implements:: [[openspec:planning-boards#Timeline columns]]
   // @tg: implements:: [[openspec:planning-boards#Timeline in narrow panes]]
@@ -28,7 +28,7 @@
 
   const data = $derived.by(() => {
     void ctx.rev;
-    const item = (r: { list: ListInfo; task: TaskNode }): Item => ({
+    const item = (r: TaskHit): Item => ({
       list: r.list,
       task: r.task,
       id: r.task.id,

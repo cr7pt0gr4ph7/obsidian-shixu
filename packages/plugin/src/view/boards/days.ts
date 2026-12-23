@@ -1,18 +1,18 @@
 // Helpers of the day and week boards: the tasks of a day and their manual order
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
 import { dayCounts, rowsOnDay, sortForDay } from "../../features/today/today";
 import type { TaskHost } from "../host.svelte";
 import type { QxViewContext } from "../context.svelte";
 import type { ResetOrder } from "../widgets";
 import { matchesQuery } from "../filters";
 import { taskTime } from "../../parser/duration";
-import { addDays, parseDateOrToday, today } from "../../parser/dates";
+import { addDays, parseDateOrToday, today, startOfWeek } from "../../parser/dates";
 
 /** The Monday of the week "My week" shows */
 // @tg: implements:: [[openspec:planning-boards#My week]]
 export function shownMonday(ctx: QxViewContext): Date {
   const base = addDays(parseDateOrToday(today()), ctx.planOffset.week);
-  return addDays(base, -((base.getDay() + 6) % 7));
+  return startOfWeek(base);
 }
 
 /** The planned minutes of the shown tasks of a day: the estimates of the open ones, each as its row shows it (with subtasks) */
@@ -24,7 +24,7 @@ export function plannedMinutes(rows: { task: TaskNode }[]): number {
 }
 
 /** All top-level tasks covering a given day, see `rowsOnDay`; open day-off tasks in the past are not added to today */
-export function rowsForDay(ctx: { store: { lists: ListInfo[]; dayOffTag(): string } }, d: string, isToday: boolean, skipShelved = false): { list: ListInfo; task: TaskNode }[] {
+export function rowsForDay(ctx: { store: { lists: ListInfo[]; dayOffTag(): string } }, d: string, isToday: boolean, skipShelved = false): TaskHit[] {
   return rowsOnDay(ctx.store.lists, d, isToday, skipShelved, ctx.store.dayOffTag());
 }
 
@@ -49,15 +49,15 @@ export function dayResetOrder(ctx: QxViewContext, d: string, isToday: boolean, s
 
 /** Shelved top-level tasks of all lists, whatever their date, unaffected by search and "hide completed" */
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
-export function shelvedRows(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
-  const rows: { list: ListInfo; task: TaskNode }[] = [];
+export function shelvedRows(ctx: QxViewContext): TaskHit[] {
+  const rows: TaskHit[] = [];
   for (const l of ctx.store.lists) for (const t of l.tasks) if (t.shelved) rows.push({ list: l, task: t });
   return rows;
 }
 
 /** The rows the "Shelved tasks" card lists: shelved tasks matching the search and the tag and list filters, by "hide completed" */
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
-export function visibleShelvedRows(ctx: QxViewContext, all = shelvedRows(ctx)): { list: ListInfo; task: TaskNode }[] {
+export function visibleShelvedRows(ctx: QxViewContext, all = shelvedRows(ctx)): TaskHit[] {
   const hideDone = ctx.hideDone();
   return all.filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || r.task.status === " "));
 }

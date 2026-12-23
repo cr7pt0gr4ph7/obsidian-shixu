@@ -1,5 +1,6 @@
 // Day planning ("Fit my day"): working hours and the placement rule that proposes a start for each task of a day.
 // Pure functions without Obsidian imports; times are minutes since midnight.
+import { pad } from "../../parser/dates";
 
 /** A span of a day in minutes since midnight, `end` exclusive */
 export interface Period {
@@ -67,7 +68,7 @@ export function parseClock(s: string, allowEnd = false): number | null {
 export function fmtClock(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  return `${pad(h)}:${pad(m)}`;
 }
 
 /**
