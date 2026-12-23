@@ -5071,17 +5071,13 @@ export class TaskStore extends Events {
     return hits.length;
   }
 
-  /** Link a task to a goal, or remove its links to it (`on` false); saved at once as one undo step */
+  /** Link a task to a goal; saved at once as one undo step */
   // @tg: implements:: [[openspec:goals#Goals in the drawer]]
-  // @tg: implements:: [[openspec:task-rows#Goals in the task menu]]
-  async setTaskGoal(id: string, goal: Goal, on: boolean) {
+  async addTaskGoal(id: string, goal: Goal) {
     const hit = this.find(id);
     if (!hit) return;
-    const links = hit.task.goals || [];
-    const has = this.goalsOf(hit.task, hit.list).includes(goal);
-    if (on === has) return;
-    const next = on ? [...links, this.goalLinkText(goal, hit.list.path)] : links.filter((l) => this.resolveGoal(l, hit.list.path) !== goal);
-    await this.update(id, { goals: next });
+    if (this.goalsOf(hit.task, hit.list).includes(goal)) return;
+    await this.update(id, { goals: [...(hit.task.goals || []), this.goalLinkText(goal, hit.list.path)] });
   }
 
   /** Remove one goal link of a task by its text (e.g. a link to an unknown goal) */

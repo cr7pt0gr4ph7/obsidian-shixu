@@ -152,8 +152,7 @@ Filters keep the goal by name in `ctx.filters` (`kind: "goal"`); [[packages/plug
 
 ## Linking many tasks
 
-The task menu's "Goals" submenu links or unlinks a task or subtask, and the batch bar's "Goal" links every selected task at once as one undo step ([[packages/plugin/src/store.ts#TaskStore#batchAddGoal]]). The sidebar entry "Goals" counts the active goals.
+The batch bar's "Goal" links every selected task at once as one undo step ([[packages/plugin/src/store.ts#TaskStore#batchAddGoal]]). The sidebar entry "Goals" counts the active goals.
 
-- defines:: [[openspec:task-rows#Goals in the task menu]]
 - defines:: [[openspec:task-operations#Batch goal action]]
 - defines:: [[openspec:sidebar#Section counts]]

@@ -427,8 +427,8 @@ press of Alt+↑ and Alt+↓ does (see task-operations "Moving tasks with the ke
 tasks, with batch mode kept. They SHALL be available for an open selected task on boards where the
 keys move it (a subtask on every board), and in batch mode on boards where the keys move tasks; not
 in "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the board layout of "My day" and "My week" except for a selected subtask. "Cut selected tasks" and
-"Copy selected tasks" SHALL do what "Cut" and "Copy" in the task menu do (see task-clipboard
-"Clipboard controls"), for the selected task or the ticked tasks. "Paste tasks" SHALL paste as the
+"Copy selected tasks" SHALL do what the cut and copy keys do (see task-clipboard
+"Cutting tasks" and "Copying tasks"), for the selected task or the ticked tasks. "Paste tasks" SHALL paste as the
 paste key does (see task-clipboard "Paste target"), reading the clipboard as a menu entry does, and
 SHALL be available on boards where tasks can be pasted, also with no task selected.
 

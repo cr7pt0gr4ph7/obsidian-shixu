@@ -938,7 +938,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
         store={ctx.store}
         pills={t.goals}
         chosen={() => ctx.store.goalsOf(task, list)}
-        onAdd={(g) => void ctx.store.setTaskGoal(task.id, g, true)}
+        onAdd={(g) => void ctx.store.addTaskGoal(task.id, g)}
         onRemove={(link) => void ctx.store.removeGoalLink(task.id, link)}
         onOpen={openGoal}
         onSuggest={registerModEnter}

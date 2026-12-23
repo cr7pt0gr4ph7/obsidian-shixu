@@ -38,11 +38,9 @@ const lock = (h: Harness, title: string) => line(h.row(title)).querySelector<HTM
 const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
 const suggestionTitles = () => suggestions().map((e) => text(e.querySelector(".qx-task-suggestion-title")));
 
-/** Open "Blocked by…" for the task `title` and show the suggestions */
+/** Open the drawer of the task `title` and show the suggestions of the input of "Blocked by" */
 async function openBlockedBy(h: Harness, title: string): Promise<HTMLInputElement> {
-  await h.contextmenu(line(h.row(title)));
-  await h.chooseMenu("Blocked by…");
-  const input = h.modal.contentEl.querySelector<HTMLInputElement>(".qx-blocker-input")!;
+  const input = (await openDrawer(h, title)).querySelector<HTMLInputElement>(".qx-blocker-input")!;
   await h.type(input, "");
   return input;
 }
@@ -242,7 +240,6 @@ describe("task dependencies", () => {
       const id = /^- \[ \] Send invoice \^([a-z0-9]{6})$/.exec(first)?.[1];
       expect(id).toBeTruthy();
       expect(second).toBe(`- [ ] Book payment [blockedBy::[[Work#^${id}]]]`);
-      expect(h.modals).toHaveLength(0);
       expect(blocked(h, "Book payment")).toBe(true);
     });
 

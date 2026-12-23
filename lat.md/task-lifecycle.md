@@ -169,7 +169,7 @@ Because the plugin postpones overdue tasks as it starts, an overdue repeating ta
 
 ## Blockers and waiting
 
-"Blocked by…" and "Waiting for…" in the menu of an open task, and the matching rows of the detail drawer, make a task wait for another task or for people; "Follow up" and "Answer received" handle waiting tasks.
+The rows "Blocked by" and "Waiting for" of the detail drawer make an open task wait for another task or for people; "Follow up" and "Answer received" in its menu handle waiting tasks.
 
 Picking a blocker writes its block id, if it has none, and the link in one undo step, also across two lists ([[packages/plugin/src/store.ts#TaskStore#addBlocker]]). The suggestions are the open top-level tasks, the task's own list first, without the task, its parent, its blockers and the tasks it blocks ([[packages/plugin/src/store.ts#TaskStore#blockerCandidates]]). The first person sets the since date to today; "Follow up" gives a date and nothing else, "Answer received" removes both fields. Completing, failing or deleting the last open blocker of a task shows "… is now unblocked" ([[decisions#Follow up sets a date and nothing else]]).
 
@@ -198,7 +198,7 @@ Changing priority by dropping on a matrix quadrant is also a move in this sense:
 
 ### Keyboard moves
 
-Alt+↑ and Alt+↓ move the selected task one place in its card, as a drop on the neighbouring row does, and "Move up" and "Move down" in the task menu do the same; see [[decisions#Keyboard moves do what a drop does]].
+Alt+↑ and Alt+↓ move the selected task one place in its card, as a drop on the neighbouring row does; see [[decisions#Keyboard moves do what a drop does]].
 
 At the edge of a card a fresh key press moves the task into the next day card, list section, kanban column or "Unscheduled" group ([[decisions#Card edges are crossed on a fresh key press]]); a held key stops there. Subtasks move among their open siblings on every board. In batch mode the selected tasks of one card move as a block and batch mode stays on. In "Matrix" the keys move the task to the next or previous quadrant ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). "Recurring", "My month", "Schedule", "Waiting for", "Goals" and the timeline answer with a notice. The commands "Move selected task up" and "down" do the same, for hotkeys of the user's choice ([[view#Commands]]). [[packages/plugin/src/view/task/keyMove.ts#moveSelection]] finds the card and the neighbours from the shown rows and calls [[packages/plugin/src/store.ts#TaskStore#moveBlock]], [[packages/plugin/src/store.ts#TaskStore#reorderDayBlock]], `rescheduleIntoDay`, `reorderSibling` or [[packages/plugin/src/store.ts#TaskStore#batchSetPriority]].
 

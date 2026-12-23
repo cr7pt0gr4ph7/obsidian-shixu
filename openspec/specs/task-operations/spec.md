@@ -1017,8 +1017,7 @@ selected and be scrolled into view. On boards without a manual order ("Recurring
 "Schedule", "Waiting for", "Goals" and the board layout of "My day" and "My week") nothing SHALL change and the notice "Tasks can't be reordered on this board" SHALL
 be shown; in "Matrix" the keys change the quadrant instead (see matrix-board "Changing priority with
 the keyboard"). A completed or failed task SHALL NOT be moved. Keys typed with an input method
-editor SHALL be ignored. The task menu's "Move up" and "Move down" (see task-rows "Task menu") SHALL
-do the same.
+editor SHALL be ignored.
 
 #### Scenario: Move down in a list
 - **GIVEN** the sort mode is "Manual", the list `Home` contains a, b, c in this order and a is selected
@@ -1059,11 +1058,6 @@ do the same.
 - **GIVEN** groups are shown, and the list shows a and b in one group and c in the next
 - **WHEN** the user selects b and presses Alt+↓
 - **THEN** the file lists a, c, b and each task keeps the attribute it is grouped by
-
-#### Scenario: Move up from the menu
-- **GIVEN** the list `Home` contains a, b
-- **WHEN** the user chooses "Move up" in the menu of b
-- **THEN** `Home.md` lists b, a
 
 ### Requirement: Keyboard moves across cards
 

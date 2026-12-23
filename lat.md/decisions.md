@@ -2276,8 +2276,7 @@ nothing on this one.
 
 <consequence kind="bad">
 
-The same keys reorder on most boards and change an attribute on this one; the task menu therefore
-offers no "Move up" and "Move down" in "Matrix".
+The same keys reorder on most boards and change an attribute on this one.
 
 </consequence>
 
@@ -2704,7 +2703,7 @@ Counting neglected goals: it would read as an alarm, and it is empty when the ne
 
 ## Batch mode only adds a goal
 
-"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal from many tasks is left to the task menu.
+"Goal" in the batch bar links the selected tasks to one goal; tasks that already name it are skipped. Removing a goal is left to the detail drawer.
 
 - motivated_by:: [[decisions#Undo by file snapshots]] {note: "one batch action is one undo step"}
 
@@ -4788,3 +4787,23 @@ Everything that knows the plugin's former names is in one module with one call a
 - motivated_by:: [[decisions#Named Quiet Tasks, prefixed Qx]] {weight: primary}
 
 [[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.
+
+## Task menu without a second way to do things
+
+The menu of a single task has no "Cut", "Copy", "Paste", "Move up", "Move down", "Goals", "Blocked by…" or "Waiting for…". The user decided this on 2026-12-23, to make the menu shorter.
+
+- motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: secondary, note: "Alt+↑/↓ and dragging cover the moves"}
+
+Each of them has another place: the keys and the commands, dragging, and the rows of the detail drawer for goals, blockers and people. "Follow up" and "Answer received" stay, since they act on a task that already waits. The menu of a batch selection keeps "Cut" and "Copy". [[packages/plugin/src/view/task/row.ts#openTaskMenu]] builds both menus.
+
+<option outcome="rejected">
+
+Keep "Move up" and "Move down" on touch devices only: the user prefers one menu everywhere and a touch gesture for moving tasks later.
+
+</option>
+
+<consequence kind="bad">
+
+Until that gesture exists, tasks are reordered on phones and tablets only with the commands "Move selected task up" and "down" ([[constraints#Touch devices and small screens]]).
+
+</consequence>
