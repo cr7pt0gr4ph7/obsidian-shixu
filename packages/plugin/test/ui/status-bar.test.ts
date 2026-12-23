@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { settle, setup } from "./harness";
-import type { TaskContext } from "../../src/contexts";
+import type { TaskContext } from "../../src/features/contexts/contexts";
 
 const NOW = "2026-12-21T10:00"; // a Monday
 const T = "📅 2026-12-21";

@@ -1,9 +1,9 @@
 <script lang="ts">
   // A place that shows usage hints (the Quiet Tasks view, the "New task" dialog): registers itself with the plugin's hint
   // manager while it is mounted and shows the card the manager hands it
-  import type { HintEnv, HintPlacement } from "../../hints/definitions";
-  import { activeHints, registerHintHost } from "../../hints/index";
-  import type { HintCardData } from "../../hints/manager";
+  import type { HintEnv, HintPlacement } from "../../features/hints/definitions";
+  import { activeHints, registerHintHost } from "../../features/hints/index";
+  import type { HintCardData } from "../../features/hints/manager";
   import HintCard from "./HintCard.svelte";
 
   /** How long "Show me" highlights the elements a hint is about (ms) */

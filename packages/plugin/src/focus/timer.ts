@@ -3,7 +3,7 @@
 // when a session ends, and asks before recording a session whose end it missed (see `AwayState`).
 import { Events, Notice } from "obsidian";
 import { today } from "../parser/dates";
-import { formatClock, formatDuration } from "../duration";
+import { formatClock, formatDuration } from "../parser/duration";
 import { tr } from "../i18n";
 import type { FocusMode, QxSettings } from "../settings";
 import type { TaskNode, TaskRef, TaskStore } from "../store";

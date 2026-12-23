@@ -4,10 +4,10 @@ import { Menu, MenuItem, Notice } from "obsidian";
 import { tr } from "../i18n";
 import { ConfirmModal } from "./modals/confirm";
 import type { QxViewContext } from "./context.svelte";
-import type { DeletedEntry } from "../history/deleted";
-import { logRecords, type LogEntry, type LogTask } from "../history/log";
-import { retentionDays } from "../history/file";
-import { revertKind } from "../history/describe";
+import type { DeletedEntry } from "../features/history/deleted";
+import { logRecords, type LogEntry, type LogTask } from "../features/history/log";
+import { retentionDays } from "../features/history/file";
+import { revertKind } from "../features/history/describe";
 
 const t = tr as (key: string, options?: Record<string, unknown>) => string;
 

@@ -22,17 +22,17 @@ Every change goes through a store operation the view also uses, so an API call w
 - defines:: [[openspec:plugin-api#Errors]]
 - defines:: [[openspec:plugin-api#Stability]]
 
-Code: [[packages/plugin/src/api.ts#createApi]], the plugin creates it in [[packages/plugin/src/main.ts#QxPlugin#onload]].
+Code: [[packages/plugin/src/plugin-api/api.ts#createApi]], the plugin creates it in [[packages/plugin/src/main.ts#QxPlugin#onload]].
 
 ## API task
 
 A plain copy of a [[data-model#Task]] with public field names: `status` is `"open"`, `"done"` or `"failed"` instead of the status box's character, the date is `date`, the note one string. It does not follow later changes; scripts ask again after a change event.
 
-Times are whole minutes, goals are names, blockers are task references, people and links are as written; `addTask` and `update` take the same forms ([[decisions#Scripts name goals, blockers and people like the interface]]). [[packages/plugin/src/apiFields.ts]] reads and checks them.
+Times are whole minutes, goals are names, blockers are task references, people and links are as written; `addTask` and `update` take the same forms ([[decisions#Scripts name goals, blockers and people like the interface]]). [[packages/plugin/src/plugin-api/fields.ts]] reads and checks them.
 
 - defines:: [[openspec:plugin-api#Task objects]]
 
-Code: [[packages/plugin/src/api.ts#toApiTask]].
+Code: [[packages/plugin/src/plugin-api/api.ts#toApiTask]].
 
 ## Task reference
 

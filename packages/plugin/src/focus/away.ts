@@ -1,6 +1,6 @@
 import { App, Modal, Notice } from "obsidian";
 import { tr } from "../i18n";
-import { formatDuration, parseDurationInput } from "../duration";
+import { formatDuration, parseDurationInput } from "../parser/duration";
 import type { FocusTimer } from "./timer";
 
 /**

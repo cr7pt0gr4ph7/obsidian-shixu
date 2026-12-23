@@ -5,9 +5,9 @@
   import { tr } from "../../i18n";
   import { humanDate, humanRepeat } from "../../parser/dates";
   import { parseSmartInput } from "../../parser/quickAdd";
-  import { formatDuration } from "../../duration";
-  import { describeLink } from "../../links";
-  import { parseLink } from "../../dependencies";
+  import { formatDuration } from "../../parser/duration";
+  import { describeLink } from "../../parser/links";
+  import { parseLink } from "../../features/blockers/dependencies";
   import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji, type TaskStore } from "../../store";
 
   // @tg: implements:: [[openspec:quick-add-parsing#Live preview]]

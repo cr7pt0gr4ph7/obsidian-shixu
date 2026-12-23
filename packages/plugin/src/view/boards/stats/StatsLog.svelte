@@ -3,7 +3,7 @@
   // narrowed by a selection in the chart or the "Weekdays" tab (shown as a removable pill). A click opens a task
   import { listColorClass, listColorVar } from "../../../store";
   import { tr } from "../../../i18n";
-  import { selectionLabel, type StatsData } from "../../../stats";
+  import { selectionLabel, type StatsData } from "../../../features/statistics/stats";
   import { tooltip } from "../../attach";
   import { STATS_LOG_PAGE, type QxViewContext } from "../../context.svelte";
 

@@ -15,10 +15,13 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { listColorClass, listColorVar, normalizeNoteLines, type ListInfo, type TaskNode } from "../../store";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
-  import { isValidTag } from "../../tags";
+  import { isValidTag } from "../../parser/tags";
   import type { TaskHost } from "../host.svelte";
   import { icon, longPress, swipeClose, tooltip } from "../attach";
-  import { describeLink, LINK_TYPES, linkFromText, linkKey, taskItems } from "../../links";
+  import { describeLink, linkFromText } from "../../parser/links";
+  import { taskItems } from "src/features/links/taskLinks";
+  import { linkKey } from "src/features/links/taskLinks";
+  import { LINK_TYPES } from "src/features/links/taskLinks";
   import { LinkSuggest } from "../suggest/link";
   import { openTaskMenu } from "./row";
   import ColCount from "../ColCount.svelte";
@@ -33,7 +36,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import type { GoalSuggest } from "../suggest/goal";
   import { priorityOptions, repeatOptions } from "./fields";
   import FocusControls from "./FocusControls.svelte";
-  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../duration";
+  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "../../parser/duration";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}

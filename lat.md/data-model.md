@@ -278,7 +278,7 @@ Shelving only adds or removes the mark: the date and every other attribute stay,
 
 A task that another task waits on. The blocked task links to the blocker's block id, `[blockedBy::[[Work#^inv1]]]` or `⛔[[Work#^inv1]]`; the blocker can be in any list or in any note of the vault.
 
-Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/plugin/src/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
+Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/plugin/src/features/blockers/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
 
 - defines:: [[openspec:task-dependencies#Blocked-by links in a task line]]
 - defines:: [[openspec:task-dependencies#Writing blocked-by links]]
@@ -289,7 +289,7 @@ Both forms are read, also on one line; "Use emoji shorthands" picks the one writ
 
 An open task that waits for one or more people: `[waiting::[[Alice]], Bob] [since::2026-12-10]`, each person a link to their note or a plain name, with the day the waiting began.
 
-The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[packages/plugin/src/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
+The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[packages/plugin/src/features/blockers/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
 
 - defines:: [[openspec:waiting-for#Waiting fields in a task line]]
 - defines:: [[openspec:waiting-for#People]]
@@ -298,7 +298,7 @@ The fields are always written as fields, after the blockers. A `since` field wit
 
 A note or web page a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip: `source`, the note a task was captured from ([[decisions#Source link as a link type]]), or `link`, any other.
 
-Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[packages/plugin/src/links.ts#taskItems]]). See [[decisions#Links among the subtasks]].
+Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[packages/plugin/src/features/links/taskLinks.ts#taskItems]]). See [[decisions#Links among the subtasks]].
 
 - defines:: [[openspec:task-links#Link types]]
 - defines:: [[openspec:task-links#Links in a task line]]
@@ -318,7 +318,7 @@ Tags are stored in the title text and written right after the title. A task matc
 
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
-A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
+A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/parser/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
 
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]
@@ -329,9 +329,9 @@ A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[p
 
 A note that the user set a task aside on the "What now?" screen with "Not now" or, until a time, "Later today". It lives in the settings, never in the task line, and lasts until the day ends.
 
-Skips are saved as `whatNowSkips` in `data.json`: the day they belong to and, per skip, the task's list, title, date and created date, its block id if it has one, and the end time of "Later today" or none. A skip finds its task by the block id, otherwise by the other fields ([[packages/plugin/src/whatNow.ts#skipMatches]]), so a renamed or moved task without a block id is offered again. The plugin writes no block id for a skip; see [[decisions#Skipped tasks found by content]] and [[decisions#Skips saved with the settings]].
+Skips are saved as `whatNowSkips` in `data.json`: the day they belong to and, per skip, the task's list, title, date and created date, its block id if it has one, and the end time of "Later today" or none. A skip finds its task by the block id, otherwise by the other fields ([[packages/plugin/src/features/whatnow/whatNow.ts#skipMatches]]), so a renamed or moved task without a block id is offered again. The plugin writes no block id for a skip; see [[decisions#Skipped tasks found by content]] and [[decisions#Skips saved with the settings]].
 
-Loading drops malformed skips and those of another day ([[packages/plugin/src/whatNow.ts#validSkips]]), and the day rollover empties the list. A skip changes no task and is no undo step ([[decisions#Skipping never changes the task]]).
+Loading drops malformed skips and those of another day ([[packages/plugin/src/features/whatnow/whatNow.ts#validSkips]]), and the day rollover empties the list. A skip changes no task and is no undo step ([[decisions#Skipping never changes the task]]).
 
 - defines:: [[openspec:what-now#Not now]]
 - defines:: [[openspec:what-now#Later today]]
@@ -341,7 +341,7 @@ Loading drops malformed skips and those of another day ([[packages/plugin/src/wh
 
 A tag the user declares as a task length, such as `#5min` for 5 minutes. The "What now?" time hint reads it for tasks without an estimate.
 
-The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for the time hint is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[packages/plugin/src/whatNow.ts#taskLength]]). See [[decisions#Length from the estimate, then from duration tags]].
+The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for the time hint is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[packages/plugin/src/features/whatnow/whatNow.ts#taskLength]]). See [[decisions#Length from the estimate, then from duration tags]].
 
 - defines:: [[openspec:what-now#Time hint]]
 
@@ -405,7 +405,7 @@ See [[decisions#Placeholders are kept beside the values]].
 
 A task's planned length, `[estimate::2h]`, and the time spent on it, `[spent::1h30m]`, both in whole minutes and written as hours and minutes; zero is not written.
 
-Several ways to write a duration are read and one is written ([[packages/plugin/src/duration.ts#parseDuration]], [[packages/plugin/src/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/plugin/src/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/plugin/src/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
+Several ways to write a duration are read and one is written ([[packages/plugin/src/parser/duration.ts#parseDuration]], [[packages/plugin/src/parser/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/plugin/src/parser/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/plugin/src/parser/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
 
 The next occurrence of a repeating task keeps the estimate and starts with no spent time; the completed task keeps both.
 
@@ -486,7 +486,7 @@ A memo moves by dragging it onto a category or with the "Move to category…" se
 
 The Markdown file that keeps tasks deleted in the plugin for "Recently deleted": one entry per task, with the time of deletion, its list, for a subtask its parent's title, and its lines in a code block.
 
-By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/history/deleted.ts]], [[packages/plugin/src/history/stores.ts#DeletedTasks]].
+By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/features/history/deleted.ts]], [[packages/plugin/src/features/history/stores.ts#DeletedTasks]].
 
 - defines:: [[openspec:recently-deleted#Deleted tasks file]]
 - defines:: [[openspec:recently-deleted#Retention period]]
@@ -496,7 +496,7 @@ By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugi
 
 The Markdown file of the changes the plugin made: a heading per day and a list item per change, with nested items for the tasks of a batch action or of auto-postpone.
 
-By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/plugin/src/history/log.ts]], [[packages/plugin/src/history/stores.ts#ActivityLog]].
+By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/plugin/src/features/history/log.ts]], [[packages/plugin/src/features/history/stores.ts#ActivityLog]].
 
 - defines:: [[openspec:activity-log#Activity log file]]
 - defines:: [[openspec:activity-log#Log retention]]

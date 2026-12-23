@@ -1,6 +1,6 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { blockerKey, editedCopy, sharedBlockerCandidates, type BatchEdit } from "./batchEdit";
-import { hintEvents } from "./hints/index";
+import { hintEvents } from "./features/hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
 import { maskFields } from "./parser/fields";
@@ -10,25 +10,28 @@ import {
 } from "./parser/placeholders";
 import { literalInput, parseSmartInput } from "./parser/quickAdd";
 import { noFields, type QuickFields } from "./parser/quickFields";
-import { findBlockerByTitle } from "./blockerByTitle";
+import { findBlockerByTitle } from "./features/blockers/blockerByTitle";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
 import { setQueryFieldNames } from "./query/parse";
-import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
-import { extractTags, firstTagIndex } from "./tags";
+import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./features/goals/goals";
+import { extractTags, firstTagIndex } from "./parser/tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";
 import { WriteActivity } from "./writeActivity";
-import { DependencyIndex, isWaiting, parseLink } from "./dependencies";
-import { formatDuration, parseDuration } from "./duration";
+import { DependencyIndex, isWaiting, parseLink } from "./features/blockers/dependencies";
+import { formatDuration, parseDuration } from "./parser/duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
-import { hideInLinks, copyLinks, itemKey, linkFromText, linksIn, setTaskItems, TASK_LINK_SRC, taskItems, type TaskLink } from "./links";
-import { ActivityLog, DeletedTasks } from "./history/stores";
-import type { DeletedEntry } from "./history/deleted";
-import { formatLogEntry, logRecords, type LogEntry } from "./history/log";
-import { localStamp } from "./history/file";
-import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./history/renames";
-import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/describe";
+import { hideInLinks, linkFromText, linksIn, TASK_LINK_SRC } from "./parser/links";
+import { taskItems } from "./features/links/taskLinks";
+import { copyLinks, itemKey, setTaskItems } from "./features/links/taskLinks";
+import { type TaskLink } from "./features/links/taskLinks";
+import { ActivityLog, DeletedTasks } from "./features/history/stores";
+import type { DeletedEntry } from "./features/history/deleted";
+import { formatLogEntry, logRecords, type LogEntry } from "./features/history/log";
+import { localStamp } from "./features/history/file";
+import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./features/history/renames";
+import { phraseOf, revertKind, statusOfWord, statusWord } from "./features/history/describe";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -2291,7 +2294,7 @@ export class TaskStore extends Events {
   /**
    * Add an entry to the activity log for a change just made (and remember it in the change's undo step). The change
    * never waits for the log or fails with it; a failed write is reported once per session (`"log-failed"`).
-   * Every `pushUndo` needs this call or a `change`; `test/history.test.ts` checks that none has neither
+   * Every `pushUndo` needs this call or a `change`; `test/features/history/history.test.ts` checks that none has neither
    */
   // @tg: implements:: [[openspec:activity-log#Logging changes]]
   private log(draft: LogDraft, undo?: UndoEntry) {

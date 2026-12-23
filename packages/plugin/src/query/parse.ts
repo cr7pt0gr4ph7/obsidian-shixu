@@ -1,8 +1,8 @@
 // Reading the text of a search query into a tree. It never fails: a term that cannot be read becomes an `error`
 // node in its place, holding its text as typed, and the terms around it are read as usual
 import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "../settings";
-import { parseDuration } from "../duration";
-import { isValidTag } from "../tags";
+import { parseDuration } from "../parser/duration";
+import { isValidTag } from "../parser/tags";
 import { readDateValue } from "./dateValue";
 import {
   DateField,

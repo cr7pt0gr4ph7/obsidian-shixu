@@ -842,7 +842,7 @@ Collect each group's tasks under a single header: the list would no longer show 
 
 <consequence kind="good">
 
-Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/plugin/src/grouping.ts#groupRows]], tested without a view.
+Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/plugin/src/features/grouping/grouping.ts#groupRows]], tested without a view.
 
 </consequence>
 
@@ -874,9 +874,9 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 
 The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
 
-[[packages/plugin/src/settings-view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings-compat.ts#groupDescription]]), because Obsidian's groups have none.
+[[packages/plugin/src/settings/view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings/compat.ts#groupDescription]]), because Obsidian's groups have none.
 
-[[packages/plugin/src/settings-view.ts#QxSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[packages/plugin/src/settings-compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
+[[packages/plugin/src/settings/view.ts#QxSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[packages/plugin/src/settings/compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
 
 <option outcome="rejected">
 
@@ -1377,7 +1377,7 @@ Remember the last state across tasks or in the settings: a task with subtasks co
 
 A task's links are listed together with its subtasks, and are written on the task line until one of them stands after a subtask.
 
-A place among the subtasks lets a link sit next to the step it belongs to. The task line can only say "before all subtasks", so any other order needs a line per link; then all of them move there, so a task's links are in one form. In memory `children` holds only tasks, because boards, counts, statistics and moves all work on it; a link instead keeps the subtasks that stood before it and follows the nearest one still there ([[packages/plugin/src/links.ts#taskItems]]), so code that changes subtasks need not know about links.
+A place among the subtasks lets a link sit next to the step it belongs to. The task line can only say "before all subtasks", so any other order needs a line per link; then all of them move there, so a task's links are in one form. In memory `children` holds only tasks, because boards, counts, statistics and moves all work on it; a link instead keeps the subtasks that stood before it and follows the nearest one still there ([[packages/plugin/src/features/links/taskLinks.ts#taskItems]]), so code that changes subtasks need not know about links.
 
 <option id="links-below-note" outcome="rejected">
 
@@ -2091,7 +2091,7 @@ Two devices that change the same list offline both change the same frontmatter l
 
 ## Features report events, hints interpret them
 
-Feature code reports plain events with `plugin.hints.events.trigger(name, data)` and never asks whether a hint should show; all pattern logic lives in `packages/plugin/src/hints/`, so hints can be tuned without touching features.
+Feature code reports plain events with `plugin.hints.events.trigger(name, data)` and never asks whether a hint should show; all pattern logic lives in `packages/plugin/src/features/hints/`, so hints can be tuned without touching features.
 
 One event can feed several hints, and patterns can cross components (a drag in one card, a menu in another). The event map is typed, so a wrong name or data fails the build. Changes are reported right before they happen, while the task still has its old state, and name the task by its list and title as well, since ids change when a list is read again.
 
@@ -3053,7 +3053,7 @@ The query functions under `plugin.api.query`: one entry point, but a second set 
 
 "Statistics" shows a calendar week (Monday to Sunday), month, quarter or year that the user pages through, or a custom range, instead of a rolling window ending today.
 
-The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/stats.ts#periodContaining]].
+The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/features/statistics/stats.ts#periodContaining]].
 
 Specified in [[openspec:statistics-and-reports#Statistics period]].
 
@@ -3075,7 +3075,7 @@ Saving the period in the settings: more persisted state for a choice that is one
 
 A period that contains today is compared with the same number of days from the start of the period before; a past period with the whole period before, a custom range with as many days directly before it.
 
-[[packages/plugin/src/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
+[[packages/plugin/src/features/statistics/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
 
 Specified in [[openspec:statistics-and-reports#Period summary]].
 
@@ -3089,7 +3089,7 @@ Always comparing with the whole period before: every running period would look l
 
 A completed task counts on its completion date, and on its date when it has none, in every figure and report; the "My month" heatmap ([[openspec:planning-boards#My month heatmap]]) and the monthly report already did so.
 
-[[packages/plugin/src/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
+[[packages/plugin/src/features/statistics/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
 
 Specified in [[openspec:statistics-and-reports#Completion day]].
 
@@ -3167,7 +3167,7 @@ Specified in [[openspec:statistics-and-reports#Year heatmap]].
 
 The tag, list and goal filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
 
-The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
+The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/features/statistics/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
 
 Specified in [[openspec:statistics-and-reports#Statistics filters]], [[openspec:statistics-and-reports#Filtering from the breakdowns]].
 
@@ -3260,7 +3260,7 @@ In-memory task identity stays as it is; this only narrows the rejection of ids i
 
 A task is blocked while at least one direct blocker is open. Nothing about the state is written, so a blocker completed in the editor, by another plugin or on another device unblocks without any write.
 
-The links stay on the line after the blocker is done: reopening it blocks again, and the drawer shows the finished blocker struck through. Completed and failed blockers unblock, as in the Tasks plugin: a failed blocker will never be done. An unknown blocker (no block id, missing file or block, a block that is not a task) does not block, so stale links never lock tasks silently; the drawer names it "Not found". Circular blockers cannot be chosen in the dialog; written by hand they block each other and the drawer says "Circular". The index of blocked tasks is computed once per change of the lists or of a linked note ([[packages/plugin/src/dependencies.ts#DependencyIndex]]).
+The links stay on the line after the blocker is done: reopening it blocks again, and the drawer shows the finished blocker struck through. Completed and failed blockers unblock, as in the Tasks plugin: a failed blocker will never be done. An unknown blocker (no block id, missing file or block, a block that is not a task) does not block, so stale links never lock tasks silently; the drawer names it "Not found". Circular blockers cannot be chosen in the dialog; written by hand they block each other and the drawer says "Circular". The index of blocked tasks is computed once per change of the lists or of a linked note ([[packages/plugin/src/features/blockers/dependencies.ts#DependencyIndex]]).
 
 <option outcome="rejected">
 
@@ -3289,7 +3289,7 @@ A link to a subtask's block id written by hand is still honoured, like a link to
 
 ## One rule for actionable tasks
 
-Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the total of the day progress bar use the same function ([[packages/plugin/src/dependencies.ts#DependencyIndex#isActionable]]).
+Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the total of the day progress bar use the same function ([[packages/plugin/src/features/blockers/dependencies.ts#DependencyIndex#isActionable]]).
 
 - motivated_by:: [[decisions#Cheap setup per task row]]
 
@@ -3297,7 +3297,7 @@ Actionable means open, not blocked and not waiting. The quick filter, the matrix
 
 The badge of "My day" and the heading of today's card count every open task of the day, blocked and waiting ones included, without shelved and day-off tasks. The total of the progress bar leaves blocked and waiting tasks out.
 
-The badge used to count actionable tasks only, so it showed a smaller number than the card it opens. A number next to a name says how much is in there, and blocked and waiting tasks are rows of the card; how much of the day is done is the question of the bar. "Schedule" follows the same idea: its badge counts the overdue tasks with a time it shows on today. All of them count the rows of [[packages/plugin/src/today.ts#rowsOnDay]].
+The badge used to count actionable tasks only, so it showed a smaller number than the card it opens. A number next to a name says how much is in there, and blocked and waiting tasks are rows of the card; how much of the day is done is the question of the bar. "Schedule" follows the same idea: its badge counts the overdue tasks with a time it shows on today. All of them count the rows of [[packages/plugin/src/features/today/today.ts#rowsOnDay]].
 
 <option outcome="rejected">
 
@@ -3574,7 +3574,7 @@ Save "celebrated on 2026-12-21" in `data.json`: user history in the settings fil
 
 The day progress bar's total leaves out failed tasks, blocked and waiting tasks and open multi-day tasks whose date is after the day, so the bar reads 100% once everything that can be done that day is done.
 
-Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. "Day complete" uses the same counts ([[packages/plugin/src/today.ts#dayCounts]]) but looks at the whole day: a blocked or waiting task that ends today keeps the day open, although the bar reads 100% ([[decisions#The number of a day counts all open tasks]]).
+Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. "Day complete" uses the same counts ([[packages/plugin/src/features/today/today.ts#dayCounts]]) but looks at the whole day: a blocked or waiting task that ends today keeps the day open, although the bar reads 100% ([[decisions#The number of a day counts all open tasks]]).
 
 <option outcome="rejected">
 
@@ -3588,7 +3588,7 @@ Keep the old total and let the bar and "Day complete" disagree (`4/5` under "Day
 
 The streak skips rest days (chosen weekdays and days off) and, with "Allow one missed day a week", one further day without a completion per Monday-to-Sunday week. Nothing is stored: the same files and settings always give the same streak.
 
-Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[packages/plugin/src/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
+Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[packages/plugin/src/features/statistics/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
 
 <option outcome="chosen">
 
@@ -3739,7 +3739,7 @@ Each task, in order, takes the earliest start on a 5-minute step at which its wh
 
 The break is left after every block, fixed or proposed, before the next proposed block; a block may end exactly when a fixed task starts.
 
-Blocks the user moved are placed first and keep their place. "Morning" and "Afternoon" mean the working periods that start before or from noon, each as a whole, so `09:00-12:30` is morning. [[packages/plugin/src/planning.ts#placeTasks]] implements the rule.
+Blocks the user moved are placed first and keep their place. "Morning" and "Afternoon" mean the working periods that start before or from noon, each as a whole, so `09:00-12:30` is morning. [[packages/plugin/src/features/planning/planning.ts#placeTasks]] implements the rule.
 
 <option id="best-fit" outcome="rejected">
 
@@ -3896,7 +3896,7 @@ Task lines with extra fields such as `[deleted::…]`: deleted open tasks would 
 
 The deleted tasks file and the activity log are read through `app.vault.adapter` whenever their section is shown and right before each change, and written back whole; no copy stays in memory.
 
-Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[packages/plugin/src/history/file.ts#AdapterFile]].
+Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[packages/plugin/src/features/history/file.ts#AdapterFile]].
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 - motivated_by:: [[decisions#Ignore own writes when syncing]]
@@ -3924,7 +3924,7 @@ A snapshot of the whole deleted tasks file would bring back entries the user has
 
 ## Renames are followed, not rewritten
 
-An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/history/renames.ts#followRenames]]).
+An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/features/history/renames.ts#followRenames]]).
 
 The log is a record of what happened, and it already holds every rename, so no second record is needed. Going by the entry's position in the log, not only by names, tells apart a renamed list and a new one that took its old name: entries from before the rename mean the renamed list, later ones the new list. If the followed list is gone, a list with the logged name is the next best place: a restore can be undone, and a revert only touches a task that still has the logged title and value.
 
@@ -4009,7 +4009,7 @@ An operation names the kind and the tasks in its call of [[packages/plugin/src/s
 
 The undo step keeps that description, so that undoing it can be logged as "Undone: …". A run of keyboard moves shares one step: a change equal to the last one logged for it is not logged again, and the step keeps the first, which its label names. Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
 
-The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[packages/plugin/src/history/describe.ts#phraseOf]]).
+The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[packages/plugin/src/features/history/describe.ts#phraseOf]]).
 
 <option outcome="rejected">
 
@@ -4042,7 +4042,7 @@ A task that was renamed or moved since cannot be reverted, and with two tasks of
 
 ## Revert offered by kind
 
-Whether an entry offers "Revert" depends on its kind and fields only ([[packages/plugin/src/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
+Whether an entry offers "Revert" depends on its kind and fields only ([[packages/plugin/src/features/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
 
 Checking every visible entry against the lists on each render would cost time for no gain.
 
@@ -4283,7 +4283,7 @@ Quick add reads an estimate, people, blockers and links after a keyword (`est 2h
 
 The keyword counts only next to a value of the right kind, as with deadlines: a duration with its unit, a link, or a name. A plain name counts only at the end of the text, because `Waiting for Bob to reply` is a title; and not in German, where every noun has a capital letter. Links need the colon of `link:`, since "link" and `[[Note]]` often stand next to each other in a title.
 
-A blocker is typed by the title of the other task ([[packages/plugin/src/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
+A blocker is typed by the title of the other task ([[packages/plugin/src/features/blockers/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
 
 <option outcome="rejected">
 
@@ -4297,9 +4297,9 @@ Quick add parses only the text around wikilinks, Markdown links and addresses. A
 
 - motivated_by:: [[constraints#Wikilink target syntax]] {weight: secondary}
 
-Links are hidden from the parser before it runs ([[packages/plugin/src/links.ts#maskLinks]]) instead of each pattern avoiding them, so a new keyword or format cannot reach into a link. The character that stands for a link is not whitespace and cannot be in a tag, so words next to a link are recognized as they are next to a `[`.
+Links are hidden from the parser before it runs ([[packages/plugin/src/parser/links.ts#maskLinks]]) instead of each pattern avoiding them, so a new keyword or format cannot reach into a link. The character that stands for a link is not whitespace and cannot be in a tag, so words next to a link are recognized as they are next to a `[`.
 
-Reading a task line hides what is inside links too, before any attribute is read ([[packages/plugin/src/links.ts#hideInLinks]]). Otherwise a link like `[[Note #Heading]]` or `[[Plan 📅 2026-12-03]]` would survive quick add and break when the file is read again.
+Reading a task line hides what is inside links too, before any attribute is read ([[packages/plugin/src/parser/links.ts#hideInLinks]]). Otherwise a link like `[[Note #Heading]]` or `[[Plan 📅 2026-12-03]]` would survive quick add and break when the file is read again.
 
 There a link keeps its form, such as `[[…]]`, because it can be the value of a field or an emoji (`🎯[[Ship v2]]`). A Markdown link that can't be such a value becomes a pair of brackets. Quick add reads the written fields of a task line the same way ([[packages/plugin/src/store.ts#takeWrittenFields]]).
 
@@ -4555,7 +4555,7 @@ A note line `From [[Note]]`: notes don't render links.
 
 The source link points at the nearest heading above the captured text, or at the note when there is none or the heading can't be linked; its link text is the shortest unambiguous one, always a wikilink.
 
-Task links read Markdown links only to web addresses, so Obsidian's "Use Wikilinks" setting is ignored here ([[packages/plugin/src/capture.ts#nearestHeading]], [[packages/plugin/src/captureUi.ts#shortestLinktext]]).
+Task links read Markdown links only to web addresses, so Obsidian's "Use Wikilinks" setting is ignored here ([[packages/plugin/src/features/capture/capture.ts#nearestHeading]], [[packages/plugin/src/features/capture/captureUi.ts#shortestLinktext]]).
 
 <option id="block-in-note" outcome="rejected">
 
@@ -4569,7 +4569,7 @@ A block id in the source note for an exact link: it would write into the user's 
 
 "Replace selection with link" writes a block id into the new task and replaces the captured text with `[[<list link>#^<id>|<title>]]`, in the editor so Ctrl+Z in the note undoes it.
 
-This is the second case of [[decisions#Block ids only on request]]: the user asked for something that links to the task, in the same `List#^id` form as API references. A captured list item keeps its marker and indentation and loses its checkbox, so the Tasks plugin doesn't count the task twice ([[packages/plugin/src/capture.ts#replaceWithLink]]).
+This is the second case of [[decisions#Block ids only on request]]: the user asked for something that links to the task, in the same `List#^id` form as API references. A captured list item keeps its marker and indentation and loses its checkbox, so the Tasks plugin doesn't count the task twice ([[packages/plugin/src/features/capture/capture.ts#replaceWithLink]]).
 
 - motivated_by:: [[decisions#Block ids only on request]] {weight: primary, note: "extends it to a user request"}
 - motivated_by:: [[decisions#Task references by block id or title]] {weight: secondary}
@@ -4579,7 +4579,7 @@ This is the second case of [[decisions#Block ids only on request]]: the user ask
 
 A selection of two or more list items asks only for a list and adds one task per top-level item at once, nested items becoming subtasks and notes, in one undo step.
 
-The items are read like task lines pasted from outside ([[packages/plugin/src/capture.ts#captureItems]]); a preview is left to a later change.
+The items are read like task lines pasted from outside ([[packages/plugin/src/features/capture/capture.ts#captureItems]]); a preview is left to a later change.
 
 <option id="dialog-per-item" outcome="rejected">
 
@@ -4593,7 +4593,7 @@ One "New task" dialog per item: slow for long lists.
 
 An `obsidian://quiet-tasks` link that adds a task opens the prefilled "New task" dialog unless "Add tasks from links without asking" is on; the first such link asks once and its answer sets the option.
 
-"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/uri.ts#handleQxLink]]).
+"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/features/obsidian-links/uri.ts#handleQxLink]]).
 
 <option id="always-dialog" outcome="rejected">
 
@@ -4614,7 +4614,7 @@ Silent by default, like Obsidian's own `new` action: any web page could fill the
 
 Dialogs shown only once keep their answers in the `dialogs` setting, and the settings page "Dialogs" lists each with its answer and a "Show again" toggle, like "Field names".
 
-Turning "Show again" on forgets the answer but keeps the setting it chose; "Reset all" forgets every answer. Usage hints keep their own settings ([[packages/plugin/src/settings.ts#ONE_TIME_DIALOGS]]).
+Turning "Show again" on forgets the answer but keeps the setting it chose; "Reset all" forgets every answer. Usage hints keep their own settings ([[packages/plugin/src/settings/index.ts#ONE_TIME_DIALOGS]]).
 
 - motivated_by:: [[decisions#Setting row with a toggle and a reset button]] {weight: secondary}
 
@@ -4622,7 +4622,7 @@ Turning "Show again" on forgets the answer but keeps the setting it chose; "Rese
 
 "Add to Quiet Tasks" and "Add task about this note" are not offered for Markdown files inside the task folder, since capturing a task line of a list file would duplicate a task the plugin already knows.
 
-The check is [[packages/plugin/src/captureUi.ts#canCaptureFrom]].
+The check is [[packages/plugin/src/features/capture/captureUi.ts#canCaptureFrom]].
 
 - motivated_by:: [[decisions#Task identity from content]] {weight: secondary}
 
@@ -4865,7 +4865,7 @@ The swipe is taught by a usage hint shown after the user completed three tasks w
 
 - motivated_by:: [[decisions#Features report events, hints interpret them]] {weight: primary}
 
-A swipe is invisible, and a first-run tour is a separate change. The row reports `row.circleCompleted` with whether swipes apply to it, the recognizer reports `row.swiped`; the hint in [[packages/plugin/src/hints/definitions.ts#HINTS]] counts them with [[packages/plugin/src/hints/detectors.ts#countWithin]].
+A swipe is invisible, and a first-run tour is a separate change. The row reports `row.circleCompleted` with whether swipes apply to it, the recognizer reports `row.swiped`; the hint in [[packages/plugin/src/features/hints/definitions.ts#HINTS]] counts them with [[packages/plugin/src/features/hints/detectors.ts#countWithin]].
 
 ## Named Quiet Tasks, prefixed Qx
 
@@ -4893,7 +4893,7 @@ Everything that knows the plugin's former names is in one module with one call a
 
 - motivated_by:: [[decisions#Named Quiet Tasks, prefixed Qx]] {weight: primary}
 
-[[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.
+[[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.
 
 ## Task menu without a second way to do things
 

@@ -1,5 +1,5 @@
 // What the search query language asks the task store: goals, people and blockers, which depend on links into other notes
-import { isWaiting, personOf } from "./dependencies";
+import { isWaiting, personOf } from "./features/blockers/dependencies";
 import type { QueryFacts, QueryList, QueryTask } from "./query";
 import type { ListInfo, TaskNode, TaskStore } from "./store";
 

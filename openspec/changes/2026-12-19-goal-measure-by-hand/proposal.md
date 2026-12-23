@@ -37,7 +37,7 @@ None.
 - Users: nothing changes for existing goals; a goal counts by hand only once its note has a current
   value.
 - Code: the goal index and figures module, `packages/plugin/src/view/boards/GoalBoard.svelte`, the goal dialog,
-  `packages/plugin/src/store.ts` (writing the property), `packages/plugin/src/settings.ts`, `packages/plugin/src/settings-view.ts`, both locale files.
+  `packages/plugin/src/store.ts` (writing the property), `packages/plugin/src/settings/index.ts`, `packages/plugin/src/settings/view.ts`, both locale files.
 - Depends on: `2026-12-19-goals-storage-and-linking` and `2026-12-19-goals-section`.
 - lat.md sections touched: the goal sections added by the earlier changes, [[settings#Settings and language]].
 - Decisions and constraints that bind the area: the decision "The target counts completed tasks" of

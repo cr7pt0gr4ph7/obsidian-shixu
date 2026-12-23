@@ -17,8 +17,8 @@
   import { dateDropTarget, dayBodyDrop, orderedBody } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, shownMonday, sortDayRows, visibleShelvedRows } from "./days";
-  import { formatDuration } from "../../duration";
-  import { dayOpenCount } from "../../today";
+  import { formatDuration } from "../../parser/duration";
+  import { dayOpenCount } from "../../features/today/today";
   import ShelfCard from "./ShelfCard.svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "../calendar/EventLine.svelte";

@@ -3,7 +3,7 @@
   // only open tasks in them; today's card has the progress bar and its done list
   import { today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "../../today";
+  import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "../../features/today/today";
   import { icon, tooltip } from "../attach";
   import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";

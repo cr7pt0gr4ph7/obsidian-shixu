@@ -1,7 +1,7 @@
 import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, TFile, WorkspaceLeaf, normalizePath, requestUrl, requireApiVersion, setTooltip } from "obsidian";
 import type { Command } from "obsidian";
-import { normalizeContexts, validChoice, validContextSort } from "./contexts";
-import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebarSort";
+import { normalizeContexts, validChoice, validContextSort } from "./features/contexts/contexts";
+import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebar/sort";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
@@ -30,9 +30,9 @@ import { FOCUS_STORAGE_KEY, FocusTimer, type FocusState } from "./focus/timer";
 import { FocusStatusBar } from "./focus/statusBar";
 import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
-import { isValidTag } from "./tags";
+import { isValidTag } from "./parser/tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
-import { toDurationTags, toManualOrder, validSkips } from "./whatNow";
+import { toDurationTags, toManualOrder, validSkips } from "./features/whatnow/whatNow";
 import {
   DAY_EMOJIS,
   TaskStore,
@@ -48,36 +48,36 @@ import {
   SUBTASK_INDENTS,
   type TaskNode,
 } from "./store";
-import { QxSettingTab } from "./settings-view";
+import { QxSettingTab } from "./settings/view";
 import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
-import { statusBarText, todaySummary } from "./today";
+import { statusBarText, todaySummary } from "./features/today/today";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type QxQueryApi } from "./query";
 import { queryFacts } from "./queryFacts";
-import { HintManager } from "./hints/manager";
-import { HINTS } from "./hints/definitions";
-import { activeHints, setActiveHints } from "./hints/index";
-import { normalizeHintSettings } from "./hints/state";
-import { createApi, type ApiHandle, type QxApi } from "./api";
-import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./captureUi";
+import { HintManager } from "./features/hints/manager";
+import { HINTS } from "./features/hints/definitions";
+import { activeHints, setActiveHints } from "./features/hints/index";
+import { normalizeHintSettings } from "./features/hints/state";
+import { createApi, type ApiHandle, type QxApi } from "./plugin-api/api";
+import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./features/capture/captureUi";
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
-import { handleQxLink, type LinkHost } from "./uri";
-import type { CaptureHost } from "./captureUi";
+import { handleQxLink, type LinkHost } from "./features/obsidian-links/uri";
+import type { CaptureHost } from "./features/capture/captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
-import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
-import { migrateFromShixu } from "./migration/shixu";
+import { normalizeFilePath, pluginFolder, toRetention } from "./features/history/file";
+import { migrateFromShixu } from "./features/migration/shixu";
 
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: QxSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
   /** Calendar feeds and their events, shown read-only on the planning boards */
   calendar!: CalendarStore;
-  /** The API for other plugins and scripts (see `src/api.ts`); only what the README documents is promised */
+  /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what the README documents is promised */
   api!: QxApi;
   private apiHandle: ApiHandle | null = null;
   /** Query functions for other plugins: `app.plugins.plugins["quiet-tasks"].queries` (see docs/internals/search.md) */
@@ -111,7 +111,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
-    await migrateFromShixu(this); // Temporary, see src/migration/shixu.ts
+    await migrateFromShixu(this); // Temporary, see src/features/migration/shixu.ts
     // First launch: save the initial values picked for settings without a saved value right away
     if (await this.loadSettings()) await this.saveSettings();
     this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
@@ -185,14 +185,14 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       menu.showAtMouseEvent(ev);
     });
     this.addCommands();
-    // Capture from notes: the editor's context menu and the file menu (see src/captureUi.ts)
+    // Capture from notes: the editor's context menu and the file menu (see src/features/capture/captureUi.ts)
     this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
     // Tasks dragged from the view onto a note (see src/noteDrop.ts)
     this.registerEvent(this.app.workspace.on("editor-drop", (ev, editor, info) => void dropTasksOnNote(this, ev, editor, info.file)));
     this.registerDomEvent(document, "dragover", allowTaskOverNote);
     this.registerEvent(this.app.workspace.on("window-open", (_, win) => this.registerDomEvent(win.document, "dragover", allowTaskOverNote)));
     this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
-    // `obsidian://quiet-tasks?…` links (see src/uri.ts)
+    // `obsidian://quiet-tasks?…` links (see src/features/obsidian-links/uri.ts)
     // @tg: implements:: [[openspec:obsidian-links#Link action]]
     this.registerObsidianProtocolHandler("quiet-tasks", (params) => void handleQxLink(this, params));
 

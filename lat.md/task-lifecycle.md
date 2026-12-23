@@ -28,7 +28,7 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 
 "Add to Quiet Tasks", in a note's editor menu and as a command, opens the "New task" dialog with the selected text or the current line, and a source link back to the note.
 
-A checkbox line keeps its attributes and a checked one is preset to "Create as done". Two or more selected list items skip the dialog: the list picker asks where to, and one task per item is added at once ([[decisions#Several list items without a dialog]]). With "Replace selection with link" checked, the text in the note becomes a link to the new task ([[decisions#Block id for a replaced selection]]). "Add task about this note", in the file menu and as a command, opens the dialog with only the source link. Neither is offered in list files. Code: [[packages/plugin/src/capture.ts]] turns text into tasks, [[packages/plugin/src/captureUi.ts]] wires the menus and the dialog.
+A checkbox line keeps its attributes and a checked one is preset to "Create as done". Two or more selected list items skip the dialog: the list picker asks where to, and one task per item is added at once ([[decisions#Several list items without a dialog]]). With "Replace selection with link" checked, the text in the note becomes a link to the new task ([[decisions#Block id for a replaced selection]]). "Add task about this note", in the file menu and as a command, opens the dialog with only the source link. Neither is offered in list files. Code: [[packages/plugin/src/features/capture/capture.ts]] turns text into tasks, [[packages/plugin/src/features/capture/captureUi.ts]] wires the menus and the dialog.
 
 - defines:: [[openspec:task-capture#Add to Quiet Tasks]]
 - defines:: [[openspec:task-capture#Text taken from the note]]
@@ -47,7 +47,7 @@ Dragging does the same in both directions. Text from a note dropped on the view 
 
 `obsidian://quiet-tasks` links open a section, a list, a task or a tag filter, or add a task from quick-add text, for phone shortcuts, launchers and bookmarklets.
 
-`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[packages/plugin/src/uri.ts#cleanLinkTarget]]).
+`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[packages/plugin/src/features/obsidian-links/uri.ts#cleanLinkTarget]]).
 
 - defines:: [[openspec:obsidian-links#Link action]]
 - defines:: [[openspec:obsidian-links#Opening from a link]]

@@ -15,7 +15,7 @@
   import { matchesQuery } from "../filters";
   import { icon, longPress, tooltip } from "../attach";
   import { isCoarsePointer } from "../mobile";
-  import { dayOpenCount } from "../../today";
+  import { dayOpenCount } from "../../features/today/today";
   import { rowsForDay, sortDayRows } from "./days";
   import { boardEvents } from "../calendar/events";
   import EventRow from "../calendar/EventRow.svelte";

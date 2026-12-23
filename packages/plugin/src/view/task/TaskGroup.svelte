@@ -5,7 +5,7 @@
   import { FIRST_PAINT_ROWS, type QxViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
-  import { groupRows } from "../../grouping";
+  import { groupRows } from "../../features/grouping/grouping";
   import { emptyState } from "../filters";
   import { taskDropEnd } from "./dragDrop";
   import { visibleGroupRows, type GroupRow } from "./group";

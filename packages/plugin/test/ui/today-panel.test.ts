@@ -6,7 +6,7 @@ import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
 import { TaskDetailModal } from "../../src/view/modals/taskDetail";
 import { VIEW_TYPE_QX } from "../../src/view/view";
-import type { TaskContext } from "../../src/contexts";
+import type { TaskContext } from "../../src/features/contexts/contexts";
 
 const NOW = "2026-12-21T10:00"; // a Monday
 const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };

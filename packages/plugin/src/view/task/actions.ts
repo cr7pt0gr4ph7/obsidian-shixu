@@ -7,7 +7,7 @@ import type { BatchEdit } from "../../batchEdit";
 import type { ListInfo, TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
-import type { ChangeVia } from "../../hints/events";
+import type { ChangeVia } from "../../features/hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "../hints/report";
 import { batchSelection, runBatch, runBatchOn } from "./batchSelect";
 import { BatchDetailModal } from "../modals/batchDetail";

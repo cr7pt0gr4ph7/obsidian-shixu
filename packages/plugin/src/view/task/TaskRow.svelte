@@ -8,19 +8,20 @@
   import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
   import type { TaskHost } from "../host.svelte";
   import { icon, tooltip } from "../attach";
-  import { describeLink, LINK_TYPES, type TaskLinkType } from "../../links";
+  import { describeLink } from "../../parser/links";
+  import { LINK_TYPES, type TaskLinkType } from "src/features/links/taskLinks";
   import LinkedText from "../LinkedText.svelte";
   import type { ViewFilter } from "../filters";
   import { openTaskMenu, taskMeta } from "./row";
   import { goalChips } from "../goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
-  import { isWaiting } from "../../dependencies";
+  import { isWaiting } from "../../features/blockers/dependencies";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { setPendingLongPress, vibrate } from "../mobile";
   import { rowSwipeable } from "./swipe";
-  import { hintEvents } from "../../hints/index";
+  import { hintEvents } from "../../features/hints/index";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {

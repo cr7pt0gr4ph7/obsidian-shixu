@@ -3,7 +3,7 @@ import { StableInputSuggest } from "./placement";
 import { wordsOf } from "./match";
 import { listColorClass, listColorVar, type ListInfo, type TaskNode, type TaskStore } from "../../store";
 import { isInFolder } from "../../store";
-import { personOf } from "../../dependencies";
+import { personOf } from "../../features/blockers/dependencies";
 import { isImeEvent } from "../ime";
 import { tr } from "../../i18n";
 

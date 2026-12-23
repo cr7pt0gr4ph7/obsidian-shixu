@@ -1,7 +1,7 @@
 // Waiting for people in the view: the row mark, the people of a task, and the "Waiting for" board's cards
 import { tr } from "../../i18n";
 import { today } from "../../parser/dates";
-import { isWaiting, personOf, waitingDays, type Person } from "../../dependencies";
+import { isWaiting, personOf, waitingDays, type Person } from "../../features/blockers/dependencies";
 import { walkTasks, type ListInfo, type TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";

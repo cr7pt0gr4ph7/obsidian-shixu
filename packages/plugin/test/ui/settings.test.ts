@@ -875,7 +875,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Validating field names#Invalid characters]]
     // An input element drops line breaks from its value, so a name with a line break cannot be entered here; the
-    // check itself is covered by isValidFieldName in test/settings.test.ts.
+    // check itself is covered by isValidFieldName in test/settings/index.test.ts.
     it.each(["pos]", "a::b", "[pos"])("rejects the order field name %s with a notice and restores order", async (bad) => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");

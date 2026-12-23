@@ -1,6 +1,7 @@
 // Quick add: the estimate, the people a task waits for, its blockers and its links, written with keywords
 // (`est 2h`, `waiting for Alice`, `blocked by [[…]]`, `link: [[…]]`) or as in a task line (`[estimate::2h]`, `⛔[[…]]`)
-import { LINK_MASK, type TaskLink } from "../links";
+import { LINK_MASK } from "./links";
+import { type TaskLink } from "src/features/links/taskLinks";
 import { wikilinkInner } from "../store";
 import type { QuickAddLang } from "./quickAddLangs";
 

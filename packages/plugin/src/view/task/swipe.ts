@@ -4,7 +4,7 @@
 // The decisions (distances, direction, screen edges) are in `../mobile.ts`.
 import type { Attachment } from "svelte/attachments";
 import { tr } from "../../i18n";
-import { hintEvents } from "../../hints/index";
+import { hintEvents } from "../../features/hints/index";
 import type { TaskHost } from "../host.svelte";
 import {
   cancelPendingLongPress,

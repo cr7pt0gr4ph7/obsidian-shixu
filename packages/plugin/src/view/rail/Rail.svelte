@@ -10,7 +10,7 @@
   import { railKeys } from "./keys";
   import { promptNewList } from "./menus";
   import { myDayDrop } from "./railDrag";
-  import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "../../sidebarSort";
+  import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "../../sidebar/sort";
   import RailContexts from "./RailContexts.svelte";
   import RailFavorites from "./RailFavorites.svelte";
   import RailGroupHead from "./RailGroupHead.svelte";

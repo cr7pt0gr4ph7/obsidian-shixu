@@ -8,6 +8,8 @@ The parts of the plugin's code and what each one is responsible for. Use it to f
 
 Three layers: the parsers turn text into tasks, the task store owns the lists and every change to their files, and the view renders the store and calls it on user input.
 
+Logic that belongs to one feature is in a folder of its own in `packages/plugin/src/features/`, such as `packages/plugin/src/features/capture/`.
+
 ## Plugin entry
 
 The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders. It shows the [[view#Saving indicator]] notice while the store's writes take long.
@@ -18,9 +20,9 @@ Most commands come from the table in [[packages/plugin/src/commands.ts#COMMANDS]
 
 Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[packages/plugin/src/icons.ts#registerMissingIcons]]) and removes them again on unload; see [[decisions#Bundled Lucide icons]].
 
-Before it loads the settings it runs the temporary [[packages/plugin/src/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
+Before it loads the settings it runs the temporary [[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
 
-Loading the settings also cleans the saved contexts ([[packages/plugin/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/contexts.ts#validContextSort]]).
+Loading the settings also cleans the saved contexts ([[packages/plugin/src/features/contexts/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/features/contexts/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/features/contexts/contexts.ts#validContextSort]]).
 
 It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#QxPlugin#activate]] and [[packages/plugin/src/main.ts#QxPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
@@ -30,7 +32,7 @@ It owns the [[architecture#Focus timer]]: it creates the timer with its device-l
 
 It also loads the lists once the workspace is ready and owns the day rollover: a timer checks for a new day every minute, tells open views through the store's `day-change` event and runs auto-postpone, so both work without the view. See [[decisions#Day rollover in the plugin]].
 
-Code: [[packages/plugin/src/main.ts#QxPlugin]]; initial settings in [[packages/plugin/src/settings.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings-view.ts#QxSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings-compat.ts#renderSettingPages]] and [[packages/plugin/src/settings-compat.ts#renderSettingDefinitions]].
+Code: [[packages/plugin/src/main.ts#QxPlugin]]; initial settings in [[packages/plugin/src/settings/index.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings/view.ts#QxSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings/compat.ts#renderSettingPages]] and [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]].
 
 It creates the [[api#API object]] as `plugin.api` and removes its change callbacks on unload, and rebuilds open Quiet Tasks views that an earlier instance of the plugin made, so that they use its store ([[decisions#One store for the view and the API]]).
 
@@ -54,7 +56,7 @@ It also keeps the text each list file had when the store last read or wrote it. 
 
 While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[packages/plugin/src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
 
-It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/plugin/src/goals.ts]]. See [[goals]].
+It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/plugin/src/features/goals/goals.ts]]. See [[goals]].
 
 It reads and appends the focus log ([[packages/plugin/src/store.ts#TaskStore#readFocusLog]], [[packages/plugin/src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[packages/plugin/src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
 
@@ -62,7 +64,7 @@ Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#
 
 ### History files
 
-The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/plugin/src/history/stores.ts#DeletedTasks]] and [[packages/plugin/src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/plugin/src/history/deleted.ts]] and [[packages/plugin/src/history/log.ts]] are their codecs.
+The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/plugin/src/features/history/stores.ts#DeletedTasks]] and [[packages/plugin/src/features/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/plugin/src/features/history/deleted.ts]] and [[packages/plugin/src/features/history/log.ts]] are their codecs.
 
 Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]]).
 
@@ -74,7 +76,7 @@ The task section is read by the CommonMark list item rules: a task's list item b
 
 Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/plugin/src/store.ts#setFrontmatterProps]], [[packages/plugin/src/store.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/store.ts#listFigures]].
 
-Code: [[packages/plugin/src/store.ts#splitListFile]], [[packages/plugin/src/store.ts#parseTaskSection]], [[packages/plugin/src/store.ts#parseTaskLine]], [[packages/plugin/src/store.ts#serializeTask]], [[packages/plugin/src/store.ts#noteLines]], [[packages/plugin/src/store.ts#serializeTaskSection]], [[packages/plugin/src/store.ts#collapseBlankLines]]; tags in [[packages/plugin/src/tags.ts#extractTags]].
+Code: [[packages/plugin/src/store.ts#splitListFile]], [[packages/plugin/src/store.ts#parseTaskSection]], [[packages/plugin/src/store.ts#parseTaskLine]], [[packages/plugin/src/store.ts#serializeTask]], [[packages/plugin/src/store.ts#noteLines]], [[packages/plugin/src/store.ts#serializeTaskSection]], [[packages/plugin/src/store.ts#collapseBlankLines]]; tags in [[packages/plugin/src/parser/tags.ts#extractTags]].
 
 Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 
@@ -86,7 +88,7 @@ The quick-add keywords are tables per parsing language; the date words among the
 
 Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
-Before any of this, [[packages/plugin/src/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
+Before any of this, [[packages/plugin/src/parser/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
 
 Code: [[packages/plugin/src/parser/quickAdd.ts#parseSmartInput]], [[packages/plugin/src/parser/dateWords.ts#resolveDayWord]], [[packages/plugin/src/parser/dateWords.ts#resolveWeekday]], [[packages/plugin/src/parser/dates.ts#nextOccurrence]], [[packages/plugin/src/parser/dates.ts#humanRepeat]].
 
@@ -116,9 +118,9 @@ The view context extends the row host [[packages/plugin/src/view/host.svelte.ts#
 
 Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[packages/plugin/src/view/task/batchSelect.ts#batchClick]] and [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]].
 
-The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
+The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/features/grouping/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/features/contexts/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
@@ -142,7 +144,7 @@ Realizes: [[view#Quiet Tasks view]].
 
 The view is built from Svelte components, one folder per area of the screen; small helper modules next to them hold the logic that is not markup.
 
-The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/`, task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
+The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/` ("Recently deleted" and "Activity log" in `packages/plugin/src/features/history/boards/`), task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
 
 Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 
@@ -162,9 +164,9 @@ The statistics board and the Markdown report builders read the store and compute
 
 `computeStats` takes one options object: the period, the switches, the log selection and a predicate that keeps only the tasks of the chosen context and the tag and list filters. It stays a pure function of the store. The reports always cover all tasks. The board's state (period, switches, tab, selection) lives on the view context for the session.
 
-The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/plugin/src/stats.ts#computeFocusStats]]).
+The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/plugin/src/features/statistics/stats.ts#computeFocusStats]]).
 
-Code: [[packages/plugin/src/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/plugin/src/stats.ts#completionDay]], [[packages/plugin/src/stats.ts#comparisonRange]], [[packages/plugin/src/stats.ts#buildDailyMarkdownReport]], [[packages/plugin/src/stats.ts#buildWeeklyMarkdownReport]], [[packages/plugin/src/stats.ts#buildMonthlyMarkdownReport]], [[packages/plugin/src/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
+Code: [[packages/plugin/src/features/statistics/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/plugin/src/features/statistics/stats.ts#completionDay]], [[packages/plugin/src/features/statistics/stats.ts#comparisonRange]], [[packages/plugin/src/features/statistics/stats.ts#buildDailyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildWeeklyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildMonthlyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
 
 Realizes: [[view#Report]].
 
@@ -172,15 +174,15 @@ Realizes: [[view#Report]].
 
 The "Goals" section's figures are computed apart from its markup too: work items, progress or target figures, next and repeating tasks and the neglected mark, for every goal in one pass.
 
-Code: [[packages/plugin/src/goalStats.ts#goalWorkItems]] and [[packages/plugin/src/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
+Code: [[packages/plugin/src/features/goals/goalStats.ts#goalWorkItems]] and [[packages/plugin/src/features/goals/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
 
 Realizes: [[goals#Goals section]].
 
 ## Usage hints
 
-A module apart from the view and the store, in `packages/plugin/src/hints/`, that reads the events feature code reports and decides when to show a hint about a faster way of doing things. The plugin creates it on load as `plugin.hints`.
+A module apart from the view and the store, in `packages/plugin/src/features/hints/`, that reads the events feature code reports and decides when to show a hint about a faster way of doing things. The plugin creates it on load as `plugin.hints`.
 
-The events are typed in [[packages/plugin/src/hints/events.ts#HintEventMap]] and reach [[packages/plugin/src/hints/manager.ts#HintManager]] through `plugin.hints.events`, or [[packages/plugin/src/hints/index.ts#hintEvents]] from code without the plugin (the view, the store), which does nothing while no plugin is loaded. Hints are defined in [[packages/plugin/src/hints/definitions.ts#HINTS]] with detectors from `packages/plugin/src/hints/detectors.ts`; their saved statuses are in the `hints` setting ([[packages/plugin/src/hints/state.ts#HintSettings]]). The view's part is `packages/plugin/src/view/hints/`: the card and its hosts, and the helpers that report task changes and choices of lists and tags.
+The events are typed in [[packages/plugin/src/features/hints/events.ts#HintEventMap]] and reach [[packages/plugin/src/features/hints/manager.ts#HintManager]] through `plugin.hints.events`, or [[packages/plugin/src/features/hints/index.ts#hintEvents]] from code without the plugin (the view, the store), which does nothing while no plugin is loaded. Hints are defined in [[packages/plugin/src/features/hints/definitions.ts#HINTS]] with detectors from `packages/plugin/src/features/hints/detectors.ts`; their saved statuses are in the `hints` setting ([[packages/plugin/src/features/hints/state.ts#HintSettings]]). The view's part is `packages/plugin/src/view/hints/`: the card and its hosts, and the helpers that report task changes and choices of lists and tags.
 
 Realizes: [[view#Usage hints]].
 
@@ -239,5 +241,7 @@ Realizes: [[decisions#One npm workspace for all packages]].
 ## Tests
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
+
+A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 
 File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/plugin/test/quick-add/`, task syntax fixtures in `packages/plugin/test/task-syntax/`.

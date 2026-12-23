@@ -4,7 +4,7 @@
   // the detail drawer opened from it. The board below stays as it was.
   import { untrack } from "svelte";
   import { tr } from "../../i18n";
-  import { taskTime, timeLabel } from "../../duration";
+  import { taskTime, timeLabel } from "../../parser/duration";
   import { listColorClass, listColorVar } from "../../store";
   import { icon, longPress, tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
@@ -14,7 +14,7 @@
   import TaskDetail from "../task/TaskDetail.svelte";
   import { openTaskMenu } from "../task/row";
   import { toggleComplete } from "../task/actions";
-  import { hintLabel, TIME_HINTS, whyLine } from "../../whatNow";
+  import { hintLabel, TIME_HINTS, whyLine } from "../../features/whatnow/whatNow";
   import {
     closeWhatNow,
     keepShown,

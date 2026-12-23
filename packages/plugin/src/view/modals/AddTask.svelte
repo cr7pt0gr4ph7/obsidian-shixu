@@ -45,7 +45,8 @@
   import { diffDays, humanRepeat, parseDateOrToday, today } from "../../parser/dates";
 import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { listColorClass, listColorVar, type AddTaskDefaults, type TaskStore } from "../../store";
-  import { describeLink, LINK_TYPES, type TaskLinkType } from "../../links";
+  import { describeLink } from "../../parser/links";
+  import { LINK_TYPES, type TaskLinkType } from "src/features/links/taskLinks";
   import { mergeTags, resolveDefaultDate } from "../../listDefaults";
   import { icon, tooltip } from "../attach";
   import { autoSize } from "../controls/autoSize";
@@ -58,9 +59,9 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import { withShortcut } from "../shortcuts";
   import { ListSuggest } from "../suggest/list";
   import { TagSuggest } from "../suggest/tag";
-  import { hintEvents } from "../../hints/index";
+  import { hintEvents } from "../../features/hints/index";
   import HintHost from "../hints/HintHost.svelte";
-  import type { Goal } from "../../goals";
+  import type { Goal } from "../../features/goals/goals";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
 

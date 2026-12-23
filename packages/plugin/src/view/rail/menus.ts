@@ -4,7 +4,7 @@ import { tr } from "../../i18n";
 import { ListAppearanceModal } from "../modals/appearance";
 import { ConfirmModal } from "../modals/confirm";
 import { ContextModal } from "../modals/context";
-import { deleteContext, findContext, moveContext } from "../../contexts";
+import { deleteContext, findContext, moveContext } from "../../features/contexts/contexts";
 import { TextPromptModal } from "../modals/prompt";
 import type { ListInfo } from "../../store";
 import type { QxViewContext } from "../context.svelte";

@@ -1,6 +1,6 @@
 // UNUSED: not included in main.scss and not part of styles.css.
 // Lunar calendar dates and solar terms in day cards and month cells.
-// src/lunar.ts can compute them, but no view renders them: the month view shows the green heatmap without
+// src/calendar/lunar.ts can compute them, but no view renders them: the month view shows the green heatmap without
 // lunar dates (see renderMonthHeatmap in src/view.ts).
 // The plugin no longer creates these classes. The rules are kept for reference, e.g. to bring the feature
 // back; to use them again, add `@use "unused/lunar";` to main.scss at the right place in the cascade.

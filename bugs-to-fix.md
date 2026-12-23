@@ -83,7 +83,7 @@ jsdom cannot run Obsidian's Bases. The tests parse the created `.base` file and 
 
 ## Blockers in other notes are checked against a fake metadata cache
 
-jsdom has no Obsidian, so `packages/plugin/test/ui/app.ts` fakes the metadata cache: it reports every list item with its task character and every block id with a lowercase key, nested items included. `packages/plugin/src/dependencies.ts` relies on that shape for blockers outside the lists (it also accepts block ids in their written case). Check in real Obsidian that `getFileCache()` reports the task character and the block id of a nested task line, and how it spells block ids, with the scenario "Blocker in an ordinary note".
+jsdom has no Obsidian, so `packages/plugin/test/ui/app.ts` fakes the metadata cache: it reports every list item with its task character and every block id with a lowercase key, nested items included. `packages/plugin/src/features/blockers/dependencies.ts` relies on that shape for blockers outside the lists (it also accepts block ids in their written case). Check in real Obsidian that `getFileCache()` reports the task character and the block id of a nested task line, and how it spells block ids, with the scenario "Blocker in an ordinary note".
 
 - Spec: `openspec/specs/task-dependencies/spec.md`, requirement "Blockers and blocked tasks", scenario "Blocker in an ordinary note".
 - Test in `packages/plugin/test/ui/task-dependencies.test.ts`, under "blockers and blocked tasks": "follows a blocker in a note outside the task folder through the metadata cache, without reloading".

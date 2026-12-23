@@ -7,13 +7,13 @@
   import { SvelteMap } from "svelte/reactivity";
   import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "../../batchEdit";
   import { dateChipDate, dateChipLabel } from "../../dateChips";
-  import { personOf } from "../../dependencies";
-  import { formatDuration, parseDurationInput } from "../../duration";
-  import type { Goal } from "../../goals";
+  import { personOf } from "../../features/blockers/dependencies";
+  import { formatDuration, parseDurationInput } from "../../parser/duration";
+  import type { Goal } from "../../features/goals/goals";
   import { tr } from "../../i18n";
   import { humanRepeat, parseDateOrToday, today } from "../../parser/dates";
   import { listColorClass, listColorVar, type TaskStore } from "../../store";
-  import { isValidTag } from "../../tags";
+  import { isValidTag } from "../../parser/tags";
   import { icon, swipeClose, tooltip } from "../attach";
   import PillGroup from "../controls/PillGroup.svelte";
   import { isImeEvent } from "../ime";

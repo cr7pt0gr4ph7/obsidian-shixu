@@ -5,7 +5,7 @@
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../../i18n";
-  import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "../../../stats";
+  import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "../../../features/statistics/stats";
   import { tooltip } from "../../attach";
   import type { QxViewContext } from "../../context.svelte";
 

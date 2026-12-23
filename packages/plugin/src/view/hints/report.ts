@@ -1,9 +1,9 @@
-// Reporting what the user does in the view to the usage hints (see src/hints/events.ts): changes to single tasks,
+// Reporting what the user does in the view to the usage hints (see src/features/hints/events.ts): changes to single tasks,
 // called right before the change while the task still has its old state, and choices of lists and tags.
 
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
-import { hintEvents } from "../../hints/index";
-import type { ChangeVia, NavVia, TaskChange } from "../../hints/events";
+import { hintEvents } from "../../features/hints/index";
+import type { ChangeVia, NavVia, TaskChange } from "../../features/hints/events";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskStore } from "../../store";
 

@@ -2,7 +2,7 @@
 // `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`. The plugin only appends to it; statistics and
 // reports read it leniently, so lines the user adds by hand count too and lines it cannot read are ignored.
 import { fmtDate } from "../parser/dates";
-import { formatDuration, parseDuration } from "../duration";
+import { formatDuration, parseDuration } from "../parser/duration";
 
 /** One session read from the focus log */
 export interface FocusEntry {

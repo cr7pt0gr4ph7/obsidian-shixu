@@ -4,7 +4,7 @@
   import type { ListInfo } from "../../store";
   import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
-  import { sortItems } from "../../sidebarSort";
+  import { sortItems } from "../../sidebar/sort";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";

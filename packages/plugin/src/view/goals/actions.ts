@@ -2,8 +2,8 @@
 import { Menu, Notice } from "obsidian";
 import { tr } from "../../i18n";
 import { parseDate, today } from "../../parser/dates";
-import { periodOf, type Goal } from "../../goals";
-import { goalWorkItems } from "../../goalStats";
+import { periodOf, type Goal } from "../../features/goals/goals";
+import { goalWorkItems } from "../../features/goals/goalStats";
 import type { QxViewContext } from "../context.svelte";
 import { ConfirmModal } from "../modals/confirm";
 import { TextPromptModal } from "../modals/prompt";

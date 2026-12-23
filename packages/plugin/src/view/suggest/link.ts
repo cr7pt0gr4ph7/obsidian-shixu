@@ -1,5 +1,5 @@
 import { App, TFile } from "obsidian";
-import { linkFromText } from "../../links";
+import { linkFromText } from "../../parser/links";
 import type { TaskStore } from "../../store";
 import { tr } from "../../i18n";
 import { containsWords, PickerSuggest } from "./blocker";

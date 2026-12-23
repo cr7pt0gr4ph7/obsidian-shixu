@@ -4,7 +4,7 @@ import { Menu, Notice } from "obsidian";
 import { fmtDate, fmtMonth, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { TaskStore } from "../../store";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "../../stats";
+import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "../../features/statistics/stats";
 import type { QxViewContext } from "../context.svelte";
 import { setBatchMode } from "../task/batchSelect";
 import { isPhoneWindow } from "./fit";
