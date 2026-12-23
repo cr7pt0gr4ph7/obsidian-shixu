@@ -901,7 +901,7 @@ Escape SHALL NOT make Obsidian switch to another tab.
 ### Requirement: Context defaults for new tasks
 
 The `+` button of the header and `N` SHALL open "New task" with: today's date in "My day" and
-"Schedule", the selected day in "My month", today or the chosen day in "Matrix" when that date filter
+"Schedule", also while they show another day, the selected day in "My month", today or the chosen day in "Matrix" when that date filter
 is active, the shown list in a list section, the matrix's list filter, the list of an active list
 filter, otherwise the list used for the previous new task; and the active tag filled in.
 
@@ -913,6 +913,11 @@ filter, otherwise the list used for the previous new task; and the active tag fi
 #### Scenario: My day and Schedule
 - **GIVEN** today is 2026-12-18
 - **WHEN** the user clicks `+` in the header of "My day" or "Schedule"
+- **THEN** "New task" opens with the date 2026-12-18
+
+#### Scenario: Another day shown
+- **GIVEN** today is 2026-12-18 and "My day" or "Schedule" shows 2026-12-21
+- **WHEN** the user clicks `+` in the header or presses `N`
 - **THEN** "New task" opens with the date 2026-12-18
 
 #### Scenario: Selected day in My month

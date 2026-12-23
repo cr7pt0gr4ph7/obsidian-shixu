@@ -1814,6 +1814,22 @@ describe("main view", () => {
       expect((h.modal.contentEl.querySelector(".qx-add-field-col:nth-child(2) input") as HTMLInputElement).value).toBe("2026-12-18");
     });
 
+    // @tg: verifies:: [[openspec:main-view#Context defaults for new tasks#Another day shown]]
+    it.each([
+      ["My day", "day"],
+      ["Schedule", "schedule"],
+    ] as const)("presets today in %s while another day is shown", async (_name, section) => {
+      const h = await setup({ files: { Home: "- [ ] a" }, now: "2026-12-18T10:00", settings: { defaultSection: section } });
+      for (let i = 0; i < 3; i++) await h.click(h.button("›"));
+      const date = () => (h.modal.contentEl.querySelector(".qx-add-field-col:nth-child(2) input") as HTMLInputElement).value;
+      await h.click(h.$(".qx-header-add")!);
+      expect(date()).toBe("2026-12-18");
+      h.modal.close();
+      h.root.focus();
+      await h.press("n", {}, h.root);
+      expect(date()).toBe("2026-12-18");
+    });
+
     // @tg: verifies:: [[openspec:main-view#Context defaults for new tasks#Selected day in My month]]
     it("presets the day selected in My month when N is pressed", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, now: "2026-12-18T10:00", settings: { defaultSection: "month" } });

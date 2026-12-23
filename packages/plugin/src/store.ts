@@ -3702,7 +3702,7 @@ export class TaskStore extends Events {
   /**
    * "Move to new task": move the subtask `id` into a new top-level task, inserted right after the top-level task it
    * belongs to. The new task copies its title and other fields from the subtask's parent (not its id, block id,
-   * created date or subtasks). Returns the new task's id, or null for a top-level task. Until
+   * created date, subtasks, estimate, spent time, links, blockers or waiting for). Returns the new task's id, or null for a top-level task. Until
    * `endMoveToNewTask(newId)`, `cancelMoveToNewTask(newId)` puts everything back.
    */
   // @tg: implements:: [[openspec:task-operations#Moving a subtask to a new task]]

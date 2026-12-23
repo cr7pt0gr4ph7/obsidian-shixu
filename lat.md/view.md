@@ -419,7 +419,7 @@ Anything with a right-click menu gets one unless every entry of that menu is alr
 
 The panel that edits one selected task: list, title, note, subtasks, dates, time, repeat, priority and tags, with "Complete", "Failed", "Open file" and "Delete" in its footer.
 
-It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it is full screen.
+It overlays the board without narrowing it and saves pending edits whenever it closes. On phones it covers the board below the header, which stays visible. It has no shelve button, see [[decisions#No shelve button in the task details]].
 
 The list pill fills the header's width beside the buttons, whatever the length of the list's name, so it is an easy target and long names stay readable.
 

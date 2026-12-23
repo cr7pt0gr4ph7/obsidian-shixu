@@ -694,10 +694,10 @@ SHALL be placed there the same way. A task SHALL NOT be dropped among its own su
 ### Requirement: Moving a subtask to a new task
 
 "Move to new task" SHALL move a subtask into a new top-level task, inserted in the same list right
-after the top-level task the subtask belongs to. The new task SHALL copy the title and all other
-attributes of the subtask's parent (status, dates, time, repeat rule, priority, shelf, postponed
-count, order, tags and note), except its id, block id, created date (set as for a new task) and
-subtasks; the moved subtask SHALL be its only subtask and keep its own subtasks and note. The move
+after the top-level task the subtask belongs to. The new task SHALL copy the title, status, dates,
+deadline, time, repeat rule, priority, shelf, postponed count, order, tags, goals and note of the
+subtask's parent. It SHALL NOT copy the parent's id, block id, created date (set as for a new task),
+subtasks, estimate, spent time, links, blockers and the people it waits for; the moved subtask SHALL be its only subtask and keep its own subtasks and note. The move
 SHALL be one undo step. Until the user keeps the new task, cancelling SHALL put the subtask back
 under its parent at its old position and remove the new task; the file SHALL then read as before
 the move when nothing else changed it in between.
@@ -707,6 +707,11 @@ the move when nothing else changed it in between.
 - **WHEN** the user moves b to a new task
 - **THEN** the list reads p with the subtask a, a new task p (important, dated 2026-12-05, tagged
   `#work`) with the subtask b, and q
+
+#### Scenario: What the new task does not copy
+- **GIVEN** the task `- [ ] p [goal::[[Ship v2]]] [estimate::2h] [spent::30m] [link::[[Note]]] [waiting::[[Alice]]]` with the subtask b
+- **WHEN** the user moves b to a new task
+- **THEN** the new task is `- [ ] p [goal::[[Ship v2]]]` with the subtask b, and the first p is unchanged but for b
 
 #### Scenario: Move a nested subtask
 - **GIVEN** the task p with the subtask a, which has the subtask a1, and the task q

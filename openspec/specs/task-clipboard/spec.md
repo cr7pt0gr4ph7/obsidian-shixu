@@ -43,7 +43,7 @@ task-file-format "Writing task lines"), written with the current settings for fi
 shorthands and the date emoji: one line per task in the order shown, each followed by its note lines
 and its subtasks, indented by two spaces per level, with the copied tasks themselves not indented.
 The lines SHALL NOT contain the block id, `[postponed::N]`, `[order::N]` and the `➕` created date.
-The completion state and the `✅` or `❌` date SHALL be kept. The text SHALL be the same for a cut
+The completion state, the `✅` or `❌` date and every other field, spent time included, SHALL be kept. The text SHALL be the same for a cut
 and a copy.
 
 #### Scenario: Note and subtasks
@@ -145,8 +145,8 @@ A task SHALL NOT be pasted after itself or into its own subtasks: for such a tas
 
 When no cut is pending and the clipboard holds task lines (see "Pasting task lines from outside"),
 a paste SHALL create one new task per top-level line at the paste target, with the title, tags,
-dates, time, repeat rule, priority, shelved marker, completion, note lines and subtasks of the
-lines. Each new task SHALL get today as its created date when the setting "Set created date" is on
+dates, time, repeat rule, priority, shelved marker, completion, estimate, spent time, note lines and
+subtasks of the lines. Each new task SHALL get today as its created date when the setting "Set created date" is on
 and its line has none. The paste SHALL be one undo step and SHALL show a notice with the number,
 e.g. "Pasted 2 tasks". Outside batch mode the last pasted task SHALL become the selected task and
 be scrolled into view; a paste in batch mode SHALL end batch mode.
@@ -160,6 +160,11 @@ be scrolled into view; a paste in batch mode SHALL end batch mode.
 - **GIVEN** today is 2026-12-18, "Set created date" is on and the task `- [ ] Pay rent ➕ 2026-12-01 📅 2026-12-07 [postponed::2] ^rent`
 - **WHEN** the user copies it and pastes it after itself
 - **THEN** the new line is `- [ ] Pay rent ➕ 2026-12-18 📅 2026-12-07` and the original line is unchanged
+
+#### Scenario: Copy keeps the time spent
+- **GIVEN** the task `- [ ] Report [estimate::2h] [spent::1h]`
+- **WHEN** the user copies it and pastes it after itself
+- **THEN** the new line is `- [ ] Report [estimate::2h] [spent::1h]`
 
 #### Scenario: Completed task stays completed
 - **GIVEN** the user copied `- [x] Send invoice ✅ 2026-12-05`

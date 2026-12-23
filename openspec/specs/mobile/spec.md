@@ -86,7 +86,7 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 #### Scenario: Detail drawer in a narrow view
 - **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
 - **WHEN** the user clicks a task
-- **THEN** the detail drawer covers the whole view, with a "‹ Back" button at the top, and nothing outside the view
+- **THEN** the detail drawer covers the whole board below the header, with a "‹ Back" button at the top, and nothing outside the view
 
 #### Scenario: Dialogs follow the window
 - **GIVEN** the window is 1400 pixels wide and the Quiet Tasks view is 320 pixels wide
@@ -230,8 +230,8 @@ SHALL be disabled (their menus, and the "Move to category" selector of the open 
 
 ### Requirement: Detail drawer on phones
 
-On phones the detail drawer SHALL be shown full screen with a "Back" button and its footer buttons
-kept visible above the mobile toolbar.
+On phones the detail drawer SHALL cover everything below the header, which SHALL stay visible, with a
+"Back" button at its top and its footer buttons kept visible above the mobile toolbar.
 
 #### Scenario: Back button
 - **WHEN** the user taps "‹ Back" in the drawer
@@ -242,10 +242,10 @@ kept visible above the mobile toolbar.
 - **WHEN** the task is open in the drawer
 - **THEN** the title is cut off, the subtask's `×` is in view and the drawer does not scroll sideways
 
-#### Scenario: Full screen drawer
+#### Scenario: Drawer below the header
 - **GIVEN** the view is 400 pixels wide
 - **WHEN** the user taps a task
-- **THEN** the detail drawer covers the whole view, with a "‹ Back" button at the top and its footer buttons visible above the mobile toolbar
+- **THEN** the detail drawer covers the whole board below the header, which stays visible, with a "‹ Back" button at the top and its footer buttons visible above the mobile toolbar
 
 ### Requirement: Focus timer on phones
 

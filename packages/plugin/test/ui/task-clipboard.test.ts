@@ -278,6 +278,15 @@ describe("task clipboard", () => {
       expect(h.lines("Home")).toEqual(["- [ ] Pay rent ➕ 2026-12-01 📅 2026-12-27 [postponed::2] ^rent", "- [ ] Pay rent ➕ 2026-12-18 📅 2026-12-27"]);
     });
 
+    // @tg: verifies:: [[openspec:task-clipboard#Pasting copied tasks#Copy keeps the time spent]]
+    it("keeps the estimate and the time spent in the copy", async () => {
+      const h = await setup({ files: { Home: "- [ ] Report [estimate::2h] [spent::1h]" }, settings: ALL });
+      await select(h, "Report");
+      await copy(h);
+      await paste(h);
+      expect(h.lines("Home")).toEqual(["- [ ] Report [estimate::2h] [spent::1h]", "- [ ] Report [estimate::2h] [spent::1h]"]);
+    });
+
     // @tg: verifies:: [[openspec:task-clipboard#Pasting copied tasks#Completed task stays completed]]
     it("pastes a completed task as completed", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });

@@ -1342,6 +1342,21 @@ Use Obsidian's icon set alone: an icon renamed in a newer Lucide (or not yet pre
 
 - motivated_by:: [[constraints#Obsidian's icon set varies by version]] {weight: primary}
 
+## No shelve button in the task details
+
+The task details have no button for the shelf, on purpose: the task menu, the batch bar, a drop, a command and the script API shelve a task. The maintainer decided this on 2026-12-23.
+
+Shelving is a temporary state, not really part of the task itself. The details edit what the task is; the shelf only says that it is out of the way in "My day" and "My week" for now, and those boards, where it has an effect, are where it is set.
+
+<option id="shelve-button-in-details" outcome="rejected">
+
+A "Shelve" button in the details, as every other way to change a task has one: it would present a passing state as a property of the task, beside its dates and priority.
+
+</option>
+
+- motivated_by:: [[decisions#Shelving keeps the date]] {weight: primary}
+- motivated_by:: [[data-model#Shelf]] {weight: secondary}
+
 ## Completion date from the Complete button's menu
 
 A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" at once, "Completed on…" through a date popover.
@@ -2190,7 +2205,7 @@ the system clipboard holds.
 A pasted copy keeps what describes the task and drops what belongs to the original's history or
 identity: the block id, the postponed counter, the manual order and the created date.
 
-What it keeps: the title, tags, dates, time, repeat rule, priority, note, subtasks and completion.
+What it keeps: every other field, such as the title, tags, dates, time, repeat rule, priority, estimate, time spent, note, subtasks and completion.
 
 Links such as `[[List#^id]]` must keep pointing at one task, as for the next occurrence of a
 repeating task. Completion is kept because the clipboard text is what gets pasted, also into a note,
