@@ -3896,7 +3896,7 @@ Task lines with extra fields such as `[deleted::…]`: deleted open tasks would 
 
 The deleted tasks file and the activity log are read through `app.vault.adapter` whenever their section is shown and right before each change, and written back whole; no copy stays in memory.
 
-Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[packages/plugin/src/history/file.ts#AdapterFile]].
+Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[packages/plugin/src/features/history/file.ts#AdapterFile]].
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 - motivated_by:: [[decisions#Ignore own writes when syncing]]
@@ -3924,7 +3924,7 @@ A snapshot of the whole deleted tasks file would bring back entries the user has
 
 ## Renames are followed, not rewritten
 
-An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/history/renames.ts#followRenames]]).
+An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/features/history/renames.ts#followRenames]]).
 
 The log is a record of what happened, and it already holds every rename, so no second record is needed. Going by the entry's position in the log, not only by names, tells apart a renamed list and a new one that took its old name: entries from before the rename mean the renamed list, later ones the new list. If the followed list is gone, a list with the logged name is the next best place: a restore can be undone, and a revert only touches a task that still has the logged title and value.
 
@@ -4009,7 +4009,7 @@ An operation names the kind and the tasks in its call of [[packages/plugin/src/s
 
 The undo step keeps that description, so that undoing it can be logged as "Undone: …". A run of keyboard moves shares one step: a change equal to the last one logged for it is not logged again, and the step keeps the first, which its label names. Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
 
-The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[packages/plugin/src/history/describe.ts#phraseOf]]).
+The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[packages/plugin/src/features/history/describe.ts#phraseOf]]).
 
 <option outcome="rejected">
 
@@ -4042,7 +4042,7 @@ A task that was renamed or moved since cannot be reverted, and with two tasks of
 
 ## Revert offered by kind
 
-Whether an entry offers "Revert" depends on its kind and fields only ([[packages/plugin/src/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
+Whether an entry offers "Revert" depends on its kind and fields only ([[packages/plugin/src/features/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
 
 Checking every visible entry against the lists on each render would cost time for no gain.
 

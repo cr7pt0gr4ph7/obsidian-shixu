@@ -7,7 +7,7 @@ import { DEFAULT_HINT_SETTINGS, type HintSettings } from "../features/hints/stat
 import type { RailSort } from "../sidebarSort";
 import type { CalendarFeed } from "../calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "../planning";
-import type { Retention } from "../history/file";
+import type { Retention } from "../features/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "../dateChips";
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "../whatNow";
 

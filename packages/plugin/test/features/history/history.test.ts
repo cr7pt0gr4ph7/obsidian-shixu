@@ -1,11 +1,11 @@
-// Unit tests for the codecs of the deleted tasks file and the activity log (src/history)
+// Unit tests for the codecs of the deleted tasks file and the activity log (src/features/history)
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { daysLeft, isExpired, normalizeFilePath, toRetention } from "../src/history/file";
-import { entriesOf, formatEntry, insertEntry, parseDeletedFile, serializeDeletedFile } from "../src/history/deleted";
-import { appendLogEntry, dropLogDays, formatLogEntry, logRecords, parseLogFile, serializeLogFile, type LogEntry } from "../src/history/log";
-import { revertKind } from "../src/history/describe";
-import { entriesAfter, followRenames, isDeletionOf } from "../src/history/renames";
+import { daysLeft, isExpired, normalizeFilePath, toRetention } from "../../../src/features/history/file";
+import { entriesOf, formatEntry, insertEntry, parseDeletedFile, serializeDeletedFile } from "../../../src/features/history/deleted";
+import { appendLogEntry, dropLogDays, formatLogEntry, logRecords, parseLogFile, serializeLogFile, type LogEntry } from "../../../src/features/history/log";
+import { revertKind } from "../../../src/features/history/describe";
+import { entriesAfter, followRenames, isDeletionOf } from "../../../src/features/history/renames";
 
 describe("history files", () => {
   describe("retention", () => {

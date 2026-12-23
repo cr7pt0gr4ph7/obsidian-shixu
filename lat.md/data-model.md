@@ -486,7 +486,7 @@ A memo moves by dragging it onto a category or with the "Move to category…" se
 
 The Markdown file that keeps tasks deleted in the plugin for "Recently deleted": one entry per task, with the time of deletion, its list, for a subtask its parent's title, and its lines in a code block.
 
-By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/history/deleted.ts]], [[packages/plugin/src/history/stores.ts#DeletedTasks]].
+By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/features/history/deleted.ts]], [[packages/plugin/src/features/history/stores.ts#DeletedTasks]].
 
 - defines:: [[openspec:recently-deleted#Deleted tasks file]]
 - defines:: [[openspec:recently-deleted#Retention period]]
@@ -496,7 +496,7 @@ By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugi
 
 The Markdown file of the changes the plugin made: a heading per day and a list item per change, with nested items for the tasks of a batch action or of auto-postpone.
 
-By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/plugin/src/history/log.ts]], [[packages/plugin/src/history/stores.ts#ActivityLog]].
+By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/plugin/src/features/history/log.ts]], [[packages/plugin/src/features/history/stores.ts#ActivityLog]].
 
 - defines:: [[openspec:activity-log#Activity log file]]
 - defines:: [[openspec:activity-log#Log retention]]

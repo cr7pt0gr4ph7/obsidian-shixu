@@ -26,12 +26,12 @@ import { hideInLinks, linkFromText, linksIn, TASK_LINK_SRC } from "./links";
 import { taskItems } from "./taskLinks";
 import { copyLinks, itemKey, setTaskItems } from "./taskLinks";
 import { type TaskLink } from "./taskLinks";
-import { ActivityLog, DeletedTasks } from "./history/stores";
-import type { DeletedEntry } from "./history/deleted";
-import { formatLogEntry, logRecords, type LogEntry } from "./history/log";
-import { localStamp } from "./history/file";
-import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./history/renames";
-import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/describe";
+import { ActivityLog, DeletedTasks } from "./features/history/stores";
+import type { DeletedEntry } from "./features/history/deleted";
+import { formatLogEntry, logRecords, type LogEntry } from "./features/history/log";
+import { localStamp } from "./features/history/file";
+import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./features/history/renames";
+import { phraseOf, revertKind, statusOfWord, statusWord } from "./features/history/describe";
 
 export type TaskStatus = " " | "x" | "-";
 
@@ -2294,7 +2294,7 @@ export class TaskStore extends Events {
   /**
    * Add an entry to the activity log for a change just made (and remember it in the change's undo step). The change
    * never waits for the log or fails with it; a failed write is reported once per session (`"log-failed"`).
-   * Every `pushUndo` needs this call or a `change`; `test/history.test.ts` checks that none has neither
+   * Every `pushUndo` needs this call or a `change`; `test/features/history/history.test.ts` checks that none has neither
    */
   // @tg: implements:: [[openspec:activity-log#Logging changes]]
   private log(draft: LogDraft, undo?: UndoEntry) {

@@ -64,7 +64,7 @@ Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#
 
 ### History files
 
-The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/plugin/src/history/stores.ts#DeletedTasks]] and [[packages/plugin/src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/plugin/src/history/deleted.ts]] and [[packages/plugin/src/history/log.ts]] are their codecs.
+The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/plugin/src/features/history/stores.ts#DeletedTasks]] and [[packages/plugin/src/features/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/plugin/src/features/history/deleted.ts]] and [[packages/plugin/src/features/history/log.ts]] are their codecs.
 
 Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]]).
 
@@ -144,7 +144,7 @@ Realizes: [[view#Quiet Tasks view]].
 
 The view is built from Svelte components, one folder per area of the screen; small helper modules next to them hold the logic that is not markup.
 
-The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/`, task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
+The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/` ("Recently deleted" and "Activity log" in `packages/plugin/src/features/history/boards/`), task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
 
 Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 

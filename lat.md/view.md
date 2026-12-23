@@ -232,7 +232,7 @@ Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu (`⋯` 
 
 The [[data-model#Activity log]], grouped by day, newest first: each entry's time, a translated sentence ("Completed "Send invoice"", "Moved 12 tasks to Work") and its list. Batch entries are collapsed and expand to their tasks with their values before and after.
 
-Clicking a title opens the task in the detail drawer if its list still holds a task with that title; a deleted task's entry opens "Recently deleted". Date, status and list changes offer "Revert". The search box finds entries by their text and by their tasks' titles. Code: `ActivityBoard.svelte`, [[packages/plugin/src/history/describe.ts#describeEntry]].
+Clicking a title opens the task in the detail drawer if its list still holds a task with that title; a deleted task's entry opens "Recently deleted". Date, status and list changes offer "Revert". The search box finds entries by their text and by their tasks' titles. Code: `ActivityBoard.svelte`, [[packages/plugin/src/features/history/describe.ts#describeEntry]].
 
 - defines:: [[openspec:activity-log#Activity section]]
 - defines:: [[openspec:activity-log#Opening a task from the log]]

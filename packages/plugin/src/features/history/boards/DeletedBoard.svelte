@@ -1,14 +1,14 @@
 <script lang="ts">
   // "Recently deleted": the kept tasks by day of deletion, newest first, each with "Restore" and "Delete forever"
-  import { listColorClass, listColorVar, parseMarkdown } from "../../store";
-  import { tr } from "../../i18n";
-  import { localStamp, daysLeft } from "../../history/file";
-  import { entryDay, entryKey, type DeletedEntry } from "../../history/deleted";
-  import { humanDate } from "../../parser/dates";
-  import { icon, longPress, tooltip } from "../attach";
-  import Empty from "../Empty.svelte";
-  import type { QxViewContext } from "../context.svelte";
-  import { deletedEmptyMessage, openDeletedMenu, purgeDeleted, restoreDeleted } from "../history";
+  import { listColorClass, listColorVar, parseMarkdown } from "../../../store";
+  import { tr } from "../../../i18n";
+  import { localStamp, daysLeft } from "../file";
+  import { entryDay, entryKey, type DeletedEntry } from "../deleted";
+  import { humanDate } from "../../../parser/dates";
+  import { icon, longPress, tooltip } from "../../../view/attach";
+  import Empty from "../../../view/Empty.svelte";
+  import type { QxViewContext } from "../../../view/context.svelte";
+  import { deletedEmptyMessage, openDeletedMenu, purgeDeleted, restoreDeleted } from "../../../view/history";
 
   // @tg: implements:: [[openspec:recently-deleted#Recently deleted section]]
   // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]

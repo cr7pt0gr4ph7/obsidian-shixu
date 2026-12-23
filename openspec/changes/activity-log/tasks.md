@@ -24,7 +24,7 @@
       [[openspec:activity-log#Reverting automatic postponing]].
 - [x] 2.5 Log the undoable changes that were left out (plugin API, timeline and batch drops, keyboard
       moves, paste, blockers, waiting, links, goals, focus time, "Fit my day"). Verify: tests for
-      "Every undoable change" and "Run of keyboard moves", and the check in `packages/plugin/test/history.test.ts`.
+      "Every undoable change" and "Run of keyboard moves", and the check in `packages/plugin/test/features/history/history.test.ts`.
 
 ## 3. View and settings
 

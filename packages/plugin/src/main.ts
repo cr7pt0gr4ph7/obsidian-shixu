@@ -69,7 +69,7 @@ import type { CaptureHost } from "./features/capture/captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
-import { normalizeFilePath, pluginFolder, toRetention } from "./history/file";
+import { normalizeFilePath, pluginFolder, toRetention } from "./features/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
 
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {

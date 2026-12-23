@@ -1,14 +1,14 @@
 <script lang="ts">
   // "Activity": the activity log by day, newest first; batch entries expand to their tasks, date, status and list
   // changes can be reverted, and a task's title opens it
-  import { listColorClass, listColorVar } from "../../store";
-  import { tr } from "../../i18n";
-  import { changeText, describeEntry } from "../../history/describe";
-  import type { LogEntry } from "../../history/log";
-  import { icon, tooltip } from "../attach";
-  import Empty from "../Empty.svelte";
-  import type { QxViewContext } from "../context.svelte";
-  import { canRevert, openFromLog, openableRecords, revertLogEntry } from "../history";
+  import { listColorClass, listColorVar } from "../../../store";
+  import { tr } from "../../../i18n";
+  import { changeText, describeEntry } from "../describe";
+  import type { LogEntry } from "../log";
+  import { icon, tooltip } from "../../../view/attach";
+  import Empty from "../../../view/Empty.svelte";
+  import type { QxViewContext } from "../../../view/context.svelte";
+  import { canRevert, openFromLog, openableRecords, revertLogEntry } from "../../../view/history";
 
   // @tg: implements:: [[openspec:activity-log#Activity section]]
   // @tg: implements:: [[openspec:activity-log#Opening a task from the log]]

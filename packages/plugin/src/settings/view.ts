@@ -50,7 +50,7 @@ import {
   planningOptions,
 } from "../planning";
 import type QxPlugin from "../main";
-import { normalizeFilePath, type Retention } from "../history/file";
+import { normalizeFilePath, type Retention } from "../features/history/file";
 import { CalendarFeedModal } from "../view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "../calendar/feeds";
 
