@@ -348,6 +348,31 @@ describe("task file format", () => {
       const h = await boot("- [ ] a 🔁 每周 C# 课 #3");
       expect(task(h, "a")).toMatchObject({ repeat: "每周 C# 课 #3", tags: [] });
     });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Continuation stays with the rule]]
+    it("keeps on the 15th with the rule and writes the line back unchanged", async () => {
+      const h = await boot(`- [ ] Rent 📅 2026-12-15 🔁 every month on the 15th\n- [ ] ${FILLER}`);
+      expect(task(h, "Rent").repeat).toBe("every month on the 15th");
+      expect(await save(h)).toEqual(["- [ ] Rent 📅 2026-12-15 🔁 every month on the 15th"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Continuation ends at the next marker or tag]]
+    it("ends a rule with continuations at a tag", async () => {
+      const h = await boot("- [ ] Rent 🔁 every week on Sunday when done #home 📅 2026-12-15");
+      expect(task(h, "Rent")).toMatchObject({ repeat: "every week on Sunday when done", tags: ["home"], due: "2026-12-15" });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Other words after a standard rule]]
+    it("keeps other words after the rule in the title", async () => {
+      const h = await boot("- [ ] a 🔁 every week on Sunday Foo");
+      expect(task(h, "a Foo").repeat).toBe("every week on Sunday");
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Continuation behind another marker]]
+    it("does not take text behind the date into the rule", async () => {
+      const h = await boot("- [ ] Rent 🔁 every week 📅 2026-12-15 on Sunday");
+      expect(task(h, "Rent on Sunday").repeat).toBe("every week");
+    });
   });
 
   describe("tag recognition", () => {

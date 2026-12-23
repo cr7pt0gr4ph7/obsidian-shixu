@@ -229,7 +229,19 @@ accepted and normalized to two digits; a one-digit hour SHALL be normalized to t
 ### Requirement: Repeat rule syntax
 
 A repeat rule of the standard form `every [N] day|weekday|week|month|year[s]` SHALL be read
-case-insensitively and stored in lower case. Any other text after `🔁` SHALL be kept verbatim as
+case-insensitively and stored in lower case. The continuations the Obsidian Tasks plugin allows after
+such a rule SHALL stay part of it and be kept as written, in any number and order:
+
+| Continuation | Examples |
+| --- | --- |
+| `on` or `in` with weekdays, months, days of the month or ordinal weekdays, also as a list | `on Sunday`, `on Tuesday, Friday`, `on the 1st and 15th`, `on the last`, `on the 2nd last Friday`, `in January` |
+| `at` with hours | `at 9` |
+| `until` with a date | `until June 30, 2027`, `until 2027-06-30` |
+| `for N times` | `for 10 times` |
+| `when done` | `when done` |
+
+Any other words after a standard rule, and any text after the next attribute marker or tag, SHALL NOT
+be part of the rule; they stay in the title. Any other text after `🔁` SHALL be kept verbatim as
 a custom rule, up to the next attribute marker (`➕`, `🛫`, `📅`, `⏳`, `⏰`, `✅`, `❌`, `⏫`, `🔺`,
 `🗓️`, `⛔`, `🎯`, `🔗`, `📑`, `[`) or tag (a `#` that starts a tag, see "Tag recognition").
 
@@ -265,6 +277,22 @@ a custom rule, up to the next attribute marker (`➕`, `🛫`, `📅`, `⏳`, `�
 #### Scenario: `#` that does not start a tag
 - **WHEN** the plugin reads `- [ ] a 🔁 每周 C# 课 #3`
 - **THEN** the repeat rule is `每周 C# 课 #3` and the task has no tags
+
+#### Scenario: Continuation stays with the rule
+- **WHEN** the plugin reads and writes `- [ ] Rent 📅 2026-12-15 🔁 every month on the 15th`
+- **THEN** the title is `Rent`, the repeat rule is `every month on the 15th` and the written line is identical
+
+#### Scenario: Continuation ends at the next marker or tag
+- **WHEN** the plugin reads `- [ ] Rent 🔁 every week on Sunday when done #home 📅 2026-12-15`
+- **THEN** the title is `Rent`, the repeat rule is `every week on Sunday when done`, the task has the tag `home` and the date is 2026-12-15
+
+#### Scenario: Other words after a standard rule
+- **WHEN** the plugin reads `- [ ] a 🔁 every week on Sunday Foo`
+- **THEN** the repeat rule is `every week on Sunday` and the title is `a Foo`
+
+#### Scenario: Continuation behind another marker
+- **WHEN** the plugin reads `- [ ] Rent 🔁 every week 📅 2026-12-15 on Sunday`
+- **THEN** the repeat rule is `every week` and the title is `Rent on Sunday`
 
 ### Requirement: Tag recognition
 

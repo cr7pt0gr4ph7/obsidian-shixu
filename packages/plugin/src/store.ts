@@ -1,7 +1,7 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { hintEvents } from "./hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
-import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
+import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
 import { parseSmartInput } from "./parser/quickAdd";
 import { tr, translatedTable } from "./i18n";
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
@@ -716,11 +716,18 @@ export function parseTaskLine(line: string): TaskNode | null {
   // The proposed marker only means something with a time
   if (!node.time) node.proposed = false;
 
-  const rmStd = /🔁\s*(every\s+(?:\d+\s+)?(?:day|weekday|week|month|year)s?)\b/i.exec(rest);
-  if (rmStd) {
-    node.repeat = rmStd[1].trim().toLowerCase();
-    rest = rest.replace(rmStd[0], "");
-  } else {
+  // A standard rule takes in the continuations the Tasks plugin knows (`on the 15th`, `when done`); other words after it are title text
+  let standard = false;
+  for (const mark of rest.matchAll(/🔁\s*/gu)) {
+    const ruleAt = mark.index + mark[0].length;
+    const rule = leadingRepeatRule(rest.slice(ruleAt), line);
+    if (!rule) continue;
+    node.repeat = rule.text;
+    rest = rest.slice(0, mark.index) + rest.slice(ruleAt + rule.text.length);
+    standard = true;
+    break;
+  }
+  if (!standard) {
     // A custom rule runs up to the next attribute marker or tag; the tag stays in the line to be read as a tag
     const rmFallback = /🔁\s*([^📅⏳🗓🛫⏰✅❌⛔[]+)/u.exec(rest);
     if (rmFallback) {

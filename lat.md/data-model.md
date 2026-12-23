@@ -349,6 +349,8 @@ The tags and their minutes are the setting `durationTags`, initially `#5min`, `#
 
 The text after `🔁` that tells how a task recurs. A standard rule is `every [N] day|weekday|week|month|year[s]`; anything else is a custom rule, kept verbatim and treated as "next day".
 
+A standard rule may be followed by the continuations of the Tasks plugin (`on the 15th`, `at 9`, `until June 30, 2027`, `for 10 times`, `when done`; see [[constraints#Tasks plugin task format]]). They are kept with the rule as written and shown with it, but not evaluated: the next date and the "Recurring" column follow the standard rule in front. Other words after a standard rule belong to the title. Code: [[packages/plugin/src/parser/dates.ts#leadingRepeatRule]].
+
 A custom rule ends at the next attribute marker or at the first `#` that starts a [[data-model#Tag]], so a tag typed after the rule stays a tag; a `#` inside a word or before a number stays in the rule. The plugin writes tags before `🔁`.
 
 Completing a repeating task inserts its next occurrence as a new open copy, so the completed one stays as history. See [[decisions#Next occurrence as a new copy]].

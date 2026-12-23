@@ -13,6 +13,20 @@ describe("nextOccurrence", () => {
   ])("%s from %s → %s", (rule, from, next) => {
     expect(nextOccurrence(rule, from, NOW)).toBe(next);
   });
+
+  it.each([
+    ["every month on the 15th", "2026-12-15", "2027-01-15"],
+    ["every 2 weeks on Tuesday, Friday", "2026-12-04", "2026-12-18"],
+    ["every day when done", "2026-12-15", "2026-12-16"],
+    ["every week until June 30, 2027", "2026-12-15", "2026-12-22"],
+    ["every week for 10 times", "2026-12-15", "2026-12-22"],
+  ])("advances %s by the standard rule it starts with", (rule, from, next) => {
+    expect(nextOccurrence(rule, from, NOW)).toBe(next);
+  });
+
+  it.each(["每天", "every other week", "every week-ish", "every week Foo"])("gives the next day for the custom rule %s", (rule) => {
+    expect(nextOccurrence(rule, "2026-12-15", NOW)).toBe("2026-12-16");
+  });
 });
 
 describe("nextSaturday", () => {
@@ -35,6 +49,8 @@ describe("overdueDays", () => {
 describe("canonicalRepeat", () => {
   it("normalizes interval 1", () => expect(canonicalRepeat("every 1 week")).toBe("every week"));
   it("returns null for non-trivial intervals", () => expect(canonicalRepeat("every 2 weeks")).toBeNull());
+  it("returns the standard rule in front of a continuation", () => expect(canonicalRepeat("every month on the 15th")).toBe("every month"));
+  it("returns null for an interval with a continuation", () => expect(canonicalRepeat("every 2 weeks on Friday")).toBeNull());
 });
 
 describe("humanRepeat", () => {
@@ -50,6 +66,7 @@ describe("humanRepeat", () => {
     ["every weekday", "Every weekday"],
     ["every month", "Monthly"],
     ["every 3 days", "Every 3 days"],
+    ["every month on the 15th", "every month on the 15th"],
   ])("en: %s → %s", (rule, text) => {
     setLang("en");
     expect(humanRepeat(rule)).toBe(text);

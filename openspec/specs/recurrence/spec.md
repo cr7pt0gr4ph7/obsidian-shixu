@@ -38,7 +38,9 @@ rules; a task with any other rule SHALL show that rule as an extra option in the
 The next date SHALL be computed by advancing the task's date (or today if it has none) by the rule's
 period, as many periods as needed until the result is after today. Months and years SHALL be added
 with end-of-month clamping (January 31 + 1 month = February 28 or 29). `every weekday` SHALL skip
-Saturdays and Sundays. A rule that is not a standard rule SHALL give the day after the task's date.
+Saturdays and Sundays. A standard rule with continuations (see task-file-format "Repeat rule syntax")
+SHALL advance by the standard rule it starts with; the continuations SHALL NOT change the date. Any
+other rule SHALL give the day after the task's date.
 
 #### Scenario: Overdue monthly task rolls into the future
 - **GIVEN** today is 2026-12-05
@@ -85,10 +87,15 @@ Saturdays and Sundays. A rule that is not a standard rule SHALL give the day aft
 - **WHEN** the task `📅 2026-12-01 🔁 每天` is completed
 - **THEN** the next occurrence is dated 2026-12-02
 
+#### Scenario: Standard rule with a continuation
+- **GIVEN** today is 2026-12-05
+- **WHEN** the task `📅 2026-12-15 🔁 every month on the 15th` is completed
+- **THEN** the next occurrence is dated 2027-01-15 and keeps the rule `every month on the 15th`
+
 ### Requirement: Human-readable rule names
 
 Standard rules SHALL be shown localized, e.g. "Daily", "Every weekday", "Every 2 weeks"; other
-rules SHALL be shown verbatim. An interval of 1 SHALL be shown like the single-period rule.
+rules, including standard rules with continuations, SHALL be shown verbatim. An interval of 1 SHALL be shown like the single-period rule.
 
 #### Scenario: Interval of one
 - **WHEN** a task repeats `every 1 week`
@@ -105,3 +112,7 @@ rules SHALL be shown verbatim. An interval of 1 SHALL be shown like the single-p
 #### Scenario: Custom rule verbatim
 - **WHEN** a task repeats `每月15号`
 - **THEN** the rule is shown as `每月15号`
+
+#### Scenario: Continuation in the name
+- **WHEN** a task repeats `every month on the 15th`
+- **THEN** its row and the repeat selector in the detail drawer show `every month on the 15th`

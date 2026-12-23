@@ -619,6 +619,63 @@ describe("custom repeat rules and tags", () => {
   });
 });
 
+describe("continuations of standard repeat rules", () => {
+  it.each([
+    "every month on the 15th",
+    "every week on Sunday",
+    "every week on Tuesday, Friday",
+    "every tuesday",
+    "every month on the last",
+    "every month on the 2nd last Friday",
+    "every 6 months on the 2nd Wednesday",
+    "every month on the 1st and 15th",
+    "every year in January on the 15th",
+    "every day at 9",
+    "every day when done",
+    "every 10 days for 5 times when done",
+    "every week until June 30, 2027",
+    "every week until 2027-06-30",
+  ])("keeps %s whole, before and after the date", (rule) => {
+    const line = `- [ ] Rent 📅 2026-12-15 🔁 ${rule}`;
+    expect(parse(line)).toMatchObject({ title: "Rent", repeat: rule });
+    expect(serializeTask(parse(line))).toBe(line);
+    expect(serializeTask(parse(`- [ ] Rent 🔁 ${rule} 📅 2026-12-15`))).toBe(line);
+  });
+
+  it("lower-cases only the standard rule", () => {
+    expect(parse("- [ ] a 🔁 Every Week On Sunday")).toMatchObject({ title: "a", repeat: "every week On Sunday" });
+  });
+
+  it.each([
+    ["#home", { tags: ["home"] }],
+    ["⏫", { important: true }],
+    ["⏰ 09:00", { time: "09:00" }],
+    ["🗓️ 2026-12-20", { deadline: "2026-12-20" }],
+    ["[order::3]", { order: 3 }],
+    ["✅ 2026-12-05", { completedAt: "2026-12-05" }],
+    ["^id", { blockId: "id" }],
+  ])("ends the rule at %s", (marker, attributes) => {
+    expect(parse(`- [ ] a 🔁 every month on the 15th ${marker}`)).toMatchObject({ title: "a", repeat: "every month on the 15th", ...attributes });
+  });
+
+  it.each([
+    ["every week Foo", "every week", "a Foo"],
+    ["every week on Sunday Foo", "every week on Sunday", "a Foo"],
+    ["every day on the way home", "every day", "a on the way home"],
+    ["every day in the morning", "every day", "a in the morning"],
+    ["every week on Sundae", "every week", "a on Sundae"],
+    ["every week for Anna", "every week", "a for Anna"],
+    ["every week until noon", "every week", "a until noon"],
+    ["every day when tired", "every day", "a when tired"],
+  ])("reads other words after the rule as title text: %s", (text, repeat, title) => {
+    expect(parse(`- [ ] a 🔁 ${text}`)).toMatchObject({ title, repeat });
+  });
+
+  it.each(["📅 2026-12-15", "⏫", "[order::3]", "#home"])("leaves text behind %s in the title", (marker) => {
+    expect(parse(`- [ ] a 🔁 every week ${marker} on Sunday`)).toMatchObject({ title: "a on Sunday", repeat: "every week" });
+  });
+});
+
 describe("created date ➕", () => {
   it("is parsed and written before the other dates", () => {
     const line = parse("- [ ] C #tag ➕ 2026-02-08 🛫 2026-02-09 📅 2026-02-10");

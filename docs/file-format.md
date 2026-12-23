@@ -61,7 +61,7 @@ the form shown.
 | `🔺` | `urgent` | Urgent: `[urgent::yes]` |
 | **Other** | | |
 | `#work` | – | Tag. `/` nests tags: `#work/review` |
-| `🔁 every 2 weeks` | – | Repeats: `every`, an optional number, then `day`, `weekday`, `week`, `month` or `year`. Any other text repeats daily |
+| `🔁 every 2 weeks` | – | Repeats: `every`, an optional number, then `day`, `weekday`, `week`, `month` or `year`. Additions of the Tasks plugin such as `on the 15th` or `when done` are kept but do not change the next date yet. Any other text repeats daily |
 | `📑` | `shelved` | Set aside on the "Shelved tasks" card: `[shelved::yes]` |
 | `[proposed::yes]` | `proposed` | The `⏰` time was proposed by **Fit my day**. Removed when the task's date changes or you set the time yourself |
 | `[postponed::2]` | `postponed` | Number of days the task has been pushed back |
