@@ -1243,6 +1243,29 @@ Calling Obsidian's `setTooltip()` from the attachment: it never removes a `data-
 - motivated_by:: [[view#Tooltips]] {weight: primary}
 - motivated_by:: [[decisions#Tooltips from aria-label]]
 
+## Tooltips turned off with --no-tooltip
+
+An element whose `aria-label` only names it for screen readers, such as the "Matches in other views" section, sets the CSS property `--no-tooltip: true`, so Obsidian shows no tooltip for it.
+
+Obsidian looks for tooltips on every `[aria-label]` element, and a region's tooltip would open while the pointer is anywhere in it, repeating its visible header. Before showing one, it reads the computed `--no-tooltip` of the element and stops if it is `true`. The property is not in the public API, but Obsidian's own stylesheet uses it (checked in 1.7.4 and 1.15.1); if it went away, only the tooltip would come back.
+
+Custom properties are inherited, so the element's children set `--no-tooltip: false` to keep the tooltips of controls inside.
+
+<option outcome="rejected">
+
+Dropping the `aria-label`: the section would no longer be a named region for screen readers.
+
+</option>
+
+<option outcome="rejected">
+
+Naming the section with `aria-labelledby` pointing at its header: it avoids the tooltip too, but needs a generated id, and does not work for elements without a visible heading.
+
+</option>
+
+- motivated_by:: [[view#Tooltips]] {weight: primary}
+- motivated_by:: [[decisions#Tooltips from aria-label]]
+
 ## Explicit-label warning ignored on tooltip buttons
 
 Icon-only buttons whose tooltip comes from `{@attach tooltip(...)}` carry `<!-- svelte-ignore a11y_consider_explicit_label -->`, since the compiler can't see the `aria-label` that the attachment sets at runtime.
