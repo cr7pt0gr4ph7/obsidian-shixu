@@ -32,7 +32,7 @@ import {
 import { isValidTag } from "../tags";
 import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../store";
 import { GroupingRule, parseGroupMatch } from "../features/grouping/grouping";
-import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "../whatNow";
+import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "../features/whatnow/whatNow";
 import { FolderSuggest } from "../view/suggest/folder";
 import { TagSuggest } from "../view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./compat";

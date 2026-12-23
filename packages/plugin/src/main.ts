@@ -32,7 +32,7 @@ import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
 import { isValidTag } from "./tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
-import { toDurationTags, toManualOrder, validSkips } from "./whatNow";
+import { toDurationTags, toManualOrder, validSkips } from "./features/whatnow/whatNow";
 import {
   DAY_EMOJIS,
   TaskStore,

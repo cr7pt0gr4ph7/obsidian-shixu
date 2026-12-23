@@ -9,7 +9,7 @@ import type { CalendarFeed } from "../calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "../planning";
 import type { Retention } from "../features/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "../dateChips";
-import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "../whatNow";
+import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "../features/whatnow/whatNow";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -416,7 +416,7 @@ export type FocusNumberKey = keyof typeof FOCUS_RANGES;
 
 export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
 
-/** The duration tags of a new installation (see `src/whatNow.ts`) */
+/** The duration tags of a new installation (see `src/features/whatnow/whatNow.ts`) */
 export const DEFAULT_DURATION_TAGS: readonly DurationTag[] = [
   { tag: "5min", minutes: 5 },
   { tag: "15min", minutes: 15 },

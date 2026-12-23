@@ -1,12 +1,12 @@
 // "What now?": the tasks that can be suggested now, the order of the suggestions, the reasons that explain the first
 // one, the length of a task for the time hint, and the skips of "Not now" and "Later today". Plain functions over
 // the task lists and a few options, so the screen, the tests and later callers agree on what is suggested.
-import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "./parser/dates";
-import { tr } from "./i18n";
-import { taskTime } from "./parser/duration";
-import { isValidTag } from "./tags";
-import { DEFAULT_DURATION_TAGS } from "./settings";
-import { isDayOffTask, isUnscheduled, planDate, priorityOf, taskCoversDate, type ListInfo, type TaskNode } from "./store";
+import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "../../parser/dates";
+import { tr } from "../../i18n";
+import { taskTime } from "../../parser/duration";
+import { isValidTag } from "../../tags";
+import { DEFAULT_DURATION_TAGS } from "../../settings";
+import { isDayOffTask, isUnscheduled, planDate, priorityOf, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
 
 /** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
 export type ManualOrderChoice = "tie" | "first";

@@ -1,10 +1,10 @@
-// Unit tests for src/whatNow.ts: the candidates of "What now?", the order of suggestions, the why line, the length of a
+// Unit tests for src/features/whatnow/whatNow.ts: the candidates of "What now?", the order of suggestions, the why line, the length of a
 // task for the time hint, the skips and the duration tag settings. Today is 2026-12-22 throughout.
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLang } from "../src/i18n";
-import { DEFAULT_DURATION_TAGS, ENGLISH_FIELD_NAMES } from "../src/settings";
-import { isWaiting } from "../src/features/blockers/dependencies";
-import { parseMarkdown, setFieldNames, type ListInfo, type TaskNode } from "../src/store";
+import { setLang } from "../../../src/i18n";
+import { DEFAULT_DURATION_TAGS, ENGLISH_FIELD_NAMES } from "../../../src/settings";
+import { isWaiting } from "../../../src/features/blockers/dependencies";
+import { parseMarkdown, setFieldNames, type ListInfo, type TaskNode } from "../../../src/store";
 import {
   candidates,
   durationTagProblem,
@@ -20,7 +20,7 @@ import {
   validSkips,
   whyLine,
   type WhatNowOptions,
-} from "../src/whatNow";
+} from "../../../src/features/whatnow/whatNow";
 
 const TODAY = "2026-12-22";
 
