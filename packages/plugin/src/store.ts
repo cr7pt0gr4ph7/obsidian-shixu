@@ -1,6 +1,6 @@
 // Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
 import { blockerKey, editedCopy, sharedBlockerCandidates, type BatchEdit } from "./batchEdit";
-import { hintEvents } from "./hints/index";
+import { hintEvents } from "./features/hints/index";
 import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
 import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
 import { maskFields } from "./parser/fields";

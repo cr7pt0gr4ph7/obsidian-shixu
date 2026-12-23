@@ -2,8 +2,8 @@
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
 import { withUndoNotice } from "../undoNotice";
-import { hintEvents } from "../../hints/index";
-import type { TaskChange } from "../../hints/events";
+import { hintEvents } from "../../features/hints/index";
+import type { TaskChange } from "../../features/hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "../../settings";
 import type { TaskNode } from "../../store";

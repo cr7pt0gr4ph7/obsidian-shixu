@@ -20,7 +20,7 @@
   import BatchChip from "./BatchChip.svelte";
   import { setPendingLongPress, vibrate } from "../mobile";
   import { rowSwipeable } from "./swipe";
-  import { hintEvents } from "../../hints/index";
+  import { hintEvents } from "../../features/hints/index";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {

@@ -1,9 +1,9 @@
-// Detectors of the usage hints (src/hints/detectors.ts) and the patterns of the first hints (src/hints/definitions.ts)
+// Detectors of the usage hints (src/features/hints/detectors.ts) and the patterns of the first hints (src/features/hints/definitions.ts)
 import { describe, expect, it } from "vitest";
-import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector } from "../../src/hints/detectors";
-import { HINTS } from "../../src/hints/definitions";
-import type { HintEvent, HintEventMap, HintEventName } from "../../src/hints/events";
-import { setLang } from "../../src/i18n";
+import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector } from "../../../src/features/hints/detectors";
+import { HINTS } from "../../../src/features/hints/definitions";
+import type { HintEvent, HintEventMap, HintEventName } from "../../../src/features/hints/events";
+import { setLang } from "../../../src/i18n";
 
 const ev = <K extends HintEventName>(name: K, data: HintEventMap[K], time = 0) => ({ name, data, time }) as HintEvent;
 const changed = (taskId: string, change: HintEventMap["task.changed"]["change"], value?: string, time = 0, via: HintEventMap["task.changed"]["via"] = "menu") =>

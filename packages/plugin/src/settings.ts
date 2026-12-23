@@ -3,7 +3,7 @@ import { tr, type LanguageChoice } from "./i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "./parser/quickAddLangs";
 import type { GroupingRule } from "./grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "./contexts";
-import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./hints/state";
+import { DEFAULT_HINT_SETTINGS, type HintSettings } from "./features/hints/state";
 import type { RailSort } from "./sidebarSort";
 import type { CalendarFeed } from "./calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "./planning";
@@ -321,7 +321,7 @@ export interface QxSettings {
   statusBarClick: StatusBarClick;
   /** Number of day cards the Today panel shows, apart from the day span of "My day" */
   todayPanelDaySpan: 1 | 3 | 7;
-  /** Usage hints: "Show usage hints" and what is saved about each hint (see src/hints/state.ts) */
+  /** Usage hints: "Show usage hints" and what is saved about each hint (see src/features/hints/state.ts) */
   hints: HintSettings;
   /** "Add tasks from links without asking": an `obsidian://quiet-tasks?add=…` link adds its task without the dialog */
   addFromLinksWithoutAsking: boolean;

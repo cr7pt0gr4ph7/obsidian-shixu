@@ -2091,7 +2091,7 @@ Two devices that change the same list offline both change the same frontmatter l
 
 ## Features report events, hints interpret them
 
-Feature code reports plain events with `plugin.hints.events.trigger(name, data)` and never asks whether a hint should show; all pattern logic lives in `packages/plugin/src/hints/`, so hints can be tuned without touching features.
+Feature code reports plain events with `plugin.hints.events.trigger(name, data)` and never asks whether a hint should show; all pattern logic lives in `packages/plugin/src/features/hints/`, so hints can be tuned without touching features.
 
 One event can feed several hints, and patterns can cross components (a drag in one card, a menu in another). The event map is typed, so a wrong name or data fails the build. Changes are reported right before they happen, while the task still has its old state, and name the task by its list and title as well, since ids change when a list is read again.
 
@@ -4865,7 +4865,7 @@ The swipe is taught by a usage hint shown after the user completed three tasks w
 
 - motivated_by:: [[decisions#Features report events, hints interpret them]] {weight: primary}
 
-A swipe is invisible, and a first-run tour is a separate change. The row reports `row.circleCompleted` with whether swipes apply to it, the recognizer reports `row.swiped`; the hint in [[packages/plugin/src/hints/definitions.ts#HINTS]] counts them with [[packages/plugin/src/hints/detectors.ts#countWithin]].
+A swipe is invisible, and a first-run tour is a separate change. The row reports `row.circleCompleted` with whether swipes apply to it, the recognizer reports `row.swiped`; the hint in [[packages/plugin/src/features/hints/definitions.ts#HINTS]] counts them with [[packages/plugin/src/features/hints/detectors.ts#countWithin]].
 
 ## Named Quiet Tasks, prefixed Qx
 

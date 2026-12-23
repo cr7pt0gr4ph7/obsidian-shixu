@@ -3,7 +3,7 @@ import { tr } from "../../i18n";
 import { TaskStore } from "../../store";
 import AddTask, { type AddTaskOptions } from "./AddTask.svelte";
 import { SvelteModal } from "./svelteModal";
-import { hintEvents } from "../../hints/index";
+import { hintEvents } from "../../features/hints/index";
 
 /**
  * Shiguangxu-style flagship "New task" modal: auto-growing note
