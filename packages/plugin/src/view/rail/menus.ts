@@ -22,6 +22,7 @@ export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { card: { list: l.name } })));
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
+  menu.addItem((m) => m.setTitle(tr("view.editDefaults")).setIcon("sliders-horizontal").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name, "defaults").open()));
   menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));
   menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
   menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));

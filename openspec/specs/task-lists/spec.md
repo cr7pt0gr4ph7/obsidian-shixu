@@ -303,7 +303,7 @@ in the file.
 - **THEN** the list keeps that color after another list is deleted and Obsidian restarts
 
 #### Scenario: Sixteen icons
-- **WHEN** the user opens "List appearance"
+- **WHEN** the user opens "List details"
 - **THEN** it offers 12 colors and 16 icons
 
 ### Requirement: Default list icon
@@ -325,7 +325,7 @@ investing, flame for passions and hobbies, heart for health and fitness, and fol
 
 ### Requirement: List appearance dialog
 
-The user SHALL be able to change color and icon in the "List appearance" dialog, opened from a
+The user SHALL be able to change color and icon in the "List details" dialog, opened from a
 list's icon or from the list menu ("Icon & color"); it shows a live preview and, for each color,
 which lists already use it. The color choices SHALL end with a "Custom color" swatch (see "Custom
 color in the list appearance dialog"). The dialog SHALL also hold the list's defaults for new tasks
@@ -340,7 +340,7 @@ settings only; changed defaults are written into the list file (see "Writing the
 
 #### Scenario: Open from the list menu
 - **WHEN** the user chooses "Icon & color" in a list's menu
-- **THEN** the "List appearance" dialog opens for that list
+- **THEN** the "List details" dialog opens for that list
 
 #### Scenario: Live preview
 - **WHEN** the user picks a color or an icon in the dialog
@@ -348,7 +348,7 @@ settings only; changed defaults are written into the list file (see "Writing the
 
 #### Scenario: Colors in use
 - **GIVEN** the list `Work` is blue
-- **WHEN** the user opens "List appearance" for `Home`
+- **WHEN** the user opens "List details" for `Home`
 - **THEN** blue is marked as used by `Work`
 
 #### Scenario: Cancel the dialog
@@ -362,7 +362,8 @@ settings only; changed defaults are written into the list file (see "Writing the
 ### Requirement: List menu
 
 A list's menu (right-click or `⋯` on a sidebar entry or a list section/column header) SHALL offer:
-"New task" in that list, "Paste" into that list (see task-clipboard "Clipboard controls"), "Icon & color", "Rename list", "Move up / left", "Move down / right",
+"New task" in that list, "Paste" into that list (see task-clipboard "Clipboard controls"), "Icon & color", "Edit defaults" (opens the same dialog with the focus on
+the list's default date, see "List defaults in the list dialog"), "Rename list", "Move up / left", "Move down / right",
 "Pin to favorites" or "Unpin from favorites", "Open file" (opens the list file in the editor) and
 "Delete list".
 
@@ -372,7 +373,7 @@ A list's menu (right-click or `⋯` on a sidebar entry or a list section/column 
 
 #### Scenario: Menu items
 - **WHEN** the user right-clicks the list `Work` in the sidebar
-- **THEN** the menu offers "New task", "Paste (Ctrl+V)", "Icon & color", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list"
+- **THEN** the menu offers "New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list"
 
 #### Scenario: Pinned list menu
 - **GIVEN** the list `Work` is pinned
@@ -548,7 +549,7 @@ instead.
 
 ### Requirement: Writing the list appearance
 
-While "Store list appearance in frontmatter" is on, "Apply" in the "List appearance" dialog SHALL
+While "Store list appearance in frontmatter" is on, "Apply" in the "List details" dialog SHALL
 write the color property and the icon property into the list file's frontmatter, each only if the
 user changed it in the dialog, replacing their values if present and otherwise adding them as the
 last lines of the frontmatter (creating the frontmatter if the file has none), and keep all other
@@ -588,7 +589,7 @@ frontmatter lines unchanged. A hex color SHALL be written in double quotes (`col
 
 #### Scenario: Custom color is kept
 - **GIVEN** the list file has `color: "#2563eb"` and `icon: star`
-- **WHEN** the user picks the rocket icon in "List appearance", keeps the selected custom color and
+- **WHEN** the user picks the rocket icon in "List details", keeps the selected custom color and
   clicks "Apply"
 - **THEN** the frontmatter has `color: "#2563eb"` and `icon: rocket`
 
@@ -599,7 +600,7 @@ frontmatter lines unchanged. A hex color SHALL be written in double quotes (`col
 
 ### Requirement: Custom color in the list appearance dialog
 
-The "Custom color" swatch of the "List appearance" dialog SHALL show the list's custom hex color if
+The "Custom color" swatch of the "List details" dialog SHALL show the list's custom hex color if
 it has one (selected), and otherwise a neutral swatch. It SHALL carry a "+" mark, replaced by a
 check mark while the custom color is selected. Choosing it SHALL open the system color picker, and
 the picked color SHALL become the selected color. The preview and the icon grid SHALL
@@ -609,18 +610,18 @@ when there is a custom color, by that color as `#rrggbb` and the other lists wit
 
 #### Scenario: Pick a custom color
 - **GIVEN** the list `Work` is blue
-- **WHEN** the user opens "List appearance", clicks "Custom color", picks `#2563EB` and clicks
+- **WHEN** the user opens "List details", clicks "Custom color", picks `#2563EB` and clicks
   "Apply"
 - **THEN** `Work.md` has `color: "#2563eb"` in its frontmatter and the list is shown in that color
 
 #### Scenario: Back to a theme color
 - **GIVEN** the list has `color: "#2563eb"`
-- **WHEN** the user selects green in "List appearance" and clicks "Apply"
+- **WHEN** the user selects green in "List details" and clicks "Apply"
 - **THEN** the list file has `color: green`
 
 #### Scenario: Custom swatch tooltip
 - **GIVEN** the list `Work` has `color: "#2563eb"` and the list `Side` has `color: "#2563EB"`
-- **WHEN** the user opens "List appearance" for `Work`
+- **WHEN** the user opens "List details" for `Work`
 - **THEN** the custom swatch's tooltip reads "Choose a custom color" and, on a second line,
   "#2563eb (used by Side)"
 
@@ -694,11 +695,13 @@ the property. Only that property's lines SHALL change. Applying SHALL be one und
 The plugin SHALL read a list's default date and default tags for new tasks from the default date
 and default tags properties of its file's frontmatter (named `default-date` and `default-tags` by
 default, see settings "List property names"), whether settings "Storing the list appearance" is on
-or off. The default date SHALL be one of `today`, `tomorrow`, `in N days` (N from 1 to 365) or an
-English weekday name `monday` … `sunday`, meaning the coming such day, 1 to 7 days ahead; it SHALL
-be read case-insensitively and resolved to a calendar date when a task is created. The default tags
+or off. The default date SHALL be one of `today`, `tomorrow`, `in N days` (N from 1 to 365), an
+English weekday name `monday` … `sunday`, meaning the coming such day, 1 to 7 days ahead, or a
+calendar date `YYYY-MM-DD`; it SHALL
+be read case-insensitively and resolved to a calendar date when a task is created. A calendar date
+that has passed SHALL give a new task no date. The default tags
 SHALL be a YAML list of tags or one text with tags separated by spaces or commas, each with or
-without a leading `#`. A missing property, any other date value (also a calendar date) and entries
+without a leading `#`. A missing property, any other date value and entries
 that are not valid tags SHALL be ignored, and the plugin SHALL NOT change the file because of them.
 
 #### Scenario: Defaults from the frontmatter
@@ -723,8 +726,16 @@ that are not valid tags SHALL be ignored, and the plugin SHALL NOT change the fi
 - **GIVEN** today is 2026-12-18 and a list has `default-date: In 3 days`
 - **THEN** a new task in it gets the default date 2026-12-21
 
-#### Scenario: Calendar date is ignored
-- **GIVEN** a list file has `default-date: 2027-01-01`
+#### Scenario: Calendar date
+- **GIVEN** today is 2026-12-18 and a list file has `default-date: 2027-01-01`
+- **THEN** a new task in the list gets the date 2027-01-01
+
+#### Scenario: Calendar date has passed
+- **GIVEN** today is 2026-12-18 and a list file has `default-date: 2026-12-17`
+- **THEN** a new task in the list gets no date and the line stays unchanged
+
+#### Scenario: Unknown date is ignored
+- **GIVEN** a list file has `default-date: 2027-02-30` or `default-date: next week`
 - **THEN** the list has no default date and the line stays unchanged
 
 #### Scenario: Tags as a block list
@@ -755,8 +766,8 @@ that are not valid tags SHALL be ignored, and the plugin SHALL NOT change the fi
 file's frontmatter, whether settings "Storing the list appearance" is on or off: the property's
 value SHALL be replaced if the property is present, including a value that spans several lines, and
 otherwise the property SHALL be added as the last line of the frontmatter (creating the frontmatter
-if the file has none). The default date SHALL be written as `today`, `tomorrow`, `in N days` or a
-lower-case weekday name; the default tags as one line with a YAML list without `#`, e.g.
+if the file has none). The default date SHALL be written as `today`, `tomorrow`, `in N days`, a
+lower-case weekday name or a date `YYYY-MM-DD`; the default tags as one line with a YAML list without `#`, e.g.
 `default-tags: [out, errand]`. A default set to "None", or tags left empty, SHALL remove the
 property from the frontmatter. All other frontmatter lines SHALL stay unchanged, and a default the
 user did not change SHALL NOT be written.
@@ -830,9 +841,14 @@ user did not change SHALL NOT be written.
 
 The list dialog (see "List appearance dialog") SHALL have a section "New tasks" below the colors and
 icons with: "Default date", the pills "None", "Today", "Tomorrow", "In 2 days" and "Next Monday", of
-which the list's current default is selected; and "Default tags", a tags input with tag suggestions
+which the list's current default is selected, followed by the date field "Or on a date"; and "Default tags", a tags input with tag suggestions
 that holds the list's default tags. A valid default date that is none of the pills (e.g. `friday`,
 `in 5 days`) SHALL be shown as a further, selected pill and kept unless the user picks another.
+A calendar date SHALL be shown in the date field with no pill selected. Entering a date SHALL
+deselect the pills, choosing a pill SHALL empty the date field, and emptying the date field SHALL
+select "None". For a date that has passed, the section SHALL say that new tasks start without a date.
+"Edit defaults" in the list menu SHALL open the dialog scrolled to this section, with the focus on
+the selected pill or, for a calendar date, on the date field.
 Closing the dialog without "Apply" SHALL change nothing.
 
 #### Scenario: Section shows the current defaults
@@ -849,6 +865,25 @@ Closing the dialog without "Apply" SHALL change nothing.
 - **GIVEN** `Errands.md` has `default-date: friday`
 - **WHEN** the user opens the list dialog for `Errands`
 - **THEN** a pill "Friday" is shown and selected after "Next Monday"
+
+#### Scenario: A specific date
+- **GIVEN** today is 2026-12-18 and "Today" is the default date of `Errands`
+- **WHEN** the user enters 2027-01-31 under "Or on a date" and clicks "Apply"
+- **THEN** `Errands.md` has `default-date: 2027-01-31`, and reopening the dialog shows that date and no selected pill
+
+#### Scenario: Pill replaces the date
+- **GIVEN** `Errands.md` has `default-date: 2027-01-31`
+- **WHEN** the user picks "Tomorrow" in the dialog
+- **THEN** the date field is empty and "Tomorrow" is selected
+
+#### Scenario: Date has passed
+- **GIVEN** today is 2026-12-18 and `Errands.md` has `default-date: 2026-12-01`
+- **WHEN** the user opens the dialog
+- **THEN** the date field shows 2026-12-01 and the text "This date has passed. New tasks start without a date." is below it
+
+#### Scenario: Edit defaults
+- **WHEN** the user chooses "Edit defaults" in the menu of `Errands`
+- **THEN** the dialog "List details" opens with the focus on the selected pill of "Default date"
 
 #### Scenario: Tag suggestions for the defaults
 - **GIVEN** the tag `#errand` exists

@@ -11,7 +11,7 @@ Defines the "Unscheduled" section: tasks with neither a date nor a start date, g
 "Unscheduled" SHALL show the top-level tasks with neither a date (`📅`/`⏳`), a start date (`🛫`) nor
 a deadline (`🗓️`), by the same rule as its sidebar count (see sidebar "Section counts") and the
 matrix's "No date" filter, grouped by list, each group with the same heading as a section of "All" (see list-boards "List layout"): the list's icon
-(opens "List appearance"), name, number of open tasks, a `+` for a new task and a `⋯` button. The `+` SHALL open "New task"
+(opens "List details"), name, number of open tasks, a `+` for a new task and a `⋯` button. The `+` SHALL open "New task"
 with the list chosen and no date; the `⋯` button and a right-click on the heading SHALL open the list
 menu; clicking the heading SHALL collapse or expand the group for the session, apart from the section of the list in "All". Lists without such
 tasks SHALL be hidden; with none at all, "No unscheduled tasks" SHALL be shown (while filtering see main-view "Nothing matches the search or filters"). The search, the tag,
@@ -45,7 +45,7 @@ SHALL be saved like the other view preferences and SHALL NOT change the sidebar 
 
 #### Scenario: Appearance from the icon of a group
 - **WHEN** the user clicks the list icon in the heading of the `Work` group
-- **THEN** "List appearance" opens for `Work` and the group is not collapsed
+- **THEN** "List details" opens for `Work` and the group is not collapsed
 
 #### Scenario: New task in a group
 - **WHEN** the user clicks `+` in the heading of the `Work` group and saves the task `Buy paint`

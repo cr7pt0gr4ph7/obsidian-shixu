@@ -3306,7 +3306,7 @@ export class TaskStore extends Events {
     if (!parentId && !defaults?.listDefaultsApplied) {
       const fromList = this.listDefaults(listName);
       mergedTags = mergeTags(mergedTags, fromList.tags);
-      if (!dueVal && !defaults?.noDate && !defaults?.startDate && !defaults?.extra?.placeholders?.due && fromList.date) dueVal = resolveDefaultDate(fromList.date, today());
+      if (!dueVal && !defaults?.noDate && !defaults?.startDate && !defaults?.extra?.placeholders?.due && fromList.date) dueVal = resolveDefaultDate(fromList.date, today()) || null;
     }
     const startVal = defaults?.startDate || null;
     const finalStart = startVal && dueVal && startVal > dueVal ? dueVal : startVal;

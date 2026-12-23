@@ -24,7 +24,7 @@ SHALL switch between them and the choice SHALL be saved.
 ### Requirement: List layout
 
 The list layout SHALL show one collapsible section per list in list order, with the list's icon (opens
-"List appearance"), name, number of open tasks, a `+` button (new task in this list), a `⋯` menu and
+"List details"), name, number of open tasks, a `+` button (new task in this list), a `⋯` menu and
 the list menu on right-click. Clicking the section header SHALL collapse or expand it for the session.
 While a context (or "Unassigned") is chosen, or a search, tag or quick filter (other than "All" and
 "Favorites") is active, lists without matching tasks SHALL be hidden, and "No matches" SHALL be shown when no list is left. Each section SHALL accept dropped tasks, which move to that list.
@@ -39,9 +39,9 @@ While a context (or "Unassigned") is chosen, or a search, tag or quick filter (o
 - **WHEN** "All" is shown in the list layout
 - **THEN** there is one section per list in the order `Inbox`, `Work`, `Home`, each header showing the list's icon, name, number of open tasks, a `+` button and a `⋯` button
 
-#### Scenario: Section icon opens List appearance
+#### Scenario: Section icon opens List details
 - **WHEN** the user clicks the icon in the header of the `Work` section
-- **THEN** "List appearance" opens for `Work` and the section is not collapsed
+- **THEN** "List details" opens for `Work` and the section is not collapsed
 
 #### Scenario: New task from a section
 - **WHEN** the user clicks `+` in the header of the `Home` section

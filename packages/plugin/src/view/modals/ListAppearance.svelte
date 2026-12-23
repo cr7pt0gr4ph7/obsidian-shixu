@@ -4,7 +4,8 @@
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
   import { listColorClass, listColorVar, type ListPropertyChanges, type TaskStore } from "../../store";
-  import { tagsOfInput, WEEKDAYS } from "../../listDefaults";
+  import { isCalendarDate, tagsOfInput, WEEKDAYS } from "../../listDefaults";
+  import { today } from "../../parser/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
   import PillGroup from "../controls/PillGroup.svelte";
   import { TagSuggest } from "../suggest/tag";
@@ -50,10 +51,11 @@
 
   // @tg: implements:: [[openspec:task-lists#List defaults in the list dialog]]
   const PRESET_DATES: (string | null)[] = [null, "today", "tomorrow", "in 2 days", "monday"];
-  // A valid date the pills don't offer is shown as one more pill, so it can be kept
-  const dates = initial.date && !PRESET_DATES.includes(initial.date) ? [...PRESET_DATES, initial.date] : PRESET_DATES;
+  // A valid value neither the pills nor the date field offers is shown as one more pill, so it can be kept
+  const dates = initial.date && !isCalendarDate(initial.date) && !PRESET_DATES.includes(initial.date) ? [...PRESET_DATES, initial.date] : PRESET_DATES;
   const datePills = dates.map((d) => ({ label: d ? dateLabel(d) : tr("modal.defaultNone") }));
   let defaultDate: string | null = $state(initial.date);
+  const passed = $derived(isCalendarDate(defaultDate) && defaultDate < today());
 
   let tagEl: HTMLInputElement | undefined = $state();
   let tagSuggest: TagSuggest | null = null;
@@ -106,6 +108,16 @@
   <div class="qx-appear-sec-title qx-appear-defaults-title">{tr("modal.newTasks")}</div>
   <div class="qx-appear-sec-title">{tr("modal.defaultDate")}</div>
   <PillGroup class="qx-add-pills qx-appear-default-date" pills={datePills} selected={dates.indexOf(defaultDate)} onSelect={(i) => (defaultDate = dates[i])} />
+  <label class="qx-appear-day-row">
+    <span class="qx-add-field-cap">{tr("modal.defaultDay")}</span>
+    <input
+      class="qx-add-field qx-field-date qx-appear-default-day"
+      type="date"
+      value={isCalendarDate(defaultDate) ? defaultDate : ""}
+      onchange={(ev) => (defaultDate = ev.currentTarget.value || null)}
+    />
+  </label>
+  {#if passed}<div class="qx-appear-day-passed">{tr("modal.defaultDayPassed")}</div>{/if}
   <div class="qx-appear-sec-title">{tr("modal.defaultTags")}</div>
   <input
     class="qx-add-field qx-add-tag-inp qx-field-tag qx-appear-default-tags"

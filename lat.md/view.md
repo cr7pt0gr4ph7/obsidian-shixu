@@ -169,7 +169,7 @@ Quadrant titles stay on one line and end in "…" when the header is too narrow,
 
 The board for triage: top-level tasks with neither a date, a start date nor a deadline, grouped by list.
 
-A group has the same heading as a list's section in "All" (`ListSectionHead.svelte`): it collapses, its icon opens "List appearance", `+` adds a task to the list, here without a date. The collapsed groups are kept per board.
+A group has the same heading as a list's section in "All" (`ListSectionHead.svelte`): it collapses, its icon opens "List details", `+` adds a task to the list, here without a date. The collapsed groups are kept per board.
 
 The header's toggle "Show deadline-only tasks" (calendar-clock icon, also in the phone's ⋯ menu) adds the tasks with only a deadline to their lists' groups, with their deadline mark. It is off by default, saved as a view preference, and leaves the sidebar count alone ([[decisions#Deadline-only tasks sit on their deadline]]).
 
@@ -291,7 +291,7 @@ An entry's tooltip lists the context's tags, marking those that include their su
 
 A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[packages/plugin/src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[packages/plugin/src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Move up" and "Move down" in the entry's menu do the same, also on touch devices. "Unassigned" stays last.
 
-Each context has a color and an icon chosen like a list's (`packages/plugin/src/view/modals/AppearancePicker.svelte`, shared with "List appearance"); a new one takes the first theme color no other context has ([[packages/plugin/src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
+Each context has a color and an icon chosen like a list's (`packages/plugin/src/view/modals/AppearancePicker.svelte`, shared with "List details"); a new one takes the first theme color no other context has ([[packages/plugin/src/contexts.ts#nextContextColor]]) and the `layers` icon, and clicking the icon of an entry opens "Edit context".
 
 Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "New task", then "Edit context", in the manual order "Move up" and "Move down", and "Delete context". Below the tags the dialog has the context's default list, a [[packages/plugin/src/view/suggest/list.ts#ListSuggest]] that may stay empty.
 

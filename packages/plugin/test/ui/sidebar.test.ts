@@ -224,7 +224,7 @@ describe("sidebar", () => {
       expect(home.querySelector(".qx-rail-more")).not.toBeNull();
 
       await h.click(ic);
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       h.modal.close();
       expect(h.$(".qx-title")?.textContent).toBe("My day"); // the icon click doesn't open the list
 
@@ -291,11 +291,11 @@ describe("sidebar", () => {
       expect(getComputedStyle(listItem(h, "Home").querySelector(".qx-rail-pin")!).display).toBe("none");
     });
 
-    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens List appearance]]
-    it("opens List appearance for Work when its icon is clicked", async () => {
+    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens List details]]
+    it("opens List details for Work when its icon is clicked", async () => {
       const h = await setup({ files: { Home: "", Work: "" } });
       await h.click(listItem(h, "Work").querySelector(".qx-list-ic")!);
-      expect(h.modal.titleEl.textContent).toBe("List appearance");
+      expect(h.modal.titleEl.textContent).toBe("List details");
       expect(h.modal.contentEl.textContent).toContain("Work");
       expect(h.ctx.section).not.toBe("single-list");
     });

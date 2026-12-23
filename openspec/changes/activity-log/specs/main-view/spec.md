@@ -67,7 +67,7 @@ while the log holds entries; see activity-log "Clearing the log"), the "Undo" bu
 - **WHEN** the list `Home` is shown
 - **THEN** the header title shows the icon and the name of `Home`
 - **WHEN** the user clicks the icon
-- **THEN** "List appearance" opens for `Home`
+- **THEN** "List details" opens for `Home`
 
 #### Scenario: Header of My month
 - **GIVEN** the interface is English

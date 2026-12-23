@@ -141,7 +141,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 - **WHEN** the list `Home` is shown
 - **THEN** the header title shows the icon and the name of `Home`
 - **WHEN** the user clicks the icon
-- **THEN** "List appearance" opens for `Home`
+- **THEN** "List details" opens for `Home`
 
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
@@ -1167,7 +1167,7 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 - **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
 
 #### Scenario: Dialog buttons
-- **THEN** "Cancel" in the confirmation, text prompt and "List appearance" dialogs has the tooltip "Cancel (Esc)"
+- **THEN** "Cancel" in the confirmation, text prompt and "List details" dialogs has the tooltip "Cancel (Esc)"
 - **AND** the confirming button of the confirmation and text prompt dialogs names Enter, e.g. "OK (Enter)" or "Delete (Enter)"
 
 #### Scenario: Cmd on macOS

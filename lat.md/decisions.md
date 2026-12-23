@@ -478,7 +478,7 @@ Copying, renaming or moving a list file outside the plugin lost its color and ic
 
 ## List appearance in the frontmatter
 
-A color and icon the user applies in "List appearance" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
+A color and icon the user applies in "List details" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
@@ -523,7 +523,7 @@ Make it opt-in: the setting "Store list appearance in frontmatter" is off by def
 
 A list's default date and default tags for new tasks live in two properties of its file's frontmatter, `default-date` and `default-tags`, each with a configurable name, and are always read from and written to the file.
 
-The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names), the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#formatDefaultTags]], [[packages/plugin/src/store.ts#TaskStore#listDefaults]].
+The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names) or a calendar date, the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#formatDefaultTags]], [[packages/plugin/src/store.ts#TaskStore#listDefaults]].
 
 <option outcome="rejected">
 
@@ -551,7 +551,7 @@ Write a relative date as `+2`: YAML reads it as the number 2, which Obsidian's P
 
 <consequence kind="risk">
 
-A value the plugin doesn't read (`default-date: 2027-01-01`) is ignored silently; the dialog shows "None" for it and the setting's description lists the accepted values.
+A value the plugin doesn't read (`default-date: next week`) is ignored silently; the dialog shows "None" for it and the setting's description lists the accepted values.
 
 </consequence>
 
@@ -560,6 +560,20 @@ A value the plugin doesn't read (`default-date: 2027-01-01`) is ignored silently
 - motivated_by:: [[decisions#Read leniently, write canonically]] {weight: secondary}
 - motivated_by:: [[decisions#Settings never rewrite list files]] {weight: secondary, note: "renaming a property does not rewrite files"}
 - motivated_by:: [[constraints#Obsidian tag syntax]] {weight: secondary, note: "entries that are not valid tags are skipped"}
+
+## A passed default date is not used
+
+A calendar date as a list's default date (`default-date: 2027-01-31`) fills in the date of new tasks up to that day. After it, new tasks start without a date.
+
+A fixed date suits a list for one event or deadline. Once it has passed, every new task would start overdue, and auto-postpone would move it to today with days counted that nobody lost. The line stays in the file and the dialog says that the date has passed, because only the user knows the next one. Code: [[packages/plugin/src/listDefaults.ts#resolveDefaultDate]].
+
+<option outcome="rejected">
+
+Use today instead: a date the user never chose for tasks of this list.
+
+</option>
+
+- motivated_by:: [[decisions#List defaults in the frontmatter]] {weight: primary}
 
 ## Apply writes only changed list properties
 
