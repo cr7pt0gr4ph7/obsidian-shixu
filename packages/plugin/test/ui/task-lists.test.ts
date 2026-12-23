@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-lists/spec.md
 import { describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
-import { settle, setup, text, TASKS } from "./harness";
+import { MEMOS, settle, setup, text, TASKS } from "./harness";
 import { deletedFile } from "./history";
 
 const ALL = { defaultSection: "all" as const };
@@ -28,8 +28,52 @@ function favorites(h: Harness): string[] {
   return out;
 }
 
+/** The names of a new installation's lists in an Obsidian set to `language`; the default settings follow it when their module loads, so the plugin is loaded anew */
+async function newInstallLists(language: "en" | "zh", files: Record<string, string>) {
+  localStorage.setItem("language", language);
+  vi.resetModules();
+  try {
+    const fresh: typeof import("./harness") = await import("./harness");
+    const h = await fresh.setup({ lang: language, files, rawData: undefined });
+    try {
+      return h.store.lists.map((l) => l.name);
+    } finally {
+      for (const leaf of [...h.app.workspace.leaves]) await leaf.detach();
+      h.plugin.onunload();
+    }
+  } finally {
+    localStorage.removeItem("language");
+    vi.resetModules();
+  }
+}
+
 describe("task lists", () => {
   describe("discovery", () => {
+    // @tg: verifies:: [[openspec:task-lists#List discovery#Default task folder]]
+    // @tg: verifies:: [[openspec:task-lists#List discovery#Chinese default task folder]]
+    it.each([
+      { language: "en" as const, folder: "Projects/Tasks", list: "English" },
+      { language: "zh" as const, folder: "项目/事项", list: "Chinese" },
+    ])("reads the lists of a new installation from $folder when Obsidian is set to $language", async ({ language, list }) => {
+      const files = { "Projects/Tasks/English.md": "# English\n", "项目/事项/Chinese.md": "# Chinese\n" };
+      expect(await newInstallLists(language, files)).toEqual([list]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List discovery#Vault root as task folder]]
+    it("reads every note of the vault as a list when the task folder is /", async () => {
+      const h = await setup({ files: { "Inbox.md": "# Inbox\n", "Work/Projects.md": "# Projects\n" }, settings: { ...ALL, folder: "/" } });
+      expect(listLabels(h)).toHaveLength(2);
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox", "Work/Projects"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List discovery#Other files are not lists]]
+    it("ignores notes outside the task folder and files that are not Markdown", async () => {
+      const files = { "Notes/idea.md": "- [ ] x", "Tasks/image.png": "", "Tasks/Home.md": "# Home\n" };
+      const h = await setup({ files, settings: { ...ALL, folder: "Tasks" } });
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Home"]);
+      expect(listLabels(h)).toEqual(["Home"]);
+    });
+
     // @tg: verifies:: [[openspec:task-lists#List discovery#Lists in subfolders]]
     it("names lists by their path relative to the task folder", async () => {
       const h = await setup({ files: { "Tasks/Inbox.md": "# Inbox\n", "Tasks/Work/Projects.md": "# Projects\n" }, settings: { ...ALL, folder: "Tasks" } });
@@ -64,7 +108,18 @@ describe("task lists", () => {
       expect(h.lines("Inbox")).toEqual(["- [ ] first"]);
     });
 
+    // @tg: verifies:: [[openspec:task-lists#Placeholder inbox#Placeholder without a file]]
+    it("shows one empty list Inbox in an empty vault and creates no file", async () => {
+      const h = await setup({ files: {}, settings: ALL });
+      expect(listLabels(h)).toEqual(["Inbox"]);
+      expect(h.$$(".qx-list-section").map((s) => s.dataset.list)).toEqual(["Inbox"]);
+      expect(h.titles()).toEqual([]);
+      expect(h.vault.writes).toEqual([]);
+      expect(h.vault.getFiles()).toEqual([]);
+    });
+
     // @tg: verifies:: [[openspec:task-lists#Placeholder inbox]]
+    // @tg: verifies:: [[openspec:task-lists#Placeholder inbox#Chinese placeholder]]
     it("offers the localized inbox without creating a file", async () => {
       const h = await setup({ files: {}, settings: ALL, lang: "zh" });
       expect(h.store.lists.map((l) => l.name)).toEqual(["收件箱"]);
@@ -100,6 +155,21 @@ describe("task lists", () => {
       expect(listLabels(h)).toEqual(["B", "C", "A", "D"]);
       expect(h.saved.listOrder).toEqual(["B", "C", "A", "D"]);
     });
+
+    // @tg: verifies:: [[openspec:task-lists#List order#Lists not in the saved order]]
+    it("lists the saved order first and the other lists after it by name", async () => {
+      const h = await setup({ files: { Zoo: "", Home: "", Errands: "", Work: "" }, settings: { ...ALL, listOrder: ["Work", "Home"] } });
+      expect(listLabels(h)).toEqual(["Work", "Home", "Errands", "Zoo"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List order#Move with the list menu]]
+    it("moves a list by one place with Move up / left and Move down / right", async () => {
+      const h = await setup({ files: { A: "", B: "", C: "" }, settings: ALL });
+      await listMenu(h, "C", "Move up / left");
+      expect(listLabels(h)).toEqual(["A", "C", "B"]);
+      await listMenu(h, "A", "Move down / right");
+      expect(listLabels(h)).toEqual(["C", "A", "B"]);
+    });
   });
 
   describe("creating lists", () => {
@@ -121,6 +191,32 @@ describe("task lists", () => {
       await h.click(document.querySelector<HTMLElement>(".suggestion-container .qx-list-suggestion-new")!);
       expect(h.vault.text(`${TASKS}/Garden.md`)).toMatch(/^# Garden\n*$/);
       expect(listLabels(h)).toContain("Garden");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Creating lists#From the sidebar]]
+    it("creates a list from + in the heading of My lists", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']", h.byText(".qx-rail-group-row", "My lists"))!);
+      await prompt(h, "Garden");
+      expect(h.vault.has(`${TASKS}/Garden.md`)).toBe(true);
+      expect(listLabels(h)).toContain("Garden");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Creating lists#From the kanban board]]
+    it("creates a list from the New list column of the kanban board", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { ...ALL, boardLayout: "kanban" } });
+      await h.click(h.byText(".qx-col-add", "New list"));
+      await prompt(h, "Garden");
+      expect(h.vault.has(`${TASKS}/Garden.md`)).toBe(true);
+      expect(listLabels(h)).toContain("Garden");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Creating lists#Name trimmed and segments dropped]]
+    it("trims the name and drops empty, . and .. segments", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "  Work//./../Admin  ");
+      expect(h.vault.getMarkdownFiles().map((f) => f.path).sort()).toEqual([`${TASKS}/Home.md`, `${TASKS}/Work/Admin.md`]);
     });
 
     // @tg: verifies:: [[openspec:task-lists#Creating lists]]
@@ -145,6 +241,16 @@ describe("task lists", () => {
       expect(h.lines("Home")).toEqual(["- [ ] keep"]);
     });
 
+    // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files#New list file]]
+    it("shows a new list after the others, also when their order was never saved", async () => {
+      const h = await setup({ files: { Inbox: "", Work: "" }, settings: ALL });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "Garden");
+      expect(listLabels(h)).toEqual(["Inbox", "Work", "Garden"]);
+      expect(h.file("Garden")).toMatch(/^# Garden\n*$/);
+      expect(h.saved.listColors.Garden).toBeTruthy();
+    });
+
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files]]
     it("gives a new list a color and appends it to the list order", async () => {
       const h = await setup({ files: { B: "", A: "" }, settings: { ...ALL, listOrder: ["B", "A"] } });
@@ -158,6 +264,7 @@ describe("task lists", () => {
 
   describe("renaming", () => {
     // @tg: verifies:: [[openspec:task-lists#Renaming lists#Rename keeps appearance]]
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Rename keeps the icon]]
     it("moves the file, replaces the heading and keeps color, icon, position and pin", async () => {
       const h = await setup({
         files: { A: "", Home: "- [ ] dishes" },
@@ -186,6 +293,30 @@ describe("task lists", () => {
       await prompt(h, "Private/Home");
       expect(h.notices.at(-1)).toBe('A list named "Private/Home" already exists');
       expect(h.vault.has(`${TASKS}/Work.md`)).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Rename into a subfolder]]
+    it("creates the folder of the new name and keeps the list's position", async () => {
+      const h = await setup({ files: { A: "", Home: "- [ ] dishes", Z: "" }, settings: { ...ALL, listOrder: ["Z", "Home", "A"] } });
+      expect(h.vault.has(`${TASKS}/Private`)).toBe(false);
+      await listMenu(h, "Home", "Rename list");
+      await prompt(h, "Private/Home");
+      expect(h.vault.has(`${TASKS}/Private`)).toBe(true);
+      expect(h.vault.has(`${TASKS}/Home.md`)).toBe(false);
+      expect(h.file("Private/Home")).toBe("# Home\n\n- [ ] dishes\n");
+      expect(h.store.lists.map((l) => l.name)).toEqual(["Z", "Private/Home", "A"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Target exists]]
+    it("shows a notice and changes no file when a list with the new name exists", async () => {
+      const h = await setup({ files: { Home: "- [ ] h", Family: "- [ ] f" }, settings: ALL });
+      const before = [h.file("Home"), h.file("Family")];
+      const writes = h.vault.writes.length;
+      await listMenu(h, "Home", "Rename list");
+      await prompt(h, "Family");
+      expect(h.notices.at(-1)).toBe('A list named "Family" already exists');
+      expect([h.file("Home"), h.file("Family")]).toEqual(before);
+      expect(h.vault.writes.length).toBe(writes);
     });
   });
 
@@ -266,6 +397,45 @@ describe("task lists", () => {
       expect(h.saved.pinnedLists).toEqual([]);
       expect(h.saved.listOrder).toEqual(["Home"]);
     });
+
+    // @tg: verifies:: [[openspec:task-lists#Deleting lists#Confirmation dialog]]
+    // @tg: verifies:: [[openspec:task-lists#Deleting lists#Cancel deleting]]
+    it("names the list and its number of tasks in the question, and keeps the list on Cancel", async () => {
+      const h = await setup({ files: { Home: "", Old: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
+      await listMenu(h, "Old", "Delete list");
+      expect(h.modal.contentEl.textContent).toContain('Delete the list "Old" and its 3 tasks?');
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.modals).toHaveLength(0);
+      expect(h.app.fileManager.trashed).toEqual([]);
+      expect(h.lines("Old")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+      expect(listLabels(h)).toContain("Old");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Deleting lists#Appearance and pin removed]]
+    it("takes the list out of the favorites and gives a new list of that name a default color and icon", async () => {
+      const h = await setup({ files: { Home: "", Old: "" }, settings: { ...ALL, listColors: { Old: "rose", Home: "blue" }, listIcons: { Old: "star" }, pinnedLists: ["Old"] } });
+      const icon = () => railEntry(h, "Old").querySelector(".qx-list-ic")!;
+      expect(favorites(h)).toEqual(["Old"]);
+      expect([icon().getAttribute("data-icon"), icon().classList.contains("c-rose")]).toEqual(["star", true]);
+      await listMenu(h, "Old", "Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(favorites(h)).toEqual([]);
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "Old");
+      expect(favorites(h)).toEqual([]);
+      expect([icon().getAttribute("data-icon"), icon().classList.contains("c-green")]).toEqual(["folder", true]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Deleting lists#Delete another list]]
+    it("keeps Matrix open when a list is deleted from the sidebar", async () => {
+      const h = await setup({ files: { Home: "", Old: "" }, settings: { defaultSection: "matrix" } });
+      expect(text(h.$(".qx-title"))).toBe("Matrix");
+      await listMenu(h, "Old", "Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(listLabels(h)).toEqual(["Home"]);
+      expect(text(h.$(".qx-title"))).toBe("Matrix");
+      expect(h.railItem("Matrix").classList).toContain("is-active");
+    });
   });
 
   describe("color and icon", () => {
@@ -280,6 +450,7 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#List color and icon]]
+    // @tg: verifies:: [[openspec:task-lists#List color and icon#Sixteen icons]]
     it("offers 12 colors and 16 icons, assigns and saves colors for lists without one, cycling when all are used", async () => {
       const colors = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
       const files = Object.fromEntries(colors.map((_, i) => [`L${String(i).padStart(2, "0")}`, ""]));
@@ -292,6 +463,26 @@ describe("task lists", () => {
       await h.chooseMenu("Icon & color");
       expect(h.modal.contentEl.querySelectorAll(".qx-appear-swatch:not(.qx-appear-custom)")).toHaveLength(12);
       expect(h.modal.contentEl.querySelectorAll(".qx-appear-icon-btn")).toHaveLength(16);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List color and icon#Palette cycles]]
+    it("starts again with blue for a new list when all 12 colors are used", async () => {
+      const colors = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
+      const h = await setup({ files: Object.fromEntries(colors.map((c) => [`L-${c}`, ""])), settings: { ...ALL, listColors: Object.fromEntries(colors.map((c) => [`L-${c}`, c])) } });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "New");
+      expect(h.saved.listColors.New).toBe("blue");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List color and icon#Default color is saved]]
+    it("keeps an assigned color after another list is deleted and Obsidian restarts", async () => {
+      const h = await setup({ files: { A: "", B: "" }, settings: { ...ALL, listColors: { A: "blue" } } });
+      const color = () => railEntry(h, "B").querySelector(".qx-list-ic")!.className.match(/\bc-(\w+)/)![1];
+      expect(color()).toBe("green");
+      await listMenu(h, "A", "Delete list");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      await h.restart();
+      expect(color()).toBe("green");
     });
   });
 
@@ -309,8 +500,17 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#Default list icon]]
+    // @tg: verifies:: [[openspec:task-lists#Default list icon#Icons from English names]]
     it("derives icons from English and Chinese keywords", async () => {
       const names = { "Side project": "rocket", Work: "briefcase", Reading: "book-open", Family: "home", Investing: "trending-up", Hobbies: "flame", Misc: "folder", 学习: "book-open", 工作: "briefcase" };
+      const h = await setup({ files: Object.fromEntries(Object.keys(names).map((n) => [n, ""])), settings: ALL });
+      const got = Object.fromEntries(Object.keys(names).map((n) => [n, railEntry(h, n).querySelector(".qx-list-ic")!.getAttribute("data-icon")]));
+      expect(got).toEqual(names);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Default list icon#Icons from Chinese names]]
+    it("derives icons from Chinese names", async () => {
+      const names = { 项目: "rocket", 工作: "briefcase", 学习: "book-open", 家庭: "home", 理财: "trending-up", 兴趣: "flame", 健身: "heart" };
       const h = await setup({ files: Object.fromEntries(Object.keys(names).map((n) => [n, ""])), settings: ALL });
       const got = Object.fromEntries(Object.keys(names).map((n) => [n, railEntry(h, n).querySelector(".qx-list-ic")!.getAttribute("data-icon")]));
       expect(got).toEqual(names);
@@ -611,6 +811,7 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
+    // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog#Custom swatch tooltip]]
     it("names the other lists with the same hex color in the custom swatch's tooltip, ignoring case and short forms", async () => {
       const files = {
         [`${TASKS}/Work.md`]: WORK_HEX,
@@ -680,6 +881,7 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#List menu]]
+    // @tg: verifies:: [[openspec:task-lists#List menu#Menu items]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
       const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
@@ -691,6 +893,30 @@ describe("task lists", () => {
       expect(h.menu.titles()).toEqual(expected);
       await h.chooseMenu("New task");
       expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Home");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List menu#Pinned list menu]]
+    it("offers Unpin from favorites instead of Pin to favorites for a pinned list", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, pinnedLists: ["Work"] } });
+      await h.contextmenu(railEntry(h, "Work"));
+      expect(h.menu.titles()).toContain("Unpin from favorites");
+      expect(h.menu.titles()).not.toContain("Pin to favorites");
+      await h.contextmenu(railEntry(h, "Home"));
+      expect(h.menu.titles()).toContain("Pin to favorites");
+      expect(h.menu.titles()).not.toContain("Unpin from favorites");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List menu#Menu of a section header]]
+    it("opens the list's menu from ⋯ in the header of its kanban column", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, boardLayout: "kanban" } });
+      await h.contextmenu(railEntry(h, "Work"));
+      const expected = h.menu.titles();
+      const column = h.$$(".qx-col").find((c) => text(c.querySelector(".qx-col-head")).startsWith("Work"))!;
+      h.menu.hide();
+      await h.click(h.$(".qx-col-head .qx-sec-more-btn", column)!);
+      expect(h.menu.titles()).toEqual(expected);
+      await h.chooseMenu("New task");
+      expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Work");
     });
   });
 
@@ -721,6 +947,43 @@ describe("task lists", () => {
       await listMenu(h, "B", "Pin to favorites");
       expect(h.saved.collapsedRailGroups.favorites).toBe(true);
     });
+
+    // @tg: verifies:: [[openspec:task-lists#Pinning to favorites#Pin a tag from its menu]]
+    it("pins a tag from its ⋯ menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work" }, settings: ALL });
+      expect(favorites(h)).toEqual([]);
+      await h.click(h.$(".qx-rail-more", h.railItem("work"))!);
+      await h.chooseMenu("Pin to favorites");
+      expect(favorites(h)).toEqual(["work"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Pinning to favorites#Unpin with the pin button]]
+    it("unpins a list with its pin button", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, pinnedLists: ["Work"] } });
+      expect(favorites(h)).toEqual(["Work"]);
+      await h.click(railEntry(h, "Work").querySelector(".qx-rail-pin")!);
+      expect(favorites(h)).toEqual([]);
+      expect(h.saved.pinnedLists).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Pinning to favorites#Pin order is saved]]
+    it("shows the favorites in the order they were pinned after a restart", async () => {
+      const h = await setup({ files: { Work: "", Home: "" }, settings: { ...ALL, listOrder: ["Work", "Home"] } });
+      await listMenu(h, "Home", "Pin to favorites");
+      await listMenu(h, "Work", "Pin to favorites");
+      await h.restart();
+      expect(listLabels(h)).toEqual(["Work", "Home"]);
+      expect(favorites(h)).toEqual(["Home", "Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Pinning to favorites#Collapsed favorites with entries stay collapsed]]
+    it("leaves collapsed favorites with an entry collapsed when another list is pinned", async () => {
+      const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, pinnedLists: ["Home"], collapsedRailGroups: { favorites: true } } });
+      await listMenu(h, "Work", "Pin to favorites");
+      expect(h.saved.pinnedLists).toEqual(["Home", "Work"]);
+      expect(h.saved.collapsedRailGroups.favorites).toBe(true);
+      expect(favorites(h)).toEqual([]);
+    });
   });
 
   describe("sync with external changes", () => {
@@ -734,6 +997,7 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#Sync with external changes]]
+    // @tg: verifies:: [[openspec:task-lists#Sync with external changes#Own writes are ignored]]
     it("re-reads once per burst, also for created, renamed and deleted files, and not for its own writes", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       const load = vi.spyOn(h.store, "load");
@@ -759,6 +1023,50 @@ describe("task lists", () => {
       await h.click(h.$(".qx-circle", h.row("a"))!);
       await h.advance(300);
       expect(load).not.toHaveBeenCalled();
+      load.mockRestore();
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Sync with external changes#File deleted outside the plugin]]
+    it("drops a list whose file is deleted in the file explorer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] w" }, settings: ALL });
+      await h.vault.delete(h.vault.getAbstractFileByPath(`${TASKS}/Work.md`)!);
+      await h.advance(300);
+      expect(listLabels(h)).toEqual(["Home"]);
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Sync with external changes#File renamed outside the plugin]]
+    it("shows a list under its file's new name after a rename in the file explorer", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await h.vault.rename(h.vault.getAbstractFileByPath(`${TASKS}/Home.md`)!, `${TASKS}/Family.md`);
+      await h.advance(300);
+      expect(listLabels(h)).toEqual(["Family"]);
+      expect(h.$$(".qx-list-section").map((s) => s.dataset.list)).toEqual(["Family"]);
+      expect(h.titles()).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Sync with external changes#Memo changed outside the plugin]]
+    it("shows a memo created by another plugin while Memos is open", async () => {
+      const h = await setup({ files: { Home: "", [`${MEMOS}/old.md`]: "x" }, settings: { defaultSection: "memos" } });
+      const memos = () => h.$$(".qx-memo-item .qx-memo-title").map(text);
+      expect(memos()).toEqual(["old"]);
+      await h.vault.create(`${MEMOS}/fresh.md`, "text");
+      await h.advance(300);
+      expect(memos().sort()).toEqual(["fresh", "old"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Sync with external changes#Burst of changes]]
+    it("re-reads the lists once when 20 files change within 100 ms", async () => {
+      const names = Array.from({ length: 20 }, (_, i) => `L${i}`);
+      const h = await setup({ files: Object.fromEntries(names.map((n) => [n, "- [ ] a"])), settings: ALL });
+      const load = vi.spyOn(h.store, "load");
+      for (const n of names) {
+        await h.vault.externalModify(`${TASKS}/${n}.md`, `# ${n}\n\n- [ ] changed ${n}\n`);
+        await h.advance(5);
+      }
+      await h.advance(1000);
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(h.titles().sort()).toEqual(names.map((n) => `changed ${n}`).sort());
       load.mockRestore();
     });
   });
@@ -807,6 +1115,7 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#Stable task identity across reloads]]
+    // @tg: verifies:: [[openspec:task-lists#Stable task identity across reloads#Expanded task stays expanded]]
     it("keeps expanded subtasks expanded across a reload", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] child\n- [ ] other" }, settings: ALL });
       await h.click(h.$(".qx-chevron", h.row("p"))!);
@@ -814,6 +1123,17 @@ describe("task lists", () => {
       await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] p\n  - [ ] child\n- [ ] other edited\n");
       await h.advance(300);
       expect(h.queryRow("child")).not.toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Stable task identity across reloads#Changed task gets a new identity]]
+    it("closes the drawer when the title of its task is changed outside", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await h.click(h.row("a").querySelector(":scope > .qx-task-line")!);
+      expect(h.detail).not.toBeNull();
+      await h.vault.externalModify(`${TASKS}/Home.md`, "# Home\n\n- [ ] b\n");
+      await h.advance(300);
+      expect(h.titles()).toEqual(["b"]);
+      expect(h.detail).toBeNull();
     });
   });
 

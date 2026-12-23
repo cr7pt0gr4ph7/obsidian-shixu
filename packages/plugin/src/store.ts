@@ -3258,7 +3258,8 @@ export class TaskStore extends Events {
     await this.createFile(path, `${frontmatter}# ${listTitle(safe)}\n\n`);
     this.colorOf(safe);
     const s = this.getSettings();
-    s.listOrder = [...(s.listOrder || []).filter((n) => n !== safe), safe];
+    // The whole order, not just the new name: lists missing from it are shown after those in it
+    s.listOrder = [...this.sortLists(this.listFiles()).map((e) => e.name).filter((n) => n !== safe), safe];
     await this.saveSettings();
     await this.load();
     this.log({ kind: "add-list", title: safe, count: null, fields: {}, tasks: [] });
