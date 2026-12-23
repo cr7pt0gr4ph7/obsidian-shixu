@@ -1383,6 +1383,39 @@ describe("task detail", () => {
       expect(footer(h)[0]).toBe("Reopen");
     });
 
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on due date]]
+    it("completes the task on its due date", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: false } });
+      await open(h, "a");
+      await h.contextmenu(h.button("Complete", d(h)));
+      expect(h.menu.titles()).toEqual(["Complete with note", "Completed yesterday", "Completed on due date", "Completed on…"]);
+      await h.chooseMenu("Completed on due date");
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-01 ✅ 2026-12-01"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#Due date of a postponed task]]
+    it("takes the date an overdue task was postponed to", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-01" }, settings: { ...SHOW_DONE, autoPostpone: true } });
+      await open(h, "a");
+      await h.contextmenu(h.button("Complete", d(h)));
+      await h.chooseMenu("Completed on due date");
+      expect(h.lines("Home")).toEqual(["- [x] a 📅 2026-12-05 [postponed::4] ✅ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Completing on another day#No due date in the past]]
+    it.each([
+      ["- [ ] a", false],
+      ["- [ ] a 📅 2026-12-06", false],
+      ["- [ ] a 📅 2026-12-05", true],
+    ])("offers the due date only if it is not after today: %s", async (line, offered) => {
+      const h = await setup({ files: { Home: line }, settings: SHOW_DONE });
+      await open(h, "a");
+      await h.contextmenu(h.button("Complete", d(h)));
+      expect(h.menu.titles().includes("Completed on due date")).toBe(offered);
+      await h.contextmenu(h.button("Failed", d(h)));
+      expect(h.menu.titles().includes("Failed on due date")).toBe(offered);
+    });
+
     // @tg: verifies:: [[openspec:task-detail#Completing on another day#Completed on a picked date]]
     it("completes the task with the date entered in the popover, defaulting to yesterday", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
@@ -1447,6 +1480,66 @@ describe("task detail", () => {
       await open(h, "a");
       await h.contextmenu(h.button("Reopen", d(h)));
       expect(() => h.menu).toThrow();
+    });
+  });
+
+  describe("failing on another day or with a note", () => {
+    const SHOW_DONE = { ...ALL, hideDoneByView: { tasks: false, plan: true, month: false } };
+    const popover = () => document.querySelector<HTMLElement>(".qx-completed-on");
+    /** Open the drawer of the only task and choose `entry` from the menu of "Failed" */
+    const choose = async (line: string, title: string, entry: string) => {
+      const h = await setup({ files: { Home: line }, settings: { ...SHOW_DONE, autoPostpone: false } });
+      await open(h, title);
+      await h.contextmenu(h.button("Failed", d(h)));
+      await h.chooseMenu(entry);
+      return h;
+    };
+
+    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed yesterday]]
+    it("fails the task with yesterday's date from the right-click menu of Failed", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: SHOW_DONE });
+      await open(h, "a");
+      await h.contextmenu(h.button("Failed", d(h)));
+      expect(h.menu.titles()).toEqual(["Fail with note", "Failed yesterday", "Failed on…"]);
+      await h.chooseMenu("Failed yesterday");
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-12-04"]);
+      expect(text(h.$(".qx-detail-btns button", d(h))!)).toBe("Reopen");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed on due date]]
+    it("fails the task on its due date without a next occurrence", async () => {
+      const h = await choose("- [ ] a 📅 2026-12-01 🔁 every week", "a", "Failed on due date");
+      expect(h.lines("Home")).toEqual(["- [-] a 📅 2026-12-01 🔁 every week ❌ 2026-12-01"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Failed on a picked date]]
+    it("fails the task with the date entered in the popover", async () => {
+      const h = await choose("- [ ] a", "a", "Failed on…");
+      expect(text(popover()!.querySelector(".qx-popover-label span")!)).toBe("Failed on");
+      expect(h.button("Mark failed", popover()!).disabled).toBe(false);
+      const input = popover()!.querySelector<HTMLInputElement>("input[type=date]")!;
+      await h.press("Escape", {}, input);
+      expect(popover()).toBeNull();
+      expect(document.activeElement).toBe(h.button("Failed", d(h)));
+      await h.contextmenu(h.button("Failed", d(h)));
+      await h.chooseMenu("Failed on…");
+      const again = popover()!.querySelector<HTMLInputElement>("input[type=date]")!;
+      await h.change(again, "2026-11-28");
+      await h.press("Enter", {}, again);
+      expect(h.lines("Home")).toEqual(["- [-] a ❌ 2026-11-28"]);
+      expect(popover()).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Failing on another day or with a note#Fail with a note]]
+    it.each(["Enter", "Ctrl+Enter", "Mark failed"])("fails the task with a note, committed with %s", async (how) => {
+      const h = await choose("- [ ] Call Anna", "Call Anna", "Fail with note");
+      const input = popover()!.querySelector("textarea")!;
+      await h.type(input, "no answer");
+      if (how === "Mark failed") await h.click(h.button("Mark failed", popover()!));
+      else await h.press("Enter", { ctrl: how === "Ctrl+Enter" }, input);
+      expect(h.lines("Home")).toEqual(["- [-] Call Anna -> no answer ❌ 2026-12-05"]);
+      expect(popover()).toBeNull();
+      expect(h.detail).not.toBeNull();
     });
   });
 

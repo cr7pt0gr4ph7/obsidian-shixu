@@ -572,57 +572,71 @@
     new Notice(tr("common.deleted"));
   }
 
-  // ---------- Completing with a note or on another day ----------
+  // ---------- Completing or failing with a note or on another day ----------
 
-  /** The open popover of the "Complete" button's menu, with that button as its anchor */
-  let completePopover = $state<{ kind: "date" | "note"; anchor: HTMLElement } | null>(null);
+  /** The open popover of the "Complete" or "Failed" button's menu, with that button as its anchor */
+  let completePopover = $state<{ kind: "date" | "note"; fail: boolean; anchor: HTMLElement } | null>(null);
   let notePopover = $state<CompleteNotePopover>();
 
-  /** Right-click menu of "Complete" (open tasks only): complete with a note, yesterday, or on a date picked in a popover */
+  /**
+   * Right-click menu of "Complete" and "Failed" (open tasks only): close the task with a note, yesterday, on its due date
+   * (unless it has none or it is still to come), or on a date picked in a popover
+   */
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]
   // @tg: implements:: [[openspec:task-detail#Completing with a note]]
-  function openCompleteMenu(ev: MouseEvent) {
+  // @tg: implements:: [[openspec:task-detail#Failing on another day or with a note]]
+  function openCompleteMenu(ev: MouseEvent, fail: boolean) {
     if (task.status !== " ") return;
     ev.preventDefault();
     ev.stopPropagation();
     const button = ev.currentTarget as HTMLElement;
+    const due = task.due;
     const menu = new Menu();
     menu.addItem((m) =>
       m
-        .setTitle(tr("view.completeWithNote"))
+        .setTitle(fail ? tr("view.failWithNote") : tr("view.completeWithNote"))
         .setIcon("message-square-text")
-        .onClick(() => (completePopover = { kind: "note", anchor: button }))
+        .onClick(() => (completePopover = { kind: "note", fail, anchor: button }))
     );
     menu.addItem((m) =>
       m
-        .setTitle(tr("view.completedYesterday"))
+        .setTitle(fail ? tr("view.failedYesterday") : tr("view.completedYesterday"))
         .setIcon("calendar-arrow-left")
-        .onClick(() => completeOn(fmtDate(addDays(new Date(), -1))))
+        .onClick(() => closeOn(fmtDate(addDays(new Date(), -1)), fail))
     );
+    if (due && due <= today()) {
+      menu.addItem((m) =>
+        m
+          .setTitle(fail ? tr("view.failedOnDueDate") : tr("view.completedOnDueDate"))
+          .setIcon("calendar-clock")
+          .onClick(() => closeOn(due, fail))
+      );
+    }
     menu.addItem((m) =>
       m
-        .setTitle(tr("view.completedOnMenu"))
-        .setIcon("calendar-check")
-        .onClick(() => (completePopover = { kind: "date", anchor: button }))
+        .setTitle(fail ? tr("view.failedOnMenu") : tr("view.completedOnMenu"))
+        .setIcon(fail ? "calendar-x" : "calendar-check")
+        .onClick(() => (completePopover = { kind: "date", fail, anchor: button }))
     );
     menu.showAtMouseEvent(ev);
   }
 
-  function completeOn(date: string) {
+  /** Complete or fail the task on `date` */
+  function closeOn(date: string, fail: boolean) {
     completePopover = null;
     if (task.status === " ") {
-      reportToggle(ctx.store, task.id, "drawer");
-      void ctx.store.toggle(task.id, false, date);
+      reportToggle(ctx.store, task.id, "drawer", fail);
+      void ctx.store.toggle(task.id, fail, date);
     }
   }
 
-  /** Complete with the note of the popover; a title or note still being edited is saved first, since the note is added to it */
-  async function completeWithNote(note: string, date: string) {
+  /** Complete or fail with the note of the popover; a title or note still being edited is saved first, since the note is added to it */
+  async function closeWithNote(note: string, date: string, fail: boolean) {
     completePopover = null;
     await flushAll();
     if (task.status !== " ") return;
-    reportToggle(ctx.store, task.id, "drawer");
-    await ctx.store.completeWithNote(task.id, note, date);
+    reportToggle(ctx.store, task.id, "drawer", fail);
+    await ctx.store.completeWithNote(task.id, note, date, fail);
   }
 
   function cancelCompletePopover() {
@@ -941,29 +955,39 @@
         reportToggle(ctx.store, task.id, "drawer");
         void ctx.store.toggle(task.id);
       }}
-      oncontextmenu={openCompleteMenu}
+      oncontextmenu={(ev) => openCompleteMenu(ev, false)}
     >
       {t.status === " " ? tr("common.complete") : tr("common.reopen")}
     </button>
     {#if t.status === " "}
-      <button class="qx-btn" data-focus-key="btn:fail" data-focus-group="bottom" onclick={() => {
-        reportToggle(ctx.store, task.id, "drawer", true);
-        void ctx.store.toggle(task.id, true);
-      }}>{tr("view.failed")}</button>
+      <button
+        class="qx-btn"
+        data-focus-key="btn:fail"
+        data-focus-group="bottom"
+        onclick={() => {
+          reportToggle(ctx.store, task.id, "drawer", true);
+          void ctx.store.toggle(task.id, true);
+        }}
+        oncontextmenu={(ev) => openCompleteMenu(ev, true)}>{tr("view.failed")}</button
+      >
     {/if}
     <button class="qx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
     <button class="qx-btn qx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
   </div>
 </div>
 
-{#if completePopover?.kind === "note" && t.status === " "}
-  <CompleteNotePopover bind:this={notePopover} anchor={completePopover.anchor} onCommit={completeWithNote} onCancel={cancelCompletePopover} />
-{:else if completePopover && t.status === " "}
-  <CompletedOnPopover
-    anchor={completePopover.anchor}
-    initial={fmtDate(addDays(new Date(), -1))}
-    max={today()}
-    onCommit={completeOn}
-    onCancel={cancelCompletePopover}
-  />
+{#if completePopover && t.status === " "}
+  {@const { kind, fail, anchor } = completePopover}
+  {#if kind === "note"}
+    <CompleteNotePopover bind:this={notePopover} {anchor} {fail} onCommit={(note, date) => closeWithNote(note, date, fail)} onCancel={cancelCompletePopover} />
+  {:else}
+    <CompletedOnPopover
+      {anchor}
+      {fail}
+      initial={fmtDate(addDays(new Date(), -1))}
+      max={today()}
+      onCommit={(date) => closeOn(date, fail)}
+      onCancel={cancelCompletePopover}
+    />
+  {/if}
 {/if}

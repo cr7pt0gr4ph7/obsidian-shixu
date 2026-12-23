@@ -1,8 +1,9 @@
 <script lang="ts">
   /**
-   * Floating popover of the detail drawer's "Completed on..." menu entry: a date field with "Complete" and "Cancel".
-   * It is placed above the anchor (the footer's "Complete" button), see completePopover.ts.
-   * Enter or "Complete" commits the date, Escape, "Cancel" or a click outside closes it.
+   * Floating popover of the detail drawer's "Completed on..." and "Failed on..." menu entries: a date field with
+   * "Complete" (with `fail`, "Mark failed") and "Cancel". It is placed above the anchor (the footer's "Complete" or
+   * "Failed" button), see completePopover.ts. Enter or the first button commits the date, Escape, "Cancel" or a click
+   * outside closes it.
    */
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
@@ -11,14 +12,16 @@
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]
   let {
     anchor,
+    fail = false,
     initial,
     max,
     onCommit,
     onCancel,
-  }: { anchor: HTMLElement; initial: string; max: string; onCommit: (date: string) => void; onCancel: () => void } = $props();
+  }: { anchor: HTMLElement; fail?: boolean; initial: string; max: string; onCommit: (date: string) => void; onCancel: () => void } = $props();
 
   // svelte-ignore state_referenced_locally
   let value = $state(initial);
+  const title = $derived(fail ? tr("view.failedOnTitle") : tr("view.completedOnTitle"));
   const valid = $derived(/^\d{4}-\d{2}-\d{2}$/.test(value) && value <= max);
 
   function commit() {
@@ -43,16 +46,16 @@
   class="qx-popover qx-completed-on"
   role="dialog"
   tabindex="-1"
-  aria-label={tr("view.completedOnTitle")}
+  aria-label={title}
   {onkeydown}
   {@attach placeAbove(anchor, () => onCancel())}
 >
   <label class="qx-popover-label">
-    <span>{tr("view.completedOnTitle")}</span>
+    <span>{title}</span>
     <input class="qx-field-date" type="date" {max} bind:value aria-invalid={!valid} />
   </label>
   <div class="qx-popover-btns">
     <button class="qx-btn" onclick={onCancel}>{tr("common.cancel")}</button>
-    <button class="qx-btn-primary" disabled={!valid} onclick={commit}>{tr("common.complete")}</button>
+    <button class="qx-btn-primary" disabled={!valid} onclick={commit}>{fail ? tr("view.markFailed") : tr("common.complete")}</button>
   </div>
 </div>

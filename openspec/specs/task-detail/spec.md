@@ -572,9 +572,11 @@ without confirmation and closes the drawer).
 ### Requirement: Completing on another day
 
 Right-clicking "Complete" in the drawer footer of an open task SHALL open a menu with "Complete with
-note" (see "Completing with a note"), "Completed yesterday" and "Completed on…". "Completed yesterday" SHALL complete the task with yesterday's
-date as its completion date. "Completed on…" SHALL open a popover above the button with a date
-field (yesterday by default, no later than today), "Complete" and "Cancel". Committing the popover
+note" (see "Completing with a note"), "Completed yesterday", "Completed on due date" and "Completed on…".
+"Completed yesterday" SHALL complete the task with yesterday's date as its completion date.
+"Completed on due date" SHALL complete it with the task's date, as the drawer shows it, as its completion
+date (for a postponed task, the day it was postponed to); the entry SHALL be missing if the task has no
+date or its date is after today. "Completed on…" SHALL open a popover above the button with a date field (yesterday by default, no later than today), "Complete" and "Cancel". Committing the popover
 with "Complete" or Enter SHALL complete the task with the entered date; Escape, "Cancel" or a click
 outside SHALL close it without changing the task. A repeating task SHALL get its next occurrence as
 when it is completed today. "Reopen" SHALL have no such menu.
@@ -583,6 +585,21 @@ when it is completed today. "Reopen" SHALL have no such menu.
 - **GIVEN** today is 2026-12-05
 - **WHEN** the user right-clicks "Complete" on `- [ ] a` and chooses "Completed yesterday"
 - **THEN** the line becomes `- [x] a ✅ 2026-12-04` and the footer shows "Reopen"
+
+#### Scenario: Completed on due date
+- **GIVEN** today is 2026-12-05 and "Auto-postpone overdue tasks" is off
+- **WHEN** the user right-clicks "Complete" on `- [ ] a 📅 2026-12-01` and chooses "Completed on due date"
+- **THEN** the line becomes `- [x] a 📅 2026-12-01 ✅ 2026-12-01`
+
+#### Scenario: Due date of a postponed task
+- **GIVEN** `- [ ] a 📅 2026-12-01` was postponed automatically to today, 2026-12-05
+- **WHEN** the user chooses "Completed on due date"
+- **THEN** the line becomes `- [x] a 📅 2026-12-05 [postponed::4] ✅ 2026-12-05`
+
+#### Scenario: No due date in the past
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Complete" on a task without a date, or dated 2026-12-06
+- **THEN** the menu has no "Completed on due date"
 
 #### Scenario: Completed on a picked date
 - **GIVEN** today is 2026-12-05
@@ -634,13 +651,42 @@ Escape, "Cancel" or a click outside SHALL close the popover without changing the
 - **WHEN** the user types a note in the popover and presses Escape
 - **THEN** the popover closes, the task stays open and unchanged, and the drawer stays open
 
+### Requirement: Failing on another day or with a note
+
+Right-clicking "Failed" in the drawer footer SHALL open a menu with "Fail with note", "Failed
+yesterday", "Failed on due date" and "Failed on…". They SHALL work as the entries of the menu of
+"Complete" do (see "Completing on another day" and "Completing with a note"), with the same popovers,
+but mark the task as failed, with the chosen date as its failure date. "Failed on due date" SHALL be
+missing when "Completed on due date" is. The popovers SHALL open above "Failed" and have "Mark
+failed" instead of "Complete".
+
+#### Scenario: Failed yesterday
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Failed" on `- [ ] a` and chooses "Failed yesterday"
+- **THEN** the line becomes `- [-] a ❌ 2026-12-04` and the footer shows "Reopen"
+
+#### Scenario: Failed on due date
+- **GIVEN** today is 2026-12-05 and "Auto-postpone overdue tasks" is off
+- **WHEN** the user right-clicks "Failed" on `- [ ] a 📅 2026-12-01 🔁 every week` and chooses "Failed on due date"
+- **THEN** the line becomes `- [-] a 📅 2026-12-01 🔁 every week ❌ 2026-12-01`, and no next occurrence is added
+
+#### Scenario: Failed on a picked date
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Failed" on `- [ ] a`, chooses "Failed on…", enters 2026-11-28 and presses Enter
+- **THEN** the line becomes `- [-] a ❌ 2026-11-28`
+
+#### Scenario: Fail with a note
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user right-clicks "Failed" on `- [ ] Call Anna`, chooses "Fail with note", types `no answer` and presses Enter
+- **THEN** the line becomes `- [-] Call Anna -> no answer ❌ 2026-12-05`
+
 ### Requirement: Details dialog
 
 Outside the Quiet Tasks view (from the Today panel) the plugin SHALL show a task's details in an Obsidian
 dialog with the content of the detail drawer: the same fields, sections, footer
-buttons, keys and saving rules as the detail drawer ("List selector" to "Completing with a
-note"). The dialog SHALL close with its close button, a click outside it and Escape (when no field of
-it handles Escape first), saving pending edits first; Ctrl/Cmd+Enter SHALL save and close it and
+buttons, keys and saving rules as the detail drawer ("List selector" to "Failing on another day or
+with a note"). The dialog SHALL close with its close button, a click outside it and Escape (when no
+field of it handles Escape first), saving pending edits first; Ctrl/Cmd+Enter SHALL save and close it and
 Ctrl/Cmd+Shift+Enter SHALL save, complete and close it, as in the drawer; the footer's "Complete" button
 completes the task and leaves the dialog open, as in the drawer. "Delete" and a task that
 no longer exists SHALL close it. "Open file" SHALL close it and open the task's list file at the

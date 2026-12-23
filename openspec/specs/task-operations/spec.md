@@ -91,7 +91,8 @@ An empty title SHALL be ignored and the old title kept.
 
 Completing an open task SHALL set its status to `[x]` and its completion date to today, or to the
 date the user chose when completing it on another day (see task-detail "Completing on another
-day"). Marking an open task as failed SHALL set its status to `[-]` and its failure date to today.
+day"). Marking an open task as failed SHALL set its status to `[-]` and its failure date to today, or
+to the date the user chose (see task-detail "Failing on another day or with a note").
 Toggling a completed or failed task SHALL reopen it and remove the completion date.
 
 #### Scenario: Complete a task
@@ -120,7 +121,8 @@ lines SHALL be added at the end of the task's note as a paragraph of its own tha
 Empty lines around the completion note SHALL be ignored, and an empty one SHALL change neither title
 nor note. The next occurrence of a repeating task SHALL NOT get the completion note, also not when the
 task is reopened and completed again. Completion and note SHALL be one undo step. Reopening the task
-SHALL keep the completion note.
+SHALL keep the completion note. A task marked as failed with a note SHALL keep it in the same way, but
+a paragraph in the task's note SHALL start with `❌ `.
 
 #### Scenario: One line goes to the title
 - **GIVEN** today is 2026-12-05
@@ -131,6 +133,10 @@ SHALL keep the completion note.
 - **GIVEN** today is 2026-12-05
 - **WHEN** `- [ ] Call Anna` with the note line `  > agenda` is completed with the note `no answer` and, on a second line, `try again on Monday`
 - **THEN** the title stays `Call Anna`, and the task's note is `agenda`, an empty line, `✅ no answer` and `try again on Monday`
+
+#### Scenario: Several lines on a failed task
+- **WHEN** `- [ ] Call Anna` is marked as failed with the note `no answer` and, on a second line, `number is wrong`
+- **THEN** the task's note is `❌ no answer` and `number is wrong`
 
 #### Scenario: Next occurrence without the note
 - **GIVEN** today is 2026-12-05
