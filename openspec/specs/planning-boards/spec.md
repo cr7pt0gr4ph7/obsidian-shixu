@@ -532,15 +532,33 @@ The number next to "All day / no time" SHALL count the open tasks listed there (
 - **WHEN** the user clicks "Today"
 - **THEN** today's tasks are shown again
 
+### Requirement: Shelved tasks in the schedule
+
+Unlike the day cards, "Schedule" SHALL list the shelved tasks of the shown day among the others, those with a time in
+their hour. Their events and rows SHALL have the shelf icon with the tooltip "Shelved". Rows of shelved tasks on other boards SHALL NOT have the icon.
+
+#### Scenario: Shelved task in its hour
+- **GIVEN** today has the tasks `- [ ] a ⏰ 09:30 [shelved::yes]`, `- [ ] b ⏰ 10:00` and `- [ ] c [shelved::yes]`
+- **WHEN** the user opens "Schedule"
+- **THEN** `a` is in the 09:00 row and `c` under "All day / no time", both with the shelf icon, and `b` has none
+
+#### Scenario: Taken off the shelf
+- **WHEN** the user chooses "Move out of shelf" for `a` on another board and returns to "Schedule"
+- **THEN** `a` is in the same row without the shelf icon
+
 ### Requirement: Current time in the schedule
 
 On today, the current hour SHALL be highlighted with a line at the current minute, and the view SHALL scroll to
-it when opened.
+it when opened. The line SHALL be in front of the tasks and half transparent, so that a title below it stays readable.
 
 #### Scenario: Current hour
 - **GIVEN** it is 14:30 and "Schedule" shows today
 - **WHEN** the user opens "Schedule"
 - **THEN** the 14:00 row is highlighted with a line halfway down and scrolled into view
+
+#### Scenario: Line across a task
+- **GIVEN** it is 14:10 and a task is at `⏰ 14:00`
+- **THEN** in "Schedule" and in the timeline the line is in front of the task, with half its opacity
 
 #### Scenario: Other day
 - **GIVEN** "Schedule" shows tomorrow
@@ -1389,7 +1407,7 @@ columns so that the rows of all days stay aligned.
 When today is one of the shown days, the plugin SHALL show a line at the current minute in the
 current hour of today's column, and opening the board (clicking it in the sidebar, switching to the
 board layout, or as the view's default section) SHALL scroll today's column and the current hour
-into view. Other columns SHALL show no line.
+into view. The line SHALL look as in "Schedule": in front of the tasks and half transparent. Other columns SHALL show no line.
 
 #### Scenario: Line in today's column
 - **GIVEN** it is 14:30 on Saturday 2026-12-19 and "My week" is opened in the board layout

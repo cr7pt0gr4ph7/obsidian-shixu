@@ -119,8 +119,10 @@
     void ctx.rev;
     return isWaiting(task) ? waitingLabel(ctx, task, list) : null;
   });
+  const showShelved = $derived(depth === 0 && t.shelved && ctx.marksShelved());
   const hasMeta = $derived(
-    t.note.length > 0 ||
+    showShelved ||
+      t.note.length > 0 ||
       linkMarks.length > 0 ||
       !open ||
       tags.length > 0 ||
@@ -435,7 +437,7 @@
     {#if hasMeta}
       <!-- No whitespace between the parts: they are inline -->
       <div class="qx-task-meta">
-        {#if lockTip}<span class="qx-meta-lock" {@attach tooltip(lockTip)} {@attach icon("lock")}></span>{/if}{#if waitingText}<span
+        {#if showShelved}<span class="qx-meta-shelved" {@attach tooltip(tr("view.shelved"))} {@attach icon("archive")}></span>{/if}{#if lockTip}<span class="qx-meta-lock" {@attach tooltip(lockTip)} {@attach icon("lock")}></span>{/if}{#if waitingText}<span
             class="qx-meta-waiting"><span class="qx-meta-waiting-ic" {@attach icon("hourglass")}></span>{waitingText}</span
           >{/if}{#if parentTitle}<span class="qx-meta-parent">{parentTitle}</span>{/if}{#if t.note.length}<span class="qx-meta-note-ic" {@attach tooltip(t.note.join("\n"))} {@attach icon("sticky-note")}></span>{/if}{#each linkMarks as l (l.type)}<span
               class="qx-meta-link-ic"

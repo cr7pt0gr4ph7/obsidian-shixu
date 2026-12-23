@@ -1306,10 +1306,12 @@ $task-two-rows-max: 480px;
   }
 }
 
-// ---------- Blocked and waiting tasks ----------
+// ---------- Blocked, waiting and shelved tasks ----------
 
-// The lock of a blocked task and the hourglass of a waiting task, at the start of the row's meta
+// The lock of a blocked task, the hourglass of a waiting task and the shelf mark, at the start of the row's meta (the
+// shelf mark also on an event of "Schedule")
 .qx-root .qx-meta-lock,
+.qx-root .qx-meta-shelved,
 .qx-root .qx-meta-waiting-ic {
   display: inline-flex;
   align-items: center;

@@ -23,6 +23,31 @@
   z-index: 5;
 }
 
+// Line at the current minute in "Schedule" and the timeline: in front of the tasks (z-index 3) and half transparent, so
+// a title under it stays readable
+// @tg: implements:: [[openspec:planning-boards#Current time in the schedule]]
+// @tg: implements:: [[openspec:planning-boards#Current time in the timeline]]
+@mixin now-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--qx-red);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.5;
+  &::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--qx-red);
+  }
+}
+
 // Clean white panel with layered floating shadows and no coloured borders.
 @mixin card-surface {
   background: #ffffff;

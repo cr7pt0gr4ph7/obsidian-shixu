@@ -612,6 +612,11 @@ export class QxViewContext extends TaskHost {
     }
   }
 
+  // @tg: implements:: [[openspec:planning-boards#Shelved tasks in the schedule]]
+  marksShelved(): boolean {
+    return this.section === "schedule";
+  }
+
   showListName(): boolean {
     return this.rowsNameLists() && this.showRowLists();
   }

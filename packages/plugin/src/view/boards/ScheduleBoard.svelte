@@ -38,6 +38,7 @@
   } from "./timetable";
 
   // @tg: implements:: [[openspec:planning-boards#Schedule timeline]] {reviewed: "fp:2b62e96564fc"}
+  // @tg: implements:: [[openspec:planning-boards#Shelved tasks in the schedule]]
   // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
   let { ctx }: { ctx: QxViewContext } = $props();
 
@@ -268,6 +269,7 @@
                 <button class="qx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--qx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
                 <span class="qx-tl-time">{r.time || hour.label}</span>
                 <span class="qx-tl-title">{r.title}</span>
+                {#if r.task.shelved}<span class="qx-meta-shelved" {@attach tooltip(tr("view.shelved"))} {@attach icon("archive")}></span>{/if}
                 <!-- svelte-ignore a11y_consider_explicit_label -->
                 <button class="qx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, r)}></button>
               </div>

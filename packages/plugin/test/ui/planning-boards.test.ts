@@ -730,6 +730,24 @@ describe("planning boards", () => {
   });
 
   describe("current time in the schedule", () => {
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks in the schedule#Shelved task in its hour]]
+    // @tg: verifies:: [[openspec:planning-boards#Shelved tasks in the schedule#Taken off the shelf]]
+    it("marks shelved tasks with the shelf icon, in their hour and among the untimed ones", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05 ⏰ 09:30 [shelved::yes]\n- [ ] b 📅 2026-12-05 ⏰ 10:00\n- [ ] c 📅 2026-12-05 [shelved::yes]" } });
+      expect(h.$$(".qx-meta-shelved")).toHaveLength(0);
+      await h.click(h.railItem("Schedule"));
+      const event = (hour: string) => tlRow(h, hour).querySelector(".qx-tl-event")!;
+      expect(text(event("09:00").querySelector(".qx-tl-title"))).toBe("a");
+      expect(event("09:00").querySelector(".qx-meta-shelved")!.getAttribute("aria-label")).toBe("Shelved");
+      expect(event("10:00").querySelector(".qx-meta-shelved")).toBeNull();
+      expect(h.row("c").querySelector(".qx-meta-shelved")).not.toBeNull();
+      await h.click(h.railItem("My day"));
+      await h.contextmenu(h.row("a").querySelector(":scope > .qx-task-line")!);
+      await h.chooseMenu("Move out of shelf");
+      await h.click(h.railItem("Schedule"));
+      expect(event("09:00").querySelector(".qx-meta-shelved")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#Current time in the schedule#Current hour]]
     it("highlights the 14:00 row with a line halfway down and scrolls it into view", async () => {
       const spy = vi.spyOn(Element.prototype, "scrollIntoView");

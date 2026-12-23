@@ -238,23 +238,7 @@
 }
 
 .qx-tlb-nowline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1.5px;
-  background: var(--qx-red);
-  pointer-events: none;
-  z-index: 4;
-  &::before {
-    content: "";
-    position: absolute;
-    left: -4px;
-    top: -3px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--qx-red);
-  }
+  @include now-line;
 }
 
 // Chips, bars and events: circle, (time,) title on one line, in the list's color

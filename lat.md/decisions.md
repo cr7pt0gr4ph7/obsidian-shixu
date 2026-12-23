@@ -844,6 +844,20 @@ The two Obsidian lines show the grouping rules differently (drag handle and "+" 
 
 - motivated_by:: [[constraints#Settings tab rendering by Obsidian version]] {weight: primary}
 
+## Shelved tasks stay in Schedule
+
+"Schedule" lists the shelved tasks of the shown day among the others, marked with the shelf icon; the day cards leave them out.
+
+"My day" and "My week" have the "Shelved tasks" card, so nothing is lost when their days leave shelved tasks out. "Schedule" has no such card: a shelved appointment that vanished from its hour would be a gap that looks free. Without a mark it looked like any other task.
+
+<option outcome="rejected">
+
+Leaving shelved tasks out of "Schedule" too: their time would look free.
+
+</option>
+
+- motivated_by:: [[decisions#Shelving keeps the date]]
+
 ## Shelving keeps the date
 
 Shelving a task in "My day" or "My week" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.

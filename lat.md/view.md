@@ -99,6 +99,8 @@ Which task shows on which day follows one rule for all of them, including multi-
 
 Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
 
+"Schedule" also lists the shelved tasks of its day, with the shelf icon ([[decisions#Shelved tasks stay in Schedule]]). Its line at the current minute and that of the timeline share one style: in front of the tasks and half transparent, so it is seen across a task without hiding its title.
+
 The timed tasks of "Schedule" act like the events of the timeline: task menu on right-click, long-press and their `⋯` button, a mark on the selected one, and ↑ / ↓ step through the untimed rows and then the events (`navigableTasks` in [[packages/plugin/src/view/keyboard.ts]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
@@ -110,6 +112,8 @@ The timed tasks of "Schedule" act like the events of the timeline: task menu on 
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]
+- defines:: [[openspec:planning-boards#Shelved tasks in the schedule]]
+- defines:: [[openspec:planning-boards#Current time in the schedule]]
 - defines:: [[openspec:planning-boards#Schedule interactions]]
 - defines:: [[openspec:planning-boards#Task menu of a schedule event]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]

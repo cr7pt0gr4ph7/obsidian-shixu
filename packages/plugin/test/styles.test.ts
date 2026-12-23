@@ -27,6 +27,17 @@ describe("styles", () => {
     expect(css.match(/\n\.qx-stats \{([^}]*)\}/)?.[1]).toContain("max-width: 1040px;");
   });
 
+  // @tg: verifies:: [[openspec:planning-boards#Current time in the schedule#Line across a task]]
+  it("draws the current-time line in front of the tasks and half transparent, in Schedule and the timeline", () => {
+    const { css } = compile("src/styles/main.scss");
+    const body = (selector: string) => css.match(new RegExp(`\\n\\${selector} \\{([^}]*)\\}`))?.[1] ?? "";
+    const z = (selector: string) => Number(body(selector).match(/z-index: (\d+)/)?.[1]);
+    for (const line of [".qx-tl-nowline", ".qx-tlb-nowline"]) {
+      expect(body(line)).toContain("opacity: 0.5;");
+      expect(z(line)).toBeGreaterThan(Math.max(z(".qx-tl-event"), z(".qx-tlb-item")));
+    }
+  });
+
   // The layout itself needs a browser; this checks that no width limit comes back
   // @tg: verifies:: [[openspec:task-detail#List selector#List pill fills the header]]
   it("lets the drawer's list pill and its input grow to the header's free width", () => {
