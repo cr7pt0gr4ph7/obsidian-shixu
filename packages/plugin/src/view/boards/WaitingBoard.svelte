@@ -1,14 +1,15 @@
 <script lang="ts">
-  // "Waiting for" board: one card per person that open tasks and subtasks wait for, the longest waiting first
+  // "Waiting for" board: one card per person that open tasks and subtasks wait for, the longest waiting person first
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
-  import TaskRow from "../task/TaskRow.svelte";
+  import TaskGroup from "../task/TaskGroup.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
+  import { groupRowIds } from "../task/group";
   import { emptyState, listRef, matchesFilters } from "../filters";
   import { matchesDeep } from "../../query";
   import { waitingCards } from "../task/waiting";
@@ -31,7 +32,7 @@
 
   /** " · 3 tasks · oldest 9 days" after the person's name */
   function info(c: (typeof cards)[number]): string {
-    const parts = [tr("view.waitingTaskCount", { count: c.rows.length })];
+    const parts = [tr("view.waitingTaskCount", { count: c.open })];
     if (c.oldest !== null) parts.push(tr("view.waitingOldest", { count: c.oldest }));
     return parts.map((p) => ` · ${p}`).join("");
   }
@@ -43,7 +44,7 @@
   {#each cards as c (c.person.key)}
     <div class="qx-list-section qx-waiting-card" data-person={c.person.key}>
       <div class="qx-list-sec-head qx-waiting-card-head">
-        <SelectAll {ctx} ids={c.rows.map((r) => r.task.id)} />
+        <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `waiting:${c.person.key}`)} />
         <span class="qx-col-head-ic" {@attach icon("hourglass")}></span>
         <span class="qx-col-name"
           >{#if c.person.path}<a class="qx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
@@ -55,9 +56,7 @@
         <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
       </div>
       <div class="qx-list-sec-body">
-        {#each c.rows as r (r.task.id)}
-          <TaskRow {ctx} list={r.list} task={r.task} parentTitle={r.parent?.title} />
-        {/each}
+        <TaskGroup {ctx} rows={c.rows} colKey="waiting:{c.person.key}" headers={false} />
       </div>
     </div>
   {:else}

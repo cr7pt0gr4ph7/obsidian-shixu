@@ -3073,6 +3073,21 @@ A quick filter "Waiting" on the list boards: it could not group by person.
 
 - -contradicts:: [[decisions#Count top-level tasks in statistics]] {reason: "the sidebar count of this one section includes subtasks, by design"}
 
+## Waiting for follows the sort mode
+
+The rows of a "Waiting for" card follow the sort button like the rows of every other card; the waiting time decides between equal tasks. The cards stay ordered by the longest waiting person.
+
+The header offers the sort button and "Hide completed" here, and a click changed the other boards while this one stayed as it was. Completed tasks keep the name of the person as a record, so "Hide completed" has something to show; they come in the "Completed (n)" group of the list boards and don't count in the heading.
+
+<option outcome="rejected">
+
+Hiding both buttons on this board, as "Schedule" hides the sort button: the fixed order hides which of a person's tasks matter most, and what they have already answered could not be looked up.
+
+</option>
+
+- motivated_by:: [[decisions#Waiting is a field, not a status]]
+- motivated_by:: [[decisions#Waiting for counts subtasks]]
+
 ## Time fields as inline fields
 
 A task's planned length and spent time are the inline fields `[estimate::…]` and `[spent::…]`, written after `[order::N]` and before the completion date.

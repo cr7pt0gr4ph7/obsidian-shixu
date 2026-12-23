@@ -326,8 +326,8 @@ describe("waiting for", () => {
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Waiting for board#Completed tasks are left out]]
-    it("leaves completed tasks out", async () => {
-      const h = await boot({ Work: "- [x] d [waiting::Bob] ✅ 2026-12-12\n- [ ] e [waiting::Carol]" }, { settings: WAITING });
+    it("leaves completed tasks out while Hide completed is on", async () => {
+      const h = await setup({ files: { Work: "- [x] d [waiting::Bob] ✅ 2026-12-12\n- [ ] e [waiting::Carol]" }, settings: WAITING });
       expect(cards(h).map(heading)).toEqual(["Carol · 1 task"]);
     });
 
@@ -363,6 +363,45 @@ describe("waiting for", () => {
       const h = await boot({ Work: "- [ ] report [waiting::Bob]", Home: "- [ ] keys [waiting::Carol]" }, { settings: WAITING });
       await h.type(h.$(".qx-search") as HTMLInputElement, "keys");
       expect(cards(h).map(heading)).toEqual(["Carol · 1 task"]);
+    });
+  });
+
+  describe("order and completed tasks", () => {
+    // @tg: verifies:: [[openspec:waiting-for#Order and completed tasks in Waiting for#Priority first in a card]]
+    it("sorts a card by priority, then by the waiting time", async () => {
+      const h = await boot(
+        { Work: "- [ ] a [waiting::Bob] [since::2026-12-10]\n- [ ] b 🔺 [waiting::Bob] [since::2026-12-15]\n- [ ] c [waiting::Bob] [since::2026-12-08]" },
+        { now: "2026-12-19T10:00", settings: WAITING }
+      );
+      expect(h.titles(cards(h)[0])).toEqual(["b", "c", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Order and completed tasks in Waiting for#Sort button in Waiting for]]
+    it("follows the sort button", async () => {
+      const h = await boot(
+        { Work: "- [ ] a 🔺 📅 2026-12-20 [waiting::Bob]\n- [ ] c [waiting::Bob] [since::2026-12-01]\n- [ ] b 📅 2026-12-18 [waiting::Bob]" },
+        { now: "2026-12-10T10:00", settings: WAITING }
+      );
+      expect(h.titles(cards(h)[0])).toEqual(["a", "b", "c"]);
+      await h.click(h.$(".qx-sort")!);
+      expect(h.titles(cards(h)[0])).toEqual(["b", "a", "c"]);
+      await h.click(h.$(".qx-sort")!);
+      expect(h.titles(cards(h)[0])).toEqual(["a", "c", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:waiting-for#Order and completed tasks in Waiting for#Show completed tasks in Waiting for]]
+    it("lists completed tasks in a group of their own while Hide completed is off", async () => {
+      const h = await setup({
+        files: { Work: "- [x] c [waiting::Carol] ✅ 2026-12-12\n- [ ] p\n  - [x] b [waiting::Bob] ✅ 2026-12-12\n- [ ] a [waiting::Bob]" },
+        settings: WAITING,
+      });
+      expect(cards(h).map(heading)).toEqual(["Bob · 1 task"]);
+      await h.click(h.$(".qx-hide-done-btn")!);
+      expect(cards(h).map(heading)).toEqual(["Bob · 1 task", "Carol · 0 tasks"]);
+      expect(cards(h).map((c) => text(c.querySelector(".qx-done-head")))).toEqual(["Completed (1)", "Completed (1)"]);
+      await h.click(cards(h)[0].querySelector(".qx-done-head")!);
+      expect(h.titles(cards(h)[0])).toEqual(["a", "b"]);
+      expect(text(line(h.row("b")).querySelector(".qx-meta-parent"))).toBe("p");
     });
   });
 

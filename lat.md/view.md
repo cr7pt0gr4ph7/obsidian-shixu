@@ -172,13 +172,16 @@ The board of repeating tasks, in columns by their rule: every day, weekday, week
 
 ### Waiting for
 
-The board of tasks that wait for people: one card per person, "Alice · 3 tasks · oldest 9 days", the longest waiting first; a card lists its tasks as rows, the longest waiting first.
+The board of tasks that wait for people: one card per person, "Alice · 3 tasks · oldest 9 days", the longest waiting first; a card lists its tasks as rows in the current sort mode.
 
 A task waiting for two people is in both cards. Waiting subtasks are listed too, with their task's title in the meta, and counted in the sidebar ([[decisions#Waiting for counts subtasks]]). The heading of a person with a note links to it. The chosen context and the list and tag filters apply through the top-level task, the search to the waiting task itself. On phones the cards stack in one column like the other single-column boards.
+
+With "Hide completed" off, completed tasks that still name the person follow in a "Completed (n)" group ([[decisions#Waiting for follows the sort mode]]); the rows are a task group like those of the list boards.
 
 In batch mode each heading has the "select all" checkbox and the count of selected tasks, like every other card.
 
 - defines:: [[openspec:waiting-for#Waiting for board]]
+- defines:: [[openspec:waiting-for#Order and completed tasks in Waiting for]]
 - defines:: [[openspec:waiting-for#Waiting for board on phones]]
 - defines:: [[openspec:waiting-for#Dragging in Waiting for]]
 

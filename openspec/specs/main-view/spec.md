@@ -301,7 +301,7 @@ then by priority, highest first, then by time, earliest first with untimed last)
 
 "Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
 groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring",
-"Waiting for", which lists open tasks only; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
+"Waiting for"; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
 entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
 regardless; a tag filter or quick filter SHALL NOT have this effect.
 

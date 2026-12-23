@@ -35,43 +35,60 @@ export function samePerson(ctx: TaskHost, list: ListInfo, a: string, b: string):
   return personOf(ctx.store, a, list.path).key === personOf(ctx.store, b, list.path).key;
 }
 
-/** A card of the "Waiting for" board: one person and the open tasks that wait for them */
+/** A card of the "Waiting for" board: one person and the tasks that wait for them */
 export interface WaitingCard {
   person: Person;
   rows: { list: ListInfo; task: TaskNode; parent: TaskNode | null; days: number | null }[];
-  /** Days the longest waiting task has waited, or null when no task has a since date */
+  /** Open tasks of the card: with "Hide completed" off, `rows` also holds completed and failed ones */
+  open: number;
+  /** Days the longest waiting open task has waited, or null when none has a since date */
   oldest: number | null;
 }
 
 /**
  * The cards of the "Waiting for" board: one per person an open task or subtask waits for (`accept` filters the tasks),
- * the longest waiting first, then by name; in a card the longest waiting task first and tasks without a since date last
+ * the longest waiting first, then by name; with "Hide completed" off also the completed tasks that name a person, and
+ * people with only such tasks last. The rows of a card follow the sort mode; within "Priority first" and "Date first"
+ * equal tasks are listed longest waiting first, those without a since date last
  */
 // @tg: implements:: [[openspec:waiting-for#Waiting for board]]
+// @tg: implements:: [[openspec:waiting-for#Order and completed tasks in Waiting for]]
+// @tg: implements:: [[decisions#Waiting for follows the sort mode]]
 export function waitingCards(
   ctx: QxViewContext,
   accept: (task: TaskNode, list: ListInfo, top: TaskNode) => boolean = () => true
 ): WaitingCard[] {
   const now = today();
+  const hideDone = ctx.hideDone();
   const cards = new Map<string, WaitingCard>();
   for (const l of ctx.store.lists) {
     for (const top of l.tasks) {
       walkTasks([top], (t, parent) => {
-        if (!isWaiting(t) || !accept(t, l, top)) return;
+        const open = isWaiting(t);
+        if ((!open && (hideDone || t.status === " ")) || !accept(t, l, top)) return;
         const days = waitingDays(t, now);
         for (const p of peopleOf(ctx, t, l)) {
-          const card = cards.get(p.key) ?? { person: p, rows: [], oldest: null };
+          const card = cards.get(p.key) ?? { person: p, rows: [], open: 0, oldest: null };
           // A person with a note is shown with it, also when another task names them by a plain name
           if (!card.person.path && p.path) card.person = p;
           card.rows.push({ list: l, task: t, parent, days });
-          if (days !== null && (card.oldest === null || days > card.oldest)) card.oldest = days;
+          if (open) {
+            card.open++;
+            if (days !== null && (card.oldest === null || days > card.oldest)) card.oldest = days;
+          }
           cards.set(p.key, card);
         }
       });
     }
   }
-  for (const c of cards.values()) c.rows.sort((a, b) => (b.days ?? -1) - (a.days ?? -1));
-  return [...cards.values()].sort((a, b) => (b.oldest ?? -1) - (a.oldest ?? -1) || a.person.name.localeCompare(b.person.name));
+  for (const c of cards.values()) {
+    // "Manual" keeps the order of the files; the sort modes are stable, so the waiting time decides between equal tasks
+    if (ctx.sortMode() !== "manual") c.rows.sort((a, b) => (b.days ?? -1) - (a.days ?? -1));
+    c.rows = ctx.sortRows(c.rows);
+  }
+  return [...cards.values()].sort(
+    (a, b) => Number(b.open > 0) - Number(a.open > 0) || (b.oldest ?? -1) - (a.oldest ?? -1) || a.person.name.localeCompare(b.person.name)
+  );
 }
 
 /** Open waiting tasks and subtasks in every list (within the chosen context) */

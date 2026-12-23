@@ -2,14 +2,13 @@
   // Task group: the task rows of a column, with collapsible completed tasks
   import type { Snippet } from "svelte";
   import { tr } from "../../i18n";
-  import type { ListInfo, TaskNode } from "../../store";
   import { FIRST_PAINT_ROWS, type QxViewContext } from "../context.svelte";
   import { icon } from "../attach";
   import Empty from "../Empty.svelte";
   import { groupRows } from "../../grouping";
   import { emptyState } from "../filters";
   import { taskDropEnd } from "./dragDrop";
-  import { visibleGroupRows } from "./group";
+  import { visibleGroupRows, type GroupRow } from "./group";
   import TaskRow from "./TaskRow.svelte";
 
   // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:e1d08691568f"}
@@ -21,9 +20,10 @@
     rowsAbove = 0,
     addRow,
     addRowBelow = false,
+    headers = true,
   }: {
     ctx: QxViewContext;
-    rows: { list: ListInfo; task: TaskNode }[];
+    rows: GroupRow[];
     /** Key for the expanded state of the completed tasks and their page size */
     colKey: string;
     /** List whose tasks can be reordered by dragging within the group */
@@ -34,6 +34,8 @@
     addRow?: Snippet;
     /** The card shows the "Add task" line below the group (pinned in a kanban column) */
     addRowBelow?: boolean;
+    /** Whether the header toggle "Groups" applies to the group ("Waiting for" has no such toggle) */
+    headers?: boolean;
   } = $props();
 
   const { openRows, doneRows, expanded, limit, sortedDone, shownDone } = $derived(visibleGroupRows(ctx, rows, colKey));
@@ -44,7 +46,7 @@
   // Group headers (header toggle "Groups"): inserted between the rows, without changing their order
   const rules = $derived.by(() => {
     void ctx.rev;
-    return ctx.groupingRules();
+    return headers ? ctx.groupingRules() : [];
   });
   const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
   const doneItems = $derived(groupRows(shownDone, rules, tr("view.otherGroup")));
@@ -66,7 +68,7 @@
 {:else}
   {#each openItems as it (it.kind === "row" ? it.row.task.id : it.key)}
     {#if it.kind === "row"}
-      <TaskRow {ctx} list={it.row.list} task={it.row.task} {inlineDropList} />
+      <TaskRow {ctx} list={it.row.list} task={it.row.task} parentTitle={it.row.parent?.title} {inlineDropList} />
     {:else}
       {@render groupHead(it.header, it.other)}
     {/if}
@@ -87,7 +89,7 @@
     {#if expanded}
       {#each doneItems as it (it.kind === "row" ? it.row.task.id : it.key)}
         {#if it.kind === "row"}
-          <TaskRow {ctx} list={it.row.list} task={it.row.task} />
+          <TaskRow {ctx} list={it.row.list} task={it.row.task} parentTitle={it.row.parent?.title} />
         {:else}
           {@render groupHead(it.header, it.other)}
         {/if}
