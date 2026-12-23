@@ -240,4 +240,4 @@ Realizes: [[decisions#One npm workspace for all packages]].
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
 
-File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/plugin/test/quick-add/`.
+File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/plugin/test/quick-add/`, task syntax fixtures in `packages/plugin/test/task-syntax/`.

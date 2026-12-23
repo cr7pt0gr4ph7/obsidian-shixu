@@ -1,0 +1,234 @@
+# @tg: verifies:: [[openspec:task-file-format#Tag recognition#`#` inside a link]] {confidence: partial}
+description: "Nothing is read from inside [Markdown](links)"
+
+groups:
+  - name: In the text
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [a ➕ 2026-12-01 b](https://example.com) y'
+          - '- [ ] x [a 🛫 2026-12-02 b](https://example.com) y'
+          - '- [ ] x [a 📅 2026-12-03 b](https://example.com) y'
+          - '- [ ] x [a ⏳ 2026-12-03 b](https://example.com) y'
+          - '- [ ] x [a 🗓️ 2026-12-04 b](https://example.com) y'
+          - '- [ ] x [a ⏰ 09:30 b](https://example.com) y'
+          - '- [ ] x [a 🔁 every day b](https://example.com) y'
+          - '- [ ] x [a 🔁 full moon b](https://example.com) y'
+          - '- [ ] x [a ✅ 2026-12-05 b](https://example.com) y'
+          - '- [ ] x [a ❌ 2026-12-05 b](https://example.com) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Flags
+      - input:
+          - '- [ ] x [a ⏫ b](https://example.com) y'
+          - '- [ ] x [a 🔺 b](https://example.com) y'
+          - '- [ ] x [a 📑 b](https://example.com) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links
+      - input:
+          - '- [ ] x [a 🎯 b](https://example.com) y'
+          - '- [ ] x [a ⛔ b](https://example.com) y'
+          - '- [ ] x [a 🔗 b](https://example.com) y'
+          - '- [ ] x [a ↪️ b](https://example.com) y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [a #work b](https://example.com) y'
+          - '- [ ] x [a #work/home b b](https://example.com) y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [a ^id b](https://example.com) y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [a {{c}} b](https://example.com) y'
+        expect: {}
+      - input:
+          - '- [ ] x [a ⏰ {{c}} b](https://example.com) y'
+          - '- [ ] x [a 📅 {{c}} b b](https://example.com) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Fields
+      - input:
+          - '- [ ] x [a [effort::3] b](https://example.com) y'
+        expect: {}
+      - input:
+          - '- [ ] x [a [important::yes] b](https://example.com) y'
+          - '- [ ] x [a [urgent::yes] b](https://example.com) y'
+          - '- [ ] x [a [shelved::yes] b](https://example.com) y'
+          - '- [ ] x [a [postponed::2] b](https://example.com) y'
+          - '- [ ] x [a [order::3] b](https://example.com) y'
+          - '- [ ] x [a [estimate::2h] b](https://example.com) y'
+          - '- [ ] x [a [spent::30m] b](https://example.com) y'
+          - '- [ ] x [a [waiting::Bob] b](https://example.com) y'
+          - '- [ ] x [a [goal::Ship] b](https://example.com) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: In the title
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [a](https://example.com "b ➕ 2026-12-01 c") y'
+          - '- [ ] x [a](https://example.com "b 🛫 2026-12-02 c") y'
+          - '- [ ] x [a](https://example.com "b 📅 2026-12-03 c") y'
+          - '- [ ] x [a](https://example.com "b ⏳ 2026-12-03 c") y'
+          - '- [ ] x [a](https://example.com "b 🗓️ 2026-12-04 c") y'
+          - '- [ ] x [a](https://example.com "b ⏰ 09:30 c") y'
+          - '- [ ] x [a](https://example.com "b 🔁 every day c") y'
+          - '- [ ] x [a](https://example.com "b 🔁 full moon c") y'
+          - '- [ ] x [a](https://example.com "b ✅ 2026-12-05 c") y'
+          - '- [ ] x [a](https://example.com "b ❌ 2026-12-05 c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Flags
+      - input:
+          - '- [ ] x [a](https://example.com "b ⏫ c") y'
+          - '- [ ] x [a](https://example.com "b 🔺 c") y'
+          - '- [ ] x [a](https://example.com "b 📑 c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links
+      - input:
+          - '- [ ] x [a](https://example.com "b 🎯 c") y'
+          - '- [ ] x [a](https://example.com "b ⛔ c") y'
+          - '- [ ] x [a](https://example.com "b 🔗 c") y'
+          - '- [ ] x [a](https://example.com "b ↪️ c") y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [a](https://example.com "b #work c") y'
+          - '- [ ] x [a](https://example.com "b #work/home b c") y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [a](https://example.com "b ^id c") y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [a](https://example.com "b {{c}} c") y'
+        expect: {}
+      - input:
+          - '- [ ] x [a](https://example.com "b ⏰ {{c}} c") y'
+          - '- [ ] x [a](https://example.com "b 📅 {{c}} b c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Fields
+      - input:
+          - '- [ ] x [a](https://example.com "b [effort::3] c") y'
+        expect: {}
+      - input:
+          - '- [ ] x [a](https://example.com "b [important::yes] c") y'
+          - '- [ ] x [a](https://example.com "b [urgent::yes] c") y'
+          - '- [ ] x [a](https://example.com "b [shelved::yes] c") y'
+          - '- [ ] x [a](https://example.com "b [postponed::2] c") y'
+          - '- [ ] x [a](https://example.com "b [order::3] c") y'
+          - '- [ ] x [a](https://example.com "b [estimate::2h] c") y'
+          - '- [ ] x [a](https://example.com "b [spent::30m] c") y'
+          - '- [ ] x [a](https://example.com "b [waiting::Bob] c") y'
+          - '- [ ] x [a](https://example.com "b [goal::Ship] c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Links
+      - input:
+          - '- [ ] x [a](https://example.com "b 🎯[[c]] c") y'
+          - '- [ ] x [a](https://example.com "b ⛔[[c]] c") y'
+          - '- [ ] x [a](https://example.com "b 🔗[[c]] c") y'
+          - '- [ ] x [a](https://example.com "b ↪️[[c]] c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Fields with links
+      - input:
+          - '- [ ] x [a](https://example.com "b [goal::[[c]]] c") y'
+          - '- [ ] x [a](https://example.com "b [blockedBy::[[c]]] c") y'
+          - '- [ ] x [a](https://example.com "b [waiting::[[c]]] [since::2026-12-10] c") y'
+          - '- [ ] x [a](https://example.com "b [link::[[c]]] c") y'
+          - '- [ ] x [a](https://example.com "b [source::[[c]]] c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links with addresses
+      - input:
+          - '- [ ] x [a](https://example.com "b 🔗https://example.com c") y'
+          - '- [ ] x [a](https://example.com "b ↪️https://example.com c") y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: In the address
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [a](<b ➕ 2026-12-01 c.md>) y'
+          - '- [ ] x [a](<b 🛫 2026-12-02 c.md>) y'
+          - '- [ ] x [a](<b 📅 2026-12-03 c.md>) y'
+          - '- [ ] x [a](<b ⏳ 2026-12-03 c.md>) y'
+          - '- [ ] x [a](<b 🗓️ 2026-12-04 c.md>) y'
+          - '- [ ] x [a](<b ⏰ 09:30 c.md>) y'
+          - '- [ ] x [a](<b 🔁 every day c.md>) y'
+          - '- [ ] x [a](<b 🔁 full moon c.md>) y'
+          - '- [ ] x [a](<b ✅ 2026-12-05 c.md>) y'
+          - '- [ ] x [a](<b ❌ 2026-12-05 c.md>) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Flags
+      - input:
+          - '- [ ] x [a](<b ⏫ c.md>) y'
+          - '- [ ] x [a](<b 🔺 c.md>) y'
+          - '- [ ] x [a](<b 📑 c.md>) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links
+      - input:
+          - '- [ ] x [a](<b 🎯 c.md>) y'
+          - '- [ ] x [a](<b ⛔ c.md>) y'
+          - '- [ ] x [a](<b 🔗 c.md>) y'
+          - '- [ ] x [a](<b ↪️ c.md>) y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [a](<b #work c.md>) y'
+          - '- [ ] x [a](<b #work/home b c.md>) y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [a](<b ^id c.md>) y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [a](<b {{c}} c.md>) y'
+        expect: {}
+      - input:
+          - '- [ ] x [a](<b ⏰ {{c}} c.md>) y'
+          - '- [ ] x [a](<b 📅 {{c}} b c.md>) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Fields
+      - input:
+          - '- [ ] x [a](<b [effort::3] c.md>) y'
+        expect: {}
+      - input:
+          - '- [ ] x [a](<b [important::yes] c.md>) y'
+          - '- [ ] x [a](<b [urgent::yes] c.md>) y'
+          - '- [ ] x [a](<b [shelved::yes] c.md>) y'
+          - '- [ ] x [a](<b [postponed::2] c.md>) y'
+          - '- [ ] x [a](<b [order::3] c.md>) y'
+          - '- [ ] x [a](<b [estimate::2h] c.md>) y'
+          - '- [ ] x [a](<b [spent::30m] c.md>) y'
+          - '- [ ] x [a](<b [waiting::Bob] c.md>) y'
+          - '- [ ] x [a](<b [goal::Ship] c.md>) y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: Around Markdown links
+    cases:
+      - input: '- [ ] x [a #b](https://example.com "c #d") #work y 📅 2026-12-10 [important::yes]'
+        expect: { title: 'x [a #b](https://example.com "c #d") y', tags: [work], due: 2026-12-10, important: true }
+      - input: '- [ ] x [a 📅 2026-12-03](https://example.com "⏫") 📅 2026-12-10 🔺'
+        expect: { title: 'x [a 📅 2026-12-03](https://example.com "⏫")', due: 2026-12-10, urgent: true }
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: In Markdown links that are values
+    cases:
+      - input: ["- [ ] x 🔗[a #b ⏰ 09:30 ⏫](https://example.com/#c)", "- [ ] x [link::[a #b ⏰ 09:30 ⏫](https://example.com/#c)]"]
+        expect: { title: x, links: ["[a #b ⏰ 09:30 ⏫](https://example.com/#c)"] }

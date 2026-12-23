@@ -1,0 +1,23 @@
+# @tg: verifies:: [[openspec:task-file-format#Template placeholders]]
+description: "Template placeholders {{…}} as values"
+
+groups:
+  - name: As a value
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Template placeholders#Placeholder as a time]]
+      - input: "- [ ] Call ⏰ {{time+5m}}"
+        expect: { title: Call, placeholders: { time: "{{time+5m}}" } }
+      - input: "- [ ] a 📅 {{day}} ⏰ 09:00"
+        expect: { title: a, time: "09:00", placeholders: { due: "{{day}}" } }
+      - input: "- [ ] a ➕ {{a}} 🛫 {{b}} 🗓️ {{c}} 🔁 {{d}} ✅ {{e}}"
+        expect: { title: a, placeholders: { createdAt: "{{a}}", startDate: "{{b}}", deadline: "{{c}}", repeat: "{{d}}", completedAt: "{{e}}" } }
+      - input: "- [ ] a [estimate:: {{n*3}}] [important::{{x}}] [goal::{{g}}] [link::{{l}}]"
+        expect: { title: a, placeholders: { estimate: "{{n*3}}", important: "{{x}}", goals: "{{g}}", link: "{{l}}" } }
+
+  - name: Left in the title
+    cases:
+      - input: ["- [ ] a {{b}} c", "- [ ] a #{{tag}}", "- [ ] a ⏰ {{hour}}:30", "- [ ] a 📅 2026-12-{{day}}", "- [ ] a [estimate::{{n}}h]"]
+        expect: {}
+      # Without the closing braces it is ordinary text
+      - input: "- [ ] a {{ ⏰ 09:00"
+        expect: { title: "a {{", time: "09:00" }

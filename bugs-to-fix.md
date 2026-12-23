@@ -1,6 +1,6 @@
 # Bugs to fix
 
-Known bugs in the current implementation, found by the UI tests in `packages/plugin/test/ui/` and the file change fixtures in `packages/plugin/test/file-changes/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
+Known bugs in the current implementation, found by the UI tests in `packages/plugin/test/ui/` the file change fixtures in `packages/plugin/test/file-changes/` and the task syntax fixtures in `packages/plugin/test/task-syntax/`. Each bug has failing tests that stay in place, with a comment that explains the bug. Remove an entry once its tests pass.
 
 ## Overdue repeating tasks get their next date counted from today
 
@@ -12,6 +12,15 @@ The two specs conflict: the recurrence spec computes from the task's date, while
 - Tests: the next-date tests in `packages/plugin/test/ui/recurrence.test.ts` turn auto-postpone off, so they pass. With the default settings, the tests for these four scenarios fail.
 
 Possible fixes: remember the original date when auto-postpone moves a task (for example in a field) and count the next occurrence from it, or leave repeating tasks out of auto-postpone. Or, if the current behavior is intended, state in the recurrence spec that its scenarios assume auto-postpone is off and add a scenario for an auto-postponed task.
+
+## Attributes are read from inside links on a task line
+
+`parseTaskLine` in `packages/plugin/src/store.ts` hides placeholders and unknown fields before it looks for attributes, but not links. Only tags skip them. So `- [ ] Read [[Plan 📅 2026-12-03]]` gets the date 2026-12-03 and the title `Read [[Plan ]]`, and the next save writes a link to another note. The same happens to every other emoji with a value, the flags `⏫`, `🔺` and `📑`, and in Markdown links also to fields such as `[important::yes]`, in the text, the address and the title. Blockers and people waited for (`⛔[[Plan ⏰ 09:30]]`, `[waiting::[[Plan ⏰ 09:30]]]`) lose the text too, because they are read after the dates.
+
+- Specs: `openspec/specs/task-file-format/spec.md`, requirement "Tag recognition", scenario "`#` inside a link", covers tags only. No requirement says so for the other attributes yet.
+- Tests: the cases with `known_failure` in `inside-wikilinks.yaml` and `inside-markdown-links.yaml` in `packages/plugin/test/task-syntax/fixtures/`.
+
+Possible fix: hide the links that stay in the title as well (`maskLinks` in `packages/plugin/src/links.ts`, which quick add already uses), and read blockers and people before the dates.
 
 ## The note field's growth is faked
 

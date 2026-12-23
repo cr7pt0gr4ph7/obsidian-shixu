@@ -1,0 +1,34 @@
+# @tg: verifies:: [[openspec:task-file-format#Tag recognition]]
+description: Tags
+
+groups:
+  - name: Tags
+    cases:
+      - input: ["- [ ] a #work", "- [ ] #work a", "- [ ] a #work #work"]
+        expect: { title: a, tags: [work] }
+      # @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag at the start]]
+      - input: "- [ ] #urgent call"
+        expect: { title: call, tags: [urgent] }
+      # @tg: verifies:: [[openspec:task-file-format#Tag recognition#Allowed characters]]
+      - input: "- [ ] a #ok_go-1/b #🎉"
+        expect: { title: a, tags: [ok_go-1/b, 🎉] }
+      - input: "- [ ] a #Übung #work/home b"
+        expect: { title: a b, tags: [Übung, work/home] }
+
+  - name: End of a tag
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag ends at punctuation]]
+      - input: "- [ ] a #tag, more"
+        expect: { title: "a , more", tags: [tag] }
+      # @tg: verifies:: [[openspec:task-file-format#Tag recognition#Tag ends at General Punctuation]]
+      - input: "- [ ] a #tag—more"
+        expect: { title: a —more, tags: [tag] }
+      - input: "- [ ] a #tag[[Note]]"
+        expect: { title: "a [[Note]]", tags: [tag] }
+
+  - name: Not a tag
+    cases:
+      - input: ["- [ ] see page#3", "- [ ] a b#work", "- [ ] a #2026", "- [ ] a # b", "- [ ] a (#work)", "- [ ] a ##work", "- [ ] a https://example.com/ #1"]
+        expect: {}
+      - input: ["- [ ] a https://example.com/#work", "- [ ] a obsidian://open?file=b#work"]
+        expect: {}

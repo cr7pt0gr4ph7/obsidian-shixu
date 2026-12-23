@@ -1,0 +1,83 @@
+description: Status boxes, titles and block ids
+
+groups:
+  # @tg: verifies:: [[openspec:task-file-format#Task lines]]
+  - name: Status
+    cases:
+      - input: ["- [ ] a", "- a", "-[ ] a", "  - [ ] a", "\t- [ ] a"]
+        expect: { title: a }
+      - input: ["- [x] a", "- [X] a"]
+        expect: { title: a, status: done }
+      - input: "- [-] a"
+        expect: { title: a, status: failed }
+      # @tg: verifies:: [[openspec:task-file-format#Task lines#Bare dash]]
+      - input: ["-", "- [ ]", "- [ ] "]
+        expect: { title: "" }
+      - input: "- [?] a"
+        expect: { title: "[?] a" }
+
+  - name: Not a task
+    cases:
+      - input: ["", "a", "-foo", "* [ ] star", "+ [ ] plus", "1. [ ] one", "# Heading", "> - [ ] quoted", "---", "- - -", "***", "___"]
+        task: false
+
+  - name: Title
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Whitespace collapsed]]
+      - input: "- [ ] Buy   milk 📅 2026-12-03   today"
+        expect: { title: Buy milk today, due: 2026-12-03 }
+      - input: ["- [ ] tomorrow 3pm urgent !! every day", "- [ ] 2026-12-03 09:30", "- [ ] **bold** *a* `code` ~~b~~ ==c== <b>d</b>", "- [ ] a [b] (c) {d}"]
+        expect: {}
+
+  # @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines]]
+  - name: Block ids
+    cases:
+      - input: "- [ ] a ^review-1"
+        expect: { title: a, blockId: review-1 }
+      - input: "- [ ] ^review"
+        expect: { title: "", blockId: review }
+      # @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Block id before the attributes]]
+      - input: "- [ ] Pay rent ^rent-2026 📅 2026-12-07"
+        expect: { title: Pay rent, due: 2026-12-07, blockId: rent-2026 }
+      - input: "- [ ] a 📅 2026-12-07 #work ^id"
+        expect: { title: a, due: 2026-12-07, tags: [work], blockId: id }
+      # @tg: verifies:: [[openspec:task-file-format#Block ids at the end of task lines#Caret inside the title]]
+      - input: "- [ ] Compute x^2 for ^ values"
+        expect: {}
+      - input: ["- [ ] a x^id", "- [ ] a ^my_id", "- [ ] a ^id b"]
+        expect: {}
+
+  - name: Everything on one line
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Date attributes in a task line#Full task line]]
+      - input: "- [ ] Prepare review #work 🛫 2026-12-08 📅 2026-12-10 ⏰ 14:00 🔁 every week [important::yes] [postponed::2]"
+        expect: { title: Prepare review, tags: [work], startDate: 2026-12-08, due: 2026-12-10, time: "14:00", repeat: every week, important: true, postponed: 2 }
+      - input:
+          - "- [x] A #t ➕ 2026-12-01 🛫 2026-12-02 📅 2026-12-03 🗓️ 2026-12-04 ⏰ 09:30 🔁 every month [important::yes] [urgent::yes] [shelved::yes] [proposed::yes] [postponed::2] [order::3] [goal::[[G]]] [blockedBy::[[B]]] [waiting::[[W]]] [since::2026-12-05] [estimate::2h] [spent::30m] [source::[[S]]] [link::[[L]]] ✅ 2026-12-06 ^id"
+          - "- [x] ✅ 2026-12-06 🔗[[L]] ↪️[[S]] [spent::30m] [estimate::2h] [since::2026-12-05] [waiting::[[W]]] ⛔[[B]] 🎯[[G]] [order::3] [postponed::2] [proposed::yes] 📑 🔺 ⏫ 🔁 every month ⏰ 09:30 🗓️ 2026-12-04 📅 2026-12-03 🛫 2026-12-02 ➕ 2026-12-01 #t A ^id"
+        expect:
+          title: A
+          status: done
+          tags: [t]
+          createdAt: 2026-12-01
+          startDate: 2026-12-02
+          due: 2026-12-03
+          deadline: 2026-12-04
+          time: "09:30"
+          repeat: every month
+          important: true
+          urgent: true
+          shelved: true
+          proposed: true
+          postponed: 2
+          order: 3
+          goals: [G]
+          blockedBy: [B]
+          waiting: ["[[W]]"]
+          since: 2026-12-05
+          estimate: 120
+          spent: 30
+          sources: ["[[S]]"]
+          links: ["[[L]]"]
+          completedAt: 2026-12-06
+          blockId: id

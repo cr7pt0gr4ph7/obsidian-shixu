@@ -1,0 +1,62 @@
+# @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax]]
+description: Repeat rules after 🔁
+
+groups:
+  - name: Standard rules
+    cases:
+      - input: ["- [ ] a 🔁 every day", "- [ ] a 🔁every day", "- [ ] 🔁 every day a"]
+        expect: { title: a, repeat: every day }
+      # @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Standard rule]]
+      - input: "- [ ] a 🔁 Every 2 Weeks"
+        expect: { title: a, repeat: every 2 weeks }
+      # @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Upper-case single-period rule]]
+      - input: "- [ ] a 🔁 EVERY WEEKDAY"
+        expect: { title: a, repeat: every weekday }
+      # @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Interval in days]]
+      - input: "- [ ] a 🔁 every 3 days"
+        expect: { title: a, repeat: every 3 days }
+      - input: "- [ ] a 🔁 every month"
+        expect: { title: a, repeat: every month }
+      - input: "- [ ] a 🔁 every 10 years"
+        expect: { title: a, repeat: every 10 years }
+
+  - name: Continuations
+    cases:
+      - input: "- [ ] a 🔁 every week on Tuesday, Friday"
+        expect: { title: a, repeat: "every week on Tuesday, Friday" }
+      - input: "- [ ] a 🔁 every month on the 1st and 15th"
+        expect: { title: a, repeat: every month on the 1st and 15th }
+      - input: "- [ ] a 🔁 every month on the 2nd last Friday"
+        expect: { title: a, repeat: every month on the 2nd last Friday }
+      - input: "- [ ] a 🔁 every year in January"
+        expect: { title: a, repeat: every year in January }
+      - input: "- [ ] a 🔁 every day at 9"
+        expect: { title: a, repeat: every day at 9 }
+      - input: "- [ ] a 🔁 every week until June 30, 2027"
+        expect: { title: a, repeat: "every week until June 30, 2027" }
+      - input: "- [ ] a 🔁 every day for 10 times when done"
+        expect: { title: a, repeat: every day for 10 times when done }
+      # @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Continuation ends at the next marker or tag]]
+      - input: "- [ ] Rent 🔁 every week on Sunday when done #home 📅 2026-12-15"
+        expect: { title: Rent, repeat: every week on Sunday when done, tags: [home], due: 2026-12-15 }
+      # @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Other words after a standard rule]]
+      - input: "- [ ] a 🔁 every week on Sunday Foo"
+        expect: { title: a Foo, repeat: every week on Sunday }
+      # @tg: verifies:: [[openspec:task-file-format#Repeat rule syntax#Continuation behind another marker]]
+      - input: "- [ ] Rent 🔁 every week 📅 2026-12-15 on Sunday"
+        expect: { title: Rent on Sunday, repeat: every week, due: 2026-12-15 }
+
+  - name: Custom rules
+    cases:
+      - input: "- [ ] a 🔁 Mondays and C# class #3"
+        expect: { title: a, repeat: "Mondays and C# class #3" }
+      - input: "- [ ] a 🔁 full moon ⏳ 2026-12-05"
+        expect: { title: a, repeat: full moon, due: 2026-12-05 }
+      - input: "- [ ] a 🔁 full moon #work tonight ⏫"
+        expect: { title: a tonight, repeat: full moon, tags: [work], important: true }
+      - input: "- [ ] a 🔁 full moon [effort::3]"
+        expect: { title: "a [effort::3]", repeat: full moon }
+      - input: "- [ ] a 🔁 every Sunday 🎯[[Half marathon]]"
+        expect: { title: a, repeat: every Sunday, goals: [Half marathon] }
+      - input: "- [ ] a 🔁 full moon ^id"
+        expect: { title: a, repeat: full moon, blockId: id }

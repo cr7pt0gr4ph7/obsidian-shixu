@@ -1,0 +1,183 @@
+# @tg: verifies:: [[openspec:task-file-format#Tag recognition#`#` inside a link]] {confidence: partial}
+# A wikilink holds no brackets, so fields and other links can't stand inside one.
+description: "Nothing is read from inside [[wikilinks]]"
+
+groups:
+  - name: In the name
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [[a ➕ 2026-12-01 b]] y'
+          - '- [ ] x [[a 🛫 2026-12-02 b]] y'
+          - '- [ ] x [[a 📅 2026-12-03 b]] y'
+          - '- [ ] x [[a ⏳ 2026-12-03 b]] y'
+          - '- [ ] x [[a 🗓️ 2026-12-04 b]] y'
+          - '- [ ] x [[a ⏰ 09:30 b]] y'
+          - '- [ ] x [[a 🔁 every day b]] y'
+          - '- [ ] x [[a 🔁 full moon b]] y'
+          - '- [ ] x [[a ✅ 2026-12-05 b]] y'
+          - '- [ ] x [[a ❌ 2026-12-05 b]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Flags
+      - input:
+          - '- [ ] x [[a ⏫ b]] y'
+          - '- [ ] x [[a 🔺 b]] y'
+          - '- [ ] x [[a 📑 b]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links
+      - input:
+          - '- [ ] x [[a 🎯 b]] y'
+          - '- [ ] x [[a ⛔ b]] y'
+          - '- [ ] x [[a 🔗 b]] y'
+          - '- [ ] x [[a ↪️ b]] y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [[a #work b]] y'
+          - '- [ ] x [[a #work/home b b]] y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [[a ^id b]] y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [[a {{c}} b]] y'
+        expect: {}
+      - input:
+          - '- [ ] x [[a ⏰ {{c}} b]] y'
+          - '- [ ] x [[a 📅 {{c}} b b]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: In the heading
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [[a#b ➕ 2026-12-01|c]] y'
+          - '- [ ] x [[a#b 🛫 2026-12-02|c]] y'
+          - '- [ ] x [[a#b 📅 2026-12-03|c]] y'
+          - '- [ ] x [[a#b ⏳ 2026-12-03|c]] y'
+          - '- [ ] x [[a#b 🗓️ 2026-12-04|c]] y'
+          - '- [ ] x [[a#b ⏰ 09:30|c]] y'
+          - '- [ ] x [[a#b 🔁 every day|c]] y'
+          - '- [ ] x [[a#b 🔁 full moon|c]] y'
+          - '- [ ] x [[a#b ✅ 2026-12-05|c]] y'
+          - '- [ ] x [[a#b ❌ 2026-12-05|c]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Flags
+      - input:
+          - '- [ ] x [[a#b ⏫|c]] y'
+          - '- [ ] x [[a#b 🔺|c]] y'
+          - '- [ ] x [[a#b 📑|c]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links
+      - input:
+          - '- [ ] x [[a#b 🎯|c]] y'
+          - '- [ ] x [[a#b ⛔|c]] y'
+          - '- [ ] x [[a#b 🔗|c]] y'
+          - '- [ ] x [[a#b ↪️|c]] y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [[a#b #work|c]] y'
+          - '- [ ] x [[a#b #work/home b|c]] y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [[a#b ^id|c]] y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [[a#b {{c}}|c]] y'
+          - '- [ ] x [[a#b ⏰ {{c}}|c]] y'
+        expect: {}
+      - input:
+          - '- [ ] x [[a#b 📅 {{c}} b|c]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: In the alias
+    cases:
+      # Dates, times and repeat rules
+      - input:
+          - '- [ ] x [[a#b|c ➕ 2026-12-01 d]] y'
+          - '- [ ] x [[a#b|c 🛫 2026-12-02 d]] y'
+          - '- [ ] x [[a#b|c 📅 2026-12-03 d]] y'
+          - '- [ ] x [[a#b|c ⏳ 2026-12-03 d]] y'
+          - '- [ ] x [[a#b|c 🗓️ 2026-12-04 d]] y'
+          - '- [ ] x [[a#b|c ⏰ 09:30 d]] y'
+          - '- [ ] x [[a#b|c 🔁 every day d]] y'
+          - '- [ ] x [[a#b|c 🔁 full moon d]] y'
+          - '- [ ] x [[a#b|c ✅ 2026-12-05 d]] y'
+          - '- [ ] x [[a#b|c ❌ 2026-12-05 d]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Flags
+      - input:
+          - '- [ ] x [[a#b|c ⏫ d]] y'
+          - '- [ ] x [[a#b|c 🔺 d]] y'
+          - '- [ ] x [[a#b|c 📑 d]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links
+      - input:
+          - '- [ ] x [[a#b|c 🎯 d]] y'
+          - '- [ ] x [[a#b|c ⛔ d]] y'
+          - '- [ ] x [[a#b|c 🔗 d]] y'
+          - '- [ ] x [[a#b|c ↪️ d]] y'
+        expect: {}
+      # Tags
+      - input:
+          - '- [ ] x [[a#b|c #work d]] y'
+          - '- [ ] x [[a#b|c #work/home b d]] y'
+        expect: {}
+      # Block ids
+      - input:
+          - '- [ ] x [[a#b|c ^id d]] y'
+        expect: {}
+      # Placeholders
+      - input:
+          - '- [ ] x [[a#b|c {{c}} d]] y'
+        expect: {}
+      - input:
+          - '- [ ] x [[a#b|c ⏰ {{c}} d]] y'
+          - '- [ ] x [[a#b|c 📅 {{c}} b d]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      # Emojis of links with addresses
+      - input:
+          - '- [ ] x [[a#b|c 🔗https://example.com d]] y'
+          - '- [ ] x [[a#b|c ↪️https://example.com d]] y'
+        expect: {}
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: Around wikilinks
+    cases:
+      - input: "- [ ] x [[a #b|c #d]] #work y 📅 2026-12-10 [important::yes]"
+        expect: { title: "x [[a #b|c #d]] y", tags: [work], due: 2026-12-10, important: true }
+      - input: "- [ ] x [[a 📅 2026-12-03]] 📅 2026-12-10"
+        expect: { title: "x [[a 📅 2026-12-03]]", due: 2026-12-10 }
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      - input: "- [ ] x [[a ⏫|b ⏰ 09:30]] ⏰ 10:00 🔺"
+        expect: { title: "x [[a ⏫|b ⏰ 09:30]]", time: "10:00", urgent: true }
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+
+  - name: In wikilinks that are values
+    cases:
+      - input: ["- [ ] x 🎯[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]", "- [ ] x [goal::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"]
+        expect: { title: x, goals: ["a #b ⏰ 09:30 ⏫|c 📅 2026-12-03"] }
+      - input: ["- [ ] x 🔗[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]", "- [ ] x [link::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"]
+        expect: { title: x, links: ["[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]"] }
+      - input: ["- [ ] x ↪️[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]", "- [ ] x [source::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"]
+        expect: { title: x, sources: ["[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]"] }
+      - input: ["- [ ] x ⛔[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]", "- [ ] x [blockedBy::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"]
+        expect: { title: x, blockedBy: ["a #b ⏰ 09:30 ⏫|c 📅 2026-12-03"] }
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
+      - input: "- [ ] x [waiting::[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]]"
+        expect: { title: x, waiting: ["[[a #b ⏰ 09:30 ⏫|c 📅 2026-12-03]]"] }
+        known_failure: links are not hidden from the parser (see bugs-to-fix.md)
