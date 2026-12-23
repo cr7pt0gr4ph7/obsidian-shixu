@@ -259,8 +259,8 @@ The first card of "My day" SHALL show a progress bar with `done/total (pct%)` of
 with a tooltip. `done` SHALL be the day's completed tasks. `total` SHALL be the completed tasks and the open tasks that can be
 finished that day: without failed tasks, without blocked and waiting tasks (see task-dependencies "Actionable tasks") and without
 open multi-day tasks whose date is after that day. The bar SHALL be hidden while `total` is 0 and the day has no failed task. Clicking the bar (or
-Enter / Space on it) SHALL show or hide the list of the day's completed and failed tasks; clicking
-one of them SHALL open it in the detail drawer.
+Enter / Space on it) SHALL show or hide the list of the day's completed and failed tasks, one slim line each with a
+check mark or cross, the title (links as their text) and the list; clicking one of them, or Enter / Space on it, SHALL open it in the detail drawer.
 
 #### Scenario: Expand the done list
 - **GIVEN** today has 4 tasks of which 1 is completed

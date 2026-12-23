@@ -11,6 +11,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import { pasteFromClipboard } from "../task/clipboard";
+  import DoneList from "../DoneList.svelte";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
@@ -215,27 +216,7 @@
           <div class="qx-day-progress-bar"><div class="qx-day-progress-fill" style:width="{day.pct}%"></div></div>
           <span class="qx-day-progress-text">{day.done}/{day.total} ({day.pct}%)</span>
         </div>
-        <div class="qx-day-done-list" class:is-hidden={!ctx.dayProgressExpanded}>
-          {#each day.doneRows as r (r.task.id)}
-            {@const failed = r.task.status === "-"}
-            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-            <div
-              class="qx-day-done-item"
-              class:is-fail={failed}
-              class:is-selected={r.task.id === ctx.selectedId}
-              onclick={(ev) => {
-                ev.stopPropagation();
-                ctx.selectedId = r.task.id;
-              }}
-            >
-              <span class="qx-day-done-ic" {@attach icon(failed ? "x" : "check")}></span>
-              <span class="qx-day-done-title">{r.task.title}</span>
-              <span class="qx-day-done-list-name">{r.list.name}</span>
-            </div>
-          {:else}
-            <div class="qx-day-done-empty">{tr("common.noCompletedTasks")}</div>
-          {/each}
-        </div>
+        <DoneList {ctx} rows={day.doneRows} hidden={!ctx.dayProgressExpanded} />
       {/if}
 
       {#if !collapsed}

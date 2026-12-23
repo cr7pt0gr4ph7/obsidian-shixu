@@ -82,6 +82,9 @@
   &:hover {
     color: var(--qx-title-ink);
   }
+  &:focus-visible {
+    @include focus-glow;
+  }
   &.is-selected {
     background: color-mix(in srgb, var(--qx-muted) 12%, transparent);
   }

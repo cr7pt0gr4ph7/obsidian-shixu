@@ -2646,7 +2646,7 @@ A separate, simpler row component for the panel: two rows to keep alike in conte
 
 A card of the Today panel is computed by the same functions as the card of that day in "My day": tasks on a day, overdue tasks on today, shelved tasks left out, the day order, group headers and the progress bar.
 
-The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and done list are its own.
+The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and whether its done list is open are its own. The done list itself is one component for both (`DoneList.svelte`): slim lines, since a finished task only needs to be recognized, and its details, one click away, reopen it.
 
 <option outcome="rejected">
 

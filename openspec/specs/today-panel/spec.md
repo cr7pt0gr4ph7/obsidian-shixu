@@ -103,8 +103,9 @@ search, the tag and list filters and the quick filters of the Quiet Tasks view S
 
 Today's card in the panel SHALL show the progress bar of "My day" (planning-boards "Day progress bar"):
 `done/total (pct%)` of today's tasks with the same counting and tooltip. Clicking it (or Enter /
-Space on it) SHALL show or hide the list of today's completed and failed tasks; clicking one of them
-SHALL open its details (see "Task details from the panel"). Whether the list is shown SHALL be kept
+Space on it) SHALL show or hide the list of today's completed and failed tasks, in the same slim lines as in
+"My day" (a check mark or cross, the title and the list, without a circle); clicking one of them, or Enter / Space on
+it, SHALL open its details (see "Task details from the panel"). Whether the list is shown SHALL be kept
 apart from the same list in "My day".
 
 #### Scenario: Progress line
@@ -118,7 +119,7 @@ apart from the same list in "My day".
 
 #### Scenario: Reopen from the done list
 - **GIVEN** the done list in the panel shows the completed task `a`
-- **WHEN** the user clicks the circle of `a`
+- **WHEN** the user clicks `a` and then "Reopen" in its details
 - **THEN** `a` is open again and is shown in today's card
 
 ### Requirement: Task rows in the Today panel
