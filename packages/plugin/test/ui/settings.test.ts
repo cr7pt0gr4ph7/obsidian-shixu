@@ -2565,12 +2565,14 @@ describe("deadline settings", () => {
   });
 
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Invalid input]]
-  it("ignores input that is not a whole number from 0 to 30", async () => {
+  it("resets input that is not a whole number from 0 to 30 with a notice", async () => {
     const h = await setup({ files: { Home: "" } });
     const t = settingsTab(h);
     for (const v of ["-1", "abc", "31", "1.5"]) {
       await h.change(t.input("Warn before a deadline"), v);
       expect(t.input("Warn before a deadline").value).toBe("2");
+      expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 30");
+      h.notices.length = 0;
     }
     expect(h.saved.deadlineWarnDays ?? 2).toBe(2);
   });

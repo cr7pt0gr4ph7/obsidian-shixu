@@ -462,6 +462,7 @@
     "batchSelectionScopeGlobal": "所有视图",
     "deadlineWarnDays": "截止前提醒",
     "deadlineWarnDaysDesc": "在截止日期前这么多天起高亮显示截止日期。0 表示不提醒。",
+    "deadlineWarnDaysInvalid": "请输入 0 到 30 之间的整数天数",
     "platformOn": "开启",
     "platformDesktop": "仅桌面端",
     "platformMobile": "仅移动端",

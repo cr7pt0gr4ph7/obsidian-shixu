@@ -748,14 +748,13 @@ export class QxSettingTab extends PluginSettingTab {
     await this.plugin.store.reloadGoals();
   }
 
-  /** "Mark goals as neglected after": a whole number of days from 0 to 365, committed on leaving the input */
-  // @tg: implements:: [[openspec:settings#Neglected goals setting]]
-  /** Save "Warn before a deadline" if it is a whole number from 0 to 30; other input is ignored */
+  /** Save "Warn before a deadline" if it is a whole number from 0 to 30; other input is reset with a notice */
   // @tg: implements:: [[openspec:settings#Deadline warning setting]]
   private async commitDeadlineWarnDays(input: HTMLInputElement) {
     const raw = input.value.trim();
     const current = this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays;
     if (!/^\d+$/.test(raw) || Number(raw) > 30) {
+      new Notice(tr("settings.deadlineWarnDaysInvalid"));
       input.value = String(current);
       return;
     }
@@ -766,6 +765,8 @@ export class QxSettingTab extends PluginSettingTab {
     this.plugin.store.trigger("update");
   }
 
+  /** "Mark goals as neglected after": a whole number of days from 0 to 365, committed on leaving the input */
+  // @tg: implements:: [[openspec:settings#Neglected goals setting]]
   private async commitNeglectDays(input: HTMLInputElement) {
     const raw = input.value.trim();
     const n = Number(raw);

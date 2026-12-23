@@ -1128,7 +1128,8 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 
 "General" SHALL offer, after "Auto-postpone overdue tasks", the number setting "Warn before a
 deadline" with the description "Highlight a task's deadline this many days before it. 0 turns the
-warning off." It SHALL accept whole numbers from 0 to 30, default 2; other input SHALL be ignored.
+warning off." It SHALL accept whole numbers from 0 to 30, default 2; other input SHALL be reset to the previous
+value with the notice "Enter a whole number of days from 0 to 30".
 A change SHALL be saved immediately and update an open view.
 
 #### Scenario: Default
@@ -1142,7 +1143,7 @@ A change SHALL be saved immediately and update an open view.
 
 #### Scenario: Invalid input
 - **WHEN** the user enters `-1` or `abc`
-- **THEN** the setting keeps its previous value
+- **THEN** the setting keeps its previous value and the notice "Enter a whole number of days from 0 to 30" is shown
 
 ### Requirement: Date emoji hint for deadlines
 
