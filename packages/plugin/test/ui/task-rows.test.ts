@@ -139,6 +139,14 @@ describe("task rows", () => {
       expect(tagsBtn(h)).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide lists in Matrix, Recurring and Waiting for]]
+    it.each(["matrix", "recurring", "waiting"])("hides the list names in %s from the lists button", async (section) => {
+      const h = await setup({ files: { Home: "- [ ] a 🔁 every day [waiting::Bob]" }, settings: { defaultSection: section as never } });
+      expect(text(h.$(".qx-task-list", h.row("a")))).toBe("Home");
+      await h.click(listsBtn(h));
+      expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Remembered after a restart]]
     it("keeps tags and lists hidden after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });

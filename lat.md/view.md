@@ -31,6 +31,9 @@ The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Rec
 
 A section that shows tasks as rows, grouped in a way of its own. Boards share the sort mode, search, tag filter, task rows and the detail drawer.
 
+Every board with one column is at most 820 pixels wide (`$board-max` in `_breakpoints.scss`), so the left edge stays in place when switching between them; "Statistics" gets 1040 pixels for its grid of cards, and boards with columns side by side the full width.
+
+- defines:: [[openspec:main-view#Width of the boards]]
 - defines:: [[openspec:task-rows#Row content]]
 
 ### List boards
@@ -63,7 +66,7 @@ A header goes before every row whose group differs from the row above, so the sa
 - defines:: [[openspec:planning-boards#Daily goal ring]]
 - defines:: [[openspec:planning-boards#Goal days in the heatmap]]
 
-The first card of "My day" has a progress bar of its day. Its total leaves out failed tasks and open multi-day tasks that continue after the day ([[decisions#Day progress leaves out what cannot be finished today]]), and it follows the filters like every count on a board.
+The first card of "My day" has a progress bar of its day. Its total leaves out failed, blocked and waiting tasks and open multi-day tasks that continue after the day ([[decisions#Day progress leaves out what cannot be finished today]]), while the number in the heading, the same as the badge of "My day", counts all open tasks ([[decisions#The number of a day counts all open tasks]]), and it follows the filters like every count on a board.
 
 Today's card can carry three quiet additions from the settings' "Motivation" section, all looking at the whole day whatever is filtered or chosen: the line "Day complete · N done" at the top of its body while nothing that ends today is open and something is done ([[decisions#A finished day is derived, not stored]]); from 18:00 the line "N-day streak · complete a task today to keep it" while a streak of 3 days or more would end without a completion today; and with a daily goal, a ring next to the open count that closes with a check mark at the goal ([[decisions#Daily goal as a number of completions]]). "My month" marks the days that reached the goal with a dot on top of the unchanged heatmap shading. Day-off tasks ([[data-model#Task dates#Day off]]) are shown as rows but count in none of these figures.
 
@@ -94,15 +97,23 @@ The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shel
 
 Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards and hour slots are drop targets that reschedule.
 
+Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
+
+"Schedule" also lists the shelved tasks of its day, with the shelf icon ([[decisions#Shelved tasks stay in Schedule]]). Its line at the current minute and that of the timeline share one style: in front of the tasks and half transparent, so it is seen across a task without hiding its title.
+
 The timed tasks of "Schedule" act like the events of the timeline: task menu on right-click, long-press and their `⋯` button, a mark on the selected one, and ↑ / ↓ step through the untimed rows and then the events (`navigableTasks` in [[packages/plugin/src/view/keyboard.ts]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#My day]]
 - defines:: [[openspec:planning-boards#Shelved tasks card]]
 - defines:: [[openspec:planning-boards#My week]]
+- defines:: [[openspec:planning-boards#Shown day of each board]]
+- defines:: [[openspec:planning-boards#Day cards]]
 - defines:: [[openspec:planning-boards#Scrolling to today]]
 - defines:: [[openspec:planning-boards#My month heatmap]]
 - defines:: [[openspec:planning-boards#Schedule timeline]]
+- defines:: [[openspec:planning-boards#Shelved tasks in the schedule]]
+- defines:: [[openspec:planning-boards#Current time in the schedule]]
 - defines:: [[openspec:planning-boards#Schedule interactions]]
 - defines:: [[openspec:planning-boards#Task menu of a schedule event]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
@@ -158,6 +169,8 @@ Quadrant titles stay on one line and end in "…" when the header is too narrow,
 
 The board for triage: top-level tasks with neither a date, a start date nor a deadline, grouped by list.
 
+A group has the same heading as a list's section in "All" (`ListSectionHead.svelte`): it collapses, its icon opens "List appearance", `+` adds a task to the list, here without a date. The collapsed groups are kept per board.
+
 The header's toggle "Show deadline-only tasks" (calendar-clock icon, also in the phone's ⋯ menu) adds the tasks with only a deadline to their lists' groups, with their deadline mark. It is off by default, saved as a view preference, and leaves the sidebar count alone ([[decisions#Deadline-only tasks sit on their deadline]]).
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]
@@ -172,13 +185,16 @@ The board of repeating tasks, in columns by their rule: every day, weekday, week
 
 ### Waiting for
 
-The board of tasks that wait for people: one card per person, "Alice · 3 tasks · oldest 9 days", the longest waiting first; a card lists its tasks as rows, the longest waiting first.
+The board of tasks that wait for people: one card per person, "Alice · 3 tasks · oldest 9 days", the longest waiting first; a card lists its tasks as rows in the current sort mode.
 
 A task waiting for two people is in both cards. Waiting subtasks are listed too, with their task's title in the meta, and counted in the sidebar ([[decisions#Waiting for counts subtasks]]). The heading of a person with a note links to it. The chosen context and the list and tag filters apply through the top-level task, the search to the waiting task itself. On phones the cards stack in one column like the other single-column boards.
+
+With "Hide completed" off, completed tasks that still name the person follow in a "Completed (n)" group ([[decisions#Waiting for follows the sort mode]]); the rows are a task group like those of the list boards.
 
 In batch mode each heading has the "select all" checkbox and the count of selected tasks, like every other card.
 
 - defines:: [[openspec:waiting-for#Waiting for board]]
+- defines:: [[openspec:waiting-for#Order and completed tasks in Waiting for]]
 - defines:: [[openspec:waiting-for#Waiting for board on phones]]
 - defines:: [[openspec:waiting-for#Dragging in Waiting for]]
 
@@ -241,7 +257,7 @@ The left column of the view: the sections with their open-task counts, then "My 
 
 "Recently deleted" counts the kept tasks it shows instead; "Activity" has no count.
 
-In tree display a parent path that no task uses as a tag is a group row: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
+In tree display a parent path that no task uses as a tag is a group row with the number of open tasks below it, each counted once: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
 Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[packages/plugin/src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
 
@@ -314,7 +330,7 @@ The section's own buttons come first, then sort, "Groups", "Undo" and last "Batc
 
 ### View toggles
 
-Three icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the planning boards, whose rows name their list; [[packages/plugin/src/view/header/actions.ts#rowsShowLists]]).
+Three icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the boards whose rows name their list; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#rowsNameLists]]).
 
 "Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
 
@@ -340,7 +356,7 @@ How a task appears on every board: a completion circle in its list's color, the 
 
 The deadline mark follows the date, see [[data-model#Task dates#Deadline]].
 
-On the planning boards the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
+On the boards that mix the tasks of all lists (the planning boards, "Matrix", "Recurring" and "Waiting for") the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
 
 The header's tags and lists buttons hide the tag chips and the list names of all rows ([[settings#Settings#View preferences]]).
 
@@ -676,7 +692,7 @@ The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "�
 
 Windows up to 760 pixels wide get a single-row header with a menu, search and `⋯` button; the sidebar becomes a drawer and secondary actions move into the `⋯` menu.
 
-In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide; see [[decisions#Header and sidebar switch separately]]. [[packages/plugin/src/view/header/fit.ts#fitLayout]] decides both and sets `.qx-cmp-phone` on the header and `.qx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, their filter bar, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.qx-narrow-view` on the view's container set by [[packages/plugin/src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
+In wider windows the header and the sidebar switch separately: the header becomes the phone header when none of its breakpoints fits in the width beside the sidebar (the view's width less its padding and the sidebar's), and the sidebar becomes a drawer only if the view is also at most 760 pixels wide. In such a view a board that would get less than 360 pixels beside the sidebar switches both as well, however short the header; see [[decisions#Header and sidebar switch separately]]. [[packages/plugin/src/view/header/fit.ts#fitLayout]] decides both and sets `.qx-cmp-phone` on the header and `.qx-rail-drawer` on the root; the styles apply under the media query or these classes (mixins in `_breakpoints.scss`). The boards, their filter bar, task groups and the detail drawer also take their phone layout in any view at most 760 pixels wide, through `.qx-narrow-view` on the view's container set by [[packages/plugin/src/view/header/fit.ts#markNarrowView]] and the `view-phone` mixin; dialogs keep following the window width. See [[decisions#Phone rules follow a class on the view]].
 
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap. The header's backdrop filter makes it a stacking context, so it has a z-index between the detail drawer and the sidebar drawer (the [[view#What now]] screen lies above both); without it, what opens below the search box would lie under the board, also on desktop.
 
@@ -740,7 +756,7 @@ See [[decisions#Today panel as a second view type]] and [[decisions#The panel sh
 
 ## Status bar item
 
-On the desktop the plugin shows today's progress in Obsidian's status bar, such as `3/8 today · 14:30 Call Anna · 2 overdue`, or `8/8 ✓` once every task of today is done, and nothing on a day without tasks.
+On the desktop the plugin shows today's progress in Obsidian's status bar, such as `3/8 today · 14:30 Call Anna · 2 overdue`, or `8/8 ✓` once every task of today is done. A `0/0` count is left out, and the item is hidden when no other part is left.
 
 It counts as the progress bar of "My day" does, in the chosen context, names the next open timed task whose time has not passed (title cut to 24 characters) and the open tasks dated before today. The plugin redraws it on every store update, a new day, saved settings and every minute. A click, Enter or Space opens the Today panel or "My day", as a setting chooses. See [[decisions#Status bar item with a chosen click action]], [[packages/plugin/src/today.ts#todaySummary]], [[packages/plugin/src/today.ts#statusBarText]] and [[packages/plugin/src/main.ts#QxPlugin#updateStatusBar]].
 

@@ -52,6 +52,19 @@ describe("status bar", () => {
       expect(h.statusBar).toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#No count without anything to count]]
+    it("hides the 0/0 count but keeps the next timed task and the overdue count", async () => {
+      const wait = "[waiting::Bob]";
+      const h = await boot({ Home: [`- [ ] Call Anna ${T} ⏰ 14:30 ${wait}`, `- [ ] b 📅 2026-12-18 ${wait}`].join("\n") }, { settings: { autoPostpone: false } });
+      expect(h.statusText).toBe("14:30 Call Anna · 1 overdue");
+      const next = await boot({ Home: `- [ ] Call Anna ${T} ⏰ 14:30 ${wait}` });
+      expect(next.statusText).toBe("14:30 Call Anna");
+      const overdue = await boot({ Home: `- [ ] b 📅 2026-12-18 ${wait}` }, { settings: { autoPostpone: false } });
+      expect(overdue.statusText).toBe("1 overdue");
+      const nothing = await boot({ Home: `- [ ] b ${T} ${wait}` });
+      expect(nothing.statusBar).toBeNull();
+    });
+
     it("leaves out shelved tasks and counts overdue open tasks, as My day does", async () => {
       const h = await boot({ Home: [open("a"), `- [ ] b ${T} [shelved::yes]`, "- [ ] c 📅 2026-12-18"].join("\n") }, { settings: { autoPostpone: false } });
       expect(h.statusText).toBe("0/2 today · 1 overdue");

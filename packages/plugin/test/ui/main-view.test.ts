@@ -942,6 +942,18 @@ describe("main view", () => {
       expect(h.$(".qx-task-tag", h.row("a"))).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:main-view#List filter#List name in Matrix, Recurring and Waiting for]]
+    it.each(["matrix", "recurring", "waiting"])("names the list in %s and filters by it on a click", async (section) => {
+      const files = { Home: "- [ ] a #x 🔁 every day [waiting::Bob]\n- [ ] p\n  - [ ] s [waiting::Bob]", Work: "- [ ] b 🔁 every day [waiting::Bob]" };
+      const h = await setup({ files, settings: { defaultSection: section as never } });
+      const parts = [...h.$(".qx-task-meta", h.row("a"))!.children].map((el) => el.textContent);
+      expect(parts.indexOf("Home")).toBe(parts.indexOf("#x") + 1);
+      if (section === "waiting") expect(text(h.$(".qx-task-list", h.row("s")))).toBe("Home");
+      await h.click(h.$(".qx-task-list", h.row("a"))!);
+      expect(h.titles()).toContain("a");
+      expect(h.titles()).not.toContain("b");
+    });
+
     // @tg: verifies:: [[openspec:main-view#List filter]]
     it("shows no list name on subtasks or completed tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n\t- [ ] sub\n- [x] done 📅 2026-12-05 ✅ 2026-12-05" }, settings: { hideDoneByView: { tasks: true, plan: false, month: true }, defaultSection: "week" } });

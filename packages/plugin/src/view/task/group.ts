@@ -2,7 +2,8 @@
 import type { ListInfo, TaskNode } from "../../store";
 import type { QxViewContext } from "../context.svelte";
 
-export type GroupRow = { list: ListInfo; task: TaskNode };
+/** `parent`: the task of a subtask listed on its own (the "Waiting for" board), named in its meta */
+export type GroupRow = { list: ListInfo; task: TaskNode; parent?: TaskNode | null };
 
 /** Default number of completed tasks a group shows before "Load more" */
 export const DONE_PAGE = 20;

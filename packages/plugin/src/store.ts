@@ -2649,6 +2649,8 @@ export class TaskStore extends Events {
     const signature = (ls: ListInfo[]) => JSON.stringify(ls.map((l) => [l.name, l.path, l.source ?? null]));
     if (signature(lists) !== signature(this.lists)) this.revision++;
     this.lists = lists;
+    // The dependency index knows the tasks by their objects, and these are new
+    this.deps.invalidate();
     await this.readGoals();
 
     const realNames = new Set(lists.map((l) => l.name));

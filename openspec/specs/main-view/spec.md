@@ -8,6 +8,18 @@ rollover and how the view keeps scroll and focus when it updates.
 
 ## Requirements
 
+### Requirement: Width of the boards
+
+The boards with one column SHALL be centered and at most 820 pixels wide: "All" and the lists in list layout, "Schedule", "Unscheduled",
+"Waiting for", "My day" and "My week" in list layout, "Goals", "Recently deleted" and "Activity". "Statistics" MAY be up
+to 1040 pixels wide. Boards with columns side by side ("Matrix", "Recurring", "My month", the board layouts) and "Memos" SHALL use the
+full width.
+
+#### Scenario: Switching between boards in a wide view
+- **GIVEN** the view is 1400 pixels wide
+- **WHEN** the user switches from "All" to "Schedule", "My day", "Goals" and "Activity"
+- **THEN** each board is 820 pixels wide with its left edge at the same place
+
 ### Requirement: Opening the view
 
 The plugin SHALL add a ribbon icon and the command "Open task panel" that open the Quiet Tasks view, and
@@ -174,8 +186,8 @@ up to five icon buttons and the `+` button that opens the "New task" dialog. The
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
 "Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
-lists button (`folder`, like the icon before a row's list name; only in "My day", "My week" and "My month", whose rows name their
-list; see task-rows "Tag and list visibility"); and the events button (`calendar`, only in "My day",
+lists button (`folder`, like the icon before a row's list name; only in "My day", "My week", "My month", "Matrix", "Recurring" and
+"Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); and the events button (`calendar`, only in "My day",
 "My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events
 "Events button"). Each button's icon is blue while what it controls is
 shown (completed tasks, tags, deadline-only tasks, list names or calendar events) and gray otherwise; the border stays the same, and
@@ -301,7 +313,7 @@ then by priority, highest first, then by time, earliest first with untimed last)
 
 "Hide completed" SHALL hide completed and failed tasks. It SHALL be remembered separately for two
 groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring",
-"Waiting for", which lists open tasks only; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
+"Waiting for"; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
 entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
 regardless; a tag filter or quick filter SHALL NOT have this effect.
 
@@ -498,7 +510,8 @@ button.
 
 ### Requirement: List filter
 
-On "My day", "My week" and "My month" the row of an open top-level task SHALL show the name of its
+On "My day", "My week", "My month", "Matrix", "Recurring" and "Waiting for" the row of an open
+top-level task, and in "Waiting for" also that of an open subtask with a row of its own, SHALL show the name of its
 list after its tags. Clicking the list name SHALL filter all task boards to the tasks of that list,
 like clicking a tag chip filters them by the tag; clicking it again while it is the only filter SHALL
 clear the filter. A new task SHALL get the filtered list as its list where no other list applies.
@@ -511,6 +524,13 @@ selector SHALL behave the same.
 - **THEN** its row shows `#x` followed by `Home`
 - **WHEN** "All" is shown
 - **THEN** its row shows `#x` but not the list name
+
+#### Scenario: List name in Matrix, Recurring and Waiting for
+- **GIVEN** the list `Home` with the task `- [ ] a #x 🔁 every day [waiting::Bob]` and the task `p` with the subtask `- [ ] s [waiting::Bob]`, and the list `Work` with `- [ ] b 🔁 every day [waiting::Bob]`
+- **WHEN** "Matrix", "Recurring" or "Waiting for" is shown
+- **THEN** the row of `a` shows `#x` followed by `Home`, and in "Waiting for" the row of `s` shows `Home` too
+- **WHEN** the user clicks `Home` on the row of `a`
+- **THEN** `b` is no longer shown
 
 #### Scenario: Filter by list
 - **GIVEN** "My day" shows tasks of the lists `Home` and `Work`

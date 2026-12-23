@@ -243,28 +243,27 @@ describe("today panel", () => {
     it("shows the completed tasks below the bar on a click, apart from the done list of My day", async () => {
       const h = await panel({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21\n- [ ] c 📅 2026-12-21\n- [-] d 📅 2026-12-21 ❌ 2026-12-21" } });
       await h.openView();
-      expect(h.$(".qx-today-done-list", h.panelRoot)).toBeNull();
+      expect(h.$(".qx-day-done-list", h.panelRoot)).toBeNull();
       await h.click(h.$(".qx-day-progress", h.panelRoot)!);
-      expect(h.titles(h.$(".qx-today-done-list", h.panelRoot)!)).toEqual(["a", "d"]);
+      expect(h.$$(".qx-day-done-item", h.panelRoot).map((e) => text(e))).toEqual(["a Home", "d Home"]);
+      expect(h.$(".qx-day-done-list .qx-task", h.panelRoot)).toBeNull();
       expect(h.ctx.dayProgressExpanded).toBe(false);
       await h.press("Enter", {}, h.$(".qx-day-progress", h.panelRoot)!);
-      expect(h.$(".qx-today-done-list", h.panelRoot)).toBeNull();
+      expect(h.$(".qx-day-done-list", h.panelRoot)).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel progress#Reopen from the done list]]
-    it("reopens a task with its circle in the done list", async () => {
-      const h = await panel({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" } });
+    it.each(["click", "Enter"])("opens the details of a task of the done list with %s, where it is reopened", async (how) => {
+      const h = await panel({ files: { Home: "- [x] a [[Notes/B|b]] 📅 2026-12-21 ✅ 2026-12-21\n- [ ] c 📅 2026-12-21" } });
       await h.click(h.$(".qx-day-progress", h.panelRoot)!);
-      await h.click(h.row("a", h.$(".qx-today-done-list", h.panelRoot)!).querySelector(".qx-circle")!);
-      expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-21");
-      expect(todayRows(h)).toEqual(["a", "b"]);
-    });
-
-    it("opens the details of a task of the done list on a click", async () => {
-      const h = await panel({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [ ] b 📅 2026-12-21" } });
-      await h.click(h.$(".qx-day-progress", h.panelRoot)!);
-      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!);
+      const item = h.$(".qx-day-done-item", h.panelRoot)!;
+      expect(text(item.querySelector(".qx-day-done-title"))).toBe("a b");
+      if (how === "click") await h.click(item);
+      else await h.press("Enter", {}, item);
       expect(dialog(h)?.host.selectedId).toBe(h.store.lists[0].tasks[0].id);
+      await h.click(h.button("Reopen", dialog(h)!.contentEl));
+      expect(h.lines("Home")[0]).toBe("- [ ] a [[Notes/B|b]] 📅 2026-12-21");
+      expect(todayRows(h)).toHaveLength(2);
     });
   });
 

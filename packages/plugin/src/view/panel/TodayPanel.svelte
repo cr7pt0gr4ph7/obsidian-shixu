@@ -7,8 +7,8 @@
   import { icon, tooltip } from "../attach";
   import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
+  import DoneList from "../DoneList.svelte";
   import DayRows from "../task/DayRows.svelte";
-  import TaskRow from "../task/TaskRow.svelte";
   import type { TodayPanelContext } from "./context.svelte";
 
   // @tg: implements:: [[openspec:today-panel#Today panel content]]
@@ -34,7 +34,7 @@
       const isToday = i === 0;
       // The tasks of the card of this day in "My day", narrowed by the chosen context but not by the view's search and filters
       const all = rowsOnDay(ctx.store.lists, d, isToday, true, ctx.store.dayOffTag()).filter((r) => ctx.inActiveContext(r.task));
-      const progress = dayProgress(all, d, ctx.store.dayOffTag());
+      const progress = dayProgress(all, d, ctx.store.dayOffTag(), (t) => ctx.store.deps.isActionable(t));
       const title = dayTitle(d, todayStr);
       return {
         i,
@@ -109,7 +109,7 @@
         </div>
       {/if}
 
-      {#if card.i === 0 && card.progress.total > 0}
+      {#if card.i === 0 && card.progress.total + card.doneRows.length > 0}
         <div
           class="qx-day-progress is-clickable"
           class:is-expanded={ctx.progressExpanded}
@@ -124,13 +124,7 @@
           <span class="qx-day-progress-text">{card.progress.done}/{card.progress.total} ({card.progress.pct}%)</span>
         </div>
         {#if ctx.progressExpanded}
-          <div class="qx-today-done-list">
-            {#each card.doneRows as r (r.task.id)}
-              <TaskRow {ctx} list={r.list} task={r.task} contextDate={card.d} />
-            {:else}
-              <div class="qx-day-done-empty">{tr("common.noCompletedTasks")}</div>
-            {/each}
-          </div>
+          <DoneList {ctx} rows={card.doneRows} />
         {/if}
       {/if}
 

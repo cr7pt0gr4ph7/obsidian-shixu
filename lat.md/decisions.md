@@ -844,6 +844,20 @@ The two Obsidian lines show the grouping rules differently (drag handle and "+" 
 
 - motivated_by:: [[constraints#Settings tab rendering by Obsidian version]] {weight: primary}
 
+## Shelved tasks stay in Schedule
+
+"Schedule" lists the shelved tasks of the shown day among the others, marked with the shelf icon; the day cards leave them out.
+
+"My day" and "My week" have the "Shelved tasks" card, so nothing is lost when their days leave shelved tasks out. "Schedule" has no such card: a shelved appointment that vanished from its hour would be a gap that looks free. Without a mark it looked like any other task.
+
+<option outcome="rejected">
+
+Leaving shelved tasks out of "Schedule" too: their time would look free.
+
+</option>
+
+- motivated_by:: [[decisions#Shelving keeps the date]]
+
 ## Shelving keeps the date
 
 Shelving a task in "My day" or "My week" only sets a `shelved` flag; it does not clear or change the task's date. The "Shelved tasks" card lists every shelved task whatever its date.
@@ -1048,11 +1062,13 @@ The upstream `List: text` prefix: not part of quick-add parsing, invisible, and 
 
 ## Header and sidebar switch separately
 
-The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. Phone windows still switch both by width.
+The header switches to the phone header when it doesn't fit; the sidebar becomes a drawer only when, in addition, the view is at most 760 pixels wide. In such a view both also switch when the board would get less than 360 pixels.
 
 A single window-width breakpoint ignored the pane: a narrow Quiet Tasks pane beside other panes in a wide window kept a wrapping desktop header, and a wide pane got no help from a fitting header. The header's own breakpoints decide its layout, so it changes exactly when needed, per section.
 
-The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
+The sidebar follows the header so the menu button that opens the drawer always exists. The header's breakpoints are compared with the width it has beside the sidebar, the view's width less its padding and the sidebar, also while the sidebar is a drawer; otherwise hiding the sidebar would make the header fit, show the sidebar again and switch back and forth. The header alone was not enough: the short header of "Statistics" fits beside the sidebar in panes where the board does not, and its cards were squeezed into a strip. The 360 pixels are the width of a small phone, for which every board has a layout. The rule asks for the width, not for the section, since "Memos" and "Goals" have short headers too.
+
+Windows up to 760 pixels keep both switched by width, as before, because sections with short headers ("Statistics", "Memos") would otherwise show the full sidebar on phones.
 
 <option outcome="rejected">
 
@@ -2632,7 +2648,7 @@ A separate, simpler row component for the panel: two rows to keep alike in conte
 
 A card of the Today panel is computed by the same functions as the card of that day in "My day": tasks on a day, overdue tasks on today, shelved tasks left out, the day order, group headers and the progress bar.
 
-The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and done list are its own.
+The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and whether its done list is open are its own. The done list itself is one component for both (`DoneList.svelte`): slim lines, since a finished task only needs to be recognized, and its details, one click away, reopen it.
 
 <option outcome="rejected">
 
@@ -3013,9 +3029,23 @@ A link to a subtask's block id written by hand is still honoured, like a link to
 
 ## One rule for actionable tasks
 
-Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the "My day" count use the same function ([[packages/plugin/src/dependencies.ts#DependencyIndex#isActionable]]).
+Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the total of the day progress bar use the same function ([[packages/plugin/src/dependencies.ts#DependencyIndex#isActionable]]).
 
 - motivated_by:: [[decisions#Cheap setup per task row]]
+
+## The number of a day counts all open tasks
+
+The badge of "My day" and the heading of today's card count every open task of the day, blocked and waiting ones included, without shelved and day-off tasks. The total of the progress bar leaves blocked and waiting tasks out.
+
+The badge used to count actionable tasks only, so it showed a smaller number than the card it opens. A number next to a name says how much is in there, and blocked and waiting tasks are rows of the card; how much of the day is done is the question of the bar. "Schedule" follows the same idea: its badge counts the overdue tasks with a time it shows on today. All of them count the rows of [[packages/plugin/src/today.ts#rowsOnDay]].
+
+<option outcome="rejected">
+
+Counting only actionable tasks in both places: the heading would show fewer tasks than the card lists.
+
+</option>
+
+- motivated_by:: [[decisions#One rule for actionable tasks]]
 
 ## Blocked and waiting tasks keep their date
 
@@ -3072,6 +3102,21 @@ A quick filter "Waiting" on the list boards: it could not group by person.
 </option>
 
 - -contradicts:: [[decisions#Count top-level tasks in statistics]] {reason: "the sidebar count of this one section includes subtasks, by design"}
+
+## Waiting for follows the sort mode
+
+The rows of a "Waiting for" card follow the sort button like the rows of every other card; the waiting time decides between equal tasks. The cards stay ordered by the longest waiting person.
+
+The header offers the sort button and "Hide completed" here, and a click changed the other boards while this one stayed as it was. Completed tasks keep the name of the person as a record, so "Hide completed" has something to show; they come in the "Completed (n)" group of the list boards and don't count in the heading.
+
+<option outcome="rejected">
+
+Hiding both buttons on this board, as "Schedule" hides the sort button: the fixed order hides which of a person's tasks matter most, and what they have already answered could not be looked up.
+
+</option>
+
+- motivated_by:: [[decisions#Waiting is a field, not a status]]
+- motivated_by:: [[decisions#Waiting for counts subtasks]]
 
 ## Time fields as inline fields
 
@@ -3267,9 +3312,9 @@ Save "celebrated on 2026-12-21" in `data.json`: user history in the settings fil
 
 ## Day progress leaves out what cannot be finished today
 
-The day progress bar's total leaves out failed tasks and open multi-day tasks whose date is after the day, so the bar reads 100% exactly when the day is complete (with no filter on).
+The day progress bar's total leaves out failed tasks, blocked and waiting tasks and open multi-day tasks whose date is after the day, so the bar reads 100% once everything that can be done that day is done.
 
-Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. The same counts decide "Day complete" ([[packages/plugin/src/today.ts#dayCounts]]).
+Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. "Day complete" uses the same counts ([[packages/plugin/src/today.ts#dayCounts]]) but looks at the whole day: a blocked or waiting task that ends today keeps the day open, although the bar reads 100% ([[decisions#The number of a day counts all open tasks]]).
 
 <option outcome="rejected">
 

@@ -189,6 +189,11 @@ export class TaskHost {
     return this.showRowLists();
   }
 
+  /** Whether rows of shelved tasks have the shelf mark: only where shelved tasks are among the others without a card of their own */
+  marksShelved(): boolean {
+    return false;
+  }
+
   /** Whether the task menu offers "Move to shelf" / "Move out of shelf" */
   shelfOffered(): boolean {
     return true;

@@ -110,10 +110,24 @@ describe("fitLayout", () => {
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#Sidebar beside a header that fits]]
-  it("keeps the sidebar while the header fits, however narrow the view", () => {
+  it("keeps the sidebar while the header and the board fit beside it", () => {
     const header = fakeHeader(300, []);
     const root = fakeRoot(700, header);
     expect(fitLayout(root, header, [300, 300, 300, 300], 196, false)).toEqual({ level: 0, drawer: false });
+  });
+
+  // @tg: verifies:: [[openspec:mobile#Phone layout#Board too narrow beside the sidebar]]
+  it("turns the sidebar into a drawer when the board would get less than 360 pixels, though the header fits", () => {
+    const header = fakeHeader(300, []);
+    const bp = [300, 300, 300, 300];
+    expect(fitLayout(fakeRoot(556, header), header, bp, 196, false)).toEqual({ level: 0, drawer: false });
+    const root = fakeRoot(555, header);
+    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 4, drawer: true });
+    expect(root.classList).toContain("qx-rail-drawer");
+    expect(header.classList).toContain("qx-cmp-phone");
+    // A wide sidebar narrows the board as well, but in a view wider than 760 pixels it stays
+    expect(fitLayout(fakeRoot(700, header), header, bp, 360, false).drawer).toBe(true);
+    expect(fitLayout(fakeRoot(800, header), header, bp, 460, false)).toEqual({ level: 0, drawer: false });
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#No switching back and forth]]

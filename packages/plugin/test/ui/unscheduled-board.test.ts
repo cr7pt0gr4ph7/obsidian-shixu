@@ -79,6 +79,49 @@ describe("unscheduled board", () => {
     expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
   });
 
+  const group = (h: Harness, name: string) => h.$$(".qx-list-section").find((s) => text(s.querySelector(".qx-col-name")) === name)!;
+  const LISTS = { Inbox: "- [ ] i", Work: "- [ ] w1\n- [ ] w2" };
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Collapse a group]]
+  it("collapses and expands a group with a click on its heading, apart from All", async () => {
+    const h = await setup({ files: LISTS, settings: UNDATED });
+    await h.click(group(h, "Work").querySelector(".qx-list-sec-head")!);
+    expect(h.titles(h.board)).toEqual(["i"]);
+    expect(text(group(h, "Work").querySelector(".qx-col-count"))).toBe("2");
+    await h.click(h.railItem("All"));
+    expect(h.titles(h.board)).toEqual(["i", "w1", "w2"]);
+    await h.click(h.railItem("Unscheduled"));
+    await h.click(group(h, "Work").querySelector(".qx-list-sec-head")!);
+    expect(h.titles(h.board)).toEqual(["i", "w1", "w2"]);
+  });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Appearance from the icon of a group]]
+  it("opens List appearance from the icon of a group", async () => {
+    const h = await setup({ files: LISTS, settings: UNDATED });
+    await h.click(group(h, "Work").querySelector(".qx-list-ic")!);
+    expect(text(h.modal.titleEl)).toContain("List appearance");
+    expect(h.titles(group(h, "Work"))).toEqual(["w1", "w2"]);
+  });
+
+  // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#New task in a group]]
+  it("adds a task without a date from the + of a group", async () => {
+    const h = await setup({ files: LISTS, settings: UNDATED });
+    await h.click(group(h, "Work").querySelector(".qx-sec-add-btn")!);
+    await h.type(h.modal.contentEl.querySelector(".qx-add-title-inp") as HTMLInputElement, "Buy paint");
+    await h.click(h.button("Create task", h.modal.contentEl));
+    expect(h.lines("Work")).toContain("- [ ] Buy paint");
+    expect(h.titles(group(h, "Work"))).toContain("Buy paint");
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Keyboard moves across cards]]
+  it("expands a collapsed group a task moves into with the keyboard", async () => {
+    const h = await setup({ files: LISTS, settings: { ...UNDATED, sortMode: "manual" } });
+    await h.click(group(h, "Work").querySelector(".qx-list-sec-head")!);
+    h.ctx.selectedId = h.store.lists.flatMap((l) => l.tasks).find((t) => t.title === "i")!.id;
+    await h.press("ArrowDown", { alt: true });
+    expect(h.titles(group(h, "Work"))).toEqual(["i", "w1", "w2"]);
+  });
+
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Scheduled emoji counts as a date]]
   it("does not show a task with only a scheduled date", async () => {
     const h = await setup({ files: { Home: "- [ ] a ⏳ 2026-12-10\n- [ ] b" }, settings: UNDATED });

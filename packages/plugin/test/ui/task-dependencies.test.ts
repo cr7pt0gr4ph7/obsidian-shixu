@@ -609,10 +609,28 @@ describe("blocked and waiting tasks on the boards", () => {
     });
   });
 
-  // @tg: verifies:: [[openspec:sidebar#Section counts#My day counts actionable tasks only]]
-  it("counts only actionable tasks in the badge of My day", async () => {
-    const h = await boot({ Work: "- [ ] a 📅 2026-12-05 ^a1\n- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]\n- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]" });
-    expect(text(h.railItem("My day").querySelector(".qx-rail-badge"))).toBe("1");
+  const STUCK = "- [ ] a 📅 2026-12-05 ^a1\n- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]\n- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]";
+
+  // @tg: verifies:: [[openspec:sidebar#Section counts#My day counts blocked and waiting tasks]]
+  it("counts blocked and waiting tasks in the badge of My day, as today's card does", async () => {
+    const h = await boot({ Work: `${STUCK}\n- [ ] d 📅 2026-12-05 [shelved::yes]\n- [ ] e #off 📅 2026-12-05` }, { settings: { defaultSection: "day", dayOffTag: "off" } });
+    expect(text(h.railItem("My day").querySelector(".qx-rail-badge"))).toBe("3");
+    expect(text(h.$(".qx-day-card.is-today .qx-col-count"))).toBe("3");
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Blocked and waiting tasks are left out of the total]]
+  // @tg: verifies:: [[openspec:task-dependencies#Actionable tasks]]
+  it("leaves blocked and waiting tasks out of the total of the progress bar and the status bar", async () => {
+    const h = await boot({ Work: `${STUCK}\n- [x] d 📅 2026-12-05 ✅ 2026-12-05` }, { settings: { defaultSection: "day" } });
+    expect(text(h.$(".qx-day-progress-text"))).toBe("1/2 (50%)");
+    expect(h.statusText).toBe("1/2 today");
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Only blocked and waiting tasks]]
+  it("shows no progress bar while the day has only blocked and waiting tasks", async () => {
+    const h = await boot({ Work: "- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]" }, { settings: { defaultSection: "day" } });
+    expect(h.$(".qx-day-progress")).toBeNull();
+    expect(text(h.$(".qx-day-card.is-today .qx-col-count"))).toBe("1");
   });
 
   // @tg: verifies:: [[openspec:main-view#Sections#Sidebar groups]]

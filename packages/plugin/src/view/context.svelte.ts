@@ -91,6 +91,7 @@ export class QxViewContext extends TaskHost {
   filters: ViewFilter[] = $state([]);
   /** Whether Ctrl/Cmd is held: a click on a tag or list in a task row then adds a negative filter */
   negateHeld = $state(false);
+  /** Collapsed cards and list sections, as `<board>:<day or list>` ("My day" and "My week" each keep their own), and the shelf */
   readonly collapsedGroups = new SvelteSet<string>();
   dayProgressExpanded = $state(false);
   /** The "All day" strip of the timeline shows all chips of every day (kept until the view is reopened) */
@@ -125,7 +126,9 @@ export class QxViewContext extends TaskHost {
   needScrollMonthToSelected = $state(false);
   needScrollToToday = $state(false); // "My day" / "My week": scroll today's card into view
   needScrollScheduleToNow = $state(false);
-  planOffset = $state(0);
+  /** Days "My day" and "My week" are shifted from today by ‹ and ›; each board keeps its own */
+  // @tg: implements:: [[openspec:planning-boards#Shown day of each board]]
+  readonly planOffset: { day: number; week: number } = $state({ day: 0, week: 0 });
   scheduleOffset = $state(0);
   /** Calendar feeds and their events (set by the plugin; null in tests that need none) */
   calendar: CalendarStore | null = $state.raw(null);
@@ -593,9 +596,29 @@ export class QxViewContext extends TaskHost {
     this.negateHeld = negateKey(ev);
   }
 
-  /** The planning boards mix tasks of all lists: their rows name the list after the tags */
+  /** Whether the board mixes tasks of all lists: its rows name the list after the tags, and the header has the lists button */
+  // @tg: implements:: [[openspec:main-view#List filter]] {confidence: partial}
+  rowsNameLists(): boolean {
+    switch (this.section) {
+      case "day":
+      case "week":
+      case "month":
+      case "matrix":
+      case "recurring":
+      case "waiting":
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  // @tg: implements:: [[openspec:planning-boards#Shelved tasks in the schedule]]
+  marksShelved(): boolean {
+    return this.section === "schedule";
+  }
+
   showListName(): boolean {
-    return (this.section === "day" || this.section === "week" || this.section === "month") && this.showRowLists();
+    return this.rowsNameLists() && this.showRowLists();
   }
 
   /** In My day and My week, top-level tasks can be put on the shelf (the "Shelved tasks" card) and taken off it again */

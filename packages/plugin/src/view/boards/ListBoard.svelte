@@ -1,22 +1,14 @@
 <script lang="ts">
   // "All" board in list layout: one collapsible section per list
-  import { listColorClass, listColorVar } from "../../store";
   import { tr } from "../../i18n";
-  import { ListAppearanceModal } from "../modals/appearance";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import OtherMatches from "../OtherMatches.svelte";
-  import { icon } from "../attach";
   import AddRow from "../AddRow.svelte";
-  import ColCount from "../ColCount.svelte";
   import Empty from "../Empty.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
+  import ListSectionHead from "./ListSectionHead.svelte";
   import TaskGroup from "../task/TaskGroup.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { groupRowIds } from "../task/group";
   import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
-  import { openListMenu } from "../rail/menus";
   import { emptyState } from "../filters";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
@@ -30,7 +22,7 @@
     return visibleLists(ctx)
       .map((l) => {
         const rows = listRows(ctx, l);
-        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
+        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length };
       })
       .filter((s) => !filtering || s.rows.length);
   });
@@ -38,12 +30,6 @@
     void ctx.rev;
     return noPinnedLists(ctx);
   });
-
-  function toggle(name: string) {
-    const key = `all:${name}`;
-    if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
-    else ctx.collapsedGroups.add(key);
-  }
 
   /** Open task rows above each section, for the rows mounted before the first paint (`ctx.firstPaint`) */
   const rowsAbove = $derived.by(() => {
@@ -67,33 +53,8 @@
   {#each sections as s, i (s.list.name)}
     {@const l = s.list}
     {@const collapsed = ctx.collapsedGroups.has(`all:${l.name}`)}
-    {@const onMenu = (ev: MouseEvent) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      openListMenu(ctx, ev, l);
-    }}
     <div class="qx-list-section" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div
-        class="qx-list-sec-head"
-        onclick={() => toggle(l.name)}
-        oncontextmenu={onMenu}
-      >
-        <SelectAll {ctx} ids={groupRowIds(ctx, s.rows, `all:${l.name}`)} />
-        <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
-        <span
-          class="qx-list-ic {listColorClass(s.color)}" style:--qx-c={listColorVar(s.color)}
-          onclick={(ev) => {
-            ev.stopPropagation();
-            new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
-          }}
-          {@attach icon(s.icon)}
-        ></span>
-        <span class="qx-col-name">{l.name}</span>
-        <ColCount n={s.open} />
-        <BatchChip {ctx} tasks={s.rows.map((r) => r.task)} />
-        <SectionAdd title={tr("common.newTaskIn", { name: l.name })} onAdd={() => ctx.openContextAddModal({ defaultList: l.name })} onMore={onMenu} />
-      </div>
+      <ListSectionHead {ctx} list={l} rows={s.rows} open={s.open} groupKey="all:{l.name}" />
       {#if !collapsed}
         <div class="qx-list-sec-body" {@attach orderedBody(ctx, listBodyDrop(ctx, l.name))}>
           {#snippet addRow()}<AddRow {ctx} cardKey="list:{l.name}" list={l.name} />{/snippet}

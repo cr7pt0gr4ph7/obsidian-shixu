@@ -13,10 +13,12 @@ button and a `⋯` button; the sidebar SHALL become a drawer opened by the menu 
 that closes it. Choosing a section, list or tag in the drawer SHALL close it.
 
 In wider windows the header SHALL switch to this phone header on its own, as the last step of
-main-view "Header stays on one line", judged at the width it has beside the sidebar. The sidebar
+main-view "Header stays on one line", judged at the width it has beside the sidebar. In a view at most 760 pixels wide it
+SHALL also switch when the board would get less than 360 pixels beside the sidebar, however short the header is
+(as in "Statistics"). The sidebar
 SHALL become the drawer only when, in addition, the view is at most 760 pixels wide; otherwise it
 stays beside the board and the phone header shows no menu button. Both SHALL return to the desktop
-layout together once the header fits beside the sidebar again. The rest of the view's phone
+layout together once the header and the board fit beside the sidebar again. The rest of the view's phone
 styles (boards, their filter bar, task groups and the detail drawer) SHALL apply whenever the view is
 at most 760
 pixels wide, in a window of any width, so a Quiet Tasks view placed in a sidebar or a narrow pane looks as
@@ -68,6 +70,11 @@ it does on a phone. Dialogs SHALL keep following the window width; task rows fol
 - **WHEN** "Statistics", whose header fits beside the sidebar, is shown
 - **THEN** the header keeps its desktop layout and the sidebar stays beside the board
 
+#### Scenario: Board too narrow beside the sidebar
+- **GIVEN** the window is 1400 pixels wide, the view 520 pixels wide and the sidebar 196 pixels wide
+- **WHEN** "Statistics", whose header fits beside the sidebar, is shown
+- **THEN** the header is the phone header with the menu button, the sidebar is a drawer and the board has the full width of the view
+
 #### Scenario: No switching back and forth
 - **GIVEN** the sidebar is a drawer in a view 700 pixels wide
 - **WHEN** the header would fit in the full width of the view, but not beside the sidebar
@@ -100,7 +107,7 @@ followed by the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), the weekly report ("My week"), "Board
 layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
-tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week" and "My month"), "Hide events" / "Show events"
+tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week", "My month", "Matrix", "Recurring" and "Waiting for"), "Hide events" / "Show events"
 ("My day", "My week", "My month" and "Schedule", while a calendar feed exists), "Show
 deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and

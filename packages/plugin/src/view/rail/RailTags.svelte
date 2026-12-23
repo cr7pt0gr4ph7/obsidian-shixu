@@ -44,12 +44,14 @@
   );
 
   /**
-   * Tree display sorted by task count: the open tasks at or below each tag path, a task with several tags of one
-   * group counted once. Taken over all tags, so a search doesn't change the order.
+   * Tree display: the open tasks at or below each tag path, a task with several tags of one group counted once. The
+   * number of the groups that aren't tags themselves, and the order by task count. Taken over all tags, so a search
+   * changes neither.
    */
+  // @tg: implements:: [[openspec:sidebar#Tag tree display]] {confidence: partial}
   // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
   const totals = $derived.by(() => {
-    if (!treeOn || sort !== "count") return null;
+    if (!treeOn) return null;
     void ctx.rev;
     const below = new Map<string, Set<TaskNode>>();
     for (const [tag, tasks] of ctx.openTasksByTag()) {
@@ -123,7 +125,7 @@
         {ctx}
         tag={child.tag}
         label={child.name}
-        count={child.count || 0}
+        count={(child.tag === null ? totals?.get(child.path) : child.count) || 0}
         {depth}
         toggle={{ collapsed, onToggle: () => toggleGroup(child.path) }}
       />

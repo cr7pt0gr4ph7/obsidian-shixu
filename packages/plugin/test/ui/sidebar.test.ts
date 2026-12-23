@@ -161,6 +161,17 @@ describe("sidebar", () => {
       expect(counts).toEqual({ All: "4", Matrix: "1", Schedule: "1", Unscheduled: "1", Recurring: "1" });
     });
 
+    // @tg: verifies:: [[openspec:sidebar#Section counts#Overdue tasks in the count of Schedule]]
+    it("counts overdue tasks with a time for Schedule, as the board shows them", async () => {
+      const h = await setup({
+        now: "2026-12-18T10:00",
+        files: { Home: ["- [ ] late 📅 2026-12-16 ⏰ 09:00", "- [ ] now 📅 2026-12-18 ⏰ 11:00", "- [ ] untimed 📅 2026-12-16", "- [ ] free #off 📅 2026-12-16 ⏰ 12:00"].join("\n") },
+        settings: { autoPostpone: false, dayOffTag: "off", defaultSection: "schedule" },
+      });
+      expect(badge(h.railItem("Schedule"))).toBe("2");
+      expect(h.$$(".qx-tl-event .qx-tl-title").map((e) => text(e))).toEqual(["late", "now"]);
+    });
+
     // @tg: verifies:: [[openspec:sidebar#Section counts#Subtasks are not counted]]
     it("counts a task with two open subtasks once in All", async () => {
       const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub 1\n  - [ ] sub 2" } });
@@ -487,6 +498,16 @@ describe("sidebar", () => {
       expect(rows[0].classList).toContain("qx-rail-tag-group");
       expect(rows[0].dataset.railKey).toBeUndefined(); // not a tag itself
       expect(rows[1].querySelector<HTMLElement>(".qx-rail-left")!.style.getPropertyValue("--qx-depth")).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tag tree display#Number of a tag group]]
+    it.each(["count", "name"] as const)("counts each open task of a group row once (sorted by %s)", async (tagSort) => {
+      const h = await setup({
+        files: { Home: "- [ ] one #project/a #project/b\n- [ ] two #project/b\n- [ ] three #home #home/garden\n- [x] four #project/a ✅ 2026-12-05" },
+        settings: { tagTreeView: true, tagSort },
+      });
+      const counts = Object.fromEntries(h.$$(".qx-rail-tags .qx-rail-item").map((r) => [label(r), badge(r)]));
+      expect(counts).toEqual({ project: "2", a: "1", b: "2", home: "1", garden: "1" });
     });
 
     // @tg: verifies:: [[openspec:sidebar#Names cut off in the sidebar#Tag group without a tag of its own]]

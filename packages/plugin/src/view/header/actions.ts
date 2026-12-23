@@ -137,11 +137,6 @@ export async function toggleBoardLayout(ctx: QxViewContext) {
   ctx.render();
 }
 
-/** Sections whose task rows name their list, where the lists button has an effect */
-export function rowsShowLists(ctx: QxViewContext): boolean {
-  return ctx.section === "day" || ctx.section === "week" || ctx.section === "month";
-}
-
 /** Move the month board by `delta` months, or back to this month when `delta` is null */
 export function moveMonth(ctx: QxViewContext, delta: number | null) {
   if (delta === null) {
@@ -156,9 +151,11 @@ export function moveMonth(ctx: QxViewContext, delta: number | null) {
   ctx.render();
 }
 
-/** Move the day / week board by `delta` days, or back to today when `delta` is null */
+/** Move the shown day / week board by `delta` days, or back to today when `delta` is null */
+// @tg: implements:: [[openspec:planning-boards#Shown day of each board]]
 export function movePlan(ctx: QxViewContext, delta: number | null) {
-  ctx.planOffset = delta === null ? 0 : ctx.planOffset + delta;
+  const board = ctx.section === "week" ? "week" : "day";
+  ctx.planOffset[board] = delta === null ? 0 : ctx.planOffset[board] + delta;
   ctx.render();
 }
 
@@ -380,7 +377,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
         .setIcon("tag")
         .onClick(() => void toggleRowTags(ctx))
     );
-    if (rowsShowLists(ctx)) {
+    if (ctx.rowsNameLists()) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))

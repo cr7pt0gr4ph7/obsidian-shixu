@@ -11,6 +11,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import { pasteFromClipboard } from "../task/clipboard";
+  import DoneList from "../DoneList.svelte";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
   import BatchChip from "../task/BatchChip.svelte";
@@ -18,7 +19,7 @@
   import { matchesQuery } from "../filters";
   import { dayCompleteCount, dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "../../duration";
-  import { dayCounts } from "../../today";
+  import { dayProgress } from "../../today";
   import ShelfCard from "./ShelfCard.svelte";
   import { completionsByDay, streakFrom, streakRules } from "../../stats";
   import { untrack } from "svelte";
@@ -91,7 +92,7 @@
   const days = $derived.by(() => {
     void ctx.rev;
     const todayStr = today();
-    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset);
+    const base = addDays(parseDateOrToday(todayStr), ctx.planOffset.day);
     const hideDone = ctx.hideDone();
     const dayOffTag = ctx.store.dayOffTag();
     const out = [];
@@ -102,10 +103,8 @@
       const d = fmtDate(dateObj);
       const isToday = d === todayStr;
       const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name, false));
-      // Failed tasks and open multi-day tasks that continue after the day are left out of the total; day-off tasks too
-      const counts = dayCounts(all, d, dayOffTag);
-      const done = counts.done;
-      const total = done + counts.openEnds;
+      const progress = dayProgress(all, d, dayOffTag, (t) => ctx.store.deps.isActionable(t));
+      const doneRows = ctx.sortRows(all.filter((r) => r.task.status !== " "));
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
       const dayDate = `${fmtMonthDay(dateObj)} ${weekdayShort(dateObj.getDay())}`;
@@ -116,13 +115,10 @@
         title: rel ? `${rel} · ${dayDate}` : dayDate,
         dayIds: dayOrderIds(ctx, d, isToday, true),
         resetOrder: dayResetOrder(ctx, d, isToday, true),
-        open: counts.openEnds + counts.openContinues,
-        planned: plannedMinutes(rowsForDay(ctx, d, isToday, true)),
-        done,
-        total,
-        hasProgress: done + counts.failed + counts.openEnds + counts.openContinues > 0,
-        pct: total ? Math.round((done / total) * 100) : 0,
-        doneRows: ctx.sortRows(all.filter((r) => r.task.status === "x" || r.task.status === "-")),
+        ...progress,
+        planned: plannedMinutes(all),
+        hasProgress: progress.total + doneRows.length > 0,
+        doneRows,
         rows: sortDayRows(ctx, all.filter((r) => !hideDone || r.task.status === " ")),
         events: events.get(d) ?? [],
       });
@@ -220,27 +216,7 @@
           <div class="qx-day-progress-bar"><div class="qx-day-progress-fill" style:width="{day.pct}%"></div></div>
           <span class="qx-day-progress-text">{day.done}/{day.total} ({day.pct}%)</span>
         </div>
-        <div class="qx-day-done-list" class:is-hidden={!ctx.dayProgressExpanded}>
-          {#each day.doneRows as r (r.task.id)}
-            {@const failed = r.task.status === "-"}
-            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-            <div
-              class="qx-day-done-item"
-              class:is-fail={failed}
-              class:is-selected={r.task.id === ctx.selectedId}
-              onclick={(ev) => {
-                ev.stopPropagation();
-                ctx.selectedId = r.task.id;
-              }}
-            >
-              <span class="qx-day-done-ic" {@attach icon(failed ? "x" : "check")}></span>
-              <span class="qx-day-done-title">{r.task.title}</span>
-              <span class="qx-day-done-list-name">{r.list.name}</span>
-            </div>
-          {:else}
-            <div class="qx-day-done-empty">{tr("common.noCompletedTasks")}</div>
-          {/each}
-        </div>
+        <DoneList {ctx} rows={day.doneRows} hidden={!ctx.dayProgressExpanded} />
       {/if}
 
       {#if !collapsed}

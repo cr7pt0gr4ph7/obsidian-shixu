@@ -3,7 +3,7 @@
   import { Notice } from "obsidian";
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { planDate, taskCoversDate, type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
+  import { type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -17,8 +17,8 @@
   import { matchesQuery } from "../filters";
   import { icon, longPress, tooltip } from "../attach";
   import { isCoarsePointer } from "../mobile";
-  import { dayProgress } from "../../today";
-  import { sortDayRows } from "./days";
+  import { dayOpenCount } from "../../today";
+  import { rowsForDay, sortDayRows } from "./days";
   import { boardEvents } from "../calendar/events";
   import EventRow from "../calendar/EventRow.svelte";
   import type { DayEvent } from "../../calendar/days";
@@ -38,6 +38,7 @@
   } from "./timetable";
 
   // @tg: implements:: [[openspec:planning-boards#Schedule timeline]] {reviewed: "fp:2b62e96564fc"}
+  // @tg: implements:: [[openspec:planning-boards#Shelved tasks in the schedule]]
   // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
   let { ctx }: { ctx: QxViewContext } = $props();
 
@@ -66,20 +67,16 @@
       if (!byHour.has(h)) byHour.set(h, []);
       byHour.get(h)?.push(item);
     };
-    for (const l of ctx.store.lists) {
-      for (const t of l.tasks) {
-        if (hideDone && t.status !== " ") continue;
-        if (!matchesQuery(ctx, t, l.name, false)) continue;
-        const matchDay = taskCoversDate(t, dStr) || (isToday && (planDate(t) ?? dStr) < dStr && t.status === " ");
-        if (!matchDay) continue;
-        // While a preview plans a task again, its proposed time is shown only as its block
-        if (t.time && !proposal?.planned.has(t.id)) {
-          const h = clampHour(Number(t.time.split(":")[0]) || 9);
-          const row = { list: l, task: t, color: ctx.store.colorOf(l.name), status: t.status, time: t.time, title: t.title, proposed: t.proposed };
-          push(h, { kind: "event", key: t.id, sort: t.time, row });
-        } else {
-          allDay.push({ list: l, task: t });
-        }
+    for (const { list: l, task: t } of rowsForDay(ctx, dStr, isToday)) {
+      if (hideDone && t.status !== " ") continue;
+      if (!matchesQuery(ctx, t, l.name, false)) continue;
+      // While a preview plans a task again, its proposed time is shown only as its block
+      if (t.time && !proposal?.planned.has(t.id)) {
+        const h = clampHour(Number(t.time.split(":")[0]) || 9);
+        const row = { list: l, task: t, color: ctx.store.colorOf(l.name), status: t.status, time: t.time, title: t.title, proposed: t.proposed };
+        push(h, { kind: "event", key: t.id, sort: t.time, row });
+      } else {
+        allDay.push({ list: l, task: t });
       }
     }
     // Calendar events: all-day ones above the day's untimed tasks, timed ones in the row of their start hour
@@ -219,7 +216,7 @@
   <div class="qx-timeline-allday">
     <div class="qx-timeline-allday-head">
       <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
-      <span>{tr("view.allDayNoTime")}</span><ColCount n={dayProgress(data.allDay, data.dStr, ctx.store.dayOffTag()).open} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
+      <span>{tr("view.allDayNoTime")}</span><ColCount n={dayOpenCount(data.allDay, ctx.store.dayOffTag())} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
       <button
         class="qx-btn qx-btn-xs qx-fit-btn"
         class:is-disabled={!!data.fit.disabled}
@@ -272,6 +269,7 @@
                 <button class="qx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--qx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
                 <span class="qx-tl-time">{r.time || hour.label}</span>
                 <span class="qx-tl-title">{r.title}</span>
+                {#if r.task.shelved}<span class="qx-meta-shelved" {@attach tooltip(tr("view.shelved"))} {@attach icon("archive")}></span>{/if}
                 <!-- svelte-ignore a11y_consider_explicit_label -->
                 <button class="qx-tlb-more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openMenu(ev, r)}></button>
               </div>
