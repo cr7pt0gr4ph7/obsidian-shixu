@@ -2,7 +2,7 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import TaskDetail from "../../src/view/task/TaskDetail.svelte";
-import type { TaskNode } from "../../src/store";
+import type { TaskNode } from "../../src/tasks/model";
 import { makeContext } from "./context";
 
 /** A detail drawer whose store records updates and applies them to the task in place, like the real store */

@@ -3,7 +3,8 @@
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { isDayOffTask, planDate, type ListInfo, type TaskNode } from "../../store";
+  import { isDayOffTask, planDate } from "../../tasks/dates";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";

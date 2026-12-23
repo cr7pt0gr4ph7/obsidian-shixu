@@ -4,7 +4,7 @@ import { Menu, Notice } from "obsidian";
 import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "../../features/planning/planning";
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { matchesQuery } from "../filters";
 import { rowsForDay, sortDayRows } from "./days";

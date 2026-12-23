@@ -1,8 +1,10 @@
 import { App, TFile } from "obsidian";
 import { StableInputSuggest } from "./placement";
 import { wordsOf } from "./match";
-import { listColorClass, listColorVar, type ListInfo, type TaskNode, type TaskStore } from "../../store";
-import { isInFolder } from "../../store";
+import type { TaskStore } from "../../store";
+import { listColorClass, listColorVar } from "../../lists/appearance";
+import type { ListInfo, TaskNode } from "../../tasks/model";
+import { isInFolder } from "../../lists/folders";
 import { personOf } from "../../features/blockers/dependencies";
 import { isImeEvent } from "../ime";
 import { tr } from "../../i18n";

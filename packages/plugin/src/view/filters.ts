@@ -1,7 +1,8 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
 import { tr, translatedTable } from "../i18n";
 import { today } from "../parser/dates";
-import { isOverdue, taskCoversDate, TaskNode } from "../store";
+import { isOverdue, taskCoversDate } from "../tasks/dates";
+import { TaskNode } from "../tasks/model";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep, type QueryList } from "../query";
 

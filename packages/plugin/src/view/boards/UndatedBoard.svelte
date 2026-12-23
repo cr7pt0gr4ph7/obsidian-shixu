@@ -9,7 +9,8 @@
   import TaskGroup from "../task/TaskGroup.svelte";
   import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
   import { emptyState, matchesQuery } from "../filters";
-  import { isDeadlineOnly, isUnscheduled, type TaskNode } from "../../store";
+  import { isDeadlineOnly, isUnscheduled } from "../../tasks/dates";
+  import type { TaskNode } from "../../tasks/model";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]] {reviewed: "fp:59ce43072bc9"}

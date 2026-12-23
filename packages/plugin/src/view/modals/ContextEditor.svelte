@@ -4,7 +4,8 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "../../features/contexts/contexts";
-  import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import type { TaskStore } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { isImeEvent } from "../ime";
   import { withShortcut } from "../shortcuts";
   import { ListSuggest } from "../suggest/list";

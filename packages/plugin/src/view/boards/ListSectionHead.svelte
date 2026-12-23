@@ -1,6 +1,7 @@
 <script lang="ts">
   // Heading of a list's section in "All" and "Unscheduled": a click collapses it, the icon opens the list appearance dialog
-  import { listColorClass, listColorVar, type ListInfo } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { ListInfo } from "../../tasks/model";
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { QxViewContext } from "../context.svelte";

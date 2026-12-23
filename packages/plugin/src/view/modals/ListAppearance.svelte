@@ -3,7 +3,8 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
-  import { listColorClass, listColorVar, type ListPropertyChanges, type TaskStore } from "../../store";
+  import type { ListPropertyChanges, TaskStore } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { isCalendarDate, tagsOfInput, WEEKDAYS } from "../../listDefaults";
   import { today } from "../../parser/dates";
   import AppearancePicker from "./AppearancePicker.svelte";

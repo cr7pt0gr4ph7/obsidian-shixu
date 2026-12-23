@@ -3,7 +3,7 @@
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { sortItems } from "../../sidebar/sort";
-  import type { TaskNode } from "../../store";
+  import type { TaskNode } from "../../tasks/model";
   import { railSearchMatches } from "./rail";
   import RailNoMatch from "./RailNoMatch.svelte";
   import RailTagItem from "./RailTagItem.svelte";

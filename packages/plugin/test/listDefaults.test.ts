@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatDefaultTags, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "../src/listDefaults";
-import { replaceFrontmatterProp } from "../src/store";
+import { replaceFrontmatterProp } from "../src/tasks/format/frontmatter";
 
 describe("list defaults", () => {
   // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter]]

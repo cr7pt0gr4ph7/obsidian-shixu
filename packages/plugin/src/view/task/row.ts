@@ -2,7 +2,7 @@
 import { Menu, MenuItem, Notice } from "obsidian";
 import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 import {

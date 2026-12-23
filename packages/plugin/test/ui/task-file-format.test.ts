@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-file-format/spec.md
 import { describe, expect, it, vi } from "vitest";
-import type { TaskNode } from "../../src/store";
+import type { TaskNode } from "../../src/tasks/model";
 import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
 

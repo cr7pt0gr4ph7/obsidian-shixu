@@ -5,7 +5,7 @@
   import { tr } from "../../i18n";
   import { periodEnded, periodLabel, timeLeft, type Goal } from "../../features/goals/goals";
   import type { GoalFigures, WorkItem } from "../../features/goals/goalStats";
-  import { listColorClass, listColorVar } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import type { QxViewContext } from "../context.svelte";
   import { icon, longPress, tooltip } from "../attach";
   import { isPopping, toggleFromCircle } from "../task/checkPop";

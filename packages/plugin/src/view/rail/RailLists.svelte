@@ -1,7 +1,7 @@
 <script lang="ts">
   // "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box
   import { tr } from "../../i18n";
-  import type { ListInfo } from "../../store";
+  import type { ListInfo } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
   import { sortItems } from "../../sidebar/sort";

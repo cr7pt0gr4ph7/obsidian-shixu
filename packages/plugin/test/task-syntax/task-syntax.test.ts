@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ENGLISH_FIELD_NAMES } from "../../src/settings";
-import { parseTaskLine, setDayEmoji, setFieldNames } from "../../src/store";
+import { setDayEmoji, setFieldNames } from "../../src/tasks/format/options";
+import { parseTaskLine } from "../../src/tasks/format/taskLine";
 import { expectFailure } from "../expect-failure";
 import { parseFixture, toParsedLine } from "./runner";
 

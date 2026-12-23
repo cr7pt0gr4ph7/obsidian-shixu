@@ -6,7 +6,7 @@ import type { Attachment } from "svelte/attachments";
 import { canonicalRepeat, humanDate, humanRepeat, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { Goal } from "../../features/goals/goals";
-import type { TaskNode } from "../../store";
+import type { TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { reportChange, reportReschedule, rescheduleValue } from "../hints/report";
 import { runBatchOn, type BatchAction } from "./batchSelect";

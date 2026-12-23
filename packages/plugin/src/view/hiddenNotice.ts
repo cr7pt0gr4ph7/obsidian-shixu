@@ -3,7 +3,9 @@
 import { Notice } from "obsidian";
 import { tr } from "../i18n";
 import { matchesDeep } from "../query";
-import { walkTasks, type ListInfo, type TaskNode, type TaskStore } from "../store";
+import type { TaskStore } from "../store";
+import type { ListInfo, TaskNode } from "../tasks/model";
+import { walkTasks } from "../tasks/tree";
 import type { QxViewContext } from "./context.svelte";
 import { filterLabel, listRef, matchesFilters, matchesQuickFilter, QUICK_FILTERS } from "./filters";
 

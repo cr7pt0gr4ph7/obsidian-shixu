@@ -1,6 +1,6 @@
 <script lang="ts">
   // The list below a day's progress bar in "My day" and the Today panel: one slim line per completed or failed task
-  import type { ListInfo, TaskNode } from "../store";
+  import type { ListInfo, TaskNode } from "../tasks/model";
   import { tr } from "../i18n";
   import { linkText } from "../features/today/today";
   import { icon } from "./attach";

@@ -6,7 +6,7 @@ import { hintEvents } from "../../features/hints/index";
 import type { TaskChange } from "../../features/hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "../../settings";
-import type { TaskNode } from "../../store";
+import type { TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 
 /** The row the user last clicked without Shift: ranges start there */

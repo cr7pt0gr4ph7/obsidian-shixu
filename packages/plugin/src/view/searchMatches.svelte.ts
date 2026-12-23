@@ -1,6 +1,6 @@
 // Matches of the search outside the current board: below the tasks a board shows for a search, the view lists
 // the other tasks of all lists that match it (`OtherMatches.svelte`)
-import type { ListInfo, TaskNode } from "../store";
+import type { ListInfo, TaskNode } from "../tasks/model";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep } from "../query";
 import { untrack } from "svelte";

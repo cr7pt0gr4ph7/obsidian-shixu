@@ -6,7 +6,9 @@ import { tr } from "../../i18n";
 import { taskTime } from "../../parser/duration";
 import { isValidTag } from "../../parser/tags";
 import { DEFAULT_DURATION_TAGS } from "../../settings";
-import { isDayOffTask, isUnscheduled, planDate, priorityOf, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
+import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "../../tasks/dates";
+import type { ListInfo, TaskNode } from "../../tasks/model";
+import { priorityOf } from "../../tasks/order";
 
 /** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
 export type ManualOrderChoice = "tie" | "first";

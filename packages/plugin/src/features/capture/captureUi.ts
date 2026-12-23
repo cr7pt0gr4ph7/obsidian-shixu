@@ -4,7 +4,9 @@
 import { Notice, TFile, type App, type Editor, type EditorPosition, type Menu } from "obsidian";
 import { tr } from "../../i18n";
 import { captureItems, captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "./capture";
-import { isInFolder, walkTasks, type TaskStore } from "../../store";
+import type { TaskStore } from "../../store";
+import { isInFolder } from "../../lists/folders";
+import { walkTasks } from "../../tasks/tree";
 import type { QxSettings } from "../../settings";
 import { AddTaskModal } from "../../view/modals/addTask";
 import { ListPickerModal } from "../../view/modals/listPicker";

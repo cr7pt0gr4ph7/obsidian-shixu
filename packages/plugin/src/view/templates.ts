@@ -2,7 +2,8 @@
 // template selector, and the pickers of the commands "New task from template…" and "Open template…"
 import { App, FuzzySuggestModal, Notice, setIcon, type FuzzyMatch } from "obsidian";
 import { tr } from "../i18n";
-import type { ListInfo, TaskNode, TaskStore } from "../store";
+import type { TaskStore } from "../store";
+import type { ListInfo, TaskNode } from "../tasks/model";
 import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTemplateText, templateFile, type TaskTemplate } from "../features/templates/templates";
 import { TextPromptModal } from "./modals/prompt";
 import { NewListModal } from "./modals/newList";

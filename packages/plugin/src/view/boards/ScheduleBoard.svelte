@@ -2,7 +2,8 @@
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";

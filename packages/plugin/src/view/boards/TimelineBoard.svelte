@@ -4,7 +4,8 @@
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
   import { tr } from "../../i18n";
   import { pad } from "../../parser/dates";
-  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import ColCount from "../ColCount.svelte";

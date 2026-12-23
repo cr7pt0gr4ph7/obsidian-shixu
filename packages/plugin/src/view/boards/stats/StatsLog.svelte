@@ -1,7 +1,7 @@
 <script lang="ts">
   // Completed log of the statistics board: the tasks completed in the period by day, newest first, 50 at a time,
   // narrowed by a selection in the chart or the "Weekdays" tab (shown as a removable pill). A click opens a task
-  import { listColorClass, listColorVar } from "../../../store";
+  import { listColorClass, listColorVar } from "../../../lists/appearance";
   import { tr } from "../../../i18n";
   import { selectionLabel, type StatsData } from "../../../features/statistics/stats";
   import { tooltip } from "../../attach";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayCounts } from "../../../src/features/today/today";
-import { dayOffDates, parseMarkdown, postponedDays } from "../../../src/store";
+import { dayOffDates, postponedDays } from "../../../src/tasks/dates";
+import { parseMarkdown } from "../../../src/tasks/format/listFile";
 
 const rows = (md: string) => parseMarkdown(md, "A:").map((task) => ({ task }));
 

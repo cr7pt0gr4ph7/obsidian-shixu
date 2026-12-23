@@ -5,7 +5,8 @@
   import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "../task/dragDrop";
   import { ListAppearanceModal } from "../modals/appearance";
   import type { RailGroupKey } from "../../settings";
-  import { listColorClass, listColorVar, type ListInfo } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { ListInfo } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";

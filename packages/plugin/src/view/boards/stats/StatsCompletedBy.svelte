@@ -2,7 +2,7 @@
   // "Completed by" card of the statistics board: the tabs "Lists", "Tags" and "Weekdays" and the switch "Include
   // repeating tasks". List and tag rows filter like the list names and tag chips of task rows; weekday rows select
   // that weekday for the completed log
-  import { listColorClass, listColorVar } from "../../../store";
+  import { listColorClass, listColorVar } from "../../../lists/appearance";
   import { tr } from "../../../i18n";
   import type { StatsData } from "../../../features/statistics/stats";
   import { icon, tooltip } from "../../attach";

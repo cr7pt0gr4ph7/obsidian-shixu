@@ -8,7 +8,7 @@ import { maskFields } from "./fields";
 import { maskPlaceholders } from "./placeholders";
 import { QUICK_ADD_LANGS, type QuickAddLang } from "./quickAddLangs";
 import { noFields, quickFieldExamples, takeEstimate, takeLinkedFields, type QuickFields } from "./quickFields";
-import { takeWrittenFields } from "../store";
+import { takeWrittenFields } from "../tasks/format/taskLine";
 
 export { QUICK_ADD_LANGS, type QuickAddLang };
 

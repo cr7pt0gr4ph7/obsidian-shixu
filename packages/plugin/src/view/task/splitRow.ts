@@ -4,7 +4,7 @@ import { Platform } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { tr } from "../../i18n";
 import { platformChoiceApplies } from "../../settings";
-import { findTask } from "../../store";
+import { findTask } from "../../tasks/tree";
 import type { QxViewContext } from "../context.svelte";
 import { isCoarsePointer } from "../mobile";
 import { draggedIds, TASK } from "./dragBase";

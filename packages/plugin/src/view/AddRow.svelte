@@ -11,7 +11,7 @@
   import { tr } from "../i18n";
   import { humanDate, today } from "../parser/dates";
   import { parseSmartInput } from "../parser/quickAdd";
-  import { listColorClass, listColorVar } from "../store";
+  import { listColorClass, listColorVar } from "../lists/appearance";
   import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";
   import SmartPreview from "./controls/SmartPreview.svelte";

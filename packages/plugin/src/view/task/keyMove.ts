@@ -5,7 +5,7 @@ import { Notice } from "obsidian";
 import { flushSync } from "svelte";
 import { humanDate, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { isHistorySection } from "../sections";
 import { dayOrderIds } from "../boards/days";

@@ -4,7 +4,7 @@ import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { BatchEdit } from "../../batchEdit";
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 import type { ChangeVia } from "../../features/hints/events";

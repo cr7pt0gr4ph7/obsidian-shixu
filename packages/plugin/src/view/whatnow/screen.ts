@@ -2,7 +2,8 @@
 // "Later today", the hints, the skips saved with the settings and the suggestions from "Unscheduled". The order of
 // the suggestions and their reasons come from `src/features/whatnow/whatNow.ts`.
 import { today } from "../../parser/dates";
-import type { ListInfo, TaskNode, TaskRef } from "../../store";
+import type { TaskRef } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { moveToDate, toggleComplete } from "../task/actions";
 import {

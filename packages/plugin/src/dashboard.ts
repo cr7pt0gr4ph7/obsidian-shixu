@@ -2,7 +2,7 @@
 // "Write list figures to frontmatter" keeps in their frontmatter. Created once on request; the plugin never changes it.
 import { App, TFile, normalizePath } from "obsidian";
 import { tr } from "./i18n";
-import { isRootFolder } from "./store";
+import { isRootFolder } from "./lists/folders";
 
 /** A YAML double-quoted scalar (JSON strings are valid YAML) */
 const quote = (value: string) => JSON.stringify(value);

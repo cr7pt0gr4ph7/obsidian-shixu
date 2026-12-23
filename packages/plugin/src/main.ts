@@ -34,21 +34,10 @@ import { defaultEffects } from "./focus/effects";
 import { isValidTag } from "./parser/tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
 import { toDurationTags, toManualOrder, validSkips } from "./features/whatnow/whatNow";
-import {
-  DAY_EMOJIS,
-  TaskStore,
-  isInFolder,
-  isRootFolder,
-  setDayEmoji,
-  setEmojiShorthands,
-  setInsertSpaceAfterDateEmoji,
-  setFieldNames,
-  readUseTab,
-  setEditorUsesTabs,
-  setSubtaskIndent,
-  SUBTASK_INDENTS,
-  type TaskNode,
-} from "./store";
+import { TaskStore } from "./store";
+import { isInFolder, isRootFolder } from "./lists/folders";
+import { DAY_EMOJIS, setDayEmoji, setEmojiShorthands, setInsertSpaceAfterDateEmoji, setFieldNames, readUseTab, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "./tasks/format/options";
+import type { TaskNode } from "./tasks/model";
 import { QxSettingTab } from "./settings/view";
 import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";

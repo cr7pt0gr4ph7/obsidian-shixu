@@ -6,7 +6,7 @@ import { ConfirmModal } from "../modals/confirm";
 import { ContextModal } from "../modals/context";
 import { deleteContext, findContext, moveContext } from "../../features/contexts/contexts";
 import { TextPromptModal } from "../modals/prompt";
-import type { ListInfo } from "../../store";
+import type { ListInfo } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { anchorRailRow, railRowOf } from "./rail";
 import { followListInFilters } from "../filters";

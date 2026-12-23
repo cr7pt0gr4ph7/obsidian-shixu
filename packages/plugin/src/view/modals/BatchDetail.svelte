@@ -12,7 +12,8 @@
   import type { Goal } from "../../features/goals/goals";
   import { tr } from "../../i18n";
   import { humanRepeat, parseDateOrToday, today } from "../../parser/dates";
-  import { listColorClass, listColorVar, type TaskStore } from "../../store";
+  import type { TaskStore } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { isValidTag } from "../../parser/tags";
   import { icon, swipeClose, tooltip } from "../attach";
   import PillGroup from "../controls/PillGroup.svelte";

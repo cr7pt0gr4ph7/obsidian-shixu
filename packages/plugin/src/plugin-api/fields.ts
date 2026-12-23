@@ -7,7 +7,9 @@ import type { Goal } from "../features/goals/goals";
 import { linkFromText } from "../parser/links";
 import { type TaskLink } from "src/features/links/taskLinks";
 import { today } from "../parser/dates";
-import { wikilinkInner, type AddTaskDefaults, type BlockerSpec, type ListInfo, type TaskNode, type TaskStore } from "../store";
+import type { AddTaskDefaults, BlockerSpec, TaskStore } from "../store";
+import { wikilinkInner } from "../tasks/format/options";
+import type { ListInfo, TaskNode } from "../tasks/model";
 
 /** Fields that name goals, tasks, people, notes and web pages, as a task object has them */
 export interface LinkedFields {

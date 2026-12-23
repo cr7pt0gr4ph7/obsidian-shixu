@@ -2,7 +2,7 @@ import { beforeEach } from "vitest";
 import { setQuickAddLanguages } from "../src/parser/quickAdd";
 import { setLang } from "../src/i18n";
 import { LEGACY_FIELD_NAMES } from "../src/settings";
-import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "../src/store";
+import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "../src/tasks/format/options";
 import { setStableSuggestPopups } from "../src/view/suggest/placement";
 
 // The source modules keep their configuration in module-level state.

@@ -8,7 +8,8 @@
   import { formatDuration } from "../../parser/duration";
   import { describeLink } from "../../parser/links";
   import { parseLink } from "../../features/blockers/dependencies";
-  import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji, type TaskStore } from "../../store";
+  import type { TaskStore } from "../../store";
+  import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji } from "../../tasks/format/options";
 
   // @tg: implements:: [[openspec:quick-add-parsing#Live preview]]
   // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]

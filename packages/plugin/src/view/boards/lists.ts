@@ -1,5 +1,5 @@
 // Helpers shared by the list boards: all lists, a single list and the kanban board
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { matchesQuery, matchesQuickFilter } from "../filters";
 

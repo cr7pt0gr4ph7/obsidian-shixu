@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-dependencies/spec.md, and for the scenarios about blocked and actionable tasks that
 // the change "blocked-and-waiting-tasks" added to task-operations, list-boards, matrix-board, sidebar and task-rows
 import { describe, expect, it } from "vitest";
-import type { TaskNode } from "../../src/store";
+import type { TaskNode } from "../../src/tasks/model";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
 

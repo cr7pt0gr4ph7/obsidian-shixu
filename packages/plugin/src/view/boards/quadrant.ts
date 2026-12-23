@@ -1,6 +1,7 @@
 // Date filter of the matrix board
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
-import { isOverdue, isUnscheduled, planDate, taskCoversDate, TaskNode } from "../../store";
+import { isOverdue, isUnscheduled, planDate, taskCoversDate } from "../../tasks/dates";
+import { TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board, together with its toggle "Actionable" */

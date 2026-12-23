@@ -3,7 +3,7 @@ import { Menu, normalizePath, Notice, TFile, TFolder, type MenuItem } from "obsi
 import { tr } from "../../i18n";
 import { ConfirmModal } from "../modals/confirm";
 import { TextPromptModal } from "../modals/prompt";
-import { getFolder, isRootFolder } from "../../store";
+import { getFolder, isRootFolder } from "../../lists/folders";
 import type { QxViewContext } from "../context.svelte";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */

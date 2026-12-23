@@ -7,7 +7,8 @@
 import type { App, Command } from "obsidian";
 import { tr } from "./i18n";
 import { today } from "./parser/dates";
-import type { ListInfo, TaskNode, TaskStore } from "./store";
+import type { TaskStore } from "./store";
+import type { ListInfo, TaskNode } from "./tasks/model";
 import type { QxViewContext } from "./view/context.svelte";
 import { copyMonthlyReport, copyWeeklyReport, focusSearch, hasBatchButton, hasHideCompletedToggle, setHideDone, toggleBatchMode, toggleBoardLayout } from "./view/header/actions";
 import { ListPickerModal } from "./view/modals/listPicker";

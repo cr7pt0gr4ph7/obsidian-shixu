@@ -1,7 +1,8 @@
 import { App, Notice, setIcon } from "obsidian";
 import { StableInputSuggest } from "./placement";
 import { tr } from "../../i18n";
-import { listColorClass, listColorVar, type TaskStore } from "../../store";
+import type { TaskStore } from "../../store";
+import { listColorClass, listColorVar } from "../../lists/appearance";
 import { TextPromptModal } from "../modals/prompt";
 import { isImeEvent } from "../ime";
 import { rankByWords } from "./match";

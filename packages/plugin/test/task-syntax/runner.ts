@@ -1,7 +1,8 @@
 // Reads task syntax fixtures (test/task-syntax/fixtures/*.yaml): task lines and what the parser must read from them.
 // The format is described in test/task-syntax/README.md.
 import { parse as parseYaml } from "yaml";
-import { DAY_EMOJIS, type TaskNode } from "../../src/store";
+import { DAY_EMOJIS } from "../../src/tasks/format/options";
+import type { TaskNode } from "../../src/tasks/model";
 import type { DayEmoji } from "../../src/settings";
 
 /** What parseTaskLine reads from a line, without what only a list gives a task (notes, subtasks, the id) */

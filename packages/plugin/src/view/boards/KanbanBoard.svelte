@@ -2,7 +2,8 @@
   // "All" board in kanban layout: a summary column, one column per list (drag the header to reorder) and a "New list" column
   import { tr } from "../../i18n";
   import { ListAppearanceModal } from "../modals/appearance";
-  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";

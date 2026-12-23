@@ -1,7 +1,7 @@
 <script lang="ts">
   // "Activity": the activity log by day, newest first; batch entries expand to their tasks, date, status and list
   // changes can be reverted, and a task's title opens it
-  import { listColorClass, listColorVar } from "../../../store";
+  import { listColorClass, listColorVar } from "../../../lists/appearance";
   import { tr } from "../../../i18n";
   import { changeText, describeEntry } from "../describe";
   import type { LogEntry } from "../log";

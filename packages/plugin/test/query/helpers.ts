@@ -1,5 +1,6 @@
 // Helpers for the query tests: lists from Markdown task lines, and which tasks a query matches
-import { parseMarkdown, type TaskNode } from "../../src/store";
+import { parseMarkdown } from "../../src/tasks/format/listFile";
+import type { TaskNode } from "../../src/tasks/model";
 import { compileQuery, matches, matchesDeep, parseQuery, withoutErrors, type QueryContext, type QueryNode } from "../../src/query";
 
 /** Today in the query tests: Saturday, 2026-12-19 */

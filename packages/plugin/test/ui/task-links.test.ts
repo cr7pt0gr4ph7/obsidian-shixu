@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-links/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import type { TaskNode } from "../../src/store";
+import type { TaskNode } from "../../src/tasks/model";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
 import { dragRow } from "../view/sortable";

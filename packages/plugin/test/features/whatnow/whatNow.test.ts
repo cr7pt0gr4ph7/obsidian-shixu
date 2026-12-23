@@ -4,7 +4,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "../../../src/i18n";
 import { DEFAULT_DURATION_TAGS, ENGLISH_FIELD_NAMES } from "../../../src/settings";
 import { isWaiting } from "../../../src/features/blockers/dependencies";
-import { parseMarkdown, setFieldNames, type ListInfo, type TaskNode } from "../../../src/store";
+import { setFieldNames } from "../../../src/tasks/format/options";
+import { parseMarkdown } from "../../../src/tasks/format/listFile";
+import type { ListInfo, TaskNode } from "../../../src/tasks/model";
 import {
   candidates,
   durationTagProblem,

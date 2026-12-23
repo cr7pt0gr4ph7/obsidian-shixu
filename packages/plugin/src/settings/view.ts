@@ -30,7 +30,7 @@ import {
   type DialogAnswers,
 } from ".";
 import { isValidTag } from "../parser/tags";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../store";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../tasks/format/options";
 import { GroupingRule, parseGroupMatch } from "../features/grouping/grouping";
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "../features/whatnow/whatNow";
 import { FolderSuggest } from "../view/suggest/folder";

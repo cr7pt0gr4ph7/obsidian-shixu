@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "../src/settings";
-import { parseMarkdown, TaskStore, type ListInfo } from "../src/store";
+import { TaskStore } from "../src/store";
+import { parseMarkdown } from "../src/tasks/format/listFile";
+import type { ListInfo } from "../src/tasks/model";
 import { MIN_VISIBLE_MS, SLOW_WRITE_MS, WriteActivity } from "../src/writeActivity";
 
 /** A write that finishes when the returned `done()` is called */

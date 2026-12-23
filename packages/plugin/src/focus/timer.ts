@@ -6,7 +6,8 @@ import { today } from "../parser/dates";
 import { formatClock, formatDuration } from "../parser/duration";
 import { tr } from "../i18n";
 import type { FocusMode, QxSettings } from "../settings";
-import type { TaskNode, TaskRef, TaskStore } from "../store";
+import type { TaskRef, TaskStore } from "../store";
+import type { TaskNode } from "../tasks/model";
 
 /** A running or paused focus session or break */
 export interface FocusSession {

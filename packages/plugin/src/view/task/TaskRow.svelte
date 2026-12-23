@@ -5,7 +5,8 @@
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
   import { platformChoiceApplies } from "../../settings";
-  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { TaskHost } from "../host.svelte";
   import { icon, tooltip } from "../attach";
   import { describeLink } from "../../parser/links";

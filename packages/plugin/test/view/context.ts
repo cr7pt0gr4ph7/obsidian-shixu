@@ -1,7 +1,9 @@
 // A view context over an in-memory task store, for component tests
 import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, type QxSettings } from "../../src/settings";
-import { parseMarkdown, TaskStore, type ListInfo } from "../../src/store";
+import { TaskStore } from "../../src/store";
+import { parseMarkdown } from "../../src/tasks/format/listFile";
+import type { ListInfo } from "../../src/tasks/model";
 import { QxViewContext } from "../../src/view/context.svelte";
 
 /** Lists given as Markdown task lines, keyed by list name */

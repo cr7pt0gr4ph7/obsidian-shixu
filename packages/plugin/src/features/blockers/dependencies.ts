@@ -2,7 +2,10 @@
 // Obsidian's metadata cache), the blocked state derived from them, people a task waits for, and actionable tasks
 import { TFile } from "obsidian";
 import { diffDays } from "../../parser/dates";
-import { parseTaskLine, walkTasks, type ListInfo, type TaskNode, type TaskStore } from "../../store";
+import type { TaskStore } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
+import { parseTaskLine } from "../../tasks/format/taskLine";
+import { walkTasks } from "../../tasks/tree";
 
 /** The parts of a link's inner text `path#^block|alias` */
 export interface ParsedLink {

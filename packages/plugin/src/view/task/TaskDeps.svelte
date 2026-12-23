@@ -5,7 +5,7 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { isImeEvent } from "../ime";
-  import type { ListInfo, TaskNode } from "../../store";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { TaskHost } from "../host.svelte";
   import { BlockerSuggest, PersonSuggest } from "../suggest/blocker";
   import { addFollowUpDays, addPerson } from "./row";

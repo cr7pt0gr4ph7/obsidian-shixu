@@ -2,7 +2,7 @@
   // Recurring board: repeating tasks grouped by repeat rule
   import { canonicalRepeat, humanRepeat, today } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import type { ListInfo, TaskNode } from "../../store";
+  import type { ListInfo, TaskNode } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon } from "../attach";

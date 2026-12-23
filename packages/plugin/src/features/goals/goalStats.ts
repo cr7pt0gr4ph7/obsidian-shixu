@@ -2,7 +2,8 @@
 import { diffDays, fmtDate } from "../../parser/dates";
 import { durationText, type Goal } from "./goals";
 import { tr } from "../../i18n";
-import type { ListInfo, TaskNode, TaskStore } from "../../store";
+import type { TaskStore } from "../../store";
+import type { ListInfo, TaskNode } from "../../tasks/model";
 
 /** A task or subtask that counts toward a goal */
 export interface WorkItem {

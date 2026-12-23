@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/waiting-for/spec.md, and for the scenarios about waiting tasks that the change
 // "blocked-and-waiting-tasks" added to task-rows, sidebar and main-view
 import { describe, expect, it, vi } from "vitest";
-import type { TaskNode } from "../../src/store";
+import type { TaskNode } from "../../src/tasks/model";
 import type { Harness, SetupOptions } from "./harness";
 import { css, setup, text } from "./harness";
 

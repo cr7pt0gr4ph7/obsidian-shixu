@@ -1,32 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
-import {
-  blankNode,
-  collapseBlankLines,
-  firstTaskLine,
-  isTaskLine,
-  isUnscheduled,
-  listColorClass,
-  listColorValue,
-  listColorVar,
-  parseFrontmatter,
-  setFrontmatterProps,
-  yamlScalar,
-  parseMarkdown,
-  parseTaskSection,
-  parseTaskLine,
-  recognizedFieldNames,
-  serializeTask,
-  serializeTaskSection,
-  serializeTasks,
-  setDayEmoji,
-  setEmojiShorthands,
-  setFieldNames,
-  setInsertSpaceAfterDateEmoji,
-  sortByDayOrder,
-  TaskStore,
-} from "../src/store";
+import { TaskStore } from "../src/store";
+import { listColorClass, listColorValue, listColorVar } from "../src/lists/appearance";
+import { isUnscheduled } from "../src/tasks/dates";
+import { recognizedFieldNames, setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../src/tasks/format/options";
+import { parseFrontmatter, setFrontmatterProps, yamlScalar } from "../src/tasks/format/frontmatter";
+import { collapseBlankLines, firstTaskLine, parseMarkdown, parseTaskSection, serializeTaskSection, serializeTasks } from "../src/tasks/format/listFile";
+import { blankNode } from "../src/tasks/model";
+import { sortByDayOrder } from "../src/tasks/order";
+import { isTaskLine, parseTaskLine, serializeTask } from "../src/tasks/format/taskLine";
 
 const parse = (line: string) => {
   const t = parseTaskLine(line);

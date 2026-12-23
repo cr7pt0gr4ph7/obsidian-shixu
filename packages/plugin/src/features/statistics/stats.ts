@@ -3,7 +3,9 @@
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
 import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
 import { tr } from "../../i18n";
-import { deadlinePassed, isDayOffTask, planDate, TaskNode, TaskStore } from "../../store";
+import { TaskStore } from "../../store";
+import { deadlinePassed, isDayOffTask, planDate } from "../../tasks/dates";
+import { TaskNode } from "../../tasks/model";
 import { formatDuration, taskTime } from "../../parser/duration";
 import { focusedMinutes, type FocusEntry } from "../../focus/log";
 
