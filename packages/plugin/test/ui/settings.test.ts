@@ -1174,6 +1174,7 @@ describe("settings", () => {
     const FILL = "Fill checked batch checkboxes in the list color";
     const ASK = "Ask before dragged subtasks become top-level tasks";
     const NEST = "Drop on the right half of a task to make it a subtask";
+    const EDIT = "Double-click a task's title to edit it";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
     it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
@@ -1183,7 +1184,7 @@ describe("settings", () => {
       expect(t.headings()).toContain("Customizations");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
-      expect(section(t.el, "Customizations")).toEqual([NAME, SCOPE, ANIMATION, FILL, ASK, NEST, 'Date chips in "New task"', "Date chips in the task details"]);
+      expect(section(t.el, "Customizations")).toEqual([NAME, SCOPE, ANIMATION, FILL, ASK, NEST, EDIT, 'Date chips in "New task"', "Date chips in the task details"]);
       expect([...t.select(SCOPE).options].map((o) => [o.value, o.text])).toEqual([
         ["view", "Per view"],
         ["global", "All views"],
@@ -1194,6 +1195,9 @@ describe("settings", () => {
       expect(t.select(NEST).value).toBe("on");
       expect([...t.select(NEST).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
       expect(text(t.setting(NEST).querySelector(".setting-item-description"))).not.toBe("");
+      expect(t.select(EDIT).value).toBe("on");
+      expect([...t.select(EDIT).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
+      expect(text(t.setting(EDIT).querySelector(".setting-item-description"))).not.toBe("");
       expect(text(t.setting(ASK).querySelector(".setting-item-description"))).not.toBe("");
       expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
       const select = t.select(NAME);
@@ -1250,6 +1254,25 @@ describe("settings", () => {
         expect(h.lines("Home")).toEqual(nests ? ["- [ ] p", "  - [ ] q"] : ["- [ ] q", "- [ ] p"]);
         await h.restart();
         expect(settingsTab(h).select(NEST).value).toBe(choice);
+      } finally {
+        Platform.isMobile = was;
+      }
+    });
+
+    // @tg: verifies:: [[openspec:settings#Customizations#Title editing on some devices]]
+    it("edits titles by double-click only on the chosen devices, also after a restart", async () => {
+      const was = Platform.isMobile;
+      try {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+        await h.change(settingsTab(h).select(EDIT), "mobile");
+        await h.restart();
+        expect(settingsTab(h).select(EDIT).value).toBe("mobile");
+        await h.pointerDblclick(h.$(".qx-title-text", h.row("a"))!);
+        expect(h.detail).not.toBeNull();
+        expect(h.$(".qx-inline-edit")).toBeNull();
+        Platform.isMobile = true;
+        await h.pointerDblclick(h.$(".qx-title-text", h.row("a"))!);
+        expect(h.$(".qx-inline-edit")).not.toBeNull();
       } finally {
         Platform.isMobile = was;
       }

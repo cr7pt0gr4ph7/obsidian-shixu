@@ -3027,6 +3027,21 @@ Opening the task in the main view: it changes the main view's section and select
 - motivated_by:: [[constraints#Obsidian keymap runs first]]
 - motivated_by:: [[view#Detail drawer]]
 
+## Title clicks wait for a double-click
+
+A mouse click on a task's title opens the details only after 300 ms without a second click, since the details dialog or drawer would cover the row and take the second click of a double-click.
+
+[[packages/plugin/src/view/task/titleClick.ts#openUnlessDoubleClick]] holds the one waiting click. Pressing the pointer elsewhere ends the wait at once, so the details open before the next click acts and never replace what it opened. The rest of the row does not wait, so there is always a fast way to the details. The pointer type of the press on the title, not `Platform.isMobile`, decides whether a click may be doubled: a tap opens the details at once, while a mouse connected to a phone can double-click. The setting `doubleClickEditsTitle` turns editing off per kind of device, and the wait with it.
+
+- motivated_by:: [[decisions#Details open in a dialog from the panel]]
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+<option outcome="rejected">
+
+Opening the details at the first click and closing them at the second: they flash up, and in the Today panel the second click lands on the dialog's backdrop, not on the title.
+
+</option>
+
 ## Status bar item with a chosen click action
 
 The plugin class owns one status bar item with today's count, the next timed task and the overdue count; a setting chooses whether a click opens the Today panel (the default) or "My day".

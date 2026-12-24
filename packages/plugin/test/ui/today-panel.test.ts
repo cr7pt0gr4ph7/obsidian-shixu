@@ -286,6 +286,21 @@ describe("today panel", () => {
       expect(h.lines("Home")).toEqual(["- [ ] b 📅 2026-12-21"]);
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click#Double-click edits without opening the details]]
+    it("edits the title on a double-click without opening the details dialog, which a single click opens", async () => {
+      const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
+      const title = () => h.row("a", h.panelRoot).querySelector(".qx-title-text")!;
+      await h.pointerDblclick(title());
+      await h.advance(1000);
+      const input = h.$(".qx-inline-edit", h.panelRoot) as HTMLInputElement;
+      expect(input).not.toBeNull();
+      expect(dialog(h)).toBeNull();
+      await h.press("Escape", {}, input);
+      await h.pointerClick(title());
+      await h.advance(300);
+      expect(dialog(h)).not.toBeNull();
+    });
+
     it("expands subtasks and completes them, and names the list after the tags", async () => {
       const h = await panel({ files: { Home: "- [ ] a #x 📅 2026-12-21\n  - [ ] s" } });
       const row = h.row("a", h.panelRoot);

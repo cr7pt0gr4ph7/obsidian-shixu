@@ -469,6 +469,77 @@ describe("task rows", () => {
     });
   });
 
+  describe("editing a title by double-click", () => {
+    const files = { Home: "- [ ] a\n- [ ] b" };
+    const title = (h: Harness, name: string) => h.$(".qx-title-text", h.row(name))!;
+    const shown = (h: Harness) => (h.$(".qx-detail-title") as HTMLTextAreaElement | null)?.value ?? null;
+
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click#Double-click edits without opening the details]]
+    it("edits the title and doesn't open the drawer", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all" } });
+      await h.pointerDblclick(title(h, "a"));
+      const input = h.$(".qx-inline-edit") as HTMLInputElement;
+      expect(input.value).toBe("a");
+      await h.advance(1000);
+      expect(h.detail).toBeNull();
+      await h.type(input, "A");
+      await h.press("Enter", {}, input);
+      expect(h.lines("Home")).toEqual(["- [ ] A", "- [ ] b"]);
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click#Single click on the title]]
+    it("opens the details after 300 ms on a single click on the title, at once elsewhere on the row", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all" } });
+      await h.pointerClick(title(h, "a"));
+      await h.advance(200);
+      expect(h.detail).toBeNull();
+      await h.advance(100);
+      expect(shown(h)).toBe("a");
+      await h.pointerClick(line(h.row("b")));
+      expect(shown(h)).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click#Click elsewhere during the wait]]
+    it("stays with the row clicked last when it is clicked during the wait", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all" } });
+      await h.pointerClick(title(h, "a"));
+      await h.pointerClick(line(h.row("b")));
+      expect(shown(h)).toBe("b");
+      await h.advance(1000);
+      expect(shown(h)).toBe("b");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click#Tap on a touchscreen]]
+    it("opens the details at once on a tap, and never edits by touch", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all" } });
+      await h.pointerClick(title(h, "a"), { pointerType: "touch" });
+      expect(shown(h)).toBe("a");
+      await h.pointerDblclick(title(h, "a"), { pointerType: "touch" });
+      expect(h.$(".qx-inline-edit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click]]
+    it("selects rows at once in batch mode and with Shift", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all", batchClickSelectsOnly: "off" } });
+      await h.click(title(h, "a"), { detail: 1, shiftKey: true });
+      expect(h.ctx.batchMode).toBe(true);
+      await h.pointerClick(title(h, "b"));
+      expect(h.ctx.inBatch(h.store.lists[0].tasks[1].id)).toBe(true);
+      await h.dblclick(title(h, "b"));
+      expect(h.$(".qx-inline-edit")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Editing a title by double-click#Double-click editing off]]
+    it("opens the details at the first click and doesn't edit when the setting is off", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all", doubleClickEditsTitle: "off" } });
+      await h.pointerClick(title(h, "a"));
+      expect(shown(h)).toBe("a");
+      await h.pointerDblclick(title(h, "a"));
+      expect(h.$(".qx-inline-edit")).toBeNull();
+    });
+  });
+
   describe("subtasks", () => {
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Expand subtasks]]
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Collapse subtasks]]

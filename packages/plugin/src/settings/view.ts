@@ -1197,6 +1197,16 @@ export class QxSettingTab extends PluginSettingTab {
             options: platformChoiceOptions(),
           },
         },
+        {
+          name: tr("settings.doubleClickEditsTitle"),
+          desc: tr("settings.doubleClickEditsTitleDesc"),
+          control: {
+            type: "dropdown",
+            key: "doubleClickEditsTitle",
+            defaultValue: DEFAULT_SETTINGS.doubleClickEditsTitle,
+            options: platformChoiceOptions(),
+          },
+        },
         ...dateChipDefinitions(this.plugin),
       ],
     };
