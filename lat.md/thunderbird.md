@@ -1,8 +1,96 @@
 ---
-type: Concept
+type: [Concept, Decision, Constraint]
+openspec: [thunderbird-extension]
 ---
 # Thunderbird add-on
 
-Planned: captures a mail or text selected in it, with a `mid:` link back to the mail, and shows today's tasks. It will be in `packages/thunderbird-addon/` as `@quiet-tasks/thunderbird-addon`.
+The add-on in `packages/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec change `thunderbird-extension`.
 
-It talks to the plugin as [[external-apps]] describes, with the client from `packages/app-client/`; [[packages/app-client/src/links.ts#mailLink]] makes the link from the mail's `Message-ID`.
+It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them. Both are independent pages that share only the add-on's storage.
+
+Until the plugin offers its server, the add-on runs on a stand-in with sample tasks, [[packages/thunderbird-addon/src/fakeClient.ts#createFakeClient]]. It sends nothing anywhere.
+
+## Client interface owned by the add-on
+
+The add-on talks to Quiet Tasks only through its own interface [[packages/thunderbird-addon/src/taskClient.ts#TaskClient]]: status, connect, list, complete, reopen, create, flush and subscribe.
+
+- defines:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]]
+- defines:: [[openspec:thunderbird-extension#Obsidian is not running]]
+
+[[packages/thunderbird-addon/src/client.ts#createClient]] is the one place that chooses an implementation. The way requests, pairing and the queue work can change without the rest of the add-on. The queue belongs behind the interface: `create` answers whether the task was sent or waits.
+
+## New task from a mail
+
+[[packages/thunderbird-addon/src/mail.ts#taskFromMail]] makes title, note and link from the shown mail and the text selected in it. Obsidian's "New task" dialog opens with them.
+
+- defines:: [[openspec:thunderbird-extension#Title and note]]
+- defines:: [[openspec:thunderbird-extension#Link back to the mail]]
+
+Mail text is untrusted. It is cleaned of control and invisible characters, travels as plain text, and the popup only ever writes it into text nodes.
+
+## Tasks in a toolbar popup
+
+Tasks are shown in the popup of a button in Thunderbird's toolbar, not in a space or a tab of their own.
+
+- motivated_by:: [[thunderbird#Background page ends when idle]]
+- defines:: [[openspec:thunderbird-extension#Task popup]]
+- defines:: [[openspec:thunderbird-extension#Completing and reopening]]
+- defines:: [[openspec:thunderbird-extension#Language and look]] {note: "the popup's look"}
+
+The popup opens next to the mail, needs no experiment API, and the change stream is needed only while it is open.
+
+<option id="space" outcome="rejected">
+
+A space in the spaces toolbar: more room, but it covers the mail, and Obsidian already shows the full view.
+
+</option>
+
+<option id="message-pane" outcome="rejected">
+
+A pane beside the message, as calendars have: possible only with an experiment API, which can break with every Thunderbird release and is reviewed more strictly.
+
+</option>
+
+## One action for new tasks
+
+"Add to Quiet Tasks" is one action for the button, the context menu and the shortcut: it takes the selected text, or the whole mail's subject when nothing is selected.
+
+- defines:: [[openspec:thunderbird-extension#Adding a task from a mail]]
+
+Two actions, one per case, would make the user choose what the selection already says.
+
+## First selected line is the title
+
+The first selected line becomes the title, and the note holds the selection only if the title doesn't show all of it.
+
+The dialog in Obsidian is where the user corrects a title such as "Hello Bob,". Guessing a better line would be right less often than it would surprise.
+
+## Smallest set of permissions
+
+The add-on asks for `messagesRead`, `scripting`, `menus`, `storage`, `alarms` and `http://127.0.0.1/*` only. `messagesModify` is not needed to read the selection.
+
+- defines:: [[openspec:thunderbird-extension#Permissions]]
+
+With the host permission, requests need no CORS headers from the plugin. `localhost` is not covered by it and is not used.
+
+## Background page ends when idle
+
+Thunderbird ends an add-on's background page after 30 seconds without events, even while it holds an open change stream. Source: Thunderbird's Manifest V3, measured in 153 and 162.
+
+- constrains:: [[thunderbird#Client interface owned by the add-on]] {strength: must, note: "subscribe only in an open page"}
+
+So the background page keeps no state, adds all listeners while its script loads, and an alarm wakes it each minute while tasks wait, see [[packages/thunderbird-addon/src/queue.ts#showQueued]].
+
+## Links to mails
+
+A `mid:` link opens a mail by its Message-ID. Thunderbird 153 looks for the text after `mid:` as it is, later versions decode it first. Source: Thunderbird's `mid:` handler.
+
+- constrains:: [[openspec:thunderbird-extension#Link back to the mail]] {strength: must}
+
+[[packages/thunderbird-addon/src/mail.ts#mailLink]] therefore escapes only what can't stand in a link. Thunderbird finds only mails that it has indexed.
+
+In Obsidian the link works as `[text](mid:…)`. A bare `mid:` address or `<mid:…>` is taken for a mail address, and Obsidian asks before it opens the first such link.
+
+## Building the add-on
+
+`npm run build` in the package writes `dist/addon/` and the installable `dist/quiet-tasks-thunderbird-<version>.xpi`. The code is bundled but not minified, because reviewers of Thunderbird add-ons read it.

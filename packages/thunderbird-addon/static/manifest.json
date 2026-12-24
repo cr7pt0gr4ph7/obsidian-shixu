@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extensionName__",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": { "id": "{788d15fa-066b-41f6-b704-f5cf5f77493d}", "strict_min_version": "153.0" }
+  },
+  "permissions": ["alarms", "menus", "messagesRead", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "scripts": ["background.js"] },
+  "icons": { "16": "icons/icon.svg", "32": "icons/icon.svg", "64": "icons/icon.svg" },
+  "action": {
+    "default_title": "__MSG_showTasks__",
+    "default_label": "__MSG_extensionName__",
+    "default_popup": "popup.html",
+    "default_icon": "icons/toolbar.svg"
+  },
+  "message_display_action": {
+    "default_title": "__MSG_addToQuietTasksHint__",
+    "default_label": "__MSG_addToQuietTasks__",
+    "default_icon": "icons/toolbar.svg"
+  },
+  "commands": {
+    "add-task": {
+      "suggested_key": { "default": "Ctrl+Shift+Y" },
+      "description": "__MSG_addToQuietTasks__"
+    }
+  }
+}

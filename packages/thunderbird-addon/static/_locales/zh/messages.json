@@ -1,0 +1,67 @@
+{
+  "extensionName": {
+    "message": "Quiet Tasks"
+  },
+  "extensionDescription": {
+    "message": "将邮件中的内容添加为 Obsidian 插件 Quiet Tasks 的事项，并查看和完成事项。"
+  },
+  "showTasks": {
+    "message": "显示事项"
+  },
+  "addToQuietTasks": {
+    "message": "添加到 Quiet Tasks"
+  },
+  "addToQuietTasksHint": {
+    "message": "将所选文字或此邮件添加到 Quiet Tasks"
+  },
+  "mailWithoutSubject": {
+    "message": "无主题邮件"
+  },
+  "today": {
+    "message": "今天"
+  },
+  "all": {
+    "message": "全部"
+  },
+  "overdue": {
+    "message": "已逾期"
+  },
+  "later": {
+    "message": "以后"
+  },
+  "noDate": {
+    "message": "无日期"
+  },
+  "noTasks": {
+    "message": "暂无事项"
+  },
+  "important": {
+    "message": "重要"
+  },
+  "queuedOne": {
+    "message": "1 个新事项正在等待 Obsidian。"
+  },
+  "queuedMany": {
+    "message": "$COUNT$ 个新事项正在等待 Obsidian。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeFailed": {
+    "message": "无法更改事项，请重试。"
+  },
+  "notRunning": {
+    "message": "Obsidian 未运行。"
+  },
+  "startObsidian": {
+    "message": "启动 Obsidian"
+  },
+  "notConnected": {
+    "message": "Thunderbird 尚未连接到 Quiet Tasks。"
+  },
+  "connect": {
+    "message": "连接"
+  }
+}
