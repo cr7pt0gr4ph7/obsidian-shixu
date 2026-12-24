@@ -620,6 +620,19 @@ describe("task rows", () => {
       expect(h.menu.titles()).not.toContain("Move to list");
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Save as template in the menu]]
+    it("offers Save as template for a task and a subtask, prefilled with the title", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("parent")));
+      expect(h.menu.titles()).toContain("Save as template…");
+      await h.click(h.$(".qx-chevron", h.row("parent"))!);
+      await h.contextmenu(line(h.row("child")));
+      await h.chooseMenu("Save as template…");
+      expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("child");
+      await h.click(h.button("OK", h.modal.contentEl));
+      expect(h.file("Projects/Templates/Tasks/child.md")).toBe("# child\n\n- [ ] child\n");
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Task menu#Move to list submenu]]
     it("offers the other lists under Move to list", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a", Work: "", Home: "" }, settings: { defaultSection: "all" } });
@@ -1656,6 +1669,14 @@ describe("task rows", () => {
       await h.click(h.button("Batch"));
       for (const t of titles) await h.click(line(h.row(t)));
     };
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#No Save as template for a batch selection]]
+    it("offers no Save as template in the menu of a batch selection", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [ ] b" }));
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).not.toContain("Save as template…");
+    });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Reschedule the selection from a row's menu]]
     it("reschedules every selected task from a selected row's menu", async () => {

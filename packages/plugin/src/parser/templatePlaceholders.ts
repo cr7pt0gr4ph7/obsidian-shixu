@@ -66,10 +66,10 @@ export function fillPlaceholders(text: string, values: FillValues): string {
     .replace(TEXT_DATE_RE, (whole, kind: string, sign?: string, n?: string, unit?: string, format?: string) => {
       if (kind.toLowerCase() === "time") {
         if (sign) return whole;
-        return moment(now).format(format || "HH:mm");
+        return moment(now).format(format?.trim() || "HH:mm");
       }
       const day = sign && n && unit ? shiftDay(values.day, offsetDays(sign, n, unit)) : values.day;
-      return format ? moment(day, "YYYY-MM-DD").format(format) : day;
+      return format?.trim() ? moment(day, "YYYY-MM-DD").format(format.trim()) : day;
     })
     .replace(TITLE_RE, () => values.title);
 }
