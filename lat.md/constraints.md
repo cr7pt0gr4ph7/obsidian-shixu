@@ -348,3 +348,27 @@ What Obsidian does with a horizontal swipe that starts inside a view, away from 
 
 - constrains:: [[openspec:mobile#Swipe recognition]] {strength: must, note: "unconfirmed until tested on a device"}
 - constrains:: [[openspec:mobile#Where swipes apply]] {strength: must, note: "unconfirmed until tested on a device"}
+
+## Web pages can reach local servers
+
+Any web page can send requests to `127.0.0.1`, directly or through a name that points there (DNS rebinding). CORS hides the answers but does not stop simple requests. Source: Fetch standard; tried in Chromium 159.
+
+A page's request has `Sec-Fetch-Site: cross-site` or `same-site`, also a GET without `Origin`; a request through another name has that name in `Host`. Extensions with a permission for the address send `none` (Chromium) or `same-origin` (Thunderbird 162).
+
+- constrains:: [[decisions#Web pages refused by what browsers send]] {strength: must, source: "Fetch Metadata Request Headers"}
+- constrains:: [[packages/app-client/src/mock/server.ts#MockServer]] {strength: must}
+
+## Any program can take a local port
+
+A port belongs to whichever program listens first, so an app cannot tell from the port that Obsidian answers, and a fixed port may be taken, also by another vault. Source: TCP on every system.
+
+- constrains:: [[decisions#Server proves itself before the token is sent]] {strength: must}
+- constrains:: [[decisions#Ports in a fixed range]] {strength: must}
+
+## Timers of hidden windows run slowly
+
+Chromium may run the timers of a window that has been hidden for minutes only once a minute, which slows whatever the plugin does regularly. Source: Chromium's timer throttling; not measured in Obsidian.
+
+Clients of the server for apps therefore take a silent stream for dead only after 90 seconds, although the server aims at a sign every 20.
+
+- constrains:: [[packages/app-client/src/contract.ts#STREAM_DEAD_MS]] {strength: must, note: "longer than a slowed-down timer"}
