@@ -1,6 +1,6 @@
 // Unit tests for the query functions offered to other plugins: openspec/specs/search-query/spec.md, "Query functions for other plugins"
 import { describe, expect, it } from "vitest";
-import { createQueryApi } from "#obsidian-plugin/query/index";
+import { createQueryApi } from "#task-query/index";
 import { lists, NOW } from "./helpers";
 
 const api = (files: Record<string, string>) => createQueryApi(() => lists(files), () => NOW);

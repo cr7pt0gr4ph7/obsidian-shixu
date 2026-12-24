@@ -1,7 +1,7 @@
 // Helpers for the query tests: lists from Markdown task lines, and which tasks a query matches
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
-import { compileQuery, matches, matchesDeep, parseQuery, withoutErrors, type QueryContext, type QueryNode } from "#obsidian-plugin/query/index";
+import { compileQuery, matches, matchesDeep, parseQuery, withoutErrors, type QueryContext, type QueryNode } from "#task-query/index";
 
 /** Today in the query tests: Saturday, 2026-12-19 */
 export const NOW = "2026-12-19";

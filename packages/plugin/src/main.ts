@@ -46,7 +46,7 @@ import { statusBarText, todaySummary } from "./features/today/today";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";
-import { createQueryApi, type QxQueryApi } from "./query";
+import { createQueryApi, type QxQueryApi } from "@quiet-tasks/task-query";
 import { queryFacts } from "./queryFacts";
 import { HintManager } from "./features/hints/manager";
 import { HINTS } from "./features/hints/definitions";

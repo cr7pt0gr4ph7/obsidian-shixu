@@ -11,7 +11,7 @@
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds } from "#obsidian-plugin/view/task/group";
   import { emptyState, listRef, matchesFilters } from "#obsidian-plugin/view/filters";
-  import { matchesDeep } from "#obsidian-plugin/query/index";
+  import { matchesDeep } from "@quiet-tasks/task-query";
   import { personDrop } from "#obsidian-plugin/view/task/dragDrop";
   import { waitingCards } from "#obsidian-plugin/view/task/waiting";
 

@@ -25,7 +25,7 @@ import { batchTaskMenu } from "./task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 import { queryFacts } from "#obsidian-plugin/queryFacts";
-import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "#obsidian-plugin/query/index";
+import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "@quiet-tasks/task-query";
 import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "#obsidian-plugin/features/goals/goals";
 import { periodContaining, type LogSelection, type StatsPeriod } from "#obsidian-plugin/features/statistics/stats";

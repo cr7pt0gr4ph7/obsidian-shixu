@@ -6,7 +6,7 @@ import { LIST_ICONS, listColorValue, PALETTE } from "#obsidian-plugin/lists/appe
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "#obsidian-plugin/sidebar/sort";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
-import { hasContextTag, inContext, type ContextTag } from "./contextTags";
+import { hasContextTag, inContext, type ContextTag } from "@quiet-tasks/task-query/contextTags";
 
 export { hasContextTag, inContext, type ContextTag };
 

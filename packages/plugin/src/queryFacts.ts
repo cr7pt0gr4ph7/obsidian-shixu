@@ -1,7 +1,7 @@
 // What the search query language asks the task store: goals, people and blockers, which depend on links into other notes
 import { isWaiting, personOf } from "./features/blockers/dependencies";
 import { parseDefaultTags } from "./listDefaults";
-import type { QueryFacts, QueryList, QueryTask } from "./query";
+import type { QueryFacts, QueryList, QueryTask } from "@quiet-tasks/task-query";
 import type { TaskStore } from "./store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { parseFrontmatter } from "./tasks/frontmatter";

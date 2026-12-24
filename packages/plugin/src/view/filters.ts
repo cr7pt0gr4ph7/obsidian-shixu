@@ -4,7 +4,7 @@ import { today } from "@quiet-tasks/utilities/dates";
 import { isOverdue, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./context.svelte";
-import { matchesDeep, type QueryList } from "#obsidian-plugin/query/index";
+import { matchesDeep, type QueryList } from "@quiet-tasks/task-query";
 
 export type QuadDateFilter = "all" | "today" | "overdue" | "week" | "month" | "postponed" | "dated" | "undated" | "custom";
 
