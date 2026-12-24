@@ -259,6 +259,22 @@ async function main() {
     check('it is sent once Obsidian is back', [rows().includes('later'), shell('qt.model.queue.length')], [true, 0]);
 
     await press('Escape');
+    // @tg: verifies:: [[openspec:gnome-extension#Opening a task in Obsidian#Obsidian is minimized]]
+    // Obsidian's window, minimized: only the shell can bring it back on Wayland
+    const window = Gio.Subprocess.new(['gjs', '-m', `${GLib.getenv('here')}/window.js`, 'Note - Mock vault - Obsidian 1.15.1'],
+        Gio.SubprocessFlags.NONE);
+    const focused = () => shell('global.display.focus_window?.title ?? null');
+    await until(() => focused() !== null);
+    shell('global.display.focus_window.minimize(); 0');
+    await until(() => focused() === null);
+    await click('qt.button');
+    await click(`${row('later')}.openButton`);
+    await until(() => focused() !== null);
+    check('the open window of the vault comes to the front', [focused(), await startedWith()],
+        ['Note - Mock vault - Obsidian 1.15.1', null]);
+    window.force_exit();
+    await until(() => focused() === null);
+
     await mock('c');
     await until(() => shell('qt.model.count') === 8);
     check('a change in Obsidian is noticed', shell('qt.model.count'), 8);

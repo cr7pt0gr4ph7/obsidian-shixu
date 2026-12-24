@@ -64,7 +64,8 @@ function askObsidian(parent, settings) {
     const start = async () => {
         const current = attempt = pair(platform);
         again.visible = false;
-        page.title = attempt.code;
+        // As Obsidian writes it, so that the two are easy to compare
+        page.title = attempt.code.replace(/^(\d{3})(?=\d{3}$)/, '$1\u00a0');
         page.description = _('Obsidian now asks whether to allow GNOME Shell. Allow it if it shows the same code.');
         const result = await current.result;
         if (current !== attempt)

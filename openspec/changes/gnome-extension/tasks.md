@@ -12,8 +12,8 @@
 - [x] 2.1 HTTP adapter with libsoup. Verify: `packages/gnome-extension/test/server.test.ts` and `run.sh`, both against the mock server.
 - [x] 2.2 Connect and disconnect in the settings. Verify: the same tests.
 - [x] 2.3 A button that shows a task in Obsidian. Verify: `run.sh`.
-- [ ] 2.4 Try it with the plugin's server.
-- [ ] 2.5 Try it with Obsidian, also installed as Flatpak and Snap.
+- [x] 2.4 Try it with the plugin's server in Obsidian. Verify: by hand, see `lat.md/gnome.md`.
+- [ ] 2.5 Try it with Obsidian installed as Flatpak and Snap.
 
 ## 3. Traceability and docs
 

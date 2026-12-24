@@ -126,6 +126,11 @@ button, Shift+Tab or the left arrow key back; in languages written from right to
 - **WHEN** the user clicks the button of "New"
 - **THEN** the menu closes, Obsidian shows "New", and "New" is still open
 
+#### Scenario: Obsidian is minimized
+- **GIVEN** Obsidian's window with the connected vault is minimized
+- **WHEN** the user clicks the button of a task
+- **THEN** that window is in front and has the keyboard focus
+
 ### Requirement: Starting Obsidian
 
 If Obsidian is installed as a Flatpak, a Snap or with a desktop file, or is registered for `obsidian://` links,
