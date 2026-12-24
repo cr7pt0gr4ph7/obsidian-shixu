@@ -1,6 +1,6 @@
 // Unit tests for the sort orders of the sidebar groups (src/sidebar/sort.ts)
 import { describe, expect, it } from "vitest";
-import { MANUAL_SORTS, TAG_SORTS, compareNames, nextSort, sortItems, validSort } from "../../src/sidebar/sort";
+import { MANUAL_SORTS, TAG_SORTS, compareNames, nextSort, sortItems, validSort } from "#obsidian-plugin/sidebar/sort";
 
 describe("sidebar sort orders", () => {
   // @tg: verifies:: [[openspec:sidebar#List and tag sort order]]

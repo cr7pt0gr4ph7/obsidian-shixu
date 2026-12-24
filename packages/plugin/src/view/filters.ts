@@ -1,10 +1,10 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
-import { tr, translatedTable } from "../i18n";
-import { today } from "../parser/dates";
-import { isOverdue, taskCoversDate } from "../tasks/dates";
-import { TaskNode } from "../tasks/model";
+import { tr, translatedTable } from "#obsidian-plugin/i18n";
+import { today } from "#obsidian-plugin/parser/dates";
+import { isOverdue, taskCoversDate } from "#obsidian-plugin/tasks/dates";
+import { TaskNode } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "./context.svelte";
-import { matchesDeep, type QueryList } from "../query";
+import { matchesDeep, type QueryList } from "#obsidian-plugin/query/index";
 
 export type QuadDateFilter = "all" | "today" | "overdue" | "week" | "month" | "postponed" | "dated" | "undated" | "custom";
 

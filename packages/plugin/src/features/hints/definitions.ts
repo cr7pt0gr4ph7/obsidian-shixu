@@ -1,9 +1,9 @@
 // Usage hints: the hints themselves. Each one names the events that trigger it and the events that show the user
 // already knows its feature; the manager (manager.ts) decides when a triggered hint is shown.
 
-import { lang, tr } from "../../i18n";
+import { lang, tr } from "#obsidian-plugin/i18n";
 import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector, type HintParams } from "./detectors";
-import { isCoarsePointer } from "../../view/mobile";
+import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 import { eventOf, type HintEvent, type TaskChange } from "./events";
 
 /** Where a hint is shown: in the Quiet Tasks view, or in the "New task" dialog */

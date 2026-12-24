@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { TFile } from "obsidian";
-import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
-import { TaskStore } from "../src/store";
-import { listColorClass, listColorValue, listColorVar } from "../src/lists/appearance";
-import { isUnscheduled } from "../src/tasks/dates";
-import { recognizedFieldNames, setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../src/tasks/format/options";
-import { parseFrontmatter, setFrontmatterProps, yamlScalar } from "../src/tasks/format/frontmatter";
-import { collapseBlankLines, firstTaskLine, parseMarkdown, parseTaskSection, serializeTaskSection, serializeTasks } from "../src/tasks/format/listFile";
-import { blankNode } from "../src/tasks/model";
-import { sortByDayOrder } from "../src/tasks/order";
-import { isTaskLine, parseTaskLine, serializeTask } from "../src/tasks/format/taskLine";
+import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "#obsidian-plugin/settings/index";
+import { TaskStore } from "#obsidian-plugin/store";
+import { listColorClass, listColorValue, listColorVar } from "#obsidian-plugin/lists/appearance";
+import { isUnscheduled } from "#obsidian-plugin/tasks/dates";
+import { recognizedFieldNames, setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "#obsidian-plugin/tasks/format/options";
+import { parseFrontmatter, setFrontmatterProps, yamlScalar } from "#obsidian-plugin/tasks/format/frontmatter";
+import { collapseBlankLines, firstTaskLine, parseMarkdown, parseTaskSection, serializeTaskSection, serializeTasks } from "#obsidian-plugin/tasks/format/listFile";
+import { blankNode } from "#obsidian-plugin/tasks/model";
+import { sortByDayOrder } from "#obsidian-plugin/tasks/order";
+import { isTaskLine, parseTaskLine, serializeTask } from "#obsidian-plugin/tasks/format/taskLine";
 
 const parse = (line: string) => {
   const t = parseTaskLine(line);

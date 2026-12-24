@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { SharedEntry } from "../../batchEdit";
+  import type { SharedEntry } from "#obsidian-plugin/batchEdit";
 
   /** What the edit does with an entry of a set: add it to every task, or remove it from every task */
   export type SetChange = { label: string; op: "add" | "remove" };
@@ -12,8 +12,8 @@
   // tasks that have it unless all do, and the entries to add; the input that adds entries follows them
   import type { Snippet } from "svelte";
   import type { SvelteMap } from "svelte/reactivity";
-  import { tr } from "../../i18n";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
 
   // @tg: implements:: [[openspec:task-detail#Tags, goals, blockers and people of several tasks]]
   let {

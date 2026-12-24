@@ -3,18 +3,18 @@
   // its time, note and subtasks, the answers "Done", "Not now", "Later today" and "Open", focus, the hint chips, and
   // the detail drawer opened from it. The board below stays as it was.
   import { untrack } from "svelte";
-  import { tr } from "../../i18n";
-  import { taskTime, timeLabel } from "../../parser/duration";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { icon, longPress, tooltip } from "../attach";
-  import { withShortcut } from "../shortcuts";
-  import type { QxViewContext } from "../context.svelte";
-  import LinkedText from "../LinkedText.svelte";
-  import FocusChip from "../header/FocusChip.svelte";
-  import TaskDetail from "../task/TaskDetail.svelte";
-  import { openTaskMenu } from "../task/row";
-  import { toggleComplete } from "../task/actions";
-  import { hintLabel, TIME_HINTS, whyLine } from "../../features/whatnow/whatNow";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { taskTime, timeLabel } from "#obsidian-plugin/parser/duration";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
+  import FocusChip from "#obsidian-plugin/view/header/FocusChip.svelte";
+  import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
+  import { openTaskMenu } from "#obsidian-plugin/view/task/row";
+  import { toggleComplete } from "#obsidian-plugin/view/task/actions";
+  import { hintLabel, TIME_HINTS, whyLine } from "#obsidian-plugin/features/whatnow/whatNow";
   import {
     closeWhatNow,
     keepShown,

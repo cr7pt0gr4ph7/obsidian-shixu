@@ -1,7 +1,7 @@
 // Reading calendar feeds (RFC 5545) with ical.js: the events of a feed and their occurrences on the days a board shows.
 // Unreadable events, cancelled events and the plugin's own exported tasks are skipped.
 import ICAL from "ical.js";
-import { addDays, fmtDate, parseDateOrToday, pad } from "../parser/dates";
+import { addDays, fmtDate, parseDateOrToday, pad } from "#obsidian-plugin/parser/dates";
 import { floatingToEpoch, ianaZone, zonedToEpoch, type WallTime } from "./zones";
 
 /** How a time of an event is to be read */

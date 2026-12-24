@@ -1,13 +1,13 @@
 // Actions of "Recently deleted" and "Activity": restoring and removing kept tasks, reverting a logged change,
 // opening a task from the log and clearing the log
 import { Menu, Notice } from "obsidian";
-import { tr } from "../i18n";
+import { tr } from "#obsidian-plugin/i18n";
 import { ConfirmModal } from "./modals/confirm";
 import type { QxViewContext } from "./context.svelte";
-import type { DeletedEntry } from "../features/history/deleted";
-import { logRecords, type LogEntry, type LogTask } from "../features/history/log";
-import { retentionDays } from "../features/history/file";
-import { revertKind } from "../features/history/describe";
+import type { DeletedEntry } from "#obsidian-plugin/features/history/deleted";
+import { logRecords, type LogEntry, type LogTask } from "#obsidian-plugin/features/history/log";
+import { retentionDays } from "#obsidian-plugin/features/history/file";
+import { revertKind } from "#obsidian-plugin/features/history/describe";
 import { addSubmenu, showMenu } from "./widgets";
 
 const t = tr as (key: string, options?: Record<string, unknown>) => string;

@@ -1,5 +1,5 @@
 // The orders tasks are shown in
-import { SortMode } from "../settings";
+import { SortMode } from "#obsidian-plugin/settings/index";
 import { planDate } from "./dates";
 import type { TaskNode } from "./model";
 

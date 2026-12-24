@@ -2,27 +2,27 @@
   // Task row: checkbox, title, meta chips, subtasks and context menu
   import { Platform } from "obsidian";
   import { flushSync } from "svelte";
-  import { tr } from "../../i18n";
-  import { isImeEvent } from "../ime";
-  import { platformChoiceApplies } from "../../settings";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { ListInfo, TaskNode } from "../../tasks/model";
-  import type { TaskHost } from "../host.svelte";
-  import { icon, tooltip, longPress } from "../attach";
-  import { describeLink } from "../../parser/links";
-  import { LINK_TYPES, type TaskLinkType } from "src/features/links/taskLinks";
-  import LinkedText from "../LinkedText.svelte";
-  import type { ViewFilter } from "../filters";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+  import { icon, tooltip, longPress } from "#obsidian-plugin/view/attach";
+  import { describeLink } from "#obsidian-plugin/parser/links";
+  import { LINK_TYPES, type TaskLinkType } from "#obsidian-plugin/features/links/taskLinks";
+  import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
+  import type { ViewFilter } from "#obsidian-plugin/view/filters";
   import { openTaskMenu, taskMeta } from "./row";
-  import { goalChips } from "../goalChips";
+  import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
-  import { isWaiting } from "../../features/blockers/dependencies";
+  import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { rowSwipeable } from "./swipe";
-  import { hintEvents } from "../../features/hints/index";
-  import { toggleIn } from "../../utilities/collections";
+  import { hintEvents } from "#obsidian-plugin/features/hints/index";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {

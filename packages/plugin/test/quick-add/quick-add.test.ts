@@ -1,7 +1,7 @@
 // Runs every quick-add fixture in test/quick-add/fixtures (format: test/quick-add/README.md)
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseSmartInput, setQuickAddLanguages } from "../../src/parser/quickAdd";
+import { parseSmartInput, setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
 import { runFixtures } from "../yamlFixtures";
 import { parseFixture } from "./runner";
 

@@ -1,12 +1,12 @@
 // Blocked and waiting tasks: resolving blocker links (tasks in the lists from the store, tasks in other notes from
 // Obsidian's metadata cache), the blocked state derived from them, people a task waits for, and actionable tasks
 import { TFile } from "obsidian";
-import { diffDays } from "../../parser/dates";
-import type { TaskStore } from "../../store";
-import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
-import { parseTaskLine } from "../../tasks/format/taskLine";
-import { walkTasks } from "../../tasks/tree";
-import { lastSegment, noteName } from "../../utilities/paths";
+import { diffDays } from "#obsidian-plugin/parser/dates";
+import type { TaskStore } from "#obsidian-plugin/store";
+import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import { parseTaskLine } from "#obsidian-plugin/tasks/format/taskLine";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { lastSegment, noteName } from "#obsidian-plugin/utilities/paths";
 
 /** The parts of a link's inner text `path#^block|alias` */
 export interface ParsedLink {

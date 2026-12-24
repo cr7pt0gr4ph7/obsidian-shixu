@@ -1,8 +1,8 @@
 // The calendar store: the events of every feed, fetched or read from the vault, kept in a cache file per feed in the
 // plugin's folder, and expanded into occurrences for the days a board shows. Events never become tasks.
 import { Events } from "obsidian";
-import { tr } from "../i18n";
-import { addDays, fmtDate, parseDateOrToday } from "../parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import { addDays, fmtDate, parseDateOrToday } from "#obsidian-plugin/parser/dates";
 import type { CalendarFeed } from "./feeds";
 import { fetchAddress, secretName, sourceKind } from "./feeds";
 import { NotACalendarError, eventCount, occurrencesBetween, parseFeed, type ParsedFeed } from "./ics";

@@ -1,8 +1,8 @@
 // Grouping of task rows by headers: grouping rules from the settings, matching tasks against them, and
 // inserting a header before every run of rows that belongs to another group than the row before it.
 // Grouping never changes the order of the rows.
-import type { TaskNode } from "../../tasks/model";
-import { isValidTag } from "../../parser/tags";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import { isValidTag } from "#obsidian-plugin/parser/tags";
 
 /** A header shown above the tasks that match `match` (a search expression; for now only `#tag`) */
 export interface GroupingRule {

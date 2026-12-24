@@ -1,5 +1,5 @@
 // What a task's dates mean: the day it is planned for, whether it is overdue, and days off
-import { addDays, fmtDate, overdueDays, parseDate, today } from "../parser/dates";
+import { addDays, fmtDate, overdueDays, parseDate, today } from "#obsidian-plugin/parser/dates";
 import type { TaskNode } from "./model";
 
 /** Whether a task has a deadline but neither a date nor a start date: it is placed by its deadline */

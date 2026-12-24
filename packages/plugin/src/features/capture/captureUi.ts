@@ -2,15 +2,15 @@
 // dialog prefilled from a note (see `src/features/capture/capture.ts` for what the text becomes), or for several list items the list
 // picker, and replace the captured text with a link to the new task when asked to.
 import { Notice, TFile, type App, type Editor, type EditorPosition, type Menu } from "obsidian";
-import { tr } from "../../i18n";
+import { tr } from "#obsidian-plugin/i18n";
 import { captureItems, captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "./capture";
-import type { TaskStore } from "../../store";
-import { isInFolder } from "../../lists/folders";
-import { walkTasks } from "../../tasks/tree";
-import type { QxSettings } from "../../settings";
-import { AddTaskModal } from "../../view/modals/addTask";
-import { ListPickerModal } from "../../view/modals/listPicker";
-import { defaultListName } from "../../entry";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { isInFolder } from "#obsidian-plugin/lists/folders";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import type { QxSettings } from "#obsidian-plugin/settings/index";
+import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
+import { ListPickerModal } from "#obsidian-plugin/view/modals/listPicker";
+import { defaultListName } from "#obsidian-plugin/entry";
 
 /** What capturing needs from the plugin */
 export interface CaptureHost {

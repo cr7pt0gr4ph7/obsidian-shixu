@@ -1,11 +1,11 @@
 // Memo board helpers: categories (subfolders of the memo folder), creating and moving memos
 import { Menu, normalizePath, Notice, TFile, TFolder } from "obsidian";
-import { tr } from "../../i18n";
-import { ConfirmModal } from "../modals/confirm";
-import { TextPromptModal } from "../modals/prompt";
-import { getFolder, isRootFolder } from "../../lists/folders";
-import type { QxViewContext } from "../context.svelte";
-import { addSubmenu, showMenu } from "../widgets";
+import { tr } from "#obsidian-plugin/i18n";
+import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
+import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
+import { getFolder, isRootFolder } from "#obsidian-plugin/lists/folders";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { addSubmenu, showMenu } from "#obsidian-plugin/view/widgets";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
 export const UNCATEGORIZED = "未分类";

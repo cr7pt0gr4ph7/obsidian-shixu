@@ -1,8 +1,8 @@
 import { App, setIcon } from "obsidian";
-import { tr } from "../../i18n";
-import type { Goal } from "../../features/goals/goals";
-import type { TaskStore } from "../../store";
-import { TextPromptModal } from "../modals/prompt";
+import { tr } from "#obsidian-plugin/i18n";
+import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
 import { PickerSuggest } from "./picker";
 import { prefixFirst } from "./match";
 

@@ -1,12 +1,12 @@
 // Helpers of the day and week boards: the tasks of a day and their manual order
-import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
-import { dayCounts, rowsOnDay, sortForDay } from "../../features/today/today";
-import type { TaskHost } from "../host.svelte";
-import type { QxViewContext } from "../context.svelte";
-import type { ResetOrder } from "../widgets";
-import { matchesQuery } from "../filters";
-import { taskTime } from "../../parser/duration";
-import { addDays, parseDateOrToday, today, startOfWeek } from "../../parser/dates";
+import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import { dayCounts, rowsOnDay, sortForDay } from "#obsidian-plugin/features/today/today";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { ResetOrder } from "#obsidian-plugin/view/widgets";
+import { matchesQuery } from "#obsidian-plugin/view/filters";
+import { taskTime } from "#obsidian-plugin/parser/duration";
+import { addDays, parseDateOrToday, today, startOfWeek } from "#obsidian-plugin/parser/dates";
 
 /** The Monday of the week "My week" shows */
 // @tg: implements:: [[openspec:planning-boards#My week]]

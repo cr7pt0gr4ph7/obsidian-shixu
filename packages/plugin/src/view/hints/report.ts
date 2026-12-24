@@ -1,11 +1,11 @@
 // Reporting what the user does in the view to the usage hints (see src/features/hints/events.ts): changes to single tasks,
 // called right before the change while the task still has its old state, and choices of lists and tags.
 
-import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
-import { hintEvents } from "../../features/hints/index";
-import type { ChangeVia, NavVia, TaskChange } from "../../features/hints/events";
-import type { QxViewContext } from "../context.svelte";
-import type { TaskStore } from "../../store";
+import { addDays, fmtDate, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+import { hintEvents } from "#obsidian-plugin/features/hints/index";
+import type { ChangeVia, NavVia, TaskChange } from "#obsidian-plugin/features/hints/events";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { TaskStore } from "#obsidian-plugin/store";
 
 /** A new date as the batch actions name it: `today`, `tomorrow`, `week` (in seven days) or another `date` */
 export function rescheduleValue(date: string): string {

@@ -1,8 +1,8 @@
 // The batch details dialog: the fields of the task details for several tasks at once. Unlike the details of one task it
 // saves nothing while it is open; "Apply" makes all changes together, closing it any other way makes none
 import { App, Platform } from "obsidian";
-import type { BatchEdit } from "../../batchEdit";
-import type { TaskStore } from "../../store";
+import type { BatchEdit } from "#obsidian-plugin/batchEdit";
+import type { TaskStore } from "#obsidian-plugin/store";
 import BatchDetail from "./BatchDetail.svelte";
 import { SvelteModal } from "./svelteModal";
 

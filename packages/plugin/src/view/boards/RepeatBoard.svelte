@@ -1,20 +1,20 @@
 <script lang="ts">
   // Recurring board: repeating tasks grouped by repeat rule
-  import { canonicalRepeat, humanRepeat, today } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import type { TaskHit } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import { icon } from "../attach";
-  import ColCount from "../ColCount.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
-  import { openSectionMenu } from "../widgets";
-  import TaskGroup from "../task/TaskGroup.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { groupRowIds } from "../task/group";
-  import { repeatDrop } from "../task/dragDrop";
-  import { matchesQuery } from "../filters";
+  import { canonicalRepeat, humanRepeat, today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { groupRowIds } from "#obsidian-plugin/view/task/group";
+  import { repeatDrop } from "#obsidian-plugin/view/task/dragDrop";
+  import { matchesQuery } from "#obsidian-plugin/view/filters";
 
   // @tg: implements:: [[openspec:recurring-board#Recurring board]]
   let { ctx }: { ctx: QxViewContext } = $props();

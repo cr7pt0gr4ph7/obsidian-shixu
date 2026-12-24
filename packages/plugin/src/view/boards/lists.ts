@@ -1,7 +1,7 @@
 // Helpers shared by the list boards: all lists, a single list and the kanban board
-import type { ListInfo, TaskNode } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
-import { matchesQuery, matchesQuickFilter } from "../filters";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { matchesQuery, matchesQuickFilter } from "#obsidian-plugin/view/filters";
 
 /** "Favorites" quick filter: in the "All" view, only show pinned lists */
 export function visibleLists(ctx: QxViewContext): ListInfo[] {

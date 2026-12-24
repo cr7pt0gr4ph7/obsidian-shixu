@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "../../../src/features/capture/capture";
+import { captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "#obsidian-plugin/features/capture/capture";
 
 describe("captureText", () => {
   it("strips list and quote markers", () => {

@@ -1,7 +1,7 @@
 // Contexts: which tasks belong to one, checking and saving contexts, loading them from data.json
 import { describe, expect, it } from "vitest";
-import { contextProblem, deleteContext, moveContext, nextContextSort, sortContexts, validContextSort, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "../../../src/features/contexts/contexts";
-import { parseMarkdown } from "../../../src/tasks/format/listFile";
+import { contextProblem, deleteContext, moveContext, nextContextSort, sortContexts, validContextSort, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
 
 const task = (md: string) => parseMarkdown(md, "L:")[0];
 const ctx = (tag: string, includeSubtags = true): TaskContext => ({ name: "Work", tags: [{ tag, includeSubtags }], color: "blue", icon: "briefcase" });

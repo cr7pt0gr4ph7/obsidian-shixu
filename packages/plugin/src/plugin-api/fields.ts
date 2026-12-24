@@ -1,15 +1,15 @@
 // The task fields of the plugin API that need more than a copy: the times, and what links a task to goals, other tasks,
 // people, notes and web pages. Reading them for a task object, and checking and converting them for `addTask` and `update`
-import { parseDuration } from "../parser/duration";
-import { personOf, parseLink } from "../features/blockers/dependencies";
-import { taskRef } from "../entry";
-import type { Goal } from "../features/goals/goals";
-import { linkFromText } from "../parser/links";
-import { type TaskLink } from "src/features/links/taskLinks";
-import { today } from "../parser/dates";
-import type { AddTaskDefaults, BlockerSpec, TaskStore } from "../store";
-import { wikilinkInner } from "../tasks/format/options";
-import type { ListInfo, TaskNode, TaskHit } from "../tasks/model";
+import { parseDuration } from "#obsidian-plugin/parser/duration";
+import { personOf, parseLink } from "#obsidian-plugin/features/blockers/dependencies";
+import { taskRef } from "#obsidian-plugin/entry";
+import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import { linkFromText } from "#obsidian-plugin/parser/links";
+import { type TaskLink } from "#obsidian-plugin/features/links/taskLinks";
+import { today } from "#obsidian-plugin/parser/dates";
+import type { AddTaskDefaults, BlockerSpec, TaskStore } from "#obsidian-plugin/store";
+import { wikilinkInner } from "#obsidian-plugin/tasks/format/options";
+import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
 
 /** Fields that name goals, tasks, people, notes and web pages, as a task object has them */
 export interface LinkedFields {

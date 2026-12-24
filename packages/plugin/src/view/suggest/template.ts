@@ -1,7 +1,7 @@
 import { App, setIcon } from "obsidian";
 import { PickerSuggest } from "./picker";
-import type { TaskStore } from "../../store";
-import { matchTemplates, taskTemplates, templateQuery, type TaskTemplate } from "../../features/templates/templates";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { matchTemplates, taskTemplates, templateQuery, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
 
 /**
  * Task template suggestions of a title input ("New task" dialog, "Add task" field): a text that starts with `/` lists

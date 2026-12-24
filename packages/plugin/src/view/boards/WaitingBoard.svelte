@@ -1,19 +1,19 @@
 <script lang="ts">
   // "Waiting for" board: one card per person that open tasks and subtasks wait for, the longest waiting person first
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import OtherMatches from "../OtherMatches.svelte";
-  import { icon } from "../attach";
-  import Empty from "../Empty.svelte";
-  import TaskGroup from "../task/TaskGroup.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { groupRowIds } from "../task/group";
-  import { emptyState, listRef, matchesFilters } from "../filters";
-  import { matchesDeep } from "../../query";
-  import { personDrop } from "../task/dragDrop";
-  import { waitingCards } from "../task/waiting";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { groupRowIds } from "#obsidian-plugin/view/task/group";
+  import { emptyState, listRef, matchesFilters } from "#obsidian-plugin/view/filters";
+  import { matchesDeep } from "#obsidian-plugin/query/index";
+  import { personDrop } from "#obsidian-plugin/view/task/dragDrop";
+  import { waitingCards } from "#obsidian-plugin/view/task/waiting";
 
   // @tg: implements:: [[openspec:waiting-for#Waiting for board]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:waiting-for#Waiting for board on phones]] {reviewed: "fp:34eeddf9ecc6"}

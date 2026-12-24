@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
 import manifest from "../../../manifest.json";
-import { commandHotkey, hotkeyText, PLUGIN_ID, withShortcut, type Hotkey } from "../src/view/shortcuts";
+import { commandHotkey, hotkeyText, PLUGIN_ID, withShortcut, type Hotkey } from "#obsidian-plugin/view/shortcuts";
 
 const platform = Platform as { isMacOS?: boolean };
 afterEach(() => {

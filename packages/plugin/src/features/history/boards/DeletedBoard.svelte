@@ -1,15 +1,15 @@
 <script lang="ts">
   // "Recently deleted": the kept tasks by day of deletion, newest first, each with "Restore" and "Delete forever"
-  import { listColorClass, listColorVar } from "../../../lists/appearance";
-  import { parseMarkdown } from "../../../tasks/format/listFile";
-  import { tr } from "../../../i18n";
-  import { localStamp, daysLeft } from "../file";
-  import { entryDay, entryKey, type DeletedEntry } from "../deleted";
-  import { humanDate } from "../../../parser/dates";
-  import { icon, longPress, tooltip } from "../../../view/attach";
-  import Empty from "../../../view/Empty.svelte";
-  import type { QxViewContext } from "../../../view/context.svelte";
-  import { deletedEmptyMessage, openDeletedMenu, purgeDeleted, restoreDeleted } from "../../../view/history";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { localStamp, daysLeft } from "#obsidian-plugin/features/history/file";
+  import { entryDay, entryKey, type DeletedEntry } from "#obsidian-plugin/features/history/deleted";
+  import { humanDate } from "#obsidian-plugin/parser/dates";
+  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { deletedEmptyMessage, openDeletedMenu, purgeDeleted, restoreDeleted } from "#obsidian-plugin/view/history";
 
   // @tg: implements:: [[openspec:recently-deleted#Recently deleted section]]
   // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]

@@ -3,12 +3,12 @@
 // block in batch mode, and from quadrant to quadrant in "Matrix"
 import { Notice } from "obsidian";
 import { flushSync } from "svelte";
-import { humanDate, today } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { TaskNode, TaskHit } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
-import { isHistorySection } from "../sections";
-import { dayOrderIds } from "../boards/days";
+import { humanDate, today } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { isHistorySection } from "#obsidian-plugin/view/sections";
+import { dayOrderIds } from "#obsidian-plugin/view/boards/days";
 import { batchSelection } from "./batchSelect";
 import { ensureManualSort } from "./dragBase";
 

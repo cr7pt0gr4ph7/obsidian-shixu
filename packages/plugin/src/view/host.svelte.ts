@@ -6,15 +6,15 @@ import { App, MarkdownView, Menu, TFile } from "obsidian";
 import { flushSync } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import type { Attachment } from "svelte/attachments";
-import type { SortMode } from "../settings";
-import { TaskStore } from "../store";
-import { TaskNode } from "../tasks/model";
-import { smartSort } from "../tasks/order";
-import { activeGroupingRules, type ActiveGroupingRule } from "../features/grouping/grouping";
-import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "../features/contexts/contexts";
+import type { SortMode } from "#obsidian-plugin/settings/index";
+import { TaskStore } from "#obsidian-plugin/store";
+import { TaskNode } from "#obsidian-plugin/tasks/model";
+import { smartSort } from "#obsidian-plugin/tasks/order";
+import { activeGroupingRules, type ActiveGroupingRule } from "#obsidian-plugin/features/grouping/grouping";
+import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
 import { AddTaskModal } from "./modals/addTask";
 import type { ViewFilter } from "./filters";
-import type { FocusTimer } from "../focus/timer";
+import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 
 /** Options of the "New task" dialog opened from a host (the "Add task" line's hand-over) */
 export interface AddModalOptions {

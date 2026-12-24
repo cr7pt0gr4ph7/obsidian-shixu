@@ -1,9 +1,9 @@
 <script lang="ts">
   // Batch mode: "N tasks selected" chip in a card header or a task row, counting the selected tasks among `tasks` and
   // their subtasks at any depth
-  import { tr } from "../../i18n";
-  import type { TaskNode } from "../../tasks/model";
-  import type { TaskHost } from "../host.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 
   // @tg: implements:: [[openspec:task-rows#Selection count chips]] {reviewed: "fp:633bc8aa96ec"}
   let { ctx, tasks }: { ctx: TaskHost; tasks: readonly TaskNode[] } = $props();

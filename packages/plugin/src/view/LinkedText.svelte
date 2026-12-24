@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tooltip } from "./attach";
   // Text with clickable [[wikilinks]] (task titles; rows only use it for titles that contain "[[")
-  import { splitWikiLinks } from "../parser/markdown";
+  import { splitWikiLinks } from "#obsidian-plugin/parser/markdown";
   let { text, onOpenLink }: { text: string; onOpenLink: (link: string) => void } = $props();
   const parts = $derived(splitWikiLinks(text));
 </script>

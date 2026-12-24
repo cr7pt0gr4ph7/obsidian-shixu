@@ -1,8 +1,8 @@
 <script lang="ts">
   // The list below a day's progress bar in "My day" and the Today panel: one slim line per completed or failed task
-  import type { TaskHit } from "../tasks/model";
-  import { tr } from "../i18n";
-  import { linkText } from "../features/today/today";
+  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { linkText } from "#obsidian-plugin/features/today/today";
   import { icon } from "./attach";
   import type { TaskHost } from "./host.svelte";
 

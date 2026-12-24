@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { setLang } from "../src/i18n";
-import { DEFAULT_SETTINGS } from "../src/settings";
-import { removeFrontmatterProps, setFrontmatterProps } from "../src/tasks/format/frontmatter";
-import { LIST_FIGURE_NAMES, listFigures } from "../src/lists/figures";
-import { parseTaskSection } from "../src/tasks/format/listFile";
-import { dashboardPath, listDashboardBase } from "../src/dashboard";
+import { setLang } from "#obsidian-plugin/i18n";
+import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
+import { removeFrontmatterProps, setFrontmatterProps } from "#obsidian-plugin/tasks/format/frontmatter";
+import { LIST_FIGURE_NAMES, listFigures } from "#obsidian-plugin/lists/figures";
+import { parseTaskSection } from "#obsidian-plugin/tasks/format/listFile";
+import { dashboardPath, listDashboardBase } from "#obsidian-plugin/dashboard";
 
 const figures = (taskText: string) => Object.fromEntries(listFigures(parseTaskSection(taskText).tasks));
 

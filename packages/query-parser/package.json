@@ -8,6 +8,9 @@
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
     "directory": "packages/query-parser"
   },
+  "imports": {
+    "#query-parser/*": "./src/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts"
   },

@@ -1,16 +1,16 @@
 <script lang="ts">
   // A goal's card in the "Goals" section: name, period and time left, progress bar and figures, neglected mark,
   // end-of-period actions, next tasks and repeating tasks
-  import { humanRepeat, today } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import { periodEnded, periodLabel, timeLeft, type Goal } from "../../features/goals/goals";
-  import type { GoalFigures, WorkItem } from "../../features/goals/goalStats";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon, longPress, tooltip } from "../attach";
-  import { isPopping, toggleFromCircle } from "../task/checkPop";
-  import { goalDrop, taskDrag } from "../task/dragDrop";
-  import { openTaskMenu, taskMeta } from "../task/row";
+  import { humanRepeat, today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { periodEnded, periodLabel, timeLeft, type Goal } from "#obsidian-plugin/features/goals/goals";
+  import type { GoalFigures, WorkItem } from "#obsidian-plugin/features/goals/goalStats";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { isPopping, toggleFromCircle } from "#obsidian-plugin/view/task/checkPop";
+  import { goalDrop, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
+  import { openTaskMenu, taskMeta } from "#obsidian-plugin/view/task/row";
   import { extendGoal, newTaskForGoal, openGoalMenu, openGoalNote, setGoalState } from "./actions";
 
   // @tg: implements:: [[openspec:goals#Goal card]]

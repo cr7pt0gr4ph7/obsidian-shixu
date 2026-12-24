@@ -22,7 +22,7 @@ import {
   type ErrorNode,
   type QueryNode,
   type TextTerm,
-} from "../../src/query";
+} from "#obsidian-plugin/query/index";
 import { lists } from "./helpers";
 
 const read = (text: string) => parseQuery(text);

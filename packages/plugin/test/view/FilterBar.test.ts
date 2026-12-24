@@ -2,7 +2,7 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import FilterBar from "../../src/view/header/FilterBar.svelte";
+import FilterBar from "#obsidian-plugin/view/header/FilterBar.svelte";
 import { makeContext } from "./context";
 
 const pills = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>(".qx-filter-pill")];

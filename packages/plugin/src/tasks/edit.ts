@@ -1,7 +1,7 @@
 // What an edit, a quick date, a drop on a day or "Duplicate" does to a single task
-import { copyLinks } from "../features/links/taskLinks";
-import { addDays, diffDays, fmtDate, pad, parseDate, today } from "../parser/dates";
-import { dropPlaceholders } from "../parser/placeholders";
+import { copyLinks } from "#obsidian-plugin/features/links/taskLinks";
+import { addDays, diffDays, fmtDate, pad, parseDate, today } from "#obsidian-plugin/parser/dates";
+import { dropPlaceholders } from "#obsidian-plugin/parser/placeholders";
 import { taskCoversDate } from "./dates";
 import { nextUid, type TaskNode } from "./model";
 

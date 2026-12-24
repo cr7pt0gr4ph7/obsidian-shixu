@@ -2,7 +2,7 @@
 
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
-import { onPressOutside, placeAt } from "../popover";
+import { onPressOutside, placeAt } from "#obsidian-plugin/view/popover";
 
 /** Places a popover above `anchor`, focuses its first text or date field and calls `onOutside` on a pointer press outside it */
 export function placeAbove(anchor: HTMLElement, onOutside: () => void): Attachment<HTMLElement> {

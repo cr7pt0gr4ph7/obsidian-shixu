@@ -1,8 +1,8 @@
 // Date filter of the matrix board
-import { addDays, fmtDate, parseDateOrToday, today, startOfWeek } from "../../parser/dates";
-import { isOverdue, isUnscheduled, planDate, taskCoversDate } from "../../tasks/dates";
-import { TaskNode } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
+import { addDays, fmtDate, parseDateOrToday, today, startOfWeek } from "#obsidian-plugin/parser/dates";
+import { isOverdue, isUnscheduled, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";
+import { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
 /** Date filter of the matrix board, together with its toggle "Actionable" */
 // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:2f80540f9ebe"}

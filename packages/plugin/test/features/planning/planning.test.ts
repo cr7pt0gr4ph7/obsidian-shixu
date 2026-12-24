@@ -11,7 +11,7 @@ import {
   planningOptions,
   type PlacementInput,
   type PlacementItem,
-} from "../../../src/features/planning/planning";
+} from "#obsidian-plugin/features/planning/planning";
 
 const t = (s: string) => {
   const [h, m] = s.split(":").map(Number);

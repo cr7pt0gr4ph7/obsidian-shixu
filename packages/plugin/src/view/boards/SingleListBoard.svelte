@@ -1,11 +1,11 @@
 <script lang="ts">
   // Board of a single list (opened from the sidebar)
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import OtherMatches from "../OtherMatches.svelte";
-  import AddRow from "../AddRow.svelte";
-  import TaskGroup from "../task/TaskGroup.svelte";
-  import { listBodyDrop, orderedBody } from "../task/dragDrop";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import AddRow from "#obsidian-plugin/view/AddRow.svelte";
+  import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
+  import { listBodyDrop, orderedBody } from "#obsidian-plugin/view/task/dragDrop";
   import { listRows } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#Single list]] {reviewed: "fp:52800adb8952"}

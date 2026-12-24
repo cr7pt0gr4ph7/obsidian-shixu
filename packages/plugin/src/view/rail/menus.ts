@@ -1,18 +1,18 @@
 // Context menus and prompts of lists, tags and contexts (sidebar, list sections and kanban columns)
 import { Menu, Notice } from "obsidian";
-import { tr } from "../../i18n";
-import { ListAppearanceModal } from "../modals/appearance";
-import { ConfirmModal } from "../modals/confirm";
-import { ContextModal } from "../modals/context";
-import { deleteContext, findContext, moveContext } from "../../features/contexts/contexts";
-import { TextPromptModal } from "../modals/prompt";
-import type { ListInfo } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
+import { tr } from "#obsidian-plugin/i18n";
+import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
+import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
+import { ContextModal } from "#obsidian-plugin/view/modals/context";
+import { deleteContext, findContext, moveContext } from "#obsidian-plugin/features/contexts/contexts";
+import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
+import type { ListInfo } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { anchorRailRow, railRowOf } from "./rail";
-import { followListInFilters } from "../filters";
-import { pasteFromClipboard } from "../task/clipboard";
-import { menuShortcut } from "../widgets";
-import { promptNewListWithTemplates, promptSaveListTemplate } from "../templates";
+import { followListInFilters } from "#obsidian-plugin/view/filters";
+import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
+import { menuShortcut } from "#obsidian-plugin/view/widgets";
+import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 
 // @tg: implements:: [[openspec:task-lists#List menu]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]

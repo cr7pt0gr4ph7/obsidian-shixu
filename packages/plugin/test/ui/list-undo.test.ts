@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Undoing the deletion of a list (openspec/specs/task-lists/spec.md "Undoing a list deletion")
 import { describe, expect, it } from "vitest";
-import { freePath, insertBack } from "../../src/listUndo";
+import { freePath, insertBack } from "#obsidian-plugin/listUndo";
 import type { Harness } from "./harness";
 import { settle, setup, TASKS } from "./harness";
 import { flush, openSection } from "./history";

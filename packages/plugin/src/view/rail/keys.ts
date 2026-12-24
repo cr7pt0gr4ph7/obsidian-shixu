@@ -1,7 +1,7 @@
 // The sidebar by keyboard: Up and Down move the focus between its entries, Enter opens the focused one, Space expands
 // or collapses it. The entries only carry `tabindex`, `role` and `aria-expanded`; the keys act through their clicks.
 import type { Attachment } from "svelte/attachments";
-import type { QxViewContext } from "../context.svelte";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
 /** Every entry the keys go to, in the order shown: the headings of the groups and the rows (not placeholders) */
 const ENTRIES = '.qx-rail-group-toggle, .qx-rail-item[tabindex="0"]';

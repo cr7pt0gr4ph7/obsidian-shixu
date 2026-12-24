@@ -2,8 +2,8 @@
 // UI tests for openspec/specs/plugin-api/spec.md: the API object that other plugins and scripts reach through
 // `app.plugins.plugins["quiet-tasks"].api`, against the real plugin, store and view in the fake Obsidian
 import { describe, expect, it, vi } from "vitest";
-import QxPlugin from "../../src/main";
-import type { QxApi, QxTask } from "../../src/plugin-api/api";
+import QxPlugin from "#obsidian-plugin/main";
+import type { QxApi, QxTask } from "#obsidian-plugin/plugin-api/api";
 import { GOALS, setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
 import { line } from "./helpers";
 

@@ -1,7 +1,7 @@
 // Drop targets that take a dragged task as a whole (a day card, quadrant, column, person's card or hour), and what a drop
 // does there, as the hint over a split task row in the card names it
 import type { Attachment } from "svelte/attachments";
-import type { QxViewContext } from "../context.svelte";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { draggedIds, listeners, markDrop, MARKS, TASK, unmarkOnLeave } from "./dragBase";
 
 /** What a card does with tasks dropped on it, for its rows' hints and for refusing drags */

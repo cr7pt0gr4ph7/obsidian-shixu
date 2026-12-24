@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { settle, setup, TASKS, text } from "./harness";
-import { UNDO_LIST_CLOSE_MS, UNDO_LIST_OPEN_MS } from "../../src/view/header/undoList";
+import { UNDO_LIST_CLOSE_MS, UNDO_LIST_OPEN_MS } from "#obsidian-plugin/view/header/undoList";
 
 const button = (h: Harness) => h.$(".qx-undo-btn", h.header)!;
 const list = (h: Harness) => h.$(".qx-undo-list");

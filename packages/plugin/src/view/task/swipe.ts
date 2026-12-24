@@ -3,9 +3,9 @@
 // the strip or the tray only when a swipe starts, so rows themselves get no listeners and no extra elements.
 // The decisions (distances, direction, screen edges) are in `../mobile.ts`.
 import type { Attachment } from "svelte/attachments";
-import { tr } from "../../i18n";
-import { hintEvents } from "../../features/hints/index";
-import type { TaskHost } from "../host.svelte";
+import { tr } from "#obsidian-plugin/i18n";
+import { hintEvents } from "#obsidian-plugin/features/hints/index";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import {
   cancelPendingLongPress,
   decideSwipe,
@@ -15,7 +15,7 @@ import {
   SWIPE_TRAY_PX,
   swipeRelease,
   vibrate,
-} from "../mobile";
+} from "#obsidian-plugin/view/mobile";
 import { toggleFromCircle } from "./checkPop";
 import { openTaskMenu } from "./row";
 

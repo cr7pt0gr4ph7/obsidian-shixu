@@ -1,17 +1,17 @@
 // Task actions shared by the task menu (row.ts) and the task commands (src/commands.ts): what each menu entry does
 // for one task, and for the tasks of a batch selection
 import { Notice } from "obsidian";
-import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { BatchEdit } from "../../batchEdit";
-import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
-import type { TaskHost } from "../host.svelte";
-import type { ChangeVia } from "../../features/hints/events";
-import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "../hints/report";
+import { addDays, fmtDate, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { BatchEdit } from "#obsidian-plugin/batchEdit";
+import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import type { ChangeVia } from "#obsidian-plugin/features/hints/events";
+import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { batchSelection, runBatch, runBatchOn } from "./batchSelect";
-import { BatchDetailModal } from "../modals/batchDetail";
-import { withUndoNotice } from "../undoNotice";
+import { BatchDetailModal } from "#obsidian-plugin/view/modals/batchDetail";
+import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 
 /**
  * Run a change to one task; from a row or its menu (not a command), touch devices get the undo notice for it

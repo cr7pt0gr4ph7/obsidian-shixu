@@ -9,6 +9,9 @@
     "directory": "packages/expression-parser"
   },
   "sideEffects": false,
+  "imports": {
+    "#expression-parser/*": "./src/*.ts"
+  },
   "exports": {
     ".": "./src/index.ts"
   },

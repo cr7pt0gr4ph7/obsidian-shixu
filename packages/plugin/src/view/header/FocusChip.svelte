@@ -1,10 +1,10 @@
 <script lang="ts">
   // The focus chip below the header, in every section: the time and title of the running session or break, with
   // its buttons. On phones it is a bar of its own. Only this chip changes every second.
-  import { tr } from "../../i18n";
-  import { withShortcut } from "../shortcuts";
-  import { icon, tooltip } from "../attach";
-  import type { QxViewContext } from "../context.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:main-view#Focus chip in the header]]
   // @tg: implements:: [[openspec:mobile#Focus timer on phones]] {confidence: partial}

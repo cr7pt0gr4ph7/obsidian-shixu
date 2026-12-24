@@ -1,10 +1,10 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
 import { Menu, Notice } from "obsidian";
-import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { ListInfo, TaskNode } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
-import type { TaskHost } from "../host.svelte";
+import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import {
   batchCanShelve,
   batchComplete,
@@ -34,12 +34,12 @@ import {
   setShelved,
   toggleComplete,
 } from "./actions";
-import { isWaiting } from "../../features/blockers/dependencies";
+import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
-import { promptSaveTaskTemplate } from "../templates";
-import { menuShortcut, addSubmenu, showMenu } from "../widgets";
-import { taskTime, timeLabel } from "../../parser/duration";
+import { promptSaveTaskTemplate } from "#obsidian-plugin/view/templates";
+import { menuShortcut, addSubmenu, showMenu } from "#obsidian-plugin/view/widgets";
+import { taskTime, timeLabel } from "#obsidian-plugin/parser/duration";
 
 export interface TaskMeta {
   repeat: string | null;

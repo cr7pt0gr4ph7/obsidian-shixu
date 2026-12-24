@@ -2,8 +2,8 @@
 import { render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import ListBoard from "../../src/view/boards/ListBoard.svelte";
-import { FIRST_PAINT_ROWS } from "../../src/view/context.svelte";
+import ListBoard from "#obsidian-plugin/view/boards/ListBoard.svelte";
+import { FIRST_PAINT_ROWS } from "#obsidian-plugin/view/context.svelte.js";
 import { makeContext } from "./context";
 
 const tasks = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `- [ ] ${prefix} ${i + 1}`).join("\n");

@@ -12,12 +12,12 @@
 <script lang="ts">
   // "Goals" pills with a `×` each and an input with goal suggestions and "New goal" (drawer, "New task", list dialog)
   import type { App } from "obsidian";
-  import { tr } from "../../i18n";
-  import type { Goal } from "../../features/goals/goals";
-  import type { TaskStore } from "../../store";
-  import { tooltip } from "../attach";
-  import { GoalSuggest } from "../suggest/goal";
-  import { suggester } from "../suggest/picker";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { Goal } from "#obsidian-plugin/features/goals/goals";
+  import type { TaskStore } from "#obsidian-plugin/store";
+  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
+  import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
   // @tg: implements:: [[openspec:goals#Goals in the drawer]]
   let {

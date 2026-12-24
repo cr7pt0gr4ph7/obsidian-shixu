@@ -1,7 +1,7 @@
 // Evaluating the expression of a template placeholder `{{…}}` with the plugin's settings
 import { moment as obsidianMoment } from "obsidian";
 import { createFields, evaluateExpression, parseExpression, type DateValue, type ExpressionValue } from "@quiet-tasks/expression-parser";
-import type { QxSettings } from "../settings";
+import type { QxSettings } from "#obsidian-plugin/settings/index";
 
 /** Obsidian's Moment.js, which its type declarations give as a namespace */
 const moment = obsidianMoment as unknown as { parseZone(input: string): { format(format: string): string } };

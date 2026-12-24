@@ -1,6 +1,6 @@
 // Unit tests for reading expressions into syntax trees
 import { describe, expect, it } from "vitest";
-import { ExpressionError, fieldNames, parseExpression, type ExpressionNode } from "../src";
+import { ExpressionError, fieldNames, parseExpression, type ExpressionNode } from "#expression-parser/index";
 
 /** A short notation of a tree with all parentheses, to compare its shape */
 function show(n: ExpressionNode): string {

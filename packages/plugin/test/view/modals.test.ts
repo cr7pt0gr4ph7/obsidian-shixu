@@ -2,9 +2,9 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { describe, expect, it } from "vitest";
-import { today } from "../../src/parser/dates";
-import AddTask from "../../src/view/modals/AddTask.svelte";
-import ListAppearance from "../../src/view/modals/ListAppearance.svelte";
+import { today } from "#obsidian-plugin/parser/dates";
+import AddTask from "#obsidian-plugin/view/modals/AddTask.svelte";
+import ListAppearance from "#obsidian-plugin/view/modals/ListAppearance.svelte";
 import { makeContext } from "./context";
 import { dragRow } from "./sortable";
 

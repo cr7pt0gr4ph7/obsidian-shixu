@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { tooltip } from "../../src/view/attach";
+import { tooltip } from "#obsidian-plugin/view/attach";
 
 const attrs = (el: HTMLElement) =>
   Object.fromEntries([...el.attributes].filter((a) => a.name === "aria-label" || a.name.startsWith("data-tooltip-")).map((a) => [a.name, a.value]));

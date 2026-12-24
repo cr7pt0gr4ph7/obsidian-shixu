@@ -1,8 +1,8 @@
 <script lang="ts">
   // Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter)
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
   let { ctx, key }: { ctx: QxViewContext; key: "lists" | "tags" } = $props();

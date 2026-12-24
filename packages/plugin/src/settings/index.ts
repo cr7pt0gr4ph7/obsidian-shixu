@@ -1,15 +1,15 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
-import { tr, type LanguageChoice } from "../i18n";
-import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "../parser/quickAddLangs";
-import type { GroupingRule } from "../features/grouping/grouping";
-import type { ContextChoice, ContextSort, TaskContext } from "../features/contexts/contexts";
-import { DEFAULT_HINT_SETTINGS, type HintSettings } from "../features/hints/state";
-import type { RailSort } from "../sidebar/sort";
-import type { CalendarFeed } from "../calendar/feeds";
-import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "../features/planning/planning";
-import type { Retention } from "../features/history/file";
-import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "../dateChips";
-import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "../features/whatnow/whatNow";
+import { tr, type LanguageChoice } from "#obsidian-plugin/i18n";
+import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "#obsidian-plugin/parser/quickAddLangs";
+import type { GroupingRule } from "#obsidian-plugin/features/grouping/grouping";
+import type { ContextChoice, ContextSort, TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/features/hints/state";
+import type { RailSort } from "#obsidian-plugin/sidebar/sort";
+import type { CalendarFeed } from "#obsidian-plugin/calendar/feeds";
+import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "#obsidian-plugin/features/planning/planning";
+import type { Retention } from "#obsidian-plugin/features/history/file";
+import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
+import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "#obsidian-plugin/features/whatnow/whatNow";
 import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
 
 export type SortMode = "smart" | "time" | "manual";

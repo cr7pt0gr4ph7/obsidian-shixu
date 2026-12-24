@@ -1,13 +1,13 @@
 <script lang="ts">
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import OtherMatches from "../OtherMatches.svelte";
-  import Empty from "../Empty.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
   import ListSections from "./ListSections.svelte";
-  import { emptyState, matchesQuery } from "../filters";
-  import { isDeadlineOnly, isUnscheduled } from "../../tasks/dates";
-  import type { TaskNode } from "../../tasks/model";
+  import { emptyState, matchesQuery } from "#obsidian-plugin/view/filters";
+  import { isDeadlineOnly, isUnscheduled } from "#obsidian-plugin/tasks/dates";
+  import type { TaskNode } from "#obsidian-plugin/tasks/model";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]] {reviewed: "fp:59ce43072bc9"}

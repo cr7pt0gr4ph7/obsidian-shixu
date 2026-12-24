@@ -2,11 +2,11 @@
 // and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
 import { vi } from "vitest";
 import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, type FakeEditor } from "obsidian";
-import QxPlugin from "../../src/main";
-import { setLang } from "../../src/i18n";
-import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, QxSettings } from "../../src/settings";
-import { QxView, VIEW_TYPE_QX } from "../../src/view/view";
-import { TodayPanelView, VIEW_TYPE_TODAY } from "../../src/view/panel/view";
+import QxPlugin from "#obsidian-plugin/main";
+import { setLang } from "#obsidian-plugin/i18n";
+import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, QxSettings } from "#obsidian-plugin/settings/index";
+import { QxView, VIEW_TYPE_QX } from "#obsidian-plugin/view/view";
+import { TodayPanelView, VIEW_TYPE_TODAY } from "#obsidian-plugin/view/panel/view";
 import { FakeApp, FakeLeaf } from "./app";
 import { clipboard, installDom, media, setViewWidth } from "./dom";
 

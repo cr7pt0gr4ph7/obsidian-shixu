@@ -1,11 +1,11 @@
 <script lang="ts">
   // "All" board in list layout: one collapsible section per list
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import OtherMatches from "../OtherMatches.svelte";
-  import Empty from "../Empty.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
   import ListSections from "./ListSections.svelte";
-  import { emptyState } from "../filters";
+  import { emptyState } from "#obsidian-plugin/view/filters";
   import { listRows, noPinnedLists, visibleLists } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#List layout]] {reviewed: "fp:cb9857b6d5b0"}

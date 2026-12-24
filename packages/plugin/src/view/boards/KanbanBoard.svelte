@@ -1,22 +1,22 @@
 <script lang="ts">
   // "All" board in kanban layout: a summary column, one column per list (drag the header to reorder) and a "New list" column
-  import { tr } from "../../i18n";
-  import { ListAppearanceModal } from "../modals/appearance";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { TaskHit } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import { icon } from "../attach";
-  import AddRow from "../AddRow.svelte";
-  import ColCount from "../ColCount.svelte";
-  import Empty from "../Empty.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
-  import TaskGroup from "../task/TaskGroup.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { groupRowIds } from "../task/group";
-  import { columnDrag, listBodyDrop, listDropTarget, orderedBody, taskDropEnd } from "../task/dragDrop";
-  import { openListMenu, promptNewList } from "../rail/menus";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import AddRow from "#obsidian-plugin/view/AddRow.svelte";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { groupRowIds } from "#obsidian-plugin/view/task/group";
+  import { columnDrag, listBodyDrop, listDropTarget, orderedBody, taskDropEnd } from "#obsidian-plugin/view/task/dragDrop";
+  import { openListMenu, promptNewList } from "#obsidian-plugin/view/rail/menus";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:546a39645ec5"}

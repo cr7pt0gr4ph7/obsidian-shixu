@@ -3,10 +3,10 @@ import { fireEvent, render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { Menu } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
-import Body from "../../src/view/Body.svelte";
-import { OTHER_MATCHES_ALL_UP_TO, OTHER_MATCHES_LIMIT } from "../../src/view/searchMatches.svelte";
-import { tr } from "../../src/i18n";
-import { today } from "../../src/parser/dates";
+import Body from "#obsidian-plugin/view/Body.svelte";
+import { OTHER_MATCHES_ALL_UP_TO, OTHER_MATCHES_LIMIT } from "#obsidian-plugin/view/searchMatches.svelte.js";
+import { tr } from "#obsidian-plugin/i18n";
+import { today } from "#obsidian-plugin/parser/dates";
 import { makeContext } from "./context";
 
 const titles = (c: HTMLElement) => [...c.querySelectorAll(".qx-other-match-title")].map((e) => e.textContent);

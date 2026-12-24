@@ -1,5 +1,5 @@
 import { App } from "obsidian";
-import { TaskStore } from "../../store";
+import { TaskStore } from "#obsidian-plugin/store";
 import { PickerSuggest } from "./picker";
 import { prefixFirst } from "./match";
 

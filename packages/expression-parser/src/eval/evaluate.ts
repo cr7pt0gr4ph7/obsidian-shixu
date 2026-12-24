@@ -1,6 +1,6 @@
 // Evaluating a syntax tree
-import { ExpressionError } from "../errors";
-import type { ExpressionNode } from "../nodes";
+import { ExpressionError } from "#expression-parser/errors";
+import type { ExpressionNode } from "#expression-parser/nodes/index";
 import { durationFromParts } from "./duration";
 import type { ExpressionContext } from "./fields";
 import { applyFormat } from "./format";

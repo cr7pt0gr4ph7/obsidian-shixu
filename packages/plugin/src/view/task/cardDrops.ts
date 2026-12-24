@@ -3,12 +3,12 @@
 // over the rows of the card
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { canonicalRepeat, humanDate, humanRepeat, today, pad } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { Goal } from "../../features/goals/goals";
-import type { TaskNode } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
-import { reportChange, reportReschedule, rescheduleValue } from "../hints/report";
+import { canonicalRepeat, humanDate, humanRepeat, today, pad } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { reportChange, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { runBatchOn, type BatchAction } from "./batchSelect";
 import { clearDropMarks, confirmSubtasksToTopLevel, FROM_DAY, listeners, markDrop, MARKS, TASK } from "./dragBase";
 import { setCardEffect, taskDropZone } from "./dropZone";

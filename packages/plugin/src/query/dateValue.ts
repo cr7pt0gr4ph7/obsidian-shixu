@@ -1,7 +1,7 @@
 // Date values of the search query language: reading a value's text (hyphenated English words, the same words in
 // quotes with spaces, Chinese date words), writing its canonical text, and resolving it to a first and last day
-import { addDays, addMonthsClamped, fmtDate, pad, parseDate } from "../parser/dates";
-import { DATE_WORDS, DayWordKey, mondayOf, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "../parser/dateWords";
+import { addDays, addMonthsClamped, fmtDate, pad, parseDate } from "#obsidian-plugin/parser/dates";
+import { DATE_WORDS, DayWordKey, mondayOf, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "#obsidian-plugin/parser/dateWords";
 import type { DateValue, DayValue, WeekdayName } from "./types";
 
 /** Languages whose date words a query reads, whatever quick add's settings: a stored query must not depend on them */

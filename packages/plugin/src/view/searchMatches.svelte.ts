@@ -1,8 +1,8 @@
 // Matches of the search outside the current board: below the tasks a board shows for a search, the view lists
 // the other tasks of all lists that match it (`OtherMatches.svelte`)
-import type { TaskNode, TaskHit } from "../tasks/model";
+import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "./context.svelte";
-import { matchesDeep } from "../query";
+import { matchesDeep } from "#obsidian-plugin/query/index";
 import { untrack } from "svelte";
 import { watchHidden } from "./hiddenNotice";
 

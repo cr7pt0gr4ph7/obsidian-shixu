@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
-import { setLang } from "../../src/i18n";
-import { setQuickAddLanguages } from "../../src/parser/quickAdd";
-import PillGroup from "../../src/view/controls/PillGroup.svelte";
-import SmartPreview from "../../src/view/controls/SmartPreview.svelte";
-import { dropSlot, moveInArray, slideOffsets } from "../../src/view/controls/sortable";
-import { typedText } from "../../src/view/controls/typedText";
+import { setLang } from "#obsidian-plugin/i18n";
+import { setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
+import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
+import { dropSlot, moveInArray, slideOffsets } from "#obsidian-plugin/view/controls/sortable";
+import { typedText } from "#obsidian-plugin/view/controls/typedText";
 
 const pills = [{ label: "One" }, { label: "Two", cls: "is-q2", dot: true }, { label: "Three" }];
 

@@ -1,14 +1,14 @@
 // Batch mode selection, modelled on Nautilus (GTK list views): Ctrl+Click toggles a row, Shift+Click selects a range
 // instead of the selection, Ctrl+Shift+Click gives a range the anchor's state. A plain Click toggles like Ctrl+Click,
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
-import { withUndoNotice } from "../undoNotice";
-import { hintEvents } from "../../features/hints/index";
-import type { TaskChange } from "../../features/hints/events";
+import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
+import { hintEvents } from "#obsidian-plugin/features/hints/index";
+import type { TaskChange } from "#obsidian-plugin/features/hints/events";
 import { Notice, Platform } from "obsidian";
-import { platformChoiceApplies } from "../../settings";
-import type { TaskNode } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
-import { toggleIn } from "../../utilities/collections";
+import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { toggleIn } from "#obsidian-plugin/utilities/collections";
 
 /** The row the user last clicked without Shift: ranges start there */
 export interface BatchRange {

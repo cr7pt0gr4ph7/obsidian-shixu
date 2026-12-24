@@ -2,8 +2,8 @@
   // Content of the details dialog: the detail component for the host's selected task, mounted anew when the task
   // changes (moving it to another list gives it a new id), and closing the dialog once no task is selected or the
   // task no longer exists
-  import type { TaskHost } from "../host.svelte";
-  import TaskDetail from "../task/TaskDetail.svelte";
+  import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+  import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
 
   // @tg: implements:: [[openspec:task-detail#Details dialog]]
   let { host, close }: { host: TaskHost; close: () => void } = $props();

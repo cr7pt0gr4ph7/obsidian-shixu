@@ -4,10 +4,10 @@
   // completed log
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { tr } from "../../../i18n";
-  import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "../../../features/statistics/stats";
-  import { tooltip } from "../../attach";
-  import type { QxViewContext } from "../../context.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "#obsidian-plugin/features/statistics/stats";
+  import { tooltip } from "#obsidian-plugin/view/attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
   // @tg: implements:: [[openspec:statistics-and-reports#Period summary]]

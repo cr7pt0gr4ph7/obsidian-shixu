@@ -1,6 +1,6 @@
 // Unit tests for src/view/suggest/match.ts: word-by-word matching and ranking of list suggestions
 import { describe, expect, it } from "vitest";
-import { matchWords, rankByWords, wordsOf } from "../src/view/suggest/match";
+import { matchWords, rankByWords, wordsOf } from "#obsidian-plugin/view/suggest/match";
 
 // @tg: verifies:: [[openspec:task-lists#Word-by-word list matching]]
 describe("word matching", () => {

@@ -5,14 +5,14 @@
 
 <script lang="ts">
   // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import RailMore from "./RailMore.svelte";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { moveContext } from "../../features/contexts/contexts";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { moveContext } from "#obsidian-plugin/features/contexts/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
-  import { isCoarsePointer } from "../mobile";
+  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 
   let {
     ctx,

@@ -2,8 +2,8 @@
   // One field of the batch details: its label, "Mixed" over an input the tasks differ in, and a button that removes the
   // value from every task or, once the field was changed, leaves it as it is after all
   import type { Snippet } from "svelte";
-  import { tr } from "../../i18n";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
 
   // @tg: implements:: [[openspec:task-detail#Mixed fields in the batch details]]
   let {

@@ -1,14 +1,14 @@
 // Actions on a goal: its menu (open, new task, edit, rename, state changes, delete) and extending its period
 import { Menu, Notice } from "obsidian";
-import { tr } from "../../i18n";
-import { parseDate, today } from "../../parser/dates";
-import { periodOf, type Goal } from "../../features/goals/goals";
-import { goalWorkItems } from "../../features/goals/goalStats";
-import type { QxViewContext } from "../context.svelte";
-import { ConfirmModal } from "../modals/confirm";
-import { TextPromptModal } from "../modals/prompt";
+import { tr } from "#obsidian-plugin/i18n";
+import { parseDate, today } from "#obsidian-plugin/parser/dates";
+import { periodOf, type Goal } from "#obsidian-plugin/features/goals/goals";
+import { goalWorkItems } from "#obsidian-plugin/features/goals/goalStats";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
+import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
 import { GoalDialogModal } from "./goalDialog";
-import { showMenu } from "../widgets";
+import { showMenu } from "#obsidian-plugin/view/widgets";
 
 /** Open the goal note in Obsidian */
 export function openGoalNote(ctx: QxViewContext, goal: Goal) {

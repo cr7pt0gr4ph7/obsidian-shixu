@@ -2,9 +2,9 @@
 // Quiet Tasks view's selection and drawer are left as they are; both read the store, so edits show in both at once.
 import { App, Modal, Platform } from "obsidian";
 import { mount, unmount } from "svelte";
-import type { TaskStore } from "../../store";
-import { TaskHost } from "../host.svelte";
-import { isImeEvent } from "../ime";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import { isImeEvent } from "#obsidian-plugin/view/ime";
 import DetailDialog from "./DetailDialog.svelte";
 
 /** The row host of a details dialog: closing the details closes the dialog, "Open file" closes it first */

@@ -1,20 +1,20 @@
 <script lang="ts">
   // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
-  import { tr } from "../../i18n";
-  import { withShortcut } from "../shortcuts";
-  import type { ListPropertyChanges, TaskStore } from "../../store";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { isCalendarDate, tagsOfInput, WEEKDAYS } from "../../listDefaults";
-  import { today } from "../../parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import type { ListPropertyChanges, TaskStore } from "#obsidian-plugin/store";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { isCalendarDate, tagsOfInput, WEEKDAYS } from "#obsidian-plugin/listDefaults";
+  import { today } from "#obsidian-plugin/parser/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
-  import PillGroup from "../controls/PillGroup.svelte";
-  import { TagSuggest } from "../suggest/tag";
-  import { icon, tooltip } from "../attach";
+  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+  import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { colorName } from "./modals";
-  import type { Goal } from "../../features/goals/goals";
-  import GoalPicker from "../controls/GoalPicker.svelte";
-  import { chosenGoalChips } from "../goalChips";
-  import { suggester } from "../suggest/picker";
+  import type { Goal } from "#obsidian-plugin/features/goals/goals";
+  import GoalPicker from "#obsidian-plugin/view/controls/GoalPicker.svelte";
+  import { chosenGoalChips } from "#obsidian-plugin/view/goalChips";
+  import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
   // @tg: implements:: [[openspec:task-lists#List appearance dialog]] {reviewed: "fp:18cab98000f1"}
   let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();

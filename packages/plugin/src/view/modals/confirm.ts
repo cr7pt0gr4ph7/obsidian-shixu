@@ -1,6 +1,6 @@
 import { Modal, App } from "obsidian";
-import { tr } from "../../i18n";
-import { withShortcut } from "../shortcuts";
+import { tr } from "#obsidian-plugin/i18n";
+import { withShortcut } from "#obsidian-plugin/view/shortcuts";
 
 /**
  * Confirmation dialog (e.g. before deleting a list or memo)

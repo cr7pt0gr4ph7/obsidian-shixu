@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { tooltip } from "../attach";
+  import { tooltip } from "#obsidian-plugin/view/attach";
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
-  import { tr } from "../../i18n";
-  import { matchesQuery, type QuadDateFilter } from "../filters";
-  import type { QxViewContext } from "../context.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { matchesQuery, type QuadDateFilter } from "#obsidian-plugin/view/filters";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { quadDateMatches } from "./quadrant";
 
   // @tg: implements:: [[openspec:matrix-board#Matrix filters]] {reviewed: "fp:a6e5ec8c3191"}

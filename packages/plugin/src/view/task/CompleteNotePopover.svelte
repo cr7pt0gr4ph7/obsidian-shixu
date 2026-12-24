@@ -7,11 +7,11 @@
    * outside closes the popover.
    */
   import { Platform } from "obsidian";
-  import { tr } from "../../i18n";
-  import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "../../parser/dates";
-  import { autoSize } from "../controls/autoSize";
-  import PillGroup from "../controls/PillGroup.svelte";
-  import { isImeEvent } from "../ime";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+  import { autoSize } from "#obsidian-plugin/view/controls/autoSize";
+  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
   import { placeAbove } from "./completePopover";
 
   // @tg: implements:: [[openspec:task-detail#Completing with a note]]

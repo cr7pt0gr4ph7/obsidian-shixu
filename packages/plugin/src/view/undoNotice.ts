@@ -3,8 +3,8 @@
 // buttons of its own, but its message can be a fragment with one (see docs/agents/obsidian-notices.md on the agent
 // guide branch). Desktops have Ctrl/Cmd+Z and the header's "Undo" at hand and get no such notice.
 import { Notice } from "obsidian";
-import { tr } from "../i18n";
-import type { TaskStore, UndoStep } from "../store";
+import { tr } from "#obsidian-plugin/i18n";
+import type { TaskStore, UndoStep } from "#obsidian-plugin/store";
 import { isCoarsePointer } from "./mobile";
 
 /** How long the notice is shown (ms) */

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/activity-log/spec.md (change activity-log)
 import { describe, expect, it } from "vitest";
-import { parseMarkdown } from "../../src/tasks/format/listFile";
+import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
 import { Harness, setup, text } from "./harness";
 import { line } from "./helpers";
 import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, openSection } from "./history";

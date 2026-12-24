@@ -2,19 +2,19 @@
 // are offered, used to create tasks and lists with their dates and text placeholders filled in, and saved from a task
 // or a list with its dates turned into placeholders
 import { TFile } from "obsidian";
-import { today } from "../../parser/dates";
-import { dropPlaceholders } from "../../parser/placeholders";
-import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "../../parser/templatePlaceholders";
-import type { ListStarter, TaskStore } from "../../store";
-import { LIST_ICONS, listColorValue } from "../../lists/appearance";
-import { LIST_FIGURE_NAMES } from "../../lists/figures";
-import { listTitle } from "../../lists/folders";
-import { copyForClipboard } from "../../tasks/format/clipboard";
-import { parseFrontmatter, removeFrontmatterProps, setFrontmatterProps, yamlScalar } from "../../tasks/format/frontmatter";
-import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock } from "../../tasks/format/listFile";
-import { serializeTask } from "../../tasks/format/taskLine";
-import type { ListInfo, TaskNode } from "../../tasks/model";
-import { walkTasks } from "../../tasks/tree";
+import { today } from "#obsidian-plugin/parser/dates";
+import { dropPlaceholders } from "#obsidian-plugin/parser/placeholders";
+import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "#obsidian-plugin/parser/templatePlaceholders";
+import type { ListStarter, TaskStore } from "#obsidian-plugin/store";
+import { LIST_ICONS, listColorValue } from "#obsidian-plugin/lists/appearance";
+import { LIST_FIGURE_NAMES } from "#obsidian-plugin/lists/figures";
+import { listTitle } from "#obsidian-plugin/lists/folders";
+import { copyForClipboard } from "#obsidian-plugin/tasks/format/clipboard";
+import { parseFrontmatter, removeFrontmatterProps, setFrontmatterProps, yamlScalar } from "#obsidian-plugin/tasks/format/frontmatter";
+import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock } from "#obsidian-plugin/tasks/format/listFile";
+import { serializeTask } from "#obsidian-plugin/tasks/format/taskLine";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
 
 export type TemplateKind = "task" | "list";
 

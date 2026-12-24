@@ -1,6 +1,6 @@
 // What the functions do. Their names and parameters are in `nodes/functions.ts`
 import { Temporal } from "temporal-polyfill";
-import type { FunctionName } from "../nodes";
+import type { FunctionName } from "#expression-parser/nodes/index";
 import { divideDurations, isZero, scaleDuration } from "./duration";
 import { typeName, ValueError, type DateValue, type ExpressionValue, type TypedValue } from "./values";
 import { WEEKDAYS, type Weekday } from "./weekdays";

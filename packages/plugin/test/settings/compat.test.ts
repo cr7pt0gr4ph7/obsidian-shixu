@@ -2,7 +2,7 @@
 // The compatibility rendering of setting definitions for Obsidian before 1.13 (src/settings/compat.ts)
 import { describe, expect, it, vi } from "vitest";
 import type { SettingDefinitionItem } from "obsidian";
-import { groupDescription, renderSettingDefinitions, renderSettingPages } from "../../src/settings/compat";
+import { groupDescription, renderSettingDefinitions, renderSettingPages } from "#obsidian-plugin/settings/compat";
 
 const LABELS = { moveUp: "Move up", moveDown: "Move down", delete: "Delete" };
 

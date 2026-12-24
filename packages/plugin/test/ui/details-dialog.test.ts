@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";
-import { TaskDetailModal } from "../../src/view/modals/taskDetail";
+import { TaskDetailModal } from "#obsidian-plugin/view/modals/taskDetail";
 import { MarkdownView } from "obsidian";
 
 const NOW = "2026-12-21T10:00";

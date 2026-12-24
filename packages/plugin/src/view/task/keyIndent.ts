@@ -1,10 +1,10 @@
 // Alt+→ and Alt+←: make the selected task a subtask of the task above it, and a subtask a top-level task again. The
 // results are those of a drop on the right half of the row above, and of a drop below the task it belongs to
 import { Notice } from "obsidian";
-import { humanDate } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { TaskNode } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
+import { humanDate } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { ensureManualSort } from "./dragBase";
 import { dayIdsOf, keyTargets, openRows, reveal, rowOf } from "./keyMove";
 

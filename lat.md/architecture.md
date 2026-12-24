@@ -295,7 +295,9 @@ The root `package.json` lists the workspaces and forwards `check`, `build`, `dev
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
-Realizes: [[decisions#One npm workspace for all packages]].
+Within the plugin, `#obsidian-plugin/tasks/model` stands for `src/tasks/model.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
+
+Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Imports start at the package's source folder]].
 
 ## Tests
 

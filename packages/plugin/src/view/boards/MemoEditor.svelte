@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { tooltip } from "../attach";
+  import { tooltip } from "#obsidian-plugin/view/attach";
   // Editor of one memo: title (renames the file), text area or Markdown preview, status line and actions
   import type { TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
-  import { lang, tr } from "../../i18n";
-  import { withShortcut } from "../shortcuts";
-  import type { QxViewContext } from "../context.svelte";
+  import { lang, tr } from "#obsidian-plugin/i18n";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, confirmDeleteMemo, moveMemoTo, openMemoNote, renameMemo } from "./memo";
-  import { fmtTime } from "../../parser/dates";
+  import { fmtTime } from "#obsidian-plugin/parser/dates";
 
   // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
   let { ctx, file, categories }: { ctx: QxViewContext; file: TFile; categories: string[] } = $props();

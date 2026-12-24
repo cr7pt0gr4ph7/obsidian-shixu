@@ -1,18 +1,18 @@
 <script lang="ts">
   // Heading of a list's section in "All" and "Unscheduled": a click collapses it, the icon opens the list appearance dialog
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { ListInfo } from "../../tasks/model";
-  import { tr } from "../../i18n";
-  import { ListAppearanceModal } from "../modals/appearance";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon } from "../attach";
-  import ColCount from "../ColCount.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { groupRowIds, type GroupRow } from "../task/group";
-  import { openListMenu } from "../rail/menus";
-  import { toggleIn } from "../../utilities/collections";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { groupRowIds, type GroupRow } from "#obsidian-plugin/view/task/group";
+  import { openListMenu } from "#obsidian-plugin/view/rail/menus";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
 
   let {
     ctx,

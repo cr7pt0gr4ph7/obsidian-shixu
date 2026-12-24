@@ -2,7 +2,7 @@
 // long press with a finger. The list itself is UndoButton.svelte
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
-import { onPressOutside, placeAt } from "../popover";
+import { onPressOutside, placeAt } from "#obsidian-plugin/view/popover";
 
 /** How many actions the list shows; the rest is in "Activity" */
 export const UNDO_LIST_LENGTH = 5;

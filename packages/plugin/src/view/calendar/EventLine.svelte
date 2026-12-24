@@ -1,13 +1,13 @@
 <script lang="ts">
   // The events of a day card: one compact line (`3 events · 09:30 Standup · 11:00 Review …`) that a click expands to
   // one line per event and collapses again. The expanded state is not saved.
-  import type { QxViewContext } from "../context.svelte";
-  import type { DayEvent } from "../../calendar/days";
-  import { eventLine } from "../../calendar/days";
-  import { icon } from "../attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import type { DayEvent } from "#obsidian-plugin/calendar/days";
+  import { eventLine } from "#obsidian-plugin/calendar/days";
+  import { icon } from "#obsidian-plugin/view/attach";
   import EventRow from "./EventRow.svelte";
-  import { toggleIn } from "../../utilities/collections";
-  import { onButtonKey } from "../widgets";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { onButtonKey } from "#obsidian-plugin/view/widgets";
 
   // @tg: implements:: [[openspec:calendar-events#Events in day cards]]
   // @tg: implements:: [[openspec:calendar-events#Events in My month]]

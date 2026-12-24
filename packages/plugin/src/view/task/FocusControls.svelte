@@ -1,11 +1,11 @@
 <script lang="ts">
   // Focus controls in the drawer's "Time" row: "Start focus" for an open task; while the shown task is the
   // focused one, its running time with "Pause" or "Resume" and "Stop"
-  import { tr } from "../../i18n";
-  import { withShortcut } from "../shortcuts";
-  import { icon, tooltip } from "../attach";
-  import type { TaskNode } from "../../tasks/model";
-  import type { TaskHost } from "../host.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import type { TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 
   // @tg: implements:: [[openspec:task-detail#Focus controls in the drawer]]
   let { ctx, task, open }: { ctx: TaskHost; task: TaskNode; open: boolean } = $props();

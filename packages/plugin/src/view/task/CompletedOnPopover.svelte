@@ -5,8 +5,8 @@
    * "Failed" button), see completePopover.ts. Enter or the first button commits the date, Escape, "Cancel" or a click
    * outside closes it.
    */
-  import { tr } from "../../i18n";
-  import { isImeEvent } from "../ime";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
   import { placeAbove } from "./completePopover";
 
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]

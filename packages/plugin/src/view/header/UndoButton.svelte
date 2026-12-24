@@ -5,11 +5,11 @@
    * made on top of it. A link leads to "Activity" for everything else.
    */
   import { tick } from "svelte";
-  import type { UndoStep } from "../../store";
-  import { tr } from "../../i18n";
-  import { icon, longPress, tooltip } from "../attach";
-  import type { QxViewContext } from "../context.svelte";
-  import { sentence } from "../undoNotice";
+  import type { UndoStep } from "#obsidian-plugin/store";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { sentence } from "#obsidian-plugin/view/undoNotice";
   import { HoverIntent, placeBelow, UNDO_LIST_LENGTH } from "./undoList";
 
   // @tg: implements:: [[openspec:task-operations#List of recent actions at the Undo button]]

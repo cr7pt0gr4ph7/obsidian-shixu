@@ -2,13 +2,13 @@
 // (starting while the circle still pops) and the rows below move up into its place. The task is completed and saved
 // at the click, but the store shows it as open until the animation has played, so rows that leave the open tasks
 // when done don't vanish before the animation is seen
-import { reportToggle } from "../hints/report";
+import { reportToggle } from "#obsidian-plugin/view/hints/report";
 import { Platform } from "obsidian";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
-import { platformChoiceApplies } from "../../settings";
-import type { TaskHost } from "../host.svelte";
-import { withUndoNotice } from "../undoNotice";
+import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`qx-check-pop`) */
 export const CHECK_POP_MS = 280;

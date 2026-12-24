@@ -1,8 +1,8 @@
 <script lang="ts">
   // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker) and icons
-  import { tr } from "../../i18n";
-  import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE } from "../../lists/appearance";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE } from "#obsidian-plugin/lists/appearance";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { colorName } from "./modals";
 
   let {

@@ -1796,6 +1796,40 @@ The parser must therefore not flatten (`(a b) c` stays nested), and a word escap
 
 - motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
 
+## Imports start at the package's source folder
+
+Imports from other folders of a package are written `#<package>/<path in src>`: in the plugin, `#obsidian-plugin/tasks/model` is `src/tasks/model.ts`. Decided by the user.
+
+Files next to or below the importing one keep `./`.
+
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every package has its own source folder"}
+
+The aliases are the `imports` field of each `package.json`, so they mean the same to TypeScript, svelte-check, esbuild and Vitest without settings of their own. Svelte components and JSON files are written with their extension, and a rune module `x.svelte.ts` as `x.svelte.js`.
+
+<option outcome="chosen">
+
+Subpath imports of `package.json`: they belong to the package a file is in. The plugin compiles the TypeScript source of the other packages, so an alias in one of them must not depend on the plugin's settings.
+
+</option>
+
+<option outcome="rejected">
+
+`paths` in `tsconfig.json`: the plugin's paths would also apply to the source of the packages it imports, and esbuild and Vitest would each need the same list.
+
+</option>
+
+<option outcome="rejected">
+
+Aliases without the package's name, `#tasks/model`: shorter, but an import then does not say which package it is in, unlike `@quiet-tasks/query-parser` for another package.
+
+</option>
+
+<option outcome="rejected">
+
+The form `#/tasks/model`: TypeScript 5 does not accept a subpath import that starts with `#/`.
+
+</option>
+
 ## Core query syntax in its own package
 
 The package `packages/query-parser/` reads the core syntax of a query without knowing what operators mean; its caller passes the known operators. Asked for by the user.

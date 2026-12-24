@@ -1,9 +1,9 @@
 <script lang="ts">
   // A calendar event on a board: a calendar icon where a task has its circle, the time range and the title in the
   // feed's color. Read-only: it cannot be completed, dragged, selected or dropped on; a click opens its details.
-  import type { QxViewContext } from "../context.svelte";
-  import type { DayEvent } from "../../calendar/days";
-  import { icon, tooltip } from "../attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import type { DayEvent } from "#obsidian-plugin/calendar/days";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { toggleEventDetails } from "./events";
 
   // @tg: implements:: [[openspec:calendar-events#Event appearance]]

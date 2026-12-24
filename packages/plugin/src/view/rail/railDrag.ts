@@ -1,12 +1,12 @@
 // Drag and drop on sidebar entries besides "My lists" (RailListItem): tasks dropped on a tag or on "My day", and the order of
 // "My favorites"
 import type { Attachment } from "svelte/attachments";
-import { today } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { QxViewContext } from "../context.svelte";
-import { isCoarsePointer } from "../mobile";
-import { dropOnDay, dropTasks } from "../task/cardDrops";
-import { listeners, TASK } from "../task/dragBase";
+import { today } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+import { dropOnDay, dropTasks } from "#obsidian-plugin/view/task/cardDrops";
+import { listeners, TASK } from "#obsidian-plugin/view/task/dragBase";
 
 /** A sidebar entry that takes dropped tasks: tinted as a list is while a task is dragged over it. The marks of the board's targets are not its own, so it removes its mark itself */
 function railDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[] | null) => void): Attachment<HTMLElement> {

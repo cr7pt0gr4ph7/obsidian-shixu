@@ -3,8 +3,8 @@
   // box it reads its text as a query: it marks a term that cannot be read and names it in a line below, and while it
   // is empty and focused it lists the query operators
   import { untrack } from "svelte";
-  import { tr } from "../../i18n";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { OPERATOR_LIST, SEARCH_SYNTAX_URL, operatorDescription, problemMessage, shownProblem } from "./searchQuery";
 
   // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:e0af8beac82d"}

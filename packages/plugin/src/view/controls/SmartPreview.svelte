@@ -2,14 +2,14 @@
   // Live preview of what quick-add parsing recognizes in a task title (date, time, repeat, priority, tags, estimate,
   // people, blockers, links);
   // hidden until the text contains something recognizable
-  import { tr } from "../../i18n";
-  import { humanDate, humanRepeat } from "../../parser/dates";
-  import { parseSmartInput } from "../../parser/quickAdd";
-  import { formatDuration } from "../../parser/duration";
-  import { describeLink } from "../../parser/links";
-  import { parseLink } from "../../features/blockers/dependencies";
-  import type { TaskStore } from "../../store";
-  import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji } from "../../tasks/format/options";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { humanDate, humanRepeat } from "#obsidian-plugin/parser/dates";
+  import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+  import { formatDuration } from "#obsidian-plugin/parser/duration";
+  import { describeLink } from "#obsidian-plugin/parser/links";
+  import { parseLink } from "#obsidian-plugin/features/blockers/dependencies";
+  import type { TaskStore } from "#obsidian-plugin/store";
+  import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji } from "#obsidian-plugin/tasks/format/options";
 
   // @tg: implements:: [[openspec:quick-add-parsing#Live preview]]
   // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]

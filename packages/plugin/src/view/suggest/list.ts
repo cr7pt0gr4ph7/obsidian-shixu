@@ -1,8 +1,8 @@
 import { App, Notice, setIcon } from "obsidian";
-import { tr } from "../../i18n";
-import type { TaskStore } from "../../store";
-import { listColorClass, listColorVar } from "../../lists/appearance";
-import { TextPromptModal } from "../modals/prompt";
+import { tr } from "#obsidian-plugin/i18n";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
 import { rankByWords } from "./match";
 import { PickerSuggest } from "./picker";
 
