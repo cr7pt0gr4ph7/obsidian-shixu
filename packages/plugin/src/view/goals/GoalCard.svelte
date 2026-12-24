@@ -4,9 +4,9 @@
   import { today } from "@quiet-tasks/utilities/dates";
   import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { periodEnded, periodLabel, timeLeft, type Goal } from "#obsidian-plugin/features/goals/goals";
+  import { periodEnded, periodLabel, timeLeft, type Goal } from "@quiet-tasks/task-store/goals";
   import type { GoalFigures, WorkItem } from "#obsidian-plugin/features/goals/goalStats";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import { isPopping, toggleFromCircle } from "#obsidian-plugin/view/task/checkPop";

@@ -1,6 +1,6 @@
 // Unit tests for the link helpers of src/features/blockers/dependencies.ts and src/store.ts
 import { describe, expect, it } from "vitest";
-import { parseLink } from "#obsidian-plugin/features/blockers/dependencies";
+import { parseLink } from "#task-store/blockers/dependencies";
 import { splitFieldList, wikilinkInner } from "@quiet-tasks/task-parser/format/options";
 
 describe("parseLink", () => {

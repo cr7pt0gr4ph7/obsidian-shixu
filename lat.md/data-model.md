@@ -28,7 +28,7 @@ A list's color and icon as written in its file's frontmatter, e.g. `color: teal`
 
 This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
 
-A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List details" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/plugin/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--qx-c` ([[packages/plugin/src/lists/appearance.ts#listColorClass]], [[packages/plugin/src/lists/appearance.ts#listColorVar]]).
+A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List details" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/task-store/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--qx-c` ([[packages/task-store/src/lists/appearance.ts#listColorClass]], [[packages/task-store/src/lists/appearance.ts#listColorVar]]).
 
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
@@ -42,7 +42,7 @@ A list color outside the 12 theme colors, written as a quoted hex value (`color:
 
 While the list appearance is not stored in the frontmatter, the hex value is kept in the settings instead.
 
-The swatch shows "+" until the custom color is selected, then a check mark, and opens the system color picker. Picked values are saved as lowercase `#rrggbb` ([[packages/plugin/src/lists/appearance.ts#normalizeHexColor]]); a hex value from the file that the user leaves alone is written back as it is. The dialog is `packages/plugin/src/view/modals/ListAppearance.svelte`. See [[decisions#Native color picker]].
+The swatch shows "+" until the custom color is selected, then a check mark, and opens the system color picker. Picked values are saved as lowercase `#rrggbb` ([[packages/task-store/src/lists/appearance.ts#normalizeHexColor]]); a hex value from the file that the user leaves alone is written back as it is. The dialog is `packages/plugin/src/view/modals/ListAppearance.svelte`. See [[decisions#Native color picker]].
 
 - defines:: [[openspec:task-lists#Custom color in the list appearance dialog]]
 
@@ -64,7 +64,7 @@ The list dashboard is a `.base` file the plugin writes once, on request ([[packa
 
 What a new top-level task in a list starts with, kept in two properties of the list file's frontmatter: `default-date` (`today`, `tomorrow`, `in N days`, a weekday or a date `YYYY-MM-DD`) and `default-tags` (e.g. `[out, errand]`).
 
-They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead, and a calendar date is used until it has passed. Other values are ignored and left in the file ([[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#parseDefaultTags]]).
+They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead, and a calendar date is used until it has passed. Other values are ignored and left in the file ([[packages/task-store/src/lists/defaults.ts#parseDefaultDate]], [[packages/task-store/src/lists/defaults.ts#parseDefaultTags]]).
 
 The section "New tasks" of the list dialog, which "Edit defaults" in the list menu opens with the focus on it, shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[packages/task-parser/src/format/frontmatter.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
 
@@ -194,7 +194,7 @@ A time (`⏰`) that "Fit my day" chose, marked with `[proposed::yes]` after the 
 
 A time the user sets by hand, in the drawer or by a drop on an hour slot, drops the mark and is the user's from then on. Completing, failing and reopening keep both; the next occurrence of a repeating task gets no proposed time. Without a time the mark means nothing and is not written. See [[decisions#Proposed times are marked in the task line]] and [[decisions#A proposed time belongs to its day]].
 
-The rules live in [[packages/plugin/src/tasks/edit.ts#dropProposedTime]], called by every operation that changes a date, and in [[packages/plugin/src/tasks/edit.ts#applyPatch]], which drops the mark when a time is set (for a single task and for a batch), and in [[packages/plugin/src/store.ts#TaskStore#edit]], which the plugin API uses.
+The rules live in [[packages/task-store/src/tasks/edit.ts#dropProposedTime]], called by every operation that changes a date, and in [[packages/task-store/src/tasks/edit.ts#applyPatch]], which drops the mark when a time is set (for a single task and for a batch), and in [[packages/task-store/src/store.ts#TaskStore#edit]], which the plugin API uses.
 
 - defines:: [[openspec:task-file-format#Proposed time marker]]
 - defines:: [[openspec:task-operations#Proposed times belong to their day]]
@@ -205,7 +205,7 @@ A task with a start date and an equal or later date. It appears on every day of 
 
 A task with only a start date appears on its start date alone.
 
-Dropped in the timeline, a multi-day task keeps its length: its start date moves with its date ([[packages/plugin/src/store.ts#TaskStore#dropInTimeline]]). A drop on a day card of the list layout changes only the date.
+Dropped in the timeline, a multi-day task keeps its length: its start date moves with its date ([[packages/task-store/src/store.ts#TaskStore#dropInTimeline]]). A drop on a day card of the list layout changes only the date.
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:planning-boards#Multi-day progress badge]]
@@ -278,7 +278,7 @@ Shelving only adds or removes the mark: the date and every other attribute stay,
 
 A task that another task waits on. The blocked task links to the blocker's block id, `[blockedBy::[[Work#^inv1]]]` or `⛔[[Work#^inv1]]`; the blocker can be in any list or in any note of the vault.
 
-Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/plugin/src/features/blockers/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
+Both forms are read, also on one line; "Use emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/task-store/src/blockers/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
 
 - defines:: [[openspec:task-dependencies#Blocked-by links in a task line]]
 - defines:: [[openspec:task-dependencies#Writing blocked-by links]]
@@ -289,7 +289,7 @@ Both forms are read, also on one line; "Use emoji shorthands" picks the one writ
 
 An open task that waits for one or more people: `[waiting::[[Alice]], Bob] [since::2026-12-10]`, each person a link to their note or a plain name, with the day the waiting began.
 
-The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[packages/plugin/src/features/blockers/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
+The fields are always written as fields, after the blockers. A `since` field without a person, or an empty `waiting` field, stays in the title. Entries name the same person when their links resolve to the same note or their names match without case ([[packages/task-store/src/blockers/dependencies.ts#personOf]]). A completed task keeps the fields but is not waiting. See [[decisions#Waiting is a field, not a status]] and [[decisions#A person is a note or a name]].
 
 - defines:: [[openspec:waiting-for#Waiting fields in a task line]]
 - defines:: [[openspec:waiting-for#People]]
@@ -484,7 +484,7 @@ A recurring event yields one occurrence per day it happens; an event that spans 
 
 A stretch of focused work on one task, timed on one device: a countdown of the focus length or a stopwatch, which can be paused, followed by a short or long break after a countdown that ended at its time.
 
-At most one session or break exists on a device. It belongs to a task, kept as a reference that finds the task again after a restart ([[packages/plugin/src/store.ts#TaskRef]]). When it ends, its whole minutes are added to the task's spent time and appended to the focus log; less than a minute is recorded nowhere. See [[architecture#Focus timer]].
+At most one session or break exists on a device. It belongs to a task, kept as a reference that finds the task again after a restart ([[packages/task-store/src/store.ts#TaskRef]]). When it ends, its whole minutes are added to the task's spent time and appended to the focus log; less than a minute is recorded nowhere. See [[architecture#Focus timer]].
 
 - defines:: [[openspec:focus-timer#Starting focus]]
 - defines:: [[openspec:focus-timer#Timer modes]]
@@ -497,7 +497,7 @@ At most one session or break exists on a device. It belongs to a task, kept as a
 
 A Markdown file of the vault (`Projects/Focus log.md` by default) with one list line per recorded session: `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`.
 
-The plugin creates it with a heading and only ever appends to it; lines it cannot read are ignored and kept, so lines written by hand count too ([[packages/plugin/src/focus/log.ts#parseFocusLog]]). It is never a list, even inside the task folder. See [[decisions#Total on the task line, sessions in a focus log]].
+The plugin creates it with a heading and only ever appends to it; lines it cannot read are ignored and kept, so lines written by hand count too ([[packages/task-store/src/focusLog.ts#parseFocusLog]]). It is never a list, even inside the task folder. See [[decisions#Total on the task line, sessions in a focus log]].
 
 - defines:: [[openspec:focus-timer#Focus log]]
 - defines:: [[openspec:task-lists#Focus log file is not a list]]
@@ -531,7 +531,7 @@ A memo moves by dragging it onto a category or with the "Move to category…" se
 
 The Markdown file that keeps tasks deleted in the plugin for "Recently deleted": one entry per task, with the time of deletion, its list, for a subtask its parent's title, and its lines in a code block.
 
-By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/plugin/src/features/history/deleted.ts]], [[packages/plugin/src/features/history/stores.ts#DeletedTasks]].
+By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugins/quiet-tasks/`); the setting "Deleted tasks file" moves it. Entries expire after the period of "Keep deleted tasks"; other text in the file is kept. See [[decisions#Deleted tasks in a Markdown file]] and [[decisions#Deleted tasks kept verbatim]]. Code: [[packages/task-store/src/history/deleted.ts]], [[packages/task-store/src/history/stores.ts#DeletedTasks]].
 
 - defines:: [[openspec:recently-deleted#Deleted tasks file]]
 - defines:: [[openspec:recently-deleted#Retention period]]
@@ -541,7 +541,7 @@ By default it is `deleted-tasks.md` in the plugin's own folder (`.obsidian/plugi
 
 The Markdown file of the changes the plugin made: a heading per day and a list item per change, with nested items for the tasks of a batch action or of auto-postpone.
 
-By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/plugin/src/features/history/log.ts]], [[packages/plugin/src/features/history/stores.ts#ActivityLog]].
+By default it is `activity-log.md` in the plugin's own folder; the setting "Activity log file" moves it. Lines use fixed English words and inline fields, e.g. `- 14:02 reschedule "Send invoice" [list:: Work] [from:: 2026-12-18] [to:: 2026-12-21] [postponed:: 0 → 3]`. Days expire after the period of "Keep activity log". See [[decisions#Log lines in fixed English words]]. Code: [[packages/task-store/src/history/log.ts]], [[packages/task-store/src/history/stores.ts#ActivityLog]].
 
 - defines:: [[openspec:activity-log#Activity log file]]
 - defines:: [[openspec:activity-log#Log retention]]

@@ -7,7 +7,7 @@ import { today, pad } from "@quiet-tasks/utilities/dates";
 import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
 import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
-import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import type { Goal } from "@quiet-tasks/task-store/goals";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { reportChange, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";

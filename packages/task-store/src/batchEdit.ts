@@ -1,6 +1,6 @@
 // Editing the details of several tasks at once: what the fields of the selected tasks have in common, and the edit the
 // batch details dialog makes. `TaskStore.batchEdit` applies it to every task as single edits would, in one undo step
-import { personOf, type Blocker, type Person } from "./features/blockers/dependencies";
+import { personOf, type Blocker, type Person } from "./blockers/dependencies";
 import type { TaskStore } from "./store";
 import { applyPatch, rescheduleTask } from "./tasks/edit";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";

@@ -7,12 +7,13 @@ import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/featu
 import type { RailSort } from "#obsidian-plugin/sidebar/sort";
 import type { CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "#obsidian-plugin/features/planning/planning";
-import type { Retention } from "#obsidian-plugin/features/history/file";
+import type { Retention } from "@quiet-tasks/task-store/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "#obsidian-plugin/features/whatnow/whatNow";
 import { BUILTIN_FIELD_NAMES, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
+import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, type GoalNames, type TaskStoreSettings } from "@quiet-tasks/task-store/settings";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -53,56 +54,6 @@ export function isValidPropertyName(name: string): boolean {
   return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
 }
 
-/**
- * Names in a goal note: the frontmatter properties of its period, start and end dates, state, target and unit, and the
- * three words of the state property
- */
-export interface GoalNames {
-  period: string;
-  start: string;
-  end: string;
-  state: string;
-  target: string;
-  unit: string;
-  active: string;
-  reached: string;
-  dropped: string;
-}
-
-/** The goal properties (without the state words); their names must differ from each other */
-export const GOAL_PROPERTY_KEYS = ["period", "start", "end", "state", "target", "unit"] as const;
-export type GoalPropertyKey = (typeof GOAL_PROPERTY_KEYS)[number];
-/** The words of the state property; they must differ from each other */
-export const GOAL_STATE_KEYS = ["active", "reached", "dropped"] as const;
-export type GoalStateKey = (typeof GOAL_STATE_KEYS)[number];
-
-/** Built-in English names in a goal note */
-export const ENGLISH_GOAL_NAMES: GoalNames = {
-  period: "period",
-  start: "start",
-  end: "end",
-  state: "state",
-  target: "target",
-  unit: "unit",
-  active: "active",
-  reached: "reached",
-  dropped: "dropped",
-};
-/** Built-in Chinese names in a goal note */
-export const CHINESE_GOAL_NAMES: GoalNames = {
-  period: "周期",
-  start: "开始",
-  end: "结束",
-  state: "状态",
-  target: "目标值",
-  unit: "单位",
-  active: "进行中",
-  reached: "已达成",
-  dropped: "已放弃",
-};
-/** Built-in names in a goal note, always read whatever the settings say */
-export const BUILTIN_GOAL_NAMES: GoalNames[] = [ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES];
-
 /** A saved "Mark goals as neglected after" value: a whole number of days from 0 to 365, else the default */
 // @tg: implements:: [[openspec:settings#Neglected goals setting]]
 export function validNeglectDays(value: unknown): number {
@@ -121,21 +72,9 @@ export function isValidStateWord(word: string): boolean {
   return !!word.trim() && !/[\n\r]/.test(word);
 }
 
-export interface QxSettings {
+export interface QxSettings extends TaskStoreSettings {
   /** The interface language: Obsidian's language or a chosen one */
   language: LanguageChoice;
-  folder: string;
-  memoFolder: string;
-  /** Every Markdown file in this folder is a goal */
-  goalFolder: string;
-  /** Templates live in two subfolders of this folder (see `templateTaskFolderName`, `templateListFolderName`) */
-  templateFolder: string;
-  /** The subfolder of the template folder with the task templates, saved on first launch */
-  templateTaskFolderName: string;
-  /** The subfolder of the template folder with the list templates, saved on first launch */
-  templateListFolderName: string;
-  /** Names of the properties and state words in goal notes */
-  goalNames: GoalNames;
   /** Mark an active goal as neglected after this many days without a completed work item (0: never) */
   goalNeglectDays: number;
   defaultSection: string;
@@ -157,9 +96,6 @@ export interface QxSettings {
   defaultTaskMinutes: number;
   /** "Fit my day": minutes left free after every block before the next proposed block */
   breakMinutes: number;
-  listOrder: string[];
-  listColors: Record<string, string>;
-  listIcons: Record<string, string>;
   boardLayout: BoardLayout;
   /** Layout of "My day" (header button "Board" / "List") */
   dayLayout: PlanLayout;
@@ -172,22 +108,7 @@ export interface QxSettings {
   /** Whether the "Toggle sidebar" command hid the sidebar in the desktop layout (no effect in the phone layout) */
   sidebarHidden: boolean;
   fieldNames: FieldNames;
-  /** Frontmatter property that holds a list's icon */
-  listIconField: string;
-  /** Frontmatter property that holds a list's color */
-  listColorField: string;
-  /** Frontmatter property that holds the goals a list is linked to */
-  listGoalField: string;
-  /** Frontmatter property that holds a list's default date for new tasks (`today`, `tomorrow`, `in N days`, a weekday, `YYYY-MM-DD`) */
-  listDefaultDateField: string;
-  /** Frontmatter property that holds a list's default tags for new tasks */
-  listDefaultTagsField: string;
-  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List details" there (off: settings only) */
-  storeListAppearanceInFrontmatter: boolean;
-  /** Keep the list figures (`tasks-open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
-  listFiguresInFrontmatter: boolean;
   emojiShorthands: boolean;
-  setCreatedDate: boolean;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
   /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
@@ -195,9 +116,6 @@ export interface QxSettings {
   dayEmoji: DayEmoji;
   /** Indentation written before each subtask level (read: any indentation) */
   subtaskIndent: SubtaskIndent;
-  collapsedRailGroups: Record<RailGroupKey, boolean>;
-  pinnedLists: string[];
-  pinnedTags: string[];
   /** Batch mode: on which devices a plain click selects only the clicked task (as in file managers) instead of toggling it */
   batchClickSelectsOnly: PlatformChoice;
   /** Batch mode: each view keeps a selection of its own ("view"), or all views share one ("global") */
@@ -263,8 +181,6 @@ export interface QxSettings {
   focusNotification: boolean;
   /** On desktop, show the running timer in the status bar */
   focusStatusBar: boolean;
-  /** Vault path of the focus log, chosen on first launch */
-  focusLogFile: string;
   /** "What now?": whether the day's manual order comes before every rule or only breaks ties */
   whatNowManualOrder: ManualOrderChoice;
   /** "What now?": tags that stand for a length, for tasks without an estimate (rows as entered, invalid ones too) */
@@ -277,20 +193,10 @@ export interface QxSettings {
   restDays: number[];
   /** One further day without a completion per week (Monday to Sunday) does not end the streak */
   allowMissedDay: boolean;
-  /** Tag (without `#`) that makes a dated top-level task a day-off task; `""` for none */
-  dayOffTag: string;
   /** Show the evening line "N-day streak · complete a task today to keep it" in today's card while a streak is at risk */
   streakReminder: boolean;
   /** Number of top-level tasks to complete each day (1 to 10); 0 for no daily goal */
   dailyGoal: number;
-  /** How long deleted tasks are kept for "Recently deleted" */
-  keepDeletedTasks: Retention;
-  /** Path of the deleted tasks file; empty: `deleted-tasks.md` in the plugin's folder */
-  deletedTasksFile: string;
-  /** How long the entries of the activity log are kept */
-  keepActivityLog: Retention;
-  /** Path of the activity log; empty: `activity-log.md` in the plugin's folder */
-  activityLogFile: string;
   /** Calendar feeds whose events the planning boards show (section "Calendars") */
   calendarFeeds: CalendarFeed[];
   /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
@@ -331,8 +237,6 @@ export const FOCUS_RANGES = {
 } as const;
 export type FocusNumberKey = keyof typeof FOCUS_RANGES;
 
-export type RailGroupKey = "contexts" | "favorites" | "lists" | "tags";
-
 /** The duration tags of a new installation (see `src/features/whatnow/whatNow.ts`) */
 export const DEFAULT_DURATION_TAGS: readonly DurationTag[] = [
   { tag: "5min", minutes: 5 },
@@ -351,35 +255,25 @@ export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进"
 export const DEFAULT_SETTINGS: QxSettings = {
   language: "obsidian",
   get folder() {
-    return tr("defaults.taskFolder");
+    return DEFAULT_STORE_SETTINGS.folder;
   },
   get memoFolder() {
-    return tr("defaults.memoFolder");
+    return DEFAULT_STORE_SETTINGS.memoFolder;
   },
   get goalFolder() {
-    return tr("defaults.goalFolder");
+    return DEFAULT_STORE_SETTINGS.goalFolder;
   },
   get templateFolder() {
-    return tr("defaults.templateFolder");
+    return DEFAULT_STORE_SETTINGS.templateFolder;
   },
   get templateTaskFolderName() {
-    return tr("defaults.templateTaskFolderName");
+    return DEFAULT_STORE_SETTINGS.templateTaskFolderName;
   },
   get templateListFolderName() {
-    return tr("defaults.templateListFolderName");
+    return DEFAULT_STORE_SETTINGS.templateListFolderName;
   },
   get goalNames() {
-    return {
-      period: tr("defaults.goal.period"),
-      start: tr("defaults.goal.start"),
-      end: tr("defaults.goal.end"),
-      state: tr("defaults.goal.state"),
-      target: tr("defaults.goal.target"),
-      unit: tr("defaults.goal.unit"),
-      active: tr("defaults.goal.active"),
-      reached: tr("defaults.goal.reached"),
-      dropped: tr("defaults.goal.dropped"),
-    };
+    return DEFAULT_STORE_SETTINGS.goalNames;
   },
   goalNeglectDays: 14,
   get fieldNames() {
@@ -401,11 +295,11 @@ export const DEFAULT_SETTINGS: QxSettings = {
       yes: tr("defaults.fields.yes"),
     };
   },
-  listIconField: "icon",
-  listColorField: "color",
-  listGoalField: "goal",
-  listDefaultDateField: "default-date",
-  listDefaultTagsField: "default-tags",
+  listIconField: DEFAULT_STORE_SETTINGS.listIconField,
+  listColorField: DEFAULT_STORE_SETTINGS.listColorField,
+  listGoalField: DEFAULT_STORE_SETTINGS.listGoalField,
+  listDefaultDateField: DEFAULT_STORE_SETTINGS.listDefaultDateField,
+  listDefaultTagsField: DEFAULT_STORE_SETTINGS.listDefaultTagsField,
   storeListAppearanceInFrontmatter: false,
   listFiguresInFrontmatter: false,
   emojiShorthands: false,
@@ -438,7 +332,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   daySpan: 3,
   railWidth: 196,
   sidebarHidden: false,
-  collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
+  collapsedRailGroups: DEFAULT_STORE_SETTINGS.collapsedRailGroups,
   batchClickSelectsOnly: "desktop",
   batchSelectionScope: "view",
   checkingAnimation: "on",
@@ -483,7 +377,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   focusNotification: true,
   focusStatusBar: true,
   get focusLogFile() {
-    return tr("defaults.focusLogFile");
+    return DEFAULT_STORE_SETTINGS.focusLogFile;
   },
   whatNowManualOrder: "tie",
   get durationTags() {

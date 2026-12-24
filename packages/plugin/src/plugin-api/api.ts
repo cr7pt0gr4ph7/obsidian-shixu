@@ -5,7 +5,8 @@ import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContex
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { addDays, fmtDate, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { defaultListName, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
-import type { AddTaskDefaults, TaskStore } from "#obsidian-plugin/store";
+import type { AddTaskDefaults } from "@quiet-tasks/task-store/store";
+import type { TaskStore } from "#obsidian-plugin/store";
 import { isUnscheduled, planDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";

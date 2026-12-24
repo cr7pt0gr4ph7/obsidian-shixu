@@ -3,7 +3,7 @@ import { Menu, normalizePath, Notice, TFile, TFolder } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
 import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
-import { getFolder, isRootFolder } from "#obsidian-plugin/lists/folders";
+import { getFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { addSubmenu, showMenu } from "#obsidian-plugin/view/widgets";
 

@@ -43,6 +43,7 @@
     "@quiet-tasks/i18n": "*",
     "@quiet-tasks/task-parser": "*",
     "@quiet-tasks/task-query": "*",
+    "@quiet-tasks/task-store": "*",
     "@quiet-tasks/utilities": "*",
     "lucide": "^1.94.0"
   }

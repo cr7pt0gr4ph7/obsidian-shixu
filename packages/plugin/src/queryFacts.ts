@@ -1,10 +1,10 @@
 // What the search query language asks the task store: goals, people and blockers, which depend on links into other notes
-import { isWaiting, personOf } from "./features/blockers/dependencies";
-import { parseDefaultTags } from "./listDefaults";
+import { isWaiting, personOf } from "@quiet-tasks/task-store/blockers/dependencies";
+import { parseDefaultTags } from "@quiet-tasks/task-store/lists/defaults";
 import type { QueryFacts, QueryList, QueryTask } from "@quiet-tasks/task-query";
 import type { TaskStore } from "./store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-import { parseFrontmatter } from "./tasks/frontmatter";
+import { parseFrontmatter } from "@quiet-tasks/task-store/tasks/frontmatter";
 
 /** The tags of a note's frontmatter, from the properties Obsidian reads them from: `tags` or `tag`, in any case */
 export function frontmatterTags(frontmatter: string): string[] {

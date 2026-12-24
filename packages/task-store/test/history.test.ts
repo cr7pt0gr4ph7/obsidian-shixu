@@ -1,11 +1,11 @@
 // Unit tests for the codecs of the deleted tasks file and the activity log (src/features/history)
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { daysLeft, isExpired, normalizeFilePath, toRetention } from "#obsidian-plugin/features/history/file";
-import { entriesOf, formatEntry, insertEntry, parseDeletedFile, serializeDeletedFile } from "#obsidian-plugin/features/history/deleted";
-import { appendLogEntry, dropLogDays, formatLogEntry, logRecords, parseLogFile, serializeLogFile, type LogEntry } from "#obsidian-plugin/features/history/log";
-import { revertKind } from "#obsidian-plugin/features/history/describe";
-import { entriesAfter, followRenames, isDeletionOf } from "#obsidian-plugin/features/history/renames";
+import { daysLeft, isExpired, normalizeFilePath, toRetention } from "#task-store/history/file";
+import { entriesOf, formatEntry, insertEntry, parseDeletedFile, serializeDeletedFile } from "#task-store/history/deleted";
+import { appendLogEntry, dropLogDays, formatLogEntry, logRecords, parseLogFile, serializeLogFile, type LogEntry } from "#task-store/history/log";
+import { revertKind } from "#task-store/history/describe";
+import { entriesAfter, followRenames, isDeletionOf } from "#task-store/history/renames";
 
 describe("history files", () => {
   describe("retention", () => {

@@ -35,7 +35,7 @@ import {
   setShelved,
   toggleComplete,
 } from "./actions";
-import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
+import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
 import { promptSaveTaskTemplate } from "#obsidian-plugin/view/templates";

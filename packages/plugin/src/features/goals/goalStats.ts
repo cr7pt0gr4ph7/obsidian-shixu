@@ -1,6 +1,6 @@
 // Figures of a goal: its work items, progress or target figures, next tasks, repeating tasks and the neglected mark
 import { diffDays, fmtDate } from "@quiet-tasks/utilities/dates";
-import { durationText, type Goal } from "./goals";
+import { durationText, type Goal } from "@quiet-tasks/task-store/goals";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";

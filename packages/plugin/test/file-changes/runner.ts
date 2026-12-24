@@ -2,7 +2,8 @@
 // vault, loads them into a real TaskStore, performs the fixture's changes through the store's public methods, and
 // returns the files as the store wrote them. The format is described in test/file-changes/README.md.
 import { parse as parseYaml } from "yaml";
-import { TaskStore, type AddTaskDefaults } from "#obsidian-plugin/store";
+import { type AddTaskDefaults } from "@quiet-tasks/task-store/store";
+import { TaskStore } from "#obsidian-plugin/store";
 import { parseClipboardTasks } from "@quiet-tasks/task-parser/format/clipboard";
 import { setDayEmoji, setSubtaskIndent, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "@quiet-tasks/task-parser/format/options";
 import { parseTaskSection, splitListFile } from "@quiet-tasks/task-parser/format/listFile";

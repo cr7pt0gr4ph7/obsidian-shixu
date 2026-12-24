@@ -5,14 +5,14 @@
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { SvelteMap } from "svelte/reactivity";
-  import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "#obsidian-plugin/batchEdit";
-  import { personOf } from "#obsidian-plugin/features/blockers/dependencies";
+  import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "@quiet-tasks/task-store/batchEdit";
+  import { personOf } from "@quiet-tasks/task-store/blockers/dependencies";
   import { formatDuration, parseDurationInput } from "@quiet-tasks/utilities/duration";
-  import type { Goal } from "#obsidian-plugin/features/goals/goals";
+  import type { Goal } from "@quiet-tasks/task-store/goals";
   import { tr } from "@quiet-tasks/i18n";
   import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import type { TaskStore } from "#obsidian-plugin/store";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
   import { isImeEvent } from "#obsidian-plugin/view/ime";

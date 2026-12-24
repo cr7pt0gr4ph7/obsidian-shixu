@@ -87,7 +87,7 @@ Each is a text input committed when it is left. [[packages/plugin/src/features/p
 
 "History", after "Quirks & workarounds", holds "Keep deleted tasks" and "Keep activity log" ("7 days", "30 days" by default, "90 days", "∞" — "永久" in Chinese — and "Off") and the paths "Deleted tasks file" and "Activity log file".
 
-A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/plugin/src/features/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
+A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/task-store/src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
 
 - defines:: [[openspec:settings#History settings]]
 
@@ -144,7 +144,7 @@ The contexts of "My contexts" are saved in their manual order as `contexts` (nam
 
 How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[packages/plugin/src/features/contexts/contexts.ts#validContextSort]]).
 
-Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/plugin/src/features/contexts/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/plugin/src/features/contexts/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. `defaultList` holds a list name and follows the plugin's own renames and deletions of lists ([[packages/plugin/src/store.ts#TaskStore]]); a name without a list is kept, since its file may not be synced yet. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/plugin/src/features/contexts/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/plugin/src/features/contexts/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. `defaultList` holds a list name and follows the plugin's own renames and deletions of lists ([[packages/task-store/src/store.ts#TaskStore]]); a name without a list is kept, since its file may not be synced yet. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
 
 ### View preferences
 

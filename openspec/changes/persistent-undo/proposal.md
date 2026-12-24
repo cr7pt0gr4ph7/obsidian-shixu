@@ -34,7 +34,7 @@ None.
 
 ## Impact
 
-- Code: the undo stack in `packages/plugin/src/store.ts`, and a per-device store for the snapshots.
+- Code: the undo stack in `packages/task-store/src/store.ts`, and a per-device store for the snapshots.
 - Open points to settle before this is taken up:
   - Where the snapshots are kept. They are full copies of list files, so `data.json` is unsuitable
     (size, and it syncs); a per-device store is a second kind of state besides Markdown files and

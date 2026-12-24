@@ -1,7 +1,7 @@
 import { App, Notice, setIcon } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
 import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
 import { rankByWords } from "./match";
 import { PickerSuggest } from "./picker";

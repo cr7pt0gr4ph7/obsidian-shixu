@@ -1,7 +1,7 @@
 // What deleting a list takes out of the settings, and putting it back when the deletion is undone. The file itself is
 // kept as text in the undo step (see `TaskStore.deleteList` and `TaskStore.undo`).
-import { findContext } from "./features/contexts/contexts";
-import type { QxSettings } from "./settings";
+import { findContext } from "#task-store/contexts";
+import type { TaskStoreSettings } from "#task-store/settings";
 
 /** What the settings held about a deleted list: a value it did not have is missing */
 export interface DeletedListSettings {
@@ -16,7 +16,7 @@ export interface DeletedListSettings {
 
 /** Take a list out of the settings: its color, icon, place in the list order, pin and as a context's default list; returns what was taken */
 // @tg: implements:: [[openspec:task-lists#Deleting lists]]
-export function takeListSettings(s: QxSettings, name: string): DeletedListSettings {
+export function takeListSettings(s: TaskStoreSettings, name: string): DeletedListSettings {
   const taken: DeletedListSettings = {};
   if (s.listOrder?.includes(name)) taken.order = [...s.listOrder];
   if (s.pinnedLists?.includes(name)) taken.pinned = [...s.pinnedLists];
@@ -37,7 +37,7 @@ export function takeListSettings(s: QxSettings, name: string): DeletedListSettin
  * has it by now)
  */
 // @tg: implements:: [[openspec:task-lists#Undoing a list deletion]]
-export function putBackListSettings(s: QxSettings, name: string, taken: DeletedListSettings, as: string) {
+export function putBackListSettings(s: TaskStoreSettings, name: string, taken: DeletedListSettings, as: string) {
   if (taken.order) s.listOrder = insertBack(s.listOrder || [], taken.order, name, as);
   if (taken.pinned) s.pinnedLists = insertBack(s.pinnedLists || [], taken.pinned, name, as);
   for (const n of taken.contexts ?? []) {

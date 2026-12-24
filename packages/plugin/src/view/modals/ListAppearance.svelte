@@ -2,16 +2,17 @@
   // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-  import type { ListPropertyChanges, TaskStore } from "#obsidian-plugin/store";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import { isCalendarDate, tagsOfInput, WEEKDAYS } from "#obsidian-plugin/listDefaults";
+  import type { ListPropertyChanges } from "@quiet-tasks/task-store/store";
+  import type { TaskStore } from "#obsidian-plugin/store";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
+  import { isCalendarDate, tagsOfInput, WEEKDAYS } from "@quiet-tasks/task-store/lists/defaults";
   import { today } from "@quiet-tasks/utilities/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { colorName } from "./modals";
-  import type { Goal } from "#obsidian-plugin/features/goals/goals";
+  import type { Goal } from "@quiet-tasks/task-store/goals";
   import GoalPicker from "#obsidian-plugin/view/controls/GoalPicker.svelte";
   import { chosenGoalChips } from "#obsidian-plugin/view/goalChips";
   import { suggester } from "#obsidian-plugin/view/suggest/picker";

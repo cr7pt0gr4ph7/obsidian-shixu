@@ -11,7 +11,7 @@
   import { today } from "@quiet-tasks/utilities/dates";
   import { humanDate } from "#obsidian-plugin/dateLabels";
   import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";
   import SmartPreview from "./controls/SmartPreview.svelte";

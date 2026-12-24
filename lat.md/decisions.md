@@ -344,9 +344,9 @@ The view picks up outside edits within moments without re-reading after each of 
 
 A task change shows in the view at once; the store writes the list files in the background and, if a write fails or the file changed meanwhile, reads the list back from its file and says so.
 
-The store's in-memory lists are the cache between the files and the view. An operation changes them, queues the new text of each changed list and triggers `"update"` right away, so the view follows the click without waiting for the vault. One writer per file writes the newest queued text, so changes made during a write go out together in the next one. [[packages/plugin/src/store.ts#TaskStore#persist]] queues, [[packages/plugin/src/store.ts#TaskStore#whenSaved]] waits for the queue; re-reading the lists, undo, list renames and deletions wait for it first.
+The store's in-memory lists are the cache between the files and the view. An operation changes them, queues the new text of each changed list and triggers `"update"` right away, so the view follows the click without waiting for the vault. One writer per file writes the newest queued text, so changes made during a write go out together in the next one. [[packages/task-store/src/store.ts#TaskStore#persist]] queues, [[packages/task-store/src/store.ts#TaskStore#whenSaved]] waits for the queue; re-reading the lists, undo, list renames and deletions wait for it first.
 
-Writes go through `vault.process`, which hands over the file's current text: if it differs from what the store last read or wrote, something else changed the file, and the store keeps that text instead of overwriting it. Then, or when the write fails, [[packages/plugin/src/store.ts#TaskStore#rollBack]] re-reads that list (keeping task ids, also of tasks whose status went back), removes the list's unsaved changes from the undo steps (a step without snapshots left goes) and triggers `"save-failed"`, which the plugin shows as a notice. Lists of the same operation that were written stay written.
+Writes go through `vault.process`, which hands over the file's current text: if it differs from what the store last read or wrote, something else changed the file, and the store keeps that text instead of overwriting it. Then, or when the write fails, [[packages/task-store/src/store.ts#TaskStore#rollBack]] re-reads that list (keeping task ids, also of tasks whose status went back), removes the list's unsaved changes from the undo steps (a step without snapshots left goes) and triggers `"save-failed"`, which the plugin shows as a notice. Lists of the same operation that were written stay written.
 
 <option outcome="chosen">
 
@@ -446,7 +446,7 @@ The step holds the file's text, read right before it goes to the trash, and what
 
 A list can hold months of tasks, and its dialog is confirmed with Enter, so a wrong confirmation must be easy to take back. The step lasts as long as the session, like every other one. Keeping deleted lists longer is the deferred change `keep-tasks-of-deleted-lists`.
 
-If the name is taken by then, the list comes back as `Old 2` ([[packages/plugin/src/listUndo.ts#freePath]]): both lists survive, and no text is overwritten or merged. The place in the order is found again by the neighbors the list had ([[packages/plugin/src/listUndo.ts#insertBack]]), because other lists may have moved. Earlier steps of the list are pointed at the new path, but not those below another deletion of the same path, which belong to that list.
+If the name is taken by then, the list comes back as `Old 2` ([[packages/task-store/src/lists/undo.ts#freePath]]): both lists survive, and no text is overwritten or merged. The place in the order is found again by the neighbors the list had ([[packages/task-store/src/lists/undo.ts#insertBack]]), because other lists may have moved. Earlier steps of the list are pointed at the new path, but not those below another deletion of the same path, which belong to that list.
 
 A step whose file cannot be written stays on the stack, for every kind of step: its snapshots may be the only copy the user can reach.
 
@@ -486,7 +486,7 @@ A color and icon the user applies in "List details" are written into the list fi
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
-The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. The same edits set the list figures, where an empty value leaves nothing after the colon. Code: [[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/plugin/src/store.ts#TaskStore#saveListProperties]].
+The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. The same edits set the list figures, where an empty value leaves nothing after the colon. Code: [[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/task-store/src/store.ts#TaskStore#saveListProperties]].
 
 <option outcome="rejected">
 
@@ -527,7 +527,7 @@ Make it opt-in: the setting "Store list appearance in frontmatter" is off by def
 
 A list's default date and default tags for new tasks live in two properties of its file's frontmatter, `default-date` and `default-tags`, each with a configurable name, and are always read from and written to the file.
 
-The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names) or a calendar date, the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#formatDefaultTags]], [[packages/plugin/src/store.ts#TaskStore#listDefaults]].
+The "Store list appearance in frontmatter" toggle keeps covering icon and color only. Its promise that no file changes without a user action still holds: a file gets the lines only when the user applies a default. The date is a small English vocabulary (`today`, `tomorrow`, `in N days`, weekday names) or a calendar date, the same in every interface language; tags are read leniently and written as one flow list, `default-tags: [out, errand]`. Code: [[packages/task-store/src/lists/defaults.ts#parseDefaultDate]], [[packages/task-store/src/lists/defaults.ts#formatDefaultTags]], [[packages/task-store/src/store.ts#TaskStore#listDefaults]].
 
 <option outcome="rejected">
 
@@ -569,7 +569,7 @@ A value the plugin doesn't read (`default-date: next week`) is ignored silently;
 
 A calendar date as a list's default date (`default-date: 2027-01-31`) fills in the date of new tasks up to that day. After it, new tasks start without a date.
 
-A fixed date suits a list for one event or deadline. Once it has passed, every new task would start overdue, and auto-postpone would move it to today with days counted that nobody lost. The line stays in the file and the dialog says that the date has passed, because only the user knows the next one. Code: [[packages/plugin/src/listDefaults.ts#resolveDefaultDate]].
+A fixed date suits a list for one event or deadline. Once it has passed, every new task would start overdue, and auto-postpone would move it to today with days counted that nobody lost. The line stays in the file and the dialog says that the date has passed, because only the user knows the next one. Code: [[packages/task-store/src/lists/defaults.ts#resolveDefaultDate]].
 
 <option outcome="rejected">
 
@@ -581,7 +581,7 @@ Use today instead: a date the user never chose for tasks of this list.
 
 ## Apply writes only changed list properties
 
-"Apply" in the list dialog compares the color, icon, default date and default tags with the values the dialog opened with and saves only the changed ones ([[packages/plugin/src/store.ts#TaskStore#saveListProperties]]).
+"Apply" in the list dialog compares the color, icon, default date and default tags with the values the dialog opened with and saves only the changed ones ([[packages/task-store/src/store.ts#TaskStore#saveListProperties]]).
 
 An automatic color or a name-based icon is therefore never written into a file just because the user set a default, and "Apply" without changes writes nothing. With the appearance toggle off, a changed color or icon goes to the settings and a changed default to the file; the settings entry of a property is removed only when that property is written to the file.
 
@@ -598,7 +598,7 @@ Write color and icon together on every "Apply", as before: setting only a defaul
 
 ## List defaults act once at creation
 
-A list's defaults apply only when a top-level task is created in it. The "New task" dialog fills them into its fields as ordinary values the user can change or remove; elsewhere ([[packages/plugin/src/store.ts#TaskStore#addTask]]) the store applies them.
+A list's defaults apply only when a top-level task is created in it. The "New task" dialog fills them into its fields as ordinary values the user can change or remove; elsewhere ([[packages/task-store/src/store.ts#TaskStore#addTask]]) the store applies them.
 
 Order of precedence: what the title says, then the place (a day card, the selected day, a schedule slot, "Unscheduled" as "no date"), then the list's default date. Tags from all sources are combined ignoring case. Moving a task into the list, subtasks, the next occurrence of a repeating task, imports and lines typed into the file get no defaults, and changing the defaults changes no existing task.
 
@@ -960,7 +960,7 @@ Auto-postpone skips shelved tasks, so their dates and postponed counters stay as
 
 Subtasks in the detail drawer and the "New task" dialog are reordered by dragging a grip with pointer events, not with HTML drag and drop, and with Alt+↑/↓ from the keyboard.
 
-Both views use the `sortable()` attachment in `packages/plugin/src/view/controls/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it. The rows it passes slide aside by one row ([[packages/plugin/src/view/controls/sortable.ts#slideOffsets]], animated in CSS), so the gap they open shows the slot computed by [[packages/plugin/src/view/controls/sortable.ts#dropSlot]]. Positions are measured once when the drag starts, because the sliding rows' boxes move with their transforms. Releasing calls the view's move function: the drawer calls [[packages/plugin/src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[packages/plugin/src/view/controls/sortable.ts#moveInArray]]. The rows keep their slid positions until the list has re-rendered in the new order, then lose them without animating, so nothing jumps back for a frame. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
+Both views use the `sortable()` attachment in `packages/plugin/src/view/controls/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it. The rows it passes slide aside by one row ([[packages/plugin/src/view/controls/sortable.ts#slideOffsets]], animated in CSS), so the gap they open shows the slot computed by [[packages/plugin/src/view/controls/sortable.ts#dropSlot]]. Positions are measured once when the drag starts, because the sliding rows' boxes move with their transforms. Releasing calls the view's move function: the drawer calls [[packages/task-store/src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[packages/plugin/src/view/controls/sortable.ts#moveInArray]]. The rows keep their slid positions until the list has re-rendered in the new order, then lose them without animating, so nothing jumps back for a frame. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
 
 <option outcome="rejected">
 
@@ -1198,7 +1198,7 @@ Remembering tags and lists per section group, as "Hide completed" is: the user w
 
 "Move to new task" writes the new task and the moved subtask to the file right away, before the title is typed; Escape undoes that write instead of discarding an unsaved draft.
 
-The new task is then an ordinary task on every board: it is sorted, filtered and expanded like any other row, and only its title is shown as a field. Cancelling restores the file through the move's own undo step, so it reads exactly as before when nothing else wrote to it in between ([[packages/plugin/src/store.ts#TaskStore#cancelMoveToNewTask]]); otherwise the subtask is put back by hand. A typed title is a second undo step.
+The new task is then an ordinary task on every board: it is sorted, filtered and expanded like any other row, and only its title is shown as a field. Cancelling restores the file through the move's own undo step, so it reads exactly as before when nothing else wrote to it in between ([[packages/task-store/src/store.ts#TaskStore#cancelMoveToNewTask]]); otherwise the subtask is put back by hand. A typed title is a second undo step.
 
 <option outcome="rejected">
 
@@ -1501,7 +1501,7 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 A completed task has no plan left to move. What can still be wrong is the day it was completed on, which its row shows and "My month", the statistics and the reports count by, and today and yesterday are the common corrections. A task cannot be completed on a later day, so "Move to yesterday" takes the place of "Move to tomorrow". The change is an ordinary edit in the activity log.
 
-The commands, the batch bar and the menu of a selection follow the same rule ([[packages/plugin/src/store.ts#TaskStore#batchPostpone]]): in a mixed selection "Today" sets the date of the open tasks and the completion date of the others, and a later day changes only the open tasks.
+The commands, the batch bar and the menu of a selection follow the same rule ([[packages/task-store/src/store.ts#TaskStore#batchPostpone]]): in a mixed selection "Today" sets the date of the open tasks and the completion date of the others, and a later day changes only the open tasks.
 
 <option outcome="rejected">
 
@@ -1525,7 +1525,7 @@ A task is noticed as failed late just as often as it is ticked off late, and why
 
 Dropping a completed task on another day changes its completion date, and on boards that show it on its planned day the planned dates too, so that it appears where it was dropped. The maintainer decided the first part on 2026-12-23.
 
-"My month" lists completed tasks on their completion date, but the day cards, the timeline and "Schedule" list them on their planned date: with the completion date alone, the task would stay where it was and the drop would look broken. [[packages/plugin/src/store.ts#TaskStore#dropOnDay]] therefore moves the planned range along there, keeping its length. A later day is refused with a notice, as a task cannot be completed in the future; a mixed selection reschedules its open tasks only.
+"My month" lists completed tasks on their completion date, but the day cards, the timeline and "Schedule" list them on their planned date: with the completion date alone, the task would stay where it was and the drop would look broken. [[packages/task-store/src/store.ts#TaskStore#dropOnDay]] therefore moves the planned range along there, keeping its length. A later day is refused with a notice, as a task cannot be completed in the future; a mixed selection reschedules its open tasks only.
 
 - motivated_by:: [[decisions#Date moves of completed tasks change the completion date]] {weight: primary}
 
@@ -1585,7 +1585,7 @@ Chevron at the row's right end, after the meta information: the `⋯` overlay ha
 
 Clicking the circle of an open task completes and saves it at once, then plays the animation: the circle fills with a ✓ and pops, the row slides out to the right and the rows below move up. Until it has played, the view shows the task as open.
 
-The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task shown as completed at once loses its row before any animation on it is seen. The store therefore holds the completion back from the view: [[packages/plugin/src/store.ts#TaskStore#toggle]] with a hold time writes the task completed (see [[decisions#Optimistic saves with rollback]]), then sets its status in memory back to open and remembers the real one. [[packages/plugin/src/store.ts#TaskStore#releaseHold]] shows the completion, at the latest after 2 seconds. Every other store operation shows held completions first, so none reads a held task as open, and saving a list never writes one back as open. Toggling a held task (e.g. "Complete" in its menu, which still offers it) only shows the completion.
+The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task shown as completed at once loses its row before any animation on it is seen. The store therefore holds the completion back from the view: [[packages/task-store/src/store.ts#TaskStore#toggle]] with a hold time writes the task completed (see [[decisions#Optimistic saves with rollback]]), then sets its status in memory back to open and remembers the real one. [[packages/task-store/src/store.ts#TaskStore#releaseHold]] shows the completion, at the latest after 2 seconds. Every other store operation shows held completions first, so none reads a held task as open, and saving a list never writes one back as open. Toggling a held task (e.g. "Complete" in its menu, which still offers it) only shows the completion.
 
 [[packages/plugin/src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.qx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
 
@@ -1804,6 +1804,8 @@ It builds on [[decisions#One npm workspace for all packages]]. The boundaries fo
 
 Date arithmetic and the wording of dates are apart for this reason: `@quiet-tasks/utilities` knows no language, and [[packages/plugin/src/dateLabels.ts]] writes "Tomorrow" or "Monthly" in the language of the interface. For the same reason `@quiet-tasks/task-parser` lists the words quick add knows, and the settings describe them.
 
+The task store is the one package that needs Obsidian, for the vault. It declares the settings it reads ([[packages/task-store/src/settings.ts#TaskStoreSettings]]), which the plugin's settings extend, and reports undoing and pinning as events, so it knows neither the settings tab nor the usage hints.
+
 <option outcome="rejected">
 
 Folders with lint rules for what may be imported: the rules would have to be kept in a configuration file, while the dependencies in `package.json` are needed anyway.
@@ -1978,9 +1980,9 @@ A top-level task row is split while another task is dragged over it: its right h
 
 "Drop on the right half of a task to make it a subtask" turns the split off per device.
 
-[[packages/plugin/src/view/task/splitRow.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/splitRow.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.qx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/plugin/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/plugin/src/store.ts#TaskStore#moveSubtask]] and [[packages/plugin/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
+[[packages/plugin/src/view/task/splitRow.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/splitRow.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.qx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/task-store/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/task-store/src/store.ts#TaskStore#moveSubtask]] and [[packages/task-store/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
 
-On the left half of the line a top-level task keeps the row's meaning: list or day order, or what the card around it stands for ([[decisions#A drop does what its card stands for]]). A dragged subtask becomes a top-level task before the row ([[packages/plugin/src/view/task/dragDrop.ts#topLevelHere]]): list rows move it into their list, day rows lift it to the top level of its own list right after its former top-level task and reschedule it into the day ([[packages/plugin/src/store.ts#TaskStore#rescheduleIntoDay]] and [[packages/plugin/src/store.ts#TaskStore#batchRescheduleIntoDay]] with `toTopLevel`, one undo step), completed list rows and those of the kanban column "All" move it before the row in the row's list ([[packages/plugin/src/view/task/dragDrop.ts#liftBefore]]), and elsewhere the card takes it. `subtaskDropTarget` gets `placesTopLevel` from the row, so it leaves the left half to the list and day targets where they exist instead of depending on the order of the listeners. The list and day targets return early on the right half, so only one place is marked.
+On the left half of the line a top-level task keeps the row's meaning: list or day order, or what the card around it stands for ([[decisions#A drop does what its card stands for]]). A dragged subtask becomes a top-level task before the row ([[packages/plugin/src/view/task/dragDrop.ts#topLevelHere]]): list rows move it into their list, day rows lift it to the top level of its own list right after its former top-level task and reschedule it into the day ([[packages/task-store/src/store.ts#TaskStore#rescheduleIntoDay]] and [[packages/task-store/src/store.ts#TaskStore#batchRescheduleIntoDay]] with `toTopLevel`, one undo step), completed list rows and those of the kanban column "All" move it before the row in the row's list ([[packages/plugin/src/view/task/dragDrop.ts#liftBefore]]), and elsewhere the card takes it. `subtaskDropTarget` gets `placesTopLevel` from the row, so it leaves the left half to the list and day targets where they exist instead of depending on the order of the listeners. The list and day targets return early on the right half, so only one place is marked.
 
 [[packages/plugin/src/view/task/splitRow.ts#dropHints]] shows what the left half does ("Insert as top-level task", or the effect of the card) and "Insert as sub-task" over the line while the pointer is on it, and only there. The overlay is one element in the view's root, positioned over the line with `position: fixed` and `pointer-events: none`, so it never takes the drag events and Svelte's own nodes in the row stay untouched. Its listeners are capture listeners on the row, because targets inside the row stop the event with `stopImmediatePropagation`. Subtask lines are not split; that is the deferred change `deeper-subtasks`.
 
@@ -1994,7 +1996,7 @@ Split the line in halves left and right: reordering is about the vertical positi
 
 A drop anywhere on a card, the left half of its rows included, sets what the card stands for: the priority of a quadrant, the repeat rule of a column, the person, the day, the shelf, the goal. The maintainer decided this on 2026-12-23.
 
-The hint used to say "Insert as top-level task" on every board, also where a drop did nothing. A card now states its effect once ([[packages/plugin/src/view/task/dropZone.ts#setCardEffect]]: the hint and whether it refuses the dragged tasks); the hint over a row asks for the effect of the nearest card ([[packages/plugin/src/view/task/dropZone.ts#cardEffectAt]]) and the drop reaches that same card, so the two cannot disagree. The drops themselves are in `packages/plugin/src/view/task/cardDrops.ts` and change the tasks through [[packages/plugin/src/store.ts#TaskStore#applyDrop]], which lifts subtasks to the top level in the same undo step. Quadrants, columns and cards have no order of their own, so such a drop gives no place and does not switch to "Manual"; the day cards and lists keep theirs.
+The hint used to say "Insert as top-level task" on every board, also where a drop did nothing. A card now states its effect once ([[packages/plugin/src/view/task/dropZone.ts#setCardEffect]]: the hint and whether it refuses the dragged tasks); the hint over a row asks for the effect of the nearest card ([[packages/plugin/src/view/task/dropZone.ts#cardEffectAt]]) and the drop reaches that same card, so the two cannot disagree. The drops themselves are in `packages/plugin/src/view/task/cardDrops.ts` and change the tasks through [[packages/task-store/src/store.ts#TaskStore#applyDrop]], which lifts subtasks to the top level in the same undo step. Quadrants, columns and cards have no order of their own, so such a drop gives no place and does not switch to "Manual"; the day cards and lists keep theirs.
 
 - motivated_by:: [[decisions#Nest a task on the right half of a row's line]] {note: "the left half needs a meaning on every board"}
 - motivated_by:: [[decisions#One drop mark, on the innermost target]]
@@ -2111,7 +2113,7 @@ A device with an older plugin version that reads a synced `data.json` with a new
 
 While "Write list figures to frontmatter" is on, every save of a list file also sets five computed `tasks-…` properties in its frontmatter, so a Bases or Dataview view of the task folder becomes a dashboard with no code.
 
-The figures are a pure function of the list's top-level tasks ([[packages/plugin/src/lists/figures.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]] inside [[packages/plugin/src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `tasks-next-due:` so the set of lines and the property types stay the same. The prefix `tasks-` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
+The figures are a pure function of the list's top-level tasks ([[packages/task-store/src/lists/figures.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]] inside [[packages/task-store/src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `tasks-next-due:` so the set of lines and the property types stay the same. The prefix `tasks-` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[packages/task-store/src/store.ts#TaskStore#updateAllListFigures]], [[packages/task-store/src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
 
 <option outcome="rejected">
 
@@ -2386,7 +2388,7 @@ One rule for the mouse and the keyboard means one set of store operations, one s
 ([[openspec:task-operations#Manual order within lists]],
 [[openspec:task-operations#Manual order within a day]]) and no second meaning of "order" to learn.
 
-The keys are handled in [[packages/plugin/src/view/task/keyMove.ts#moveSelection]], which calls the same store operations as the drop targets in `dragDrop.ts`, plus [[packages/plugin/src/store.ts#TaskStore#moveBlock]] and [[packages/plugin/src/store.ts#TaskStore#reorderDayBlock]] for blocks.
+The keys are handled in [[packages/plugin/src/view/task/keyMove.ts#moveSelection]], which calls the same store operations as the drop targets in `dragDrop.ts`, plus [[packages/task-store/src/store.ts#TaskStore#moveBlock]] and [[packages/task-store/src/store.ts#TaskStore#reorderDayBlock]] for blocks.
 
 <option outcome="rejected">
 
@@ -2470,7 +2472,7 @@ The history holds 30 steps; moving a task ten places would use a third of it and
 take back. With snapshots this needs no new mechanism: the step keeps its first snapshot and gains
 the files later moves touch.
 
-[[packages/plugin/src/store.ts#TaskStore#groupUndo]] marks the step with a group key (the sorted ids of the moved tasks); `pushUndo` extends the top step when the key matches, and `undo` clears the key of the step below, so a move after an undo starts a new step.
+[[packages/task-store/src/store.ts#TaskStore#groupUndo]] marks the step with a group key (the sorted ids of the moved tasks); `pushUndo` extends the top step when the key matches, and `undo` clears the key of the step below, so a move after an undo starts a new step.
 
 <option outcome="rejected">
 
@@ -2592,7 +2594,7 @@ would add. The card sets what a drop on it sets. A paste never changes the sort 
 right below the original. Taking the target from the selection needs no pointer, so it works from
 the keyboard and from a phone's menu.
 
-[[packages/plugin/src/view/task/clipboard.ts#pasteTarget]] reads the card from the selected row (`data-list`, `data-date`, `data-quad`) and [[packages/plugin/src/store.ts#TaskStore#pasteTasks]] places the tasks.
+[[packages/plugin/src/view/task/clipboard.ts#pasteTarget]] reads the card from the selected row (`data-list`, `data-date`, `data-quad`) and [[packages/task-store/src/store.ts#TaskStore#pasteTasks]] places the tasks.
 
 <consequence kind="bad">
 
@@ -3370,7 +3372,7 @@ In-memory task identity stays as it is; this only narrows the rejection of ids i
 
 A task is blocked while at least one direct blocker is open. Nothing about the state is written, so a blocker completed in the editor, by another plugin or on another device unblocks without any write.
 
-The links stay on the line after the blocker is done: reopening it blocks again, and the drawer shows the finished blocker struck through. Completed and failed blockers unblock, as in the Tasks plugin: a failed blocker will never be done. An unknown blocker (no block id, missing file or block, a block that is not a task) does not block, so stale links never lock tasks silently; the drawer names it "Not found". Circular blockers cannot be chosen in the dialog; written by hand they block each other and the drawer says "Circular". The index of blocked tasks is computed once per change of the lists or of a linked note ([[packages/plugin/src/features/blockers/dependencies.ts#DependencyIndex]]).
+The links stay on the line after the blocker is done: reopening it blocks again, and the drawer shows the finished blocker struck through. Completed and failed blockers unblock, as in the Tasks plugin: a failed blocker will never be done. An unknown blocker (no block id, missing file or block, a block that is not a task) does not block, so stale links never lock tasks silently; the drawer names it "Not found". Circular blockers cannot be chosen in the dialog; written by hand they block each other and the drawer says "Circular". The index of blocked tasks is computed once per change of the lists or of a linked note ([[packages/task-store/src/blockers/dependencies.ts#DependencyIndex]]).
 
 <option outcome="rejected">
 
@@ -3399,7 +3401,7 @@ A link to a subtask's block id written by hand is still honoured, like a link to
 
 ## One rule for actionable tasks
 
-Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the total of the day progress bar use the same function ([[packages/plugin/src/features/blockers/dependencies.ts#DependencyIndex#isActionable]]).
+Actionable means open, not blocked and not waiting. The quick filter, the matrix toggle and the total of the day progress bar use the same function ([[packages/task-store/src/blockers/dependencies.ts#DependencyIndex#isActionable]]).
 
 - motivated_by:: [[decisions#Cheap setup per task row]]
 
@@ -3813,7 +3815,7 @@ Task lines gain a new field. It is written only on "Apply" and removed by the pl
 
 Whenever a task's date changes, a proposed time is removed with its mark. A drop on an hour slot sets a time of the user's choice, so it keeps that time and only drops the mark.
 
-One rule covers auto-postpone, "Today", "Tomorrow", the drawer, drops on a day and batch rescheduling, all through [[packages/plugin/src/tasks/edit.ts#dropProposedTime]].
+One rule covers auto-postpone, "Today", "Tomorrow", the drawer, drops on a day and batch rescheduling, all through [[packages/task-store/src/tasks/edit.ts#dropProposedTime]].
 
 For auto-postpone this happens outside the undo history, which is accepted because the user did not choose the time.
 
@@ -3869,7 +3871,7 @@ Without lengths per task every block, and every fixed task's busy time, has the 
 
 "Fit my day" leaves out tasks that are blocked by an open task or wait for someone, as auto-postpone does; a proposed time such a task already has is no busy time, and "Apply" removes it.
 
-A block in the timetable says "work on this now", which a task that cannot be done yet does not allow. Asked for by the user. The same store test decides it in both places ([[packages/plugin/src/store.ts#TaskStore#onHold]]).
+A block in the timetable says "work on this now", which a task that cannot be done yet does not allow. Asked for by the user. The same store test decides it in both places ([[packages/task-store/src/store.ts#TaskStore#onHold]]).
 
 <option id="place-anyway" outcome="rejected">
 
@@ -4006,7 +4008,7 @@ Task lines with extra fields such as `[deleted::…]`: deleted open tasks would 
 
 The deleted tasks file and the activity log are read through `app.vault.adapter` whenever their section is shown and right before each change, and written back whole; no copy stays in memory.
 
-Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[packages/plugin/src/features/history/file.ts#AdapterFile]].
+Edits by the user, another device or a sync tool are never overwritten by stale state, and the same code works for paths in hidden folders and in the vault. Writes to a file inside the task or memo folder are marked as the plugin's own. Code: [[packages/task-store/src/history/file.ts#AdapterFile]].
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 - motivated_by:: [[decisions#Ignore own writes when syncing]]
@@ -4034,7 +4036,7 @@ A snapshot of the whole deleted tasks file would bring back entries the user has
 
 ## Renames are followed, not rewritten
 
-An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/plugin/src/features/history/renames.ts#followRenames]]).
+An entry of the activity log or the deleted tasks file keeps the name its list had. "Revert" and "Restore" find the list of today through the renames logged after the entry ([[packages/task-store/src/history/renames.ts#followRenames]]).
 
 The log is a record of what happened, and it already holds every rename, so no second record is needed. Going by the entry's position in the log, not only by names, tells apart a renamed list and a new one that took its old name: entries from before the rename mean the renamed list, later ones the new list. If the followed list is gone, a list with the logged name is the next best place: a restore can be undone, and a revert only touches a task that still has the logged title and value.
 
@@ -4115,11 +4117,11 @@ Days are level-2 headings, oldest first, and entries follow in the order of the 
 
 Every store operation that pushes an undo step also logs its change after making it: the kind, the tasks and the values before and after.
 
-An operation names the kind and the tasks in its call of [[packages/plugin/src/store.ts#TaskStore#pushUndo]], which compares the tasks before and after the change and logs it. Operations that record more (a completion's next occurrence) log by hand. A test reads the store's source and fails when an operation does neither.
+An operation names the kind and the tasks in its call of [[packages/task-store/src/store.ts#TaskStore#pushUndo]], which compares the tasks before and after the change and logs it. Operations that record more (a completion's next occurrence) log by hand. A test reads the store's source and fails when an operation does neither.
 
 The undo step keeps that description, so that undoing it can be logged as "Undone: …". A run of keyboard moves shares one step: a change equal to the last one logged for it is not logged again, and the step keeps the first, which its label names. Auto-postpone, list operations, restoring, removing for good and "Revert" log directly.
 
-The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[packages/plugin/src/features/history/describe.ts#phraseOf]]).
+The undo labels stay the translated phrases they were. The log's phrases for "Undone:" and "Reverted:" are built from the logged kind with the same translations ([[packages/task-store/src/history/describe.ts#phraseOf]]).
 
 <option outcome="rejected">
 
@@ -4133,7 +4135,7 @@ Deriving the undo label from the structured description: it would have changed e
 
 "Revert" sets back three kinds of change after a restart: a date (with the postponed count), a status and a list. A task is touched only when its list, from the entry, holds a task with the logged title that still has the value the change gave it.
 
-Undo still restores file snapshots; "Revert" is a separate, smaller feature, because snapshots cannot safely be kept across restarts (deferred change `persistent-undo`). Code: [[packages/plugin/src/store.ts#TaskStore#revertEntry]].
+Undo still restores file snapshots; "Revert" is a separate, smaller feature, because snapshots cannot safely be kept across restarts (deferred change `persistent-undo`). Code: [[packages/task-store/src/store.ts#TaskStore#revertEntry]].
 
 <option outcome="rejected">
 
@@ -4152,7 +4154,7 @@ A task that was renamed or moved since cannot be reverted, and with two tasks of
 
 ## Revert offered by kind
 
-Whether an entry offers "Revert" depends on its kind and fields only ([[packages/plugin/src/features/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
+Whether an entry offers "Revert" depends on its kind and fields only ([[packages/task-store/src/history/describe.ts#revertKind]]); the lists are checked when it is clicked, and the notice says how many tasks could not be reverted.
 
 Checking every visible entry against the lists on each render would cost time for no gain.
 
@@ -4393,7 +4395,7 @@ Quick add reads an estimate, people, blockers and links after a keyword (`est 2h
 
 The keyword counts only next to a value of the right kind, as with deadlines: a duration with its unit, a link, or a name. A plain name counts only at the end of the text, because `Waiting for Bob to reply` is a title; and not in German, where every noun has a capital letter. Links need the colon of `link:`, since "link" and `[[Note]]` often stand next to each other in a title.
 
-A blocker is typed by the title of the other task ([[packages/plugin/src/features/blockers/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
+A blocker is typed by the title of the other task ([[packages/task-store/src/blockers/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
 
 <option outcome="rejected">
 
@@ -5081,7 +5083,7 @@ Append the copy to the end of the list, as "Move to list" does: it would be out 
 
 </option>
 
-The block id goes because `[[List#^id]]` links must point at one task. "Duplicate" has no second place in the task menu, so it fits [[decisions#Task menu without a second way to do things]]. Paste would place every copy after one anchor, so [[packages/plugin/src/store.ts#TaskStore#duplicateTasks]] places each copy after its own original.
+The block id goes because `[[List#^id]]` links must point at one task. "Duplicate" has no second place in the task menu, so it fits [[decisions#Task menu without a second way to do things]]. Paste would place every copy after one anchor, so [[packages/task-store/src/store.ts#TaskStore#duplicateTasks]] places each copy after its own original.
 
 ## Task menu without a second way to do things
 
@@ -5110,7 +5112,7 @@ In the list at the header's "Undo" button, choosing an action undoes it and ever
 - motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary, note: "a step restores whole files, so skipping newer steps would lose their changes"}
 - motivated_by:: [[decisions#Activity log next to the undo steps]] {note: "Activity reverts a single older change"}
 
-[[packages/plugin/src/store.ts#TaskStore#undoThrough]] takes the step itself, not its position, so a change made while the list is open can't shift the choice to another action. Each step is undone and logged on its own; only the notice is shared.
+[[packages/task-store/src/store.ts#TaskStore#undoThrough]] takes the step itself, not its position, so a change made while the list is open can't shift the choice to another action. Each step is undone and logged on its own; only the notice is shared.
 
 <option outcome="rejected">
 
@@ -5149,7 +5151,7 @@ Templates in the settings file: not editable by hand, and synced as one blob.
 
 </option>
 
-Code: [[packages/plugin/src/store.ts#TaskStore#templateFiles]].
+Code: [[packages/task-store/src/store.ts#TaskStore#templateFiles]].
 
 ## Task templates and list templates in two subfolders
 

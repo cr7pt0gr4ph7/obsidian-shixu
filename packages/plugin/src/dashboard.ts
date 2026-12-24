@@ -2,7 +2,7 @@
 // "Write list figures to frontmatter" keeps in their frontmatter. Created once on request; the plugin never changes it.
 import { App, TFile, normalizePath } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import { isRootFolder } from "./lists/folders";
+import { isRootFolder } from "@quiet-tasks/task-store/lists/folders";
 import { parentFolder } from "@quiet-tasks/utilities/paths";
 
 /** A YAML double-quoted scalar (JSON strings are valid YAML) */

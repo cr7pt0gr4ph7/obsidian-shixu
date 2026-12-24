@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDefaultTags, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "#obsidian-plugin/listDefaults";
+import { formatDefaultTags, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "#task-store/lists/defaults";
 import { replaceFrontmatterProp } from "@quiet-tasks/task-parser/format/frontmatter";
 
 describe("list defaults", () => {

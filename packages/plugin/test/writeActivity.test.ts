@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import { TaskStore } from "#obsidian-plugin/store";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
-import { MIN_VISIBLE_MS, SLOW_WRITE_MS, WriteActivity } from "#obsidian-plugin/writeActivity";
+import { MIN_VISIBLE_MS, SLOW_WRITE_MS, WriteActivity } from "@quiet-tasks/task-store/writeActivity";
 
 /** A write that finishes when the returned `done()` is called */
 function deferred() {

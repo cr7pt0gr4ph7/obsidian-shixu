@@ -9,7 +9,7 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import RailMore from "./RailMore.svelte";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { moveContext } from "#obsidian-plugin/features/contexts/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
   import { isCoarsePointer } from "#obsidian-plugin/view/mobile";

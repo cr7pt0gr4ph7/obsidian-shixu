@@ -13,7 +13,7 @@
   // "Goals" pills with a `×` each and an input with goal suggestions and "New goal" (drawer, "New task", list dialog)
   import type { App } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
-  import type { Goal } from "#obsidian-plugin/features/goals/goals";
+  import type { Goal } from "@quiet-tasks/task-store/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { tooltip } from "#obsidian-plugin/view/attach";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";

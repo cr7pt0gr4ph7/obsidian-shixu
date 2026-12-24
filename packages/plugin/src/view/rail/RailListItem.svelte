@@ -4,8 +4,8 @@
   import { tr } from "@quiet-tasks/i18n";
   import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "#obsidian-plugin/view/task/dragDrop";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
-  import type { RailGroupKey } from "#obsidian-plugin/settings/index";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { cutOffTooltip, icon, tooltip } from "#obsidian-plugin/view/attach";

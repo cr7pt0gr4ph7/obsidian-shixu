@@ -8,7 +8,7 @@
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
-  import { listTitle } from "#obsidian-plugin/lists/folders";
+  import { listTitle } from "@quiet-tasks/task-store/lists/folders";
 
   // @tg: implements:: [[openspec:sidebar#My lists]] {reviewed: "fp:55f2fb35e97d"}
   let { ctx }: { ctx: QxViewContext } = $props();

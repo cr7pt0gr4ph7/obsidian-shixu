@@ -10,7 +10,7 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 Logic that belongs to one feature is in a folder of its own in `packages/plugin/src/features/`, such as `packages/plugin/src/features/capture/`.
 
-What concerns a task or list, without the store, is in `packages/plugin/src/tasks/` and `packages/plugin/src/lists/`; see [[architecture#Task store#Task modules]].
+What concerns a task or list, without the store, is in `packages/task-parser/`, `packages/task-store/src/tasks/` and `packages/task-store/src/lists/`; see [[architecture#Task store#Task modules]].
 
 ## Plugin entry
 
@@ -44,29 +44,29 @@ Realizes: [[openspec:main-view#Opening the view]], [[openspec:main-view#Day roll
 
 The in-memory model of all lists and the only code that writes list files. It offers every task and list operation, each saving the affected files and recording an undo step.
 
-It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[packages/plugin/src/store.ts#TaskStore]].
+It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[packages/task-store/src/store.ts#TaskStore]], which knows the vault, but not the view. The plugin uses its subclass [[packages/plugin/src/store.ts#TaskStore]], which has the plugin's settings and hands the events `"undone"` and `"pinned"` to the usage hints.
 
 Its lists are also the cache between the files and the view: an operation updates them and the view at once and queues the file writes, which run in the background, one per file at a time. A write that fails or finds its file changed rolls that list back to the file; see [[decisions#Optimistic saves with rollback]]. A completion from the circle can be held back from the view while it is already saved, see [[decisions#Completing at the start of the checking animation]].
 
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
-Every file write goes through its [[packages/plugin/src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
+Every file write goes through its [[packages/task-store/src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
 
 Its list of all tags can count only inside the top-level tasks a predicate accepts, which the view uses for the chosen context ([[view#Contexts]]); every tag is still listed.
 
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 
-While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[packages/plugin/src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
+While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[packages/task-store/src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[packages/task-store/src/store.ts#TaskStore#updateAllListFigures]], [[packages/task-store/src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
 
-It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/plugin/src/features/goals/goals.ts]]. See [[goals]].
+It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/task-store/src/goals.ts]]. See [[goals]].
 
-It reads and appends the focus log ([[packages/plugin/src/store.ts#TaskStore#readFocusLog]], [[packages/plugin/src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[packages/plugin/src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
+It reads and appends the focus log ([[packages/task-store/src/store.ts#TaskStore#readFocusLog]], [[packages/task-store/src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[packages/task-store/src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
 
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[decisions#Computed list figures in the frontmatter]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]], [[openspec:list-figures#Writing the list figures]], [[openspec:list-figures#Figures in all lists]].
 
 ### History files
 
-The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/plugin/src/features/history/stores.ts#DeletedTasks]] and [[packages/plugin/src/features/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/plugin/src/features/history/deleted.ts]] and [[packages/plugin/src/features/history/log.ts]] are their codecs.
+The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/task-store/src/history/stores.ts#DeletedTasks]] and [[packages/task-store/src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/task-store/src/history/deleted.ts]] and [[packages/task-store/src/history/log.ts]] are their codecs.
 
 Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]]).
 
@@ -74,9 +74,9 @@ Deleting keeps the tasks first, undo steps carry hooks that change the deleted t
 
 The task store is one class. Its types, and everything that works on given tasks or text without the store, are modules of their own, grouped by what they are about.
 
-- `packages/task-parser/` and `packages/plugin/src/tasks/`: the task itself. [[packages/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/plugin/src/tasks/order.ts]] sorts tasks, and [[packages/plugin/src/tasks/edit.ts]] applies an edit or a drop to one task.
+- `packages/task-parser/` and `packages/task-store/src/tasks/`: the task itself. [[packages/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/plugin/src/tasks/order.ts]] sorts tasks, and [[packages/task-store/src/tasks/edit.ts]] applies an edit or a drop to one task.
 - `packages/task-parser/src/format/`: tasks as text, see [[architecture#Task store#List file codec]].
-- `packages/plugin/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/plugin/src/lists/folders.ts]]), its color and icon ([[packages/plugin/src/lists/appearance.ts]]) and its figures ([[packages/plugin/src/lists/figures.ts]]).
+- `packages/task-store/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/task-store/src/lists/folders.ts]]), its color and icon ([[packages/task-store/src/lists/appearance.ts]]) and its figures ([[packages/task-store/src/lists/figures.ts]]).
 
 They never import the store as a value, so the parsers and features can use them alone.
 
@@ -90,7 +90,7 @@ The current Markdown format settings (field names, emojis, indentation) are modu
 
 The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before. A block id at the end of a task line is read before the attributes and written after them, so links to it keep working.
 
-Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/task-parser/src/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/lists/figures.ts#listFigures]].
+Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/task-parser/src/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/task-store/src/lists/figures.ts#listFigures]].
 
 Code: [[packages/task-parser/src/format/listFile.ts#splitListFile]], [[packages/task-parser/src/format/listFile.ts#parseTaskSection]], [[packages/task-parser/src/format/taskLine.ts#parseTaskLine]], [[packages/task-parser/src/format/taskLine.ts#serializeTask]], [[packages/task-parser/src/format/taskLine.ts#noteLines]], [[packages/task-parser/src/format/listFile.ts#serializeTaskSection]], [[packages/task-parser/src/format/listFile.ts#collapseBlankLines]]; tags in [[packages/task-parser/src/text/tags.ts#extractTags]].
 
@@ -297,6 +297,7 @@ The plugin is in `packages/plugin/`. The other packages have no build of their o
 - `packages/query-parser/`: the core query syntax
 - `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
 - `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
+- `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
 A package only imports packages listed in its `package.json`, and none imports the plugin.

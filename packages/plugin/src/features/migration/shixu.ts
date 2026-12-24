@@ -4,7 +4,7 @@
 // with the links to it, and "Upgrading from Shixu" in the README. Nothing else knows the old names.
 import { normalizePath, type Plugin } from "obsidian";
 import { FOCUS_STORAGE_KEY } from "#obsidian-plugin/focus/timer";
-import { pluginFolder } from "#obsidian-plugin/features/history/file";
+import { pluginFolder } from "@quiet-tasks/task-store/history/file";
 
 const OLD_PLUGIN_ID = "shixu";
 const OLD_FOCUS_STORAGE_KEY = "shixu-focus";

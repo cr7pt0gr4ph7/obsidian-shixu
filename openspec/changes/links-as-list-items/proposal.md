@@ -33,5 +33,5 @@ hard to read in the editor. Links between subtasks are already written as list i
 
 ## Impact
 
-- Code: `serializeTask` in `packages/plugin/src/store.ts` (the condition that decides between the two forms), one setting.
+- Code: `serializeTask` in `packages/task-store/src/store.ts` (the condition that decides between the two forms), one setting.
 - Users' files: only the form of links in lists saved while the setting is on.
