@@ -5,7 +5,7 @@
    * made on top of it. A link leads to "Activity" for everything else.
    */
   import { tick } from "svelte";
-  import type { UndoStep } from "#obsidian-plugin/store";
+  import type { UndoStep } from "@quiet-tasks/task-store/store";
   import { tr } from "@quiet-tasks/i18n";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

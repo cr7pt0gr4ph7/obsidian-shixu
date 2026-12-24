@@ -12,7 +12,7 @@
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { isImeEvent } from "#obsidian-plugin/view/ime";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { normalizeNoteLines } from "@quiet-tasks/task-parser/format/listFile";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";

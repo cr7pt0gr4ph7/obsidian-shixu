@@ -1,10 +1,10 @@
 import { App, TFile } from "obsidian";
 import { containsWords } from "./match";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
-import { isInFolder } from "#obsidian-plugin/lists/folders";
-import { personOf } from "#obsidian-plugin/features/blockers/dependencies";
+import { isInFolder } from "@quiet-tasks/task-store/lists/folders";
+import { personOf } from "@quiet-tasks/task-store/blockers/dependencies";
 import { tr } from "@quiet-tasks/i18n";
 import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
 

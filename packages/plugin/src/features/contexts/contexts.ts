@@ -2,11 +2,12 @@
 // one of the context's tags; choosing a context in the sidebar narrows every board to its tasks (see
 // `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
 import { tr } from "@quiet-tasks/i18n";
-import { LIST_ICONS, listColorValue, PALETTE } from "#obsidian-plugin/lists/appearance";
+import { LIST_ICONS, listColorValue, PALETTE } from "@quiet-tasks/task-store/lists/appearance";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "#obsidian-plugin/sidebar/sort";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { hasContextTag, inContext, type ContextTag } from "@quiet-tasks/task-query/contextTags";
+import { findContext } from "@quiet-tasks/task-store/contexts";
 
 export { hasContextTag, inContext, type ContextTag };
 
@@ -81,13 +82,6 @@ export function contextTagsLabel(c: Pick<TaskContext, "tags">): string {
 // @tg: implements:: [[openspec:contexts#New task in a context]]
 export function contextTagToAdd(c: Pick<TaskContext, "tags">, present: string[]): string | null {
   return hasContextTag({ tags: present }, c) ? null : (c.tags[0]?.tag ?? null);
-}
-
-/** The context named `name` (case ignored), or null */
-export function findContext(contexts: readonly TaskContext[] | undefined, name: string | null | undefined): TaskContext | null {
-  if (!name) return null;
-  const key = name.toLowerCase();
-  return (contexts || []).find((c) => c.name.toLowerCase() === key) || null;
 }
 
 /** A tag as typed in the context dialog, without a leading `#` and surrounding whitespace */

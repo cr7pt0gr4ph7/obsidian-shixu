@@ -2,7 +2,7 @@
 // "Later today", the hints, the skips saved with the settings and the suggestions from "Unscheduled". The order of
 // the suggestions and their reasons come from `src/features/whatnow/whatNow.ts`.
 import { today } from "@quiet-tasks/utilities/dates";
-import type { TaskRef } from "#obsidian-plugin/store";
+import type { TaskRef } from "@quiet-tasks/task-store/store";
 import type { TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { moveToDate, toggleComplete } from "#obsidian-plugin/view/task/actions";

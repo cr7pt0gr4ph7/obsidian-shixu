@@ -1,10 +1,10 @@
 <script lang="ts">
   // "Activity": the activity log by day, newest first; batch entries expand to their tasks, date, status and list
   // changes can be reverted, and a task's title opens it
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
-  import { changeText, describeEntry } from "#obsidian-plugin/features/history/describe";
-  import type { LogEntry } from "#obsidian-plugin/features/history/log";
+  import { changeText, describeEntry } from "@quiet-tasks/task-store/history/describe";
+  import type { LogEntry } from "@quiet-tasks/task-store/history/log";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import Empty from "#obsidian-plugin/view/Empty.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

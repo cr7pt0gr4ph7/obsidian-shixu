@@ -2,7 +2,7 @@
 // Obsidian's metadata cache), the blocked state derived from them, people a task waits for, and actionable tasks
 import { TFile } from "obsidian";
 import { diffDays } from "@quiet-tasks/utilities/dates";
-import type { TaskStore } from "#obsidian-plugin/store";
+import type { TaskStore } from "#task-store/store";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";

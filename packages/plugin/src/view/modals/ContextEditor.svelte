@@ -3,9 +3,10 @@
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "@quiet-tasks/i18n";
-  import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+  import { contextProblem, DEFAULT_CONTEXT_ICON, nextContextColor, saveContext, type ContextTag, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+  import { findContext } from "@quiet-tasks/task-store/contexts";
   import type { TaskStore } from "#obsidian-plugin/store";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { isImeEvent } from "#obsidian-plugin/view/ime";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";

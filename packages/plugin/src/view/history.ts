@@ -4,10 +4,10 @@ import { Menu, Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "./modals/confirm";
 import type { QxViewContext } from "./context.svelte";
-import type { DeletedEntry } from "#obsidian-plugin/features/history/deleted";
-import { logRecords, type LogEntry, type LogTask } from "#obsidian-plugin/features/history/log";
-import { retentionDays } from "#obsidian-plugin/features/history/file";
-import { revertKind } from "#obsidian-plugin/features/history/describe";
+import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
+import { logRecords, type LogEntry, type LogTask } from "@quiet-tasks/task-store/history/log";
+import { retentionDays } from "@quiet-tasks/task-store/history/file";
+import { revertKind } from "@quiet-tasks/task-store/history/describe";
 import { addSubmenu, showMenu } from "./widgets";
 
 const t = tr as (key: string, options?: Record<string, unknown>) => string;

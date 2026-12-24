@@ -35,7 +35,7 @@ import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
 import { toDurationTags, toManualOrder, validSkips } from "./features/whatnow/whatNow";
 import { TaskStore } from "./store";
-import { isInFolder, isRootFolder } from "./lists/folders";
+import { isInFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
 import { DAY_EMOJIS, setDayEmoji, setEmojiShorthands, setInsertSpaceAfterDateEmoji, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { readUseTab } from "./editorIndent";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
@@ -60,7 +60,7 @@ import type { CaptureHost } from "./features/capture/captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "@quiet-tasks/calendar/feeds";
 
-import { normalizeFilePath, pluginFolder, toRetention } from "./features/history/file";
+import { normalizeFilePath, pluginFolder, toRetention } from "@quiet-tasks/task-store/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
 import { lastSegment } from "@quiet-tasks/utilities/paths";
 

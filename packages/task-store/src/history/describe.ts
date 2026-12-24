@@ -29,7 +29,7 @@ export function entryCount(e: LogEntry): number {
 const TITLE_KINDS = new Set(["add-blocker", "remove-blocker", "waiting", "answer-received", "follow-up", "add-link", "remove-link", "convert-to-link", "convert-to-subtask", "pin", "record-focus"]);
 const camel = (kind: string) => kind.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 
-const t = tr as (key: string, options?: Record<string, unknown>) => string;
+const t = tr as unknown as (key: string, options?: Record<string, unknown>) => string;
 
 /**
  * The phrase of an undo label for a change of the kind `kind` (`complete "a"`, `move 3 tasks to "Work"`), from the

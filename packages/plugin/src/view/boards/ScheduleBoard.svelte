@@ -3,7 +3,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
   import { weekdayShort } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";

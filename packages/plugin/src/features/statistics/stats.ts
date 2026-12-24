@@ -9,7 +9,7 @@ import { deadlinePassed, isDayOffTask, planDate } from "@quiet-tasks/task-parser
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { inContext, inNoContext, type ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
 import { formatDuration, taskTime } from "@quiet-tasks/utilities/duration";
-import { focusedMinutes, type FocusEntry } from "#obsidian-plugin/focus/log";
+import { focusedMinutes, type FocusEntry } from "@quiet-tasks/task-store/focusLog";
 
 /** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]]

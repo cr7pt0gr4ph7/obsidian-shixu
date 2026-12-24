@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { SharedEntry } from "#obsidian-plugin/batchEdit";
+  import type { SharedEntry } from "@quiet-tasks/task-store/batchEdit";
 
   /** What the edit does with an entry of a set: add it to every task, or remove it from every task */
   export type SetChange = { label: string; op: "add" | "remove" };

@@ -3,7 +3,7 @@
   import { Notice } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { today, pad } from "@quiet-tasks/utilities/dates";
-  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "#obsidian-plugin/features/goals/goals";
+  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "@quiet-tasks/task-store/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
   import { isImeEvent } from "#obsidian-plugin/view/ime";

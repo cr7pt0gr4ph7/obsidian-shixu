@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
 import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
+import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
 import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";

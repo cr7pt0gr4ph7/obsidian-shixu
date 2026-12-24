@@ -4,7 +4,7 @@ Known bugs in the current implementation, found by the UI tests in `packages/plu
 
 ## Overdue repeating tasks get their next date counted from today
 
-With auto-postpone on (the default), the view moves every overdue open task to today when it opens or the day changes (`applyAutoPostpone` in `packages/plugin/src/store.ts`). When such a repeating task is completed, `spawnNextRepeatIfNeeded` computes the next occurrence from that new date, not from the task's old date. So `📅 2026-12-03 🔁 every 2 weeks`, completed on 2026-12-05, gets 2026-12-19 instead of 2026-12-17, and `📅 2024-02-29 🔁 every year` gets 2027-12-05 instead of 2027-02-28.
+With auto-postpone on (the default), the view moves every overdue open task to today when it opens or the day changes (`applyAutoPostpone` in `packages/task-store/src/store.ts`). When such a repeating task is completed, `spawnNextRepeatIfNeeded` computes the next occurrence from that new date, not from the task's old date. So `📅 2026-12-03 🔁 every 2 weeks`, completed on 2026-12-05, gets 2026-12-19 instead of 2026-12-17, and `📅 2024-02-29 🔁 every year` gets 2027-12-05 instead of 2027-02-28.
 
 The two specs conflict: the recurrence spec computes from the task's date, while auto-postpone changes that date first. This conflict is recorded as a `-contradicts` edge in [[lat.md/task-lifecycle#Task lifecycle#Rescheduling#Auto-postpone]].
 
@@ -83,7 +83,7 @@ jsdom cannot run Obsidian's Bases. The tests parse the created `.base` file and 
 
 ## Blockers in other notes are checked against a fake metadata cache
 
-jsdom has no Obsidian, so `packages/plugin/test/ui/app.ts` fakes the metadata cache: it reports every list item with its task character and every block id with a lowercase key, nested items included. `packages/plugin/src/features/blockers/dependencies.ts` relies on that shape for blockers outside the lists (it also accepts block ids in their written case). Check in real Obsidian that `getFileCache()` reports the task character and the block id of a nested task line, and how it spells block ids, with the scenario "Blocker in an ordinary note".
+jsdom has no Obsidian, so `packages/plugin/test/ui/app.ts` fakes the metadata cache: it reports every list item with its task character and every block id with a lowercase key, nested items included. `packages/task-store/src/blockers/dependencies.ts` relies on that shape for blockers outside the lists (it also accepts block ids in their written case). Check in real Obsidian that `getFileCache()` reports the task character and the block id of a nested task line, and how it spells block ids, with the scenario "Blocker in an ordinary note".
 
 - Spec: `openspec/specs/task-dependencies/spec.md`, requirement "Blockers and blocked tasks", scenario "Blocker in an ordinary note".
 - Test in `packages/plugin/test/ui/task-dependencies.test.ts`, under "blockers and blocked tasks": "follows a blocker in a note outside the task folder through the metadata cache, without reloading".

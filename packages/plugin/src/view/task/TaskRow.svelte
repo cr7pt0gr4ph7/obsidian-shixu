@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { isImeEvent } from "#obsidian-plugin/view/ime";
   import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { icon, tooltip, longPress } from "#obsidian-plugin/view/attach";
@@ -18,7 +18,7 @@
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
-  import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
+  import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { rowSwipeable } from "./swipe";

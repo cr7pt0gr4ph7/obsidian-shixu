@@ -5,7 +5,7 @@ import { Notice, Platform } from "obsidian";
 import { flushSync } from "svelte";
 import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
-import type { PasteSpec } from "#obsidian-plugin/store";
+import type { PasteSpec } from "@quiet-tasks/task-store/store";
 import { clipboardText, parseClipboardTasks } from "@quiet-tasks/task-parser/format/clipboard";
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { findTask } from "@quiet-tasks/task-parser/tree";

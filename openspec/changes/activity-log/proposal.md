@@ -46,7 +46,7 @@ common changes be reverted after a restart, and also answers "what did I do toda
   `commands` and `settings` are written against the specs as they are after that change, so that one
   has to be archived first, and the two files share
   the code for a Markdown file in the plugin folder.
-- Code: `pushUndo` and its callers in `packages/plugin/src/store.ts` (every undoable action already passes through
+- Code: `pushUndo` and its callers in `packages/task-store/src/store.ts` (every undoable action already passes through
   it with a label), `applyAutoPostpone`, `undo`, the list operations; a new module for the log
   file; a new section component, sidebar entry and header; settings; both locale files.
 - Users' files: one new file, by default outside the vault's notes. No list file is written

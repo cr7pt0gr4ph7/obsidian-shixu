@@ -2,7 +2,7 @@
 // goal names, and the date figures of a goal (period label, time left, extending a period)
 import { tr } from "@quiet-tasks/i18n";
 import { diffDays, fmtDate, parseDate, pad } from "@quiet-tasks/utilities/dates";
-import { BUILTIN_GOAL_NAMES, GOAL_PROPERTY_KEYS, type GoalNames, type GoalPropertyKey } from "#obsidian-plugin/settings/index";
+import { BUILTIN_GOAL_NAMES, GOAL_PROPERTY_KEYS, type GoalNames, type GoalPropertyKey } from "./settings";
 
 export type GoalState = "active" | "reached" | "dropped";
 

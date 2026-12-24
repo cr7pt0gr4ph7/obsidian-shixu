@@ -3,7 +3,7 @@
 import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
-import type { BatchEdit } from "#obsidian-plugin/batchEdit";
+import type { BatchEdit } from "@quiet-tasks/task-store/batchEdit";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";

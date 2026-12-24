@@ -4,7 +4,8 @@ import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-task
 import { quickAddLanguageDesc } from "./quickAddHelp";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
-import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, PLATFORM_CHOICES, PlatformChoice, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, PLATFORM_CHOICES, PlatformChoice, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/task-store/settings";
 import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
@@ -28,7 +29,7 @@ import {
 } from "#obsidian-plugin/features/planning/planning";
 import { WEEKDAYS } from "@quiet-tasks/expression-parser";
 import type QxPlugin from "#obsidian-plugin/main";
-import { normalizeFilePath, type Retention } from "#obsidian-plugin/features/history/file";
+import { normalizeFilePath, type Retention } from "@quiet-tasks/task-store/history/file";
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";

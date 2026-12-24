@@ -5,7 +5,7 @@
   import { untrack } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
   import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

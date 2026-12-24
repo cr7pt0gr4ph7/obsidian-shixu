@@ -1,6 +1,6 @@
 import { App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import type { Goal } from "@quiet-tasks/task-store/goals";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { SvelteModal } from "#obsidian-plugin/view/modals/svelteModal";
 import GoalDialog from "./GoalDialog.svelte";

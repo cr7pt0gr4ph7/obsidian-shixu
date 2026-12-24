@@ -2,7 +2,7 @@
 import { Menu, Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { parseDate, today } from "@quiet-tasks/utilities/dates";
-import { periodOf, type Goal } from "#obsidian-plugin/features/goals/goals";
+import { periodOf, type Goal } from "@quiet-tasks/task-store/goals";
 import { goalWorkItems } from "#obsidian-plugin/features/goals/goalStats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";

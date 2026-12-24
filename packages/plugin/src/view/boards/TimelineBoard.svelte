@@ -4,7 +4,7 @@
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
   import { tr } from "@quiet-tasks/i18n";
   import { pad } from "@quiet-tasks/utilities/dates";
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";

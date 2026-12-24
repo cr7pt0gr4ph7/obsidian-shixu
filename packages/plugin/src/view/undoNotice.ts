@@ -4,7 +4,8 @@
 // guide branch). Desktops have Ctrl/Cmd+Z and the header's "Undo" at hand and get no such notice.
 import { Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import type { TaskStore, UndoStep } from "#obsidian-plugin/store";
+import type { UndoStep } from "@quiet-tasks/task-store/store";
+import type { TaskStore } from "#obsidian-plugin/store";
 import { isCoarsePointer } from "./mobile";
 
 /** How long the notice is shown (ms) */

@@ -7,7 +7,7 @@
   import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
   import { formatDuration } from "@quiet-tasks/utilities/duration";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
-  import { parseLink } from "#obsidian-plugin/features/blockers/dependencies";
+  import { parseLink } from "@quiet-tasks/task-store/blockers/dependencies";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji } from "@quiet-tasks/task-parser/format/options";
 

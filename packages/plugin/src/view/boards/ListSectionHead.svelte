@@ -1,6 +1,6 @@
 <script lang="ts">
   // Heading of a list's section in "All" and "Unscheduled": a click collapses it, the icon opens the list appearance dialog
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import { tr } from "@quiet-tasks/i18n";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";

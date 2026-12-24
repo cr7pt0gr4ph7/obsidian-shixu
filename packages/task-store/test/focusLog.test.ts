@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFocusLogLine, parseFocusLog, parseFocusLogLine } from "#obsidian-plugin/focus/log";
+import { formatFocusLogLine, parseFocusLog, parseFocusLogLine } from "#task-store/focusLog";
 
 describe("focus log lines", () => {
   it("writes and reads a session", () => {

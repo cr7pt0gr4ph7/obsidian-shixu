@@ -3,7 +3,7 @@
 // link that replaces the selection. Pure functions over text; the editor and the dialog are wired in `captureUi.ts`.
 import { today } from "@quiet-tasks/utilities/dates";
 import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
-import { mergeTags } from "#obsidian-plugin/listDefaults";
+import { mergeTags } from "@quiet-tasks/task-store/lists/defaults";
 import { parseTaskSection } from "@quiet-tasks/task-parser/format/listFile";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { applyQuickFields, parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";

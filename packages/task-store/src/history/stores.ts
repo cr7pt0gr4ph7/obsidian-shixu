@@ -3,7 +3,7 @@
 // vault adapter
 import type { App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import type { QxSettings } from "#obsidian-plugin/settings/index";
+import type { TaskStoreSettings } from "#task-store/settings";
 import { AdapterFile, isExpired, localStamp, toRetention, type Retention } from "./file";
 import {
   dropEntries,
@@ -19,7 +19,7 @@ import { appendLogEntry, dropLogDays, hasLogEntries, parseLogFile, serializeLogF
 
 export interface HistoryHost {
   app: App;
-  getSettings(): QxSettings;
+  getSettings(): TaskStoreSettings;
   /** The plugin's own folder, e.g. `.obsidian/plugins/quiet-tasks` */
   pluginDir: string;
   /** Mark a write as the plugin's own, so the vault watcher does not re-read the lists for it */

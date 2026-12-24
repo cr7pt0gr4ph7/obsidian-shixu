@@ -2,7 +2,7 @@
   // "Completed by" card of the statistics board: the tabs "Lists", "Tags", "Contexts" (while there are contexts) and
   // "Weekdays" and the switch "Include repeating tasks". List and tag rows filter like the list names and tag chips of
   // task rows; context rows choose the context as in the sidebar; weekday rows select that weekday for the completed log
-  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
   import type { StatsContextRow, StatsData } from "#obsidian-plugin/features/statistics/stats";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
