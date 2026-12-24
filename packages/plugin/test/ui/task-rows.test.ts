@@ -535,6 +535,24 @@ describe("task rows", () => {
       expect(h.queryRow("Send invoice")).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Close the completed subtasks during a search]]
+    it("closes and reopens the completed subtasks during a search", async () => {
+      const h = await setup({ files: { Home: "- [ ] parent\n  - [x] done sub ✅ 2026-12-01\n  - [ ] open 1" }, settings: { defaultSection: "all" } });
+      await h.click(h.$(".qx-chevron", h.row("parent"))!);
+      const search = h.$(".qx-search") as HTMLInputElement;
+      await h.type(search, "par");
+      const toggle = () => h.click(h.$(".qx-sub-done-toggle")!);
+      await toggle();
+      expect(h.titles()).toEqual(["parent", "open 1"]);
+      await toggle();
+      expect(h.titles()).toEqual(["parent", "open 1", "done sub"]);
+      await toggle();
+      await h.type(search, "parent");
+      expect(h.titles()).toEqual(["parent", "open 1", "done sub"]);
+      await h.type(search, "");
+      expect(h.titles()).toEqual(["parent", "open 1"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Subtasks in rows#Expanded state is not saved]]
     it("shows expanded subtasks collapsed again after the view is reopened", async () => {
       const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] sub" }, settings: { defaultSection: "all" } });

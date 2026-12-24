@@ -247,7 +247,8 @@ A task with subtasks SHALL show its `done/total` subtask count and a chevron rig
 one button (`0/2 ›`) that is highlighted as a whole on hover and expands or collapses its subtasks for
 the session.
 Expanded subtasks SHALL be indented with open subtasks first and the completed ones behind a
-"Completed subtasks (n)" toggle, which is open while a search is active.
+"Completed subtasks (n)" toggle. Entering or changing a search SHALL open the toggle; the user can close
+and reopen it during the search, which SHALL NOT change whether it is open without a search.
 
 #### Scenario: Expand subtasks
 - **WHEN** the user clicks the chevron of a task with two open and one completed subtask
@@ -277,6 +278,17 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 - **GIVEN** a task with the completed subtask `Send invoice` and its subtasks expanded
 - **WHEN** the user searches for `invoice`
 - **THEN** the "Completed subtasks (1)" toggle is open and `Send invoice` is shown
+
+#### Scenario: Close the completed subtasks during a search
+- **GIVEN** a search has opened the "Completed subtasks (1)" toggle of a task, which was closed before
+- **WHEN** the user clicks the toggle
+- **THEN** the completed subtask is hidden
+- **WHEN** the user clicks the toggle again
+- **THEN** the completed subtask is shown
+- **WHEN** the user closes the toggle and changes the search, and the task is still found
+- **THEN** the toggle is open again
+- **WHEN** the user clears the search
+- **THEN** the toggle is closed, as before the search
 
 #### Scenario: Expanded state is not saved
 - **GIVEN** the user expanded the subtasks of a task

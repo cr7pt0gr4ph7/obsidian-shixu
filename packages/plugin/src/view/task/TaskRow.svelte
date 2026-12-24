@@ -97,7 +97,9 @@
   const doneChildren = $derived(t.children.filter((c) => !isOpenStatus(c.status)));
   const openChildren = $derived(t.children.filter((c) => isOpenStatus(c.status)));
   const expanded = $derived(ctx.expanded.has(t.id));
-  const showDoneSubs = $derived(!!ctx.rowQuery() || ctx.expandedDoneSubs.has(t.id));
+  // A search opens the completed subtasks. Closing them then lasts until the search changes, and leaves the state the
+  // row has without a search as it is
+  let showDoneSubs = $derived(!!ctx.rowQuery() || ctx.expandedDoneSubs.has(t.id));
   // Boards that mix tasks of all lists, and the Today panel: their rows name the list after the tags. The
   // header's tags and lists buttons hide either.
   // @tg: implements:: [[openspec:task-rows#Tag and list visibility]] {reviewed: "fp:60624bb9ea8c"}
@@ -242,7 +244,8 @@
 
   function toggleDoneSubs(ev: MouseEvent) {
     ev.stopPropagation();
-    toggleIn(ctx.expandedDoneSubs, t.id);
+    if (ctx.rowQuery()) showDoneSubs = !showDoneSubs;
+    else toggleIn(ctx.expandedDoneSubs, t.id);
   }
 
   // Inline title editing (double-click the title)
