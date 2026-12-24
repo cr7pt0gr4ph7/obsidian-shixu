@@ -34,8 +34,8 @@ as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] 
   they type.
 - A new settings page "Task statuses" lists the statuses; they can be added, changed, reordered and
   deleted there. It is opened from a new row below "Field names" in the settings tab.
-- A box that no status defines is kept as written. Its task counts as open, and its circle shows
-  the character of the box (`!`, `*`, `i`).
+- A box that no status defines is kept as written. Its task counts as open, and its circle always
+  shows the character of the box (`!`, `*`, `i`), with the label "Unknown".
 
 **Setting a status**
 
@@ -63,16 +63,12 @@ as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] 
 - The daily and weekly reports list tasks in progress under "Working on" and waiting tasks under
   "Waiting", before the other open tasks.
 - Progress bars and statistics keep their numbers: done / total.
+- In the plugin API, `status` of a task becomes the ID of its status (`open`, `in-progress`,
+  `completed`, `failed`, …) and a new `statusType` names the type. **BREAKING** for scripts that
+  test for `"done"`.
 
 Not part of this change: kanban columns by status (change `kanban-columns`), importing the status
 sets of themes, cleaning up task lines across the vault (deferred change `vault-data-cleanup`).
-
-## Open Questions
-
-- **Type Unknown.** Whether the user can define how unknown boxes look (one entry on the settings
-  page with a label and a symbol) or whether they always show their character.
-- **Plugin API.** `ShixuTaskStatus` is `"open" | "done" | "failed"`. Proposed: it keeps these three
-  words for the types and gains `statusId` for the exact status.
 
 ## Capabilities
 
@@ -110,7 +106,7 @@ sets of themes, cleaning up task lines across the vault (deferred change `vault-
   - [[decisions#Read leniently, write canonically]]: today's reading of `- [/] x` breaks its
     lossless round trip; this change restores it. `[X]` is still written as `[x]`.
   - [[constraints#Tasks plugin task format]] (strength "should"): `[ ]`, `[/]`, `[x]` and `[-]`
-    mean the same as in the Tasks plugin. `[&]` is a box of Shixu's own; the Tasks plugin reads it
+    mean the same as in the Tasks plugin. `[&]` is a box of the plugin's own; the Tasks plugin reads it
     as an unknown to-do.
   - [[decisions#Tasks plugin emoji syntax with inline fields]]: the status dates stay `✅` and `❌`.
   - [[decisions#Auto-postpone overdue tasks]] and [[decisions#Shelving keeps the date]]: a status of
@@ -127,8 +123,8 @@ sets of themes, cleaning up task lines across the vault (deferred change `vault-
 - lat.md sections touched: [[data-model#Task status]], [[task-lifecycle#Closing and reopening]],
   [[task-lifecycle#Rescheduling#Auto-postpone]], [[view#Task row]], [[view#Detail drawer]],
   [[settings]], and new decisions in `decisions.md` (see the design).
-- Code: `TASK_LINE_RE`, `parseTaskLine`, `serializeTask` and `TaskStatus` in `src/store.ts`; about
+- Code: `TASK_LINE_RE`, `parseTaskLine`, `serializeTask` and `TaskStatus` in `packages/plugin/src/store.ts`; about
   80 places that compare `status` with `" "`, `"x"` or `"-"`; `TaskRow`, `TaskDetail`, the task
-  menu, the batch bar, the quick filters, `smartSort`, `src/stats.ts`, `src/api.ts`, the settings
+  menu, the batch bar, the quick filters, `smartSort`, `packages/plugin/src/stats.ts`, `packages/plugin/src/plugin-api/api.ts`, the settings
   and the settings tab, English and Chinese texts, styles.
 - New settings: the list of statuses. List files change only where the user sets a status.

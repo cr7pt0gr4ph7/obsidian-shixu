@@ -1,6 +1,6 @@
 ## Context
 
-`TaskStatus` in `src/store.ts` is `" " | "x" | "-"`. `TASK_LINE_RE` accepts the boxes `[ ]`, `[x]`,
+`TaskStatus` in `packages/plugin/src/store.ts` is `" " | "x" | "-"`. `TASK_LINE_RE` accepts the boxes `[ ]`, `[x]`,
 `[X]` and `[-]`; any other box stays in the title, and saving the list writes `- [ ] [/] x`. The
 view, the statistics and the API compare the status with these three characters in about 80 places.
 
@@ -11,7 +11,7 @@ Task Status 1.3.2, Task Genius 10.1.3, Checkbox Style Menu 1.5.0, BuJo Bullets 1
 the plugin does not define the box. The Minimal and Things themes use the set of Task Status without
 the three pull request boxes.
 
-| Box | Tasks | Task Status | Task Genius | Checkbox Style Menu | BuJo Bullets | Shixu (this change) |
+| Box | Tasks | Task Status | Task Genius | Checkbox Style Menu | BuJo Bullets | Quiet Tasks (this change) |
 | --- | --- | --- | --- | --- | --- | --- |
 | `[ ]` | Todo | to-do | Not Started | To-do | Incomplete | To do |
 | `[/]` | In Progress | incomplete | In Progress | Incomplete | – | In progress |
@@ -40,9 +40,9 @@ the three pull request boxes.
 | `[D]` `[P]` `[M]` | – | draft / open / merged pull request | – | – | – | unknown |
 | `[o]` | – | – | – | – | Event | unknown |
 
-Names other plugins use for what Shixu calls:
+Names other plugins use for what the plugin calls:
 
-| Shixu | Other names |
+| Quiet Tasks | Other names |
 | --- | --- |
 | To do (type Open) | Todo, to-do, Not Started, Incomplete |
 | In progress | In Progress, incomplete, Doing |
@@ -169,6 +169,13 @@ STANDBY, `[:]` NOTE).
     the task menu.
     - *Rejected:* one menu for the whole row with the statuses at its top.
     - constrained by [[constraints#Touch devices and small screens]].
+
+12. **In the plugin API, `status` is the status ID.** `statusType` names the type; `setStatus` takes
+    an ID.
+    - *Rejected:* keeping `"open" | "done" | "failed"` for the types and adding `statusId`: no
+      script breaks, but the API would use other words ("done") than the interface and the settings.
+    - *Consequence (bad):* scripts that compare `status` with `"done"` must change to `"completed"`
+      or to `statusType`.
 
 ## Risks / Trade-offs
 

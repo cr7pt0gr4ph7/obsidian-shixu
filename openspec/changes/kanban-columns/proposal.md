@@ -24,7 +24,10 @@ cannot show a workflow, and a single list has no board at all.
 - A drop on a row also reorders, if both tasks are in the same list.
 - The layout and the columns are kept per list and for "All". With "Store list appearance in
   frontmatter" on, a list's choice is kept in its frontmatter, otherwise in the settings; the
-  description of that setting says so. The choice of "All" is always in the settings.
+  description of that setting says so. The choice of "All" is always in the settings. In the
+  frontmatter it is written as the properties `layout` and `columns` as soon as the layout or the
+  columns are switched; the property names can be changed like those of the icon and the color.
+- Which layout a list marked as a project starts with is left to the change that adds projects.
 - On phones the columns stack and cards cannot be dragged; the status is set from the menu.
 
 Not part of this change: columns by date and by tag group (the user left them out), and the deferred
@@ -33,12 +36,8 @@ changes `custom-kanban-status-columns`, `custom-kanban-status-groups` and
 
 ## Open Questions
 
-- With the frontmatter setting on, is the choice written when the layout is switched, or only by
-  "Apply" in "List appearance"? Proposed: when it is switched.
-- The property names (proposed: `layout` and `columns`, configurable like `icon` and `color`).
 - One layout control for all sections: the week layout of "Schedule" is planned behind the same
   button.
-- Is "Status" the default for a list marked as a project?
 
 ## Capabilities
 
@@ -60,12 +59,12 @@ changes `custom-kanban-status-columns`, `custom-kanban-status-groups` and
   [[openspec:settings#Storing the list appearance]].
 - Decisions and constraints that bind the area:
   - [[decisions#List appearance in the frontmatter]]: only "Apply" writes to a list's frontmatter
-    today; see the first open question.
+    today; this change adds a second write, when the layout is switched, and amends the decision.
   - [[decisions#Settings never rewrite list files]]: turning the setting on or off moves no choice.
   - [[decisions#Group headers follow the row order]]: unchanged; group headers work inside columns.
   - [[constraints#Touch devices and small screens]]: no dragging on touch.
   - [[decisions#Two-row task rows by row width]]: applies to the new columns.
 - lat.md sections touched: [[view#Section#List boards]], [[settings#Settings#View preferences]],
   [[data-model#List#List appearance]], [[view#Phone layout]], [[view#Header]].
-- Code: `src/view/boards/KanbanBoard.svelte`, `SingleListBoard.svelte`, `src/view/task/dragDrop.ts`,
-  the header, `src/settings.ts`, the list appearance code in `src/store.ts`, texts, styles.
+- Code: `packages/plugin/src/view/boards/KanbanBoard.svelte`, `SingleListBoard.svelte`, `packages/plugin/src/view/task/dragDrop.ts`,
+  the header, `packages/plugin/src/settings.ts`, the list appearance code in `packages/plugin/src/store.ts`, texts, styles.

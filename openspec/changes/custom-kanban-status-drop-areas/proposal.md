@@ -35,4 +35,4 @@ stands for several statuses offers no way to choose among them while dragging: a
 - Constraint that binds the area: [[constraints#Touch devices and small screens]].
 - Builds on `kanban-columns`. Related: `custom-kanban-status-columns`,
   `custom-kanban-status-groups`.
-- Code: the drop targets in `src/view/task/dragDrop.ts`, styles.
+- Code: the drop targets in `packages/plugin/src/view/task/dragDrop.ts`, styles.
