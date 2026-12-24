@@ -1,5 +1,6 @@
 ---
 type: [Concept, Decision, Constraint]
+source: "Thunderbird's Manifest V3 and mid: links, measured in Thunderbird 153 and 162"
 openspec: [thunderbird-extension]
 ---
 # Thunderbird add-on

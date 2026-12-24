@@ -1,5 +1,6 @@
 ---
 type: [Concept, Decision, Constraint]
+source: "Chrome's extension documentation, and tests with Chrome 116 to 159"
 openspec: [chrome-extension]
 ---
 # Chrome extension

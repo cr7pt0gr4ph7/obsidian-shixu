@@ -1,5 +1,6 @@
 ---
 type: [Concept, Decision, Constraint]
+source: "GNOME Shell extensions review guidelines and porting guides on gjs.guide, and libsoup 3 measured with GJS 1.80"
 openspec: [gnome-extension]
 ---
 # GNOME extension
