@@ -11,7 +11,8 @@ cannot show a workflow, and a single list has no board at all.
 - The kanban layout gets a "Columns" choice in the header (on phones in the `⋯` menu):
   - **List** (today): "All", one column per list, "New list". Only in "All".
   - **Status**: To do / In progress / Waiting / Done, one column per status type. Failed tasks are
-    in "Done"; tasks with a status of the types Other and Unknown are in "To do".
+    in "Done"; tasks with an unknown box are in "To do". An "Other" column for the type Other is
+    shown only while there are such tasks.
   - **Quadrant**: the four quadrants of the matrix.
 - Dropping a card on another column changes that attribute: the list, the status (the first status
   of the column's type) or the important and urgent flags. A drop on "Done" completes and never

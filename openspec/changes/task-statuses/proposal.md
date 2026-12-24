@@ -14,7 +14,8 @@ as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] 
 **Statuses are defined by the user**
 
 - A status has: the boxes it is read from (the first is the one written), a symbol shown in the
-  row's circle, an ID, a label and a type.
+  row's circle, an ID, a label and a type. The symbol is the name of an icon of Obsidian's icon set,
+  or SVG text that is pasted or loaded from a file.
 - The type says what the status means to the plugin: Open, In progress, Waiting/Blocked, Completed,
   Failed, Non-task, Other. A box that no status defines has the type Unknown.
 - The plugin comes with seven statuses:
@@ -40,8 +41,9 @@ as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] 
 
 - A click on a row's circle completes the task, whatever open status it has; a click on a completed
   or failed task reopens it. This is as today.
-- Holding the click on the circle, or a long press on it, opens a menu with all statuses. The task
-  menu, the detail drawer and the batch bar offer the same choice.
+- Holding the click on the circle, a long press on it or a right-click opens a menu with all
+  statuses. A long press on the rest of the row still opens the task menu. The task menu, the
+  detail drawer and the batch bar offer the same choice.
 - Marking a task as waiting for someone ("Waiting for…") also gives it the "Waiting" status, and
   "Answer received" sets it back to "To do". A `[waiting::…]` field typed in the file changes
   nothing else on the line.
@@ -50,6 +52,9 @@ as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] 
 
 - Open, In progress, Waiting/Blocked, Other and Unknown count as open: in counts, for overdue and
   auto-postpone, for subtask counts, for blockers and for "Hide completed". No date is written.
+- A task with a status of the type Other is never overdue and is not auto-postponed.
+- A line with a status of the type Non-task stays in its place in the file and is left out of
+  boards, counts, statistics and reports.
 - Only a status of the type Completed writes `✅` and creates the next occurrence of a repeating
   task. Only the type Failed writes `❌`.
 - "Smart" sort puts tasks in progress before other open tasks and waiting tasks after them.
@@ -64,16 +69,6 @@ sets of themes, cleaning up task lines across the vault (deferred change `vault-
 
 ## Open Questions
 
-- **Symbol.** How a symbol is entered: an icon name from Obsidian's icon set, SVG text pasted or
-  loaded from a file, or also a plain character. The seven statuses above use built-in icon names.
-  Proposed: icon name or SVG.
-- **Hold on the circle on touch devices.** A long press on a row opens the task menu today.
-  Proposed: a long press on the circle opens the status menu, on the rest of the row the task menu,
-  which also offers the statuses. A right-click on the circle opens the status menu too.
-- **Type Non-task.** What the plugin does with such a line. Proposed: it stays in its place in the
-  file, and is left out of boards, counts, statistics and reports, as in the Tasks plugin.
-- **Type Other.** How it differs from Open. Proposed: it counts as open everywhere, but is listed
-  apart in the status menu and has no column of its own on a status board.
 - **Type Unknown.** Whether the user can define how unknown boxes look (one entry on the settings
   page with a label and a symbol) or whether they always show their character.
 - **Plugin API.** `ShixuTaskStatus` is `"open" | "done" | "failed"`. Proposed: it keeps these three

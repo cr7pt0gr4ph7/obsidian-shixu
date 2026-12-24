@@ -154,9 +154,26 @@ STANDBY, `[:]` NOTE).
    - *Consequence (risk):* a task with the field (set in the file) and one with only the status
      behave differently under auto-postpone.
 
+9. **Non-task lines are left out; Other is open but never overdue.** A line of the type Non-task
+   is kept in the file and shown nowhere, as in the Tasks plugin. A task of the type Other counts
+   as open, is never overdue and is not auto-postponed: marks such as "idea" have no deadline.
+   - *Rejected for Non-task:* a row that is shown but not counted; plain text between the tasks.
+   - *Rejected for Other:* the same rules as Open, told apart only in the status menu.
+
+10. **A symbol is an icon name or SVG text.** The default statuses use icon names.
+    - *Rejected:* icon names only (no symbols of the user's own); a plain character or emoji as a
+      third form (unknown boxes already show their character).
+    - *Consequence (risk):* SVG text must be sanitized before it is shown.
+
+11. **A long press or right-click on the circle opens the status menu.** The rest of the row keeps
+    the task menu.
+    - *Rejected:* one menu for the whole row with the statuses at its top.
+    - constrained by [[constraints#Touch devices and small screens]].
+
 ## Risks / Trade-offs
 
 - Many comparisons of `status` change at once → a helper per question (`isOpen`, `isClosed`,
   `typeOf`) first, with no change of behavior, then the new statuses.
-- SVG text as a symbol must be sanitized before it is shown → decide with the open question.
+- SVG text as a symbol must be sanitized before it is shown → strip scripts, event attributes and
+  external references.
 - A deleted status leaves its box unknown → the settings page says how many tasks use a status.
