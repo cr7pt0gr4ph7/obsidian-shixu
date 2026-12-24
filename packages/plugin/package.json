@@ -1,5 +1,5 @@
 {
-  "name": "quiet-tasks-obsidian-plugin",
+  "name": "@quiet-tasks/obsidian-plugin",
   "version": "5.4.4",
   "private": true,
   "repository": {
@@ -31,10 +31,10 @@
     "yaml": "^2.9.1"
   },
   "dependencies": {
+    "@quiet-tasks/expression-parser": "*",
+    "@quiet-tasks/query-parser": "*",
     "i18next": "^27.2.13",
     "ical.js": "^2.2.1",
-    "lucide": "^1.94.0",
-    "quiet-tasks-expression-parser": "*",
-    "quiet-tasks-query-parser": "*"
+    "lucide": "^1.94.0"
   }
 }

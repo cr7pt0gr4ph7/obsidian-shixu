@@ -3,7 +3,7 @@
 Reads and evaluates template expressions, the text inside `{{…}}`: calculations with numbers, dates, times and durations.
 
 ```ts
-import { createFields, evaluateExpression, parseExpression, Temporal } from "quiet-tasks-expression-parser";
+import { createFields, evaluateExpression, parseExpression, Temporal } from "@quiet-tasks/expression-parser";
 
 const fields = createFields([
   ["due date", Temporal.PlainDate.from("2026-12-24")],

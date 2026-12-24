@@ -1,5 +1,5 @@
 {
-  "name": "quiet-tasks-query-parser",
+  "name": "@quiet-tasks/query-parser",
   "version": "1.0.0",
   "private": true,
   "type": "module",

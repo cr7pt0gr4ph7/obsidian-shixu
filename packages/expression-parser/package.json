@@ -1,5 +1,5 @@
 {
-  "name": "quiet-tasks-expression-parser",
+  "name": "@quiet-tasks/expression-parser",
   "version": "1.0.0",
   "private": true,
   "type": "module",

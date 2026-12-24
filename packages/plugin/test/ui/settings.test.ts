@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
-import { Temporal } from "quiet-tasks-expression-parser";
+import { Temporal } from "@quiet-tasks/expression-parser";
 import { evaluateTemplateExpression } from "../../src/parser/templateExpressions";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";

@@ -1,7 +1,7 @@
 // Reading the text of a search query into a tree: the query-parser package reads the core syntax, this module gives its
 // operators and fields their meaning. It never fails: a term that cannot be read becomes an `error` node in its place,
 // holding its text as typed, and the terms around it are read as usual
-import { createQueryParser, type OperatorDefinition, type OperatorSyntax, type SyntaxNode } from "quiet-tasks-query-parser";
+import { createQueryParser, type OperatorDefinition, type OperatorSyntax, type SyntaxNode } from "@quiet-tasks/query-parser";
 import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "../settings";
 import { parseDuration } from "../parser/duration";
 import { isValidTag } from "../parser/tags";
