@@ -2,6 +2,7 @@
   // Only lists the packages for the editor; every package has its own tsconfig.json that extends tsconfig.base.json
   "files": [],
   "references": [
+    { "path": "./packages/app-client" },
     { "path": "./packages/calendar" },
     { "path": "./packages/expression-parser" },
     { "path": "./packages/i18n" },
