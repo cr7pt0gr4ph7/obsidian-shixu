@@ -15,7 +15,7 @@
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import QuadFilterBar from "#obsidian-plugin/view/boards/QuadFilterBar.svelte";
-  import type { ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
+  import type { ContextChoice } from "@quiet-tasks/task-views/contexts";
   import { isHistorySection } from "#obsidian-plugin/view/sections";
 
   let { ctx }: { ctx: QxViewContext } = $props();

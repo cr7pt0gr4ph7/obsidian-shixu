@@ -1,7 +1,7 @@
 <script lang="ts">
   // Header: title, date navigation, search, daily/monthly reports, undo, batch mode, sort/hide/layout options and the mobile menu
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { fmtMonth } from "#obsidian-plugin/dateLabels";
+  import { fmtMonth } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut, type CommandShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { fullCommandId, type HeaderCommand } from "#obsidian-plugin/view/headerCommands";

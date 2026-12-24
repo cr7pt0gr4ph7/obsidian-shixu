@@ -4,7 +4,7 @@
 import { tr } from "@quiet-tasks/i18n";
 import { LIST_ICONS, listColorValue, PALETTE } from "@quiet-tasks/task-store/lists/appearance";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
-import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "#obsidian-plugin/sidebar/sort";
+import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "./sidebarSort";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { hasContextTag, inContext, type ContextTag } from "@quiet-tasks/task-query/contextTags";
 import { findContext } from "@quiet-tasks/task-store/contexts";
@@ -121,7 +121,9 @@ export function contextProblem(contexts: readonly TaskContext[], c: TaskContext,
 
 /** What the settings hold about contexts */
 export interface ContextSettings {
+  /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
   contexts: TaskContext[];
+  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
   activeContext: ContextChoice | null;
 }
 

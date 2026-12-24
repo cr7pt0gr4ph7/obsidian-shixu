@@ -3,7 +3,7 @@ import { today } from "@quiet-tasks/utilities/dates";
 import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import { RailGroupKey } from "@quiet-tasks/task-store/settings";
 import { isUnscheduled } from "@quiet-tasks/task-parser/taskDates";
-import { dayOpenCount, rowsOnDay } from "#obsidian-plugin/features/today/today";
+import { dayOpenCount, rowsOnDay } from "@quiet-tasks/task-views/today";
 import type { Section } from "#obsidian-plugin/view/sections";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { waitingCount } from "#obsidian-plugin/view/task/waiting";

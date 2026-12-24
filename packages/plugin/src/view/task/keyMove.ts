@@ -4,7 +4,7 @@
 import { Notice } from "obsidian";
 import { flushSync } from "svelte";
 import { today } from "@quiet-tasks/utilities/dates";
-import { humanDate } from "#obsidian-plugin/dateLabels";
+import { humanDate } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

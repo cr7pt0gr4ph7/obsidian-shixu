@@ -9,7 +9,7 @@
   import { Platform } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
-  import { humanDate } from "#obsidian-plugin/dateLabels";
+  import { humanDate } from "@quiet-tasks/task-views/dateLabels";
   import { autoSize } from "@quiet-tasks/ui-controls/autoSize";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";

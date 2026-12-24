@@ -4,7 +4,7 @@ import { tr } from "@quiet-tasks/i18n";
 import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
 import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
-import { deleteContext, moveContext } from "#obsidian-plugin/features/contexts/contexts";
+import { deleteContext, moveContext } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
 import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";

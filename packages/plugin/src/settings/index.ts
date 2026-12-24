@@ -1,15 +1,16 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr, type LanguageChoice } from "@quiet-tasks/i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "@quiet-tasks/task-parser/quickAdd/quickAddLangs";
-import type { GroupingRule } from "#obsidian-plugin/features/grouping/grouping";
-import type { ContextChoice, ContextSort, TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import type { GroupingRule } from "@quiet-tasks/task-views/grouping";
+import type { ContextSort, TaskContext } from "@quiet-tasks/task-views/contexts";
+import type { TaskViewSettings } from "@quiet-tasks/task-views/settings";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/features/hints/state";
-import type { RailSort } from "#obsidian-plugin/sidebar/sort";
+import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import type { CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "#obsidian-plugin/features/planning/planning";
 import type { Retention } from "@quiet-tasks/task-store/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
-import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "#obsidian-plugin/features/whatnow/whatNow";
+import { DEFAULT_DURATION_TAGS, type DurationTag, type ManualOrderChoice, type WhatNowSkips } from "@quiet-tasks/task-views/whatNow";
 import { BUILTIN_FIELD_NAMES, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
@@ -18,8 +19,6 @@ import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PR
 export type { Grouping, ListLayoutChoice };
 import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
 import { DEFAULT_SETTINGS_BACKUPS } from "./backups";
-
-export type SortMode = "smart" | "time" | "manual";
 
 /** Batch mode: whether each view keeps a selection of its own or all views share one */
 export type BatchSelectionScope = "view" | "global";
@@ -68,7 +67,7 @@ export function isValidStateWord(word: string): boolean {
   return !!word.trim() && !/[\n\r]/.test(word);
 }
 
-export interface QxSettings extends TaskStoreSettings {
+export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   /** The interface language: Obsidian's language or a chosen one */
   language: LanguageChoice;
   /** Mark an active goal as neglected after this many days without a completed work item (0: never) */
@@ -78,7 +77,6 @@ export interface QxSettings extends TaskStoreSettings {
   weekStartsOn: Weekday;
   hideDone: boolean;
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
-  sortMode: SortMode;
   autoPostpone: boolean;
   /** On touch devices, swiping a task row completes it (right) or reveals its menu button (left) */
   swipeActions: boolean;
@@ -151,8 +149,6 @@ export interface QxSettings extends TaskStoreSettings {
   listSort: RailSort;
   /** How "Tags" is ordered: by name or by open task count */
   tagSort: RailSort;
-  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
-  activeContext: ContextChoice | null;
   /** Show today's progress in Obsidian's status bar (desktop) */
   statusBarProgress: boolean;
   /** What a click on the status bar item opens: the Today panel or "My day" */
@@ -192,14 +188,8 @@ export interface QxSettings extends TaskStoreSettings {
   whatNowSkips: WhatNowSkips;
   /** Show the line "Day complete · N done" in today's card of "My day" while today is complete */
   showDayComplete: boolean;
-  /** Weekdays (0 = Sunday … 6 = Saturday, as `Date#getDay`) that neither end the streak nor are needed for it */
-  restDays: number[];
-  /** One further day without a completion per week (Monday to Sunday) does not end the streak */
-  allowMissedDay: boolean;
   /** Show the evening line "N-day streak · complete a task today to keep it" in today's card while a streak is at risk */
   streakReminder: boolean;
-  /** Number of top-level tasks to complete each day (1 to 10); 0 for no daily goal */
-  dailyGoal: number;
   /** Calendar feeds whose events the planning boards show (section "Calendars") */
   calendarFeeds: CalendarFeed[];
   /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
@@ -241,14 +231,6 @@ export const FOCUS_RANGES = {
   longBreakAfter: [2, 12],
 } as const;
 export type FocusNumberKey = keyof typeof FOCUS_RANGES;
-
-/** The duration tags of a new installation (see `src/features/whatnow/whatNow.ts`) */
-export const DEFAULT_DURATION_TAGS: readonly DurationTag[] = [
-  { tag: "5min", minutes: 5 },
-  { tag: "15min", minutes: 15 },
-  { tag: "30min", minutes: 30 },
-  { tag: "1h", minutes: 60 },
-];
 
 export const DEFAULT_LIST_ORDER = ["项目", "事业", "passion项目", "精进", "desert", "free", "投资计划", "家庭生活"];
 /**

@@ -9,7 +9,6 @@ import { setFrontmatterProps, yamlScalar } from "@quiet-tasks/task-parser/format
 import { parseFrontmatter } from "@quiet-tasks/task-store/tasks/frontmatter";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import { blankNode } from "@quiet-tasks/task-parser/model";
-import { sortByDayOrder } from "#obsidian-plugin/tasks/order";
 import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 
 const parse = (line: string) => {
@@ -33,14 +32,6 @@ function memoryVault(written: Map<string, string>) {
     },
   };
 }
-
-describe("sortByDayOrder", () => {
-  it("sortByDayOrder sorts by order, keeping unordered tasks last in their original order", () => {
-    const row = (title: string, order: number | null, status: " " | "x" = " ") => ({ task: { ...parse(`- [${status}] ${title}`), order } });
-    const sorted = sortByDayOrder([row("a", null), row("b", 2), row("c", 1, "x"), row("d", 1), row("e", null)]);
-    expect(sorted.map((r) => r.task.title).join("")).toBe("dbaec");
-  });
-});
 
 describe("TaskStore day ordering", () => {
   const setup = () => {

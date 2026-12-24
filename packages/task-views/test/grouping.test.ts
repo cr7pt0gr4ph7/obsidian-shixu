@@ -1,6 +1,6 @@
-// Unit tests for src/features/grouping/grouping.ts: grouping rules and group headers between task rows
+// Unit tests for src/grouping.ts: grouping rules and group headers between task rows
 import { describe, expect, it } from "vitest";
-import { activeGroupingRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "#obsidian-plugin/features/grouping/grouping";
+import { activeGroupingRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "#task-views/grouping";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 

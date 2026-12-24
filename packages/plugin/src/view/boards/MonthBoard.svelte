@@ -3,7 +3,7 @@
   import { isCompletedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayIndex } from "@quiet-tasks/utilities/dates";
-  import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { fmtMonthDay, weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import { isDayOffTask, planDate } from "@quiet-tasks/task-parser/taskDates";
   import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";

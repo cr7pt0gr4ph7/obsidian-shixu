@@ -1,0 +1,34 @@
+{
+  "name": "@quiet-tasks/task-views",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/task-views"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#task-views/*": "./src/*.ts"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/i18n": "*",
+    "@quiet-tasks/task-parser": "*",
+    "@quiet-tasks/task-query": "*",
+    "@quiet-tasks/task-store": "*",
+    "@quiet-tasks/utilities": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

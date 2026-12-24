@@ -2,13 +2,14 @@
 import { hasEventsButton, toggleEvents } from "#obsidian-plugin/view/calendar/events";
 import { Menu, Notice } from "obsidian";
 import { fmtDate, today } from "@quiet-tasks/utilities/dates";
-import { fmtMonth } from "#obsidian-plugin/dateLabels";
+import { fmtMonth } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "#obsidian-plugin/features/statistics/stats";
+import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "@quiet-tasks/task-views/stats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
-import type { BoardLayout, Grouping, PlanLayout, SortMode } from "#obsidian-plugin/settings/index";
+import type { BoardLayout, Grouping, PlanLayout } from "#obsidian-plugin/settings/index";
+import type { SortMode } from "@quiet-tasks/task-views/order";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { shownMonday } from "#obsidian-plugin/view/boards/days";

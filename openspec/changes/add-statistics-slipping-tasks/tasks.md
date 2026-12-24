@@ -3,7 +3,7 @@ is implemented.
 
 ## 1. Figures and card
 
-- [ ] 1.1 Compute the slipping tasks in `computeStats` (`packages/plugin/src/features/statistics/stats.ts`): days slipped, order, limit
+- [ ] 1.1 Compute the slipping tasks in `computeStats` (`packages/task-views/src/stats.ts`): days slipped, order, limit
       of 5, shelved tasks and subtasks left out. Verify: tests for "Most days first", "Overdue
       without auto-postpone", "At most five", "Shelved task", "Subtask" and "Not tied to the period".
 - [ ] 1.2 Count the tasks that failed in the shown period and add them to the period summary.

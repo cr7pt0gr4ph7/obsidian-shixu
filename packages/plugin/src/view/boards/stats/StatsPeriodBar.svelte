@@ -2,7 +2,7 @@
   // Period bar of the statistics board: the kind of period, ‹ label › and "This …" (or "From" / "To" for a custom
   // range), "Show previous period" and, for a year, "Copy year in review"
   import { tr } from "@quiet-tasks/i18n";
-  import { changePeriodKind, customPeriod, periodContaining, shiftPeriod, type PeriodKind, type StatsData } from "#obsidian-plugin/features/statistics/stats";
+  import { changePeriodKind, customPeriod, periodContaining, shiftPeriod, type PeriodKind, type StatsData } from "@quiet-tasks/task-views/stats";
   import { today } from "@quiet-tasks/utilities/dates";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { copyYearReview } from "#obsidian-plugin/view/header/actions";

@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { localStamp, daysLeft } from "@quiet-tasks/task-store/history/file";
   import { entryDay, entryKey, type DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
-  import { humanDate } from "#obsidian-plugin/dateLabels";
+  import { humanDate } from "@quiet-tasks/task-views/dateLabels";
   import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

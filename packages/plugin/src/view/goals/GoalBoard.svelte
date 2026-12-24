@@ -2,7 +2,7 @@
   // "Goals" section: a card per active goal, ordered by the end of its period, and the collapsed "Past goals" group
   import { today } from "@quiet-tasks/utilities/dates";
   import { tr } from "@quiet-tasks/i18n";
-  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "#obsidian-plugin/features/goals/goalStats";
+  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "@quiet-tasks/task-views/goalStats";
   import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { chevron } from "@quiet-tasks/ui-controls/attach";

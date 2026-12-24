@@ -3,7 +3,7 @@
   // narrowed by a selection in the chart or the "Weekdays" tab (shown as a removable pill). A click opens a task
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
-  import { selectionLabel, type StatsData } from "#obsidian-plugin/features/statistics/stats";
+  import { selectionLabel, type StatsData } from "@quiet-tasks/task-views/stats";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import { STATS_LOG_PAGE, type QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 

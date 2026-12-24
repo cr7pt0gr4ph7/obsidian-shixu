@@ -2,7 +2,7 @@
   // "Tags": shown flat or as a tree, filtered by the input in the search box
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { sortItems } from "#obsidian-plugin/sidebar/sort";
+  import { sortItems } from "@quiet-tasks/task-views/sidebarSort";
   import type { TaskNode } from "@quiet-tasks/task-parser/model";
   import { railSearchMatches } from "./rail";
   import RailNoMatch from "./RailNoMatch.svelte";

@@ -5,7 +5,7 @@ import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { today, pad } from "@quiet-tasks/utilities/dates";
 import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
-import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
+import { humanDate, humanRepeat } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { Goal } from "@quiet-tasks/task-store/goals";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";

@@ -73,7 +73,7 @@ It is a `PlatformChoice` ([[packages/ui-obsidian/src/platform.ts#PlatformChoice]
 
 "Focus", after "Markdown settings", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
 
-"What now?", after "Focus", holds "Day's manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added, moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[packages/plugin/src/features/whatnow/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
+"What now?", after "Focus", holds "Day's manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added, moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[packages/task-views/src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
 
 - defines:: [[openspec:settings#What now settings]]
 
@@ -167,9 +167,9 @@ Apps are connected from the app, see [[external-apps#App connection]].
 
 The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`, optional `defaultList`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.
 
-How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[packages/plugin/src/features/contexts/contexts.ts#validContextSort]]).
+How the sidebar orders them is `contextSort`: `manual`, `name` or `count`; anything else loads as `manual` ([[packages/task-views/src/contexts.ts#validContextSort]]).
 
-Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/plugin/src/features/contexts/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/plugin/src/features/contexts/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. `defaultList` holds a list name and follows the plugin's own renames and deletions of lists ([[packages/task-store/src/store.ts#TaskStore]]); a name without a list is kept, since its file may not be synced yet. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
+Loading drops malformed entries, repeated names and invalid tags, gives a context without a valid color the next free theme color and one without a known icon the `layers` icon ([[packages/task-views/src/contexts.ts#normalizeContexts]]), and reads the choice with [[packages/task-views/src/contexts.ts#validChoice]]: a bare name from older versions still loads, and a choice of a context that no longer exists, or "Unassigned" without contexts, is forgotten. `defaultList` holds a list name and follows the plugin's own renames and deletions of lists ([[packages/task-store/src/store.ts#TaskStore]]); a name without a list is kept, since its file may not be synced yet. They are edited in the view, not in the settings tab; see [[view#Contexts]] and [[decisions#Contexts stored in the settings]].
 
 ### View preferences
 
@@ -183,7 +183,7 @@ The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or 
 
 The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists and events buttons (`showRowTags`, `showRowLists`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
-The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/plugin/src/sidebar/sort.ts#validSort]]). Sorting never changes `listOrder`.
+The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/task-views/src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
 
 - defines:: [[openspec:settings#View preferences]]
 

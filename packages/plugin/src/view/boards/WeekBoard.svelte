@@ -2,7 +2,7 @@
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
   import { addDays, fmtDate, today } from "@quiet-tasks/utilities/dates";
-  import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { fmtMonthDay, weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
@@ -20,7 +20,7 @@
   import { matchesQuery } from "#obsidian-plugin/view/filters";
   import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, shownMonday, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "@quiet-tasks/utilities/duration";
-  import { dayOpenCount } from "#obsidian-plugin/features/today/today";
+  import { dayOpenCount } from "@quiet-tasks/task-views/today";
   import ShelfCard from "./ShelfCard.svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "#obsidian-plugin/view/calendar/EventLine.svelte";

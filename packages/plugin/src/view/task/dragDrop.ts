@@ -3,7 +3,7 @@
 import { reportMove, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { humanDate } from "#obsidian-plugin/dateLabels";
+import { humanDate } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";

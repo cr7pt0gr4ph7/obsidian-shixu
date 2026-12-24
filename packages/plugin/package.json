@@ -45,6 +45,7 @@
     "@quiet-tasks/task-parser": "*",
     "@quiet-tasks/task-query": "*",
     "@quiet-tasks/task-store": "*",
+    "@quiet-tasks/task-views": "*",
     "@quiet-tasks/ui-controls": "*",
     "@quiet-tasks/ui-obsidian": "*",
     "@quiet-tasks/utilities": "*",

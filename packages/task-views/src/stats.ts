@@ -2,20 +2,20 @@
 // period summary, the chart or year heatmap, the "Completed by" card and the completed log for a chosen period),
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
 import { addDays, diffDays, fmtDate, overdueDays, pad, parseDate, parseDateOrToday, today, startOfWeek, weekdayIndex } from "@quiet-tasks/utilities/dates";
-import { fmtMonth, weekdayShort } from "#obsidian-plugin/dateLabels";
+import { fmtMonth, weekdayShort } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
-import { TaskStore } from "#obsidian-plugin/store";
+import type { StatsStore } from "./store";
 import { deadlinePassed, isDayOffTask, planDate } from "@quiet-tasks/task-parser/taskDates";
-import { TaskNode } from "@quiet-tasks/task-parser/model";
-import { inContext, inNoContext, type ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
+import { inContext, inNoContext, type ContextChoice } from "./contexts";
 import { formatDuration, taskTime } from "@quiet-tasks/utilities/duration";
 import { focusedMinutes, type FocusEntry } from "@quiet-tasks/task-store/focusLog";
-import { isCompletedStatus, isFailedStatus, isOpenStatus, statusTypeOf } from "#obsidian-plugin/statuses";
-import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
+import { isCompletedStatus, isFailedStatus, isOpenStatus, statusTypeOf } from "@quiet-tasks/task-parser/statuses";
+import { isWaiting } from "@quiet-tasks/task-store/blockers/waiting";
 
 /** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]]
-function focusedSuffix(store: TaskStore, from: string, to: string): string {
+function focusedSuffix(store: StatsStore, from: string, to: string): string {
   const minutes = focusedMinutes(store.focusEntries, (d) => d >= from && d <= to);
   return minutes ? tr("stats.focusedSuffix", { time: formatDuration(minutes) }) : "";
 }
@@ -240,7 +240,7 @@ export function selectionLabel(sel: LogSelection): string {
  * `isDayOffTask`) are markers, not work, and are left out.
  */
 // @tg: implements:: [[openspec:statistics-and-reports#Rest in the streak]]
-export function completionsByDay(store: TaskStore, counted: (t: TaskNode, listName: string) => boolean = () => true, now = today()): Map<string, number> {
+export function completionsByDay(store: StatsStore, counted: (t: TaskNode, listName: string) => boolean = () => true, now = today()): Map<string, number> {
   const tag = store.dayOffTag();
   const out = new Map<string, number>();
   for (const l of store.lists) {
@@ -336,7 +336,7 @@ export function longestStreak(days: Iterable<string>, now: string, rules: Streak
 
 /** The streak rules of the settings: rest weekdays, days off and the missed day a week, over the given counting days */
 // @tg: implements:: [[openspec:statistics-and-reports#Rest in the streak]]
-export function streakRules(store: TaskStore, counts: (day: string) => boolean, days: Iterable<string>): StreakRules {
+export function streakRules(store: StatsStore, counts: (day: string) => boolean, days: Iterable<string>): StreakRules {
   const s = store.getSettings();
   const restDays = new Set(s.restDays || []);
   const daysOff = store.dayOffDates();
@@ -351,7 +351,7 @@ export function streakRules(store: TaskStore, counts: (day: string) => boolean, 
 }
 
 /** Whether `day` is a rest day by the settings: a chosen weekday or a day off */
-export function isRestDay(store: TaskStore, day: string): boolean {
+export function isRestDay(store: StatsStore, day: string): boolean {
   return (store.getSettings().restDays || []).includes(parseDateOrToday(day).getDay()) || store.dayOffDates().has(day);
 }
 
@@ -512,7 +512,7 @@ const heatLevel = (n: number): StatsHeatCell["level"] => (n === 0 ? 0 : n === 1 
  * The completed tasks per context, most first and by name on a tie, then those in no context. A task counts in each of
  * its contexts; rows without a task are left out. Null while there are no contexts
  */
-function contextRows(store: TaskStore, done: TaskNode[]): StatsContextRow[] | null {
+function contextRows(store: StatsStore, done: TaskNode[]): StatsContextRow[] | null {
   const contexts = store.getSettings().contexts || [];
   if (!contexts.length) return null;
   const rows = contexts
@@ -546,7 +546,7 @@ function contextRows(store: TaskStore, done: TaskNode[]): StatsContextRow[] | nu
 // @tg: implements:: [[openspec:statistics-and-reports#Goal streak]]
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
-export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsData {
+export function computeStats(store: StatsStore, opts: StatsOptions = {}): StatsData {
   const now = opts.now ?? today();
   const period = opts.period ?? periodContaining("month", now);
   const counted = opts.counted ?? (() => true);
@@ -853,7 +853,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
  * tasks is left out. Returns the tasks listed, which the other open groups of the report leave out
  */
 // @tg: implements:: [[openspec:statistics-and-reports#Working on and waiting in reports]]
-function pushWorkingAndWaiting(store: TaskStore, lines: string[]): Set<TaskNode> {
+function pushWorkingAndWaiting(store: StatsStore, lines: string[]): Set<TaskNode> {
   const working: { list: string; t: TaskNode }[] = [];
   const waiting: { list: string; t: TaskNode }[] = [];
   for (const l of store.lists) {
@@ -881,7 +881,7 @@ function pushWorkingAndWaiting(store: TaskStore, lines: string[]): Set<TaskNode>
 
 // @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
-export function buildDailyMarkdownReport(store: TaskStore): string {
+export function buildDailyMarkdownReport(store: StatsStore): string {
   const now = today();
   const nowDate = parseDateOrToday(now);
   const tomorrow = fmtDate(addDays(nowDate, 1));
@@ -929,7 +929,7 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 // @tg: implements:: [[openspec:statistics-and-reports#Weekly report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
-export function buildWeeklyMarkdownReport(store: TaskStore, day?: string): string {
+export function buildWeeklyMarkdownReport(store: StatsStore, day?: string): string {
   const now = today();
   const dayDate = parseDateOrToday(day);
   const weekStartDate = startOfWeek(dayDate);
@@ -981,7 +981,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore, day?: string): strin
 
 // @tg: implements:: [[openspec:statistics-and-reports#Monthly report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
-export function buildMonthlyMarkdownReport(store: TaskStore, year: number, monthIndex: number): string {
+export function buildMonthlyMarkdownReport(store: StatsStore, year: number, monthIndex: number): string {
   const prefix = `${year}-${pad(monthIndex + 1)}-`;
   const doneByList = new Map<string, { t: TaskNode; day: string }[]>();
   const activeDates = new Set<string>();
@@ -1064,7 +1064,7 @@ export function computeFocusStats(entries: readonly FocusEntry[], now = today())
  * completed tasks per month, list, tag and weekday. Lists no single tasks and always counts repeating tasks
  */
 // @tg: implements:: [[openspec:statistics-and-reports#Year in review]]
-export function buildYearReviewMarkdown(store: TaskStore, year: number, now = today()): string {
+export function buildYearReviewMarkdown(store: StatsStore, year: number, now = today()): string {
   const start = `${year}-01-01`;
   const end = `${year}-12-31` < now ? `${year}-12-31` : now;
   const byDay = new Map<string, number>();

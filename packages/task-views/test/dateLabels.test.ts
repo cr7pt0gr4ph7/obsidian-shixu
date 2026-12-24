@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
+import { humanDate, humanRepeat } from "#task-views/dateLabels";
 import { setLang } from "@quiet-tasks/i18n";
 
 const NOW = "2026-12-05"; // Saturday

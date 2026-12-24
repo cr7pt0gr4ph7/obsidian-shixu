@@ -2,9 +2,9 @@
 import { diffDays, fmtDate } from "@quiet-tasks/utilities/dates";
 import { durationText, type Goal } from "@quiet-tasks/task-store/goals";
 import { tr } from "@quiet-tasks/i18n";
-import type { TaskStore } from "#obsidian-plugin/store";
+import type { GoalStore } from "./store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-import { isCompletedStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
+import { isCompletedStatus, isFailedStatus, isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
 /** A task or subtask that counts toward a goal */
 export interface WorkItem {
@@ -35,7 +35,7 @@ export interface GoalFigures {
  */
 // @tg: implements:: [[openspec:goals#Work items of a goal]]
 // @tg: implements:: [[openspec:goals#Tasks of linked lists]]
-export function goalWorkItems(store: TaskStore): Map<Goal, WorkItem[]> {
+export function goalWorkItems(store: GoalStore): Map<Goal, WorkItem[]> {
   const out = new Map<Goal, WorkItem[]>(store.goals.map((g) => [g, []]));
   for (const list of store.lists) {
     const listGoals = store.listGoals(list.name);

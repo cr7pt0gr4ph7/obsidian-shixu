@@ -1,8 +1,10 @@
 // The orders tasks are shown in
-import { SortMode } from "#obsidian-plugin/settings/index";
 import { planDate } from "@quiet-tasks/task-parser/taskDates";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
-import { isOpenStatus, smartStatusRank } from "#obsidian-plugin/statuses";
+import { isOpenStatus, smartStatusRank } from "@quiet-tasks/task-parser/statuses";
+
+/** The sort modes of the boards: "Priority first", "Date first" and "Manual" */
+export type SortMode = "smart" | "time" | "manual";
 
 export function priorityOf(t: TaskNode): number {
   return (t.important ? 2 : 0) + (t.urgent ? 1 : 0);

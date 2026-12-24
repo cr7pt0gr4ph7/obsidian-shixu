@@ -11,7 +11,7 @@
   import { railKeys } from "./keys";
   import { promptNewList } from "./menus";
   import { myDayDrop } from "./railDrag";
-  import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "#obsidian-plugin/sidebar/sort";
+  import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "@quiet-tasks/task-views/sidebarSort";
   import RailContexts from "./RailContexts.svelte";
   import RailFavorites from "./RailFavorites.svelte";
   import RailGroupHead from "./RailGroupHead.svelte";

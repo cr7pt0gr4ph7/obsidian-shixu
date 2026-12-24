@@ -1,14 +1,14 @@
 // Today's tasks as "My day" counts them, as plain functions over the store and the settings: used by the day boards,
 // the Today panel and the status bar item, so that all three agree on what is on a day.
 import { addDays, fmtDate, parseDateOrToday, diffDays } from "@quiet-tasks/utilities/dates";
-import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+import { fmtMonthDay, weekdayShort } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
-import { matchesChoice, validChoice } from "#obsidian-plugin/features/contexts/contexts";
-import type { QxSettings, SortMode } from "#obsidian-plugin/settings/index";
+import { matchesChoice, validChoice, type ContextSettings } from "./contexts";
+import type { TaskViewSettings } from "./settings";
 import { isDayOffTask, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-import { smartSort, sortByDayOrder } from "#obsidian-plugin/tasks/order";
-import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
+import { smartSort, sortByDayOrder, type SortMode } from "./order";
+import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
 export interface DayRow {
   list: ListInfo;
@@ -34,7 +34,7 @@ export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolea
 }
 
 /** The sort mode the settings choose */
-export function sortModeOf(settings: Pick<QxSettings, "sortMode">): SortMode {
+export function sortModeOf(settings: Pick<TaskViewSettings, "sortMode">): SortMode {
   const m = settings.sortMode;
   return m === "time" || m === "manual" ? m : "smart";
 }
@@ -45,7 +45,7 @@ export function sortForDay<T extends { task: TaskNode }>(rows: T[], mode: SortMo
 }
 
 /** Whether a top-level task passes the choice in "My contexts" the settings hold */
-export function contextFilter(settings: Pick<QxSettings, "activeContext" | "contexts">): (t: TaskNode) => boolean {
+export function contextFilter(settings: ContextSettings): (t: TaskNode) => boolean {
   const contexts = settings.contexts || [];
   const choice = validChoice(settings.activeContext, contexts);
   return (t) => matchesChoice(t, choice, contexts);
@@ -158,7 +158,7 @@ export interface TodaySummary {
 // @tg: implements:: [[openspec:status-bar#Today's progress in the status bar]]
 // @tg: implements:: [[openspec:status-bar#Next timed task in the status bar]]
 // @tg: implements:: [[openspec:status-bar#Overdue tasks in the status bar]]
-export function todaySummary(lists: readonly ListInfo[], settings: QxSettings, todayStr: string, now: string, isActionable: (t: TaskNode) => boolean): TodaySummary {
+export function todaySummary(lists: readonly ListInfo[], settings: Pick<TaskViewSettings, "sortMode" | "contexts" | "activeContext" | "dayOffTag">, todayStr: string, now: string, isActionable: (t: TaskNode) => boolean): TodaySummary {
   const inContext = contextFilter(settings);
   const dayOffTag = settings.dayOffTag || "";
   const rows = rowsOnDay(lists, todayStr, true, true, dayOffTag).filter((r) => inContext(r.task));

@@ -5,7 +5,7 @@
   import { FIRST_PAINT_ROWS, type QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { chevron } from "@quiet-tasks/ui-controls/attach";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
-  import { groupRows } from "#obsidian-plugin/features/grouping/grouping";
+  import { groupRows } from "@quiet-tasks/task-views/grouping";
   import { emptyState } from "#obsidian-plugin/view/filters";
   import { taskDropEnd } from "./dragDrop";
   import { toggleDoneGroup, visibleGroupRows, type GroupRow } from "./group";

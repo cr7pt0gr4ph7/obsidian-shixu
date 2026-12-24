@@ -3,7 +3,7 @@
   // people, blockers, links);
   // hidden until the text contains something recognizable
   import { tr } from "@quiet-tasks/i18n";
-  import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { humanDate, humanRepeat } from "@quiet-tasks/task-views/dateLabels";
   import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
   import { formatDuration } from "@quiet-tasks/utilities/duration";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";

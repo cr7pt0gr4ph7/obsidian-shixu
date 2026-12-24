@@ -10,8 +10,8 @@ import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/tas
 import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
-import { GroupingRule, parseGroupMatch } from "#obsidian-plugin/features/grouping/grouping";
-import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "#obsidian-plugin/features/whatnow/whatNow";
+import { GroupingRule, parseGroupMatch } from "@quiet-tasks/task-views/grouping";
+import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "@quiet-tasks/task-views/whatNow";
 import { FolderSuggest } from "@quiet-tasks/ui-obsidian/suggest/folder";
 import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
@@ -50,7 +50,7 @@ import { normalizeFilePath, type Retention } from "@quiet-tasks/task-store/histo
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
-import { humanDate } from "#obsidian-plugin/dateLabels";
+import { humanDate } from "@quiet-tasks/task-views/dateLabels";
 import { moveItem } from "@quiet-tasks/utilities/collections";
 
 /** Locale keys of the choices of "Subtask indentation" */

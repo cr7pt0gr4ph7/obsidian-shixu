@@ -5,7 +5,7 @@
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "@quiet-tasks/i18n";
-  import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "#obsidian-plugin/features/statistics/stats";
+  import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "@quiet-tasks/task-views/stats";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import Segmented from "@quiet-tasks/ui-controls/Segmented.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

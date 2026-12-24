@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
-  import { groupRows } from "#obsidian-plugin/features/grouping/grouping";
+  import { groupRows } from "@quiet-tasks/task-views/grouping";
   import TaskRow from "./TaskRow.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:6f7634521f74"}

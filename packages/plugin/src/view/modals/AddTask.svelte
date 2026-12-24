@@ -51,7 +51,7 @@
   import { Notice, type App } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { diffDays, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
-  import { humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { humanRepeat } from "@quiet-tasks/task-views/dateLabels";
 import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   import type { AddTaskDefaults } from "@quiet-tasks/task-store/store";
   import type { TaskStore } from "#obsidian-plugin/store";

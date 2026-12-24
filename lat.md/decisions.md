@@ -846,7 +846,7 @@ Collect each group's tasks under a single header: the list would no longer show 
 
 <consequence kind="good">
 
-Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/plugin/src/features/grouping/grouping.ts#groupRows]], tested without a view.
+Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/task-views/src/grouping.ts#groupRows]], tested without a view.
 
 </consequence>
 
@@ -1824,7 +1824,7 @@ Code that needs neither the view nor the plugin is in packages of its own, in la
 
 It builds on [[decisions#One npm workspace for all packages]]. The boundaries follow the dependencies between the source files, measured with dependency-cruiser. A dependency in the wrong direction then fails to compile instead of being noticed in a review. Each package runs its tests alone.
 
-Date arithmetic and the wording of dates are apart for this reason: `@quiet-tasks/utilities` knows no language, and [[packages/plugin/src/dateLabels.ts]] writes "Tomorrow" or "Monthly" in the language of the interface. For the same reason `@quiet-tasks/task-parser` lists the words quick add knows, and the settings describe them.
+Date arithmetic and the wording of dates are apart for this reason: `@quiet-tasks/utilities` knows no language, and [[packages/task-views/src/dateLabels.ts]] writes "Tomorrow" or "Monthly" in the language of the interface. For the same reason `@quiet-tasks/task-parser` lists the words quick add knows, and the settings describe them.
 
 The task store is the one package that needs Obsidian, for the vault. It declares the settings it reads ([[packages/task-store/src/settings.ts#TaskStoreSettings]]), which the plugin's settings extend, and reports undoing and pinning as events, so it knows neither the settings tab nor the usage hints.
 
@@ -1911,6 +1911,20 @@ Aliases without the package's name, `#tasks/model`: shorter, but an import then 
 <option outcome="rejected">
 
 The form `#/tasks/model`: TypeScript 5 does not accept a subpath import that starts with `#/`.
+
+</option>
+
+## Task views in their own package
+
+What decides which tasks a view shows, in which order and with which figures is the package `packages/task-views/`. The main view, the Today panel, the status bar, the plugin API and the interface for apps share it.
+
+- motivated_by:: [[decisions#Packages without Obsidian below the plugin]] {weight: primary}
+
+It needs neither Obsidian nor Svelte. It declares the settings it reads ([[packages/task-views/src/settings.ts#TaskViewSettings]]), which the plugin's settings extend. The figures name the parts of the task store they read ([[packages/task-views/src/store.ts#StatsStore]], [[packages/task-views/src/store.ts#GoalStore]]), because the store itself needs Obsidian.
+
+<option outcome="rejected">
+
+Also moving the date chips (`dateChips.ts`) and "Fit my day" (`features/planning/`): the chips configure two dialogs, and "Fit my day" proposes new times for tasks. Neither decides what a view shows, and only the plugin uses them.
 
 </option>
 
@@ -3221,7 +3235,7 @@ The query functions under `plugin.api.query`: one entry point, but a second set 
 
 "Statistics" shows a calendar week (Monday to Sunday), month, quarter or year that the user pages through, or a custom range, instead of a rolling window ending today.
 
-The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/plugin/src/features/statistics/stats.ts#periodContaining]].
+The period is view state for the session ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#statsShownPeriod]]); the period helpers are in [[packages/task-views/src/stats.ts#periodContaining]].
 
 Specified in [[openspec:statistics-and-reports#Statistics period]].
 
@@ -3243,7 +3257,7 @@ Saving the period in the settings: more persisted state for a choice that is one
 
 A period that contains today is compared with the same number of days from the start of the period before; a past period with the whole period before, a custom range with as many days directly before it.
 
-[[packages/plugin/src/features/statistics/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
+[[packages/task-views/src/stats.ts#comparisonRange]] computes the range. No comparison is shown when nothing was completed before the period, since "+42" against nothing says nothing.
 
 Specified in [[openspec:statistics-and-reports#Period summary]].
 
@@ -3257,7 +3271,7 @@ Always comparing with the whole period before: every running period would look l
 
 A completed task counts on its completion date, and on its date when it has none, in every figure and report; the "My month" heatmap ([[openspec:planning-boards#My month heatmap]]) and the monthly report already did so.
 
-[[packages/plugin/src/features/statistics/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
+[[packages/task-views/src/stats.ts#completionDay]] is the one rule. A date after today counts once that day is reached.
 
 Specified in [[openspec:statistics-and-reports#Completion day]].
 
@@ -3335,7 +3349,7 @@ Specified in [[openspec:statistics-and-reports#Year heatmap]].
 
 The tag, list and goal filters of the task boards also filter every figure of "Statistics", with the same pills; there is no second filter model for the statistics. The search text and the copied reports stay unfiltered.
 
-The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/plugin/src/features/statistics/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
+The board passes [[packages/plugin/src/view/filters.ts#matchesFilters]] to [[packages/task-views/src/stats.ts#computeStats]]; rows of the "Lists" and "Tags" tabs filter through [[packages/plugin/src/view/context.svelte.ts#QxViewContext#filterBy]], like the chips of task rows.
 
 Specified in [[openspec:statistics-and-reports#Statistics filters]], [[openspec:statistics-and-reports#Filtering from the breakdowns]].
 
@@ -3488,7 +3502,7 @@ Actionable means open, not blocked and not waiting. The quick filter, the matrix
 
 The badge of "My day" and the heading of today's card count every open task of the day, blocked and waiting ones included, without shelved and day-off tasks. The total of the progress bar leaves blocked and waiting tasks out.
 
-The badge used to count actionable tasks only, so it showed a smaller number than the card it opens. A number next to a name says how much is in there, and blocked and waiting tasks are rows of the card; how much of the day is done is the question of the bar. "Schedule" follows the same idea: its badge counts the overdue tasks with a time it shows on today. All of them count the rows of [[packages/plugin/src/features/today/today.ts#rowsOnDay]].
+The badge used to count actionable tasks only, so it showed a smaller number than the card it opens. A number next to a name says how much is in there, and blocked and waiting tasks are rows of the card; how much of the day is done is the question of the bar. "Schedule" follows the same idea: its badge counts the overdue tasks with a time it shows on today. All of them count the rows of [[packages/task-views/src/today.ts#rowsOnDay]].
 
 <option outcome="rejected">
 
@@ -3765,7 +3779,7 @@ Save "celebrated on 2026-12-21" in `data.json`: user history in the settings fil
 
 The day progress bar's total leaves out failed tasks, blocked and waiting tasks and open multi-day tasks whose date is after the day, so the bar reads 100% once everything that can be done that day is done.
 
-Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. "Day complete" uses the same counts ([[packages/plugin/src/features/today/today.ts#dayCounts]]) but looks at the whole day: a blocked or waiting task that ends today keeps the day open, although the bar reads 100% ([[decisions#The number of a day counts all open tasks]]).
+Counting them made a finished day impossible to show as full: one failed task or one running multi-day task kept the bar below 100%. Both stay visible as rows, and failed tasks stay in the bar's expandable list. "Day complete" uses the same counts ([[packages/task-views/src/today.ts#dayCounts]]) but looks at the whole day: a blocked or waiting task that ends today keeps the day open, although the bar reads 100% ([[decisions#The number of a day counts all open tasks]]).
 
 <option outcome="rejected">
 
@@ -3779,7 +3793,7 @@ Keep the old total and let the bar and "Day complete" disagree (`4/5` under "Day
 
 The streak skips rest days (chosen weekdays and days off) and, with "Allow one missed day a week", one further day without a completion per Monday-to-Sunday week. Nothing is stored: the same files and settings always give the same streak.
 
-Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[packages/plugin/src/features/statistics/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
+Walking back from today, a day counts when a top-level task was completed on it; today, rest days and the week's bridged day are skipped without being counted; any other day ends the streak. The walk stops at the earliest counting day, so it has no limit in days. [[packages/task-views/src/stats.ts#streakFrom]] takes the counting rule as a parameter, so the goal streak of the daily goal uses it too.
 
 <option outcome="chosen">
 
