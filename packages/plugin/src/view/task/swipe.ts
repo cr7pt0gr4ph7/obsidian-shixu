@@ -18,6 +18,7 @@ import {
 } from "#obsidian-plugin/view/mobile";
 import { toggleFromCircle } from "./checkPop";
 import { openTaskMenu } from "./row";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** Rows in these places get no swipe: calendar entries of "My month" and tasks placed on a timeline */
 const NO_SWIPE = ".qx-month-board, .qx-tlb, .qx-tl-slot";
@@ -159,7 +160,7 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
 
     const strip = (m: Moved): HTMLElement => {
       if (m.strip) return m.strip;
-      const open = ctx.store.find(m.id)?.task.status === " ";
+      const open = isOpenStatus(ctx.store.find(m.id)?.task.status);
       const el = document.createElement("div");
       el.className = "qx-swipe-strip";
       const check = document.createElement("span");
@@ -292,7 +293,7 @@ export function rowSwipes(ctx: TaskHost): Attachment<HTMLElement> {
       const action = cancelled ? "back" : swipeRelease(m.offset);
       if (action === "complete") {
         moved = null;
-        const open = ctx.store.find(m.id)?.task.status === " ";
+        const open = isOpenStatus(ctx.store.find(m.id)?.task.status);
         hintEvents.trigger("row.swiped", { taskId: m.id, action: open ? "complete" : "reopen" });
         m.line.style.transition = "none";
         void toggleFromCircle(ctx, m.id, m.row, "swipe").finally(() => {

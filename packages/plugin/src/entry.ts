@@ -3,6 +3,7 @@
 import type { TaskStore } from "./store";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
+import { isOpenStatus } from "./statuses";
 
 /** The result of resolving a reference; null when it is not a reference at all */
 export interface ResolvedRef {
@@ -65,7 +66,7 @@ function byTitle(list: ListInfo, title: string): ResolvedRef {
   });
   if (!matches.length) return { hit: null, ambiguous: false };
   if (matches.length === 1) return { hit: { list, task: matches[0] }, ambiguous: false };
-  const open = matches.filter((t) => t.status === " ");
+  const open = matches.filter((t) => isOpenStatus(t.status));
   if (open.length === 1) return { hit: { list, task: open[0] }, ambiguous: false };
   return { hit: { list, task: matches[0] }, ambiguous: true };
 }

@@ -11,7 +11,7 @@ how a task is referred to, and what stays the same between versions.
 ### Requirement: API object
 
 While the plugin is enabled, the plugin instance SHALL have a property `api` with the number
-`version` (1) and the functions `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`,
+`version` (2) and the functions `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`,
 `setStatus`, `update`, `remove`, `pin`, `open` and `on`. `ready()` SHALL return a promise that
 resolves once the lists have been read from the vault, reading them if the view was never opened.
 `lists()` SHALL return a promise of the names of the lists in the sidebar's order. Every function
@@ -20,7 +20,7 @@ except `on` SHALL return a promise and SHALL read the lists first if they have n
 #### Scenario: Reach the API
 - **GIVEN** the plugin is enabled
 - **WHEN** a script evaluates `app.plugins.plugins["quiet-tasks"].api.version`
-- **THEN** the result is `1`
+- **THEN** the result is `2`
 
 #### Scenario: Ready before the view was opened
 - **GIVEN** Obsidian was just started, the Quiet Tasks view was not opened and the task folder holds `Inbox.md` and `Work.md`
@@ -40,8 +40,8 @@ except `on` SHALL return a promise and SHALL read the lists first if they have n
 
 The API SHALL return a task as a plain object that is a copy: it SHALL NOT change when the task
 changes later, and changing it SHALL NOT change the task. It SHALL have the fields `id`, `ref`,
-`list` (the list's name), `path` (the list file's path), `title`, `status` (`"open"`, `"done"` or
-`"failed"`), `date`, `startDate`, `deadline`, `completedAt`, `createdAt` and `waitingSince` (`YYYY-MM-DD` or `null`), `time`
+`list` (the list's name), `path` (the list file's path), `title`, `status` (the ID of the task's status, such as `"open"`, `"in-progress"`, `"completed"` or
+`"failed"`; `"unknown"` for a box no status defines), `statusType` (`"open"`, `"in-progress"`, `"waiting"`, `"completed"`, `"failed"`, `"other"` or `"unknown"`), `date`, `startDate`, `deadline`, `completedAt`, `createdAt` and `waitingSince` (`YYYY-MM-DD` or `null`), `time`
 (`HH:mm` or `null`), `repeat` (the repeat rule as written in the file, or `null`), `important`,
 `urgent` and `shelved` (booleans), `postponed` (a number), `estimate` and
 `spent` (the task's own times in whole minutes, 0 for none), `goals` (the names of the goals the task
@@ -54,7 +54,7 @@ and web pages as written), `tags` (an array of tag names without
 #### Scenario: Fields of a task
 - **GIVEN** `Work.md` holds `- [ ] Call Anna #phone ⏫ 📅 2026-12-07 ⏰ 15:00` with the important flag written as `⏫`
 - **WHEN** a script reads the task
-- **THEN** it has `list: "Work"`, `title: "Call Anna"`, `status: "open"`, `date: "2026-12-07"`, `time: "15:00"`, `important: true`, `urgent: false`, `tags: ["phone"]`, `blockId: null`, `parent: null` and `subtasks: []`
+- **THEN** it has `list: "Work"`, `title: "Call Anna"`, `status: "open"`, `statusType: "open"`, `date: "2026-12-07"`, `time: "15:00"`, `important: true`, `urgent: false`, `tags: ["phone"]`, `blockId: null`, `parent: null` and `subtasks: []`
 
 #### Scenario: Deadline, times and links of a task
 - **GIVEN** the goal `Ship v2`, and `Work.md` holds `- [ ] Draft ^d1` and `- [ ] Review 🗓️ 2026-12-20 [goal::[[Ship v2]]] [blockedBy::[[Work#^d1]]] [waiting::[[Alice]], Bob] [since::2026-12-03] [estimate::1h30m] [spent::20m]` with a link to the note `Plan`
@@ -63,8 +63,9 @@ and web pages as written), `tags` (an array of tag names without
 - **AND** `Draft` has `deadline: null`, `estimate: 0`, `spent: 0`, `waitingSince: null` and four empty arrays
 
 #### Scenario: Status words
-- **GIVEN** the lines `- [x] A ✅ 2026-12-05` and `- [-] B`
-- **THEN** `A` has `status: "done"` and `completedAt: "2026-12-05"`, and `B` has `status: "failed"`
+- **GIVEN** the lines `- [x] A ✅ 2026-12-05`, `- [-] B`, `- [/] C` and `- [!] D`
+- **THEN** `A` has `status: "completed"` and `completedAt: "2026-12-05"`, and `B` has `status: "failed"`
+- **AND** `C` has `status: "in-progress"` and `statusType: "in-progress"`, and `D` has `status: "unknown"` and `statusType: "unknown"`
 
 #### Scenario: Subtasks nested
 - **GIVEN** the task `Trip` with the subtasks `Book flight` and `Book hotel`
@@ -191,8 +192,8 @@ error (`invalid`).
 ### Requirement: Querying tasks
 
 `tasks(query?)` SHALL return a promise of the tasks that match every filter given in `query`: `list`
-(a list name), `tag` (a tag of the task itself, with or without `#`), `status` (`"open"`, `"done"`, `"failed"` or
-`"any"`; `"open"` if not given), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
+(a list name), `tag` (a tag of the task itself, with or without `#`), `status` (a status ID or `"any"`), `statusType` (a status type as in "Task objects";
+without `status` and `statusType`, the tasks that count as open), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
 `{ from, to }`: tasks whose date, or range from start date to date, covers a day of it; for a deadline-only task,
 its deadline), `unscheduled` (`true`: tasks with neither date, start date nor deadline), `important`, `urgent` and `shelved`
 (booleans), and `text` (text contained, ignoring case, in the task's own title, note, tags or list name,
@@ -237,7 +238,7 @@ does not exist SHALL be an error (`unknown-list`).
 
 #### Scenario: Completed in a list
 - **GIVEN** `Work` holds the open task `A` and the completed task `B`
-- **WHEN** a script awaits `api.tasks({ list: "Work", status: "done" })`
+- **WHEN** a script awaits `api.tasks({ list: "Work", status: "completed" })`
 - **THEN** the result holds only `B`
 
 #### Scenario: Subtasks nested by default
@@ -255,10 +256,18 @@ does not exist SHALL be an error (`unknown-list`).
 - **WHEN** a script awaits `api.tasks({ list: "Nope" })`
 - **THEN** the promise is rejected with an error whose `code` is `unknown-list`
 
+#### Scenario: By status type
+- **GIVEN** `Work` holds `- [ ] A`, `- [/] B` and `- [&] C`
+- **WHEN** a script awaits `api.tasks({ statusType: "in-progress" })`
+- **THEN** the result holds only `B`
+- **WHEN** it awaits `api.tasks()`
+- **THEN** the result holds `A`, `B` and `C`
+
 ### Requirement: Changing tasks
 
 `complete(ref, done?)` SHALL complete the task, or reopen it when `done` is `false`.
-`setStatus(ref, status)` SHALL set `"open"`, `"done"` or `"failed"`. `update(ref, changes)` SHALL
+`setStatus(ref, status)` SHALL set the status with that ID (see task-statuses "Setting a status"); an
+ID that no status has SHALL be an error (`invalid`). `update(ref, changes)` SHALL
 change the given fields of `title`, `list`, `date`, `startDate`, `deadline`, `time`, `repeat`,
 `important`, `urgent`, `shelved`, `tags`, `note`, `estimate`, `spent`, `goals`, `blockedBy`,
 `waitingFor`, `waitingSince` and `links` (see "Deadline, times and links from a script"), where `null`
@@ -274,7 +283,7 @@ error (`invalid`) and SHALL change nothing.
 #### Scenario: Complete
 - **GIVEN** today is 2026-12-05 and `Work.md` holds `- [ ] Pay rent`
 - **WHEN** a script awaits `api.complete("Work#Pay rent")`
-- **THEN** the line reads `- [x] Pay rent ✅ 2026-12-05` and the result has `status: "done"` and `completedAt: "2026-12-05"`
+- **THEN** the line reads `- [x] Pay rent ✅ 2026-12-05` and the result has `status: "completed"` and `completedAt: "2026-12-05"`
 
 #### Scenario: Complete the focused task
 - **GIVEN** today is 2026-12-05 and a focus session on `- [ ] Pay rent` in `Work` has run for 18 minutes
@@ -299,7 +308,7 @@ error (`invalid`) and SHALL change nothing.
 #### Scenario: Already completed
 - **GIVEN** the completed task `Pay rent`
 - **WHEN** a script awaits `api.complete("Work#Pay rent")`
-- **THEN** the file is not written, no undo step is added and the result has `status: "done"`
+- **THEN** the file is not written, no undo step is added and the result has `status: "completed"`
 
 #### Scenario: Mark failed
 - **WHEN** a script awaits `api.setStatus("Work#Call back", "failed")`
@@ -334,6 +343,14 @@ error (`invalid`) and SHALL change nothing.
 #### Scenario: Task not found
 - **WHEN** a script awaits `api.complete("Work#No such task")`
 - **THEN** the promise is rejected with an error whose `code` is `not-found`
+
+#### Scenario: Start a task
+- **WHEN** a script awaits `api.setStatus("Work#Call back", "in-progress")`
+- **THEN** the task's line starts with `- [/] Call back`
+
+#### Scenario: Unknown status ID
+- **WHEN** a script awaits `api.setStatus("Work#Call back", "done")`
+- **THEN** the promise is rejected with an error whose `code` is `invalid` and the task is unchanged
 
 ### Requirement: Deadline, times and links from a script
 
@@ -530,15 +547,23 @@ after the plugin was disabled and enabled again while the view was open.
 ### Requirement: Stability
 
 The functions, arguments, task fields, error codes, reference forms and section names this
-capability describes SHALL keep working in later versions of the plugin while `api.version` is 1.
-Later versions MAY add functions, optional arguments, query filters, task fields, values of `status`
+capability describes SHALL keep working in later versions of the plugin while `api.version` is 2.
+Later versions MAY add functions, optional arguments, query filters, task fields, values of `status` and `statusType`
 and section names without changing `version`. A change that makes a described call behave
 differently SHALL raise `version`. Nothing else on the plugin instance is part of the API.
 
 #### Scenario: Version check
-- **GIVEN** a script written for version 1
-- **WHEN** it evaluates `api.version === 1` in a later version of the plugin that only added functions
+- **GIVEN** a script written for version 2
+- **WHEN** it evaluates `api.version === 2` in a later version of the plugin that only added functions
 - **THEN** the result is `true`
 
 #### Scenario: Documented members
 - **THEN** `Object.keys(api)` holds `version`, `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`, `setStatus`, `update`, `remove`, `pin`, `open` and `on`
+
+### Requirement: Version 2
+
+`api.version` SHALL be 2, because `status` holds status IDs instead of the words `"open"`, `"done"`
+and `"failed"` of version 1.
+
+#### Scenario: Version
+- **THEN** `api.version` is `2`

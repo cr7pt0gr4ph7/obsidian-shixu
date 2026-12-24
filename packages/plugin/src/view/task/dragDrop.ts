@@ -25,6 +25,7 @@ import {
 } from "./dragBase";
 import { cardEffectAt, taskDropZone } from "./dropZone";
 import { fitsAt, hideDropHints, rowHalf, splitsRow } from "./splitRow";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 export { goalDrop, personDrop, quadrantDrop, repeatDrop, shelfDrop, timelineDropTarget } from "./cardDrops";
 
@@ -63,7 +64,7 @@ function topLevelHere(ctx: QxViewContext, taskId: string, row: HTMLElement, ev: 
 async function nestUnder(ctx: QxViewContext, parentId: string) {
   const group = ctx.draggingGroup;
   const ids = group ?? [ctx.draggingTaskId!];
-  const done = ids.some((id) => ctx.store.find(id)?.task.status !== " ");
+  const done = ids.some((id) => !isOpenStatus(ctx.store.find(id)?.task.status));
   ctx.expanded.add(parentId);
   if (done) ctx.expandedDoneSubs.add(parentId);
   if (group) return void runBatchOn(ctx, group, (sel) => ctx.store.nestTasks(sel, parentId));
@@ -211,7 +212,7 @@ function dropGroupInDay(ctx: QxViewContext, group: string[], dateStr: string, da
 /** Drop a dragged batch selection of subtasks under the task `parentId`, before its subtask `beforeId` (null: at the end) */
 function dropGroupAsSubtasks(ctx: QxViewContext, group: string[], parentId: string, beforeId: string | null) {
   ctx.expanded.add(parentId);
-  if (group.some((id) => ctx.store.find(id)?.task.status !== " ")) ctx.expandedDoneSubs.add(parentId);
+  if (group.some((id) => !isOpenStatus(ctx.store.find(id)?.task.status))) ctx.expandedDoneSubs.add(parentId);
   void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId));
 }
 
@@ -399,7 +400,7 @@ export function dayReorderTarget(ctx: QxViewContext, taskId: string, dayIds: str
   const accepts = (row: HTMLElement, ev: DragEvent) => {
     const dragged = ctx.draggingTaskId;
     if (!dragged || dragged === taskId || !onOwnLine(row, ev) || nestsHere(ctx, taskId, row, ev)) return false;
-    const ordered = !!ctx.draggingGroup || dayIds.includes(dragged) || ctx.store.find(dragged)?.task.status === " ";
+    const ordered = !!ctx.draggingGroup || dayIds.includes(dragged) || isOpenStatus(ctx.store.find(dragged)?.task.status);
     return ordered && (!subtaskDrag(ctx) || topLevelHere(ctx, taskId, row, ev));
   };
   return listeners((row, on) => {
@@ -504,7 +505,7 @@ export function dayBodyDrop(ctx: QxViewContext, dateStr: string, dayIds: string[
   return (draggedId: string, beforeId: string | null, group: string[] | null) => {
     if (group) return dropGroupInDay(ctx, group, dateStr, dayIds, beforeId);
     if (dayIds.includes(draggedId)) void reorderWithinDay(ctx, dayIds, draggedId, beforeId);
-    else if (ctx.store.find(draggedId)?.task.status === " ") void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
+    else if (isOpenStatus(ctx.store.find(draggedId)?.task.status)) void rescheduleBefore(ctx, dayIds, draggedId, beforeId, dateStr);
     else void dropOnDay(ctx, draggedId, null, dateStr);
   };
 }
@@ -580,7 +581,7 @@ export function subtaskArea(ctx: QxViewContext, taskId: string): Attachment<HTML
       if (ctx.draggingGroup) return dropGroupAsSubtasks(ctx, ctx.draggingGroup, taskId, before?.dataset.id ?? null);
       if (before?.dataset.id === dragged) return;
       ctx.expanded.add(taskId);
-      if (ctx.store.find(dragged)?.task.status !== " ") ctx.expandedDoneSubs.add(taskId);
+      if (!isOpenStatus(ctx.store.find(dragged)?.task.status)) ctx.expandedDoneSubs.add(taskId);
       void ctx.store.moveSubtask(dragged, taskId, before?.dataset.id ?? null);
     });
   });
@@ -672,7 +673,7 @@ export function subtaskDropTarget(ctx: QxViewContext, taskId: string, isSubtask:
       if (beforeId === draggedId) return;
       // Show where the subtask went: expand the parent's subtasks, and their completed group for a completed subtask
       ctx.expanded.add(parent.id);
-      if (ctx.store.find(draggedId)?.task.status !== " ") ctx.expandedDoneSubs.add(parent.id);
+      if (!isOpenStatus(ctx.store.find(draggedId)?.task.status)) ctx.expandedDoneSubs.add(parent.id);
       void ctx.store.moveSubtask(draggedId, parent.id, beforeId);
     });
   });

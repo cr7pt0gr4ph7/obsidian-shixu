@@ -1,4 +1,5 @@
 import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, TFile, WorkspaceLeaf, normalizePath, requestUrl, requireApiVersion, setTooltip } from "obsidian";
+import { normalizeTaskStatuses, setTaskStatuses } from "./statuses";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./features/contexts/contexts";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebar/sort";
@@ -10,7 +11,7 @@ import { AddTaskModal } from "./view/modals/addTask";
 import { ConfirmModal } from "./view/modals/confirm";
 import { TextPromptModal } from "./view/modals/prompt";
 import { createListDashboard, dashboardPath } from "./dashboard";
-import { copyDailyReport } from "./view/header/actions";
+import { copyDailyReport } from "#obsidian-plugin/view/header/actions";
 import { obsidianCommands, type CommandHost } from "./commands";
 import {
   DEFAULT_SETTINGS,
@@ -33,7 +34,7 @@ import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
-import { toDurationTags, toManualOrder, validSkips } from "./features/whatnow/whatNow";
+import { toDurationTags, toManualOrder, validSkips } from "#obsidian-plugin/features/whatnow/whatNow";
 import { TaskStore } from "./store";
 import { isInFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
 import { DAY_EMOJIS, setDayEmoji, setEmojiShorthands, setInsertSpaceAfterDateEmoji, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
@@ -48,18 +49,17 @@ import { registerMissingIcons, unregisterIcons } from "./icons";
 import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type QxQueryApi } from "@quiet-tasks/task-query";
 import { queryFacts } from "./queryFacts";
-import { HintManager } from "./features/hints/manager";
-import { HINTS } from "./features/hints/definitions";
-import { activeHints, setActiveHints } from "./features/hints/index";
-import { normalizeHintSettings } from "./features/hints/state";
-import { createApi, type ApiHandle, type QxApi } from "./plugin-api/api";
-import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "./features/capture/captureUi";
+import { HintManager } from "#obsidian-plugin/features/hints/manager";
+import { HINTS } from "#obsidian-plugin/features/hints/definitions";
+import { activeHints, setActiveHints } from "#obsidian-plugin/features/hints/index";
+import { normalizeHintSettings } from "#obsidian-plugin/features/hints/state";
+import { createApi, type ApiHandle, type QxApi } from "#obsidian-plugin/plugin-api/api";
+import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "#obsidian-plugin/features/capture/captureUi";
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
 import { handleQxLink, type LinkHost } from "./features/obsidian-links/uri";
 import type { CaptureHost } from "./features/capture/captureUi";
 import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
 import { normalizeFeeds, sourceKind } from "@quiet-tasks/calendar/feeds";
-
 import { normalizeFilePath, pluginFolder, toRetention } from "@quiet-tasks/task-store/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
 import { lastSegment } from "@quiet-tasks/utilities/paths";
@@ -623,6 +623,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.detailDateChips = toDateChips(loaded.detailDateChips, DEFAULT_DETAIL_DATE_CHIPS);
 
     settings.fieldNames = Object.assign({}, loaded.fieldNames || DEFAULT_SETTINGS.fieldNames);
+    settings.taskStatuses = normalizeTaskStatuses(loaded.taskStatuses);
     settings.goalNames = Object.assign({}, loaded.goalNames || DEFAULT_SETTINGS.goalNames);
     settings.goalNeglectDays = validNeglectDays(loaded.goalNeglectDays);
     settings.deadlineWarnDays = validDeadlineWarnDays(loaded.deadlineWarnDays);
@@ -682,6 +683,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
 
     this.settings = settings;
     setFieldNames(settings.fieldNames);
+    setTaskStatuses(settings.taskStatuses);
     setEmojiShorthands(settings.emojiShorthands);
     setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
@@ -715,6 +717,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       changed("templateListFolderName") ||
       changed("goalNames") ||
       changed("fieldNames") ||
+      changed("taskStatuses") ||
       changed("emojiShorthands") ||
       changed("dayEmoji");
     // Before the first load of the lists nothing has been read with the old settings yet

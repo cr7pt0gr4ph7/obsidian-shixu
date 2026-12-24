@@ -7,6 +7,7 @@ import { dayOpenCount, rowsOnDay } from "#obsidian-plugin/features/today/today";
 import type { Section } from "#obsidian-plugin/view/sections";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { waitingCount } from "#obsidian-plugin/view/task/waiting";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 const RAIL_MIN_WIDTH = 150;
 const RAIL_MAX_WIDTH = 480;
@@ -84,7 +85,7 @@ export function sectionCount(ctx: QxViewContext, key: Section): number | null {
   const now = today();
   let n = 0;
   const each = (test: (t: import("@quiet-tasks/task-parser/model").TaskNode) => boolean) => {
-    for (const l of ctx.store.lists) for (const t of l.tasks) if (t.status === " " && ctx.inActiveContext(t) && test(t)) n++;
+    for (const l of ctx.store.lists) for (const t of l.tasks) if (isOpenStatus(t.status) && ctx.inActiveContext(t) && test(t)) n++;
     return n;
   };
   /** The tasks of today in the chosen context, overdue ones included, as "Schedule" and "My day" show them */
@@ -96,7 +97,7 @@ export function sectionCount(ctx: QxViewContext, key: Section): number | null {
     case "matrix":
       return each((t) => t.important || t.urgent);
     case "schedule":
-      return todayRows(false).filter((r) => r.task.status === " " && r.task.time).length;
+      return todayRows(false).filter((r) => isOpenStatus(r.task.status) && r.task.time).length;
     case "unscheduled":
       return each(isUnscheduled);
     case "day":

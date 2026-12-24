@@ -128,7 +128,7 @@ describe("waiting for", () => {
       const h = await boot({ "People/Alice.md": "", Work: "- [ ] Budget figures" }, { now: "2026-12-10T10:00" });
       await openWaitingFor(h, "Budget figures", "Ali");
       await pick(h, "Alice");
-      expect(h.lines("Work")).toEqual(["- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]"]);
+      expect(h.lines("Work")).toEqual(["- [&] Budget figures [waiting::[[Alice]]] [since::2026-12-10]"]);
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Wait for a plain name]]
@@ -136,7 +136,7 @@ describe("waiting for", () => {
       const h = await boot({ Work: "- [ ] a" }, { now: "2026-12-10T10:00" });
       const input = await openWaitingFor(h, "a", "Bob");
       await h.press("Enter", {}, input);
-      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
+      expect(h.lines("Work")).toEqual(["- [&] a [waiting::Bob] [since::2026-12-10]"]);
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Second person keeps the since date]]
@@ -144,7 +144,7 @@ describe("waiting for", () => {
       const h = await boot({ Work: "- [ ] a [waiting::[[Alice]]] [since::2026-12-10]" }, { now: "2026-12-15T10:00" });
       const input = await openWaitingFor(h, "a", "Bob");
       await h.press("Enter", {}, input);
-      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::[[Alice]], Bob] [since::2026-12-10]"]);
+      expect(h.lines("Work")).toEqual(["- [&] a [waiting::[[Alice]], Bob] [since::2026-12-10]"]);
     });
 
     // @tg: verifies:: [[openspec:waiting-for#Marking a task as waiting#Known people first]]
@@ -254,7 +254,7 @@ describe("waiting for", () => {
       expect(d.querySelector(".qx-since-input")).toBeNull();
       await h.type(d.querySelector<HTMLInputElement>(".qx-person-input")!, "Bob");
       await h.press("Enter", {}, d.querySelector<HTMLInputElement>(".qx-person-input")!);
-      expect(h.lines("Work")).toEqual(["- [ ] a [waiting::Bob] [since::2026-12-10]"]);
+      expect(h.lines("Work")).toEqual(["- [&] a [waiting::Bob] [since::2026-12-10]"]);
       expect(h.detail).not.toBeNull();
     });
   });

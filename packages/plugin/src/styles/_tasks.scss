@@ -358,6 +358,23 @@ $task-two-rows-max: 480px;
   color: #ffffff;
 }
 
+// The symbol of an open task's status (in progress, waiting, …) or the character of an unknown box, in the list color
+// @tg: implements:: [[openspec:task-statuses#Status symbols]]
+.qx-root .qx-task:not(.is-done) button.qx-circle.has-symbol:not(.is-popping),
+.qx-root .qx-task:not(.is-done) button.qx-circle.is-unknown-status:not(.is-popping),
+.qx-root button.qx-circle.has-symbol:not(.is-popping),
+.qx-root button.qx-circle.is-unknown-status:not(.is-popping) {
+  color: var(--qx-c, var(--qx-green));
+}
+.qx-root button.qx-circle.has-symbol svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3px;
+}
+.qx-root .qx-task.is-done button.qx-circle.has-symbol:not(.is-popping) {
+  color: #ffffff;
+}
+
 // The task of the running or paused focus session: a ring around its circle (static, so rows never tick)
 .qx-root button.qx-circle.is-focused:not(.clickable-icon) {
   box-shadow: 0 0 0 2px var(--background-primary, #fff), 0 0 0 4px color-mix(in srgb, var(--qx-c, var(--qx-primary)) 70%, transparent);

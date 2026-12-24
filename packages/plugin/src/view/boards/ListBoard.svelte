@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // "All" board in list layout: one collapsible section per list
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -18,7 +19,7 @@
     return visibleLists(ctx)
       .map((l) => {
         const rows = listRows(ctx, l);
-        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length };
+        return { list: l, rows, open: rows.filter((r) => isOpenStatus(r.task.status)).length };
       })
       .filter((s) => !filtering || s.rows.length);
   });

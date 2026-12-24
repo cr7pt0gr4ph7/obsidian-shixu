@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows, calendar-events, templates]
+openspec: [task-statuses, what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows, calendar-events, templates]
 ---
 # Data model
 
@@ -152,9 +152,20 @@ An empty note line is written as an empty line (as `>` inside code), and a callo
 
 ## Task status
 
-Every task is open (`[ ]` or no box), completed (`[x]`, with a `✅` date) or failed (`[-]`, with a `❌` date). "Done" in progress bars and statistics means completed; failed tasks count as closed but not done.
+A task's box (the character between `[` and `]`) names its status: a status the user defines on the settings page "Task statuses", with an ID, boxes, a symbol, a label and a type.
+
+The type decides what the plugin does with it. Open, In progress, Waiting/Blocked, Other and a box no status defines (Unknown) count as open; Completed (`[x]`, with a `✅` date) and Failed (`[-]`, with a `❌` date) are closed. Other is never overdue. A line of the type Non-task is kept in the file and shown nowhere. "Done" in progress bars and statistics means completed; failed tasks count as closed but not done.
+
+The defaults are `[ ]` To do, `[/]` In progress, `[&]` Waiting, `[<]` Scheduled, `[?]` Unclear, `[x]`/`[X]` Completed and `[-]` Failed. In memory, `TaskNode.status` is the first box of the task's status, or the unknown box as written ([[packages/task-parser/src/statuses.ts#canonicalBox]]); every question about a status goes through the helpers of [[packages/task-parser/src/statuses.ts]].
 
 Hiding completed tasks hides both completed and failed tasks.
+
+- defines:: [[openspec:task-statuses#Status definitions]]
+- defines:: [[openspec:task-statuses#Status types]]
+- defines:: [[openspec:task-statuses#Default statuses]]
+- defines:: [[openspec:task-statuses#Unknown boxes]]
+- defines:: [[openspec:task-statuses#Tasks of the type Other]]
+- defines:: [[openspec:task-statuses#Non-task lines]]
 
 - defines:: [[openspec:task-file-format#Task lines]]
 - defines:: [[openspec:task-operations#Completing, failing and reopening]]

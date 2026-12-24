@@ -5,10 +5,12 @@ import { isOverdue, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep, type QueryList } from "@quiet-tasks/task-query";
+import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
+import { isOpenStatus, statusTypeOf } from "#obsidian-plugin/statuses";
 
 export type QuadDateFilter = "all" | "today" | "overdue" | "week" | "month" | "postponed" | "dated" | "undated" | "custom";
 
-export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "postponed" | "repeat" | "actionable";
+export type QuickFilter = "all" | "favorites" | "important" | "urgent" | "today" | "overdue" | "postponed" | "repeat" | "in-progress" | "waiting" | "actionable";
 
 export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }>(() => [
   { key: "all", label: tr("common.all") },
@@ -18,6 +20,8 @@ export const QUICK_FILTERS = translatedTable<{ key: QuickFilter; label: string }
   { key: "important", label: tr("common.important") },
   { key: "urgent", label: tr("common.urgent") },
   { key: "repeat", label: tr("common.recurring") },
+  { key: "in-progress", label: tr("statuses.label.in-progress") },
+  { key: "waiting", label: tr("statuses.label.waiting") },
   { key: "actionable", label: tr("view.actionable") },
   { key: "favorites", label: tr("common.favorites") },
 ]);
@@ -190,9 +194,14 @@ export function matchesQuickFilter(ctx: QxViewContext, t: TaskNode): boolean {
     case "overdue":
       return isOverdue(t, now);
     case "postponed":
-      return t.status === " " && (t.postponed > 0 || isOverdue(t, now));
+      return isOpenStatus(t.status) && (t.postponed > 0 || isOverdue(t, now));
     case "repeat":
       return !!t.repeat;
+    // @tg: implements:: [[openspec:list-boards#Quick filters]]
+    case "in-progress":
+      return statusTypeOf(t.status) === "in-progress";
+    case "waiting":
+      return statusTypeOf(t.status) === "waiting" || isWaiting(t);
     case "actionable":
       return ctx.store.deps.isActionable(t);
     default:

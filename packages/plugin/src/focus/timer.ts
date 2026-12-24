@@ -9,6 +9,7 @@ import type { FocusMode, QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskRef } from "@quiet-tasks/task-store/store";
 import type { TaskStore } from "#obsidian-plugin/store";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** A running or paused focus session or break */
 export interface FocusSession {
@@ -225,7 +226,7 @@ export class FocusTimer extends Events {
   // @tg: implements:: [[openspec:focus-timer#Timer modes]]
   async start(taskId: string): Promise<boolean> {
     const hit = this.store.find(taskId);
-    if (!hit || hit.task.status !== " ") return false;
+    if (!hit || !isOpenStatus(hit.task.status)) return false;
     const cur = this.state.session;
     if (cur?.kind === "focus" && cur.task?.id === taskId && !this.state.away) return true;
     if (cur?.kind === "focus" && !this.state.away) await this.stop();
@@ -254,7 +255,7 @@ export class FocusTimer extends Events {
     const last = this.state.last;
     if (!last || this.state.away) return false;
     const hit = this.store.findByRef(last);
-    return !!hit && hit.task.status === " " && this.taskId !== hit.task.id;
+    return !!hit && isOpenStatus(hit.task.status) && this.taskId !== hit.task.id;
   }
 
   /** Start focus on the task of the previous session, if it is still open */
@@ -263,7 +264,7 @@ export class FocusTimer extends Events {
     const last = this.state.last;
     if (!last) return false;
     const hit = this.store.findByRef(last);
-    if (!hit || hit.task.status !== " ") return false;
+    if (!hit || !isOpenStatus(hit.task.status)) return false;
     return this.start(hit.task.id);
   }
 

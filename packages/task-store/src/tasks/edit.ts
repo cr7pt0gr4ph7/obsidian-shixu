@@ -4,6 +4,7 @@ import { addDays, diffDays, fmtDate, pad, parseDate, today } from "@quiet-tasks/
 import { dropPlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
 import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { nextUid, type TaskNode } from "@quiet-tasks/task-parser/model";
+import { isCompletedStatus, isOpenStatus, openBox } from "@quiet-tasks/task-parser/statuses";
 
 /**
  * A proposed time belongs to its day: when the task's date changes to `newDue`, the time is removed with its marker.
@@ -46,11 +47,11 @@ export function rescheduleTask(t: TaskNode, dateStr: string) {
  */
 // @tg: implements:: [[openspec:task-operations#Dropping a completed task on a day]]
 export function dropOnDate(t: TaskNode, dateStr: string, byCompletion = false): void | false {
-  if (t.status === " ") {
+  if (isOpenStatus(t.status)) {
     if (t.due !== dateStr || t.shelved) rescheduleTask(t, dateStr);
     return;
   }
-  const completionOnly = byCompletion && t.status === "x";
+  const completionOnly = byCompletion && isCompletedStatus(t.status);
   if (completionOnly ? t.completedAt === dateStr : taskCoversDate(t, dateStr) && !t.shelved) return;
   if (dateStr > today()) return false;
   if (!completionOnly) {
@@ -77,7 +78,7 @@ export function dropAtHour(t: TaskNode, dateStr: string, hour: number | null | "
     due = shiftDay(t.due, n);
     start = shiftDay(t.startDate, n);
   }
-  const closed = t.status !== " ";
+  const closed = !isOpenStatus(t.status);
   // A new time on the same day is no new date: it leaves the postponed count and the completion date alone
   if (due !== t.due || t.shelved) {
     if (!closed) rescheduleTask(t, due);
@@ -147,7 +148,7 @@ export function copyForDuplicate(t: TaskNode): TaskNode {
     ...t,
     id: nextUid(),
     blockId: undefined,
-    status: " ",
+    status: openBox(),
     completedAt: null,
     postponed: 0,
     spent: 0,

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
+  import { isCompletedStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
   import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
   import { weekdayShort } from "#obsidian-plugin/dateLabels";
@@ -68,7 +70,7 @@
       byHour.get(h)?.push(item);
     };
     for (const { list: l, task: t } of rowsForDay(ctx, dStr, isToday)) {
-      if (hideDone && t.status !== " ") continue;
+      if (hideDone && !isOpenStatus(t.status)) continue;
       if (!matchesQuery(ctx, t, l.name)) continue;
       // While a preview plans a task again, its proposed time is shown only as its block
       if (t.time && !proposal?.planned.has(t.id)) {
@@ -236,7 +238,7 @@
               <div
                 class="qx-tl-event {listColorClass(r.color)}"
                 style:--qx-c={listColorVar(r.color)}
-                class:is-done={r.status !== " "}
+                class:is-done={!isOpenStatus(r.status)}
                 class:is-proposed={r.proposed}
                 class:is-selected={ctx.selectedId === r.task.id}
                 data-id={r.task.id}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Recurring board: repeating tasks grouped by repeat rule
   import { today } from "@quiet-tasks/utilities/dates";
   import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
@@ -35,7 +36,7 @@
     ];
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
-        if (!t.repeat || (hideDone && t.status !== " ") || !matchesQuery(ctx, t, l.name)) continue;
+        if (!t.repeat || (hideDone && !isOpenStatus(t.status)) || !matchesQuery(ctx, t, l.name)) continue;
         const r = canonicalRepeat(t.repeat);
         const bucket = buckets.find((b) => b.key === r) || buckets[buckets.length - 1];
         bucket.items.push({ list: l, task: t });
@@ -43,7 +44,7 @@
     }
     return buckets
       .filter((b) => b.key !== "every year" || b.items.length)
-      .map((b) => ({ ...b, items: ctx.sortRows(b.items), open: b.items.filter((x) => x.task.status === " ").length }));
+      .map((b) => ({ ...b, items: ctx.sortRows(b.items), open: b.items.filter((x) => isOpenStatus(x.task.status)).length }));
   });
 
   reportBoardTasks(() => ctx, () => buckets.flatMap((b) => b.items));

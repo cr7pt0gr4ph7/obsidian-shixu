@@ -5266,3 +5266,216 @@ Folders by subject, next to `features/`: parsers and features import what they n
 Splitting the class too, one class or mixin per group of operations: they all share the lists, undo steps, log and saving, so each part would need nearly the whole store.
 
 </option>
+
+## Statuses defined by the user, each with a type
+
+A status has boxes, a symbol, an ID, a label and a type, and is defined on the settings page "Task statuses". The plugin's behavior depends on the type only, so a status of the user's own works everywhere at once.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary, note: "vaults already hold boxes the plugin cannot foresee"}
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+The types are Open, In progress, Waiting/Blocked, Completed, Failed, Non-task and Other, matching the Tasks plugin's `TODO`, `IN_PROGRESS`, `ON_HOLD`, `DONE`, `CANCELLED` and `NON_TASK`, so a status set can be carried over. Unknown is the type of a box no status defines; it cannot be chosen.
+
+<option id="fixed-four" outcome="rejected">
+
+A fixed set of four (open, in progress, completed, failed), or five with "waiting": small, but every other box stays a mark the plugin cannot name or set.
+
+</option>
+
+<option id="on-hold" outcome="rejected">
+
+"On hold" as the name of the third type: the plugin already says "Waiting for" and "Blocked by", and users look for those words.
+
+</option>
+
+<consequence kind="bad">
+
+A settings page with validation, and a type-based rule in every place that compared a status with `" "`, `"x"` or `"-"`; [[packages/task-parser/src/statuses.ts]] answers these questions in one place.
+
+</consequence>
+
+## Completed and Failed keep their names
+
+The closed statuses are still called "Completed" and "Failed", the words of the interface ("Completed (n)", "Hide completed") and of [[data-model#Task status]]. A user who prefers another word changes the label; the ID and the box stay.
+
+- motivated_by:: [[data-model#Task status]] {weight: primary}
+
+<option id="done" outcome="rejected">
+
+"Done", as in Tasks, Task Status and Checkbox Style Menu: "done" already means "completed, not failed" in progress bars and statistics.
+
+</option>
+
+<option id="cancelled" outcome="rejected">
+
+"Cancelled", "Abandoned" or "Irrelevant" for `[-]`: closer to some plugins, but it renames a status users know, and "failed" also covers a task that was tried and not achieved.
+
+</option>
+
+## Seven default statuses with Waiting as [&]
+
+The defaults are `[ ]` To do, `[/]` In progress, `[&]` Waiting, `[<]` Scheduled, `[?]` Unclear, `[x]` Completed (also read from `[X]`) and `[-]` Failed.
+
+`[ ]`, `[/]`, `[x]` and `[-]` mean the same in every plugin surveyed; Scheduled and Unclear have the type Open, since they describe an open task, not a step of the work.
+
+- motivated_by:: [[constraints#Tasks plugin task format]] {weight: primary, note: "the shared boxes keep their meaning"}
+
+<option id="waiting-h" outcome="rejected">
+
+`[h]` for Waiting, the "on hold" example of the Tasks plugin's documentation: no plugin defines it. `[<]`, `[?]` and `[>]` are taken by other meanings in most status sets.
+
+</option>
+
+<option id="question" outcome="rejected">
+
+"Question" or "Planned" for `[?]`: the first names the mark, not the task's state; the second means the opposite.
+
+</option>
+
+<consequence kind="bad">
+
+No theme draws an icon for `[&]`; in the editor it looks like a checked box.
+
+</consequence>
+
+## Unknown boxes are kept and show their character
+
+A box that no status defines is written back unchanged, its task counts as open, and its circle shows the character, with the label "Unknown".
+
+Deleting a status turns its boxes into unknown ones and changes no file.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
+- motivated_by:: [[decisions#Settings never rewrite list files]]
+
+<option id="unknown-as-open" outcome="rejected">
+
+Writing unknown boxes as `[ ]`: it destroys what another plugin wrote, which is what versions before statuses did to `- [/] x`.
+
+</option>
+
+<option id="theme-presets" outcome="deferred">
+
+Presets that import the status sets of themes: showing the character covers the need for now.
+
+</option>
+
+## Status menu on the circle
+
+A click on the circle completes or reopens the task as before; holding the mouse button on it for half a second, a long press and a right-click open the status menu. The rest of the row keeps the task menu, which has the same statuses under "Status".
+
+- motivated_by:: [[constraints#Touch devices and small screens]] {weight: primary}
+- motivated_by:: [[decisions#Menu button for every context menu]] {note: "the task menu reaches the statuses too, so the circle needs no button of its own"}
+
+<option id="cycle" outcome="rejected">
+
+A click cycles To do → In progress → Completed: completing, the most common action, would take two clicks.
+
+</option>
+
+<option id="next-status" outcome="rejected">
+
+A "next status" per status, as in the Tasks plugin: one more thing to configure while the menu is one hold away.
+
+</option>
+
+<option id="one-menu" outcome="rejected">
+
+One menu for the whole row with the statuses at its top: the task menu would grow by seven entries.
+
+</option>
+
+## Waiting actions set the status
+
+Adding a person under "Waiting for" in the plugin also sets the first status of the type Waiting/Blocked of an open task; "Answer received" and removing the last person set To do again, in the same undo step.
+
+A waiting field or a box typed in the file is left as it is.
+
+- motivated_by:: [[decisions#Settings never rewrite list files]] {note: "in spirit: the plugin changes a line only where the user acts on it"}
+
+<option id="independent" outcome="rejected">
+
+Field and status independent: two marks for one fact after every action.
+
+</option>
+
+<option id="derive-on-read" outcome="rejected">
+
+Deriving the status from the field on every read: it rewrites lines the user did not touch. Bringing old lines in step is left to the deferred change `vault-data-cleanup`.
+
+</option>
+
+## A waiting status is postponed like any open task
+
+Auto-postpone moves a task with only a Waiting status like any open task; only the waiting field exempts a task ([[decisions#Blocked and waiting tasks keep their date]]). "Priority first" puts waiting tasks after the other open ones.
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary}
+
+<option id="exempt-status" outcome="rejected">
+
+Exempting the status too, as for shelved tasks: a task set to "Waiting" by hand has no since date and nobody to follow up with, so it should stay in view on today.
+
+</option>
+
+<consequence kind="risk">
+
+A task with the field and one with only the status behave differently under auto-postpone.
+
+</consequence>
+
+## Non-task lines are kept, Other is never overdue
+
+A line of the type Non-task stays in the file and is shown and counted nowhere, as in the Tasks plugin.
+
+At the top level it is text between the tasks; under a task it is kept among its subtasks, and it is written back as it was ([[packages/task-parser/src/format/listFile.ts#parseTaskSection]]).
+
+A task of the type Other counts as open but is never overdue and never auto-postponed: marks such as "idea" have no deadline.
+
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+<option id="non-task-row" outcome="rejected">
+
+A row for Non-task lines that is shown but not counted.
+
+</option>
+
+<option id="non-task-note" outcome="rejected">
+
+Reading a nested Non-task line as a note line of its task: simpler, but the next save writes it as a `>` line.
+
+</option>
+
+<consequence kind="bad">
+
+Lines under a task keep their place relative to the subtasks before them; a subtask moved past one changes the order around it.
+
+</consequence>
+
+## Status symbols are icon names or SVG
+
+The symbol of a status is the name of an icon of Obsidian's icon set or SVG text, pasted or loaded from a file. SVG is shown without scripts, event handlers and outside references ([[packages/plugin/src/statuses.ts#sanitizeSvg]]).
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {note: "data.json can be edited or synced from elsewhere, so a symbol is untrusted"}
+
+<option id="emoji" outcome="rejected">
+
+A plain character or emoji as a third form: unknown boxes already show their character.
+
+</option>
+
+## Status ID in the plugin API
+
+In the plugin API (version 2), a task's `status` is the ID of its status and `statusType` names its type; `setStatus` takes an ID.
+
+- motivated_by:: [[decisions#Statuses defined by the user, each with a type]] {weight: primary}
+
+<option id="keep-done" outcome="rejected">
+
+Keeping `"open" | "done" | "failed"` for the types and adding `statusId`: no script breaks, but the API would use other words than the interface and the settings.
+
+</option>
+
+<consequence kind="bad">
+
+Scripts that compare `status` with `"done"` must change to `"completed"` or to `statusType`.
+
+</consequence>

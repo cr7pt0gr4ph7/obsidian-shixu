@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // The task rows of one day card in "My day", "My week" and "My month", with group headers while the header toggle "Groups" is on
   import type { Snippet } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
@@ -33,7 +34,7 @@
   const items = $derived(groupRows(rows, rules, tr("view.otherGroup")));
   /** Where the completed rows start (the sort mode puts them last), with the group header right above the first of them */
   const split = $derived.by(() => {
-    let i = items.findIndex((it) => it.kind === "row" && it.row.task.status !== " ");
+    let i = items.findIndex((it) => it.kind === "row" && !isOpenStatus(it.row.task.status));
     if (i < 0) return items.length;
     while (i > 0 && items[i - 1].kind !== "row") i--;
     return i;

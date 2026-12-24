@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tooltip } from "#obsidian-plugin/view/attach";
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
   import { tr } from "@quiet-tasks/i18n";
   import { matchesQuery, type QuadDateFilter } from "#obsidian-plugin/view/filters";
@@ -37,7 +38,7 @@
     let n = 0;
     for (const l of ctx.store.lists) {
       if (data.listValue && l.name !== data.listValue) continue;
-      for (const t of l.tasks) if ((!hideDone || t.status === " ") && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) n++;
+      for (const t of l.tasks) if ((!hideDone || isOpenStatus(t.status)) && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) n++;
     }
     return n;
   });

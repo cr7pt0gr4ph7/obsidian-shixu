@@ -37,16 +37,17 @@ import {
   setShelved,
   toggleComplete,
   toggleFlag,
-} from "./view/task/actions";
-import { batchSelection } from "./view/task/batchSelect";
-import { canPasteHere, copyToClipboard, pasteFromClipboard } from "./view/task/clipboard";
-import { canIndent, canUnindent, indentSelection, unindentSelection } from "./view/task/keyIndent";
-import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
-import { QxView } from "./view/view";
-import { openWhatNow } from "./view/whatnow/screen";
-import { AddTaskModal } from "./view/modals/addTask";
-import { pickTaskTemplate, pickTemplateToOpen } from "./view/templates";
-import type { FocusTimer } from "./focus/timer";
+} from "#obsidian-plugin/view/task/actions";
+import { batchSelection } from "#obsidian-plugin/view/task/batchSelect";
+import { canPasteHere, copyToClipboard, pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
+import { canIndent, canUnindent, indentSelection, unindentSelection } from "#obsidian-plugin/view/task/keyIndent";
+import { boardMoves, keyMoveApplies, moveSelection } from "#obsidian-plugin/view/task/keyMove";
+import { QxView } from "#obsidian-plugin/view/view";
+import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
+import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
+import { pickTaskTemplate, pickTemplateToOpen } from "#obsidian-plugin/view/templates";
+import type { FocusTimer } from "#obsidian-plugin/focus/timer";
+import { isOpenStatus } from "./statuses";
 
 /** What the commands need from the plugin */
 export interface CommandHost {
@@ -253,7 +254,7 @@ export const COMMANDS: readonly CommandDef[] = [
     scope: "task",
     id: "task-mark-failed",
     name: () => tr("command.markFailed"),
-    single: { available: (_ctx, t) => t.status === " ", run: (ctx, t) => markFailed(ctx, t.id, "key") },
+    single: { available: (_ctx, t) => isOpenStatus(t.status), run: (ctx, t) => markFailed(ctx, t.id, "key") },
   },
   {
     scope: "task",
@@ -266,14 +267,14 @@ export const COMMANDS: readonly CommandDef[] = [
     scope: "task",
     id: "task-move-to-tomorrow",
     name: () => tr("command.moveToTomorrow"),
-    single: { available: (_ctx, t) => t.status === " ", run: (ctx, t) => moveToDate(ctx, t.id, daysFromToday(1), "key") },
+    single: { available: (_ctx, t) => isOpenStatus(t.status), run: (ctx, t) => moveToDate(ctx, t.id, daysFromToday(1), "key") },
     batch: { available: batchHasOpen, run: batchToTomorrow },
   },
   {
     scope: "task",
     id: "task-postpone-one-week",
     name: () => tr("command.postponeOneWeek"),
-    single: { available: (_ctx, t) => t.status === " ", run: (ctx, t) => moveToDate(ctx, t.id, daysFromToday(7), "key") },
+    single: { available: (_ctx, t) => isOpenStatus(t.status), run: (ctx, t) => moveToDate(ctx, t.id, daysFromToday(7), "key") },
     batch: { available: batchHasOpen, run: batchPostponeOneWeek },
   },
   {
@@ -383,7 +384,7 @@ export const COMMANDS: readonly CommandDef[] = [
     scope: "task",
     id: "task-start-focus",
     name: () => tr("command.focusStart"),
-    single: { available: (ctx, t) => !!ctx.focus && t.status === " " && ctx.focus.taskId !== t.id, run: (ctx, t) => ctx.focus?.start(t.id) },
+    single: { available: (ctx, t) => !!ctx.focus && isOpenStatus(t.status) && ctx.focus.taskId !== t.id, run: (ctx, t) => ctx.focus?.start(t.id) },
   },
   // @tg: implements:: [[openspec:focus-timer#Pausing and stopping]] {confidence: partial}
   {

@@ -12,6 +12,7 @@ import { isHistorySection } from "#obsidian-plugin/view/sections";
 import { dayOrderIds } from "#obsidian-plugin/view/boards/days";
 import { batchSelection } from "./batchSelect";
 import { ensureManualSort } from "./dragBase";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 export type MoveDir = -1 | 1;
 
@@ -52,7 +53,7 @@ export function openRows(ctx: QxViewContext, card: HTMLElement): string[] {
   return [...card.querySelectorAll<HTMLElement>(".qx-task[data-id]")]
     .filter((el) => !el.parentElement?.closest(".qx-task"))
     .map((el) => el.dataset.id!)
-    .filter((id) => ctx.store.find(id)?.task.status === " ");
+    .filter((id) => isOpenStatus(ctx.store.find(id)?.task.status));
 }
 
 /** The open tasks of a day card's date in display order: the numbers a move in that day writes */
@@ -78,7 +79,7 @@ export function reveal(ctx: QxViewContext, id: string) {
  */
 // @tg: implements:: [[openspec:commands#Clipboard and keyboard move commands]]
 export function keyMoveApplies(ctx: QxViewContext, t: TaskNode): boolean {
-  if (t.status !== " ") return false;
+  if (!isOpenStatus(t.status)) return false;
   return !!ctx.store.parentOf(t.id) || boardMoves(ctx);
 }
 
@@ -100,7 +101,7 @@ export async function moveSelection(ctx: QxViewContext, dir: MoveDir, { id, repe
 
   if (hits.length === 1) {
     const t = hits[0].task;
-    if (t.status !== " ") return;
+    if (!isOpenStatus(t.status)) return;
     if (ctx.store.parentOf(t.id)) return moveSubtask(ctx, t, dir);
   }
   if (ctx.section === "matrix") return moveQuadrant(ctx, hits.map((h) => h.task), dir, repeat);
@@ -110,7 +111,7 @@ export async function moveSelection(ctx: QxViewContext, dir: MoveDir, { id, repe
   }
   if (ctx.section === "stats" || ctx.section === "memos") return;
 
-  const open = hits.filter((h) => h.task.status === " ");
+  const open = hits.filter((h) => isOpenStatus(h.task.status));
   if (!open.length) return;
   const rows = open.map((h) => rowOf(ctx, h.task.id));
   const cards = rows.map((r) => r?.closest<HTMLElement>(ORDERED_CARD) ?? null);
@@ -182,7 +183,7 @@ async function moveAcrossCards(ctx: QxViewContext, id: string, card: HTMLElement
 async function moveSubtask(ctx: QxViewContext, t: TaskNode, dir: MoveDir) {
   const parent = ctx.store.parentOf(t.id);
   if (!parent) return;
-  const siblings = parent.children.filter((c) => c.status === " ");
+  const siblings = parent.children.filter((c) => isOpenStatus(c.status));
   const target = siblings[siblings.indexOf(t) + dir];
   if (!target) return;
   await ctx.store.groupUndo(undoGroup([t.id]), () => ctx.store.reorderSibling(t.id, target.id, dir > 0));

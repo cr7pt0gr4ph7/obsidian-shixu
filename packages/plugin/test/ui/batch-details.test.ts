@@ -185,7 +185,7 @@ describe("sets of several tasks", () => {
     const add = h.$(".qx-person-input", dialog(h)) as HTMLInputElement;
     await h.type(add, "Ann");
     await apply(h);
-    expect(h.lines("Home")).toEqual(["- [ ] a [waiting::Bob, Ann] [since::2026-12-01]", "- [ ] b [waiting::Ann] [since::2026-12-05]", "- [x] c ✅ 2026-12-04"]);
+    expect(h.lines("Home")).toEqual(["- [&] a [waiting::Bob, Ann] [since::2026-12-01]", "- [&] b [waiting::Ann] [since::2026-12-05]", "- [x] c ✅ 2026-12-04"]);
   });
 });
 

@@ -3,7 +3,9 @@ import type { Placeholders } from "./text/placeholders";
 import type { TaskLink } from "./taskLinks";
 import type { TextBlock } from "./format/listFile";
 
-export type TaskStatus = " " | "x" | "-";
+import { openBox, type TaskStatus } from "#task-parser/statuses";
+
+export type { TaskStatus } from "#task-parser/statuses";
 
 export interface TaskNode {
   title: string;
@@ -46,6 +48,11 @@ export interface TaskNode {
   links: TaskLink[];
   /** Attributes whose value is a template placeholder (`⏰ {{time+5m}}`): they count as not set, but are written back */
   placeholders?: Placeholders;
+  /**
+   * Lines of the type Non-task (see task-statuses) among the subtasks, with the lines indented below them: kept as
+   * written, relative to the subtasks' indentation, after the last subtask of `after` that is still a subtask
+   */
+  hiddenLines?: { after: TaskNode[]; lines: string[] }[];
   children: TaskNode[];
   id: string;
 }
@@ -78,7 +85,7 @@ export function nextUid(): string {
 export function blankNode(): TaskNode {
   return {
     title: "",
-    status: " ",
+    status: openBox(),
     createdAt: null,
     startDate: null,
     due: null,

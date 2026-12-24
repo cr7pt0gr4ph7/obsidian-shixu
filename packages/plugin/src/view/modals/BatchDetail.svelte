@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Content of the batch details dialog: the fields of the task details for several tasks. A field the tasks differ in
   // reads "Mixed"; only fields the user changes are part of the edit that "Apply" hands on
   import { Notice, type App, type Scope } from "obsidian";
@@ -62,7 +63,7 @@
     if (!hits.length) close();
   });
   /** Blockers and people belong to open tasks, as in the details of one task */
-  const open = $derived(hits.filter((h) => h.task.status === " "));
+  const open = $derived(hits.filter((h) => isOpenStatus(h.task.status)));
 
   // ---------- Fields with one value ----------
 

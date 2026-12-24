@@ -14,6 +14,7 @@ import { BUILTIN_FIELD_NAMES, type FieldNames, isValidFieldName, LEGACY_FIELD_NA
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
 import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, type GoalNames, type TaskStoreSettings } from "@quiet-tasks/task-store/settings";
+import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -108,6 +109,8 @@ export interface QxSettings extends TaskStoreSettings {
   /** Whether the "Toggle sidebar" command hid the sidebar in the desktop layout (no effect in the phone layout) */
   sidebarHidden: boolean;
   fieldNames: FieldNames;
+  /** The task statuses of the "Task statuses" page, in their order (see `statuses.ts`) */
+  taskStatuses: TaskStatusDef[];
   emojiShorthands: boolean;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
@@ -276,6 +279,9 @@ export const DEFAULT_SETTINGS: QxSettings = {
     return DEFAULT_STORE_SETTINGS.goalNames;
   },
   goalNeglectDays: 14,
+  get taskStatuses() {
+    return defaultTaskStatuses();
+  },
   get fieldNames() {
     return {
       important: tr("defaults.fields.important"),

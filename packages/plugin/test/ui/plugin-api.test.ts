@@ -28,9 +28,10 @@ const titles = (ts: QxTask[]) => ts.map((t) => t.title);
 describe("plugin API", () => {
   describe("API object", () => {
     // @tg: verifies:: [[openspec:plugin-api#API object#Reach the API]]
-    it("is on the plugin instance with version 1", async () => {
+    // @tg: verifies:: [[openspec:plugin-api#Version 2#Version]]
+    it("is on the plugin instance with version 2", async () => {
       const { h } = await start();
-      expect(h.plugin.api.version).toBe(1);
+      expect(h.plugin.api.version).toBe(2);
     });
 
     // @tg: verifies:: [[openspec:plugin-api#API object#Ready before the view was opened]]
@@ -91,11 +92,13 @@ describe("plugin API", () => {
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Task objects#Status words]]
-    it("names the status with words", async () => {
-      const { api } = await start({ files: { Home: "- [x] A ✅ 2026-12-05\n- [-] B" } });
-      const [a, b] = await api.tasks({ status: "any" });
-      expect(a).toMatchObject({ title: "A", status: "done", completedAt: "2026-12-05" });
-      expect(b).toMatchObject({ title: "B", status: "failed" });
+    it("names the status by its ID and its type", async () => {
+      const { api } = await start({ files: { Home: "- [x] A ✅ 2026-12-05\n- [-] B\n- [/] C\n- [!] D" } });
+      const [a, b, c, d] = await api.tasks({ status: "any" });
+      expect(a).toMatchObject({ title: "A", status: "completed", statusType: "completed", completedAt: "2026-12-05" });
+      expect(b).toMatchObject({ title: "B", status: "failed", statusType: "failed" });
+      expect(c).toMatchObject({ title: "C", status: "in-progress", statusType: "in-progress" });
+      expect(d).toMatchObject({ title: "D", status: "unknown", statusType: "unknown" });
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Task objects#Subtasks nested]]
@@ -352,7 +355,7 @@ describe("plugin API", () => {
     // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Completed in a list]]
     it("finds the completed tasks of a list", async () => {
       const { api } = await start({ files: { Work: "- [ ] A\n- [x] B ✅ 2026-12-04", Home: "- [x] C ✅ 2026-12-04" } });
-      expect(titles(await api.tasks({ list: "Work", status: "done" }))).toEqual(["B"]);
+      expect(titles(await api.tasks({ list: "Work", status: "completed" }))).toEqual(["B"]);
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Subtasks nested by default]]
@@ -371,6 +374,14 @@ describe("plugin API", () => {
       expect(titles(await api.tasks())).toEqual(["A", "B", "C"]);
     });
 
+    // @tg: verifies:: [[openspec:plugin-api#Querying tasks#By status type]]
+    it("finds tasks by status type, and counts them all as open by default", async () => {
+      const { api } = await start({ files: { Work: "- [ ] A\n- [/] B\n- [&] C\n- [x] D ✅ 2026-12-05" } });
+      expect((await api.tasks({ statusType: "in-progress" })).map((t) => t.title)).toEqual(["B"]);
+      expect((await api.tasks()).map((t) => t.title)).toEqual(["A", "B", "C"]);
+      expect((await api.tasks({ status: "waiting" })).map((t) => t.title)).toEqual(["C"]);
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Unknown list]]
     it("rejects an unknown list", async () => {
       const { api } = await start({ files: { Inbox: "" } });
@@ -384,7 +395,7 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Work: "- [ ] Pay rent" } });
       const t = await api.complete("Work#Pay rent");
       expect(h.lines("Work")).toEqual(["- [x] Pay rent ✅ 2026-12-05"]);
-      expect(t).toMatchObject({ status: "done", completedAt: "2026-12-05" });
+      expect(t).toMatchObject({ status: "completed", completedAt: "2026-12-05" });
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Complete the focused task]]
@@ -430,7 +441,7 @@ describe("plugin API", () => {
       const undoable = h.store.canUndo;
       const t = await api.complete("Work#Pay rent");
       await settle();
-      expect(t.status).toBe("done");
+      expect(t.status).toBe("completed");
       expect(h.vault.writes?.length).toBe(writes);
       expect(h.store.canUndo).toBe(undoable);
       expect(h.store.lastUndoLabel).toBe(before);
@@ -442,6 +453,21 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Work: "- [ ] Call back" } });
       await api.setStatus("Work#Call back", "failed");
       expect(h.lines("Work")[0]).toMatch(/^- \[-\] Call back/);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Start a task]]
+    it("sets a status by its ID", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Call back" } });
+      const t = await api.setStatus("Work#Call back", "in-progress");
+      expect(h.lines("Work")).toEqual(["- [/] Call back"]);
+      expect(t).toMatchObject({ status: "in-progress", statusType: "in-progress" });
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Unknown status ID]]
+    it("rejects a status ID that no status has", async () => {
+      const { h, api } = await start({ files: { Work: "- [ ] Call back" } });
+      expect(await codeOf(api.setStatus("Work#Call back", "done"))).toBe("invalid");
+      expect(h.lines("Work")).toEqual(["- [ ] Call back"]);
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Changing tasks#Update fields]]
@@ -701,7 +727,7 @@ describe("plugin API", () => {
       await h.advance(1000);
       expect(cb).toHaveBeenCalledTimes(1);
       expect(cb).toHaveBeenCalledWith();
-      expect((await api.get("Work#Pay rent"))!.status).toBe("done");
+      expect((await api.get("Work#Pay rent"))!.status).toBe("completed");
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Change event#Change outside the plugin]]
@@ -749,7 +775,7 @@ describe("plugin API", () => {
         throw new Error("boom");
       });
       api.on("change", second);
-      await expect(api.complete("Work#Pay rent")).resolves.toMatchObject({ status: "done" });
+      await expect(api.complete("Work#Pay rent")).resolves.toMatchObject({ status: "completed" });
       await settle();
       expect(h.lines("Work")).toEqual(["- [x] Pay rent ✅ 2026-12-05"]);
       expect(second).toHaveBeenCalledTimes(1);
@@ -829,9 +855,9 @@ describe("plugin API", () => {
 
   describe("stability", () => {
     // @tg: verifies:: [[openspec:plugin-api#Stability#Version check]]
-    it("keeps version 1", async () => {
+    it("keeps version 2", async () => {
       const { api } = await start();
-      expect(api.version === 1).toBe(true);
+      expect(api.version === 2).toBe(true);
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Stability#Documented members]]
@@ -840,7 +866,7 @@ describe("plugin API", () => {
       expect(Object.keys(api)).toEqual(["version", "ready", "lists", "addTask", "tasks", "get", "complete", "setStatus", "update", "remove", "pin", "open", "on"]);
       const [t] = await api.tasks();
       expect(Object.keys(t)).toEqual([
-        "id", "ref", "list", "path", "title", "status", "date", "startDate", "deadline", "completedAt", "createdAt", "time", "repeat",
+        "id", "ref", "list", "path", "title", "status", "statusType", "date", "startDate", "deadline", "completedAt", "createdAt", "time", "repeat",
         "important", "urgent", "shelved", "postponed", "estimate", "spent", "tags", "note",
         "goals", "blockedBy", "waitingFor", "waitingSince", "links", "blockId", "parent", "subtasks",
       ]);

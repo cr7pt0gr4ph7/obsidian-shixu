@@ -782,7 +782,29 @@
     "dialogsAnswerIs": "回答：{{answer}}。",
     "dialogsNotShown": "尚未显示",
     "dialogAddingFromLinks": "通过链接添加",
-    "dialogAddingFromLinksDesc": "在第一个添加事项的链接打开时询问：链接是否可以不经“新建事项”对话框直接添加事项。"
+    "dialogAddingFromLinksDesc": "在第一个添加事项的链接打开时询问：链接是否可以不经“新建事项”对话框直接添加事项。",
+    "taskStatuses": "任务状态",
+    "taskStatusesDesc": "任务行的复选框（如表示进行中的 [/]）及每种状态的含义。",
+    "taskStatusesCount_other": "{{count}} 种状态",
+    "taskStatusesHelp": "任务行的复选框（<code>- [/]</code>）决定其状态。状态写入时使用第一个框，读取时识别所有框。类型说明其含义：待办、进行中、等待/受阻和其他类型的事项视为未完成；其他类型永不逾期；非任务行保留在文件中但不显示。没有状态的框按原样保留并显示其字符。修改状态不会改动任何文件。符号：图标名称，或从文件载入的 SVG。",
+    "statusUsed_other": "{{count}} 条事项",
+    "statusLabel": "名称",
+    "statusId": "ID",
+    "statusBoxes": "复选框",
+    "statusType": "类型",
+    "statusSymbol": "符号",
+    "statusSymbolPlaceholder": "图标名称",
+    "statusSymbolSvg": "来自文件的 SVG",
+    "statusLoadSvg": "载入 SVG 文件",
+    "statusMoveUp": "上移",
+    "statusMoveDown": "下移",
+    "statusDelete": "删除状态",
+    "statusAdd": "添加状态",
+    "statusNew": "新状态",
+    "statusSvgInvalid": "该文件不是 SVG 图形",
+    "statusIdInvalid": "状态 ID 不能为空、不能含空格，也不能与其他状态重复",
+    "statusBoxesInvalid": "每种状态至少需要一个复选框，每个框恰好一个字符（空格写作 ␣）",
+    "statusBoxTaken": "该复选框已属于另一种状态"
   },
   "stats": {
     "chartTitle": {
@@ -933,7 +955,9 @@
     "recordsLongest_other": "最长连续 {{count}} 天",
     "recordsBest": "单日最多 {{best}} 项",
     "goalStreak_other": "连续 {{count}} 天达成目标",
-    "goalNone_other": "目标：每天完成 {{count}} 项"
+    "goalNone_other": "目标：每天完成 {{count}} 项",
+    "workingOnHeading": "### ▶️ 进行中",
+    "waitingHeading": "### ⏳ 等待中"
   },
   "undo": {
     "add": "添加「{{title}}」",
@@ -987,7 +1011,9 @@
     "fitMyDay_other": "安排今天（{{count}} 条事项）",
     "restore": "恢复「{{title}}」",
     "revert": "还原{{label}}",
-    "autoPostpone_other": "自动顺延 {{count}} 条事项到今天"
+    "autoPostpone_other": "自动顺延 {{count}} 条事项到今天",
+    "setStatus": "将「{{title}}」设为{{status}}",
+    "setStatusTasks_other": "将 {{count}} 条事项设为{{status}}"
   },
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
@@ -1610,7 +1636,9 @@
       "open": "未完成",
       "done": "已完成",
       "failed": "已失败"
-    }
+    },
+    "setStatus": "已将「{{title}}」设为{{status}}",
+    "setStatusTasks_other": "已将 {{count}} 条事项设为{{status}}"
   },
   "whatNow": {
     "title": "现在做什么？",
@@ -1708,5 +1736,29 @@
     "createTask": "创建事项",
     "prepareFor": "准备：{{title}}",
     "close": "关闭"
+  },
+  "statuses": {
+    "unknown": "未知",
+    "label": {
+      "open": "待办",
+      "in-progress": "进行中",
+      "waiting": "等待中",
+      "scheduled": "已排期",
+      "unclear": "待明确",
+      "completed": "已完成",
+      "failed": "已失败"
+    },
+    "type": {
+      "open": "待办",
+      "in-progress": "进行中",
+      "waiting": "等待/受阻",
+      "completed": "已完成",
+      "failed": "失败",
+      "non-task": "非任务",
+      "other": "其他",
+      "unknown": "未知"
+    },
+    "menu": "状态",
+    "setTasks_other": "已将 {{count}} 条事项设为{{status}}"
   }
 }

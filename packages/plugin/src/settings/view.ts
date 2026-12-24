@@ -13,6 +13,21 @@ import { GroupingRule, parseGroupMatch } from "#obsidian-plugin/features/groupin
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "#obsidian-plugin/features/whatnow/whatNow";
 import { FolderSuggest } from "#obsidian-plugin/view/suggest/folder";
 import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
+import {
+  FIXED_STATUS_IDS,
+  STATUS_TYPES,
+  formatBoxes,
+  isSvgSymbol,
+  parseBoxes,
+  sanitizeSvg,
+  setTaskStatuses,
+  statusLabel,
+  statusProblem,
+  statusTypeLabel,
+  type TaskStatusDef,
+} from "#obsidian-plugin/statuses";
+import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
 import { groupDescription, renderSettingPages } from "./compat";
 import { dateChipDefinitions } from "./chips";
 import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
@@ -421,6 +436,7 @@ export class QxSettingTab extends PluginSettingTab {
       heading: tr("settings.fieldsHeading"),
       items: [
         this.fieldNamesPage(),
+        this.taskStatusesPage(),
         {
           name: tr("settings.emojiShorthands"),
           desc: trHtml("settings.emojiShorthandsDesc"),
@@ -656,6 +672,204 @@ export class QxSettingTab extends PluginSettingTab {
         },
       ],
     };
+  }
+
+  /**
+   * The page "Task statuses", linked below "Field names": one row per status in its order, with its symbol, label, ID,
+   * boxes and type, buttons to move it and (except for `open`, `completed` and `failed`) to delete it, and "Add status".
+   * A value is committed on leaving its input; an invalid one is rejected with a notice and the previous value comes back.
+   * No list file is changed: the lists are read again with the new statuses
+   */
+  // @tg: implements:: [[openspec:task-statuses#Task statuses page]]
+  // @tg: implements:: [[openspec:task-statuses#Status definitions]]
+  private taskStatusesPage(): SettingDefinitionPage {
+    const statuses = () => this.plugin.settings.taskStatuses;
+    const counts = (): Map<string, number> => {
+      const n = new Map<string, number>();
+      for (const l of this.plugin.store.lists) walkTasks(l.tasks, (t) => n.set(t.status, (n.get(t.status) ?? 0) + 1));
+      return n;
+    };
+    const rowDefinition = (st: TaskStatusDef, i: number): SettingDefinition => ({
+      id: `status-${st.id}`,
+      name: statusLabel(st),
+      desc: "",
+      render: (setting) => {
+        setting.setClass("qx-status-row");
+        setting.settingEl.setAttr("data-status-id", st.id);
+        const fixed = FIXED_STATUS_IDS.includes(st.id);
+        const mark = setting.nameEl.createSpan({ cls: "qx-status-symbol qx-circle" });
+        statusMark(st.boxes[0])(mark);
+        setting.nameEl.prepend(mark);
+        const used = st.boxes.reduce((sum, b) => sum + (counts().get(b) ?? 0), 0);
+        setting.setDesc(tr("settings.statusUsed", { count: used }));
+        setting.addText((text) => {
+          text.inputEl.addClass("qx-status-label");
+          text.inputEl.setAttr("aria-label", tr("settings.statusLabel"));
+          text.setPlaceholder(statusLabel({ ...st, label: undefined })).setValue(st.label ?? "");
+          text.inputEl.addEventListener("change", () => void this.commitStatus(i, { label: text.inputEl.value.trim() || undefined }, text.inputEl, st.label ?? ""));
+        });
+        setting.addText((text) => {
+          text.inputEl.addClass("qx-status-id");
+          text.inputEl.setAttr("aria-label", tr("settings.statusId"));
+          text.setValue(st.id);
+          if (fixed) text.setDisabled(true);
+          text.inputEl.addEventListener("change", () => void this.commitStatus(i, { id: text.inputEl.value.trim() }, text.inputEl, st.id));
+        });
+        setting.addText((text) => {
+          text.inputEl.addClass("qx-status-boxes");
+          text.inputEl.setAttr("aria-label", tr("settings.statusBoxes"));
+          text.setValue(formatBoxes(st.boxes));
+          text.inputEl.addEventListener("change", () => {
+            const boxes = parseBoxes(text.inputEl.value);
+            void this.commitStatus(i, { boxes: boxes ?? [] }, text.inputEl, formatBoxes(st.boxes));
+          });
+        });
+        setting.addDropdown((dd) => {
+          dd.selectEl.addClass("qx-status-type");
+          dd.selectEl.setAttr("aria-label", tr("settings.statusType"));
+          for (const type of STATUS_TYPES) dd.addOption(type, statusTypeLabel(type));
+          dd.setValue(st.type);
+          if (fixed) dd.setDisabled(true);
+          dd.onChange((v) => void this.commitStatus(i, { type: v as TaskStatusDef["type"] }));
+        });
+        setting.addText((text) => {
+          text.inputEl.addClass("qx-status-symbol-input");
+          text.inputEl.setAttr("aria-label", tr("settings.statusSymbol"));
+          text.setPlaceholder(tr("settings.statusSymbolPlaceholder")).setValue(isSvgSymbol(st.symbol) ? "" : st.symbol);
+          if (isSvgSymbol(st.symbol)) text.setPlaceholder(tr("settings.statusSymbolSvg"));
+          text.inputEl.addEventListener("change", () => {
+            const v = text.inputEl.value.trim();
+            void this.commitStatus(i, { symbol: isSvgSymbol(v) ? sanitizeSvg(v) : v });
+          });
+        });
+        setting.addButton((b) =>
+          b
+            .setIcon("upload")
+            .setTooltip(tr("settings.statusLoadSvg"))
+            .onClick(() => this.loadSvgSymbol(i))
+        );
+        setting.addButton((b) =>
+          b
+            .setIcon("arrow-up")
+            .setTooltip(tr("settings.statusMoveUp"))
+            .setDisabled(i === 0)
+            .onClick(() => void this.moveStatus(i, -1))
+        );
+        setting.addButton((b) =>
+          b
+            .setIcon("arrow-down")
+            .setTooltip(tr("settings.statusMoveDown"))
+            .setDisabled(i === statuses().length - 1)
+            .onClick(() => void this.moveStatus(i, 1))
+        );
+        if (!fixed) {
+          setting.addButton((b) =>
+            b
+              .setIcon("trash-2")
+              .setTooltip(tr("settings.statusDelete"))
+              .onClick(() => void this.saveStatuses(statuses().filter((_, k) => k !== i)))
+          );
+        }
+      },
+    });
+    return {
+      type: "page",
+      id: "task-statuses",
+      name: tr("settings.taskStatuses"),
+      desc: tr("settings.taskStatusesDesc"),
+      displayValue: () => tr("settings.taskStatusesCount", { count: statuses().length }),
+      items: [
+        { type: "group", items: [groupDescription(trHtml("settings.taskStatusesHelp"))] },
+        {
+          type: "group",
+          id: "task-status-rows",
+          items: [
+            ...statuses().map(rowDefinition),
+            {
+              id: "status-add",
+              name: tr("settings.statusAdd"),
+              desc: "",
+              render: (setting) =>
+                void setting.addButton((b) =>
+                  b
+                    .setButtonText(tr("settings.statusAdd"))
+                    .setIcon("plus")
+                    .onClick(() => void this.addStatus())
+                ),
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  /** Save a new list of statuses, use it and read the lists again; no list file is changed */
+  private async saveStatuses(next: TaskStatusDef[]) {
+    this.plugin.settings.taskStatuses = next;
+    setTaskStatuses(next);
+    this.refresh();
+    await this.plugin.saveSettings();
+    await this.plugin.store.load();
+    this.plugin.store.trigger("update");
+  }
+
+  /** Change one value of the status at `i`; an invalid value is rejected with a notice and `input` gets `previous` back */
+  private async commitStatus(i: number, change: Partial<TaskStatusDef>, input?: HTMLInputElement, previous?: string) {
+    const list = this.plugin.settings.taskStatuses;
+    const st = list[i];
+    if (!st) return;
+    const next = { ...st, ...change };
+    if ("label" in change && !change.label) delete next.label;
+    const problem = statusProblem(list, i, next);
+    if (problem) {
+      new Notice(tr(problem));
+      if (input && previous !== undefined) input.value = previous;
+      return;
+    }
+    // A built-in status keeps its translated label only under its own ID
+    if (change.id && change.id !== st.id && !st.label) next.label = statusLabel(st);
+    if (JSON.stringify(next) === JSON.stringify(st)) return;
+    await this.saveStatuses(list.map((s, k) => (k === i ? next : s)));
+  }
+
+  private async moveStatus(i: number, by: number) {
+    const list = [...this.plugin.settings.taskStatuses];
+    const j = i + by;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    await this.saveStatuses(list);
+  }
+
+  /** "Add status": a status of the type Open with a free ID and a free box, at the end */
+  private async addStatus() {
+    const list = this.plugin.settings.taskStatuses;
+    const taken = new Set(list.flatMap((s) => s.boxes));
+    const box = [..."abcdefghijklmnopqrstuvwyz0123456789"].find((c) => !taken.has(c)) ?? "?";
+    let n = list.length + 1;
+    while (list.some((s) => s.id === `status-${n}`)) n++;
+    await this.saveStatuses([...list, { id: `status-${n}`, boxes: [box], symbol: "", label: tr("settings.statusNew"), type: "open" }]);
+    const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".qx-status-label");
+    inputs[inputs.length - 1]?.focus();
+  }
+
+  /** Load an SVG file as the symbol of the status at `i`, without scripts, event handlers and outside references */
+  private loadSvgSymbol(i: number) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".svg,image/svg+xml";
+    input.addEventListener("change", () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      void file.text().then((text) => {
+        const svg = sanitizeSvg(text);
+        if (!svg) {
+          new Notice(tr("settings.statusSvgInvalid"));
+          return;
+        }
+        void this.commitStatus(i, { symbol: svg });
+      });
+    });
+    input.click();
   }
 
   /** How many field and list property names differ from their defaults */

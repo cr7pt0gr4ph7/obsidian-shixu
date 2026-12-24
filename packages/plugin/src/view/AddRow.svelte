@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { completedBox, openBox } from "#obsidian-plugin/statuses";
   /**
    * The "Add task" line of a card or column: muted text with a plus icon at rest (one static element, no listeners
    * of its own besides the click), a text field in place while used. Enter adds a task with the card's defaults and
@@ -14,15 +15,15 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";
-  import SmartPreview from "./controls/SmartPreview.svelte";
+  import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { isImeEvent } from "./ime";
   import { isCoarsePointer } from "./mobile";
   import { withShortcut } from "./shortcuts";
-  import { ListSuggest } from "./suggest/list";
-  import { TemplateSuggest } from "./suggest/template";
+  import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
+  import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
   import { placeholderProblems } from "./templates";
-  import { suggester } from "./suggest/picker";
+  import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
   // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:ce9ed52ac16e"}
   let {
@@ -100,7 +101,7 @@
       const id = await ctx.store.addTask(target, v, undefined, {
         due: date ?? (done ? today() : null),
         tags: tag ? [tag] : undefined,
-        status: done ? "x" : " ",
+        status: done ? completedBox() : openBox(),
       });
       if (!id) return;
       let msg = done ? tr("modal.addedCompletedTaskTo", { listName: target }) : tr("modal.addedTo", { listName: target });

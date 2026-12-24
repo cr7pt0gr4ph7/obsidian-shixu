@@ -7,6 +7,7 @@ import type { ResetOrder } from "#obsidian-plugin/view/widgets";
 import { matchesQuery } from "#obsidian-plugin/view/filters";
 import { taskTime } from "@quiet-tasks/utilities/duration";
 import { addDays, parseDateOrToday, today, startOfWeek } from "@quiet-tasks/utilities/dates";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** The Monday of the week "My week" shows */
 // @tg: implements:: [[openspec:planning-boards#My week]]
@@ -19,7 +20,7 @@ export function shownMonday(ctx: QxViewContext): Date {
 // @tg: implements:: [[openspec:planning-boards#Planned time of a day]]
 export function plannedMinutes(rows: { task: TaskNode }[]): number {
   let sum = 0;
-  for (const r of rows) if (r.task.status === " " && !r.task.shelved) sum += taskTime(r.task).estimate;
+  for (const r of rows) if (isOpenStatus(r.task.status) && !r.task.shelved) sum += taskTime(r.task).estimate;
   return sum;
 }
 
@@ -35,7 +36,7 @@ export function sortDayRows<T extends { task: TaskNode }>(ctx: TaskHost, rows: T
 
 /** Drag-sortable incomplete tasks of a day, in the current display order (renumbered accordingly after dragging) */
 export function dayOrderIds(ctx: QxViewContext, d: string, isToday: boolean, skipShelved = false): string[] {
-  return sortDayRows(ctx, rowsForDay(ctx, d, isToday, skipShelved).filter((r) => r.task.status === " ")).map((r) => r.task.id);
+  return sortDayRows(ctx, rowsForDay(ctx, d, isToday, skipShelved).filter((r) => isOpenStatus(r.task.status))).map((r) => r.task.id);
 }
 
 /** Reset-order options for the header of the day card of `d` */
@@ -59,7 +60,7 @@ export function shelvedRows(ctx: QxViewContext): TaskHit[] {
 // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
 export function visibleShelvedRows(ctx: QxViewContext, all = shelvedRows(ctx)): TaskHit[] {
   const hideDone = ctx.hideDone();
-  return all.filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || r.task.status === " "));
+  return all.filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || isOpenStatus(r.task.status)));
 }
 
 /**

@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links, calendar-events, templates]
+openspec: [task-statuses, what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links, calendar-events, templates]
 ---
 # The Quiet Tasks view
 
@@ -395,6 +395,17 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Completion date from the task menu]]
 - defines:: [[openspec:task-rows#Row frame]]
 
+### Status menu
+
+The circle shows the symbol of the task's status in its list's color: an icon name of Obsidian's icon set or sanitized SVG, nothing for To do, `✓` and `✕` for the defaults of Completed and Failed, and the character itself for a box no status defines.
+
+Holding the mouse button on the circle for half a second, a long press on it and a right-click open the status menu ([[packages/plugin/src/view/task/statusMenu.ts#openStatusMenu]]); the click that ends a hold doesn't toggle the task. The touch long press on the circle stops there, so the row's own long press, which opens the task menu, doesn't start ([[decisions#Status menu on the circle]]). The task menu and the menu of a selection have the same statuses under "Status", the drawer shows the status as a button after the list pill, and the batch bar has a "Status" button.
+
+The menu lists the statuses in the order of the settings page, with statuses of the type Other after a separator and without Non-task ones, and marks the current status. Picking one is one undo step for all the tasks it applies to ([[packages/task-store/src/store.ts#TaskStore#batchSetStatus]]).
+
+- defines:: [[openspec:task-statuses#Status menu]]
+- defines:: [[openspec:task-statuses#Status symbols]]
+
 ### Move to new task
 
 The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
@@ -606,11 +617,19 @@ The quick filter "Actionable" of the list boards and the toggle "Actionable" aft
 
 - defines:: [[openspec:matrix-board#Actionable filter in the matrix]]
 
+The quick filters "In progress" and "Waiting" show the tasks whose status has that type; "Waiting" also shows tasks with a waiting field. "Actionable" leaves out tasks with a Waiting status as well.
+
+- defines:: [[openspec:list-boards#Quick filters]]
+
 ## Sort mode
 
 The order of tasks on every board: "Priority first", "Date first" or "Manual". Open tasks always come first. The mode is shared by all boards and saved.
 
 The "What now?" screen has an order of its own, which the sort mode does not change; see [[decisions#Suggestions ordered by rules, not scores]].
+
+"Priority first" puts open tasks in progress before the other open tasks and waiting ones after them; within these groups the order is as before ([[packages/task-parser/src/statuses.ts#smartStatusRank]]).
+
+- defines:: [[openspec:task-statuses#Status types in Priority first]]
 
 - defines:: [[openspec:main-view#Sort mode]]
 
@@ -802,6 +821,10 @@ A Markdown summary of completed and planned tasks, copied to the clipboard: dail
 The year in review summarizes a year shown in "Statistics" (totals, streak, best day and month, counts per month, list, tag and weekday) and lists no single tasks. Reports are never filtered.
 
 The header's and the statistics board's buttons copy them, and so do the commands "Copy daily report", "Copy weekly report" and "Copy monthly report" from anywhere in Obsidian, loading the lists first if needed. The weekly and monthly commands copy the current week and month, "Report" in "My week" and "My month" the week or month shown.
+
+The daily and weekly reports list open tasks in progress under "Working on" and waiting ones under "Waiting" before the other open tasks, each written with its own box; the counts are unchanged.
+
+- defines:: [[openspec:statistics-and-reports#Working on and waiting in reports]]
 
 When the focus log holds sessions in the report's period, its summary line ends with the focused time, and completed tasks with spent time show it in parentheses.
 

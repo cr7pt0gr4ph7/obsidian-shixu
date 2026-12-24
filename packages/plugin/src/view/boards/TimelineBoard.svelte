@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
+  import { isCompletedStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Timeline: the board layout of "My day" and "My week". One column per day under a heading, an "All day" strip of
   // chips and multi-day bars, and one row per hour from 07:00 to 23:00 whose height follows its fullest cell. The
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
@@ -118,7 +120,7 @@
 {#snippet item(it: Item, kind: "chip" | "event", day: string, order: number)}
   <div
     class="qx-tlb-item qx-tlb-{kind} {listColorClass(it.color)}"
-    class:is-done={it.status !== " "}
+    class:is-done={!isOpenStatus(it.status)}
     class:is-selected={ctx.selectedId === it.id}
     style:--qx-c={listColorVar(it.color)}
     data-id={it.id}
@@ -183,7 +185,7 @@
         {@const it = bar.row}
         <div
           class="qx-tlb-item qx-tlb-bar {listColorClass(it.color)}"
-          class:is-done={it.status !== " "}
+          class:is-done={!isOpenStatus(it.status)}
           class:is-selected={ctx.selectedId === it.id}
           class:continues-before={bar.before}
           class:continues-after={bar.after}

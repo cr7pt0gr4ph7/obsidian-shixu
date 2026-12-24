@@ -8,7 +8,7 @@ The functions other plugins and scripts call through `app.plugins.plugins["quiet
 
 ## API object
 
-A facade over the [[architecture#Task store]] with the documented functions only and `version: 1`. It keeps no state of its own and returns promises from every function except `on`.
+A facade over the [[architecture#Task store]] with the documented functions only and `version: 2`. It keeps no state of its own and returns promises from every function except `on`.
 
 The functions: `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`, `setStatus`, `update`, `remove`, `pin`, `open` and `on`.
 
@@ -26,11 +26,14 @@ Code: [[packages/plugin/src/plugin-api/api.ts#createApi]], the plugin creates it
 
 ## API task
 
-A plain copy of a [[data-model#Task]] with public field names: `status` is `"open"`, `"done"` or `"failed"` instead of the status box's character, the date is `date`, the note one string. It does not follow later changes; scripts ask again after a change event.
+A plain copy of a [[data-model#Task]] with public field names: `status` is the ID of its status (`"open"`, `"in-progress"`, `"completed"`, …, or `"unknown"`) instead of the box ([[decisions#Status ID in the plugin API]]), `statusType` its type, the date is `date`, the note one string.
+
+It does not follow later changes; scripts ask again after a change event.
 
 Times are whole minutes, goals are names, blockers are task references, people and links are as written; `addTask` and `update` take the same forms ([[decisions#Scripts name goals, blockers and people like the interface]]). [[packages/plugin/src/plugin-api/fields.ts]] reads and checks them.
 
 - defines:: [[openspec:plugin-api#Task objects]]
+- defines:: [[openspec:plugin-api#Version 2]]
 
 Code: [[packages/plugin/src/plugin-api/api.ts#toApiTask]].
 

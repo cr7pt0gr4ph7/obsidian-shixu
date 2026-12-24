@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isFailedStatus } from "#obsidian-plugin/statuses";
   // The list below a day's progress bar in "My day" and the Today panel: one slim line per completed or failed task
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import { tr } from "@quiet-tasks/i18n";
@@ -24,7 +25,7 @@
 
 <div class="qx-day-done-list" class:is-hidden={hidden}>
   {#each rows as r (r.task.id)}
-    {@const failed = r.task.status === "-"}
+    {@const failed = isFailedStatus(r.task.status)}
     <div
       class="qx-day-done-item"
       class:is-fail={failed}

@@ -227,13 +227,13 @@ subtasks, and SHALL NOT be shown on any board or counted in any count, statistic
 - **WHEN** the user completes `a`
 - **THEN** `Home.md` still holds `- ["] Said by Anna` between `a` and `b`
 
-### Requirement: Status types in Smart sort
+### Requirement: Status types in Priority first
 
-In the sort mode "Smart", among tasks that count as open, tasks whose status has the type In
+In the sort mode "Priority first", among tasks that count as open, tasks whose status has the type In
 progress SHALL come first and tasks whose status has the type Waiting/Blocked last; within each of
 the three groups the order SHALL be as before.
 
 #### Scenario: In progress first, waiting last
 - **GIVEN** the open tasks `- [&] a`, `- [ ] b` and `- [/] c` without dates or priority, in this order
-- **WHEN** the sort mode is "Smart"
+- **WHEN** the sort mode is "Priority first"
 - **THEN** they are shown as `c`, `b`, `a`

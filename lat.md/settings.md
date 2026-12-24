@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [shixu-migration, what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events, templates]
+openspec: [task-statuses, shixu-migration, what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events, templates]
 ---
 # Settings and language
 
@@ -56,6 +56,12 @@ The description of "Date emoji" says that the date is the day a task is planned 
 - defines:: [[openspec:settings#Date emoji hint for deadlines]]
 
 "Markdown settings" starts with the link "Field names", which opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. The format options (emoji shorthands, the space after date emojis, the date emoji and "Subtask indentation") stay on the main page, followed by "Store list appearance in frontmatter", "Write list figures to frontmatter" with its buttons and, last, "Set creation date on new tasks".
+
+Below "Field names", the link "Task statuses" opens a page with one row per status, in their order: its symbol and label, how many tasks use it, and inputs for the label, the ID, the boxes (a space shown as `␣`), the type and the symbol (an icon name, pasted SVG, or an SVG file loaded with the upload button), with buttons to move it up or down and to delete it. To do, Completed and Failed keep their ID and type and cannot be deleted. An empty or repeated ID, no boxes, a box of more than one character and a box of another status are refused with a notice, and the input gets its old value back ([[packages/task-parser/src/statuses.ts#statusProblem]]). SVG is sanitized before it is saved and again before it is shown ([[packages/plugin/src/statuses.ts#sanitizeSvg]]). Labels left empty follow the interface language.
+
+A change saves `taskStatuses` and reads the lists again without writing them: a deleted status's box becomes unknown and stays as written ([[decisions#Settings never rewrite list files]]). [[packages/task-parser/src/statuses.ts#normalizeTaskStatuses]] repairs a saved list on load, and `onExternalSettingsChange` picks up a list changed on another device.
+
+- defines:: [[openspec:task-statuses#Task statuses page]]
 
 "Subtask indentation" ("Like Obsidian", "2 spaces", "4 spaces" or "1 tab") defaults to "Like Obsidian": a tab or four spaces, whichever Obsidian's editor uses (see [[decisions#Subtask indentation follows the editor]]). Installs without a saved value get it as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
 

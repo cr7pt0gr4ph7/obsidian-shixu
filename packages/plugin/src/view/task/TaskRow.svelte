@@ -14,6 +14,8 @@
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
   import type { ViewFilter } from "#obsidian-plugin/view/filters";
+  import { isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
+  import { openStatusMenu, statusMark } from "./statusMenu";
   import { openTaskMenu, taskMeta } from "./row";
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
@@ -76,7 +78,7 @@
     void ctx.rev;
     return taskMeta(t, contextDate, ctx.store.getSettings().deadlineWarnDays ?? 2);
   });
-  const open = $derived(t.status === " ");
+  const open = $derived(isOpenStatus(t.status));
   const popping = $derived(isPopping(t.id));
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
   // In batch mode every row, subtasks included, shows a checkbox
@@ -92,8 +94,8 @@
   // The focused task's row and its top-level task's row are marked at the circle (no running time: only the chip ticks)
   // @tg: implements:: [[openspec:task-rows#Focus marker on rows]]
   const focused = $derived(ctx.focusIds.has(t.id));
-  const doneChildren = $derived(t.children.filter((c) => c.status !== " "));
-  const openChildren = $derived(t.children.filter((c) => c.status === " "));
+  const doneChildren = $derived(t.children.filter((c) => !isOpenStatus(c.status)));
+  const openChildren = $derived(t.children.filter((c) => isOpenStatus(c.status)));
   const expanded = $derived(ctx.expanded.has(t.id));
   const showDoneSubs = $derived(!!ctx.rowQuery() || ctx.expandedDoneSubs.has(t.id));
   // Boards that mix tasks of all lists, and the Today panel: their rows name the list after the tags. The
@@ -115,7 +117,7 @@
   // @tg: implements:: [[openspec:waiting-for#Waiting mark on rows]] {reviewed: "fp:e24298354cff"}
   const lockTip = $derived.by(() => {
     void ctx.rev;
-    if (task.status !== " " || !ctx.store.deps.isBlocked(task)) return null;
+    if (!isOpenStatus(task.status) || !ctx.store.deps.isBlocked(task)) return null;
     return tr("view.blockedByTip", { titles: ctx.store.deps.openBlockers(task).map((b) => b.label).join(tr("common.listSeparator")) });
   });
   const waitingText = $derived.by(() => {
@@ -200,7 +202,12 @@
   // @tg: implements:: [[openspec:usage-hints#Swipe hint]] {confidence: partial}
   function toggleDone(ev: MouseEvent) {
     ev.stopPropagation();
-    if (task.status === " ") hintEvents.trigger("row.circleCompleted", { taskId: t.id, swipeable: rowSwipeable(ctx, lineEl) });
+    // The click that ends holding the circle opened the status menu: it doesn't toggle
+    if (circleHeld) {
+      circleHeld = false;
+      return;
+    }
+    if (isOpenStatus(task.status)) hintEvents.trigger("row.circleCompleted", { taskId: t.id, swipeable: rowSwipeable(ctx, lineEl) });
     void toggleFromCircle(ctx, t.id, rowEl);
   }
 
@@ -289,6 +296,36 @@
     if (next?.classList.contains("qx-newtask-input")) return;
     void ctx.finishNewTaskDraft(true, (ev.currentTarget as HTMLInputElement).value);
   }
+
+  // The status menu: holding the mouse button on the circle for half a second, a long press on it or a right-click
+  // @tg: implements:: [[openspec:task-statuses#Status menu]]
+  let holdTimer: number | null = null;
+  /** The mouse button was held on the circle: the click that ends the hold doesn't toggle the task */
+  let circleHeld = false;
+  function openStatusMenuAt(ev: MouseEvent | { x: number; y: number }) {
+    if ("preventDefault" in ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    openStatusMenu(ctx, ev, [t.id]);
+  }
+  function onCircleMouseDown(ev: MouseEvent) {
+    if (ev.button !== 0) return;
+    circleHeld = false;
+    cancelCircleHold();
+    const at = { x: ev.clientX, y: ev.clientY };
+    holdTimer = window.setTimeout(() => {
+      holdTimer = null;
+      circleHeld = true;
+      openStatusMenuAt(at);
+    }, 500);
+  }
+  function cancelCircleHold() {
+    if (holdTimer !== null) {
+      window.clearTimeout(holdTimer);
+      holdTimer = null;
+    }
+  }
 </script>
 
 <!-- A goal chip filters the boards to its goal like a tag chip; a chip of an unknown goal doesn't -->
@@ -308,7 +345,7 @@
 <div
   class="qx-task {depth > 0 ? `qx-is-subtask qx-depth-${Math.min(depth, 4)}` : ''} {pr && open ? `qx-p${pr}` : ''}"
   class:is-done={!open}
-  class:is-fail={t.status === "-"}
+  class:is-fail={isFailedStatus(t.status)}
   class:is-selected={selected}
   class:is-cut={ctx.isCut(t.id)}
   data-id={t.id}
@@ -346,8 +383,14 @@
         class:is-focused={focused}
         style:--qx-c={listColorVar(color)}
         aria-label={open ? tr("common.complete") : tr("common.reopen")}
+        data-status={t.status}
+        {@attach statusMark(t.status, popping)}
         onclick={toggleDone}
-        oncontextmenu={openMenu}>{t.status === "x" || popping ? "✓" : t.status === "-" ? "✕" : ""}</button>
+        oncontextmenu={openStatusMenuAt}
+        onmousedown={onCircleMouseDown}
+        onmouseup={cancelCircleHold}
+        onmouseleave={cancelCircleHold}
+        {@attach longPress((pos) => openStatusMenuAt(pos))}></button>
     {/if}
 
     <div class="qx-task-text">

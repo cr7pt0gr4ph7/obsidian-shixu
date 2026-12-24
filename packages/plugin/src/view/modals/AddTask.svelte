@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { completedBox, openBox } from "#obsidian-plugin/statuses";
   export interface AddTaskOptions {
     /** The dialog's heading in place of "New task", e.g. "New task from selection" */
     heading?: string;
@@ -355,7 +356,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   function templateSub(x: { title: string; done: boolean; node?: TaskNode }, use: TemplateUse): TaskNode {
     const node = useTemplateTask({ ...x.node!, title: x.title }, use);
     if (x.done) {
-      node.status = "x";
+      node.status = completedBox();
       node.completedAt = today();
     }
     return node;
@@ -439,7 +440,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       urgent,
       tags: extraTags.length ? extraTags : undefined,
       note: noteLines.length ? noteLines : undefined,
-      status: markDone ? "x" : " ",
+      status: markDone ? completedBox() : openBox(),
       completedAt: markDone ? initial.completedAt || finalDue || today() : null,
       subtasks: subtasks.length ? subtasks : undefined,
       goals: goals.length ? [...goals] : undefined,

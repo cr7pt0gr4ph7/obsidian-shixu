@@ -1,7 +1,7 @@
 // Usage hints: the events features report. Feature code describes what happened; it never names a hint.
 
 /** A change to a single task, or the action of a batch */
-export type TaskChange = "complete" | "fail" | "reopen" | "reschedule" | "move" | "delete" | "shelve" | "unshelve" | "edit" | "duplicate";
+export type TaskChange = "complete" | "fail" | "reopen" | "reschedule" | "move" | "delete" | "shelve" | "unshelve" | "edit" | "duplicate" | "status";
 
 /** How a single task was changed */
 export type ChangeVia = "menu" | "drawer" | "drag" | "key" | "circle" | "swipe";

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // The Today panel: a header with the day span and "Open My day", and the day cards of "My day" from today on, with
   // only open tasks in them; today's card has the progress bar and its done list
   import { today } from "@quiet-tasks/utilities/dates";
@@ -46,10 +47,10 @@
         progress,
         tooltip: progressTooltip(title, progress),
         rows: sortForDay(
-          all.filter((r) => r.task.status === " "),
+          all.filter((r) => isOpenStatus(r.task.status)),
           mode
         ),
-        doneRows: ctx.sortRows(all.filter((r) => r.task.status !== " ")),
+        doneRows: ctx.sortRows(all.filter((r) => !isOpenStatus(r.task.status))),
       };
     });
   });

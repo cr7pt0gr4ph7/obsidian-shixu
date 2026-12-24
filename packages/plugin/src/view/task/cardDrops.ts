@@ -15,6 +15,7 @@ import { runBatchOn, type BatchAction } from "./batchSelect";
 import { clearDropMarks, confirmSubtasksToTopLevel, FROM_DAY, listeners, markDrop, MARKS, TASK } from "./dragBase";
 import { setCardEffect, taskDropZone } from "./dropZone";
 import { peopleOf, samePerson, type WaitingCard } from "./waiting";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 interface DropNotices {
   /** The notice after a single task */
@@ -173,7 +174,7 @@ export function goalDrop(ctx: QxViewContext, goal: Goal): Attachment<HTMLElement
 /** Whether all of the tasks are completed or failed, and whether some are */
 function closedOnes(ctx: QxViewContext, ids: string[]): { all: boolean; some: boolean } {
   const tasks = tasksOf(ctx, ids);
-  const n = tasks.filter((t) => t.status !== " ").length;
+  const n = tasks.filter((t) => !isOpenStatus(t.status)).length;
   return { all: n > 0 && n === tasks.length, some: n > 0 };
 }
 

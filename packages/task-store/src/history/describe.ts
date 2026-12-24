@@ -2,12 +2,14 @@
 // ("complete "a""), and which entries "Revert" can set back
 import { tr } from "@quiet-tasks/i18n";
 import { logRecords, type LogEntry } from "./log";
+import { completedBox, failedBox, isCompletedStatus, isFailedStatus, openBox } from "@quiet-tasks/task-parser/statuses";
+import { boxLabel } from "#task-store/statusLabels";
 
 /** What "Revert" sets back for an entry, or null if it cannot revert it */
 export type RevertKind = "date" | "status" | "list";
 
 const DATE_KINDS = new Set(["reschedule", "postpone-overdue", "autopostpone"]);
-const STATUS_KINDS = new Set(["complete", "fail", "reopen"]);
+const STATUS_KINDS = new Set(["complete", "fail", "reopen", "set-status"]);
 
 // @tg: implements:: [[openspec:activity-log#Reverting a logged change]]
 export function revertKind(e: LogEntry): RevertKind | null {
@@ -53,6 +55,8 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
       return one ? t("undo.markFailed", { title }) : t("undo.failTasks", { count: n });
     case "reopen":
       return one ? t("undo.reopen", { title }) : t("undo.reopenTasks", { count: n });
+    case "set-status":
+      return one ? t("undo.setStatus", { title, status: statusText(fields.to) }) : t("undo.setStatusTasks", { count: n, status: statusText(fields.to) });
     case "reschedule":
       return one ? t("undo.reschedule", { title }) : t("undo.rescheduleTasks", { count: n });
     case "move":
@@ -132,6 +136,8 @@ export function describeEntry(e: LogEntry): string {
       return t("activity.linkListGoals", { title });
     case "fit-my-day":
       return t("activity.fitMyDay", { count });
+    case "set-status":
+      return one ? t("activity.setStatus", { title, status: statusText(f.to) }) : t("activity.setStatusTasks", { count, status: statusText(f.to) });
     case "add":
     case "edit":
     case "paste":
@@ -153,14 +159,23 @@ export function describeEntry(e: LogEntry): string {
   }
 }
 
-/** The status word the log uses for a task status */
+/** The status word the log uses for a task's box: `done`, `failed`, `open`, or `box:/` for any other box */
 export function statusWord(s: string): string {
-  return s === "x" ? "done" : s === "-" ? "failed" : "open";
+  if (isCompletedStatus(s)) return "done";
+  if (isFailedStatus(s)) return "failed";
+  return s === openBox() ? "open" : `box:${s}`;
 }
 
-/** The task status of a status word of the log */
-export function statusOfWord(w: string): " " | "x" | "-" {
-  return w === "done" ? "x" : w === "failed" ? "-" : " ";
+/** The box of a status word of the log */
+export function statusOfWord(w: string): string {
+  if (w.startsWith("box:") && w.length > 4) return w.slice(4);
+  return w === "done" ? completedBox() : w === "failed" ? failedBox() : openBox();
+}
+
+/** How a status word of the log reads: the label of its status */
+function statusText(w: string | undefined): string {
+  if (!w) return "";
+  return w.startsWith("box:") ? boxLabel(w.slice(4)) : t(`activity.status.${w}`);
 }
 
 /** How a task's values before and after a change read in an expanded entry, e.g. `2026-12-18 → 2026-12-20` */
@@ -171,7 +186,7 @@ export function changeText(kind: string, fields: Record<string, string>): string
   if (from === undefined && to === undefined) return "";
   const word = (v: string | undefined) => {
     if (v === undefined) return "";
-    if (STATUS_KINDS.has(kind)) return t(`activity.status.${v}`);
+    if (STATUS_KINDS.has(kind)) return statusText(v);
     if (v === "none") return t("activity.noDate");
     return v;
   };

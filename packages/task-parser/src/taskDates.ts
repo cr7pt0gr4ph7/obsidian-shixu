@@ -1,6 +1,7 @@
 // What a task's dates mean: the day it is planned for, whether it is overdue, and days off
 import { addDays, fmtDate, overdueDays, parseDate, today } from "@quiet-tasks/utilities/dates";
 import type { TaskNode } from "./model";
+import { isDueStatus, isFailedStatus } from "#task-parser/statuses";
 
 /** Whether a task has a deadline but neither a date nor a start date: it is placed by its deadline */
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
@@ -21,13 +22,13 @@ export function planDate(t: TaskNode): string | null {
 /** Whether an open task's deadline is before `now`: it is overdue whatever its date is */
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 export function deadlinePassed(t: TaskNode, now = today()): boolean {
-  return t.status === " " && !!t.deadline && t.deadline < now;
+  return isDueStatus(t.status) && !!t.deadline && t.deadline < now;
 }
 
 /** Whether a task is overdue: open, with its date or its deadline before `now` */
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 export function isOverdue(t: TaskNode, now = today()): boolean {
-  return (t.status === " " && !!t.due && t.due < now) || deadlinePassed(t, now);
+  return (isDueStatus(t.status) && !!t.due && t.due < now) || deadlinePassed(t, now);
 }
 
 /** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
@@ -48,7 +49,7 @@ export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
  */
 // @tg: implements:: [[openspec:planning-boards#Days off]]
 export function isDayOffTask(t: TaskNode, dayOffTag: string): boolean {
-  if (!dayOffTag || t.status === "-" || (!t.due && !t.startDate)) return false;
+  if (!dayOffTag || isFailedStatus(t.status) || (!t.due && !t.startDate)) return false;
   const tag = dayOffTag.toLowerCase();
   return (t.tags || []).some((x) => x.toLowerCase() === tag);
 }

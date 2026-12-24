@@ -16,7 +16,7 @@ files:
     before: |
       # Inbox
 
-      - [/] in progress (a status the plugin does not know)
+      - [/] in progress (a box of another plugin)
       - [>] forwarded
       - [?] question
       -[ ] no space after the dash
@@ -38,9 +38,9 @@ files:
     after: |
       # Inbox
 
-      - [ ] [/] in progress (a status the plugin does not know)
-      - [ ] [>] forwarded
-      - [ ] [?] question
+      - [/] in progress (a box of another plugin)
+      - [>] forwarded
+      - [?] question
       - [ ] no space after the dash
       - [ ] 
       - [ ] 
@@ -59,9 +59,12 @@ files:
 tasks:
   before:
     Inbox.md:
-      - title: "[/] in progress (a status the plugin does not know)"
-      - title: "[>] forwarded"
-      - title: "[?] question"
+      - title: "in progress (a box of another plugin)"
+        status: /
+      - title: forwarded
+        status: ">"
+      - title: question
+        status: "?"
       - title: no space after the dash
       - title: ""
       - title: ""
@@ -86,9 +89,12 @@ tasks:
       - title: "- [ ] task line inside a task line"
   after:
     Inbox.md:
-      - title: "[/] in progress (a status the plugin does not know)"
-      - title: "[>] forwarded"
-      - title: "[?] question"
+      - title: "in progress (a box of another plugin)"
+        status: /
+      - title: forwarded
+        status: ">"
+      - title: question
+        status: "?"
       - title: no space after the dash
       - title: ""
       - title: ""

@@ -7,6 +7,7 @@ import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { ensureManualSort } from "./dragBase";
 import { dayIdsOf, keyTargets, openRows, reveal, rowOf } from "./keyMove";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** The cards of every board: "the task above" is looked for in the card of the task */
 const CARD = ".qx-list-section, .qx-col, .qx-day-card, .qx-quad-card";
@@ -20,12 +21,12 @@ function cardOf(ctx: QxViewContext, id: string): HTMLElement | null {
 /** Whether Alt+→ applies to the task: an open top-level task the board shows as a row */
 // @tg: implements:: [[openspec:commands#Clipboard and keyboard move commands]]
 export function canIndent(ctx: QxViewContext, t: TaskNode): boolean {
-  return t.status === " " && !ctx.store.parentOf(t.id) && !!rowOf(ctx, t.id);
+  return isOpenStatus(t.status) && !ctx.store.parentOf(t.id) && !!rowOf(ctx, t.id);
 }
 
 /** Whether Alt+← applies to the task: an open subtask */
 export function canUnindent(ctx: QxViewContext, t: TaskNode): boolean {
-  return t.status === " " && !!ctx.store.parentOf(t.id);
+  return isOpenStatus(t.status) && !!ctx.store.parentOf(t.id);
 }
 
 /**
@@ -36,7 +37,7 @@ export function canUnindent(ctx: QxViewContext, t: TaskNode): boolean {
 // @tg: implements:: [[openspec:task-operations#Indenting tasks with the keyboard]]
 // @tg: implements:: [[decisions#Alt with the arrow keys indents]]
 export async function indentSelection(ctx: QxViewContext): Promise<void> {
-  const open = keyTargets(ctx).filter((h) => h.task.status === " ");
+  const open = keyTargets(ctx).filter((h) => isOpenStatus(h.task.status));
   if (!open.length) return;
   const top = open.filter((h) => !ctx.store.parentOf(h.task.id));
   if (!top.length) {

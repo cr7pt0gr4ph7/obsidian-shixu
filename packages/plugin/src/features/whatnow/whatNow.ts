@@ -10,6 +10,7 @@ import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
 import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { priorityOf } from "#obsidian-plugin/tasks/order";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
 export type ManualOrderChoice = "tie" | "first";
@@ -114,7 +115,7 @@ function onToday(t: TaskNode, d: string): boolean {
 // @tg: implements:: [[openspec:what-now#Candidate tasks]]
 export function candidates(lists: readonly ListInfo[], o: WhatNowOptions, ignore: ReadonlySet<CandidateFilter> = new Set()): WhatNowRow[] {
   return allRows(lists).filter(({ list, task: t }) => {
-    if (t.status !== " " || t.shelved || isDayOffTask(t, o.dayOffTag) || !onToday(t, o.today)) return false;
+    if (!isOpenStatus(t.status) || t.shelved || isDayOffTask(t, o.dayOffTag) || !onToday(t, o.today)) return false;
     return passes(list, t, o, ignore);
   });
 }
@@ -340,7 +341,7 @@ export function emptyReason(lists: readonly ListInfo[], o: WhatNowOptions, conte
 // @tg: implements:: [[openspec:what-now#Suggestions from Unscheduled]]
 export function unscheduledSuggestions(lists: readonly ListInfo[], o: WhatNowOptions): WhatNowRow[] {
   return allRows(lists)
-    .filter(({ list, task: t }) => t.status === " " && !t.shelved && isUnscheduled(t) && passes(list, t, o, new Set()))
+    .filter(({ list, task: t }) => isOpenStatus(t.status) && !t.shelved && isUnscheduled(t) && passes(list, t, o, new Set()))
     .sort((a, b) => priorityOf(b.task) - priorityOf(a.task) || a.index - b.index);
 }
 

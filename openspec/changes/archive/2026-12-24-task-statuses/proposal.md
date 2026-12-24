@@ -1,6 +1,3 @@
-> **Draft.** Worked out with the user on 2026-12-19 to 2026-12-22. The proposal and the design are
-> recorded with spec deltas and tasks. Do not implement before the user says so.
-
 ## Why
 
 A task is open (`- [ ]`), completed (`- [x]`) or failed (`- [-]`). Work that has been started, that
@@ -56,7 +53,7 @@ as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] 
   boards, counts, statistics and reports.
 - Only a status of the type Completed writes `✅` and creates the next occurrence of a repeating
   task. Only the type Failed writes `❌`.
-- "Smart" sort puts tasks in progress before other open tasks and waiting tasks after them.
+- "Priority first" puts tasks in progress before other open tasks and waiting tasks after them.
 - New quick filters "In progress" and "Waiting" on the list boards. "Waiting" shows tasks with a
   status of that type and tasks with a waiting field.
 - The daily and weekly reports list tasks in progress under "Working on" and waiting tasks under

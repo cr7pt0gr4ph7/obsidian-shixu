@@ -10,6 +10,50 @@ and `"failed"` of version 1.
 
 ## MODIFIED Requirements
 
+### Requirement: API object
+
+While the plugin is enabled, the plugin instance SHALL have a property `api` with the number
+`version` (2) and the functions `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`,
+`setStatus`, `update`, `remove`, `pin`, `open` and `on`. `ready()` SHALL return a promise that
+resolves once the lists have been read from the vault, reading them if the view was never opened.
+`lists()` SHALL return a promise of the names of the lists in the sidebar's order. Every function
+except `on` SHALL return a promise and SHALL read the lists first if they have not been read.
+
+#### Scenario: Reach the API
+- **GIVEN** the plugin is enabled
+- **WHEN** a script evaluates `app.plugins.plugins["quiet-tasks"].api.version`
+- **THEN** the result is `2`
+
+#### Scenario: Ready before the view was opened
+- **GIVEN** Obsidian was just started, the Quiet Tasks view was not opened and the task folder holds `Inbox.md` and `Work.md`
+- **WHEN** a script awaits `api.ready()` and then `api.lists()`
+- **THEN** the result is `["Inbox", "Work"]`
+
+#### Scenario: Lists in sidebar order
+- **GIVEN** the user dragged `Work` above `Inbox` in the sidebar
+- **THEN** `api.lists()` resolves to `["Work", "Inbox"]`
+
+#### Scenario: Query without ready
+- **GIVEN** Obsidian was just started and `Inbox.md` holds one open task
+- **WHEN** a script awaits `api.tasks()` without calling `api.ready()`
+- **THEN** the result holds that task
+
+### Requirement: Stability
+
+The functions, arguments, task fields, error codes, reference forms and section names this
+capability describes SHALL keep working in later versions of the plugin while `api.version` is 2.
+Later versions MAY add functions, optional arguments, query filters, task fields, values of `status` and `statusType`
+and section names without changing `version`. A change that makes a described call behave
+differently SHALL raise `version`. Nothing else on the plugin instance is part of the API.
+
+#### Scenario: Version check
+- **GIVEN** a script written for version 2
+- **WHEN** it evaluates `api.version === 2` in a later version of the plugin that only added functions
+- **THEN** the result is `true`
+
+#### Scenario: Documented members
+- **THEN** `Object.keys(api)` holds `version`, `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`, `setStatus`, `update`, `remove`, `pin`, `open` and `on`
+
 ### Requirement: Task objects
 
 The API SHALL return a task as a plain object that is a copy: it SHALL NOT change when the task

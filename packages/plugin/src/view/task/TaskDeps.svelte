@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Detail drawer rows for blockers and waiting: "Blocked by" (chips and the blocker input), "Blocks", and
   // "Waiting for" (people, the person input, the since date, "Follow up" and "Answer received")
   import { Menu } from "obsidian";
@@ -18,9 +19,9 @@
   const info = $derived.by(() => {
     void ctx.rev;
     return {
-      open: task.status === " ",
+      open: isOpenStatus(task.status),
       blockers: ctx.store.deps.blockers(task).map((b) => ({ ...b })),
-      blocks: ctx.store.deps.blocks(task).map((d) => ({ id: d.task.id, title: d.task.title, done: d.task.status !== " " })),
+      blocks: ctx.store.deps.blocks(task).map((d) => ({ id: d.task.id, title: d.task.title, done: !isOpenStatus(d.task.status) })),
       people: peopleOf(ctx, task, list),
       since: task.since,
     };

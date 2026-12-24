@@ -1,6 +1,7 @@
 // The text of a list file: its parts, and the task section as a tree of tasks with the text between them
 import { splitFrontmatter } from "./frontmatter";
 import type { TaskNode } from "#task-parser/model";
+import { isFailedStatus, isNonTaskStatus } from "#task-parser/statuses";
 import { isTaskLine, parseLinkLine, parseTaskLine, serializeTask, THEMATIC_BREAK_RE } from "./taskLine";
 
 /**
@@ -143,7 +144,7 @@ export function addCompletionNote(t: Pick<TaskNode, "title" | "note" | "status">
   const lines = normalizeNoteLines(text.split(/\r\n|\r|\n/));
   if (!lines.length) return;
   if (lines.length === 1) t.title = `${t.title} -> ${lines[0].trim()}`;
-  else t.note = normalizeNoteLines([...t.note, "", `${t.status === "-" ? "❌" : "✅"} ${lines[0].trimStart()}`, ...lines.slice(1)]);
+  else t.note = normalizeNoteLines([...t.note, "", `${isFailedStatus(t.status) ? "❌" : "✅"} ${lines[0].trimStart()}`, ...lines.slice(1)]);
 }
 
 /** Remove empty lines at both ends */
@@ -240,10 +241,36 @@ export function parseTaskSection(
     return underListItem ? dedent(line, item.col) : line.trimStart();
   };
 
+  /**
+   * A line of the type Non-task (see task-statuses) and what is indented below it: kept verbatim, as text that belongs
+   * to no task at the top level, or among the subtasks of the task it stands under (`hidden`)
+   */
+  let nonTask: { indent: number; hidden: string[] | null } | null = null;
+
   const lines = text.split(/\r?\n/);
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
     const line = lines[lineIdx];
     const indent = indentWidth(line);
+
+    if (nonTask) {
+      if (isBlank(line)) {
+        blanks.push(line);
+        continue;
+      }
+      if (indent > nonTask.indent) {
+        const hidden = nonTask.hidden;
+        if (hidden) {
+          blanks.forEach(() => hidden.push(""));
+          hidden.push(dedent(line, nonTask.indent));
+        } else {
+          blanks.forEach(addText);
+          addText(line);
+        }
+        blanks = [];
+        continue;
+      }
+      nonTask = null;
+    }
 
     if (fence) {
       if (!fence.owner) {
@@ -283,6 +310,24 @@ export function parseTaskSection(
     }
 
     const node = isTaskLine(line) ? parseTaskLine(line) : null;
+    // @tg: implements:: [[openspec:task-statuses#Non-task lines]]
+    if (node && isNonTaskStatus(node.status)) {
+      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+      const owner = stack[stack.length - 1] ?? null;
+      let hidden: string[] | null = null;
+      if (owner) {
+        hidden = [dedent(line, indent)];
+        (owner.node.hiddenLines ??= []).push({ after: [...owner.node.children], lines: hidden });
+      } else {
+        stack = [];
+        blanks.forEach(addText);
+        addText(line);
+      }
+      blanks = [];
+      para = null;
+      nonTask = { indent, hidden };
+      continue;
+    }
     if (node) {
       while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
       const parent = stack[stack.length - 1];

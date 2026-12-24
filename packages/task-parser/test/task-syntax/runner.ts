@@ -19,7 +19,7 @@ export interface TaskSyntaxCase extends FixtureCase {
   expect: ParsedLine | null;
 }
 
-const STATUS = { open: " ", done: "x", failed: "-" } as const;
+const STATUS = { open: " ", done: "x", failed: "-", "in-progress": "/", waiting: "&", scheduled: "<", unclear: "?", "unknown-!": "!" } as const;
 const DATES = ["createdAt", "startDate", "due", "deadline", "since", "completedAt"] as const;
 const FLAGS = ["important", "urgent", "shelved", "proposed"] as const;
 const NUMBERS = ["postponed", "order", "estimate", "spent"] as const;
@@ -33,7 +33,7 @@ function dateEmoji(where: string, v: unknown): DayEmoji {
 }
 
 /** The text after the dash and the status box, as the title is when nothing is read from the line */
-const textOf = (line: string) => line.replace(/^\s*-\s*(?:\[[ xX-]\])?/, "").trim();
+const textOf = (line: string) => line.replace(/^\s*-\s*(?:\[[ xX-]\]|\[[^\[\]\s]\](?=\s|$))?/, "").trim();
 
 function expected(where: string, input: string, v: unknown): ParsedLine {
   const e = checkKeys(where, v ?? {}, EXPECT_KEYS);

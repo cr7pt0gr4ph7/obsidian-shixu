@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
   import { addDays, diffDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
   import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
@@ -107,7 +108,7 @@
       const isToday = d === todayStr;
       const all = rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name));
       const progress = dayProgress(all, d, dayOffTag, (t) => ctx.store.deps.isActionable(t));
-      const doneRows = ctx.sortRows(all.filter((r) => r.task.status !== " "));
+      const doneRows = ctx.sortRows(all.filter((r) => !isOpenStatus(r.task.status)));
       const dist = diffDays(todayStr, d);
       const rel = isToday ? tr("common.today") : dist === 1 ? tr("common.tomorrow") : dist === 2 ? tr("common.in2Days") : "";
       const dayDate = `${fmtMonthDay(dateObj)} ${weekdayShort(dateObj.getDay())}`;
@@ -122,7 +123,7 @@
         planned: plannedMinutes(all),
         hasProgress: progress.total + doneRows.length > 0,
         doneRows,
-        rows: sortDayRows(ctx, all.filter((r) => !hideDone || r.task.status === " ")),
+        rows: sortDayRows(ctx, all.filter((r) => !hideDone || isOpenStatus(r.task.status))),
         events: events.get(d) ?? [],
       });
     }

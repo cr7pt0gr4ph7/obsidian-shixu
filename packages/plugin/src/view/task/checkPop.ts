@@ -9,6 +9,7 @@ import { SvelteSet } from "svelte/reactivity";
 import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** Length of the pop in `src/styles/_tasks.scss` (`qx-check-pop`) */
 export const CHECK_POP_MS = 280;
@@ -75,7 +76,7 @@ function closeGap(row: HTMLElement): Animation | null {
   );
 }
 
-const isOpen = (ctx: TaskHost, id: string) => ctx.store.find(id)?.task.status === " ";
+const isOpen = (ctx: TaskHost, id: string) => isOpenStatus(ctx.store.find(id)?.task.status);
 
 /**
  * Toggle a task from its circle. Checking an open task completes and saves it at once, then plays the pop, slides
