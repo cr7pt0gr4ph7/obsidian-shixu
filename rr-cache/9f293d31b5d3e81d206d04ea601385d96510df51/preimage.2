@@ -1,0 +1,151 @@
+<script lang="ts">
+  // Left navigation sidebar: sections, contexts, favorites, drag-sortable lists and tags, with collapsible groups
+  import { untrack } from "svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
+  import { sectionGroups, type Section } from "#obsidian-plugin/view/sections";
+  import { extensions } from "#obsidian-plugin/extensions/index";
+  import { guarded } from "#obsidian-plugin/extensions/guard";
+  import ExtensionContent from "#obsidian-plugin/extensions/ExtensionContent.svelte";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
+  import { applyRailAnchor } from "./rail";
+  import { railKeys } from "./keys";
+  import { myDayDrop } from "./railDrag";
+
+  // @tg: implements:: [[openspec:sidebar#Sidebar header]] {reviewed: "fp:26bd1b2a137f"}
+  let { ctx }: { ctx: QxViewContext } = $props();
+  let railEl: HTMLElement;
+  const uid = $props.id();
+
+<<<<<<<
+=======
+  const groups: { label: string; items: typeof SECTIONS }[] = [];
+  for (const s of SECTIONS) {
+    if (s.group === null) continue;
+    const last = groups[groups.length - 1];
+    if (last && last.label === s.group) last.items.push(s);
+    else groups.push({ label: s.group, items: [s] });
+  }
+
+  /** The sections with an icon button at the bottom, left of the gear */
+  const footSections = SECTIONS.filter((s) => s.group === null);
+
+>>>>>>>
+  const info = $derived.by(() => {
+    void ctx.rev;
+    const groups = sectionGroups();
+    return {
+      groups,
+      counts: new Map(groups.flatMap((g) => g.items).map((s) => [s.id, guarded(s, () => s.count?.(ctx) ?? null, null)])),
+      sidebarGroups: extensions().all("sidebar-group"),
+    };
+  });
+
+  // Keep the entry recorded by anchorRailRow at its screen position after the sidebar changed
+  $effect(() => {
+    void ctx.rev;
+    untrack(() => applyRailAnchor(ctx, railEl));
+  });
+
+  function addTask() {
+    new AddTaskModal(ctx.app, ctx.store, {
+      defaultList: ctx.activeListName || ctx.lastAddList,
+      onDone: (l) => (ctx.lastAddList = l),
+    }).open();
+  }
+
+  // @tg: implements:: [[openspec:sidebar#Section entries and counts]] {reviewed: "fp:26bd1b2a137f"}
+  async function openSection(key: Section) {
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
+    ctx.mobileNavOpen = false;
+    ctx.setSection(key);
+  }
+
+<<<<<<<
+=======
+  // @tg: implements:: [[openspec:sidebar#Activity button]]
+  async function openFootSection(key: Section) {
+    const wasDrawer = ctx.mobileNavOpen;
+    await openSection(key);
+    // The drawer of narrow views closed with the focus in it
+    if (wasDrawer) ctx.contentEl.focus({ preventScroll: true });
+  }
+
+  async function toggleTree(kind: "listTreeView" | "tagTreeView") {
+    const st = ctx.store.getSettings();
+    st[kind] = !st[kind];
+    await ctx.saveSettings();
+    ctx.refresh();
+  }
+
+  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+  async function setSort(kind: "listSort" | "tagSort", sort: RailSort) {
+    ctx.store.getSettings()[kind] = sort;
+    await ctx.saveSettings();
+    ctx.refresh();
+  }
+
+  function clearTag() {
+    ctx.filters = ctx.filters.filter((f) => f.kind !== "tag");
+    ctx.mobileNavOpen = false;
+    ctx.render();
+  }
+
+>>>>>>>
+  // @tg: implements:: [[openspec:sidebar#Settings button]] {reviewed: "fp:26bd1b2a137f"}
+  function openSettings() {
+    ctx.mobileNavOpen = false;
+    ctx.openSettings();
+  }
+
+  function closeDrawer() {
+    ctx.mobileNavOpen = false;
+  }
+</script>
+
+<div class="qx-rail" class:is-mobile-open={ctx.mobileNavOpen} bind:this={railEl} {@attach ctx.mobileNavOpen && swipeClose("left", closeDrawer)} {@attach railKeys(ctx)}>
+  <div class="qx-logo">
+    <span class="qx-logo-icon" {@attach icon("calendar-check")}></span>
+    <span class="qx-logo-text">{tr("common.pluginName")}</span>
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="qx-logo-add" {@attach tooltip(tr("common.newTask"))} onclick={addTask} {@attach icon("plus")}></button>
+  </div>
+
+  {#each info.groups as g (g.key)}
+    <div class="qx-rail-group">{g.label}</div>
+    {#each g.items as s (s.id)}
+      {@const cnt = info.counts.get(s.id)}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <div class="qx-rail-item" class:is-active={ctx.section === s.id} role="link" tabindex="0" aria-current={ctx.section === s.id ? "page" : undefined} aria-labelledby="{uid}-{s.id} {uid}-{s.id}-n" onclick={() => openSection(s.id)} {@attach s.id === "day" && myDayDrop(ctx)}>
+        <div class="qx-rail-left">
+          <span class="qx-rail-icon" {@attach icon(s.icon)}></span>
+          <span class="qx-rail-label" id="{uid}-{s.id}">{guarded(s, () => s.label(), s.id)}</span>
+        </div>
+        {#if cnt}<span class="qx-rail-badge" id="{uid}-{s.id}-n">{cnt}</span>{/if}
+      </div>
+    {/each}
+  {/each}
+
+  {#each info.sidebarGroups as g (g.id)}
+    <ExtensionContent {ctx} extension={g} content={g.content} />
+  {/each}
+
+  <!-- "Activity" and the gear, which opens this plugin's settings page (sticky at the bottom, always visible however long the list is) -->
+  <div class="qx-rail-spacer"></div>
+  <div class="qx-rail-foot">
+    {#each footSections as s (s.key)}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="qx-rail-foot-btn qx-rail-{s.key}"
+        class:is-active={ctx.section === s.key}
+        aria-current={ctx.section === s.key ? "page" : undefined}
+        {@attach tooltip(s.label, { placement: "top" })}
+        onclick={() => openFootSection(s.key)}
+        {@attach icon(s.icon)}
+      ></button>
+    {/each}
+    <!-- svelte-ignore a11y_consider_explicit_label -->
+    <button class="qx-rail-foot-btn qx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "top" })} onclick={openSettings} {@attach icon("settings")}></button>
+  </div>
+</div>
