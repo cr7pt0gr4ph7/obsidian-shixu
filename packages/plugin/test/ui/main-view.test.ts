@@ -622,6 +622,9 @@ describe("main view", () => {
       expect(h.titles()).toEqual(["Send invoice", "Other"]);
 
       await h.type(h.$(".qx-search") as HTMLInputElement, "invoice");
+      // The completed group stays collapsed, because an open task matches too
+      expect(text(h.$(".qx-done-head"))).toBe("Completed (2)");
+      await h.click(h.$(".qx-done-head")!);
       expect(h.titles().sort()).toEqual(["Lost invoice", "Paid invoice", "Send invoice"]);
 
       await h.click(h.$(".qx-search-clear")!);
@@ -685,6 +688,8 @@ describe("main view", () => {
       await h.click(h.railItem(section));
       expect(h.titles().sort()).toEqual(["Other", "Send invoice"]);
       await h.type(h.$(".qx-search") as HTMLInputElement, "invoice");
+      // "Matrix" has no completed group; that of "Unscheduled" stays collapsed, because an open task matches too
+      if (section === "Unscheduled") await h.click(h.$(".qx-done-head")!);
       expect(h.titles().sort()).toEqual(["Lost invoice", "Paid invoice", "Send invoice"]);
     });
 
@@ -739,15 +744,17 @@ describe("main view", () => {
 
   describe("search", () => {
     // @tg: verifies:: [[openspec:main-view#Search#Search finds a completed task]]
-    it("lists open and completed tasks matching the search, with the completed group expanded", async () => {
+    it("lists open tasks matching the search, and completed ones in the completed group", async () => {
       const h = await setup({
         files: { Home: "- [ ] Send invoice\n- [x] Paid invoice ✅ 2026-12-04\n- [ ] Unrelated" },
       });
       await h.click(h.railItem("All"));
       await h.type(h.$(".qx-search") as HTMLInputElement, "invoice");
-      expect(h.titles()).toEqual(["Send invoice", "Paid invoice"]);
+      expect(h.titles()).toEqual(["Send invoice"]);
       const head = h.$(".qx-done-head")!;
       expect(text(head)).toBe("Completed (1)");
+      await h.click(head);
+      expect(h.titles()).toEqual(["Send invoice", "Paid invoice"]);
       expect(h.$(".qx-done-chev", head)?.dataset.icon).toBe("chevron-down");
     });
 

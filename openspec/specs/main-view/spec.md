@@ -315,7 +315,8 @@ then by priority, highest first, then by time, earliest first with untimed last)
 groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unscheduled", "Recurring",
 "Waiting for"; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
 entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
-regardless; a tag filter or quick filter SHALL NOT have this effect.
+regardless, in the "Completed (n)" group where the board has one (see list-boards "Expanding the completed
+group"); a tag filter or quick filter SHALL NOT have this effect.
 
 #### Scenario: Separate per group
 - **WHEN** the user turns "Hide completed" off in "All"
@@ -376,7 +377,8 @@ active query.
 
 #### Scenario: Search finds a completed task
 - **WHEN** the user types `invoice` in "All"
-- **THEN** open and completed tasks mentioning "invoice" are listed, with the completed group expanded
+- **THEN** open and completed tasks mentioning "invoice" are listed, the completed ones in the completed group (see list-boards
+  "Expanding the completed group")
 
 #### Scenario: Search fields
 - **GIVEN** a task `Call bank` with the note `ask about invoice`, a task `Pay` tagged `#invoices`, a task `Review` in the list `Invoices` and a task `Taxes` with the subtask `Send invoice`

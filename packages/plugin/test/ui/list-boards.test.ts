@@ -502,11 +502,44 @@ describe("list boards", () => {
 
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Search expands the group]]
     it("expands the group with only matching completed tasks while searching", async () => {
-      const h = await setup({ files: { Home: "- [ ] invoice open\n- [x] pay invoice ✅ 2026-12-01\n- [x] other ✅ 2026-12-01" }, settings: ALL });
+      const h = await setup({ files: { Home: "- [ ] open one\n- [x] pay invoice ✅ 2026-12-01\n- [x] other ✅ 2026-12-01" }, settings: ALL });
       await search(h, "invoice");
       const group = h.$(".qx-done-group")!;
       expect(text(h.$(".qx-done-head", group))).toBe("Completed (1)");
       expect(h.titles(group)).toEqual(["pay invoice"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Open tasks match too]]
+    it("keeps the group as it was while an open task of the same list matches", async () => {
+      const files = { Home: "- [ ] invoice open\n- [x] pay invoice ✅ 2026-12-01", Work: "- [ ] report\n- [x] old invoice ✅ 2026-12-01" };
+      const h = await setup({ files, settings: SHOW_DONE });
+      const group = (l: string) => h.$(`.qx-list-section[data-list='${l}'] .qx-done-group`)!;
+      await search(h, "invoice");
+      expect(text(h.$(".qx-done-head", group("Home")))).toBe("Completed (1)");
+      expect(h.titles(group("Home"))).toEqual([]);
+      // Each list decides for itself
+      expect(h.titles(group("Work"))).toEqual(["old invoice"]);
+      await search(h, "");
+      await h.click(h.$(".qx-done-head", group("Home"))!);
+      await search(h, "invoice");
+      expect(h.titles(group("Home"))).toEqual(["pay invoice"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Click the heading during a search]]
+    it("collapses and expands the group during a search without changing its state after it", async () => {
+      const h = await setup({ files: { Home: "- [ ] open one\n- [x] pay invoice ✅ 2026-12-01" }, settings: SHOW_DONE });
+      const shown = () => h.titles(h.$(".qx-done-group")!);
+      const click = () => h.click(h.$(".qx-done-head")!);
+      await search(h, "invoice");
+      await click();
+      expect(shown()).toEqual([]);
+      await click();
+      expect(shown()).toEqual(["pay invoice"]);
+      await click();
+      await search(h, "invoic");
+      expect(shown()).toEqual(["pay invoice"]);
+      await search(h, "");
+      expect(shown()).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Expanding the completed group#Collapsed by default]]
