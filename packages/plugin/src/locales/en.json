@@ -527,6 +527,8 @@
     "defaultSortOrder": "Default sort order",
     "defaultView": "Default view",
     "defaultViewDesc": "The view shown when the plugin opens (\"My day\" recommended)",
+    "weekStartsOn": "Week starts on",
+    "weekStartsOnDesc": "The first day of the week for <code>startofweek(date)</code> and <code>endofweek(date)</code> in template expressions. Boards and statistics always show weeks from Monday to Sunday.",
     "emojiShorthands": "Use emoji shorthands",
     "emojiShorthandsDesc": "Write ⏫ for important, 🔺 for urgent and 📑 for shelved instead of the <code>[important::yes]</code> / <code>[urgent::yes]</code> / <code>[shelved::yes]</code> fields. Goals, blockers and links are written as 🎯, ⛔ and 🔗 followed by the link. Both forms are always recognized when reading. Switching does not rewrite existing files: a list uses the new form the next time the plugin saves it. Postponed days are always written as a field.",
     "fieldDefaults": "Default: <code>{{en}}</code> (English), <code>{{zh}}</code> (Chinese).",

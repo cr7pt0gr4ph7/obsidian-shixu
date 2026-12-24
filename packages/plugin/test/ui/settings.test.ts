@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
+import { Temporal } from "quiet-tasks-expression-parser";
+import { evaluateTemplateExpression } from "../../src/parser/templateExpressions";
 import { setStableSuggestPopups, stableSuggestPopups } from "../../src/view/suggest/placement";
 import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";
 
@@ -110,6 +112,7 @@ describe("settings", () => {
       expect(section(t.el, "General")).toEqual([
         "Language",
         "Default view",
+        "Week starts on",
         "Task folder",
         "Memo folder",
         "Goal folder",
@@ -194,6 +197,39 @@ describe("settings", () => {
       expect(text(h.$(".qx-sort"))).toBe("Manual");
       await h.toggle(t.toggle("Auto-postpone overdue tasks"));
       expect(h.saved.autoPostpone).toBe(false);
+    });
+  });
+
+  describe("week start setting", () => {
+    const WEEK = "Week starts on";
+
+    // @tg: verifies:: [[openspec:settings#Week start setting#Monday by default]]
+    it("offers the weekdays from Monday to Sunday, with Monday chosen", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
+      const t = settingsTab(h);
+      const select = t.select(WEEK);
+      expect([...select.options].map((o) => o.text)).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+      expect(select.value).toBe("monday");
+      expect(text(t.setting(WEEK).querySelector(".setting-item-description"))).toContain("Boards and statistics always show weeks from Monday to Sunday");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Week start setting#Week starts on Sunday]]
+    it("applies the chosen day to template expressions and keeps it after a restart", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const start = () => String(evaluateTemplateExpression("startofweek(date)", [["date", Temporal.PlainDate.from("2026-12-24")]], h.settings));
+      expect(start()).toBe("2026-12-21");
+      await h.change(settingsTab(h).select(WEEK), "sunday");
+      expect(start()).toBe("2026-12-20");
+      expect(h.saved.weekStartsOn).toBe("sunday");
+      await h.restart();
+      expect(settingsTab(h).select(WEEK).value).toBe("sunday");
+      expect(start()).toBe("2026-12-20");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Week start setting#Unreadable week start]]
+    it.each(["someday", 7])("reads the saved value %s as Monday", async (weekStartsOn) => {
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, weekStartsOn } });
+      expect(settingsTab(h).select(WEEK).value).toBe("monday");
     });
   });
 

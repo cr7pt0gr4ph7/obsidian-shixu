@@ -397,7 +397,7 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 
 Text of the form `{{…}}` that is to be filled in later. Where an attribute's value is expected (`⏰ {{time+5m}}`), it is that attribute's placeholder: the attribute is unset, and the text is written back.
 
-See [[decisions#Placeholders are kept beside the values]].
+See [[decisions#Placeholders are kept beside the values]]. What the text between the braces means is defined by [[architecture#Architecture#Parsers#Template expressions]].
 
 - defines:: [[openspec:task-file-format#Template placeholders]]
 

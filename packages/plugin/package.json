@@ -34,6 +34,7 @@
     "i18next": "^27.2.13",
     "ical.js": "^2.2.1",
     "lucide": "^1.94.0",
+    "quiet-tasks-expression-parser": "*",
     "quiet-tasks-query-parser": "*"
   }
 }

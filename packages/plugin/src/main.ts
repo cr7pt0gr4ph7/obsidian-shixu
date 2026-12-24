@@ -22,6 +22,7 @@ import {
   toDialogAnswers,
   toPlatformChoice,
   toRestDays,
+  toWeekday,
   validNeglectDays,
   validDeadlineWarnDays,
   type StatusBarClick,
@@ -646,6 +647,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.contextSort = validContextSort(loaded.contextSort);
     // Names saved by earlier versions are read as their new names; written with the next save of the settings
     settings.defaultSection = toSectionName(loaded.defaultSection) ?? DEFAULT_SETTINGS.defaultSection;
+    settings.weekStartsOn = toWeekday(loaded.weekStartsOn);
     settings.listSort = validSort(MANUAL_SORTS, loaded.listSort, DEFAULT_SETTINGS.listSort);
     settings.tagSort = validSort(TAG_SORTS, loaded.tagSort, DEFAULT_SETTINGS.tagSort);
     settings.quickAddLanguages = [...(loaded.quickAddLanguages || DEFAULT_SETTINGS.quickAddLanguages)];

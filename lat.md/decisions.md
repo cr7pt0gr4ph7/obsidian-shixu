@@ -4371,6 +4371,39 @@ Placeholders are hidden from the parsers before links and fields ([[packages/plu
 
 A save forgets the placeholder of an attribute that has a value ([[packages/plugin/src/parser/placeholders.ts#settlePlaceholders]]), so it does not come back when the value is removed. Quick add only leaves placeholders alone: like fields, they are read from the written line.
 
+## Template expressions in their own package
+
+The package `packages/expression-parser/` reads and evaluates the text inside a placeholder `{{…}}`. The syntax tree, the parser and the evaluator are in separate folders, and it knows nothing about tasks or Obsidian. Asked for by the user.
+
+- motivated_by:: [[decisions#Placeholders are kept beside the values]] {weight: primary}
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+
+Evaluation is pure. An expression sees its surroundings only through the accessor `fields.get(name)`, so even the current date has to be passed as a field, and the first day of the week as an option. The same input always gives the same value.
+
+It is not built on the search query's parser: a query is a list of words and operators where nearly any text is valid, while an expression has precedence, types and units, and most wrong texts deserve a message.
+
+Dates, times and durations are `Temporal` values. Engines without `Temporal`, which include most phones, get it from `temporal-polyfill`, which uses the engine's own where there is one.
+
+<option id="expressions-with-date" outcome="rejected">
+
+JavaScript's `Date`: it has no type for a date without a time, a time without a date or a duration, and none with a time zone of its own, which the rules for subtracting dates need.
+
+</option>
+
+## Durations in expressions have two parts
+
+A duration in a template expression is an exact number of months plus an exact length of time, with a week of 7 and a day of 24 hours. Whatever would need the length of a month is refused with a message.
+
+- motivated_by:: [[decisions#Template expressions in their own package]] {weight: primary}
+
+So `1y / 1M` is 12 and `7d = 1w`, but `1M - 1d` and `1M / 2` have no value. Two durations are ordered only when the order holds for any months they may fall into: `1M > 27d` is true, `1M < 30d` is refused. Fractions are calculated exactly, so `0.1h` is 6 minutes ([[packages/expression-parser/src/eval/duration.ts]]).
+
+<option id="average-month" outcome="rejected">
+
+Count a month as 30 or 30.44 days: every calculation would have a value, but `date + 1M / 2` would land on a day nobody expects.
+
+</option>
+
 ## What now as a layer of the view
 
 The "What now?" screen is a layer inside the one Quiet Tasks view that covers the sidebar, the header and the board. It is not a section, a modal or a view of its own.

@@ -511,6 +511,8 @@
     "defaultSortOrder": "默认排序方式",
     "defaultView": "默认打开页面",
     "defaultViewDesc": "每次打开插件时默认显示的视图（推荐「我的一天」）",
+    "weekStartsOn": "每周起始日",
+    "weekStartsOnDesc": "模板表达式中 <code>startofweek(date)</code> 和 <code>endofweek(date)</code> 所用的每周第一天。看板和统计始终按周一至周日显示。",
     "emojiShorthands": "使用表情简写",
     "emojiShorthandsDesc": "用 ⏫ 表示重要、🔺 表示紧急、📑 表示搁置，代替 <code>[重要::是]</code> / <code>[紧急::是]</code> / <code>[搁置::是]</code> 字段。目标、阻塞事项和链接写作 🎯、⛔ 和 🔗 加链接。读取时两种写法始终都能识别。切换不会重写现有文件：清单在插件下次保存时才使用新写法。顺延天数始终写为字段。",
     "fieldDefaults": "默认值：<code>{{en}}</code>（英文）、<code>{{zh}}</code>（中文）。",
