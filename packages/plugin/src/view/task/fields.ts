@@ -1,5 +1,9 @@
 // Choices of the fields that the task details and the details of several tasks share
 import { tr } from "../../i18n";
+import { Notice } from "obsidian";
+import { dateChipDate, dateChipLabel, type DateChip } from "../../dateChips";
+import { parseDateOrToday, today } from "../../parser/dates";
+import { isValidTag } from "../../parser/tags";
 
 const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
 
@@ -16,4 +20,20 @@ export function priorityOptions() {
     { label: tr("common.urgent"), imp: false, urg: true, cls: "qx-pri-pill is-q3", dot: true },
     { label: tr("common.normal"), imp: false, urg: false, cls: "qx-pri-pill is-q4", dot: true },
   ];
+}
+
+/** The quick date buttons chosen in the settings, with the date each sets; "Clear" (null) only with `clear` */
+export function quickDateOptions(chips: DateChip[], clear = true): { label: string; date: string | null }[] {
+  const base = parseDateOrToday(today());
+  return chips
+    .filter((c) => clear || c !== "none")
+    .map((c) => ({ label: c === "none" ? tr("common.clear") : dateChipLabel(c), date: dateChipDate(c, base) }));
+}
+
+/** A typed tag without `#` and spaces ("" for none); null, with a notice, when it can't be a tag */
+export function typedTag(raw: string): string | null {
+  const tag = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
+  if (!tag || isValidTag(tag)) return tag;
+  new Notice(tr("view.invalidTag"));
+  return null;
 }

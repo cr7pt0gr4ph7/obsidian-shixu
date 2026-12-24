@@ -2,7 +2,7 @@
 // (`est 2h`, `waiting for Alice`, `blocked by [[…]]`, `link: [[…]]`) or as in a task line (`[estimate::2h]`, `⛔[[…]]`)
 import { LINK_MASK } from "./links";
 import { type TaskLink } from "src/features/links/taskLinks";
-import { wikilinkInner } from "../store";
+import { wikilinkInner } from "../tasks/format/options";
 import type { QuickAddLang } from "./quickAddLangs";
 
 /** What quick add recognizes besides dates, priority and tags; the same values as the fields of a task */

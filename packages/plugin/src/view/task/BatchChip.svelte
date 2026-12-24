@@ -2,7 +2,7 @@
   // Batch mode: "N tasks selected" chip in a card header or a task row, counting the selected tasks among `tasks` and
   // their subtasks at any depth
   import { tr } from "../../i18n";
-  import type { TaskNode } from "../../store";
+  import type { TaskNode } from "../../tasks/model";
   import type { TaskHost } from "../host.svelte";
 
   // @tg: implements:: [[openspec:task-rows#Selection count chips]] {reviewed: "fp:633bc8aa96ec"}

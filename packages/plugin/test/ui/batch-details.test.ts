@@ -4,10 +4,10 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { GOALS, settle, setup, text } from "./harness";
+import { line } from "./helpers";
 import { DEFAULT_LOG, flush, historyFile } from "./history";
 
 const ALL = { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } as const;
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 async function select(h: Harness, ...titles: string[]) {
   await h.click(h.button("Batch"));

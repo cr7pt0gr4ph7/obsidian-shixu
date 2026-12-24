@@ -4,9 +4,9 @@
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
+import { line } from "./helpers";
 import { setBatchMode } from "../../src/view/task/batchSelect";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const marked = (h: Harness) => h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into");
 const hints = (h: Harness) => h.$$(".qx-drop-hint").map((el) => (el.classList.contains("is-empty") ? null : text(el)));
 const expand = (h: Harness, title: string) => h.click(h.$(".qx-chevron", h.row(title))!);

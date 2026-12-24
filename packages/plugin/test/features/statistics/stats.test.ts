@@ -17,7 +17,8 @@ import {
   type StreakRules,
 } from "../../../src/features/statistics/stats";
 import { setLang } from "../../../src/i18n";
-import { parseMarkdown, TaskStore } from "../../../src/store";
+import { TaskStore } from "../../../src/store";
+import { parseMarkdown } from "../../../src/tasks/format/listFile";
 
 // A Saturday; the week starts on Monday 2026-11-30
 const NOW = "2026-12-05";

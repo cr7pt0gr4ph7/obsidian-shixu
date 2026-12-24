@@ -217,7 +217,7 @@ One exception: turning "Write list figures to frontmatter" on or off asks whethe
 
 "Subtask indentation" is "Like Obsidian" by default: a tab while Obsidian's "Indent using tabs" is on, four spaces while it is off, so list files look like lists typed in the editor.
 
-[[packages/plugin/src/store.ts#readUseTab]] asks Obsidian at each write, so a change there applies to the next save without a reload. If the setting cannot be read, it is a tab, Obsidian's default. A saved choice stays: the plugin saves every setting, so most existing installs keep "1 tab", which writes the same as before.
+[[packages/plugin/src/tasks/format/options.ts#readUseTab]] asks Obsidian at each write, so a change there applies to the next save without a reload. If the setting cannot be read, it is a tab, Obsidian's default. A saved choice stays: the plugin saves every setting, so most existing installs keep "1 tab", which writes the same as before.
 
 <option outcome="rejected">
 
@@ -486,7 +486,7 @@ A color and icon the user applies in "List details" are written into the list fi
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
-The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. The same edits set the list figures, where an empty value leaves nothing after the colon. Code: [[packages/plugin/src/store.ts#setFrontmatterProps]], [[packages/plugin/src/store.ts#TaskStore#saveListProperties]].
+The two lines are edited in place: an existing top-level `<name>:` line gets the new value, a missing one is appended before the closing `---`, and a missing block is created. Every other line stays byte for byte, and the file is written through the list's normal save, so it counts as the plugin's own write. The same edits set the list figures, where an empty value leaves nothing after the colon. Code: [[packages/plugin/src/tasks/format/frontmatter.ts#setFrontmatterProps]], [[packages/plugin/src/store.ts#TaskStore#saveListProperties]].
 
 <option outcome="rejected">
 
@@ -585,7 +585,7 @@ Use today instead: a date the user never chose for tasks of this list.
 
 An automatic color or a name-based icon is therefore never written into a file just because the user set a default, and "Apply" without changes writes nothing. With the appearance toggle off, a changed color or icon goes to the settings and a changed default to the file; the settings entry of a property is removed only when that property is written to the file.
 
-A default is replaced or removed together with the indented and `- ` lines below it, so a block list as Obsidian's Properties editor writes it goes as a whole ([[packages/plugin/src/store.ts#replaceFrontmatterProp]], shared with the goals of a list); every other line stays byte for byte, and a block left empty is removed.
+A default is replaced or removed together with the indented and `- ` lines below it, so a block list as Obsidian's Properties editor writes it goes as a whole ([[packages/plugin/src/tasks/format/frontmatter.ts#replaceFrontmatterProp]], shared with the goals of a list); every other line stays byte for byte, and a block left empty is removed.
 
 <option outcome="rejected">
 
@@ -2063,7 +2063,7 @@ A device with an older plugin version that reads a synced `data.json` with a new
 
 While "Write list figures to frontmatter" is on, every save of a list file also sets five computed `tasks-…` properties in its frontmatter, so a Bases or Dataview view of the task folder becomes a dashboard with no code.
 
-The figures are a pure function of the list's top-level tasks ([[packages/plugin/src/store.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[packages/plugin/src/store.ts#setFrontmatterProps]] inside [[packages/plugin/src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `tasks-next-due:` so the set of lines and the property types stay the same. The prefix `tasks-` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
+The figures are a pure function of the list's top-level tasks ([[packages/plugin/src/lists/figures.ts#listFigures]]): the same tasks give the same values on every device and every day, so nothing changes at midnight and two devices agree on the bytes. They are set with the line-level edits of [[packages/plugin/src/tasks/format/frontmatter.ts#setFrontmatterProps]] inside [[packages/plugin/src/store.ts#TaskStore#persist]], so they are part of the one write the save makes anyway: undo snapshots, own-write tracking and automatic postponing need no new code. An empty date is written as `tasks-next-due:` so the set of lines and the property types stay the same. The prefix `tasks-` marks properties the plugin computes and overwrites; it never reads them back. "Update all lists" and "Remove from all lists" ([[packages/plugin/src/store.ts#TaskStore#updateAllListFigures]], [[packages/plugin/src/store.ts#TaskStore#removeAllListFigures]]) edit only the figure lines of each file as last read, after a confirmation, outside the undo history.
 
 <option outcome="rejected">
 
@@ -3639,7 +3639,7 @@ A "freeze" the user earns and spends: it needs stored state, turns rest into a c
 
 A day off is marked by a dated top-level task with the day-off tag chosen in the settings, e.g. `- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31`. The tag is empty by default, so nothing changes until the user names one.
 
-Such a task is a marker, not work: it stays on its days, is not shown on today as overdue, is never moved by auto-postpone and does not count in a day's open number, the day progress, "Day complete" or the streak. The tag has no default per language, because [[decisions#Freeze defaults on first launch]] would freeze one into every vault, where it could match tasks tagged for another reason. See [[packages/plugin/src/store.ts#isDayOffTask]].
+Such a task is a marker, not work: it stays on its days, is not shown on today as overdue, is never moved by auto-postpone and does not count in a day's open number, the day progress, "Day complete" or the streak. The tag has no default per language, because [[decisions#Freeze defaults on first launch]] would freeze one into every vault, where it could match tasks tagged for another reason. See [[packages/plugin/src/tasks/dates.ts#isDayOffTask]].
 
 <option outcome="chosen">
 
@@ -3666,7 +3666,7 @@ A property in a note's frontmatter: no board shows it and no input writes it.
 
 When auto-postpone moves a task to today, it adds only the days from the task's date up to yesterday that are not days off. A task left open through a nine-day vacation comes back with one more postponed day, not ten.
 
-Rest weekdays still count: a task that slips over a weekend was not done on a day the user had dated it for. Moving a task by hand keeps counting calendar days ([[data-model#Postponed counter]]). The counter therefore no longer always equals the calendar days overdue, but only for users who set a day-off tag. See [[packages/plugin/src/store.ts#postponedDays]].
+Rest weekdays still count: a task that slips over a weekend was not done on a day the user had dated it for. Moving a task by hand keeps counting calendar days ([[data-model#Postponed counter]]). The counter therefore no longer always equals the calendar days overdue, but only for users who set a day-off tag. See [[packages/plugin/src/tasks/dates.ts#postponedDays]].
 
 - motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary, note: "narrows what the counter counts"}
 - motivated_by:: [[decisions#Days off as tagged tasks]]
@@ -3734,7 +3734,7 @@ Task lines gain a new field. It is written only on "Apply" and removed by the pl
 
 Whenever a task's date changes, a proposed time is removed with its mark. A drop on an hour slot sets a time of the user's choice, so it keeps that time and only drops the mark.
 
-One rule covers auto-postpone, "Today", "Tomorrow", the drawer, drops on a day and batch rescheduling, all through [[packages/plugin/src/store.ts#dropProposedTime]].
+One rule covers auto-postpone, "Today", "Tomorrow", the drawer, drops on a day and batch rescheduling, all through [[packages/plugin/src/tasks/edit.ts#dropProposedTime]].
 
 For auto-postpone this happens outside the undo history, which is accepted because the user did not choose the time.
 
@@ -4132,7 +4132,7 @@ A task may carry a deadline (`🗓️`, Dataview's shorthand for `due`) next to 
 - motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]] {weight: primary}
 - motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: secondary}
 
-The date keeps moving with auto-postpone and every reschedule, so a real deadline needs a place that does not. Dataview reads `🗓` with and without the variation selector, so the plugin writes `🗓️` and reads both. In the model the existing field keeps its name (`due` is the date) and the new one is `deadline` ([[packages/plugin/src/store.ts#TaskNode]]).
+The date keeps moving with auto-postpone and every reschedule, so a real deadline needs a place that does not. Dataview reads `🗓` with and without the variation selector, so the plugin writes `🗓️` and reads both. In the model the existing field keeps its name (`due` is the date) and the new one is `deadline` ([[packages/plugin/src/tasks/model.ts#TaskNode]]).
 
 <option outcome="chosen">
 
@@ -4240,7 +4240,7 @@ It is not auto-postponed; once its deadline has passed it shows on today. Moving
 
 - motivated_by:: [[data-model#Data model#Task dates#Overdue task]] {weight: primary}
 
-One helper says which day a task is planned by, [[packages/plugin/src/store.ts#planDate]]; the boards, sorts, filters, counts and reports use it in place of the date. The sidebar count of "Unscheduled" and the matrix's "No date" leave these tasks out whatever the board's toggle says, so a count never depends on a view preference.
+One helper says which day a task is planned by, [[packages/plugin/src/tasks/dates.ts#planDate]]; the boards, sorts, filters, counts and reports use it in place of the date. The sidebar count of "Unscheduled" and the matrix's "No date" leave these tasks out whatever the board's toggle says, so a count never depends on a view preference.
 
 <option outcome="chosen">
 
@@ -4332,7 +4332,7 @@ Links are hidden from the parser before it runs ([[packages/plugin/src/parser/li
 
 Reading a task line hides what is inside links too, before any attribute is read ([[packages/plugin/src/parser/links.ts#hideInLinks]]). Otherwise a link like `[[Note #Heading]]` or `[[Plan 📅 2026-12-03]]` would survive quick add and break when the file is read again.
 
-There a link keeps its form, such as `[[…]]`, because it can be the value of a field or an emoji (`🎯[[Ship v2]]`). A Markdown link that can't be such a value becomes a pair of brackets. Quick add reads the written fields of a task line the same way ([[packages/plugin/src/store.ts#takeWrittenFields]]).
+There a link keeps its form, such as `[[…]]`, because it can be the value of a field or an emoji (`🎯[[Ship v2]]`). A Markdown link that can't be such a value becomes a pair of brackets. Quick add reads the written fields of a task line the same way ([[packages/plugin/src/tasks/format/taskLine.ts#takeWrittenFields]]).
 
 An incomplete link, such as an unclosed `[[`, is ordinary text.
 
@@ -4344,7 +4344,7 @@ A field `[name::value]` that Quiet Tasks does not read belongs to the user or an
 
 [[packages/plugin/src/parser/fields.ts#maskFields]] hides fields behind placeholders before the parsers run, as links are hidden ([[decisions#Links are opaque to quick add and tags]]). A placeholder is still a pair of brackets, so text next to a field is read as it was next to the field itself: a custom repeat rule, a tag or an address ends there.
 
-- **Task lines** hide only the fields that are not read: an unknown name, or a value the field does not accept ([[packages/plugin/src/store.ts#isReadField]]). Known fields stay visible to the code that reads them.
+- **Task lines** hide only the fields that are not read: an unknown name, or a value the field does not accept ([[packages/plugin/src/tasks/format/taskLine.ts#isReadField]]). Known fields stay visible to the code that reads them.
 - **Quick add** reads the fields of an estimate, people, blockers and links ([[decisions#Quick-add fields by keyword or written form]]) and hides all others, known ones too. The file is read back with the known ones.
 
 Brackets in a value count in pairs, as in Dataview, so a value may hold wikilinks. A field inside another field belongs to the outer one. A field without its closing bracket is ordinary text.
@@ -4607,7 +4607,7 @@ Showing the next task at once: one click less, but finishing a task is answered 
 
 A task captured from a note gets a link of the type `source` back to it, `[source::[[Note#Heading]]]` or `↪️[[Note#Heading]]`, instead of text in its title or note.
 
-Links already have a place and a type, and an ordinary wikilink is updated by Obsidian when the note is renamed. The source link is shown with a vertically flipped `redo-2` icon and the tooltip "Source", and source links are written before the other links ([[packages/plugin/src/store.ts#linkText]]).
+Links already have a place and a type, and an ordinary wikilink is updated by Obsidian when the note is renamed. The source link is shown with a vertically flipped `redo-2` icon and the tooltip "Source", and source links are written before the other links ([[packages/plugin/src/tasks/format/taskLine.ts#linkText]]).
 
 <option id="source-in-title" outcome="rejected">
 
@@ -5167,3 +5167,21 @@ A "Templates" group in the sidebar was rejected: the drawer's date inputs cannot
 Saving a template and creating a list from one create files, which stay outside the undo history like creating a list; inserting a task from a template is an ordinary undo step.
 
 - motivated_by:: [[decisions#Undo by file snapshots]]
+
+## Store split by subject
+
+What the task store needs but can do without its state lives in modules by subject: `tasks/` for the task itself, `tasks/format/` for tasks as text and `lists/` for lists. The store stays one class with the operations.
+
+The operations share private steps, such as finding tasks by id, closing tasks, moving blocker links along and saving the changed lists, instead of repeating them.
+
+<option outcome="chosen">
+
+Folders by subject, next to `features/`: parsers and features import what they need without the store.
+
+</option>
+
+<option outcome="rejected">
+
+Splitting the class too, one class or mixin per group of operations: they all share the lists, undo steps, log and saving, so each part would need nearly the whole store.
+
+</option>

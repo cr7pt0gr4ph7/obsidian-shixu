@@ -1,9 +1,10 @@
 <script lang="ts">
   import { tooltip } from "../attach";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
-  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
+  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort, weekdayIndex } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { isDayOffTask, planDate, type ListInfo, type TaskNode } from "../../store";
+  import { isDayOffTask, planDate } from "../../tasks/dates";
+  import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
@@ -45,7 +46,7 @@
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const todayStr = today();
     // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
-    const byDay = new Map<string, { list: ListInfo; task: TaskNode }[]>();
+    const byDay = new Map<string, TaskHit[]>();
     // Days with tasks that the search, the filters or the chosen context hide
     const hiddenDays = new Set<string>();
     const doneCountByDay = new Map<string, number>();
@@ -138,7 +139,7 @@
       goal,
       monthDoneTotal,
       activeDays,
-      offset: (new Date(y, m, 1).getDay() + 6) % 7,
+      offset: weekdayIndex(new Date(y, m, 1)),
       cells,
       feed,
     };

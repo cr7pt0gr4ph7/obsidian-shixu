@@ -1,4 +1,4 @@
-import { App, Notice, Platform, PluginSettingTab, SearchComponent, normalizePath, requireApiVersion } from "obsidian";
+import { App, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "../parser/quickAdd";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "../i18n";
@@ -30,7 +30,7 @@ import {
   type DialogAnswers,
 } from ".";
 import { isValidTag } from "../parser/tags";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../store";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../tasks/format/options";
 import { GroupingRule, parseGroupMatch } from "../features/grouping/grouping";
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "../features/whatnow/whatNow";
 import { FolderSuggest } from "../view/suggest/folder";
@@ -54,6 +54,8 @@ import type QxPlugin from "../main";
 import { normalizeFilePath, type Retention } from "../features/history/file";
 import { CalendarFeedModal } from "../view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "../calendar/feeds";
+import { fmtDate, fmtTime, today } from "../parser/dates";
+import { moveItem } from "../utilities/collections";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {
@@ -357,15 +359,7 @@ export class QxSettingTab extends PluginSettingTab {
             id: "goalNeglectDays",
             name: tr("settings.goalNeglectDays"),
             desc: tr("settings.goalNeglectDaysDesc"),
-            render: (setting) =>
-              void setting.addText((text) => {
-                text.inputEl.type = "number";
-                text.inputEl.min = "0";
-                text.inputEl.max = "365";
-                text.inputEl.addClass("qx-neglect-days");
-                text.setValue(String(this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays));
-                text.inputEl.addEventListener("change", () => void this.commitNeglectDays(text.inputEl));
-              }),
+            render: (setting) => this.addDaysField(setting, "goalNeglectDays", 365, "qx-neglect-days"),
           },
           {
             id: "templateFolder",
@@ -395,15 +389,7 @@ export class QxSettingTab extends PluginSettingTab {
             id: "deadlineWarnDays",
             name: tr("settings.deadlineWarnDays"),
             desc: tr("settings.deadlineWarnDaysDesc"),
-            render: (setting) =>
-              void setting.addText((text) => {
-                text.inputEl.type = "number";
-                text.inputEl.min = "0";
-                text.inputEl.max = "30";
-                text.inputEl.addClass("qx-deadline-warn-days");
-                text.setValue(String(this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays));
-                text.inputEl.addEventListener("change", () => void this.commitDeadlineWarnDays(text.inputEl));
-              }),
+            render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
           },
           {
             name: tr("settings.swipeActions"),
@@ -775,38 +761,64 @@ export class QxSettingTab extends PluginSettingTab {
     await this.plugin.store.reloadGoals();
   }
 
-  /** Save "Warn before a deadline" if it is a whole number from 0 to 30; other input is reset with a notice */
+  /**
+   * A field for a whole number of days from 0 to `max`, saved on leaving it; other input is reset with a notice
+   * ("Warn before a deadline", "Mark goals as neglected after")
+   */
   // @tg: implements:: [[openspec:settings#Deadline warning setting]]
-  private async commitDeadlineWarnDays(input: HTMLInputElement) {
-    const raw = input.value.trim();
-    const current = this.plugin.settings.deadlineWarnDays ?? DEFAULT_SETTINGS.deadlineWarnDays;
-    if (!/^\d+$/.test(raw) || Number(raw) > 30) {
-      new Notice(tr("settings.deadlineWarnDaysInvalid"));
-      input.value = String(current);
-      return;
-    }
-    const n = Number(raw);
-    if (n === current) return;
-    this.plugin.settings.deadlineWarnDays = n;
-    await this.plugin.saveSettings();
-    this.plugin.store.trigger("update");
+  // @tg: implements:: [[openspec:settings#Neglected goals setting]]
+  private addDaysField(setting: Setting, key: "goalNeglectDays" | "deadlineWarnDays", max: number, cls: string) {
+    const current = () => this.plugin.settings[key] ?? DEFAULT_SETTINGS[key];
+    setting.addText((text) => {
+      const input = text.inputEl;
+      input.type = "number";
+      input.min = "0";
+      input.max = String(max);
+      input.addClass(cls);
+      text.setValue(String(current()));
+      input.addEventListener("change", () => {
+        const raw = input.value.trim();
+        const n = Number(raw);
+        if (!/^\d+$/.test(raw) || n > max) {
+          new Notice(tr(`settings.${key}Invalid`));
+          input.value = String(current());
+        } else if (n !== current()) {
+          this.plugin.settings[key] = n;
+          this.saveAndUpdate();
+        }
+      });
+    });
   }
 
-  /** "Mark goals as neglected after": a whole number of days from 0 to 365, committed on leaving the input */
-  // @tg: implements:: [[openspec:settings#Neglected goals setting]]
-  private async commitNeglectDays(input: HTMLInputElement) {
-    const raw = input.value.trim();
-    const n = Number(raw);
-    const current = this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays;
-    if (!/^\d+$/.test(raw) || n > 365) {
-      new Notice(tr("settings.goalNeglectDaysInvalid"));
-      input.value = String(current);
-      return;
-    }
-    if (n === current) return;
-    this.plugin.settings.goalNeglectDays = n;
-    await this.plugin.saveSettings();
-    this.plugin.store.trigger("update");
+  /** Save the settings and redraw the views that follow them */
+  private saveAndUpdate() {
+    void this.plugin.saveSettings().then(() => this.plugin.store.trigger("update"));
+  }
+
+  /** What reordering and deleting do in a list with one row per item of the setting `items` */
+  private listEdits(items: unknown[], changed: () => void) {
+    return {
+      onReorder: (from: number, to: number) => {
+        moveItem(items, from, to);
+        changed();
+      },
+      onDelete: (i: number) => {
+        items.splice(i, 1);
+        changed();
+      },
+    };
+  }
+
+  /** Suggests the tags of the tasks and their parents in a field of the settings; `set` gets the picked `#tag` */
+  private suggestTag(text: TextComponent, set: (tag: string) => void) {
+    new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+      multi: false,
+      parents: true,
+      onPick: (tag) => {
+        text.setValue(`#${tag}`);
+        set(`#${tag}`);
+      },
+    });
   }
 
   /** The status bar item; phones have no status bar, so there the group says so and both settings are disabled */
@@ -1034,14 +1046,6 @@ export class QxSettingTab extends PluginSettingTab {
     return { type: "group", heading: tr("settings.focusHeading"), items };
   }
 
-  /** Save the settings after a change to the duration tags, so an open "What now?" screen follows it */
-  private saveDurationTags() {
-    void (async () => {
-      await this.plugin.saveSettings();
-      this.plugin.store.trigger("update");
-    })();
-  }
-
   /**
    * "What now?": the day's manual order, then the duration tags as a list with one row per tag (a tag field with tag
    * suggestions and a number of minutes), added, moved and deleted like the grouping rules. A row whose tag is not a
@@ -1052,7 +1056,7 @@ export class QxSettingTab extends PluginSettingTab {
   private whatNowDefinitions(): SettingDefinitionItem[] {
     const rows = this.plugin.settings.durationTags;
     const changed = () => {
-      this.saveDurationTags();
+      this.saveAndUpdate();
       this.refresh();
     };
     const problemText = { tag: tr("settings.durationTagInvalid"), repeated: tr("settings.durationTagRepeated"), minutes: tr("settings.durationMinutesInvalid") };
@@ -1086,17 +1090,10 @@ export class QxSettingTab extends PluginSettingTab {
           const setTag = (v: string) => {
             row.tag = v;
             showValidity();
-            this.saveDurationTags();
+            this.saveAndUpdate();
           };
           text.onChange(setTag);
-          new TagSuggest(this.app, text.inputEl, this.plugin.store, {
-            multi: false,
-            parents: true,
-            onPick: (tag) => {
-              text.setValue(`#${tag}`);
-              setTag(`#${tag}`);
-            },
-          });
+          this.suggestTag(text, setTag);
         });
         setting.addText((text) => {
           text.inputEl.type = "number";
@@ -1109,7 +1106,7 @@ export class QxSettingTab extends PluginSettingTab {
           text.onChange((v) => {
             row.minutes = v.trim() === "" ? 0 : Number(v);
             showValidity();
-            this.saveDurationTags();
+            this.saveAndUpdate();
           });
         });
         window.setTimeout(showValidity);
@@ -1139,15 +1136,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "list",
         id: "duration-tags",
         items: rows.map(rowDefinition),
-        onReorder: (from, to) => {
-          const [row] = rows.splice(from, 1);
-          rows.splice(to, 0, row);
-          changed();
-        },
-        onDelete: (i) => {
-          rows.splice(i, 1);
-          changed();
-        },
+        ...this.listEdits(rows, changed),
         addItem: {
           name: tr("settings.durationTagAdd"),
           action: () => {
@@ -1339,14 +1328,6 @@ export class QxSettingTab extends PluginSettingTab {
     this.plugin.store.trigger("update");
   }
 
-  /** Save the settings and redraw the view after a change to the grouping rules */
-  private saveGroupingRules() {
-    void (async () => {
-      await this.plugin.saveSettings();
-      this.plugin.store.trigger("update");
-    })();
-  }
-
   /**
    * Grouping rules: the "Task groups" heading with its description, then a list with one row per rule (its header,
    * match expression and an "Enabled" toggle). Obsidian 1.13 and later move and delete rules with the list's drag
@@ -1358,7 +1339,7 @@ export class QxSettingTab extends PluginSettingTab {
   private groupingDefinitions(): SettingDefinitionItem[] {
     const rules = this.plugin.settings.groupingRules;
     const changed = () => {
-      this.saveGroupingRules();
+      this.saveAndUpdate();
       this.refresh();
     };
 
@@ -1387,7 +1368,7 @@ export class QxSettingTab extends PluginSettingTab {
           text.inputEl.addClass("qx-group-header-input");
           text.onChange((v) => {
             rule.header = v;
-            this.saveGroupingRules();
+            this.saveAndUpdate();
           });
         });
         row.addText((text) => {
@@ -1397,27 +1378,20 @@ export class QxSettingTab extends PluginSettingTab {
           const setMatch = (v: string) => {
             rule.match = v;
             showValidity(text.inputEl);
-            this.saveGroupingRules();
+            this.saveAndUpdate();
           };
           text.onChange(setMatch);
           showValidity(text.inputEl);
           // Suggest the tags of the tasks (and their parents, which match nested tags too); picking one fills in `#tag`.
           // The rule is updated directly: a synthetic "input" event would reach the closing suggester and keep it from
           // suggesting again.
-          new TagSuggest(this.app, text.inputEl, this.plugin.store, {
-            multi: false,
-            parents: true,
-            onPick: (tag) => {
-              text.setValue(`#${tag}`);
-              setMatch(`#${tag}`);
-            },
-          });
+          this.suggestTag(text, setMatch);
         });
         row.addToggle((toggle) => {
           toggle.setValue(rule.enabled).setTooltip(tr("settings.groupEnabled"));
           toggle.onChange((v) => {
             rule.enabled = v;
-            this.saveGroupingRules();
+            this.saveAndUpdate();
           });
         });
         // Obsidian 1.13 and later keep the row's element when they render the list again, clearing only its controls
@@ -1431,15 +1405,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "list",
         id: "grouping-rules",
         items: rules.map(ruleDefinition),
-        onReorder: (from, to) => {
-          const [rule] = rules.splice(from, 1);
-          rules.splice(to, 0, rule);
-          changed();
-        },
-        onDelete: (i) => {
-          rules.splice(i, 1);
-          changed();
-        },
+        ...this.listEdits(rules, changed),
         emptyState: tr("settings.groupAddDesc"),
         addItem: {
           name: tr("settings.groupAdd"),
@@ -1494,11 +1460,7 @@ export class QxSettingTab extends PluginSettingTab {
     if (st.missingAddress || (feed.secret && this.plugin.calendar.sourceOf(feed) === null)) return { text: tr("calendar.enterAddress"), error: true };
     const time = (ms: number) => {
       const d = new Date(ms);
-      const p = (n: number) => String(n).padStart(2, "0");
-      const hm = `${p(d.getHours())}:${p(d.getMinutes())}`;
-      const ymd = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-      const now = new Date();
-      return ymd === `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}` ? hm : `${ymd} ${hm}`;
+      return fmtDate(d) === today() ? fmtTime(d) : `${fmtDate(d)} ${fmtTime(d)}`;
     };
     const updated = st.updatedAt ? tr("calendar.updated", { time: time(st.updatedAt) }) : "";
     if (st.error) return { text: [st.error, updated].filter(Boolean).join(" · "), error: true };

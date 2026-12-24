@@ -2,7 +2,8 @@
 // one of the context's tags; choosing a context in the sidebar narrows every board to its tasks (see
 // `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
 import { tr } from "../../i18n";
-import { LIST_ICONS, listColorValue, PALETTE, type TaskNode } from "../../store";
+import { LIST_ICONS, listColorValue, PALETTE } from "../../lists/appearance";
+import type { TaskNode } from "../../tasks/model";
 import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "../../sidebar/sort";
 import { isValidTag } from "../../parser/tags";
 import { hasContextTag, inContext, type ContextTag } from "./contextTags";

@@ -19,6 +19,8 @@ import type { FocusTimer } from "../focus/timer";
 
 export const VIEW_TYPE_QX = "quiet-tasks-view";
 
+const CLIPBOARD_EVENTS = ["copy", "cut", "paste"] as const;
+
 export class QxView extends ItemView {
   /** State and helpers shared with the sidebar, header, boards and task widgets */
   readonly ctx: QxViewContext;
@@ -147,7 +149,7 @@ export class QxView extends ItemView {
       if (plainEscape) ev.preventDefault();
     });
     // Cut, copy and paste with nothing focused: the event goes to the body, not through contentEl
-    for (const type of ["copy", "cut", "paste"] as const) {
+    for (const type of CLIPBOARD_EVENTS) {
       this.registerDomEvent(document, type, (ev: ClipboardEvent) => {
         if (this.app.workspace.getActiveViewOfType(QxView) !== this || ev.target !== document.body || menus.dialogClosing()) return;
         onClipboardEvent(this.ctx, ev);
@@ -173,13 +175,7 @@ export class QxView extends ItemView {
     await this.ctx.loadHistory();
     this.contentEl.empty();
     this.contentEl.classList.add("qx-root");
-    this.ctx.deferRowsUntilPainted();
-    this.app_ = mount(QxApp, { target: this.contentEl, props: { ctx: this.ctx } });
-    // Svelte handles component events with listeners on this same element (event delegation): add the view's
-    // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
-    this.contentEl.addEventListener("keydown", this.keyHandler);
-    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
-    this.endTextDrops = takeTextDrops(this.ctx);
+    this.mountApp();
     // Every minute, move the schedule's current-time line and let components that depend on the time update
     this.minuteTimer = window.setInterval(() => {
       this.ctx.clock = Date.now();
@@ -195,9 +191,6 @@ export class QxView extends ItemView {
   async onClose() {
     // A pending cut lives in the view: closing it ends the cut
     endCut(this.ctx);
-    this.contentEl.removeEventListener("keydown", this.keyHandler);
-    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.removeEventListener(type, this.clipboardHandler);
-    this.endTextDrops?.();
     if (this.minuteTimer !== null) {
       window.clearInterval(this.minuteTimer);
       this.minuteTimer = null;
@@ -212,30 +205,28 @@ export class QxView extends ItemView {
   // @tg: implements:: [[openspec:localization#Language setting]]
   async remount() {
     if (!this.app_) return;
-    this.contentEl.removeEventListener("keydown", this.keyHandler);
-    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.removeEventListener(type, this.clipboardHandler);
-    this.endTextDrops?.();
     await this.unmountApp();
     this.contentEl.empty();
-    this.ctx.deferRowsUntilPainted();
-    this.app_ = mount(QxApp, { target: this.contentEl, props: { ctx: this.ctx } });
-    // After mounting, as in onOpen: component handlers run first
-    this.contentEl.addEventListener("keydown", this.keyHandler);
-    for (const type of ["copy", "cut", "paste"] as const) this.contentEl.addEventListener(type, this.clipboardHandler);
-    this.endTextDrops = takeTextDrops(this.ctx);
+    this.mountApp();
     updateViewTitles(this);
   }
 
-  /** Save unsaved edits of the detail drawer and memo editor, then unmount the Svelte app */
+  private mountApp() {
+    this.ctx.deferRowsUntilPainted();
+    this.app_ = mount(QxApp, { target: this.contentEl, props: { ctx: this.ctx } });
+    // Svelte handles component events with listeners on this same element (event delegation): add the view's
+    // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
+    this.contentEl.addEventListener("keydown", this.keyHandler);
+    for (const type of CLIPBOARD_EVENTS) this.contentEl.addEventListener(type, this.clipboardHandler);
+    this.endTextDrops = takeTextDrops(this.ctx);
+  }
+
+  /** Stop listening, save unsaved edits of the detail drawer and memo editor, then unmount the Svelte app */
   private async unmountApp() {
-    if (this.ctx.pendingDetailFlush) {
-      await this.ctx.pendingDetailFlush();
-      this.ctx.pendingDetailFlush = null;
-    }
-    if (this.ctx.pendingMemoFlush) {
-      await this.ctx.pendingMemoFlush();
-      this.ctx.pendingMemoFlush = null;
-    }
+    this.contentEl.removeEventListener("keydown", this.keyHandler);
+    for (const type of CLIPBOARD_EVENTS) this.contentEl.removeEventListener(type, this.clipboardHandler);
+    this.endTextDrops?.();
+    await this.ctx.flushPendingEdits();
     if (this.app_) {
       void unmount(this.app_);
       this.app_ = null;

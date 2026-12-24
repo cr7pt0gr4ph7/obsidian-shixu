@@ -4,7 +4,10 @@
 import { today } from "../../parser/dates";
 import { parseSmartInput } from "../../parser/quickAdd";
 import { mergeTags } from "../../listDefaults";
-import { applyQuickFields, parseTaskLine, parseTaskSection, walkTasks, type TaskNode } from "../../store";
+import { parseTaskSection } from "../../tasks/format/listFile";
+import type { TaskNode } from "../../tasks/model";
+import { applyQuickFields, parseTaskLine } from "../../tasks/format/taskLine";
+import { walkTasks } from "../../tasks/tree";
 
 /** Quote markers at the start of a line: `>`, `> >`, … */
 const QUOTE_RE = /^[ \t]*(?:>[ \t]?)+/;

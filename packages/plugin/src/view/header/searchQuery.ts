@@ -2,7 +2,7 @@
 // shown while the box is empty
 import packageJson from "../../../package.json" with { type: "json" };
 import { tr } from "../../i18n";
-import { recognizedFieldNames } from "../../store";
+import { recognizedFieldNames } from "../../tasks/format/options";
 import { locateProblems, type LocatedProblem } from "../../query";
 
 /** The user documentation of the query language, opened by "Syntax help" */

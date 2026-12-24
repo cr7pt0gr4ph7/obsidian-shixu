@@ -5,7 +5,7 @@
   import { untrack } from "svelte";
   import { tr } from "../../i18n";
   import { taskTime, timeLabel } from "../../parser/duration";
-  import { listColorClass, listColorVar } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { icon, longPress, tooltip } from "../attach";
   import { withShortcut } from "../shortcuts";
   import type { QxViewContext } from "../context.svelte";

@@ -7,7 +7,8 @@
 import type { App, Command } from "obsidian";
 import { tr } from "./i18n";
 import { today } from "./parser/dates";
-import type { ListInfo, TaskNode, TaskStore } from "./store";
+import type { TaskStore } from "./store";
+import type { ListInfo, TaskNode } from "./tasks/model";
 import type { QxViewContext } from "./view/context.svelte";
 import { copyMonthlyReport, copyWeeklyReport, focusSearch, hasBatchButton, hasHideCompletedToggle, setHideDone, toggleBatchMode, toggleBoardLayout } from "./view/header/actions";
 import { ListPickerModal } from "./view/modals/listPicker";
@@ -475,10 +476,7 @@ export function obsidianCommands(host: CommandHost): Command[] {
 /** "Next section" (`delta` 1) and "Previous section" (-1): the neighbour in the sidebar's order; pending edits are saved as when a section is chosen in the sidebar */
 // @tg: implements:: [[openspec:commands#Section cycling]]
 async function cycleSection(ctx: QxViewContext, delta: 1 | -1) {
-  if (ctx.pendingMemoFlush) {
-    await ctx.pendingMemoFlush();
-    ctx.pendingMemoFlush = null;
-  }
+  if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
   ctx.setSection(adjacentSection(ctx.section, delta));
 }
 

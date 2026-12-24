@@ -4,8 +4,8 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
+import { line } from "./helpers";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const marked = (h: Harness) => h.$$(".is-drag-over, .is-drop-before, .is-drop-after, .is-drop-into");
 
 describe("dropping text on the view", () => {

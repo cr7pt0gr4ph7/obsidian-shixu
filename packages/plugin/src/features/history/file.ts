@@ -2,6 +2,8 @@
 // are, how long their entries are kept, and reading and writing them through the vault adapter, which also reaches
 // the plugin's own folder inside Obsidian's configuration folder (not indexed by the vault)
 import { normalizePath, type App } from "obsidian";
+import { parentFolder } from "../../utilities/paths";
+import { fmtDate, fmtTime } from "../../parser/dates";
 
 /** The choices of "Keep deleted tasks" and "Keep activity log" */
 export type Retention = "7" | "30" | "90" | "forever" | "off";
@@ -56,8 +58,7 @@ export function pluginFolder(app: App, manifest: { id: string; dir?: string }): 
 
 /** Local `YYYY-MM-DD` and `HH:MM` of a moment */
 export function localStamp(d: Date = new Date()): { day: string; time: string } {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return { day: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: `${p(d.getHours())}:${p(d.getMinutes())}` };
+  return { day: fmtDate(d), time: fmtTime(d) };
 }
 
 /** A Markdown file read and written whole through `app.vault.adapter`; never cached, so every use sees the file as it is */
@@ -94,8 +95,7 @@ export class AdapterFile {
       const next = fn(await this.read());
       if (next === null) return;
       const path = this.path();
-      const slash = path.lastIndexOf("/");
-      const dir = slash < 0 ? "" : path.slice(0, slash);
+      const dir = parentFolder(path);
       const adapter = this.app.vault.adapter;
       if (dir && !(await adapter.exists(dir))) await adapter.mkdir(dir);
       this.beforeWrite(path);

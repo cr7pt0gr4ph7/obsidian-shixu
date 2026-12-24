@@ -5,27 +5,16 @@ import { TFile } from "obsidian";
 import { today } from "../../parser/dates";
 import { dropPlaceholders } from "../../parser/placeholders";
 import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "../../parser/templatePlaceholders";
-import {
-  copyForClipboard,
-  LIST_FIGURE_NAMES,
-  LIST_ICONS,
-  listColorValue,
-  listTitle,
-  parseFrontmatter,
-  parseTaskSection,
-  removeFrontmatterProps,
-  serializeTask,
-  serializeTaskSection,
-  setFrontmatterProps,
-  splitListFile,
-  walkTasks,
-  yamlScalar,
-  type ListInfo,
-  type ListStarter,
-  type TaskNode,
-  type TaskStore,
-  type TextBlock,
-} from "../../store";
+import type { ListStarter, TaskStore } from "../../store";
+import { LIST_ICONS, listColorValue } from "../../lists/appearance";
+import { LIST_FIGURE_NAMES } from "../../lists/figures";
+import { listTitle } from "../../lists/folders";
+import { copyForClipboard } from "../../tasks/format/clipboard";
+import { parseFrontmatter, removeFrontmatterProps, setFrontmatterProps, yamlScalar } from "../../tasks/format/frontmatter";
+import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock } from "../../tasks/format/listFile";
+import { serializeTask } from "../../tasks/format/taskLine";
+import type { ListInfo, TaskNode } from "../../tasks/model";
+import { walkTasks } from "../../tasks/tree";
 
 export type TemplateKind = "task" | "list";
 

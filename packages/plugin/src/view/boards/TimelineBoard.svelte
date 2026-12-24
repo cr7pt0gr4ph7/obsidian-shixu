@@ -4,22 +4,23 @@
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
   import { tr } from "../../i18n";
   import { pad } from "../../parser/dates";
-  import { listColorClass, listColorVar, type ListInfo, type TaskNode } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import OtherMatches from "../OtherMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import { longPress, tooltip } from "../attach";
-  import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu } from "../task/row";
+  import TaskCircle from "../task/TaskCircle.svelte";
   import { pasteFromClipboard } from "../task/clipboard";
   import { timelineDrag, timelineDropTarget } from "../task/dragDrop";
   import { buildTimeline, FIRST_HOUR, LAST_HOUR, STRIP_CHIP_LIMIT, type TimelineDay } from "./timeline";
   import ShelfCard from "./ShelfCard.svelte";
   import EventRow from "../calendar/EventRow.svelte";
 
-  type Item = { list: ListInfo; task: TaskNode; id: string; color: string; status: string; time: string | null; title: string };
+  type Item = TaskHit & { id: string; color: string; status: string; time: string | null; title: string };
 
   // @tg: implements:: [[openspec:planning-boards#Timeline columns]]
   // @tg: implements:: [[openspec:planning-boards#Timeline in narrow panes]]
@@ -27,7 +28,7 @@
 
   const data = $derived.by(() => {
     void ctx.rev;
-    const item = (r: { list: ListInfo; task: TaskNode }): Item => ({
+    const item = (r: TaskHit): Item => ({
       list: r.list,
       task: r.task,
       id: r.task.id,
@@ -62,11 +63,6 @@
   function select(ev: MouseEvent, id: string) {
     ev.stopPropagation();
     ctx.selectedId = id;
-  }
-
-  function toggle(ev: MouseEvent, id: string) {
-    ev.stopPropagation();
-    void toggleFromCircle(ctx, id);
   }
 
   // @tg: implements:: [[openspec:planning-boards#Task menu in the timeline]]
@@ -112,13 +108,7 @@
 </script>
 
 {#snippet itemBody(it: Item, showTime: boolean)}
-  <button
-    class="qx-circle {listColorClass(it.color)}"
-    class:is-popping={isPopping(it.id)}
-    style:--qx-c={listColorVar(it.color)}
-    aria-label={it.status === " " ? tr("common.complete") : tr("common.reopen")}
-    onclick={(ev) => toggle(ev, it.id)}
-  >{it.status === "x" || isPopping(it.id) ? "✓" : it.status === "-" ? "✕" : ""}</button>
+  <TaskCircle {ctx} id={it.id} status={it.status} color={it.color} />
   {#if showTime && it.time}<span class="qx-tlb-time">{it.time}</span>{/if}
   <span class="qx-tlb-title">{it.title}</span>
   <!-- svelte-ignore a11y_consider_explicit_label -->

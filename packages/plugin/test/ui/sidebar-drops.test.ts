@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup } from "./harness";
+import { line } from "./helpers";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const fav = (h: Harness, kind: "list" | "tag", name: string) => h.$(`[data-rail-key="favorites:${kind}:${name}"]`)!;
 const favorites = (h: Harness) => h.$$('[data-rail-key^="favorites:"]').map((el) => el.dataset.railKey!.replace(/^favorites:\w+:/, ""));
 

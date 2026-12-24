@@ -7,9 +7,12 @@
   import { icon, tooltip } from "../attach";
   import AddRow from "../AddRow.svelte";
   import ColCount from "../ColCount.svelte";
+  import DayProgress from "../DayProgress.svelte";
   import DoneList from "../DoneList.svelte";
   import DayRows from "../task/DayRows.svelte";
   import type { TodayPanelContext } from "./context.svelte";
+  import { toggleIn } from "../../utilities/collections";
+  import { onButtonKey } from "../widgets";
 
   // @tg: implements:: [[openspec:today-panel#Today panel content]]
   // @tg: implements:: [[decisions#The panel shows the day cards of My day]]
@@ -52,27 +55,12 @@
   });
 
   function toggleCollapsed(d: string) {
-    if (ctx.collapsedCards.has(d)) ctx.collapsedCards.delete(d);
-    else ctx.collapsedCards.add(d);
+    toggleIn(ctx.collapsedCards, d);
   }
 
   // @tg: implements:: [[openspec:today-panel#Today panel progress]]
   function toggleProgress() {
     ctx.progressExpanded = !ctx.progressExpanded;
-  }
-
-  function onProgressKey(ev: KeyboardEvent) {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      toggleProgress();
-    }
-  }
-
-  function onHeadKey(ev: KeyboardEvent, d: string) {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      toggleCollapsed(d);
-    }
   }
 </script>
 
@@ -96,7 +84,7 @@
           tabindex="0"
           aria-expanded={!collapsed}
           onclick={() => toggleCollapsed(card.d)}
-          onkeydown={(ev) => onHeadKey(ev, card.d)}
+          onkeydown={onButtonKey(() => toggleCollapsed(card.d))}
         >
           <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
           <span class="qx-day-card-title">{card.title}</span>
@@ -110,19 +98,7 @@
       {/if}
 
       {#if card.i === 0 && card.progress.total + card.doneRows.length > 0}
-        <div
-          class="qx-day-progress is-clickable"
-          class:is-expanded={ctx.progressExpanded}
-          role="button"
-          tabindex="0"
-          aria-expanded={ctx.progressExpanded}
-          {@attach tooltip(card.tooltip)}
-          onclick={toggleProgress}
-          onkeydown={onProgressKey}
-        >
-          <div class="qx-day-progress-bar"><div class="qx-day-progress-fill" style:width="{card.progress.pct}%"></div></div>
-          <span class="qx-day-progress-text">{card.progress.done}/{card.progress.total} ({card.progress.pct}%)</span>
-        </div>
+        <DayProgress tip={card.tooltip} done={card.progress.done} total={card.progress.total} pct={card.progress.pct} expanded={ctx.progressExpanded} onToggle={toggleProgress} />
         {#if ctx.progressExpanded}
           <DoneList {ctx} rows={card.doneRows} />
         {/if}

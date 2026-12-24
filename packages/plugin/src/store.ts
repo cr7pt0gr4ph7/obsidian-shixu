@@ -1,98 +1,44 @@
-// Data layer: Markdown ↔ task tree, stable runtime UIDs, lossless YAML frontmatter preservation, #tags, list icons and theme colors, manual drag-and-drop ordering, batch operations and undo stack
+// Data layer: the task store, which holds all lists and makes every change to them, with undo steps, the activity log and saving.
+// What needs no store is in ./tasks (task types, rules for single tasks, the list file codec) and ./lists
 import { blockerKey, editedCopy, sharedBlockerCandidates, type BatchEdit } from "./batchEdit";
 import { hintEvents } from "./features/hints/index";
-import { App, Events, Notice, TFile, TFolder, Vault, normalizePath, parseYaml } from "obsidian";
-import { addDays, diffDays, fmtDate, leadingRepeatRule, nextOccurrence, overdueDays, pad, parseDate, today } from "./parser/dates";
-import { maskFields } from "./parser/fields";
-import {
-  copyPlaceholders, dropPlaceholders, isMaskedPlaceholder, MASKED_SRC, MASKED_VALUE_SRC, maskPlaceholders, NOT_CONTINUED_SRC, settlePlaceholders,
-  type PlaceholderKey, type Placeholders,
-} from "./parser/placeholders";
+import { App, Events, Notice, TFile, normalizePath } from "obsidian";
+import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, parseDate, today } from "./parser/dates";
+import { copyPlaceholders, dropPlaceholders, settlePlaceholders } from "./parser/placeholders";
 import { literalInput, parseSmartInput } from "./parser/quickAdd";
-import { noFields, type QuickFields } from "./parser/quickFields";
+import { noFields } from "./parser/quickFields";
 import { findBlockerByTitle } from "./features/blockers/blockerByTitle";
-import { tr, translatedTable } from "./i18n";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, QxSettings, SortMode, SubtaskIndent, type GoalNames } from "./settings";
-import { setQueryFieldNames } from "./query/parse";
+import { tr } from "./i18n";
+import { DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, QxSettings, type GoalNames } from "./settings";
 import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./features/goals/goals";
-import { extractTags, firstTagIndex } from "./parser/tags";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";
 import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./features/blockers/dependencies";
-import { formatDuration, parseDuration } from "./parser/duration";
+import { formatDuration } from "./parser/duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
-import { hideInLinks, linkFromText, linksIn, TASK_LINK_SRC } from "./parser/links";
-import { taskItems } from "./features/links/taskLinks";
-import { copyLinks, itemKey, setTaskItems } from "./features/links/taskLinks";
-import { type TaskLink } from "./features/links/taskLinks";
+import { linkFromText } from "./parser/links";
+import { copyLinks, itemKey, setTaskItems, taskItems, type TaskLink } from "./features/links/taskLinks";
 import { ActivityLog, DeletedTasks } from "./features/history/stores";
 import type { DeletedEntry } from "./features/history/deleted";
 import { formatLogEntry, logRecords, type LogEntry } from "./features/history/log";
 import { localStamp } from "./features/history/file";
 import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./features/history/renames";
 import { phraseOf, revertKind, statusOfWord, statusWord } from "./features/history/describe";
-
-export type TaskStatus = " " | "x" | "-";
-
-export interface TaskNode {
-  title: string;
-  status: TaskStatus;
-  createdAt: string | null;
-  startDate: string | null;
-  /** The date: the day the task is planned for (`📅` or `⏳`, by the date emoji setting) */
-  due: string | null;
-  /** The deadline (`🗓️`): the day the task must be done by; only editing it moves it */
-  deadline: string | null;
-  time: string | null;
-  repeat: string | null;
-  important: boolean;
-  urgent: boolean;
-  /** Set aside in the "Shelved tasks" card of My day (`📑` / `[shelved::yes]`), regardless of its date */
-  shelved: boolean;
-  /** The time was proposed by "Fit my day" (`[proposed::yes]`, only with a time): it belongs to its day and may be planned again */
-  proposed: boolean;
-  completedAt: string | null;
-  postponed: number;
-  /** Manual sort index in the day view (`[order::3]`); null for tasks that were never drag-sorted */
-  order: number | null;
-  /** Planned length in minutes (`[estimate::2h]`); 0 for none */
-  estimate: number;
-  /** Time spent in minutes (`[spent::1h30m]`); 0 for none */
-  spent: number;
-  tags: string[];
-  note: string[];
-  /** Links to the tasks this task is blocked by, as written without the brackets (`Work#^inv1`, `Lists/Work#^inv1|Send invoice`) */
-  blockedBy: string[];
-  /** The people this task waits for, each as written: a wikilink (`[[Alice]]`) or a plain name (`Bob`) */
-  waiting: string[];
-  /** The day since when the task waits (`[since::2026-12-10]`); only read next to a waiting field that names a person */
-  since: string | null;
-  /** Obsidian block id at the end of the task line (`^id`, stored without `^`), which links such as `[[List#^id]]` point to */
-  blockId?: string;
-  /** Goal links of the line, as the text inside each wikilink (`Ship v2`, `Goals/2027/Read 12 books|Books`), in their order */
-  goals: string[];
-  /** Links to notes and web pages, which stand among the subtasks (see `taskItems`) */
-  links: TaskLink[];
-  /** Attributes whose value is a template placeholder (`⏰ {{time+5m}}`): they count as not set, but are written back */
-  placeholders?: Placeholders;
-  children: TaskNode[];
-  id: string;
-}
-
-export interface ListInfo {
-  name: string;
-  path: string;
-  frontmatter: string;
-  preamble: string;
-  tasks: TaskNode[];
-  /** Text of the task section that belongs to no task, kept in place when the list is saved */
-  texts?: TextBlock[];
-  /** The file's text as the store last read or wrote it; undo snapshots restore exactly this */
-  source?: string;
-  /** Text the store has queued for the file and not yet written (see `TaskStore#persist`) */
-  pending?: string;
-}
+import { LIST_ICONS, listColorValue, PALETTE } from "./lists/appearance";
+import { dayOffDates, isDayOffTask, isDeadlineOnly, postponedDays, taskCoversDate } from "./tasks/dates";
+import { applyPatch, copyForDuplicate, countPostponed, dropAtHour, dropOnDate, dropProposedTime, FAKE_REPEAT_NAMES, rescheduleTask } from "./tasks/edit";
+import { cleanListName, isInFolder, isRootFolder, listTitle, ROOT_FOLDER } from "./lists/folders";
+import { setDayEmoji, setEmojiShorthands, setFieldNames } from "./tasks/format/options";
+import { parseFrontmatter, removeFrontmatterProps, replaceFrontmatterProp, setFrontmatterProps, splitFrontmatter, yamlScalar } from "./tasks/format/frontmatter";
+import { LIST_FIGURE_NAMES, listFigures } from "./lists/figures";
+import { addCompletionNote, collapseBlankLines, parseMarkdown, parseTaskSection, serializeTaskSection, splitListFile } from "./tasks/format/listFile";
+import { blankNode, type ListInfo, type TaskNode, type TaskStatus, type TaskHit } from "./tasks/model";
+import { applyQuickFields, serializeTask } from "./tasks/format/taskLine";
+import { detachTask, findSiblingsOf, findTask, removeTask, subtreeIdSet, walkTasks } from "./tasks/tree";
+import { noteName, parentFolder } from "./utilities/paths";
+import { uniq } from "./utilities/text";
+import { placeBefore, placeBlock, sameOrder, type BlockPlace } from "./utilities/collections";
 
 /** A save found the list file changed since the store last read or wrote it */
 export class SaveConflictError extends Error {
@@ -214,9 +160,6 @@ interface UndoEntry extends UndoStep {
 /** An activity log entry before it gets its time */
 export type LogDraft = Omit<LogEntry, "time">;
 
-/** A task and its list */
-type Hit = { list: ListInfo; task: TaskNode };
-
 /** The text of a list file with its heading changed to the list name `name` */
 function withHeading(text: string, name: string): string {
   const { frontmatter, body } = splitFrontmatter(text);
@@ -226,7 +169,7 @@ function withHeading(text: string, name: string): string {
 /** A change about to be made to tasks, for `pushUndo` to log with their values before and after it */
 interface Change {
   kind: string;
-  hits: Hit[];
+  hits: TaskHit[];
   /** Fields of the entry, besides those the tasks' changes give */
   fields?: Record<string, string>;
   /** The entry's sentence gives a number of tasks, not a title, even for one task: list the task under it */
@@ -261,1757 +204,9 @@ export interface TaskRef {
   status: TaskStatus;
 }
 
-const BUILTIN_YES = ["是", "true", "yes", "1"];
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const uniq = (xs: string[]) => [...new Set(xs.filter(Boolean))];
-
-let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g, source: /$^/g };
-
-/**
- * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
- * for another field. A configured name is thus only ever read as its own field, so every line read back means what was written.
- */
-// @tg: implements:: [[decisions#Configured field names shadow built-in names]] {reviewed: "fp:46de5c5dac29"}
-// @tg: implements:: [[openspec:task-dependencies#Blocked-by field name]] {reviewed: "fp:46de5c5dac29"}
-// @tg: implements:: [[openspec:waiting-for#Waiting field names]] {reviewed: "fp:46de5c5dac29"}
-export function recognizedFieldNames(key: (typeof NAMED_FIELDS)[number]): string[] {
-  return recognizedNames(fieldNames, key);
-}
-
-/** A wikilink `[[target|alias]]` in a field value or after `⛔` */
-const WIKILINK_SRC = "\\[\\[[^\\[\\]\\n]+\\]\\]";
-
-/** `⛔` (with or without the variation selector) followed by a link, once per blocker */
-const BLOCKER_EMOJI_RE = /\s*\u26D4\uFE0F?\s*\[\[([^[\]\n]+)\]\]/gu;
-export const EMOJI_BLOCKED_BY = "⛔";
-/** Emoji shorthand of a link: `🔗[[Note]]` */
-export const EMOJI_LINK = "🔗";
-/** Emoji shorthand of a source link: `↪️[[Meeting notes#Agenda]]`, also read without the variation selector */
-export const EMOJI_SOURCE = "↪️";
-
-/**
- * The comma-separated parts of a field value, ignoring commas inside wikilinks (an alias may contain one), each trimmed;
- * empty parts are dropped
- */
-export function splitFieldList(value: string): string[] {
-  const out: string[] = [];
-  let depth = 0;
-  let cur = "";
-  for (let i = 0; i < value.length; i++) {
-    const two = value.slice(i, i + 2);
-    if (two === "[[") {
-      depth++;
-      cur += two;
-      i++;
-    } else if (two === "]]" && depth > 0) {
-      depth--;
-      cur += two;
-      i++;
-    } else if (value[i] === "," && depth === 0) {
-      out.push(cur);
-      cur = "";
-    } else {
-      cur += value[i];
-    }
-  }
-  out.push(cur);
-  return out.map((x) => x.trim()).filter(Boolean);
-}
-
-/** The inner text of a wikilink (`[[a|b]]` → `a|b`), or null for text that is not a single wikilink */
-export function wikilinkInner(text: string): string | null {
-  const m = /^\[\[([^[\]\n]+)\]\]$/.exec(text.trim());
-  return m ? m[1] : null;
-}
-
-function buildFieldRegexes() {
-  const yes = uniq([fieldNames.yes, ...BUILTIN_YES]).map(escapeRe).join("|");
-  const names = (key: (typeof NAMED_FIELDS)[number]) => recognizedFieldNames(key).map(escapeRe).join("|");
-  fieldRe = {
-    important: new RegExp(`\\[(?:${names("important")})::\\s*(?:${yes})\\s*\\]`, "gi"),
-    urgent: new RegExp(`\\[(?:${names("urgent")})::\\s*(?:${yes})\\s*\\]`, "gi"),
-    shelved: new RegExp(`\\[(?:${names("shelved")})::\\s*(?:${yes})\\s*\\]`, "gi"),
-    proposed: new RegExp(`\\[(?:${names("proposed")})::\\s*(?:${yes})\\s*\\]`, "gi"),
-    postponed: new RegExp(`\\[(?:${names("postponed")})::\\s*(\\d+)\\s*\\]`, "i"),
-    order: new RegExp(`\\[(?:${names("order")})::\\s*(-?\\d+(?:\\.\\d+)?)\\s*\\]`, "i"),
-    // The value: text without brackets and wikilinks, e.g. `[[Ship v2]]`, `[[A]], [[B]]` or `Ship v2`
-    goal: new RegExp(`\\[(?:${names("goal")})::((?:[^\\[\\]]|\\[\\[[^\\[\\]]*\\]\\])*)\\]`, "gi"),
-    // One field with one or more links, separated by commas
-    blockedBy: new RegExp(`\\s*\\[(?:${names("blockedBy")})::\\s*(${WIKILINK_SRC}(?:\\s*,\\s*${WIKILINK_SRC})*)\\s*,?\\s*\\]`, "giu"),
-    // Plain text and wikilinks (whose alias may hold `]`-free text), up to the field's closing bracket
-    waiting: new RegExp(`\\s*\\[(?:${names("waiting")})::((?:[^\\[\\]]|${WIKILINK_SRC})*)\\]`, "iu"),
-    since: new RegExp(`\\s*\\[(?:${names("since")})::\\s*(\\d{4}-\\d{1,2}-\\d{1,2})\\s*\\]`, "i"),
-    estimate: new RegExp(`\\[(?:${names("estimate")})::([^\\]\\n]*)\\]`, "gi"),
-    spent: new RegExp(`\\[(?:${names("spent")})::([^\\]\\n]*)\\]`, "gi"),
-    // One field with one or more links, separated by commas, or `🔗` followed by one link
-    link: new RegExp(`\\s*(?:\\[(?:${names("link")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|${EMOJI_LINK}\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
-    // The same for source links: `[source::[[Note]]]`, or `↪️` (U+21AA, with or without the variation selector) and one link
-    source: new RegExp(`\\s*(?:\\[(?:${names("source")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|\\u21AA\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
-  };
-}
-buildFieldRegexes();
-
-/** `[name::{{…}}]` of the field `key` in masked text; the placeholder is captured */
-function placeholderFieldSrc(key: (typeof NAMED_FIELDS)[number]): string {
-  return `\\s*\\[(?:${recognizedFieldNames(key).map(escapeRe).join("|")})::\\s*(${MASKED_SRC})\\s*\\]`;
-}
-
-/** Emoji shorthand: ⏫ means important, 🔺 means urgent, 📑 means shelved (optionally with variation selector U+FE0F) */
-export const EMOJI_IMPORTANT = "⏫";
-export const EMOJI_URGENT = "🔺";
-export const EMOJI_SHELVED = "📑";
-/** Emoji shorthand of a goal link: `🎯[[Ship v2]]` */
-export const EMOJI_GOAL = "🎯";
-const EMOJI_GOAL_RE = /\u{1F3AF}\uFE0F?\s*\[\[([^[\]]+)\]\]/gu;
-const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu, shelved: /\s*\u{1F4D1}\uFE0F?/gu };
-let emojiShorthands = false;
-
-/**
- * When enabled, "important", "urgent" and "shelved" are written as ⏫ / 🔺 / 📑, otherwise as fields. Both forms are always recognized when reading,
- * so existing files need not be rewritten after changing the setting. "Days postponed" is always written as a field.
- */
-// @tg: implements:: [[openspec:task-file-format#Emoji shorthands for priority]]
-// @tg: implements:: [[openspec:task-file-format#Shelved marker]]
-export function setEmojiShorthands(on: boolean) {
-  emojiShorthands = on;
-}
-
-export function getEmojiShorthands(): boolean {
-  return emojiShorthands;
-}
-
-/** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names, see `recognizedFieldNames`) */
-// @tg: implements:: [[openspec:task-file-format#Configurable field names]] {reviewed: "fp:1709932338f0"}
-export function setFieldNames(names: FieldNames) {
-  // Names saved before a field existed: the built-in name of the set with the same word for "yes"
-  const base = BUILTIN_FIELD_NAMES.find((f) => f.yes === names.yes) ?? BUILTIN_FIELD_NAMES[1];
-  fieldNames = { ...base, ...Object.fromEntries(Object.entries(names).filter(([, v]) => typeof v === "string" && v)) };
-  buildFieldRegexes();
-  setQueryFieldNames(fieldNames);
-}
-
-export function getFieldNames(): FieldNames {
-  return { ...fieldNames };
-}
-
-/** Date emojis that can be selected for writing (see `DayEmoji`) */
-export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
-
-/** The deadline emoji, written with the variation selector (Dataview reads it with and without) */
-export const EMOJI_DEADLINE = "\u{1F5D3}\uFE0F";
-/** An emoji (a regex fragment) and its value in masked text: a date or, for `⏰`, a time, or a placeholder */
-const emojiValueRe = (emoji: string, value = "\\d{4}-\\d{1,2}-\\d{1,2}") => new RegExp(`${emoji}\\s*(${value}${NOT_CONTINUED_SRC}|${MASKED_VALUE_SRC})`, "u");
-const VALUE_RE = {
-  created: emojiValueRe("➕"),
-  start: emojiValueRe("🛫"),
-  // With or without the variation selector
-  deadline: emojiValueRe("\\u{1F5D3}\\uFE0F?"),
-  "📅": emojiValueRe("📅"),
-  "⏳": emojiValueRe("⏳"),
-  time: emojiValueRe("⏰", "\\d{1,2}:\\d{2}"),
-  completed: emojiValueRe("✅"),
-  failed: emojiValueRe("❌"),
-};
-/** `YYYY-M-D` as `YYYY-MM-DD` */
-const normDate = (d: string) => {
-  const p = d.split("-");
-  return `${p[0]}-${p[1].padStart(2, "0")}-${p[2].padStart(2, "0")}`;
-};
-
-let dayEmoji: DayEmoji = "📅";
-
-/** Set the date emoji used when writing files (both are recognized when parsing; the selected one takes precedence) */
-// @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
-export function setDayEmoji(e: DayEmoji) {
-  dayEmoji = DAY_EMOJIS.includes(e) ? e : "📅";
-}
-
-export function getDayEmoji(): DayEmoji {
-  return dayEmoji;
-}
-
-/** Whether to put a space between the emoji and the date when writing dates (`📅 2026-12-05` / `📅2026-12-05`); both forms are always recognized when parsing */
-let insertSpaceAfterDateEmoji = true;
-
-// @tg: implements:: [[openspec:task-file-format#Space after date emojis]]
-export function setInsertSpaceAfterDateEmoji(space: boolean) {
-  insertSpaceAfterDateEmoji = space;
-}
-
-export function getInsertSpaceAfterDateEmoji(): boolean {
-  return insertSpaceAfterDateEmoji;
-}
-
-/** Subtask indentations that can be selected for writing (see `SubtaskIndent`) */
-export const SUBTASK_INDENTS: SubtaskIndent[] = ["obsidian", "2-spaces", "4-spaces", "tab"];
-
-const INDENT_TEXT: Record<Exclude<SubtaskIndent, "obsidian">, string> = { "2-spaces": "  ", "4-spaces": "    ", tab: "\t" };
-
-let subtaskIndent: SubtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
-
-/** Set the indentation written before each subtask level; any indentation is recognized when parsing */
-// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
-export function setSubtaskIndent(indent: SubtaskIndent) {
-  subtaskIndent = SUBTASK_INDENTS.includes(indent) ? indent : DEFAULT_SETTINGS.subtaskIndent;
-}
-
-export function getSubtaskIndent(): SubtaskIndent {
-  return subtaskIndent;
-}
-
-let editorUsesTabs: () => boolean = () => true;
-
-/** Set how to look up Obsidian's "Indent using tabs", which "Like Obsidian" follows; it is asked at each write */
-export function setEditorUsesTabs(read: () => boolean) {
-  editorUsesTabs = read;
-}
-
-/**
- * Whether Obsidian's editor indents with tabs ("Indent using tabs" in its Editor settings) rather than four spaces.
- * The public API has no way to read this: if the vault's `getConfig` is missing or fails, it is Obsidian's default, tabs.
- */
-// @tg: implements:: [[decisions#Subtask indentation follows the editor]]
-export function readUseTab(app: App): boolean {
-  try {
-    return (app.vault as unknown as { getConfig?(key: string): unknown }).getConfig?.("useTab") !== false;
-  } catch {
-    return true;
-  }
-}
-
-/** The text written before each subtask level */
-// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
-function indentText(): string {
-  return INDENT_TEXT[subtaskIndent === "obsidian" ? (editorUsesTabs() ? "tab" : "4-spaces") : subtaskIndent];
-}
-
-let _uidSeq = 1;
-export function nextUid(): string {
-  return `qx_${_uidSeq++}`;
-}
-
-export function blankNode(): TaskNode {
-  return {
-    title: "",
-    status: " ",
-    createdAt: null,
-    startDate: null,
-    due: null,
-    deadline: null,
-    time: null,
-    repeat: null,
-    important: false,
-    urgent: false,
-    shelved: false,
-    proposed: false,
-    completedAt: null,
-    postponed: 0,
-    order: null,
-    estimate: 0,
-    spent: 0,
-    tags: [],
-    note: [],
-    blockedBy: [],
-    waiting: [],
-    since: null,
-    goals: [],
-    links: [],
-    children: [],
-    id: nextUid(),
-  };
-}
-
-/** Split YAML frontmatter and body from the top of the text */
-export function splitFrontmatter(text: string): { frontmatter: string; body: string } {
-  const m = /^(---\r?\n[\s\S]*?\r?\n---\r?\n?)/.exec(text);
-  if (!m) return { frontmatter: "", body: text };
-  return { frontmatter: m[1], body: text.slice(m[1].length) };
-}
-
-/** Parsed frontmatter blocks, keyed by their raw text (`colorOf` / `iconOf` run for every row on every render) */
-const parsedFrontmatter = new Map<string, Record<string, unknown>>();
-
-/** Top-level properties of a raw frontmatter block (`---` … `---`); an empty object if there is none or it is not valid YAML */
-export function parseFrontmatter(frontmatter: string): Record<string, unknown> {
-  if (!frontmatter) return {};
-  let parsed = parsedFrontmatter.get(frontmatter);
-  if (!parsed) {
-    const inner = frontmatter.replace(/^---\r?\n/, "").replace(/\r?\n?---\r?\n?$/, "");
-    try {
-      const value: unknown = parseYaml(inner);
-      parsed = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-    } catch {
-      parsed = {};
-    }
-    if (parsedFrontmatter.size > 500) parsedFrontmatter.clear();
-    parsedFrontmatter.set(frontmatter, parsed);
-  }
-  return parsed;
-}
-
-/**
- * Set top-level properties in a raw frontmatter block by editing lines: an existing `<name>:` line gets the new value,
- * a missing property is appended before the closing `---`, and a missing block is created. Other lines stay byte for byte.
- * Values are written as given (quote them with `yamlScalar` where needed); an empty value leaves nothing after the colon.
- */
-// @tg: implements:: [[openspec:task-lists#Writing the list appearance]] {reviewed: "fp:ea8d4f4da0c2"}
-export function setFrontmatterProps(frontmatter: string, props: [name: string, value: string][]): string {
-  const line = (name: string, value: string) => (value ? `${name}: ${value}` : `${name}:`);
-  if (!frontmatter) return `---\n${props.map(([k, v]) => line(k, v)).join("\n")}\n---\n`;
-  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
-  const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
-  const close = lines.length - 1; // the closing `---`
-  const added: string[] = [];
-  for (const [name, value] of props) {
-    const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`);
-    const i = lines.findIndex((l, idx) => idx > 0 && idx < close && re.test(l));
-    if (i >= 0) lines[i] = line(name, value);
-    else added.push(line(name, value));
-  }
-  lines.splice(close, 0, ...added);
-  return lines.join(eol) + eol;
-}
-
-/**
- * Remove top-level properties from a raw frontmatter block by dropping their `<name>:` lines; other lines stay byte for
- * byte. Returns "" when no line is left between the `---` lines.
- */
-// @tg: implements:: [[openspec:list-figures#Figures in all lists]]
-export function removeFrontmatterProps(frontmatter: string, names: readonly string[]): string {
-  if (!frontmatter) return frontmatter;
-  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
-  const lines = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
-  const close = lines.length - 1;
-  const res = names.map((name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`));
-  const kept = lines.filter((l, idx) => idx === 0 || idx === close || !res.some((re) => re.test(l)));
-  if (kept.length === lines.length) return frontmatter;
-  if (kept.length <= 2) return "";
-  return kept.join(eol) + eol;
-}
-
-/** Names of the list figures, in the order they are added to a frontmatter block */
-export const LIST_FIGURE_NAMES = ["tasks-open", "tasks-done", "tasks-progress", "tasks-next-due", "tasks-last-done"] as const;
-
-/**
- * The list figures of a list from its top-level tasks, as `[name, value]` pairs in the order of `LIST_FIGURE_NAMES`:
- * open and completed tasks (failed tasks and subtasks are not counted), progress in percent, the earliest date of an
- * open task that is not shelved (the deadline of a deadline-only task) and the latest completion date ("" for no date). They do not depend on today's date.
- */
-// @tg: implements:: [[openspec:list-figures#List figures]]
-export function listFigures(tasks: TaskNode[]): [name: string, value: string][] {
-  let open = 0;
-  let done = 0;
-  let nextDue = "";
-  let lastDone = "";
-  for (const t of tasks) {
-    if (t.status === " ") {
-      open++;
-      const day = t.shelved ? null : planDate(t);
-      if (day && (!nextDue || day < nextDue)) nextDue = day;
-    } else if (t.status === "x") {
-      done++;
-      const d = t.completedAt?.slice(0, 10) ?? "";
-      if (d > lastDone) lastDone = d;
-    }
-  }
-  const progress = open + done ? Math.round((done * 100) / (open + done)) : 0;
-  const values = [String(open), String(done), String(progress), nextDue, lastDone];
-  return LIST_FIGURE_NAMES.map((name, i) => [name, values[i]]);
-}
-
-/** Whether a frontmatter line is the top-level `<name>:` line of one of `names` */
-function isPropLine(line: string, names: string[]): boolean {
-  return names.some((n) => new RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[ \\t]*:(?:[ \\t]|$)`).test(line));
-}
-
-/**
- * Replace a top-level property of a raw frontmatter block, found under any of `names`, by `lines` (null: remove it).
- * The property's indented or `- ` lines go with it; the new lines take the place of the first line found, or are
- * appended before the closing `---`. Other lines stay byte for byte; a block left empty is removed, a missing one created.
- */
-export function replaceFrontmatterProp(frontmatter: string, names: string[], lines: string[] | null): string {
-  if (!frontmatter) return lines ? `---\n${lines.join("\n")}\n---\n` : "";
-  const eol = frontmatter.includes("\r\n") ? "\r\n" : "\n";
-  const all = frontmatter.replace(/\r?\n$/, "").split(/\r?\n/);
-  const inner = all.slice(1, -1);
-  const out: string[] = [];
-  let at = -1;
-  for (let i = 0; i < inner.length; i++) {
-    if (!isPropLine(inner[i], names)) {
-      out.push(inner[i]);
-      continue;
-    }
-    if (at < 0) at = out.length;
-    while (i + 1 < inner.length && /^(?:[ \t]|-[ \t]|-$)/.test(inner[i + 1])) i++;
-  }
-  if (lines) out.splice(at < 0 ? out.length : at, 0, ...lines);
-  if (!out.length) return "";
-  return ["---", ...out, "---"].join(eol) + eol;
-}
-
-/** A YAML scalar for a list color or icon: hex colors in double quotes (an unquoted `#` starts a comment), other values as they are */
-export function yamlScalar(value: string): string {
-  return value.startsWith("#") ? `"${value}"` : value;
-}
-
-const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
-/** Markdown horizontal rules (`---`, `- - -`, `***`, `___` etc.), which must not be parsed as tasks */
-const THEMATIC_BREAK_RE = /^\s*([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
-
-/** Whether the line is a task/list item (excluding horizontal rules) */
-// @tg: implements:: [[openspec:task-file-format#Task lines]]
-export function isTaskLine(line: string): boolean {
-  return !THEMATIC_BREAK_RE.test(line) && TASK_LINE_RE.test(line);
-}
-
-/**
- * Split a list file into frontmatter, the descriptive text before the first task, and the task section;
- * taskLineOffset is the line number (0-based) of the task section's first line within the whole file.
- */
-// @tg: implements:: [[openspec:task-file-format#List file layout]]
-export function splitListFile(text: string): { frontmatter: string; preamble: string; taskText: string; taskLineOffset: number } {
-  const { frontmatter, body: afterFm } = splitFrontmatter(text);
-  const body = afterFm.replace(/^\s*#.*\r?\n?/, "");
-  // Preserve plain descriptions/level-2 headings before the first task line, so plugin writes don't accidentally delete user notes
-  const bodyLines = body.split(/\r?\n/);
-  const firstTaskIdx = firstTaskLine(bodyLines);
-  const preamble = firstTaskIdx > 0 ? bodyLines.slice(0, firstTaskIdx).join("\n").trim() : firstTaskIdx < 0 ? body.trim() : "";
-  const taskText = firstTaskIdx >= 0 ? bodyLines.slice(firstTaskIdx).join("\n") : "";
-  const bodyStartLine = (text.slice(0, text.length - body.length).match(/\n/g) || []).length;
-  return { frontmatter, preamble, taskText, taskLineOffset: bodyStartLine + Math.max(firstTaskIdx, 0) };
-}
-
-
-/** Whether `field` (`[name::value]`) has a name the plugin knows and a value that field accepts */
-// @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
-function isReadField(field: string): boolean {
-  if (isMaskedPlaceholder(field.slice(field.indexOf("::") + 2, -1))) {
-    return NAMED_FIELDS.some((k) => new RegExp(`^${placeholderFieldSrc(k)}$`, "iu").test(field));
-  }
-  const key = (Object.keys(fieldRe) as (keyof typeof fieldRe)[]).find((k) => field.replace(fieldRe[k], "") === "");
-  if (!key) return false;
-  if (key === "goal") return readGoalLinks(field).links.length > 0;
-  if (key === "estimate" || key === "spent") return parseDuration(field.slice(field.indexOf("::") + 2, -1)) !== null;
-  return true;
-}
-
-/** Parse `- [ ] title #tag 📅 2026-12-05 ⏰ 09:30 🔁 every month [重要::是] ✅ 2026-12-05` */
-// @tg: implements:: [[openspec:task-file-format#Task lines]] {reviewed: "fp:4f1683a0964f"}
-// @tg: implements:: [[openspec:task-file-format#Date attributes in a task line]] {reviewed: "fp:4f1683a0964f"}
-// @tg: implements:: [[openspec:task-file-format#Status and field attributes]] {reviewed: "fp:4f1683a0964f"}
-// @tg: implements:: [[openspec:task-file-format#Attribute value formats]] {reviewed: "fp:4f1683a0964f"}
-// @tg: implements:: [[openspec:task-file-format#Repeat rule syntax]] {reviewed: "fp:4f1683a0964f"}
-// @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
-// @tg: implements:: [[openspec:task-dependencies#Blocked-by links in a task line]] {reviewed: "fp:0ed15f9d74aa"}
-// @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:0ed15f9d74aa"}
-// @tg: implements:: [[decisions#Blockers as Obsidian block links]] {reviewed: "fp:0ed15f9d74aa"}
-// @tg: implements:: [[decisions#Two written forms of blockers]] {reviewed: "fp:0ed15f9d74aa"}
-// @tg: implements:: [[decisions#Waiting is a field, not a status]] {reviewed: "fp:0ed15f9d74aa"}
-// @tg: implements:: [[openspec:task-file-format#Time fields]] {confidence: partial}
-// @tg: implements:: [[decisions#Time fields as inline fields]]
-// @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
-// @tg: implements:: [[openspec:task-file-format#Deadline attribute]]
-// @tg: implements:: [[openspec:task-file-format#Selectable date emoji]]
-// @tg: implements:: [[decisions#Deadline as a second date with its own emoji]]
-// @tg: implements:: [[decisions#Due emoji beside the scheduled emoji is the deadline]]
-// @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
-// @tg: implements:: [[openspec:task-file-format#Links are kept whole]]
-// @tg: implements:: [[openspec:task-file-format#Template placeholders]]
-// @tg: implements:: [[decisions#Placeholders are kept beside the values]]
-export function parseTaskLine(line: string): TaskNode | null {
-  if (THEMATIC_BREAK_RE.test(line)) return null;
-  const m = TASK_LINE_RE.exec(line);
-  if (!m) return null;
-  const node = blankNode();
-  const placeholders: Placeholders = {};
-  const st = m[2] || " ";
-  node.status = st === "x" || st === "X" ? "x" : st === "-" ? "-" : " ";
-  let rest = m[3];
-  // A block id ends the line in Obsidian: take it off first, so no attribute (e.g. a custom repeat rule) takes it in
-  const trailingBlock = /(?:^|\s)\^([A-Za-z0-9-]+)\s*$/.exec(rest);
-  if (trailingBlock) {
-    node.blockId = trailingBlock[1];
-    rest = rest.slice(0, trailingBlock.index);
-  }
-
-  // Template placeholders before everything else: whatever `{{…}}` holds is no attribute, link or bracket
-  const templates = maskPlaceholders(rest);
-  rest = templates.masked;
-
-  // Links keep their form, so they can still be values, but nothing is read from inside them
-  const inLinks = hideInLinks(rest);
-  rest = inLinks.masked;
-  const unmask = (s: string) => templates.unmask(inLinks.unmask(s));
-
-  // Fields that are not read below stay in the title as they are: hide them, so no attribute is read from inside them
-  const fields = maskFields(rest, { visible: isReadField });
-  rest = fields.masked;
-
-  /** Take the first match of `re` with a placeholder as its first group out of the line, as the value of `key` */
-  const takePlaceholder = (key: PlaceholderKey, re: RegExp) => {
-    const found = placeholders[key] ? null : re.exec(rest);
-    if (!found) return;
-    placeholders[key] = templates.unmask(found[1] ?? found[2]);
-    rest = rest.slice(0, found.index) + " " + rest.slice(found.index + found[0].length);
-  };
-  const takePlaceholderField = (key: PlaceholderKey, field: (typeof NAMED_FIELDS)[number], emoji?: string) => {
-    if (!templates.masked.includes("{{")) return;
-    takePlaceholder(key, new RegExp(placeholderFieldSrc(field) + (emoji ? `|${emoji}\\uFE0F?\\s*(${MASKED_VALUE_SRC})` : ""), "iu"));
-  };
-  // Attributes with several values: a placeholder can stand beside them, and a plain name would take it in
-  takePlaceholderField("goals", "goal", "\\u{1F3AF}");
-  takePlaceholderField("blockedBy", "blockedBy", "\\u26D4");
-  takePlaceholderField("waiting", "waiting");
-  takePlaceholderField("source", "source", "\\u21AA");
-  takePlaceholderField("link", "link", EMOJI_LINK);
-
-  // Goal links first: no other attribute (a custom repeat rule) takes them in, and text inside a link is never a tag
-  const goals = readGoalLinks(rest, inLinks.unmask);
-  node.goals = goals.links;
-  rest = goals.rest;
-
-  // Links next, for the same reasons; an address may also hold text that looks like a tag
-  const links = readTaskLinks(rest);
-  rest = links.rest;
-
-  const stripped = (re: RegExp) => {
-    const before = rest;
-    rest = rest.replace(re, "");
-    return rest !== before;
-  };
-  node.important = stripped(fieldRe.important);
-  node.urgent = stripped(fieldRe.urgent);
-  if (stripped(EMOJI_RE.important)) node.important = true;
-  if (stripped(EMOJI_RE.urgent)) node.urgent = true;
-  node.shelved = stripped(fieldRe.shelved);
-  if (stripped(EMOJI_RE.shelved)) node.shelved = true;
-  node.proposed = stripped(fieldRe.proposed);
-
-  const pm = fieldRe.postponed.exec(rest);
-  if (pm) {
-    node.postponed = Number(pm[1]) || 0;
-    rest = rest.replace(pm[0], "");
-  }
-
-  const om = fieldRe.order.exec(rest);
-  if (om) {
-    const n = Number(om[1]);
-    node.order = Number.isFinite(n) ? n : null;
-    rest = rest.replace(om[0], "");
-  }
-
-  // Time fields: the first field whose value is a duration; a field with any other value stays in the title
-  for (const key of ["estimate", "spent"] as const) {
-    const time = readTimeField(rest, key);
-    if (!time) continue;
-    node[key] = time.minutes;
-    rest = time.rest;
-  }
-
-  /** Take an emoji's value out of the line, for `key`: a date or time, or a placeholder. Whether there was one */
-  const takeValue = (key: "createdAt" | "startDate" | "deadline" | "due" | "time" | "completedAt", re: RegExp): boolean => {
-    const found = re.exec(rest);
-    if (!found) return false;
-    if (isMaskedPlaceholder(found[1])) placeholders[key] = templates.unmask(found[1]);
-    else node[key] = key === "time" ? found[1].padStart(5, "0") : normDate(found[1]);
-    rest = rest.replace(found[0], "");
-    return true;
-  };
-  takeValue("createdAt", VALUE_RE.created);
-  takeValue("startDate", VALUE_RE.start);
-  // The deadline: the first `🗓️` date (with or without the variation selector); a second one stays in the title
-  const hasDeadline = takeValue("deadline", VALUE_RE.deadline);
-
-  // Prefer the selected date emoji, falling back to the other; if both appear, the other is kept verbatim in the title so it isn't lost on write-back
-  const selected = takeValue("due", VALUE_RE[dayEmoji]);
-  if (!selected) takeValue("due", VALUE_RE[DAY_EMOJIS.find((e) => e !== dayEmoji)!]);
-  // With `⏳` selected, a `📅` beside the `⏳` date is the deadline the Tasks plugin wrote in place of `🗓️`
-  if (selected && dayEmoji === "⏳" && !hasDeadline) takeValue("deadline", VALUE_RE["📅"]);
-
-  takeValue("time", VALUE_RE.time);
-  // The proposed marker only means something with a time
-  if (!node.time && !placeholders.time) node.proposed = false;
-
-  // Fields with one value: a placeholder beside a real value stays in the title
-  for (const key of ["important", "urgent", "shelved", "proposed", "postponed", "order", "estimate", "spent"] as const) {
-    if (key === "order" ? node.order === null : !node[key]) takePlaceholderField(key, key);
-  }
-
-  // A standard rule takes in the continuations the Tasks plugin knows (`on the 15th`, `when done`); other words after it are title text
-  let standard = false;
-  for (const mark of rest.matchAll(/🔁\s*/gu)) {
-    const ruleAt = mark.index + mark[0].length;
-    const rule = leadingRepeatRule(rest.slice(ruleAt), line);
-    if (!rule) continue;
-    node.repeat = rule.text;
-    rest = rest.slice(0, mark.index) + rest.slice(ruleAt + rule.text.length);
-    standard = true;
-    break;
-  }
-  if (!standard) {
-    // A custom rule runs up to the next attribute marker or tag; the tag stays in the line to be read as a tag
-    const rmFallback = /🔁\s*([^📅⏳🗓🛫⏰✅❌⛔[]+)/u.exec(rest);
-    if (rmFallback) {
-      const tagAt = firstTagIndex(rmFallback[1]);
-      const rule = tagAt < 0 ? rmFallback[1] : rmFallback[1].slice(0, tagAt);
-      const tail = tagAt < 0 ? "" : rmFallback[1].slice(tagAt);
-      if (isMaskedPlaceholder(rule)) placeholders.repeat = templates.unmask(rule.trim());
-      else node.repeat = unmask(rule.trim());
-      rest = rest.slice(0, rmFallback.index) + " " + tail + rest.slice(rmFallback.index + rmFallback[0].length);
-    }
-  }
-
-  const blockers = readBlockers(rest);
-  node.blockedBy = blockers.links;
-  rest = blockers.rest;
-
-  const waiting = readWaiting(blockers.rest);
-  if (waiting.people.length) {
-    node.waiting = waiting.people;
-    if (waiting.since) node.since = waiting.since;
-    rest = waiting.rest;
-  }
-
-  if (!node.since && (node.waiting.length || placeholders.waiting)) takePlaceholderField("since", "since");
-
-  takeValue("completedAt", VALUE_RE.completed);
-  takeValue("completedAt", VALUE_RE.failed);
-
-  // Parse native Obsidian #tags (triggered by a space or line start; doesn't affect [[note#section]])
-  const tags: string[] = [];
-  rest = extractTags(rest, tags);
-  node.tags = tags;
-
-  node.title = rest.replace(/\s+/g, " ").trim();
-  // A line whose attributes were written after the block id (by earlier versions) has it at the end of the title:
-  // read it the same way, so the next save moves it back to the end of the line
-  const block = node.blockId ? null : /(?:^|\s)\^([A-Za-z0-9-]+)$/.exec(node.title);
-  if (block) {
-    node.blockId = block[1];
-    node.title = node.title.slice(0, block.index).trim();
-  }
-  node.title = fields.unmask(node.title);
-  // A task that has nothing but links is titled with them, so it never shows without a title
-  if (!node.title && links.text) node.title = links.text;
-  else node.links = links.links;
-
-  node.title = unmask(node.title);
-  node.goals = node.goals.map(templates.unmask);
-  node.blockedBy = node.blockedBy.map(unmask);
-  node.waiting = node.waiting.map(unmask);
-  for (const l of node.links) l.target = unmask(l.target);
-  if (Object.keys(placeholders).length) node.placeholders = placeholders;
-  return node;
-}
-
-/** The first `[estimate::…]` or `[spent::…]` field whose value is a duration, and the text without it; null for none */
-function readTimeField(text: string, key: "estimate" | "spent"): { minutes: number; rest: string } | null {
-  for (const m of text.matchAll(fieldRe[key])) {
-    const minutes = parseDuration(m[1]);
-    if (minutes !== null) return { minutes, rest: text.slice(0, m.index) + text.slice(m.index + m[0].length) };
-  }
-  return null;
-}
-
-/**
- * Blockers: `[blockedBy::[[a]], [[b]]]` fields and `⛔[[a]]` links, in both forms on one line; a link named twice counts
- * once. A `⛔` not followed by a link (the Tasks plugin's `⛔ abc123`) stays in the title
- */
-function readBlockers(text: string): { links: string[]; rest: string } {
-  const links: string[] = [];
-  const rest = text
-    .replace(fieldRe.blockedBy, (_all, value: string) => {
-      for (const part of splitFieldList(value)) {
-        const inner = wikilinkInner(part);
-        if (inner) links.push(inner);
-      }
-      return "";
-    })
-    .replace(BLOCKER_EMOJI_RE, (_all, inner: string) => {
-      links.push(inner);
-      return "";
-    });
-  return { links: uniq(links), rest };
-}
-
-/**
- * Waiting: a field naming at least one person; the since date only next to it, so fields of the user's own with these
- * names stay
- */
-function readWaiting(text: string): { people: string[]; since: string | null; rest: string } {
-  const wm = fieldRe.waiting.exec(text);
-  const people = wm ? splitFieldList(wm[1]) : [];
-  if (!wm || !people.length) return { people: [], since: null, rest: text };
-  const rest = text.replace(wm[0], "");
-  const sm = fieldRe.since.exec(rest);
-  return {
-    people: uniq(people.map((p) => (wikilinkInner(p) !== null ? `[[${wikilinkInner(p)}]]` : p))),
-    since: sm ? normDate(sm[1]) : null,
-    rest: sm ? rest.replace(sm[0], "") : rest,
-  };
-}
-
-/**
- * The estimate, people, blockers and links written in a text as in a task line, and the text without them (for quick
- * add). The text has its template placeholders masked, and so have the values
- */
-// @tg: implements:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
-export function takeWrittenFields(text: string): { fields: QuickFields; rest: string } {
-  // Nothing is read from inside the other fields; a placeholder alone is read as a value from the written line only
-  const { masked, unmask } = hideInLinks(text);
-  const others = maskFields(masked, { visible: (f) => isReadField(f) && !isMaskedPlaceholder(f.slice(f.indexOf("::") + 2, -1)) });
-  const { links, rest: a } = readTaskLinks(others.masked);
-  const estimate = readTimeField(a, "estimate");
-  const blockers = readBlockers(estimate?.rest ?? a);
-  const waiting = readWaiting(blockers.rest);
-  return {
-    fields: {
-      ...noFields(),
-      estimate: estimate?.minutes ?? 0,
-      waiting: waiting.people.map(unmask),
-      since: waiting.since,
-      blockedBy: blockers.links.map(unmask),
-      links: links.map(({ type, target }) => ({ type, target: unmask(target) })),
-    },
-    rest: unmask(others.unmask(waiting.rest)),
-  };
-}
-
-/** Give a new task what quick add recognized in its text besides dates, priority and tags */
-// @tg: implements:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
-export function applyQuickFields(t: TaskNode, f: QuickFields) {
-  if (f.estimate) t.estimate = f.estimate;
-  if (f.waiting.length) {
-    t.waiting = uniq([...(t.waiting ?? []), ...f.waiting]);
-    t.since = f.since ?? t.since ?? today();
-  }
-  if (f.blockedBy.length) t.blockedBy = uniq([...(t.blockedBy ?? []), ...f.blockedBy]);
-  for (const { type, target } of f.links) if (!t.links.some((l) => l.target === target)) t.links.push({ type, target, after: [] });
-}
-
-/**
- * Take the links (`[link::[[A]], https://…]` and `🔗[[A]]`) and the source links (`[source::[[A]]]` and `↪️[[A]]`) out
- * of a task line, source links first; a link written twice counts once, also as both types (then as a source link)
- */
-// @tg: implements:: [[openspec:task-links#Links in a task line]]
-function readTaskLinks(text: string): { links: TaskLink[]; rest: string; text: string } {
-  const links: TaskLink[] = [];
-  const seen = new Set<string>();
-  let taken = "";
-  let rest = text;
-  for (const type of ["source", "link"] as const) {
-    rest = rest.replace(fieldRe[type], (all, list: string | undefined, single: string | undefined) => {
-      for (const target of linksIn(list ?? single ?? "")) {
-        if (seen.has(target)) continue;
-        seen.add(target);
-        links.push({ type, target, after: [] });
-      }
-      taken += all;
-      return " ";
-    });
-  }
-  return { links, rest, text: taken.trim() };
-}
-
-/** The links of a line that is a list item without a checkbox and with nothing but links; null for other lines */
-// @tg: implements:: [[openspec:task-links#Links among subtasks]] {reviewed: "fp:3d417199cb1f"}
-function parseLinkLine(line: string): TaskLink[] | null {
-  const m = /^\s*-\s+(?!\[[ xX-]\](?:\s|$))(.*)$/.exec(line);
-  if (!m) return null;
-  const { masked, unmask } = maskPlaceholders(m[1]);
-  const { links, rest } = readTaskLinks(masked);
-  return links.length && !rest.trim() ? links.map((l) => ({ ...l, target: unmask(l.target) })) : null;
-}
-
-/**
- * The written form of these links: per type, source links first, one field, or one `↪️` or `🔗` per link with emoji
- * shorthands
- */
-// @tg: implements:: [[openspec:task-links#Links in a task line]]
-function linkText(links: TaskLink[]): string {
-  const parts: string[] = [];
-  for (const type of ["source", "link"] as const) {
-    const own = links.filter((l) => l.type === type);
-    if (!own.length) continue;
-    const emoji = type === "source" ? EMOJI_SOURCE : EMOJI_LINK;
-    parts.push(emojiShorthands ? own.map((l) => `${emoji}${l.target}`).join(" ") : `[${fieldNames[type]}::${own.map((l) => l.target).join(", ")}]`);
-  }
-  return parts.join(" ");
-}
-
-/**
- * Take the goal links out of the rest of a task line: goal fields (`[goal::[[Ship v2]]]`, several links separated by
- * commas, or a plain name) and emoji shorthands (`🎯[[Ship v2]]`), in the order they appear. A second link to the same
- * note is dropped; a field without a value stays in the line.
- */
-// @tg: implements:: [[openspec:task-file-format#Goal field]]
-// @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
-function readGoalLinks(text: string, unmask: (s: string) => string = (s) => s): { links: string[]; rest: string } {
-  const found: { index: number; length: number; links: string[] }[] = [];
-  for (const m of text.matchAll(fieldRe.goal)) {
-    const value = m[1];
-    // A second placeholder of the line: no name of a goal
-    if (isMaskedPlaceholder(value)) continue;
-    let links: string[];
-    if (value.includes("[[")) {
-      if (value.replace(/\[\[[^[\]]*\]\]/g, "").replace(/[\s,，]/g, "")) continue;
-      links = [...value.matchAll(/\[\[([^[\]]*)\]\]/g)].map((x) => x[1].trim()).filter(Boolean);
-    } else {
-      links = value.trim() ? [value.trim()] : [];
-    }
-    if (links.length) found.push({ index: m.index!, length: m[0].length, links });
-  }
-  for (const m of text.matchAll(EMOJI_GOAL_RE)) {
-    if (found.some((f) => m.index! >= f.index && m.index! < f.index + f.length)) continue;
-    if (m[1].trim()) found.push({ index: m.index!, length: m[0].length, links: [m[1].trim()] });
-  }
-  if (!found.length) return { links: [], rest: text };
-  found.sort((a, b) => a.index - b.index);
-  const links: string[] = [];
-  const seen = new Set<string>();
-  for (const f of found) {
-    for (const l of f.links.map((x) => unmask(x).trim())) {
-      const key = goalLinkPath(l).toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      links.push(l);
-    }
-  }
-  let rest = text;
-  for (const f of [...found].reverse()) rest = rest.slice(0, f.index) + " " + rest.slice(f.index + f.length);
-  return { links, rest };
-}
-
-/**
- * Write a task's note lines as `> ` lines with the given indentation. An empty note line is written as an empty line,
- * so the blocks around it stay apart, except inside code, where it is written as `>`. A callout that follows other
- * note text starts a new quote, so it stays a callout.
- */
-// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
-function noteLines(note: string[], indent: string): string[] {
-  const out: string[] = [];
-  let fence: Fence | null = null;
-  note.forEach((n, i) => {
-    if (fence) {
-      out.push(n ? `${indent}> ${n}` : `${indent}>`);
-      if (fenceCloses(n, fence)) fence = null;
-      return;
-    }
-    if (!n) {
-      const prev = note[i - 1];
-      const next = note.slice(i + 1).find((x) => x);
-      const inIndentedCode = !!prev && !!next && indentWidth(prev) >= 4 && indentWidth(next) >= 4;
-      out.push(inIndentedCode ? `${indent}>` : "");
-      return;
-    }
-    if (i > 0 && note[i - 1] && CALLOUT_RE.test(n)) out.push("");
-    out.push(`${indent}> ${n}`);
-    fence = fenceOpen(n);
-  });
-  return out;
-}
-
-// @tg: implements:: [[openspec:task-file-format#Writing task lines]] {reviewed: "fp:8aeab2ca4022"}
-// @tg: implements:: [[openspec:task-file-format#Goal field]]
-// @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
-// @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
-// @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
-// @tg: implements:: [[openspec:task-dependencies#Writing blocked-by links]] {reviewed: "fp:6277ba992c08"}
-// @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:6277ba992c08"}
-// @tg: implements:: [[openspec:task-file-format#Proposed time marker]]
-// @tg: implements:: [[openspec:task-links#Links among subtasks]]
-// @tg: implements:: [[openspec:task-file-format#Deadline attribute]]
-// @tg: implements:: [[decisions#The date follows the date emoji next to a deadline]]
-export function serializeTask(t: TaskNode, indent = 0): string {
-  const unit = indentText();
-  const pad = unit.repeat(indent);
-  // Links before all subtasks fit on the task line; as soon as one follows a subtask, each is a line of its own
-  const items = taskItems(t);
-  const firstSub = items.findIndex((it) => it.sub);
-  const mixed = firstSub >= 0 && items.slice(firstSub).some((it) => it.link);
-  let s = `${pad}- [${t.status}] ${t.title}`;
-  if (t.tags && t.tags.length) {
-    for (const tag of t.tags) s += ` #${tag}`;
-  }
-  const date = (emoji: string, value: string) => ` ${emoji}${insertSpaceAfterDateEmoji ? " " : ""}${value}`;
-  const ph = t.placeholders ?? {};
-  /** A placeholder as the value of a field, unless the attribute has a value; `emoji` instead of a name with shorthands on */
-  const field = (key: PlaceholderKey, name: string, isSet = false, emoji?: string) => {
-    if (ph[key] && !isSet) s += emoji && emojiShorthands ? ` ${emoji}${ph[key]}` : ` [${name}::${ph[key]}]`;
-  };
-  const dateOf = (key: "createdAt" | "startDate" | "due" | "deadline" | "time" | "completedAt", emoji: string) => {
-    const value = t[key] || ph[key];
-    if (value) s += date(emoji, value);
-  };
-  dateOf("createdAt", "➕");
-  dateOf("startDate", "🛫");
-  dateOf("due", dayEmoji);
-  dateOf("deadline", EMOJI_DEADLINE);
-  dateOf("time", "⏰");
-  if (t.repeat || ph.repeat) s += ` 🔁 ${t.repeat || ph.repeat}`;
-  if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
-  field("important", fieldNames.important, t.important);
-  if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
-  field("urgent", fieldNames.urgent, t.urgent);
-  if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
-  field("shelved", fieldNames.shelved, t.shelved);
-  // No emoji form: always a field, and only with a time
-  if (t.proposed && (t.time || ph.time)) s += ` [${fieldNames.proposed}::${fieldNames.yes}]`;
-  field("proposed", fieldNames.proposed, t.proposed);
-  if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
-  field("postponed", fieldNames.postponed, t.postponed > 0);
-  if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
-  field("order", fieldNames.order, t.order !== null && t.order !== undefined);
-  for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
-  field("goals", fieldNames.goal, false, EMOJI_GOAL);
-  if (t.blockedBy?.length) {
-    s += emojiShorthands ? t.blockedBy.map((l) => ` ${EMOJI_BLOCKED_BY}[[${l}]]`).join("") : ` [${fieldNames.blockedBy}::${t.blockedBy.map((l) => `[[${l}]]`).join(", ")}]`;
-  }
-  field("blockedBy", fieldNames.blockedBy, false, EMOJI_BLOCKED_BY);
-  field("waiting", fieldNames.waiting);
-  if (t.waiting?.length) {
-    s += ` [${fieldNames.waiting}::${t.waiting.join(", ")}]`;
-    if (t.since) s += ` [${fieldNames.since}::${t.since}]`;
-  }
-  if (t.waiting?.length || ph.waiting) field("since", fieldNames.since, !!t.since);
-  if (t.estimate > 0) s += ` [${fieldNames.estimate}::${formatDuration(t.estimate)}]`;
-  field("estimate", fieldNames.estimate, t.estimate > 0);
-  if (t.spent > 0) s += ` [${fieldNames.spent}::${formatDuration(t.spent)}]`;
-  field("spent", fieldNames.spent, t.spent > 0);
-  field("source", fieldNames.source, false, EMOJI_SOURCE);
-  field("link", fieldNames.link, false, EMOJI_LINK);
-  if (t.links?.length && !mixed) s += ` ${linkText(items.flatMap((it) => it.link ?? []))}`;
-  dateOf("completedAt", t.status === "-" ? "❌" : "✅");
-  if (t.blockId) s += ` ^${t.blockId}`;
-  const lines = [s];
-  lines.push(...noteLines(t.note, `${pad}  `));
-  for (const it of items) {
-    if (it.sub) lines.push(serializeTask(it.sub, indent + 1));
-    else if (mixed) lines.push(`${pad}${unit}- ${linkText([it.link])}`);
-  }
-  return lines.join("\n");
-}
-
-/**
- * A copy of a task and its subtasks without what belongs to the original's identity and history: the block id, the
- * postponed counter, the manual order and the created date. New ids are given to the copies.
- */
-// @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
-export function copyForClipboard(t: TaskNode): TaskNode {
-  const children = t.children.map(copyForClipboard);
-  const copy = { ...t };
-  dropPlaceholders(copy, ["postponed", "order", "createdAt"]);
-  return {
-    ...t,
-    id: nextUid(),
-    blockId: undefined,
-    postponed: 0,
-    order: null,
-    createdAt: null,
-    placeholders: copy.placeholders,
-    tags: [...t.tags],
-    note: [...t.note],
-    links: copyLinks(t, children),
-    children,
-  };
-}
-
-/**
- * The copy "Duplicate" makes of a task and its subtasks: what the user planned stays (title, tags, note, dates, time,
- * repeat rule, flags, shelf mark, day order, estimate, blockers, people waited for, goals and links), what records the
- * original's history goes (status, completion date, postponed counter, time spent, created date and block id). New ids
- * are given to the copies; the created date is set by the caller, as for a new task.
- */
-// @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
-export function copyForDuplicate(t: TaskNode): TaskNode {
-  const children = t.children.map(copyForDuplicate);
-  const copy = { ...t };
-  dropPlaceholders(copy, ["postponed", "createdAt", "completedAt", "spent"]);
-  return {
-    ...t,
-    id: nextUid(),
-    blockId: undefined,
-    status: " ",
-    completedAt: null,
-    postponed: 0,
-    spent: 0,
-    createdAt: null,
-    placeholders: copy.placeholders,
-    tags: [...t.tags],
-    note: [...t.note],
-    blockedBy: [...t.blockedBy],
-    waiting: [...t.waiting],
-    goals: [...(t.goals ?? [])],
-    links: copyLinks(t, children),
-    children,
-  };
-}
-
-/**
- * The text the plugin puts on the clipboard for these tasks: each as the lines of a list file, with its note lines and
- * subtasks, the tasks themselves not indented, without block ids, postponed counters, manual orders and created dates
- */
-// @tg: implements:: [[openspec:task-clipboard#Clipboard text of tasks]]
-export function clipboardText(tasks: TaskNode[]): string {
-  return tasks.map((t) => serializeTask(copyForClipboard(t))).join("\n");
-}
-
-/** A line of the clipboard that starts a task: a list item with a checkbox */
-const CHECKBOX_LINE_RE = /^[-*+] \[[ xX-]\](?:\s|$)/;
-
-/**
- * The tasks in clipboard text, or null when it holds no task lines: every line that is not indented and not empty must
- * be a task line with a checkbox. Indented lines are the subtasks and note lines of the task above them, as in a list
- * file. Block ids are dropped, so a pasted task never takes the id of another one.
- */
-// @tg: implements:: [[openspec:task-clipboard#Pasting task lines from outside]]
-export function parseClipboardTasks(text: string): TaskNode[] | null {
-  const lines = text.replace(/\r\n?/g, "\n").split("\n");
-  const top = lines.filter((l) => l.trim() && !/^[\t ]/.test(l));
-  if (!top.length || !top.every((l) => CHECKBOX_LINE_RE.test(l))) return null;
-  const { tasks } = parseTaskSection(lines.join("\n"));
-  if (!tasks.length) return null;
-  walkTasks(tasks, (t) => {
-    t.blockId = undefined;
-  });
-  return tasks;
-}
-
-// ---------- Markdown block structure (CommonMark list items, code blocks, blank lines) ----------
-
-/** Width of a line's leading whitespace; tabs count as two spaces */
-function indentWidth(line: string): number {
-  const m = /^[\t ]*/.exec(line);
-  return m ? m[0].replace(/\t/g, "  ").length : 0;
-}
-
-/** Remove up to `cols` columns of leading whitespace (tabs count as two spaces), keeping deeper indentation */
-function dedent(line: string, cols: number): string {
-  const ws = /^[\t ]*/.exec(line)![0];
-  const width = ws.replace(/\t/g, "  ").length;
-  return " ".repeat(Math.max(0, width - cols)) + line.slice(ws.length);
-}
-
-const isBlank = (line: string) => !line.trim();
-
-interface Fence {
-  char: string;
-  len: number;
-}
-
-/** The opening line of a fenced code block (up to three spaces of indentation) */
-function fenceOpen(line: string): Fence | null {
-  const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-  if (!m || (m[1][0] === "`" && m[2].includes("`"))) return null;
-  return { char: m[1][0], len: m[1].length };
-}
-
-function fenceCloses(line: string, f: Fence): boolean {
-  const m = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
-  return !!m && m[1][0] === f.char && m[1].length >= f.len;
-}
-
-const ATX_HEADING_RE = /^ {0,3}#{1,6}(?:[ \t]|$)/;
-/** The start of a CommonMark HTML block that can interrupt a paragraph (kinds 1 to 6) */
-const HTML_BLOCK_START_RE =
-  /^ {0,3}(?:<(?:script|pre|style|textarea)(?:[\s>]|$)|<!--|<\?|<![A-Za-z]|<!\[CDATA\[|<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[\s/>]|$))/i;
-/** The first line of an Obsidian callout, e.g. `[!TIP]` or `[!warning]- Title` (inside a quote) */
-const CALLOUT_RE = /^\[![^\]\s]+\][+-]?(?:\s|$)/;
-const LIST_MARKER_RE = /^\s*(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$)/;
-
-/** Whether a line can continue the paragraph above it lazily (a CommonMark lazy continuation line) */
-function canContinueLazily(line: string): boolean {
-  return (
-    !THEMATIC_BREAK_RE.test(line) &&
-    !ATX_HEADING_RE.test(line) &&
-    !fenceOpen(line.trimStart()) &&
-    !/^\s*>/.test(line) &&
-    !LIST_MARKER_RE.test(line) &&
-    !HTML_BLOCK_START_RE.test(line.trimStart())
-  );
-}
-
-/** Whether a line is paragraph text that a lazy continuation line can continue */
-function isParagraphText(line: string): boolean {
-  return !isBlank(line) && !THEMATIC_BREAK_RE.test(line) && !ATX_HEADING_RE.test(line) && !fenceOpen(line);
-}
-
-/**
- * Collapse each run of empty lines into one, except inside fenced code blocks and between two lines of an
- * indented code block (indented by four or more spaces).
- */
-// @tg: implements:: [[openspec:task-file-format#Repeated empty lines are collapsed]]
-export function collapseBlankLines(lines: string[]): string[] {
-  const out: string[] = [];
-  let fence: Fence | null = null;
-  const nextNonBlank = (i: number) => {
-    for (let j = i + 1; j < lines.length; j++) if (!isBlank(lines[j])) return lines[j];
-    return null;
-  };
-  let prevNonBlank: string | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (fence) {
-      out.push(line);
-      if (fenceCloses(line, fence)) fence = null;
-      continue;
-    }
-    if (isBlank(line)) {
-      if (out.length && isBlank(out[out.length - 1])) {
-        const next = nextNonBlank(i);
-        const inIndentedCode = prevNonBlank !== null && next !== null && indentWidth(prevNonBlank) >= 4 && indentWidth(next) >= 4;
-        if (!inIndentedCode) continue;
-      }
-      out.push(line);
-      continue;
-    }
-    fence = fenceOpen(line);
-    prevNonBlank = line;
-    out.push(line);
-  }
-  return out;
-}
-
-/**
- * A note's lines as they are stored: each run of empty lines kept as one empty line (outside code), none at
- * either end, and lines of only whitespace outside code made empty
- */
-// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
-export function normalizeNoteLines(lines: string[]): string[] {
-  let fence: Fence | null = null;
-  const plain = lines.map((line) => {
-    if (fence) {
-      if (fenceCloses(line, fence)) fence = null;
-      return line;
-    }
-    fence = fenceOpen(line);
-    return isBlank(line) ? "" : line;
-  });
-  return trimBlankLines(collapseBlankLines(plain));
-}
-
-/**
- * Add what the user wrote on completing or failing a task: a single line goes to the end of the title
- * (`Call Anna -> no answer`), several lines become a paragraph of their own at the end of the task's note, starting with
- * `✅`, or with `❌` if the task failed
- */
-// @tg: implements:: [[openspec:task-operations#Completing with a note]]
-export function addCompletionNote(t: Pick<TaskNode, "title" | "note" | "status">, text: string) {
-  const lines = normalizeNoteLines(text.split(/\r\n|\r|\n/));
-  if (!lines.length) return;
-  if (lines.length === 1) t.title = `${t.title} -> ${lines[0].trim()}`;
-  else t.note = normalizeNoteLines([...t.note, "", `${t.status === "-" ? "❌" : "✅"} ${lines[0].trimStart()}`, ...lines.slice(1)]);
-}
-
-/** Remove empty lines at both ends */
-function trimBlankLines(lines: string[]): string[] {
-  let a = 0;
-  let b = lines.length;
-  while (a < b && isBlank(lines[a])) a++;
-  while (b > a && isBlank(lines[b - 1])) b--;
-  return lines.slice(a, b);
-}
-
-/** Index of the first task line, skipping fenced code blocks; -1 if there is none */
-export function firstTaskLine(lines: string[]): number {
-  let fence: Fence | null = null;
-  for (let i = 0; i < lines.length; i++) {
-    if (fence) {
-      if (fenceCloses(lines[i], fence)) fence = null;
-      continue;
-    }
-    if (isTaskLine(lines[i])) return i;
-    fence = fenceOpen(lines[i]);
-  }
-  return -1;
-}
-
-/**
- * Text of a list's task section that belongs to no task, kept verbatim (e.g. a paragraph, a heading or a
- * horizontal rule between two tasks, or empty lines between tasks).
- */
-export interface TextBlock {
-  /** Its place among the list's top-level tasks: before the top-level task with this index; Infinity: after the last task */
-  at: number;
-  lines: string[];
-}
-
-/** An open list item while reading the task section */
-interface OpenItem {
-  node: TaskNode;
-  /** Indentation of the task line */
-  indent: number;
-  /** Column where the item's content starts (CommonMark): lines indented at least this far belong to it */
-  col: number;
-}
-
-/** Content column of a task line: its indentation, the dash, and 1 to 4 following spaces (1 if there are none or more) */
-function contentColumn(line: string, indent: number): number {
-  const m = /^[\t ]*-([ \t]*)/.exec(line)!;
-  const spaces = m[1].replace(/\t/g, "  ").length;
-  return indent + 1 + (spaces >= 1 && spaces <= 4 ? spaces : 1);
-}
-
-/**
- * Read a list's task section. The lines that a CommonMark parser would put into a task's list item (lines indented
- * to its content column, lazy continuation lines of its paragraph, and empty lines inside it) become note lines of
- * that task, unless they are task lines themselves. All other lines are kept verbatim as text blocks.
- */
-// @tg: implements:: [[openspec:task-file-format#Reading the task section]] {reviewed: "fp:8c0be1f2d7a8"}
-// @tg: implements:: [[openspec:task-file-format#Subtasks and note lines]]
-// @tg: implements:: [[openspec:task-file-format#Text outside tasks is kept]]
-// @tg: implements:: [[openspec:task-lists#Stable task identity across reloads]] {reviewed: "fp:8c0be1f2d7a8"}
-export function parseTaskSection(
-  text: string,
-  idPrefix?: string,
-  onTask?: (node: TaskNode, lineIdx: number) => void
-): { tasks: TaskNode[]; texts: TextBlock[] } {
-  const roots: TaskNode[] = [];
-  const texts: TextBlock[] = [];
-  let stack: OpenItem[] = [];
-  /** The item whose paragraph a lazy continuation line would continue */
-  let para: OpenItem | null = null;
-  /** An open fenced code block: in a task's content (`owner`), possibly inside its `>` note lines, or at the top level */
-  let fence: (Fence & { owner: OpenItem | null; quoted: boolean }) | null = null;
-  let blanks: string[] = [];
-  let block: TextBlock | null = null;
-  const notes = new Set<TaskNode>();
-
-  const addText = (line: string) => {
-    if (!block) texts.push((block = { at: roots.length, lines: [] }));
-    block.lines.push(line);
-  };
-  const addNote = (item: OpenItem, line: string) => {
-    item.node.note.push(line);
-    notes.add(item.node);
-  };
-  /**
-   * A line of an item's content, relative to its content column; a `>` note line loses its `>`. Deeper indentation
-   * is kept only where it means something: in code, in an indented code block and under a list item of the note.
-   */
-  const noteText = (item: OpenItem, line: string, quoted: boolean, code = false) => {
-    const rel = indentWidth(line) - item.col;
-    if (quoted && /^\s*>/.test(line) && rel <= 3) return line.replace(/^\s*>\s?/, "");
-    if (code || rel >= 4) return dedent(line, item.col);
-    const underListItem = item.node.note.some((n) => LIST_MARKER_RE.test(n) && indentWidth(n) < rel);
-    return underListItem ? dedent(line, item.col) : line.trimStart();
-  };
-
-  const lines = text.split(/\r?\n/);
-  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-    const line = lines[lineIdx];
-    const indent = indentWidth(line);
-
-    if (fence) {
-      if (!fence.owner) {
-        addText(line);
-        if (fenceCloses(line, fence)) fence = null;
-        continue;
-      }
-      // A non-empty line indented less than the item's content ends the item, and the code block with it
-      if (isBlank(line) || indent >= fence.owner.col) {
-        const content = noteText(fence.owner, line, fence.quoted, true);
-        addNote(fence.owner, content);
-        if (fenceCloses(content, fence)) fence = null;
-        continue;
-      }
-      fence = null;
-    }
-
-    if (isBlank(line)) {
-      blanks.push(line);
-      para = null;
-      continue;
-    }
-
-    // A list item under a task that holds only links: links of that task, at this place among its subtasks
-    const links = isTaskLine(line) ? parseLinkLine(line) : null;
-    const linkOwner = links && [...stack].reverse().find((it) => it.indent < indent);
-    if (links && linkOwner) {
-      while (stack[stack.length - 1] !== linkOwner) stack.pop();
-      const owner = linkOwner.node;
-      for (const { type, target } of links) {
-        if (!owner.links.some((l) => l.target === target)) owner.links.push({ type, target, after: [...owner.children] });
-      }
-      blanks = [];
-      block = null;
-      para = null;
-      continue;
-    }
-
-    const node = isTaskLine(line) ? parseTaskLine(line) : null;
-    if (node) {
-      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
-      const parent = stack[stack.length - 1];
-      if (parent) parent.node.children.push(node);
-      else {
-        // Empty lines between top-level tasks belong to no task and are kept
-        blanks.forEach(addText);
-        roots.push(node);
-      }
-      blanks = [];
-      block = null;
-      const item: OpenItem = { node, indent, col: contentColumn(line, indent) };
-      stack.push(item);
-      para = isBlank(line.slice(contentColumn(line, indent))) && !node.title ? null : item;
-      onTask?.(node, lineIdx);
-      continue;
-    }
-
-    // Lines of other kinds: content of an open item, or text that belongs to no task
-    let owner: OpenItem | null = null;
-    if (!blanks.length && para && canContinueLazily(line)) owner = para;
-    else {
-      while (stack.length && stack[stack.length - 1].col > indent) stack.pop();
-      owner = stack[stack.length - 1] ?? null;
-    }
-
-    if (owner) {
-      blanks.forEach(() => addNote(owner!, ""));
-      blanks = [];
-      const quoted = /^\s*>/.test(line) && indent - owner.col <= 3;
-      const content: string = owner === para && indent < owner.col ? line.trimStart() : noteText(owner, line, true);
-      addNote(owner, content);
-      const f = fenceOpen(content);
-      if (f) fence = { ...f, owner, quoted };
-      const indentedCode: boolean = !para && indent - owner.col >= 4;
-      para = !f && !indentedCode && isParagraphText(content) ? owner : null;
-    } else {
-      // The list ends here: this line and everything up to the next task line belong to no task
-      stack = [];
-      blanks.forEach(addText);
-      blanks = [];
-      addText(line);
-      const f = fenceOpen(line);
-      if (f) fence = { ...f, owner: null, quoted: false };
-      para = null;
-    }
-  }
-
-  for (const n of notes) n.note = normalizeNoteLines(n.note);
-  for (const b of texts) {
-    b.lines = collapseBlankLines(b.lines);
-    // Text after the last task stays at the end of the list
-    if (b.at === roots.length) b.at = Infinity;
-  }
-
-  if (idPrefix !== undefined) {
-    let i = 0;
-    const walk = (n: TaskNode) => {
-      n.id = idPrefix + i++;
-      n.children.forEach(walk);
-    };
-    roots.forEach(walk);
-  }
-  return { tasks: roots, texts };
-}
-
-/** Read the tasks of a list's task section (see parseTaskSection) */
-export function parseMarkdown(text: string, idPrefix?: string, onTask?: (node: TaskNode, lineIdx: number) => void): TaskNode[] {
-  return parseTaskSection(text, idPrefix, onTask).tasks;
-}
-
-export function serializeTasks(tasks: TaskNode[]): string {
-  if (!tasks.length) return "";
-  return tasks.map((t) => serializeTask(t)).join("\n") + "\n";
-}
-
-/**
- * Write a list's task section: its top-level tasks, with each text block before the task it was read before (or at
- * the end), and each run of empty lines collapsed into one.
- */
-// @tg: implements:: [[openspec:task-file-format#Text outside tasks is kept]]
-export function serializeTaskSection(tasks: TaskNode[], texts: TextBlock[] = []): string {
-  const out: string[] = [];
-  let ti = 0;
-  tasks.forEach((t, i) => {
-    while (ti < texts.length && texts[ti].at <= i) out.push(...texts[ti++].lines);
-    out.push(...serializeTask(t).split("\n"));
-  });
-  while (ti < texts.length) out.push(...texts[ti++].lines);
-  const lines = trimBlankLines(collapseBlankLines(out));
-  return lines.length ? lines.join("\n") + "\n" : "";
-}
-
-export function walkTasks(tasks: TaskNode[], fn: (t: TaskNode, parent: TaskNode | null) => void, parent: TaskNode | null = null) {
-  for (const t of tasks) {
-    fn(t, parent);
-    walkTasks(t.children, fn, t);
-  }
-}
-
-export function findTask(tasks: TaskNode[], id: string): TaskNode | null {
-  let found: TaskNode | null = null;
-  walkTasks(tasks, (t) => {
-    if (t.id === id) found = t;
-  });
-  return found;
-}
-
-/** Ids of the tasks and of all their subtasks */
-export function subtreeIdSet(tasks: TaskNode[]): Set<string> {
-  const ids = new Set<string>();
-  walkTasks(tasks, (t) => ids.add(t.id));
-  return ids;
-}
-
-export function removeTask(tasks: TaskNode[], id: string): boolean {
-  for (let i = 0; i < tasks.length; i++) {
-    if (tasks[i].id === id) {
-      tasks.splice(i, 1);
-      return true;
-    }
-    if (removeTask(tasks[i].children, id)) return true;
-  }
-  return false;
-}
-
-export function detachTask(tasks: TaskNode[], id: string): TaskNode | null {
-  for (let i = 0; i < tasks.length; i++) {
-    if (tasks[i].id === id) {
-      return tasks.splice(i, 1)[0];
-    }
-    const sub = detachTask(tasks[i].children, id);
-    if (sub) return sub;
-  }
-  return null;
-}
-
-export function findSiblingsOf(tasks: TaskNode[], target: TaskNode): TaskNode[] | null {
-  for (const t of tasks) {
-    if (t === target) return tasks;
-    const r = findSiblingsOf(t.children, target);
-    if (r) return r;
-  }
-  return null;
-}
-
-/** The vault root is written as "/" in settings (the path of the root folder in Obsidian) */
-export const ROOT_FOLDER = "/";
-
-export function isRootFolder(folder: string): boolean {
-  return folder === ROOT_FOLDER || folder === "";
-}
-
-/** Whether a path lies within (or is) the given folder; the root contains everything */
-export function isInFolder(path: string, folder: string): boolean {
-  return isRootFolder(folder) || path === folder || path.startsWith(folder + "/");
-}
-
-/** Get a folder by path; the root uses getRoot(); returns null if it doesn't exist */
-export function getFolder(vault: Vault, folder: string): TFolder | null {
-  if (isRootFolder(folder)) return vault.getRoot();
-  const f = vault.getAbstractFileByPath(folder);
-  return f instanceof TFolder ? f : null;
-}
-
-/** Level-1 heading in a list file: the last segment of the list name (without the subfolder path) */
-/** A typed list or template name made fit for a file path: `/` separates folders, other characters files can't have become `_` */
-// @tg: [[constraints#Portable file names]]
-export function cleanListName(input: string): string | null {
-  const clean = (seg: string) => seg.trim().replace(/[\\/:*?"<>|]/g, "_");
-  const segments = input.split("/").map(clean).filter((seg) => seg && seg !== "." && seg !== "..");
-  return segments.length ? segments.join("/") : null;
-}
-
-/** A list's name without its folders: the heading of its file */
-export function listTitle(name: string): string {
-  return name.slice(name.lastIndexOf("/") + 1);
-}
-
 interface ListFile {
   file: TFile;
   name: string;
-}
-
-/** Whether a task has a deadline but neither a date nor a start date: it is placed by its deadline */
-// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
-export function isDeadlineOnly(t: TaskNode): boolean {
-  return !t.due && !t.startDate && !!t.deadline;
-}
-
-/**
- * The day a task is planned by, for placing, sorting, filtering and counting it: its date, else the deadline of a
- * deadline-only task. The deadline of a task with a date or a start date never counts here.
- */
-// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
-// @tg: implements:: [[decisions#Deadline-only tasks sit on their deadline]]
-export function planDate(t: TaskNode): string | null {
-  return t.due || (t.startDate ? null : t.deadline || null);
-}
-
-/** Whether an open task's deadline is before `now`: it is overdue whatever its date is */
-// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
-export function deadlinePassed(t: TaskNode, now = today()): boolean {
-  return t.status === " " && !!t.deadline && t.deadline < now;
-}
-
-/** Whether a task is overdue: open, with its date or its deadline before `now` */
-// @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
-export function isOverdue(t: TaskNode, now = today()): boolean {
-  return (t.status === " " && !!t.due && t.due < now) || deadlinePassed(t, now);
-}
-
-/** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
-// @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
-export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
-  if (t.startDate && t.due && t.startDate <= t.due) {
-    return dateStr >= t.startDate && dateStr <= t.due;
-  }
-  if (t.due) return t.due === dateStr;
-  if (t.startDate) return t.startDate === dateStr;
-  if (t.deadline) return t.deadline === dateStr;
-  return false;
-}
-
-/**
- * Whether a top-level task is a day-off task: it has exactly the day-off tag (compared like Obsidian compares tags, without
- * case; sub-tags don't match), is open or completed and has a date. Without a tag (`""`), no task is one.
- */
-// @tg: implements:: [[openspec:planning-boards#Days off]]
-export function isDayOffTask(t: TaskNode, dayOffTag: string): boolean {
-  if (!dayOffTag || t.status === "-" || (!t.due && !t.startDate)) return false;
-  const tag = dayOffTag.toLowerCase();
-  return (t.tags || []).some((x) => x.toLowerCase() === tag);
-}
-
-/** The days the day-off tasks among `tasks` (top-level tasks) appear on, by their dates as in "Tasks on a day" */
-// @tg: implements:: [[openspec:planning-boards#Days off]]
-export function dayOffDates(tasks: Iterable<TaskNode>, dayOffTag: string): Set<string> {
-  const out = new Set<string>();
-  if (!dayOffTag) return out;
-  for (const t of tasks) {
-    if (!isDayOffTask(t, dayOffTag)) continue;
-    if (t.startDate && t.due && t.startDate <= t.due) {
-      const end = parseDate(t.due);
-      for (let d = parseDate(t.startDate); d && end && d <= end; d = addDays(d, 1)) out.add(fmtDate(d));
-    } else {
-      const d = t.due || t.startDate;
-      if (d) out.add(d);
-    }
-  }
-  return out;
-}
-
-/** Days from `from` up to the day before `now` that are not in `daysOff`: how many days an overdue task slipped */
-// @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
-export function postponedDays(from: string, now: string, daysOff: Set<string>): number {
-  const n = overdueDays(from, now);
-  if (!daysOff.size) return n;
-  const start = parseDate(from);
-  if (!start) return n;
-  let count = 0;
-  for (let i = 0; i < n; i++) if (!daysOff.has(fmtDate(addDays(start, i)))) count++;
-  return count;
-}
-
-/** Whether a task is unscheduled: it has neither a date (📅/⏳), a start date (🛫) nor a deadline (🗓️) */
-// @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
-// @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
-// @tg: implements:: [[openspec:sidebar#Section counts]]
-export function isUnscheduled(t: TaskNode): boolean {
-  return !t.due && !t.startDate && !t.deadline;
-}
-
-export function priorityOf(t: TaskNode): number {
-  return (t.important ? 2 : 0) + (t.urgent ? 1 : 0);
-}
-
-// @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
-export function smartSort<T extends { task: TaskNode }>(rows: T[], mode: SortMode = "smart"): T[] {
-  if (mode === "manual") {
-    return [...rows].sort((a, b) => {
-      const sa = a.task.status === " " ? 0 : 1;
-      const sb = b.task.status === " " ? 0 : 1;
-      return sa - sb;
-    });
-  }
-  return [...rows].sort((a, b) => {
-    const ta = a.task, tb = b.task;
-    const sa = ta.status === " " ? 0 : 1, sb = tb.status === " " ? 0 : 1;
-    if (sa !== sb) return sa - sb;
-    const da = planDate(ta) || "9999-12-31", db = planDate(tb) || "9999-12-31";
-    const pa = priorityOf(ta), pb = priorityOf(tb);
-    if (mode === "time") {
-      if (da !== db) return da.localeCompare(db);
-      if (pa !== pb) return pb - pa;
-    } else {
-      if (pa !== pb) return pb - pa;
-      if (da !== db) return da.localeCompare(db);
-    }
-    return (ta.time || "99:99").localeCompare(tb.time || "99:99");
-  });
-}
-
-/**
- * Manual sort for the day view: incomplete first; among them, tasks with `[order::n]` are ordered by index,
- * tasks without an index come after them in their original order (list order and order within the file).
- */
-export function sortByDayOrder<T extends { task: TaskNode }>(rows: T[]): T[] {
-  const key = (t: TaskNode) => (t.order === null || t.order === undefined ? Infinity : t.order);
-  return rows
-    .map((r, i) => ({ r, i }))
-    .sort((a, b) => {
-      const sa = a.r.task.status === " " ? 0 : 1, sb = b.r.task.status === " " ? 0 : 1;
-      if (sa !== sb) return sa - sb;
-      const oa = key(a.r.task), ob = key(b.r.task);
-      if (oa !== ob) return oa < ob ? -1 : 1;
-      return a.i - b.i;
-    })
-    .map((x) => x.r);
-}
-
-/** Refined 12-color list theme palette (Shiguangxu-style) */
-export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
-
-const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-
-/** Whether a list color is a custom hex color (`#rgb` / `#rrggbb`) rather than a theme color name */
-export function isHexColor(color: string): boolean {
-  return HEX_COLOR_RE.test(color);
-}
-
-/** A hex color (`#rgb` / `#rrggbb`, the `#` optional, any case) as lowercase `#rrggbb`, e.g. a picked one or one to compare; null if it is not one */
-// @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]]
-export function normalizeHexColor(value: string): string | null {
-  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim());
-  if (!m) return null;
-  const hex = m[1].toLowerCase();
-  return "#" + (hex.length === 3 ? [...hex].map((d) => d + d).join("") : hex);
-}
-
-/** A list color as read from a file: a theme color name (lowercased) or a hex color (as written); null for anything else */
-// @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
-export function listColorValue(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const v = value.trim();
-  if (PALETTE.includes(v.toLowerCase())) return v.toLowerCase();
-  return isHexColor(v) ? v : null;
-}
-
-/** Class that shows a list color: `c-<name>` for a theme color; none for a hex color, which `listColorVar` sets inline */
-// @tg: implements:: [[openspec:task-lists#List color and icon]]
-export function listColorClass(color: string): string {
-  return isHexColor(color) ? "" : `c-${color}`;
-}
-
-/** Inline value of `--qx-c` for a hex list color (use with `style:--qx-c`); undefined for a theme color, which `listColorClass` sets */
-export function listColorVar(color: string): string | undefined {
-  return isHexColor(color) ? color : undefined;
-}
-
-/** 16 curated list icons (Shiguangxu-style category icons) */
-export const LIST_ICONS = translatedTable<{ id: string; label: string }>(() => [
-  { id: "folder", label: tr("icon.folder") },
-  { id: "briefcase", label: tr("icon.briefcase") },
-  { id: "rocket", label: tr("icon.rocket") },
-  { id: "target", label: tr("icon.target") },
-  { id: "book-open", label: tr("icon.bookOpen") },
-  { id: "home", label: tr("icon.home") },
-  { id: "trending-up", label: tr("icon.trendingUp") },
-  { id: "flame", label: tr("icon.flame") },
-  { id: "heart", label: tr("icon.heart") },
-  { id: "star", label: tr("icon.star") },
-  { id: "compass", label: tr("icon.compass") },
-  { id: "zap", label: tr("icon.zap") },
-  { id: "coffee", label: tr("icon.coffee") },
-  { id: "globe", label: tr("icon.globe") },
-  { id: "award", label: tr("icon.award") },
-  { id: "layers", label: tr("icon.layers") },
-]);
-
-/**
- * A proposed time belongs to its day: when the task's date changes to `newDue`, the time is removed with its marker.
- * A time the user chose stays.
- */
-// @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
-export function dropProposedTime(t: TaskNode, newDue: string | null) {
-  if (t.proposed && newDue !== t.due) {
-    t.time = null;
-    t.proposed = false;
-    dropPlaceholders(t, ["time"]);
-  }
-}
-
-const FAKE_REPEAT_NAMES = new Set(["每天", "工作日", "每个工作日", "每周", "每月", "每年", "自定义"]);
-
-/**
- * Give a task the date `dateStr` (a drop on a day, a quick date, "Today"/"Tomorrow"): later dates add to its postponed
- * counter, today, an earlier date or a first date reset it, and a shelved task comes off the shelf
- */
-export function rescheduleTask(t: TaskNode, dateStr: string) {
-  const now = today();
-  dropProposedTime(t, dateStr);
-  if (t.shelved && t.due === dateStr) {
-    t.shelved = false;
-  } else if (t.due && dateStr > t.due) {
-    t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
-  } else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) {
-    t.postponed = 0;
-  }
-  t.due = dateStr;
-  t.shelved = false;
-}
-
-/**
- * What a drop on the day `dateStr` does to a task. An open one is rescheduled. A completed or failed one has no plan
- * left to move: it gets the day as its completion date, and as its date too (a multi-day task keeps its length) so that
- * the boards that list tasks on their planned day show it there. `byCompletion`: the board lists completed tasks on
- * their completion date ("My month"), so their date stays. Nothing changes on the day the task is on already; returns
- * false when it can't go there: no task was completed after today
- */
-// @tg: implements:: [[openspec:task-operations#Dropping a completed task on a day]]
-function dropOnDate(t: TaskNode, dateStr: string, byCompletion = false): void | false {
-  if (t.status === " ") {
-    if (t.due !== dateStr || t.shelved) rescheduleTask(t, dateStr);
-    return;
-  }
-  const completionOnly = byCompletion && t.status === "x";
-  if (completionOnly ? t.completedAt === dateStr : taskCoversDate(t, dateStr) && !t.shelved) return;
-  if (dateStr > today()) return false;
-  if (!completionOnly) {
-    if (t.startDate && t.due) t.startDate = shiftDay(t.startDate, diffDays(t.due, dateStr));
-    else if (t.startDate) t.startDate = dateStr;
-    if (t.due || !t.startDate) t.due = dateStr;
-    t.shelved = false;
-  }
-  t.completedAt = dateStr;
-}
-
-const shiftDay = (d: string, n: number) => fmtDate(addDays(parseDate(d) ?? new Date(), n));
-
-/**
- * What a drop at the hour `hour` of the day `dateStr` does to a task, see `TaskStore.dropInTimeline`. Returns false
- * when it can't go there: a completed task on a later day
- */
-function dropAtHour(t: TaskNode, dateStr: string, hour: number | null | "keep", fromDay: string | null): void | false {
-  let due = dateStr;
-  let start = t.startDate;
-  if (t.startDate && t.due && t.startDate < t.due) {
-    const inRange = !!fromDay && fromDay >= t.startDate && fromDay <= t.due;
-    const n = inRange ? diffDays(fromDay!, dateStr) : diffDays(t.due, dateStr);
-    due = shiftDay(t.due, n);
-    start = shiftDay(t.startDate, n);
-  }
-  const closed = t.status !== " ";
-  // A new time on the same day is no new date: it leaves the postponed count and the completion date alone
-  if (due !== t.due || t.shelved) {
-    if (!closed) rescheduleTask(t, due);
-    else {
-      if (due !== t.due) {
-        if (dateStr > today()) return false;
-        t.completedAt = dateStr;
-      }
-      t.due = due;
-      t.shelved = false;
-    }
-  }
-  t.startDate = start;
-  if (hour === "keep") return;
-  t.time = hour === null ? null : t.time && Number(t.time.split(":")[0]) === hour ? t.time : `${pad(hour)}:00`;
-  t.proposed = false;
 }
 
 /** The labels of the undo step of a drop, for one task and for several, by the kind of its log entry */
@@ -2021,42 +216,6 @@ const DROP_LABELS = {
   shelve: ["undo.shelve", "undo.shelveTasks"],
   waiting: ["undo.waiting", "undo.editTasks"],
 } as const;
-
-/**
- * Follow the postponed counter's rules when a task's date changes to `due`: later dates add the days moved, removing the
- * date or moving it to today or earlier resets the counter
- */
-// @tg: implements:: [[openspec:task-operations#Postponed counter on rescheduling]]
-// @tg: implements:: [[openspec:task-operations#Planning a deadline-only task]]
-function countPostponed(t: TaskNode, due: string | null) {
-  if (due === t.due) return;
-  if (!due) {
-    t.postponed = 0;
-  } else if (t.due && due > t.due) {
-    t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, due));
-  } else if (due <= today()) {
-    t.postponed = 0;
-  }
-}
-
-/**
- * Apply an edit to a task: a new date counts as postponed by the days it moves the task later; an empty title is
- * ignored. A time set by hand is the user's (the proposed marker goes); a date change without a time drops a proposed time
- */
-// @tg: implements:: [[openspec:task-operations#Proposed times belong to their day]]
-export function applyPatch(t: TaskNode, patch: Partial<TaskNode>) {
-  if (patch.time !== undefined) {
-    if (patch.proposed === undefined) patch = { ...patch, proposed: false };
-  } else if (patch.due !== undefined) {
-    dropProposedTime(t, patch.due);
-  }
-  if (patch.due !== undefined) countPostponed(t, patch.due);
-  if (patch.title !== undefined && !patch.title.trim()) {
-    delete patch.title;
-  }
-  dropPlaceholders(t, Object.keys(patch));
-  Object.assign(t, patch);
-}
 
 export class TaskStore extends Events {
   /** The list of the previous new task, the default list of the next one in every view (not saved) */
@@ -2152,7 +311,7 @@ export class TaskStore extends Events {
     walkTasks(subtrees, (t) => {
       if (t.blockId) ids.add(t.blockId.toLowerCase());
     });
-    const fixes: { list: ListInfo; task: TaskNode }[] = [];
+    const fixes: TaskHit[] = [];
     if (ids.size) {
       for (const l of this.lists) {
         walkTasks(l.tasks, (t) => {
@@ -2161,7 +320,7 @@ export class TaskStore extends Events {
       }
     }
     return {
-      lists: [...new Set(fixes.map((f) => f.list))],
+      lists: listsOf(fixes),
       apply: () => {
         for (const { list, task } of fixes) {
           const next: string[] = [];
@@ -2176,6 +335,43 @@ export class TaskStore extends Events {
         }
       },
     };
+  }
+
+  /**
+   * What moving the tasks `hits` to the list `target` (null: deleting them) touches: the lists they are in, `target`,
+   * and those with blocker links to them (see `blockerLinksTo`), which `apply` keeps working or removes
+   */
+  // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
+  private moveLinks(hits: TaskHit[], target: ListInfo | null): { lists: ListInfo[]; apply: () => void } {
+    const links = hits.filter((h) => h.list !== target).map((h) => this.blockerLinksTo([h.task], h.list, target));
+    return {
+      lists: [...new Set([...listsOf(hits), ...(target ? [target] : []), ...links.flatMap((x) => x.lists)])],
+      apply: () => {
+        for (const x of links) x.apply();
+      },
+    };
+  }
+
+  /**
+   * Move the tasks `hits` among `siblings`, the top-level tasks or the subtasks of one task of the list `target`, so
+   * that they become `next` (see `placeBefore`). One undo step; returns how many tasks moved
+   */
+  private async moveHits(
+    hits: TaskHit[],
+    target: ListInfo,
+    siblings: TaskNode[],
+    next: TaskNode[],
+    label: string,
+    kind: string,
+    more: Pick<Change, "fields" | "counted"> = {}
+  ): Promise<number> {
+    const links = this.moveLinks(hits, target);
+    this.pushUndo(label, links.lists, { kind, hits, ...more });
+    for (const h of hits) detachTask(h.list.tasks, h.task.id);
+    siblings.splice(0, siblings.length, ...next);
+    links.apply();
+    await this.saveAll(links.lists);
+    return hits.length;
   }
 
   /** Whether a blocker link written in `source` leads to one of the block ids `ids` in the list `target` */
@@ -2409,7 +605,7 @@ export class TaskStore extends Events {
   }
 
   /** A batch entry for `hits`: `fields` for the entry, `taskFields` for each task */
-  private batchDraft(kind: string, hits: Hit[], fields: Record<string, string>, taskFields: (h: Hit) => Record<string, string>): LogDraft {
+  private batchDraft(kind: string, hits: TaskHit[], fields: Record<string, string>, taskFields: (h: TaskHit) => Record<string, string>): LogDraft {
     return { kind, title: null, count: hits.length, fields, tasks: hits.map((h) => ({ title: h.task.title, fields: taskFields(h) })) };
   }
 
@@ -2936,8 +1132,7 @@ export class TaskStore extends Events {
 
   /** Create the file's folder (e.g. the list folder) if missing, so folders only appear once content is actually written */
   private async ensureParentFolder(path: string) {
-    const slash = path.lastIndexOf("/");
-    const dir = slash < 0 ? "" : path.slice(0, slash);
+    const dir = parentFolder(path);
     if (dir && !this.app.vault.getAbstractFileByPath(dir)) {
       await this.app.vault.createFolder(dir).catch(() => {});
     }
@@ -3027,7 +1222,7 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:focus-timer#Finding the focused task]]
   // @tg: implements:: [[decisions#Timer finds its task by content]]
-  findByRef(ref: TaskRef): { list: ListInfo; task: TaskNode } | null {
+  findByRef(ref: TaskRef): TaskHit | null {
     if (ref.id) {
       const hit = this.find(ref.id);
       if (hit) return hit;
@@ -3056,7 +1251,7 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:focus-timer#Recording spent time]]
   // @tg: implements:: [[decisions#Spent time written once, after a fresh read]]
-  async addSpent(ref: TaskRef, minutes: number): Promise<{ list: ListInfo; task: TaskNode } | null> {
+  async addSpent(ref: TaskRef, minutes: number): Promise<TaskHit | null> {
     this.releaseHolds();
     await this.whenSaved();
     await this.readLists();
@@ -3157,83 +1352,75 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Deadlines are never moved by rescheduling]]
   async applyAutoPostpone(): Promise<number> {
     this.releaseHolds();
-    const now = today();
-    const tag = this.dayOffTag();
-    const daysOff = this.dayOffDates();
-    let totalCount = 0;
     this.deps.invalidate();
-    const tasks: LogDraft["tasks"] = [];
-    for (const l of this.lists) {
-      let changed = false;
-      walkTasks(l.tasks, (t, parent) => {
-        if (t.status === " " && !t.shelved && t.due && t.due < now && !this.onHold(t) && !(parent === null && isDayOffTask(t, tag))) {
-          const days = postponedDays(t.due, now, daysOff);
-          const before = t.postponed || 0;
-          tasks.push({ title: t.title, fields: { list: l.name, from: t.due, postponed: `${before} → ${before + days}` } });
-          t.postponed = before + days;
-          dropProposedTime(t, now);
-          t.due = now;
-          changed = true;
-          totalCount++;
-        }
-      });
-      if (changed) await this.persist(l, false);
-    }
-    if (totalCount > 0) {
-      this.log({ kind: "autopostpone", title: null, count: totalCount, fields: { to: now }, tasks });
-      this.trigger("update");
-    }
-    return totalCount;
+    const hits = this.overdueHits().filter((h) => !this.onHold(h.task));
+    if (!hits.length) return 0;
+    const now = today();
+    const daysOff = this.dayOffDates();
+    const tasks = this.postponeToToday(hits, (due) => postponedDays(due, now, daysOff));
+    this.log({ kind: "autopostpone", title: null, count: hits.length, fields: { to: now }, tasks });
+    await this.saveAll(listsOf(hits));
+    return hits.length;
   }
 
   // @tg: implements:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
   async postponeAllOverdue(): Promise<number> {
     this.releaseHolds();
+    const hits = this.overdueHits();
+    if (!hits.length) return 0;
+    const now = today();
+    const affected = listsOf(hits);
+    const undo = this.pushUndo(tr("undo.postponeOverdue"), affected);
+    const tasks = this.postponeToToday(hits, (due) => overdueDays(due, now));
+    this.log({ kind: "postpone-overdue", title: null, count: hits.length, fields: { to: now }, tasks }, undo);
+    await this.saveAll(affected);
+    return hits.length;
+  }
+
+  /**
+   * The open tasks with a date before today, subtasks included. Shelved tasks are left out, and so are day-off tasks:
+   * they mark free days and are not work, so they keep their dates
+   */
+  private overdueHits(): TaskHit[] {
     const now = today();
     const tag = this.dayOffTag();
-    // Day-off tasks are markers of free days, not work: they keep their dates
-    const overdue = (t: TaskNode, parent: TaskNode | null) => t.status === " " && !t.shelved && !!t.due && t.due < now && !(parent === null && isDayOffTask(t, tag));
-    const affected: ListInfo[] = [];
-    for (const l of this.lists) {
-      let has = false;
-      walkTasks(l.tasks, (t, parent) => {
-        if (overdue(t, parent)) has = true;
+    const hits: TaskHit[] = [];
+    for (const list of this.lists) {
+      walkTasks(list.tasks, (task, parent) => {
+        if (task.status === " " && !task.shelved && task.due && task.due < now && !(parent === null && isDayOffTask(task, tag))) hits.push({ list, task });
       });
-      if (has) affected.push(l);
     }
-    if (!affected.length) return 0;
-    const undo = this.pushUndo(tr("undo.postponeOverdue"), affected);
-    let count = 0;
-    const tasks: LogDraft["tasks"] = [];
-    for (const l of affected) {
-      walkTasks(l.tasks, (t, parent) => {
-        if (overdue(t, parent) && t.due) {
-          const days = overdueDays(t.due, now);
-          const before = t.postponed || 0;
-          tasks.push({ title: t.title, fields: { list: l.name, from: t.due, postponed: `${before} → ${before + days}` } });
-          t.postponed = before + days;
-          dropProposedTime(t, now);
-          t.due = now;
-          count++;
-        }
-      });
-      await this.persist(l, false);
-    }
-    this.log({ kind: "postpone-overdue", title: null, count, fields: { to: now }, tasks }, undo);
-    this.trigger("update");
-    return count;
+    return hits;
+  }
+
+  /** Move overdue tasks to today, adding `daysSince` their date to their postponed counts; returns their log entries */
+  private postponeToToday(hits: TaskHit[], daysSince: (due: string) => number): LogDraft["tasks"] {
+    const now = today();
+    return hits.map(({ list, task: t }) => {
+      const due = t.due!;
+      const before = t.postponed || 0;
+      t.postponed = before + daysSince(due);
+      dropProposedTime(t, now);
+      t.due = now;
+      return { title: t.title, fields: { list: list.name, from: due, postponed: `${before} → ${t.postponed}` } };
+    });
   }
 
   list(name: string): ListInfo | undefined {
     return this.lists.find((l) => l.name === name);
   }
 
-  find(id: string): { list: ListInfo; task: TaskNode } | null {
+  find(id: string): TaskHit | null {
     for (const l of this.lists) {
       const t = findTask(l.tasks, id);
       if (t) return { list: l, task: t };
     }
     return null;
+  }
+
+  /** The tasks among `ids` that are still there, with their lists; with `test`, only those it holds for */
+  private hits(ids: readonly string[], test: (h: TaskHit) => boolean = () => true): TaskHit[] {
+    return ids.map((id) => this.find(id)).filter((h): h is TaskHit => !!h && test(h));
   }
 
   /**
@@ -3315,6 +1502,12 @@ export class TaskStore extends Events {
       this.writers.set(path, run);
     }
     if (emit) this.trigger("update");
+  }
+
+  /** Save the lists an operation changed (each once), then tell the views */
+  private async saveAll(lists: Iterable<ListInfo>) {
+    for (const l of new Set(lists)) await this.persist(l, false);
+    this.trigger("update");
   }
 
   /** Write the queued text of the list at `path` until none is left; on failure, roll the list back */
@@ -3675,8 +1868,8 @@ export class TaskStore extends Events {
       node.children.push(child);
     }
     const typed = this.typedBlockers(literal ? [] : [{ task: node, list }], parentId, planned?.links);
-    const blockerLists = [...new Set([...(planned?.lists ?? []), ...typed.lists])].filter((l) => l !== list);
-    const undo = this.pushUndo(tr("undo.add", { title: node.title }), [list, ...blockerLists]);
+    const affected = [...new Set([...(planned?.lists ?? []), ...typed.lists, list])];
+    const undo = this.pushUndo(tr("undo.add", { title: node.title }), affected);
     planned?.assign();
     typed.apply();
     if (parentId) {
@@ -3687,8 +1880,7 @@ export class TaskStore extends Events {
       list.tasks.push(node);
     }
     this.log({ kind: "add", title: node.title, count: null, fields: { list: list.name }, tasks: [] }, undo);
-    for (const l of blockerLists) await this.persist(l, false);
-    await this.persist(list);
+    await this.saveAll(affected);
     return node.id;
   }
 
@@ -3749,8 +1941,8 @@ export class TaskStore extends Events {
     if (!changed.length && !moves) return false;
     const label = moves && !changed.length ? tr("undo.move", { title: t.title, targetName: target.name }) : tr("undo.edit", { title: t.title });
     const kind = !changed.length ? "move" : changed.every((k) => k === "due") && !moves ? "reschedule" : "edit";
-    const blockerLists = plan?.lists.filter((l) => l !== hit.list && l !== target) ?? [];
-    this.pushUndo(label, [...(moves ? [hit.list, target] : [hit.list]), ...blockerLists], { kind, hits: [hit] });
+    const affected = [hit.list, ...(plan?.lists ?? []), target];
+    this.pushUndo(label, affected, { kind, hits: [hit] });
     plan?.assign();
     if (changed.includes("due")) countPostponed(t, patch.due ?? null);
     // As in the view: a time set is the user's, a new date without one drops a proposed time
@@ -3764,10 +1956,8 @@ export class TaskStore extends Events {
     if (moves) {
       const detached = detachTask(hit.list.tasks, id);
       if (detached) target.tasks.push(detached);
-      await this.persist(hit.list, false);
     }
-    for (const l of blockerLists) await this.persist(l, false);
-    await this.persist(target);
+    await this.saveAll(affected);
     return true;
   }
 
@@ -3790,22 +1980,32 @@ export class TaskStore extends Events {
   }
 
   /** Give a task another status (with a completion note, if closed), as one logged undo step; the caller saves its list */
-  private changeStatus({ list, task: t }: Hit, status: TaskStatus, completedAt?: string, completionNote = "") {
+  private changeStatus({ list, task: t }: TaskHit, status: TaskStatus, completedAt?: string, completionNote = "") {
     const kind = status === " " ? "reopen" : status === "-" ? "fail" : "complete";
     const undo = this.pushUndo(phraseOf(kind, t.title, null, {}), [list]);
     const fields: Record<string, string> = { list: list.name, from: statusWord(t.status) };
     if (t.status !== " " && t.completedAt) fields.completed = t.completedAt;
     fields.to = statusWord(status);
-    // A focus session on the task ends here: its time is recorded with the status change
+    if (status === " ") reopenTask(t);
+    else {
+      const next = this.closeTask({ list, task: t }, status, completedAt);
+      if (next) fields.next = next;
+      // After the next occurrence was copied from the task, which must not carry this note
+      addCompletionNote(t, completionNote);
+    }
+    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
+  }
+
+  /**
+   * Complete or fail a task on the day `completedAt` (today by default). A focus session on it ends here: its time is
+   * recorded with the status change. Returns the date of the next occurrence a completed repeating task spawned
+   */
+  private closeTask({ list, task: t }: TaskHit, status: "x" | "-", completedAt?: string): string | null {
     const focused = t.status === " " ? (this.onClose?.(t) ?? 0) : 0;
     if (focused > 0) t.spent = (t.spent || 0) + focused;
     t.status = status;
-    t.completedAt = status === " " ? null : completedAt || today();
-    const next = status === "x" && t.repeat ? this.spawnNextRepeatIfNeeded(list, t) : null;
-    if (next) fields.next = next;
-    // After the next occurrence was copied from the task, which must not carry this note
-    if (status !== " ") addCompletionNote(t, completionNote);
-    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
+    t.completedAt = completedAt || today();
+    return status === "x" && t.repeat ? this.spawnNextRepeatIfNeeded(list, t) : null;
   }
 
   /**
@@ -3894,28 +2094,30 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
   async remove(id: string) {
+    await this.deleteTasks([id], ([h]) => tr("undo.delete", { title: h.task.title }));
+  }
+
+  /** Delete the tasks among `ids` that are not inside another of them, as one undo step; returns how many. `counted`: see `Change` */
+  private async deleteTasks(ids: string[], label: (hits: TaskHit[]) => string, counted = false): Promise<number> {
     this.releaseHolds();
-    const first = this.find(id);
-    if (!first) return;
-    const kept = await this.keepDeleted([first]);
-    // The task may have changed while it was kept
-    const hit = this.find(id);
-    if (!hit) return;
-    await this.reportUnblocked(async () => {
-      const links = this.blockerLinksTo([hit.task], hit.list, null);
-      const undo = this.pushUndo(tr("undo.delete", { title: hit.task.title }), [hit.list, ...links.lists]);
+    const kept = await this.keepDeleted(this.outermostHits(ids));
+    // The tasks may have changed while they were kept
+    const hits = this.outermostHits(ids);
+    if (!hits.length) return 0;
+    return this.reportUnblocked(async () => {
+      const links = this.moveLinks(hits, null);
+      const undo = this.pushUndo(label(hits), links.lists, { kind: "delete", hits, counted });
       this.forgetOnUndo(undo, kept);
-      this.onRemove?.(subtreeIdSet([hit.task]));
-      removeTask(hit.list.tasks, id);
+      this.onRemove?.(subtreeIdSet(hits.map((h) => h.task)));
+      for (const h of hits) removeTask(h.list.tasks, h.task.id);
       links.apply();
-      this.log({ kind: "delete", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }, undo);
-      for (const l of links.lists) if (l !== hit.list) await this.persist(l, false);
-      await this.persist(hit.list);
+      await this.saveAll(links.lists);
+      return hits.length;
     });
   }
 
   /** The entry of the deleted tasks file for a task about to be deleted */
-  private deletedEntry(h: Hit): DeletedEntry {
+  private deletedEntry(h: TaskHit): DeletedEntry {
     const { day, time } = localStamp();
     const parent = h.list.tasks.includes(h.task) ? null : this.parentOf(h.task.id);
     return { time: `${day} ${time}`, list: h.list.name, parent: parent?.title ?? null, lines: serializeTask(h.task).split("\n") };
@@ -3926,7 +2128,7 @@ export class TaskStore extends Events {
    * the file cannot be written, none, after telling the plugin (`"keep-failed"`)
    */
   // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
-  private async keepDeleted(hits: Hit[]): Promise<DeletedEntry[]> {
+  private async keepDeleted(hits: TaskHit[]): Promise<DeletedEntry[]> {
     if (this.deleted.retention === "off" || !hits.length) return [];
     const entries = hits.map((h) => this.deletedEntry(h));
     try {
@@ -4027,7 +2229,7 @@ export class TaskStore extends Events {
     if (!kind) return { reverted: 0, missed: records.length };
     const line = formatLogEntry(e).join("\n");
     const listOf = await this.loggedLists({ day, time: e.time, is: (x) => formatLogEntry(x).join("\n") === line });
-    const plans: { rec: (typeof records)[number]; hit: Hit; target?: ListInfo }[] = [];
+    const plans: { rec: (typeof records)[number]; hit: TaskHit; target?: ListInfo }[] = [];
     const claimed = new Set<TaskNode>();
     for (const rec of records) {
       const f = rec.fields;
@@ -4073,9 +2275,8 @@ export class TaskStore extends Events {
         if (d) target.tasks.push(d);
       }
     }
-    for (const l of affected) await this.persist(l, false);
     this.log({ kind: "revert", title: e.title, count: e.count, fields: { of: e.kind, ...pickFields(e.fields, ["list", "to", "parent"]) }, tasks: [] }, undo);
-    this.trigger("update");
+    await this.saveAll(affected);
     return { reverted: plans.length, missed };
   }
 
@@ -4148,14 +2349,12 @@ export class TaskStore extends Events {
       return (toTopLevel && !h.list.tasks.includes(h.task)) || JSON.stringify(copy) !== was;
     });
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
+    const affected = listsOf(hits);
     const [one, many] = DROP_LABELS[kind];
     this.pushUndo(hits.length === 1 ? tr(one, { title: hits[0].task.title }) : tr(many, { count: hits.length }), affected, { kind, hits });
-    // Backwards, so subtasks lifted after the same top-level task keep their order
-    if (toTopLevel) for (const h of [...hits].reverse()) this.liftToTopLevel(h.list, h.task);
+    if (toTopLevel) this.liftToTopLevel(hits);
     for (const h of hits) change(h.task, h.list);
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return hits.length;
   }
 
@@ -4173,42 +2372,13 @@ export class TaskStore extends Events {
     if (hit && beforeTaskId && findTask(hit.task.children, beforeTaskId)) return id;
     const target = this.list(targetName);
     if (!hit || !target) return null;
-    if (target === hit.list && !beforeTaskId) {
-      if (!toEnd) return id;
-      // No move needed if it is already the last top-level task
-      const last = target.tasks[target.tasks.length - 1];
-      if (last && last.id === id) return id;
-    }
-
-    const links = target === hit.list ? { lists: [], apply: () => {} } : this.blockerLinksTo([hit.task], hit.list, target);
-    const undo = this.pushUndo(
-      target === hit.list
-        ? tr("undo.reorder", { title: hit.task.title })
-        : tr("undo.move", { title: hit.task.title, targetName }),
-      [hit.list, target, ...links.lists]
-    );
-    const detached = detachTask(hit.list.tasks, id);
-    if (!detached) return null;
-    links.apply();
-    for (const l of links.lists) if (l !== hit.list && l !== target) await this.persist(l, false);
-    this.log(
-      target === hit.list
-        ? { kind: "reorder", title: detached.title, count: null, fields: { list: target.name }, tasks: [] }
-        : { kind: "move", title: detached.title, count: null, fields: { from: hit.list.name, to: target.name }, tasks: [] },
-      undo
-    );
-
-    if (beforeTaskId) {
-      const idx = target.tasks.findIndex((x) => x.id === beforeTaskId);
-      if (idx >= 0) target.tasks.splice(idx, 0, detached);
-      else target.tasks.push(detached);
-    } else {
-      target.tasks.push(detached);
-    }
-
-    if (hit.list !== target) await this.persist(hit.list, false);
-    await this.persist(target, true);
-    return detached.id;
+    const own = target === hit.list;
+    if (own && !beforeTaskId && !toEnd) return id;
+    const next = placeBefore(target.tasks, [hit.task], idOf, beforeTaskId);
+    if (sameOrder(next, target.tasks)) return id;
+    const title = hit.task.title;
+    await this.moveHits([hit], target, target.tasks, next, own ? tr("undo.reorder", { title }) : tr("undo.move", { title, targetName }), own ? "reorder" : "move");
+    return id;
   }
 
   /** The parent task of a subtask, or null for a top-level task (or an unknown id) */
@@ -4240,34 +2410,12 @@ export class TaskStore extends Events {
     if (findTask(hit.task.children, parentId)) return false;
     const siblings = target.task.children;
     if (beforeId && !siblings.some((c) => c.id === beforeId)) return false;
-    // Already in place: the same parent, and right before `beforeId` (or last)
-    if (from === target.task) {
-      const i = siblings.indexOf(hit.task);
-      const next = siblings[i + 1];
-      if (beforeId ? next?.id === beforeId : i === siblings.length - 1) return false;
-    }
-
-    const links = hit.list === target.list ? { lists: [], apply: () => {} } : this.blockerLinksTo([hit.task], hit.list, target.list);
-    const undo = this.pushUndo(
-      from === target.task ? tr("undo.reorder", { title: hit.task.title }) : tr("undo.moveSubtask", { title: hit.task.title, parent: target.task.title }),
-      [hit.list, target.list, ...links.lists]
-    );
-    this.log(
-      from === target.task
-        ? { kind: "reorder", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }
-        : { kind: "move-subtask", title: hit.task.title, count: null, fields: { list: target.list.name, parent: target.task.title }, tasks: [] },
-      undo
-    );
-    const detached = detachTask(hit.list.tasks, id);
-    if (!detached) return false;
-    links.apply();
-    for (const l of links.lists) if (l !== hit.list && l !== target.list) await this.persist(l, false);
-    const at = beforeId ? siblings.findIndex((c) => c.id === beforeId) : -1;
-    if (at >= 0) siblings.splice(at, 0, detached);
-    else siblings.push(detached);
-
-    if (hit.list !== target.list) await this.persist(hit.list, false);
-    await this.persist(target.list, true);
+    const next = placeBefore(siblings, [hit.task], idOf, beforeId);
+    if (sameOrder(next, siblings)) return false;
+    const title = hit.task.title;
+    const parent = target.task.title;
+    if (from === target.task) await this.moveHits([hit], target.list, siblings, next, tr("undo.reorder", { title }), "reorder");
+    else await this.moveHits([hit], target.list, siblings, next, tr("undo.moveSubtask", { title, parent }), "move-subtask", { fields: { parent } });
     return true;
   }
 
@@ -4286,8 +2434,7 @@ export class TaskStore extends Events {
     const hit = this.find(id);
     const parent = this.parentOf(id);
     if (!hit || !parent) return null;
-    const top = hit.list.tasks.find((t) => t === parent || !!findTask(t.children, parent.id));
-    if (!top) return null;
+    const top = this.topLevelOf(hit.list, parent);
     const index = parent.children.indexOf(hit.task);
     const entry = this.pushUndo(tr("undo.moveToNewTask", { title: hit.task.title }), [hit.list]);
     this.log({ kind: "move-to-new-task", title: hit.task.title, count: null, fields: { list: hit.list.name }, tasks: [] }, entry);
@@ -4379,12 +2526,11 @@ export class TaskStore extends Events {
     return true;
   }
 
-  /**
-   * Day view manual sort: move `id` before `beforeId` (to the end if `beforeId` is empty),
-   * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
-   * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
-   */
-  // @tg: implements:: [[openspec:task-operations#Manual order within a day]] {reviewed: "fp:01609bedf642"}
+  /** The tasks that get another number when the tasks `ids` of a day are numbered 1..n in this order */
+  private orderChanges(ids: string[]): OrderChange[] {
+    return ids.flatMap((id, i) => this.hits([id], (h) => h.task.order !== i + 1).map((h) => ({ ...h, order: i + 1 })));
+  }
+
   /**
    * Reschedule a task to `dateStr` as `postpone` does, and place it in that day's manual order before `beforeId`
    * (`dayIds`: the day's open tasks in display order, without the task). With `toTopLevel` a subtask first becomes a
@@ -4392,51 +2538,37 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
   async rescheduleIntoDay(id: string, dateStr: string, dayIds: string[], beforeId: string | null, { toTopLevel = false }: { toTopLevel?: boolean } = {}): Promise<boolean> {
+    this.releaseHolds();
     const hit = this.find(id);
     if (!hit || id === beforeId) return false;
-    const ids = dayIds.filter((x) => x !== id);
-    const at = beforeId ? ids.indexOf(beforeId) : -1;
-    if (at >= 0) ids.splice(at, 0, id);
-    else ids.push(id);
-
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
-    ids.forEach((tid, i) => {
-      const h = tid === id ? hit : this.find(tid);
-      if (h && h.task.order !== i + 1) changes.push({ ...h, order: i + 1 });
-    });
-    const affected = [...new Set([hit.list, ...changes.map((c) => c.list)])];
+    const changes = this.orderChanges(placeBefore(dayIds, [id], String, beforeId));
+    const affected = listsOf([hit, ...changes]);
     const undo = this.pushUndo(tr("undo.reschedule", { title: hit.task.title }), affected);
     const before = { due: hit.task.due, postponed: hit.task.postponed || 0 };
-    if (toTopLevel) this.liftToTopLevel(hit.list, hit.task);
+    if (toTopLevel) this.liftToTopLevel([hit]);
     rescheduleTask(hit.task, dateStr);
     this.log(rescheduleDraft(hit.list, hit.task, before), undo);
-    for (const c of changes) c.task.order = c.order;
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    setOrder(changes);
+    await this.saveAll(affected);
     return true;
   }
 
+  /**
+   * Day view manual sort: move `id` before `beforeId` (to the end if `beforeId` is empty),
+   * then number the tasks in `dayIds` 1..n in the new order, writing the `[order::n]` field.
+   * Only lists containing tasks whose index changed are rewritten; the whole operation can be undone in one step.
+   */
+  // @tg: implements:: [[openspec:task-operations#Manual order within a day]] {reviewed: "fp:01609bedf642"}
   async reorderDay(dayIds: string[], id: string, beforeId: string | null): Promise<boolean> {
     this.releaseHolds();
     if (id === beforeId || !dayIds.includes(id)) return false;
-    const ids = dayIds.filter((x) => x !== id);
-    const at = beforeId ? ids.indexOf(beforeId) : -1;
-    if (at >= 0) ids.splice(at, 0, id);
-    else ids.push(id);
-
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
-    ids.forEach((tid, i) => {
-      const hit = this.find(tid);
-      if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
-    });
+    const changes = this.orderChanges(placeBefore(dayIds, [id], String, beforeId));
     if (!changes.length) return false;
-    const moved = this.find(id);
-    const affected = [...new Set(changes.map((c) => c.list))];
-    const undo = this.pushUndo(tr("undo.reorder", { title: moved ? moved.task.title : "" }), affected);
-    if (moved) this.log({ kind: "reorder", title: moved.task.title, count: null, fields: { list: moved.list.name }, tasks: [] }, undo);
-    for (const c of changes) c.task.order = c.order;
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    const hits = this.hits([id]);
+    const affected = listsOf(changes);
+    this.pushUndo(tr("undo.reorder", { title: hits[0]?.task.title ?? "" }), affected, { kind: "reorder", hits });
+    setOrder(changes);
+    await this.saveAll(affected);
     return true;
   }
 
@@ -4444,16 +2576,13 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Shared day order and reset]]
   async clearOrder(ids: string[]): Promise<number> {
     this.releaseHolds();
-    const hits = ids
-      .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.order !== null && x.task.order !== undefined);
+    const hits = this.hits(ids, (x) => x.task.order !== null && x.task.order !== undefined);
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
+    const affected = listsOf(hits);
     const undo = this.pushUndo(tr("undo.resetOrder", { count: hits.length }), affected);
     this.log(this.batchDraft("reset-order", hits, {}, (h) => ({ list: h.list.name })), undo);
     for (const h of hits) h.task.order = null;
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return hits.length;
   }
 
@@ -4465,39 +2594,25 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
   // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
   // @tg: implements:: [[openspec:task-operations#Keyboard moves across cards]]
-  async moveBlock(ids: string[], targetName: string, ref: { before?: string | null; after?: string | null } = {}): Promise<boolean> {
+  async moveBlock(ids: string[], targetName: string, ref: BlockPlace = {}): Promise<boolean> {
     this.releaseHolds();
     const target = this.list(targetName);
     if (!target) return false;
-    const hits = ids
-      .map((id) => this.find(id))
-      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h && h.list.tasks.includes(h.task));
+    const hits = this.hits(ids, (h) => h.list.tasks.includes(h.task));
     if (!hits.length) return false;
-    const block = hits.map((h) => h.task);
-    const rest = target.tasks.filter((t) => !block.includes(t));
-    const refId = ref.before ?? ref.after ?? null;
-    let at = rest.length;
-    if (refId) {
-      const i = rest.findIndex((t) => t.id === refId);
-      if (i < 0) return false;
-      at = ref.before ? i : i + 1;
-    }
-    const next = [...rest.slice(0, at), ...block, ...rest.slice(at)];
-    if (hits.every((h) => h.list === target) && next.every((t, i) => t === target.tasks[i])) return false;
-    const sources = [...new Set(hits.map((h) => h.list))];
+    const next = placeBlock(target.tasks, hits.map((h) => h.task), idOf, ref);
+    if (!next || sameOrder(next, target.tasks)) return false;
+    const title = hits[0].task.title;
+    const own = hits.every((h) => h.list === target);
     const label =
       hits.length > 1
-        ? sources.length === 1 && sources[0] === target
+        ? own
           ? tr("undo.reorderTasks", { count: hits.length })
           : tr("undo.moveTasks", { count: hits.length, targetName })
-        : hits[0].list === target
-          ? tr("undo.reorder", { title: hits[0].task.title })
-          : tr("undo.move", { title: hits[0].task.title, targetName });
-    this.pushUndo(label, [...sources, target], { kind: hits.some((h) => h.list !== target) ? "move" : "reorder", hits });
-    for (const h of hits) if (h.list !== target) h.list.tasks.splice(h.list.tasks.indexOf(h.task), 1);
-    target.tasks.splice(0, target.tasks.length, ...next);
-    for (const l of sources) if (l !== target) await this.persist(l, false);
-    await this.persist(target, true);
+        : own
+          ? tr("undo.reorder", { title })
+          : tr("undo.move", { title, targetName });
+    await this.moveHits(hits, target, target.tasks, next, label, own ? "reorder" : "move");
     return true;
   }
 
@@ -4508,32 +2623,19 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Manual order within a day]]
   // @tg: implements:: [[openspec:task-operations#Keyboard moves of a batch selection]]
-  async reorderDayBlock(dayIds: string[], ids: string[], ref: { before?: string | null; after?: string | null } = {}): Promise<boolean> {
+  async reorderDayBlock(dayIds: string[], ids: string[], ref: BlockPlace = {}): Promise<boolean> {
     this.releaseHolds();
     const block = dayIds.filter((id) => ids.includes(id));
     if (!block.length) return false;
-    const rest = dayIds.filter((id) => !block.includes(id));
-    const refId = ref.before ?? ref.after ?? null;
-    let at = rest.length;
-    if (refId) {
-      const i = rest.indexOf(refId);
-      if (i < 0) return false;
-      at = ref.before ? i : i + 1;
-    }
-    const order = [...rest.slice(0, at), ...block, ...rest.slice(at)];
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
-    order.forEach((tid, i) => {
-      const hit = this.find(tid);
-      if (hit && hit.task.order !== i + 1) changes.push({ ...hit, order: i + 1 });
-    });
+    const order = placeBlock(dayIds, block, String, ref);
+    if (!order) return false;
+    const changes = this.orderChanges(order);
     if (!changes.length) return false;
-    const hits = block.map((id) => this.find(id)).filter((h): h is Hit => !!h);
-    const first = hits[0];
-    const affected = [...new Set(changes.map((c) => c.list))];
-    this.pushUndo(block.length > 1 ? tr("undo.reorderTasks", { count: block.length }) : tr("undo.reorder", { title: first ? first.task.title : "" }), affected, { kind: "reorder", hits });
-    for (const c of changes) c.task.order = c.order;
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    const hits = this.hits(block);
+    const affected = listsOf(changes);
+    this.pushUndo(block.length > 1 ? tr("undo.reorderTasks", { count: block.length }) : tr("undo.reorder", { title: hits[0]?.task.title ?? "" }), affected, { kind: "reorder", hits });
+    setOrder(changes);
+    await this.saveAll(affected);
     return true;
   }
 
@@ -4544,17 +2646,14 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:matrix-board#Changing priority with the keyboard]]
   async batchSetPriority(ids: string[], flags: (t: TaskNode) => { important: boolean; urgent: boolean } | null): Promise<number> {
     this.releaseHolds();
-    const changes = ids
-      .map((id) => this.find(id))
-      .filter((h): h is { list: ListInfo; task: TaskNode } => !!h)
+    const changes = this.hits(ids)
       .map((h) => ({ ...h, flags: flags(h.task) }))
       .filter((c) => c.flags && (c.flags.important !== c.task.important || c.flags.urgent !== c.task.urgent));
     if (!changes.length) return 0;
-    const affected = [...new Set(changes.map((c) => c.list))];
+    const affected = listsOf(changes);
     this.pushUndo(changes.length > 1 ? tr("undo.editTasks", { count: changes.length }) : tr("undo.edit", { title: changes[0].task.title }), affected, { kind: "edit", hits: changes });
     for (const c of changes) Object.assign(c.task, c.flags);
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return changes.length;
   }
 
@@ -4591,7 +2690,7 @@ export class TaskStore extends Events {
     if (!moving.length && (!fresh.length || newLists.some((l) => !l))) return [];
 
     /** Where a placed task goes: under the anchor's parent, into a list (after the anchor if it is there), or nowhere (stays) */
-    const destOf = (h: { list: ListInfo; task: TaskNode }): ListInfo | null => {
+    const destOf = (h: TaskHit): ListInfo | null => {
       if (parent) return anchor!.list;
       if (listTarget) return listTarget;
       // A cut subtask becomes a top-level task of its own list; a cut top-level task stays in its place
@@ -4681,8 +2780,7 @@ export class TaskStore extends Events {
         if (t) t.order = c.order;
       }
     }
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return placed.map((t) => t.id);
   }
 
@@ -4824,12 +2922,12 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-dependencies#Choosing blockers]]
   // @tg: implements:: [[decisions#Only top-level tasks are offered as blockers]]
-  blockerCandidates(id: string): { list: ListInfo; task: TaskNode }[] {
+  blockerCandidates(id: string): TaskHit[] {
     const hit = this.find(id);
     if (!hit) return [];
     const parent = this.parentOf(id);
     const current = new Set(this.deps.blockers(hit.task).flatMap((b) => (b.target?.kind === "task" ? [b.target.task] : [])));
-    const out: { list: ListInfo; task: TaskNode }[] = [];
+    const out: TaskHit[] = [];
     const lists = [hit.list, ...this.lists.filter((l) => l !== hit.list)];
     for (const l of lists) {
       for (const t of l.tasks) {
@@ -4842,14 +2940,14 @@ export class TaskStore extends Events {
   }
 
   /** The link to a task as a blocker of a task in `from`; the blocker gets a block id if it has none */
-  private blockerLink(blocker: { list: ListInfo; task: TaskNode }, from: ListInfo): string {
+  private blockerLink(blocker: TaskHit, from: ListInfo): string {
     if (!blocker.task.blockId) blocker.task.blockId = this.newBlockId(blocker.list);
     return `${this.deps.linkText(blocker.list.path, from.path)}#^${blocker.task.blockId}`;
   }
 
   /** The task that a blocker typed in quick add names by its title, for a task in the list `listName`; null for none */
   // @tg: implements:: [[openspec:quick-add-parsing#Blockers by title]]
-  blockerByTitle(link: string, listName: string | null, parentId?: string): { list: ListInfo; task: TaskNode } | null {
+  blockerByTitle(link: string, listName: string | null, parentId?: string): TaskHit | null {
     const own = listName ? this.list(listName) : undefined;
     const lists = own ? [own, ...this.lists.filter((l) => l !== own)] : this.lists;
     return findBlockerByTitle(lists, link, (t) => !!parentId && !!findTask([t], parentId));
@@ -4861,7 +2959,7 @@ export class TaskStore extends Events {
    * a script stay as they are.
    */
   private typedBlockers(added: { task: TaskNode; list: ListInfo }[], parentId?: string, given: readonly string[] = []): { lists: ListInfo[]; apply: () => void } {
-    const found: { task: TaskNode; list: ListInfo; link: string; blocker: { list: ListInfo; task: TaskNode } }[] = [];
+    const found: { task: TaskNode; list: ListInfo; link: string; blocker: TaskHit }[] = [];
     for (const { task: top, list } of added) {
       walkTasks([top], (task) => {
         for (const link of task.blockedBy ?? []) {
@@ -4891,8 +2989,7 @@ export class TaskStore extends Events {
     this.pushUndo(tr("undo.addBlocker", { title: hit.task.title }), [hit.list, blocker.list], { kind: "add-blocker", hits: [hit] });
     const link = this.blockerLink(blocker, hit.list);
     hit.task.blockedBy = [...new Set([...(hit.task.blockedBy || []), link])];
-    if (blocker.list !== hit.list) await this.persist(blocker.list, false);
-    await this.persist(hit.list);
+    await this.saveAll([blocker.list, hit.list]);
     return true;
   }
 
@@ -5090,8 +3187,7 @@ export class TaskStore extends Events {
         taskItems(parent).map((it) => (it.sub === hit.task ? { link: { type: "link", target, after: [] } } : it))
       );
       blockerLinks.apply();
-      for (const l of blockerLinks.lists) if (l !== hit.list) await this.persist(l, false);
-      await this.persist(hit.list);
+      await this.saveAll([hit.list, ...blockerLinks.lists]);
     });
     return true;
   }
@@ -5183,7 +3279,7 @@ export class TaskStore extends Events {
     return (t.goals || []).map((link) => {
       const goal = this.resolveGoal(link, list.path);
       const path = goalLinkPath(link);
-      return { link, goal, name: goal?.name ?? path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "") };
+      return { link, goal, name: goal?.name ?? noteName(path) };
     });
   }
 
@@ -5315,7 +3411,7 @@ export class TaskStore extends Events {
     if (clean === goal.name) return false;
     const file = this.app.vault.getAbstractFileByPath(goal.path);
     if (!(file instanceof TFile)) return false;
-    const folder = goal.path.slice(0, Math.max(0, goal.path.lastIndexOf("/")));
+    const folder = parentFolder(goal.path);
     const target = normalizePath(folder ? `${folder}/${clean}.md` : `${clean}.md`);
     const oldKeys = new Set([goal.name.toLowerCase(), goal.path.replace(/\.md$/i, "").toLowerCase()]);
     this.releaseHolds();
@@ -5377,15 +3473,12 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Batch goal action]]
   async batchAddGoal(ids: string[], goal: Goal): Promise<number> {
     this.releaseHolds();
-    const hits = ids
-      .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && !this.goalsOf(x.task, x.list).includes(goal));
+    const hits = this.hits(ids, (x) => !this.goalsOf(x.task, x.list).includes(goal));
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
+    const affected = listsOf(hits);
     this.pushUndo(tr("undo.linkGoalTasks", { count: hits.length, name: goal.name }), affected, { kind: "link-goal", hits, fields: { goal: goal.name }, counted: true });
     for (const h of hits) h.task.goals = [...(h.task.goals || []), this.goalLinkText(goal, h.list.path)];
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return hits.length;
   }
 
@@ -5409,69 +3502,42 @@ export class TaskStore extends Events {
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchComplete(ids: string[]) {
-    return this.reportUnblocked(() => this.completeTasks(ids));
+    return this.reportUnblocked(() => this.closeTasks(ids, "x"));
   }
 
-  private async completeTasks(ids: string[]) {
+  /** Complete or fail the open tasks among `ids` as one undo step; returns how many */
+  private async closeTasks(ids: string[], status: "x" | "-"): Promise<number> {
     this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
+    const hits = this.hits(ids, (h) => h.task.status === " ");
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
-    const undo = this.pushUndo(tr("undo.completeTasks", { count: hits.length }), affected);
-    const now = today();
-    const nexts = new Map<TaskNode, string>();
-    for (const h of hits) {
-      const focused = this.onClose?.(h.task) ?? 0;
-      if (focused > 0) h.task.spent = (h.task.spent || 0) + focused;
-      h.task.status = "x";
-      h.task.completedAt = now;
-      const next = h.task.repeat ? this.spawnNextRepeatIfNeeded(h.list, h.task) : null;
-      if (next) nexts.set(h.task, next);
-    }
+    const done = status === "x";
+    const affected = listsOf(hits);
+    const undo = this.pushUndo(tr(done ? "undo.completeTasks" : "undo.failTasks", { count: hits.length }), affected);
+    const nexts = new Map(hits.map((h) => [h.task, this.closeTask(h, status)]));
     this.log(
-      this.batchDraft("complete", hits, { to: "done" }, (h) => {
+      this.batchDraft(done ? "complete" : "fail", hits, { to: statusWord(status) }, (h) => {
         const next = nexts.get(h.task);
-        return next ? { list: h.list.name, from: "open", next } : { list: h.list.name, from: "open" };
+        return { list: h.list.name, from: "open", ...(next ? { next } : {}) };
       }),
       undo
     );
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return hits.length;
   }
 
   /** Mark the open tasks among `ids` as failed (repeating tasks spawn no next occurrence, as with a single task) */
   // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
   async batchFail(ids: string[]) {
-    return this.reportUnblocked(() => this.failTasks(ids));
-  }
-
-  private async failTasks(ids: string[]) {
-    this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status === " ");
-    if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
-    const undo = this.pushUndo(tr("undo.failTasks", { count: hits.length }), affected);
-    this.log(this.batchDraft("fail", hits, { to: "failed" }, (h) => ({ list: h.list.name, from: "open" })), undo);
-    const now = today();
-    for (const h of hits) {
-      const focused = this.onClose?.(h.task) ?? 0;
-      if (focused > 0) h.task.spent = (h.task.spent || 0) + focused;
-      h.task.status = "-";
-      h.task.completedAt = now;
-    }
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
+    return this.reportUnblocked(() => this.closeTasks(ids, "-"));
   }
 
   /** Reopen the completed and failed tasks among `ids` */
   // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
   async batchReopen(ids: string[]) {
     this.releaseHolds();
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.status !== " ");
+    const hits = this.hits(ids, (x) => x.task.status !== " ");
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
+    const affected = listsOf(hits);
     const undo = this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
     this.log(
       this.batchDraft("reopen", hits, { to: "open" }, (h) => ({
@@ -5481,12 +3547,8 @@ export class TaskStore extends Events {
       })),
       undo
     );
-    for (const h of hits) {
-      h.task.status = " ";
-      h.task.completedAt = null;
-    }
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    for (const h of hits) reopenTask(h.task);
+    await this.saveAll(affected);
     return hits.length;
   }
 
@@ -5508,26 +3570,18 @@ export class TaskStore extends Events {
   async batchPostpone(ids: string[], dateStr: string, { completion = false }: { completion?: boolean } = {}) {
     this.releaseHolds();
     const now = today();
-    const all = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+    const all = this.hits(ids);
     const hits = completion ? all.filter((h) => h.task.status === " ") : all;
     const closed = completion && dateStr <= now ? all.filter((h) => h.task.status !== " " && h.task.completedAt !== dateStr) : [];
     const count = hits.length + closed.length;
     if (!count) return 0;
-    const affected = [...new Set([...hits, ...closed].map((h) => h.list))];
+    const affected = listsOf([...hits, ...closed]);
     const undo = this.pushUndo(tr(hits.length ? "undo.rescheduleTasks" : "undo.editTasks", { count }), affected);
     const tasks: LogDraft["tasks"] = [];
     for (const h of hits) {
       const t = h.task;
       const before = { due: t.due ?? "none", postponed: t.postponed || 0 };
-      if (t.shelved && t.due === dateStr) {
-        t.shelved = false;
-      } else {
-        t.shelved = false;
-        dropProposedTime(t, dateStr);
-        if (t.due && dateStr > t.due) t.postponed = (t.postponed || 0) + Math.max(0, diffDays(t.due, dateStr));
-        else if (!t.due || dateStr <= now || (t.due && dateStr <= t.due)) t.postponed = 0;
-        t.due = dateStr;
-      }
+      rescheduleTask(t, dateStr);
       tasks.push({ title: t.title, fields: { list: h.list.name, from: before.due, postponed: `${before.postponed} → ${t.postponed || 0}` } });
     }
     if (hits.length) this.log({ kind: "reschedule", title: null, count: hits.length, fields: { to: dateStr }, tasks }, undo);
@@ -5535,8 +3589,7 @@ export class TaskStore extends Events {
       for (const h of closed) h.task.completedAt = dateStr;
       this.log(this.batchDraft("edit", closed, {}, (h) => ({ list: h.list.name })), undo);
     }
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return count;
   }
 
@@ -5549,13 +3602,13 @@ export class TaskStore extends Events {
   async applyTimetable(times: Map<string, string>, clear: string[]): Promise<number> {
     this.releaseHolds();
     const timed = [...times].map(([id, time]) => ({ hit: this.find(id), time })).filter((x) => !!x.hit && x.hit.task.status === " ");
-    const cleared = clear
-      .filter((id) => !times.has(id))
-      .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.task.proposed);
+    const cleared = this.hits(
+      clear.filter((id) => !times.has(id)),
+      (h) => h.task.proposed
+    );
     const hits = [...timed.map((x) => x.hit!), ...cleared];
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
+    const affected = listsOf(hits);
     this.pushUndo(tr("undo.fitMyDay", { count: timed.length }), affected, { kind: "fit-my-day", hits, counted: true });
     for (const { hit, time } of timed) {
       hit!.task.time = time;
@@ -5565,8 +3618,7 @@ export class TaskStore extends Events {
       h.task.time = null;
       h.task.proposed = false;
     }
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return timed.length;
   }
 
@@ -5574,11 +3626,9 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:task-operations#Shelving tasks]]
   async setShelved(ids: string[], shelved: boolean) {
     this.releaseHolds();
-    const hits = ids
-      .map((id) => this.find(id))
-      .filter((x): x is { list: ListInfo; task: TaskNode } => !!x && x.list.tasks.includes(x.task) && x.task.shelved !== shelved);
+    const hits = this.hits(ids, (x) => x.list.tasks.includes(x.task) && x.task.shelved !== shelved);
     if (!hits.length) return 0;
-    const affected = [...new Set(hits.map((h) => h.list))];
+    const affected = listsOf(hits);
     const label =
       hits.length === 1
         ? tr(shelved ? "undo.shelve" : "undo.unshelve", { title: hits[0].task.title })
@@ -5592,8 +3642,7 @@ export class TaskStore extends Events {
       undo
     );
     for (const h of hits) h.task.shelved = shelved;
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return hits.length;
   }
 
@@ -5602,8 +3651,8 @@ export class TaskStore extends Events {
    * with it when the selection is moved or deleted
    */
   // @tg: implements:: [[openspec:task-operations#Batch actions on subtasks]]
-  private outermostHits(ids: string[]): { list: ListInfo; task: TaskNode }[] {
-    const hits = ids.map((id) => this.find(id)).filter((x): x is { list: ListInfo; task: TaskNode } => !!x);
+  private outermostHits(ids: string[]): TaskHit[] {
+    const hits = this.hits(ids);
     const inner = new Set<string>();
     const walk = (t: TaskNode) => {
       for (const c of t.children) {
@@ -5622,22 +3671,6 @@ export class TaskStore extends Events {
   }
 
   /**
-   * Place `moving` among `siblings` before `beforeId`, or at the end when it is empty. When `beforeId` is one of the
-   * moving tasks, they go before the first sibling after it that does not move. Returns false if nothing would change.
-   * Does not detach the moving tasks from where they are now: `apply()` does that, then inserts them
-   */
-  private groupPlacement(siblings: TaskNode[], moving: TaskNode[], beforeId: string | null) {
-    const set = new Set(moving);
-    const i = beforeId ? siblings.findIndex((t) => t.id === beforeId) : -1;
-    const anchor = i >= 0 ? (siblings.slice(i).find((t) => !set.has(t)) ?? null) : null;
-    const rest = siblings.filter((t) => !set.has(t));
-    const at = anchor ? rest.indexOf(anchor) : rest.length;
-    const next = [...rest.slice(0, at), ...moving, ...rest.slice(at)];
-    const same = next.length === siblings.length && next.every((t, k) => t === siblings[k]);
-    return { same, anchor };
-  }
-
-  /**
    * Drag and drop of a batch selection into the list `targetName`: the tasks among `ids` that are not inside another
    * of them (in the order of `ids`) move before its top-level task `beforeId`, or to its end when that is empty, keeping
    * their subtasks and notes. Selected subtasks become top-level tasks. With `keepInList`, top-level tasks that already
@@ -5652,20 +3685,11 @@ export class TaskStore extends Events {
     let hits = this.outermostHits(ids);
     if (keepInList) hits = hits.filter((h) => !target.tasks.includes(h.task));
     if (!hits.length) return 0;
-    const moving = hits.map((h) => h.task);
-    const { same, anchor } = this.groupPlacement(target.tasks, moving, beforeId);
+    const next = placeBefore(target.tasks, hits.map((h) => h.task), idOf, beforeId);
+    if (sameOrder(next, target.tasks)) return 0;
+    const count = hits.length;
     const reorder = hits.every((h) => target.tasks.includes(h.task));
-    if (reorder && same) return 0;
-    const links = hits.filter((h) => h.list !== target).map((h) => this.blockerLinksTo([h.task], h.list, target));
-    const affected = [...new Set([...hits.map((h) => h.list), target, ...links.flatMap((x) => x.lists)])];
-    this.pushUndo(reorder ? tr("undo.reorderTasks", { count: hits.length }) : tr("undo.moveTasks", { count: hits.length, targetName }), affected, { kind: reorder ? "reorder" : "move", hits });
-    for (const h of hits) detachTask(h.list.tasks, h.task.id);
-    const at = anchor ? target.tasks.indexOf(anchor) : -1;
-    target.tasks.splice(at >= 0 ? at : target.tasks.length, 0, ...moving);
-    for (const x of links) x.apply();
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
+    return this.moveHits(hits, target, target.tasks, next, reorder ? tr("undo.reorderTasks", { count }) : tr("undo.moveTasks", { count, targetName }), reorder ? "reorder" : "move");
   }
 
   /**
@@ -5683,19 +3707,10 @@ export class TaskStore extends Events {
     if (hits.some((h) => h.task === target.task || findTask(h.task.children, parentId))) return 0;
     const siblings = target.task.children;
     if (beforeId && !siblings.some((c) => c.id === beforeId)) return 0;
-    const moving = hits.map((h) => h.task);
-    const { same, anchor } = this.groupPlacement(siblings, moving, beforeId);
-    if (same && moving.every((t) => siblings.includes(t))) return 0;
-    const links = hits.filter((h) => h.list !== target.list).map((h) => this.blockerLinksTo([h.task], h.list, target.list));
-    const affected = [...new Set([...hits.map((h) => h.list), target.list, ...links.flatMap((x) => x.lists)])];
-    this.pushUndo(tr("undo.moveSubtasks", { count: hits.length, parent: target.task.title }), affected, { kind: "move-subtask", hits, fields: { parent: target.task.title } });
-    for (const h of hits) detachTask(h.list.tasks, h.task.id);
-    const at = anchor ? siblings.indexOf(anchor) : -1;
-    siblings.splice(at >= 0 ? at : siblings.length, 0, ...moving);
-    for (const x of links) x.apply();
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
+    const next = placeBefore(siblings, hits.map((h) => h.task), idOf, beforeId);
+    if (sameOrder(next, siblings)) return 0;
+    const parent = target.task.title;
+    return this.moveHits(hits, target.list, siblings, next, tr("undo.moveSubtasks", { count: hits.length, parent }), "move-subtask", { fields: { parent } });
   }
 
   /**
@@ -5713,32 +3728,22 @@ export class TaskStore extends Events {
     if (!target || !hits.length || this.parentOf(parentId)) return 0;
     if (hits.some((h) => h.task === target.task)) return 0;
     const siblings = target.task.children;
-    const moving = hits.map((h) => h.task);
-    // Already the last subtasks, in this order
-    if (siblings.length >= moving.length && siblings.slice(siblings.length - moving.length).every((t, i) => t === moving[i])) return 0;
-    // A blocker nested into a task of another list keeps its links working
-    const links = hits.filter((h) => h.list !== target.list).map((h) => this.blockerLinksTo([h.task], h.list, target.list));
-    const affected = [...new Set([...hits.map((h) => h.list), target.list, ...links.flatMap((x) => x.lists)])];
-    const title = target.task.title;
-    this.pushUndo(
-      hits.length === 1 ? tr("undo.moveSubtask", { title: moving[0].title, parent: title }) : tr("undo.moveSubtasks", { count: hits.length, parent: title }),
-      affected,
-      { kind: "move-subtask", hits, fields: { parent: title } }
-    );
-    for (const h of hits) detachTask(h.list.tasks, h.task.id);
-    siblings.push(...moving);
-    for (const x of links) x.apply();
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
+    const next = placeBefore(siblings, hits.map((h) => h.task), idOf, null);
+    if (sameOrder(next, siblings)) return 0;
+    const parent = target.task.title;
+    const label = hits.length === 1 ? tr("undo.moveSubtask", { title: hits[0].task.title, parent }) : tr("undo.moveSubtasks", { count: hits.length, parent });
+    return this.moveHits(hits, target.list, siblings, next, label, "move-subtask", { fields: { parent } });
   }
 
-  /** Make the subtask `task` of `list` a top-level task, right after the top-level task it belongs to (no undo step) */
-  private liftToTopLevel(list: ListInfo, task: TaskNode) {
-    const top = list.tasks.find((t) => t === task || !!findTask(t.children, task.id));
-    if (!top || top === task) return;
-    detachTask(list.tasks, task.id);
-    list.tasks.splice(list.tasks.indexOf(top) + 1, 0, task);
+  /** Make the subtasks among `hits` top-level tasks, right after the top-level task they belong to (no undo step) */
+  private liftToTopLevel(hits: TaskHit[]) {
+    // Backwards, so subtasks lifted after the same top-level task keep their order
+    for (const { list, task } of [...hits].reverse()) {
+      const top = this.topLevelOf(list, task);
+      if (top === task) continue;
+      detachTask(list.tasks, task.id);
+      list.tasks.splice(list.tasks.indexOf(top) + 1, 0, task);
+    }
   }
 
   /**
@@ -5761,32 +3766,19 @@ export class TaskStore extends Events {
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     // A completed task can't go to a later day, and one that is on the day already stays as it is (see dropOnDate)
-    const goes = (h: Hit) => h.task.status === " " || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
+    const goes = (h: TaskHit) => h.task.status === " " || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
     const resched = hits.filter((h) => !dayIds.includes(h.task.id) && goes(h));
     // With `toTopLevel` subtasks are top-level tasks of the day afterwards, so they get a place in its order too
-    const topLevel = (h: { list: ListInfo; task: TaskNode }) => toTopLevel || h.list.tasks.includes(h.task);
+    const topLevel = (h: TaskHit) => toTopLevel || h.list.tasks.includes(h.task);
     const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && topLevel(h))).map((h) => h.task.id);
-    const set = new Set(ordered);
-    const i = beforeId ? dayIds.indexOf(beforeId) : -1;
-    const anchor = i >= 0 ? (dayIds.slice(i).find((x) => !set.has(x)) ?? null) : null;
-    const rest = dayIds.filter((x) => !set.has(x));
-    const at = anchor ? rest.indexOf(anchor) : rest.length;
-    const next = [...rest.slice(0, at), ...ordered, ...rest.slice(at)];
-
-    const changes: { list: ListInfo; task: TaskNode; order: number }[] = [];
-    next.forEach((tid, k) => {
-      const h = this.find(tid);
-      if (h && h.task.order !== k + 1) changes.push({ ...h, order: k + 1 });
-    });
+    const changes = this.orderChanges(placeBefore(dayIds, ordered, String, beforeId));
     if (!resched.length && !changes.length) return 0;
-    const affected = [...new Set([...resched.map((h) => h.list), ...changes.map((c) => c.list)])];
+    const affected = listsOf([...resched, ...changes]);
     this.pushUndo(resched.length ? tr("undo.rescheduleTasks", { count: resched.length }) : tr("undo.reorderTasks", { count: ordered.length }), affected, resched.length ? { kind: "reschedule", hits: resched } : { kind: "reorder", hits: hits.filter((h) => ordered.includes(h.task.id)) });
-    // Backwards, so subtasks lifted after the same top-level task keep their order
-    if (toTopLevel) for (const h of [...resched].reverse()) this.liftToTopLevel(h.list, h.task);
+    if (toTopLevel) this.liftToTopLevel(resched);
     for (const h of resched) dropOnDate(h.task, dateStr);
-    for (const c of changes) c.task.order = c.order;
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    setOrder(changes);
+    await this.saveAll(affected);
     return resched.length || -1;
   }
 
@@ -5799,7 +3791,7 @@ export class TaskStore extends Events {
   async batchEdit(ids: string[], edit: BatchEdit): Promise<number> {
     this.releaseHolds();
     const target = edit.list !== undefined ? this.list(edit.list) : undefined;
-    const hits = ids.map((id) => this.find(id)).filter((h) => !!h);
+    const hits = this.hits(ids);
     const moving = target ? this.outermostHits(ids).filter((h) => h.list !== target) : [];
     const candidates = edit.blockers?.add.length ? new Set(sharedBlockerCandidates(this, hits.filter((h) => h.task.status === " ")).map((c) => c.task.id)) : null;
     const fields = (t: TaskNode) => JSON.stringify({ ...t, children: undefined });
@@ -5813,8 +3805,8 @@ export class TaskStore extends Events {
       })
       .filter((c) => c.removed.length || c.added.length || fields(c.next) !== fields(c.task) || moving.some((m) => m.task === c.task));
     if (!changes.length) return 0;
-    const links = moving.map((h) => this.blockerLinksTo([h.task], h.list, target!));
-    const affected = [...new Set([...changes.flatMap((c) => [c.list, ...c.added.filter((b) => !b.task.blockId).map((b) => b.list)]), ...(moving.length ? [target!] : []), ...links.flatMap((x) => x.lists)])];
+    const links = moving.length ? this.moveLinks(moving, target!) : null;
+    const affected = [...new Set([...changes.flatMap((c) => [c.list, ...c.added.filter((b) => !b.task.blockId).map((b) => b.list)]), ...(links?.lists ?? [])])];
     const count = changes.length;
     const only = (key: keyof BatchEdit) => Object.keys(edit).every((k) => k === key || (key === "due" && k === "quickDate"));
     const kind = only("list") ? "move" : only("due") && edit.due ? "reschedule" : "edit";
@@ -5831,10 +3823,9 @@ export class TaskStore extends Events {
       const d = detachTask(h.list.tasks, h.task.id);
       if (d) target!.tasks.push(d);
     }
-    for (const x of links) x.apply();
+    links?.apply();
     for (const c of changes) if (c.added.length) c.task.blockedBy = uniq([...c.task.blockedBy, ...c.added.map((b) => this.blockerLink(b, c.target))]);
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
+    await this.saveAll(affected);
     return count;
   }
 
@@ -5845,43 +3836,33 @@ export class TaskStore extends Events {
     if (!target) return 0;
     const hits = this.outermostHits(ids).filter((x) => x.list !== target);
     if (!hits.length) return 0;
-    const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, target));
-    const affected = [...new Set([...hits.map((h) => h.list), target, ...links.flatMap((x) => x.lists)])];
-    const undo = this.pushUndo(tr("undo.moveTasks", { count: hits.length, targetName }), affected);
-    this.log(this.batchDraft("move", hits, { to: target.name }, (h) => ({ from: h.list.name })), undo);
-    for (const h of hits) {
-      const d = detachTask(h.list.tasks, h.task.id);
-      if (d) target.tasks.push(d);
-    }
-    for (const x of links) x.apply();
-    for (const l of affected) await this.persist(l, false);
-    this.trigger("update");
-    return hits.length;
+    const next = [...target.tasks, ...hits.map((h) => h.task)];
+    return this.moveHits(hits, target, target.tasks, next, tr("undo.moveTasks", { count: hits.length, targetName }), "move", { counted: true });
   }
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   // @tg: implements:: [[openspec:task-dependencies#Blockers when tasks are deleted, moved or repeated]]
   // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]]
   async batchDelete(ids: string[]) {
-    this.releaseHolds();
-    const kept = await this.keepDeleted(this.outermostHits(ids));
-    // The tasks may have changed while they were kept
-    const hits = this.outermostHits(ids);
-    if (!hits.length) return 0;
-    return this.reportUnblocked(async () => {
-      const links = hits.map((h) => this.blockerLinksTo([h.task], h.list, null));
-      const affected = [...new Set([...hits.map((h) => h.list), ...links.flatMap((x) => x.lists)])];
-      const undo = this.pushUndo(tr("undo.deleteTasks", { count: hits.length }), affected);
-      this.forgetOnUndo(undo, kept);
-      this.log(this.batchDraft("delete", hits, {}, (h) => ({ list: h.list.name })), undo);
-      this.onRemove?.(subtreeIdSet(hits.map((h) => h.task)));
-      for (const h of hits) removeTask(h.list.tasks, h.task.id);
-      for (const x of links) x.apply();
-      for (const l of affected) await this.persist(l, false);
-      this.trigger("update");
-      return hits.length;
-    });
+    return this.deleteTasks(ids, (hits) => tr("undo.deleteTasks", { count: hits.length }), true);
   }
+}
+
+/** A task that gets the number `order` in the manual order of a day */
+type OrderChange = TaskHit & { order: number };
+
+function setOrder(changes: OrderChange[]) {
+  for (const c of changes) c.task.order = c.order;
+}
+
+const idOf = (t: TaskNode) => t.id;
+
+/** The lists the tasks are in, each once */
+const listsOf = (hits: readonly TaskHit[]): ListInfo[] => [...new Set(hits.map((h) => h.list))];
+
+function reopenTask(t: TaskNode) {
+  t.status = " ";
+  t.completedAt = null;
 }
 
 /** The fields among `keys` that `fields` has */

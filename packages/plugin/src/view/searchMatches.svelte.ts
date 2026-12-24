@@ -1,6 +1,6 @@
 // Matches of the search outside the current board: below the tasks a board shows for a search, the view lists
 // the other tasks of all lists that match it (`OtherMatches.svelte`)
-import type { ListInfo, TaskNode } from "../store";
+import type { TaskNode, TaskHit } from "../tasks/model";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep } from "../query";
 import { untrack } from "svelte";
@@ -74,11 +74,11 @@ export function boardHasStream(ctx: QxViewContext, kanban: boolean): boolean {
  */
 // @tg: implements:: [[openspec:main-view#Matches in other views]]
 // @tg: implements:: [[openspec:contexts#Chosen context narrows every board]]
-export function otherMatches(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
+export function otherMatches(ctx: QxViewContext): TaskHit[] {
   if (!ctx.searching) return [];
   const q = ctx.compiledQuery;
   const shown = ctx.boardTaskIds;
-  const rows: { list: ListInfo; task: TaskNode }[] = [];
+  const rows: TaskHit[] = [];
   for (const list of ctx.store.lists) {
     for (const task of list.tasks) if (!shown?.has(task.id) && ctx.inActiveContext(task) && matchesDeep(q, task, list)) rows.push({ list, task });
   }

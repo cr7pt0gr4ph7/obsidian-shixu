@@ -12,12 +12,12 @@
 <script lang="ts">
   // "Goals" pills with a `×` each and an input with goal suggestions and "New goal" (drawer, "New task", list dialog)
   import type { App } from "obsidian";
-  import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import type { Goal } from "../../features/goals/goals";
   import type { TaskStore } from "../../store";
   import { tooltip } from "../attach";
   import { GoalSuggest } from "../suggest/goal";
+  import { suggester } from "../suggest/picker";
 
   // @tg: implements:: [[openspec:goals#Goals in the drawer]]
   let {
@@ -43,11 +43,10 @@
     onSuggest?: (s: GoalSuggest) => void;
   } = $props();
 
-  const goalInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new GoalSuggest(app, el, store, { chosen: () => chosen(), onPick: (g) => onAdd(g) });
-    onSuggest?.(s);
-    return () => s.close();
-  };
+  const goalInput = suggester(
+    (el) => new GoalSuggest(app, el, store, { chosen: () => chosen(), onPick: (g) => onAdd(g) }),
+    (s) => s && onSuggest?.(s)
+  );
 </script>
 
 <div class="qx-goal-picker qx-field-tag-box">

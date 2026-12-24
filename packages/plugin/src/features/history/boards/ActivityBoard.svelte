@@ -1,7 +1,7 @@
 <script lang="ts">
   // "Activity": the activity log by day, newest first; batch entries expand to their tasks, date, status and list
   // changes can be reverted, and a task's title opens it
-  import { listColorClass, listColorVar } from "../../../store";
+  import { listColorClass, listColorVar } from "../../../lists/appearance";
   import { tr } from "../../../i18n";
   import { changeText, describeEntry } from "../describe";
   import type { LogEntry } from "../log";
@@ -9,6 +9,7 @@
   import Empty from "../../../view/Empty.svelte";
   import type { QxViewContext } from "../../../view/context.svelte";
   import { canRevert, openFromLog, openableRecords, revertLogEntry } from "../../../view/history";
+  import { toggleIn } from "../../../utilities/collections";
 
   // @tg: implements:: [[openspec:activity-log#Activity section]]
   // @tg: implements:: [[openspec:activity-log#Opening a task from the log]]
@@ -58,8 +59,7 @@
   }
 
   function toggle(key: string) {
-    if (ctx.expandedLogEntries.has(key)) ctx.expandedLogEntries.delete(key);
-    else ctx.expandedLogEntries.add(key);
+    toggleIn(ctx.expandedLogEntries, key);
   }
 </script>
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned or dragged to
   import { tr } from "../../i18n";
-  import type { ListInfo } from "../../store";
+  import type { ListInfo } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { isRailGroupCollapsed } from "./rail";
   import RailGroupHead from "./RailGroupHead.svelte";

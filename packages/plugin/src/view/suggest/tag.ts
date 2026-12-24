@@ -1,14 +1,12 @@
 import { App } from "obsidian";
-import { StableInputSuggest } from "./placement";
 import { TaskStore } from "../../store";
+import { PickerSuggest } from "./picker";
+import { prefixFirst } from "./match";
 
 const TAG_SEPARATOR = /[\s,，]/;
 
 // @tg: implements:: [[openspec:task-detail#Tag suggestions]] {reviewed: "fp:47b7703e3080"}
-export class TagSuggest extends StableInputSuggest<string> {
-  private isOpen = false;
-  private lastSelectEvent: Event | null = null;
-
+export class TagSuggest extends PickerSuggest<string> {
   /**
    * @param multi true: the input may contain multiple tags (New task modal), completes the
    *   tag at the cursor; false: one tag at a time (detail drawer), picking one adds it via
@@ -19,33 +17,11 @@ export class TagSuggest extends StableInputSuggest<string> {
    */
   constructor(
     app: App,
-    private inputEl: HTMLInputElement,
+    inputEl: HTMLInputElement,
     private store: TaskStore,
     private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void; parents?: boolean }
   ) {
-    super(app, inputEl);
-    this.limit = 20;
-  }
-
-  /**
-   * Whether this key press is handled by the suggestion list (the list is open, or this key
-   * press just picked a suggestion): the outer handler should then no longer respond to
-   * Enter / Escape
-   */
-  consumes(ev: KeyboardEvent): boolean {
-    return this.isOpen || ev.defaultPrevented || this.lastSelectEvent === ev;
-  }
-
-  open() {
-    super.open();
-    this.isOpen = true;
-    this.inputEl.addClass("is-suggesting");
-  }
-
-  close() {
-    super.close();
-    this.isOpen = false;
-    this.inputEl.removeClass("is-suggesting");
+    super(app, inputEl, 20);
   }
 
   /** Start and end of the tag fragment under the cursor */
@@ -74,15 +50,8 @@ export class TagSuggest extends StableInputSuggest<string> {
       }
     }
 
-    const prefix: string[] = [];
-    const contains: string[] = [];
-    for (const tag of this.candidates()) {
-      const lower = tag.toLowerCase();
-      if (taken.has(lower)) continue;
-      if (lower.startsWith(query)) prefix.push(tag);
-      else if (lower.includes(query)) contains.push(tag);
-    }
-    return [...prefix, ...contains];
+    const free = this.candidates().filter((tag) => !taken.has(tag.toLowerCase()));
+    return prefixFirst(free, query, (tag) => tag);
   }
 
   /** Existing tags, most used first; with `parents`, each preceded by its parents that are not tags themselves */

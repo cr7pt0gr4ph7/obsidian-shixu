@@ -99,8 +99,8 @@ export function vibrate(ms: number) {
 }
 
 /**
- * The long press of the row being touched: a row registers how to cancel it when a touch starts, and a recognized
- * swipe cancels it. The row's own touch handlers don't see the swipe's later events (the board keeps them)
+ * The long press being waited for: `longPress` registers how to cancel it when a touch starts, and a recognized
+ * swipe cancels it. Its own touch handlers don't see the swipe's later events (the board keeps them)
  */
 let pendingLongPress: (() => void) | null = null;
 

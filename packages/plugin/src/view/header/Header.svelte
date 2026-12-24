@@ -1,6 +1,6 @@
 <script lang="ts">
   // Header: title, date navigation, search, daily/monthly reports, undo, batch mode, sort/hide/layout options and the mobile menu
-  import { listColorClass, listColorVar } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { fmtMonth } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { withShortcut, type CommandShortcut, type HeaderCommand } from "../shortcuts";

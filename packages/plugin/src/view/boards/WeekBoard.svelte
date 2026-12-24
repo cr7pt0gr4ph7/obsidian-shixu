@@ -23,6 +23,7 @@
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "../calendar/EventLine.svelte";
   import { boardEvents } from "../calendar/events";
+  import { toggleIn } from "../../utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
   let { ctx }: { ctx: QxViewContext } = $props();
@@ -65,9 +66,7 @@
 
   // @tg: implements:: [[openspec:planning-boards#Day cards]]
   function toggleCollapsed(d: string) {
-    const key = `week:${d}`;
-    if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
-    else ctx.collapsedGroups.add(key);
+    toggleIn(ctx.collapsedGroups, `week:${d}`);
   }
 
   reportBoardTasks(() => ctx, () => [...days.flatMap((d) => d.rows), ...visibleShelvedRows(ctx)]);

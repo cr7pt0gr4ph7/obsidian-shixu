@@ -1,5 +1,7 @@
 // Inline “add task” box, used by the subtask input of the task detail drawer.
 
+@use "mixins" as *;
+
 .qx-quickadd-box {
   display: flex;
   align-items: center;
@@ -18,18 +20,7 @@
 }
 
 .qx-root .qx-quickadd-box input {
-  flex: 1;
-  min-width: 0;
-  height: 26px;
-  min-height: 26px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  color: var(--qx-title-ink);
-  font-size: 12.5px;
-  box-shadow: none;
-  outline: none;
+  @include quickadd-input;
 }
 
 .qx-quickadd-ic {

@@ -6,7 +6,8 @@ import { today } from "../parser/dates";
 import { formatClock, formatDuration } from "../parser/duration";
 import { tr } from "../i18n";
 import type { FocusMode, QxSettings } from "../settings";
-import type { TaskNode, TaskRef, TaskStore } from "../store";
+import type { TaskRef, TaskStore } from "../store";
+import type { TaskNode } from "../tasks/model";
 
 /** A running or paused focus session or break */
 export interface FocusSession {
@@ -294,9 +295,8 @@ export class FocusTimer extends Events {
       this.skipBreak();
       return;
     }
-    const minutes = Math.floor(this.elapsedMs() / 60000);
-    this.state.session = null;
-    this.changed();
+    const minutes = this.ranMinutes();
+    this.clearSession();
     await this.record(s, minutes);
   }
 
@@ -434,9 +434,7 @@ export class FocusTimer extends Events {
     if (!s || !away) return;
     const minutes = Math.floor(away.ran / 60000);
     if (s.mode === "countdown") this.countCompleted();
-    this.state.session = null;
-    this.state.away = null;
-    this.changed();
+    this.clearSession();
     await this.record(s, minutes);
   }
 
@@ -444,18 +442,14 @@ export class FocusTimer extends Events {
   async setAwayTime(minutes: number) {
     const s = this.state.session;
     if (!s || !this.state.away) return;
-    this.state.session = null;
-    this.state.away = null;
-    this.changed();
+    this.clearSession();
     await this.record(s, minutes);
   }
 
   /** Drop the waiting session without recording anything */
   discardAway() {
     if (!this.state.away) return;
-    this.state.session = null;
-    this.state.away = null;
-    this.changed();
+    this.clearSession();
   }
 
   /** A stopwatch found running after a restart or a suspension keeps running */
@@ -476,11 +470,7 @@ export class FocusTimer extends Events {
   onTaskClosed(task: TaskNode): number {
     const s = this.state.session;
     if (s?.kind !== "focus" || s.task?.id !== task.id || this.state.away) return 0;
-    const minutes = Math.floor(this.elapsedMs() / 60000);
-    this.state.session = null;
-    this.changed();
-    if (minutes >= 1) void this.store.appendFocusLog(this.logRecord(s, minutes));
-    return minutes >= 1 ? minutes : 0;
+    return this.endToLog(s);
   }
 
   /** The store deletes tasks: if the focused one is among them, end the session and keep its time in the focus log only */
@@ -488,13 +478,30 @@ export class FocusTimer extends Events {
     const s = this.state.session;
     if (s?.kind !== "focus" || !s.task?.id || !ids.has(s.task.id) || this.state.away) return;
     this.followStore();
-    const minutes = Math.floor(this.elapsedMs() / 60000);
-    this.state.session = null;
-    this.changed();
-    if (minutes >= 1) void this.store.appendFocusLog(this.logRecord(s, minutes));
+    this.endToLog(s);
   }
 
   // ---------- Recording ----------
+
+  /** Whole minutes the session has run */
+  private ranMinutes(): number {
+    return Math.floor(this.elapsedMs() / 60000);
+  }
+
+  /** Forget the session, also one that waits for the "While you were away" dialog */
+  private clearSession() {
+    this.state.session = null;
+    this.state.away = null;
+    this.changed();
+  }
+
+  /** End the session and record it in the focus log only, not on its task; returns its minutes */
+  private endToLog(s: FocusSession): number {
+    const minutes = this.ranMinutes();
+    this.clearSession();
+    if (minutes >= 1) void this.store.appendFocusLog(this.logRecord(s, minutes));
+    return minutes;
+  }
 
   private logRecord(s: FocusSession, minutes: number) {
     const t = s.task!;

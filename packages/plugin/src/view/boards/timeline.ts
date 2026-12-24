@@ -1,11 +1,12 @@
 // Helpers of the timeline, the board layout of "My day" and "My week" (day columns).
 // Which tasks go into the "All day" strip, which into which hour, and which become multi-day bars
 import { pad } from "../../parser/dates";
-import { taskCoversDate, type ListInfo, type TaskNode } from "../../store";
+import { taskCoversDate } from "../../tasks/dates";
+import type { TaskNode, TaskHit } from "../../tasks/model";
 import type { DayEvent } from "../../calendar/days";
 
 /** A day column of the timeline: its date, heading, open count and tasks (filtered and in display order) */
-export type TimelineDay = { d: string; isToday: boolean; title: string; open: number; rows: { list: ListInfo; task: TaskNode }[]; events?: DayEvent[] };
+export type TimelineDay = { d: string; isToday: boolean; title: string; open: number; rows: TaskHit[]; events?: DayEvent[] };
 
 /** First and last hour row of a timeline: earlier and later times are shown in them */
 export const FIRST_HOUR = 7;

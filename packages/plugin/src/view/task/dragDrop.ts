@@ -270,12 +270,7 @@ export function taskDrag(ctx: QxViewContext, taskId: string, inlineListName?: st
         if (!draggedId || draggedId === taskId || !takes(ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
-        if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, inlineListName, taskId);
-        void (async () => {
-          await ensureManualSort(ctx);
-          reportMove(ctx.store, draggedId, inlineListName, "drag");
-          await ctx.store.moveTask(draggedId, inlineListName, taskId);
-        })();
+        listBodyDrop(ctx, inlineListName)(draggedId, taskId, ctx.draggingGroup);
       });
     }
     return () => {
@@ -302,12 +297,7 @@ export function taskDropEnd(ctx: QxViewContext, listName: string): Attachment<HT
       if (!draggedId || refusesTopLevelDrop(ctx)) return;
       ev.preventDefault();
       ev.stopPropagation();
-      if (ctx.draggingGroup) return dropGroupInList(ctx, ctx.draggingGroup, listName, null);
-      void (async () => {
-        await ensureManualSort(ctx);
-        reportMove(ctx.store, draggedId, listName, "drag");
-        await ctx.store.moveTask(draggedId, listName, null, true);
-      })();
+      listBodyDrop(ctx, listName)(draggedId, null, ctx.draggingGroup);
     });
   });
 }
@@ -444,6 +434,15 @@ async function rescheduleBefore(ctx: QxViewContext, dayIds: string[], draggedId:
   else ctx.refresh();
 }
 
+/** The first row whose middle is below the height `y`: a drop there goes before it (null: after the last row) */
+function rowBelow(rows: HTMLElement[], y: number): HTMLElement | null {
+  const below = rows.find((r) => {
+    const box = r.getBoundingClientRect();
+    return box.top + box.height / 2 > y;
+  });
+  return below ?? null;
+}
+
 /**
  * The body of a card whose open tasks have a manual order (a day card, a list section, a kanban column). A task dragged
  * anywhere in it outside a row lands between two rows, never on the card around it: before the first open row whose
@@ -463,11 +462,7 @@ export function orderedBody(
   /** The open top-level row a drop at height `y` goes before (null: after the last one) and all such rows */
   const slot = (body: HTMLElement, y: number) => {
     const rows = [...body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el.classList.contains("qx-task") && !el.classList.contains("is-done"));
-    const before = rows.find((r) => {
-      const box = r.getBoundingClientRect();
-      return box.top + box.height / 2 > y;
-    });
-    return { rows, before: before ?? null };
+    return { rows, before: rowBelow(rows, y) };
   };
   return listeners((body, on) => {
     body.classList.add("qx-drop-body");
@@ -514,7 +509,7 @@ export function dayBodyDrop(ctx: QxViewContext, dateStr: string, dayIds: string[
   };
 }
 
-/** Drop in the body of a list section or kanban column: move the task before that row, or to the end of the list */
+/** Drop in a list section or kanban column: move the task before that row, or to the end of the list */
 // @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]]
 export function listBodyDrop(ctx: QxViewContext, listName: string) {
   return (draggedId: string, beforeId: string | null, group: string[] | null) => {
@@ -552,11 +547,7 @@ export function subtaskArea(ctx: QxViewContext, taskId: string): Attachment<HTML
   const inArea = (row: HTMLElement, ev: DragEvent) => !!ev.dataTransfer?.types.includes(TASK) && !onOwnLine(row, ev);
   const slot = (row: HTMLElement, y: number) => {
     const rows = childRows(row);
-    const before = rows.find((r) => {
-      const box = r.getBoundingClientRect();
-      return box.top + box.height / 2 > y;
-    });
-    return { rows, before: before ?? null };
+    return { rows, before: rowBelow(rows, y) };
   };
   return listeners((row, on) => {
     on("dragover", (ev) => {

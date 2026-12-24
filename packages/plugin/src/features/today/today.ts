@@ -4,7 +4,9 @@ import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays
 import { tr } from "../../i18n";
 import { matchesChoice, validChoice } from "../contexts/contexts";
 import type { QxSettings, SortMode } from "../../settings";
-import { isDayOffTask, planDate, smartSort, sortByDayOrder, taskCoversDate, type ListInfo, type TaskNode } from "../../store";
+import { isDayOffTask, planDate, taskCoversDate } from "../../tasks/dates";
+import type { ListInfo, TaskNode } from "../../tasks/model";
+import { smartSort, sortByDayOrder } from "../../tasks/order";
 
 export interface DayRow {
   list: ListInfo;

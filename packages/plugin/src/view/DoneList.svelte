@@ -1,6 +1,6 @@
 <script lang="ts">
   // The list below a day's progress bar in "My day" and the Today panel: one slim line per completed or failed task
-  import type { ListInfo, TaskNode } from "../store";
+  import type { TaskHit } from "../tasks/model";
   import { tr } from "../i18n";
   import { linkText } from "../features/today/today";
   import { icon } from "./attach";
@@ -8,7 +8,7 @@
 
   // @tg: implements:: [[openspec:planning-boards#Day progress bar]] {confidence: partial}
   // @tg: implements:: [[openspec:today-panel#Today panel progress]] {confidence: partial}
-  let { ctx, rows, hidden = false }: { ctx: TaskHost; rows: { list: ListInfo; task: TaskNode }[]; hidden?: boolean } = $props();
+  let { ctx, rows, hidden = false }: { ctx: TaskHost; rows: TaskHit[]; hidden?: boolean } = $props();
 
   function open(ev: Event, id: string) {
     ev.stopPropagation();

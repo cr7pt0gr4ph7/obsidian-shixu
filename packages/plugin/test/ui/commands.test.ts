@@ -8,9 +8,9 @@ import { Modal } from "obsidian";
 import { COMMAND_IDS } from "../fixtures/command-ids";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
+import { line } from "./helpers";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 /** Select a task: click its row, which shows it in the detail drawer */
 async function select(h: Harness, title: string) {

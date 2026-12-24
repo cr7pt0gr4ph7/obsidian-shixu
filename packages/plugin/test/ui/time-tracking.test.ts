@@ -6,16 +6,10 @@ import { describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
 import { buildMonthlyMarkdownReport } from "../../src/features/statistics/stats";
 import { css, Harness, SetupOptions, setup, text } from "./harness";
+import { ALL, FILLER, boot, task } from "./helpers";
 
 const LOG = "Projects/Focus log.md";
 const MIN = 60_000;
-const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-/** A filler task: completing it makes the plugin save its list */
-const FILLER = "zz";
-
-function boot(files: Record<string, string>, opts: SetupOptions = {}) {
-  return setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
-}
 
 /** Read `content` as the list Home, save it through the view and return its task lines without the filler */
 async function roundTrip(content: string, opts: SetupOptions = {}): Promise<{ h: Harness; lines: string[] }> {
@@ -27,17 +21,6 @@ async function roundTrip(content: string, opts: SetupOptions = {}): Promise<{ h:
 const line = (h: Harness, title: string) => h.row(title).querySelector(":scope > .qx-task-line")!;
 const meta = (h: Harness, title: string) => h.row(title).querySelector<HTMLElement>(":scope > .qx-task-line .qx-meta-time");
 const chip = (h: Harness) => text(h.$(".qx-focus-chip"));
-const task = (h: Harness, title: string) => {
-  for (const l of h.store.lists) {
-    const stack = [...l.tasks];
-    while (stack.length) {
-      const t = stack.shift()!;
-      if (t.title === title) return t;
-      stack.push(...t.children);
-    }
-  }
-  throw new Error(`No task ${title}`);
-};
 
 async function startFocus(h: Harness, title: string) {
   await h.contextmenu(line(h, title));

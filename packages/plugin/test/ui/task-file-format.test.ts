@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-file-format/spec.md
 import { describe, expect, it, vi } from "vitest";
-import type { TaskNode } from "../../src/store";
+import type { TaskNode } from "../../src/tasks/model";
 import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
+import { FILLER } from "./helpers";
 
 /** The All view, showing completed tasks; overdue dates are kept as they are written */
 const ALL = { defaultSection: "all" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", yes: "yes" };
-/** A filler task: completing it makes the plugin save its list */
-const FILLER = "zz";
 
 /** Boot with the list Home holding `content` (task section) in the All view */
 function boot(content: string, opts: SetupOptions = {}) {

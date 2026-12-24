@@ -4,9 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { flushSync } from "svelte";
 import type { Harness } from "./harness";
 import { css, TASKS, settle, setup, text } from "./harness";
-import type { TaskContext } from "../../src/features/contexts/contexts";
-
-const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
+import { WORK } from "./helpers";
 
 const cards = (h: Harness) => h.$$(".qx-day-card");
 const cardTitles = (h: Harness) => cards(h).map((c) => text(c.querySelector(".qx-day-card-title")));

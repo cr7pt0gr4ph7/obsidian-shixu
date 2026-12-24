@@ -2,14 +2,15 @@
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
   import { tr } from "../../i18n";
-  import { type ListInfo, type TaskNode, listColorClass, listColorVar } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
+  import type { TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import ColCount from "../ColCount.svelte";
   import TaskRow from "../task/TaskRow.svelte";
   import SelectAll from "../task/SelectAll.svelte";
-  import { isPopping, toggleFromCircle } from "../task/checkPop";
   import { openTaskMenu } from "../task/row";
+  import TaskCircle from "../task/TaskCircle.svelte";
   import BatchChip from "../task/BatchChip.svelte";
   import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
@@ -40,7 +41,7 @@
   // @tg: implements:: [[openspec:planning-boards#Current time in the schedule]] {reviewed: "fp:2b62e96564fc"}
   let { ctx }: { ctx: QxViewContext } = $props();
 
-  type Row = { list: ListInfo; task: TaskNode; color: string; status: string; time: string | null; title: string; proposed: boolean };
+  type Row = TaskHit & { color: string; status: string; time: string | null; title: string; proposed: boolean };
   /** An event or a block of the preview in an hour row */
   type Item =
     | { kind: "event"; key: string; sort: string; row: Row }
@@ -58,7 +59,7 @@
     const isToday = dStr === todayStr;
     const hideDone = ctx.hideDone();
     const proposal = computeTimetable(ctx);
-    const allDay: { list: ListInfo; task: TaskNode }[] = [];
+    const allDay: TaskHit[] = [];
     const byHour = new Map<number, Item[]>();
     const clampHour = (h: number) => Math.max(7, Math.min(23, h));
     const push = (h: number, item: Item) => {
@@ -114,11 +115,6 @@
   function onSlotClick(ev: MouseEvent, hourStr: string) {
     if (ev.target !== ev.currentTarget) return;
     ctx.openContextAddModal({ dateStr: data.dStr, timeStr: hourStr });
-  }
-
-  function toggle(ev: MouseEvent, id: string) {
-    ev.stopPropagation();
-    void toggleFromCircle(ctx, id);
   }
 
   function select(ev: MouseEvent, id: string) {
@@ -252,7 +248,7 @@
                 {@attach taskDrag(ctx, r.task.id)}
                 {@attach r.proposed && tooltip(tr("view.proposedTime"))}
               >
-                <button class="qx-circle {listColorClass(r.color)}" class:is-popping={isPopping(r.task.id)} style:--qx-c={listColorVar(r.color)} aria-label={r.status === " " ? tr("common.complete") : tr("common.reopen")} onclick={(ev) => toggle(ev, r.task.id)}>{r.status === "x" || isPopping(r.task.id) ? "✓" : r.status === "-" ? "✕" : ""}</button>
+                <TaskCircle {ctx} id={r.task.id} status={r.status} color={r.color} />
                 <span class="qx-tl-time">{r.time || hour.label}</span>
                 <span class="qx-tl-title">{r.title}</span>
                 {#if r.task.shelved}<span class="qx-meta-shelved" {@attach tooltip(tr("view.shelved"))} {@attach icon("archive")}></span>{/if}

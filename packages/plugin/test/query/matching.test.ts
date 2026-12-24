@@ -1,6 +1,7 @@
 // Unit tests for the meaning of queries: openspec/specs/search-query/spec.md, "Words and phrases" to "Matching a query with problems"
 import { describe, expect, it } from "vitest";
-import { setFieldNames, taskCoversDate } from "../../src/store";
+import { taskCoversDate } from "../../src/tasks/dates";
+import { setFieldNames } from "../../src/tasks/format/options";
 import { ENGLISH_FIELD_NAMES } from "../../src/settings";
 import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "../../src/query";
 import { dated, lists, matching, NOW, shown } from "./helpers";

@@ -1,6 +1,7 @@
 // Date filter of the matrix board
-import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
-import { isOverdue, isUnscheduled, planDate, taskCoversDate, TaskNode } from "../../store";
+import { addDays, fmtDate, parseDateOrToday, today, startOfWeek } from "../../parser/dates";
+import { isOverdue, isUnscheduled, planDate, taskCoversDate } from "../../tasks/dates";
+import { TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 
 /** Date filter of the matrix board, together with its toggle "Actionable" */
@@ -20,7 +21,7 @@ export function quadDateMatches(ctx: QxViewContext, t: TaskNode): boolean {
     case "overdue":
       return isOverdue(t, now);
     case "week": {
-      const mon = fmtDate(addDays(nowObj, -((nowObj.getDay() + 6) % 7)));
+      const mon = fmtDate(startOfWeek(nowObj));
       const sun = fmtDate(addDays(parseDateOrToday(mon), 6));
       const s = t.startDate || planDate(t);
       const e = planDate(t) || t.startDate;

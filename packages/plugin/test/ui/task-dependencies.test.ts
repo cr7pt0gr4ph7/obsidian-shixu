@@ -2,40 +2,12 @@
 // UI tests for openspec/specs/task-dependencies/spec.md, and for the scenarios about blocked and actionable tasks that
 // the change "blocked-and-waiting-tasks" added to task-operations, list-boards, matrix-board, sidebar and task-rows
 import { describe, expect, it } from "vitest";
-import type { TaskNode } from "../../src/store";
-import type { Harness, SetupOptions } from "./harness";
+import type { Harness } from "./harness";
 import { setup, text } from "./harness";
-
-/** The All view, showing completed tasks; overdue dates are kept as they are written */
-const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-/** A filler task: completing it makes the plugin save its list */
-const FILLER = "zz";
-
-function boot(files: Record<string, string>, opts: SetupOptions = {}) {
-  return setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
-}
-
-/** Read `content` in the list Home, save Home through the view, and return its task lines */
-async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
-  const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".qx-circle", h.row(FILLER))!);
-  return h.lines("Home").filter((l) => !l.includes(FILLER));
-}
-
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
-
-/** The task titled `title` in any list, subtasks included */
-function task(h: Harness, title: string): TaskNode {
-  let hit: TaskNode | null = null;
-  const walk = (ts: TaskNode[]) => ts.forEach((t) => (t.title === title && !hit ? (hit = t) : null, walk(t.children)));
-  for (const l of h.store.lists) walk(l.tasks);
-  if (!hit) throw new Error(`No task "${title}"`);
-  return hit;
-}
+import { boot, line, openDrawer, roundTrip, suggestions, task } from "./helpers";
 
 const blocked = (h: Harness, title: string) => h.store.deps.isBlocked(task(h, title));
 const lock = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".qx-meta-lock");
-const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
 const suggestionTitles = () => suggestions().map((e) => text(e.querySelector(".qx-task-suggestion-title")));
 
 /** Open the drawer of the task `title` and show the suggestions of the input of "Blocked by" */
@@ -50,11 +22,6 @@ async function pickSuggestion(h: Harness, title: string) {
   if (!item) throw new Error(`No suggestion "${title}" (have: ${suggestionTitles().join(", ")})`);
   item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
   await h.advance(0);
-}
-
-async function openDrawer(h: Harness, title: string) {
-  await h.click(line(h.row(title)));
-  return h.detail!;
 }
 
 const chips = (root: Element, sel: string) => [...root.querySelectorAll<HTMLElement>(`${sel} .qx-dep-chip`)];

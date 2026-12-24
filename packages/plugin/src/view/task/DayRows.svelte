@@ -2,7 +2,7 @@
   // The task rows of one day card in "My day", "My week" and "My month", with group headers while the header toggle "Groups" is on
   import type { Snippet } from "svelte";
   import { tr } from "../../i18n";
-  import type { ListInfo, TaskNode } from "../../store";
+  import type { TaskHit } from "../../tasks/model";
   import type { TaskHost } from "../host.svelte";
   import { groupRows } from "../../features/grouping/grouping";
   import TaskRow from "./TaskRow.svelte";
@@ -17,7 +17,7 @@
     addRow,
   }: {
     ctx: TaskHost;
-    rows: { list: ListInfo; task: TaskNode }[];
+    rows: TaskHit[];
     /** The day the rows are shown for; none for the "Shelved tasks" card */
     contextDate?: string;
     dayIds?: string[];

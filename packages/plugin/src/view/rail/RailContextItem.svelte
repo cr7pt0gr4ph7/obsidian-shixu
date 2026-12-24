@@ -8,7 +8,8 @@
   import { tr } from "../../i18n";
   import type { QxViewContext } from "../context.svelte";
   import { icon, tooltip } from "../attach";
-  import { listColorClass, listColorVar } from "../../store";
+  import RailMore from "./RailMore.svelte";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { moveContext } from "../../features/contexts/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
   import { isCoarsePointer } from "../mobile";
@@ -76,10 +77,7 @@
 
   // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:70bd51e06374"}
   async function onclick() {
-    if (ctx.pendingMemoFlush) {
-      await ctx.pendingMemoFlush();
-      ctx.pendingMemoFlush = null;
-    }
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.mobileNavOpen = false;
     await ctx.setActiveContext(active ? null : { kind: "context", name });
   }
@@ -129,10 +127,6 @@
     <span class="qx-rail-label" id={uid}>{name}</span>
   </div>
   <span class="qx-rail-trail">
-    <span class="qx-rail-slot">
-      {#if count > 0}<span class="qx-rail-badge" id="{uid}-n">{count}</span>{/if}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
-    </span>
+    <RailMore {count} badgeId="{uid}-n" onclick={openMenu} />
   </span>
 </div>

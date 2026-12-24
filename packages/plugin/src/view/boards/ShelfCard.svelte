@@ -10,6 +10,7 @@
   import { shelfDrop } from "../task/dragDrop";
   import { matchesQuery } from "../filters";
   import { shelvedRows, visibleShelvedRows } from "./days";
+  import { toggleIn } from "../../utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
   let { ctx }: { ctx: QxViewContext } = $props();
@@ -28,8 +29,7 @@
   const collapsed = $derived(ctx.collapsedGroups.has("day:shelf"));
 
   function toggle() {
-    if (collapsed) ctx.collapsedGroups.delete("day:shelf");
-    else ctx.collapsedGroups.add("day:shelf");
+    toggleIn(ctx.collapsedGroups, "day:shelf");
   }
 </script>
 

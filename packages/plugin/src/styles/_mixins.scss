@@ -65,6 +65,17 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px -2px rgba(0, 0, 0, 0.45), 0 20px 42px -6px rgba(0, 0, 0, 0.58);
 }
 
+// The card in focus (today, the selected day): no colored border, only a deeper neutral shadow than its neighbours
+@mixin card-focus {
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.07), 0 10px 24px -3px rgba(15, 23, 42, 0.11), 0 22px 44px -8px rgba(15, 23, 42, 0.14);
+}
+
+@mixin card-focus-dark {
+  border: none !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -2px rgba(0, 0, 0, 0.55), 0 24px 52px -6px rgba(0, 0, 0, 0.68);
+}
+
 // Quiet secondary count text (column counts, sidebar badges, day progress).
 @mixin count-text {
   font-size: 10.5px;
@@ -74,6 +85,98 @@
 
 @mixin count-text-dark {
   color: #5e6678;
+}
+
+// Button system, also in modals (used on specific selectors, so that Obsidian themes don't stretch or distort buttons)
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  margin: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--qx-border);
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: none;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+@mixin button-primary {
+  background: var(--qx-primary);
+  border-color: var(--qx-primary);
+  color: #fff;
+  font-weight: 500;
+  &:hover {
+    background: var(--qx-primary-hover);
+    border-color: var(--qx-primary-hover);
+  }
+}
+
+// Small icon button in a heading of the sidebar
+@mixin rail-button {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--qx-meta-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+  &:hover {
+    background: var(--qx-hover);
+    color: var(--qx-primary);
+  }
+}
+
+// Round icon button in the phone header
+@mixin round-header-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background-color: rgba(0, 0, 0, 0.045) !important;
+  color: #4b5563 !important;
+  box-shadow: none !important;
+}
+
+@mixin round-header-button-dark {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+}
+
+// The text input of a quick add box, whose border is the box's
+@mixin quickadd-input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: var(--qx-title-ink);
+  font-size: 12.5px;
+  box-shadow: none;
+  outline: none;
 }
 
 // Hover state of the soft grey buttons in modals and the detail drawer.

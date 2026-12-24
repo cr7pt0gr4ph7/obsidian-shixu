@@ -2,7 +2,9 @@
 // template selector, and the pickers of the commands "New task from template…" and "Open template…"
 import { App, FuzzySuggestModal, Notice, setIcon, type FuzzyMatch } from "obsidian";
 import { tr } from "../i18n";
-import type { ListInfo, TaskNode, TaskStore } from "../store";
+import type { TaskStore } from "../store";
+import { listTitle } from "../lists/folders";
+import type { ListInfo, TaskNode } from "../tasks/model";
 import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTemplateText, templateFile, type TaskTemplate } from "../features/templates/templates";
 import { TextPromptModal } from "./modals/prompt";
 import { NewListModal } from "./modals/newList";
@@ -41,7 +43,7 @@ export function promptSaveListTemplate(app: App, store: TaskStore, list: ListInf
   new TextPromptModal(app, {
     title: tr("templates.saveAsTemplate"),
     placeholder: tr("templates.templateName"),
-    initial: list.name.slice(list.name.lastIndexOf("/") + 1),
+    initial: listTitle(list.name),
     onSubmit: async (name) => {
       const saved = await store.createTemplate("list", name, (clean) => listTemplateText(store, list, clean));
       if (saved) new Notice(saved === "exists" ? tr("templates.exists", { name: name.trim() }) : tr("templates.saved", { name: saved }));

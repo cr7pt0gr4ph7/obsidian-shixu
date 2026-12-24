@@ -2,12 +2,11 @@
 // UI tests for openspec/specs/recently-deleted/spec.md (change recently-deleted-tasks)
 import { describe, expect, it } from "vitest";
 import { Harness, setup, text } from "./harness";
+import { line } from "./helpers";
 import { DEFAULT_DELETED, deletedFile, flush, historyFile, openSection } from "./history";
 
 const DEFAULT_FILE = DEFAULT_DELETED;
 const LIST = { defaultSection: "list" };
-
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 
 /** Delete the subtask `title` of `parent` with its × button in the detail drawer */
 async function deleteSubtask(h: Harness, parent: string, title: string) {

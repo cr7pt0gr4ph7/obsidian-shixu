@@ -1,6 +1,6 @@
 // Blockers typed in quick add (`blocked by [[Plan slides]]`): which task a link without a block id names by its title
 import { parseLink } from "./dependencies";
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
 
 const plain = (s: string) => s.replace(/\[\[|\]\]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -10,11 +10,11 @@ const plain = (s: string) => s.replace(/\[\[|\]\]/g, "").replace(/\s+/g, " ").tr
  * Tasks that `exclude` names, such as the parent of the new task, are left out.
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Blockers by title]]
-export function findBlockerByTitle(lists: readonly ListInfo[], link: string, exclude: (t: TaskNode) => boolean): { list: ListInfo; task: TaskNode } | null {
+export function findBlockerByTitle(lists: readonly ListInfo[], link: string, exclude: (t: TaskNode) => boolean): TaskHit | null {
   const { block, text } = parseLink(link);
   const name = plain(text);
   if (block || !name) return null;
-  const partial: { list: ListInfo; task: TaskNode }[] = [];
+  const partial: TaskHit[] = [];
   for (const list of lists) {
     for (const task of list.tasks) {
       if (task.status !== " " || exclude(task)) continue;

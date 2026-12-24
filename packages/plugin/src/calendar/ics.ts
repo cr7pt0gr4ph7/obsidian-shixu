@@ -1,7 +1,7 @@
 // Reading calendar feeds (RFC 5545) with ical.js: the events of a feed and their occurrences on the days a board shows.
 // Unreadable events, cancelled events and the plugin's own exported tasks are skipped.
 import ICAL from "ical.js";
-import { addDays, fmtDate, parseDateOrToday } from "../parser/dates";
+import { addDays, fmtDate, parseDateOrToday, pad } from "../parser/dates";
 import { floatingToEpoch, ianaZone, zonedToEpoch, type WallTime } from "./zones";
 
 /** How a time of an event is to be read */
@@ -130,8 +130,7 @@ export function eventCount(feed: ParsedFeed): number {
   return feed.events.length;
 }
 
-const pad2 = (n: number) => String(n).padStart(2, "0");
-const dateOf = (t: ICAL.Time) => `${t.year}-${pad2(t.month)}-${pad2(t.day)}`;
+const dateOf = (t: ICAL.Time) => `${t.year}-${pad(t.month)}-${pad(t.day)}`;
 const wall = (t: ICAL.Time): WallTime => ({ year: t.year, month: t.month, day: t.day, hour: t.hour, minute: t.minute, second: t.second });
 
 /** The instant of a time of an event, read by its zone */

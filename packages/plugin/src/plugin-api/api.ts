@@ -4,8 +4,11 @@
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
 import { isValidTag } from "../parser/tags";
 import { addDays, fmtDate, parseDate, today } from "../parser/dates";
-import { defaultListName, resolveTaskRef, taskRef, type TaskHit } from "../entry";
-import { isUnscheduled, planDate, walkTasks, type AddTaskDefaults, type ListInfo, type TaskNode, type TaskStatus, type TaskStore } from "../store";
+import { defaultListName, resolveTaskRef, taskRef } from "../entry";
+import type { AddTaskDefaults, TaskStore } from "../store";
+import { isUnscheduled, planDate } from "../tasks/dates";
+import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "../tasks/model";
+import { walkTasks } from "../tasks/tree";
 import { SECTION_NAMES, type Section, type SectionName } from "../view/sections";
 
 /** The status of a task as the API names it; later versions may add values */

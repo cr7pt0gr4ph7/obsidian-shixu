@@ -4,7 +4,7 @@ import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { BatchEdit } from "../../batchEdit";
-import type { ListInfo, TaskNode } from "../../store";
+import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 import type { ChangeVia } from "../../features/hints/events";
@@ -127,7 +127,7 @@ export function openInFile(ctx: TaskHost, id: string): Promise<void> {
 // and leaves batch mode on with the same tasks selected (`runBatch`)
 
 /** The selected tasks batch actions apply to */
-export function batchTasks(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
+export function batchTasks(ctx: QxViewContext): TaskHit[] {
   return batchSelection(ctx).map((id) => ctx.store.find(id)).filter((h) => !!h);
 }
 
@@ -174,7 +174,7 @@ export function batchPostponeOneWeek(ctx: QxViewContext): Promise<void> {
 }
 
 /** The selected top-level tasks: only they can be shelved */
-export function batchTopLevel(ctx: QxViewContext): { list: ListInfo; task: TaskNode }[] {
+export function batchTopLevel(ctx: QxViewContext): TaskHit[] {
   return batchTasks(ctx).filter((h) => h.list.tasks.includes(h.task));
 }
 

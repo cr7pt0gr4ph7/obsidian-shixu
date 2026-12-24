@@ -2,7 +2,8 @@
 import { tr } from "../../i18n";
 import { today } from "../../parser/dates";
 import { isWaiting, personOf, waitingDays, type Person } from "../../features/blockers/dependencies";
-import { walkTasks, type ListInfo, type TaskNode } from "../../store";
+import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
+import { walkTasks } from "../../tasks/tree";
 import type { QxViewContext } from "../context.svelte";
 import type { TaskHost } from "../host.svelte";
 
@@ -38,7 +39,7 @@ export function samePerson(ctx: TaskHost, list: ListInfo, a: string, b: string):
 /** A card of the "Waiting for" board: one person and the tasks that wait for them */
 export interface WaitingCard {
   person: Person;
-  rows: { list: ListInfo; task: TaskNode; parent: TaskNode | null; days: number | null }[];
+  rows: (TaskHit & { parent: TaskNode | null; days: number | null })[];
   /** Open tasks of the card: with "Hide completed" off, `rows` also holds completed and failed ones */
   open: number;
   /** Days the longest waiting open task has waited, or null when none has a since date */

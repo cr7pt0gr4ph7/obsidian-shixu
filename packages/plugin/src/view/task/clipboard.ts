@@ -5,7 +5,10 @@ import { Notice, Platform } from "obsidian";
 import { flushSync } from "svelte";
 import { addDays, fmtDate, pad, parseDateOrToday, today } from "../../parser/dates";
 import { tr } from "../../i18n";
-import { clipboardText, findTask, parseClipboardTasks, type ListInfo, type PasteSpec, type TaskNode } from "../../store";
+import type { PasteSpec } from "../../store";
+import { clipboardText, parseClipboardTasks } from "../../tasks/format/clipboard";
+import type { TaskNode, TaskHit } from "../../tasks/model";
+import { findTask } from "../../tasks/tree";
 import type { QxViewContext } from "../context.svelte";
 import { dayOrderIds } from "../boards/days";
 import { shortcutKeys } from "../shortcuts";
@@ -30,7 +33,7 @@ function normalize(text: string): string {
 
 /** Tasks to cut or copy, prepared before the clipboard is written */
 export interface ClipboardSelection {
-  tasks: { list: ListInfo; task: TaskNode }[];
+  tasks: TaskHit[];
   text: string;
 }
 

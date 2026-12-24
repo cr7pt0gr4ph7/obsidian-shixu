@@ -6,12 +6,11 @@
    * stays there as a draft (`ctx.addRowDrafts`) until the board is left.
    */
   import { Notice } from "obsidian";
-  import type { Attachment } from "svelte/attachments";
   import { flushSync } from "svelte";
   import { tr } from "../i18n";
   import { humanDate, today } from "../parser/dates";
   import { parseSmartInput } from "../parser/quickAdd";
-  import { listColorClass, listColorVar } from "../store";
+  import { listColorClass, listColorVar } from "../lists/appearance";
   import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";
   import SmartPreview from "./controls/SmartPreview.svelte";
@@ -22,6 +21,7 @@
   import { TemplateSuggest } from "./suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "../features/templates/templates";
   import { placeholderProblems } from "./templates";
+  import { suggester } from "./suggest/picker";
 
   // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:ce9ed52ac16e"}
   let {
@@ -70,8 +70,7 @@
     return targetList ? ctx.store.colorOf(targetList) : null;
   });
 
-  const chipInput: Attachment<HTMLInputElement> = (el) => {
-    const s = new ListSuggest(ctx.app, el, ctx.store, {
+  const chipInput = suggester((el) => new ListSuggest(ctx.app, el, ctx.store, {
       current: () => targetList ?? "",
       onPick: (name) => {
         picked = name;
@@ -80,9 +79,7 @@
       },
       // Also when the list already shown is picked
       afterSelect: () => inputEl?.focus(),
-    });
-    return () => s.close();
-  };
+    }));
 
   // ---------- Adding ----------
 
@@ -125,13 +122,7 @@
   // ---------- Templates ----------
 
   let templateSuggest: TemplateSuggest | null = null;
-  const titleInput: Attachment<HTMLInputElement> = (el) => {
-    templateSuggest = new TemplateSuggest(ctx.app, el, ctx.store, (tpl) => void addFromTemplate(tpl));
-    return () => {
-      templateSuggest?.close();
-      templateSuggest = null;
-    };
-  };
+  const titleInput = suggester((el) => new TemplateSuggest(ctx.app, el, ctx.store, (tpl) => void addFromTemplate(tpl)), (s) => (templateSuggest = s));
 
   /** Add the template's task with its subtasks at once, with the card's day as the given day and its tag */
   // @tg: implements:: [[openspec:inline-add-row#Templates in the field]]

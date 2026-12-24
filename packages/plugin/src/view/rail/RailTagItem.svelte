@@ -1,10 +1,10 @@
 <script lang="ts">
   // A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags)
-  import { tr } from "../../i18n";
   import type { RailGroupKey } from "../../settings";
   import type { QxViewContext } from "../context.svelte";
   import { cutOffTooltip, icon, tooltip } from "../attach";
   import PinButton from "./PinButton.svelte";
+  import RailMore from "./RailMore.svelte";
   import { openTagMenu } from "./menus";
   import { favoriteDrag, tagDrop } from "./railDrag";
   import { reportNav } from "../hints/report";
@@ -46,10 +46,7 @@
       toggle.onToggle();
       return;
     }
-    if (ctx.pendingMemoFlush) {
-      await ctx.pendingMemoFlush();
-      ctx.pendingMemoFlush = null;
-    }
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.activeTag = ctx.activeTag === tag ? null : tag;
     if (ctx.activeTag) reportNav(ctx, "tag", ctx.activeTag, group === "favorites" ? "favorites" : ctx.railSearch.tags.query ? "search" : "sidebar");
     // "Statistics" stays: the tag filters its figures
@@ -100,14 +97,9 @@
     <span class="qx-rail-label" id={uid}>{label}</span>
   </div>
   {#if tag}
-    <!-- On hover the "More" button (⋯) replaces the count badge; both are stacked in one cell so the width stays the same -->
     <span class="qx-rail-trail">
       <PinButton {ctx} {pinned} row={() => row} toggle={() => ctx.store.setTagPinned(tag, !pinned)} />
-      <span class="qx-rail-slot">
-        {#if count > 0}<span class="qx-rail-badge" id="{uid}-n">{count}</span>{/if}
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button class="qx-rail-more clickable-icon" {@attach tooltip(tr("view.moreOptions"), { placement: "right" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
-      </span>
+      <RailMore {count} badgeId="{uid}-n" onclick={openMenu} />
     </span>
   {:else if count > 0}
     <span class="qx-rail-badge" id="{uid}-n">{count}</span>

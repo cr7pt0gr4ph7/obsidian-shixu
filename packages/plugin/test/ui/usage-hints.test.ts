@@ -3,9 +3,9 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
+import { line } from "./helpers";
 
 const ALL = { defaultSection: "all" as const };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 /** The hint card shown in the view, if any */
 const card = (h: Harness) => h.$(".qx-hint-in-view .qx-hint-card");
 const dialogCard = (h: Harness) => h.modal.modalEl.querySelector<HTMLElement>(".qx-hint-card");

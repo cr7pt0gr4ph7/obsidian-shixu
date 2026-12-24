@@ -2,7 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "../src/settings";
-import { parseMarkdown, setFieldNames, TaskStore, type TaskNode } from "../src/store";
+import { TaskStore } from "../src/store";
+import { setFieldNames } from "../src/tasks/format/options";
+import { parseMarkdown } from "../src/tasks/format/listFile";
+import type { TaskNode } from "../src/tasks/model";
 import { buildTimeline, placeInHours, timelineHour } from "../src/view/boards/timeline";
 
 function memoryVault(written: Map<string, string>) {

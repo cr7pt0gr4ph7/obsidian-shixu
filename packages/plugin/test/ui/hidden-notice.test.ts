@@ -3,9 +3,9 @@
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { settle, setup } from "./harness";
+import { line } from "./helpers";
 import type { ViewFilter } from "../../src/view/filters";
 
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const id = (h: Harness, title: string) => h.row(title).dataset.id!;
 const hidden = (h: Harness) => h.notices.filter((n) => n.includes("hidden now"));
 const open = (section: string, files: Record<string, string>, settings: SetupOptions["settings"] = {}) =>

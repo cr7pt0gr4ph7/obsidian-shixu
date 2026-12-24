@@ -10,7 +10,8 @@ import { tr } from "../i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "../settings";
-import { TaskNode, TaskStore, type UndoStep } from "../store";
+import { TaskStore, type UndoStep } from "../store";
+import { TaskNode } from "../tasks/model";
 import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "../features/contexts/contexts";
 import type { Section } from "./sections";
 import type { DeletedEntry } from "../features/history/deleted";
@@ -212,6 +213,7 @@ export class QxViewContext extends TaskHost {
   selectedMemo: string | null = $state(null);
   memoQuery = $state("");
   memoPreview = $state(false);
+  /** Saves the pending edits of the open memo; set by its editor, which takes it away when it closes */
   pendingMemoFlush: (() => Promise<void>) | null = null;
 
 
@@ -340,11 +342,7 @@ export class QxViewContext extends TaskHost {
   /** Save the pending edits of the detail drawer and of the memo editor */
   async flushPendingEdits() {
     await super.flushPendingEdits();
-    if (this.pendingMemoFlush) {
-      const fn = this.pendingMemoFlush;
-      this.pendingMemoFlush = null;
-      await fn();
-    }
+    await this.pendingMemoFlush?.();
   }
 
   // @tg: implements:: [[openspec:task-operations#Undo access and scope]]

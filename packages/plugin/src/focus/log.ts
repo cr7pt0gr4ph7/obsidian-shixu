@@ -1,7 +1,7 @@
 // The focus log: a Markdown file with one list line per recorded focus session,
 // `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`. The plugin only appends to it; statistics and
 // reports read it leniently, so lines the user adds by hand count too and lines it cannot read are ignored.
-import { fmtDate } from "../parser/dates";
+import { fmtDate, fmtTime, normDate } from "../parser/dates";
 import { formatDuration, parseDuration } from "../parser/duration";
 
 /** One session read from the focus log */
@@ -35,11 +35,10 @@ export interface FocusLogRecord {
 // @tg: implements:: [[decisions#Total on the task line, sessions in a focus log]]
 export function formatFocusLogLine(r: FocusLogRecord): string {
   const d = new Date(r.startedAt);
-  const two = (n: number) => String(n).padStart(2, "0");
   const title = r.parentTitle ? `${r.parentTitle} › ${r.title}` : r.title;
   const tags = [...new Set(r.tags)].filter(Boolean);
   const tail = tags.length ? ` [tags::${tags.join(", ")}]` : "";
-  return `- ${fmtDate(d)} ${two(d.getHours())}:${two(d.getMinutes())} ${formatDuration(r.minutes)} [[${r.list}]] ${title}`.trimEnd() + tail;
+  return `- ${fmtDate(d)} ${fmtTime(d)} ${formatDuration(r.minutes)} [[${r.list}]] ${title}`.trimEnd() + tail;
 }
 
 const LINE_RE = /^\s*[-*+]\s+(\d{4}-\d{1,2}-\d{1,2})\s+(\d{1,2}:\d{2})\s+(\S+)\s+\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\](.*)$/;
@@ -51,7 +50,6 @@ export function parseFocusLogLine(line: string): FocusEntry | null {
   if (!m) return null;
   const minutes = parseDuration(m[3]);
   if (minutes === null || minutes <= 0) return null;
-  const [y, mo, d] = m[1].split("-");
   let rest = m[5];
   let tags: string[] = [];
   const tm = TAGS_RE.exec(rest);
@@ -63,7 +61,7 @@ export function parseFocusLogLine(line: string): FocusEntry | null {
     rest = rest.slice(0, tm.index);
   }
   return {
-    date: `${y}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}`,
+    date: normDate(m[1]),
     start: m[2].padStart(5, "0"),
     minutes,
     list: m[4].trim(),

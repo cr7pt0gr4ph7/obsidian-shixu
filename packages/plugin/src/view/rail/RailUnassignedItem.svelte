@@ -10,10 +10,7 @@
 
   // @tg: implements:: [[openspec:contexts#Unassigned tasks]] {reviewed: "fp:a6e24f82aec1"}
   async function onclick() {
-    if (ctx.pendingMemoFlush) {
-      await ctx.pendingMemoFlush();
-      ctx.pendingMemoFlush = null;
-    }
+    if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.mobileNavOpen = false;
     await ctx.setActiveContext(active ? null : { kind: "unassigned" });
   }

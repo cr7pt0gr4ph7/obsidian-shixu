@@ -3,7 +3,7 @@
   // date and time, location, calendar and the beginning of its description, and "Create task". Read-only.
   import type { QxViewContext } from "../context.svelte";
   import { tr } from "../../i18n";
-  import { pad, parseDateOrToday, weekdayShort } from "../../parser/dates";
+  import { parseDateOrToday, weekdayShort, fmtTime } from "../../parser/dates";
   import { icon, tooltip } from "../attach";
   import { createTaskFromEvent } from "./events";
   import type { DayEvent } from "../../calendar/days";
@@ -16,10 +16,7 @@
   let panel = $state<HTMLElement>();
 
   const day = (d: string) => `${d} ${weekdayShort(parseDateOrToday(d).getDay())}`;
-  const hm = (ms: number) => {
-    const d = new Date(ms);
-    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  };
+  const hm = (ms: number) => fmtTime(new Date(ms));
 
   /** `2026-12-18 Fri 11:00–12:30`, `2026-12-18 Fri · All day`, or the first and last day of a longer event */
   function when(e: DayEvent): string {

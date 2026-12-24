@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { iconRegistry } from "obsidian";
 import { BUNDLED_ICONS, iconSvg, registerMissingIcons, unregisterIcons } from "../src/icons";
-import { LIST_ICONS } from "../src/store";
+import { LIST_ICONS } from "../src/lists/appearance";
 import { SECTIONS } from "../src/view/sections";
 
 afterEach(() => iconRegistry.clear());

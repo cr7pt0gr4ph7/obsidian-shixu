@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 import type { TaskContext } from "../../src/features/contexts/contexts";
 import { Harness, settle, setup, text } from "./harness";
+import { WORK } from "./helpers";
 
-const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
 const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" };
 
 /** Entries of "My contexts" */

@@ -3,10 +3,10 @@
 // over the rows of the card
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { canonicalRepeat, humanDate, humanRepeat, today } from "../../parser/dates";
+import { canonicalRepeat, humanDate, humanRepeat, today, pad } from "../../parser/dates";
 import { tr } from "../../i18n";
 import type { Goal } from "../../features/goals/goals";
-import type { TaskNode } from "../../store";
+import type { TaskNode } from "../../tasks/model";
 import type { QxViewContext } from "../context.svelte";
 import { reportChange, reportReschedule, rescheduleValue } from "../hints/report";
 import { runBatchOn, type BatchAction } from "./batchSelect";
@@ -245,7 +245,7 @@ async function dropAtHour(ctx: QxViewContext, taskId: string, group: string[] | 
   const ids = group ?? [taskId];
   const date = humanDate(day);
   const due = ctx.store.find(taskId)?.task.due;
-  const hourStr = typeof hour === "number" ? `${String(hour).padStart(2, "0")}:00` : null;
+  const hourStr = typeof hour === "number" ? `${pad(hour)}:00` : null;
   const one = () => {
     const time = ctx.store.find(taskId)?.task.time;
     if (time) return schedule ? tr("view.scheduledFor", { hourStr: time }) : tr("view.rescheduledToTime", { date, time });

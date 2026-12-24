@@ -4,13 +4,12 @@ import { describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { settle, setup } from "./harness";
-import type { TaskContext } from "../../src/features/contexts/contexts";
+import { WORK } from "./helpers";
 
 const NOW = "2026-12-21T10:00"; // a Monday
 const T = "📅 2026-12-21";
 const done = (title: string) => `- [x] ${title} ${T} ✅ 2026-12-21`;
 const open = (title: string) => `- [ ] ${title} ${T}`;
-const WORK: TaskContext = { name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "briefcase" };
 
 /** 8 tasks on today, 3 of them completed */
 const EIGHT = [...["d1", "d2", "d3"].map(done), ...["o1", "o2", "o3", "o4", "o5"].map(open)].join("\n");

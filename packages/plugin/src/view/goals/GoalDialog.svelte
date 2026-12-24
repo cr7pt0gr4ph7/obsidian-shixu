@@ -2,7 +2,7 @@
   // Content of the "New goal" / "Edit goal" dialog: name, period (none, year, quarter, month or a custom range), target and unit
   import { Notice } from "obsidian";
   import { tr } from "../../i18n";
-  import { today } from "../../parser/dates";
+  import { today, pad } from "../../parser/dates";
   import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "../../features/goals/goals";
   import type { TaskStore } from "../../store";
   import PillGroup from "../controls/PillGroup.svelte";
@@ -116,7 +116,7 @@
           </select>
         {:else if kind === "month"}
           <select class="qx-add-field qx-goal-month" bind:value={month}>
-            {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as m (m)}<option value={m}>{String(m).padStart(2, "0")}</option>{/each}
+            {#each [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as m (m)}<option value={m}>{pad(m)}</option>{/each}
           </select>
         {/if}
       </div>

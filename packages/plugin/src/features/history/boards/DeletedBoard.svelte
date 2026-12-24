@@ -1,6 +1,7 @@
 <script lang="ts">
   // "Recently deleted": the kept tasks by day of deletion, newest first, each with "Restore" and "Delete forever"
-  import { listColorClass, listColorVar, parseMarkdown } from "../../../store";
+  import { listColorClass, listColorVar } from "../../../lists/appearance";
+  import { parseMarkdown } from "../../../tasks/format/listFile";
   import { tr } from "../../../i18n";
   import { localStamp, daysLeft } from "../file";
   import { entryDay, entryKey, type DeletedEntry } from "../deleted";

@@ -3,8 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { GOALS, TASKS, settle, setup, text } from "./harness";
-
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
+import { line, openDrawer } from "./helpers";
 
 /** Fill in and submit the "New task" dialog */
 async function addViaDialog(h: Harness, title: string, fields: { start?: string; due?: string; list?: string } = {}) {
@@ -37,11 +36,6 @@ function fire(el: Element, type: string, dataTransfer: ReturnType<typeof dragDat
   const ev = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(ev, "dataTransfer", { value: dataTransfer });
   el.dispatchEvent(ev);
-}
-
-async function openDrawer(h: Harness, title: string) {
-  await h.click(line(h.row(title)));
-  return h.detail!;
 }
 
 describe("task operations", () => {
@@ -1938,7 +1932,6 @@ describe("task operations", () => {
       expect(h.lines("Home")[0]).toContain(`📅 ${dates[1]}`);
     });
 
-
     // @tg: verifies:: [[openspec:task-operations#Undo#Thirty steps]]
     it("undoes the last 30 of 31 changes and keeps the first", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
@@ -2105,7 +2098,6 @@ describe("task operations", () => {
       expect(cursor()).toBeNull();
       expect(h.app.workspace.activeLeaf!.view.file?.path).toBe(path);
     });
-
 
     // @tg: verifies:: [[openspec:task-operations#Locating a task in its file#Task line moved outside the plugin]]
     it("places the cursor on the first line with the title after a line was inserted above it", async () => {

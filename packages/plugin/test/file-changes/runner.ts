@@ -2,20 +2,12 @@
 // vault, loads them into a real TaskStore, performs the fixture's changes through the store's public methods, and
 // returns the files as the store wrote them. The format is described in test/file-changes/README.md.
 import { parse as parseYaml } from "yaml";
-import {
-  parseClipboardTasks,
-  parseTaskSection,
-  setDayEmoji,
-  setSubtaskIndent,
-  setEmojiShorthands,
-  setFieldNames,
-  setInsertSpaceAfterDateEmoji,
-  splitListFile,
-  TaskNode,
-  TaskStore,
-  walkTasks,
-  type AddTaskDefaults,
-} from "../../src/store";
+import { TaskStore, type AddTaskDefaults } from "../../src/store";
+import { parseClipboardTasks } from "../../src/tasks/format/clipboard";
+import { setDayEmoji, setSubtaskIndent, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "../../src/tasks/format/options";
+import { parseTaskSection, splitListFile } from "../../src/tasks/format/listFile";
+import { TaskNode } from "../../src/tasks/model";
+import { walkTasks } from "../../src/tasks/tree";
 import { setQuickAddLanguages } from "../../src/parser/quickAdd";
 import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES, QxSettings } from "../../src/settings";
 import { FakeApp } from "../ui/app";

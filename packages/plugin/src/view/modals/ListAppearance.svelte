@@ -1,9 +1,9 @@
 <script lang="ts">
   // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
-  import type { Attachment } from "svelte/attachments";
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
-  import { listColorClass, listColorVar, type ListPropertyChanges, type TaskStore } from "../../store";
+  import type { ListPropertyChanges, TaskStore } from "../../store";
+  import { listColorClass, listColorVar } from "../../lists/appearance";
   import { isCalendarDate, tagsOfInput, WEEKDAYS } from "../../listDefaults";
   import { today } from "../../parser/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
@@ -14,6 +14,7 @@
   import type { Goal } from "../../features/goals/goals";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
+  import { suggester } from "../suggest/picker";
 
   // @tg: implements:: [[openspec:task-lists#List appearance dialog]] {reviewed: "fp:18cab98000f1"}
   let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();
@@ -59,13 +60,7 @@
 
   let tagEl: HTMLInputElement | undefined = $state();
   let tagSuggest: TagSuggest | null = null;
-  const tagInput: Attachment<HTMLInputElement> = (el) => {
-    tagSuggest = new TagSuggest(store.app, el, store, { multi: true });
-    return () => {
-      tagSuggest?.close();
-      tagSuggest = null;
-    };
-  };
+  const tagInput = suggester((el) => new TagSuggest(store.app, el, store, { multi: true }), (s) => (tagSuggest = s));
 
   async function apply() {
     await store.setListGoals(listName, goals);

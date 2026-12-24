@@ -2,37 +2,12 @@
 // UI tests for openspec/specs/waiting-for/spec.md, and for the scenarios about waiting tasks that the change
 // "blocked-and-waiting-tasks" added to task-rows, sidebar and main-view
 import { describe, expect, it, vi } from "vitest";
-import type { TaskNode } from "../../src/store";
-import type { Harness, SetupOptions } from "./harness";
+import type { Harness } from "./harness";
 import { css, setup, text } from "./harness";
+import { FILLER, boot, line, openDrawer, roundTrip, suggestions, task } from "./helpers";
 
-/** The All view, showing completed tasks; overdue dates are kept as they are written */
-const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-const FILLER = "zz";
 const FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", blockedBy: "blockedBy", yes: "yes" };
 
-function boot(files: Record<string, string>, opts: SetupOptions = {}) {
-  return setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
-}
-
-/** Read `content` in the list Home, save Home through the view, and return its task lines */
-async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
-  const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".qx-circle", h.row(FILLER))!);
-  return h.lines("Home").filter((l) => !l.includes(FILLER));
-}
-
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
-
-function task(h: Harness, title: string): TaskNode {
-  let hit: TaskNode | null = null;
-  const walk = (ts: TaskNode[]) => ts.forEach((t) => (t.title === title && !hit ? (hit = t) : null, walk(t.children)));
-  for (const l of h.store.lists) walk(l.tasks);
-  if (!hit) throw new Error(`No task "${title}"`);
-  return hit;
-}
-
-const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
 const suggestionNames = () => suggestions().map((e) => text(e.querySelector(".qx-person-suggestion-name")));
 
 async function pick(h: Harness, name: string) {
@@ -47,11 +22,6 @@ async function openWaitingFor(h: Harness, title: string, typed = ""): Promise<HT
   const input = (await openDrawer(h, title)).querySelector<HTMLInputElement>(".qx-person-input")!;
   await h.type(input, typed);
   return input;
-}
-
-async function openDrawer(h: Harness, title: string) {
-  await h.click(line(h.row(title)));
-  return h.detail!;
 }
 
 const mark = (h: Harness, title: string) => line(h.row(title)).querySelector<HTMLElement>(".qx-meta-waiting");

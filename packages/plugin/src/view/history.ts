@@ -1,6 +1,6 @@
 // Actions of "Recently deleted" and "Activity": restoring and removing kept tasks, reverting a logged change,
 // opening a task from the log and clearing the log
-import { Menu, MenuItem, Notice } from "obsidian";
+import { Menu, Notice } from "obsidian";
 import { tr } from "../i18n";
 import { ConfirmModal } from "./modals/confirm";
 import type { QxViewContext } from "./context.svelte";
@@ -8,12 +8,9 @@ import type { DeletedEntry } from "../features/history/deleted";
 import { logRecords, type LogEntry, type LogTask } from "../features/history/log";
 import { retentionDays } from "../features/history/file";
 import { revertKind } from "../features/history/describe";
+import { addSubmenu, showMenu } from "./widgets";
 
 const t = tr as (key: string, options?: Record<string, unknown>) => string;
-
-interface SubmenuCapableItem {
-  setSubmenu?: () => Menu;
-}
 
 /** Restore a kept task to its list (or `listName`) and say where it went */
 // @tg: implements:: [[openspec:recently-deleted#Restoring a deleted task]]
@@ -44,17 +41,13 @@ export function purgeDeleted(ctx: QxViewContext, entry: DeletedEntry | null) {
 export function openDeletedMenu(ctx: QxViewContext, entry: DeletedEntry, ev: MouseEvent | { x: number; y: number }) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(t("deleted.restore")).setIcon("undo-2").onClick(() => void restoreDeleted(ctx, entry)));
-  menu.addItem((m) => {
-    m.setTitle(t("deleted.restoreToList")).setIcon("folder-input");
-    const sub = (m as SubmenuCapableItem).setSubmenu?.();
-    if (sub) for (const l of ctx.store.lists) sub.addItem((s: MenuItem) => s.setTitle(l.name).onClick(() => void restoreDeleted(ctx, entry, l.name)));
+  addSubmenu(menu, (m) => m.setTitle(t("deleted.restoreToList")).setIcon("folder-input"), (sub) => {
+    for (const l of ctx.store.lists) sub.addItem((s) => s.setTitle(l.name).onClick(() => void restoreDeleted(ctx, entry, l.name)));
   });
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(t("deleted.deleteForever")).setIcon("trash-2").onClick(() => purgeDeleted(ctx, entry)));
-  if ("pageX" in ev) {
-    ev.preventDefault();
-    menu.showAtMouseEvent(ev);
-  } else menu.showAtPosition(ev);
+  if ("pageX" in ev) ev.preventDefault();
+  showMenu(menu, ev);
 }
 
 /** The empty message of "Recently deleted", naming the retention period */

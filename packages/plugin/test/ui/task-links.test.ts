@@ -2,25 +2,12 @@
 // UI tests for openspec/specs/task-links/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import type { TaskNode } from "../../src/store";
-import type { Harness, SetupOptions } from "./harness";
+import type { TaskNode } from "../../src/tasks/model";
+import type { Harness } from "./harness";
 import { setup, text } from "./harness";
+import { boot, line, roundTrip, suggestions } from "./helpers";
 import { dragRow } from "../view/sortable";
 
-const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-/** A filler task: completing it makes the plugin save its list */
-const FILLER = "zz";
-
-const boot = (files: Record<string, string>, opts: SetupOptions = {}) => setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
-
-/** Read `content` in the list Home, save Home through the view, and return its task lines */
-async function roundTrip(content: string, opts: SetupOptions = {}): Promise<string[]> {
-  const h = await boot({ Home: `${content}\n- [ ] ${FILLER}` }, opts);
-  await h.click(h.$(".qx-circle", h.row(FILLER))!);
-  return h.lines("Home").filter((l) => !l.includes(FILLER));
-}
-
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const first = (h: Harness): TaskNode => h.store.list("Home")!.tasks[0];
 const targets = (t: TaskNode) => t.links.map((l) => l.target);
 const d = (h: Harness) => h.detail!;
@@ -42,7 +29,6 @@ async function linkMode(h: Harness) {
   await expand(h);
   await h.click(mode(h));
 }
-const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
 const suggested = () => suggestions().map((e) => text(e.querySelector(".qx-link-suggestion-name")));
 
 afterEach(() => vi.restoreAllMocks());

@@ -8,7 +8,7 @@
   import type { QxViewContext } from "./context.svelte";
   import { icon, longPress } from "./attach";
   import { openTaskMenu } from "./task/row";
-  import type { ListInfo, TaskNode } from "../store";
+  import type { ListInfo, TaskNode } from "../tasks/model";
   import { otherMatches, otherMatchesListed, otherMatchesListedMore, otherMatchesShown } from "./searchMatches.svelte";
 
   // @tg: implements:: [[openspec:main-view#Matches in other views]]

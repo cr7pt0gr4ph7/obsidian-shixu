@@ -1,10 +1,10 @@
 import { App, Notice, setIcon } from "obsidian";
-import { StableInputSuggest } from "./placement";
 import { tr } from "../../i18n";
-import { listColorClass, listColorVar, type TaskStore } from "../../store";
+import type { TaskStore } from "../../store";
+import { listColorClass, listColorVar } from "../../lists/appearance";
 import { TextPromptModal } from "../modals/prompt";
-import { isImeEvent } from "../ime";
 import { rankByWords } from "./match";
+import { PickerSuggest } from "./picker";
 
 /** A suggestion of the list input: an existing list, or the "New list" entry (with the typed name, if any) */
 export type ListChoice = { name: string; isNew: boolean };
@@ -20,10 +20,7 @@ const MAX_LISTS = 50;
  */
 // @tg: implements:: [[openspec:task-detail#List selector]] {reviewed: "fp:879c3b7519b6"}
 // @tg: implements:: [[openspec:new-task-dialog#List input]] {reviewed: "fp:879c3b7519b6"}
-export class ListSuggest extends StableInputSuggest<ListChoice> {
-  private isOpen = false;
-  private lastSelectEvent: Event | null = null;
-
+export class ListSuggest extends PickerSuggest<ListChoice> {
   /**
    * @param current The list currently chosen, shown when the input isn't being edited
    * @param onPick Called with the name of the list the user chose (an existing one or one just created), never with
@@ -33,43 +30,14 @@ export class ListSuggest extends StableInputSuggest<ListChoice> {
    */
   constructor(
     app: App,
-    private inputEl: HTMLInputElement,
+    inputEl: HTMLInputElement,
     private store: TaskStore,
     private opts: { current: () => string; onPick: (name: string) => void; optional?: boolean; afterSelect?: () => void }
   ) {
-    super(app, inputEl);
-    this.limit = MAX_LISTS + 1;
+    super(app, inputEl, MAX_LISTS + 1);
     inputEl.addEventListener("focus", () => inputEl.select());
     inputEl.addEventListener("change", () => this.commitText());
-    inputEl.addEventListener("keydown", (ev) => {
-      if (isImeEvent(ev) || this.consumes(ev)) return;
-      if (ev.key === "Enter") this.commitText();
-      // Arrow down opens the suggestions again (e.g. after Escape closed them)
-      else if (ev.key === "ArrowDown" && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
-        ev.preventDefault();
-        inputEl.dispatchEvent(new Event("input"));
-      }
-    });
-  }
-
-  /**
-   * Whether this key press is handled by the suggestion list (the list is open, or this key press just picked a
-   * suggestion): the outer handler should then no longer respond to Enter / Escape
-   */
-  consumes(ev: KeyboardEvent): boolean {
-    return this.isOpen || ev.defaultPrevented || this.lastSelectEvent === ev;
-  }
-
-  open() {
-    super.open();
-    this.isOpen = true;
-    this.inputEl.addClass("is-suggesting");
-  }
-
-  close() {
-    super.close();
-    this.isOpen = false;
-    this.inputEl.removeClass("is-suggesting");
+    this.onKeysWhileClosed(() => this.commitText());
   }
 
   /** The existing list named like the typed text (ignoring case and surrounding spaces) */

@@ -10,6 +10,8 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 Logic that belongs to one feature is in a folder of its own in `packages/plugin/src/features/`, such as `packages/plugin/src/features/capture/`.
 
+What concerns a task or list, without the store, is in `packages/plugin/src/tasks/` and `packages/plugin/src/lists/`; see [[architecture#Task store#Task modules]].
+
 ## Plugin entry
 
 The plugin class loads and resolves the settings, creates the task store, registers the view, the commands and the settings tab, and forwards vault events for the task and memo folders. It shows the [[view#Saving indicator]] notice while the store's writes take long.
@@ -68,15 +70,29 @@ The task store also owns the [[data-model#Deleted tasks file]] and the [[data-mo
 
 Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]]).
 
+### Task modules
+
+The task store is one class. Its types, and everything that works on given tasks or text without the store, are modules of their own, grouped by what they are about.
+
+- `packages/plugin/src/tasks/`: the task itself. [[packages/plugin/src/tasks/model.ts]] has the types of tasks and lists, [[packages/plugin/src/tasks/tree.ts]] finds and removes tasks in a tree, [[packages/plugin/src/tasks/dates.ts]] says what a task's dates mean, [[packages/plugin/src/tasks/order.ts]] sorts tasks, and [[packages/plugin/src/tasks/edit.ts]] applies an edit or a drop to one task.
+- `packages/plugin/src/tasks/format/`: tasks as text, see [[architecture#Task store#List file codec]].
+- `packages/plugin/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/plugin/src/lists/folders.ts]]), its color and icon ([[packages/plugin/src/lists/appearance.ts]]) and its figures ([[packages/plugin/src/lists/figures.ts]]).
+
+They never import the store as a value, so the parsers and features can use them alone.
+
+Realizes: [[decisions#Store split by subject]].
+
 ### List file codec
 
-Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back. The current Markdown format settings are module state set from the settings.
+Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back.
+
+The current Markdown format settings (field names, emojis, indentation) are module state set from the settings, in [[packages/plugin/src/tasks/format/options.ts]].
 
 The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before. A block id at the end of a task line is read before the attributes and written after them, so links to it keep working.
 
-Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/plugin/src/store.ts#setFrontmatterProps]], [[packages/plugin/src/store.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/store.ts#listFigures]].
+Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/plugin/src/tasks/format/frontmatter.ts#setFrontmatterProps]], [[packages/plugin/src/tasks/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/lists/figures.ts#listFigures]].
 
-Code: [[packages/plugin/src/store.ts#splitListFile]], [[packages/plugin/src/store.ts#parseTaskSection]], [[packages/plugin/src/store.ts#parseTaskLine]], [[packages/plugin/src/store.ts#serializeTask]], [[packages/plugin/src/store.ts#noteLines]], [[packages/plugin/src/store.ts#serializeTaskSection]], [[packages/plugin/src/store.ts#collapseBlankLines]]; tags in [[packages/plugin/src/parser/tags.ts#extractTags]].
+Code: [[packages/plugin/src/tasks/format/listFile.ts#splitListFile]], [[packages/plugin/src/tasks/format/listFile.ts#parseTaskSection]], [[packages/plugin/src/tasks/format/taskLine.ts#parseTaskLine]], [[packages/plugin/src/tasks/format/taskLine.ts#serializeTask]], [[packages/plugin/src/tasks/format/taskLine.ts#noteLines]], [[packages/plugin/src/tasks/format/listFile.ts#serializeTaskSection]], [[packages/plugin/src/tasks/format/listFile.ts#collapseBlankLines]]; tags in [[packages/plugin/src/parser/tags.ts#extractTags]].
 
 Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 
@@ -170,9 +186,22 @@ The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars i
 
 Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 
-Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/plugin/src/store.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
+Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/plugin/src/tasks/dates.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
 
 Realizes: [[view#Section]].
+
+### Shared view helpers
+
+What several parts of the view do in the same way exists once: touch and tooltip attachments, menu entries, suggestion inputs and small components.
+
+- [[packages/plugin/src/view/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
+- [[packages/plugin/src/view/widgets.ts]] shows menus and adds submenus, and gives elements with the role of a button their Enter and Space keys.
+- [[packages/plugin/src/view/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/plugin/src/view/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/plugin/src/view/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
+- [[packages/plugin/src/view/popover.ts]] places a popover next to its button and closes it on a press outside.
+- [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
+- Components: `packages/plugin/src/view/DayProgress.svelte` (day cards), `packages/plugin/src/view/boards/ListSections.svelte` ("All" and "Unscheduled"), `packages/plugin/src/view/task/TaskCircle.svelte` ("Schedule" and the timeline) and `packages/plugin/src/view/rail/RailMore.svelte` (sidebar entries).
+
+The memo editor and the detail drawer each leave a function on the context that saves their pending edits. Code that leaves them calls it; the memo editor takes its own away when it closes.
 
 ### Modals
 
@@ -237,6 +266,12 @@ Realizes: [[settings#Interface language]].
 ## Utilities
 
 Small helpers in `packages/plugin/src/utilities/` that have no Quiet Tasks concepts of their own and can be used by any part of the plugin.
+
+### Collections, paths and text
+
+Moving and toggling members of a collection, the parts of a vault path, and escaping text for regular expressions.
+
+Code: [[packages/plugin/src/utilities/collections.ts]], [[packages/plugin/src/utilities/paths.ts]], [[packages/plugin/src/utilities/text.ts]]. Dates and times are formatted by [[packages/plugin/src/parser/dates.ts]].
 
 ### HTML fragments
 

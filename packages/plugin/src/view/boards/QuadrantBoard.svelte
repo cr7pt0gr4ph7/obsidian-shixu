@@ -3,7 +3,7 @@
   import { today } from "../../parser/dates";
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
-  import type { ListInfo, TaskNode } from "../../store";
+  import type { TaskNode, TaskHit } from "../../tasks/model";
   import type { QxViewContext } from "../context.svelte";
   import { reportBoardTasks } from "../searchMatches.svelte";
   import { icon, tooltip } from "../attach";
@@ -35,7 +35,7 @@
     const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
     const onlyList = ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "";
     return QUADS.filter((q) => !ctx.expandedQuad || ctx.expandedQuad === q.cls).map((q) => {
-      const rows: { list: ListInfo; task: TaskNode }[] = [];
+      const rows: TaskHit[] = [];
       for (const l of ctx.store.lists) {
         if (onlyList && l.name !== onlyList) continue;
         for (const t of l.tasks) {

@@ -11,6 +11,7 @@
   import SectionAdd from "../SectionAdd.svelte";
   import { openSectionMenu } from "../widgets";
   import { pasteFromClipboard } from "../task/clipboard";
+  import DayProgress from "../DayProgress.svelte";
   import DoneList from "../DoneList.svelte";
   import DayRows from "../task/DayRows.svelte";
   import SelectAll from "../task/SelectAll.svelte";
@@ -26,6 +27,7 @@
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "../calendar/EventLine.svelte";
   import { boardEvents } from "../calendar/events";
+  import { toggleIn } from "../../utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: QxViewContext } = $props();
@@ -135,21 +137,12 @@
 
   // @tg: implements:: [[openspec:planning-boards#Day cards]] {reviewed: "fp:c93bcee09629"}
   function toggleCollapsed(d: string) {
-    const key = `day:${d}`;
-    if (ctx.collapsedGroups.has(key)) ctx.collapsedGroups.delete(key);
-    else ctx.collapsedGroups.add(key);
+    toggleIn(ctx.collapsedGroups, `day:${d}`);
   }
 
   // @tg: implements:: [[openspec:planning-boards#Day progress bar]]
   function toggleProgress() {
     ctx.dayProgressExpanded = !ctx.dayProgressExpanded;
-  }
-
-  function onProgressKey(ev: KeyboardEvent) {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      toggleProgress();
-    }
   }
 
   // Completed tasks count as shown by the first card's done list only while it is open: "Matches in other views" lists them otherwise
@@ -203,19 +196,14 @@
       {#if !collapsed}<EventLine {ctx} date={day.d} events={day.events} />{/if}
 
       {#if day.i === 0 && day.hasProgress}
-        <div
-          class="qx-day-progress is-clickable"
-          class:is-expanded={ctx.dayProgressExpanded}
-          role="button"
-          tabindex="0"
-          aria-expanded={ctx.dayProgressExpanded}
-          {@attach tooltip(`${day.title} · ${tr("common.tasksCompleted", { done: day.done, count: day.total, pct: day.pct })}`)}
-          onclick={toggleProgress}
-          onkeydown={onProgressKey}
-        >
-          <div class="qx-day-progress-bar"><div class="qx-day-progress-fill" style:width="{day.pct}%"></div></div>
-          <span class="qx-day-progress-text">{day.done}/{day.total} ({day.pct}%)</span>
-        </div>
+        <DayProgress
+          tip={`${day.title} · ${tr("common.tasksCompleted", { done: day.done, count: day.total, pct: day.pct })}`}
+          done={day.done}
+          total={day.total}
+          pct={day.pct}
+          expanded={ctx.dayProgressExpanded}
+          onToggle={toggleProgress}
+        />
         <DoneList {ctx} rows={day.doneRows} hidden={!ctx.dayProgressExpanded} />
       {/if}
 

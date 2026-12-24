@@ -4,7 +4,7 @@
   import { tr } from "../../i18n";
   import { withShortcut } from "../shortcuts";
   import { icon, tooltip } from "../attach";
-  import type { TaskNode } from "../../store";
+  import type { TaskNode } from "../../tasks/model";
   import type { TaskHost } from "../host.svelte";
 
   // @tg: implements:: [[openspec:task-detail#Focus controls in the drawer]]

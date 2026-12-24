@@ -20,6 +20,7 @@ import {
   STATUS_VALUES,
   StatusValue,
 } from "./types";
+import { noteName } from "../utilities/paths";
 
 /** Operators whose value is a query (a word, phrase, regular expression or group) */
 export const QUERY_OPERATORS = ["title", "note", "content", "line", "match-case", "ignore-case", "task", "task-todo", "task-done"];
@@ -225,7 +226,7 @@ function nameInField(raw: string): string | null {
   const m = /^\[\[([^[\]]+)\]\]$/.exec(raw);
   if (!m) return null;
   const path = m[1].split(/[|#]/)[0].trim();
-  return path.slice(path.lastIndexOf("/") + 1).replace(/\.md$/i, "") || null;
+  return noteName(path) || null;
 }
 
 const wholeNumber = (s: string) => (/^\d{1,9}$/.test(s) ? Number(s) : null);

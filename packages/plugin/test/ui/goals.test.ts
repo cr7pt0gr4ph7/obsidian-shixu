@@ -3,11 +3,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import type { Goal } from "../../src/features/goals/goals";
-import type { Harness, SetupOptions } from "./harness";
+import type { Harness } from "./harness";
 import { GOALS, settle, setup, text } from "./harness";
+import { boot, line } from "./helpers";
 
-const ALL = { defaultSection: "list" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
-const line = (row: HTMLElement) => row.querySelector<HTMLElement>(":scope > .qx-task-line")!;
 const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
 const suggestion = (label: string) => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].find((e) => text(e) === label)!;
 
@@ -16,11 +15,6 @@ const g = (name: string) => `${GOALS}/${name}.md`;
 /** Goal notes with the given frontmatter lines (an empty string: no frontmatter) */
 function goals(notes: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(notes).map(([name, fm]) => [g(name), fm ? `---\n${fm}\n---\n` : ""]));
-}
-
-/** Boot in "All" with these files (lists by name, goal notes by path) */
-function boot(files: Record<string, string>, opts: SetupOptions = {}) {
-  return setup({ ...opts, files, settings: { ...ALL, ...(opts.settings ?? {}) } });
 }
 
 function goal(h: Harness, name: string): Goal | undefined {

@@ -1,4 +1,6 @@
 // Durations of the time fields (`[estimate::2h]`, `[spent::1h30m]`) and of the focus timer: reading the ways a
+import { pad } from "./dates";
+
 // duration can be written, writing it in one canonical form, and the clock shown while a timer runs
 
 /**
@@ -53,8 +55,7 @@ export function formatClock(seconds: number): string {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const sec = s % 60;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return h ? `${h}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`;
+  return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
 }
 
 /** What the time fields of a task add up to, with its subtasks */
