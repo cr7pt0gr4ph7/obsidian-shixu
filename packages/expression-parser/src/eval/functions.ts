@@ -8,6 +8,11 @@ import { WEEKDAYS, type Weekday } from "./weekdays";
 export interface EvaluationOptions {
   /** The first day of the week for `startofweek` and `endofweek`; Monday by default */
   weekStartsOn?: Weekday;
+  /**
+   * Writes a date in a format such as `D MMM YYYY`. What formats look like and the language of names are up to the
+   * caller; the function must not have side effects. Without it, expressions with a format have no value.
+   */
+  formatDate?: (date: DateValue, format: string) => string;
 }
 
 type Implementation = (args: TypedValue[], options: EvaluationOptions) => ExpressionValue;

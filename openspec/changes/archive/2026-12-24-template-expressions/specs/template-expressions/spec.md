@@ -146,6 +146,35 @@ and each of the characters `-` `/` `\` `.` `:` `;` `#` `+` `~` SHALL be written 
 - **WHEN** the expression `due_date * 10` is evaluated
 - **THEN** its value is 10
 
+### Requirement: Formats
+
+An expression SHALL be able to end with `:` and a format, such as `date - 1d:D MMM`. The format SHALL be everything after
+the first `:` that is not inside a text in quotes, colons included, without the spaces around it, and SHALL apply to the
+value of the whole expression. An empty format SHALL count as none.
+
+Formats SHALL be those of Moment.js, as in Obsidian's Templates plugin, with the names of months and weekdays in
+Obsidian's language. The value SHALL be a date or a time and the result a text. A date without a time SHALL be written
+with the time 0:00, a date with a time zone with its own time. The format of a time SHALL NOT contain parts of a date.
+
+#### Scenario: Format of the whole expression
+- **WHEN** the expressions `date - 1d:D MMM` and `time:HH:mm` are read
+- **THEN** `D MMM` is the format of `date - 1d`, and `HH:mm` the format of `time`
+
+#### Scenario: Dates and times
+- **GIVEN** the field `date` is 2026-12-24 and the field `time` is 09:30
+- **WHEN** the expressions `date:DD.MM.YYYY` and `time + 45m:HH.mm` are evaluated
+- **THEN** their values are the texts "24.12.2026" and "10.15"
+
+#### Scenario: Moment.js formats
+- **GIVEN** the field `date` is 2026-12-24 and Obsidian is in English
+- **WHEN** the expression `date + 1w:dddd, MMMM Do` is evaluated
+- **THEN** its value is the text "Thursday, December 31st"
+
+#### Scenario: Value without a format
+- **GIVEN** the field `count` is 3 and the field `time` is 09:30
+- **WHEN** the expressions `count:DD` and `time:DD HH:mm` are evaluated
+- **THEN** they fail because a number has no format, and because a time has no day
+
 ### Requirement: Evaluation without side effects
 
 Evaluating an expression SHALL be pure: it SHALL NOT change anything, and the same expression with the same fields and the

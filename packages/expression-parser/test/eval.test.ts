@@ -292,6 +292,39 @@ describe("functions", () => {
   });
 });
 
+describe("formats", () => {
+  /** A stand-in for Moment.js that knows a few tokens */
+  const formatDate: EvaluationOptions["formatDate"] = (date, format) => {
+    const [, y, m, d, h = "00", min = "00"] = /^(\d+)-(\d+)-(\d+)(?:T(\d+):(\d+))?/.exec(date.toString())!;
+    return format.replace(/YYYY|MM|DD|HH|mm/g, (t) => ({ YYYY: y, MM: m, DD: d, HH: h, mm: min })[t]!);
+  };
+
+  // @tg: verifies:: [[openspec:template-expressions#Formats#Dates and times]]
+  it.each<Case>([
+    ["date:DD.MM.YYYY", "24.12.2026"],
+    ["date - 14d : DD/MM", "10/12"],
+    ["start:YYYY-MM-DD HH:mm", "2026-12-24 22:00"],
+    ["tokyo:HH:mm", "12:00"],
+    ["time + 45m:HH.mm", "10.15"],
+    ["date:", "2026-12-24"],
+  ])("evaluates %s", (text, value) => {
+    expect(result(text, { formatDate })).toBe(value);
+  });
+
+  // @tg: verifies:: [[openspec:template-expressions#Formats#Value without a format]]
+  it.each([
+    ["count:DD", 'A format after ":" needs a date or a time before it, not a number.'],
+    ["due - date:DD", 'A format after ":" needs a date or a time before it, not a duration.'],
+    ["time:DD HH:mm", 'The format "DD HH:mm" contains parts of a date, but the value is a time. Use only parts of a time, such as HH:mm.'],
+  ])("explains why %s has no value", (text, message) => {
+    expect(() => evaluate(text, { formatDate })).toThrow(expect.objectContaining({ name: "ExpressionError", kind: "evaluation", message, start: 0, end: text.length }));
+  });
+
+  it("refuses formats without a function for them", () => {
+    expect(errorOf("date:DD").message).toBe("Formats can't be used here.");
+  });
+});
+
 describe("fields", () => {
   // @tg: verifies:: [[openspec:template-expressions#Field names#Characters that expressions use]]
   it("replaces the characters of names that expressions use otherwise", () => {

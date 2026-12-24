@@ -46,6 +46,12 @@ are in the [specification](../../openspec/specs/template-expressions/spec.md).
 - `startofweek(date)`, `endofweek(date)`, and the same for `month` and `year`: a day, or for a date with a time the first or
   last moment of that day.
 
+## Formats
+
+An expression can end with `:` and a format for its date or time: `due_date - 1d:D MMM`. The value is then a text. The format is
+everything after the first `:` outside of a quoted text. `options.formatDate(date, format)` writes it, so the kind of format is up
+to the caller; the plugin uses Moment.js.
+
 ## Fields
 
 `context.fields.get(name)` is all that an expression sees of its surroundings. It is asked for each name in the expression and

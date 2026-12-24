@@ -114,11 +114,11 @@ Code: [[packages/plugin/src/query/parse.ts#parseQuery]], [[packages/plugin/src/q
 
 ### Template expressions
 
-The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Nothing fills placeholders in yet.
+The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates do not use it yet: they fill in their placeholders with [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]].
 
 [[packages/expression-parser/src/parser/parser.ts#parseExpression]] reads the tokens of [[packages/expression-parser/src/parser/lexer.ts#tokenize]]; every node keeps its position. [[packages/expression-parser/src/eval/evaluate.ts#evaluateExpression]] computes the value. Both throw an `ExpressionError` with a sentence for the user and the part of the text it is about.
 
-The plugin's entry is [[packages/plugin/src/parser/templateExpressions.ts#evaluateTemplateExpression]], which passes the setting "Week starts on" along. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
+The plugin's entry is [[packages/plugin/src/parser/templateExpressions.ts#evaluateTemplateExpression]], which passes along the setting "Week starts on" and a function that writes dates with Obsidian's Moment.js. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
 
 - defines:: [[openspec:template-expressions#Literals]]
 - defines:: [[openspec:template-expressions#Operator precedence]]
@@ -128,6 +128,7 @@ The plugin's entry is [[packages/plugin/src/parser/templateExpressions.ts#evalua
 - defines:: [[openspec:template-expressions#Start and end functions]]
 - defines:: [[openspec:template-expressions#Field names]]
 - defines:: [[openspec:template-expressions#Error messages]]
+- defines:: [[openspec:template-expressions#Formats]]
 - defines:: [[openspec:template-expressions#Evaluation without side effects]]
 - defines:: [[openspec:template-expressions#Fields as the only input]]
 

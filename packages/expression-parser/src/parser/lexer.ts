@@ -10,6 +10,8 @@ export type Token = { start: number; end: number } & (
   | { type: "string"; value: string }
   | { type: "name"; name: string }
   | { type: "operator"; operator: OperatorToken }
+  /** Everything after the first `:` outside of a text, without spaces around it */
+  | { type: "format"; format: string }
   | { type: "(" | ")" | "," | "end" }
 );
 
@@ -137,7 +139,12 @@ export function tokenize(text: string): Token[] {
     const c = String.fromCodePoint(text.codePointAt(pos)!);
     pos += c.length;
     if (c === "(" || c === ")" || c === ",") tokens.push({ type: c, start, end: pos });
-    else if (c === '"' || c === "'") tokens.push(readString(c, start));
+    else if (c === ":") {
+      const format = text.slice(pos).trim();
+      pos = text.length;
+      // As in Obsidian's Templates plugin, `date:` is `date`
+      if (format) tokens.push({ type: "format", format, start, end: text.trimEnd().length });
+    } else if (c === '"' || c === "'") tokens.push(readString(c, start));
     else fail(`Unexpected character "${c}".${HINTS[c] ?? ""}`, start, pos);
   }
 }

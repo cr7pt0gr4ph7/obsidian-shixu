@@ -20,6 +20,8 @@ function show(n: ExpressionNode): string {
       return `(${show(n.left)} ${n.operator} ${show(n.right)})`;
     case "call":
       return `${n.name}(${n.args.map(show).join(", ")})`;
+    case "format":
+      return `${show(n.value)} as ${n.format}`;
   }
 }
 const shape = (text: string) => show(parseExpression(text));
@@ -130,6 +132,27 @@ describe("operators", () => {
   });
 });
 
+describe("formats", () => {
+  // @tg: verifies:: [[openspec:template-expressions#Formats#Format of the whole expression]]
+  it.each([
+    ["date:YYYY-MM-DD", "date as YYYY-MM-DD"],
+    ["date - 1d:D MMM", "(date - 1day) as D MMM"],
+    ["date + 1w : dddd ", "(date + 1week) as dddd"],
+    ["time:HH:mm", "time as HH:mm"],
+    ["1h30m:H", "1hour 30minute as H"],
+    ["date:[Week] w, 'YY \\ + (“", "date as [Week] w, 'YY \\ + (“"],
+    ["'a:b' = name", '("a:b" = name)'],
+    ["date:", "date"],
+    ["date: ", "date"],
+  ])("reads %s", (text, tree) => {
+    expect(shape(text)).toBe(tree);
+  });
+
+  it("gives the format its position", () => {
+    expect(parseExpression(" (date) : D ")).toMatchObject({ type: "format", format: "D", start: 1, end: 11, value: { start: 2, end: 6 } });
+  });
+});
+
 describe("errors", () => {
   // @tg: verifies:: [[openspec:template-expressions#Error messages#Text that cannot be read]]
   it.each([
@@ -153,7 +176,11 @@ describe("errors", () => {
     ['"abc', 'The text that starts here has no closing ".', '"abc'],
     ["“abc”", 'Unexpected character "“". Use straight quotes: "text".', "“"],
     ["2 ^ 3", 'Unexpected character "^". Powers are written with "**", such as 2 ** 3.', "^"],
-    ["date:YYYY", 'Unexpected character ":".', ":"],
+    [":YYYY", `An expression can't start with ":YYYY".`, ":YYYY"],
+    ["date + :YYYY ", 'Expected a value after "+", but found ":YYYY".', ":YYYY"],
+    [":", "The expression is empty.", ""],
+    ["(date:YYYY)", 'This "(" is not closed before the ":" that begins the format.', "("],
+    ["round(1:0)", 'This "(" is not closed before the ":" that begins the format.', "("],
     ["a 😀", 'Unexpected character "😀".', "😀"],
     ["1, 2", "A comma can only separate the arguments of a function.", ","],
     ["(1, 2)", "A comma can only separate the arguments of a function.", ","],

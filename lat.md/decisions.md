@@ -4390,6 +4390,16 @@ JavaScript's `Date`: it has no type for a date without a time, a time without a 
 
 </option>
 
+## Formats are written by the caller
+
+The format after an expression, as in `date:D MMM`, is read by the expression package but written by a function that the caller passes. The plugin passes Obsidian's Moment.js.
+
+- motivated_by:: [[decisions#Template expressions in their own package]] {weight: primary}
+
+So formats and the names of months match Obsidian's Templates plugin, and the package neither bundles a date library for them nor reads the language from its environment.
+
+A time in the format of a date is refused instead of written with some day ([[packages/expression-parser/src/eval/format.ts#applyFormat]]). The package does not know the format's letters, so it writes the time on two different days and compares.
+
 ## Durations in expressions have two parts
 
 A duration in a template expression is an exact number of months plus an exact length of time, with a week of 7 and a day of 24 hours. Whatever would need the length of a month is refused with a message.

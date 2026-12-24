@@ -1,5 +1,5 @@
 // Reading the text of an expression into its syntax tree by recursive descent. From weakest to strongest: comparisons,
-// `+` and `-`, `*` and `/`, unary `-` and `!`, `**`, `~`
+// `+` and `-`, `*` and `/`, unary `-` and `!`, `**`, `~`. A format after `:` belongs to the expression as a whole
 import { ExpressionError } from "../errors";
 import { FUNCTION_NAMES, FUNCTION_PARAMETERS, functionUsage, type BinaryOperator, type ComparisonOperator, type ExpressionNode, type FunctionName } from "../nodes";
 import { tokenize, type OperatorToken, type Token } from "./lexer";
@@ -51,8 +51,12 @@ class Parser {
   parse(): ExpressionNode {
     if (this.token.type === "end") this.fail("The expression is empty.");
     const node = this.comparison();
-    this.expectEnd(node);
-    return node;
+    const suffix = this.token;
+    if (suffix.type !== "format") {
+      this.expectEnd(node);
+      return node;
+    }
+    return { type: "format", value: node, format: suffix.format, start: this.tokens[0].start, end: suffix.end };
   }
 
   private expectEnd(node: ExpressionNode) {
@@ -156,6 +160,7 @@ class Parser {
   /** Moves behind the `)` that closes `open`, after the value `last` */
   private expectClosing(open: Token, last: ExpressionNode) {
     if (this.token.type === "end") this.fail('This "(" is never closed.', open);
+    if (this.token.type === "format") this.fail('This "(" is not closed before the ":" that begins the format.', open);
     if (this.token.type === ",") this.fail("A comma can only separate the arguments of a function.");
     if (this.token.type !== ")") this.failMissingOperator(last);
     this.index++;
@@ -200,6 +205,7 @@ class Parser {
  */
 // @tg: implements:: [[openspec:template-expressions#Literals]]
 // @tg: implements:: [[openspec:template-expressions#Operator precedence]]
+// @tg: implements:: [[openspec:template-expressions#Formats]] {confidence: partial, note: "reading the suffix"}
 // @tg: implements:: [[openspec:template-expressions#Error messages]] {confidence: partial, note: "syntax errors"}
 export function parseExpression(text: string): ExpressionNode {
   return new Parser(text).parse();

@@ -3,6 +3,7 @@ import { ExpressionError } from "../errors";
 import type { ExpressionNode } from "../nodes";
 import { durationFromParts } from "./duration";
 import type { ExpressionContext } from "./fields";
+import { applyFormat } from "./format";
 import { FUNCTIONS, type EvaluationOptions } from "./functions";
 import { applyBinary, applyUnary } from "./operators";
 import { typed, ValueError, type ExpressionValue, type TypedValue } from "./values";
@@ -54,6 +55,10 @@ function evaluateNode(node: ExpressionNode, context: ExpressionContext, options:
     case "call": {
       const args = node.args.map((arg) => evaluateNode(arg, context, options));
       return calculate(node, () => FUNCTIONS[node.name](args, options));
+    }
+    case "format": {
+      const value = evaluateNode(node.value, context, options);
+      return calculate(node, () => applyFormat(value, node.format, options));
     }
   }
 }

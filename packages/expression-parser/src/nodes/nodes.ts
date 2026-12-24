@@ -34,4 +34,6 @@ export type ExpressionNode = Span &
     | { type: "unary"; operator: UnaryOperator; operand: ExpressionNode }
     | { type: "binary"; operator: BinaryOperator; left: ExpressionNode; right: ExpressionNode }
     | { type: "call"; name: FunctionName; args: ExpressionNode[] }
+    /** `date:D MMM`; only the outermost node can be one */
+    | { type: "format"; value: ExpressionNode; format: string }
   );
