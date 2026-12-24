@@ -318,6 +318,21 @@ export const conformanceTests: ConformanceTest[] = [
     },
   },
   {
+    name: "addresses a Markdown link cannot hold are encoded",
+    async run(t) {
+      const stored = {
+        "https://e.com/a_(b)": "https://e.com/a_(b)",
+        "https://e.com/?x[]=(1)": "https://e.com/?x%5B%5D=%281%29",
+        "https://e.com/a_(b": "https://e.com/a_%28b",
+        "https://e.com/((a))": "https://e.com/%28%28a%29%29",
+        "mid:a(b@[192.0.2.1]": "mid:a%28b@[192.0.2.1]",
+      };
+      const links = Object.keys(stored).map((url, i) => ({ url, title: `Link ${i}` }));
+      const task = await addTask(t, { title: title("Encoded"), links });
+      assert.deepEqual(task.links.map((l) => l.url), Object.values(stored));
+    },
+  },
+  {
     name: "a repeated key adds one task",
     async run(t) {
       const a = await app(t);
