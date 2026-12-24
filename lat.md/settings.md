@@ -16,7 +16,7 @@ The tab is described by setting definitions, which Obsidian 1.13 and later rende
 
 "Customizations" ends with the date chips of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
-"Week starts on" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/plugin/src/parser/templateExpressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
+"Week starts on" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
 
 "Swipe actions on task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 

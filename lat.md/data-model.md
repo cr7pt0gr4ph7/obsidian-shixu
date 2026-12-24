@@ -424,7 +424,7 @@ See [[decisions#Placeholders are kept beside the values]]. What the text between
 
 A Markdown file in the list file format in the [[data-model#Template#Template folder]], used to create tasks or lists. Templates are read when offered, never cached, and are edited, renamed and deleted as files.
 
-The plugin fills in placeholders only when a template is used. Each holds an expression with the fields `date` (the template's day), `time` (now) and `title` (the list's name), after a date marker or `⏰` and in titles, notes and text. See [[decisions#Placeholders of templates are expressions]]. Code: [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]], [[packages/plugin/src/features/templates/templates.ts#useTemplateTask]].
+The plugin fills in placeholders only when a template is used. Each holds an expression with the fields `date` (the template's day), `time` (now) and `title` (the list's name), after a date marker or `⏰` and in titles, notes and text. See [[decisions#Placeholders of templates are expressions]]. Code: [[packages/task-templates/src/placeholders.ts#fillPlaceholders]], [[packages/task-templates/src/templates.ts#useTemplateTask]].
 
 - defines:: [[openspec:templates#Template files]]
 - defines:: [[openspec:templates#Date placeholders]]
@@ -438,7 +438,7 @@ The plugin fills in placeholders only when a template is used. Each holds an exp
 
 A template in the task subfolder whose first top-level task, with its subtasks and note, becomes a new task. Other tasks and text in the file are ignored.
 
-The given day (the dialog's date, the card's day) becomes the date of the template's task, and the other dates move with it ([[packages/plugin/src/features/templates/templates.ts#taskFromTemplate]]).
+The given day (the dialog's date, the card's day) becomes the date of the template's task, and the other dates move with it ([[packages/task-templates/src/templates.ts#taskFromTemplate]]).
 
 - defines:: [[openspec:templates#Task templates hold one task]]
 - defines:: [[openspec:templates#The template's day]]
@@ -451,7 +451,7 @@ A template in the list subfolder that becomes a whole new list: frontmatter, pre
 
 Its color and icon are always in the frontmatter and are applied to the new list, into the settings while appearance is not kept in the frontmatter.
 
-A list template with date placeholders asks for a "Start" day, which `{{date}}` stands for ([[packages/plugin/src/features/templates/templates.ts#listStarter]]).
+A list template with date placeholders asks for a "Start" day, which `{{date}}` stands for ([[packages/task-templates/src/templates.ts#listStarter]]).
 
 - defines:: [[openspec:templates#Saving a list as a template]]
 - defines:: [[openspec:templates#New list from a template]]

@@ -1,11 +1,10 @@
 // Placeholders of templates: expressions in double braces (`📅 {{date+3d}}`, `{{date:D MMM}}`, `{{title}}`), replaced
 // by their values when a template is used
-import { ExpressionError, fieldNames, parseExpression, Temporal, type ExpressionValue } from "@quiet-tasks/expression-parser";
+import { ExpressionError, fieldNames, parseExpression, Temporal, type ExpressionValue, type Weekday } from "@quiet-tasks/expression-parser";
 import { tr } from "@quiet-tasks/i18n";
-import type { QxSettings } from "#obsidian-plugin/settings/index";
 import { addDays, diffDays, fmtDate, parseDate } from "@quiet-tasks/utilities/dates";
 import { PLACEHOLDER_RE } from "@quiet-tasks/task-parser/text/placeholders";
-import { evaluateTemplateExpression } from "./templateExpressions";
+import { evaluateTemplateExpression } from "#task-templates/expressions";
 
 /** The date placeholder the plugin writes for an offset in days: `{{date}}`, `{{date+3d}}`, `{{date-14d}}` */
 // @tg: implements:: [[openspec:templates#Date placeholders]]
@@ -34,7 +33,7 @@ export interface FillValues {
   /** The current time, the field `time` (default: now) */
   now?: Date;
   /** The first day of the week for `startofweek` and `endofweek` */
-  weekStartsOn: QxSettings["weekStartsOn"];
+  weekStartsOn: Weekday;
   /** Told of each placeholder that has no value and so stays as written, with a sentence that says why */
   onProblem?: (placeholder: string, message: string) => void;
 }
@@ -132,7 +131,7 @@ export function dayThatGives(placeholder: string | undefined, given: string, val
   /** The date for the day `n` days after `given`, as days after `given` */
   const dateAt = (n: number): number | null => {
     const date = placeholderDate(placeholder, { ...values, day: shiftDay(given, n), onProblem: undefined });
-    return date && diffDays(given, date);
+    return date === null ? null : diffDays(given, date);
   };
   const offset = dateAt(0);
   if (offset === null) return given;

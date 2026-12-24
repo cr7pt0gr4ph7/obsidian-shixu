@@ -5,7 +5,7 @@ import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { listTitle } from "@quiet-tasks/task-store/lists/folders";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTemplateText, templateFile, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
+import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTemplateText, templateFile, type TaskTemplate } from "@quiet-tasks/task-templates/templates";
 import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { NewListModal } from "./modals/newList";
 

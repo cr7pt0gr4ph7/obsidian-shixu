@@ -22,7 +22,7 @@
   import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
-  import { taskFromTemplate, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
+  import { taskFromTemplate, type TaskTemplate } from "@quiet-tasks/task-templates/templates";
   import { placeholderProblems } from "./templates";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
