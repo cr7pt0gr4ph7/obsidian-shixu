@@ -3,7 +3,7 @@ status: deferred
 ---
 ## Why
 
-The view's tooltips are set with the `tooltip(text, options)` attachment (`packages/plugin/src/view/attach.ts`),
+The view's tooltips are set with the `tooltip(text, options)` attachment (`packages/ui-controls/src/attach.ts`),
 which writes `aria-label` and Obsidian's `data-tooltip-*` attributes at runtime. The Svelte compiler
 can't see an `aria-label` set by an attachment, so every icon-only button warns with
 `a11y_consider_explicit_label`, and `npm run build` fails on warnings. Each of those buttons carries a

@@ -1,8 +1,8 @@
 <script lang="ts">
   // Section heading that collapses its section: the label followed by a small chevron, in one button
   import { tick } from "svelte";
-  import { icon } from "#obsidian-plugin/view/attach";
-  import { typedText } from "./typedText";
+  import { icon } from "./attach";
+  import { typedText } from "./keys";
   let {
     label,
     labelClass,

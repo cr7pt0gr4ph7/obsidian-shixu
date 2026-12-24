@@ -2,7 +2,7 @@
   // The end of a sidebar entry: on hover its "More" button (⋯) replaces the count badge; both are stacked in one cell, so
   // the width stays the same
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
 
   let { count, badgeId, onclick }: { count: number; /** Id of the badge, which is part of the entry's name */ badgeId: string; onclick: (ev: MouseEvent) => void } = $props();
 </script>

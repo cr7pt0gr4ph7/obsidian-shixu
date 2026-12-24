@@ -4,7 +4,7 @@
   // is empty and focused it lists the query operators
   import { untrack } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { OPERATOR_LIST, SEARCH_SYNTAX_URL, operatorDescription, problemMessage, shownProblem } from "./searchQuery";
 
   // @tg: implements:: [[openspec:main-view#Search]] {reviewed: "fp:e0af8beac82d"}

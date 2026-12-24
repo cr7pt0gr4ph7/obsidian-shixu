@@ -3,7 +3,7 @@
   // feed's color. Read-only: it cannot be completed, dragged, selected or dropped on; a click opens its details.
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import type { DayEvent } from "@quiet-tasks/calendar/days";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { toggleEventDetails } from "./events";
 
   // @tg: implements:: [[openspec:calendar-events#Event appearance]]

@@ -4,10 +4,10 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import type { DayEvent } from "@quiet-tasks/calendar/days";
   import { eventLine } from "@quiet-tasks/calendar/days";
-  import { icon } from "#obsidian-plugin/view/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
   import EventRow from "./EventRow.svelte";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
-  import { onButtonKey } from "#obsidian-plugin/view/widgets";
+  import { onButtonKey } from "@quiet-tasks/ui-controls/keys";
 
   // @tg: implements:: [[openspec:calendar-events#Events in day cards]]
   // @tg: implements:: [[openspec:calendar-events#Events in My month]]

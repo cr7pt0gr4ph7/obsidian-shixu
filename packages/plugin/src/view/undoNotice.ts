@@ -6,7 +6,7 @@ import { Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { UndoStep } from "@quiet-tasks/task-store/store";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { isCoarsePointer } from "./mobile";
+import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 
 /** How long the notice is shown (ms) */
 export const UNDO_NOTICE_MS = 6000;

@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon } from "#obsidian-plugin/view/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";

@@ -7,9 +7,9 @@
   import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import { openSectionMenu } from "#obsidian-plugin/view/widgets";
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";

@@ -3,7 +3,7 @@
   // focused one, its running time with "Pause" or "Resume" and "Stop"
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 

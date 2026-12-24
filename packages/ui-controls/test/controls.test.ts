@@ -1,12 +1,8 @@
-// @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
-import { setLang } from "@quiet-tasks/i18n";
-import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
-import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
-import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
-import { dropSlot, moveInArray, slideOffsets } from "#obsidian-plugin/view/controls/sortable";
-import { typedText } from "#obsidian-plugin/view/controls/typedText";
+import PillGroup from "#ui-controls/PillGroup.svelte";
+import { dropSlot, moveInArray, slideOffsets } from "#ui-controls/sortable";
+import { typedText } from "#ui-controls/keys";
 
 const pills = [{ label: "One" }, { label: "Two", cls: "is-q2", dot: true }, { label: "Three" }];
 
@@ -48,26 +44,6 @@ describe("PillGroup", () => {
     await fireEvent.keyDown(buttons()[0], { key: "9" });
     await fireEvent.keyDown(buttons()[0], { key: "ArrowRight", ctrlKey: true });
     expect(picked).toEqual([2, 2, 0, 2, 0, 1, 2]);
-  });
-});
-
-describe("SmartPreview", () => {
-  it("is hidden until the text has something recognizable", async () => {
-    setLang("en");
-    setQuickAddLanguages(["en"]);
-    const r = render(SmartPreview, { props: { text: "" } });
-    const box = r.container.querySelector(".qx-smart-preview")!;
-    expect(box.classList.contains("qx-hidden")).toBe(true);
-    await r.rerender({ text: "Buy milk" });
-    expect(box.classList.contains("qx-hidden")).toBe(true);
-    await r.rerender({ text: "Buy milk tomorrow 9am #shop" });
-    expect(box.classList.contains("qx-hidden")).toBe(false);
-    expect([...box.querySelectorAll(".qx-smart-chip")].map((c) => c.className.replace("qx-smart-chip ", ""))).toEqual([
-      "qx-chip-date",
-      "qx-chip-time",
-      "qx-chip-tag",
-    ]);
-    expect(box.textContent).toContain("#shop");
   });
 });
 

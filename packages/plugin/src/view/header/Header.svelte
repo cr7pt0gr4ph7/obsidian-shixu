@@ -10,7 +10,7 @@
   import { clearLog, historyViewTooltip, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import type { Menu } from "obsidian";
-  import { holdMenu, icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { holdMenu, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import SearchBox from "./SearchBox.svelte";
   import UndoButton from "./UndoButton.svelte";
   import { hasTaskOperators, parseQuery, withoutErrors } from "@quiet-tasks/task-query";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   // Editor of one memo: title (renames the file), text area or Markdown preview, status line and actions
   import type { TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";

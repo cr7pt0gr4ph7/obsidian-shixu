@@ -1,16 +1,16 @@
 // Main view v3.0: minimal focused architecture · sidebar with draggable lists + list/kanban modes + green heatmap calendar with scrolling feed + single-column week + stacked multi-day day view + hourly timeline schedule + floating detail drawer
-import { SORT_KEY } from "./controls/sortable";
+import { SORT_KEY } from "@quiet-tasks/ui-controls/sortable";
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import QxApp from "./QxApp.svelte";
 import { tr } from "@quiet-tasks/i18n";
-import { isImeEvent } from "./ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { Section, SECTIONS } from "./sections";
 import { QxViewContext } from "./context.svelte";
 import { onAltArrowKey, onGlobalKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
-import { onPointerTypeChange } from "./mobile";
+import { onPointerTypeChange } from "@quiet-tasks/ui-controls/touch";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { takeTextDrops } from "./task/textDrop";
 import { negateKey } from "./filters";
@@ -72,7 +72,7 @@ export class QxView extends ItemView {
       // Ticking a row in batch mode leaves the focus on its checkbox, which has no use for these keys
       const field = active.tagName === "INPUT" && !active.matches(".qx-batch-chk");
       if (field || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable) return;
-      // On a subtask's or link's button in the drawer, the keys move that row (see controls/sortable.ts)
+      // On a subtask's or link's button in the drawer, the keys move that row (see sortable.ts in ui-controls)
       if (active.closest(`[${SORT_KEY}]`)) return;
       onAltArrowKey(this.ctx, ev);
       return false;

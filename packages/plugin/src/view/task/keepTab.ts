@@ -1,6 +1,6 @@
 // Tab in the task details: the board behind the open drawer is covered, so Tab and Shift+Tab go round inside it
 import type { Attachment } from "svelte/attachments";
-import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 
 const TABBABLE = "a[href], button, input, select, textarea, [tabindex]";
 

@@ -4,7 +4,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { sortItems } from "#obsidian-plugin/sidebar/sort";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";

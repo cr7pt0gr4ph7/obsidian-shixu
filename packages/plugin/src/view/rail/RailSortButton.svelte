@@ -2,7 +2,7 @@
   // Sort toggle in the heading of a sidebar group: shows the current order, a click switches to the next one
   import { tr } from "@quiet-tasks/i18n";
   import { nextSort, type RailSort } from "#obsidian-plugin/sidebar/sort";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
 
   let { sort, sorts, cls, onchange }: { sort: RailSort; sorts: readonly RailSort[]; cls: string; onchange: (sort: RailSort) => void } = $props();
 

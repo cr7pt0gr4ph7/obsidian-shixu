@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
   import { tr } from "@quiet-tasks/i18n";

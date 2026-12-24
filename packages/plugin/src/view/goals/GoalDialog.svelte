@@ -5,8 +5,9 @@
   import { today, pad } from "@quiet-tasks/utilities/dates";
   import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "@quiet-tasks/task-store/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 
   // @tg: implements:: [[openspec:goals#New goal dialog]]
   let { store, goal, onCreated, close }: { store: TaskStore; goal: Goal | null; onCreated?: (goal: Goal) => void; close: () => void } = $props();
@@ -104,7 +105,7 @@
 
   <div class="qx-add-sec">
     <div class="qx-add-sec-lbl">{tr("goals.period")}</div>
-    <PillGroup class="qx-add-pills qx-goal-kinds" pills={KINDS.map((k) => ({ label: k.label }))} selected={KINDS.findIndex((k) => k.key === kind)} onSelect={(i) => (kind = KINDS[i].key)} />
+    <PillGroup tip={withShortcut} class="qx-add-pills qx-goal-kinds" pills={KINDS.map((k) => ({ label: k.label }))} selected={KINDS.findIndex((k) => k.key === kind)} onSelect={(i) => (kind = KINDS[i].key)} />
     {#if kind === "year" || kind === "quarter" || kind === "month"}
       <div class="qx-add-row qx-goal-period-row">
         <select class="qx-add-field qx-goal-year" bind:value={year}>

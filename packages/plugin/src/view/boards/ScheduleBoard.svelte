@@ -17,8 +17,8 @@
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
-  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { dayOpenCount } from "#obsidian-plugin/features/today/today";
   import { rowsForDay, sortDayRows } from "./days";
   import { boardEvents } from "#obsidian-plugin/view/calendar/events";

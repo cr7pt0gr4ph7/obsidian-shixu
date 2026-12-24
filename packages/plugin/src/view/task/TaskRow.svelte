@@ -3,12 +3,12 @@
   import { Platform } from "obsidian";
   import { flushSync } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost, RowDrop } from "#obsidian-plugin/view/host.svelte.js";
-  import { icon, tooltip, longPress } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip, longPress } from "@quiet-tasks/ui-controls/attach";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";

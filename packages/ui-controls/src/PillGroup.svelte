@@ -11,8 +11,7 @@
 </script>
 
 <script lang="ts">
-  import { tooltip } from "#obsidian-plugin/view/attach";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { tooltip } from "./attach";
 
   // Group of pill buttons with a single choice: arrow keys / Home / End / number keys change the selection,
   // and only the selected pill is reachable with Tab (roving tabindex)
@@ -23,14 +22,17 @@
     onSelect,
     class: cls = "qx-add-pills",
     focusGroup,
+    tip = (label) => label,
   }: {
     pills: Pill[];
     /** Index of the selected pill, -1 for none (the first pill is then the Tab stop) */
     selected: number;
     onSelect: (index: number) => void;
     class?: string;
-    /** Adds data-focus-key / data-focus-group attributes, for restoring the focus (see TaskDetail.svelte) */
+    /** Adds data-focus-key / data-focus-group attributes, for restoring the focus (see TaskDetail.svelte in the plugin) */
     focusGroup?: string;
+    /** Tooltip of a pill from its label and number key (null: it has none), so that the host can name the key */
+    tip?: (label: string, key: string | null) => string;
   } = $props();
 
   const buttons: HTMLButtonElement[] = $state([]);
@@ -88,7 +90,7 @@
       role="radio"
       aria-checked={i === selected}
       tabindex={i === tabStop ? 0 : -1}
-      {@attach tooltip(withShortcut(p.label, numberKey(i)))}
+      {@attach tooltip(tip(p.label, numberKey(i)))}
       data-focus-key={focusGroup ? `${focusGroup}:${p.label}` : undefined}
       data-focus-group={focusGroup}
       onclick={() => onSelect(i)}

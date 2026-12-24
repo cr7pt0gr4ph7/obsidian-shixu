@@ -13,7 +13,7 @@
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import { openSectionMenu } from "#obsidian-plugin/view/widgets";
-  import { longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { openTaskMenu } from "#obsidian-plugin/view/task/row";
   import TaskCircle from "#obsidian-plugin/view/task/TaskCircle.svelte";
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";

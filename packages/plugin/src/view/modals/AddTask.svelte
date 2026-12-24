@@ -60,14 +60,14 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
   import { mergeTags, resolveDefaultDate } from "@quiet-tasks/task-store/lists/defaults";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
-  import { autoSize } from "#obsidian-plugin/view/controls/autoSize";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { autoSize } from "@quiet-tasks/ui-controls/autoSize";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
-  import CollapseToggle from "#obsidian-plugin/view/controls/CollapseToggle.svelte";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
-  import { moveInArray, sortable } from "#obsidian-plugin/view/controls/sortable";
+  import CollapseToggle from "@quiet-tasks/ui-controls/CollapseToggle.svelte";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
+  import { moveInArray, sortable } from "@quiet-tasks/ui-controls/sortable";
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
@@ -596,7 +596,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
     <div class="qx-add-sec-lbl">{tr("modal.dateDuration")}</div>
     <span class="qx-add-span-badge" class:qx-hidden={!spanDays}>{spanDays ? tr("common.durationDays", { days: spanDays }) : ""}</span>
   </div>
-  {#if datePresets.length}<PillGroup pills={datePresets} selected={selectedPreset} onSelect={pickPreset} />{/if}
+  {#if datePresets.length}<PillGroup tip={withShortcut} pills={datePresets} selected={selectedPreset} onSelect={pickPreset} />{/if}
   <div class="qx-add-row qx-add-date-grid">
     <div class="qx-add-field-col">
       <span class="qx-add-field-cap">{tr("common.startDateOptionalMultiDay")}</span>
@@ -621,6 +621,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
 <div class="qx-add-sec">
   <div class="qx-add-sec-lbl">{tr("common.priority")}</div>
   <PillGroup
+    tip={withShortcut}
     pills={PRIORITIES}
     selected={PRIORITIES.findIndex((o) => o.imp === important && o.urg === urgent)}
     onSelect={(i) => {

@@ -6,16 +6,8 @@ import type { Attachment } from "svelte/attachments";
 import { tr } from "@quiet-tasks/i18n";
 import { hintEvents } from "#obsidian-plugin/features/hints/index";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
-import {
-  cancelPendingLongPress,
-  decideSwipe,
-  nearScreenEdge,
-  prefersReducedMotion,
-  SWIPE_COMPLETE_PX,
-  SWIPE_TRAY_PX,
-  swipeRelease,
-  vibrate,
-} from "#obsidian-plugin/view/mobile";
+import { cancelPendingLongPress, prefersReducedMotion, vibrate } from "@quiet-tasks/ui-controls/touch";
+import { decideSwipe, nearScreenEdge, SWIPE_COMPLETE_PX, SWIPE_TRAY_PX, swipeRelease } from "#obsidian-plugin/view/mobile";
 import { toggleFromCircle } from "./checkPop";
 import { openTaskMenu } from "./row";
 import { isOpenStatus } from "#obsidian-plugin/statuses";

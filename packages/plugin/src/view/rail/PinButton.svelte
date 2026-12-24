@@ -5,7 +5,7 @@
    */
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { anchorRailRow } from "./rail";
 
   let { ctx, pinned, row, toggle }: { ctx: QxViewContext; pinned: boolean; row: () => HTMLElement | null; toggle: () => Promise<void> } =

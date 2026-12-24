@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import { isCompletedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayIndex } from "@quiet-tasks/utilities/dates";

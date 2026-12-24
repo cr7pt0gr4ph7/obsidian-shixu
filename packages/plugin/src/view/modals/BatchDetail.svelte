@@ -14,9 +14,9 @@
   import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { icon, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
@@ -378,7 +378,7 @@
           </BatchField>
         </div>
         {#if open.length && quickDates.length}
-          <PillGroup class="qx-detail-row qx-detail-quick" pills={quickDates.map((q) => ({ label: q.label, cls: "qx-btn qx-btn-xs" }))} selected={pickedDate} onSelect={(i) => pickDate(quickDates[i].date)} />
+          <PillGroup tip={withShortcut} class="qx-detail-row qx-detail-quick" pills={quickDates.map((q) => ({ label: q.label, cls: "qx-btn qx-btn-xs" }))} selected={pickedDate} onSelect={(i) => pickDate(quickDates[i].date)} />
         {/if}
       </div>
 
@@ -391,7 +391,7 @@
       </div>
 
       <BatchField label={tr("common.priority")} mixed={now.priority.mixed} changed={draft.has("priority")} covers={false} onReset={() => reset("priority")}>
-        <PillGroup class="qx-detail-pri-pills" pills={FLAGS} selected={draft.has("priority") || !now.priority.mixed ? (shown("priority") as number) : -1} onSelect={(i) => set("priority", i)} />
+        <PillGroup tip={withShortcut} class="qx-detail-pri-pills" pills={FLAGS} selected={draft.has("priority") || !now.priority.mixed ? (shown("priority") as number) : -1} onSelect={(i) => set("priority", i)} />
       </BatchField>
 
       <BatchSet label={tr("common.tags")} entries={tagEntries} total={hits.length} changes={tags}>

@@ -3,7 +3,7 @@
   // heatmap, the "Completed by" card and the completed log of the chosen period
   import { tr } from "@quiet-tasks/i18n";
   import { computeFocusStats, computeStats } from "#obsidian-plugin/features/statistics/stats";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { matchesFilters } from "#obsidian-plugin/view/filters";
   import { copyDailyReport, copyWeeklyReport } from "#obsidian-plugin/view/header/actions";

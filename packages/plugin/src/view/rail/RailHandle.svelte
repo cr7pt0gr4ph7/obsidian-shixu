@@ -1,7 +1,7 @@
 <script lang="ts">
   // The narrow handle at the left edge of the view that stands in for the sidebar while "Toggle sidebar" hides it
   import { tr } from "@quiet-tasks/i18n";
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:sidebar#Hiding the sidebar]]

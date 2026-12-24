@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tooltip } from "./attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   // Text with clickable [[wikilinks]] (task titles; rows only use it for titles that contain "[[")
   import { splitWikiLinks } from "#obsidian-plugin/parser/markdown";
   let { text, onOpenLink }: { text: string; onOpenLink: (link: string) => void } = $props();

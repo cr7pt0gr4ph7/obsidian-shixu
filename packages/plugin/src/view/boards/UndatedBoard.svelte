@@ -4,7 +4,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import ListSections from "./ListSections.svelte";
   import { emptyState, matchesQuery } from "#obsidian-plugin/view/filters";
   import { isDeadlineOnly, isUnscheduled } from "@quiet-tasks/task-parser/taskDates";

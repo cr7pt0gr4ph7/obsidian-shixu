@@ -4,7 +4,7 @@ import { App, Modal, Platform } from "obsidian";
 import { mount, unmount } from "svelte";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
-import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import DetailDialog from "./DetailDialog.svelte";
 
 /** The row host of a details dialog: closing the details closes the dialog, "Open file" closes it first */

@@ -182,7 +182,7 @@ Realizes: [[view#Quiet Tasks view]].
 
 The view is built from Svelte components, one folder per area of the screen; small helper modules next to them hold the logic that is not markup.
 
-The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/` ("Recently deleted" and "Activity log" in `packages/plugin/src/features/history/boards/`), task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls (pill groups, the quick-add preview, growing text areas) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
+The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/` ("Recently deleted" and "Activity log" in `packages/plugin/src/features/history/boards/`), task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls in [[architecture#Packages#Interface packages]], those that need the store or the parser (the quick-add preview, the goal picker) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
 
 Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 
@@ -194,10 +194,10 @@ Realizes: [[view#Section]].
 
 What several parts of the view do in the same way exists once: touch and tooltip attachments, menu entries, suggestion inputs and small components.
 
-- [[packages/plugin/src/view/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
-- [[packages/plugin/src/view/widgets.ts]] shows menus and adds submenus, and gives elements with the role of a button their Enter and Space keys.
+- [[packages/ui-controls/src/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
+- [[packages/plugin/src/view/widgets.ts]] shows menus and adds submenus. [[packages/ui-controls/src/keys.ts#onButtonKey]] gives elements with the role of a button their Enter and Space keys.
 - [[packages/plugin/src/view/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/plugin/src/view/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/plugin/src/view/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
-- [[packages/plugin/src/view/popover.ts]] places a popover next to its button and closes it on a press outside.
+- [[packages/ui-controls/src/popover.ts]] places a popover next to its button and closes it on a press outside.
 - [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
 - Components: `packages/plugin/src/view/DayProgress.svelte` (day cards), `packages/plugin/src/view/boards/ListSections.svelte` ("All" and "Unscheduled"), `packages/plugin/src/view/task/TaskCircle.svelte` ("Schedule" and the timeline) and `packages/plugin/src/view/rail/RailMore.svelte` (sidebar entries).
 
@@ -312,6 +312,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
 - `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
+- `packages/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
 A package only imports packages listed in its `package.json`, and none imports the plugin. The apps for programs outside Obsidian are in `packages/integrations/`, each a package that is built on its own: [[chrome]] in `packages/integrations/chrome-extension/`, [[thunderbird]] in `packages/integrations/thunderbird-addon/` and [[gnome]] in `packages/integrations/gnome-extension/`.
@@ -323,6 +324,16 @@ The address of the GitHub repository is the `repository` field of `packages/plug
 Within the plugin, `#obsidian-plugin/view/sections` stands for `src/view/sections.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
 Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
+
+### Interface packages
+
+The controls the views share are Svelte components and attachments in `packages/ui-controls/`. They know neither Obsidian nor the interface texts nor any other package.
+
+Texts, tooltips and shortcuts are props. Icons are drawn by a function the plugin sets when it loads ([[packages/ui-controls/src/attach.ts#setIconRenderer]]); the tests of the plugin set their stub in `packages/plugin/test/setup.ts`.
+
+The styles of the controls, with their `qx-` classes, stay with all others in `packages/plugin/src/styles/`.
+
+Realizes: [[decisions#Controls in a package without dependencies]], [[decisions#Icon renderer set by the host]].
 
 ## Tests
 

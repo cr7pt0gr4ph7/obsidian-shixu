@@ -3,7 +3,7 @@
   // value from every task or, once the field was changed, leaves it as it is after all
   import type { Snippet } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
 
   // @tg: implements:: [[openspec:task-detail#Mixed fields in the batch details]]
   let {

@@ -7,7 +7,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";

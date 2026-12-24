@@ -6,7 +6,7 @@
   import { today } from "@quiet-tasks/utilities/dates";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { copyYearReview } from "#obsidian-plugin/view/header/actions";
-  import { icon } from "#obsidian-plugin/view/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Statistics period]]
   // @tg: implements:: [[openspec:statistics-and-reports#Previous period in the chart]]

@@ -5,7 +5,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
   import type { StatsContextRow, StatsData } from "#obsidian-plugin/features/statistics/stats";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "#obsidian-plugin/view/filters";
 

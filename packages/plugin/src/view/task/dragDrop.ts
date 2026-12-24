@@ -6,7 +6,7 @@ import type { Attachment } from "svelte/attachments";
 import { humanDate } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import type { RowDrop } from "#obsidian-plugin/view/host.svelte.js";
 import { batchSelection, menuActsOnBatch, runBatchOn } from "./batchSelect";
 import { dayHint, dropOnDay } from "./cardDrops";

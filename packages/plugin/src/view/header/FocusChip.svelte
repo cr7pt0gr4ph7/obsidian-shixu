@@ -3,7 +3,7 @@
   // its buttons. On phones it is a bar of its own. Only this chip changes every second.
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:main-view#Focus chip in the header]]

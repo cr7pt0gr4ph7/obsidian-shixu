@@ -1,4 +1,4 @@
-import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, TFile, WorkspaceLeaf, normalizePath, requestUrl, requireApiVersion, setTooltip } from "obsidian";
+import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, TFile, WorkspaceLeaf, normalizePath, requestUrl, requireApiVersion, setIcon, setTooltip } from "obsidian";
 import { normalizeTaskStatuses, setTaskStatuses } from "./statuses";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "./features/contexts/contexts";
@@ -47,6 +47,7 @@ import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
 import { statusBarText, todaySummary } from "./features/today/today";
 import { savingNotice } from "./savingNotice";
 import { registerMissingIcons, unregisterIcons } from "./icons";
+import { setIconRenderer } from "@quiet-tasks/ui-controls/attach";
 import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type QxQueryApi } from "@quiet-tasks/task-query";
 import { queryFacts } from "./queryFacts";
@@ -109,6 +110,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
+    setIconRenderer(setIcon);
     // First: with restored settings this is not a first start for what follows
     const restored = await this.backups.restore();
     await migrateFromShixu(this); // Temporary, see src/features/migration/shixu.ts

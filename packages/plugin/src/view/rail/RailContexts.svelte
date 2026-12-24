@@ -4,7 +4,7 @@
   import { CONTEXT_SORTS, contextTagsLabel, inNoContext } from "#obsidian-plugin/features/contexts/contexts";
   import type { RailSort } from "#obsidian-plugin/sidebar/sort";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { openContextDialog } from "./menus";
   import { isRailGroupCollapsed } from "./rail";
   import RailContextItem from "./RailContextItem.svelte";

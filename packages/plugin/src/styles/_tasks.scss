@@ -789,7 +789,7 @@ $task-two-rows-max: 480px;
   border: 1px dashed var(--qx-border);
 }
 
-// Subtasks reordered by their grip (src/view/controls/sortable.ts)
+// Subtasks reordered by their grip (packages/ui-controls/src/sortable.ts)
 .qx-sub-list {
   display: flex;
   flex-direction: column;

@@ -13,7 +13,7 @@
   import type { Snippet } from "svelte";
   import type { SvelteMap } from "svelte/reactivity";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
 
   // @tg: implements:: [[openspec:task-detail#Tags, goals, blockers and people of several tasks]]
   let {

@@ -7,7 +7,7 @@
   import { humanDate } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "./context.svelte";
-  import { icon, longPress } from "./attach";
+  import { icon, longPress } from "@quiet-tasks/ui-controls/attach";
   import { openTaskMenu } from "./task/row";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import { otherMatches, otherMatchesListed, otherMatchesListedMore, otherMatchesShown } from "./searchMatches.svelte";

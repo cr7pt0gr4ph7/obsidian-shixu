@@ -9,26 +9,26 @@
   import { addDays, diffDays, fmtDate, today } from "@quiet-tasks/utilities/dates";
   import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { autoSize, resizeTextarea } from "#obsidian-plugin/view/controls/autoSize";
-  import { fitInputText } from "#obsidian-plugin/view/controls/middleEllipsis";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+  import { autoSize, resizeTextarea } from "@quiet-tasks/ui-controls/autoSize";
+  import { fitInputText } from "@quiet-tasks/ui-controls/middleEllipsis";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { normalizeNoteLines } from "@quiet-tasks/task-parser/format/listFile";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
-  import { icon, longPress, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, longPress, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { describeLink, linkFromText } from "@quiet-tasks/task-parser/text/links";
   import { taskItems, linkKey } from "@quiet-tasks/task-parser/taskLinks";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
   import { LinkSuggest } from "#obsidian-plugin/view/suggest/link";
   import { openTaskMenu } from "./row";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
-  import CollapseToggle from "#obsidian-plugin/view/controls/CollapseToggle.svelte";
-  import { sortable } from "#obsidian-plugin/view/controls/sortable";
+  import CollapseToggle from "@quiet-tasks/ui-controls/CollapseToggle.svelte";
+  import { sortable } from "@quiet-tasks/ui-controls/sortable";
   import CompletedOnPopover from "./CompletedOnPopover.svelte";
   import { keepTab } from "./keepTab";
   import CompleteNotePopover from "./CompleteNotePopover.svelte";
@@ -897,6 +897,7 @@
       {#if t.postponed > 0}<span class="qx-detail-od-badge">{tr("view.postponedBadge", { count: t.postponed })}</span>{/if}
     </div>
     <PillGroup
+      tip={withShortcut}
       class="qx-detail-pri-pills"
       pills={PRIORITIES}
       selected={PRIORITIES.findIndex((o) => o.imp === t.important && o.urg === t.urgent)}

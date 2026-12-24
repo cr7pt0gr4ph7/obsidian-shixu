@@ -4,7 +4,7 @@
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import { tr } from "@quiet-tasks/i18n";
   import { linkText } from "#obsidian-plugin/features/today/today";
-  import { icon } from "./attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
   import type { TaskHost } from "./host.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#Day progress bar]] {confidence: partial}

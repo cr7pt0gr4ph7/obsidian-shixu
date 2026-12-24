@@ -14,10 +14,10 @@
   import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHost } from "./host.svelte";
-  import { icon, tooltip } from "./attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
-  import { isImeEvent } from "./ime";
-  import { isCoarsePointer } from "./mobile";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { withShortcut } from "./shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";

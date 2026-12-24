@@ -8,7 +8,7 @@
   import type { GoalFigures, WorkItem } from "#obsidian-plugin/features/goals/goalStats";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { isPopping, toggleFromCircle } from "#obsidian-plugin/view/task/checkPop";
   import { goalDrop, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
   import { openTaskMenu, taskMeta } from "#obsidian-plugin/view/task/row";

@@ -49,8 +49,8 @@ describe("iconSvg", () => {
   });
 });
 
-/** String literals in the icon arguments and icon fields of every source file */
-function iconNamesInSources(dir = "src"): Map<string, string> {
+/** String literals in the icon arguments and icon fields of every source file of the plugin and its controls */
+function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, string> {
   const found = new Map<string, string>();
   const patterns = [
     // setIcon(el, "x"), .setIcon("x"), {@attach icon(a ? "x" : "y")}, addRibbonIcon("x", …)
@@ -75,7 +75,7 @@ function iconNamesInSources(dir = "src"): Map<string, string> {
       }
     }
   };
-  walk(dir);
+  dirs.forEach(walk);
   return found;
 }
 

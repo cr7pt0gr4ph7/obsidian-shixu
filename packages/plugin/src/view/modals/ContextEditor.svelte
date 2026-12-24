@@ -7,11 +7,11 @@
   import { findContext } from "@quiet-tasks/task-store/contexts";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import AppearancePicker from "./AppearancePicker.svelte";
   import { suggester } from "#obsidian-plugin/view/suggest/picker";
 

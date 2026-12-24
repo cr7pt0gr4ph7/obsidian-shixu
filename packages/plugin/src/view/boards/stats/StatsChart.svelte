@@ -6,7 +6,7 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "@quiet-tasks/i18n";
   import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "#obsidian-plugin/features/statistics/stats";
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]

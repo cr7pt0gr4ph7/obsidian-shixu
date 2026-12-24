@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { parseDateOrToday, fmtTime } from "@quiet-tasks/utilities/dates";
   import { weekdayShort } from "#obsidian-plugin/dateLabels";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { createTaskFromEvent } from "./events";
   import type { DayEvent } from "@quiet-tasks/calendar/days";
 

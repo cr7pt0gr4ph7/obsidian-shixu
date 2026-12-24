@@ -4,10 +4,10 @@
   import { fmtDate } from "@quiet-tasks/utilities/dates";
   import { humanDate } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
-  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import { matchesName, parseQuery, withoutErrors } from "@quiet-tasks/task-query";
   import MemoEditor from "./MemoEditor.svelte";
   import { categoryLabel, memoCategories, memoCategory, moveMemoTo, openMemoMenu, promptNewCategory, promptNewMemo } from "./memo";

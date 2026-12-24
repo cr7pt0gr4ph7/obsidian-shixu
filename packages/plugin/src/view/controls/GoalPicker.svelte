@@ -15,7 +15,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { Goal } from "@quiet-tasks/task-store/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
   import { suggester } from "#obsidian-plugin/view/suggest/picker";
 

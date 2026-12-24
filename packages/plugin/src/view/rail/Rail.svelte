@@ -5,7 +5,7 @@
   import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
   import { SECTIONS, sectionEntry, type Section } from "#obsidian-plugin/view/sections";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
   import { railKeys } from "./keys";
   import { promptNewList } from "./menus";

@@ -8,9 +8,9 @@
   import { isCalendarDate, tagsOfInput, WEEKDAYS } from "@quiet-tasks/task-store/lists/defaults";
   import { today } from "@quiet-tasks/utilities/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { colorName } from "./modals";
   import type { Goal } from "@quiet-tasks/task-store/goals";
   import GoalPicker from "#obsidian-plugin/view/controls/GoalPicker.svelte";
@@ -103,7 +103,7 @@
 <div class="qx-appear-defaults">
   <div class="qx-appear-sec-title qx-appear-defaults-title">{tr("modal.newTasks")}</div>
   <div class="qx-appear-sec-title">{tr("modal.defaultDate")}</div>
-  <PillGroup class="qx-add-pills qx-appear-default-date" pills={datePills} selected={dates.indexOf(defaultDate)} onSelect={(i) => (defaultDate = dates[i])} />
+  <PillGroup tip={withShortcut} class="qx-add-pills qx-appear-default-date" pills={datePills} selected={dates.indexOf(defaultDate)} onSelect={(i) => (defaultDate = dates[i])} />
   <label class="qx-appear-day-row">
     <span class="qx-add-field-cap">{tr("modal.defaultDay")}</span>
     <input

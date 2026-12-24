@@ -1,7 +1,7 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
 import { reportToggle } from "#obsidian-plugin/view/hints/report";
 import type { QxViewContext } from "./context.svelte";
-import { isImeEvent } from "./ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
 import { focusSearch } from "#obsidian-plugin/view/header/actions";
 import { isHistorySection } from "./sections";

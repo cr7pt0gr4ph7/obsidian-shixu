@@ -4,7 +4,7 @@ import type { Attachment } from "svelte/attachments";
 import { today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { dropOnDay, dropTasks } from "#obsidian-plugin/view/task/cardDrops";
 import { listeners, TASK } from "#obsidian-plugin/view/task/dragBase";
 

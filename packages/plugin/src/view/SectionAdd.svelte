@@ -5,7 +5,7 @@
    * The header's right-click menu comes from openSectionMenu(); with `onMore`, a `⋯` button after "+" opens it.
    */
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "./attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { ResetOrder } from "./widgets";
 
   // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]

@@ -34,7 +34,7 @@ import type { BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { WhatNowScreen } from "#obsidian-plugin/view/whatnow/screen";
 import type { CalendarStore } from "#obsidian-plugin/calendar/store";
 import type { DayEvent } from "@quiet-tasks/calendar/days";
-import { isCoarsePointer } from "./mobile";
+import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { undoLatest, undoThrough } from "./undoNotice";
 import { isOpenStatus, type TaskStatus } from "#obsidian-plugin/statuses";
 

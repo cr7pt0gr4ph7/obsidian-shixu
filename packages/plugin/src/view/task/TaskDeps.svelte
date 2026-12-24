@@ -4,7 +4,7 @@
   // "Waiting for" (people, the person input, the since date, "Follow up" and "Answer received")
   import { Menu } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";

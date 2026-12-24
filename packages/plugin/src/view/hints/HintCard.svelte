@@ -2,7 +2,7 @@
   // A usage hint: lightbulb, text and the buttons "Show me", "Don't show again" and "Got it"; never blocks what is around it
   import { tr } from "@quiet-tasks/i18n";
   import type { HintCardData } from "#obsidian-plugin/features/hints/manager";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
 
   // @tg: implements:: [[openspec:usage-hints#Hint card]]
   let {

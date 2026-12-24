@@ -6,7 +6,7 @@
   import { batchDuplicate, batchEditDetails, batchHasOpen, batchSetStatus, batchToToday, batchToTomorrow } from "#obsidian-plugin/view/task/actions";
   import { copyToClipboard } from "#obsidian-plugin/view/task/clipboard";
   import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { addStatusItems } from "#obsidian-plugin/view/task/statusMenu";
   import { Menu } from "obsidian";

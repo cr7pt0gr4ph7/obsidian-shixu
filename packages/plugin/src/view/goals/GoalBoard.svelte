@@ -5,8 +5,8 @@
   import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "#obsidian-plugin/features/goals/goalStats";
   import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon } from "#obsidian-plugin/view/attach";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import GoalCard from "./GoalCard.svelte";
   import { GoalDialogModal } from "./goalDialog";
 
