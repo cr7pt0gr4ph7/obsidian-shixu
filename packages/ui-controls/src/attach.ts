@@ -21,6 +21,11 @@ export function icon(name: string): Attachment<HTMLElement> {
   };
 }
 
+/** The arrow of something that can be collapsed: down while it is open, right while it is collapsed */
+export function chevron(open: boolean): Attachment<HTMLElement> {
+  return icon(open ? "chevron-down" : "chevron-right");
+}
+
 /** Options of a {@link tooltip}, the same as those of Obsidian's `setTooltip()` */
 export interface TooltipOptions {
   placement?: "bottom" | "right" | "left" | "top";

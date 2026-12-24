@@ -7,7 +7,7 @@
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
-  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import { chevron, icon } from "@quiet-tasks/ui-controls/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
@@ -71,7 +71,7 @@
 {:else}
   {#snippet head(c: ValueColumn, done: boolean)}
     <SelectAll {ctx} ids={done ? doneRows(c).shown.map((r) => r.task.id) : groupRowIds(ctx, c.rows, colKey(c))} />
-    {#if stacked}<span class="qx-agenda-chev" {@attach icon(isCollapsed(c) ? "chevron-right" : "chevron-down")}></span>{/if}
+    {#if stacked}<span class="qx-agenda-chev" {@attach chevron(!isCollapsed(c))}></span>{/if}
     <span class="qx-col-head-ic" {@attach icon(c.icon)}></span>
     <span class="qx-col-name">{c.label}</span>
     <!-- "Done" counts what it holds, the other groups their open tasks -->

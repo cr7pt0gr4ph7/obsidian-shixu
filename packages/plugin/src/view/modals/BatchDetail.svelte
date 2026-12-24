@@ -15,6 +15,7 @@
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { icon, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
@@ -343,14 +344,12 @@
           {@attach listInput}
         />
         {#if draft.has("list")}
-          <!-- svelte-ignore a11y_consider_explicit_label -->
-          <button class="qx-batch-field-btn" {@attach tooltip(tr("view.batchKeep", { field: tr("view.listTitle") }), { placement: "top" })} onclick={() => reset("list")} {@attach icon("undo-2")}></button>
+          <IconButton class="qx-batch-field-btn" icon="undo-2" tip={tr("view.batchKeep", { field: tr("view.listTitle") })} placement="top" onclick={() => reset("list")} />
         {:else}
           <span class="qx-detail-list-chev" {@attach icon("chevron-down")}></span>
         {/if}
       </div>
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-icon-btn" {@attach tooltip(tips.close)} onclick={close} {@attach icon("x")}></button>
+      <IconButton class="qx-icon-btn" icon="x" tip={tips.close} onclick={close} />
     </div>
 
     <div class="qx-detail-body">

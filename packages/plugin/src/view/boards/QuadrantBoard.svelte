@@ -7,7 +7,8 @@
   import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
@@ -74,13 +75,12 @@
         <ColCount n={open} />
         <BatchChip {ctx} tasks={rows.map((r) => r.task)} />
         <SectionAdd title={tr("view.newTaskInQuadrant", { title: q.title })} onAdd={() => add(q)} onMore={onMenu} />
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button
+        <IconButton
           class="qx-icon-btn qx-quad-zoom"
-          {@attach tooltip(ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant"))}
+          icon={ctx.expandedQuad ? "minimize-2" : "maximize-2"}
+          tip={ctx.expandedQuad ? withShortcut(tr("view.backTo2x2"), "Esc") : tr("view.focusThisQuadrant")}
           onclick={() => (ctx.expandedQuad = ctx.expandedQuad === q.cls ? null : q.cls)}
-          {@attach icon(ctx.expandedQuad ? "minimize-2" : "maximize-2")}
-        ></button>
+        />
       </div>
       <div class="qx-quad-body" data-scroll-key="quad:{q.cls}">
         {#each rows as r (r.task.id)}

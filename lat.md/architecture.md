@@ -199,6 +199,7 @@ What several parts of the view do in the same way exists once: touch and tooltip
 - [[packages/plugin/src/view/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/plugin/src/view/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/plugin/src/view/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
 - [[packages/ui-controls/src/popover.ts]] places a popover next to its button and closes it on a press outside.
 - [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
+- Buttons (`IconButton`, `LabelButton`, `Segmented`, `PillGroup`), `Checkbox`, `RemovablePill`, `ProgressBar` and `CollapseToggle` are components of [[architecture#Packages#Interface packages]]. Task rows, goal rows and the entries of the history keep their own markup, since they are mounted by the hundred.
 - Components: `packages/plugin/src/view/DayProgress.svelte` (day cards), `packages/plugin/src/view/boards/ListSections.svelte` ("All" and "Unscheduled"), `packages/plugin/src/view/task/TaskCircle.svelte` ("Schedule" and the timeline) and `packages/plugin/src/view/rail/RailMore.svelte` (sidebar entries).
 
 The memo editor and the detail drawer each leave a function on the context that saves their pending edits. Code that leaves them calls it; the memo editor takes its own away when it closes.

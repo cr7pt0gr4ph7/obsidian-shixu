@@ -3,7 +3,7 @@
   // value from every task or, once the field was changed, leaves it as it is after all
   import type { Snippet } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
 
   // @tg: implements:: [[openspec:task-detail#Mixed fields in the batch details]]
   let {
@@ -38,11 +38,9 @@
     <span class="qx-batch-field-label">{label}</span>
     {#if word && !covers}<span class="qx-batch-field-note">{word}</span>{/if}
     {#if changed}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-batch-field-btn" {@attach tooltip(tr("view.batchKeep", { field: label }), { placement: "top" })} onclick={onReset} {@attach icon("undo-2")}></button>
+      <IconButton class="qx-batch-field-btn" icon="undo-2" tip={tr("view.batchKeep", { field: label })} placement="top" onclick={onReset} />
     {:else if mixed && onClear}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-batch-field-btn" {@attach tooltip(tr("view.batchClear", { field: label }), { placement: "top" })} onclick={onClear} {@attach icon("x")}></button>
+      <IconButton class="qx-batch-field-btn" icon="x" tip={tr("view.batchClear", { field: label })} placement="top" onclick={onClear} />
     {/if}
   </span>
   <span class="qx-batch-input">

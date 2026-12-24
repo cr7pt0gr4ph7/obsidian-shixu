@@ -61,6 +61,8 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
   import { mergeTags, resolveDefaultDate } from "@quiet-tasks/task-store/lists/defaults";
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { autoSize } from "@quiet-tasks/ui-controls/autoSize";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import CollapseToggle from "@quiet-tasks/ui-controls/CollapseToggle.svelte";
@@ -674,23 +676,19 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
 </div>
 
 {#if initial.replaceSelection}
-  <label class="qx-toggle qx-add-replace">
-    <input type="checkbox" role="switch" class="qx-add-replace-inp" bind:checked={replaceSelection} />
-    <span>{tr("capture.replaceSelection")}</span>
-  </label>
+  <Checkbox class="qx-toggle qx-add-replace" inputClass="qx-add-replace-inp" isSwitch label={tr("capture.replaceSelection")} bind:checked={replaceSelection} />
 {/if}
 
 <div class="qx-modal-btns qx-add-btns">
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button
-    class="qx-add-keep-open clickable-icon"
-    class:is-active={keepOpen}
-    {@attach tooltip(tr("modal.keepOpen"), { placement: "top" })}
+  <IconButton
+    class={["qx-add-keep-open clickable-icon", { "is-active": keepOpen }]}
+    icon="infinity"
+    tip={tr("modal.keepOpen")}
+    placement="top"
     aria-pressed={keepOpen}
     data-hint-target="keep-open"
     onclick={toggleKeepOpen}
-    {@attach icon("infinity")}
-  ></button>
+  />
   <button class="qx-btn" {@attach tooltip(tips.cancel, { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
   {#if presetDone}
     <button class="qx-btn qx-btn-create-open" {@attach tooltip(tips.create, { placement: "top" })} onclick={() => void submit(false)}>{tr("modal.createTask")}</button>

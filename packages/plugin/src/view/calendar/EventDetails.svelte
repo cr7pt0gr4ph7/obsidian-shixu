@@ -5,7 +5,8 @@
   import { tr } from "@quiet-tasks/i18n";
   import { parseDateOrToday, fmtTime } from "@quiet-tasks/utilities/dates";
   import { weekdayShort } from "#obsidian-plugin/dateLabels";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { createTaskFromEvent } from "./events";
   import type { DayEvent } from "@quiet-tasks/calendar/days";
 
@@ -111,8 +112,7 @@
     <div class="qx-event-details-head">
       <span class="qx-event-details-ic" {@attach icon("calendar")}></span>
       <span class="qx-event-details-title">{e.title}</span>
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="clickable-icon qx-event-details-close" {@attach tooltip(tr("calendar.close"))} onclick={close} {@attach icon("x")}></button>
+      <IconButton class="clickable-icon qx-event-details-close" icon="x" tip={tr("calendar.close")} onclick={close} />
     </div>
     <div class="qx-event-details-when">{when(e)}</div>
     {#if e.location}<div class="qx-event-details-location"><span class="qx-event-details-row-ic" {@attach icon("map-pin")}></span><span>{e.location}</span></div>{/if}

@@ -13,7 +13,8 @@
   import type { Snippet } from "svelte";
   import type { SvelteMap } from "svelte/reactivity";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
 
   // @tg: implements:: [[openspec:task-detail#Tags, goals, blockers and people of several tasks]]
   let {
@@ -37,8 +38,7 @@
 </script>
 
 {#snippet undoButton(key: string, name: string)}
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="qx-batch-pill-btn" {@attach tooltip(tr("view.batchKeep", { field: name }), { placement: "top" })} onclick={() => changes.delete(key)} {@attach icon("undo-2")}></button>
+  <IconButton class="qx-batch-pill-btn" icon="undo-2" tip={tr("view.batchKeep", { field: name })} placement="top" onclick={() => changes.delete(key)} />
 {/snippet}
 
 <div class="qx-detail-label">{label}</div>
@@ -53,12 +53,10 @@
         {#if e.count < total}
           <span class="qx-batch-pill-count" {@attach tooltip(tr("view.batchCount", { n: e.count, total }), { placement: "top" })}>{e.count}/{total}</span>
           {#if e.canAdd !== false}
-            <!-- svelte-ignore a11y_consider_explicit_label -->
-            <button class="qx-batch-pill-btn" {@attach tooltip(tr("view.batchAddToAll", { name: e.label }), { placement: "top" })} onclick={() => changes.set(e.key, { label: e.label, op: "add" })} {@attach icon("plus")}></button>
+            <IconButton class="qx-batch-pill-btn" icon="plus" tip={tr("view.batchAddToAll", { name: e.label })} placement="top" onclick={() => changes.set(e.key, { label: e.label, op: "add" })} />
           {/if}
         {/if}
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button class="qx-batch-pill-btn" {@attach tooltip(tr("view.batchRemoveFromAll", { name: e.label }), { placement: "top" })} onclick={() => changes.set(e.key, { label: e.label, op: "remove" })} {@attach icon("x")}></button>
+        <IconButton class="qx-batch-pill-btn" icon="x" tip={tr("view.batchRemoveFromAll", { name: e.label })} placement="top" onclick={() => changes.set(e.key, { label: e.label, op: "remove" })} />
       {/if}
     </span>
   {/each}

@@ -18,7 +18,7 @@ The controls that the views of Quiet Tasks share: Svelte components and attachme
 
 | Module | Content |
 | --- | --- |
-| `attach` | Attachments for icons, tooltips, long presses, held buttons and drawers closed by a swipe; `setIconRenderer` |
+| `attach` | Attachments for icons, the chevron of a collapsible section, tooltips, long presses, held buttons and drawers closed by a swipe; `setIconRenderer` |
 | `touch` | Whether the pointer is a finger, swipes that close a drawer, reduced motion, vibration |
 | `popover` | Places popovers next to their button and closes them on a press outside |
 | `keys` | Enter and Space on elements with the role of a button; the text a key press types |
@@ -26,7 +26,13 @@ The controls that the views of Quiet Tasks share: Svelte components and attachme
 | `autoSize` | Text areas that grow with their text |
 | `middleEllipsis` | Shortens a text in the middle |
 | `sortable` | Lists reordered by dragging or with the keyboard |
+| `IconButton` | A button that shows only an icon, named by its tooltip |
+| `LabelButton` | A button with a text and, optionally, an icon before it |
+| `Checkbox` | A checkbox or switch with its label |
+| `Segmented` | A joined row of buttons with a single choice, or a row of tabs |
 | `PillGroup` | Pill buttons with a single choice |
+| `RemovablePill` | A pill for a tag, goal, task or person with a button that removes it |
+| `ProgressBar` | A bar filled to a percentage |
 | `CollapseToggle` | A heading that collapses its section |
 | `Empty` | The message of an empty view |
 

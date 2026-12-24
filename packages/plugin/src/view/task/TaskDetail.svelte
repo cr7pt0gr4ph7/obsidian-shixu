@@ -20,7 +20,9 @@
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
-  import { icon, longPress, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { chevron, icon, longPress, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
   import { describeLink, linkFromText } from "@quiet-tasks/task-parser/text/links";
   import { taskItems, linkKey } from "@quiet-tasks/task-parser/taskLinks";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
@@ -632,8 +634,7 @@
     <span class="qx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <input type="checkbox" checked={c.done} data-focus-key="sub-done:{c.id}" onchange={() => void ctx.store.toggle(c.id)} />
     <input type="text" value={c.title} data-focus-key="sub-title:{c.id}" onchange={(ev) => onSubTitleChange(ev, c.id, c.title)} />
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-sub-more" data-focus-key="sub-more:{c.id}" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openSubMenu(ev, c.id)} {@attach icon("ellipsis")}></button>
+    <IconButton class="qx-sub-more" icon="ellipsis" tip={tr("view.moreOptions")} data-focus-key="sub-more:{c.id}" onclick={(ev) => openSubMenu(ev, c.id)} />
     <button data-focus-key="sub-del:{c.id}" onclick={() => void ctx.store.remove(c.id)}>×</button>
   </div>
 {/snippet}
@@ -649,10 +650,8 @@
       {@attach tooltip(l.label === (l.url ?? l.note) ? undefined : (l.url ?? l.note), { placement: "top" })}
       onclick={() => openLink(l)}>{l.label}</button
     >
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-sub-more" data-focus-key="{key}:more" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => openLinkMenu(ev, l)} {@attach icon("ellipsis")}></button>
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-link-rm" {@attach tooltip(tr("links.removeLink"))} onclick={() => void ctx.store.removeLink(task.id, l.target)} {@attach icon("x")}></button>
+    <IconButton class="qx-sub-more" icon="ellipsis" tip={tr("view.moreOptions")} data-focus-key="{key}:more" onclick={(ev) => openLinkMenu(ev, l)} />
+    <IconButton class="qx-link-rm" icon="x" tip={tr("links.removeLink")} onclick={() => void ctx.store.removeLink(task.id, l.target)} />
   </div>
 {/snippet}
 
@@ -698,8 +697,7 @@
       onclick={(ev) => openStatusMenu(ctx, ev, [task.id], "drawer")}
       ><span class="qx-detail-status-ic" {@attach statusMark(t.status)}></span><span class="qx-detail-status-label">{boxLabel(t.status)}</span></button
     >
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-icon-btn" {@attach tooltip(tips.close)} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
+    <IconButton class="qx-icon-btn" icon="x" tip={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} />
   </div>
 
   <div class="qx-detail-body">
@@ -751,7 +749,7 @@
       {#if doneSubs.length}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <div class="qx-sub-done-toggle qx-sub-done-detail" onclick={toggleDoneSubs}>
-          <span class="qx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+          <span class="qx-done-chev" {@attach chevron(showDoneSubs)}></span>
           <span>{tr("common.completedSubtasks", { n: doneSubs.length })}</span>
         </div>
         {#if showDoneSubs}
@@ -762,14 +760,14 @@
       {/if}
 
       <div class="qx-quickadd-box qx-sub-add-box">
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button
+        <IconButton
           class="qx-quickadd-ic qx-add-mode"
+          icon={addsLinks ? "link-interlocked" : "plus"}
+          tip={tr(addsLinks ? "links.addsLinks" : "links.addsSubtasks")}
+          placement="top"
           data-focus-key="add-mode"
-          {@attach tooltip(tr(addsLinks ? "links.addsLinks" : "links.addsSubtasks"), { placement: "top" })}
-          {@attach icon(addsLinks ? "link-interlocked" : "plus")}
           onclick={switchAddMode}
-        ></button>
+        />
         {#if addsLinks}
           <input
             class="qx-sub-add qx-link-add"
@@ -911,11 +909,7 @@
     <div class="qx-detail-label">{tr("common.tags")}</div>
     <div class="qx-detail-tags qx-field-tag-box">
       {#each t.tags as tg (tg)}
-        <span class="qx-detail-tag-pill">
-          <span>#{tg}</span>
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="qx-tag-rm" onclick={() => removeTag(tg)}>×</span>
-        </span>
+        <RemovablePill class="qx-detail-tag-pill" label="#{tg}" onRemove={() => removeTag(tg)} />
       {/each}
       <input class="qx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
     </div>

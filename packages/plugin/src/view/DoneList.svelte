@@ -5,6 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { linkText } from "#obsidian-plugin/features/today/today";
   import { icon } from "@quiet-tasks/ui-controls/attach";
+  import { onButtonKey } from "@quiet-tasks/ui-controls/keys";
   import type { TaskHost } from "./host.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#Day progress bar]] {confidence: partial}
@@ -14,12 +15,6 @@
   function open(ev: Event, id: string) {
     ev.stopPropagation();
     ctx.selectTask(id);
-  }
-
-  function onKey(ev: KeyboardEvent, id: string) {
-    if (ev.key !== "Enter" && ev.key !== " ") return;
-    ev.preventDefault();
-    open(ev, id);
   }
 </script>
 
@@ -33,7 +28,7 @@
       role="button"
       tabindex="0"
       onclick={(ev) => open(ev, r.task.id)}
-      onkeydown={(ev) => onKey(ev, r.task.id)}
+      onkeydown={onButtonKey((ev) => open(ev, r.task.id))}
     >
       <span class="qx-day-done-ic" {@attach icon(failed ? "x" : "check")}></span>
       <span class="qx-day-done-title">{linkText(r.task.title)}</span>

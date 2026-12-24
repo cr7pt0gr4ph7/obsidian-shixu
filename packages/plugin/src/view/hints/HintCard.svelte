@@ -2,7 +2,8 @@
   // A usage hint: lightbulb, text and the buttons "Show me", "Don't show again" and "Got it"; never blocks what is around it
   import { tr } from "@quiet-tasks/i18n";
   import type { HintCardData } from "#obsidian-plugin/features/hints/manager";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
 
   // @tg: implements:: [[openspec:usage-hints#Hint card]]
   let {
@@ -29,6 +30,5 @@
       <button class="qx-btn-primary qx-btn-xs qx-hint-ok" onclick={onGotIt}>{tr("hints.gotIt")}</button>
     </div>
   </div>
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="clickable-icon qx-hint-close" {@attach tooltip(tr("hints.close"))} onclick={onGotIt} {@attach icon("x")}></button>
+  <IconButton class="clickable-icon qx-hint-close" icon="x" tip={tr("hints.close")} onclick={onGotIt} />
 </div>

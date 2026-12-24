@@ -11,7 +11,9 @@
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
+  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import AppearancePicker from "./AppearancePicker.svelte";
   import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
@@ -120,12 +122,8 @@
   {#each rows as row, i (i)}
     <div class="qx-context-tag-row">
       <input class="qx-modal-input qx-context-tag" type="text" placeholder="#tag" {@attach tooltip(tr("view.contextTag"), { placement: "top" })} bind:value={row.tag} {onkeydown} {@attach tagInput(i)} />
-      <label class="qx-toggle qx-context-subtags">
-        <input type="checkbox" role="switch" bind:checked={row.includeSubtags} />
-        <span>{tr("view.includeSubtags")}</span>
-      </label>
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-context-tag-remove clickable-icon" {@attach tooltip(tr("view.removeContextTag"), { placement: "top" })} onclick={() => removeRow(i)} {@attach icon("x")}></button>
+      <Checkbox class="qx-toggle qx-context-subtags" isSwitch label={tr("view.includeSubtags")} bind:checked={row.includeSubtags} />
+      <IconButton class="qx-context-tag-remove clickable-icon" icon="x" tip={tr("view.removeContextTag")} placement="top" onclick={() => removeRow(i)} />
     </div>
   {/each}
   <button class="qx-btn qx-context-add-tag" onclick={addRow}>{tr("view.addContextTag")}</button>
@@ -144,8 +142,7 @@
     {@attach listInput}
   />
   {#if defaultList}
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-context-list-clear clickable-icon" {@attach tooltip(tr("view.clearContextDefaultList"), { placement: "top" })} onclick={() => (defaultList = "")} {@attach icon("x")}></button>
+    <IconButton class="qx-context-list-clear clickable-icon" icon="x" tip={tr("view.clearContextDefaultList")} placement="top" onclick={() => (defaultList = "")} />
   {/if}
 </div>
 

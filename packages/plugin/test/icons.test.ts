@@ -57,6 +57,8 @@ function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, s
     /\b(?:setIcon|icon|addRibbonIcon)\(((?:[^()]|\([^()]*\))*)\)/g,
     // { icon: "x" }, icon="x", props default `icon = "x"`
     /\bicon\s*[:=]\s*("[^"]*")/g,
+    // icon={a ? "x" : "y"} of the button components
+    /\bicon=\{([^{}]*)\}/g,
     // the iconBtn snippet of the header: {@render iconBtn(cls, "x", …)}
     /\biconBtn\(\s*(?:"[^"]*"|[^,]+),\s*([^,]+),/g,
     // getIcon() { return "x"; } of the view

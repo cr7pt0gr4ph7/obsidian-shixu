@@ -11,6 +11,7 @@
   import { addFollowUpDays, addPerson } from "./row";
   import { peopleOf } from "./waiting";
   import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
 
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
   // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
@@ -70,15 +71,17 @@
   <div class="qx-detail-label">{tr("view.blockedBy")}</div>
   <div class="qx-detail-deps qx-field-tag-box qx-deps-blockers">
     {#each info.blockers as b (b.link)}
-      <span class="qx-dep-chip" class:is-done={!!b.target && !b.open} class:is-unknown={!b.target} data-link={b.link}>
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span class="qx-dep-chip-label" onclick={() => openBlocker(b)}>{b.label}</span>
+      <RemovablePill
+        class={["qx-dep-chip", { "is-done": !!b.target && !b.open, "is-unknown": !b.target }]}
+        data-link={b.link}
+        label={b.label}
+        labelClass="qx-dep-chip-label"
+        onOpen={() => openBlocker(b)}
+        removeClass="qx-tag-rm qx-dep-rm"
+        onRemove={info.open ? () => void ctx.store.removeBlocker(task.id, b.link) : undefined}
+      >
         {#if !b.target}<span class="qx-dep-chip-note">{tr("view.notFound")}</span>{:else if b.circular}<span class="qx-dep-chip-note">{tr("view.circular")}</span>{/if}
-        {#if info.open}
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="qx-tag-rm qx-dep-rm" onclick={() => void ctx.store.removeBlocker(task.id, b.link)}>×</span>
-        {/if}
-      </span>
+      </RemovablePill>
     {/each}
     {#if info.open}
       <input class="qx-tag-input qx-blocker-input" type="text" placeholder={tr("view.addBlocker")} data-focus-key="blocker-input" onkeydown={stopEnter} {@attach blockerInput} />
@@ -89,10 +92,7 @@
   <div class="qx-detail-label">{tr("view.blocks")}</div>
   <div class="qx-detail-deps qx-field-tag-box qx-deps-blocks">
     {#each info.blocks as d (d.id)}
-      <span class="qx-dep-chip" class:is-done={d.done}>
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span class="qx-dep-chip-label" onclick={() => ctx.selectTask(d.id)}>{d.title}</span>
-      </span>
+      <RemovablePill class={["qx-dep-chip", { "is-done": d.done }]} label={d.title} labelClass="qx-dep-chip-label" onOpen={() => ctx.selectTask(d.id)} />
     {/each}
   </div>
 {/if}
@@ -100,14 +100,14 @@
   <div class="qx-detail-label">{tr("view.waitingFor")}</div>
   <div class="qx-detail-deps qx-field-tag-box qx-deps-people">
     {#each info.people as p (p.key)}
-      <span class="qx-dep-chip qx-person-chip" class:has-note={!!p.path}>
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <span class="qx-dep-chip-label" onclick={() => p.path && ctx.openFile(p.path)}>{p.display}</span>
-        {#if info.open}
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <span class="qx-tag-rm qx-dep-rm" onclick={() => void ctx.store.removeWaiting(task.id, p.entry)}>×</span>
-        {/if}
-      </span>
+      <RemovablePill
+        class={["qx-dep-chip qx-person-chip", { "has-note": !!p.path }]}
+        label={p.display}
+        labelClass="qx-dep-chip-label"
+        onOpen={() => p.path && ctx.openFile(p.path)}
+        removeClass="qx-tag-rm qx-dep-rm"
+        onRemove={info.open ? () => void ctx.store.removeWaiting(task.id, p.entry) : undefined}
+      />
     {/each}
     {#if info.open}
       <input class="qx-tag-input qx-person-input" type="text" placeholder={tr("view.addPerson")} data-focus-key="person-input" onkeydown={stopEnter} {@attach personInput} />

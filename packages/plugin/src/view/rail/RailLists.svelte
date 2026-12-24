@@ -4,7 +4,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { chevron, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { sortItems } from "#obsidian-plugin/sidebar/sort";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
@@ -84,7 +84,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <div class="qx-rail-item qx-rail-folder-item" role="button" tabindex="0" aria-expanded={!collapsed} {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
         <div class="qx-rail-left" style:--qx-depth={String(depth)}>
-          <span class="qx-rail-icon" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+          <span class="qx-rail-icon" {@attach chevron(!collapsed)}></span>
           <span class="qx-rail-label">{child.name}</span>
         </div>
         {#if cnt > 0}<span class="qx-rail-badge">{cnt}</span>{/if}

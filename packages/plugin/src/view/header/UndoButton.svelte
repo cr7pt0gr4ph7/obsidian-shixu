@@ -7,7 +7,8 @@
   import { tick } from "svelte";
   import type { UndoStep } from "@quiet-tasks/task-store/store";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { icon, longPress } from "@quiet-tasks/ui-controls/attach";
+  import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { sentence } from "#obsidian-plugin/view/undoNotice";
   import { HoverIntent, placeBelow, UNDO_LIST_LENGTH } from "./undoList";
@@ -84,18 +85,20 @@
   }
 </script>
 
-<button
-  bind:this={button}
-  class="qx-btn qx-undo-btn"
-  class:qx-collapsible={collapsible}
+<LabelButton
+  bind:element={button}
+  class={["qx-btn qx-undo-btn", { "qx-collapsible": collapsible }]}
+  icon="undo-2"
+  label={tr("view.undo")}
+  tip={title}
+  placement="top"
   aria-haspopup="menu"
   aria-expanded={open}
   onclick={() => void ctx.doUndo()}
   onkeydown={onButtonKey}
-  {@attach tooltip(title, { placement: "top" })}
   {@attach hover.follow(true)}
   {@attach longPress(show)}
-><span class="qx-btn-ic" {@attach icon("undo-2")}></span><span class="qx-btn-label">{tr("view.undo")}</span></button>
+/>
 {#if open && button}
   <div
     bind:this={list}

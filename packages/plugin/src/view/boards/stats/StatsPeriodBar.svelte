@@ -6,7 +6,9 @@
   import { today } from "@quiet-tasks/utilities/dates";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { copyYearReview } from "#obsidian-plugin/view/header/actions";
-  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
+  import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
+  import Segmented from "@quiet-tasks/ui-controls/Segmented.svelte";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Statistics period]]
   // @tg: implements:: [[openspec:statistics-and-reports#Previous period in the chart]]
@@ -27,11 +29,7 @@
 </script>
 
 <div class="qx-period-bar">
-  <div class="qx-seg-group qx-period-kinds">
-    {#each KINDS as k (k)}
-      <button class="qx-seg-btn" class:is-on={p.kind === k} aria-pressed={p.kind === k} onclick={() => chooseKind(k)}>{tr(`stats.periodKind.${k}`)}</button>
-    {/each}
-  </div>
+  <Segmented class="qx-period-kinds" segments={KINDS.map((k) => ({ value: k, label: tr(`stats.periodKind.${k}`) }))} selected={p.kind} onSelect={chooseKind} />
   {#if p.kind === "custom"}
     <div class="qx-period-range">
       <label class="qx-period-date"
@@ -52,15 +50,9 @@
       ><button class="qx-btn qx-period-this" onclick={() => ctx.setStatsPeriod(periodContaining(kind, today()))}>{tr(`stats.thisPeriod.${kind}`)}</button>
     </div>
   {/if}
-  <label class="qx-period-toggle" class:is-disabled={!s.canShowPrevious}
-    ><input type="checkbox" checked={ctx.statsShowPrevious} disabled={!s.canShowPrevious} onchange={(e) => (ctx.statsShowPrevious = e.currentTarget.checked)} /><span
-      >{tr("stats.showPreviousPeriod")}</span
-    ></label
-  >
+  <Checkbox class="qx-period-toggle" label={tr("stats.showPreviousPeriod")} checked={ctx.statsShowPrevious} disabled={!s.canShowPrevious} onChange={(on) => (ctx.statsShowPrevious = on)} />
   {#if s.heatmap}
     {@const year = s.heatmap.year}
-    <button class="qx-btn qx-year-review-btn" onclick={() => void copyYearReview(ctx, year)}
-      ><span class="qx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyYearReview")}</span></button
-    >
+    <LabelButton class="qx-btn qx-year-review-btn" icon="copy" label={tr("stats.copyYearReview")} onclick={() => void copyYearReview(ctx, year)} />
   {/if}
 </div>

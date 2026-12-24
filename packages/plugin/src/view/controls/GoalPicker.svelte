@@ -16,6 +16,7 @@
   import type { Goal } from "@quiet-tasks/task-store/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
+  import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
   import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
@@ -51,12 +52,16 @@
 
 <div class="qx-goal-picker qx-field-tag-box">
   {#each pills as p (p.key)}
-    <span class="qx-goal-pill" class:is-dim={p.dim} {@attach tooltip(p.tip)}>
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="qx-goal-pill-name" class:is-link={!!onOpen} onclick={() => onOpen?.(p.key)}>◎ {p.name}</span>
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="qx-goal-rm" {@attach tooltip(tr("goals.removeGoal"))} onclick={() => onRemove(p.key)}>×</span>
-    </span>
+    <RemovablePill
+      class={["qx-goal-pill", { "is-dim": p.dim }]}
+      label="◎ {p.name}"
+      labelClass={["qx-goal-pill-name", { "is-link": !!onOpen }]}
+      onOpen={onOpen && (() => onOpen(p.key))}
+      removeClass="qx-goal-rm"
+      removeTip={tr("goals.removeGoal")}
+      onRemove={() => onRemove(p.key)}
+      {@attach tooltip(p.tip)}
+    />
   {/each}
   <input class="qx-goal-input" type="text" placeholder={tr("goals.addGoal")} data-focus-key="goal-input" {@attach goalInput} />
 </div>

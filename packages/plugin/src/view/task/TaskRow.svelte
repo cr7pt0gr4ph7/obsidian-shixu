@@ -8,7 +8,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost, RowDrop } from "#obsidian-plugin/view/host.svelte.js";
-  import { icon, tooltip, longPress } from "@quiet-tasks/ui-controls/attach";
+  import { chevron, icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
@@ -433,7 +433,7 @@
             onclick={toggleExpanded}
             ><span class="qx-task-prog">{doneChildren.length}/{t.children.length}</span><span
               class="qx-chevron-icon"
-              {@attach icon(expanded ? "chevron-down" : "chevron-right")}
+              {@attach chevron(expanded)}
             ></span></button
           >
           <BatchChip {ctx} tasks={t.children} />
@@ -495,7 +495,7 @@
     {#if doneChildren.length}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="qx-sub-done-toggle qx-depth-{Math.min(depth + 1, 4)}" onclick={toggleDoneSubs}>
-        <span class="qx-done-chev" {@attach icon(showDoneSubs ? "chevron-down" : "chevron-right")}></span>
+        <span class="qx-done-chev" {@attach chevron(showDoneSubs)}></span>
         <span>{tr("common.completedSubtasks", { n: doneChildren.length })}</span>
       </div>
       {#if showDoneSubs}
