@@ -171,7 +171,9 @@ The tasks of a view as the plugin itself shows them. Don't work out what is due 
 | `overdue` | Only the overdue ones |
 | `list` | The list's |
 
-`?completed=true` adds `completed`: today's closed tasks, or those of the list.
+`?completed=true` adds `completed`: today's closed tasks, or those of the list. As in Obsidian, an overdue task
+that is completed belongs to its own day, so it leaves `today` altogether, including `completed` and `progress`: offer an
+undo right after completing it.
 
 ```json
 {
