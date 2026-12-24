@@ -2,6 +2,7 @@ node_modules/
 debug.log
 packages/*/test/*.png
 data.json
+data.json.backup*
 .DS_Store
 Thumbs.db
 # Build output only goes into Release assets, not into the repository

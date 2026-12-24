@@ -524,7 +524,7 @@ NOT change them.
   languages are saved
 
 #### Scenario: Unreadable settings file
-- **GIVEN** the settings file cannot be read, Obsidian is in English and the vault has no Quiet Tasks folders
+- **GIVEN** the settings file cannot be read, there is no backup of it, Obsidian is in English and the vault has no Quiet Tasks folders
 - **WHEN** the plugin starts
 - **THEN** the folders `Projects/Tasks` and `Projects/Memos`, the English field names and both quick-add languages are saved
 
@@ -790,6 +790,85 @@ settings missing from the changed file SHALL NOT be saved.
 - **GIVEN** the settings file was read while another program had written only part of it
 - **WHEN** the file is complete, with a daily goal of 3
 - **THEN** the daily goal is 3
+
+### Requirement: Settings backups
+
+The plugin SHALL keep numbered backups of the settings file (`data.json`) next to it:
+`data.json.backup1` is the newest, higher numbers are older. When settings are saved and there is no
+`data.json.backup1` or it is at least 3 hours old, the plugin SHALL back up the saved settings as
+`data.json.backup1` after giving each older backup the next number. "Backups of the settings file"
+under "Backups" in the settings tab SHALL set how many are kept, from 1 to 9 (2 by default), or
+"Off". When settings are saved, backups above that number SHALL be deleted. A backup that fails
+SHALL NOT keep the settings from being saved. When feed addresses move to secret storage, all
+backups SHALL be replaced by one of the settings without the addresses.
+
+#### Scenario: First backup
+- **GIVEN** there are no backups
+- **WHEN** a setting is changed
+- **THEN** `data.json.backup1` holds the same settings as `data.json`
+
+#### Scenario: Saved again soon
+- **GIVEN** `data.json.backup1` was made 2 hours ago
+- **WHEN** a setting is changed
+- **THEN** the backups stay as they are
+
+#### Scenario: Oldest backup replaced
+- **GIVEN** two backups are kept and exist, the newest made 3 hours ago
+- **WHEN** a setting is changed
+- **THEN** `data.json.backup1` holds the new settings, `data.json.backup2` those of the former `data.json.backup1`, and there is no third backup
+
+#### Scenario: Fewer backups
+- **GIVEN** there are three backups
+- **WHEN** the user sets "Backups of the settings file" to 1
+- **THEN** only `data.json.backup1` is left; with "Off" none is
+
+#### Scenario: Backup fails
+- **GIVEN** `data.json.backup1` cannot be written
+- **WHEN** a setting is changed
+- **THEN** the change is saved in `data.json`
+
+#### Scenario: Addresses moved to secret storage
+- **GIVEN** the backups contain the address of a calendar feed
+- **WHEN** the user turns on "Store feed URLs as secrets"
+- **THEN** no backup contains the address
+
+### Requirement: Restoring the settings from a backup
+
+When the plugin starts and the settings file is missing, damaged or holds no settings, the plugin
+SHALL save the newest readable backup as the settings file and use its settings, before it looks for
+data of the former plugin. A notice that stays until it is clicked SHALL say so and name the date and
+time of the backup. The backups SHALL stay. A settings file that exists but cannot be opened SHALL NOT
+be replaced by a backup.
+
+#### Scenario: Damaged settings file
+- **GIVEN** the settings file is only partly written and `data.json.backup1` has a daily goal of 4
+- **WHEN** the plugin starts
+- **THEN** the daily goal is 4 and a notice names the date and time of the backup
+
+#### Scenario: Missing settings file
+- **GIVEN** there is no settings file and `data.json.backup1` has a daily goal of 4
+- **WHEN** the plugin starts
+- **THEN** the daily goal is 4 and is saved in the settings file
+
+#### Scenario: Damaged backup
+- **GIVEN** there is no settings file and `data.json.backup1` is damaged
+- **WHEN** the plugin starts
+- **THEN** the settings of the next readable backup are restored
+
+#### Scenario: Readable settings file
+- **GIVEN** the settings file is readable and differs from `data.json.backup1`
+- **WHEN** the plugin starts
+- **THEN** the settings of the settings file are used and no notice is shown
+
+#### Scenario: Locked settings file
+- **GIVEN** another program keeps the settings file from being opened
+- **WHEN** the plugin starts
+- **THEN** no backup is restored
+
+#### Scenario: Backup before former data
+- **GIVEN** the settings file is missing, there is a backup, and the folder of the former plugin `shixu` still exists
+- **WHEN** the plugin starts
+- **THEN** the settings of the backup are restored, not those of the former plugin
 
 ### Requirement: Today panel and status bar settings
 

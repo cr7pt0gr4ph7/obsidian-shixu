@@ -1888,6 +1888,7 @@ describe("settings", () => {
         "group:Capture",
         "group:Quirks & workarounds",
         "group:History",
+        "group:Backups",
         "group:Help & quick syntax",
       ]);
       for (const group of defs) {

@@ -42,6 +42,8 @@ export class FakeVault extends Events {
   getConfig?: (key: string) => unknown = (key) => this.config[key];
   /** Files and folders in hidden folders, which the vault does not index: path → content (null for a folder) */
   hidden = new Map<string, string | null>();
+  /** When each file in a hidden folder was written last */
+  hiddenTimes = new Map<string, number>();
   /** Paths in hidden folders written by the adapter, in order */
   hiddenWrites: string[] = [];
   /** Paths the adapter cannot write (to test failed writes) */
@@ -69,6 +71,7 @@ export class FakeVault extends Events {
       if (isHidden(path)) {
         if (this.hidden.get(parentPath(path)) !== null && !isHiddenRoot(parentPath(path))) throw new Error(`ENOENT: ${parentPath(path)}`);
         this.hidden.set(path, data);
+        this.hiddenTimes.set(path, Date.now());
         this.hiddenWrites.push(path);
         return;
       }
@@ -88,6 +91,22 @@ export class FakeVault extends Events {
         return;
       }
       this.ensureFolder(path);
+    },
+    // Only for hidden folders, where the plugin keeps the backups of its settings
+    stat: async (p: string) => {
+      const path = normalizePath(p);
+      const c = this.hidden.get(path);
+      return typeof c === "string" ? { type: "file" as const, ctime: 0, mtime: this.hiddenTimes.get(path) ?? 0, size: c.length } : null;
+    },
+    rename: async (from: string, to: string) => {
+      const [a, b] = [normalizePath(from), normalizePath(to)];
+      const c = this.hidden.get(a);
+      if (typeof c !== "string") throw new Error(`ENOENT: ${a}`);
+      if (this.hidden.has(b)) throw new Error("Destination file already exists!");
+      this.hidden.set(b, c);
+      this.hiddenTimes.set(b, this.hiddenTimes.get(a) ?? 0);
+      this.hidden.delete(a);
+      this.hiddenTimes.delete(a);
     },
     // The calendar cache deletes its files in the plugin's folder
     remove: async (p: string) => {
@@ -221,6 +240,7 @@ export class FakeVault extends Events {
     const parent = parentPath(p);
     if (isHidden(parent)) void this.adapter.mkdir(parent);
     this.hidden.set(p, content);
+    this.hiddenTimes.set(p, Date.now());
   }
 
   /** Content of a file in a hidden folder, or undefined */
