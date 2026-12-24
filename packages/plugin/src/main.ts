@@ -580,10 +580,10 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
 
   /**
    * Read data.json into `this.settings`, fill in defaults and initial values, and hand the settings that live in module
-   * state (interface language, field names, emoji, quick-add languages) to their modules. An unreadable file counts as
-   * empty unless `keepOnError` is set, which keeps the current settings instead. Returns whether initial values were picked
-   * for settings without a saved value (they still need saving), or null if the file could not be read and the settings
-   * were kept.
+   * state (interface language, field names, emoji, quick-add languages) to their modules. A missing or unreadable file
+   * counts as empty unless `keepOnError` is set, which keeps the current settings instead. Returns whether initial values
+   * were picked for settings without a saved value (they still need saving), or null if there were no settings to read and
+   * the current ones were kept.
    */
   private async loadSettings(keepOnError = false): Promise<boolean | null> {
     let loaded: Partial<QxSettings> = {};
@@ -591,6 +591,10 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       const raw: unknown = await this.loadData();
       if (raw && typeof raw === "object") {
         Object.assign(loaded, raw);
+      } else if (keepOnError) {
+        // Obsidian does not throw for an empty or half-written file: it logs the error and returns undefined
+        console.error("[Quiet Tasks] The changed data.json holds no settings, keeping the current ones");
+        return null;
       }
     } catch (e) {
       if (keepOnError) {

@@ -2004,18 +2004,57 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Unreadable change]]
-    it("keeps Date first and saves nothing when the changed settings file cannot be read", async () => {
-      const h = await setup({ files: { Home: "" }, settings: { sortMode: "time" } });
+    it.each([
+      // Obsidian logs an empty or half-written file and returns undefined; without the file it returns null
+      ["Obsidian reads nothing from it", async () => undefined],
+      ["Obsidian finds no file", async () => null],
+      ["it holds something else than settings", async () => "x"],
+      [
+        "reading it fails",
+        async () => {
+          throw new SyntaxError("Unexpected end of JSON input");
+        },
+      ],
+    ])("keeps the settings and saves nothing when the settings file changes and %s", async (_, load) => {
+      const h = await setup({ files: { Home: "" }, settings: { sortMode: "time", autoPostpone: false, dailyGoal: 7 } });
       const saves = h.data.saves;
       const error = vi.spyOn(console, "error").mockImplementation(() => {});
-      h.app.__pluginData.load = async () => {
-        throw new SyntaxError("Unexpected end of JSON input");
-      };
+      h.app.__pluginData.load = load;
       await h.plugin.onExternalSettingsChange();
       await settle();
       error.mockRestore();
-      expect(h.settings.sortMode).toBe("time");
+      expect(h.settings).toMatchObject({ sortMode: "time", autoPostpone: false, dailyGoal: 7 });
       expect(h.data.saves).toBe(saves);
+    });
+
+    it("still starts with the defaults, and saves them, when there is no settings file", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: undefined });
+      expect(h.settings).toMatchObject({ autoPostpone: true, dailyGoal: 0 });
+      expect(h.saved.folder).toBe(h.settings.folder);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Save after an unreadable change]]
+    it("writes the kept settings with the next save after an unreadable change", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { autoPostpone: false, dailyGoal: 7 } });
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      h.data.value = undefined;
+      await h.plugin.onExternalSettingsChange();
+      error.mockRestore();
+      await h.plugin.saveSettings();
+      expect(h.saved).toMatchObject({ autoPostpone: false, dailyGoal: 7 });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Complete again]]
+    it("takes over the changed settings once the file is complete again", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { dailyGoal: 7 } });
+      const complete = h.data.value as Record<string, unknown>;
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      h.data.value = undefined;
+      await h.plugin.onExternalSettingsChange();
+      error.mockRestore();
+      h.data.value = complete;
+      await changeExternally(h, { dailyGoal: 3 });
+      expect(h.settings.dailyGoal).toBe(3);
     });
   });
 
