@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1f2328, #ededf2);
+  --muted: light-dark(#666c75, #a4a6b0);
+  --border: light-dark(#dfe1e6, #45454f);
+  --hover: light-dark(#f1f3f5, #3a3a44);
+  --surface: light-dark(#ffffff, #2b2a33);
+  --accent: light-dark(#1b7f42, #4cc97f);
+  --on-accent: light-dark(#ffffff, #10251a);
+  --alert: light-dark(#c02a37, #ff8a93);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: menu;
+  color: var(--text);
+  background: var(--surface);
+}
+
+button,
+.primary {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.primary,
+.primary:hover {
+  display: inline-block;
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+  text-decoration: none;
+}
+
+.notice {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.error {
+  color: var(--alert);
+}
+
+.hint {
+  color: var(--muted);
+}

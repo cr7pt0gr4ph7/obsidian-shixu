@@ -38,6 +38,7 @@
     "yaml": "^2.9.1"
   },
   "dependencies": {
+    "@quiet-tasks/app-client": "*",
     "@quiet-tasks/calendar": "*",
     "@quiet-tasks/expression-parser": "*",
     "@quiet-tasks/i18n": "*",

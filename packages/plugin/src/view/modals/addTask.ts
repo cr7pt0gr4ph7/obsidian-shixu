@@ -38,5 +38,6 @@ export class AddTaskModal extends SvelteModal {
   onClose() {
     hintEvents.trigger("newTask.closed", { created: this.created });
     super.onClose();
+    this.opts.onClosed?.();
   }
 }

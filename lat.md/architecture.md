@@ -257,6 +257,19 @@ Code: [[packages/plugin/src/calendar/store.ts#CalendarStore]]; the view reads it
 
 Realizes: [[decisions#Calendar events are not tasks]], [[decisions#Feeds are settings, events a disposable cache]], [[decisions#Parse feeds with ical.js]], [[decisions#Event times in the device's time zone]], [[decisions#Refresh without background work]], [[openspec:calendar-events#Refreshing feeds]], [[openspec:calendar-events#Event cache]], [[openspec:calendar-events#Feed errors]], [[openspec:calendar-events#Event times]].
 
+## Local server
+
+An HTTP server on 127.0.0.1 through which the [[external-apps]] use the tasks, on desktop only and off by default. It lives in `packages/plugin/src/features/external-apps/`.
+
+- [[packages/plugin/src/features/external-apps/externalApps.ts#ExternalApps]] ties it to the plugin: started when the workspace is ready, stopped with the plugin, turned on and off by the settings.
+- [[packages/plugin/src/features/external-apps/server.ts#LocalServer]] knows HTTP and nothing of tasks: ports, the checks of each request ([[packages/plugin/src/features/external-apps/guard.ts#senderOrigin]]), bodies, errors and the change streams.
+- [[packages/plugin/src/features/external-apps/appApi.ts#AppApi]] answers the requests. What apps send is checked and cleaned in `input.ts`.
+- [[packages/plugin/src/features/external-apps/views.ts#viewOf]] gives the views with the functions of the panel and the lists, and [[packages/plugin/src/features/external-apps/tasks.ts#AppTasks]] turns tasks into the interface's form and finds them by id.
+- [[packages/plugin/src/features/external-apps/captures.ts#CaptureQueue]] shows one dialog after another, [[packages/plugin/src/features/external-apps/requestKeys.ts#RequestKeys]] recognizes repeated requests, [[packages/plugin/src/features/external-apps/changeFeed.ts#ChangeFeed]] numbers and announces changes.
+- [[packages/plugin/src/features/external-apps/connectedApps.ts#ConnectedApps]] and [[packages/plugin/src/features/external-apps/pairing.ts#Pairings]] decide who gets in. Everything kept goes through [[packages/plugin/src/utilities/deviceStorage.ts#deviceStorage]], which the focus timer uses as well.
+
+Realizes: [[decisions#Own local server for external apps]], [[decisions#Web pages refused by what browsers send]], [[decisions#Access of other applications kept on the device]], [[decisions#Node modules loaded only on desktop]].
+
 ## Localization
 
 i18next with English and Chinese resources in `packages/i18n/src/locales/`; the language is resolved once from Obsidian's locale. Code: [[packages/i18n/src/index.ts#resolveLang]].
@@ -289,8 +302,9 @@ Realizes: [[import]].
 
 The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-The plugin is in `packages/plugin/`. The other packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
+The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
+- `packages/app-client/`: for programs outside Obsidian, the contract of the interface, a client and a mock server, see [[external-apps#Client package]]
 - `packages/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
 - `packages/expression-parser/`: template expressions
 - `packages/i18n/`: interface texts, see [[architecture#Localization]]
@@ -300,9 +314,9 @@ The plugin is in `packages/plugin/`. The other packages have no build of their o
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
-A package only imports packages listed in its `package.json`, and none imports the plugin.
+A package only imports packages listed in its `package.json`, and none imports the plugin. The apps outside Obsidian have packages of their own, which are built on their own: [[chrome]] in `packages/chrome-extension/`, [[thunderbird]] in `packages/thunderbird-addon/` and [[gnome]] in `packages/gnome-extension/`.
 
-The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The other packages have no build output: their `build` only checks types, and the plugin bundles their TypeScript source.
+The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, and the packages that use them bundle their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 

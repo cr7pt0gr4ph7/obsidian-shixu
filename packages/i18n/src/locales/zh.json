@@ -1767,5 +1767,22 @@
     "menu": "状态",
     "menuHeading": "事项状态",
     "setTasks_other": "已将 {{count}} 条事项设为{{status}}"
+  },
+  "externalApps": {
+    "heading": "外部应用",
+    "enable": "允许外部应用",
+    "enableDesc": "允许你许可的本机程序在 Obsidian 运行时查看、完成和新建事项。仅对此设备有效。",
+    "running": "正在 {{address}} 上运行。",
+    "portsTaken": "外部应用无法连接：端口 27184 至 27193 均已被占用。",
+    "failed": "外部应用无法连接：服务器无法启动，详情见开发者控制台。",
+    "empty": "尚未连接任何应用，请在应用中开始连接。",
+    "appDesc": "连接日期：{{connected}} · 上次使用：{{used}}",
+    "never": "从未",
+    "disconnect": "断开",
+    "connectTitle": "连接“{{app}}”？",
+    "connectMessage": "“{{app}}”请求查看和更改仓库“{{vault}}”中的事项。仅当你刚刚在该应用中发起连接，且它显示的代码为 {{code}} 时才允许。",
+    "allow": "允许",
+    "dontAllow": "不允许",
+    "captureOf": "新建事项（1/{{count}}）"
   }
 }

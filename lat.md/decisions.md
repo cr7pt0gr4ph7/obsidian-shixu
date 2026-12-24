@@ -5522,3 +5522,246 @@ Keeping `"open" | "done" | "failed"` for the types and adding `statusId`: no scr
 Scripts that compare `status` with `"done"` must change to `"completed"` or to `statusType`.
 
 </consequence>
+
+## Own local server for external apps
+
+The plugin runs an HTTP server of its own on `127.0.0.1`, off by default, and every app uses the same interface: JSON requests and a stream of changes.
+
+Browser extensions, GNOME Shell and scripts can all speak HTTP without anything else installed.
+
+<option id="own-server" outcome="chosen">
+
+A server in the plugin: nothing else to install, a token for each app, and the rules for who gets in are ours.
+
+</option>
+
+<option id="local-rest-api" outcome="deferred">
+
+Routes in the community plugin "Local REST API": a second plugin to install, with one key for the whole vault. Recorded in the change `external-apps-through-local-rest-api`.
+
+</option>
+
+<option id="obsidian-links" outcome="rejected">
+
+`obsidian://` links only: they cannot answer, so an app could neither show tasks nor know whether one was added.
+
+</option>
+
+<option id="vault-files" outcome="rejected">
+
+Reading the list files directly: browser extensions cannot, and each app would need the parsers and its own idea of today.
+
+</option>
+
+<consequence kind="risk">
+
+An open port is reachable for web pages and other users of the computer, so each request is checked.
+
+</consequence>
+
+- motivated_by:: [[constraints#Obsidian URIs come from anywhere]] {weight: secondary, note: "links are one-way and anyone can open them"}
+- motivated_by:: [[decisions#The panel shows the day cards of My day]] {weight: secondary, note: "one definition of today"}
+
+## Web pages refused by what browsers send
+
+The server for apps answers only requests to `127.0.0.1` by that address, with an extension's origin or none, and with `Sec-Fetch-Site` absent, `none` or `same-origin`; it sends no CORS headers.
+
+Chrome extensions send `none`, Thunderbird add-ons `same-origin`, other programs nothing. Web pages always send `cross-site` or `same-site`, even where `Origin` is missing.
+
+<option id="token-only" outcome="rejected">
+
+Only the token: any page could then find out that the plugin is there and open connection dialogs.
+
+</option>
+
+- motivated_by:: [[constraints#Web pages can reach local servers]] {weight: primary}
+
+## Apps confirmed in Obsidian with a code
+
+An app is connected by a dialog in Obsidian that shows the app's name and the code the app shows too. The app makes up the code, so that all open vaults show the same one.
+
+<option id="copy-token" outcome="rejected">
+
+Copying a token from the settings into the app: more steps, and a password in the clipboard.
+
+</option>
+
+<option id="server-code" outcome="rejected">
+
+A code made up by the server: with several vaults open, each would show another one.
+
+</option>
+
+<consequence kind="risk">
+
+A program that takes the port while an app is being connected can pose as Obsidian. It has to run on the computer at that moment.
+
+</consequence>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: primary}
+
+## Server proves itself before the token is sent
+
+`GET /v1/hello` returns a value that only a server knowing the app's token can compute from the app's random text and the port, and the client checks it before it sends the token.
+
+The key is the SHA-256 hash of the token, the only thing the plugin keeps of it. The client checks again after a failed request or 30 seconds without an answer.
+
+<option id="tls" outcome="rejected">
+
+HTTPS: the certificate would be self-made, which browsers refuse until the user installs it.
+
+</option>
+
+<option id="signed-requests" outcome="rejected">
+
+Signing every request instead of sending a token: safer, but hard to use from a script or `curl`.
+
+</option>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: primary}
+
+## Ports in a fixed range
+
+The server for apps takes the first free port from 27184 to 27193, and apps ask all ten. The range cannot be changed in the settings.
+
+Each open vault needs a port of its own, so apps have to search anyway.
+
+<option id="setting" outcome="rejected">
+
+A port in the settings: the user would have to enter it in every app, once per vault.
+
+</option>
+
+<option id="port-file" outcome="rejected">
+
+Any free port, written to a file: browser extensions cannot read files.
+
+</option>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: primary}
+
+## Changes announced without their content
+
+The change stream of the server for apps only says that something has changed and gives a revision; apps then load the views they show.
+
+The revision has a counter of its own, since views also change with the chosen context and some settings, not only with tasks.
+
+It uses Server-Sent Events read with `fetch`. An app that was away compares the revision of `ready` with that of its views, so nothing has to be sent again.
+
+<option id="websocket" outcome="rejected">
+
+WebSocket: needs a protocol implementation in the plugin, and nothing has to go the other way.
+
+</option>
+
+<option id="polling" outcome="rejected">
+
+Asking regularly: slow to notice changes, or a constant load.
+
+</option>
+
+- motivated_by:: [[decisions#One coarse change event]] {weight: primary}
+
+## Captures from apps open the dialog
+
+Text selected in an app opens Obsidian's prefilled "New task" dialog, one after another when there are several. Forms inside the apps are a second step, in the change `task-forms-in-external-apps`.
+
+A subject or page title is sent as `title` and stays as it is until the user edits it: a mail about "Meeting tomorrow" is not due tomorrow. Text the user wrote for the task is sent as `text` and read as quick add.
+
+Captures wait in one queue that is saved before the server answers, so an app can forget a capture once it has an answer.
+
+<option id="stacked-dialogs" outcome="rejected">
+
+All dialogs on top of each other: the last capture would be on top.
+
+</option>
+
+The server also adds tasks directly, for quick add in GNOME Shell now and for the forms later, so these need no other interface.
+
+- motivated_by:: [[decisions#Links ask before adding]] {weight: secondary, note: "the same prefilled dialog"}
+
+## Task ids for apps
+
+The id by which an app names a task holds what is needed to find it again: the task's id in this run of the plugin, and its list, block id or title, and date for the time after a restart.
+
+- motivated_by:: [[decisions#Task identity from content]] {weight: primary}
+- motivated_by:: [[decisions#Task references by block id or title]] {weight: primary}
+
+A random value for the run is part of it, because the store numbers its tasks anew at each start and an old number would name another task. The old id of a repeating task keeps naming the occurrence that was completed, not the next one, so sending "complete" twice does not complete two days.
+
+<option id="api-ref" outcome="rejected">
+
+The `ref` of the plugin API: a new one after each renaming, and two tasks with the same title cannot be told apart.
+
+</option>
+
+<option id="block-ids" outcome="rejected">
+
+A block id written to each task an app reads: reading must not change files.
+
+</option>
+
+## Undo from apps only for the last step
+
+An app gets an undo id for each task it completes or reopens. It works only while that is still the last thing that can be undone in the plugin.
+
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary, note: "undoing an older step would take back everything after it"}
+
+## Window focus attempted and reported
+
+When an app's request opens something in Obsidian, the plugin tries to bring the window to the front and tells the app whether that worked. If not, the app opens an `obsidian://` link, which counts as an action of the user.
+
+The plugin uses the window's `electronWindow`, which Obsidian does not document; without it, it reports whether the page has the focus.
+
+- motivated_by:: [[constraints#Node only in desktop Obsidian]] {weight: secondary, note: "a desktop such as Wayland may refuse the focus"}
+
+## New tasks sent with a key
+
+Every request that adds a task or capture has a random key made with the task. The plugin remembers keys for 30 days, so an app can send a request again when it doesn't know whether the first one arrived.
+
+The app removes a waiting task only after the plugin's answer. Lost answers are normal here: Obsidian or a browser's background worker can stop at any time.
+
+<option id="compare-content" outcome="rejected">
+
+Comparing titles: two equal tasks can be meant, and the user may have changed the first one already.
+
+</option>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: secondary, note: "an answer may be missing because the server moved or stopped"}
+
+## Access of other applications kept on the device
+
+Whether the local server is on, and the connected applications with the SHA-256 hash of their tokens, are kept in Obsidian's local storage per vault and device, not in `data.json`.
+
+- motivated_by:: [[constraints#Plugin settings sync as one file]]
+- motivated_by:: [[constraints#Secret storage per device and version]]
+
+A token is 32 random bytes, so a plain hash is enough: it cannot be guessed, and what is stored gives no access.
+
+<option outcome="chosen">
+
+Hashes in local storage: works in every supported Obsidian version, and a server turned on here does not open a port on the other devices.
+
+</option>
+
+<option outcome="rejected">
+
+Tokens in Obsidian's secret storage: needs Obsidian 1.11.4, and on Linux without a keyring it stores them unencrypted.
+
+</option>
+
+<option outcome="rejected">
+
+`data.json`: synced to other devices and often shared or committed with the vault.
+
+</option>
+
+## Node modules loaded only on desktop
+
+The plugin runs on phones too, where Node's modules do not exist, so they are loaded with `window.require` when the local server is created on desktop, never by an `import` at the top of a file.
+
+- motivated_by:: [[constraints#Node only in desktop Obsidian]]
+
+Whether this is a desktop is asked with `Platform.isMobile`, which is also right while Obsidian emulates a phone.
+
+The classes get the modules passed in; type-only imports of them are fine, because they leave nothing in the build.

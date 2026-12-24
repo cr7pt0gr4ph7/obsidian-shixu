@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Quiet Tasks"
+msgstr "Quiet Tasks"
+
+msgid "Quiet Tasks, %d open task"
+msgid_plural "Quiet Tasks, %d open tasks"
+msgstr[0] "Quiet Tasks，%d 个未完成事项"
+
+msgid "New task"
+msgstr "新建事项"
+
+msgid "Start Obsidian"
+msgstr "启动 Obsidian"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Obsidian is not running"
+msgstr "Obsidian 未运行"
+
+msgid "Not connected to Obsidian yet. Open the settings to connect."
+msgstr "尚未连接到 Obsidian。请打开设置进行连接。"
+
+msgid "In progress"
+msgstr "进行中"
+
+msgid "Waiting"
+msgstr "等待中"
+
+msgid "Waiting to be sent"
+msgstr "等待发送"
+
+msgid "Overdue"
+msgstr "已过期"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "No tasks for today"
+msgstr "今天没有事项"
+
+msgid "Obsidian could not complete the task."
+msgstr "Obsidian 无法完成该事项。"
+
+msgid "Obsidian could not reopen the task."
+msgstr "Obsidian 无法重新打开该事项。"
+
+msgid "Obsidian could not add the task. It is kept in the menu."
+msgstr "Obsidian 无法添加该事项，已保留在菜单中。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Shortcut for a new task"
+msgstr "新建事项的快捷键"
+
+msgid "Press the new shortcut"
+msgstr "请按下新的快捷键"
+
+msgid "Backspace turns it off, Escape cancels."
+msgstr "按退格键关闭快捷键，按 Esc 取消。"
+
+msgid "Number of open tasks"
+msgstr "未完成事项数量"
+
+msgid "Shows next to the icon how many tasks are open today, overdue ones included."
+msgstr "在图标旁显示今天未完成的事项数量，包括已过期的事项。"
+
+msgid "Opens the menu with the cursor in the text field."
+msgstr "打开菜单并将光标置于输入框中。"
+
+msgid "Show Obsidian"
+msgstr "显示 Obsidian"
+
+msgid "Show in Obsidian"
+msgstr "在 Obsidian 中显示"
+
+msgid "Added to %s"
+msgstr "已添加到 %s"
+
+msgid "Only tasks of the context %s"
+msgstr "仅显示情境「%s」中的事项"
+
+msgid "Obsidian has more tasks for today"
+msgstr "Obsidian 中还有更多今天的事项"
+
+msgid "Obsidian could not open the task."
+msgstr "Obsidian 无法打开该事项。"
+
+msgid "Connect to Obsidian"
+msgstr "连接到 Obsidian"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "Obsidian now asks whether to allow GNOME Shell. Allow it if it shows the same code."
+msgstr "Obsidian 正在询问是否允许 GNOME Shell。如果显示的代码相同，请允许。"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "It was not allowed in Obsidian."
+msgstr "Obsidian 中未予允许。"
+
+msgid "Obsidian got no answer in time."
+msgstr "Obsidian 未及时得到回应。"
+
+msgid "Obsidian is asking about another app, or has just refused one. Try again in a minute."
+msgstr "Obsidian 正在询问另一个应用，或刚刚拒绝了一个应用。请一分钟后重试。"
+
+msgid "Open your vault in Obsidian and turn on “Allow external apps” in the settings of Quiet Tasks."
+msgstr "请在 Obsidian 中打开仓库，并在 Quiet Tasks 的设置中开启“允许外部应用”。"
+
+msgid "Vault"
+msgstr "仓库"
+
+msgid "Connect…"
+msgstr "连接…"
+
+msgid "Disconnect"
+msgstr "断开连接"

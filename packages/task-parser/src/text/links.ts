@@ -3,8 +3,12 @@
 
 /** A web address without a title; characters that would end the field it is in are left out */
 const URL_SRC = "https?:\\/\\/[^\\s,\\[\\]<>]+";
-/** A link in one of its three forms */
-export const TASK_LINK_SRC = `(?:\\[\\[[^\\[\\]\\n]+\\]\\]|\\[[^\\[\\]\\n]*\\]\\(https?:\\/\\/(?:[^()\\s\\[\\]]|\\([^()\\s\\[\\]]*\\))+\\)|${URL_SRC})`;
+/** What a Markdown link of a task may point to, after its scheme. The id of a mail may hold brackets (`a@[10.0.0.1]`) */
+const WEB_REST_SRC = "(?:[^()\\s\\[\\]]|\\([^()\\s\\[\\]]*\\))+";
+const MAIL_REST_SRC = "(?:[^()\\s<>]|\\([^()\\s<>]*\\))+";
+/** A link in one of its forms; one to a mail (`[Subject](mid:…)`) is only a link as a Markdown link */
+// @tg: implements:: [[openspec:task-links#Links in a task line]]
+export const TASK_LINK_SRC = `(?:\\[\\[[^\\[\\]\\n]+\\]\\]|\\[[^\\[\\]\\n]*\\]\\((?:https?:\\/\\/${WEB_REST_SRC}|mid:${MAIL_REST_SRC})\\)|${URL_SRC})`;
 
 const WHOLE_LINK_RE = new RegExp(`^${TASK_LINK_SRC}$`, "iu");
 const MD_LINK_RE = /^\[([^[\]\n]*)\]\((.+)\)$/;
@@ -47,7 +51,7 @@ export function maskLinks(text: string): { masked: string; links: string[]; unma
 /** The parts of a link in a task line: the text in a wikilink, a whole Markdown link, or the scheme and the rest of an address up to a comma */
 const LINK_PARTS_RE = new RegExp(`\\[\\[([^\\[\\]\\n]*[^\\s\\[\\]][^\\[\\]\\n]*)\\]\\]|(${MD_LINK_SRC})|\\b([a-z][a-z0-9+.-]*:\\/\\/)([^\\s,\\[\\]<>]+)|\u2064`, "gi");
 /** A Markdown link that can be a link of a task, in its parts */
-const MD_TASK_LINK_RE = /^\[([^[\]\n]*)\]\((https?:\/\/)((?:[^()\s[\]]|\([^()\s[\]]*\))+)\)$/i;
+const MD_TASK_LINK_RE = new RegExp(`^\\[([^\\[\\]\\n]*)\\]\\((?:(https?:\\/\\/)(${WEB_REST_SRC})|(mid:)(${MAIL_REST_SRC}))\\)$`, "i");
 const HIDDEN_RE = /\[\u2064!(\d+)\u2064\]|\u2064(\d+)\u2064/g;
 
 /**
@@ -65,7 +69,7 @@ export function hideInLinks(text: string): { masked: string; unmask: (s: string)
     if (wiki) return `[[${hide(wiki)}]]`;
     if (scheme && address) return scheme + hide(address);
     const parts = md ? MD_TASK_LINK_RE.exec(md) : null;
-    if (parts) return `[${hide(parts[1])}](${parts[2]}${hide(parts[3])})`;
+    if (parts) return `[${hide(parts[1])}](${parts[2] ?? parts[4]}${hide(parts[3] ?? parts[5])})`;
     // A typed mask character is hidden too, so it is never taken for a mask
     return md ? `[\u2064!${index(md)}\u2064]` : hide(all);
   });
@@ -86,6 +90,18 @@ export function describeLink(target: string): { label: string; note?: string; ur
   const bar = inner.indexOf("|");
   const note = (bar < 0 ? inner : inner.slice(0, bar)).trim();
   return { label: (bar < 0 ? "" : inner.slice(bar + 1).trim()) || note, note };
+}
+
+/**
+ * A web address or the address of a mail (`mid:…`) with a label as a link of a task. The address stays as it is, apart from
+ * characters that a Markdown link cannot hold, which are encoded
+ */
+// @tg: implements:: [[openspec:external-apps#Text and links from apps]]
+export function linkTo(url: string, label: string): string {
+  if (label === url && WHOLE_LINK_RE.test(url)) return url;
+  const link = (address: string) => `[${plainLabel(label)}](${address})`;
+  if (WHOLE_LINK_RE.test(link(url))) return link(url);
+  return link(url.replace(/^mid:/i.test(url) ? /[()<>]/g : /[()<>[\]]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`));
 }
 
 /** Text without the characters that end a link's text */

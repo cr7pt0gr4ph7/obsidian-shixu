@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-links/spec.md
+import { linkTo } from "@quiet-tasks/task-parser/text/links";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
@@ -66,6 +67,49 @@ describe("task links", () => {
     // @tg: verifies:: [[openspec:task-links#Links in a task line#Written as emojis]]
     it("writes one 🔗 per link with emoji shorthands on", async () => {
       expect(await roundTrip("- [ ] a [link::[[Plan]], [[Plan#Budget|Budget]]]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Mail link]]
+    it("reads a link to a mail as it is written", async () => {
+      const h = await boot({ Home: "- [ ] Answer Bob [link::[Invoice](mid:abc+1@example.com)]" });
+      expect(first(h).title).toBe("Answer Bob");
+      expect(targets(first(h))).toEqual(["[Invoice](mid:abc+1@example.com)"]);
+      const odd = "[link::[A](mid:a,b=/$?#%25@[10.0.0.1]), [B](mid:x(1)@y), [[Plan]]]";
+      expect(await roundTrip(`- [ ] c ${odd}`)).toEqual([`- [ ] c ${odd}`]);
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Mail id with brackets]]
+    it("keeps the brackets and signs of a mail's id", async () => {
+      const link = "[Invoice](mid:a+b=c%d(e)/?#@[192.0.2.1])";
+      const h = await boot({ Home: `- [ ] a [link::${link}]` });
+      expect(first(h).title).toBe("a");
+      expect(targets(first(h))).toEqual([link]);
+    });
+
+    it("encodes only what a link from an app cannot hold", async () => {
+      const cases = [
+        ["mid:a)b@c", "mid:a%29b@c"],
+        ["mid:a((b))@c", "mid:a%28%28b%29%29@c"],
+        ["mid:a]b@c", "mid:a]b@c"],
+        ["https://e.com/a_(b)", "https://e.com/a_(b)"],
+        ["https://e.com/?x[]=1", "https://e.com/?x%5B%5D=1"],
+        ["https://e.com/a)b", "https://e.com/a%29b"],
+      ];
+      for (const [url, kept] of cases) {
+        const link = linkTo(url, "T");
+        expect(link).toBe(`[T](${kept})`);
+        const line = `- [ ] a [link::${link}, [[Plan]]]`;
+        expect(await roundTrip(line)).toEqual([line]);
+        const h = await boot({ Home: line });
+        expect(targets(first(h))).toEqual([link, "[[Plan]]"]);
+      }
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in a task line#Bare mail address]]
+    it("reads no bare mail address", async () => {
+      const h = await boot({ Home: "- [ ] a [link::mid:abc@example.com]\n- [ ] b 🔗mid:abc@example.com" });
+      expect(first(h)).toMatchObject({ title: "a [link::mid:abc@example.com]", links: [] });
+      expect(h.store.list("Home")!.tasks[1].links).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:task-links#Links in a task line#Other values stay in the title]]
@@ -160,6 +204,15 @@ describe("task links", () => {
       expect(h.app.workspace.openedLinks).toEqual([{ link: "Plan#Budget", source: "Projects/Tasks/Home.md" }]);
       await h.click(h.$(".qx-link-label", rowOf(h, "Site"))!);
       expect(win).toHaveBeenCalledWith("https://example.com", "_blank");
+    });
+
+    // @tg: verifies:: [[openspec:task-links#Links in the drawer#Open a mail]]
+    it("hands a mail link to the system", async () => {
+      const h = await boot({ Home: "- [ ] a [link::[Invoice](mid:abc@example.com)]" });
+      const win = vi.spyOn(window, "open").mockReturnValue(null);
+      await open(h);
+      await h.click(h.$(".qx-link-label", rowOf(h, "Invoice"))!);
+      expect(win).toHaveBeenCalledWith("mid:abc@example.com", "_blank");
     });
 
     // @tg: verifies:: [[openspec:task-links#Links in the drawer#Remove a link]]

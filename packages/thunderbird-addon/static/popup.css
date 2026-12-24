@@ -1,0 +1,123 @@
+body {
+  width: 340px;
+}
+
+main {
+  min-height: 60px;
+  max-height: 520px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+h2 {
+  margin: 12px 4px 4px;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  gap: 4px;
+}
+
+.empty {
+  padding: 16px 0;
+  text-align: center;
+}
+
+.empty p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+
+label:hover {
+  background: var(--hover);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
+.details {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.details.overdue,
+.important {
+  color: var(--alert);
+}
+
+.important {
+  font-weight: 700;
+}
+
+.done .title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.empty .hint {
+  margin: 12px 0 0;
+  font-size: 0.9em;
+}
+
+.icon {
+  border-color: transparent;
+}
+
+.notice p {
+  margin: 0 0 4px;
+}
+
+.refused {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+li ul {
+  padding-inline-start: 24px;
+}

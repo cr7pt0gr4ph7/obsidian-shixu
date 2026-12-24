@@ -1,0 +1,30 @@
+{
+  "name": "@quiet-tasks/app-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/app-client"
+  },
+  "imports": {
+    "#app-client/*": "./src/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./mock": "./src/mock/server.ts",
+    "./conformance": "./src/conformance/suite.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check",
+    "test": "vitest run",
+    "mock": "node src/mock/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

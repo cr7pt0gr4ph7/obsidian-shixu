@@ -35,8 +35,10 @@ from (see task-capture "Source link"), with Lucide's `redo-2` icon flipped verti
 
 The plugin SHALL read the links of a task from `[link::…]` fields with one or more links separated by
 commas, and from `🔗` followed by a link, in both forms on one line. A link SHALL be a wikilink
-(`[[Note]]`, `[[Note#Part|Alias]]`), a Markdown link to a web address (`[Title](https://…)`) or a web
-address starting with `http://` or `https://`. Links SHALL be kept as written, and a link written twice
+(`[[Note]]`, `[[Note#Part|Alias]]`), a Markdown link to a web address (`[Title](https://…)`) or to a mail
+(`[Subject](mid:…)`, with the `Message-ID` of the mail), or a web address starting with
+`http://` or `https://`. The `Message-ID` SHALL be kept unencoded, also with `%`, `/`, `?`, `#`,
+brackets and parentheses in pairs. A `mid:` address outside a Markdown link SHALL be no link. Links SHALL be kept as written, and a link written twice
 SHALL count once. A field with any other value SHALL stay in the title. If nothing would be left as
 the title, the links SHALL stay in the title instead. Source links SHALL be read the same way from
 `[source::…]` fields and from `↪️` (also without the variation selector, `↪`) followed by a link.
@@ -87,6 +89,18 @@ name.
 - **WHEN** a list with the task `- [ ] a 🔗https://example.com ↪️[[Meeting notes]] 📅 2026-12-07` is saved
 - **THEN** the task is written as `- [ ] a 📅 2026-12-07 [source::[[Meeting notes]]] [link::https://example.com]`
 
+#### Scenario: Mail link
+- **GIVEN** the task `- [ ] Answer Bob [link::[Invoice](mid:abc+1@example.com)]`
+- **THEN** its title is `Answer Bob` and it has the link `[Invoice](mid:abc+1@example.com)`
+
+#### Scenario: Mail id with brackets
+- **GIVEN** the task `- [ ] a [link::[Invoice](mid:a+b=c%d(e)/?#@[192.0.2.1])]`
+- **THEN** its title is `a` and it has the link `[Invoice](mid:a+b=c%d(e)/?#@[192.0.2.1])`
+
+#### Scenario: Bare mail address
+- **GIVEN** the task `- [ ] a [link::mid:abc@example.com]`
+- **THEN** its title is `a [link::mid:abc@example.com]` and it has no links
+
 ### Requirement: Links among subtasks
 
 The links of a task SHALL have a place among its subtasks. Links on the task line stand before all
@@ -121,8 +135,8 @@ SHALL have the same links at the same places.
 
 The "Subtasks & Links" section of the detail drawer SHALL list the task's links among its open subtasks,
 in the order they are written. Each link's row SHALL show its icon and its label: the alias or title if
-it has one, otherwise what it points to. Clicking the label SHALL open the note, or the web page in the
-browser. While the pointer is over the row, an `x` icon at its right end SHALL remove the link; on touch
+it has one, otherwise what it points to. Clicking the label SHALL open the note, the web page in the
+browser, or the mail in the program the system uses for `mid:` addresses. While the pointer is over the row, an `x` icon at its right end SHALL remove the link; on touch
 devices it SHALL always be visible. Links SHALL be reordered like subtasks, also between them.
 
 If the task has links, a badge with a link icon and their number SHALL be shown before the subtask
@@ -152,6 +166,11 @@ count in the heading, with the tooltip "N links". The "New task" dialog SHALL no
 - **GIVEN** the task `a` with the link `[[Plan]]` followed by the subtask `s`
 - **WHEN** the user moves the link below `s`
 - **THEN** the link is written on its own line below `s`
+
+#### Scenario: Open a mail
+- **GIVEN** Thunderbird is the system's program for `mid:` addresses
+- **WHEN** the user clicks the link `[Invoice](mid:abc@example.com)`
+- **THEN** Thunderbird is asked to open the mail with this `Message-ID`, after Obsidian's own question about opening links of this kind
 
 ### Requirement: Adding links in the drawer
 

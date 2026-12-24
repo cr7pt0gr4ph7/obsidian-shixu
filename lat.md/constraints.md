@@ -14,6 +14,7 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:task-lists#Sync with external changes]] {strength: must, source: "Obsidian vault events"}
 - constrains:: [[openspec:task-lists#Stable task identity across reloads]] {strength: must}
 - constrains:: [[openspec:task-operations#Locating a task in its file]] {strength: must}
+- constrains:: [[openspec:external-apps#Tasks for apps]] {strength: must}
 - constrains:: [[decisions#Plain Markdown as the only data store]] {strength: must}
 - constrains:: [[openspec:list-figures#Writing the list figures]] {strength: must, note: "figures cannot be assumed current"}
 - constrains:: [[openspec:task-clipboard#Cutting tasks]] {strength: must, note: "a pending cut ends when one of its tasks can no longer be found"}
@@ -189,6 +190,8 @@ Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and
 
 Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
 
+It reads the definitions when the tab is added and on `update()`, not when the tab opens, so a state shown in them that changes while the settings are closed needs an `update()` too. Checked with Obsidian 1.15.1.
+
 - constrains:: [[decisions#Settings tab from setting definitions]] {strength: must, source: "Obsidian API 1.13"}
 
 ## Obsidian's icon set varies by version
@@ -348,3 +351,47 @@ What Obsidian does with a horizontal swipe that starts inside a view, away from 
 
 - constrains:: [[openspec:mobile#Swipe recognition]] {strength: must, note: "unconfirmed until tested on a device"}
 - constrains:: [[openspec:mobile#Where swipes apply]] {strength: must, note: "unconfirmed until tested on a device"}
+
+## Web pages can reach local servers
+
+Any web page can send requests to `127.0.0.1`, directly or through a name that points there (DNS rebinding). CORS hides the answers but does not stop simple requests. Source: Fetch standard; tried in Chromium 159.
+
+A page's request has `Sec-Fetch-Site: cross-site` or `same-site`, also a GET without `Origin`; a request through another name has that name in `Host`. Extensions with a permission for the address send `none` (Chromium) or `same-origin` (Thunderbird 162).
+
+- constrains:: [[decisions#Web pages refused by what browsers send]] {strength: must, source: "Fetch Metadata Request Headers"}
+- constrains:: [[openspec:external-apps#No access for web pages]] {strength: must}
+- constrains:: [[packages/app-client/src/mock/server.ts#MockServer]] {strength: must}
+
+## Any program can take a local port
+
+A port belongs to whichever program listens first, so an app cannot tell from the port that Obsidian answers, and a fixed port may be taken, also by another vault. Source: TCP on every system.
+
+- constrains:: [[decisions#Server proves itself before the token is sent]] {strength: must}
+- constrains:: [[openspec:external-apps#Recognizing the server]] {strength: must}
+- constrains:: [[decisions#Ports in a fixed range]] {strength: must}
+
+## Timers of hidden windows run slowly
+
+Chromium may run the timers of a window that has been hidden for minutes only once a minute, which slows whatever the plugin does regularly. Source: Chromium's timer throttling.
+
+It did not happen in Obsidian 1.15.1 on Linux with X11: in a window minimized for nine minutes, timers of five seconds stayed on time. In 1.16.2, a window minimized for ten minutes sent its signs of life every 20 seconds and a change within 0.3 seconds. Windows, macOS and Wayland were not tried.
+
+Clients of the server for apps therefore take a silent stream for dead only after 90 seconds, although the server aims at a sign every 20.
+
+- constrains:: [[packages/app-client/src/contract.ts#STREAM_DEAD_MS]] {strength: must, note: "longer than a slowed-down timer"}
+- constrains:: [[openspec:external-apps#Change stream for apps]] {strength: must}
+
+## Node only in desktop Obsidian
+
+Desktop Obsidian's window has Node (`window.require`), so a plugin can listen on a port; Obsidian on phones has none, and a plugin that requires a Node module while loading fails there.
+
+- constrains:: [[decisions#Node modules loaded only on desktop]] {strength: must, source: "Obsidian 1.15.1"}
+- constrains:: [[openspec:external-apps#Local server for apps]] {strength: must}
+
+Checked with Obsidian 1.15.1 on Linux:
+
+- Each open vault is a process of its own and needs a port of its own: a second vault gets `EADDRINUSE`.
+- "Reload app without saving" does not call `onunload`, but ends the connections and frees the port.
+- `server.close()` alone waits for open change streams; `closeAllConnections()` ends them.
+- `electronWindow.focus()` brings Obsidian to the front, after `restore()` also when minimised (X11 only; Wayland, Windows and macOS were not checked).
+- While Obsidian emulates a phone (`app.emulateMobile(true)`), `Platform.isDesktopApp` stays true and `window.require` exists; only `Platform.isMobile` tells (1.16.2).
