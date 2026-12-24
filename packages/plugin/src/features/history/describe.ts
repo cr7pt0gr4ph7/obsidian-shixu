@@ -1,6 +1,6 @@
 // Translating activity log entries: the sentence the "Activity" section shows, the short phrase of an undo label
 // ("complete "a""), and which entries "Revert" can set back
-import { tr } from "../../i18n";
+import { tr } from "#obsidian-plugin/i18n";
 import { logRecords, type LogEntry } from "./log";
 
 /** What "Revert" sets back for an entry, or null if it cannot revert it */

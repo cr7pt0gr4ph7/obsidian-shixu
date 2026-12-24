@@ -1,8 +1,8 @@
 // Reads task syntax fixtures (test/task-syntax/fixtures/*.yaml): task lines and what the parser must read from them.
 // The format is described in test/task-syntax/README.md.
-import { DAY_EMOJIS } from "../../src/tasks/format/options";
-import type { TaskNode } from "../../src/tasks/model";
-import type { DayEmoji } from "../../src/settings";
+import { DAY_EMOJIS } from "#obsidian-plugin/tasks/format/options";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { DayEmoji } from "#obsidian-plugin/settings/index";
 import { bool, checkKeys, date, type FixtureCase, type FixtureFormat, num, parseFixtureFile, str, strings, time } from "../yamlFixtures";
 
 /** What parseTaskLine reads from a line, without what only a list gives a task (notes, subtasks, the id) */

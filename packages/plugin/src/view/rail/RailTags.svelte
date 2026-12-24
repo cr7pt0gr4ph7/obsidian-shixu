@@ -1,9 +1,9 @@
 <script lang="ts">
   // "Tags": shown flat or as a tree, filtered by the input in the search box
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import { sortItems } from "../../sidebar/sort";
-  import type { TaskNode } from "../../tasks/model";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { sortItems } from "#obsidian-plugin/sidebar/sort";
+  import type { TaskNode } from "#obsidian-plugin/tasks/model";
   import { railSearchMatches } from "./rail";
   import RailNoMatch from "./RailNoMatch.svelte";
   import RailTagItem from "./RailTagItem.svelte";

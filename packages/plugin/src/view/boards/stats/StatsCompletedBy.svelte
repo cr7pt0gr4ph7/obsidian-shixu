@@ -2,12 +2,12 @@
   // "Completed by" card of the statistics board: the tabs "Lists", "Tags", "Contexts" (while there are contexts) and
   // "Weekdays" and the switch "Include repeating tasks". List and tag rows filter like the list names and tag chips of
   // task rows; context rows choose the context as in the sidebar; weekday rows select that weekday for the completed log
-  import { listColorClass, listColorVar } from "../../../lists/appearance";
-  import { tr } from "../../../i18n";
-  import type { StatsContextRow, StatsData } from "../../../features/statistics/stats";
-  import { icon, tooltip } from "../../attach";
-  import type { QxViewContext } from "../../context.svelte";
-  import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "../../filters";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { StatsContextRow, StatsData } from "#obsidian-plugin/features/statistics/stats";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "#obsidian-plugin/view/filters";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
   // @tg: implements:: [[openspec:statistics-and-reports#Completed by tags and weekdays]]

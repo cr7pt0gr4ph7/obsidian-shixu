@@ -1,6 +1,6 @@
 // Unit tests for evaluating expressions
 import { describe, expect, it, vi } from "vitest";
-import { createFields, evaluateExpression, ExpressionError, parseExpression, Temporal, toFieldName, type EvaluationOptions, type ExpressionContext } from "../src";
+import { createFields, evaluateExpression, ExpressionError, parseExpression, Temporal, toFieldName, type EvaluationOptions, type ExpressionContext } from "#expression-parser/index";
 
 const { PlainDate, PlainDateTime, PlainTime, ZonedDateTime, Duration } = Temporal;
 const FIELDS: Record<string, unknown> = {

@@ -1,12 +1,12 @@
 // Today's tasks as "My day" counts them, as plain functions over the store and the settings: used by the day boards,
 // the Today panel and the status bar item, so that all three agree on what is on a day.
-import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays } from "../../parser/dates";
-import { tr } from "../../i18n";
-import { matchesChoice, validChoice } from "../contexts/contexts";
-import type { QxSettings, SortMode } from "../../settings";
-import { isDayOffTask, planDate, taskCoversDate } from "../../tasks/dates";
-import type { ListInfo, TaskNode } from "../../tasks/model";
-import { smartSort, sortByDayOrder } from "../../tasks/order";
+import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import { matchesChoice, validChoice } from "#obsidian-plugin/features/contexts/contexts";
+import type { QxSettings, SortMode } from "#obsidian-plugin/settings/index";
+import { isDayOffTask, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { smartSort, sortByDayOrder } from "#obsidian-plugin/tasks/order";
 
 export interface DayRow {
   list: ListInfo;

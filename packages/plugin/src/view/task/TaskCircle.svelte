@@ -1,8 +1,8 @@
 <script lang="ts">
   // The circle of a task in "Schedule" and the timeline: a click completes or reopens it
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { isPopping, toggleFromCircle } from "./checkPop";
 
   let { ctx, id, status, color }: { ctx: QxViewContext; id: string; status: string; color: string } = $props();

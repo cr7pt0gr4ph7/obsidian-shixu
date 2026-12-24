@@ -1,7 +1,7 @@
 // What the suggestion inputs that pick something (a list, tag, goal, blocker, person or link) have in common
 import { App } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { isImeEvent } from "../ime";
+import { isImeEvent } from "#obsidian-plugin/view/ime";
 import { StableInputSuggest } from "./placement";
 
 /** At most this many suggestions are shown, unless an input has a limit of its own */

@@ -1,6 +1,6 @@
 // What the operators do for each combination of types
 import { Temporal } from "temporal-polyfill";
-import type { ArithmeticOperator, BinaryOperator, ComparisonOperator, UnaryOperator } from "../nodes";
+import type { ArithmeticOperator, BinaryOperator, ComparisonOperator, UnaryOperator } from "#expression-parser/nodes/index";
 import { addDurations, compareDurations, divideDurations, durationsEqual, isZero, scaleDuration } from "./duration";
 import { typeName, ValueError, type DateValue, type ExpressionValue, type TypedValue } from "./values";
 

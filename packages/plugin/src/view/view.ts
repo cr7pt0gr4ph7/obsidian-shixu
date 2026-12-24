@@ -3,9 +3,9 @@ import { SORT_KEY } from "./controls/sortable";
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import QxApp from "./QxApp.svelte";
-import { tr } from "../i18n";
+import { tr } from "#obsidian-plugin/i18n";
 import { isImeEvent } from "./ime";
-import type { TaskStore } from "../store";
+import type { TaskStore } from "#obsidian-plugin/store";
 import { Section, SECTIONS } from "./sections";
 import { QxViewContext } from "./context.svelte";
 import { onAltArrowKey, onGlobalKey } from "./keyboard";
@@ -15,7 +15,7 @@ import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
 import { takeTextDrops } from "./task/textDrop";
 import { negateKey } from "./filters";
 import { updateViewTitles } from "./widgets";
-import type { FocusTimer } from "../focus/timer";
+import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 
 export const VIEW_TYPE_QX = "quiet-tasks-view";
 

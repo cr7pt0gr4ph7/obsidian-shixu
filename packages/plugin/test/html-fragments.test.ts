@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The `html` tagged template (src/utilities/html-fragments.ts)
 import { describe, expect, it } from "vitest";
-import { html } from "../src/utilities/html-fragments";
+import { html } from "#obsidian-plugin/utilities/html-fragments";
 
 /** The fragment's markup, for comparing */
 function markup(fragment: DocumentFragment): string {

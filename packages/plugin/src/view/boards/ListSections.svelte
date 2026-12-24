@@ -1,13 +1,13 @@
 <script lang="ts">
   // The collapsible sections of "All" (list layout) and "Unscheduled": one per list, with its tasks
-  import type { ListInfo } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import AddRow from "../AddRow.svelte";
+  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ListSectionHead from "./ListSectionHead.svelte";
-  import TaskGroup from "../task/TaskGroup.svelte";
-  import type { GroupRow } from "../task/group";
-  import { listBodyDrop, listDropTarget, orderedBody } from "../task/dragDrop";
+  import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
+  import type { GroupRow } from "#obsidian-plugin/view/task/group";
+  import { listBodyDrop, listDropTarget, orderedBody } from "#obsidian-plugin/view/task/dragDrop";
 
   let {
     ctx,

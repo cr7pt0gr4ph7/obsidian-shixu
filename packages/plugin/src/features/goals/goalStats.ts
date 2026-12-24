@@ -1,9 +1,9 @@
 // Figures of a goal: its work items, progress or target figures, next tasks, repeating tasks and the neglected mark
-import { diffDays, fmtDate } from "../../parser/dates";
+import { diffDays, fmtDate } from "#obsidian-plugin/parser/dates";
 import { durationText, type Goal } from "./goals";
-import { tr } from "../../i18n";
-import type { TaskStore } from "../../store";
-import type { ListInfo, TaskNode } from "../../tasks/model";
+import { tr } from "#obsidian-plugin/i18n";
+import type { TaskStore } from "#obsidian-plugin/store";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
 
 /** A task or subtask that counts toward a goal */
 export interface WorkItem {

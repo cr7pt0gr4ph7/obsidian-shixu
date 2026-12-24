@@ -1,12 +1,12 @@
 // Unit tests for src/features/whatnow/whatNow.ts: the candidates of "What now?", the order of suggestions, the why line, the length of a
 // task for the time hint, the skips and the duration tag settings. Today is 2026-12-22 throughout.
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLang } from "../../../src/i18n";
-import { DEFAULT_DURATION_TAGS, ENGLISH_FIELD_NAMES } from "../../../src/settings";
-import { isWaiting } from "../../../src/features/blockers/dependencies";
-import { setFieldNames } from "../../../src/tasks/format/options";
-import { parseMarkdown } from "../../../src/tasks/format/listFile";
-import type { ListInfo, TaskNode } from "../../../src/tasks/model";
+import { setLang } from "#obsidian-plugin/i18n";
+import { DEFAULT_DURATION_TAGS, ENGLISH_FIELD_NAMES } from "#obsidian-plugin/settings/index";
+import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
+import { setFieldNames } from "#obsidian-plugin/tasks/format/options";
+import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
 import {
   candidates,
   durationTagProblem,
@@ -22,7 +22,7 @@ import {
   validSkips,
   whyLine,
   type WhatNowOptions,
-} from "../../../src/features/whatnow/whatNow";
+} from "#obsidian-plugin/features/whatnow/whatNow";
 
 const TODAY = "2026-12-22";
 

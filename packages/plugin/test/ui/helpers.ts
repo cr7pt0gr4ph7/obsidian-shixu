@@ -1,6 +1,6 @@
 // Helpers that several UI tests share, on top of the harness
-import type { TaskContext } from "../../src/features/contexts/contexts";
-import type { TaskNode } from "../../src/tasks/model";
+import type { TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
 import { type Harness, setup, type SetupOptions } from "./harness";
 
 /** Settings: the "All" view, showing completed tasks; overdue dates are kept as they are written */

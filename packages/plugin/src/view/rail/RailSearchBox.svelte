@@ -1,8 +1,8 @@
 <script lang="ts">
   // Sidebar search box: typing only filters the corresponding lists / tags area, keeping the input focused
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import SearchBox from "../header/SearchBox.svelte";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import SearchBox from "#obsidian-plugin/view/header/SearchBox.svelte";
 
   // @tg: implements:: [[openspec:sidebar#Sidebar search]]
   let { ctx, key }: { ctx: QxViewContext; key: "lists" | "tags" } = $props();

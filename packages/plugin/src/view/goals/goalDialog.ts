@@ -1,8 +1,8 @@
 import { App } from "obsidian";
-import { tr } from "../../i18n";
-import type { Goal } from "../../features/goals/goals";
-import type { TaskStore } from "../../store";
-import { SvelteModal } from "../modals/svelteModal";
+import { tr } from "#obsidian-plugin/i18n";
+import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { SvelteModal } from "#obsidian-plugin/view/modals/svelteModal";
 import GoalDialog from "./GoalDialog.svelte";
 
 /** "New goal" (without `goal`) or "Edit goal": the name, the period, a target and its unit */

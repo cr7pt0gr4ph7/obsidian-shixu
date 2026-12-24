@@ -1,12 +1,12 @@
 // Row host of the Today panel: no batch mode, no dragging, tags and lists not clickable, and a click on a row (or
 // "Edit details") opens the task's details in a dialog instead of a drawer. The panel's own state: its expanded
 // done list and its collapsed cards; its day span is a setting of its own.
-import type { FocusTimer } from "../../focus/timer";
+import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 import { App } from "obsidian";
 import { SvelteSet } from "svelte/reactivity";
-import type { TaskStore } from "../../store";
-import { TaskHost } from "../host.svelte";
-import { TaskDetailModal } from "../modals/taskDetail";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import { TaskDetailModal } from "#obsidian-plugin/view/modals/taskDetail";
 
 // The row host's defaults are the panel's behavior: no batch mode, dragging or tag filters, the shelf offered, and
 // new tasks without the Quiet Tasks view's tag and list filters

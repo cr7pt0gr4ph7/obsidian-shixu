@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayLabel, solarToLunar } from "../../src/calendar/lunar";
+import { dayLabel, solarToLunar } from "#obsidian-plugin/calendar/lunar";
 
 const date = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);

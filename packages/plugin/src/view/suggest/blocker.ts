@@ -1,11 +1,11 @@
 import { App, TFile } from "obsidian";
 import { containsWords } from "./match";
-import type { TaskStore } from "../../store";
-import { listColorClass, listColorVar } from "../../lists/appearance";
-import type { TaskNode, TaskHit } from "../../tasks/model";
-import { isInFolder } from "../../lists/folders";
-import { personOf } from "../../features/blockers/dependencies";
-import { tr } from "../../i18n";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import { isInFolder } from "#obsidian-plugin/lists/folders";
+import { personOf } from "#obsidian-plugin/features/blockers/dependencies";
+import { tr } from "#obsidian-plugin/i18n";
 import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
 
 /**

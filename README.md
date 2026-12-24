@@ -431,6 +431,8 @@ npm run build
 
 The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md).
 
+Inside a package, imports of files in other folders start with a `#` and the package's name, which stands for its `src/` folder: `import { walkTasks } from "#obsidian-plugin/tasks/tree"` reads `packages/plugin/src/tasks/tree.ts`. The `imports` field in each `package.json` defines this.
+
 `npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/quiet-tasks`.
 
 `npm test` runs the unit and UI tests; add a path in `packages/plugin/` to run only some of them, for example `npm test -- test/quick-add`.

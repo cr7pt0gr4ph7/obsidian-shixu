@@ -1,12 +1,12 @@
 <script lang="ts">
   // "Goals" section: a card per active goal, ordered by the end of its period, and the collapsed "Past goals" group
-  import { today } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "../../features/goals/goalStats";
-  import { DEFAULT_SETTINGS } from "../../settings";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon } from "../attach";
-  import Empty from "../Empty.svelte";
+  import { today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { goalFigures, goalWorkItems, sortActiveGoals, sortPastGoals } from "#obsidian-plugin/features/goals/goalStats";
+  import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
   import GoalCard from "./GoalCard.svelte";
   import { GoalDialogModal } from "./goalDialog";
 

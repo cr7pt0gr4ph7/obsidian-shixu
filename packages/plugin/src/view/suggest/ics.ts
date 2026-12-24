@@ -1,6 +1,6 @@
 import type { TFile } from "obsidian";
 import { PathSuggest } from "./path";
-import { sourceKind } from "../../calendar/feeds";
+import { sourceKind } from "#obsidian-plugin/calendar/feeds";
 
 /** The source field of a calendar feed: while the text is not an address, suggests the vault's `.ics` files */
 // @tg: implements:: [[openspec:calendar-events#Feed sources]]

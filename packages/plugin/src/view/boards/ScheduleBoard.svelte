@@ -1,26 +1,26 @@
 <script lang="ts">
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
-  import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { TaskHit } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import ColCount from "../ColCount.svelte";
-  import TaskRow from "../task/TaskRow.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import { openTaskMenu } from "../task/row";
-  import TaskCircle from "../task/TaskCircle.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "../task/dragDrop";
-  import { matchesQuery } from "../filters";
-  import { icon, longPress, tooltip } from "../attach";
-  import { isCoarsePointer } from "../mobile";
-  import { dayOpenCount } from "../../features/today/today";
+  import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { openTaskMenu } from "#obsidian-plugin/view/task/row";
+  import TaskCircle from "#obsidian-plugin/view/task/TaskCircle.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "#obsidian-plugin/view/task/dragDrop";
+  import { matchesQuery } from "#obsidian-plugin/view/filters";
+  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { dayOpenCount } from "#obsidian-plugin/features/today/today";
   import { rowsForDay, sortDayRows } from "./days";
-  import { boardEvents } from "../calendar/events";
-  import EventRow from "../calendar/EventRow.svelte";
-  import type { DayEvent } from "../../calendar/days";
+  import { boardEvents } from "#obsidian-plugin/view/calendar/events";
+  import EventRow from "#obsidian-plugin/view/calendar/EventRow.svelte";
+  import type { DayEvent } from "#obsidian-plugin/calendar/days";
   import {
     applyTimetable,
     blockRange,

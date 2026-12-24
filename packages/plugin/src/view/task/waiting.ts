@@ -1,11 +1,11 @@
 // Waiting for people in the view: the row mark, the people of a task, and the "Waiting for" board's cards
-import { tr } from "../../i18n";
-import { today } from "../../parser/dates";
-import { isWaiting, personOf, waitingDays, type Person } from "../../features/blockers/dependencies";
-import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
-import { walkTasks } from "../../tasks/tree";
-import type { QxViewContext } from "../context.svelte";
-import type { TaskHost } from "../host.svelte";
+import { tr } from "#obsidian-plugin/i18n";
+import { today } from "#obsidian-plugin/parser/dates";
+import { isWaiting, personOf, waitingDays, type Person } from "#obsidian-plugin/features/blockers/dependencies";
+import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 
 /** The people a task waits for, each once */
 export function peopleOf(ctx: TaskHost, task: TaskNode, list: ListInfo): (Person & { entry: string })[] {

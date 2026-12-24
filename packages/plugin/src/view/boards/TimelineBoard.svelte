@@ -2,23 +2,23 @@
   // Timeline: the board layout of "My day" and "My week". One column per day under a heading, an "All day" strip of
   // chips and multi-day bars, and one row per hour from 07:00 to 23:00 whose height follows its fullest cell. The
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
-  import { tr } from "../../i18n";
-  import { pad } from "../../parser/dates";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { TaskHit } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import OtherMatches from "../OtherMatches.svelte";
-  import ColCount from "../ColCount.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
-  import { openSectionMenu } from "../widgets";
-  import { longPress, tooltip } from "../attach";
-  import { openTaskMenu } from "../task/row";
-  import TaskCircle from "../task/TaskCircle.svelte";
-  import { pasteFromClipboard } from "../task/clipboard";
-  import { timelineDrag, timelineDropTarget } from "../task/dragDrop";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { pad } from "#obsidian-plugin/parser/dates";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { openTaskMenu } from "#obsidian-plugin/view/task/row";
+  import TaskCircle from "#obsidian-plugin/view/task/TaskCircle.svelte";
+  import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
+  import { timelineDrag, timelineDropTarget } from "#obsidian-plugin/view/task/dragDrop";
   import { buildTimeline, FIRST_HOUR, LAST_HOUR, STRIP_CHIP_LIMIT, type TimelineDay } from "./timeline";
   import ShelfCard from "./ShelfCard.svelte";
-  import EventRow from "../calendar/EventRow.svelte";
+  import EventRow from "#obsidian-plugin/view/calendar/EventRow.svelte";
 
   type Item = TaskHit & { id: string; color: string; status: string; time: string | null; title: string };
 

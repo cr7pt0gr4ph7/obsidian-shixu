@@ -1,7 +1,7 @@
 // Reading the text of an expression into its syntax tree by recursive descent. From weakest to strongest: comparisons,
 // `+` and `-`, `*` and `/`, unary `-` and `!`, `**`, `~`. A format after `:` belongs to the expression as a whole
-import { ExpressionError } from "../errors";
-import { FUNCTION_NAMES, FUNCTION_PARAMETERS, functionUsage, type BinaryOperator, type ComparisonOperator, type ExpressionNode, type FunctionName } from "../nodes";
+import { ExpressionError } from "#expression-parser/errors";
+import { FUNCTION_NAMES, FUNCTION_PARAMETERS, functionUsage, type BinaryOperator, type ComparisonOperator, type ExpressionNode, type FunctionName } from "#expression-parser/nodes/index";
 import { tokenize, type OperatorToken, type Token } from "./lexer";
 
 const COMPARISONS: readonly OperatorToken[] = ["=", "!=", "<", ">", "<=", ">="];

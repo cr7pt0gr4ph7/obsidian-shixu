@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolveLang, setLang, tr } from "../src/i18n";
-import en from "../src/locales/en.json";
-import zh from "../src/locales/zh.json";
+import { resolveLang, setLang, tr } from "#obsidian-plugin/i18n";
+import en from "#obsidian-plugin/locales/en.json";
+import zh from "#obsidian-plugin/locales/zh.json";
 
 describe("resolveLang: Chinese UI only for zh*, everything else falls back to English", () => {
   it.each([

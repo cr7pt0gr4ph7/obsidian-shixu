@@ -1,11 +1,11 @@
 // Left navigation sidebar: helpers shared by its components (counts, collapsed groups, width, keeping an entry in place)
-import { today } from "../../parser/dates";
-import { DEFAULT_SETTINGS, RailGroupKey } from "../../settings";
-import { isUnscheduled } from "../../tasks/dates";
-import { dayOpenCount, rowsOnDay } from "../../features/today/today";
-import type { Section } from "../sections";
-import type { QxViewContext } from "../context.svelte";
-import { waitingCount } from "../task/waiting";
+import { today } from "#obsidian-plugin/parser/dates";
+import { DEFAULT_SETTINGS, RailGroupKey } from "#obsidian-plugin/settings/index";
+import { isUnscheduled } from "#obsidian-plugin/tasks/dates";
+import { dayOpenCount, rowsOnDay } from "#obsidian-plugin/features/today/today";
+import type { Section } from "#obsidian-plugin/view/sections";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { waitingCount } from "#obsidian-plugin/view/task/waiting";
 
 const RAIL_MIN_WIDTH = 150;
 const RAIL_MAX_WIDTH = 480;
@@ -82,7 +82,7 @@ export function railSearchMatches(ctx: QxViewContext, key: "lists" | "tags", nam
 export function sectionCount(ctx: QxViewContext, key: Section): number | null {
   const now = today();
   let n = 0;
-  const each = (test: (t: import("../../tasks/model").TaskNode) => boolean) => {
+  const each = (test: (t: import("#obsidian-plugin/tasks/model").TaskNode) => boolean) => {
     for (const l of ctx.store.lists) for (const t of l.tasks) if (t.status === " " && ctx.inActiveContext(t) && test(t)) n++;
     return n;
   };

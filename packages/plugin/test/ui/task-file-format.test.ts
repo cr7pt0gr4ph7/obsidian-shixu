@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-file-format/spec.md
 import { describe, expect, it, vi } from "vitest";
-import type { TaskNode } from "../../src/tasks/model";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
 import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
 import { FILLER } from "./helpers";
@@ -32,7 +32,7 @@ async function newInstall(language: "en" | "zh", content: string, check: (h: Har
   vi.resetModules();
   try {
     const fresh: typeof import("./harness") = await import("./harness");
-    const { DEFAULT_SETTINGS } = await import("../../src/settings");
+    const { DEFAULT_SETTINGS } = await import("#obsidian-plugin/settings/index");
     const path = `${DEFAULT_SETTINGS.folder}/Home.md`;
     const h = await fresh.setup({ lang: language, files: { [path]: `# Home\n\n${content}\n- [ ] ${FILLER}\n` }, rawData: undefined });
     try {

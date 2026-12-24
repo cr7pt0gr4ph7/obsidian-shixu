@@ -1,9 +1,9 @@
 // Calendar events in the view: whether they are shown, the events of the days a board shows, filtered by the search,
 // and the actions of an event (details, "Create task")
-import type { QxViewContext } from "../context.svelte";
-import type { DayEvent } from "../../calendar/days";
-import type { QueryNode } from "../../query";
-import { tr } from "../../i18n";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { DayEvent } from "#obsidian-plugin/calendar/days";
+import type { QueryNode } from "#obsidian-plugin/query/index";
+import { tr } from "#obsidian-plugin/i18n";
 
 /** Sections that show calendar events */
 export const EVENT_SECTIONS = ["day", "week", "month", "schedule"] as const;

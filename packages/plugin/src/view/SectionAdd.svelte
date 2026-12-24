@@ -4,7 +4,7 @@
    * "Reset manual order" is shown left of "+" while there are manually ordered tasks.
    * The header's right-click menu comes from openSectionMenu(); with `onMore`, a `⋯` button after "+" opens it.
    */
-  import { tr } from "../i18n";
+  import { tr } from "#obsidian-plugin/i18n";
   import { icon, tooltip } from "./attach";
   import type { ResetOrder } from "./widgets";
 

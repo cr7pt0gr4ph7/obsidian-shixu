@@ -1,11 +1,11 @@
 <script lang="ts">
   // Completed log of the statistics board: the tasks completed in the period by day, newest first, 50 at a time,
   // narrowed by a selection in the chart or the "Weekdays" tab (shown as a removable pill). A click opens a task
-  import { listColorClass, listColorVar } from "../../../lists/appearance";
-  import { tr } from "../../../i18n";
-  import { selectionLabel, type StatsData } from "../../../features/statistics/stats";
-  import { tooltip } from "../../attach";
-  import { STATS_LOG_PAGE, type QxViewContext } from "../../context.svelte";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { selectionLabel, type StatsData } from "#obsidian-plugin/features/statistics/stats";
+  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { STATS_LOG_PAGE, type QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Completed log]]
   // @tg: implements:: [[openspec:statistics-and-reports#Log selection]]

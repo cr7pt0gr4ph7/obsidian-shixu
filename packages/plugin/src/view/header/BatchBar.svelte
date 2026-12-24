@@ -1,13 +1,13 @@
 <script lang="ts">
   // Batch mode: completing, moving, rescheduling or deleting the selected tasks together
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import { batchSelection, runBatch, runBatchOn, type BatchAction } from "../task/batchSelect";
-  import { batchDuplicate, batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "../task/actions";
-  import { copyToClipboard } from "../task/clipboard";
-  import { batchTaskMenu } from "../task/row";
-  import { icon, tooltip } from "../attach";
-  import { withShortcut } from "../shortcuts";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { batchSelection, runBatch, runBatchOn, type BatchAction } from "#obsidian-plugin/view/task/batchSelect";
+  import { batchDuplicate, batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "#obsidian-plugin/view/task/actions";
+  import { copyToClipboard } from "#obsidian-plugin/view/task/clipboard";
+  import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]

@@ -1,6 +1,6 @@
 // Reads quick-add fixtures (test/quick-add/fixtures/*.yaml): inputs typed as a new task's text, with the enabled
 // quick-add languages, "today" and what the parser must recognize. The format is described in test/quick-add/README.md.
-import { QUICK_ADD_LANGS, type QuickAddLang } from "../../src/parser/quickAdd";
+import { QUICK_ADD_LANGS, type QuickAddLang } from "#obsidian-plugin/parser/quickAdd";
 import { bool, checkKeys, date, type FixtureCase, type FixtureFormat, num, parseFixtureFile, str, strings, time } from "../yamlFixtures";
 
 /** What parseSmartInput returns */

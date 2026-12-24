@@ -1,12 +1,12 @@
 <script lang="ts">
   // Content of the "New goal" / "Edit goal" dialog: name, period (none, year, quarter, month or a custom range), target and unit
   import { Notice } from "obsidian";
-  import { tr } from "../../i18n";
-  import { today, pad } from "../../parser/dates";
-  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "../../features/goals/goals";
-  import type { TaskStore } from "../../store";
-  import PillGroup from "../controls/PillGroup.svelte";
-  import { isImeEvent } from "../ime";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { today, pad } from "#obsidian-plugin/parser/dates";
+  import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "#obsidian-plugin/features/goals/goals";
+  import type { TaskStore } from "#obsidian-plugin/store";
+  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
 
   // @tg: implements:: [[openspec:goals#New goal dialog]]
   let { store, goal, onCreated, close }: { store: TaskStore; goal: Goal | null; onCreated?: (goal: Goal) => void; close: () => void } = $props();

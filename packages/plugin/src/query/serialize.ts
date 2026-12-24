@@ -1,6 +1,6 @@
 // Writing a search query tree as its canonical text: one spelling per tree, which reads back as the same tree
 import { writeDateValue } from "./dateValue";
-import { formatDuration } from "../parser/duration";
+import { formatDuration } from "#obsidian-plugin/parser/duration";
 import type { NumberField, NumberValue, QueryNode, Reach } from "./types";
 
 /** A word, bare, with a backslash before every character that would end or change it */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ExpressionError, Temporal } from "@quiet-tasks/expression-parser";
-import { evaluateTemplateExpression } from "../../src/parser/templateExpressions";
+import { evaluateTemplateExpression } from "#obsidian-plugin/parser/templateExpressions";
 
 const FIELDS = [["due date", Temporal.PlainDate.from("2026-12-24")]] as const; // Thursday
 

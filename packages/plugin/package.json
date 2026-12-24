@@ -7,6 +7,13 @@
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
     "directory": "packages/plugin"
   },
+  "imports": {
+    "#obsidian-plugin/package.json": "./package.json",
+    "#obsidian-plugin/*.json": "./src/*.json",
+    "#obsidian-plugin/*.svelte": "./src/*.svelte",
+    "#obsidian-plugin/*.svelte.js": "./src/*.svelte.ts",
+    "#obsidian-plugin/*": "./src/*.ts"
+  },
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
     "build": "npm run check && node esbuild.config.mjs production",

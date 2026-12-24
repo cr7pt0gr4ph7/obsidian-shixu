@@ -1,12 +1,12 @@
 // Drag and drop of tasks as Svelte attachments: moving between lists, rescheduling onto dates,
 // reordering within a day, and reordering list columns. In batch mode a selected row drags the whole selection
-import { reportMove, reportReschedule, rescheduleValue } from "../hints/report";
+import { reportMove, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { humanDate } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { QxViewContext } from "../context.svelte";
-import { isCoarsePointer } from "../mobile";
+import { humanDate } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 import { batchSelection, menuActsOnBatch, runBatchOn } from "./batchSelect";
 import { dayHint, dropOnDay } from "./cardDrops";
 import {

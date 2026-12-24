@@ -1,9 +1,9 @@
 // Unit tests for the meaning of queries: openspec/specs/search-query/spec.md, "Words and phrases" to "Matching a query with problems"
 import { describe, expect, it } from "vitest";
-import { taskCoversDate } from "../../src/tasks/dates";
-import { setFieldNames } from "../../src/tasks/format/options";
-import { ENGLISH_FIELD_NAMES } from "../../src/settings";
-import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "../../src/query";
+import { taskCoversDate } from "#obsidian-plugin/tasks/dates";
+import { setFieldNames } from "#obsidian-plugin/tasks/format/options";
+import { ENGLISH_FIELD_NAMES } from "#obsidian-plugin/settings/index";
+import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "#obsidian-plugin/query/index";
 import { dated, lists, matching, NOW, shown } from "./helpers";
 
 describe("words and phrases", () => {

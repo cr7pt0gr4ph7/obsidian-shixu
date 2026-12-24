@@ -3,15 +3,15 @@
 // or at the card whose menu was used
 import { Notice, Platform } from "obsidian";
 import { flushSync } from "svelte";
-import { addDays, fmtDate, pad, parseDateOrToday, today } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { PasteSpec } from "../../store";
-import { clipboardText, parseClipboardTasks } from "../../tasks/format/clipboard";
-import type { TaskNode, TaskHit } from "../../tasks/model";
-import { findTask } from "../../tasks/tree";
-import type { QxViewContext } from "../context.svelte";
-import { dayOrderIds } from "../boards/days";
-import { shortcutKeys } from "../shortcuts";
+import { addDays, fmtDate, pad, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { PasteSpec } from "#obsidian-plugin/store";
+import { clipboardText, parseClipboardTasks } from "#obsidian-plugin/tasks/format/clipboard";
+import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import { findTask } from "#obsidian-plugin/tasks/tree";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { dayOrderIds } from "#obsidian-plugin/view/boards/days";
+import { shortcutKeys } from "#obsidian-plugin/view/shortcuts";
 import { batchSelection } from "./batchSelect";
 import { QUADRANTS } from "./keyMove";
 

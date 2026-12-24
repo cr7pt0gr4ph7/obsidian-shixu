@@ -1,18 +1,18 @@
 <script lang="ts">
   // The Today panel: a header with the day span and "Open My day", and the day cards of "My day" from today on, with
   // only open tasks in them; today's card has the progress bar and its done list
-  import { today } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "../../features/today/today";
-  import { icon, tooltip } from "../attach";
-  import AddRow from "../AddRow.svelte";
-  import ColCount from "../ColCount.svelte";
-  import DayProgress from "../DayProgress.svelte";
-  import DoneList from "../DoneList.svelte";
-  import DayRows from "../task/DayRows.svelte";
+  import { today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "#obsidian-plugin/features/today/today";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import AddRow from "#obsidian-plugin/view/AddRow.svelte";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import DayProgress from "#obsidian-plugin/view/DayProgress.svelte";
+  import DoneList from "#obsidian-plugin/view/DoneList.svelte";
+  import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import type { TodayPanelContext } from "./context.svelte";
-  import { toggleIn } from "../../utilities/collections";
-  import { onButtonKey } from "../widgets";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { onButtonKey } from "#obsidian-plugin/view/widgets";
 
   // @tg: implements:: [[openspec:today-panel#Today panel content]]
   // @tg: implements:: [[decisions#The panel shows the day cards of My day]]

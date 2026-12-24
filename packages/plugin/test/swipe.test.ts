@@ -1,6 +1,6 @@
 // The decisions of row swipes (src/view/mobile.ts): when a touch becomes a swipe, the screen edges, what a release does
 import { describe, expect, it } from "vitest";
-import { decideSwipe, nearScreenEdge, SWIPE_COMPLETE_PX, SWIPE_DECIDE_PX, SWIPE_EDGE_PX, SWIPE_RATIO, SWIPE_TRAY_OPEN_PX, swipeRelease } from "../src/view/mobile";
+import { decideSwipe, nearScreenEdge, SWIPE_COMPLETE_PX, SWIPE_DECIDE_PX, SWIPE_EDGE_PX, SWIPE_RATIO, SWIPE_TRAY_OPEN_PX, swipeRelease } from "#obsidian-plugin/view/mobile";
 
 describe("row swipe decisions", () => {
   it("keeps the thresholds of the spec", () => {

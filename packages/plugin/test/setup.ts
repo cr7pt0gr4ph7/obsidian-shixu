@@ -1,9 +1,9 @@
 import { beforeEach } from "vitest";
-import { setQuickAddLanguages } from "../src/parser/quickAdd";
-import { setLang } from "../src/i18n";
-import { LEGACY_FIELD_NAMES } from "../src/settings";
-import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "../src/tasks/format/options";
-import { setStableSuggestPopups } from "../src/view/suggest/placement";
+import { setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
+import { setLang } from "#obsidian-plugin/i18n";
+import { LEGACY_FIELD_NAMES } from "#obsidian-plugin/settings/index";
+import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "#obsidian-plugin/tasks/format/options";
+import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
 
 // The source modules keep their configuration in module-level state.
 // Reset it before every test so that tests do not depend on each other's order.

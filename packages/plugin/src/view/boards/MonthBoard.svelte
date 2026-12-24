@@ -1,24 +1,24 @@
 <script lang="ts">
-  import { tooltip } from "../attach";
+  import { tooltip } from "#obsidian-plugin/view/attach";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
-  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort, weekdayIndex } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import { isDayOffTask, planDate } from "../../tasks/dates";
-  import type { ListInfo, TaskNode, TaskHit } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { reportBoardTasks } from "../searchMatches.svelte";
-  import ColCount from "../ColCount.svelte";
-  import SectionAdd from "../SectionAdd.svelte";
-  import { openSectionMenu } from "../widgets";
-  import { pasteFromClipboard } from "../task/clipboard";
-  import DayRows from "../task/DayRows.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { dateDropTarget } from "../task/dragDrop";
-  import { matchesQuery } from "../filters";
-  import { moveMonth } from "../header/actions";
-  import EventLine from "../calendar/EventLine.svelte";
-  import { boardEvents } from "../calendar/events";
+  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort, weekdayIndex } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { isDayOffTask, planDate } from "#obsidian-plugin/tasks/dates";
+  import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
+  import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { dateDropTarget } from "#obsidian-plugin/view/task/dragDrop";
+  import { matchesQuery } from "#obsidian-plugin/view/filters";
+  import { moveMonth } from "#obsidian-plugin/view/header/actions";
+  import EventLine from "#obsidian-plugin/view/calendar/EventLine.svelte";
+  import { boardEvents } from "#obsidian-plugin/view/calendar/events";
 
   // @tg: implements:: [[openspec:planning-boards#My month heatmap]] {reviewed: "fp:7c6b84937719"}
   // @tg: implements:: [[openspec:planning-boards#My month day stream]] {reviewed: "fp:7c6b84937719"}

@@ -1,22 +1,22 @@
 <script lang="ts">
   // Header: title, date navigation, search, daily/monthly reports, undo, batch mode, sort/hide/layout options and the mobile menu
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { fmtMonth } from "../../parser/dates";
-  import { tr } from "../../i18n";
-  import { withShortcut, type CommandShortcut, type HeaderCommand } from "../shortcuts";
-  import { ListAppearanceModal } from "../modals/appearance";
-  import { SECTIONS, isHistorySection } from "../sections";
-  import { GoalDialogModal } from "../goals/goalDialog";
-  import { clearLog, logHasEntries, purgeDeleted } from "../history";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { fmtMonth } from "#obsidian-plugin/parser/dates";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { withShortcut, type CommandShortcut, type HeaderCommand } from "#obsidian-plugin/view/shortcuts";
+  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
+  import { SECTIONS, isHistorySection } from "#obsidian-plugin/view/sections";
+  import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
+  import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import SearchBox from "./SearchBox.svelte";
   import UndoButton from "./UndoButton.svelte";
-  import { hasTaskOperators, parseQuery, withoutErrors } from "../../query";
-  import { batchSelection } from "../task/batchSelect";
+  import { hasTaskOperators, parseQuery, withoutErrors } from "#obsidian-plugin/query/index";
+  import { batchSelection } from "#obsidian-plugin/view/task/batchSelect";
   import { untrack } from "svelte";
-  import { clampRailWidth, RAIL_HANDLE_WIDTH } from "../rail/rail";
-  import { openListMenu } from "../rail/menus";
+  import { clampRailWidth, RAIL_HANDLE_WIDTH } from "#obsidian-plugin/view/rail/rail";
+  import { openListMenu } from "#obsidian-plugin/view/rail/menus";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
@@ -40,8 +40,8 @@
     toggleDeadlineOnly,
     toggleRowLists,
   } from "./actions";
-  import { openWhatNow } from "../whatnow/screen";
-  import { eventsButtonTooltip, hasEventsButton, toggleEvents } from "../calendar/events";
+  import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
+  import { eventsButtonTooltip, hasEventsButton, toggleEvents } from "#obsidian-plugin/view/calendar/events";
 
   // @tg: implements:: [[openspec:main-view#Header]] {reviewed: "fp:13423c485998"}
   let { ctx }: { ctx: QxViewContext } = $props();

@@ -1,12 +1,12 @@
 <script lang="ts">
   // The details of a calendar event: a small panel next to the event (across the screen on phones) with its title,
   // date and time, location, calendar and the beginning of its description, and "Create task". Read-only.
-  import type { QxViewContext } from "../context.svelte";
-  import { tr } from "../../i18n";
-  import { parseDateOrToday, weekdayShort, fmtTime } from "../../parser/dates";
-  import { icon, tooltip } from "../attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { parseDateOrToday, weekdayShort, fmtTime } from "#obsidian-plugin/parser/dates";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { createTaskFromEvent } from "./events";
-  import type { DayEvent } from "../../calendar/days";
+  import type { DayEvent } from "#obsidian-plugin/calendar/days";
 
   // @tg: implements:: [[openspec:calendar-events#Event details]]
   // @tg: implements:: [[openspec:calendar-events#Events on phones]]

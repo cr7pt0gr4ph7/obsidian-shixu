@@ -1,8 +1,8 @@
 // Unit tests for src/parser/templatePlaceholders.ts (see openspec/specs/templates/spec.md)
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLang } from "../../src/i18n";
-import { datePlaceholder, dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, type FillValues } from "../../src/parser/templatePlaceholders";
-import { parseSmartInput } from "../../src/parser/quickAdd";
+import { setLang } from "#obsidian-plugin/i18n";
+import { datePlaceholder, dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, type FillValues } from "#obsidian-plugin/parser/templatePlaceholders";
+import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
 
 beforeEach(() => setLang("en"));
 

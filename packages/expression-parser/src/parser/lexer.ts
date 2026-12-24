@@ -1,6 +1,6 @@
 // Splitting the text of an expression into tokens
-import { ExpressionError } from "../errors";
-import { parseUnit, type DurationPart } from "../nodes";
+import { ExpressionError } from "#expression-parser/errors";
+import { parseUnit, type DurationPart } from "#expression-parser/nodes/index";
 
 export type OperatorToken = "+" | "-" | "*" | "/" | "**" | "~" | "=" | "!=" | "<" | ">" | "<=" | ">=" | "!";
 

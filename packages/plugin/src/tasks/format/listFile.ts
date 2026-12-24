@@ -1,6 +1,6 @@
 // The text of a list file: its parts, and the task section as a tree of tasks with the text between them
 import { splitFrontmatter } from "./frontmatter";
-import type { TaskNode } from "../model";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
 import { isTaskLine, parseLinkLine, parseTaskLine, serializeTask, THEMATIC_BREAK_RE } from "./taskLine";
 
 /**

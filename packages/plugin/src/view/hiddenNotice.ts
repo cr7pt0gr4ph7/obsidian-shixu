@@ -1,11 +1,11 @@
 // The notice after a change that makes a task disappear from the board because of the search, a filter, the chosen context
 // or "Hide completed": without it the task seems to be lost
 import { Notice } from "obsidian";
-import { tr } from "../i18n";
-import { matchesDeep } from "../query";
-import type { TaskStore } from "../store";
-import type { ListInfo, TaskNode } from "../tasks/model";
-import { walkTasks } from "../tasks/tree";
+import { tr } from "#obsidian-plugin/i18n";
+import { matchesDeep } from "#obsidian-plugin/query/index";
+import type { TaskStore } from "#obsidian-plugin/store";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
 import type { QxViewContext } from "./context.svelte";
 import { filterLabel, listRef, matchesFilters, matchesQuickFilter, QUICK_FILTERS } from "./filters";
 

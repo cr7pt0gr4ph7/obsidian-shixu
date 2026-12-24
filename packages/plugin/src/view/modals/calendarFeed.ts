@@ -1,8 +1,8 @@
 import { App, Modal } from "obsidian";
-import { tr } from "../../i18n";
-import { isImeEvent } from "../ime";
-import { sourceKind } from "../../calendar/feeds";
-import { IcsFileSuggest } from "../suggest/ics";
+import { tr } from "#obsidian-plugin/i18n";
+import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { sourceKind } from "#obsidian-plugin/calendar/feeds";
+import { IcsFileSuggest } from "#obsidian-plugin/view/suggest/ics";
 
 /**
  * "Add calendar" and "Change source": the feed's name (when adding) and its source, an address or a vault `.ics` file.

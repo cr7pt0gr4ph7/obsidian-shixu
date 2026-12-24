@@ -11,8 +11,8 @@
 </script>
 
 <script lang="ts">
-  import { tooltip } from "../attach";
-  import { withShortcut } from "../shortcuts";
+  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
 
   // Group of pill buttons with a single choice: arrow keys / Home / End / number keys change the selection,
   // and only the selected pill is reachable with Tab (roving tabindex)

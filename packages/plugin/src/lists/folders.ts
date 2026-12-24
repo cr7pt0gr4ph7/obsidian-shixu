@@ -1,6 +1,6 @@
 // The folders and names of list files
 import { TFolder, Vault } from "obsidian";
-import { lastSegment } from "../utilities/paths";
+import { lastSegment } from "#obsidian-plugin/utilities/paths";
 
 /** The vault root is written as "/" in settings (the path of the root folder in Obsidian) */
 export const ROOT_FOLDER = "/";

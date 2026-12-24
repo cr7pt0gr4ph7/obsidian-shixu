@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tick } from "svelte";
-import { fitInputText, middleEllipsis } from "../../src/view/controls/middleEllipsis";
+import { fitInputText, middleEllipsis } from "#obsidian-plugin/view/controls/middleEllipsis";
 import { setup, settle } from "../ui/harness";
 
 const max = (n: number) => (s: string) => [...s].length <= n;

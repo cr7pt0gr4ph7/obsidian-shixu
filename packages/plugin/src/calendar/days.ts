@@ -1,6 +1,6 @@
 // Calendar events as the planning boards show them: the occurrences on one day, with their time range, badge and order
-import { addDays, diffDays, fmtDate, parseDateOrToday, fmtTime } from "../parser/dates";
-import { tr } from "../i18n";
+import { addDays, diffDays, fmtDate, parseDateOrToday, fmtTime } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
 import type { Occurrence } from "./ics";
 
 /** A calendar event on one day of a board: kept apart from the tasks, so no count, progress, report or statistic sees it */

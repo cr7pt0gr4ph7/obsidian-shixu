@@ -1,16 +1,16 @@
 <script lang="ts">
   // The "Shelved tasks" card below the day cards of "My day" and "My week": shown while any task is shelved
-  import { tr } from "../../i18n";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon } from "../attach";
-  import ColCount from "../ColCount.svelte";
-  import DayRows from "../task/DayRows.svelte";
-  import SelectAll from "../task/SelectAll.svelte";
-  import BatchChip from "../task/BatchChip.svelte";
-  import { shelfDrop } from "../task/dragDrop";
-  import { matchesQuery } from "../filters";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import ColCount from "#obsidian-plugin/view/ColCount.svelte";
+  import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
+  import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
+  import { shelfDrop } from "#obsidian-plugin/view/task/dragDrop";
+  import { matchesQuery } from "#obsidian-plugin/view/filters";
   import { shelvedRows, visibleShelvedRows } from "./days";
-  import { toggleIn } from "../../utilities/collections";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
   let { ctx }: { ctx: QxViewContext } = $props();

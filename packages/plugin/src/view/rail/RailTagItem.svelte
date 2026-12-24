@@ -1,13 +1,13 @@
 <script lang="ts">
   // A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags)
-  import type { RailGroupKey } from "../../settings";
-  import type { QxViewContext } from "../context.svelte";
-  import { cutOffTooltip, icon, tooltip } from "../attach";
+  import type { RailGroupKey } from "#obsidian-plugin/settings/index";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { cutOffTooltip, icon, tooltip } from "#obsidian-plugin/view/attach";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openTagMenu } from "./menus";
   import { favoriteDrag, tagDrop } from "./railDrag";
-  import { reportNav } from "../hints/report";
+  import { reportNav } from "#obsidian-plugin/view/hints/report";
 
   let {
     ctx,

@@ -1,11 +1,11 @@
 // How task attributes are written in list files: field names, emojis and indentation. The current choices are module
 // state set from the settings; reading recognizes every form
 import { App } from "obsidian";
-import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "../../parser/placeholders";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, SubtaskIndent } from "../../settings";
-import { setQueryFieldNames } from "../../query/parse";
-import { TASK_LINK_SRC } from "../../parser/links";
-import { escapeRe, uniq } from "../../utilities/text";
+import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "#obsidian-plugin/parser/placeholders";
+import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, SubtaskIndent } from "#obsidian-plugin/settings/index";
+import { setQueryFieldNames } from "#obsidian-plugin/query/parse";
+import { TASK_LINK_SRC } from "#obsidian-plugin/parser/links";
+import { escapeRe, uniq } from "#obsidian-plugin/utilities/text";
 
 const BUILTIN_YES = ["是", "true", "yes", "1"];
 

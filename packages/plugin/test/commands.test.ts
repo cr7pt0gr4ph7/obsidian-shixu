@@ -2,9 +2,9 @@
 // Availability of every command (openspec/specs/commands/spec.md, "Command availability" and the requirements of each
 // command), against a view context over an in-memory store
 import { describe, expect, it } from "vitest";
-import { COMMANDS, commandAvailable, taskTarget } from "../src/commands";
-import type { Section } from "../src/view/sections";
-import { adjacentSection } from "../src/view/sections";
+import { COMMANDS, commandAvailable, taskTarget } from "#obsidian-plugin/commands";
+import type { Section } from "#obsidian-plugin/view/sections";
+import { adjacentSection } from "#obsidian-plugin/view/sections";
 import { makeContext } from "./view/context";
 
 const TWO_LISTS = { Home: "- [ ] open\n  - [ ] sub\n- [x] done ✅ 2026-12-04\n- [ ] shelved [shelved::true]", Work: "- [ ] report" };

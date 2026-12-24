@@ -7,10 +7,10 @@
    */
   import { Notice } from "obsidian";
   import { flushSync } from "svelte";
-  import { tr } from "../i18n";
-  import { humanDate, today } from "../parser/dates";
-  import { parseSmartInput } from "../parser/quickAdd";
-  import { listColorClass, listColorVar } from "../lists/appearance";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { humanDate, today } from "#obsidian-plugin/parser/dates";
+  import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";
   import SmartPreview from "./controls/SmartPreview.svelte";
@@ -19,7 +19,7 @@
   import { withShortcut } from "./shortcuts";
   import { ListSuggest } from "./suggest/list";
   import { TemplateSuggest } from "./suggest/template";
-  import { taskFromTemplate, type TaskTemplate } from "../features/templates/templates";
+  import { taskFromTemplate, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
   import { placeholderProblems } from "./templates";
   import { suggester } from "./suggest/picker";
 

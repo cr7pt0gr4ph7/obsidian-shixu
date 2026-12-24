@@ -1,7 +1,7 @@
 // Calculating with durations without a date to start from. A duration has two parts that cannot be converted into each
 // other, as months vary in length: its years and months, and everything from weeks down, where a day has 24 hours
 import { Temporal } from "temporal-polyfill";
-import type { DurationPart } from "../nodes";
+import type { DurationPart } from "#expression-parser/nodes/index";
 import { ValueError } from "./values";
 
 const ZERO = BigInt(0);

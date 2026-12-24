@@ -1,9 +1,9 @@
 import { App, Modal } from "obsidian";
-import { tr } from "../../i18n";
-import { today } from "../../parser/dates";
-import type { ListTemplate } from "../../features/templates/templates";
-import { withShortcut } from "../shortcuts";
-import { isImeEvent } from "../ime";
+import { tr } from "#obsidian-plugin/i18n";
+import { today } from "#obsidian-plugin/parser/dates";
+import type { ListTemplate } from "#obsidian-plugin/features/templates/templates";
+import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+import { isImeEvent } from "#obsidian-plugin/view/ime";
 
 /**
  * The name prompt of a new list (sidebar `+`, kanban "New list" column): the name and, while list templates exist, a

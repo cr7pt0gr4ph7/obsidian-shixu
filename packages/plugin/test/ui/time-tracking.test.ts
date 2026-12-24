@@ -4,7 +4,7 @@
 // and settings (see openspec/specs/focus-timer/spec.md for the timer itself)
 import { describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
-import { buildMonthlyMarkdownReport } from "../../src/features/statistics/stats";
+import { buildMonthlyMarkdownReport } from "#obsidian-plugin/features/statistics/stats";
 import { css, Harness, SetupOptions, setup, text } from "./harness";
 import { ALL, FILLER, boot, task } from "./helpers";
 

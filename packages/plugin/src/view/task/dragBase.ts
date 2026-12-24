@@ -2,9 +2,9 @@
 // drop mark, the dragged tasks, and the question before a dragged selection turns subtasks into top-level tasks
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { tr } from "../../i18n";
-import type { QxViewContext } from "../context.svelte";
-import { SubtasksToTopLevelModal } from "../modals/subtasksToTopLevel";
+import { tr } from "#obsidian-plugin/i18n";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { SubtasksToTopLevelModal } from "#obsidian-plugin/view/modals/subtasksToTopLevel";
 
 export const TASK = "text/qx-task";
 /** Drag data: the ids of a dragged batch selection, one per line, for a drop outside the view (see noteDrop.ts) */

@@ -1,18 +1,18 @@
 // A single task line: reading it into a task, and writing a task with its note and subtasks
-import { leadingRepeatRule, pad, today, normDate } from "../../parser/dates";
-import { maskFields } from "../../parser/fields";
-import { isMaskedPlaceholder, MASKED_VALUE_SRC, maskPlaceholders, type PlaceholderKey, type Placeholders } from "../../parser/placeholders";
-import { noFields, type QuickFields } from "../../parser/quickFields";
-import { NAMED_FIELDS } from "../../settings";
-import { goalLinkPath } from "../../features/goals/goals";
-import { extractTags, firstTagIndex } from "../../parser/tags";
-import { formatDuration, parseDuration } from "../../parser/duration";
-import { hideInLinks, linksIn } from "../../parser/links";
-import { taskItems, type TaskLink } from "../../features/links/taskLinks";
+import { leadingRepeatRule, pad, today, normDate } from "#obsidian-plugin/parser/dates";
+import { maskFields } from "#obsidian-plugin/parser/fields";
+import { isMaskedPlaceholder, MASKED_VALUE_SRC, maskPlaceholders, type PlaceholderKey, type Placeholders } from "#obsidian-plugin/parser/placeholders";
+import { noFields, type QuickFields } from "#obsidian-plugin/parser/quickFields";
+import { NAMED_FIELDS } from "#obsidian-plugin/settings/index";
+import { goalLinkPath } from "#obsidian-plugin/features/goals/goals";
+import { extractTags, firstTagIndex } from "#obsidian-plugin/parser/tags";
+import { formatDuration, parseDuration } from "#obsidian-plugin/parser/duration";
+import { hideInLinks, linksIn } from "#obsidian-plugin/parser/links";
+import { taskItems, type TaskLink } from "#obsidian-plugin/features/links/taskLinks";
 import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
 import { CALLOUT_RE, type Fence, fenceCloses, fenceOpen, indentWidth } from "./listFile";
-import { blankNode, type TaskNode } from "../model";
-import { uniq } from "../../utilities/text";
+import { blankNode, type TaskNode } from "#obsidian-plugin/tasks/model";
+import { uniq } from "#obsidian-plugin/utilities/text";
 
 const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
 /** Markdown horizontal rules (`---`, `- - -`, `***`, `___` etc.), which must not be parsed as tasks */

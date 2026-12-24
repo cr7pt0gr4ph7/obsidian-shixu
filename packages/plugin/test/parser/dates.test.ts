@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { canonicalRepeat, fmtDate, humanDate, humanRepeat, nextOccurrence, nextSaturday, overdueDays, parseDate } from "../../src/parser/dates";
-import { setLang } from "../../src/i18n";
+import { canonicalRepeat, fmtDate, humanDate, humanRepeat, nextOccurrence, nextSaturday, overdueDays, parseDate } from "#obsidian-plugin/parser/dates";
+import { setLang } from "#obsidian-plugin/i18n";
 
 const NOW = "2026-12-05"; // Saturday
 

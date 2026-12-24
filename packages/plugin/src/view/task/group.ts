@@ -1,6 +1,6 @@
 // Task groups: which rows a group shows (open tasks, then completed tasks while expanded, one page at a time)
-import type { TaskNode, TaskHit } from "../../tasks/model";
-import type { QxViewContext } from "../context.svelte";
+import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
 /** `parent`: the task of a subtask listed on its own (the "Waiting for" board), named in its meta */
 export type GroupRow = TaskHit & { parent?: TaskNode | null };

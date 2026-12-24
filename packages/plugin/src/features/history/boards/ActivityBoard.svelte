@@ -1,15 +1,15 @@
 <script lang="ts">
   // "Activity": the activity log by day, newest first; batch entries expand to their tasks, date, status and list
   // changes can be reverted, and a task's title opens it
-  import { listColorClass, listColorVar } from "../../../lists/appearance";
-  import { tr } from "../../../i18n";
-  import { changeText, describeEntry } from "../describe";
-  import type { LogEntry } from "../log";
-  import { icon, tooltip } from "../../../view/attach";
-  import Empty from "../../../view/Empty.svelte";
-  import type { QxViewContext } from "../../../view/context.svelte";
-  import { canRevert, openFromLog, openableRecords, revertLogEntry } from "../../../view/history";
-  import { toggleIn } from "../../../utilities/collections";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { changeText, describeEntry } from "#obsidian-plugin/features/history/describe";
+  import type { LogEntry } from "#obsidian-plugin/features/history/log";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { canRevert, openFromLog, openableRecords, revertLogEntry } from "#obsidian-plugin/view/history";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
 
   // @tg: implements:: [[openspec:activity-log#Activity section]]
   // @tg: implements:: [[openspec:activity-log#Opening a task from the log]]

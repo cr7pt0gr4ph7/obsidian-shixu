@@ -1,7 +1,7 @@
 import { Modal, App } from "obsidian";
-import { tr } from "../../i18n";
-import { withShortcut } from "../shortcuts";
-import { isImeEvent } from "../ime";
+import { tr } from "#obsidian-plugin/i18n";
+import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+import { isImeEvent } from "#obsidian-plugin/view/ime";
 
 /**
  * Dialog asking for one line of text (e.g. a new list or category name)

@@ -1,20 +1,20 @@
 <script lang="ts">
   // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
-  import { tr } from "../../i18n";
-  import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "../task/dragDrop";
-  import { ListAppearanceModal } from "../modals/appearance";
-  import type { RailGroupKey } from "../../settings";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import type { ListInfo } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { cutOffTooltip, icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "#obsidian-plugin/view/task/dragDrop";
+  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
+  import type { RailGroupKey } from "#obsidian-plugin/settings/index";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { cutOffTooltip, icon, tooltip } from "#obsidian-plugin/view/attach";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openListMenu } from "./menus";
   import { favoriteDrag } from "./railDrag";
-  import { isCoarsePointer } from "../mobile";
-  import { reportMove, reportNav } from "../hints/report";
+  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { reportMove, reportNav } from "#obsidian-plugin/view/hints/report";
 
   let {
     ctx,

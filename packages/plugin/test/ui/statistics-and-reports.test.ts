@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/statistics-and-reports/spec.md
 import { describe, expect, it, vi } from "vitest";
-import type { TaskContext } from "../../src/features/contexts/contexts";
-import type { ViewFilter } from "../../src/view/filters";
+import type { TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import type { ViewFilter } from "#obsidian-plugin/view/filters";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
 import { WORK } from "./helpers";

@@ -2,8 +2,8 @@
 // to its file when a write fails or finds the file changed
 import { describe, expect, it, vi } from "vitest";
 import { TFile } from "obsidian";
-import { DEFAULT_SETTINGS } from "../src/settings";
-import { TaskStore } from "../src/store";
+import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
+import { TaskStore } from "#obsidian-plugin/store";
 
 /** A vault over `files` whose writes can be held back (`gate`) or made to fail (`failing`) */
 function makeVault(files: Record<string, string>) {

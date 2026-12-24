@@ -1,6 +1,6 @@
 // The list figures: numbers about a list's tasks, written to its frontmatter
-import { planDate } from "../tasks/dates";
-import type { TaskNode } from "../tasks/model";
+import { planDate } from "#obsidian-plugin/tasks/dates";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
 
 /** Names of the list figures, in the order they are added to a frontmatter block */
 export const LIST_FIGURE_NAMES = ["tasks-open", "tasks-done", "tasks-progress", "tasks-next-due", "tasks-last-done"] as const;

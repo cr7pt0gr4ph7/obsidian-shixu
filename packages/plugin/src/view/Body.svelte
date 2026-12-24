@@ -17,8 +17,8 @@
   import UndatedBoard from "./boards/UndatedBoard.svelte";
   import WeekBoard from "./boards/WeekBoard.svelte";
   import WaitingBoard from "./boards/WaitingBoard.svelte";
-  import DeletedBoard from "../features/history/boards/DeletedBoard.svelte";
-  import ActivityBoard from "../features/history/boards/ActivityBoard.svelte";
+  import DeletedBoard from "#obsidian-plugin/features/history/boards/DeletedBoard.svelte";
+  import ActivityBoard from "#obsidian-plugin/features/history/boards/ActivityBoard.svelte";
   import { noPinnedLists } from "./boards/lists";
   import TaskDetail from "./task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
 import { Notice } from "obsidian";
-import { setLang } from "../src/i18n";
-import { savingNotice } from "../src/savingNotice";
+import { setLang } from "#obsidian-plugin/i18n";
+import { savingNotice } from "#obsidian-plugin/savingNotice";
 
 describe("savingNotice", () => {
   beforeEach(() => {

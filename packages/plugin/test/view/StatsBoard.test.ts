@@ -2,8 +2,8 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import { today } from "../../src/parser/dates";
-import StatsBoard from "../../src/view/boards/StatsBoard.svelte";
+import { today } from "#obsidian-plugin/parser/dates";
+import StatsBoard from "#obsidian-plugin/view/boards/StatsBoard.svelte";
 import { makeContext } from "./context";
 
 describe("StatsBoard", () => {

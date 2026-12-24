@@ -1,6 +1,6 @@
 // Unit tests for the core query syntax, with operators that only these tests define
 import { describe, expect, it } from "vitest";
-import { createQueryParser, type SyntaxNode } from "../src";
+import { createQueryParser, type SyntaxNode } from "#query-parser/index";
 
 const parse = createQueryParser([
   { name: "any", acceptsSubexpressions: true, acceptsValues: true },

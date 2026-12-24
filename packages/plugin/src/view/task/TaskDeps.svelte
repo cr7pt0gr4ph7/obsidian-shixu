@@ -2,14 +2,14 @@
   // Detail drawer rows for blockers and waiting: "Blocked by" (chips and the blocker input), "Blocks", and
   // "Waiting for" (people, the person input, the since date, "Follow up" and "Answer received")
   import { Menu } from "obsidian";
-  import { tr } from "../../i18n";
-  import { isImeEvent } from "../ime";
-  import type { ListInfo, TaskNode } from "../../tasks/model";
-  import type { TaskHost } from "../host.svelte";
-  import { BlockerSuggest, PersonSuggest } from "../suggest/blocker";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+  import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { addFollowUpDays, addPerson } from "./row";
   import { peopleOf } from "./waiting";
-  import { suggester } from "../suggest/picker";
+  import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
   // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}

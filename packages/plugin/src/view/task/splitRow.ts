@@ -2,11 +2,11 @@
 // the two hints over the row that say what a drop there does
 import { Platform } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { tr } from "../../i18n";
-import { platformChoiceApplies } from "../../settings";
-import { findTask } from "../../tasks/tree";
-import type { QxViewContext } from "../context.svelte";
-import { isCoarsePointer } from "../mobile";
+import { tr } from "#obsidian-plugin/i18n";
+import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+import { findTask } from "#obsidian-plugin/tasks/tree";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 import { draggedIds, TASK } from "./dragBase";
 import { cardEffectAt } from "./dropZone";
 

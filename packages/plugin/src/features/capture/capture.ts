@@ -1,13 +1,13 @@
 // Capturing tasks from the text of a note ("Add to Quiet Tasks", "Add task about this note"): what the selected text becomes
 // in the "New task" dialog, the tasks of a selection of several list items, the source link back to the note and the
 // link that replaces the selection. Pure functions over text; the editor and the dialog are wired in `captureUi.ts`.
-import { today } from "../../parser/dates";
-import { parseSmartInput } from "../../parser/quickAdd";
-import { mergeTags } from "../../listDefaults";
-import { parseTaskSection } from "../../tasks/format/listFile";
-import type { TaskNode } from "../../tasks/model";
-import { applyQuickFields, parseTaskLine } from "../../tasks/format/taskLine";
-import { walkTasks } from "../../tasks/tree";
+import { today } from "#obsidian-plugin/parser/dates";
+import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+import { mergeTags } from "#obsidian-plugin/listDefaults";
+import { parseTaskSection } from "#obsidian-plugin/tasks/format/listFile";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import { applyQuickFields, parseTaskLine } from "#obsidian-plugin/tasks/format/taskLine";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
 
 /** Quote markers at the start of a line: `>`, `> >`, … */
 const QUOTE_RE = /^[ \t]*(?:>[ \t]?)+/;

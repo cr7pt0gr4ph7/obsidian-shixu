@@ -1,5 +1,5 @@
 import { AbstractInputSuggest, Platform } from "obsidian";
-import { platformChoiceApplies, type PlatformChoice } from "../../settings";
+import { platformChoiceApplies, type PlatformChoice } from "#obsidian-plugin/settings/index";
 
 /** Gap between the input and the popup, and margin to the window edges, as Obsidian uses them */
 const GAP = 5;

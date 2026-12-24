@@ -2,17 +2,17 @@
   // Content of the context dialog: the name, the color and icon, tag rows with "Include sub-tags" and a remove button, and the default list
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
-  import { tr } from "../../i18n";
-  import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "../../features/contexts/contexts";
-  import type { TaskStore } from "../../store";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { isImeEvent } from "../ime";
-  import { withShortcut } from "../shortcuts";
-  import { ListSuggest } from "../suggest/list";
-  import { TagSuggest } from "../suggest/tag";
-  import { icon, tooltip } from "../attach";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+  import type { TaskStore } from "#obsidian-plugin/store";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
+  import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import AppearancePicker from "./AppearancePicker.svelte";
-  import { suggester } from "../suggest/picker";
+  import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
   // @tg: implements:: [[openspec:contexts#Context dialog]] {reviewed: "fp:8d9ca1663658"}
   let {

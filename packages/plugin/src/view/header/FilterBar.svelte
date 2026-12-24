@@ -1,7 +1,7 @@
 <script lang="ts">
   // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
-  import { reportNav } from "../hints/report";
-  import { tr } from "../../i18n";
+  import { reportNav } from "#obsidian-plugin/view/hints/report";
+  import { tr } from "#obsidian-plugin/i18n";
   import {
     anyFilterActive,
     clearAllFilters,
@@ -11,12 +11,12 @@
     removeFilter,
     type QuickFilter,
     type ViewFilter,
-  } from "../filters";
-  import { icon, tooltip } from "../attach";
-  import type { QxViewContext } from "../context.svelte";
-  import QuadFilterBar from "../boards/QuadFilterBar.svelte";
-  import type { ContextChoice } from "../../features/contexts/contexts";
-  import { isHistorySection } from "../sections";
+  } from "#obsidian-plugin/view/filters";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import QuadFilterBar from "#obsidian-plugin/view/boards/QuadFilterBar.svelte";
+  import type { ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
+  import { isHistorySection } from "#obsidian-plugin/view/sections";
 
   let { ctx }: { ctx: QxViewContext } = $props();
 

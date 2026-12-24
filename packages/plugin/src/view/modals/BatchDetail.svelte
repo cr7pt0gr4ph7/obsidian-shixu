@@ -5,27 +5,27 @@
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { SvelteMap } from "svelte/reactivity";
-  import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "../../batchEdit";
-  import { personOf } from "../../features/blockers/dependencies";
-  import { formatDuration, parseDurationInput } from "../../parser/duration";
-  import type { Goal } from "../../features/goals/goals";
-  import { tr } from "../../i18n";
-  import { humanRepeat } from "../../parser/dates";
-  import type { TaskStore } from "../../store";
-  import { listColorClass, listColorVar } from "../../lists/appearance";
-  import { icon, swipeClose, tooltip } from "../attach";
-  import PillGroup from "../controls/PillGroup.svelte";
-  import { isImeEvent } from "../ime";
-  import { withShortcut } from "../shortcuts";
-  import { BlockerSuggest, PersonSuggest } from "../suggest/blocker";
-  import { GoalSuggest } from "../suggest/goal";
-  import { ListSuggest } from "../suggest/list";
-  import { TagSuggest } from "../suggest/tag";
-  import BatchField from "../task/BatchField.svelte";
-  import BatchSet, { type SetChange } from "../task/BatchSet.svelte";
-  import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "../task/fields";
-  import { keepTab } from "../task/keepTab";
-  import { suggester } from "../suggest/picker";
+  import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "#obsidian-plugin/batchEdit";
+  import { personOf } from "#obsidian-plugin/features/blockers/dependencies";
+  import { formatDuration, parseDurationInput } from "#obsidian-plugin/parser/duration";
+  import type { Goal } from "#obsidian-plugin/features/goals/goals";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { humanRepeat } from "#obsidian-plugin/parser/dates";
+  import type { TaskStore } from "#obsidian-plugin/store";
+  import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
+  import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
+  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
+  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
+  import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
+  import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
+  import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
+  import BatchField from "#obsidian-plugin/view/task/BatchField.svelte";
+  import BatchSet, { type SetChange } from "#obsidian-plugin/view/task/BatchSet.svelte";
+  import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "#obsidian-plugin/view/task/fields";
+  import { keepTab } from "#obsidian-plugin/view/task/keepTab";
+  import { suggester } from "#obsidian-plugin/view/suggest/picker";
 
   // @tg: implements:: [[openspec:task-detail#Batch details dialog]]
   // @tg: implements:: [[openspec:task-detail#Mixed fields in the batch details]]

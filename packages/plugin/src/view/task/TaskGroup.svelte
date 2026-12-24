@@ -1,16 +1,16 @@
 <script lang="ts">
   // Task group: the task rows of a column, with collapsible completed tasks
   import type { Snippet } from "svelte";
-  import { tr } from "../../i18n";
-  import { FIRST_PAINT_ROWS, type QxViewContext } from "../context.svelte";
-  import { icon } from "../attach";
-  import Empty from "../Empty.svelte";
-  import { groupRows } from "../../features/grouping/grouping";
-  import { emptyState } from "../filters";
+  import { tr } from "#obsidian-plugin/i18n";
+  import { FIRST_PAINT_ROWS, type QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon } from "#obsidian-plugin/view/attach";
+  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import { groupRows } from "#obsidian-plugin/features/grouping/grouping";
+  import { emptyState } from "#obsidian-plugin/view/filters";
   import { taskDropEnd } from "./dragDrop";
   import { visibleGroupRows, type GroupRow } from "./group";
   import TaskRow from "./TaskRow.svelte";
-  import { toggleIn } from "../../utilities/collections";
+  import { toggleIn } from "#obsidian-plugin/utilities/collections";
 
   // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:e1d08691568f"}
   let {

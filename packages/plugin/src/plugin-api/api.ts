@@ -2,14 +2,14 @@
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
-import { isValidTag } from "../parser/tags";
-import { addDays, fmtDate, parseDate, today } from "../parser/dates";
-import { defaultListName, resolveTaskRef, taskRef } from "../entry";
-import type { AddTaskDefaults, TaskStore } from "../store";
-import { isUnscheduled, planDate } from "../tasks/dates";
-import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "../tasks/model";
-import { walkTasks } from "../tasks/tree";
-import { SECTION_NAMES, type Section, type SectionName } from "../view/sections";
+import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { addDays, fmtDate, parseDate, today } from "#obsidian-plugin/parser/dates";
+import { defaultListName, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
+import type { AddTaskDefaults, TaskStore } from "#obsidian-plugin/store";
+import { isUnscheduled, planDate } from "#obsidian-plugin/tasks/dates";
+import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "#obsidian-plugin/tasks/model";
+import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { SECTION_NAMES, type Section, type SectionName } from "#obsidian-plugin/view/sections";
 
 /** The status of a task as the API names it; later versions may add values */
 export type QxTaskStatus = "open" | "done" | "failed";

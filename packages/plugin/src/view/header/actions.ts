@@ -1,20 +1,20 @@
 // Header actions, shared by the header buttons and the mobile "···" menu
-import { hasEventsButton, toggleEvents } from "../calendar/events";
+import { hasEventsButton, toggleEvents } from "#obsidian-plugin/view/calendar/events";
 import { Menu, Notice } from "obsidian";
-import { fmtDate, fmtMonth, today } from "../../parser/dates";
-import { tr } from "../../i18n";
-import type { TaskStore } from "../../store";
-import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "../../features/statistics/stats";
-import type { QxViewContext } from "../context.svelte";
-import { setBatchMode } from "../task/batchSelect";
+import { fmtDate, fmtMonth, today } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import type { TaskStore } from "#obsidian-plugin/store";
+import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "#obsidian-plugin/features/statistics/stats";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
 import { isPhoneWindow } from "./fit";
-import { canPasteHere, pasteFromClipboard } from "../task/clipboard";
-import { shownMonday } from "../boards/days";
-import { fitButtonState, openTimetable } from "../boards/timetable";
-import { isHistorySection } from "../sections";
-import { clearLog, logHasEntries, purgeDeleted } from "../history";
-import { addListEntries } from "../rail/menus";
-import { openWhatNow } from "../whatnow/screen";
+import { canPasteHere, pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
+import { shownMonday } from "#obsidian-plugin/view/boards/days";
+import { fitButtonState, openTimetable } from "#obsidian-plugin/view/boards/timetable";
+import { isHistorySection } from "#obsidian-plugin/view/sections";
+import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
+import { addListEntries } from "#obsidian-plugin/view/rail/menus";
+import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
 
 export function sortLabel(ctx: QxViewContext): string {
   const m = ctx.sortMode();

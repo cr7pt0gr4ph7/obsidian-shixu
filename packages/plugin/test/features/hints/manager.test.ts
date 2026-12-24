@@ -1,9 +1,9 @@
 // The hint manager (src/features/hints/manager.ts): statuses, pacing, known features, hosts, reset and saving
 import { describe, expect, it } from "vitest";
-import { once } from "../../../src/features/hints/detectors";
-import type { HintDefinition } from "../../../src/features/hints/definitions";
-import { HINT_PAUSE_MS, HintManager, MAX_SHOWINGS, type HintCardData, type HintHost } from "../../../src/features/hints/manager";
-import { normalizeHintSettings, type HintSettings } from "../../../src/features/hints/state";
+import { once } from "#obsidian-plugin/features/hints/detectors";
+import type { HintDefinition } from "#obsidian-plugin/features/hints/definitions";
+import { HINT_PAUSE_MS, HintManager, MAX_SHOWINGS, type HintCardData, type HintHost } from "#obsidian-plugin/features/hints/manager";
+import { normalizeHintSettings, type HintSettings } from "#obsidian-plugin/features/hints/state";
 
 /** A hint triggered by `batch.entered` with `{ via }`-less data, known by `batch.action` */
 function hint(id: string, placement: HintDefinition["placement"] = "view", trigger: HintDefinition["trigger"] = () => once((e) => e.name === "batch.entered")): HintDefinition {

@@ -1,14 +1,14 @@
 <script lang="ts">
   // "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box
-  import { tr } from "../../i18n";
-  import type { ListInfo } from "../../tasks/model";
-  import type { QxViewContext } from "../context.svelte";
-  import { icon, tooltip } from "../attach";
-  import { sortItems } from "../../sidebar/sort";
+  import { tr } from "#obsidian-plugin/i18n";
+  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { sortItems } from "#obsidian-plugin/sidebar/sort";
   import { railSearchMatches } from "./rail";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
-  import { listTitle } from "../../lists/folders";
+  import { listTitle } from "#obsidian-plugin/lists/folders";
 
   // @tg: implements:: [[openspec:sidebar#My lists]] {reviewed: "fp:55f2fb35e97d"}
   let { ctx }: { ctx: QxViewContext } = $props();

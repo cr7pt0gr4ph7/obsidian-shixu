@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { BASE_SETTINGS, setup, text } from "./harness";
-import { dateChipDate, type DateChip } from "../../src/dateChips";
+import { dateChipDate, type DateChip } from "#obsidian-plugin/dateChips";
 
 const NEW_TASK = 'Date chips in "New task"';
 const DETAILS = "Date chips in the task details";

@@ -1,5 +1,5 @@
 // Dates: parsing, formatting and arithmetic (end-of-month clamping, timezone-safe) and repeat rules
-import { tr } from "../i18n";
+import { tr } from "#obsidian-plugin/i18n";
 
 /** A number from 0 to 99 with two digits */
 export function pad(n: number): string {

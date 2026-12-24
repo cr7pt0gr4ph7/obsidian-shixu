@@ -1,6 +1,6 @@
 <script lang="ts">
   // Preview of a memo: a small Markdown subset (see parseMarkdown)
-  import { parseMarkdown, type InlineToken } from "../../parser/markdown";
+  import { parseMarkdown, type InlineToken } from "#obsidian-plugin/parser/markdown";
   // @tg: implements:: [[openspec:memos#Preview]]
   let { text }: { text: string } = $props();
   const blocks = $derived(parseMarkdown(text));

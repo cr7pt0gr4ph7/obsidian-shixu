@@ -1,8 +1,8 @@
 import { App, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
-import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "../parser/quickAdd";
-import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "../i18n";
-import { ConfirmModal } from "../view/modals/confirm";
+import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
+import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "#obsidian-plugin/i18n";
+import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
 import {
   DEFAULT_SETTINGS,
   DayEmoji,
@@ -29,16 +29,16 @@ import {
   ONE_TIME_DIALOGS,
   type DialogAnswers,
 } from ".";
-import { isValidTag } from "../parser/tags";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "../tasks/format/options";
-import { GroupingRule, parseGroupMatch } from "../features/grouping/grouping";
-import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "../features/whatnow/whatNow";
-import { FolderSuggest } from "../view/suggest/folder";
-import { TagSuggest } from "../view/suggest/tag";
+import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "#obsidian-plugin/tasks/format/options";
+import { GroupingRule, parseGroupMatch } from "#obsidian-plugin/features/grouping/grouping";
+import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "#obsidian-plugin/features/whatnow/whatNow";
+import { FolderSuggest } from "#obsidian-plugin/view/suggest/folder";
+import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
 import { groupDescription, renderSettingPages } from "./compat";
 import { dateChipDefinitions } from "./chips";
-import { setStableSuggestPopups } from "../view/suggest/placement";
-import { html } from "../utilities/html-fragments";
+import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
+import { html } from "#obsidian-plugin/utilities/html-fragments";
 import {
   BREAK_MINUTES_RANGE,
   DEFAULT_BREAK_MINUTES,
@@ -48,14 +48,14 @@ import {
   normalizeWorkingHours,
   parseMinutes,
   planningOptions,
-} from "../features/planning/planning";
+} from "#obsidian-plugin/features/planning/planning";
 import { WEEKDAYS } from "@quiet-tasks/expression-parser";
-import type QxPlugin from "../main";
-import { normalizeFilePath, type Retention } from "../features/history/file";
-import { CalendarFeedModal } from "../view/modals/calendarFeed";
-import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "../calendar/feeds";
-import { fmtDate, fmtTime, today } from "../parser/dates";
-import { moveItem } from "../utilities/collections";
+import type QxPlugin from "#obsidian-plugin/main";
+import { normalizeFilePath, type Retention } from "#obsidian-plugin/features/history/file";
+import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
+import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "#obsidian-plugin/calendar/feeds";
+import { fmtDate, fmtTime, today } from "#obsidian-plugin/parser/dates";
+import { moveItem } from "#obsidian-plugin/utilities/collections";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {

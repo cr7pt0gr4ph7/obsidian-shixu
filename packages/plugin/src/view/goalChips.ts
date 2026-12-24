@@ -1,8 +1,8 @@
 // Goal chips and pills: how a goal link of a task line is shown (name, dimmed state, tooltip)
-import { tr } from "../i18n";
-import type { Goal } from "../features/goals/goals";
-import type { TaskStore } from "../store";
-import type { ListInfo, TaskNode } from "../tasks/model";
+import { tr } from "#obsidian-plugin/i18n";
+import type { Goal } from "#obsidian-plugin/features/goals/goals";
+import type { TaskStore } from "#obsidian-plugin/store";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
 
 export interface GoalChip {
   /** The link text, unique within the line */

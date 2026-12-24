@@ -1,14 +1,14 @@
 // "What now?": the tasks that can be suggested now, the order of the suggestions, the reasons that explain the first
 // one, the length of a task for the time hint, and the skips of "Not now" and "Later today". Plain functions over
 // the task lists and a few options, so the screen, the tests and later callers agree on what is suggested.
-import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "../../parser/dates";
-import { tr } from "../../i18n";
-import { taskTime } from "../../parser/duration";
-import { isValidTag } from "../../parser/tags";
-import { DEFAULT_DURATION_TAGS } from "../../settings";
-import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "../../tasks/dates";
-import type { ListInfo, TaskNode } from "../../tasks/model";
-import { priorityOf } from "../../tasks/order";
+import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "#obsidian-plugin/parser/dates";
+import { tr } from "#obsidian-plugin/i18n";
+import { taskTime } from "#obsidian-plugin/parser/duration";
+import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
+import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";
+import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { priorityOf } from "#obsidian-plugin/tasks/order";
 
 /** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
 export type ManualOrderChoice = "tie" | "first";

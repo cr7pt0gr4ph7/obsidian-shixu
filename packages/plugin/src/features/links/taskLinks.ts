@@ -1,4 +1,4 @@
-import type { TaskNode } from "../../tasks/model";
+import type { TaskNode } from "#obsidian-plugin/tasks/model";
 
 /** Types of links. Each has its own icon, tooltip and written form */
 export type TaskLinkType = "source" | "link";
