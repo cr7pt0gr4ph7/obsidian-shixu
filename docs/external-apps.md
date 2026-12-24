@@ -79,7 +79,8 @@ Nothing is saved until you confirm the dialog.
 - If nothing opens on Linux, Thunderbird is not set up for `mid:` links yet. That is always so with the archive from
   thunderbird.net; the [add-on's README](../packages/thunderbird-addon/README.md#connect) says what to do.
 - Thunderbird 153 doesn't find a mail whose internal id has rare characters such as `%`. Thunderbird 162 does.
-- Windows and macOS are not tested. On macOS the links may not reach Thunderbird.
+- Tested on Linux with Thunderbird from thunderbird.net only, not with the packages of Linux distributions, Flatpak or Snap,
+  and not on Windows and macOS. On macOS the links may not reach Thunderbird.
 
 **View and complete:** the popup of **Quiet Tasks** in the toolbar shows today's tasks, overdue ones included, or **All** open
 ones. Check a task to complete it; until you close the popup, clearing the checkbox takes that back.

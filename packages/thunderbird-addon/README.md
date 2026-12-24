@@ -30,7 +30,18 @@ add-on's settings with the gear in the popup.
 The link in a task opens the mail in Thunderbird, also when Thunderbird is closed. Obsidian asks before it opens such a
 link; tick "Always open mid:// links" to be asked only once. If nothing opens on Linux, make Thunderbird the program for
 these links, with the name of its desktop file: `xdg-mime default thunderbird.desktop x-scheme-handler/mid`. Thunderbird
-from the archive on thunderbird.net has no desktop file, so create one first, with `%u` in its `Exec` line.
+from the archive on thunderbird.net has no desktop file, so create `~/.local/share/applications/thunderbird.desktop` first:
+
+```ini
+[Desktop Entry]
+Type=Application
+Name=Thunderbird
+Exec=/path/to/thunderbird/thunderbird %u
+MimeType=x-scheme-handler/mailto;x-scheme-handler/mid;
+```
+
+The file of the Flatpak from Flathub is `org.mozilla.Thunderbird.desktop`. `xdg-mime query default x-scheme-handler/mid`
+shows which program is set. Both commands are in the package `xdg-utils`, which Obsidian needs to open the links too.
 
 To try the add-on without Obsidian, start the [mock server](../app-client/README.md) with
 `npm run mock -w packages/app-client`.
