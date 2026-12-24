@@ -1,6 +1,5 @@
 > **Draft.** Worked out with the user on 2026-12-19 to 2026-12-22. The proposal and the design are
-> recorded; the spec deltas and the tasks follow once the open questions below are settled. Do not
-> implement before the user says so.
+> recorded with spec deltas and tasks. Do not implement before the user says so.
 
 ## Why
 
@@ -79,18 +78,15 @@ sets of themes, cleaning up task lines across the vault (deferred change `vault-
 
 ### Modified Capabilities
 
-- `task-file-format`: "Task lines" (every single character is a box; unknown boxes are kept),
-  "Writing task lines".
-- `task-operations`: "Completing, failing and reopening", "Next occurrence of repeating tasks",
-  "Automatic postponing of overdue tasks", "Batch actions".
-- `task-rows`: "Row content" (the circle's symbol), "Row actions" (hold on the circle), "Task menu",
-  "Batch mode".
-- `task-detail`: the status choice in the drawer.
+- `task-file-format`: "Task lines" (every single character is a box; unknown boxes are kept).
+- `task-operations`: "Completing, failing and reopening".
 - `list-boards`: "Quick filters".
 - `waiting-for`: marking a task as waiting and "Answer received" set the status.
-- `statistics-and-reports`: "Daily report", "Weekly report".
-- `settings`: the row that opens "Task statuses".
-- `localization`: the labels of the default statuses.
+- `statistics-and-reports`: "Working on" and "Waiting" in the reports.
+- `plugin-api`: "Task objects", "Changing tasks", "Querying tasks", version 2.
+
+The circle, the status menu, the drawer, the batch bar, the settings page and the rules for
+auto-postpone, repeating tasks and sorting are specified in `task-statuses`.
 
 ## Impact
 

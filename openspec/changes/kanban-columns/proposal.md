@@ -1,5 +1,5 @@
 > **Draft.** Worked out with the user on 2026-12-19 to 2026-12-22, after `task-statuses`, which it
-> builds on. Proposal only; do not implement before the user says so.
+> builds on. Do not implement before the user says so.
 
 ## Why
 
@@ -8,6 +8,8 @@ cannot show a workflow, and a single list has no board at all.
 
 ## What Changes
 
+- The header gets one "Layout" control that every section with several layouts uses; the week
+  layout of "Schedule" will use it too.
 - The kanban layout gets a "Columns" choice in the header (on phones in the `⋯` menu):
   - **List** (today): "All", one column per list, "New list". Only in "All".
   - **Status**: To do / In progress / Waiting / Done, one column per status type. Failed tasks are
@@ -34,20 +36,14 @@ Not part of this change: columns by date and by tag group (the user left them ou
 changes `custom-kanban-status-columns`, `custom-kanban-status-groups` and
 `custom-kanban-status-drop-areas`.
 
-## Open Questions
-
-- One layout control for all sections: the week layout of "Schedule" is planned behind the same
-  button.
-
 ## Capabilities
 
 ### Modified Capabilities
 
 - `list-boards`: "Layout switch", "Kanban layout", "Single list", "Drag and drop in list boards".
 - `main-view`: "Hide completed tasks" (not on a status board).
-- `task-lists`: "List appearance in the frontmatter", "Writing the list appearance".
-- `settings`: "Storing the list appearance".
-- `mobile`: "Mobile overflow menu".
+- `task-lists`: the layout and the columns in the frontmatter.
+- `settings`: "Storing the list appearance", the layout property names.
 
 ## Impact
 
