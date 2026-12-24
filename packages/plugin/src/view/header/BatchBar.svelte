@@ -8,7 +8,7 @@
   import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { addStatusItems } from "#obsidian-plugin/view/task/statusMenu";
   import { Menu } from "obsidian";
 

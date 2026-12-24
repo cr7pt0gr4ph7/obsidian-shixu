@@ -9,7 +9,7 @@ import { defaultListName, resolveTaskRef } from "#obsidian-plugin/entry";
 import type { QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
-import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
+import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { SECTION_NAMES, type Section, type SectionName } from "#obsidian-plugin/view/sections";
 
 /** What the link handler needs from the plugin */

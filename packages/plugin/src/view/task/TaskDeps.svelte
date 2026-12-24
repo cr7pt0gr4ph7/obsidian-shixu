@@ -10,7 +10,7 @@
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { addFollowUpDays, addPerson } from "./row";
   import { peopleOf } from "./waiting";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
   import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
 
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}

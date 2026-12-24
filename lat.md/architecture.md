@@ -195,8 +195,8 @@ Realizes: [[view#Section]].
 What several parts of the view do in the same way exists once: touch and tooltip attachments, menu entries, suggestion inputs and small components.
 
 - [[packages/ui-controls/src/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
-- [[packages/plugin/src/view/widgets.ts]] shows menus and adds submenus. [[packages/ui-controls/src/keys.ts#onButtonKey]] gives elements with the role of a button their Enter and Space keys.
-- [[packages/plugin/src/view/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/plugin/src/view/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/plugin/src/view/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
+- [[packages/ui-obsidian/src/menu.ts]] shows menus and adds submenus. [[packages/ui-controls/src/keys.ts#onButtonKey]] gives elements with the role of a button their Enter and Space keys.
+- [[packages/ui-obsidian/src/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/ui-obsidian/src/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/ui-obsidian/src/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
 - [[packages/ui-controls/src/popover.ts]] places a popover next to its button and closes it on a press outside.
 - [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
 - Buttons (`IconButton`, `LabelButton`, `Segmented`, `PillGroup`), `Checkbox`, `RemovablePill`, `ProgressBar` and `CollapseToggle` are components of [[architecture#Packages#Interface packages]]. Task rows, goal rows and the entries of the history keep their own markup, since they are mounted by the hundred.
@@ -208,7 +208,7 @@ The memo editor and the detail drawer each leave a function on the context that 
 
 The new task, list appearance and context dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
 
-Code: [[packages/plugin/src/view/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "List details"), [[packages/plugin/src/view/modals/confirm.ts#ConfirmModal]], [[packages/plugin/src/view/modals/prompt.ts#TextPromptModal]].
+Code: [[packages/ui-obsidian/src/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "List details"), [[packages/ui-obsidian/src/modals/confirm.ts#ConfirmModal]], [[packages/ui-obsidian/src/modals/prompt.ts#TextPromptModal]].
 
 ### Statistics and reports
 
@@ -314,6 +314,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
 - `packages/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
+- `packages/ui-obsidian/`: dialogs, menus and suggestion inputs that need Obsidian, see [[architecture#Packages#Interface packages]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
 A package only imports packages listed in its `package.json`, and none imports the plugin. The apps for programs outside Obsidian are in `packages/integrations/`, each a package that is built on its own: [[chrome]] in `packages/integrations/chrome-extension/`, [[thunderbird]] in `packages/integrations/thunderbird-addon/` and [[gnome]] in `packages/integrations/gnome-extension/`.
@@ -332,9 +333,11 @@ The controls the views share are Svelte components and attachments in `packages/
 
 Texts, tooltips and shortcuts are props. Icons are drawn by a function the plugin sets when it loads ([[packages/ui-controls/src/attach.ts#setIconRenderer]]); the tests of the plugin set their stub in `packages/plugin/test/setup.ts`.
 
-The styles of the controls, with their `qx-` classes, stay with all others in `packages/plugin/src/styles/`.
+`packages/ui-obsidian/` holds what needs Obsidian or the interface texts, but no task store, view context or settings object: the base of the dialogs with the confirmation and the text prompt, menu helpers, shortcuts in tooltips and the bases of the suggestion inputs. Settings reach it by a call such as [[packages/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]]. Inputs that suggest lists, tags, goals or tasks read the store and stay in the plugin.
 
-Realizes: [[decisions#Controls in a package without dependencies]], [[decisions#Icon renderer set by the host]].
+The styles of both packages, with their `qx-` classes, stay with all others in `packages/plugin/src/styles/`.
+
+Realizes: [[decisions#Controls in a package without dependencies]], [[decisions#Icon renderer set by the host]], [[decisions#Interface packages in layers]].
 
 ## Tests
 

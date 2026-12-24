@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutSuggest, type SuggestBounds } from "#obsidian-plugin/view/suggest/placement";
+import { layoutSuggest, type SuggestBounds } from "#ui-obsidian/suggest/placement";
 
 // A 1000×800 window (10 px margins); the input is 200 px wide
 const bounds: SuggestBounds = { top: 10, bottom: 790, left: 10, right: 990, height: 800 };

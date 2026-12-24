@@ -1,5 +1,5 @@
 import type { TFile } from "obsidian";
-import { PathSuggest } from "./path";
+import { PathSuggest } from "@quiet-tasks/ui-obsidian/suggest/path";
 import { sourceKind } from "@quiet-tasks/calendar/feeds";
 
 /** The source field of a calendar feed: while the text is not an address, suggests the vault's `.ics` files */

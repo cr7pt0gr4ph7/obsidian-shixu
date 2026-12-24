@@ -3,7 +3,7 @@
 import { Platform } from "obsidian";
 import type { Attachment } from "svelte/attachments";
 import { tr } from "@quiet-tasks/i18n";
-import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
 import { findTask } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";

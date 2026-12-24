@@ -12,6 +12,7 @@ import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip }
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "#obsidian-plugin/features/whatnow/whatNow";
 import { BUILTIN_FIELD_NAMES, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
+import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
 import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, type GoalNames, type Grouping, type ListLayoutChoice, type TaskStoreSettings } from "@quiet-tasks/task-store/settings";
 export type { Grouping, ListLayoutChoice };
@@ -20,13 +21,8 @@ import { DEFAULT_SETTINGS_BACKUPS } from "./backups";
 
 export type SortMode = "smart" | "time" | "manual";
 
-/** Where a setting applies: on every device, only on desktop devices, only on mobile devices (Obsidian's mobile app), or nowhere */
-export type PlatformChoice = "on" | "desktop" | "mobile" | "off";
-
 /** Batch mode: whether each view keeps a selection of its own or all views share one */
 export type BatchSelectionScope = "view" | "global";
-
-export const PLATFORM_CHOICES: readonly PlatformChoice[] = ["on", "desktop", "mobile", "off"];
 
 /**
  * A saved value as a `PlatformChoice`: a legacy boolean of a setting that used to be a toggle becomes "on" (`true`) or
@@ -39,10 +35,6 @@ export function toPlatformChoice(value: unknown, fallback: PlatformChoice): Plat
   return PLATFORM_CHOICES.includes(value as PlatformChoice) ? (value as PlatformChoice) : fallback;
 }
 
-/** Whether a `PlatformChoice` setting applies on this device (`mobile`: Obsidian runs as its mobile app) */
-export function platformChoiceApplies(choice: PlatformChoice, mobile: boolean): boolean {
-  return choice === "on" || choice === (mobile ? "mobile" : "desktop");
-}
 /** Layout of "All" and of a list: "List", "Board" (kanban) or "Matrix" (the four quadrants) */
 export type BoardLayout = "list" | "kanban" | "matrix";
 /** Layout of "My day" and "My week": the stack of day cards, or the timeline of day columns and hours */

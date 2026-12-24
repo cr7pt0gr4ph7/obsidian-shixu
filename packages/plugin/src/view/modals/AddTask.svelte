@@ -70,7 +70,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   import { moveInArray, sortable } from "@quiet-tasks/ui-controls/sortable";
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import { hintEvents } from "#obsidian-plugin/features/hints/index";
@@ -84,7 +84,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   import { fillPlaceholders, placeholderDate, placeholderTime } from "#obsidian-plugin/parser/templatePlaceholders";
   import { placeholderProblems } from "#obsidian-plugin/view/templates";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
   import { priorityOptions, repeatOptions } from "#obsidian-plugin/view/task/fields";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:308301b7750b"}

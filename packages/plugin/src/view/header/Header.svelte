@@ -3,7 +3,8 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { fmtMonth } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { withShortcut, type CommandShortcut, type HeaderCommand } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut, type CommandShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
+  import { fullCommandId, type HeaderCommand } from "#obsidian-plugin/view/headerCommands";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { HISTORY_VIEWS, isHistorySection, sectionEntry } from "#obsidian-plugin/view/sections";
   import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
@@ -201,7 +202,7 @@
   // The command whose hotkey a tooltip names after its fixed key; reading hotkeysRev looks the hotkey up again once it changed
   function cmd(command: HeaderCommand): CommandShortcut {
     void ctx.hotkeysRev;
-    return { app: ctx.app, command };
+    return { app: ctx.app, command: fullCommandId(command) };
   }
 
   const undoTitle = $derived(withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")));

@@ -4,7 +4,7 @@ import { App, Platform } from "obsidian";
 import type { BatchEdit } from "@quiet-tasks/task-store/batchEdit";
 import type { TaskStore } from "#obsidian-plugin/store";
 import BatchDetail from "./BatchDetail.svelte";
-import { SvelteModal } from "./svelteModal";
+import { SvelteModal } from "@quiet-tasks/ui-obsidian/modals/svelteModal";
 
 // @tg: implements:: [[openspec:task-detail#Batch details dialog]]
 // @tg: implements:: [[decisions#Batch details apply at once]]

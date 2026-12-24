@@ -2,7 +2,7 @@ import { App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import ContextEditor from "./ContextEditor.svelte";
-import { SvelteModal } from "./svelteModal";
+import { SvelteModal } from "@quiet-tasks/ui-obsidian/modals/svelteModal";
 
 /** "New context" (`name` null) or "Edit context" dialog: the context's name and its tags; `onSaved` runs after the settings changed */
 // @tg: implements:: [[openspec:contexts#Context dialog]]

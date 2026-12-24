@@ -1,9 +1,6 @@
 // Shortcut hints in tooltips: interface elements that have a keyboard shortcut name it in their tooltip, as "Label (Shortcut)"
 import { Platform, type App } from "obsidian";
 
-/** The plugin's id (manifest.json): Obsidian keeps a command's hotkeys under `<plugin id>:<command id>` */
-export const PLUGIN_ID = "quiet-tasks";
-
 /**
  * Key names of a shortcut as shown to the user. "Mod" is Ctrl, or Cmd on macOS; keys are joined with "+",
  * e.g. `shortcutKeys("Mod+Shift+Enter")` is "Ctrl+Shift+Enter" ("Cmd+Shift+Enter" on macOS).
@@ -28,7 +25,7 @@ interface HotkeyManager {
 }
 
 /**
- * The first hotkey bound to the plugin's command `commandId` (without the plugin id), or null. The user's own
+ * The first hotkey bound to the command `commandId`, or null. The user's own
  * hotkeys replace the command's default ones once set (an empty list means the user removed them). Obsidian's
  * public API has no way to read hotkeys: if the hotkey manager is missing or fails, there is none.
  */
@@ -38,8 +35,7 @@ export function commandHotkey(app: App | null | undefined, commandId: string): H
   try {
     const manager = (app as unknown as { hotkeyManager?: HotkeyManager } | null | undefined)?.hotkeyManager;
     if (!manager || typeof manager.getHotkeys !== "function") return null;
-    const id = `${PLUGIN_ID}:${commandId}`;
-    const hotkeys = manager.getHotkeys(id) ?? (typeof manager.getDefaultHotkeys === "function" ? manager.getDefaultHotkeys(id) : undefined);
+    const hotkeys = manager.getHotkeys(commandId) ?? (typeof manager.getDefaultHotkeys === "function" ? manager.getDefaultHotkeys(commandId) : undefined);
     const first = Array.isArray(hotkeys) ? hotkeys[0] : undefined;
     return first && typeof first.key === "string" && first.key ? { modifiers: Array.isArray(first.modifiers) ? first.modifiers : [], key: first.key } : null;
   } catch {
@@ -78,26 +74,10 @@ export function hotkeyText(hotkey: Hotkey): string {
   return [...parts, key].join("+");
 }
 
-/**
- * The commands whose hotkeys the header's tooltips name: "+", search, "Undo", "Batch", "Hide completed", the layout
- * switch, the "Report" button of "My day" and the "What now?" button
- */
-export const HEADER_COMMANDS = [
-  "view-new-task",
-  "search-tasks",
-  "view-undo",
-  "view-toggle-batch-mode",
-  "view-toggle-hide-completed",
-  "view-switch-layout",
-  "copy-daily-report",
-  "open-what-now",
-] as const;
-export type HeaderCommand = (typeof HEADER_COMMANDS)[number];
-
-/** A command of the plugin whose hotkey a tooltip names after the fixed key */
+/** A command whose hotkey a tooltip names after the fixed key */
 export interface CommandShortcut {
   app: App | null | undefined;
-  /** The command's id without the plugin id, e.g. "view-new-task" */
+  /** The command's id with that of its plugin, e.g. "quiet-tasks:view-new-task" */
   command: string;
 }
 

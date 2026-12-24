@@ -6,7 +6,7 @@
   import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "@quiet-tasks/task-store/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 
   // @tg: implements:: [[openspec:goals#New goal dialog]]

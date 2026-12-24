@@ -18,7 +18,7 @@
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:goals#Goals in the drawer]]
   let {

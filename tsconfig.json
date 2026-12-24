@@ -15,6 +15,7 @@
     { "path": "./packages/task-query" },
     { "path": "./packages/task-store" },
     { "path": "./packages/ui-controls" },
+    { "path": "./packages/ui-obsidian" },
     { "path": "./packages/utilities" }
   ]
 }

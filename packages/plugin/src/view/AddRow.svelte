@@ -19,12 +19,12 @@
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
-  import { withShortcut } from "./shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
   import { placeholderProblems } from "./templates";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:ce9ed52ac16e"}
   let {

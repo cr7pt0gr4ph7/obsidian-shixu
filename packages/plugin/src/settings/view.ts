@@ -3,15 +3,16 @@ import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, 
 import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { quickAddLanguageDesc } from "./quickAddHelp";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "@quiet-tasks/i18n";
-import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
-import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, PLATFORM_CHOICES, PlatformChoice, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
+import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/task-store/settings";
 import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { GroupingRule, parseGroupMatch } from "#obsidian-plugin/features/grouping/grouping";
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "#obsidian-plugin/features/whatnow/whatNow";
-import { FolderSuggest } from "#obsidian-plugin/view/suggest/folder";
+import { FolderSuggest } from "@quiet-tasks/ui-obsidian/suggest/folder";
 import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import {
@@ -31,7 +32,7 @@ import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
 import { MAX_SETTINGS_BACKUPS, toBackupCount } from "./backups";
 import { groupDescription, renderSettingPages } from "./compat";
 import { dateChipDefinitions } from "./chips";
-import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
+import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { html } from "#obsidian-plugin/utilities/html-fragments";
 import {
   BREAK_MINUTES_RANGE,

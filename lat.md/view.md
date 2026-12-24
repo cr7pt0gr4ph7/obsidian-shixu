@@ -565,7 +565,7 @@ Today's open top-level tasks, and those whose deadline is today or past, are the
 
 A task's list is typed, in the "New task" dialog, the detail drawer's list pill and the chip of an "Add task" field. Existing lists are suggested while the input has focus, followed by "New list" with a plus icon.
 
-The input shows the chosen list's name and selects it on focus, so typing replaces it. Until the user types, all lists are suggested; then those matching the text word by word, ranked by [[packages/plugin/src/view/suggest/match.ts#rankByWords]] (see [[decisions#Word-by-word ranking of list suggestions]]). Picking a suggestion, or leaving the input or pressing Enter with an existing list's name typed (case ignored), chooses that list; in the drawer this moves the task. Other text is reverted. "New list" creates a list named like the typed text right away, or asks for the name when nothing was typed (see [[decisions#New lists from the list input right away]]). Like the tag suggestions, the open list takes Enter and Escape for itself, and Arrow down opens it again. Code: [[packages/plugin/src/view/suggest/list.ts#ListSuggest]].
+The input shows the chosen list's name and selects it on focus, so typing replaces it. Until the user types, all lists are suggested; then those matching the text word by word, ranked by [[packages/ui-obsidian/src/suggest/match.ts#rankByWords]] (see [[decisions#Word-by-word ranking of list suggestions]]). Picking a suggestion, or leaving the input or pressing Enter with an existing list's name typed (case ignored), chooses that list; in the drawer this moves the task. Other text is reverted. "New list" creates a list named like the typed text right away, or asks for the name when nothing was typed (see [[decisions#New lists from the list input right away]]). Like the tag suggestions, the open list takes Enter and Escape for itself, and Arrow down opens it again. Code: [[packages/plugin/src/view/suggest/list.ts#ListSuggest]].
 
 The list chip of an "Add task" field on a day card is the same input; after any pick, the current list included, the focus goes back to the field.
 
@@ -577,7 +577,7 @@ The list chip of an "Add task" field on a day card is the same input; after any 
 
 The suggestions of the list, tag and folder inputs open in Obsidian's popup, below the input if they fit, else above, else on the side with more room.
 
-While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). The setting "Keep suggestion popups in place" under "Quirks & workarounds" turns this off on all or some devices. Code: [[packages/plugin/src/view/suggest/placement.ts#StableInputSuggest]], [[packages/plugin/src/view/suggest/placement.ts#layoutSuggest]].
+While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). The setting "Keep suggestion popups in place" under "Quirks & workarounds" turns this off on all or some devices. Code: [[packages/ui-obsidian/src/suggest/placement.ts#StableInputSuggest]], [[packages/ui-obsidian/src/suggest/placement.ts#layoutSuggest]].
 
 - defines:: [[openspec:main-view#Stable suggestion popups]]
 
@@ -684,9 +684,9 @@ These fixed keys stay next to the [[view#Commands]], to which users bind their o
 
 A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)", "Add task (Shift+N)", "Cut (Ctrl+X)".
 
-The batch bar's "Cut" and "Copy" buttons name their keys, and so do the menu entries "Cut", "Copy" and "Paste" in the desktop app ([[packages/plugin/src/view/widgets.ts#menuShortcut]]); on phones and tablets the entries have no key names.
+The batch bar's "Cut" and "Copy" buttons name their keys, and so do the menu entries "Cut", "Copy" and "Paste" in the desktop app ([[packages/ui-obsidian/src/menu.ts#menuShortcut]]); on phones and tablets the entries have no key names.
 
-The key names come from `withShortcut()` in [[packages/plugin/src/view/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
+The key names come from `withShortcut()` in [[packages/ui-obsidian/src/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
 
 Header controls whose action is also one of the [[view#Commands]] name the first hotkey the user bound to it after the fixed key, or alone: "New task (N, Alt+N)", "Batch (Alt+B)". See [[decisions#User hotkeys named after the fixed key]].
 
@@ -701,7 +701,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | "Report" of "My day" | – | `copy-daily-report` |
 | "What now?" | `W` | `open-what-now` |
 
-[[packages/plugin/src/view/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[packages/plugin/src/view/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
+[[packages/ui-obsidian/src/shortcuts.ts#commandHotkey]] reads the hotkey from Obsidian's hotkey manager, which is not public API; without it the tooltips name the fixed keys only ([[constraints#User hotkeys are not in Obsidian's public API]]). [[packages/ui-obsidian/src/shortcuts.ts#hotkeyText]] writes it with the modifiers Ctrl, Alt, Shift (Cmd first on macOS). The view looks the hotkeys up again when its tab becomes active and when the pointer or focus enters the header ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#refreshHotkeys]]); tooltips are redrawn only if one changed.
 
 - defines:: [[openspec:main-view#Shortcuts in tooltips]]
 - defines:: [[openspec:new-task-dialog#Shortcuts in tooltips]]

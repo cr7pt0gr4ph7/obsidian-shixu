@@ -1,7 +1,7 @@
 // Small building blocks shared by the boards
-import { Menu, type MenuItem, Platform, setIcon, type ItemView } from "obsidian";
+import { Menu, type ItemView } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import { withShortcut } from "./shortcuts";
+import { menuShortcut } from "@quiet-tasks/ui-obsidian/menu";
 
 /**
  * Shows the view's title (getDisplayText) again on its tab and in its own header, after a change of the language.
@@ -47,25 +47,4 @@ export function openSectionMenu(ev: MouseEvent, onAdd: () => void, resetOrder?: 
   }
   if (onPaste) menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(onPaste));
   menu.showAtMouseEvent(ev);
-}
-
-/** A menu entry's text with its keys in the desktop app, e.g. "Copy (Ctrl+C)"; on phones and tablets the text alone */
-// @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
-export function menuShortcut(label: string, keys: string): string {
-  return Platform.isMobile ? label : withShortcut(label, keys);
-}
-
-/** Adds an entry, described by `entry`, with a submenu, which `fill` fills. Submenus are not in Obsidian's public API, so only where they exist */
-export function addSubmenu(menu: Menu, entry: (m: MenuItem) => unknown, fill: (sub: Menu) => void) {
-  menu.addItem((m) => {
-    entry(m);
-    const sub = (m as MenuItem & { setSubmenu?: () => Menu }).setSubmenu?.();
-    if (sub) fill(sub);
-  });
-}
-
-/** Shows a menu at the pointer of the event that asked for it, or at the position of a long press */
-export function showMenu(menu: Menu, at: MouseEvent | { x: number; y: number }) {
-  if ("pageX" in at) menu.showAtMouseEvent(at);
-  else menu.showAtPosition(at);
 }

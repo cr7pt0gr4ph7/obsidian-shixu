@@ -1,0 +1,41 @@
+{
+  "name": "@quiet-tasks/ui-obsidian",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/ui-obsidian"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#ui-obsidian/*": "./src/*.ts"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/i18n": "*",
+    "@quiet-tasks/ui-controls": "*"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^22",
+    "jsdom": "^31.3.0",
+    "obsidian": "latest",
+    "svelte": "^5.61.1",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "obsidian": "latest",
+    "svelte": "^5.61.1"
+  }
+}

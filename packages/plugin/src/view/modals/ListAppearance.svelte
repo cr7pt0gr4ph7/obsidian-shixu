@@ -1,7 +1,7 @@
 <script lang="ts">
   // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
   import { tr } from "@quiet-tasks/i18n";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import type { ListPropertyChanges } from "@quiet-tasks/task-store/store";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
@@ -15,7 +15,7 @@
   import type { Goal } from "@quiet-tasks/task-store/goals";
   import GoalPicker from "#obsidian-plugin/view/controls/GoalPicker.svelte";
   import { chosenGoalChips } from "#obsidian-plugin/view/goalChips";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:task-lists#List appearance dialog]] {reviewed: "fp:18cab98000f1"}
   let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();

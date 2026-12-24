@@ -1871,6 +1871,15 @@ Shipping the icons with the package: the plugin uses the icons Obsidian has, so 
 
 </option>
 
+## Interface packages in layers
+
+Shared interface code goes into the lowest package that has what it needs: `ui-controls` with Svelte only, `ui-obsidian` with Obsidian and the interface texts, and the plugin with the task store and its views.
+
+- motivated_by:: [[decisions#Controls in a package without dependencies]] {weight: primary}
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+
+A package may import those below it, never one above. What a lower package needs to know from above is passed in: the plugin hands `ui-obsidian` the choice for "Keep suggestion popups in place" and the full id of a command, so the package knows neither the settings nor the plugin's id.
+
 ## Imports start at the package's source folder
 
 Imports from other folders of a package are written `#<package>/<path in src>`: in the plugin, `#obsidian-plugin/view/sections` is `src/view/sections.ts`. Decided by the user.

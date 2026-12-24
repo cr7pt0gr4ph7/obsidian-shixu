@@ -6,7 +6,7 @@ import { reportToggle } from "#obsidian-plugin/view/hints/report";
 import { Platform } from "obsidian";
 import { tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
-import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 import { isOpenStatus } from "#obsidian-plugin/statuses";

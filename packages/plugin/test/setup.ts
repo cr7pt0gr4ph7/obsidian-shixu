@@ -5,7 +5,7 @@ import { setIconRenderer } from "@quiet-tasks/ui-controls/attach";
 import { setLang } from "@quiet-tasks/i18n";
 import { LEGACY_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
-import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
+import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { defaultTaskStatuses, setTaskStatuses } from "#obsidian-plugin/statuses";
 
 // The source modules keep their configuration in module-level state.

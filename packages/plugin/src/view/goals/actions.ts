@@ -5,10 +5,10 @@ import { parseDate, today } from "@quiet-tasks/utilities/dates";
 import { periodOf, type Goal } from "@quiet-tasks/task-store/goals";
 import { goalWorkItems } from "#obsidian-plugin/features/goals/goalStats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
-import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
+import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
+import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { GoalDialogModal } from "./goalDialog";
-import { showMenu } from "#obsidian-plugin/view/widgets";
+import { showMenu } from "@quiet-tasks/ui-obsidian/menu";
 
 /** Open the goal note in Obsidian */
 export function openGoalNote(ctx: QxViewContext, goal: Goal) {

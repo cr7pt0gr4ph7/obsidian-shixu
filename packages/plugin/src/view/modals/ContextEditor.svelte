@@ -8,14 +8,14 @@
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import AppearancePicker from "./AppearancePicker.svelte";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:contexts#Context dialog]] {reviewed: "fp:8d9ca1663658"}
   let {

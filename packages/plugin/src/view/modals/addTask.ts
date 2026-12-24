@@ -2,7 +2,7 @@ import { App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
 import AddTask, { type AddTaskOptions } from "./AddTask.svelte";
-import { SvelteModal } from "./svelteModal";
+import { SvelteModal } from "@quiet-tasks/ui-obsidian/modals/svelteModal";
 import { hintEvents } from "#obsidian-plugin/features/hints/index";
 
 /**

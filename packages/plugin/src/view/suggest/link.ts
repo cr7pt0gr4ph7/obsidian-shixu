@@ -2,8 +2,8 @@ import { App, TFile } from "obsidian";
 import { linkFromText } from "@quiet-tasks/task-parser/text/links";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { tr } from "@quiet-tasks/i18n";
-import { containsWords } from "./match";
-import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
+import { containsWords } from "@quiet-tasks/ui-obsidian/suggest/match";
+import { MAX_SUGGESTIONS, PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
 /** A suggestion of the link input: a note of the vault, or what the typed text stands for */
 type LinkChoice = { target: string; label: string; hint?: string };
