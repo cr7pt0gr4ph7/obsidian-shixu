@@ -84,7 +84,7 @@
     "newTaskFromTemplate": "从模板新建事项…",
     "openTemplate": "打开模板…",
     "searchTasks": "搜索事项",
-    "switchLayout": "切换列表 / 看板布局",
+    "switchLayout": "切换到下一个布局",
     "toggleBatchMode": "切换批量模式",
     "toggleComplete": "完成或重新打开所选事项",
     "toggleHideCompleted": "切换隐藏已完成",
@@ -603,7 +603,7 @@
     "stableSuggestPopups": "保持建议弹窗位置不变",
     "stableSuggestPopupsDesc": "在开启的设备上，在带有建议的输入框（清单、标签、文件夹）中输入时，弹窗保持在打开时所在的输入框上方或下方，水平位置也不变；只有放不下时才会移动。在其他设备上由 Obsidian 每次按键都重新放置弹窗，因此弹窗可能从输入框上方跳到下方。",
     "storeListAppearanceInFrontmatter": "在 frontmatter 中保存清单外观",
-    "storeListAppearanceInFrontmatterDesc": "将在“图标与颜色”中选择的颜色和图标写入清单文件的 frontmatter（使用上方的属性名），复制、同步或重命名文件时随之保留，并从中读取。关闭后只保存在插件设置中，不会因此修改清单文件，清单文件中的图标和颜色属性也会被忽略。切换此选项不会重写或迁移已有的值。新事项的默认值（{{defaultDate}}、{{defaultTags}}）无论此选项开关都始终保存在清单文件中。",
+    "storeListAppearanceInFrontmatterDesc": "将清单的颜色、图标、布局和分组保存在清单文件的 frontmatter 中（使用上方的属性名），复制、同步或重命名文件时随之保留，并从中读取。颜色和图标在“图标与颜色”中应用时写入，布局和分组在切换时立即写入。关闭后只保存在插件设置中，不会因此修改清单文件，清单文件中的这些属性也会被忽略。切换此项不会改写或移动已有的值。新事项的默认值（{{defaultDate}}、{{defaultTags}}）始终保存在清单文件中，无论此项是否开启。",
     "listFiguresInFrontmatter": "将清单统计写入 frontmatter",
     "listFiguresInFrontmatterDesc": "在每个清单文件中以 <code>tasks-…</code> 属性保存未完成和已完成事项数、进度、未完成事项的最早日期和最近完成日期，供 Bases 和 Dataview 使用。在 Quiet Tasks 中修改清单时更新，手动编辑文件时不更新；手动修改的值会被覆盖。",
     "listFiguresActions": "所有清单的统计",
@@ -808,7 +808,13 @@
     "statusSvgInvalid": "该文件不是 SVG 图形",
     "statusIdInvalid": "状态 ID 不能为空、不能含空格，也不能与其他状态重复",
     "statusBoxesInvalid": "每种状态至少需要一个复选框，每个框恰好一个字符（空格写作 ␣）",
-    "statusBoxTaken": "该复选框已属于另一种状态"
+    "statusBoxTaken": "该复选框已属于另一种状态",
+    "listLayoutField": "清单布局属性",
+    "listLayoutFieldDesc": "在 frontmatter 中保存清单外观时，清单文件 frontmatter 中保存清单布局的属性，<code>layout: list</code>、<code>layout: board</code> 或 <code>layout: matrix</code>。修改名称不会重写现有文件。",
+    "listListGroupingField": "列表分组属性",
+    "listListGroupingFieldDesc": "在 frontmatter 中保存清单外观时，清单文件 frontmatter 中保存清单列表布局分组方式的属性，<code>list-group-by: status</code> 或 <code>list-group-by: list</code>。修改名称不会重写现有文件。",
+    "listBoardGroupingField": "看板分组属性",
+    "listBoardGroupingFieldDesc": "在 frontmatter 中保存清单外观时，清单文件 frontmatter 中保存清单看板布局分组方式的属性，<code>board-group-by: status</code> 或 <code>board-group-by: list</code>。修改名称不会重写现有文件。"
   },
   "stats": {
     "chartTitle": {
@@ -1254,7 +1260,6 @@
     "spanTotalDays": "{{rangeTxt}} · 共{{totalDays}}天",
     "startDateOptionalForMultiDay": "开始日期（多天任务可选）",
     "subtasks": "子任务",
-    "switchBetweenListAndBoard": "切换专注列表与多列看板",
     "taskName": "输入任务名称",
     "time": "时间",
     "timeOptional": "具体时间（可选）",
@@ -1390,7 +1395,21 @@
     "showLess": "收起",
     "rescheduledToTime": "已改期至 {{date}} {{time}}",
     "continuesBefore": "之前已开始",
-    "continuesAfter": "之后仍继续"
+    "continuesAfter": "之后仍继续",
+    "layoutMode": "布局",
+    "layoutModeTip": "布局：{{mode}}。点击切换到下一个布局，长按选择",
+    "grouping": "分组",
+    "groupByStatus": "按状态",
+    "groupByList": "按清单",
+    "groupingTip": "分组：{{mode}}。点击切换分组，长按选择",
+    "holdToChoose": "{{title}}。点击切换到下一个，长按选择",
+    "colTodo": "待办",
+    "colInProgress": "进行中",
+    "colWaiting": "等待",
+    "colOther": "其他",
+    "colDone": "完成",
+    "dropHintStatus": "设置状态：{{name}}",
+    "newTaskInColumn": "在「{{name}}」新建事项"
   },
   "goals": {
     "days_one": "{{count}} 天",

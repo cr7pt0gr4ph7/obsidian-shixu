@@ -13,7 +13,8 @@ import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "#obsidian-plu
 import { BUILTIN_FIELD_NAMES, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
-import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, type GoalNames, type TaskStoreSettings } from "@quiet-tasks/task-store/settings";
+import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, type GoalNames, type Grouping, type ListLayoutChoice, type TaskStoreSettings } from "@quiet-tasks/task-store/settings";
+export type { Grouping, ListLayoutChoice };
 import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
 import { DEFAULT_SETTINGS_BACKUPS } from "./backups";
 
@@ -42,12 +43,13 @@ export function toPlatformChoice(value: unknown, fallback: PlatformChoice): Plat
 export function platformChoiceApplies(choice: PlatformChoice, mobile: boolean): boolean {
   return choice === "on" || choice === (mobile ? "mobile" : "desktop");
 }
-export type BoardLayout = "list" | "kanban";
+/** Layout of "All" and of a list: "List", "Board" (kanban) or "Matrix" (the four quadrants) */
+export type BoardLayout = "list" | "kanban" | "matrix";
 /** Layout of "My day" and "My week": the stack of day cards, or the timeline of day columns and hours */
 export type PlanLayout = "list" | "board";
 
 /** Settings that name the frontmatter properties of a list's icon, color, goals and defaults for new tasks */
-export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listGoalField", "listDefaultDateField", "listDefaultTagsField"] as const;
+export const LIST_PROPERTY_KEYS = ["listIconField", "listColorField", "listGoalField", "listDefaultDateField", "listDefaultTagsField", "listLayoutField", "listListGroupingField", "listBoardGroupingField"] as const;
 export type ListPropertyKey = (typeof LIST_PROPERTY_KEYS)[number];
 
 /** List property names must not break a top-level `name: value` frontmatter line */
@@ -98,7 +100,12 @@ export interface QxSettings extends TaskStoreSettings {
   defaultTaskMinutes: number;
   /** "Fit my day": minutes left free after every block before the next proposed block */
   breakMinutes: number;
+  /** Layout of "All" */
   boardLayout: BoardLayout;
+  /** How the List layout of "All" groups its tasks */
+  allListGrouping: Grouping;
+  /** How the Board layout of "All" groups its tasks */
+  allBoardGrouping: Grouping;
   /** Layout of "My day" (header button "Board" / "List") */
   dayLayout: PlanLayout;
   /** Layout of "My week" (header button "Board" / "List") */
@@ -309,6 +316,9 @@ export const DEFAULT_SETTINGS: QxSettings = {
   listGoalField: DEFAULT_STORE_SETTINGS.listGoalField,
   listDefaultDateField: DEFAULT_STORE_SETTINGS.listDefaultDateField,
   listDefaultTagsField: DEFAULT_STORE_SETTINGS.listDefaultTagsField,
+  listLayoutField: DEFAULT_STORE_SETTINGS.listLayoutField,
+  listListGroupingField: DEFAULT_STORE_SETTINGS.listListGroupingField,
+  listBoardGroupingField: DEFAULT_STORE_SETTINGS.listBoardGroupingField,
   storeListAppearanceInFrontmatter: false,
   listFiguresInFrontmatter: false,
   emojiShorthands: false,
@@ -334,6 +344,9 @@ export const DEFAULT_SETTINGS: QxSettings = {
   listColors: {},
   listIcons: {},
   boardLayout: "list",
+  allListGrouping: "list",
+  allBoardGrouping: "list",
+  listLayouts: {},
   dayLayout: "list",
   weekLayout: "list",
   listTreeView: false,

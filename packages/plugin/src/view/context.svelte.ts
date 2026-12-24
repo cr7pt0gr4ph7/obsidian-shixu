@@ -9,10 +9,10 @@ import { today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
-import type { BatchSelectionScope, BoardLayout, PlanLayout } from "#obsidian-plugin/settings/index";
+import type { BatchSelectionScope, BoardLayout, Grouping, PlanLayout } from "#obsidian-plugin/settings/index";
 import { type UndoStep } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
-import { TaskNode } from "@quiet-tasks/task-parser/model";
+import { TaskNode, type ListInfo } from "@quiet-tasks/task-parser/model";
 import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
 import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
@@ -36,7 +36,7 @@ import type { CalendarStore } from "#obsidian-plugin/calendar/store";
 import type { DayEvent } from "@quiet-tasks/calendar/days";
 import { isCoarsePointer } from "./mobile";
 import { undoLatest, undoThrough } from "./undoNotice";
-import { isOpenStatus } from "#obsidian-plugin/statuses";
+import { isOpenStatus, type TaskStatus } from "#obsidian-plugin/statuses";
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -379,12 +379,16 @@ export class QxViewContext extends TaskHost {
     context?: TaskContext;
     /** Goals chosen at first (the goal card's `+`) */
     goals?: Goal[];
+    /** The status of the new task (a status column's `+`) */
+    status?: TaskStatus;
+    /** "Create as done" is the main button (the "Done" column's `+`) */
+    done?: boolean;
   }) {
     let defaultDate = overrides?.dateStr;
     if (defaultDate === undefined) {
       if (this.section === "day" || this.section === "schedule") defaultDate = today();
       else if (this.section === "month") defaultDate = this.monthSelectedDate;
-      else if (this.section === "matrix") {
+      else if (this.matrixShown()) {
         if (this.quadDateFilter === "today") defaultDate = today();
         else if (this.quadDateFilter === "custom" && this.quadCustomDate) defaultDate = this.quadCustomDate;
       }
@@ -392,7 +396,7 @@ export class QxViewContext extends TaskHost {
     const defaultList =
       overrides?.defaultList ??
       (this.section === "single-list" ? this.activeListName : null) ??
-      (this.section === "matrix" && this.quadListFilter ? this.quadListFilter : null) ??
+      (this.matrixShown() && this.matrixList() ? this.matrixList() : null) ??
       this.filterOrLastList();
     let contextTag: string | null = null;
     if (overrides?.context) {
@@ -412,6 +416,8 @@ export class QxViewContext extends TaskHost {
       defaultTag: this.activeTag,
       tags: contextTag ? [contextTag] : undefined,
       title: overrides?.title,
+      status: overrides?.status,
+      done: overrides?.done,
       goals: overrides?.goals ?? this.filteredGoals(),
       // A task created in "Unscheduled" stays there: the list's default date is not filled in
       noDate: defaultDate === undefined && this.section === "unscheduled",
@@ -484,14 +490,67 @@ export class QxViewContext extends TaskHost {
     return "tasks";
   }
 
+  // @tg: implements:: [[openspec:main-view#Hide completed tasks]]
   hideDone(): boolean {
+    // Grouped by status, the "Done" group is always shown
+    if (this.statusGrouped()) return false;
     const v = this.store.getSettings().hideDoneByView;
     return !v || v[this.hideKey()] !== false;
   }
 
 
+  /** The list shown in "single-list" (the first list if the chosen one is gone), else null */
+  shownList(): ListInfo | null {
+    if (this.section !== "single-list") return null;
+    return (this.activeListName && this.store.list(this.activeListName)) || this.store.lists[0] || null;
+  }
+
+  /** Layout of "All" or of the shown list (List, Board or Matrix); "list" in every other section */
+  // @tg: implements:: [[openspec:list-boards#Layout switch]]
   boardLayout(): BoardLayout {
-    return this.store.getSettings().boardLayout === "kanban" ? "kanban" : "list";
+    if (this.section === "single-list") {
+      const l = this.shownList();
+      const layout = l ? this.store.listLayoutOf(l.name).layout : "list";
+      return layout === "board" ? "kanban" : layout;
+    }
+    if (this.section !== "all") return "list";
+    const v = this.store.getSettings().boardLayout;
+    return v === "kanban" || v === "matrix" ? v : "list";
+  }
+
+  /**
+   * How the List or Board layout of "All" or of the shown list groups its tasks; null in the Matrix layout and in other
+   * sections. Each layout keeps its own grouping: "All" groups by list in both, a list by list in List and by status in
+   * Board, until the user switches
+   */
+  // @tg: implements:: [[openspec:list-boards#Grouping choice]]
+  grouping(): Grouping | null {
+    const layout = this.boardLayout();
+    if (layout === "matrix" || (this.section !== "all" && this.section !== "single-list")) return null;
+    if (this.section === "single-list") {
+      const l = this.shownList();
+      if (!l) return "list";
+      const saved = this.store.listLayoutOf(l.name);
+      return layout === "kanban" ? saved.boardGrouping : saved.listGrouping;
+    }
+    const st = this.store.getSettings();
+    return (layout === "kanban" ? st.allBoardGrouping : st.allListGrouping) === "status" ? "status" : "list";
+  }
+
+  /** Whether "All" or a list groups its tasks by status type (in the List or the Board layout) */
+  statusGrouped(): boolean {
+    return this.grouping() === "status";
+  }
+
+  /** Whether the matrix is shown: the section "Matrix", or "All" or a list in the Matrix layout */
+  matrixShown(): boolean {
+    return this.section === "matrix" || ((this.section === "all" || this.section === "single-list") && this.boardLayout() === "matrix");
+  }
+
+  /** The only list the matrix shows: the shown list in its Matrix layout, else the matrix's list filter ("" for all) */
+  matrixList(): string {
+    if (this.section === "single-list") return this.shownList()?.name ?? "";
+    return this.quadListFilter && this.store.list(this.quadListFilter) ? this.quadListFilter : "";
   }
 
   /** Layout of the shown planning board ("My day" or "My week"); "list" for every other section */
@@ -615,6 +674,8 @@ export class QxViewContext extends TaskHost {
   /** Whether the board mixes tasks of all lists: its rows name the list after the tags, and the header has the lists button */
   // @tg: implements:: [[openspec:main-view#List filter]] {confidence: partial}
   rowsNameLists(): boolean {
+    // "All" mixes its lists in the Matrix layout and grouped by status
+    if (this.section === "all") return this.matrixShown() || this.statusGrouped();
     switch (this.section) {
       case "day":
       case "week":

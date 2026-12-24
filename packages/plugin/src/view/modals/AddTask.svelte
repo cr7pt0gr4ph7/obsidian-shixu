@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { completedBox, openBox } from "#obsidian-plugin/statuses";
+  import { completedBox, isOpenStatus, openBox, type TaskStatus } from "#obsidian-plugin/statuses";
   export interface AddTaskOptions {
     /** The dialog's heading in place of "New task", e.g. "New task from selection" */
     heading?: string;
@@ -31,6 +31,8 @@
     extra?: AddTaskDefaults["extra"];
     /** Captured from a checked line: "Create as done" is the main button and Enter creates the task as done */
     done?: boolean;
+    /** The status of the task created (not as done): a box that counts as open */
+    status?: TaskStatus;
     /** The completion date of a task created as done (default: its date, else today) */
     completedAt?: string | null;
     /** Show "Replace selection with link", checked as `checked`; `remember` saves the choice when a task is created */
@@ -446,7 +448,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       urgent,
       tags: extraTags.length ? extraTags : undefined,
       note: noteLines.length ? noteLines : undefined,
-      status: markDone ? completedBox() : openBox(),
+      status: markDone ? completedBox() : opts.status && isOpenStatus(opts.status) ? opts.status : openBox(),
       completedAt: markDone ? initial.completedAt || finalDue || today() : null,
       subtasks: subtasks.length ? subtasks : undefined,
       goals: goals.length ? [...goals] : undefined,

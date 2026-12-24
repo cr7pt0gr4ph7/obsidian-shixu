@@ -389,11 +389,12 @@ describe("mobile", () => {
     it("switches the layout of All from the menu", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" }, ...PHONE });
       await h.click(h.$(".qx-mobile-more-btn")!);
-      await h.chooseMenu("Board layout");
+      expect(h.menu.titles()).toEqual(expect.arrayContaining(["List", "Board", "Matrix", "By status", "By list"]));
+      await h.chooseMenu("Board");
       expect(h.$(".qx-col")).not.toBeNull();
       expect(h.saved.boardLayout).toBe("kanban");
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menu.titles()).toContain("List layout");
+      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Board", "By list"]);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Fit my day from the menu]]

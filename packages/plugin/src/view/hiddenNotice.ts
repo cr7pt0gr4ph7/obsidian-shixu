@@ -92,7 +92,7 @@ function hiddenBy(ctx: QxViewContext, task: TaskNode, list: ListInfo, was: Shown
   if (hides((t) => matchesQuickFilter(ctx, t), top)) {
     return tr("view.hiddenByFilter", { filter: QUICK_FILTERS.find((f) => f.key === ctx.quickFilter)?.label ?? "" });
   }
-  if (ctx.section === "matrix" && ctx.quadActionable && !ctx.store.deps.isActionable(top)) return tr("view.hiddenByFilter", { filter: tr("view.actionable") });
+  if (ctx.matrixShown() && ctx.quadActionable && !ctx.store.deps.isActionable(top)) return tr("view.hiddenByFilter", { filter: tr("view.actionable") });
   if (!ctx.inActiveContext(top)) {
     return tr("view.hiddenByContext", { name: ctx.activeContext()?.name ?? tr("view.unassigned") });
   }

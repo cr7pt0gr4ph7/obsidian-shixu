@@ -91,8 +91,9 @@ export function removeFilter(ctx: QxViewContext, f: ViewFilter) {
 export function anyFilterActive(ctx: QxViewContext): boolean {
   if (ctx.section === "stats") return ctx.filters.length > 0;
   if (ctx.query || ctx.filters.length) return true;
+  // The Matrix layout of "All" or a list has the matrix's filters (a list's matrix has no list filter)
+  if (ctx.matrixShown()) return (ctx.section !== "single-list" && !!ctx.quadListFilter) || ctx.quadDateFilter !== "all" || ctx.quadActionable;
   if (ctx.section === "all" || ctx.section === "single-list") return ctx.quickFilter !== "all";
-  if (ctx.section === "matrix") return !!ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.quadActionable;
   return false;
 }
 
@@ -110,8 +111,8 @@ export function followListInFilters(ctx: QxViewContext, from: string, to: string
  */
 // @tg: implements:: [[openspec:main-view#Nothing matches the search or filters]]
 export function emptyState(ctx: QxViewContext, text: string): { text: string; icon?: string } {
-  const quick = (ctx.section === "all" || ctx.section === "single-list") && ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites";
-  const narrowed = ctx.searching || ctx.filters.length > 0 || quick || (ctx.section === "matrix" && anyFilterActive(ctx)) || !!ctx.activeChoice();
+  const quick = (ctx.section === "all" || ctx.section === "single-list") && !ctx.matrixShown() && ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites";
+  const narrowed = ctx.searching || ctx.filters.length > 0 || quick || (ctx.matrixShown() && anyFilterActive(ctx)) || !!ctx.activeChoice();
   return narrowed ? { text: tr("history.noMatches"), icon: "search" } : { text };
 }
 
@@ -120,8 +121,8 @@ export function emptyState(ctx: QxViewContext, text: string): { text: string; ic
 export function clearAllFilters(ctx: QxViewContext) {
   if (ctx.section !== "stats") ctx.query = "";
   ctx.filters = [];
-  if (ctx.section === "all" || ctx.section === "single-list") ctx.quickFilter = "all";
-  if (ctx.section === "matrix") {
+  if ((ctx.section === "all" || ctx.section === "single-list") && !ctx.matrixShown()) ctx.quickFilter = "all";
+  if (ctx.matrixShown()) {
     ctx.quadListFilter = "";
     ctx.quadDateFilter = "all";
     ctx.quadCustomDate = "";

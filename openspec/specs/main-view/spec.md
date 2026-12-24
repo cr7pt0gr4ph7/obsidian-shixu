@@ -316,7 +316,8 @@ groups of sections: task boards ("All", lists, "Matrix", "Schedule", "Unschedule
 "Waiting for"; on by default) and planning boards ("My day", "My week"; on by default). While a search query is
 entered, the list boards, "Unscheduled" and "Matrix" SHALL show completed and failed tasks
 regardless, in the "Completed (n)" group where the board has one (see list-boards "Expanding the completed
-group"); a tag filter or quick filter SHALL NOT have this effect.
+group"); a tag filter or quick filter SHALL NOT have this effect. On a board grouped by
+status the control SHALL NOT be shown and SHALL have no effect (see list-boards "Status groups").
 
 #### Scenario: Separate per group
 - **WHEN** the user turns "Hide completed" off in "All"
@@ -350,6 +351,13 @@ group"); a tag filter or quick filter SHALL NOT have this effect.
 - **GIVEN** "Hide completed" is on in "All"
 - **WHEN** the user picks the quick filter "Important"
 - **THEN** only open important tasks are shown
+
+#### Scenario: Not when grouped by status
+- **GIVEN** "Hide completed" is on in "All"
+- **WHEN** the list `Home` is shown as a board grouped by status
+- **THEN** the header has no "Hide completed" control
+- **WHEN** the user switches `Home` to "By list"
+- **THEN** the control is shown again and is on
 
 ### Requirement: Completed only in My month
 
@@ -1177,6 +1185,26 @@ one second SHALL show nothing. The text SHALL be announced to screen readers.
 - **WHEN** "Saving changes to tasks…" appears
 - **THEN** the notice is a status region, and the spinner is hidden from screen readers
 
+### Requirement: Header mode menus
+
+The header buttons that cycle through modes (the layout button, the grouping button and the sort
+button) SHALL go to the next mode on a click and SHALL offer all their modes in a menu, with the
+current one ticked, when the mouse button is held on them for half a second, on a long press on a
+touch device and on a right-click. Choosing a mode in the menu SHALL switch to it directly; the
+click that ends a long press SHALL NOT cycle. The tooltip of the layout and the grouping button
+SHALL name the current mode and say so.
+
+#### Scenario: Hold the layout button
+- **GIVEN** "All" is shown in the List layout
+- **WHEN** the user holds the mouse button on the layout button
+- **THEN** a menu offers "List", "Board" and "Matrix" with "List" ticked, and the layout is still List
+- **WHEN** the user chooses "Matrix"
+- **THEN** the Matrix layout is shown
+
+#### Scenario: Hold the other mode buttons
+- **WHEN** the user holds the grouping button of "All", the sort button and the layout button of "My week"
+- **THEN** they offer "By status" and "By list", "Priority first", "Date first" and "Manual", and "List" and "Board"
+
 ### Requirement: Menu buttons for context menus
 
 Everything in the view that opens a menu on right-click (or long-press) SHALL also show a `⋯` button
@@ -1217,7 +1245,7 @@ bound to that command in Obsidian's Hotkeys settings, after the fixed key and se
 or alone if the control has no fixed key: the `+` button ("New task in current section"), the search
 box and the phone layout's search button ("Search tasks"), the "Undo" button ("Undo last change"),
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
-layout switch of "All", "My day" and "My week" ("Switch between list and board layout"), the "Report" button of "My day" ("Copy
+layout switch of "All", lists, "My day" and "My week" ("Switch to the next layout"), the "Report" button of "My day" ("Copy
 daily report") and the "What now?" button ("What now?"). The "Undo" button of the sections without tasks SHALL name its hotkey as well. In
 "Memos", "Goals", "Recently deleted" and "Activity" the search box SHALL name only `/`, since "Search
 tasks" leaves these sections for "All". The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
@@ -1257,8 +1285,8 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 - **AND** the "Hide completed" toggle, whose command has no hotkey, names no hotkey
 
 #### Scenario: Layout switch, Hide completed and the daily report
-- **GIVEN** the user bound Alt+L to "Quiet Tasks: Switch between list and board layout", Alt+H to "Quiet Tasks: Toggle hide completed" and Alt+R to "Quiet Tasks: Copy daily report"
-- **THEN** in "All" the layout switch has the tooltip "Switch between list and board (Alt+L)" and the "Hide completed" toggle "Show completed (Alt+H)" or "Hide completed (Alt+H)"
+- **GIVEN** the user bound Alt+L to "Quiet Tasks: Switch to the next layout", Alt+H to "Quiet Tasks: Toggle hide completed" and Alt+R to "Quiet Tasks: Copy daily report"
+- **THEN** in "All" the layout switch has the tooltip "Layout: List. Click for the next layout, hold to choose one (Alt+L)" and the "Hide completed" toggle "Show completed (Alt+H)" or "Hide completed (Alt+H)"
 - **AND** in "My day" the "Report" button has the tooltip "Copy daily report (Alt+R)"
 
 #### Scenario: Exit batch names both

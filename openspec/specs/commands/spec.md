@@ -49,7 +49,7 @@ working.
 | `view-toggle-sidebar` | Toggle sidebar |
 | `view-toggle-hide-completed` | Toggle hide completed |
 | `view-toggle-batch-mode` | Toggle batch mode |
-| `view-switch-layout` | Switch between list and board layout |
+| `view-switch-layout` | Switch to the next layout |
 | `view-undo` | Undo last change |
 | `task-toggle-complete` | Complete or reopen selected task |
 | `task-mark-failed` | Mark selected task failed |
@@ -211,8 +211,8 @@ notices as the report buttons (see statistics-and-reports).
 
 While the Quiet Tasks view is the active tab, these commands SHALL act like the control named:
 "New task in current section" like the header's `+` button; "Toggle hide completed" like the "Hide
-completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch between list and board
-layout" like the layout switch of "All", "My day" and "My week"; "Undo last change" like the "Undo" button; "Toggle
+completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch to the next
+layout" like a click on the layout switch of "All", lists, "My day" and "My week"; "Undo last change" like the "Undo" button; "Toggle
 sidebar" as sidebar "Hiding the sidebar" describes. A command whose control the shown section does
 not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos", "Goals", "Statistics",
 "Recently deleted" and "Activity", "Toggle batch mode" in these sections, in "Schedule" and in the board layout of "My day"
@@ -238,12 +238,12 @@ board layout" outside "All", "My day" and "My week", and "Undo last change" whil
 
 #### Scenario: Switch layout
 - **GIVEN** "All" is shown in the list layout
-- **WHEN** the user runs "Switch between list and board layout"
+- **WHEN** the user runs "Switch to the next layout"
 - **THEN** the kanban layout is shown
 
 #### Scenario: Switch layout in My week
 - **GIVEN** "My week" is shown in the list layout
-- **WHEN** the user runs "Switch between list and board layout"
+- **WHEN** the user runs "Switch to the next layout"
 - **THEN** the timeline is shown (see planning-boards "Planning board layouts")
 
 #### Scenario: Undo
@@ -257,7 +257,7 @@ board layout" outside "All", "My day" and "My week", and "Undo last change" whil
 
 #### Scenario: Controls the section lacks
 - **GIVEN** "Statistics" is shown and nothing can be undone
-- **THEN** the command palette offers none of "Toggle hide completed", "Toggle batch mode", "Switch between list and board layout" and "Undo last change"
+- **THEN** the command palette offers none of "Toggle hide completed", "Toggle batch mode", "Switch to the next layout" and "Undo last change"
 - **AND** it offers "Next section" and "Toggle sidebar"
 
 ### Requirement: Section cycling

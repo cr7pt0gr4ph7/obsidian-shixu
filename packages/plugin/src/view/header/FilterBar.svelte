@@ -20,6 +20,11 @@
 
   let { ctx }: { ctx: QxViewContext } = $props();
 
+  // The matrix's filters: in "Matrix", and in the Matrix layout of "All" or a list
+  const matrix = $derived.by(() => {
+    void ctx.rev;
+    return ctx.matrixShown();
+  });
   // The "Favorites" list filter only makes sense in the "All" view
   const filters = $derived(QUICK_FILTERS.filter((f) => f.key !== "favorites" || ctx.section === "all"));
   const current = $derived<QuickFilter>(ctx.quickFilter === "favorites" && ctx.section !== "all" ? "all" : ctx.quickFilter);
@@ -101,7 +106,9 @@
   }
 </script>
 
-{#if ctx.section === "all" || ctx.section === "single-list"}
+{#if matrix}
+  <div class="qx-filterbar qx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length}<span class="qx-filter-sep"></span>{@render filterPills(matrixExtra)}{/if}</div>
+{:else if ctx.section === "all" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
   <div class="qx-filterbar">
     {@render clearAllButton()}
@@ -139,8 +146,6 @@
       {@render filterPills(extraFilters)}
     {/if}
   </div>
-{:else if ctx.section === "matrix"}
-  <div class="qx-filterbar qx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length}<span class="qx-filter-sep"></span>{@render filterPills(matrixExtra)}{/if}</div>
 {:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
        ("Statistics" applies the tag, list and goal filters but not the search) -->

@@ -3,39 +3,41 @@
   // floating detail drawer of the selected task
   import { untrack } from "svelte";
   import type { QxViewContext } from "./context.svelte";
-  import MemoBoard from "./boards/MemoBoard.svelte";
-  import DayBoard from "./boards/DayBoard.svelte";
-  import KanbanBoard from "./boards/KanbanBoard.svelte";
-  import ListBoard from "./boards/ListBoard.svelte";
-  import MonthBoard from "./boards/MonthBoard.svelte";
-  import QuadrantBoard from "./boards/QuadrantBoard.svelte";
-  import RepeatBoard from "./boards/RepeatBoard.svelte";
-  import ScheduleBoard from "./boards/ScheduleBoard.svelte";
-  import SingleListBoard from "./boards/SingleListBoard.svelte";
-  import StatsBoard from "./boards/StatsBoard.svelte";
-  import GoalBoard from "./goals/GoalBoard.svelte";
-  import UndatedBoard from "./boards/UndatedBoard.svelte";
-  import WeekBoard from "./boards/WeekBoard.svelte";
-  import WaitingBoard from "./boards/WaitingBoard.svelte";
+  import MemoBoard from "#obsidian-plugin/view/boards/MemoBoard.svelte";
+  import DayBoard from "#obsidian-plugin/view/boards/DayBoard.svelte";
+  import KanbanBoard from "#obsidian-plugin/view/boards/KanbanBoard.svelte";
+  import ColumnBoard from "#obsidian-plugin/view/boards/ColumnBoard.svelte";
+  import ListBoard from "#obsidian-plugin/view/boards/ListBoard.svelte";
+  import MonthBoard from "#obsidian-plugin/view/boards/MonthBoard.svelte";
+  import QuadrantBoard from "#obsidian-plugin/view/boards/QuadrantBoard.svelte";
+  import RepeatBoard from "#obsidian-plugin/view/boards/RepeatBoard.svelte";
+  import ScheduleBoard from "#obsidian-plugin/view/boards/ScheduleBoard.svelte";
+  import SingleListBoard from "#obsidian-plugin/view/boards/SingleListBoard.svelte";
+  import StatsBoard from "#obsidian-plugin/view/boards/StatsBoard.svelte";
+  import GoalBoard from "#obsidian-plugin/view/goals/GoalBoard.svelte";
+  import UndatedBoard from "#obsidian-plugin/view/boards/UndatedBoard.svelte";
+  import WeekBoard from "#obsidian-plugin/view/boards/WeekBoard.svelte";
+  import WaitingBoard from "#obsidian-plugin/view/boards/WaitingBoard.svelte";
   import DeletedBoard from "#obsidian-plugin/features/history/boards/DeletedBoard.svelte";
   import ActivityBoard from "#obsidian-plugin/features/history/boards/ActivityBoard.svelte";
-  import { noPinnedLists } from "./boards/lists";
-  import TaskDetail from "./task/TaskDetail.svelte";
+  import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
   import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
-  import FilterBar from "./header/FilterBar.svelte";
-  import { filterBarOverlay } from "./header/overlay";
-  import { rowSwipes } from "./task/swipe";
+  import FilterBar from "#obsidian-plugin/view/header/FilterBar.svelte";
+  import { filterBarOverlay } from "#obsidian-plugin/view/header/overlay";
+  import { rowSwipes } from "#obsidian-plugin/view/task/swipe";
 
   // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:6ccf0d09d068"}
   let { ctx }: { ctx: QxViewContext } = $props();
 
   let board: HTMLElement;
 
-  const kanban = $derived.by(() => {
+  /** The layout of "All" or the shown list (List, Board or Matrix) and how its List or Board layout groups tasks */
+  const mode = $derived.by(() => {
     void ctx.rev;
-    return ctx.boardLayout() === "kanban" && !noPinnedLists(ctx);
+    return { layout: ctx.boardLayout(), grouping: ctx.grouping(), list: ctx.shownList() };
   });
+
 
   const timeline = $derived.by(() => {
     void ctx.rev;
@@ -46,8 +48,9 @@
     if (timeline) return "qx-timeline-board";
     switch (ctx.section) {
       case "all":
-        return kanban ? "" : "qx-single-col-board";
       case "single-list":
+        if (mode.layout !== "list") return "";
+      // falls through
       case "unscheduled":
       case "waiting":
       case "schedule":
@@ -79,7 +82,7 @@
   // A search lists the matches the board doesn't show below the board's cards: boards with a
   // `.qx-stream-wrap` show them at its end themselves, the others below the board
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
-  const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, kanban));
+  const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, mode.layout === "list" && mode.grouping === "list"));
 
   // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view). Turning batch mode on
   // closes it, but "Edit details" in a row's menu opens it in batch mode too, over the kept selection. In
@@ -179,10 +182,19 @@
 <div class="qx-body" class:has-other-matches={belowBoard}>
   <div class="qx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
   <div class="qx-board {boardClass}" bind:this={board} class:qx-row-swipes={swipes} {@attach swipes && rowSwipes(ctx)}>
-    {#if ctx.section === "all"}
-      {#if kanban}<KanbanBoard {ctx} />{:else}<ListBoard {ctx} />{/if}
-    {:else if ctx.section === "single-list"}
-      <SingleListBoard {ctx} />
+    {#if ctx.section === "all" || ctx.section === "single-list"}
+      <!-- @tg: implements:: [[openspec:list-boards#Grouping choice]] -->
+      {#if mode.layout === "matrix"}
+        <QuadrantBoard {ctx} />
+      {:else if mode.grouping === "status"}
+        <ColumnBoard {ctx} stacked={mode.layout === "list"} />
+      {:else if mode.layout === "kanban"}
+        <KanbanBoard {ctx} list={mode.list} />
+      {:else if ctx.section === "all"}
+        <ListBoard {ctx} />
+      {:else}
+        <SingleListBoard {ctx} />
+      {/if}
     {:else if ctx.section === "unscheduled"}
       <UndatedBoard {ctx} />
     {:else if ctx.section === "recurring"}

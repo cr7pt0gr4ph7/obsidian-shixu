@@ -7,7 +7,7 @@
   import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-  import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+  import type { TaskHost, RowDrop } from "#obsidian-plugin/view/host.svelte.js";
   import { icon, tooltip, longPress } from "#obsidian-plugin/view/attach";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
@@ -43,7 +43,7 @@
     task: TaskNode;
     depth?: number;
     /** List whose tasks can be reordered by dropping onto this row (true: the row's own list) */
-    inlineDropList?: string | true;
+    inlineDropList?: string | true | RowDrop;
     /** The day the row is shown for */
     contextDate?: string;
     /** Tasks of the day card this row is in, in display order (drag to reorder) */

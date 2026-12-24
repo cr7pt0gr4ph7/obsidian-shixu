@@ -19,7 +19,8 @@ describe("list boards", () => {
     it("switches to the kanban layout and keeps it after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: ALL });
       expect(h.$(".qx-list-section")).not.toBeNull();
-      await h.click(h.button("Board"));
+      // The button shows the current layout; a click goes to the next one
+      await h.click(h.button("List", h.header));
       expect(columns(h)).toEqual(["Home", "Work"]);
       expect(h.saved.boardLayout).toBe("kanban");
       await h.restart();
@@ -28,10 +29,13 @@ describe("list boards", () => {
     });
 
     // @tg: verifies:: [[openspec:list-boards#Layout switch#Switch back to the list]]
-    it("switches back to the list layout and keeps it after a restart", async () => {
+    it("goes on from Board to Matrix and back to List, and keeps it after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { ...ALL, boardLayout: "kanban" } });
       expect(h.$(".qx-col.qx-col-all")).not.toBeNull();
-      await h.click(h.button("List"));
+      await h.click(h.button("Board", h.header));
+      expect(h.$(".qx-quad-grid")).not.toBeNull();
+      expect(h.saved.boardLayout).toBe("matrix");
+      await h.click(h.button("Matrix", h.header));
       expect(sections(h)).toEqual(["Home", "Work"]);
       expect(h.saved.boardLayout).toBe("list");
       await h.restart();

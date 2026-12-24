@@ -5792,3 +5792,65 @@ Backups in the vault: they would sync and survive an uninstall, but put technica
 Deleting only `data.json` no longer resets the plugin: the backups must be deleted too, or turned off first.
 
 </consequence>
+
+## One layout control for every section
+
+The header has one layout button that every section with more than one layout uses: "All" and each list go through "List", "Board" and "Matrix", "My day" and "My week" switch between the list and the timeline. It shows the current layout.
+
+- motivated_by:: [[decisions#Header steps at measured breakpoints]]
+
+How the List and the Board layout group their tasks is a second button next to it, "By status" or "By list", not more layouts. The Matrix layout has no grouping and no such button. The user decided this with `kanban-columns` (2026-12-19 to 2026-12-24): first as a "Columns" choice of the Board (List, Status, Quadrant), then as layouts and groupings. The quadrants became the Matrix layout, which shows the matrix board itself. Code: [[packages/plugin/src/view/header/actions.ts#toggleBoardLayout]], [[packages/plugin/src/view/header/actions.ts#setGrouping]].
+
+<option outcome="rejected">
+
+A layout per column kind ("Board by list", "Board by status", ...): the layout button would become a long menu, and a single list would offer one layout fewer than "All".
+
+</option>
+
+<option outcome="rejected">
+
+Quadrant columns on the Board: a second, weaker copy of the matrix, without its filters and its zoom.
+
+</option>
+
+## A grouping per layout
+
+The List and the Board layout of "All" and of each list keep their own grouping, so switching the layout brings back the grouping the user last chose for it.
+
+- motivated_by:: [[decisions#One layout control for every section]]
+
+The List layouts start by list, as before this change. The Board of "All" starts by list, the familiar kanban board, and the Board of a list by status, since a board with one list column is little use. The user asked for this on 2026-12-24. Code: [[packages/plugin/src/view/context.svelte.ts#QxViewContext#grouping]], [[packages/task-store/src/store.ts#TaskStore#listLayoutOf]].
+
+## Hold a mode button for its menu
+
+The header buttons that cycle modes (layout, grouping, sort) go to the next mode on a click and offer all modes in a menu when held for half a second, long-pressed on touch or right-clicked.
+
+- motivated_by:: [[decisions#One layout control for every section]]
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+A click stays a single step for the common case of two modes, and with three or more the menu reaches any mode at once. The click that ends a hold does not cycle. The user asked for this on 2026-12-24. Code: [[packages/plugin/src/view/attach.ts#holdMenu]], [[packages/plugin/src/view/header/actions.ts#openModeMenu]].
+
+## Columns per status type
+
+Grouped by status, a board has one group (column or section) per status type, not per status: "To do" (Open and Unknown), "In progress", "Waiting", "Other" while it holds tasks, and "Done" (Completed and Failed).
+
+- motivated_by:: [[decisions#Statuses defined by the user, each with a type]] {weight: primary}
+
+User-defined statuses fall into the column of their type, so the board needs no settings of its own; "Scheduled" and "Unclear" are in "To do". A drop sets the first status of the column's type, and a task already in the column keeps its status, so dropping `[?]` among the open tasks leaves it unclear. A drop on "Done" completes and never fails. Columns per status, and their drop areas and groups, are the deferred changes `custom-kanban-status-columns`, `custom-kanban-status-drop-areas` and `custom-kanban-status-groups`. Code: [[packages/plugin/src/view/boards/columns.ts#statusColumns]].
+
+## Layout written to the frontmatter when switched
+
+While "Store list appearance in frontmatter" is on, a list's layout and groupings are written to its file as soon as the user switches them, as `layout:`, `list-group-by:` and `board-group-by:`.
+
+- motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: primary}
+- motivated_by:: [[decisions#Settings never rewrite list files]]
+
+This amends [[decisions#List appearance in the frontmatter]], where only "Apply" in "List details" wrote to the frontmatter: switching is the user's action on that list, and a separate "Apply" for a header button would be odd. Only the property that changed is written, the rest of the frontmatter stays, and turning the setting on or off still moves no value. The choice of "All" belongs to no file and stays in the settings. Code: [[packages/task-store/src/store.ts#TaskStore#setListLayout]].
+
+## Done ignores Hide completed
+
+Grouped by status, the "Done" group always lists completed and failed tasks, and the header hides "Hide completed" there.
+
+- motivated_by:: [[decisions#Columns per status type]]
+
+Hiding them would leave the "Done" column empty and useless as a drop target's feedback. The column shows the newest completions first, 20 at a time, so it stays short. The saved "Hide completed" choice is left as it is and applies again when grouped by list. Code: [[packages/plugin/src/view/context.svelte.ts#QxViewContext#hideDone]].

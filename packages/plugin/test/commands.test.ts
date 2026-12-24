@@ -38,7 +38,7 @@ describe("command availability", () => {
   it.each([
     // section, view commands besides new task, next/previous section and sidebar
     ["all", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-switch-layout", "view-paste"]],
-    ["single-list", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
+    ["single-list", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-switch-layout", "view-paste"]],
     ["matrix", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],
     ["schedule", ["view-toggle-hide-completed", "view-paste"]],
     ["unscheduled", ["view-toggle-hide-completed", "view-toggle-batch-mode", "view-paste"]],

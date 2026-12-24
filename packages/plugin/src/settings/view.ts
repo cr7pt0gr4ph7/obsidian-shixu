@@ -563,6 +563,10 @@ export class QxSettingTab extends PluginSettingTab {
       { key: "listGoalField", name: tr("settings.listGoalField"), desc: trHtml("settings.listGoalFieldDesc") },
       { key: "listDefaultDateField", name: tr("settings.listDefaultDateField"), desc: trHtml("settings.listDefaultDateFieldDesc") },
       { key: "listDefaultTagsField", name: tr("settings.listDefaultTagsField"), desc: trHtml("settings.listDefaultTagsFieldDesc") },
+      // @tg: implements:: [[openspec:settings#Layout property names]]
+      { key: "listLayoutField", name: tr("settings.listLayoutField"), desc: trHtml("settings.listLayoutFieldDesc") },
+      { key: "listListGroupingField", name: tr("settings.listListGroupingField"), desc: trHtml("settings.listListGroupingFieldDesc") },
+      { key: "listBoardGroupingField", name: tr("settings.listBoardGroupingField"), desc: trHtml("settings.listBoardGroupingFieldDesc") },
     ];
     // The state words follow the state property directly
     const goalRows: { key: keyof GoalNames; name: string; desc: DocumentFragment }[] = [

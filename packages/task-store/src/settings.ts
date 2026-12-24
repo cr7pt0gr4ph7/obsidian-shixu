@@ -61,6 +61,16 @@ export interface ContextDefaultList {
   defaultList?: string;
 }
 
+/** How the List and Board layouts group tasks: one group per status type, or one per list */
+export type Grouping = "status" | "list";
+
+/** A list's own layout and the grouping of its List and Board layouts, kept here while they are not in its frontmatter */
+export interface ListLayoutChoice {
+  layout?: "list" | "board" | "matrix";
+  listGrouping?: Grouping;
+  boardGrouping?: Grouping;
+}
+
 export interface TaskStoreSettings {
   folder: string;
   memoFolder: string;
@@ -77,6 +87,8 @@ export interface TaskStoreSettings {
   listOrder: string[];
   listColors: Record<string, string>;
   listIcons: Record<string, string>;
+  /** The layout and groupings of each list (by name) while "Store list appearance in frontmatter" is off */
+  listLayouts: Record<string, ListLayoutChoice>;
   /** Frontmatter property that holds a list's icon */
   listIconField: string;
   /** Frontmatter property that holds a list's color */
@@ -87,6 +99,12 @@ export interface TaskStoreSettings {
   listDefaultDateField: string;
   /** Frontmatter property that holds a list's default tags for new tasks */
   listDefaultTagsField: string;
+  /** Frontmatter property that holds a list's layout (`list`, `board` or `matrix`) */
+  listLayoutField: string;
+  /** Frontmatter property that holds the grouping of a list's List layout (`status` or `list`) */
+  listListGroupingField: string;
+  /** Frontmatter property that holds the grouping of a list's Board layout (`status` or `list`) */
+  listBoardGroupingField: string;
   /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List details" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
   /** Keep the list figures (`tasks-open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
@@ -152,6 +170,9 @@ export const DEFAULT_STORE_SETTINGS = {
   listGoalField: "goal",
   listDefaultDateField: "default-date",
   listDefaultTagsField: "default-tags",
+  listLayoutField: "layout",
+  listListGroupingField: "list-group-by",
+  listBoardGroupingField: "board-group-by",
   collapsedRailGroups: { contexts: false, favorites: false, lists: false, tags: false },
   get focusLogFile() {
     return tr("defaults.focusLogFile");
