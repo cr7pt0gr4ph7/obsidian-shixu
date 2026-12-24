@@ -5,7 +5,7 @@ openspec: [thunderbird-extension]
 ---
 # Thunderbird add-on
 
-The add-on in `packages/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec specification `thunderbird-extension`.
+The add-on in `packages/integrations/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec specification `thunderbird-extension`.
 
 It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them; a settings tab connects the add-on to a vault. They are independent pages that share only the add-on's storage.
 
@@ -13,7 +13,7 @@ It talks to the plugin as [[external-apps]] describes, with the client from `pac
 
 ## Background page owns the queue
 
-Only the background page changes the waiting tasks, through [[packages/thunderbird-addon/src/queue.ts#sendTask]]. The popup and the settings read them from the storage and send the background page a message to retry, delete or send.
+Only the background page changes the waiting tasks, through [[packages/integrations/thunderbird-addon/src/queue.ts#sendTask]]. The popup and the settings read them from the storage and send the background page a message to retry, delete or send.
 
 - motivated_by:: [[external-apps#Waiting tasks]]
 - defines:: [[openspec:thunderbird-extension#Obsidian is not running]]
@@ -23,7 +23,7 @@ Two pages with a queue each would overwrite each other's changes, because the st
 
 ## Connecting in a tab
 
-"Connect" in the popup opens the settings in a tab, [[packages/thunderbird-addon/src/settingsPage.ts#SettingsPage]], which starts pairing at once.
+"Connect" in the popup opens the settings in a tab, [[packages/integrations/thunderbird-addon/src/settingsPage.ts#SettingsPage]], which starts pairing at once.
 
 - defines:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]]
 - defines:: [[openspec:thunderbird-extension#Disconnecting]]
@@ -40,7 +40,7 @@ An add-on has no other way to open such a link without a click. Thunderbird 153 
 
 ## New task from a mail
 
-[[packages/thunderbird-addon/src/mail.ts#taskFromMail]] makes title, note and link from the shown mail and the text selected in it. Obsidian's "New task" dialog opens with them.
+[[packages/integrations/thunderbird-addon/src/mail.ts#taskFromMail]] makes title, note and link from the shown mail and the text selected in it. Obsidian's "New task" dialog opens with them.
 
 - defines:: [[openspec:thunderbird-extension#Title and note]]
 - defines:: [[openspec:thunderbird-extension#Link back to the mail]]
@@ -98,7 +98,7 @@ Thunderbird ends an add-on's background page after 30 seconds without events, ev
 
 - constrains:: [[thunderbird#Background page owns the queue]] {strength: must, note: "an alarm instead of the change stream"}
 
-So the background page keeps no state, adds all listeners while its script loads, and an alarm wakes it each minute while tasks wait, see [[packages/thunderbird-addon/src/queue.ts#flushQueue]].
+So the background page keeps no state, adds all listeners while its script loads, and an alarm wakes it each minute while tasks wait, see [[packages/integrations/thunderbird-addon/src/queue.ts#flushQueue]].
 
 ## Links to mails
 

@@ -5,7 +5,7 @@ openspec: [gnome-extension]
 ---
 # GNOME extension
 
-An icon in GNOME's top bar whose menu shows the tasks of today, completes them and adds new ones. It is the package `packages/gnome-extension/`, for GNOME Shell 46 to 51.
+An icon in GNOME's top bar whose menu shows the tasks of today, completes them and adds new ones. It is the package `packages/integrations/gnome-extension/`, for GNOME Shell 46 to 51.
 
 It uses the plugin's local server, see [[external-apps#External apps#App interface]]. It has been tried with the plugin in Obsidian, see [[gnome#GNOME extension#Testing the extension]].
 
@@ -13,18 +13,18 @@ It uses the plugin's local server, see [[external-apps#External apps#App interfa
 
 `extension.js` turns the extension on and off, the model holds the state, the indicator shows it, and an adapter talks to Obsidian. `prefs.js` is the settings window, which runs in a process of its own.
 
-- [[packages/gnome-extension/src/core/model.js#TaskModel]]: connection, tasks and queue.
-- [[packages/gnome-extension/src/ui/indicator.js]]: icon, number and menu; its rows are in `ui/rows.js`.
-- [[packages/gnome-extension/src/core/http-adapter.js#HttpAdapter]]: the adapter for the plugin's server; it finds the vault again when its port changed.
-- [[packages/gnome-extension/src/core/pairing.js#pair]]: asks all open vaults with one code, for the settings window.
-- [[packages/gnome-extension/src/soup.js#createPlatform]]: requests, change stream and hashes with GNOME's libraries.
-- `packages/gnome-extension/scripts/build.mjs`: writes the folder and the zip file in `packages/gnome-extension/dist/`, translations included.
+- [[packages/integrations/gnome-extension/src/core/model.js#TaskModel]]: connection, tasks and queue.
+- [[packages/integrations/gnome-extension/src/ui/indicator.js]]: icon, number and menu; its rows are in `ui/rows.js`.
+- [[packages/integrations/gnome-extension/src/core/http-adapter.js#HttpAdapter]]: the adapter for the plugin's server; it finds the vault again when its port changed.
+- [[packages/integrations/gnome-extension/src/core/pairing.js#pair]]: asks all open vaults with one code, for the settings window.
+- [[packages/integrations/gnome-extension/src/soup.js#createPlatform]]: requests, change stream and hashes with GNOME's libraries.
+- `packages/integrations/gnome-extension/scripts/build.mjs`: writes the folder and the zip file in `packages/integrations/gnome-extension/dist/`, translations included.
 
 Realizes: [[decisions#One npm workspace for all packages]].
 
 ## Testing the extension
 
-`npm test` covers the logic in Node, the protocol against the mock server. `packages/gnome-extension/test/shell/run.sh` drives the built zip in a real GNOME Shell without a screen; it needs GNOME, so it is run by hand.
+`npm test` covers the logic in Node, the protocol against the mock server. `packages/integrations/gnome-extension/test/shell/run.sh` drives the built zip in a real GNOME Shell without a screen; it needs GNOME, so it is run by hand.
 
 It connects through the settings window to the mock server of `packages/app-client/`, see [[external-apps#External apps#Client package]]. Two shells at once need a network namespace each, because pairing asks every server on the ports. `soup.js` and the user interface are tested only there.
 
@@ -36,7 +36,7 @@ The shell test passed in GNOME 46.0, 50.1 and 51.0. 47 to 49 are listed as suppo
 
 The rest of the extension knows Obsidian only through a small interface: list tasks, complete, reopen, create, open, subscribe. Its errors say only whether Obsidian is away, not paired, busy, or refuses.
 
-The tests of the model use an adapter in memory, `packages/gnome-extension/test/fake-adapter.js`. The shared client of `packages/app-client/` is not used at runtime: it is TypeScript and needs `fetch`, which GJS lacks.
+The tests of the model use an adapter in memory, `packages/integrations/gnome-extension/test/fake-adapter.js`. The shared client of `packages/app-client/` is not used at runtime: it is TypeScript and needs `fetch`, which GJS lacks.
 
 ## Logic without GNOME imports
 

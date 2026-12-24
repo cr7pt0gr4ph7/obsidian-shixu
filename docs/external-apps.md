@@ -36,7 +36,7 @@ that you have not allowed have no access. The setting applies to this vault on t
 Needs Chrome 140 or later.
 
 **Install:** [build it](#build-the-apps), open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and
-select the folder `packages/chrome-extension/dist`. Chrome loads it from there, so keep the folder.
+select the folder `packages/integrations/chrome-extension/dist`. Chrome loads it from there, so keep the folder.
 
 **Connect:** click the Quiet Tasks icon in Chrome's toolbar. The side panel opens; choose **Connect**.
 
@@ -59,7 +59,7 @@ complete a task, and **Undo** to take that back.
 Needs Thunderbird 153 or later.
 
 **Install:** [build it](#build-the-apps), open **Add-ons and Themes** in Thunderbird, choose **Install Add-on From File…** in
-the gear menu and select `packages/thunderbird-addon/dist/quiet-tasks-thunderbird-<version>.xpi`.
+the gear menu and select `packages/integrations/thunderbird-addon/dist/quiet-tasks-thunderbird-<version>.xpi`.
 
 **Connect:** click **Quiet Tasks** in Thunderbird's toolbar, then **Connect**.
 
@@ -77,7 +77,7 @@ Nothing is saved until you confirm the dialog.
 - Obsidian asks before it opens such a link, until you tick **Always open mid:// links**.
 - If Thunderbird is already running, Obsidian can stay in front: switch to Thunderbird yourself.
 - If nothing opens on Linux, Thunderbird is not set up for `mid:` links yet. That is always so with the archive from
-  thunderbird.net; the [add-on's README](../packages/thunderbird-addon/README.md#connect) says what to do.
+  thunderbird.net; the [add-on's README](../packages/integrations/thunderbird-addon/README.md#connect) says what to do.
 - Thunderbird 153 doesn't find a mail whose internal id has rare characters such as `%`. Thunderbird 162 does.
 - Tested on Linux with Thunderbird from thunderbird.net only, not with the packages of Linux distributions, Flatpak or Snap,
   and not on Windows and macOS. On macOS the links may not reach Thunderbird.
@@ -93,8 +93,8 @@ Needs GNOME Shell 46 to 51.
 
 ```bash
 npm ci
-npm run build -w packages/gnome-extension
-gnome-extensions install --force packages/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
+npm run build -w packages/integrations/gnome-extension
+gnome-extensions install --force packages/integrations/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
 ```
 
 Log out and in again, then turn it on:
@@ -152,8 +152,8 @@ You need [Node.js](https://nodejs.org) with npm. Download this repository as "Bu
 
 ```bash
 npm ci
-npm run build -w packages/chrome-extension
-npm run build -w packages/thunderbird-addon
+npm run build -w packages/integrations/chrome-extension
+npm run build -w packages/integrations/thunderbird-addon
 ```
 
 For GNOME, see [its section](#gnome). If the settings of Quiet Tasks have no **External apps**, your version of the plugin is

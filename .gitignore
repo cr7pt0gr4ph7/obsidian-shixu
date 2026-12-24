@@ -1,6 +1,7 @@
 node_modules/
 debug.log
 packages/*/test/*.png
+packages/integrations/*/test/*.png
 data.json
 data.json.backup*
 .DS_Store

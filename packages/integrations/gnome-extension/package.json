@@ -6,7 +6,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
-    "directory": "packages/gnome-extension"
+    "directory": "packages/integrations/gnome-extension"
   },
   "scripts": {
     "check": "tsc --noEmit && node scripts/check.mjs",
