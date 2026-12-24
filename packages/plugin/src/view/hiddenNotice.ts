@@ -1,7 +1,7 @@
 // The notice after a change that makes a task disappear from the board because of the search, a filter, the chosen context
 // or "Hide completed": without it the task seems to be lost
 import { Notice } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { matchesDeep } from "#obsidian-plugin/query/index";
 import type { TaskStore } from "#obsidian-plugin/store";
 import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";

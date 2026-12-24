@@ -42,8 +42,9 @@
 <script lang="ts">
   // Content of the "New task" modal: title with smart-parse preview, note, subtasks, dates, priority, list, repeat and tags
   import { Notice, type App } from "obsidian";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { diffDays, humanRepeat, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { diffDays, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+  import { humanRepeat } from "#obsidian-plugin/dateLabels";
 import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   import type { AddTaskDefaults, TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";

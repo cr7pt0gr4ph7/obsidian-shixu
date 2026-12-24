@@ -1,6 +1,6 @@
 // Context menus and prompts of lists, tags and contexts (sidebar, list sections and kanban columns)
 import { Menu, Notice } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
 import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";

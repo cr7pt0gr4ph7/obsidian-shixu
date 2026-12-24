@@ -2,7 +2,7 @@
 // drop mark, the dragged tasks, and the question before a dragged selection turns subtasks into top-level tasks
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { SubtasksToTopLevelModal } from "#obsidian-plugin/view/modals/subtasksToTopLevel";
 

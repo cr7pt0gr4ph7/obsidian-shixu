@@ -1,8 +1,8 @@
 <script lang="ts">
   // The Today panel: a header with the day span and "Open My day", and the day cards of "My day" from today on, with
   // only open tasks in them; today's card has the progress bar and its done list
-  import { today } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { today } from "@quiet-tasks/utilities/dates";
+  import { tr } from "@quiet-tasks/i18n";
   import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "#obsidian-plugin/features/today/today";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
@@ -11,7 +11,7 @@
   import DoneList from "#obsidian-plugin/view/DoneList.svelte";
   import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import type { TodayPanelContext } from "./context.svelte";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
   import { onButtonKey } from "#obsidian-plugin/view/widgets";
 
   // @tg: implements:: [[openspec:today-panel#Today panel content]]

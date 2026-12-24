@@ -2,7 +2,7 @@
 // are offered, used to create tasks and lists with their dates and text placeholders filled in, and saved from a task
 // or a list with its dates turned into placeholders
 import { TFile } from "obsidian";
-import { today } from "#obsidian-plugin/parser/dates";
+import { today } from "@quiet-tasks/utilities/dates";
 import { dropPlaceholders } from "#obsidian-plugin/parser/placeholders";
 import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "#obsidian-plugin/parser/templatePlaceholders";
 import type { ListStarter, TaskStore } from "#obsidian-plugin/store";

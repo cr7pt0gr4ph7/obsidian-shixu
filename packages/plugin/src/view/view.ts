@@ -3,7 +3,7 @@ import { SORT_KEY } from "./controls/sortable";
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import QxApp from "./QxApp.svelte";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { isImeEvent } from "./ime";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { Section, SECTIONS } from "./sections";

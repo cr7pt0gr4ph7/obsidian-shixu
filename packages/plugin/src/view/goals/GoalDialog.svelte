@@ -1,8 +1,8 @@
 <script lang="ts">
   // Content of the "New goal" / "Edit goal" dialog: name, period (none, year, quarter, month or a custom range), target and unit
   import { Notice } from "obsidian";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { today, pad } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { today, pad } from "@quiet-tasks/utilities/dates";
   import { makePeriod, periodOf, type Goal, type GoalProps, type PeriodKind } from "#obsidian-plugin/features/goals/goals";
   import type { TaskStore } from "#obsidian-plugin/store";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";

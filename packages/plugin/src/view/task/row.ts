@@ -1,7 +1,8 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
 import { Menu, Notice } from "obsidian";
-import { diffDays, humanDate, humanRepeat, overdueDays, parseDate, today, weekdayShort } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { diffDays, overdueDays, parseDate, today } from "@quiet-tasks/utilities/dates";
+import { humanDate, humanRepeat, weekdayShort } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
@@ -39,7 +40,7 @@ import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
 import { promptSaveTaskTemplate } from "#obsidian-plugin/view/templates";
 import { menuShortcut, addSubmenu, showMenu } from "#obsidian-plugin/view/widgets";
-import { taskTime, timeLabel } from "#obsidian-plugin/parser/duration";
+import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
 
 export interface TaskMeta {
   repeat: string | null;

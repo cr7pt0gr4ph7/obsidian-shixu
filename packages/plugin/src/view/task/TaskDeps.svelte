@@ -2,7 +2,7 @@
   // Detail drawer rows for blockers and waiting: "Blocked by" (chips and the blocker input), "Blocks", and
   // "Waiting for" (people, the person input, the since date, "Follow up" and "Answer received")
   import { Menu } from "obsidian";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { isImeEvent } from "#obsidian-plugin/view/ime";
   import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";

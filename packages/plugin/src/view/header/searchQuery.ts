@@ -1,7 +1,7 @@
 // The search box's help for the query language: the sentence of the problem shown below the box, and the operator list
 // shown while the box is empty
 import packageJson from "#obsidian-plugin/package.json" with { type: "json" };
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { recognizedFieldNames } from "#obsidian-plugin/tasks/format/options";
 import { locateProblems, type LocatedProblem } from "#obsidian-plugin/query/index";
 

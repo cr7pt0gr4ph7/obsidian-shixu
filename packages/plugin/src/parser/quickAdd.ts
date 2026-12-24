@@ -1,15 +1,15 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English/German keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { maskLinks } from "./links";
 import { extractTags } from "./tags";
-import { fmtDate, pad, parseDate, today } from "./dates";
+import { fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";
 import { maskFields } from "./fields";
 import { maskPlaceholders } from "./placeholders";
 import { QUICK_ADD_LANGS, type QuickAddLang } from "./quickAddLangs";
 import { noFields, quickFieldExamples, takeEstimate, takeLinkedFields, type QuickFields } from "./quickFields";
 import { takeWrittenFields } from "#obsidian-plugin/tasks/format/taskLine";
-import { escapeRe } from "#obsidian-plugin/utilities/text";
+import { escapeRe } from "@quiet-tasks/utilities/text";
 
 export { QUICK_ADD_LANGS, type QuickAddLang };
 

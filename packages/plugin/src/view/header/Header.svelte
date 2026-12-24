@@ -1,8 +1,8 @@
 <script lang="ts">
   // Header: title, date navigation, search, daily/monthly reports, undo, batch mode, sort/hide/layout options and the mobile menu
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import { fmtMonth } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { fmtMonth } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import { withShortcut, type CommandShortcut, type HeaderCommand } from "#obsidian-plugin/view/shortcuts";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { SECTIONS, isHistorySection } from "#obsidian-plugin/view/sections";

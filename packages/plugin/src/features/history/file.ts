@@ -2,8 +2,8 @@
 // are, how long their entries are kept, and reading and writing them through the vault adapter, which also reaches
 // the plugin's own folder inside Obsidian's configuration folder (not indexed by the vault)
 import { normalizePath, type App } from "obsidian";
-import { parentFolder } from "#obsidian-plugin/utilities/paths";
-import { fmtDate, fmtTime } from "#obsidian-plugin/parser/dates";
+import { parentFolder } from "@quiet-tasks/utilities/paths";
+import { fmtDate, fmtTime } from "@quiet-tasks/utilities/dates";
 
 /** The choices of "Keep deleted tasks" and "Keep activity log" */
 export type Retention = "7" | "30" | "90" | "forever" | "off";

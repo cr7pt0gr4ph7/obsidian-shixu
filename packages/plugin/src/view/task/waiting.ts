@@ -1,6 +1,6 @@
 // Waiting for people in the view: the row mark, the people of a task, and the "Waiting for" board's cards
-import { tr } from "#obsidian-plugin/i18n";
-import { today } from "#obsidian-plugin/parser/dates";
+import { tr } from "@quiet-tasks/i18n";
+import { today } from "@quiet-tasks/utilities/dates";
 import { isWaiting, personOf, waitingDays, type Person } from "#obsidian-plugin/features/blockers/dependencies";
 import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
 import { walkTasks } from "#obsidian-plugin/tasks/tree";

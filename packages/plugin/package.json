@@ -39,8 +39,9 @@
   },
   "dependencies": {
     "@quiet-tasks/expression-parser": "*",
+    "@quiet-tasks/i18n": "*",
     "@quiet-tasks/query-parser": "*",
-    "i18next": "^27.2.13",
+    "@quiet-tasks/utilities": "*",
     "ical.js": "^2.2.1",
     "lucide": "^1.94.0"
   }

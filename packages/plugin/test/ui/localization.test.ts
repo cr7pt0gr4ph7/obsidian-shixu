@@ -9,7 +9,7 @@ async function loadI18nWith(language: string | null) {
   if (language === null) localStorage.removeItem("language");
   else localStorage.setItem("language", language);
   vi.resetModules();
-  return import("#obsidian-plugin/i18n");
+  return import("@quiet-tasks/i18n");
 }
 
 /**
@@ -85,7 +85,7 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Interface language#Traditional Chinese Obsidian]]
     it("shows the interface in Chinese for a Traditional Chinese Obsidian", async () => {
       const harness = await startObsidianWith("zh-TW");
-      const i18n = await import("#obsidian-plugin/i18n");
+      const i18n = await import("@quiet-tasks/i18n");
       expect(i18n.lang()).toBe("zh");
       // The harness sets the language it is given (English by default), so pass the detected one
       const h = await harness.setup({ files: { Home: "" }, lang: i18n.lang() });
@@ -97,7 +97,7 @@ describe("localization", () => {
     // @tg: verifies:: [[openspec:localization#Interface language#Language change needs a restart]]
     it("stays English after switching Obsidian to Chinese until Obsidian is restarted", async () => {
       const harness = await startObsidianWith("en");
-      const i18n = await import("#obsidian-plugin/i18n");
+      const i18n = await import("@quiet-tasks/i18n");
       const h = await harness.setup({ files: { Home: "" }, lang: i18n.lang() });
       expect(harness.text(h.$(".qx-title"))).toBe("My day");
 
@@ -113,7 +113,7 @@ describe("localization", () => {
 
       // Restarting Obsidian loads the modules again
       const restarted = await startObsidianWith("zh");
-      const i18n2 = await import("#obsidian-plugin/i18n");
+      const i18n2 = await import("@quiet-tasks/i18n");
       const h2 = await restarted.setup({ files: { Home: "" }, lang: i18n2.lang() });
       expect(restarted.text(h2.$(".qx-title"))).toBe("我的一天");
       await h2.closeView();
@@ -234,7 +234,7 @@ describe("localization", () => {
 
     // @tg: verifies:: [[openspec:localization#Complete translations]]
     it("has every English text in Chinese and the other way round, with interpolated values as plain text", async () => {
-      const { resources } = await import("#obsidian-plugin/i18n");
+      const { resources } = await import("@quiet-tasks/i18n");
       const en = new Set(translationKeys(resources.en.translation));
       const zh = new Set(translationKeys(resources.zh.translation));
       expect([...en].filter((k) => !zh.has(k))).toEqual([]);
@@ -257,7 +257,7 @@ describe("localization", () => {
 
     // @tg: verifies:: [[openspec:localization#Complete translations#Both languages complete]]
     it.each(["en", "zh"] as const)("shows no translation key on any board or in the task detail (%s)", async (lang) => {
-      const { resources } = await import("#obsidian-plugin/i18n");
+      const { resources } = await import("@quiet-tasks/i18n");
       const keys = translationKeys(resources.en.translation);
       const files = {
         Home: "- [ ] a 📅 2026-12-05 [important::yes] #tag\n- [ ] b 🔁 every day 📅 2026-12-06\n- [x] c ✅ 2026-12-04\n- [ ] d",

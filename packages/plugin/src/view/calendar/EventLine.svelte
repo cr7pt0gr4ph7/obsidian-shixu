@@ -6,7 +6,7 @@
   import { eventLine } from "#obsidian-plugin/calendar/days";
   import { icon } from "#obsidian-plugin/view/attach";
   import EventRow from "./EventRow.svelte";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
   import { onButtonKey } from "#obsidian-plugin/view/widgets";
 
   // @tg: implements:: [[openspec:calendar-events#Events in day cards]]

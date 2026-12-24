@@ -2,10 +2,10 @@
   // "Recently deleted": the kept tasks by day of deletion, newest first, each with "Restore" and "Delete forever"
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { localStamp, daysLeft } from "#obsidian-plugin/features/history/file";
   import { entryDay, entryKey, type DeletedEntry } from "#obsidian-plugin/features/history/deleted";
-  import { humanDate } from "#obsidian-plugin/parser/dates";
+  import { humanDate } from "#obsidian-plugin/dateLabels";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import Empty from "#obsidian-plugin/view/Empty.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

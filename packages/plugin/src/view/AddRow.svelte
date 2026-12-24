@@ -7,8 +7,9 @@
    */
   import { Notice } from "obsidian";
   import { flushSync } from "svelte";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { humanDate, today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { today } from "@quiet-tasks/utilities/dates";
+  import { humanDate } from "#obsidian-plugin/dateLabels";
   import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import type { TaskHost } from "./host.svelte";

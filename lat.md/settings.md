@@ -234,7 +234,7 @@ It is saved as `language` (`obsidian`, `en` or `zh`) and applied in [[packages/p
 
 Switching never moves data: the folders and field names saved on first launch stay (see [[decisions#Freeze defaults on first launch]]). Only placeholders and "Reset to defaults" use the new language's defaults.
 
-Tables of texts that modules build once (sidebar sections, quick filters, list icons) are made with [[packages/plugin/src/i18n.ts#translatedTable]], which rebuilds them on a language change; the localized defaults in `DEFAULT_SETTINGS` and weekday names are translated when read.
+Tables of texts that modules build once (sidebar sections, quick filters, list icons) are made with [[packages/i18n/src/index.ts#translatedTable]], which rebuilds them on a language change; the localized defaults in `DEFAULT_SETTINGS` and weekday names are translated when read.
 
 - defines:: [[openspec:localization#Language setting]]
 - defines:: [[openspec:settings#General settings]]

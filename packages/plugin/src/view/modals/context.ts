@@ -1,5 +1,5 @@
 import { App } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import ContextEditor from "./ContextEditor.svelte";
 import { SvelteModal } from "./svelteModal";

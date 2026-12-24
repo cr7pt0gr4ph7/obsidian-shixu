@@ -2,7 +2,7 @@
   // Content of the context dialog: the name, the color and icon, tag rows with "Include sub-tags" and a remove button, and the default list
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { contextProblem, DEFAULT_CONTEXT_ICON, findContext, nextContextColor, saveContext, type ContextTag, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";

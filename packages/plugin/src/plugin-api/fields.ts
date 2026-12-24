@@ -1,12 +1,12 @@
 // The task fields of the plugin API that need more than a copy: the times, and what links a task to goals, other tasks,
 // people, notes and web pages. Reading them for a task object, and checking and converting them for `addTask` and `update`
-import { parseDuration } from "#obsidian-plugin/parser/duration";
+import { parseDuration } from "@quiet-tasks/utilities/duration";
 import { personOf, parseLink } from "#obsidian-plugin/features/blockers/dependencies";
 import { taskRef } from "#obsidian-plugin/entry";
 import type { Goal } from "#obsidian-plugin/features/goals/goals";
 import { linkFromText } from "#obsidian-plugin/parser/links";
 import { type TaskLink } from "#obsidian-plugin/features/links/taskLinks";
-import { today } from "#obsidian-plugin/parser/dates";
+import { today } from "@quiet-tasks/utilities/dates";
 import type { AddTaskDefaults, BlockerSpec, TaskStore } from "#obsidian-plugin/store";
 import { wikilinkInner } from "#obsidian-plugin/tasks/format/options";
 import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";

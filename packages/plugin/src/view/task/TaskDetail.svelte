@@ -4,8 +4,9 @@
   import { Menu, Notice } from "obsidian";
   import { tick, untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
-  import { addDays, diffDays, fmtDate, humanRepeat, today } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { addDays, diffDays, fmtDate, today } from "@quiet-tasks/utilities/dates";
+  import { humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import { autoSize, resizeTextarea } from "#obsidian-plugin/view/controls/autoSize";
   import { fitInputText } from "#obsidian-plugin/view/controls/middleEllipsis";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
@@ -19,9 +20,7 @@
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { icon, longPress, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
   import { describeLink, linkFromText } from "#obsidian-plugin/parser/links";
-  import { taskItems } from "#obsidian-plugin/features/links/taskLinks";
-  import { linkKey } from "#obsidian-plugin/features/links/taskLinks";
-  import { LINK_TYPES } from "#obsidian-plugin/features/links/taskLinks";
+  import { taskItems, linkKey, LINK_TYPES } from "#obsidian-plugin/features/links/taskLinks";
   import { LinkSuggest } from "#obsidian-plugin/view/suggest/link";
   import { openTaskMenu } from "./row";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
@@ -35,9 +34,9 @@
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "./fields";
   import FocusControls from "./FocusControls.svelte";
-  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "#obsidian-plugin/parser/duration";
+  import { formatDuration, parseDurationInput, taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
   import { suggester, type PickerSuggest } from "#obsidian-plugin/view/suggest/picker";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}

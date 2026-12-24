@@ -5,8 +5,8 @@ import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { ResetOrder } from "#obsidian-plugin/view/widgets";
 import { matchesQuery } from "#obsidian-plugin/view/filters";
-import { taskTime } from "#obsidian-plugin/parser/duration";
-import { addDays, parseDateOrToday, today, startOfWeek } from "#obsidian-plugin/parser/dates";
+import { taskTime } from "@quiet-tasks/utilities/duration";
+import { addDays, parseDateOrToday, today, startOfWeek } from "@quiet-tasks/utilities/dates";
 
 /** The Monday of the week "My week" shows */
 // @tg: implements:: [[openspec:planning-boards#My week]]

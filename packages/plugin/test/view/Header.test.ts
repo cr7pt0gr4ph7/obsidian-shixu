@@ -2,7 +2,7 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import Header from "#obsidian-plugin/view/header/Header.svelte";
 import { applyHeaderLevel, currentRailWidth, fitLayout, HEADER_COMPACT_CLASSES, HEADER_MEASURE_CLASS, headerLevel, measureHeader } from "#obsidian-plugin/view/header/fit";
 import { makeContext } from "./context";

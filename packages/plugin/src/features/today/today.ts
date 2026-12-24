@@ -1,7 +1,8 @@
 // Today's tasks as "My day" counts them, as plain functions over the store and the settings: used by the day boards,
 // the Today panel and the status bar item, so that all three agree on what is on a day.
-import { addDays, fmtDate, fmtMonthDay, parseDateOrToday, weekdayShort, diffDays } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { addDays, fmtDate, parseDateOrToday, diffDays } from "@quiet-tasks/utilities/dates";
+import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import { matchesChoice, validChoice } from "#obsidian-plugin/features/contexts/contexts";
 import type { QxSettings, SortMode } from "#obsidian-plugin/settings/index";
 import { isDayOffTask, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";

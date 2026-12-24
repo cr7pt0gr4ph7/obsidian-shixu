@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { ENGLISH_FIELD_NAMES, resolveInitialSettings } from "#obsidian-plugin/settings/index";
 
 // The localized DEFAULT_SETTINGS follow the current interface language, which test/setup.ts sets to Chinese

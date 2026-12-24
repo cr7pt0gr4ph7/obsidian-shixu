@@ -8,7 +8,7 @@ import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
 import type { TaskNode } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { toggleIn } from "#obsidian-plugin/utilities/collections";
+import { toggleIn } from "@quiet-tasks/utilities/collections";
 
 /** The row the user last clicked without Shift: ranges start there */
 export interface BatchRange {

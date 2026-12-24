@@ -3,7 +3,7 @@
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { DayEvent } from "#obsidian-plugin/calendar/days";
 import type { QueryNode } from "#obsidian-plugin/query/index";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 
 /** Sections that show calendar events */
 export const EVENT_SECTIONS = ["day", "week", "month", "schedule"] as const;

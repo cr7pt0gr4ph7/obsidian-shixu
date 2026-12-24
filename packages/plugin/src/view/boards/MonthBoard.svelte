@@ -1,8 +1,9 @@
 <script lang="ts">
   import { tooltip } from "#obsidian-plugin/view/attach";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
-  import { addDays, fmtDate, fmtMonthDay, pad, parseDateOrToday, today, weekdayShort, weekdayIndex } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayIndex } from "@quiet-tasks/utilities/dates";
+  import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import { isDayOffTask, planDate } from "#obsidian-plugin/tasks/dates";
   import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

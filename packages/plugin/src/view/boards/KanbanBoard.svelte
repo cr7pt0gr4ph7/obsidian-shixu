@@ -1,6 +1,6 @@
 <script lang="ts">
   // "All" board in kanban layout: a summary column, one column per list (drag the header to reorder) and a "New list" column
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import type { TaskHit } from "#obsidian-plugin/tasks/model";

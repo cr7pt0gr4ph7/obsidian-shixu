@@ -1,7 +1,7 @@
 import { App, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
-import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "#obsidian-plugin/i18n";
+import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
 import {
   DEFAULT_SETTINGS,
@@ -54,8 +54,8 @@ import type QxPlugin from "#obsidian-plugin/main";
 import { normalizeFilePath, type Retention } from "#obsidian-plugin/features/history/file";
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "#obsidian-plugin/calendar/feeds";
-import { fmtDate, fmtTime, today } from "#obsidian-plugin/parser/dates";
-import { moveItem } from "#obsidian-plugin/utilities/collections";
+import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
+import { moveItem } from "@quiet-tasks/utilities/collections";
 
 /** Locale keys of the choices of "Subtask indentation" */
 const SUBTASK_INDENT_LABELS = {

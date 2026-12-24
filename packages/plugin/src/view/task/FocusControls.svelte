@@ -1,7 +1,7 @@
 <script lang="ts">
   // Focus controls in the drawer's "Time" row: "Start focus" for an open task; while the shown task is the
   // focused one, its running time with "Pause" or "Resume" and "Stop"
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import type { TaskNode } from "#obsidian-plugin/tasks/model";

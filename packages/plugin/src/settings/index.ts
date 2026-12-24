@@ -1,5 +1,5 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
-import { tr, type LanguageChoice } from "#obsidian-plugin/i18n";
+import { tr, type LanguageChoice } from "@quiet-tasks/i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "#obsidian-plugin/parser/quickAddLangs";
 import type { GroupingRule } from "#obsidian-plugin/features/grouping/grouping";
 import type { ContextChoice, ContextSort, TaskContext } from "#obsidian-plugin/features/contexts/contexts";

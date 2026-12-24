@@ -3,8 +3,8 @@
   // its time, note and subtasks, the answers "Done", "Not now", "Later today" and "Open", focus, the hint chips, and
   // the detail drawer opened from it. The board below stays as it was.
   import { untrack } from "svelte";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { taskTime, timeLabel } from "#obsidian-plugin/parser/duration";
+  import { tr } from "@quiet-tasks/i18n";
+  import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";

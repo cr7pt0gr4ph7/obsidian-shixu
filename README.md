@@ -417,7 +417,7 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Quick add parsing** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
 
-Translations are managed with [i18next](https://www.i18next.com/) and live in `packages/plugin/src/locales/en.json` and `packages/plugin/src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
+Translations are managed with [i18next](https://www.i18next.com/) and live in `packages/i18n/src/locales/en.json` and `packages/i18n/src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
 
 ### 🛠️ Build from Source
 
@@ -429,13 +429,13 @@ npm run build
 
 ```
 
-The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md).
+The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md). The interface texts are in [`packages/i18n/`](packages/i18n/README.md), general helpers in [`packages/utilities/`](packages/utilities/README.md).
 
 Inside a package, imports of files in other folders start with a `#` and the package's name, which stands for its `src/` folder: `import { walkTasks } from "#obsidian-plugin/tasks/tree"` reads `packages/plugin/src/tasks/tree.ts`. The `imports` field in each `package.json` defines this.
 
 `npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/quiet-tasks`.
 
-`npm test` runs the unit and UI tests; add a path in `packages/plugin/` to run only some of them, for example `npm test -- test/quick-add`.
+`npm test` runs the unit and UI tests; to run only some tests of a package, name the package and a path in it, for example `npm test -w packages/plugin -- test/quick-add`.
 
 ### 🤖 Claude Credentials for the `v2-staging` Branch
 

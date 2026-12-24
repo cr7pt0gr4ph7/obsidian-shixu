@@ -62,8 +62,8 @@
       click, tap, arrow keys and Enter, "Syntax help" opening the documentation, and Escape closing
       it first (`packages/plugin/src/view/keyboard.ts`). Use the existing suggestion popup code in `packages/plugin/src/view/suggest`
       where it fits.
-- [x] 3.7 Texts in `packages/plugin/src/locales/en.json` and `packages/plugin/src/locales/zh.json`: one sentence per problem code,
-      the operator descriptions, "Syntax help", the memo note. Verify: `packages/plugin/test/i18n.test.ts` passes.
+- [x] 3.7 Texts in `packages/i18n/src/locales/en.json` and `packages/i18n/src/locales/zh.json`: one sentence per problem code,
+      the operator descriptions, "Syntax help", the memo note. Verify: `packages/i18n/test/i18n.test.ts` passes.
 - [x] 3.8 Component tests (`packages/plugin/test/view/`) for the scenarios of main-view "Search", "Hide completed
       tasks", "Matches in other views", "Escape key", "Search problems" and "Search operator list",
       and of memos "Memo list", each annotated with `@tg: verifies::`. Keep the existing tests of

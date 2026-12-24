@@ -1,9 +1,9 @@
 // The list dashboard: a Bases file (`.base`) over the list files of the task folder, built from the list figures that
 // "Write list figures to frontmatter" keeps in their frontmatter. Created once on request; the plugin never changes it.
 import { App, TFile, normalizePath } from "obsidian";
-import { tr } from "./i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { isRootFolder } from "./lists/folders";
-import { parentFolder } from "./utilities/paths";
+import { parentFolder } from "@quiet-tasks/utilities/paths";
 
 /** A YAML double-quoted scalar (JSON strings are valid YAML) */
 const quote = (value: string) => JSON.stringify(value);

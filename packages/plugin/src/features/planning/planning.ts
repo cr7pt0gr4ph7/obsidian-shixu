@@ -1,6 +1,6 @@
 // Day planning ("Fit my day"): working hours and the placement rule that proposes a start for each task of a day.
 // Pure functions without Obsidian imports; times are minutes since midnight.
-import { pad } from "#obsidian-plugin/parser/dates";
+import { pad } from "@quiet-tasks/utilities/dates";
 
 /** A span of a day in minutes since midnight, `end` exclusive */
 export interface Period {

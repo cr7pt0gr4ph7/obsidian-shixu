@@ -1,7 +1,7 @@
 // Actions on a goal: its menu (open, new task, edit, rename, state changes, delete) and extending its period
 import { Menu, Notice } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
-import { parseDate, today } from "#obsidian-plugin/parser/dates";
+import { tr } from "@quiet-tasks/i18n";
+import { parseDate, today } from "@quiet-tasks/utilities/dates";
 import { periodOf, type Goal } from "#obsidian-plugin/features/goals/goals";
 import { goalWorkItems } from "#obsidian-plugin/features/goals/goalStats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

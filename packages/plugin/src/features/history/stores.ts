@@ -2,7 +2,7 @@
 // reading them on demand (never cached), dropping expired entries with the next write and writing them through the
 // vault adapter
 import type { App } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import type { QxSettings } from "#obsidian-plugin/settings/index";
 import { AdapterFile, isExpired, localStamp, toRetention, type Retention } from "./file";
 import {

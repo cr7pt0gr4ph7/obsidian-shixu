@@ -3,8 +3,8 @@
 import { reportMove, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { humanDate } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { humanDate } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 import { batchSelection, menuActsOnBatch, runBatchOn } from "./batchSelect";

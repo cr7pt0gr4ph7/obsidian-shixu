@@ -1,9 +1,9 @@
 <script lang="ts">
   // Period bar of the statistics board: the kind of period, ‹ label › and "This …" (or "From" / "To" for a custom
   // range), "Show previous period" and, for a year, "Copy year in review"
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { changePeriodKind, customPeriod, periodContaining, shiftPeriod, type PeriodKind, type StatsData } from "#obsidian-plugin/features/statistics/stats";
-  import { today } from "#obsidian-plugin/parser/dates";
+  import { today } from "@quiet-tasks/utilities/dates";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { copyYearReview } from "#obsidian-plugin/view/header/actions";
   import { icon } from "#obsidian-plugin/view/attach";

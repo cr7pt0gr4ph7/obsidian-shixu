@@ -2,8 +2,9 @@
   // The details of a calendar event: a small panel next to the event (across the screen on phones) with its title,
   // date and time, location, calendar and the beginning of its description, and "Create task". Read-only.
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { parseDateOrToday, weekdayShort, fmtTime } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { parseDateOrToday, fmtTime } from "@quiet-tasks/utilities/dates";
+  import { weekdayShort } from "#obsidian-plugin/dateLabels";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { createTaskFromEvent } from "./events";
   import type { DayEvent } from "#obsidian-plugin/calendar/days";

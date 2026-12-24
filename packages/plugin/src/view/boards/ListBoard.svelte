@@ -1,6 +1,6 @@
 <script lang="ts">
   // "All" board in list layout: one collapsible section per list
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
   import Empty from "#obsidian-plugin/view/Empty.svelte";

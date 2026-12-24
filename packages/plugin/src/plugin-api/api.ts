@@ -3,7 +3,7 @@
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
 import { isValidTag } from "#obsidian-plugin/parser/tags";
-import { addDays, fmtDate, parseDate, today } from "#obsidian-plugin/parser/dates";
+import { addDays, fmtDate, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { defaultListName, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
 import type { AddTaskDefaults, TaskStore } from "#obsidian-plugin/store";
 import { isUnscheduled, planDate } from "#obsidian-plugin/tasks/dates";

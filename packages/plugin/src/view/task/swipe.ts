@@ -3,7 +3,7 @@
 // the strip or the tray only when a swipe starts, so rows themselves get no listeners and no extra elements.
 // The decisions (distances, direction, screen edges) are in `../mobile.ts`.
 import type { Attachment } from "svelte/attachments";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { hintEvents } from "#obsidian-plugin/features/hints/index";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import {

@@ -1,8 +1,8 @@
 // Task actions shared by the task menu (row.ts) and the task commands (src/commands.ts): what each menu entry does
 // for one task, and for the tasks of a batch selection
 import { Notice } from "obsidian";
-import { addDays, fmtDate, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+import { tr } from "@quiet-tasks/i18n";
 import type { BatchEdit } from "#obsidian-plugin/batchEdit";
 import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

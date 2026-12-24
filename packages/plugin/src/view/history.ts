@@ -1,7 +1,7 @@
 // Actions of "Recently deleted" and "Activity": restoring and removing kept tasks, reverting a logged change,
 // opening a task from the log and clearing the log
 import { Menu, Notice } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "./modals/confirm";
 import type { QxViewContext } from "./context.svelte";
 import type { DeletedEntry } from "#obsidian-plugin/features/history/deleted";

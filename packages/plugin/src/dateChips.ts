@@ -1,7 +1,7 @@
 // The date chips of the "New task" dialog and of the task details: every chip there is, the date each sets, and which
 // ones each of the two shows (settings "Date chips in \"New task\"" and "Date chips in the task details")
-import { tr } from "./i18n";
-import { addDays, fmtDate, nextSaturday } from "./parser/dates";
+import { tr } from "@quiet-tasks/i18n";
+import { addDays, fmtDate, nextSaturday } from "@quiet-tasks/utilities/dates";
 
 /** Every date chip, in the order they are shown; `none` removes the date */
 export const DATE_CHIPS = ["today", "tomorrow", "in2Days", "weekend", "nextMonday", "nextWeek", "nextMonth", "none"] as const;

@@ -1,6 +1,6 @@
 // "Move selected task to list…": Obsidian's fuzzy picker over the task lists
 import { App, FuzzySuggestModal } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 
 /** Lets the user pick one of `names` by typing; `onPick` runs with the chosen list, nothing happens on Escape */
 // @tg: implements:: [[openspec:commands#List picker]] {reviewed: "fp:32d5220c441c"}

@@ -1,7 +1,8 @@
 <script lang="ts">
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
-  import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayShort } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+  import { weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import type { TaskHit } from "#obsidian-plugin/tasks/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

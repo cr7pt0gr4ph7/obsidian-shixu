@@ -6,7 +6,7 @@ named `<file>: <description> > <group> > "<input>"`, with the English field name
 [quick-add fixtures](../quick-add/README.md).
 
 ```bash
-npm test -- test/task-syntax
+npm test -w packages/plugin -- test/task-syntax
 ```
 
 ## Example

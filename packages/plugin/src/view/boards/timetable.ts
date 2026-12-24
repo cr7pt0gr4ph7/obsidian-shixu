@@ -1,8 +1,9 @@
 // "Fit my day" on the Schedule board: the tasks to place and the fixed tasks of the shown day, the button's state,
 // and the proposal of an open preview, computed by the placement rule in `src/features/planning/planning.ts`
 import { Menu, Notice } from "obsidian";
-import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+import { humanDate } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { TaskHit } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

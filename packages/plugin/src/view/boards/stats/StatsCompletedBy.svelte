@@ -3,7 +3,7 @@
   // "Weekdays" and the switch "Include repeating tasks". List and tag rows filter like the list names and tag chips of
   // task rows; context rows choose the context as in the sidebar; weekday rows select that weekday for the completed log
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { StatsContextRow, StatsData } from "#obsidian-plugin/features/statistics/stats";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

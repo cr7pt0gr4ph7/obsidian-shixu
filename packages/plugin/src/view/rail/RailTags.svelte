@@ -1,6 +1,6 @@
 <script lang="ts">
   // "Tags": shown flat or as a tree, filtered by the input in the search box
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { sortItems } from "#obsidian-plugin/sidebar/sort";
   import type { TaskNode } from "#obsidian-plugin/tasks/model";

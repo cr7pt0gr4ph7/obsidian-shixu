@@ -1,6 +1,6 @@
 <script lang="ts">
   // "Waiting for" board: one card per person that open tasks and subtasks wait for, the longest waiting person first
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";

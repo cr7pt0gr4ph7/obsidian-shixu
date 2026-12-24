@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import ListBoard from "#obsidian-plugin/view/boards/ListBoard.svelte";
 import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
 import { makeContext } from "./context";

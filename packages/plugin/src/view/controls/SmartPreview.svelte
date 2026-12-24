@@ -2,10 +2,10 @@
   // Live preview of what quick-add parsing recognizes in a task title (date, time, repeat, priority, tags, estimate,
   // people, blockers, links);
   // hidden until the text contains something recognizable
-  import { tr } from "#obsidian-plugin/i18n";
-  import { humanDate, humanRepeat } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
   import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
-  import { formatDuration } from "#obsidian-plugin/parser/duration";
+  import { formatDuration } from "@quiet-tasks/utilities/duration";
   import { describeLink } from "#obsidian-plugin/parser/links";
   import { parseLink } from "#obsidian-plugin/features/blockers/dependencies";
   import type { TaskStore } from "#obsidian-plugin/store";

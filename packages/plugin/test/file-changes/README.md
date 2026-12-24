@@ -14,7 +14,7 @@ fixture:
    store reads from the files after them, with that block.
 
 ```bash
-npm test -- test/file-changes
+npm test -w packages/plugin -- test/file-changes
 ```
 
 ## Example

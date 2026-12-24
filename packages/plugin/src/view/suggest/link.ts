@@ -1,7 +1,7 @@
 import { App, TFile } from "obsidian";
 import { linkFromText } from "#obsidian-plugin/parser/links";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { containsWords } from "./match";
 import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
 

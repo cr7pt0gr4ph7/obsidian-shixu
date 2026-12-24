@@ -1285,7 +1285,7 @@ The plugin is the package `packages/plugin/` of an npm workspace, so further pac
 
 `manifest.json` and `versions.json` stay at the root. The build copies the manifest next to `main.js` and `styles.css`, so `packages/plugin/` is a complete plugin folder that can be linked into a vault, and the release and build artifacts are taken from there. The import tool in `tools/` is not part of the plugin and stays where its spec says it is run.
 
-Every package is a composite TypeScript project, which the root project's references require. Exported values must therefore have types that can be named, see `i18n` in `packages/plugin/src/i18n.ts`.
+Every package is a composite TypeScript project, which the root project's references require. Exported values must therefore have types that can be named, see `i18n` in `packages/i18n/src/index.ts`.
 
 <option outcome="rejected">
 
@@ -1795,6 +1795,20 @@ Every query text reads into a tree that keeps word versus phrase, nesting and or
 The parser must therefore not flatten (`(a b) c` stays nested), and a word escapes every character that would change it, every colon included (`10\:30`), so adding an operator later cannot change a stored query.
 
 - motivated_by:: [[decisions#Read leniently, write canonically]] {weight: primary}
+
+## Packages without Obsidian below the plugin
+
+Code that needs neither the view nor the plugin is in packages of its own, in layers: a package only imports packages below it. Asked for by the user.
+
+It builds on [[decisions#One npm workspace for all packages]]. The boundaries follow the dependencies between the source files, measured with dependency-cruiser. A dependency in the wrong direction then fails to compile instead of being noticed in a review. Each package runs its tests alone.
+
+Date arithmetic and the wording of dates are apart for this reason: `@quiet-tasks/utilities` knows no language, and [[packages/plugin/src/dateLabels.ts]] writes "Tomorrow" or "Monthly" in the language of the interface.
+
+<option outcome="rejected">
+
+Folders with lint rules for what may be imported: the rules would have to be kept in a configuration file, while the dependencies in `package.json` are needed anyway.
+
+</option>
 
 ## Imports start at the package's source folder
 

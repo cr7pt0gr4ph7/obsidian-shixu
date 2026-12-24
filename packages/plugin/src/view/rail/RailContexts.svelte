@@ -1,6 +1,6 @@
 <script lang="ts">
   // Sidebar "My contexts": named sets of tags, then "Unassigned"; clicking one chooses it, which narrows every board to its tasks
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { CONTEXT_SORTS, contextTagsLabel, inNoContext } from "#obsidian-plugin/features/contexts/contexts";
   import type { RailSort } from "#obsidian-plugin/sidebar/sort";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

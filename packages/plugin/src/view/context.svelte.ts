@@ -5,8 +5,8 @@
 // store data or settings read `rev` to recompute.
 import { App, Menu } from "obsidian";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
-import { today } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { today } from "@quiet-tasks/utilities/dates";
+import { tr } from "@quiet-tasks/i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "#obsidian-plugin/settings/index";

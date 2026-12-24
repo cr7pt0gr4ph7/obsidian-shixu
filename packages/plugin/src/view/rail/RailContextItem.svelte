@@ -5,7 +5,7 @@
 
 <script lang="ts">
   // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import RailMore from "./RailMore.svelte";

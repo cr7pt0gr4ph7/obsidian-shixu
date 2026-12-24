@@ -3,7 +3,7 @@
 import { vi } from "vitest";
 import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, type FakeEditor } from "obsidian";
 import QxPlugin from "#obsidian-plugin/main";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { ENGLISH_FIELD_NAMES, ENGLISH_GOAL_NAMES, QxSettings } from "#obsidian-plugin/settings/index";
 import { QxView, VIEW_TYPE_QX } from "#obsidian-plugin/view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "#obsidian-plugin/view/panel/view";

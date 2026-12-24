@@ -7,8 +7,9 @@
    * outside closes the popover.
    */
   import { Platform } from "obsidian";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { addDays, fmtDate, humanDate, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+  import { humanDate } from "#obsidian-plugin/dateLabels";
   import { autoSize } from "#obsidian-plugin/view/controls/autoSize";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
   import { isImeEvent } from "#obsidian-plugin/view/ime";

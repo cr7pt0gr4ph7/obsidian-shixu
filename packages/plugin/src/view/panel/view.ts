@@ -1,7 +1,7 @@
 // The Today panel: a second, compact view type that docks in a sidebar and shows today's tasks (see TodayPanel.svelte)
 import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isImeEvent } from "#obsidian-plugin/view/ime";
 import { updateViewTitles } from "#obsidian-plugin/view/widgets";

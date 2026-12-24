@@ -3,8 +3,8 @@
 // or at the card whose menu was used
 import { Notice, Platform } from "obsidian";
 import { flushSync } from "svelte";
-import { addDays, fmtDate, pad, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+import { tr } from "@quiet-tasks/i18n";
 import type { PasteSpec } from "#obsidian-plugin/store";
 import { clipboardText, parseClipboardTasks } from "#obsidian-plugin/tasks/format/clipboard";
 import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";

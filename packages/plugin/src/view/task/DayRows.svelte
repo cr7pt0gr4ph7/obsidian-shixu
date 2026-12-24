@@ -1,7 +1,7 @@
 <script lang="ts">
   // The task rows of one day card in "My day", "My week" and "My month", with group headers while the header toggle "Groups" is on
   import type { Snippet } from "svelte";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { TaskHit } from "#obsidian-plugin/tasks/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { groupRows } from "#obsidian-plugin/features/grouping/grouping";

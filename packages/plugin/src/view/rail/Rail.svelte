@@ -1,7 +1,7 @@
 <script lang="ts">
   // Left navigation sidebar: sections, contexts, favorites, drag-sortable lists and tags, with collapsible groups
   import { untrack } from "svelte";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
   import { SECTIONS, type Section } from "#obsidian-plugin/view/sections";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

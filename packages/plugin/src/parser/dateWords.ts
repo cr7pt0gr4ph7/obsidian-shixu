@@ -1,6 +1,6 @@
 // Date words shared by quick add and the search query language: the keyword tables of relative days (today, weekdays,
 // weekends, end of month) per language, and how one such word resolves to a day
-import { addDays, nextSaturday, startOfWeek } from "./dates";
+import { addDays, nextSaturday, startOfWeek } from "@quiet-tasks/utilities/dates";
 
 /** Languages with date words */
 export type DateWordLang = "zh" | "en" | "de";

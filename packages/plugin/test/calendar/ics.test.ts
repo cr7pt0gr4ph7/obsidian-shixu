@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseFeed, occurrencesBetween, eventCount, NotACalendarError } from "#obsidian-plugin/calendar/ics";
 import { eventsOnDay, eventLine, sortEvents, type DayEvent } from "#obsidian-plugin/calendar/days";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { ics } from "./fixtures";
 
 const FEED = { id: "f", name: "Team", color: "#3b82f6" };

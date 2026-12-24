@@ -16,7 +16,7 @@ import {
   streakFrom,
   type StreakRules,
 } from "#obsidian-plugin/features/statistics/stats";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
 import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
 

@@ -1,6 +1,6 @@
 // Small building blocks shared by the boards
 import { Menu, type MenuItem, Platform, setIcon, type ItemView } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { withShortcut } from "./shortcuts";
 
 /**
