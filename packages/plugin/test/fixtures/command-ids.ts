@@ -37,7 +37,7 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["view-toggle-sidebar", "Toggle sidebar"],
   ["view-toggle-hide-completed", "Toggle hide completed"],
   ["view-toggle-batch-mode", "Toggle batch mode"],
-  ["view-switch-layout", "Switch between list and board layout"],
+  ["view-switch-layout", "Switch to the next layout"],
   ["view-undo", "Undo last change"],
   ["task-toggle-complete", "Complete or reopen selected task"],
   ["task-mark-failed", "Mark selected task failed"],

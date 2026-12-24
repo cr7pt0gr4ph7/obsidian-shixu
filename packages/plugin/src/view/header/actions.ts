@@ -8,6 +8,7 @@ import type { TaskStore } from "#obsidian-plugin/store";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "#obsidian-plugin/features/statistics/stats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
+import type { BoardLayout, Grouping, PlanLayout, SortMode } from "#obsidian-plugin/settings/index";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { shownMonday } from "#obsidian-plugin/view/boards/days";
@@ -17,18 +18,34 @@ import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/his
 import { addListEntries } from "#obsidian-plugin/view/rail/menus";
 import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
 
-export function sortLabel(ctx: QxViewContext): string {
-  const m = ctx.sortMode();
+const SORT_MODES: SortMode[] = ["smart", "time", "manual"];
+
+function sortModeLabel(m: SortMode): string {
   return m === "smart" ? tr("common.priorityFirst") : m === "time" ? tr("common.dateFirst") : tr("common.manual");
+}
+
+export function sortLabel(ctx: QxViewContext): string {
+  return sortModeLabel(ctx.sortMode());
+}
+
+// @tg: implements:: [[openspec:main-view#Sort mode]]
+export async function setSortMode(ctx: QxViewContext, mode: SortMode) {
+  ctx.store.getSettings().sortMode = mode;
+  await ctx.saveSettings();
+  ctx.render();
 }
 
 // @tg: implements:: [[openspec:main-view#Sort mode]]
 export async function cycleSortMode(ctx: QxViewContext) {
-  const st = ctx.store.getSettings();
   const cur = ctx.sortMode();
-  st.sortMode = cur === "smart" ? "time" : cur === "time" ? "manual" : "smart";
-  await ctx.saveSettings();
-  ctx.render();
+  await setSortMode(ctx, SORT_MODES[(SORT_MODES.indexOf(cur) + 1) % SORT_MODES.length]);
+}
+
+/** The sort modes, ticked at the current one: the menu of the sort button's long press */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function addSortItems(menu: Menu, ctx: QxViewContext) {
+  const cur = ctx.sortMode();
+  for (const m of SORT_MODES) menu.addItem((i) => i.setTitle(sortModeLabel(m)).setIcon("arrow-up-down").setChecked(m === cur).onClick(() => void setSortMode(ctx, m)));
 }
 
 // @tg: implements:: [[openspec:main-view#Hide completed tasks]]
@@ -46,9 +63,10 @@ export async function setDaySpan(ctx: QxViewContext, sp: 1 | 3 | 7) {
   ctx.render();
 }
 
-/** Sections whose header has the "Hide completed" toggle */
+/** Sections whose header has the "Hide completed" toggle (not grouped by status, whose "Done" group shows them anyway) */
+// @tg: implements:: [[openspec:main-view#Hide completed tasks]]
 export function hasHideCompletedToggle(ctx: QxViewContext): boolean {
-  return ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
+  return !ctx.statusGrouped() && ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
 }
 
 /** Sections whose header has the "Batch" button */
@@ -71,8 +89,14 @@ export function toggleBatchMode(ctx: QxViewContext) {
  */
 // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
 export async function togglePlanLayout(ctx: QxViewContext) {
+  await setPlanLayout(ctx, ctx.planBoard() ? "list" : "board");
+}
+
+/** Give the shown planning board ("My day" or "My week") the list or the board (timeline) layout */
+// @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
+export async function setPlanLayout(ctx: QxViewContext, next: PlanLayout) {
   if (ctx.section !== "day" && ctx.section !== "week") return;
-  const next = ctx.planBoard() ? "list" : "board";
+  if ((next === "board") === ctx.planBoard()) return;
   const st = ctx.store.getSettings();
   if (ctx.section === "day") st.dayLayout = next;
   else st.weekLayout = next;
@@ -130,13 +154,117 @@ export async function toggleRowLists(ctx: QxViewContext) {
   ctx.render();
 }
 
-/** Switch "All" between the list and the board (kanban) layout */
+/** The layouts of "All" and of a list, in the order the layout button cycles through them */
+export const BOARD_LAYOUTS: BoardLayout[] = ["list", "kanban", "matrix"];
+const LAYOUT_ICONS: Record<BoardLayout, string> = { list: "list", kanban: "columns", matrix: "layout-grid" };
+
+export function layoutIcon(layout: BoardLayout): string {
+  return LAYOUT_ICONS[layout];
+}
+
+export function layoutLabel(layout: BoardLayout): string {
+  return layout === "list" ? tr("view.listLayout") : layout === "kanban" ? tr("view.board") : tr("common.matrix");
+}
+
+/** Give "All" or the shown list a layout: List, Board or Matrix */
+// @tg: implements:: [[openspec:list-boards#Layout switch]]
+// @tg: implements:: [[openspec:list-boards#Storing layout and grouping]]
+export async function setBoardLayout(ctx: QxViewContext, layout: BoardLayout) {
+  if (ctx.boardLayout() === layout) return;
+  const list = ctx.shownList();
+  if (list) {
+    await ctx.store.setListLayout(list.name, { layout: layout === "kanban" ? "board" : layout });
+    ctx.render();
+    return;
+  }
+  ctx.store.getSettings().boardLayout = layout;
+  await ctx.saveSettings();
+  ctx.render();
+}
+
+/** The layout button: "All" or the shown list goes to the next layout (List, Board, Matrix); "My day" and "My week" switch between list and timeline */
 // @tg: implements:: [[openspec:list-boards#Layout switch]]
 export async function toggleBoardLayout(ctx: QxViewContext) {
   if (ctx.section === "day" || ctx.section === "week") return togglePlanLayout(ctx);
-  ctx.store.getSettings().boardLayout = ctx.boardLayout() === "list" ? "kanban" : "list";
+  const cur = ctx.boardLayout();
+  await setBoardLayout(ctx, BOARD_LAYOUTS[(BOARD_LAYOUTS.indexOf(cur) + 1) % BOARD_LAYOUTS.length]);
+}
+
+/** The layouts, ticked at the current one: the long-press menu of the layout button, and the phone's `⋯` menu */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function addLayoutItems(menu: Menu, ctx: QxViewContext) {
+  if (ctx.section === "day" || ctx.section === "week") {
+    const board = ctx.planBoard();
+    for (const l of ["list", "board"] as const) {
+      menu.addItem((m) =>
+        m
+          .setTitle(l === "list" ? tr("view.listLayout") : tr("view.board"))
+          .setIcon(l === "list" ? "list" : "columns")
+          .setChecked((l === "board") === board)
+          .onClick(() => void setPlanLayout(ctx, l))
+      );
+    }
+    return;
+  }
+  const cur = ctx.boardLayout();
+  for (const l of BOARD_LAYOUTS) menu.addItem((m) => m.setTitle(layoutLabel(l)).setIcon(layoutIcon(l)).setChecked(l === cur).onClick(() => void setBoardLayout(ctx, l)));
+}
+
+/** The groupings of the List and Board layouts, in the order the grouping button cycles through them */
+export const GROUPINGS: Grouping[] = ["status", "list"];
+const GROUPING_ICONS: Record<Grouping, string> = { status: "circle-dot", list: "layers" };
+
+export function groupingIcon(g: Grouping): string {
+  return GROUPING_ICONS[g];
+}
+
+export function groupingLabel(g: Grouping): string {
+  return g === "status" ? tr("view.groupByStatus") : tr("view.groupByList");
+}
+
+/** Group the current layout (List or Board) of "All" or of the shown list by status or by list; each layout keeps its own */
+// @tg: implements:: [[openspec:list-boards#Grouping choice]]
+// @tg: implements:: [[openspec:list-boards#Storing layout and grouping]]
+export async function setGrouping(ctx: QxViewContext, g: Grouping) {
+  const cur = ctx.grouping();
+  if (cur === null || cur === g) return;
+  const board = ctx.boardLayout() === "kanban";
+  const list = ctx.shownList();
+  if (list) {
+    await ctx.store.setListLayout(list.name, board ? { boardGrouping: g } : { listGrouping: g });
+    ctx.render();
+    return;
+  }
+  const st = ctx.store.getSettings();
+  if (board) st.allBoardGrouping = g;
+  else st.allListGrouping = g;
   await ctx.saveSettings();
   ctx.render();
+}
+
+/** The grouping button: the other grouping */
+// @tg: implements:: [[openspec:list-boards#Grouping choice]]
+export async function cycleGrouping(ctx: QxViewContext) {
+  const cur = ctx.grouping();
+  if (cur === null) return;
+  await setGrouping(ctx, GROUPINGS[(GROUPINGS.indexOf(cur) + 1) % GROUPINGS.length]);
+}
+
+/** The groupings, ticked at the current one */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function addGroupingItems(menu: Menu, ctx: QxViewContext) {
+  const cur = ctx.grouping();
+  for (const g of GROUPINGS) menu.addItem((m) => m.setTitle(groupingLabel(g)).setIcon(groupingIcon(g)).setChecked(g === cur).onClick(() => void setGrouping(ctx, g)));
+}
+
+/** Show the menu of a header button's modes below the button (its long press) */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function openModeMenu(button: HTMLElement, add: (menu: Menu) => void): Menu {
+  const menu = new Menu();
+  add(menu);
+  const r = button.getBoundingClientRect();
+  menu.showAtPosition({ x: r.left, y: r.bottom });
+  return menu;
 }
 
 /** Move the month board by `delta` months, or back to this month when `delta` is null */
@@ -243,10 +371,10 @@ function addUndoItem(ctx: QxViewContext, menu: Menu) {
   menu.addItem((m) => m.setTitle(tr("view.undoLabel", { lastUndoLabel: ctx.store.lastUndoLabel })).setIcon("undo-2").onClick(() => void ctx.doUndo()));
 }
 
-/** "Board layout" / "List layout" in the mobile menu of "All", "My day" and "My week" */
+/** "Board layout" / "List layout" in the mobile menu of "My day" and "My week" */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]]
 function addLayoutItem(menu: Menu, ctx: QxViewContext) {
-  const board = ctx.section === "all" ? ctx.boardLayout() === "kanban" : ctx.planBoard();
+  const board = ctx.planBoard();
   menu.addItem((m) =>
     m
       .setTitle(board ? tr("view.listLayoutMenu") : tr("view.boardLayout"))
@@ -327,8 +455,14 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     menu.addSeparator();
     addLayoutItem(menu, ctx);
     menu.addItem((m) => m.setTitle(tr("stats.copyWeeklyReport")).setIcon("copy").onClick(() => void copyShownWeekReport(ctx)));
-  } else if (ctx.section === "all") {
-    addLayoutItem(menu, ctx);
+  } else if (ctx.section === "all" || ctx.section === "single-list") {
+    // The layouts, and the groupings of the List and Board layouts
+    // @tg: implements:: [[openspec:list-boards#Grouping choice]]
+    addLayoutItems(menu, ctx);
+    if (ctx.grouping() !== null) {
+      menu.addSeparator();
+      addGroupingItems(menu, ctx);
+    }
   } else if (ctx.section === "month") {
     menu.addItem((m) => m.setTitle(tr("view.previousMonth")).setIcon("chevron-left").onClick(() => moveMonth(ctx, -1)));
     menu.addItem((m) => m.setTitle(tr("view.backToThisMonth")).setIcon("calendar").onClick(() => moveMonth(ctx, null)));

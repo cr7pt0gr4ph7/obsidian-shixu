@@ -172,7 +172,7 @@ export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?:
   const row = hit ? ctx.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(hit.task.id)}"]`) : null;
   // The hour slots of "Schedule" show tasks without task rows
   const shown = !!row || (!!hit && !!ctx.boardTaskIds?.has(hit.task.id));
-  const fallbackList = (ctx.section === "matrix" && ctx.quadListFilter) || ctx.filterOrLastList();
+  const fallbackList = (ctx.matrixShown() && ctx.matrixList()) || ctx.filterOrLastList();
 
   if (ctx.section === "schedule") {
     const spec: PasteSpec = { date: scheduleDate(ctx), fallbackList };
@@ -188,7 +188,7 @@ export function pasteTarget(ctx: QxViewContext, opts: { afterId?: string; card?:
     return { ...(card ? cardSpec(ctx, card) : {}), afterId: hit.task.id, fallbackList };
   }
   // Nothing selected: where "New task" adds
-  switch (ctx.section) {
+  switch (ctx.section === "all" && ctx.matrixShown() ? "matrix" : ctx.section) {
     case "single-list":
       return ctx.activeListName ? { list: ctx.activeListName } : { fallbackList };
     case "day":

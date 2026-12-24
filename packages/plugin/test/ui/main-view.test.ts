@@ -243,7 +243,7 @@ describe("main view", () => {
       h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-more");
       const shown = (el: Element | null) => !!el && css(el).display !== "none";
       const navTexts = h.$$(".qx-nav > button", h.header).filter(shown).map((b) => text(b));
-      expect(navTexts).toEqual(["‹", "Today", "›", "Board"]);
+      expect(navTexts).toEqual(["‹", "Today", "›", "List"]);
       expect(shown(h.$(".qx-seg-group", h.header))).toBe(true);
       expect(shown(h.$(".qx-search-wrap", h.header))).toBe(true);
       expect(shown(h.$(".qx-mobile-more-btn", h.header))).toBe(true);
@@ -262,7 +262,7 @@ describe("main view", () => {
     it("shows navigation, day span, report, sort, batch, search, Hide completed and + in My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       const nav = h.$$(".qx-header .qx-nav > button, .qx-header .qx-nav .qx-seg-btn").map((b) => text(b));
-      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Board", "Report", "Priority first", "Groups", "Batch"]);
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "List", "Report", "Priority first", "Groups", "Batch"]);
       expect(h.$(".qx-header .qx-search")).not.toBeNull();
       expect(h.$(".qx-header .qx-hide-done-btn")?.getAttribute("aria-label")).toBe("Show completed");
       expect(h.$(".qx-header .qx-header-add")).not.toBeNull();
@@ -303,7 +303,7 @@ describe("main view", () => {
       const navTexts = () => h.$$(".qx-header .qx-nav > button").map((b) => text(b));
 
       await h.click(h.railItem("All"));
-      expect(navTexts()).toEqual(["Board", "Priority first", "Groups", "Batch"]);
+      expect(navTexts()).toEqual(["List", "By list", "Priority first", "Groups", "Batch"]);
 
       await h.click(h.railItem("My month"));
       expect(h.$(".qx-title")?.textContent).toBe("Dec 2026");
@@ -346,7 +346,7 @@ describe("main view", () => {
     it("shows navigation, day span, List, report, sort, search, Hide completed and + but no Batch or Groups in the board layout of My day", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { dayLayout: "board" } });
       const nav = h.$$(".qx-header .qx-nav > button, .qx-header .qx-nav .qx-seg-btn").map((b) => text(b));
-      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "List", "Report", "Priority first"]);
+      expect(nav).toEqual(["‹", "Today", "›", "Today only", "3 days", "7 days", "Board", "Report", "Priority first"]);
       expect(h.$(".qx-header .qx-search")).not.toBeNull();
       expect(h.$(".qx-header .qx-hide-done-btn")).not.toBeNull();
       expect(h.$(".qx-header .qx-header-add")).not.toBeNull();
@@ -356,13 +356,13 @@ describe("main view", () => {
     it("shows the layout switch in My week and hides Batch and Groups after switching to Board", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
       const nav = () => h.$$(".qx-header .qx-nav > button").map((b) => text(b));
-      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Report", "Priority first", "Groups", "Batch"]);
+      expect(nav()).toEqual(["‹", "This week", "›", "List", "Report", "Priority first", "Groups", "Batch"]);
       const sw = h.$(".qx-plan-layout-btn", h.header)!;
-      expect(sw.getAttribute("aria-label")).toBe("Switch between list and board");
-      expect(h.$(".qx-btn-ic", sw)!.dataset.icon).toBe("columns");
-      await h.click(h.button("Board", h.header));
-      expect(nav()).toEqual(["‹", "This week", "›", "List", "Report", "Priority first"]);
-      expect(h.$(".qx-btn-ic", h.$(".qx-plan-layout-btn", h.header)!)!.dataset.icon).toBe("list");
+      expect(sw.getAttribute("aria-label")).toBe("Layout: List. Click for the next layout, hold to choose one");
+      expect(h.$(".qx-btn-ic", sw)!.dataset.icon).toBe("list");
+      await h.click(h.button("List", h.header));
+      expect(nav()).toEqual(["‹", "This week", "›", "Board", "Report", "Priority first"]);
+      expect(h.$(".qx-btn-ic", h.$(".qx-plan-layout-btn", h.header)!)!.dataset.icon).toBe("columns");
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Groups choice is kept]]
@@ -370,8 +370,8 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
       await h.click(h.button("Groups", h.header));
       expect(h.saved.groupTasks).toBe(true);
-      await h.click(h.button("Board", h.header));
       await h.click(h.button("List", h.header));
+      await h.click(h.button("Board", h.header));
       expect(h.saved.groupTasks).toBe(true);
       expect(h.$(".qx-groups-btn", h.header)!.classList).toContain("is-active-btn");
     });
@@ -379,7 +379,7 @@ describe("main view", () => {
     // @tg: verifies:: [[openspec:main-view#Header#Header of All]]
     it("shows the layout switch, sort, Groups and Batch, but no date navigation or report buttons, in All", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
-      expect(h.$$(".qx-header .qx-nav > button").map((b) => text(b))).toEqual(["Board", "Priority first", "Groups", "Batch"]);
+      expect(h.$$(".qx-header .qx-nav > button").map((b) => text(b))).toEqual(["List", "By list", "Priority first", "Groups", "Batch"]);
       expect(h.queryByText(".qx-header button", "‹")).toBeNull();
       expect(h.queryByText(".qx-header button", "Report")).toBeNull();
     });
@@ -2307,7 +2307,7 @@ describe("main view", () => {
         settings: { defaultSection: "list" },
         hotkeys: { "view-switch-layout": ["Alt+L"], "view-toggle-hide-completed": ["Alt+H"], "copy-daily-report": ["Alt+R"] },
       });
-      expect(tip(h, "Board")).toBe("Switch between list and board (Alt+L)");
+      expect(tip(h, "List")).toBe("Layout: List. Click for the next layout, hold to choose one (Alt+L)");
       expect(h.$(".qx-hide-done-btn")!.getAttribute("aria-label")).toBe("Show completed (Alt+H)");
       await h.click(h.$(".qx-hide-done-btn")!);
       expect(h.$(".qx-hide-done-btn")!.getAttribute("aria-label")).toBe("Hide completed (Alt+H)");

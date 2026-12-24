@@ -9,7 +9,8 @@
   import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
   import { clearLog, historyViewTooltip, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import type { Menu } from "obsidian";
+  import { holdMenu, icon, tooltip } from "#obsidian-plugin/view/attach";
   import SearchBox from "./SearchBox.svelte";
   import UndoButton from "./UndoButton.svelte";
   import { hasTaskOperators, parseQuery, withoutErrors } from "@quiet-tasks/task-query";
@@ -32,6 +33,15 @@
     sortLabel,
     toggleBatchMode,
     toggleBoardLayout,
+    layoutIcon,
+    layoutLabel,
+    addLayoutItems,
+    cycleGrouping,
+    groupingIcon,
+    groupingLabel,
+    addGroupingItems,
+    addSortItems,
+    openModeMenu,
     hasBatchButton,
     togglePlanLayout,
     hasTaskGroups,
@@ -59,6 +69,8 @@
     return {
       list: l ? { name: l.name, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) } : null,
       layout: ctx.boardLayout(),
+      grouping: ctx.grouping(),
+      statusGrouped: ctx.statusGrouped(),
       planBoard: ctx.planBoard(),
       hasGroups: hasTaskGroups(ctx),
       hasBatch: hasBatchButton(ctx),
@@ -232,18 +244,27 @@
   <button class="qx-btn" {@attach tooltip(title)} {onclick}>{label}</button>
 {/snippet}
 
-{#snippet iconBtn(cls: string, ic: string, label: string, onclick: () => void, title?: string, hintTarget?: string)}
-  <button class={cls} {@attach tooltip(title)} {onclick} data-hint-target={hintTarget}><span class="qx-btn-ic" {@attach icon(ic)}></span><span class="qx-btn-label">{label}</span></button>
+<!-- `modes`: the button cycles modes on a click and offers them in a menu on a long press (see `holdMenu`) -->
+{#snippet iconBtn(cls: string, ic: string, label: string, onclick: (ev: MouseEvent) => void, title?: string, hintTarget?: string, modes?: (menu: Menu) => void)}
+  <button
+    class={cls}
+    {@attach tooltip(title)}
+    {onclick}
+    data-hint-target={hintTarget}
+    {@attach modes ? holdMenu((button) => openModeMenu(button, modes)) : undefined}
+  ><span class="qx-btn-ic" {@attach icon(ic)}></span><span class="qx-btn-label">{label}</span></button>
 {/snippet}
 
-<!-- The layout switch of "My day" and "My week": same label, icon and tooltip as the one of "All" -->
+<!-- The layout switch of "My day" and "My week": like the one of "All", it shows the current layout -->
 {#snippet planLayoutBtn()}
   {@render iconBtn(
     "qx-btn qx-plan-layout-btn",
-    info.planBoard ? "list" : "columns",
-    info.planBoard ? tr("view.listLayout") : tr("view.board"),
+    info.planBoard ? "columns" : "list",
+    info.planBoard ? tr("view.board") : tr("view.listLayout"),
     () => void togglePlanLayout(ctx),
-    withShortcut(tr("view.switchBetweenListAndBoard"), null, cmd("view-switch-layout"))
+    withShortcut(tr("view.layoutModeTip", { mode: info.planBoard ? tr("view.board") : tr("view.listLayout") }), null, cmd("view-switch-layout")),
+    undefined,
+    (menu) => addLayoutItems(menu, ctx)
   )}
 {/snippet}
 
@@ -275,14 +296,30 @@
   </div>
 
   <div class="qx-nav">
-    {#if ctx.section === "all"}
+    {#if ctx.section === "all" || ctx.section === "single-list"}
+      <!-- The layout (List, Board, Matrix), and in the List and Board layouts the grouping next to it; each shows the current one -->
+      <!-- @tg: implements:: [[openspec:list-boards#Layout switch]] -->
       {@render iconBtn(
-        "qx-btn",
-        info.layout === "list" ? "columns" : "list",
-        info.layout === "list" ? tr("view.board") : tr("view.listLayout"),
+        "qx-btn qx-layout-btn",
+        layoutIcon(info.layout),
+        layoutLabel(info.layout),
         toggleLayout,
-        withShortcut(tr("view.switchBetweenListAndBoard"), null, cmd("view-switch-layout"))
+        withShortcut(tr("view.layoutModeTip", { mode: layoutLabel(info.layout) }), null, cmd("view-switch-layout")),
+        undefined,
+        (menu) => addLayoutItems(menu, ctx)
       )}
+      {#if info.grouping}
+        <!-- @tg: implements:: [[openspec:list-boards#Grouping choice]] -->
+        {@render iconBtn(
+          "qx-btn qx-grouping-btn",
+          groupingIcon(info.grouping),
+          groupingLabel(info.grouping),
+          () => void cycleGrouping(ctx),
+          tr("view.groupingTip", { mode: groupingLabel(info.grouping) }),
+          undefined,
+          (menu) => addGroupingItems(menu, ctx)
+        )}
+      {/if}
     {:else if ctx.section === "month"}
       {@render navBtn("‹", () => moveMonth(ctx, -1), tr("view.previousMonth"))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
@@ -349,7 +386,9 @@
           "arrow-up-down",
           info.sortLabel,
           () => cycleSortMode(ctx),
-          compact >= 1 ? tr("view.changeSortCurrent", { sort: info.sortLabel }) : undefined
+          compact >= 1 ? tr("view.changeSortCurrent", { sort: info.sortLabel }) : undefined,
+          undefined,
+          (menu) => addSortItems(menu, ctx)
         )}
       {/if}
       {#if info.hasGroups}
@@ -397,7 +436,7 @@
         </label>
       {/if}
       <div class="qx-view-toggles">
-      {#if ctx.section !== "month"}
+      {#if ctx.section !== "month" && !info.statusGrouped}
         <!-- svelte-ignore a11y_consider_explicit_label -->
         <button
           class="qx-btn qx-hide-done-btn"

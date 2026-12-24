@@ -9,7 +9,7 @@ import { literalInput, parseSmartInput } from "@quiet-tasks/task-parser/quickAdd
 import { noFields } from "@quiet-tasks/task-parser/quickAdd/quickFields";
 import { findBlockerByTitle } from "./blockers/blockerByTitle";
 import { tr } from "@quiet-tasks/i18n";
-import { DEFAULT_STORE_SETTINGS, GOAL_PROPERTY_KEYS, type GoalNames, type TaskStoreSettings } from "./settings";
+import { DEFAULT_STORE_SETTINGS, GOAL_PROPERTY_KEYS, type GoalNames, type ListLayoutChoice, type TaskStoreSettings } from "./settings";
 import { DayEmoji, setDayEmoji, setEmojiShorthands, setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { FieldNames } from "@quiet-tasks/task-parser/fieldNames";
 import { frontmatterGoalLinks, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
@@ -693,9 +693,12 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
 
   /** Names of the frontmatter properties that hold a list's icon, color, default date and default tags */
   // @tg: implements:: [[openspec:settings#List property names]]
-  listPropertyNames(): { icon: string; color: string; defaultDate: string; defaultTags: string } {
+  listPropertyNames(): { icon: string; color: string; defaultDate: string; defaultTags: string; layout: string; listGrouping: string; boardGrouping: string } {
     const s = this.getSettings();
     return {
+      layout: s.listLayoutField || DEFAULT_STORE_SETTINGS.listLayoutField,
+      listGrouping: s.listListGroupingField || DEFAULT_STORE_SETTINGS.listListGroupingField,
+      boardGrouping: s.listBoardGroupingField || DEFAULT_STORE_SETTINGS.listBoardGroupingField,
       icon: s.listIconField || DEFAULT_STORE_SETTINGS.listIconField,
       color: s.listColorField || DEFAULT_STORE_SETTINGS.listColorField,
       defaultDate: s.listDefaultDateField || DEFAULT_STORE_SETTINGS.listDefaultDateField,
@@ -789,6 +792,63 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (!this.appearanceInFrontmatter()) return undefined;
     const list = this.lists.find((l) => l.name === name);
     return list ? parseFrontmatter(list.frontmatter)[key] : undefined;
+  }
+
+  /**
+   * A list's layout and the grouping of its List and Board layouts: from its file's frontmatter while "Store list
+   * appearance in frontmatter" is on, else from the settings. A missing or invalid value is the layout List, grouped by
+   * list, and the layout Board, grouped by status
+   */
+  // @tg: implements:: [[openspec:list-boards#Storing layout and grouping]]
+  // @tg: implements:: [[openspec:task-lists#Layout and grouping in the frontmatter]]
+  listLayoutOf(name: string): Required<ListLayoutChoice> {
+    let layout: unknown, listGrouping: unknown, boardGrouping: unknown;
+    if (this.appearanceInFrontmatter()) {
+      const keys = this.listPropertyNames();
+      layout = this.listProperty(name, keys.layout);
+      listGrouping = this.listProperty(name, keys.listGrouping);
+      boardGrouping = this.listProperty(name, keys.boardGrouping);
+    } else {
+      const saved = this.getSettings().listLayouts?.[name];
+      layout = saved?.layout;
+      listGrouping = saved?.listGrouping;
+      boardGrouping = saved?.boardGrouping;
+    }
+    const word = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+    const l = word(layout);
+    return {
+      layout: l === "board" || l === "matrix" ? l : "list",
+      listGrouping: word(listGrouping) === "status" ? "status" : "list",
+      boardGrouping: word(boardGrouping) === "list" ? "list" : "status",
+    };
+  }
+
+  /**
+   * Switch a list's layout or the grouping of one of its layouts: written to the list file's frontmatter at once (the
+   * rest of it stays) while "Store list appearance in frontmatter" is on, else kept in the settings
+   */
+  // @tg: implements:: [[openspec:list-boards#Storing layout and grouping]]
+  // @tg: implements:: [[openspec:task-lists#Layout and grouping in the frontmatter]]
+  async setListLayout(name: string, change: ListLayoutChoice) {
+    this.releaseHolds();
+    const list = this.list(name);
+    if (!list) return;
+    if (this.appearanceInFrontmatter()) {
+      const keys = this.listPropertyNames();
+      const props: [string, string][] = [];
+      if (change.layout) props.push([keys.layout, change.layout]);
+      if (change.listGrouping) props.push([keys.listGrouping, change.listGrouping]);
+      if (change.boardGrouping) props.push([keys.boardGrouping, change.boardGrouping]);
+      const frontmatter = setFrontmatterProps(list.frontmatter, props);
+      if (frontmatter === list.frontmatter) return;
+      list.frontmatter = frontmatter;
+      await this.persist(list);
+      return;
+    }
+    const s = this.getSettings();
+    s.listLayouts = { ...(s.listLayouts || {}), [name]: { ...(s.listLayouts?.[name] || {}), ...change } };
+    await this.saveSettings();
+    this.trigger("update");
   }
 
   /** A list's color: from its file's frontmatter, then the settings; a list with neither gets the first unused theme color, saved in the settings */
@@ -1776,6 +1836,10 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       s.listIcons[safe] = s.listIcons[oldName];
       delete s.listIcons[oldName];
     }
+    if (s.listLayouts?.[oldName]) {
+      s.listLayouts[safe] = s.listLayouts[oldName];
+      delete s.listLayouts[oldName];
+    }
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
     s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
     this.followDefaultListOfContexts(oldName, safe);
@@ -1835,7 +1899,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       repeat: p.repeat ?? defaults?.repeat ?? null,
       important: p.important || !!defaults?.important,
       urgent: p.urgent || !!defaults?.urgent,
-      completedAt: stVal !== " " ? (defaults?.completedAt || finalDue || today()) : null,
+      completedAt: !isOpenStatus(stVal) ? (defaults?.completedAt || finalDue || today()) : null,
       tags: mergedTags,
       note: defaults?.note ? [...defaults.note] : [],
       goals: (defaults?.goals || []).map((g) => this.goalLinkText(g, list.path)),

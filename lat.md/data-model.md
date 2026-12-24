@@ -26,6 +26,8 @@ When the vault has no list file at all, the plugin offers a placeholder "Inbox" 
 
 A list's color and icon as written in its file's frontmatter, e.g. `color: teal` or `color: "#2563eb"` and `icon: star`. The property names default to `icon` and `color` and can be changed in the settings.
 
+The same setting keeps the list's layout and groupings as `layout: list`, `board` or `matrix`, and `list-group-by:` and `board-group-by:` with `status` or `list`. They are written as soon as they are switched; a missing or invalid value means the List layout, grouped by list in the List layout and by status in the Board layout ([[packages/task-store/src/store.ts#TaskStore#listLayoutOf]], [[packages/task-store/src/store.ts#TaskStore#setListLayout]]; [[decisions#Layout written to the frontmatter when switched]]). While it is off they are kept in `listLayouts` of the store settings ([[packages/task-store/src/settings.ts#ListLayoutChoice]]), which follow renames and deletions of the list.
+
 This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
 
 A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List details" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/task-store/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--qx-c` ([[packages/task-store/src/lists/appearance.ts#listColorClass]], [[packages/task-store/src/lists/appearance.ts#listColorVar]]).
@@ -33,6 +35,8 @@ A valid value in the file wins over one saved in the settings; color and icon ar
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
 - defines:: [[openspec:task-lists#List appearance dialog]]
+- defines:: [[openspec:task-lists#Layout and grouping in the frontmatter]]
+- defines:: [[openspec:settings#Layout property names]]
 - defines:: [[openspec:settings#List property names]]
 - defines:: [[openspec:settings#Storing the list appearance]]
 

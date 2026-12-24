@@ -109,7 +109,7 @@ A name must not contain `:` or a line break, start with `#` or `-`, or equal ano
 
 ### Storing the list appearance
 
-The toggle "Store list appearance in frontmatter" near the end of "Markdown settings", off by default. It decides whether list colors and icons live in the list files or in the settings only.
+The toggle "Store list appearance in frontmatter" near the end of "Markdown settings", off by default. It decides whether list colors, icons, layouts and groupings live in the list files or in the settings only; its description names all four.
 
 Switching it rewrites no file and moves no value. It does not cover the list defaults for new tasks, which always live in the list file; its description says so. See [[decisions#List appearance in the frontmatter]] and [[decisions#List defaults in the frontmatter]].
 
@@ -164,7 +164,7 @@ Loading drops malformed entries, repeated names and invalid tags, gives a contex
 
 ### View preferences
 
-Layout choices made in the view and saved as settings so they survive restarts: sort mode, "Hide completed", the layouts of "All", "My day" and "My week", the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
+View choices saved as settings to survive restarts: sort mode, "Hide completed", the layouts and groupings of "All", the layouts of "My day" and "My week", the span of "My day", tree display, collapsed groups, sidebar width, list order and pins.
 
 Whether "Toggle sidebar" hid the sidebar is saved too (`sidebarHidden`, see [[view#Sidebar]]).
 

@@ -104,7 +104,7 @@ export async function moveSelection(ctx: QxViewContext, dir: MoveDir, { id, repe
     if (!isOpenStatus(t.status)) return;
     if (ctx.store.parentOf(t.id)) return moveSubtask(ctx, t, dir);
   }
-  if (ctx.section === "matrix") return moveQuadrant(ctx, hits.map((h) => h.task), dir, repeat);
+  if (ctx.matrixShown()) return moveQuadrant(ctx, hits.map((h) => h.task), dir, repeat);
   if (isUnordered(ctx)) {
     new Notice(tr("view.cannotReorderHere"));
     return;

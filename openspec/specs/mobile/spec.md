@@ -160,8 +160,9 @@ batch mode nor the groups entry.
 
 #### Scenario: Board layout of All from the menu
 - **GIVEN** "All" is shown in the list layout on a phone
-- **WHEN** the user chooses "Board layout" in `⋯`
-- **THEN** the kanban layout is shown, and the menu then offers "List layout"
+- **THEN** `⋯` offers "List", "Board" and "Matrix", and "By status" and "By list"
+- **WHEN** the user chooses "Board" in `⋯`
+- **THEN** the kanban layout is shown, and the menu then ticks "Board" and "By list"
 
 #### Scenario: Groups from the menu
 - **GIVEN** "All" is shown on a phone

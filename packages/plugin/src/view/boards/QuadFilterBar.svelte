@@ -26,10 +26,12 @@
     return {
       lists: ctx.store.lists.map((l) => l.name),
       tags: ctx.allTags(),
-      listValue: ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "",
+      listValue: ctx.matrixList(),
+      // The Matrix layout of a list shows that list only, without a list filter
+      fixedList: ctx.section === "single-list",
     };
   });
-  const filtered = $derived(!!ctx.quadListFilter || ctx.quadDateFilter !== "all" || ctx.quadActionable || ctx.filters.length > 0);
+  const filtered = $derived((ctx.section !== "single-list" && !!ctx.quadListFilter) || ctx.quadDateFilter !== "all" || ctx.quadActionable || ctx.filters.length > 0);
   // Number of tasks matching the filters, shown while any filter is active
   const matched = $derived.by(() => {
     void ctx.rev;
@@ -83,10 +85,12 @@
   }
 </script>
 
-<select class="qx-quad-filter-sel" value={data.listValue} onchange={setList}>
-  <option value="">{tr("view.allLists")}</option>
-  {#each data.lists as name (name)}<option value={name}>{name}</option>{/each}
-</select>
+{#if !data.fixedList}
+  <select class="qx-quad-filter-sel" value={data.listValue} onchange={setList}>
+    <option value="">{tr("view.allLists")}</option>
+    {#each data.lists as name (name)}<option value={name}>{name}</option>{/each}
+  </select>
+{/if}
 {#if data.tags.length}
   <select class="qx-quad-filter-sel" value={ctx.activeTag || ""} onchange={setTag}>
     <option value="">{tr("view.allTags")}</option>

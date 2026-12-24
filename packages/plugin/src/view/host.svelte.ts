@@ -24,9 +24,12 @@ export interface AddModalOptions {
   title?: string;
 }
 
+/** What a task dropped on a row does (the row's task is `beforeId`), in place of moving it before the row in a list */
+export type RowDrop = (draggedId: string, beforeId: string | null, group: string[] | null) => void;
+
 /** Drag and drop of task rows, offered by hosts whose rows may be dragged */
 export interface RowDrag {
-  task(id: string, inlineDropList?: string): Attachment<HTMLElement> | undefined;
+  task(id: string, inlineDropList?: string | RowDrop): Attachment<HTMLElement> | undefined;
   subtaskArea(id: string): Attachment<HTMLElement> | undefined;
   dayReorder(id: string, dayIds: string[], date: string): Attachment<HTMLElement> | undefined;
   /** `placesTopLevel`: the row places dropped top-level tasks itself (a list or day row) */

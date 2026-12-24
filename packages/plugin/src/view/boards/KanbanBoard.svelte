@@ -4,7 +4,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import type { TaskHit } from "@quiet-tasks/task-parser/model";
+  import type { ListInfo, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import { icon } from "#obsidian-plugin/view/attach";
@@ -21,16 +21,24 @@
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:546a39645ec5"}
-  let { ctx }: { ctx: QxViewContext } = $props();
+  // @tg: implements:: [[openspec:list-boards#Grouping choice]]
+  let {
+    ctx,
+    list = null,
+  }: {
+    ctx: QxViewContext;
+    /** The shown list, in its Board layout grouped by list: its column alone, without "All" and "New list" */
+    list?: ListInfo | null;
+  } = $props();
 
   const data = $derived.by(() => {
     void ctx.rev;
-    const lists = visibleLists(ctx);
+    const lists = list ? [list] : visibleLists(ctx);
     const all: TaskHit[] = [];
     for (const l of lists) for (const t of l.tasks) if (isTaskVisible(ctx, t, l.name)) all.push({ list: l, task: t });
     const allRows = ctx.sortRows(all);
     return {
-      empty: noPinnedLists(ctx),
+      empty: !list && noPinnedLists(ctx),
       allRows,
       allOpen: allRows.filter((r) => isOpenStatus(r.task.status)).length,
       cols: lists.map((l) => {
@@ -46,7 +54,7 @@
 {#if data.empty}
   <div class="qx-stream-wrap"><Empty text={tr("view.noPinnedLists")} icon="pin" /></div>
 {:else}
-  <div class="qx-col qx-col-all">
+  {#if !list}<div class="qx-col qx-col-all">
     <div class="qx-col-head">
       <SelectAll {ctx} ids={groupRowIds(ctx, data.allRows, "col:__all__")} />
       <span class="qx-col-head-ic" {@attach icon("layers")}></span>
@@ -55,7 +63,7 @@
       <BatchChip {ctx} tasks={data.allRows.map((r) => r.task)} />
     </div>
     <div class="qx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" inlineDropList={true} /></div>
-  </div>
+  </div>{/if}
 
   {#each data.cols as c (c.list.name)}
     {@const l = c.list}
@@ -70,7 +78,7 @@
       <div
         class="qx-col-head"
         oncontextmenu={onMenu}
-        {@attach columnDrag(ctx, l.name)}
+        {@attach list ? undefined : columnDrag(ctx, l.name)}
       >
         <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `col:${l.name}`)} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -93,9 +101,11 @@
     </div>
   {/each}
 
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="qx-col qx-col-add" onclick={() => promptNewList(ctx)}>
-    <span class="qx-add-ic" {@attach icon("plus")}></span>
-    <span>{tr("common.newList")}</span>
-  </div>
+  {#if !list}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="qx-col qx-col-add" onclick={() => promptNewList(ctx)}>
+      <span class="qx-add-ic" {@attach icon("plus")}></span>
+      <span>{tr("common.newList")}</span>
+    </div>
+  {/if}
 {/if}

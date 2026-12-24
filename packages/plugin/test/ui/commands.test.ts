@@ -284,10 +284,10 @@ describe("commands", () => {
     // @tg: verifies:: [[openspec:commands#View commands#Switch layout in My week]]
     it("switches My week to the timeline and back", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
-      await h.runCommand("Switch between list and board layout");
+      await h.runCommand("Switch to the next layout");
       expect(h.saved.weekLayout).toBe("board");
       expect(h.$(".qx-tlb")).not.toBeNull();
-      await h.runCommand("Switch between list and board layout");
+      await h.runCommand("Switch to the next layout");
       expect(h.$(".qx-tlb")).toBeNull();
     });
 
@@ -295,7 +295,7 @@ describe("commands", () => {
     it("switches All to the kanban layout", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       expect(h.$(".qx-col.qx-col-all")).toBeNull();
-      await h.runCommand("Switch between list and board layout");
+      await h.runCommand("Switch to the next layout");
       expect(h.saved.boardLayout).toBe("kanban");
       expect(h.$(".qx-col.qx-col-all")).not.toBeNull();
     });
@@ -314,7 +314,7 @@ describe("commands", () => {
     // @tg: verifies:: [[openspec:commands#View commands#Controls the section lacks]]
     it("offers only the commands whose control Statistics has", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "stats" } });
-      for (const name of ["Toggle hide completed", "Toggle batch mode", "Switch between list and board layout", "Undo last change"]) {
+      for (const name of ["Toggle hide completed", "Toggle batch mode", "Switch to the next layout", "Undo last change"]) {
         expect(h.available(name), name).toBe(false);
       }
       expect(h.available("Next section")).toBe(true);
@@ -336,7 +336,7 @@ describe("commands", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: section } });
       expect(h.available("Toggle hide completed")).toBe(hide);
       expect(h.available("Toggle batch mode")).toBe(batch);
-      expect(h.available("Switch between list and board layout")).toBe(layout);
+      expect(h.available("Switch to the next layout")).toBe(layout);
       // the header shows the controls of the commands it offers
       expect(!!h.$(".qx-hide-done-btn")).toBe(hide);
       expect(!!h.queryByText("button", /^Batch$/)).toBe(batch);

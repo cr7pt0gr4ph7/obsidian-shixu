@@ -701,7 +701,7 @@ describe("task operations", () => {
       const drawer = await openDrawer(h, "t2");
       await h.change(drawer.querySelector(".qx-detail-list-input") as HTMLInputElement, "B");
       await h.drag(h.row("t3"), h.$(".qx-list-section[data-list='B']")!);
-      await h.click(h.button("Board"));
+      await h.click(h.button("List", h.header));
       await h.drag(h.row("t4", h.$(".qx-col[data-list='A']")!), h.$(".qx-col[data-list='B']")!);
       expect(h.lines("A")).toEqual([]);
       expect(h.lines("B")).toEqual(["- [ ] b", "- [ ] t1", "- [ ] t2", "- [ ] t3", "- [ ] t4"]);
@@ -730,7 +730,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Work: "- [ ] w1\n- [ ] w2", Home: "- [ ] h" }, settings: { defaultSection: "all" } });
       await h.drag(h.row("w1"), h.$(".qx-list-section[data-list='Home']")!);
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1"]);
-      await h.click(h.button("Board"));
+      await h.click(h.button("List", h.header));
       await h.drag(h.row("w2", h.$(".qx-col[data-list='Work']")!), h.$(".qx-col[data-list='Home']")!);
       expect(h.lines("Home")).toEqual(["- [ ] h", "- [ ] w1", "- [ ] w2"]);
       expect(h.lines("Work")).toEqual([]);
