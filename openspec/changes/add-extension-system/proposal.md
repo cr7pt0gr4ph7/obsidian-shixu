@@ -49,7 +49,7 @@ features move onto it, which proves the interfaces before others follow.
 ## Impact
 
 - **Code** (`packages/plugin/src/`): new folder `extensions/` (registry, host, interfaces); `main.ts`,
-  `commands.ts`, `store.ts` (fields, `onClose`, `onRemove`), `settings-view.ts`, `focus/`, and in `view/` the
+  `commands.ts`, `tasks/format/` (fields), `store.ts` (`onClose`, `onRemove`), `settings/view.ts`, `focus/`, and in `view/` the
   sections, sidebar, header, rows, task menu, detail drawer, keyboard and "What now?".
 - **Files and settings:** no change of format. One new setting holds the features that are switched off.
 - **lat.md sections touched:** [[lat.md/architecture#Architecture#Plugin entry]],

@@ -8,7 +8,7 @@ import { humanDate } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { isHistorySection } from "#obsidian-plugin/view/sections";
+import { sectionTraits } from "#obsidian-plugin/view/sections";
 import { dayOrderIds } from "#obsidian-plugin/view/boards/days";
 import { batchSelection } from "./batchSelect";
 import { ensureManualSort } from "./dragBase";
@@ -32,11 +32,11 @@ export function quadrantOf(t: TaskNode): number {
   return QUADRANTS.findIndex((q) => q.important === t.important && q.urgent === t.urgent);
 }
 
-/** Boards whose tasks have no manual order: the keys show a notice there (subtasks still move among their siblings) */
-const UNORDERED = new Set(["recurring", "month", "schedule", "waiting", "goals"]);
-
-/** Whether the shown board has no manual order; the timeline of "My day" and "My week" places tasks by their time */
-const isUnordered = (ctx: QxViewContext) => UNORDERED.has(ctx.section) || ctx.planBoard();
+/**
+ * Whether the shown board has no manual order: the keys show a notice there (subtasks still move among their siblings).
+ * The timeline of "My day" and "My week" places tasks by their time
+ */
+const isUnordered = (ctx: QxViewContext) => !sectionTraits(ctx.section).arrange || ctx.planBoard();
 
 /** The undo group of a run of keyboard moves of these tasks (see `TaskStore.groupUndo`) */
 function undoGroup(ids: string[]): string {
@@ -85,7 +85,7 @@ export function keyMoveApplies(ctx: QxViewContext, t: TaskNode): boolean {
 
 /** Whether the board moves top-level tasks with Alt+↑/↓ (reordering them, or changing the quadrant in "Matrix") */
 export function boardMoves(ctx: QxViewContext): boolean {
-  return !isUnordered(ctx) && ctx.section !== "stats" && ctx.section !== "memos" && !isHistorySection(ctx.section);
+  return !isUnordered(ctx);
 }
 
 /**
@@ -106,10 +106,10 @@ export async function moveSelection(ctx: QxViewContext, dir: MoveDir, { id, repe
   }
   if (ctx.matrixShown()) return moveQuadrant(ctx, hits.map((h) => h.task), dir, repeat);
   if (isUnordered(ctx)) {
-    new Notice(tr("view.cannotReorderHere"));
+    // Sections without task rows have nothing to reorder; "Goals" shows tasks on its cards
+    if (sectionTraits(ctx.section).tasks || ctx.section === "goals") new Notice(tr("view.cannotReorderHere"));
     return;
   }
-  if (ctx.section === "stats" || ctx.section === "memos") return;
 
   const open = hits.filter((h) => isOpenStatus(h.task.status));
   if (!open.length) return;
