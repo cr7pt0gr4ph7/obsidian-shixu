@@ -482,6 +482,32 @@
   }
 }
 
+// Suggestions of task templates (`/` in a title) and the template pickers of the commands: icon, name and kind
+.suggestion-item.qx-template-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  .qx-template-suggestion-ic {
+    display: inline-flex;
+    color: var(--text-muted);
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .qx-template-suggestion-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .qx-template-suggestion-kind {
+    color: var(--text-faint);
+    font-size: var(--font-ui-smaller);
+  }
+}
+
 // "Matches in other views" below the cards of a board during a search: at the end of its
 // stream of cards, or below the board for boards without one
 .qx-body.has-other-matches {

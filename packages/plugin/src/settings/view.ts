@@ -87,19 +87,23 @@ export class QxSettingTab extends PluginSettingTab {
    */
   // @tg: implements:: [[openspec:settings#Folder settings]]
   // @tg: implements:: [[openspec:settings#Goal folder setting]]
-  private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder" | "goalFolder") {
+  // @tg: implements:: [[openspec:settings#Template folder setting]]
+  private bindFolderInput(search: SearchComponent, key: "folder" | "memoFolder" | "goalFolder" | "templateFolder") {
     const save = () => {
       const value = search.getValue().trim() || DEFAULT_SETTINGS[key];
       if (value === this.plugin.settings[key]) return;
-      // The goal folder must differ from the task and memo folders
       const s = this.plugin.settings;
       const norm = (f: string) => f.replace(/^\/+|\/+$/g, "") || "/";
+      const current = (k: "folder" | "memoFolder" | "goalFolder") => s[k] || DEFAULT_SETTINGS[k];
+      // The goal folder must differ from the task and memo folders, the template folder from all three
       const clash =
-        key === "goalFolder"
-          ? [s.folder || DEFAULT_SETTINGS.folder, s.memoFolder || DEFAULT_SETTINGS.memoFolder].some((f) => norm(f) === norm(value))
-          : norm(value) === norm(s.goalFolder || DEFAULT_SETTINGS.goalFolder);
+        key === "templateFolder"
+          ? (["folder", "memoFolder", "goalFolder"] as const).some((k) => norm(current(k)) === norm(value))
+          : key === "goalFolder"
+            ? [current("folder"), current("memoFolder")].some((f) => norm(f) === norm(value))
+            : norm(value) === norm(current("goalFolder"));
       if (clash) {
-        new Notice(tr("settings.goalFolderClash"));
+        new Notice(tr(key === "templateFolder" ? "settings.templateFolderClash" : "settings.goalFolderClash"));
         search.setValue(s[key]);
         return;
       }
@@ -350,6 +354,15 @@ export class QxSettingTab extends PluginSettingTab {
                 text.setValue(String(this.plugin.settings.goalNeglectDays ?? DEFAULT_SETTINGS.goalNeglectDays));
                 text.inputEl.addEventListener("change", () => void this.commitNeglectDays(text.inputEl));
               }),
+          },
+          {
+            id: "templateFolder",
+            name: tr("settings.templateFolder"),
+            desc: trHtml("settings.templateFolderDesc", {
+              tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
+              lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
+            }),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
           },
           {
             name: tr("settings.defaultSortOrder"),

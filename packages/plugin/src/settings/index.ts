@@ -219,6 +219,12 @@ export interface QxSettings {
   memoFolder: string;
   /** Every Markdown file in this folder is a goal */
   goalFolder: string;
+  /** Templates live in two subfolders of this folder (see `templateTaskFolderName`, `templateListFolderName`) */
+  templateFolder: string;
+  /** The subfolder of the template folder with the task templates, saved on first launch */
+  templateTaskFolderName: string;
+  /** The subfolder of the template folder with the list templates, saved on first launch */
+  templateListFolderName: string;
   /** Names of the properties and state words in goal notes */
   goalNames: GoalNames;
   /** Mark an active goal as neglected after this many days without a completed work item (0: never) */
@@ -442,6 +448,15 @@ export const DEFAULT_SETTINGS: QxSettings = {
   get goalFolder() {
     return tr("defaults.goalFolder");
   },
+  get templateFolder() {
+    return tr("defaults.templateFolder");
+  },
+  get templateTaskFolderName() {
+    return tr("defaults.templateTaskFolderName");
+  },
+  get templateListFolderName() {
+    return tr("defaults.templateListFolderName");
+  },
   get goalNames() {
     return {
       period: tr("defaults.goal.period"),
@@ -600,11 +615,20 @@ export function toRestDays(value: unknown): number[] {
 export const LEGACY_DEFAULT_FOLDERS = { folder: "时序/事项", memoFolder: "时序/备忘录" } as const;
 /** The Chinese default goal folder: chosen at first when it or the legacy Chinese task folder exists in the vault */
 export const CHINESE_GOAL_FOLDER = "时序/目标";
+/** The Chinese default template folder next to the legacy Chinese folders, and the Chinese names of its two subfolders */
+export const CHINESE_TEMPLATE_FOLDER = "时序/模板";
+export const CHINESE_TEMPLATE_SUBFOLDERS = { tasks: "事项", lists: "清单" } as const;
+export const ENGLISH_TEMPLATE_SUBFOLDERS = { tasks: "Tasks", lists: "Lists" } as const;
+/** The default template folder of the Chinese interface */
+const CHINESE_DEFAULT_TEMPLATE_FOLDER = "项目/模板";
 
 /** The focus log path that goes with the Chinese folders */
 export const CHINESE_FOCUS_LOG_FILE = "时序/专注记录.md";
 
-type InitialSettings = Pick<QxSettings, "folder" | "memoFolder" | "goalFolder" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile">;
+type InitialSettings = Pick<
+  QxSettings,
+  "folder" | "memoFolder" | "goalFolder" | "templateFolder" | "templateTaskFolderName" | "templateListFolderName" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile"
+>;
 
 /**
  * Determine initial values for settings not yet saved (called on first launch; the result is saved right away):
@@ -619,6 +643,7 @@ type InitialSettings = Pick<QxSettings, "folder" | "memoFolder" | "goalFolder" |
 // @tg: implements:: [[openspec:settings#Completing partly saved field names]]
 // @tg: implements:: [[openspec:settings#Initial and saved quick-add languages]]
 // @tg: implements:: [[openspec:settings#Initial goal settings]]
+// @tg: implements:: [[openspec:settings#Initial template folder]]
 // @tg: implements:: [[openspec:settings#Focus log file setting]] {confidence: partial}
 export async function resolveInitialSettings(
   saved: Partial<QxSettings>,
@@ -662,6 +687,18 @@ export async function resolveInitialSettings(
   if (!saved.goalFolder) {
     const chinese = (await exists(CHINESE_GOAL_FOLDER)) || (await exists(LEGACY_DEFAULT_FOLDERS.folder));
     out.goalFolder = chinese ? CHINESE_GOAL_FOLDER : DEFAULT_SETTINGS.goalFolder;
+  }
+  // Templates: next to the Chinese folders where those exist; the subfolder names go with the folder's language and
+  // are not changed by a later switch of the language
+  if (!saved.templateFolder) {
+    const chinese = (await exists(CHINESE_TEMPLATE_FOLDER)) || (await exists(LEGACY_DEFAULT_FOLDERS.folder));
+    out.templateFolder = chinese ? CHINESE_TEMPLATE_FOLDER : DEFAULT_SETTINGS.templateFolder;
+  }
+  if (!saved.templateTaskFolderName || !saved.templateListFolderName) {
+    const folder = out.templateFolder ?? saved.templateFolder;
+    const names = folder === CHINESE_TEMPLATE_FOLDER || folder === CHINESE_DEFAULT_TEMPLATE_FOLDER ? CHINESE_TEMPLATE_SUBFOLDERS : ENGLISH_TEMPLATE_SUBFOLDERS;
+    if (!saved.templateTaskFolderName) out.templateTaskFolderName = names.tasks;
+    if (!saved.templateListFolderName) out.templateListFolderName = names.lists;
   }
   // Goal property names and state words: the Chinese ones with the Chinese goal field, otherwise the English ones
   const savedGoal: Partial<GoalNames> = saved.goalNames && typeof saved.goalNames === "object" ? saved.goalNames : {};

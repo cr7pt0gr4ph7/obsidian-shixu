@@ -37,6 +37,7 @@ import {
 import { isWaiting } from "../../features/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
+import { promptSaveTaskTemplate } from "../templates";
 import { menuShortcut } from "../widgets";
 import { taskTime, timeLabel } from "../../parser/duration";
 
@@ -223,6 +224,9 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   }
   // @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void duplicateTask(ctx, t, "menu")));
+
+  // @tg: implements:: [[openspec:templates#Saving a task as a template]]
+  menu.addItem((m) => m.setTitle(tr("templates.saveAsTemplate")).setIcon("layout-template").onClick(() => promptSaveTaskTemplate(ctx.app, ctx.store, t)));
 
   menu.addSeparator();
   // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]

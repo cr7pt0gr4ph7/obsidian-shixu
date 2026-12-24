@@ -54,6 +54,38 @@
   border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
+// The title and, while task templates exist, the "Template" button beside it
+.qx-add-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  .qx-add-title-inp {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.qx-add-template-btn.clickable-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  .qx-add-template-ic {
+    display: inline-flex;
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  &:hover {
+    color: var(--text-normal);
+  }
+}
+
 .qx-add-title-inp {
   width: 100%;
   border: none !important;

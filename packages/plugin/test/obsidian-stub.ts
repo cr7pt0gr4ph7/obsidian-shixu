@@ -2,6 +2,11 @@
 // The parser and store tests (Node) only need the first few; the UI tests (jsdom, test/ui/) use the rest.
 // Nothing here touches `document` at import time, so the Node tests keep working.
 
+import momentLib from "moment";
+
+/** Obsidian's copy of Moment.js, in English as in the tests' Obsidian */
+export const moment = momentLib;
+
 /**
  * Obsidian's API version check. The stub reports an Obsidian older than 1.13, so settings tabs are rendered through
  * their `display()`; tests can set `apiVersion.current` to compare with.

@@ -14,6 +14,7 @@ export const NOW = "2026-12-05"; // a Saturday
 export const TASKS = "Projects/Tasks";
 export const MEMOS = "Projects/Memos";
 export const GOALS = "Projects/Goals";
+export const TEMPLATES = "Projects/Templates";
 
 export interface SetupOptions {
   /** Files in the vault: path → content. Names without `.md` are put into the task folder as lists: `{ Home: "- [ ] a" }`; full paths with another extension (`Projects/Tasks/Lists.base`) are kept */
@@ -51,6 +52,9 @@ export const BASE_SETTINGS: Partial<QxSettings> = {
   folder: TASKS,
   memoFolder: MEMOS,
   goalFolder: GOALS,
+  templateFolder: TEMPLATES,
+  templateTaskFolderName: "Tasks",
+  templateListFolderName: "Lists",
   fieldNames: { ...ENGLISH_FIELD_NAMES },
   goalNames: { ...ENGLISH_GOAL_NAMES },
   quickAddLanguages: ["zh", "en"],

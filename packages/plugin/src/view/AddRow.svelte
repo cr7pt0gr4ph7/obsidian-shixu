@@ -19,6 +19,8 @@
   import { isCoarsePointer } from "./mobile";
   import { withShortcut } from "./shortcuts";
   import { ListSuggest } from "./suggest/list";
+  import { TemplateSuggest } from "./suggest/template";
+  import { taskFromTemplate, type TaskTemplate } from "../features/templates/templates";
 
   // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:ce9ed52ac16e"}
   let {
@@ -119,6 +121,38 @@
     }
   }
 
+  // ---------- Templates ----------
+
+  let templateSuggest: TemplateSuggest | null = null;
+  const titleInput: Attachment<HTMLInputElement> = (el) => {
+    templateSuggest = new TemplateSuggest(ctx.app, el, ctx.store, (tpl) => void addFromTemplate(tpl));
+    return () => {
+      templateSuggest?.close();
+      templateSuggest = null;
+    };
+  };
+
+  /** Add the template's task with its subtasks at once, with the card's day as the given day and its tag */
+  // @tg: implements:: [[openspec:inline-add-row#Templates in the field]]
+  async function addFromTemplate(tpl: TaskTemplate) {
+    const target = targetList;
+    if (!target || submitting) return;
+    submitting = true;
+    try {
+      const node = taskFromTemplate(tpl.task, date ?? null, target, ctx.store.createdDate());
+      const tag = ctx.defaultTag();
+      if (!(await ctx.store.addTemplateTask(target, node, tag ? [tag] : []))) return;
+      new Notice(tr("modal.addedTo", { listName: target }));
+      ctx.lastAddList = target;
+      setText("");
+      if (inputEl) inputEl.value = "";
+    } finally {
+      submitting = false;
+    }
+    flushSync();
+    if (ctx.addRowKey === cardKey && inputEl && document.activeElement !== inputEl) inputEl.focus();
+  }
+
   // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]] {reviewed: "fp:ce9ed52ac16e"}
   function handOver() {
     const title = text.trim();
@@ -141,6 +175,8 @@
   // @tg: implements:: [[openspec:inline-add-row#Leaving the field]] {reviewed: "fp:ce9ed52ac16e"}
   function onKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
+    // Enter and Escape belong to the template suggestions while they are open
+    if ((ev.key === "Enter" || ev.key === "Escape") && (templateSuggest?.consumes(ev) || ev.defaultPrevented) && !ev.ctrlKey && !ev.metaKey) return;
     if (ev.key === "Escape") {
       ev.preventDefault();
       ev.stopPropagation();
@@ -216,6 +252,7 @@
         onkeydown={onKey}
         onfocus={onFocus}
         bind:this={inputEl}
+        {@attach titleInput}
       />
       {#if !list && targetList}
         <input

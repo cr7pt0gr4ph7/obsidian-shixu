@@ -12,6 +12,7 @@ import { anchorRailRow, railRowOf } from "./rail";
 import { followListInFilters } from "../filters";
 import { pasteFromClipboard } from "../task/clipboard";
 import { menuShortcut } from "../widgets";
+import { promptNewListWithTemplates, promptSaveListTemplate } from "../templates";
 
 // @tg: implements:: [[openspec:task-lists#List menu]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
@@ -42,6 +43,7 @@ export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, rail
         void ctx.store.setListPinned(l.name, !pinned);
       })
   );
+  menu.addItem((m) => m.setTitle(tr("templates.saveAsTemplate")).setIcon("layout-template").onClick(() => promptSaveListTemplate(ctx.app, ctx.store, l)));
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
   menu.addSeparator();
   menu.addItem((m) =>
@@ -64,19 +66,10 @@ export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, rail
   );
 }
 
+/** The name prompt of the sidebar's `+` and the kanban board's "New list" column, with the list templates */
 // @tg: implements:: [[openspec:task-lists#Creating lists]]
 export function promptNewList(ctx: QxViewContext) {
-  new TextPromptModal(ctx.app, {
-    title: tr("common.newList"),
-    onSubmit: async (name) => {
-      if (ctx.store.list(name)) {
-        new Notice(tr("common.aListNamedAlreadyExists", { name }));
-        return;
-      }
-      await ctx.store.addList(name);
-      new Notice(tr("view.createdList", { name }));
-    },
-  }).open();
+  void promptNewListWithTemplates(ctx.app, ctx.store);
 }
 
 /** Whether the list's own page is shown */

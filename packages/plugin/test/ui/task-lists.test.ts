@@ -884,7 +884,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List menu#Menu items]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
+      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
       await h.click(h.$(".qx-rail-more", railEntry(h, "Home")) ?? h.$(".qx-list-section[data-list='Home'] .qx-sec-more-btn")!);

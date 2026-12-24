@@ -361,7 +361,7 @@ describe("mobile", () => {
       await h.click(h.$(".qx-mobile-more-btn")!);
       const titles = h.menu.titles();
       const at = titles.indexOf("Icon & color");
-      expect(titles.slice(at, at + 8)).toEqual(["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"]);
+      expect(titles.slice(at, at + 9)).toEqual(["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "Delete list"]);
       expect(titles.filter((x) => /^Paste/.test(x))).toHaveLength(1);
       await h.chooseMenu("Pin to favorites");
       expect(h.saved.pinnedLists).toEqual(["Work"]);

@@ -570,6 +570,7 @@ describe("task rows", () => {
         "Postpone one week",
         "Move to list",
         "Duplicate",
+        "Save as template…",
         "Edit details",
         "Open file",
         "Delete",

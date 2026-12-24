@@ -717,6 +717,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       folderChanged ||
       changed("memoFolder") ||
       changed("goalFolder") ||
+      changed("templateFolder") ||
+      changed("templateTaskFolderName") ||
+      changed("templateListFolderName") ||
       changed("goalNames") ||
       changed("fieldNames") ||
       changed("emojiShorthands") ||
