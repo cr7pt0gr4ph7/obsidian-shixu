@@ -105,8 +105,9 @@ export class FakeBackend implements TaskBackend, Outbox {
     await this.change((s) => s.tasks.forEach((t) => t.id === id && (t.status = status)));
   }
 
-  complete(id: string): Promise<void> {
-    return this.setStatus(id, "done");
+  async complete(id: string): Promise<string> {
+    await this.setStatus(id, "done");
+    return id;
   }
 
   reopen(id: string): Promise<void> {

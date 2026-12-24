@@ -125,6 +125,17 @@ describe("tasks", () => {
     expect(await plants()).toMatchObject({ open: [{ title: "Water the plants" }], closed: [] });
   });
 
+  it("takes back an overdue task, which leaves today when completed, also after a later change", async () => {
+    const { backend } = await setup();
+    const today = () => backend.view({ kind: "today" });
+    const bill = async () => (await today()).open.find((t) => t.title === "Pay the electricity bill");
+    const done = await backend.complete((await bill())!.id);
+    expect(await bill()).toBeUndefined();
+    await backend.complete((await today()).open[0].id);
+    await backend.reopen(done);
+    expect(await bill()).toMatchObject({ overdue: true });
+  });
+
   it("reopens a task after later changes, and one completed elsewhere", async () => {
     const { backend } = await setup();
     const list = { kind: "list", list: "Work" } as const;

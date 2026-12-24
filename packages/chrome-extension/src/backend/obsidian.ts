@@ -110,14 +110,14 @@ export class ObsidianBackend implements TaskBackend {
     return { today, progress, context, truncated, open: v.tasks.map(toPanelTask), closed: (v.completed ?? []).map(toPanelTask) };
   }
 
-  async complete(id: string): Promise<void> {
+  async complete(id: string): Promise<string> {
     const { task, undo } = await this.send((c) => c.complete(id));
     if (undo) this.undo.set(task.id, undo);
+    return task.id;
   }
 
   async reopen(id: string): Promise<void> {
     const undo = this.undo.get(id);
-    this.undo.delete(id);
     await this.send(async (c) => {
       try {
         if (undo) return await c.undo(undo);
@@ -126,6 +126,7 @@ export class ObsidianBackend implements TaskBackend {
       }
       return c.reopen(id);
     });
+    this.undo.delete(id);
   }
 
   subscribe(on: { onChange: () => void; onState: (s: ConnectionState) => void }): Subscription {

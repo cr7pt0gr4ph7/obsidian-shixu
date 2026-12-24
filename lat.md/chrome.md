@@ -82,6 +82,12 @@ The button of a task completed in the panel first asks Obsidian to undo the comp
 
 Obsidian only undoes the last change. After any later one, or for a task completed elsewhere, the task is just reopened.
 
+## Undo for a completed task
+
+After completing a task, the panel names it and offers "Undo", since an overdue task belongs to its own day once it is completed and so leaves today, as in Obsidian.
+
+"Undo" works like the button of the completed task. The panel remembers every task completed in it until it is closed, so that after one "Undo" it offers the completion before that.
+
 ## Access only to the page in use
 
 The extension asks for `activeTab` and `127.0.0.1`, not for access to all web pages, so Chrome shows no warning about the user's browsing at installation.

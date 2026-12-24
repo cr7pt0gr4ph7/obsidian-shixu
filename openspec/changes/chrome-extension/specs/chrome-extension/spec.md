@@ -130,7 +130,7 @@ The side panel SHALL show the open and completed tasks of today or of one list, 
 
 ### Requirement: Complete and reopen
 
-Tasks SHALL be completed and reopened with the button in front of them, with mouse and keyboard.
+Tasks SHALL be completed and reopened with the button in front of them, with mouse and keyboard. After completing a task, the panel SHALL offer to undo that, also if the task is no longer shown.
 
 #### Scenario: Complete a task
 
@@ -148,6 +148,12 @@ Tasks SHALL be completed and reopened with the button in front of them, with mou
 - **GIVEN** the user has just completed a repeating task in the panel
 - **WHEN** they reopen it
 - **THEN** its next occurrence, which completing has added, is gone again
+
+#### Scenario: Undo for an overdue task
+
+- **GIVEN** the user has completed an overdue task, which today no longer shows
+- **WHEN** they press "Undo"
+- **THEN** the task is open again and one of today's tasks
 
 #### Scenario: Obsidian refuses
 

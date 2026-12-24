@@ -21,6 +21,8 @@
   "urgent": "Urgent",
   "repeats": "Repeats",
   "subtasks": "Subtasks: {{done}} of {{total}} done",
+  "justCompleted": "Completed \"{{title}}\"",
+  "undo": "Undo",
   "taskFailed": "The task could not be changed. It may have been changed in Obsidian.",
   "loading": "Loading…",
   "newFromPage": "New task from this page",

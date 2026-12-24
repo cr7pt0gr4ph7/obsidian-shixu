@@ -32,6 +32,9 @@
   let waiting: WaitingTask[] = $state([]);
   let busy: string[] = $state([]);
   let message = $state("");
+  /** Tasks completed here, the last one at the end. An overdue one leaves today at once, so its row cannot take it back */
+  let completions: { id: string; title: string }[] = $state([]);
+  const last = $derived(completions.at(-1));
   let showClosed = $state(false);
   let subscription: Subscription | undefined;
   let starting: ReturnType<typeof setInterval> | undefined;
@@ -74,6 +77,7 @@
         onState: async (s) => {
           connection = s;
           if (s === "connected") clearInterval(starting);
+          if (s === "unpaired") completions = [];
           vault = await backend.vault();
           if (s === "connected") await Promise.all([load(), ask({ type: "flush" })]);
         },
@@ -110,23 +114,37 @@
   }
 
   // @tg: implements:: [[openspec:chrome-extension#Complete and reopen]]
-  async function toggle(task: PanelTask) {
+  async function toggle({ id, title, status }: { id: string; title: string; status: PanelTask["status"] }) {
+    if (busy.includes(id)) return;
     const buttons = () => [...(rows?.querySelectorAll<HTMLElement>("li button") ?? [])];
     const at = buttons().indexOf(document.activeElement as HTMLElement);
+    // "Undo" changes only when the task is not busy any more, so that a click on it always counts
+    const without = (id: string) => () => completions.filter((c) => c.id !== id);
+    let after = () => completions;
     message = "";
-    busy.push(task.id);
+    busy.push(id);
     try {
-      await (task.status === "open" ? backend.complete(task.id) : backend.reopen(task.id));
+      if (status === "open") {
+        const done = await backend.complete(id);
+        after = () => [...without(done)(), { id: done, title }];
+      } else {
+        await backend.reopen(id);
+        after = without(id);
+      }
     } catch (e) {
       if (!(e instanceof BackendError)) throw e;
-      if (e.reason === "refused") message = tr("taskFailed");
+      if (e.reason === "refused") {
+        message = tr("taskFailed");
+        after = without(id);
+      }
     } finally {
       await load();
-      busy = busy.filter((id) => id !== task.id);
+      busy = busy.filter((b) => b !== id);
+      completions = after();
       await tick();
-      // The row went away with the focus: go on with the one that took its place
+      // The button went away with the focus: go on with the row that took its place, or with the first after "Undo"
       const left = buttons();
-      if (at >= 0 && document.activeElement === document.body) left[Math.min(at, left.length - 1)]?.focus();
+      if (document.activeElement === document.body) left[Math.min(Math.max(at, 0), left.length - 1)]?.focus();
     }
   }
 
@@ -167,6 +185,14 @@
     </header>
 
     <p class="message" role="status">{message}</p>
+
+    <!-- @tg: implements:: [[chrome#Undo for a completed task]] -->
+    <div class="undo" role="status">
+      {#if last && connection === "connected"}
+        <span title={last.title}>{tr("justCompleted", { title: last.title })}</span>
+        <button class="button" onclick={() => toggle({ ...last, status: "done" })}>{tr("undo")}</button>
+      {/if}
+    </div>
 
     {#if waiting.length}<Waiting tasks={waiting} onDiscard={discard} />{/if}
 
@@ -257,8 +283,23 @@
     background: var(--hover);
   }
 
+  .undo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .undo span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Not `display: none`, which would keep screen readers from telling a new message */
-  .message:empty {
+  .message:empty,
+  .undo:not(:has(span)) {
     align-self: start;
     margin-bottom: -10px;
     padding: 0;

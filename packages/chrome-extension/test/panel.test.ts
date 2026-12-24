@@ -112,6 +112,7 @@ describe("complete and reopen", () => {
     vi.spyOn(backend, "complete").mockImplementation(async (id) => {
       await backend.change((s) => s.tasks.forEach((t) => t.id === id && (t.status = "done")));
       setTimeout(() => void backend.change(() => {}), 0);
+      return id;
     });
     done.focus();
     await fireEvent.click(done);
@@ -125,6 +126,55 @@ describe("complete and reopen", () => {
     await fireEvent.click(await button("Completed (1)"));
     await fireEvent.click(await button('Reopen "Take out the recycling"'));
     await button('Complete "Take out the recycling"');
+  });
+
+  // @tg: verifies:: [[openspec:chrome-extension#Complete and reopen#Undo for an overdue task]]
+  it("takes back completed tasks that are not shown any more, the last one first", async () => {
+    // As in Obsidian, a completed overdue task is no longer one of today's
+    const view = backend.view.bind(backend);
+    vi.spyOn(backend, "view").mockImplementation(async (choice) => {
+      const v = await view(choice);
+      return { ...v, closed: v.closed.filter((t) => !t.overdue) };
+    });
+    open();
+    await fireEvent.click(await button('Complete "Send the invoice to Example Ltd."'));
+    await screen.findByText('Completed "Send the invoice to Example Ltd."');
+    expect(titles()).not.toContain("Send the invoice to Example Ltd.");
+    await fireEvent.click(await button('Complete "Call the dentist"'));
+    await screen.findByText('Completed "Call the dentist"');
+
+    await fireEvent.click(await button("Undo"));
+    await button('Complete "Call the dentist"');
+    await screen.findByText('Completed "Send the invoice to Example Ltd."');
+    const undo = await button("Undo");
+    undo.focus();
+    await fireEvent.click(undo);
+    await button('Complete "Send the invoice to Example Ltd."');
+    await vi.waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toMatch(/^Complete/));
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it("offers no undo for a task that was reopened with its own button", async () => {
+    open();
+    await fireEvent.click(await button('Complete "Call the dentist"'));
+    await button("Undo");
+    await fireEvent.click(await button("Completed (2)"));
+    await fireEvent.click(await button('Reopen "Call the dentist"'));
+    await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Undo" })).toBeNull());
+  });
+
+  it("keeps the undo if Obsidian cannot be reached, not if it refuses", async () => {
+    open();
+    await fireEvent.click(await button('Complete "Call the dentist"'));
+    const reopen = vi.spyOn(backend, "reopen").mockRejectedValue(new BackendError("unreachable"));
+    await fireEvent.click(await button("Undo"));
+    await vi.waitFor(() => expect(reopen).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 20));
+    await button("Undo");
+    reopen.mockRejectedValue(new BackendError("refused"));
+    await fireEvent.click(await button("Undo"));
+    await screen.findByText(/could not be changed/);
+    await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Undo" })).toBeNull());
   });
 
   // @tg: verifies:: [[openspec:chrome-extension#Complete and reopen#Obsidian refuses]]

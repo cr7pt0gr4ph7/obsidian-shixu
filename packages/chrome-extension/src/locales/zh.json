@@ -20,6 +20,8 @@
   "urgent": "紧急",
   "repeats": "重复",
   "subtasks": "子任务：已完成 {{done}}/{{total}}",
+  "justCompleted": "已完成「{{title}}」",
+  "undo": "撤销",
   "taskFailed": "无法更改该事项，它可能已在 Obsidian 中被修改。",
   "loading": "正在加载…",
   "newFromPage": "用此页面新建事项",

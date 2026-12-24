@@ -16,7 +16,7 @@ The plugin's server on `127.0.0.1`, pairing, the client and the queue for waitin
 - **The panel is opened by the extension, not by Chrome.** With `openPanelOnActionClick`, a click on the toolbar button gives no access to the page.
 - **The page is read by script, the context menu's text is the fallback.** The menu gives the text without line breaks, but also in PDFs and in frames of other sites, where no script can run.
 - **Chrome 140 as the minimum.** Earlier versions cannot close the local storage, which has the token, to scripts in web pages.
-- **Reopening is an undo where possible.** It also removes the next occurrence that completing a repeating task has added.
+- **Reopening is an undo where possible.** It also removes the next occurrence that completing a repeating task has added. The panel also offers it as "Undo", because a completed overdue task leaves today.
 - **Obsidian is opened with a plain link or `tabs.update`.** Both leave the page where it is; `tabs.create` and `target="_blank"` leave an empty tab.
 
 ## Risks / Trade-offs
