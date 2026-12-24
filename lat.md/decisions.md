@@ -1299,7 +1299,7 @@ The packages of apps for programs outside Obsidian, such as Chrome, Thunderbird 
 
 - motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every app is a package of the workspace"}
 
-A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. What the apps share, `packages/app-client/`, stays in `packages/`, because the plugin uses it too.
+A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. What the apps share stays in `packages/`: `packages/app-client/`, because the plugin uses it too, and `packages/webextension-client/`, because it is no app.
 
 ## Tooltips from aria-label
 
@@ -5684,6 +5684,27 @@ The conformance tests run against both. A mistake in a check that both use would
 <option outcome="rejected">
 
 Building the mock server on `packages/app-server/`: less code, but the client's package would need the server's, and the tests would compare the server with itself.
+
+</option>
+
+## One package for what the browser extensions share
+
+The extensions for Chrome and Thunderbird take the saved connection, the alarm for waiting tasks and the cleaning of captured text from `packages/webextension-client/`. Asked for by the user.
+
+- motivated_by:: [[chrome#Chrome stops the background worker]] {weight: secondary, note: "why both need the alarm"}
+- motivated_by:: [[thunderbird#Background page ends when idle]] {weight: secondary, note: "why both need the alarm"}
+
+Both had a copy of each, and the copies had drifted apart: only Thunderbird took hidden characters out. Where they differed, the stricter one is shared, so Chrome now cleans text as Thunderbird does. The plugin cleans what it gets once more. Titles and notes are cut by UTF-16 code units, as the plugin counts them, so that it never cuts a note again and takes the "…" away.
+
+Three things stay different on purpose:
+
+- Spaces: pages use them for their layout, so Chrome evens them out; mails indent lists with them, so Thunderbird keeps them.
+- Lost access: Thunderbird forgets the connection, Chrome keeps it and asks the user to connect again.
+- Sending: Chrome sends until nothing waits, Thunderbird needs the answer to one task.
+
+<option outcome="rejected">
+
+Putting all of it into `packages/app-client/`: the client has to run in every app, and the GNOME Shell extension and the plugin have neither alarms nor an extension's storage.
 
 </option>
 

@@ -19,6 +19,7 @@
     { "path": "./packages/task-views" },
     { "path": "./packages/ui-controls" },
     { "path": "./packages/ui-obsidian" },
-    { "path": "./packages/utilities" }
+    { "path": "./packages/utilities" },
+    { "path": "./packages/webextension-client" }
   ]
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import { spacedCode } from "@quiet-tasks/app-client";
   import type { PairingAttempt, TaskBackend } from "#chrome-extension/backend/backend";
   import { tr } from "#chrome-extension/i18n";
 
@@ -26,7 +27,7 @@
   {#if attempt}
     <p>{tr("pairingCode")}</p>
     <!-- In two groups, as Obsidian shows it -->
-    <p class="code" role="status">{attempt.code.slice(0, 3)} {attempt.code.slice(3)}</p>
+    <p class="code" role="status">{spacedCode(attempt.code)}</p>
     <button class="button" onclick={() => attempt?.cancel()}>{tr("cancel")}</button>
   {:else}
     <p>{tr("unpairedText")}</p>

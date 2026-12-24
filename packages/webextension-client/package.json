@@ -1,0 +1,31 @@
+{
+  "name": "@quiet-tasks/webextension-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/webextension-client"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#webextension-client/*": "./src/*.ts"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/app-client": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

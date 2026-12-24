@@ -1,11 +1,9 @@
 // Turns what was selected on a page into the task to create
 import type { NewTask } from "#chrome-extension/backend/backend";
 import { LIMITS, pageLink } from "@quiet-tasks/app-client";
+import { cutAtWord, MAX_TITLE, oneLine, withoutHidden } from "@quiet-tasks/webextension-client/text";
 import type { FrameSelection } from "./readSelection";
 import { linkToPassage } from "./textFragment";
-
-/** A first line up to this length becomes the title as it is, a longer one is cut */
-const TITLE = 120;
 
 export interface Capture {
   page: { url: string; title: string };
@@ -15,17 +13,9 @@ export interface Capture {
   selection?: FrameSelection & { main: boolean };
 }
 
-const cutAt = (text: string, max: number) => {
-  if (text.length <= max) return text;
-  const head = text.slice(0, max - 1);
-  const space = head.search(/\s\S*$/);
-  return (space > max / 2 ? head.slice(0, space) : head).trimEnd() + "…";
-};
-
-/** Even out spaces and empty lines, which pages use for their layout */
+/** Take out hidden characters, and even out spaces and empty lines, which pages use for their layout */
 const tidy = (text: string) =>
-  text
-    .replace(/\r\n?/g, "\n")
+  withoutHidden(text.replace(/[\v\f]/g, " "))
     .replace(/[^\S\n]+/g, " ")
     .replace(/ ?\n ?/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
@@ -44,8 +34,8 @@ function webAddress(url: string): string | null {
 export function toNewTask({ page, menuText, selection }: Capture): NewTask {
   const text = tidy(selection?.text || menuText || "");
   const url = webAddress(page.url);
-  const pageTitle = tidy(page.title).replace(/\n/g, " ");
-  const title = cutAt(text.split("\n")[0] || pageTitle || url || "", TITLE);
+  const pageTitle = oneLine(page.title);
+  const title = cutAtWord(text.split("\n")[0] || pageTitle || url || "", MAX_TITLE);
   const notes = text && text !== title ? [text] : [];
 
   const task: NewTask = { text: title };
@@ -53,9 +43,9 @@ export function toNewTask({ page, menuText, selection }: Capture): NewTask {
     const passage = selection?.main && selection.cut && text ? linkToPassage(url, selection.text, selection.cut) : url;
     const address = passage.length <= LIMITS.url ? passage : url;
     // The plugin refuses a longer one
-    if (address.length <= LIMITS.url) task.link = { url: address, title: cutAt(pageTitle, LIMITS.text) || new URL(url).host };
+    if (address.length <= LIMITS.url) task.link = { url: address, title: cutAtWord(pageTitle, LIMITS.text) || new URL(url).host };
     else notes.unshift(address);
   }
-  if (notes.length) task.note = cutAt(notes.join("\n\n"), LIMITS.note);
+  if (notes.length) task.note = cutAtWord(notes.join("\n\n"), LIMITS.note);
   return task;
 }

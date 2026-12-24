@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "@quiet-tasks/app-client": "*",
+    "@quiet-tasks/webextension-client": "*",
     "lucide": "^1.94.0"
   }
 }

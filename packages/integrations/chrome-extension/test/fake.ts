@@ -1,7 +1,7 @@
 // Sample tasks in place of Obsidian, to test panel and worker without a server
 import type { ConnectionState, FlushResult, NewTask, Outbox, PairingAttempt, PanelTask, Subscription, TaskBackend, TaskView, ViewChoice, WaitingTask } from "#chrome-extension/backend/backend";
 import { BackendError } from "#chrome-extension/backend/backend";
-import type { Storage } from "#chrome-extension/backend/storage";
+import type { Storage } from "@quiet-tasks/webextension-client/storage";
 
 export interface FakeState {
   paired: boolean;

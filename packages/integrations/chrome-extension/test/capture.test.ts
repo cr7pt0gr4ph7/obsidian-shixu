@@ -34,6 +34,17 @@ describe("task from a page", () => {
     expect(task.note).toBe(text);
   });
 
+  // @tg: verifies:: [[openspec:chrome-extension#Task from a page#Hidden characters]]
+  it("takes out hidden characters, also in the title of the page", () => {
+    const task = toNewTask({ page: { ...page, title: "About \u202ebees\u0007" }, selection: selected("Be\u200bes \u200b dance\nof\ften \u2066now\u2069") });
+    expect(task).toMatchObject({ text: "Bees dance", note: "Bees dance\nof ten now", link: { title: "About bees" } });
+    expect(toNewTask({ page, selection: selected("\u200b") }).text).toBe("About bees");
+  });
+
+  it("does not cut an emoji in two", () => {
+    expect(toNewTask({ page, selection: selected("😀".repeat(150)) }).text).toBe("😀".repeat(59) + "…");
+  });
+
   // @tg: verifies:: [[openspec:chrome-extension#Task from a page#Nothing selected]]
   it("takes the title of the page if nothing is selected", () => {
     expect(toNewTask({ page })).toEqual({ text: "About bees", link: { url: page.url, title: "About bees" } });

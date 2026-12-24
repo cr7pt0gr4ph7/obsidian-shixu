@@ -5,7 +5,7 @@ import { MockServer, type MockOptions } from "@quiet-tasks/app-client/mock";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ConnectionState } from "#chrome-extension/backend/backend";
 import { ObsidianBackend, ObsidianOutbox, type Options } from "#chrome-extension/backend/obsidian";
-import { memoryStorage } from "#chrome-extension/backend/storage";
+import { memoryStorage } from "@quiet-tasks/webextension-client/storage";
 
 const cleanups: (() => unknown)[] = [];
 afterEach(async () => {

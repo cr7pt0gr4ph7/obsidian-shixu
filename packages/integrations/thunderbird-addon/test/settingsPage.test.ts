@@ -2,7 +2,7 @@
 import type { MockOptions, MockServer } from "@quiet-tasks/app-client/mock";
 import type { Connection } from "@quiet-tasks/app-client";
 import { afterEach, expect, it, vi } from "vitest";
-import { CONNECTION_KEY } from "#thunderbird/client";
+import { CONNECTION_KEY } from "@quiet-tasks/webextension-client/connection";
 import { SettingsPage } from "#thunderbird/settingsPage";
 import { stubBrowser } from "./browser-stub";
 import { connectTo, startMock } from "./mock-obsidian";

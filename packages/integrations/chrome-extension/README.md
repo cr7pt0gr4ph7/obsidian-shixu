@@ -19,4 +19,4 @@ In a PDF, or in a frame from another website, use the context menu: Chrome does 
 
 `npm run dev -w packages/integrations/chrome-extension` rebuilds on every change; reload the extension in `chrome://extensions` afterwards. `npm test -w packages/integrations/chrome-extension` runs the tests.
 
-`src/backend/backend.ts` has the interfaces between the extension and Quiet Tasks, and `src/backend/obsidian.ts` implements them with the shared client. How the parts work together is described in `lat.md/chrome.md`.
+`src/backend/backend.ts` has the interfaces between the extension and Quiet Tasks, and `src/backend/obsidian.ts` implements them with the shared client. What it shares with the Thunderbird add-on is in [`packages/webextension-client/`](../../webextension-client/README.md). How the parts work together is described in `lat.md/chrome.md`.

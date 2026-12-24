@@ -79,3 +79,13 @@ The GNOME Shell extension runs in GJS, which has no `fetch`; it follows the refe
 The plugin's server is the package `packages/app-server/`, see [[architecture#Local server]]. The two share the contract and [[packages/app-client/src/refusal.ts#Refusal]], and nothing that checks a request ([[decisions#Mock server checks requests on its own]]).
 
 Code: [[packages/app-client/src/client.ts#QuietTasksClient]], [[packages/app-client/src/pairing.ts#pair]], [[packages/app-client/src/events.ts#watch]], [[packages/app-client/src/mock/server.ts#MockServer]], [[packages/app-client/src/conformance/suite.ts#conformanceTests]].
+
+## Browser extension package
+
+`packages/webextension-client/` holds what the extensions for Chrome and Thunderbird share beyond the client: the saved connection, the storage, the alarm for waiting tasks and the cleaning of captured text.
+
+- [[packages/webextension-client/src/connection.ts#SavedConnection]] keeps the connection for all pages of an extension. What a page learns late, such as a new port, is saved only while its connection is still the saved one.
+- [[packages/webextension-client/src/alarm.ts#wakeWhileWaiting]] wakes the background part every minute while tasks wait.
+- [[packages/webextension-client/src/text.ts#withoutHidden]] and [[packages/webextension-client/src/text.ts#cutAtWord]] prepare text from pages and mails, which is untrusted.
+
+See [[decisions#One package for what the browser extensions share]].

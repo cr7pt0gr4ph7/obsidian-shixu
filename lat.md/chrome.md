@@ -15,13 +15,13 @@ The extension has two parts, the background worker and the side panel, which bot
 
 - The worker ([[packages/integrations/chrome-extension/src/worker.ts#createWorker]]) handles the context menu, the shortcut and the toolbar button, and is the only place that changes the waiting tasks. Chrome stops it at any time, so it keeps nothing in memory.
 - The panel (`packages/integrations/chrome-extension/src/panel/`) shows tasks and holds the connection. It asks the worker for everything about new tasks, with the messages in `packages/integrations/chrome-extension/src/messages.ts`.
-- [[packages/integrations/chrome-extension/src/backend/backend.ts#TaskBackend]] is what the panel needs, [[packages/integrations/chrome-extension/src/backend/backend.ts#Outbox]] what the worker needs. [[packages/integrations/chrome-extension/src/backend/obsidian.ts#ObsidianBackend]] and [[packages/integrations/chrome-extension/src/backend/obsidian.ts#ObsidianOutbox]] implement them with the shared client ([[external-apps#Client package]]); the connection and the queue are in `chrome.storage.local`.
+- [[packages/integrations/chrome-extension/src/backend/backend.ts#TaskBackend]] is what the panel needs, [[packages/integrations/chrome-extension/src/backend/backend.ts#Outbox]] what the worker needs. [[packages/integrations/chrome-extension/src/backend/obsidian.ts#ObsidianBackend]] and [[packages/integrations/chrome-extension/src/backend/obsidian.ts#ObsidianOutbox]] implement them with the shared client ([[external-apps#Client package]]); the connection and the queue are in `chrome.storage.local`, see [[external-apps#Browser extension package]].
 
 The build writes `packages/integrations/chrome-extension/dist/`, which Chrome can load as an unpacked extension, and in it `quiet-tasks-chrome.zip` for the Chrome Web Store.
 
 ## How a selection becomes a task
 
-[[packages/integrations/chrome-extension/src/capture/captureTab.ts#captureTab]] reads the selection of every frame it may read, chooses the one the user means, and [[packages/integrations/chrome-extension/src/capture/newTask.ts#toNewTask]] makes title, note and link of it.
+[[packages/integrations/chrome-extension/src/capture/captureTab.ts#captureTab]] reads the selection of every frame it may read, chooses the one the user means, and [[packages/integrations/chrome-extension/src/capture/newTask.ts#toNewTask]] makes title, note and link of it. The text is untrusted: hidden characters are taken out.
 
 Each frame keeps its selection after the user has gone on to another, so the frame with the focus or the clicked one counts. [[packages/integrations/chrome-extension/src/capture/textFragment.ts#linkToPassage]] builds the `#:~:text=` part, which leads to the passage: whole words only, and each part within one paragraph.
 
