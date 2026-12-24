@@ -6,7 +6,7 @@ import { tr } from "@quiet-tasks/i18n";
 import { captureItems, captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "./capture";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isInFolder } from "#obsidian-plugin/lists/folders";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import type { QxSettings } from "#obsidian-plugin/settings/index";
 import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
 import { ListPickerModal } from "#obsidian-plugin/view/modals/listPicker";

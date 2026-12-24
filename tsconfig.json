@@ -6,6 +6,7 @@
     { "path": "./packages/i18n" },
     { "path": "./packages/plugin" },
     { "path": "./packages/query-parser" },
+    { "path": "./packages/task-parser" },
     { "path": "./packages/utilities" }
   ]
 }

@@ -1,7 +1,7 @@
 // The orders tasks are shown in
 import { SortMode } from "#obsidian-plugin/settings/index";
-import { planDate } from "./dates";
-import type { TaskNode } from "./model";
+import { planDate } from "@quiet-tasks/task-parser/taskDates";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 
 export function priorityOf(t: TaskNode): number {
   return (t.important ? 2 : 0) + (t.urgent ? 1 : 0);

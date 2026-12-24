@@ -4,12 +4,12 @@ import { parseDuration } from "@quiet-tasks/utilities/duration";
 import { personOf, parseLink } from "#obsidian-plugin/features/blockers/dependencies";
 import { taskRef } from "#obsidian-plugin/entry";
 import type { Goal } from "#obsidian-plugin/features/goals/goals";
-import { linkFromText } from "#obsidian-plugin/parser/links";
-import { type TaskLink } from "#obsidian-plugin/features/links/taskLinks";
+import { linkFromText } from "@quiet-tasks/task-parser/text/links";
+import { type TaskLink } from "@quiet-tasks/task-parser/taskLinks";
 import { today } from "@quiet-tasks/utilities/dates";
 import type { AddTaskDefaults, BlockerSpec, TaskStore } from "#obsidian-plugin/store";
-import { wikilinkInner } from "#obsidian-plugin/tasks/format/options";
-import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import { wikilinkInner } from "@quiet-tasks/task-parser/format/options";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 
 /** Fields that name goals, tasks, people, notes and web pages, as a task object has them */
 export interface LinkedFields {

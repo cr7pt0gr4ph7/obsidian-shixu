@@ -104,7 +104,7 @@ None. `search-query-term-chips` and `search-query-highlighting` depend on this c
   `ctx.query` for "Hide completed" (`ListBoard`, `QuadrantBoard`, `QuadFilterBar`,
   `UndatedBoard`), the memo list, `packages/plugin/src/view/keyboard.ts`, `packages/plugin/src/main.ts` (functions for other
   plugins), `packages/i18n/src/locales/en.json` / `packages/i18n/src/locales/zh.json`.
-- The date words of quick add move out of `packages/plugin/src/parser/quickAdd.ts` into a shared date-value parser,
+- The date words of quick add move out of `packages/task-parser/src/quickAdd/quickAdd.ts` into a shared date-value parser,
   so that both read the same words. Quick add's behavior does not change.
 - Tests: unit tests for reading, writing and matching, a generated round-trip test over the node
   table, component tests for the box.

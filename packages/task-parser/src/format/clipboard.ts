@@ -1,10 +1,10 @@
 // Tasks as the text of the clipboard
-import { dropPlaceholders } from "#obsidian-plugin/parser/placeholders";
-import { copyLinks } from "#obsidian-plugin/features/links/taskLinks";
+import { dropPlaceholders } from "#task-parser/text/placeholders";
+import { copyLinks } from "#task-parser/taskLinks";
 import { parseTaskSection } from "./listFile";
-import { nextUid, type TaskNode } from "#obsidian-plugin/tasks/model";
+import { nextUid, type TaskNode } from "#task-parser/model";
 import { serializeTask } from "./taskLine";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { walkTasks } from "#task-parser/tree";
 
 /**
  * A copy of a task and its subtasks without what belongs to the original's identity and history: the block id, the

@@ -3,7 +3,7 @@
   import { today } from "@quiet-tasks/utilities/dates";
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-  import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";

@@ -4,7 +4,7 @@
   import { Menu } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { isImeEvent } from "#obsidian-plugin/view/ime";
-  import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { addFollowUpDays, addPerson } from "./row";

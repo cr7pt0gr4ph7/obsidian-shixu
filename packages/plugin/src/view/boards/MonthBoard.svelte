@@ -4,8 +4,8 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayIndex } from "@quiet-tasks/utilities/dates";
   import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { isDayOffTask, planDate } from "#obsidian-plugin/tasks/dates";
-  import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+  import { isDayOffTask, planDate } from "@quiet-tasks/task-parser/taskDates";
+  import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";

@@ -7,7 +7,7 @@ import { formatClock, formatDuration } from "@quiet-tasks/utilities/duration";
 import { tr } from "@quiet-tasks/i18n";
 import type { FocusMode, QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskRef, TaskStore } from "#obsidian-plugin/store";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 
 /** A running or paused focus session or break */
 export interface FocusSession {

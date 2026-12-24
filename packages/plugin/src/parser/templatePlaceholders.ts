@@ -4,7 +4,7 @@ import { ExpressionError, fieldNames, parseExpression, Temporal, type Expression
 import { tr } from "@quiet-tasks/i18n";
 import type { QxSettings } from "#obsidian-plugin/settings/index";
 import { addDays, diffDays, fmtDate, parseDate } from "@quiet-tasks/utilities/dates";
-import { PLACEHOLDER_RE } from "./placeholders";
+import { PLACEHOLDER_RE } from "@quiet-tasks/task-parser/text/placeholders";
 import { evaluateTemplateExpression } from "./templateExpressions";
 
 /** The date placeholder the plugin writes for an offset in days: `{{date}}`, `{{date+3d}}`, `{{date-14d}}` */

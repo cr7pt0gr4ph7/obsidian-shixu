@@ -5,8 +5,8 @@ import { addDays, diffDays, fmtDate, overdueDays, pad, parseDate, parseDateOrTod
 import { fmtMonth, weekdayShort } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
-import { deadlinePassed, isDayOffTask, planDate } from "#obsidian-plugin/tasks/dates";
-import { TaskNode } from "#obsidian-plugin/tasks/model";
+import { deadlinePassed, isDayOffTask, planDate } from "@quiet-tasks/task-parser/taskDates";
+import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { inContext, inNoContext, type ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
 import { formatDuration, taskTime } from "@quiet-tasks/utilities/duration";
 import { focusedMinutes, type FocusEntry } from "#obsidian-plugin/focus/log";

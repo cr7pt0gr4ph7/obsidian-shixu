@@ -18,7 +18,7 @@ import {
 } from "#obsidian-plugin/features/statistics/stats";
 import { setLang } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
-import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
+import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 
 // A Saturday; the week starts on Monday 2026-11-30
 const NOW = "2026-12-05";

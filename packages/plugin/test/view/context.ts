@@ -2,8 +2,8 @@
 import { TFile } from "obsidian";
 import { DEFAULT_SETTINGS, type QxSettings } from "#obsidian-plugin/settings/index";
 import { TaskStore } from "#obsidian-plugin/store";
-import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
-import type { ListInfo } from "#obsidian-plugin/tasks/model";
+import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
+import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
 /** Lists given as Markdown task lines, keyed by list name */

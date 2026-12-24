@@ -2,12 +2,12 @@
 // in the "New task" dialog, the tasks of a selection of several list items, the source link back to the note and the
 // link that replaces the selection. Pure functions over text; the editor and the dialog are wired in `captureUi.ts`.
 import { today } from "@quiet-tasks/utilities/dates";
-import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { mergeTags } from "#obsidian-plugin/listDefaults";
-import { parseTaskSection } from "#obsidian-plugin/tasks/format/listFile";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
-import { applyQuickFields, parseTaskLine } from "#obsidian-plugin/tasks/format/taskLine";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { parseTaskSection } from "@quiet-tasks/task-parser/format/listFile";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
+import { applyQuickFields, parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 
 /** Quote markers at the start of a line: `>`, `> >`, … */
 const QUOTE_RE = /^[ \t]*(?:>[ \t]?)+/;

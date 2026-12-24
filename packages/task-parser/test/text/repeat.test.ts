@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canonicalRepeat, nextOccurrence } from "#obsidian-plugin/parser/repeat";
+import { canonicalRepeat, nextOccurrence } from "#task-parser/text/repeat";
 
 const NOW = "2026-12-05"; // Saturday
 

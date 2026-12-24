@@ -3,9 +3,9 @@
 import { TFile } from "obsidian";
 import { diffDays } from "@quiet-tasks/utilities/dates";
 import type { TaskStore } from "#obsidian-plugin/store";
-import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
-import { parseTaskLine } from "#obsidian-plugin/tasks/format/taskLine";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
+import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import { lastSegment, noteName } from "@quiet-tasks/utilities/paths";
 
 /** The parts of a link's inner text `path#^block|alias` */

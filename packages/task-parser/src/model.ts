@@ -1,6 +1,6 @@
 // The task and list as the plugin holds them in memory
-import type { Placeholders } from "#obsidian-plugin/parser/placeholders";
-import type { TaskLink } from "#obsidian-plugin/features/links/taskLinks";
+import type { Placeholders } from "./text/placeholders";
+import type { TaskLink } from "./taskLinks";
 import type { TextBlock } from "./format/listFile";
 
 export type TaskStatus = " " | "x" | "-";

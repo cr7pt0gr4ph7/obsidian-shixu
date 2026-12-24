@@ -3,13 +3,14 @@
 // returns the files as the store wrote them. The format is described in test/file-changes/README.md.
 import { parse as parseYaml } from "yaml";
 import { TaskStore, type AddTaskDefaults } from "#obsidian-plugin/store";
-import { parseClipboardTasks } from "#obsidian-plugin/tasks/format/clipboard";
-import { setDayEmoji, setSubtaskIndent, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "#obsidian-plugin/tasks/format/options";
-import { parseTaskSection, splitListFile } from "#obsidian-plugin/tasks/format/listFile";
-import { TaskNode } from "#obsidian-plugin/tasks/model";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
-import { setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
-import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES, QxSettings } from "#obsidian-plugin/settings/index";
+import { parseClipboardTasks } from "@quiet-tasks/task-parser/format/clipboard";
+import { setDayEmoji, setSubtaskIndent, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "@quiet-tasks/task-parser/format/options";
+import { parseTaskSection, splitListFile } from "@quiet-tasks/task-parser/format/listFile";
+import { TaskNode } from "@quiet-tasks/task-parser/model";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
+import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
+import { DEFAULT_SETTINGS, QxSettings } from "#obsidian-plugin/settings/index";
+import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { FakeApp } from "../ui/app";
 
 // ---------- Format ----------

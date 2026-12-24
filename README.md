@@ -429,13 +429,13 @@ npm run build
 
 ```
 
-The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md). The interface texts are in [`packages/i18n/`](packages/i18n/README.md), general helpers in [`packages/utilities/`](packages/utilities/README.md).
+The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md). The interface texts are in [`packages/i18n/`](packages/i18n/README.md), general helpers in [`packages/utilities/`](packages/utilities/README.md). [`packages/task-parser/`](packages/task-parser/README.md) reads and writes tasks as Markdown.
 
-Inside a package, imports of files in other folders start with a `#` and the package's name, which stands for its `src/` folder: `import { walkTasks } from "#obsidian-plugin/tasks/tree"` reads `packages/plugin/src/tasks/tree.ts`. The `imports` field in each `package.json` defines this.
+Inside a package, imports of files in other folders start with a `#` and the package's name, which stands for its `src/` folder: `import { SECTION_NAMES } from "#obsidian-plugin/view/sections"` reads `packages/plugin/src/view/sections.ts`. The `imports` field in each `package.json` defines this.
 
 `npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/quiet-tasks`.
 
-`npm test` runs the unit and UI tests; to run only some tests of a package, name the package and a path in it, for example `npm test -w packages/plugin -- test/quick-add`.
+`npm test` runs the unit and UI tests; to run only some tests of a package, name the package and a path in it, for example `npm test -w packages/task-parser -- test/quick-add`.
 
 ### 🤖 Claude Credentials for the `v2-staging` Branch
 

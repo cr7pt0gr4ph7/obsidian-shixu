@@ -4,7 +4,7 @@
 // turned that on, and the first adding link asks.
 import { Notice, type App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import { linkFromText } from "#obsidian-plugin/parser/links";
+import { linkFromText } from "@quiet-tasks/task-parser/text/links";
 import { defaultListName, resolveTaskRef } from "#obsidian-plugin/entry";
 import type { QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskStore } from "#obsidian-plugin/store";

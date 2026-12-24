@@ -1,8 +1,8 @@
 // Reads task syntax fixtures (test/task-syntax/fixtures/*.yaml): task lines and what the parser must read from them.
 // The format is described in test/task-syntax/README.md.
-import { DAY_EMOJIS } from "#obsidian-plugin/tasks/format/options";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
-import type { DayEmoji } from "#obsidian-plugin/settings/index";
+import { DAY_EMOJIS } from "#task-parser/format/options";
+import type { TaskNode } from "#task-parser/model";
+import type { DayEmoji } from "#task-parser/format/options";
 import { bool, checkKeys, date, type FixtureCase, type FixtureFormat, num, parseFixtureFile, str, strings, time } from "../yamlFixtures";
 
 /** What parseTaskLine reads from a line, without what only a list gives a task (notes, subtasks, the id) */
@@ -43,7 +43,7 @@ function expected(where: string, input: string, v: unknown): ParsedLine {
     tags: [], goals: [], blockedBy: [], waiting: [], since: null, sources: [], links: [], blockId: null, placeholders: {},
   };
   if ("status" in e) {
-    if (!Object.hasOwn(STATUS, String(e.status))) throw new Error(`${where}.status: expected one of ${Object.keys(STATUS).join(", ")}`);
+    if (!Object.keys(STATUS).includes(String(e.status))) throw new Error(`${where}.status: expected one of ${Object.keys(STATUS).join(", ")}`);
     out.status = STATUS[e.status as keyof typeof STATUS];
   }
   if ("time" in e) out.time = time(`${where}.time`, e.time);

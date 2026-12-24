@@ -10,7 +10,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { today } from "@quiet-tasks/utilities/dates";
   import { humanDate } from "#obsidian-plugin/dateLabels";
-  import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+  import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import type { TaskHost } from "./host.svelte";
   import { icon, tooltip } from "./attach";

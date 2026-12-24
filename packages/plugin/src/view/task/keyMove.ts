@@ -6,7 +6,7 @@ import { flushSync } from "svelte";
 import { today } from "@quiet-tasks/utilities/dates";
 import { humanDate } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
-import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isHistorySection } from "#obsidian-plugin/view/sections";
 import { dayOrderIds } from "#obsidian-plugin/view/boards/days";

@@ -2,7 +2,7 @@
 
 - [x] 1.1 Move the date keyword tables and the resolution of a single date word (today, weekdays
       with `this` / `coming` / `next`, weekends, end of month, `M/D`, `M月D日`, `YYYY-MM-DD`) out of
-      `packages/plugin/src/parser/quickAdd.ts` into a shared module, and make `parseSmartInput` use it. Verify: the
+      `packages/task-parser/src/quickAdd/quickAdd.ts` into a shared module, and make `parseSmartInput` use it. Verify: the
       tests in `packages/plugin/test/quick-add/` and `packages/plugin/test/parser/` pass unchanged.
 - [x] 1.2 Add the date value type of the query tree (day, period, comparison, range, `none`, `any`)
       with a reader for the value text (hyphenated, quoted with spaces, Chinese words) and a writer

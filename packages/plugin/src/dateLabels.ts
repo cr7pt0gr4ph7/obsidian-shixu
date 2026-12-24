@@ -1,7 +1,7 @@
 // Dates and repeat rules as the interface shows them, in its language
 import { tr } from "@quiet-tasks/i18n";
 import { diffDays, parseDate, today } from "@quiet-tasks/utilities/dates";
-import { standardRepeat } from "#obsidian-plugin/parser/repeat";
+import { standardRepeat } from "@quiet-tasks/task-parser/text/repeat";
 
 /** Short weekday name of `Date.getDay()`'s day (0 = Sunday): 周三 / Wed */
 export const weekdayShort = (day: number): string => tr("date.weekdaysShort", { returnObjects: true })[day];

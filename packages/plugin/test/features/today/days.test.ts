@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayCounts } from "#obsidian-plugin/features/today/today";
-import { dayOffDates, postponedDays } from "#obsidian-plugin/tasks/dates";
-import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
+import { dayOffDates, postponedDays } from "@quiet-tasks/task-parser/taskDates";
+import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 
 const rows = (md: string) => parseMarkdown(md, "A:").map((task) => ({ task }));
 

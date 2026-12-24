@@ -5,8 +5,8 @@ import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { matchesChoice, validChoice } from "#obsidian-plugin/features/contexts/contexts";
 import type { QxSettings, SortMode } from "#obsidian-plugin/settings/index";
-import { isDayOffTask, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { isDayOffTask, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { smartSort, sortByDayOrder } from "#obsidian-plugin/tasks/order";
 
 export interface DayRow {

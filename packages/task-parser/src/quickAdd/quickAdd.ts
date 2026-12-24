@@ -1,14 +1,13 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English/German keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
-import { tr } from "@quiet-tasks/i18n";
-import { maskLinks } from "./links";
-import { extractTags } from "./tags";
+import { maskLinks } from "#task-parser/text/links";
+import { extractTags } from "#task-parser/text/tags";
 import { fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";
-import { maskFields } from "./fields";
-import { maskPlaceholders } from "./placeholders";
+import { maskFields } from "#task-parser/text/fields";
+import { maskPlaceholders } from "#task-parser/text/placeholders";
 import { QUICK_ADD_LANGS, type QuickAddLang } from "./quickAddLangs";
 import { noFields, quickFieldExamples, takeEstimate, takeLinkedFields, type QuickFields } from "./quickFields";
-import { takeWrittenFields } from "#obsidian-plugin/tasks/format/taskLine";
+import { takeWrittenFields } from "#task-parser/format/taskLine";
 import { escapeRe } from "@quiet-tasks/utilities/text";
 
 export { QUICK_ADD_LANGS, type QuickAddLang };
@@ -144,29 +143,30 @@ export function getQuickAddLanguages(): QuickAddLang[] {
   return [...quickAddLangs];
 }
 
-/** Settings description for a quick-add language, generated from the built-in keyword table so it matches the keywords actually recognized */
+/** What quick add recognizes for one purpose in a language: the words, and examples of forms made of several words */
+export interface QuickAddHelpLine {
+  group: "dates" | "weekdays" | "repeat" | "priority" | "times" | "deadlines" | "estimate" | "waiting" | "blockedBy" | "links";
+  words: string[];
+  examples: string[];
+}
+
+/** The built-in keywords of a language, so that a description of them matches what is actually recognized */
 // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]]
-export function quickAddLanguageDesc(l: QuickAddLang): DocumentFragment {
+export function quickAddHelp(l: QuickAddLang): QuickAddHelpLine[] {
   const kw = QUICK_ADD_KEYWORDS[l];
-  const sep = tr("common.listSeparator");
   // "下/本/每" and unit words are only part of combined forms, shown as examples
   const structural = new Set<KeywordKey>(["next", "this", "coming", "every", "unitDay", "unitWeek", "unitMonth", "unitYear"]);
-  const lines = KEYWORD_GROUPS.map(({ group, keys }) => {
-    const words = keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]);
-    const examples = group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [];
-    return tr("settings.quickAddLine", {
-      label: tr(`settings.quickAddGroup.${group}`),
-      items: words.join(sep) + (examples.length ? tr("settings.quickAddExampleSuffix", { examples: examples.join(sep) }) : ""),
-    });
-  });
-  lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.times"), items: QUICK_ADD_EXAMPLES[l].times.join(sep) }));
-  lines.push(tr("settings.quickAddLine", { label: tr("settings.quickAddGroup.deadlines"), items: DEADLINE_KEYWORDS[l].examples.join(sep) }));
   const fields = quickFieldExamples(l);
-  for (const group of ["estimate", "waiting", "blockedBy", "links"] as const)
-    lines.push(tr("settings.quickAddLine", { label: tr(`settings.quickAddGroup.${group}`), items: fields[group].join(sep) }));
-  return createFragment((frag) => {
-    for (const line of lines) frag.createDiv({ text: line });
-  });
+  return [
+    ...KEYWORD_GROUPS.map(({ group, keys }) => ({
+      group,
+      words: keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]),
+      examples: group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [],
+    })),
+    { group: "times", words: QUICK_ADD_EXAMPLES[l].times, examples: [] },
+    { group: "deadlines", words: DEADLINE_KEYWORDS[l].examples, examples: [] },
+    ...(["estimate", "waiting", "blockedBy", "links"] as const).map((group) => ({ group, words: fields[group], examples: [] })),
+  ];
 }
 
 const UNIT_KEYS: [KeywordKey, string][] = [["unitDay", "day"], ["unitWeek", "week"], ["unitMonth", "month"], ["unitYear", "year"]];

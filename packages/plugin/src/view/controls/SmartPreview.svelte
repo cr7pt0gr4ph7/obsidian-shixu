@@ -4,12 +4,12 @@
   // hidden until the text contains something recognizable
   import { tr } from "@quiet-tasks/i18n";
   import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
-  import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+  import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
   import { formatDuration } from "@quiet-tasks/utilities/duration";
-  import { describeLink } from "#obsidian-plugin/parser/links";
+  import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { parseLink } from "#obsidian-plugin/features/blockers/dependencies";
   import type { TaskStore } from "#obsidian-plugin/store";
-  import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji } from "#obsidian-plugin/tasks/format/options";
+  import { EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_LINK, getDayEmoji } from "@quiet-tasks/task-parser/format/options";
 
   // @tg: implements:: [[openspec:quick-add-parsing#Live preview]]
   // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]

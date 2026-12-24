@@ -1,18 +1,17 @@
 // A single task line: reading it into a task, and writing a task with its note and subtasks
 import { pad, today, normDate } from "@quiet-tasks/utilities/dates";
-import { leadingRepeatRule } from "#obsidian-plugin/parser/repeat";
-import { maskFields } from "#obsidian-plugin/parser/fields";
-import { isMaskedPlaceholder, MASKED_VALUE_SRC, maskPlaceholders, type PlaceholderKey, type Placeholders } from "#obsidian-plugin/parser/placeholders";
-import { noFields, type QuickFields } from "#obsidian-plugin/parser/quickFields";
-import { NAMED_FIELDS } from "#obsidian-plugin/settings/index";
-import { goalLinkPath } from "#obsidian-plugin/features/goals/goals";
-import { extractTags, firstTagIndex } from "#obsidian-plugin/parser/tags";
+import { leadingRepeatRule } from "#task-parser/text/repeat";
+import { maskFields } from "#task-parser/text/fields";
+import { isMaskedPlaceholder, MASKED_VALUE_SRC, maskPlaceholders, type PlaceholderKey, type Placeholders } from "#task-parser/text/placeholders";
+import { noFields, type QuickFields } from "#task-parser/quickAdd/quickFields";
+import { NAMED_FIELDS } from "#task-parser/fieldNames";
+import { goalLinkPath, hideInLinks, linksIn } from "#task-parser/text/links";
+import { extractTags, firstTagIndex } from "#task-parser/text/tags";
 import { formatDuration, parseDuration } from "@quiet-tasks/utilities/duration";
-import { hideInLinks, linksIn } from "#obsidian-plugin/parser/links";
-import { taskItems, type TaskLink } from "#obsidian-plugin/features/links/taskLinks";
+import { taskItems, type TaskLink } from "#task-parser/taskLinks";
 import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
 import { CALLOUT_RE, type Fence, fenceCloses, fenceOpen, indentWidth } from "./listFile";
-import { blankNode, type TaskNode } from "#obsidian-plugin/tasks/model";
+import { blankNode, type TaskNode } from "#task-parser/model";
 import { uniq } from "@quiet-tasks/utilities/text";
 
 const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;

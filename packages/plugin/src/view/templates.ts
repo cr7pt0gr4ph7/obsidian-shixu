@@ -4,7 +4,7 @@ import { App, FuzzySuggestModal, Notice, setIcon, type FuzzyMatch } from "obsidi
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { listTitle } from "#obsidian-plugin/lists/folders";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTemplateText, templateFile, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
 import { TextPromptModal } from "./modals/prompt";
 import { NewListModal } from "./modals/newList";

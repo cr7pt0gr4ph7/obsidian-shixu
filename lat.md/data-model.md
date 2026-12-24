@@ -66,7 +66,7 @@ What a new top-level task in a list starts with, kept in two properties of the l
 
 They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead, and a calendar date is used until it has passed. Other values are ignored and left in the file ([[packages/plugin/src/listDefaults.ts#parseDefaultDate]], [[packages/plugin/src/listDefaults.ts#parseDefaultTags]]).
 
-The section "New tasks" of the list dialog, which "Edit defaults" in the list menu opens with the focus on it, shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[packages/plugin/src/tasks/format/frontmatter.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
+The section "New tasks" of the list dialog, which "Edit defaults" in the list menu opens with the focus on it, shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[packages/task-parser/src/format/frontmatter.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
 
 - defines:: [[openspec:task-lists#List defaults in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list defaults]]
@@ -174,7 +174,7 @@ A task has up to five dates: created (`➕`), start (`🛫`), date (`📅` or `�
 
 The day a task must be done by, written `🗓️ YYYY-MM-DD` after the date. Only editing it moves it: auto-postpone, the menu, quick dates, drops and batch actions change the date alone. See [[decisions#Deadline as a second date with its own emoji]].
 
-A task with a deadline but neither a date nor a start date is a deadline-only task. It is placed, sorted, filtered and counted by its deadline ([[packages/plugin/src/tasks/dates.ts#planDate]], [[decisions#Deadline-only tasks sit on their deadline]]), is never auto-postponed and gets a date, without a postponement, as soon as it is moved to a day. For any other task the deadline places nothing.
+A task with a deadline but neither a date nor a start date is a deadline-only task. It is placed, sorted, filtered and counted by its deadline ([[packages/task-parser/src/taskDates.ts#planDate]], [[decisions#Deadline-only tasks sit on their deadline]]), is never auto-postponed and gets a date, without a postponement, as soon as it is moved to a day. For any other task the deadline places nothing.
 
 Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a deadline" days before it or when the date is after it, and reading "Overdue N days" once it has passed ([[decisions#Deadline shown as a row mark only]]). A repeating task's next occurrence keeps the distance between date and deadline ([[decisions#Repeats keep the distance to the deadline]]).
 
@@ -214,7 +214,7 @@ Dropped in the timeline, a multi-day task keeps its length: its start date moves
 
 An open task whose date is before today. Overdue tasks also appear on today on the planning boards, but not with the filter "Today" ([[decisions#Today and Overdue are separate filters]]); with auto-postpone on they are moved to today when Obsidian starts or the day changes, except those on the [[data-model#Shelf]].
 
-A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Overdue" and "Postponed" filters and in "Statistics" ([[packages/plugin/src/tasks/dates.ts#deadlinePassed]]).
+A deadline-only task whose deadline is before today appears on today too, but keeps its deadline. Any open task whose deadline has passed counts as overdue in the "Overdue" and "Postponed" filters and in "Statistics" ([[packages/task-parser/src/taskDates.ts#deadlinePassed]]).
 
 - defines:: [[openspec:planning-boards#Tasks on a day]]
 - defines:: [[openspec:task-operations#Automatic postponing of overdue tasks]]
@@ -223,7 +223,7 @@ A deadline-only task whose deadline is before today appears on today too, but ke
 
 A day covered by a day-off task: a dated top-level task, open or completed, with exactly the day-off tag set in the settings (no tag set: no days off). Days off work like rest days for the streak.
 
-A day-off task is a marker, not work: it is shown as a row on its days, but not on today when it is past, auto-postpone leaves it alone, and it counts neither in a day's open number, the day progress or "Day complete" nor as a completion for the streak, the records and the daily goal. See [[decisions#Days off as tagged tasks]] and [[packages/plugin/src/tasks/dates.ts#dayOffDates]].
+A day-off task is a marker, not work: it is shown as a row on its days, but not on today when it is past, auto-postpone leaves it alone, and it counts neither in a day's open number, the day progress or "Day complete" nor as a completion for the streak, the records and the daily goal. See [[decisions#Days off as tagged tasks]] and [[packages/task-parser/src/taskDates.ts#dayOffDates]].
 
 - defines:: [[openspec:planning-boards#Days off]]
 
@@ -237,7 +237,7 @@ Deadline-only tasks are not unscheduled; the board lists them only with its togg
 - defines:: [[openspec:sidebar#Section counts]]
 - defines:: [[openspec:matrix-board#Dated and undated filter]]
 
-All three use the one predicate [[packages/plugin/src/tasks/dates.ts#isUnscheduled]].
+All three use the one predicate [[packages/task-parser/src/taskDates.ts#isUnscheduled]].
 
 ## Postponed counter
 
@@ -298,7 +298,7 @@ The fields are always written as fields, after the blockers. A `since` field wit
 
 A note or web page a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip: `source`, the note a task was captured from ([[decisions#Source link as a link type]]), or `link`, any other.
 
-Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[packages/plugin/src/features/links/taskLinks.ts#taskItems]]). See [[decisions#Links among the subtasks]].
+Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[packages/task-parser/src/taskLinks.ts#taskItems]]). See [[decisions#Links among the subtasks]].
 
 - defines:: [[openspec:task-links#Link types]]
 - defines:: [[openspec:task-links#Links in a task line]]
@@ -318,7 +318,7 @@ Tags are stored in the title text and written right after the title. A task matc
 
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
-A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/plugin/src/parser/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
+A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/task-parser/src/text/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
 
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]
@@ -349,7 +349,7 @@ The tags and their minutes are the setting `durationTags`, initially `#5min`, `#
 
 The text after `🔁` that tells how a task recurs. A standard rule is `every [N] day|weekday|week|month|year[s]`; anything else is a custom rule, kept verbatim and treated as "next day".
 
-A standard rule may be followed by the continuations of the Tasks plugin (`on the 15th`, `at 9`, `until June 30, 2027`, `for 10 times`, `when done`; see [[constraints#Tasks plugin task format]]). They are kept with the rule as written and shown with it, but not evaluated: the next date and the "Recurring" column follow the standard rule in front. Other words after a standard rule belong to the title. Code: [[packages/plugin/src/parser/repeat.ts#leadingRepeatRule]].
+A standard rule may be followed by the continuations of the Tasks plugin (`on the 15th`, `at 9`, `until June 30, 2027`, `for 10 times`, `when done`; see [[constraints#Tasks plugin task format]]). They are kept with the rule as written and shown with it, but not evaluated: the next date and the "Recurring" column follow the standard rule in front. Other words after a standard rule belong to the title. Code: [[packages/task-parser/src/text/repeat.ts#leadingRepeatRule]].
 
 A custom rule ends at the next attribute marker or at the first `#` that starts a [[data-model#Tag]], so a tag typed after the rule stays a tag; a `#` inside a word or before a number stays in the rule. The plugin writes tags before `🔁`.
 

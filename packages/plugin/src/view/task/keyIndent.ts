@@ -3,7 +3,7 @@
 import { Notice } from "obsidian";
 import { humanDate } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { ensureManualSort } from "./dragBase";
 import { dayIdsOf, keyTargets, openRows, reveal, rowOf } from "./keyMove";

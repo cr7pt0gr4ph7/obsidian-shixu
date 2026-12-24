@@ -1,9 +1,9 @@
 // Runs every task syntax fixture in test/task-syntax/fixtures (format: test/task-syntax/README.md)
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { ENGLISH_FIELD_NAMES } from "#obsidian-plugin/settings/index";
-import { setDayEmoji, setFieldNames } from "#obsidian-plugin/tasks/format/options";
-import { parseTaskLine } from "#obsidian-plugin/tasks/format/taskLine";
+import { ENGLISH_FIELD_NAMES } from "#task-parser/fieldNames";
+import { setDayEmoji, setFieldNames } from "#task-parser/format/options";
+import { parseTaskLine } from "#task-parser/format/taskLine";
 import { runFixtures } from "../yamlFixtures";
 import { parseFixture, toParsedLine } from "./runner";
 

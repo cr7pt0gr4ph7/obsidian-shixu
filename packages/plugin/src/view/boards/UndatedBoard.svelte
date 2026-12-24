@@ -6,8 +6,8 @@
   import Empty from "#obsidian-plugin/view/Empty.svelte";
   import ListSections from "./ListSections.svelte";
   import { emptyState, matchesQuery } from "#obsidian-plugin/view/filters";
-  import { isDeadlineOnly, isUnscheduled } from "#obsidian-plugin/tasks/dates";
-  import type { TaskNode } from "#obsidian-plugin/tasks/model";
+  import { isDeadlineOnly, isUnscheduled } from "@quiet-tasks/task-parser/taskDates";
+  import type { TaskNode } from "@quiet-tasks/task-parser/model";
 
   // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]] {reviewed: "fp:b4c4c7840b6d"}
   // @tg: implements:: [[openspec:unscheduled-board#Dragging in Unscheduled]] {reviewed: "fp:59ce43072bc9"}

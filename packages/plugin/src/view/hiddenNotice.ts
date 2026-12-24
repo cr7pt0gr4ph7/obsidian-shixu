@@ -4,8 +4,8 @@ import { Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { matchesDeep } from "#obsidian-plugin/query/index";
 import type { TaskStore } from "#obsidian-plugin/store";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "./context.svelte";
 import { filterLabel, listRef, matchesFilters, matchesQuickFilter, QUICK_FILTERS } from "./filters";
 

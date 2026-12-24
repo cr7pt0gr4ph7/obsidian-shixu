@@ -6,7 +6,7 @@ import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
 import { deleteContext, findContext, moveContext } from "#obsidian-plugin/features/contexts/contexts";
 import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
-import type { ListInfo } from "#obsidian-plugin/tasks/model";
+import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { anchorRailRow, railRowOf } from "./rail";
 import { followListInFilters } from "#obsidian-plugin/view/filters";

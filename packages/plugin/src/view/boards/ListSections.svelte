@@ -1,6 +1,6 @@
 <script lang="ts">
   // The collapsible sections of "All" (list layout) and "Unscheduled": one per list, with its tasks
-  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";

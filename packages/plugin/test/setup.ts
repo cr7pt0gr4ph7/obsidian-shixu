@@ -1,8 +1,8 @@
 import { beforeEach } from "vitest";
-import { setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
+import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { setLang } from "@quiet-tasks/i18n";
-import { LEGACY_FIELD_NAMES } from "#obsidian-plugin/settings/index";
-import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "#obsidian-plugin/tasks/format/options";
+import { LEGACY_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
+import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
 
 // The source modules keep their configuration in module-level state.

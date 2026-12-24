@@ -3,8 +3,8 @@ import { isWaiting, personOf } from "./features/blockers/dependencies";
 import { parseDefaultTags } from "./listDefaults";
 import type { QueryFacts, QueryList, QueryTask } from "./query";
 import type { TaskStore } from "./store";
-import type { ListInfo, TaskNode } from "./tasks/model";
-import { parseFrontmatter } from "./tasks/format/frontmatter";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
+import { parseFrontmatter } from "./tasks/frontmatter";
 
 /** The tags of a note's frontmatter, from the properties Obsidian reads them from: `tags` or `tag`, in any case */
 export function frontmatterTags(frontmatter: string): string[] {

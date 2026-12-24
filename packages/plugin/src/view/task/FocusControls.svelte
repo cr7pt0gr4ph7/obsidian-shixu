@@ -4,7 +4,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
-  import type { TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 
   // @tg: implements:: [[openspec:task-detail#Focus controls in the drawer]]

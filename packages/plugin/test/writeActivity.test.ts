@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import { TaskStore } from "#obsidian-plugin/store";
-import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
-import type { ListInfo } from "#obsidian-plugin/tasks/model";
+import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
+import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import { MIN_VISIBLE_MS, SLOW_WRITE_MS, WriteActivity } from "#obsidian-plugin/writeActivity";
 
 /** A write that finishes when the returned `done()` is called */

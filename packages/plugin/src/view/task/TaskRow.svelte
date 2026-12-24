@@ -6,11 +6,12 @@
   import { isImeEvent } from "#obsidian-plugin/view/ime";
   import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { icon, tooltip, longPress } from "#obsidian-plugin/view/attach";
-  import { describeLink } from "#obsidian-plugin/parser/links";
-  import { LINK_TYPES, type TaskLinkType } from "#obsidian-plugin/features/links/taskLinks";
+  import { describeLink } from "@quiet-tasks/task-parser/text/links";
+  import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
+  import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
   import type { ViewFilter } from "#obsidian-plugin/view/filters";
   import { openTaskMenu, taskMeta } from "./row";

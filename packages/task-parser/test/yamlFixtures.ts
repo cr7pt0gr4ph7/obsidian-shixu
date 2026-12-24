@@ -3,7 +3,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "vitest";
 import { parse as parseYaml } from "yaml";
-import { expectFailure } from "./expect-failure";
 
 export type Obj = Record<string, unknown>;
 
@@ -104,7 +103,10 @@ export function parseFixtureFile<S, T>(name: string, text: string, format: Fixtu
   return { name, description: doc.description === undefined ? "" : str(`${name}: description`, doc.description), groups };
 }
 
-/** One test per case of every fixture in the folder `dir`; `settingsOf` is added to the names of cases with settings of their own */
+/**
+ * One test per case of every fixture in the folder `dir`; `settingsOf` is added to the names of cases with settings of their own.
+ * A case with a known failure passes as long as it fails, and fails once it passes: then remove its `known_failure`.
+ */
 export function runFixtures<C extends FixtureCase>(dir: string, parse: (name: string, text: string) => Fixture<C>, settingsOf: (c: C) => string, check: (c: C) => void) {
   const files = readdirSync(dir).filter((f) => f.endsWith(".yaml"));
   for (const fx of files.sort().map((f) => parse(f, readFileSync(dir + f, "utf8")))) {
@@ -112,7 +114,7 @@ export function runFixtures<C extends FixtureCase>(dir: string, parse: (name: st
       for (const group of fx.groups) {
         describe(group.name, () => {
           for (const c of group.cases) {
-            it(JSON.stringify(c.input) + (c.overrides ? ` [${settingsOf(c)}]` : ""), c.knownFailure ? expectFailure(c.knownFailure) : {}, () => check(c));
+            it(JSON.stringify(c.input) + (c.overrides ? ` [${settingsOf(c)}]` : ""), c.knownFailure ? { fails: true } : {}, () => check(c));
           }
         });
       }

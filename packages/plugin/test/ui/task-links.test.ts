@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-links/spec.md
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 import { boot, line, roundTrip, suggestions } from "./helpers";

@@ -52,7 +52,7 @@ The file name of the goal note. New goals are created directly in the goal folde
 
 A wikilink in a goal field of a task or subtask line, `[goal::[[Ship v2]]]`, or its emoji shorthand `🎯[[Ship v2]]`. A line may name several goals; the link belongs to the goal note Obsidian resolves it to.
 
-[[packages/plugin/src/tasks/format/taskLine.ts#parseTaskLine]] takes the links out of the line before any other attribute, so a custom repeat rule never takes them in and text inside a link is never a tag. The store keeps the link text as read in `TaskNode.goals` and [[packages/plugin/src/store.ts#TaskStore#resolveGoal]] resolves it through Obsidian's link resolution; a link to no goal note is an unknown goal, kept in the file and shown dimmed. See [[decisions#Goal links are wikilinks in an inline field]].
+[[packages/task-parser/src/format/taskLine.ts#parseTaskLine]] takes the links out of the line before any other attribute, so a custom repeat rule never takes them in and text inside a link is never a tag. The store keeps the link text as read in `TaskNode.goals` and [[packages/plugin/src/store.ts#TaskStore#resolveGoal]] resolves it through Obsidian's link resolution; a link to no goal note is an unknown goal, kept in the file and shown dimmed. See [[decisions#Goal links are wikilinks in an inline field]].
 
 - defines:: [[openspec:goals#Goal links of a task]]
 - defines:: [[openspec:task-file-format#Goal field]]

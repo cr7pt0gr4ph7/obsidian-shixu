@@ -3,18 +3,19 @@
 // or a list with its dates turned into placeholders
 import { TFile } from "obsidian";
 import { today } from "@quiet-tasks/utilities/dates";
-import { dropPlaceholders } from "#obsidian-plugin/parser/placeholders";
+import { dropPlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
 import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "#obsidian-plugin/parser/templatePlaceholders";
 import type { ListStarter, TaskStore } from "#obsidian-plugin/store";
 import { LIST_ICONS, listColorValue } from "#obsidian-plugin/lists/appearance";
 import { LIST_FIGURE_NAMES } from "#obsidian-plugin/lists/figures";
 import { listTitle } from "#obsidian-plugin/lists/folders";
-import { copyForClipboard } from "#obsidian-plugin/tasks/format/clipboard";
-import { parseFrontmatter, removeFrontmatterProps, setFrontmatterProps, yamlScalar } from "#obsidian-plugin/tasks/format/frontmatter";
-import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock } from "#obsidian-plugin/tasks/format/listFile";
-import { serializeTask } from "#obsidian-plugin/tasks/format/taskLine";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { copyForClipboard } from "@quiet-tasks/task-parser/format/clipboard";
+import { removeFrontmatterProps, setFrontmatterProps, yamlScalar } from "@quiet-tasks/task-parser/format/frontmatter";
+import { parseFrontmatter } from "#obsidian-plugin/tasks/frontmatter";
+import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock } from "@quiet-tasks/task-parser/format/listFile";
+import { serializeTask } from "@quiet-tasks/task-parser/format/taskLine";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 
 export type TemplateKind = "task" | "list";
 
