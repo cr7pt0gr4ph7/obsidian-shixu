@@ -35,6 +35,12 @@
   "noTasks": {
     "message": "No tasks"
   },
+  "inProgress": {
+    "message": "In progress"
+  },
+  "waiting": {
+    "message": "Waiting"
+  },
   "important": {
     "message": "Important"
   },

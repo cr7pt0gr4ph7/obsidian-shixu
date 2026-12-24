@@ -8,6 +8,8 @@ export interface PanelTask {
   /** What to show for its list */
   list: string;
   status: "open" | "done" | "failed";
+  /** What an open task is marked with; null for any other status of its own */
+  progress: "in-progress" | "waiting" | null;
   /** `YYYY-MM-DD` */
   date: string | null;
   /** `HH:mm` */

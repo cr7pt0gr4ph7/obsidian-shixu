@@ -69,7 +69,7 @@ export class FakeAdapter {
     /** @param {NewTask} task */
     async create({text}) {
         await this._answer();
-        this.change([...this.tasks, {ref: `Inbox#${text}`, title: text, list: 'Inbox', closed: false, overdue: false, time: null}]);
+        this.change([...this.tasks, {ref: `Inbox#${text}`, title: text, list: 'Inbox', closed: false, overdue: false, time: null, status: null}]);
         return {list: 'Inbox'};
     }
 

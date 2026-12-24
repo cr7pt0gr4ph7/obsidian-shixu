@@ -39,6 +39,7 @@
     <p class="title" dir="auto">{task.title}</p>
     <p class="meta">
       {#if task.status === "failed"}<span>{tr("failedTask")}</span>{/if}
+      {#if task.progress && !closed}<span>{tr(task.progress === "waiting" ? "waitingTask" : "inProgress")}</span>{/if}
       {#if task.overdue && !closed}<span class="red">{tr("overdue")}</span>{/if}
       {#if when}<span class:red={task.overdue && !closed}>{when}</span>{/if}
       {#if !hideList}<span dir="auto">{task.list}</span>{/if}

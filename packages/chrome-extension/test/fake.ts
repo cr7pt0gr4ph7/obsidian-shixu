@@ -26,6 +26,7 @@ const task = (id: string, title: string, list: string, more: Partial<PanelTask> 
   title,
   list,
   status: "open",
+  progress: null,
   date: day(0),
   time: null,
   overdue: false,

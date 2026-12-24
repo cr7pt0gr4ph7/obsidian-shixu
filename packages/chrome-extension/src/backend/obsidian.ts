@@ -64,6 +64,7 @@ const toPanelTask = (t: Task): PanelTask => ({
   title: t.titleText,
   list: t.list.split("/").pop()!,
   status: !t.closed ? "open" : t.statusType === "failed" ? "failed" : "done",
+  progress: t.statusType === "in-progress" || t.statusType === "waiting" ? t.statusType : null,
   date: t.date,
   time: t.time,
   overdue: t.overdue,

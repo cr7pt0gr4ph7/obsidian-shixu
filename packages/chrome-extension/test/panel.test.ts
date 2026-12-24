@@ -89,6 +89,24 @@ describe("tasks in the side panel", () => {
 });
 
 describe("complete and reopen", () => {
+  // @tg: verifies:: [[openspec:chrome-extension#Tasks in the side panel#In progress, waiting and failed]]
+  it("marks tasks in progress, waiting and failed ones, and completes one in progress", async () => {
+    await backend.change((s) => {
+      s.tasks[1].progress = "in-progress";
+      s.tasks[2].progress = "waiting";
+      s.tasks[3].status = "failed";
+    });
+    open();
+    const row = async (title: string) => (await screen.findByText(title)).closest("li")!;
+    within(await row("Prepare the slides for Monday")).getByText("In progress");
+    within(await row("Call the dentist")).getByText("Waiting");
+    await fireEvent.click(await button("Completed (2)"));
+    within(await row("Water the plants")).getByText("Failed");
+    await fireEvent.click(await button('Complete "Prepare the slides for Monday"'));
+    await button('Reopen "Prepare the slides for Monday"');
+    expect(within(await row("Prepare the slides for Monday")).queryByText("In progress")).toBeNull();
+  });
+
   // @tg: verifies:: [[openspec:chrome-extension#Complete and reopen#Complete a task]]
   it("completes a task and keeps the focus in the list", async () => {
     open();

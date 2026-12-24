@@ -163,7 +163,7 @@ export class ExternalApps {
   /** Everything that decides what a view shows, as one text */
   private visibleState(): string {
     const { store } = this.host;
-    const { activeContext, contexts, sortMode, listSort, dayOffTag } = store.getSettings();
-    return JSON.stringify([store.revision, store.heldCompletions, today(), activeContext, contexts, sortMode, listSort, dayOffTag, todayProgress(store)]);
+    const { activeContext, contexts, sortMode, listSort, dayOffTag, taskStatuses } = store.getSettings();
+    return JSON.stringify([store.revision, store.heldCompletions, today(), activeContext, contexts, sortMode, listSort, dayOffTag, taskStatuses, todayProgress(store)]);
   }
 }

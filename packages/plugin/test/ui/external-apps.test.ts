@@ -9,6 +9,7 @@ import { apiVersion, Platform } from "obsidian";
 import { STORAGE_KEY } from "#obsidian-plugin/features/external-apps/externalApps";
 import { AppClient, portOf, provideNode, send, undoNode, withApp } from "./appClient";
 import { ExternalApps } from "#obsidian-plugin/features/external-apps/externalApps";
+import { DEFAULT_TASK_STATUSES } from "#obsidian-plugin/statuses";
 import { settle, setup, teardown, text, type Harness } from "./harness";
 import { WORK } from "./helpers";
 
@@ -406,6 +407,42 @@ describe("lists and views", () => {
     expect(await app.view("today")).not.toHaveProperty("completed");
   });
 
+  const REVIEW = { id: "review", boxes: ["r"], symbol: "eye", label: "Review", type: "in-progress" };
+  const IDEA = { id: "idea", boxes: ["i"], symbol: "", label: "Idea", type: "other" };
+
+  // @tg: verifies:: [[openspec:external-apps#Views for apps#Statuses in views]]
+  it("counts a task as open or closed by the type of its status", async () => {
+    const day = (box: string, title: string, date = "2026-12-24") => `- [${box}] ${title} 📅 ${date}\n`;
+    const { h, app } = await withApp({
+      now,
+      files: { Inbox: [day("/", "doing"), day("&", "waiting"), day("r", "review"), day("!", "unknown"), day("-", "cancelled"), day("x", "done"), day("/", "late", "2026-12-20"), day("i", "idea", "2026-12-20"), "- [/] undated\n- [-] never\n"].join("") },
+      settings: { autoPostpone: false, taskStatuses: [...DEFAULT_TASK_STATUSES, REVIEW, IDEA] },
+    });
+    const today = await app.view("today?completed=true");
+    const fields = Object.fromEntries([...today.tasks, ...today.completed!].map((t) => [t.title, [t.status, t.statusType, t.closed, t.overdue]]));
+    expect(fields).toEqual({
+      doing: ["in-progress", "in-progress", false, false],
+      waiting: ["waiting", "waiting", false, false],
+      review: ["review", "in-progress", false, false],
+      unknown: ["unknown", "unknown", false, false],
+      late: ["in-progress", "in-progress", false, true],
+      cancelled: ["failed", "failed", true, false],
+      done: ["completed", "completed", true, false],
+    });
+    expect(titles(today.completed!).sort()).toEqual(["cancelled", "done"]);
+    expect(titles((await app.view("overdue")).tasks)).toEqual(["late"]);
+    const list = await app.view("list?list=Inbox&completed=true");
+    expect([list.tasks.length, titles(list.completed!).sort()]).toEqual([7, ["cancelled", "done", "never"]]);
+    expect(list.tasks.find((t) => t.title === "idea")).toMatchObject({ status: "idea", statusType: "other", closed: false, overdue: false });
+    expect((await app.get("/lists")).body.lists).toEqual([{ name: "Inbox", title: "Inbox", open: 7 }]);
+    await h.openPanel();
+    const rows = [...h.$(".qx-today-card", h.panelRoot).querySelectorAll(".qx-day-card-body > .qx-task")].map((r) => text(r.querySelector(":scope > .qx-task-line .qx-title-text")));
+    expect(rows.filter((x) => titles(today.tasks).includes(x))).toEqual(titles(today.tasks));
+    // Like the panel, without the waiting task
+    expect(today.progress).toEqual({ done: 1, total: 5 });
+    expect(text(h.$(".qx-day-progress-text", h.panelRoot))).toContain("1/5");
+  });
+
   // @tg: verifies:: [[openspec:external-apps#Views for apps#List of a view]]
   it("knows no list by a wrong name", async () => {
     const { app } = await withApp();
@@ -666,6 +703,42 @@ describe("closing tasks", () => {
     expect(h.store.lastUndoStep).toBe(step);
   });
 
+  // @tg: verifies:: [[openspec:external-apps#Closing tasks from an app#Task in progress]]
+  it("completes a repeating task in progress, and undoing brings its status back", async () => {
+    const { h, app } = await withApp({ files: { Inbox: "- [/] Water the plants 🔁 every day 📅 2026-12-05\n" } });
+    const before = h.file("Inbox");
+    const r = (await app.post(`/tasks/${await app.idOf("Water the plants")}/complete`)).body;
+    expect(r).toMatchObject({ task: { status: "completed", closed: true }, undo: expect.any(String) });
+    expect(h.file("Inbox")).toMatch(/- \[x\] Water the plants .*✅/);
+    expect(h.file("Inbox")).toContain("- [ ] Water the plants");
+    await app.post(`/undo/${r.undo}`);
+    expect(h.file("Inbox")).toBe(before);
+    // It is open already
+    const id = await app.idOf("Water the plants");
+    expect((await app.post(`/tasks/${id}/reopen`)).body).toMatchObject({ task: { status: "in-progress" }, undo: null });
+    expect(h.file("Inbox")).toBe(before);
+  });
+
+  // @tg: verifies:: [[openspec:external-apps#Closing tasks from an app#Failed task]]
+  it("leaves a failed task failed, and reopens it as to do", async () => {
+    const { h, app } = await withApp({ files: { Inbox: "- [-] Learn the harp ❌ 2026-12-01\n" } });
+    const id = (await app.view("list?list=Inbox&completed=true")).completed![0].id;
+    expect((await app.post(`/tasks/${id}/complete`)).body).toMatchObject({ task: { status: "failed", closed: true }, undo: null });
+    expect((await app.post(`/tasks/${id}/reopen`)).body).toMatchObject({ task: { status: "open", closed: false }, undo: expect.any(String) });
+    expect(h.file("Inbox")).toBe(h.file("Inbox").replace("[-]", "[ ]").replace(" ❌ 2026-12-01", ""));
+    expect(h.file("Inbox")).toContain("- [ ] Learn the harp\n");
+  });
+
+  // @tg: verifies:: [[openspec:external-apps#Closing tasks from an app#Status of the user]]
+  it("completes with the user's first status of the type Completed", async () => {
+    const shipped = { id: "shipped", boxes: ["s"], symbol: "", label: "Shipped", type: "completed" };
+    const { h, app } = await withApp({ files: { Inbox: "- [ ] Release\n" }, settings: { taskStatuses: [shipped, ...DEFAULT_TASK_STATUSES] } });
+    const id = await app.idOf("Release");
+    expect((await app.post(`/tasks/${id}/complete`)).body.task).toMatchObject({ status: "shipped", statusType: "completed", closed: true });
+    expect(h.file("Inbox")).toContain("- [s] Release ✅");
+    expect((await app.post(`/tasks/${id}/complete`)).body.undo).toBeNull();
+  });
+
   // @tg: verifies:: [[openspec:external-apps#Closing tasks from an app#Something else changed since]]
   it("does not undo once something else was changed", async () => {
     const { h, app } = await withApp({ files: { Inbox: "- [ ] a\n- [ ] b\n" } });
@@ -739,6 +812,20 @@ describe("change stream", () => {
     await h.plugin.saveSettings();
     await vi.waitFor(() => expect(events.count("change")).toBe(1));
     expect(revision(events.text)).toBe((await app.view("today")).revision);
+  });
+
+  // @tg: verifies:: [[openspec:external-apps#Change stream for apps#Changed status]]
+  it("tells about another type of a status", async () => {
+    const { h, app } = await withApp({ files: { Inbox: "- [/] a\n" } });
+    const events = await app.events();
+    await vi.waitFor(() => expect(events.count("ready")).toBe(1));
+    const other = DEFAULT_TASK_STATUSES.map((s) => (s.id === "in-progress" ? { ...s, type: "waiting" } : s));
+    h.data.value = { ...(h.saved as object), taskStatuses: other };
+    await h.plugin.onExternalSettingsChange();
+    await vi.waitFor(() => expect(events.count("change")).toBeGreaterThan(0));
+    const v = await app.view("list?list=Inbox");
+    expect(v.tasks[0]).toMatchObject({ status: "in-progress", statusType: "waiting" });
+    expect(revision(events.text)).toBe(v.revision);
   });
 
   // @tg: verifies:: [[openspec:external-apps#Change stream for apps#Midnight]]

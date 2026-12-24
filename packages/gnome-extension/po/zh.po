@@ -28,6 +28,12 @@ msgstr "Obsidian 未运行"
 msgid "Not connected to Obsidian yet. Open the settings to connect."
 msgstr "尚未连接到 Obsidian。请打开设置进行连接。"
 
+msgid "In progress"
+msgstr "进行中"
+
+msgid "Waiting"
+msgstr "等待中"
+
 msgid "Waiting to be sent"
 msgstr "等待发送"
 

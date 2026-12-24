@@ -219,7 +219,8 @@ class QuietTasksIndicator extends PanelMenu.Button {
         return rows;
     }
 
-    _taskRow({ref, title, closed, list, time}) {
+    _taskRow({ref, title, status, closed, list, time}) {
+        const mark = closed ? '' : status === 'in-progress' ? _('In progress') : status === 'waiting' ? _('Waiting') : '';
         return {
             key: `task:${ref}`,
             create: () => new TaskRow(() => this._model.toggle(ref), () => {
@@ -228,7 +229,7 @@ class QuietTasksIndicator extends PanelMenu.Button {
             }),
             update: row => row.update({
                 title: oneLine(title),
-                detail: [time, oneLine(list)].filter(Boolean).join(' · '),
+                detail: [mark, time, oneLine(list)].filter(Boolean).join(' · '),
                 done: closed,
             }),
         };

@@ -40,6 +40,8 @@ A view that an app shows: today, the overdue tasks or one list, with the same ta
 
 An app names a task by an id of its own ([[decisions#Task ids for apps]]) and can complete, reopen and show it. The last completion can be undone from the app ([[decisions#Undo from apps only for the last step]]).
 
+The type of a task's status ([[data-model#Task status]]) decides whether apps get it as open or closed. The apps name only the types In progress, Waiting/Blocked and Failed, since the interface gives a status's id and type but not the label the user typed. A failed task is in no list of open tasks, so only Chrome, which lists closed ones, shows it. Undoing a completion brings an earlier status back; reopening sets `[ ]`.
+
 - defines:: [[openspec:external-apps#Vault and lists for apps]]
 - defines:: [[openspec:external-apps#Views for apps]]
 - defines:: [[openspec:external-apps#Tasks for apps]]

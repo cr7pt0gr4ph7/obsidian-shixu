@@ -12,9 +12,14 @@ them and add new ones, also while Obsidian is closed.
 The extension SHALL show an icon in GNOME's top bar and, while Obsidian is connected and tasks are open,
 the number of open tasks that are overdue or planned for today next to it. The setting "Number of open tasks"
 (on by default) SHALL hide the number. A click SHALL open a menu that lists these tasks with time and list
-under "Overdue" and "Today", in the plugin's order, scrolling when they do not fit. Changes made in Obsidian
+under "Overdue" and "Today", in the plugin's order, scrolling when they do not fit. A task in progress or a
+waiting one SHALL be named so. Changes made in Obsidian
 SHALL appear without reopening the menu. If a context is active in Obsidian, the menu SHALL name it, as only its
 tasks are listed. If Obsidian does not send all tasks, the menu SHALL say so and the number SHALL end in "+".
+
+#### Scenario: In progress and waiting
+- **GIVEN** today's tasks `- [/] a`, `- [&] b` and `- [-] c`
+- **THEN** the menu shows `a` with "In progress" and `b` with "Waiting", but not `c`
 
 #### Scenario: Overdue and today
 - **GIVEN** today is 2026-12-24 and the tasks "Old" planned for 2026-12-20 and "New" planned for 2026-12-24 are open

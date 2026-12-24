@@ -135,7 +135,8 @@ popup SHALL show its title and the reason, with "Try again" and "Delete".
 The button "Quiet Tasks" in Thunderbird's toolbar SHALL open a popup with the open tasks that are
 overdue or due today, and with "All" every open task, under "Overdue", "Today", "Later" and "No
 date". Which tasks belong to today, and their order, SHALL be as in Obsidian. Each task SHALL show its
-title, its list, its time, a date that is not today, whether it is important, and its open subtasks.
+title, its list, its time, a date that is not today, whether it is in progress, waiting or important, and its
+open subtasks.
 When a context chosen in Obsidian leaves out tasks, the popup SHALL name it. The popup SHALL follow changes in Obsidian while it is open.
 
 #### Scenario: Today's tasks
@@ -146,6 +147,10 @@ When a context chosen in Obsidian leaves out tasks, the popup SHALL name it. The
 #### Scenario: Subtasks
 - **GIVEN** a task due today with two open subtasks
 - **THEN** the popup shows both below it, each with its own checkbox
+
+#### Scenario: In progress, waiting and failed
+- **GIVEN** the tasks `- [/] a`, `- [&] b` and `- [-] c`, due today
+- **THEN** the popup shows `a` with "In progress" and `b` with "Waiting", and `c` not at all
 
 #### Scenario: Context chosen in Obsidian
 - **GIVEN** the context "Office" is chosen in Obsidian

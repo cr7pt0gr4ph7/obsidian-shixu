@@ -11,6 +11,7 @@ const task = (title: string, more: Partial<Task> = {}): Task => ({
   overdue: false,
   list: "Inbox",
   time: null,
+  status: null,
   ...more,
 });
 

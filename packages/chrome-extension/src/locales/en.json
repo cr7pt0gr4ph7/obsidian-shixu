@@ -16,6 +16,8 @@
   "complete": "Complete \"{{title}}\"",
   "reopen": "Reopen \"{{title}}\"",
   "failedTask": "Failed",
+  "inProgress": "In progress",
+  "waitingTask": "Waiting",
   "overdue": "Overdue",
   "important": "Important",
   "urgent": "Urgent",

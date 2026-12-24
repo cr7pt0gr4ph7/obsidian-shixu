@@ -7,7 +7,7 @@ import { Refusal } from "#app-client/mock/refusal";
 export interface MockTask {
   n: number;
   title: string;
-  status: "open" | "in-progress" | "completed" | "failed";
+  status: "open" | "in-progress" | "waiting" | "completed" | "failed";
   date: string | null;
   startDate: string | null;
   deadline: string | null;
@@ -27,7 +27,7 @@ export interface MockList {
   tasks: MockTask[];
 }
 
-const TYPE: Record<MockTask["status"], StatusType> = { open: "open", "in-progress": "in-progress", completed: "completed", failed: "failed" };
+const TYPE: Record<MockTask["status"], StatusType> = { open: "open", "in-progress": "in-progress", waiting: "waiting", completed: "completed", failed: "failed" };
 const isClosed = (t: MockTask) => t.status === "completed" || t.status === "failed";
 
 export function addDays(day: string, n: number): string {
@@ -138,7 +138,7 @@ export class MockTasks {
       tasks: wire(open),
       ...(completed ? { completed: wire(done) } : {}),
       truncated: open.length > LIMITS.tasks || (completed && done.length > LIMITS.tasks),
-      progress: { done: count, total: count + day.filter((t) => !isClosed(t)).length },
+      progress: { done: count, total: count + day.filter((t) => !isClosed(t) && t.status !== "waiting").length },
     };
   }
 

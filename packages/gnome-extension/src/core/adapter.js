@@ -8,6 +8,7 @@
  * @property {boolean} closed
  * @property {boolean} overdue
  * @property {string} list The name of its list without folders
+ * @property {'in-progress' | 'waiting' | null} status What an open task is shown with, null for any other status
  * @property {string | null} time HH:MM
  *
  * @typedef {object} Today

@@ -1,14 +1,13 @@
 // Tasks as apps see them, and the ids by which apps name them
-import type { Task, TaskLink } from "@quiet-tasks/app-client";
+import type { StatusType, Task, TaskLink } from "@quiet-tasks/app-client";
 import { linkText } from "#obsidian-plugin/features/today/today";
 import { describeLink, maskLinks } from "@quiet-tasks/task-parser/text/links";
+import { isOpenStatus, statusIdOfBox, statusTypeOf } from "#obsidian-plugin/statuses";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isOverdue } from "@quiet-tasks/task-parser/taskDates";
-import type { ListInfo, TaskHit, TaskNode, TaskStatus } from "@quiet-tasks/task-parser/model";
+import type { ListInfo, TaskHit, TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import { Refusal } from "./refusal";
-
-const STATUS = { " ": "open", x: "completed", "-": "failed" } as const satisfies Record<TaskStatus, string>;
 
 const labelOf = (link: string) => (link.startsWith("[[") ? linkText(link) : (/^\[(.*)\]\(/.exec(link)?.[1] ?? link));
 
@@ -73,9 +72,10 @@ export class AppTasks {
       list: list.name,
       title: t.title,
       titleText: titleText(t.title),
-      status: STATUS[t.status],
-      statusType: STATUS[t.status],
-      closed: t.status !== " ",
+      status: statusIdOfBox(t.status),
+      // Lines of the type Non-task are no tasks and never get here
+      statusType: statusTypeOf(t.status) as StatusType,
+      closed: !isOpenStatus(t.status),
       overdue: isOverdue(t),
       date: t.due,
       startDate: t.startDate,

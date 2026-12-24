@@ -7,6 +7,7 @@ import { tr } from "@quiet-tasks/i18n";
 import { listTitle } from "@quiet-tasks/task-store/lists/folders";
 import { today } from "@quiet-tasks/utilities/dates";
 import { sortItems } from "#obsidian-plugin/sidebar/sort";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isOverdue } from "@quiet-tasks/task-parser/taskDates";
 import { smartSort } from "#obsidian-plugin/tasks/order";
@@ -42,12 +43,12 @@ export function viewOf(store: TaskStore, view: ViewName, listName: string | null
     if (!list) throw new Refusal("unknown-list", `No list "${listName}"`);
     const inContext = contextFilter(settings);
     const rows = smartSort(list.tasks.filter(inContext).map((task) => ({ list, task })), mode);
-    open = rows.filter((r) => r.task.status === " ");
-    closed = rows.filter((r) => r.task.status !== " ");
+    open = rows.filter((r) => isOpenStatus(r.task.status));
+    closed = rows.filter((r) => !isOpenStatus(r.task.status));
   } else {
-    open = sortForDay(day.filter((r) => r.task.status === " "), mode);
+    open = sortForDay(day.filter((r) => isOpenStatus(r.task.status)), mode);
     if (view === "overdue") open = open.filter((r) => isOverdue(r.task));
-    else closed = smartSort(day.filter((r) => r.task.status !== " "), mode);
+    else closed = smartSort(day.filter((r) => !isOpenStatus(r.task.status)), mode);
   }
   const cut = (rows: DayRow[]) => rows.slice(0, LIMITS.tasks).map(toApp);
   return {
@@ -67,9 +68,9 @@ export function viewOf(store: TaskStore, view: ViewName, listName: string | null
 export function listsOf(store: TaskStore): Lists {
   const settings = store.getSettings();
   const inContext = contextFilter(settings);
-  const lists = sortItems(store.lists, settings.listSort ?? "manual", (l) => l.name, (l) => l.tasks.filter((t) => t.status === " " && inContext(t)).length);
+  const lists = sortItems(store.lists, settings.listSort ?? "manual", (l) => l.name, (l) => l.tasks.filter((t) => isOpenStatus(t.status) && inContext(t)).length);
   return {
-    lists: lists.map((l) => ({ name: l.name, title: listTitle(l.name), open: l.tasks.filter((t) => t.status === " ").length })),
+    lists: lists.map((l) => ({ name: l.name, title: listTitle(l.name), open: l.tasks.filter((t) => isOpenStatus(t.status)).length })),
     defaultList: defaultListName(store),
   };
 }

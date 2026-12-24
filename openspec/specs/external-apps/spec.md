@@ -187,7 +187,8 @@ ones among them; `/v1/views/list` SHALL give the open tasks of one list in the o
 section. With `completed=true` the first SHALL also give the closed tasks of today and the last those of
 the list. Every view SHALL be narrowed by the context chosen in Obsidian, and name it, but not by the search
 and the filters of the Quiet Tasks view. Every view SHALL give the plugin's current day and today's progress as
-the Today panel counts it.
+the Today panel counts it. Which tasks are open, closed or overdue SHALL follow from the type of their status
+(see task-statuses "Status types").
 
 #### Scenario: Today with an overdue task
 - **GIVEN** today is 2026-12-24 and the open tasks `a 📅 2026-12-24`, `b 📅 2026-12-20` and `c 📅 2026-12-25`
@@ -208,6 +209,12 @@ the Today panel counts it.
 - **GIVEN** today is 2026-12-24 and `- [x] a 📅 2026-12-24 ✅ 2026-12-24`
 - **WHEN** an app requests the view `today` with `completed=true`
 - **THEN** `a` is in `completed` and not in `tasks`
+
+#### Scenario: Statuses in views
+- **GIVEN** today's tasks `- [/] a`, `- [&] b`, `- [!] c` and `- [-] d`, and the user's status `review` of the type In progress on `- [r] e`
+- **WHEN** an app requests the view `today` with `completed=true`
+- **THEN** `a`, `b`, `c` and `e` are in `tasks` with the kinds `in-progress`, `waiting`, `unknown` and `in-progress`, and `e` has the status `review`
+- **AND** `d` is in `completed` with the kind `failed`
 
 #### Scenario: List of a view
 - **WHEN** an app requests the view of the list `Wrok`, which does not exist
@@ -323,7 +330,7 @@ one undo step. A `list` that does not exist SHALL be refused with `unknown-list`
 ### Requirement: Closing tasks from an app
 
 `POST /v1/tasks/{id}/complete` SHALL complete a task as clicking its circle does, also adding the next
-occurrence of a repeating task, and `/reopen` SHALL open a completed or failed task again. Each SHALL be one
+occurrence of a repeating task, and `/reopen` SHALL open a completed or failed task again, with the status `open`. Each SHALL be one
 undo step. A task that is closed or open already SHALL be left as it is. The answer SHALL have the task
 and, if it changed, an id with which `POST /v1/undo/{id}` takes the change back as "Undo" does. If anything else
 was changed since, undoing SHALL be refused with `undo-expired` and change nothing.
@@ -342,6 +349,23 @@ was changed since, undoing SHALL be refused with `undo-expired` and change nothi
 - **GIVEN** the user has completed `Pay rent` in Obsidian
 - **WHEN** an app completes it too
 - **THEN** the answer has the completed task and no id for undoing, and no undo step is added
+
+#### Scenario: Task in progress
+- **GIVEN** an app has completed the task `- [/] a`
+- **WHEN** it undoes that
+- **THEN** the line is `- [/] a` again
+
+#### Scenario: Failed task
+- **GIVEN** the task `- [-] a ❌ 2026-12-01`
+- **WHEN** an app completes it
+- **THEN** it stays as it is
+- **WHEN** the app reopens it
+- **THEN** the line is `- [ ] a`
+
+#### Scenario: Status of the user
+- **GIVEN** the user's status `shipped` with the box `s` is the first of the type Completed
+- **WHEN** an app completes `- [ ] a`
+- **THEN** the line begins with `- [s] a`, and the task given to the app has the status `shipped` and the kind `completed`
 
 #### Scenario: Something else changed since
 - **GIVEN** an app has completed `a` and the user has then edited `b`
@@ -389,7 +413,7 @@ SHALL tell whether the window has the focus, so that the app can otherwise open 
 
 `GET /v1/events` SHALL stay open and send `ready` with the current revision and day, then `change` with
 the new revision after every change that views can show (of tasks and lists, however they were made, the
-chosen context, the sort order and other settings the views depend on), at most four times a second, and
+chosen context, the sort order, the task statuses and other settings the views depend on), at most four times a second, and
 `day` when a new day begins. The revision SHALL be the one that the views give, and SHALL differ after a
 restart of Obsidian. The server SHALL send a comment at least every 20 seconds, as far as the timers of a hidden
 window allow. An app SHALL have at most four streams; a fifth SHALL end the oldest.
@@ -403,6 +427,11 @@ window allow. An app SHALL have at most four streams; a fifth SHALL end the olde
 - **GIVEN** an app reads the change stream
 - **WHEN** the user chooses another context
 - **THEN** the app gets `change`
+
+#### Scenario: Changed status
+- **GIVEN** an app reads the change stream
+- **WHEN** the status `in-progress` gets another type
+- **THEN** the app gets `change`, and its tasks then have the new kind
 
 #### Scenario: Midnight
 - **GIVEN** Obsidian is open and an app reads the change stream

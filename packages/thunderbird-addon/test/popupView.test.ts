@@ -50,6 +50,20 @@ it("shows overdue and today's tasks first, with their subtasks", async () => {
   expect(box("Outline").closest("ul")!.closest("li")!.querySelector(".title")!.textContent).toBe("Prepare the slides for the meeting");
 });
 
+// @tg: verifies:: [[openspec:thunderbird-extension#Task popup#In progress, waiting and failed]]
+it("marks tasks in progress and waiting ones, and leaves out failed ones", async () => {
+  task("Call Anna").status = "waiting";
+  task("Water").status = "failed";
+  open();
+  const details = (name: string) => items().find((li) => title(li) === name)!.querySelector(".details")!.textContent;
+  await vi.waitFor(() => expect(details("Call Anna")).toBe("Waiting · 15:00 · Work"));
+  expect(details("Prepare the slides for the meeting")).toBe("In progress · Work");
+  expect(titles()).not.toContain("Water the plants");
+  box("Prepare the slides for the meeting").click();
+  await vi.waitFor(() => expect(task("Prepare").status).toBe("completed"));
+  await vi.waitFor(() => expect(details("Prepare the slides for the meeting")).toBe("Work"));
+});
+
 // @tg: verifies:: [[openspec:thunderbird-extension#Task popup#All open tasks]]
 it("shows all open tasks", async () => {
   open();

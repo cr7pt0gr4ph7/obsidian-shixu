@@ -1,12 +1,14 @@
 // The popup of the toolbar button: today's tasks or all open ones, with checkboxes; the new tasks that wait; and what to
 // do when the add-on is not connected or Obsidian can't be reached.
-import { ApiError, watch, type Connection, type QueueItem, type QuietTasksClient, type Task, type TaskChanged, type Watch, type WatchState } from "@quiet-tasks/app-client";
+import { ApiError, watch, type Connection, type QueueItem, type QuietTasksClient, type StatusType, type Task, type TaskChanged, type Watch, type WatchState } from "@quiet-tasks/app-client";
 import { CONNECTION_KEY, createClient, forgetConnection, loadConnection, lostAccess, QUEUE_KEY, startUrl, MAX_WAITING, waitingTasks } from "./client";
 import { button, draw, el, t, type Child, type MessageKey } from "./dom";
 import type { QueueRequest } from "./queue";
 import { keepCompleted, loadTasks, type GroupName, type TaskView } from "./tasks";
 
 const GROUPS: Record<GroupName, MessageKey> = { overdue: "overdue", today: "today", later: "later", noDate: "noDate" };
+/** The kinds of status of an open task that the popup names */
+const STATUSES: Partial<Record<StatusType, MessageKey>> = { "in-progress": "inProgress", waiting: "waiting" };
 const names = Object.keys(GROUPS) as GroupName[];
 
 const send = (request: QueueRequest): void => void browser.runtime.sendMessage(request).catch((e: unknown) => console.error("Quiet Tasks:", e));
@@ -212,7 +214,8 @@ export class TaskPopup {
     box.dataset.key = task.id;
     box.addEventListener("change", () => void this.toggle(task, box.checked));
     const day = group !== "today" && task.date ? formatDay(task.date) : "";
-    const details = [day, task.time, group && task.list.split("/").pop()].filter(Boolean).join(" · ");
+    const status = STATUSES[task.statusType];
+    const details = [!done && status && t(status), day, task.time, group && task.list.split("/").pop()].filter(Boolean).join(" · ");
     const important = task.important && el("span", { className: "important", title: t("important"), role: "img", ariaLabel: t("important") }, "!");
     const text = el("span", { className: "text" }, el("span", { className: "title", dir: "auto" }, task.titleText), details !== "" && el("span", { className: `details ${group ?? ""}` }, details));
     return el("li", { className: done ? "done" : "" }, el("label", {}, box, text, important), !done && task.subtasks.length > 0 && this.rows(task.subtasks, null));

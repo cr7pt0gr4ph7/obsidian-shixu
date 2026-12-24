@@ -3,6 +3,7 @@ import type { App } from "obsidian";
 import { API_VERSION, LIMITS, serverProof, SERVICE_NAME, type Capability, type CaptureAccepted, type Focused, type Hello, type Info, type TaskAdded, type TaskChanged, type ViewName } from "@quiet-tasks/app-client";
 import { defaultListName } from "#obsidian-plugin/entry";
 import { today } from "@quiet-tasks/utilities/dates";
+import { completedBox, isOpenStatus, openBox } from "#obsidian-plugin/statuses";
 import type { TaskStore } from "#obsidian-plugin/store";
 import type { TaskHit, TaskNode } from "@quiet-tasks/task-parser/model";
 import { SECTION_NAMES, type SectionName } from "#obsidian-plugin/view/sections";
@@ -210,14 +211,14 @@ export class AppApi {
     const { store } = this.host;
     const { tasks } = this.parts;
     // A task checked in the view a moment ago is still shown as open there
-    const isClosed = (t: TaskNode) => t.status !== " " || store.isCompletionHeld(t.id);
+    const isClosed = (t: TaskNode) => !isOpenStatus(t.status) || store.isCompletionHeld(t.id);
     const find = () => tasks.find(id, (t) => isClosed(t) !== closed);
     let hit: TaskHit = find();
     let undo: string | null = null;
     if (isClosed(hit.task) === closed) store.releaseHold(hit.task.id);
     else {
       const taskId = hit.task.id;
-      await store.setStatus(taskId, closed ? "x" : " ");
+      await store.setStatus(taskId, closed ? completedBox() : openBox());
       const step = store.lastUndoStep;
       await store.whenSaved();
       const saved = store.find(taskId);

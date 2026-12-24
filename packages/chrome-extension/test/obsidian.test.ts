@@ -98,7 +98,7 @@ describe("tasks", () => {
     expect(today.today).toBe(mock.today());
     expect(today.open.find((t) => t.title === "Pay the electricity bill")).toMatchObject({ list: "Inbox", overdue: true, important: true, status: "open" });
     // Without the Markdown of its links
-    expect(today.open.find((t) => t.title === "Prepare the slides for the meeting")).toMatchObject({ subtasks: { done: 0, total: 2 } });
+    expect(today.open.find((t) => t.title === "Prepare the slides for the meeting")).toMatchObject({ status: "open", progress: "in-progress", subtasks: { done: 0, total: 2 } });
     expect(today.closed).toMatchObject([{ title: "Send the report", status: "done" }]);
     expect((await backend.view({ kind: "list", list: "Projects/Garden" })).open).toMatchObject([{ title: "Order seeds", list: "Garden" }]);
   });

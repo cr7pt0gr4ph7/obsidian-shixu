@@ -57,8 +57,15 @@ export class HttpAdapter {
         this._revision = view.revision;
         return {
             /** @param {import('@quiet-tasks/app-client').Task} task */
-            tasks: view.tasks.map(({id, titleText, closed, overdue, list, time}) =>
-                ({ref: id, title: titleText, closed, overdue, list: listTitle(list), time})),
+            tasks: view.tasks.map(({id, titleText, statusType, closed, overdue, list, time}) => ({
+                ref: id,
+                title: titleText,
+                status: statusType === 'in-progress' || statusType === 'waiting' ? statusType : null,
+                closed,
+                overdue,
+                list: listTitle(list),
+                time,
+            })),
             context: view.context,
             truncated: view.truncated,
         };

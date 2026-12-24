@@ -214,8 +214,11 @@ undo right after completing it.
 - **`tasks`** are in the plugin's order. `subtasks` holds tasks of the same form.
 - **`context`** is the name of the context chosen in Obsidian, which narrows every view, or null. Show it, so that nobody
   misses a task without knowing why.
-- **`closed`** decides whether a task can be completed or reopened. `statusType` is `open`, `in-progress`, `waiting`,
-  `completed`, `failed`, `other` or `unknown`; `status` can be one that the user defined.
+- **`closed`** decides whether a task can be completed or reopened: completed and failed ones are closed, all others open.
+- **`statusType`** is `open`, `in-progress`, `waiting`, `completed`, `failed`, `other` (counts as open, but is never overdue)
+  or `unknown` (a box that no status defines). Mark tasks by it, so that one in progress does not look like any other.
+- **`status`** is the id of the status, which the user may have defined. Users can rename the label of a status, but the
+  interface does not give it.
 - **`url`** of a link has `http`, `https` or `mid` (a mail). It is null for a link to a note.
 - **`progress`** is today's, as the plugin counts it, whatever the view.
 - **`truncated`**: an array was cut at 500 tasks.
@@ -283,7 +286,8 @@ refused leaves its key free.
 
 ### `POST /v1/tasks/{id}/complete` and `POST /v1/tasks/{id}/reopen`
 
-No body. A task that is in that state already is left alone.
+No body. A task that is in that state already is left alone; completing does not turn a failed task into a completed one. A
+reopened task has the status `open`, whatever it was before, while undoing brings its earlier status back.
 
 ```json
 { "task": { "id": "…", "closed": true }, "undo": "f3a90c1b22d4e6f7" }

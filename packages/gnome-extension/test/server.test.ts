@@ -140,6 +140,20 @@ describe("requests", () => {
     expect([context, truncated]).toEqual(["Work", false]);
   });
 
+  // @tg: verifies:: [[openspec:gnome-extension#Today's tasks in the top bar#In progress and waiting]]
+  it("tells tasks in progress and waiting ones from others", async () => {
+    const server = await mock();
+    server.tasks.lists[1].tasks[0].status = "waiting";
+    server.tasks.lists[1].tasks[2].status = "failed";
+    const { adapter } = await connected(server);
+    expect((await adapter.today()).tasks.map((t) => [t.title, t.status])).toEqual([
+      ["Pay the electricity bill", null],
+      ["Read the release notes", null],
+      ["Call Anna", "waiting"],
+      ["Prepare the slides for the meeting", "in-progress"],
+    ]);
+  });
+
   it("takes the completion of a repeating task back with its next occurrence", async () => {
     const server = await mock();
     const { adapter } = await connected(server);
