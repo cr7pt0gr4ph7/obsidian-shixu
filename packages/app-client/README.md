@@ -45,6 +45,8 @@ const w = watch(client, { onChange: () => reload(), onState: (s) => show(s) });
 - **The queue** may only be used from one place, such as the background script; other pages send it a message. Call
   `flush` after adding, when the stream connects, and from an alarm while something is waiting. After a flush, open
   `answer.openUrl` of the last capture if its `focused` is false.
+- **Starting Obsidian.** An ordinary link to `openUrl` in a page of the extension is best. From a background page `tabs.create`
+  works too, but leaves an empty tab to close.
 - **Refused items** stay in the queue with their `error` until `retry` or `remove`.
 
 ## Mock server

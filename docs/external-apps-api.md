@@ -125,7 +125,8 @@ Ask about once a second. `state` is `pending`, `denied`, `expired`, or `approved
 ```
 
 The token is given out until its first use. It is a password for the user's tasks: keep it in local extension storage or
-in a keyring, never in synced storage or a log.
+in a keyring, never in synced storage or a log. GSettings, where a GNOME Shell extension may have no keyring, is all right: only
+the user's own programs can read it, and those can read the vault too.
 
 ### `DELETE /v1/pairing/{id}`
 
@@ -241,9 +242,10 @@ $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 0b9f…' -H 'Conte
 | `list` | Chosen in the dialog; the usual list if there is none with this name |
 | `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`, each address up to 8,192 characters. The plugin keeps addresses as they are and makes titles safe for Markdown |
 
-A `mid` address is `mid:` and the `Message-ID` of a mail without `<` and `>`. Percent-encode only `%`, spaces, brackets,
-parentheses, `<`, `>`, `\` and characters outside ASCII: Thunderbird 153 ESR looks up the id as it is in the link, while
-162 decodes it first.
+A `mid` address is `mid:` and the `Message-ID` of a mail without `<` and `>`. Leave the id as it is,
+because Thunderbird 153 ESR finds no encoded id. Only an id that would break a Markdown link has to be percent-encoded: one
+with spaces, `<`, `>`, `\`, characters outside ASCII, or parentheses or brackets that are not in pairs or are nested. Then
+encode these characters and `%`.
 
 The status is 202: the plugin has taken over, so remove the capture from your queue. While another dialog is open the
 `state` is `waiting`, and the dialogs open one after another, also after Obsidian was restarted. It is `done` once the
@@ -323,6 +325,15 @@ data: {"revision":"481fb4a3-4","today":"2026-12-25"}
 
 Keep new tasks in a queue with their keys, and send them in order once `/v1/hello` proves the server. "Start Obsidian"
 opens `openUrl`; then try `/v1/hello` every second or so for a minute. Reading and completing tasks need Obsidian.
+
+What to do with a waiting task depends on the answer:
+
+| Answer | |
+| --- | --- |
+| 200, 201, 202 | Remove it, also if `replayed` is true |
+| `invalid`, `unknown-list`, `too-large`, `idempotency-conflict`, `not-found`, `ambiguous` | Refused for good: keep it, show the message, and don't send it again by itself. After the user has corrected it, send it with a new key |
+| `unauthorized`, `forbidden` | Keep all and offer to pair again |
+| Any other error, or no answer | Keep all and try again later with the same key; after `too-many` wait for `Retry-After` |
 
 ## From GNOME Shell (GJS, libsoup 3)
 
