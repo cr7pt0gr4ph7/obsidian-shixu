@@ -6,7 +6,7 @@ import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebar/sort";
 import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
 import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "@quiet-tasks/i18n";
-import { today, fmtTime } from "@quiet-tasks/utilities/dates";
+import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { ConfirmModal } from "./view/modals/confirm";
 import { TextPromptModal } from "./view/modals/prompt";
@@ -28,6 +28,7 @@ import {
   validDeadlineWarnDays,
   type StatusBarClick,
 } from "./settings";
+import { SettingsBackups, toBackupCount } from "./settings/backups";
 import { FOCUS_STORAGE_KEY, FocusTimer, type FocusState } from "./focus/timer";
 import { FocusStatusBar } from "./focus/statusBar";
 import { AwayModal } from "./focus/away";
@@ -103,13 +104,18 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   focus!: FocusTimer;
   private focusStatusBar: FocusStatusBar | null = null;
   private awayModal: AwayModal | null = null;
+  readonly backups = new SettingsBackups(this);
 
   // @tg: implements:: [[openspec:task-lists#Sync with external changes]] {reviewed: "fp:74d61eb4ba27"}
   async onload() {
     this.addedIcons = registerMissingIcons();
+    // First: with restored settings this is not a first start for what follows
+    const restored = await this.backups.restore();
     await migrateFromShixu(this); // Temporary, see src/features/migration/shixu.ts
     // First launch: save the initial values picked for settings without a saved value right away
     if (await this.loadSettings()) await this.saveSettings();
+    // Stays until it is clicked: changes made since the backup are lost
+    if (restored) new Notice(tr("settings.backupRestored", { date: fmtDate(restored), time: fmtTime(restored) }), 0);
     this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
     setActiveHints(this.hints);
     this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
@@ -666,6 +672,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.activityLogFile = typeof loaded.activityLogFile === "string" ? normalizeFilePath(loaded.activityLogFile) : "";
     settings.calendarFeeds = normalizeFeeds(loaded.calendarFeeds);
     settings.storeFeedUrlsAsSecrets = loaded.storeFeedUrlsAsSecrets === true;
+    settings.settingsBackups = toBackupCount(loaded.settingsBackups);
     settings.showEvents = loaded.showEvents !== false;
 
     // First launch: determine default folders and field names from the current UI language; later changes of the Obsidian language won't change them
@@ -945,5 +952,6 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       if (leaf.view instanceof TodayPanelView) leaf.view.ctx.refresh();
     }
     this.externalApps?.settingsChanged();
+    await this.backups.update(this.settings, this.settings.settingsBackups);
   }
 }

@@ -5766,6 +5766,33 @@ Whether this is a desktop is asked with `Platform.isMobile`, which is also right
 
 The classes get the modules passed in; type-only imports of them are fine, because they leave nothing in the build.
 
+## Numbered backups next to the settings file
+
+Copies of `data.json` are kept beside it as `data.json.backup<N>`, at most one every 3 hours, and the newest readable one is restored on start when `data.json` is missing or damaged. The scheme is that of the plugin Iconic.
+
+- motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: primary, note: "another program can leave the file damaged or overwrite it"}
+- motivated_by:: [[constraints#Plugin folder is per device]] {weight: secondary}
+
+The backup is written from the settings in memory, not copied from `data.json`: Obsidian's `saveData()` hides a failed write, and a damaged file must not become a backup. The time of the newest backup is the time of its file, so nothing else is saved for it. The first missing number is filled before the oldest backup is dropped, which also repairs an interrupted rotation.
+
+<option id="backup-every-save" outcome="rejected">
+
+A backup with every save: view preferences are saved so often that all backups would be minutes old.
+
+</option>
+
+<option id="backup-in-vault" outcome="rejected">
+
+Backups in the vault: they would sync and survive an uninstall, but put technical files among the user's notes.
+
+</option>
+
+<consequence kind="bad">
+
+Deleting only `data.json` no longer resets the plugin: the backups must be deleted too, or turned off first.
+
+</consequence>
+
 ## One layout control for every section
 
 The header has one layout button that every section with more than one layout uses: "All" and each list go through "List", "Board" and "Matrix", "My day" and "My week" switch between the list and the timeline. It shows the current layout.

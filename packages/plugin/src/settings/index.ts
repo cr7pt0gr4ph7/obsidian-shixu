@@ -16,6 +16,7 @@ import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
 import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, type GoalNames, type Grouping, type ListLayoutChoice, type TaskStoreSettings } from "@quiet-tasks/task-store/settings";
 export type { Grouping, ListLayoutChoice };
 import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
+import { DEFAULT_SETTINGS_BACKUPS } from "./backups";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -211,6 +212,8 @@ export interface QxSettings extends TaskStoreSettings {
   calendarFeeds: CalendarFeed[];
   /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
   storeFeedUrlsAsSecrets: boolean;
+  /** Number of backups kept of this settings file (1 to 9); 0 for none */
+  settingsBackups: number;
   /** Show calendar events on the planning boards (header button "Hide events" / "Show events") */
   showEvents: boolean;
 }
@@ -417,6 +420,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   activityLogFile: "",
   calendarFeeds: [],
   storeFeedUrlsAsSecrets: false,
+  settingsBackups: DEFAULT_SETTINGS_BACKUPS,
   showEvents: true,
 };
 

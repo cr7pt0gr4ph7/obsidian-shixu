@@ -28,6 +28,7 @@ import {
   type TaskStatusDef,
 } from "#obsidian-plugin/statuses";
 import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
+import { MAX_SETTINGS_BACKUPS, toBackupCount } from "./backups";
 import { groupDescription, renderSettingPages } from "./compat";
 import { dateChipDefinitions } from "./chips";
 import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
@@ -164,6 +165,8 @@ export class QxSettingTab extends PluginSettingTab {
         return s.listFiguresInFrontmatter === true;
       case "dailyGoal":
         return String(toDailyGoal(s.dailyGoal));
+      case "settingsBackups":
+        return String(s.settingsBackups);
     }
     return (s as unknown as Record<string, unknown>)[key];
   }
@@ -187,6 +190,7 @@ export class QxSettingTab extends PluginSettingTab {
       return;
     }
     if (key === "dailyGoal") value = toDailyGoal(Number(value));
+    if (key === "settingsBackups") value = toBackupCount(Number(value));
     (s as unknown as Record<string, unknown>)[key] = value;
     if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
     if (key === "subtaskIndent") setSubtaskIndent(value as SubtaskIndent);
@@ -418,6 +422,7 @@ export class QxSettingTab extends PluginSettingTab {
       ...this.externalAppsDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
+      this.backupDefinitions(),
       {
         type: "group",
         heading: tr("settings.helpQuickSyntax"),
@@ -1777,7 +1782,12 @@ export class QxSettingTab extends PluginSettingTab {
                 toggle.onChange((on) => {
                   if (!this.plugin.calendar.moveAddresses(on)) return;
                   this.plugin.settings.storeFeedUrlsAsSecrets = on;
-                  void this.plugin.saveSettings().then(() => this.refresh());
+                  void (async () => {
+                    await this.plugin.saveSettings();
+                    // Older backups of the settings still hold the addresses
+                    if (on) await this.plugin.backups.replaceAll(this.plugin.settings, this.plugin.settings.settingsBackups);
+                    this.refresh();
+                  })();
                 });
               }),
           },
@@ -2046,6 +2056,28 @@ export class QxSettingTab extends PluginSettingTab {
         path("deletedTasksFile", tr("settings.deletedTasksFile"), tr("settings.deletedTasksFileDesc"), () => this.plugin.store.deleted.defaultPath),
         retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),
         path("activityLogFile", tr("settings.activityLogFile"), tr("settings.activityLogFileDesc"), () => this.plugin.store.activity.defaultPath),
+      ],
+    };
+  }
+
+  /** "Backups": how many copies of the settings file are kept */
+  // @tg: implements:: [[openspec:settings#Settings backups]]
+  private backupDefinitions(): SettingDefinitionGroup {
+    const counts = Array.from({ length: MAX_SETTINGS_BACKUPS }, (_, i) => String(i + 1));
+    return {
+      type: "group",
+      heading: tr("settings.backups"),
+      items: [
+        {
+          name: tr("settings.settingsBackups"),
+          desc: trHtml("settings.settingsBackupsDesc"),
+          control: {
+            type: "dropdown",
+            key: "settingsBackups",
+            defaultValue: String(DEFAULT_SETTINGS.settingsBackups),
+            options: { "0": tr("settings.retentionOff"), ...Object.fromEntries(counts.map((n) => [n, n])) },
+          },
+        },
       ],
     };
   }

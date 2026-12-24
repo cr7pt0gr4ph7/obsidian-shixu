@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/calendar-events/spec.md: calendar feeds in the settings, refreshing, the cache, errors,
 // secret feed addresses, events on the planning boards, their details, "Create task", the events button and search
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Modal, requestUrlMock } from "obsidian";
 import type { Harness, SetupOptions } from "./harness";
 import { settle, setup, text } from "./harness";
@@ -441,6 +441,21 @@ describe("calendar events", () => {
       expect(h.notices.at(-1)).toBe("Calendars refreshed");
       await show(h, "Schedule");
       expect(eventTitles(h)).toContain("Review");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings backups#Addresses moved to secret storage]]
+    it("leaves no address in the backups of the settings", async () => {
+      const h = await withFeed();
+      const files = () => [1, 2].map((n) => h.vault.hiddenText(`.obsidian/plugins/quiet-tasks/data.json.backup${n}`));
+      await h.plugin.saveSettings();
+      vi.setSystemTime(Date.now() + 4 * 60 * 60 * 1000);
+      await h.plugin.saveSettings();
+      expect(files().every((f) => f?.includes(URL))).toBe(true);
+      await h.toggle(settingsTab(h).setting("Store feed URLs as secrets").querySelector("input")!);
+      await settle();
+      expect(files()[0]).toBeDefined();
+      expect(files()[0]).not.toContain(URL);
+      expect(files()[1]).toBeUndefined();
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Feed URLs as secrets#Turn it off]]
