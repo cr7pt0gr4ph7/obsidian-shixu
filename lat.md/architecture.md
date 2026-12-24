@@ -300,7 +300,7 @@ Realizes: [[import]].
 
 ## Packages
 
-The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
+The repository is an npm workspace with its packages in `packages/` and `packages/integrations/`. The paths in these files start at the repository root.
 
 The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
@@ -314,7 +314,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
-A package only imports packages listed in its `package.json`, and none imports the plugin. The apps outside Obsidian have packages of their own, which are built on their own: [[chrome]] in `packages/chrome-extension/`, [[thunderbird]] in `packages/thunderbird-addon/` and [[gnome]] in `packages/gnome-extension/`.
+A package only imports packages listed in its `package.json`, and none imports the plugin. The apps for programs outside Obsidian are in `packages/integrations/`, each a package that is built on its own: [[chrome]] in `packages/integrations/chrome-extension/`, [[thunderbird]] in `packages/integrations/thunderbird-addon/` and [[gnome]] in `packages/integrations/gnome-extension/`.
 
 The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, and the packages that use them bundle their TypeScript source.
 
@@ -322,7 +322,7 @@ The address of the GitHub repository is the `repository` field of `packages/plug
 
 Within the plugin, `#obsidian-plugin/view/sections` stands for `src/view/sections.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
-Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
+Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
 
 ## Tests
 

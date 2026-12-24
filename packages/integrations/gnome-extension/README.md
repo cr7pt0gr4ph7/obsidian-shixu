@@ -3,13 +3,13 @@
 An extension for GNOME Shell 46 to 51: an icon in the top bar whose menu shows the tasks of today, completes them,
 shows them in Obsidian and adds new ones. It talks to the Quiet Tasks plugin on the same computer.
 
-[`docs/external-apps.md`](../../docs/external-apps.md) describes installing and using it.
+[`docs/external-apps.md`](../../../docs/external-apps.md) describes installing and using it.
 
 ## Install
 
 ```bash
-npm ci && npm run build --workspace packages/gnome-extension
-gnome-extensions install --force packages/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
+npm ci && npm run build --workspace packages/integrations/gnome-extension
+gnome-extensions install --force packages/integrations/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
 # Log out and in again, then
 gnome-extensions enable quiet-tasks@cr7pt0gr4ph7.github.io
 ```

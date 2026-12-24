@@ -6,7 +6,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
-    "directory": "packages/chrome-extension"
+    "directory": "packages/integrations/chrome-extension"
   },
   "imports": {
     "#chrome-extension/*.json": "./src/*.json",

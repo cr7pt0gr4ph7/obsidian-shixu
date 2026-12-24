@@ -1293,6 +1293,14 @@ A committed manifest in the package and a second one at the root: two copies to 
 
 </option>
 
+## Apps outside Obsidian in packages/integrations
+
+The packages of apps for programs outside Obsidian, such as Chrome, Thunderbird and GNOME, are in `packages/integrations/`, apart from the plugin and the packages it is built from. Asked for by the user.
+
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every app is a package of the workspace"}
+
+A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. What the apps share, `packages/app-client/`, stays in `packages/`, because the plugin uses it too.
+
 ## Tooltips from aria-label
 
 Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.

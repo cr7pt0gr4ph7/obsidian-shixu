@@ -32,7 +32,7 @@ exec dbus-run-session -- bash -c '
     # drive.js writes commands into the pipe, such as "s" for closing Obsidian
     mkfifo "$OUT/mock"
     exec 3<> "$OUT/mock"
-    node "$here/../../../app-client/src/mock/cli.ts" --ask --unfocused <&3 > "$OUT/mock.log" 2>&1 &
+    node "$here/../../../../app-client/src/mock/cli.ts" --ask --unfocused <&3 > "$OUT/mock.log" 2>&1 &
     mock=$!
     gnome-shell --headless --unsafe-mode --no-x11 --virtual-monitor 1280x800 > "$OUT/shell.log" 2>&1 &
     shell=$!

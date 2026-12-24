@@ -4,16 +4,16 @@
   "references": [
     { "path": "./packages/app-client" },
     { "path": "./packages/calendar" },
-    { "path": "./packages/chrome-extension" },
     { "path": "./packages/expression-parser" },
-    { "path": "./packages/gnome-extension" },
     { "path": "./packages/i18n" },
+    { "path": "./packages/integrations/chrome-extension" },
+    { "path": "./packages/integrations/gnome-extension" },
+    { "path": "./packages/integrations/thunderbird-addon" },
     { "path": "./packages/plugin" },
     { "path": "./packages/query-parser" },
     { "path": "./packages/task-parser" },
     { "path": "./packages/task-query" },
     { "path": "./packages/task-store" },
-    { "path": "./packages/thunderbird-addon" },
     { "path": "./packages/utilities" }
   ]
 }
