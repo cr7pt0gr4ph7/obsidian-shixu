@@ -1,7 +1,7 @@
 // What the view does with templates: "Save as template…" in the task and list menus, the new list prompt with its
 // template selector, and the pickers of the commands "New task from template…" and "Open template…"
 import { App, FuzzySuggestModal, Notice, setIcon, type FuzzyMatch } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { listTitle } from "#obsidian-plugin/lists/folders";
 import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";

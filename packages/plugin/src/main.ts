@@ -4,8 +4,8 @@ import { normalizeContexts, validChoice, validContextSort } from "./features/con
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "./sidebar/sort";
 import { setQuickAddLanguages } from "./parser/quickAdd";
 import { setStableSuggestPopups } from "./view/suggest/placement";
-import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "./i18n";
-import { today, fmtTime } from "./parser/dates";
+import { applyLanguage, lang, toLanguageChoice, tr, type LanguageChoice } from "@quiet-tasks/i18n";
+import { today, fmtTime } from "@quiet-tasks/utilities/dates";
 import { AddTaskModal } from "./view/modals/addTask";
 import { ConfirmModal } from "./view/modals/confirm";
 import { TextPromptModal } from "./view/modals/prompt";
@@ -61,7 +61,7 @@ import { normalizeFeeds, sourceKind } from "./calendar/feeds";
 
 import { normalizeFilePath, pluginFolder, toRetention } from "./features/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
-import { lastSegment } from "./utilities/paths";
+import { lastSegment } from "@quiet-tasks/utilities/paths";
 
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: QxSettings = { ...DEFAULT_SETTINGS };

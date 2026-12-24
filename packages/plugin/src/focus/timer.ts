@@ -2,9 +2,9 @@
 // state in device-local storage, ticks once a second, records the focused time on the task and in the focus log
 // when a session ends, and asks before recording a session whose end it missed (see `AwayState`).
 import { Events, Notice } from "obsidian";
-import { today } from "#obsidian-plugin/parser/dates";
-import { formatClock, formatDuration } from "#obsidian-plugin/parser/duration";
-import { tr } from "#obsidian-plugin/i18n";
+import { today } from "@quiet-tasks/utilities/dates";
+import { formatClock, formatDuration } from "@quiet-tasks/utilities/duration";
+import { tr } from "@quiet-tasks/i18n";
 import type { FocusMode, QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskRef, TaskStore } from "#obsidian-plugin/store";
 import type { TaskNode } from "#obsidian-plugin/tasks/model";

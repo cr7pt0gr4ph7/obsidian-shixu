@@ -5,8 +5,8 @@ import { Menu } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
 import Body from "#obsidian-plugin/view/Body.svelte";
 import { OTHER_MATCHES_ALL_UP_TO, OTHER_MATCHES_LIMIT } from "#obsidian-plugin/view/searchMatches.svelte.js";
-import { tr } from "#obsidian-plugin/i18n";
-import { today } from "#obsidian-plugin/parser/dates";
+import { tr } from "@quiet-tasks/i18n";
+import { today } from "@quiet-tasks/utilities/dates";
 import { makeContext } from "./context";
 
 const titles = (c: HTMLElement) => [...c.querySelectorAll(".qx-other-match-title")].map((e) => e.textContent);

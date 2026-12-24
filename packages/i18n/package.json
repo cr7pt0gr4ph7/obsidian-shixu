@@ -1,0 +1,32 @@
+{
+  "name": "@quiet-tasks/i18n",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/i18n"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#i18n/*.json": "./src/*.json",
+    "#i18n/*": "./src/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./locales/*.json": "./src/locales/*.json"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "i18next": "^27.2.13"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

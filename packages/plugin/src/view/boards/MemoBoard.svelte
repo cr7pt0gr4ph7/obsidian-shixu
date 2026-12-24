@@ -1,8 +1,9 @@
 <script lang="ts">
   // Memo board: Markdown notes in the memo folder, grouped by subfolder (drag to categorize), with an editor and preview (Ctrl/Cmd+E)
   import { TFile } from "obsidian";
-  import { fmtDate, humanDate } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { fmtDate } from "@quiet-tasks/utilities/dates";
+  import { humanDate } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

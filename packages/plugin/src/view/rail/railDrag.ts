@@ -1,8 +1,8 @@
 // Drag and drop on sidebar entries besides "My lists" (RailListItem): tasks dropped on a tag or on "My day", and the order of
 // "My favorites"
 import type { Attachment } from "svelte/attachments";
-import { today } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { today } from "@quiet-tasks/utilities/dates";
+import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 import { dropOnDay, dropTasks } from "#obsidian-plugin/view/task/cardDrops";

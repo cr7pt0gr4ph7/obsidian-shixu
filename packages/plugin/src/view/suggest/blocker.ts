@@ -5,7 +5,7 @@ import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance"
 import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
 import { isInFolder } from "#obsidian-plugin/lists/folders";
 import { personOf } from "#obsidian-plugin/features/blockers/dependencies";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
 
 /**

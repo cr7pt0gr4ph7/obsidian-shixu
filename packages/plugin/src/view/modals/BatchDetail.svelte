@@ -7,10 +7,10 @@
   import { SvelteMap } from "svelte/reactivity";
   import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "#obsidian-plugin/batchEdit";
   import { personOf } from "#obsidian-plugin/features/blockers/dependencies";
-  import { formatDuration, parseDurationInput } from "#obsidian-plugin/parser/duration";
+  import { formatDuration, parseDurationInput } from "@quiet-tasks/utilities/duration";
   import type { Goal } from "#obsidian-plugin/features/goals/goals";
-  import { tr } from "#obsidian-plugin/i18n";
-  import { humanRepeat } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";

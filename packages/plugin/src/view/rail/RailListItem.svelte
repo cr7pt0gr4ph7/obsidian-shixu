@@ -1,7 +1,7 @@
 <script lang="ts">
   // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "#obsidian-plugin/view/task/dragDrop";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import type { RailGroupKey } from "#obsidian-plugin/settings/index";

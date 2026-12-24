@@ -1,6 +1,6 @@
 // The YAML frontmatter of a file as raw text: reading its properties, and changing single ones in place
 import { parseYaml } from "obsidian";
-import { escapeRe } from "#obsidian-plugin/utilities/text";
+import { escapeRe } from "@quiet-tasks/utilities/text";
 
 /** Split YAML frontmatter and body from the top of the text */
 export function splitFrontmatter(text: string): { frontmatter: string; body: string } {

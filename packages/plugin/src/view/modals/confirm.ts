@@ -1,5 +1,5 @@
 import { Modal, App } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { withShortcut } from "#obsidian-plugin/view/shortcuts";
 
 /**

@@ -1,6 +1,6 @@
 // Helpers of the timeline, the board layout of "My day" and "My week" (day columns).
 // Which tasks go into the "All day" strip, which into which hour, and which become multi-day bars
-import { pad } from "#obsidian-plugin/parser/dates";
+import { pad } from "@quiet-tasks/utilities/dates";
 import { taskCoversDate } from "#obsidian-plugin/tasks/dates";
 import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
 import type { DayEvent } from "#obsidian-plugin/calendar/days";

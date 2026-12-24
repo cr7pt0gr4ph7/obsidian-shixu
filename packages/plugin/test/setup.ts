@@ -1,6 +1,6 @@
 import { beforeEach } from "vitest";
 import { setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { LEGACY_FIELD_NAMES } from "#obsidian-plugin/settings/index";
 import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "#obsidian-plugin/tasks/format/options";
 import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";

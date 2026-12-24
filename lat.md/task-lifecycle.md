@@ -158,7 +158,7 @@ Every one of them removes a [[data-model#Task dates#Proposed time]] together wit
 - defines:: [[openspec:task-operations#Planning a deadline-only task]]
 - defines:: [[openspec:task-operations#Dropping a completed task on a day]]
 
-"This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[packages/plugin/src/parser/dates.ts#nextSaturday]], so they always pick the same day.
+"This weekend" means the coming Saturday, or today on a Saturday, wherever it is offered: the drawer's "Weekend" button and the quick-add word `weekend` / `周末` both use [[packages/utilities/src/dates.ts#nextSaturday]], so they always pick the same day.
 
 Quick add also knows `next weekend` / `下周末`, the same day as `next saturday`: the Saturday of the next Monday-to-Sunday week. `coming weekend` is the next Saturday after today (1–7 days ahead). On a Saturday both give the Saturday a week later, while `weekend` gives today; on a Sunday all three give the coming Saturday.
 

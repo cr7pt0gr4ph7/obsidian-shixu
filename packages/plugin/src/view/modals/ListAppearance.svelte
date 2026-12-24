@@ -1,11 +1,11 @@
 <script lang="ts">
   // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import type { ListPropertyChanges, TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import { isCalendarDate, tagsOfInput, WEEKDAYS } from "#obsidian-plugin/listDefaults";
-  import { today } from "#obsidian-plugin/parser/dates";
+  import { today } from "@quiet-tasks/utilities/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
   import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";

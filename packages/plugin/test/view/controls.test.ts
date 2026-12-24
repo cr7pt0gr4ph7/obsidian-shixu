@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
 import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
 import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";

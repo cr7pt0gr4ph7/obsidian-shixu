@@ -1,8 +1,9 @@
 // Header actions, shared by the header buttons and the mobile "···" menu
 import { hasEventsButton, toggleEvents } from "#obsidian-plugin/view/calendar/events";
 import { Menu, Notice } from "obsidian";
-import { fmtDate, fmtMonth, today } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { fmtDate, today } from "@quiet-tasks/utilities/dates";
+import { fmtMonth } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "#obsidian-plugin/features/statistics/stats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

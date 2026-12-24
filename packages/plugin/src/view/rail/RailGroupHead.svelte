@@ -1,7 +1,7 @@
 <script lang="ts">
   // Sidebar group heading: clicking the heading (including the collapse arrow) collapses / expands the group; state is saved in settings
   import type { Snippet } from "svelte";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { RailGroupKey } from "#obsidian-plugin/settings/index";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { setLang } from "#obsidian-plugin/i18n";
+import { setLang } from "@quiet-tasks/i18n";
 import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import { removeFrontmatterProps, setFrontmatterProps } from "#obsidian-plugin/tasks/format/frontmatter";
 import { LIST_FIGURE_NAMES, listFigures } from "#obsidian-plugin/lists/figures";

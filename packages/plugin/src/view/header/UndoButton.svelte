@@ -6,7 +6,7 @@
    */
   import { tick } from "svelte";
   import type { UndoStep } from "#obsidian-plugin/store";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { sentence } from "#obsidian-plugin/view/undoNotice";

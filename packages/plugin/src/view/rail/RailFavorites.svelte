@@ -1,6 +1,6 @@
 <script lang="ts">
   // Sidebar "My favorites": pinned lists first, then pinned tags, each in the order they were pinned or dragged to
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { ListInfo } from "#obsidian-plugin/tasks/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { isRailGroupCollapsed } from "./rail";

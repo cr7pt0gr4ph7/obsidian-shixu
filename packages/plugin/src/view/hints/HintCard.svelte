@@ -1,6 +1,6 @@
 <script lang="ts">
   // A usage hint: lightbulb, text and the buttons "Show me", "Don't show again" and "Got it"; never blocks what is around it
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { HintCardData } from "#obsidian-plugin/features/hints/manager";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
 

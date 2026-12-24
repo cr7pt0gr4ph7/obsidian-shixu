@@ -2,7 +2,7 @@
   // Task row: checkbox, title, meta chips, subtasks and context menu
   import { Platform } from "obsidian";
   import { flushSync } from "svelte";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { isImeEvent } from "#obsidian-plugin/view/ime";
   import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
@@ -22,7 +22,7 @@
   import BatchChip from "./BatchChip.svelte";
   import { rowSwipeable } from "./swipe";
   import { hintEvents } from "#obsidian-plugin/features/hints/index";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:task-rows#Row content]] {reviewed: "fp:60624bb9ea8c"}
   let {

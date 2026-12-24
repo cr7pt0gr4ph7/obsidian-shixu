@@ -1,7 +1,8 @@
 <script lang="ts">
   // Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
-  import { addDays, diffDays, fmtDate, fmtMonthDay, parseDateOrToday, today, weekdayShort } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { addDays, diffDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
+  import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
@@ -19,7 +20,7 @@
   import { dateDropTarget, dayBodyDrop, orderedBody } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
   import { dayCompleteCount, dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
-  import { formatDuration } from "#obsidian-plugin/parser/duration";
+  import { formatDuration } from "@quiet-tasks/utilities/duration";
   import { dayProgress } from "#obsidian-plugin/features/today/today";
   import ShelfCard from "./ShelfCard.svelte";
   import { completionsByDay, streakFrom, streakRules } from "#obsidian-plugin/features/statistics/stats";
@@ -27,7 +28,7 @@
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "#obsidian-plugin/view/calendar/EventLine.svelte";
   import { boardEvents } from "#obsidian-plugin/view/calendar/events";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#My day]] {reviewed: "fp:c93bcee09629"}
   let { ctx }: { ctx: QxViewContext } = $props();

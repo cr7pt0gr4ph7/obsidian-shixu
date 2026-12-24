@@ -2,8 +2,8 @@
   // Timeline: the board layout of "My day" and "My week". One column per day under a heading, an "All day" strip of
   // chips and multi-day bars, and one row per hour from 07:00 to 23:00 whose height follows its fullest cell. The
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
-  import { tr } from "#obsidian-plugin/i18n";
-  import { pad } from "#obsidian-plugin/parser/dates";
+  import { tr } from "@quiet-tasks/i18n";
+  import { pad } from "@quiet-tasks/utilities/dates";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
   import type { TaskHit } from "#obsidian-plugin/tasks/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

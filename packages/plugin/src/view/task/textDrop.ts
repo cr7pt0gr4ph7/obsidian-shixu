@@ -1,6 +1,6 @@
 // Text dragged from elsewhere (a note, another app) and dropped on the view: task lines in it become tasks at that place, as
 // if they were pasted there
-import { addDays, fmtDate, pad, parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { canPasteHere, pasteText, type PasteCard } from "./clipboard";
 import { clearDropMarks, MARKS } from "./dragBase";

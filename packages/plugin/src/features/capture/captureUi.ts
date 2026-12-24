@@ -2,7 +2,7 @@
 // dialog prefilled from a note (see `src/features/capture/capture.ts` for what the text becomes), or for several list items the list
 // picker, and replace the captured text with a link to the new task when asked to.
 import { Notice, TFile, type App, type Editor, type EditorPosition, type Menu } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { captureItems, captureText, isSeveralListItems, nearestHeading, replaceItemsWithLinks, replaceWithLink, sourceLink, taskLink } from "./capture";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isInFolder } from "#obsidian-plugin/lists/folders";

@@ -1,6 +1,6 @@
 // Settings "Date chips in "New task"" and "Date chips in the details": one toggle per date chip for each of the two dialogs
 import type { SettingDefinition } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { DATE_CHIPS, dateChipLabel, toDateChips } from "#obsidian-plugin/dateChips";
 import type QxPlugin from "#obsidian-plugin/main";
 

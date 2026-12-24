@@ -1,7 +1,7 @@
 <script lang="ts">
   // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
   import { reportNav } from "#obsidian-plugin/view/hints/report";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import {
     anyFilterActive,
     clearAllFilters,

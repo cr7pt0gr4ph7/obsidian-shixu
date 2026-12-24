@@ -349,7 +349,7 @@ The tags and their minutes are the setting `durationTags`, initially `#5min`, `#
 
 The text after `🔁` that tells how a task recurs. A standard rule is `every [N] day|weekday|week|month|year[s]`; anything else is a custom rule, kept verbatim and treated as "next day".
 
-A standard rule may be followed by the continuations of the Tasks plugin (`on the 15th`, `at 9`, `until June 30, 2027`, `for 10 times`, `when done`; see [[constraints#Tasks plugin task format]]). They are kept with the rule as written and shown with it, but not evaluated: the next date and the "Recurring" column follow the standard rule in front. Other words after a standard rule belong to the title. Code: [[packages/plugin/src/parser/dates.ts#leadingRepeatRule]].
+A standard rule may be followed by the continuations of the Tasks plugin (`on the 15th`, `at 9`, `until June 30, 2027`, `for 10 times`, `when done`; see [[constraints#Tasks plugin task format]]). They are kept with the rule as written and shown with it, but not evaluated: the next date and the "Recurring" column follow the standard rule in front. Other words after a standard rule belong to the title. Code: [[packages/plugin/src/parser/repeat.ts#leadingRepeatRule]].
 
 A custom rule ends at the next attribute marker or at the first `#` that starts a [[data-model#Tag]], so a tag typed after the rule stays a tag; a `#` inside a word or before a number stays in the rule. The plugin writes tags before `🔁`.
 
@@ -450,7 +450,7 @@ Its files are never lists, memos or goals, even inside the task folder.
 
 A task's planned length, `[estimate::2h]`, and the time spent on it, `[spent::1h30m]`, both in whole minutes and written as hours and minutes; zero is not written.
 
-Several ways to write a duration are read and one is written ([[packages/plugin/src/parser/duration.ts#parseDuration]], [[packages/plugin/src/parser/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/plugin/src/parser/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/plugin/src/parser/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
+Several ways to write a duration are read and one is written ([[packages/utilities/src/duration.ts#parseDuration]], [[packages/utilities/src/duration.ts#formatDuration]]); the drawer also takes pomodoros, converted with the focus length ([[packages/utilities/src/duration.ts#parseDurationInput]]). A subtask has its own fields; rows and the planned time of a day show a task with its subtasks ([[packages/utilities/src/duration.ts#taskTime]]). See [[decisions#Time fields as inline fields]] and [[decisions#Durations stored as time]].
 
 The next occurrence of a repeating task keeps the estimate and starts with no spent time; the completed task keeps both.
 

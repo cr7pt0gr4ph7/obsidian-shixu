@@ -1,8 +1,9 @@
 <script lang="ts">
   // A goal's card in the "Goals" section: name, period and time left, progress bar and figures, neglected mark,
   // end-of-period actions, next tasks and repeating tasks
-  import { humanRepeat, today } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { today } from "@quiet-tasks/utilities/dates";
+  import { humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import { periodEnded, periodLabel, timeLeft, type Goal } from "#obsidian-plugin/features/goals/goals";
   import type { GoalFigures, WorkItem } from "#obsidian-plugin/features/goals/goalStats";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";

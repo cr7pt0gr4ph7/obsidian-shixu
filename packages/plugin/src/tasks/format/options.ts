@@ -5,7 +5,7 @@ import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "#obsidian-plugi
 import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, SubtaskIndent } from "#obsidian-plugin/settings/index";
 import { setQueryFieldNames } from "#obsidian-plugin/query/parse";
 import { TASK_LINK_SRC } from "#obsidian-plugin/parser/links";
-import { escapeRe, uniq } from "#obsidian-plugin/utilities/text";
+import { escapeRe, uniq } from "@quiet-tasks/utilities/text";
 
 const BUILTIN_YES = ["是", "true", "yes", "1"];
 

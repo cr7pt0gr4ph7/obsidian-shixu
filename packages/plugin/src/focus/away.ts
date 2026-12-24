@@ -1,6 +1,6 @@
 import { App, Modal, Notice } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
-import { formatDuration, parseDurationInput } from "#obsidian-plugin/parser/duration";
+import { tr } from "@quiet-tasks/i18n";
+import { formatDuration, parseDurationInput } from "@quiet-tasks/utilities/duration";
 import type { FocusTimer } from "./timer";
 
 /**

@@ -1,7 +1,7 @@
 // The timer's status bar item on desktop: `18:42 · Write report`, `Break 04:12`. One item for all of Quiet Tasks
 // (see the decision "One status bar item for Quiet Tasks"): the today panel will show its summary in it too.
 import { Menu } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { shortTitle, type FocusDisplay, type FocusTimer } from "./timer";
 
 /** The text of the status bar item; empty while nothing is to be shown */

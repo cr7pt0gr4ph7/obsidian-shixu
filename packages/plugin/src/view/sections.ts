@@ -1,5 +1,5 @@
 // Sections of the main view: the boards that can be shown, with their sidebar label, group and icon
-import { tr, translatedTable } from "#obsidian-plugin/i18n";
+import { tr, translatedTable } from "@quiet-tasks/i18n";
 
 /** The names of the sections that can be chosen as "Default view" and opened by name (all but a single list's section) */
 export const SECTION_NAMES = ["all", "matrix", "schedule", "unscheduled", "recurring", "waiting", "memos", "day", "week", "month", "goals", "stats"] as const;

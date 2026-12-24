@@ -1,5 +1,5 @@
 import { Notice } from "obsidian";
-import { tr } from "./i18n";
+import { tr } from "@quiet-tasks/i18n";
 
 /**
  * Shows "Saving changes to tasks…" as an Obsidian notice while writes to the list and memo files take long, and hides it

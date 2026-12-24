@@ -3,7 +3,7 @@
 // holding its text as typed, and the terms around it are read as usual
 import { createQueryParser, type OperatorDefinition, type OperatorSyntax, type SyntaxNode } from "@quiet-tasks/query-parser";
 import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "#obsidian-plugin/settings/index";
-import { parseDuration } from "#obsidian-plugin/parser/duration";
+import { parseDuration } from "@quiet-tasks/utilities/duration";
 import { isValidTag } from "#obsidian-plugin/parser/tags";
 import { readDateValue } from "./dateValue";
 import {
@@ -20,7 +20,7 @@ import {
   STATUS_VALUES,
   StatusValue,
 } from "./types";
-import { noteName } from "#obsidian-plugin/utilities/paths";
+import { noteName } from "@quiet-tasks/utilities/paths";
 
 /** Operators whose value is a query (a word, phrase, regular expression or group) */
 export const QUERY_OPERATORS = ["title", "note", "content", "line", "match-case", "ignore-case", "task", "task-todo", "task-done"];

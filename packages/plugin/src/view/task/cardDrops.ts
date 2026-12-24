@@ -3,8 +3,10 @@
 // over the rows of the card
 import { Notice } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { canonicalRepeat, humanDate, humanRepeat, today, pad } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { today, pad } from "@quiet-tasks/utilities/dates";
+import { canonicalRepeat } from "#obsidian-plugin/parser/repeat";
+import { humanDate, humanRepeat } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import type { Goal } from "#obsidian-plugin/features/goals/goals";
 import type { TaskNode } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

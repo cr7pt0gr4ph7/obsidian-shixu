@@ -1,5 +1,5 @@
 import { App } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
 import ListAppearance from "./ListAppearance.svelte";
 import { SvelteModal } from "./svelteModal";

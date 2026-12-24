@@ -2,7 +2,7 @@
 // the two hints over the row that say what a drop there does
 import { Platform } from "obsidian";
 import type { Attachment } from "svelte/attachments";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
 import { findTask } from "#obsidian-plugin/tasks/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

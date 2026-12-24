@@ -1,5 +1,5 @@
 import { App, setIcon } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import type { Goal } from "#obsidian-plugin/features/goals/goals";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";

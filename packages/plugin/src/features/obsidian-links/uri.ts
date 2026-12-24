@@ -3,7 +3,7 @@
 // Any app or web page can open such a link, so a link only adds a task without the "New task" dialog when the user
 // turned that on, and the first adding link asks.
 import { Notice, type App } from "obsidian";
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { linkFromText } from "#obsidian-plugin/parser/links";
 import { defaultListName, resolveTaskRef } from "#obsidian-plugin/entry";
 import type { QxSettings } from "#obsidian-plugin/settings/index";

@@ -1,6 +1,6 @@
 <script lang="ts">
   // The "Shelved tasks" card below the day cards of "My day" and "My week": shown while any task is shelved
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon } from "#obsidian-plugin/view/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
@@ -10,7 +10,7 @@
   import { shelfDrop } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
   import { shelvedRows, visibleShelvedRows } from "./days";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#Shelved tasks card]]
   let { ctx }: { ctx: QxViewContext } = $props();

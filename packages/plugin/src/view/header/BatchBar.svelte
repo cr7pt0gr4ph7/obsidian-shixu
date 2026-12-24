@@ -1,6 +1,6 @@
 <script lang="ts">
   // Batch mode: completing, moving, rescheduling or deleting the selected tasks together
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "#obsidian-plugin/view/task/batchSelect";
   import { batchDuplicate, batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "#obsidian-plugin/view/task/actions";

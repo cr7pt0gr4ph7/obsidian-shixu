@@ -5,8 +5,8 @@
 // id. Prefixes: `open-*` opens a section, `view-*` acts on the active Quiet Tasks view, `task-*` on its selected task (or its
 // batch selection), `report-*` copies a report. None has a default hotkey.
 import type { App, Command } from "obsidian";
-import { tr } from "./i18n";
-import { today } from "./parser/dates";
+import { tr } from "@quiet-tasks/i18n";
+import { today } from "@quiet-tasks/utilities/dates";
 import type { TaskStore } from "./store";
 import type { ListInfo, TaskNode } from "./tasks/model";
 import type { QxViewContext } from "./view/context.svelte";

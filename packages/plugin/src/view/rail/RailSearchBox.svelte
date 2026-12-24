@@ -1,6 +1,6 @@
 <script lang="ts">
   // Sidebar search box: typing only filters the corresponding lists / tags area, keeping the input focused
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import SearchBox from "#obsidian-plugin/view/header/SearchBox.svelte";
 

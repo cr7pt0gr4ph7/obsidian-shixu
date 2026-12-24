@@ -1,9 +1,10 @@
 // "What now?": the tasks that can be suggested now, the order of the suggestions, the reasons that explain the first
 // one, the length of a task for the time hint, and the skips of "Not now" and "Later today". Plain functions over
 // the task lists and a few options, so the screen, the tests and later callers agree on what is suggested.
-import { addDays, diffDays, fmtDate, humanRepeat, parseDate } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
-import { taskTime } from "#obsidian-plugin/parser/duration";
+import { addDays, diffDays, fmtDate, parseDate } from "@quiet-tasks/utilities/dates";
+import { humanRepeat } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
+import { taskTime } from "@quiet-tasks/utilities/duration";
 import { isValidTag } from "#obsidian-plugin/parser/tags";
 import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
 import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";

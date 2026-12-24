@@ -1,7 +1,6 @@
 // Durations of the time fields (`[estimate::2h]`, `[spent::1h30m]`) and of the focus timer: reading the ways a
-import { pad } from "./dates";
-
 // duration can be written, writing it in one canonical form, and the clock shown while a timer runs
+import { pad } from "./dates";
 
 /**
  * Minutes of a duration as written in a task line or the focus log: `1h30m`, `1h 30m`, `45m`, `2h`, `90m`, `1.5h`,

@@ -3,19 +3,20 @@
 import { blockerKey, editedCopy, sharedBlockerCandidates, type BatchEdit } from "./batchEdit";
 import { hintEvents } from "./features/hints/index";
 import { App, Events, Notice, TFile, normalizePath } from "obsidian";
-import { addDays, diffDays, fmtDate, nextOccurrence, overdueDays, parseDate, today } from "./parser/dates";
+import { addDays, diffDays, fmtDate, overdueDays, parseDate, today } from "@quiet-tasks/utilities/dates";
+import { nextOccurrence } from "./parser/repeat";
 import { copyPlaceholders, dropPlaceholders, settlePlaceholders } from "./parser/placeholders";
 import { literalInput, parseSmartInput } from "./parser/quickAdd";
 import { noFields } from "./parser/quickFields";
 import { findBlockerByTitle } from "./features/blockers/blockerByTitle";
-import { tr } from "./i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { DayEmoji, DEFAULT_SETTINGS, FieldNames, GOAL_PROPERTY_KEYS, QxSettings, type GoalNames } from "./settings";
 import { frontmatterGoalLinks, goalLinkPath, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./features/goals/goals";
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./listDefaults";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./listUndo";
 import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, isWaiting, parseLink } from "./features/blockers/dependencies";
-import { formatDuration } from "./parser/duration";
+import { formatDuration } from "@quiet-tasks/utilities/duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focus/log";
 import { linkFromText } from "./parser/links";
 import { copyLinks, itemKey, setTaskItems, taskItems, type TaskLink } from "./features/links/taskLinks";
@@ -36,9 +37,9 @@ import { addCompletionNote, collapseBlankLines, parseMarkdown, parseTaskSection,
 import { blankNode, type ListInfo, type TaskNode, type TaskStatus, type TaskHit } from "./tasks/model";
 import { applyQuickFields, serializeTask } from "./tasks/format/taskLine";
 import { detachTask, findSiblingsOf, findTask, removeTask, subtreeIdSet, walkTasks } from "./tasks/tree";
-import { noteName, parentFolder } from "./utilities/paths";
-import { uniq } from "./utilities/text";
-import { placeBefore, placeBlock, sameOrder, type BlockPlace } from "./utilities/collections";
+import { noteName, parentFolder } from "@quiet-tasks/utilities/paths";
+import { uniq } from "@quiet-tasks/utilities/text";
+import { placeBefore, placeBlock, sameOrder, type BlockPlace } from "@quiet-tasks/utilities/collections";
 
 /** A save found the list file changed since the store last read or wrote it */
 export class SaveConflictError extends Error {

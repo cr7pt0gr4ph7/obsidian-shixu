@@ -1,8 +1,8 @@
 // Choices of the fields that the task details and the details of several tasks share
-import { tr } from "#obsidian-plugin/i18n";
+import { tr } from "@quiet-tasks/i18n";
 import { Notice } from "obsidian";
 import { dateChipDate, dateChipLabel, type DateChip } from "#obsidian-plugin/dateChips";
-import { parseDateOrToday, today } from "#obsidian-plugin/parser/dates";
+import { parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import { isValidTag } from "#obsidian-plugin/parser/tags";
 
 const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];

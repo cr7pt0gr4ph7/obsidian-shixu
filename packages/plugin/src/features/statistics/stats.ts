@@ -1,13 +1,14 @@
 // Statistics and reports: the figures of the statistics board (KPI cards and the quadrant card for the present; the
 // period summary, the chart or year heatmap, the "Completed by" card and the completed log for a chosen period),
 // shown by StatsBoard.svelte, plus the Markdown daily, weekly, monthly and year-in-review reports
-import { addDays, diffDays, fmtDate, fmtMonth, overdueDays, pad, parseDate, parseDateOrToday, today, weekdayShort, startOfWeek, weekdayIndex } from "#obsidian-plugin/parser/dates";
-import { tr } from "#obsidian-plugin/i18n";
+import { addDays, diffDays, fmtDate, overdueDays, pad, parseDate, parseDateOrToday, today, startOfWeek, weekdayIndex } from "@quiet-tasks/utilities/dates";
+import { fmtMonth, weekdayShort } from "#obsidian-plugin/dateLabels";
+import { tr } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
 import { deadlinePassed, isDayOffTask, planDate } from "#obsidian-plugin/tasks/dates";
 import { TaskNode } from "#obsidian-plugin/tasks/model";
 import { inContext, inNoContext, type ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
-import { formatDuration, taskTime } from "#obsidian-plugin/parser/duration";
+import { formatDuration, taskTime } from "@quiet-tasks/utilities/duration";
 import { focusedMinutes, type FocusEntry } from "#obsidian-plugin/focus/log";
 
 /** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */

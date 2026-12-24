@@ -1,5 +1,5 @@
 // Colors and icons of lists and contexts
-import { tr, translatedTable } from "#obsidian-plugin/i18n";
+import { tr, translatedTable } from "@quiet-tasks/i18n";
 
 /** Refined 12-color list theme palette (Shiguangxu-style) */
 export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];

@@ -1,5 +1,5 @@
 // Left navigation sidebar: helpers shared by its components (counts, collapsed groups, width, keeping an entry in place)
-import { today } from "#obsidian-plugin/parser/dates";
+import { today } from "@quiet-tasks/utilities/dates";
 import { DEFAULT_SETTINGS, RailGroupKey } from "#obsidian-plugin/settings/index";
 import { isUnscheduled } from "#obsidian-plugin/tasks/dates";
 import { dayOpenCount, rowsOnDay } from "#obsidian-plugin/features/today/today";

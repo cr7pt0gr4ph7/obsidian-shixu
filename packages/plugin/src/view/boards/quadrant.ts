@@ -1,5 +1,5 @@
 // Date filter of the matrix board
-import { addDays, fmtDate, parseDateOrToday, today, startOfWeek } from "#obsidian-plugin/parser/dates";
+import { addDays, fmtDate, parseDateOrToday, today, startOfWeek } from "@quiet-tasks/utilities/dates";
 import { isOverdue, isUnscheduled, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";
 import { TaskNode } from "#obsidian-plugin/tasks/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

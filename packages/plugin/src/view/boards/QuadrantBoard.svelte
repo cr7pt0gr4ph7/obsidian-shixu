@@ -1,7 +1,7 @@
 <script lang="ts">
   // Matrix board: tasks in the four important/urgent quadrants (a single quadrant can be enlarged to full screen)
-  import { today } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { today } from "@quiet-tasks/utilities/dates";
+  import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import type { TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

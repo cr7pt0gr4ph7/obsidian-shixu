@@ -49,7 +49,7 @@ None.
 ## Impact
 
 - Code: `packages/plugin/src/view/header/FilterBar.svelte`, `packages/plugin/src/view/filters.ts`, the query module that
-  `search-query-language` adds, texts in `packages/plugin/src/locales/en.json` / `packages/plugin/src/locales/zh.json`.
+  `search-query-language` adds, texts in `packages/i18n/src/locales/en.json` / `packages/i18n/src/locales/zh.json`.
 - Docs: [[lat.md/view#The Quiet Tasks view#Filters]], [[lat.md/view#The Quiet Tasks view#Header]],
   [[lat.md/view#The Quiet Tasks view#Phone layout]].
 - Constraints that bind the area: [[lat.md/constraints#Constraints#Touch devices and small screens]]

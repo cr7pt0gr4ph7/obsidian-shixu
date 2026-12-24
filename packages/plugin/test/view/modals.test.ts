@@ -2,7 +2,7 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { describe, expect, it } from "vitest";
-import { today } from "#obsidian-plugin/parser/dates";
+import { today } from "@quiet-tasks/utilities/dates";
 import AddTask from "#obsidian-plugin/view/modals/AddTask.svelte";
 import ListAppearance from "#obsidian-plugin/view/modals/ListAppearance.svelte";
 import { makeContext } from "./context";

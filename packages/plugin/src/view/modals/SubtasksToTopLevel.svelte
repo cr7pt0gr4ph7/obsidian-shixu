@@ -1,7 +1,7 @@
 <script lang="ts">
   // Asks before a dragged batch selection turns subtasks into top-level tasks: lists them, offers to go ahead or cancel,
   // and "Do not ask in the future"
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
 
   /** Up to this many subtasks are listed in full; longer lists show the first SHORT_LIST and "and N more" */

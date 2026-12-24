@@ -1,7 +1,7 @@
 <script lang="ts">
   // Statistics board: KPI cards and open tasks by quadrant for the present, then the period bar, the chart or year
   // heatmap, the "Completed by" card and the completed log of the chosen period
-  import { tr } from "#obsidian-plugin/i18n";
+  import { tr } from "@quiet-tasks/i18n";
   import { computeFocusStats, computeStats } from "#obsidian-plugin/features/statistics/stats";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

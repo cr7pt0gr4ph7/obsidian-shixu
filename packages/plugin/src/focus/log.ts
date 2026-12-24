@@ -1,8 +1,8 @@
 // The focus log: a Markdown file with one list line per recorded focus session,
 // `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`. The plugin only appends to it; statistics and
 // reports read it leniently, so lines the user adds by hand count too and lines it cannot read are ignored.
-import { fmtDate, fmtTime, normDate } from "#obsidian-plugin/parser/dates";
-import { formatDuration, parseDuration } from "#obsidian-plugin/parser/duration";
+import { fmtDate, fmtTime, normDate } from "@quiet-tasks/utilities/dates";
+import { formatDuration, parseDuration } from "@quiet-tasks/utilities/duration";
 
 /** One session read from the focus log */
 export interface FocusEntry {

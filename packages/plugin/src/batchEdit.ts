@@ -4,7 +4,7 @@ import { personOf, type Blocker, type Person } from "./features/blockers/depende
 import type { TaskStore } from "./store";
 import { applyPatch, rescheduleTask } from "./tasks/edit";
 import type { ListInfo, TaskNode, TaskHit } from "./tasks/model";
-import { today } from "./parser/dates";
+import { today } from "@quiet-tasks/utilities/dates";
 
 /** A person with the entry that names them in a list */
 export type NamedPerson = Person & { entry: string };

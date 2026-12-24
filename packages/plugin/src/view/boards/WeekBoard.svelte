@@ -1,7 +1,8 @@
 <script lang="ts">
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
-  import { addDays, fmtDate, fmtMonthDay, today, weekdayShort } from "#obsidian-plugin/parser/dates";
-  import { tr } from "#obsidian-plugin/i18n";
+  import { addDays, fmtDate, today } from "@quiet-tasks/utilities/dates";
+  import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
@@ -17,13 +18,13 @@
   import { dateDropTarget, dayBodyDrop, orderedBody } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
   import { dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, shownMonday, sortDayRows, visibleShelvedRows } from "./days";
-  import { formatDuration } from "#obsidian-plugin/parser/duration";
+  import { formatDuration } from "@quiet-tasks/utilities/duration";
   import { dayOpenCount } from "#obsidian-plugin/features/today/today";
   import ShelfCard from "./ShelfCard.svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "#obsidian-plugin/view/calendar/EventLine.svelte";
   import { boardEvents } from "#obsidian-plugin/view/calendar/events";
-  import { toggleIn } from "#obsidian-plugin/utilities/collections";
+  import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:planning-boards#My week]] {reviewed: "fp:6a45d23279ea"}
   let { ctx }: { ctx: QxViewContext } = $props();

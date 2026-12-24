@@ -106,7 +106,7 @@ Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`)
 
 Before any of this, [[packages/plugin/src/parser/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
 
-Code: [[packages/plugin/src/parser/quickAdd.ts#parseSmartInput]], [[packages/plugin/src/parser/dateWords.ts#resolveDayWord]], [[packages/plugin/src/parser/dateWords.ts#resolveWeekday]], [[packages/plugin/src/parser/dates.ts#nextOccurrence]], [[packages/plugin/src/parser/dates.ts#humanRepeat]].
+Code: [[packages/plugin/src/parser/quickAdd.ts#parseSmartInput]], [[packages/plugin/src/parser/dateWords.ts#resolveDayWord]], [[packages/plugin/src/parser/dateWords.ts#resolveWeekday]], [[packages/plugin/src/parser/repeat.ts#nextOccurrence]], [[packages/plugin/src/dateLabels.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
 
@@ -259,19 +259,19 @@ Realizes: [[decisions#Calendar events are not tasks]], [[decisions#Feeds are set
 
 ## Localization
 
-i18next with English and Chinese resources in `packages/plugin/src/locales/`; the language is resolved once from Obsidian's locale. Code: [[packages/plugin/src/i18n.ts#resolveLang]].
+i18next with English and Chinese resources in `packages/i18n/src/locales/`; the language is resolved once from Obsidian's locale. Code: [[packages/i18n/src/index.ts#resolveLang]].
 
 Realizes: [[settings#Interface language]].
 
 ## Utilities
 
-Small helpers in `packages/plugin/src/utilities/` that have no Quiet Tasks concepts of their own and can be used by any part of the plugin.
+Small helpers that have no Quiet Tasks concepts of their own and can be used by any part of the code. Those that need no DOM are the package `packages/utilities/`.
 
 ### Collections, paths and text
 
 Moving and toggling members of a collection, the parts of a vault path, and escaping text for regular expressions.
 
-Code: [[packages/plugin/src/utilities/collections.ts]], [[packages/plugin/src/utilities/paths.ts]], [[packages/plugin/src/utilities/text.ts]]. Dates and times are formatted by [[packages/plugin/src/parser/dates.ts]].
+Code: [[packages/utilities/src/collections.ts]], [[packages/utilities/src/paths.ts]], [[packages/utilities/src/text.ts]]. Dates and times are formatted by [[packages/utilities/src/dates.ts]].
 
 ### HTML fragments
 
@@ -289,21 +289,28 @@ Realizes: [[import]].
 
 The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `@quiet-tasks/query-parser` and `@quiet-tasks/expression-parser`.
+The plugin is in `packages/plugin/`. The other packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
-The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The two parsers have no build output: their `build` only checks types, and the plugin bundles their TypeScript source.
+- `packages/expression-parser/`: template expressions
+- `packages/i18n/`: interface texts, see [[architecture#Localization]]
+- `packages/query-parser/`: the core query syntax
+- `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
+
+A package only imports packages listed in its `package.json`, and none imports the plugin.
+
+The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The other packages have no build output: their `build` only checks types, and the plugin bundles their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
 Within the plugin, `#obsidian-plugin/tasks/model` stands for `src/tasks/model.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
-Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Imports start at the package's source folder]].
+Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
 
 ## Tests
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
 
-The core query syntax has its own unit tests in `packages/query-parser/test/`, template expressions in `packages/expression-parser/test/`.
+The other packages have their own unit tests in their `test/` folder.
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 

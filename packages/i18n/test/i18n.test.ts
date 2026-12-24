@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolveLang, setLang, tr } from "#obsidian-plugin/i18n";
-import en from "#obsidian-plugin/locales/en.json";
-import zh from "#obsidian-plugin/locales/zh.json";
+import { resolveLang, setLang, tr } from "#i18n/index";
+import en from "#i18n/locales/en.json";
+import zh from "#i18n/locales/zh.json";
 
 describe("resolveLang: Chinese UI only for zh*, everything else falls back to English", () => {
   it.each([
@@ -52,6 +52,7 @@ describe("i18next resources", () => {
   });
 
   it("interpolates counts in Chinese", () => {
+    setLang("zh");
     expect(tr("view.matchedTasks", { count: 3 })).toBe("共 3 项");
   });
 });
