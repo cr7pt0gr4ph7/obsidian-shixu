@@ -3216,6 +3216,29 @@ A tag picked in the sidebar no longer jumps from "Statistics" to "All".
 
 </consequence>
 
+## Context rows choose the context
+
+A row of the "Contexts" tab in "Completed by" chooses its context, exactly as its entry in "My contexts" does, instead of adding a filter for the statistics alone.
+
+The rows count tasks with [[packages/plugin/src/features/contexts/contextTags.ts#inContext]], so a task in two contexts counts in both, as a task with two tags does on "Tags". "Unassigned" comes last and accounts for the tasks in no context.
+
+Specified in [[openspec:statistics-and-reports#Completed by contexts]].
+
+- motivated_by:: [[decisions#Shared filters apply to statistics]] {weight: primary}
+- motivated_by:: [[decisions#Counts follow the chosen context]]
+
+<option outcome="rejected">
+
+Rows without a click action: list and tag rows beside them narrow the figures, so context rows would look broken.
+
+</option>
+
+<option outcome="rejected">
+
+Showing the tab without any context: its only row would be "Unassigned" with every task.
+
+</option>
+
 ## Chart selections narrow the log only
 
 A click on a bar, a heatmap day or a weekday row selects it for the completed log alone, shown as a removable pill in the log card and cleared when the period changes.

@@ -213,7 +213,7 @@ A memo's menu (right-click, `⋯` on hover or focus, long press) and the editor'
 
 A read-only dashboard: KPI cards and open tasks per quadrant for the present, then one chosen period with its summary, a chart or year heatmap, "Completed by" and the completed log.
 
-The period is a week, month, quarter, year or custom range, the current month until another is chosen ([[decisions#Calendar periods in statistics]]). The chart has a bar per day, week or month; a year is a heatmap with a "Months" and a "Weeks" layout. "Completed by" has the tabs "Lists", "Tags" and "Weekdays". The tag, list and goal filters of the task boards apply to every figure ([[decisions#Shared filters apply to statistics]]); list and tag rows set them, bars, heatmap days and weekday rows narrow the log ([[decisions#Chart selections narrow the log only]]), and a task in the log opens in the detail drawer. All figures count top-level tasks only, each completed task on its [[decisions#One completion day for every figure|completion day]].
+The period is a week, month, quarter, year or custom range, the current month until another is chosen ([[decisions#Calendar periods in statistics]]). The chart has a bar per day, week or month; a year is a heatmap with a "Months" and a "Weeks" layout. "Completed by" has the tabs "Lists", "Tags", "Contexts" (while there are contexts) and "Weekdays". The tag, list and goal filters of the task boards apply to every figure ([[decisions#Shared filters apply to statistics]]); list and tag rows set them, context rows choose the context ([[decisions#Context rows choose the context]]), bars, heatmap days and weekday rows narrow the log ([[decisions#Chart selections narrow the log only]]), and a task in the log opens in the detail drawer. All figures count top-level tasks only, each completed task on its [[decisions#One completion day for every figure|completion day]].
 
 - defines:: [[openspec:statistics-and-reports#KPI cards]]
 - defines:: [[openspec:statistics-and-reports#Trend chart]]
@@ -240,6 +240,7 @@ Clicking a title opens the task in the detail drawer if its list still holds a t
 - defines:: [[openspec:statistics-and-reports#Period summary]]
 - defines:: [[openspec:statistics-and-reports#Year heatmap]]
 - defines:: [[openspec:statistics-and-reports#Completed by tags and weekdays]]
+- defines:: [[openspec:statistics-and-reports#Completed by contexts]]
 - defines:: [[openspec:statistics-and-reports#Completed log]]
 - defines:: [[openspec:statistics-and-reports#Statistics filters]]
 - defines:: [[openspec:statistics-and-reports#Log selection]]

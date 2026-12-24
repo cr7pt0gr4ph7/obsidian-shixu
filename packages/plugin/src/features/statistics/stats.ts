@@ -6,6 +6,7 @@ import { tr } from "../../i18n";
 import { TaskStore } from "../../store";
 import { deadlinePassed, isDayOffTask, planDate } from "../../tasks/dates";
 import { TaskNode } from "../../tasks/model";
+import { inContext, inNoContext, type ContextChoice } from "../contexts/contexts";
 import { formatDuration, taskTime } from "../../parser/duration";
 import { focusedMinutes, type FocusEntry } from "../../focus/log";
 
@@ -433,6 +434,14 @@ export interface StatsCountRow {
   width: number;
 }
 
+/** A row of "Contexts": a context, or "Unassigned" for the tasks in none */
+export interface StatsContextRow extends StatsCountRow {
+  choice: ContextChoice;
+  name: string;
+  color: string;
+  icon: string;
+}
+
 export interface StatsLogDay {
   date: string;
   /** "MM-DD weekday", or "YYYY-MM-DD weekday" for a year or a custom range */
@@ -484,6 +493,8 @@ export interface StatsData {
   tags: (StatsCountRow & { tag: string })[];
   /** Tags with completed tasks beyond the 8 shown */
   moreTags: number;
+  /** The contexts with completed tasks, then "Unassigned"; null without contexts (no tab) */
+  contexts: StatsContextRow[] | null;
   weekdays: (StatsCountRow & { day: number; label: string })[];
   log: StatsLogDay[];
   /** Tasks in the (narrowed) log, shown or not */
@@ -494,6 +505,27 @@ export interface StatsData {
 
 const heatLevel = (n: number): StatsHeatCell["level"] => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
 
+/**
+ * The completed tasks per context, most first and by name on a tie, then those in no context. A task counts in each of
+ * its contexts; rows without a task are left out. Null while there are no contexts
+ */
+function contextRows(store: TaskStore, done: TaskNode[]): StatsContextRow[] | null {
+  const contexts = store.getSettings().contexts || [];
+  if (!contexts.length) return null;
+  const rows = contexts
+    .map((c) => ({
+      choice: { kind: "context", name: c.name } as ContextChoice,
+      name: c.name,
+      color: c.color,
+      icon: c.icon,
+      count: done.filter((t) => inContext(t, c)).length,
+    }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  rows.push({ choice: { kind: "unassigned" }, name: tr("view.unassigned"), color: "slate", icon: "inbox", count: done.filter((t) => inNoContext(t, contexts)).length });
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return rows.filter((r) => r.count > 0).map((r) => ({ ...r, width: Math.round((r.count / max) * 100) }));
+}
+
 /** Everything the statistics board shows, computed from the store */
 // @tg: implements:: [[openspec:statistics-and-reports#KPI cards]] {reviewed: "fp:389f3dbc9344"}
 // @tg: implements:: [[openspec:statistics-and-reports#Streak and open tasks cards]] {reviewed: "fp:389f3dbc9344"}
@@ -502,6 +534,7 @@ const heatLevel = (n: number): StatsHeatCell["level"] => (n === 0 ? 0 : n === 1 
 // @tg: implements:: [[openspec:statistics-and-reports#Completed log]]
 // @tg: implements:: [[openspec:statistics-and-reports#Previous period in the chart]]
 // @tg: implements:: [[openspec:statistics-and-reports#Completed by tags and weekdays]]
+// @tg: implements:: [[openspec:statistics-and-reports#Completed by contexts]]
 // @tg: implements:: [[openspec:statistics-and-reports#Repeating tasks in the breakdowns]]
 // @tg: implements:: [[openspec:statistics-and-reports#Statistics filters]]
 // @tg: implements:: [[openspec:statistics-and-reports#Log selection]]
@@ -762,6 +795,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
   const sortedTags = [...tagCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const tagMax = sortedTags[0]?.[1] || 1;
   const tags = sortedTags.slice(0, 8).map(([tag, count]) => ({ tag, count, width: Math.round((count / tagMax) * 100) }));
+  const contexts = contextRows(store, breakdown.map((x) => x.task));
   const dayMax = Math.max(1, ...weekdayCounts);
   const weekdays = weekdayCounts.map((count, day) => ({ day, label: weekdayName(day), count, width: Math.round((count / dayMax) * 100) }));
 
@@ -800,6 +834,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
     breakdownDone: breakdown.length,
     tags,
     moreTags: Math.max(0, sortedTags.length - 8),
+    contexts,
     weekdays,
     log,
     logTotal: logged.length,
