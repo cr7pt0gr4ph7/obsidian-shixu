@@ -1,0 +1,27 @@
+# Quiet Tasks for GNOME
+
+An extension for GNOME Shell 46 to 51: an icon in the top bar whose menu shows the tasks of today, completes them,
+shows them in Obsidian and adds new ones. It talks to the Quiet Tasks plugin on the same computer.
+
+## Install
+
+```bash
+npm ci && npm run build --workspace packages/gnome-extension
+gnome-extensions install --force packages/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
+# Log out and in again, then
+gnome-extensions enable quiet-tasks@cr7pt0gr4ph7.github.io
+```
+
+Then connect it: open your vault in Obsidian, turn on "Allow external apps" in the settings of Quiet Tasks, choose
+"Settings" in the extension's menu, click "Connect…" and allow it in Obsidian if both show the same code.
+
+## Develop
+
+- `npm test` tests the logic in Node, `npm run build` checks the code and writes `dist/`. Neither needs GNOME.
+- `test/shell/run.sh <folder>` tests the built extension in a GNOME Shell without a screen, connected to the mock server
+  of `packages/app-client`, and leaves its log and pictures in the folder. It uses a home folder and message bus of its
+  own, but the ports of the real plugin, so close Obsidian first.
+- To try the extension without Obsidian, run `npm run mock -w packages/app-client` and connect to it.
+- Texts are in the source in English and in `po/` in other languages.
+
+The design is described in `lat.md/gnome.md`, the behavior in the `gnome-extension` specification.

@@ -1,0 +1,9 @@
+{
+  "uuid": "quiet-tasks@cr7pt0gr4ph7.github.io",
+  "name": "Quiet Tasks",
+  "description": "Shows today's tasks from the Quiet Tasks plugin for Obsidian in the top bar, completes them and adds new ones.\n\nNeeds Obsidian with the Quiet Tasks plugin on the same computer. New tasks typed while Obsidian is not running are kept and sent later.",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.quiet-tasks",
+  "gettext-domain": "quiet-tasks",
+  "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu"
+}

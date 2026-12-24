@@ -314,7 +314,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
-A package only imports packages listed in its `package.json`, and none imports the plugin. The apps outside Obsidian have packages of their own, which are built on their own: [[chrome]] in `packages/chrome-extension/` and [[thunderbird]] in `packages/thunderbird-addon/`; [[gnome]] is planned.
+A package only imports packages listed in its `package.json`, and none imports the plugin. The apps outside Obsidian have packages of their own, which are built on their own: [[chrome]] in `packages/chrome-extension/`, [[thunderbird]] in `packages/thunderbird-addon/` and [[gnome]] in `packages/gnome-extension/`.
 
 The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, and the packages that use them bundle their TypeScript source.
 

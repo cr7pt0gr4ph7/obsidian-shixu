@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Referenced by the root tsconfig.json
+    "composite": true,
+    "strict": true,
+    // The modules without GNOME imports are plain JavaScript, which the extension ships as it is, with types in comments
+    "allowJs": true,
+    "checkJs": true,
+    "outDir": "dist/types"
+  },
+  "include": ["src/core/**/*.js", "test/*.js", "scripts/**/*.mjs", "test/**/*.ts"]
+}
