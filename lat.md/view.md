@@ -40,6 +40,8 @@ Every board with one column is at most 820 pixels wide (`$board-max` in `_breakp
 
 "All" (one section or kanban column per list) and the single-list section. They have quick filters, tag pills, a "Completed (n)" group per list and drop targets for manual order.
 
+"All" and each list have their own layout, List, Board (kanban) or Matrix. The header's layout button shows the current one and goes to the next on a click ([[packages/plugin/src/view/header/actions.ts#toggleBoardLayout]], [[packages/plugin/src/view/header/actions.ts#setBoardLayout]]). In the List and the Board layout a grouping button next to it switches between "By list" (the sections and the board below) and "By status" ([[packages/plugin/src/view/header/actions.ts#setGrouping]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#grouping]]). Each layout keeps its own grouping. The List layouts start by list, the Board of "All" by list and a list's Board by status ([[decisions#A grouping per layout]]). A list's Board grouped by list shows only its own column (`KanbanBoard.svelte` with `list`). The choices of "All" are in the settings (`boardLayout`, `allListGrouping`, `allBoardGrouping`), a list's in the settings or its frontmatter ([[data-model#List#List appearance]]). `Body.svelte` picks the board from the layout and the grouping.
+
 In the list layout of "All", a list with no task left to show is hidden while a context or "Unassigned" is chosen, or a search, tag, list or quick filter other than "All" and "Favorites" is active (`packages/plugin/src/view/boards/ListBoard.svelte`); otherwise its section stays, with only "Add task".
 
 - defines:: [[openspec:list-boards#Layout switch]]
@@ -48,6 +50,22 @@ In the list layout of "All", a list with no task left to show is hidden while a 
 - defines:: [[openspec:list-boards#Single list]]
 - defines:: [[openspec:list-boards#Quick filters]]
 - defines:: [[openspec:list-boards#Completed tasks in a group]]
+- defines:: [[openspec:list-boards#Grouping choice]]
+- defines:: [[openspec:list-boards#Storing layout and grouping]]
+
+#### Status groups and the Matrix layout
+
+Grouped by status, `ColumnBoard.svelte` shows the tasks of "All" or of the shown list by status type: columns in the Board layout, collapsible sections in the List layout.
+
+It has neither an "All" nor a "New list" column; the List layout passes `stacked`.
+
+The groups are "To do" (types Open and Unknown), "In progress", "Waiting", "Other" (only while it holds tasks) and "Done" (Completed and Failed), each with its name, a count (its open tasks; for "Done" the tasks it holds) and `+` ([[packages/plugin/src/view/boards/columns.ts#statusColumns]]). A drop on a group gives the first status of its type, "Done" completes, and a task already in the group keeps its status; a drop on a row also places the task before it if both are in one list ([[packages/plugin/src/view/host.svelte.ts#RowDrop]]). "Done" shows its tasks newest first, 20 at a time with "Load more", whatever "Hide completed" says, and the header hides that control while grouped by status ([[decisions#Done ignores Hide completed]]). `+` opens "New task" with the group's status, or "Create as done". On phones the columns stack and nothing can be dragged; the status menu sets the status.
+
+The Matrix layout shows `QuadrantBoard.svelte` with the matrix filters, of all lists in "All" and of the shown list only in a list, which also hides the list filter and adds new tasks to that list ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#matrixShown]], [[packages/plugin/src/view/context.svelte.ts#QxViewContext#matrixList]]). The keys, the clipboard and the filters treat it as the "Matrix" section.
+
+- defines:: [[openspec:list-boards#Status groups]]
+- defines:: [[openspec:list-boards#Matrix layout]]
+- defines:: [[openspec:main-view#Hide completed tasks]]
 
 #### Group headers
 
@@ -336,7 +354,7 @@ The search box is `packages/plugin/src/view/header/SearchBox.svelte`; its proble
 
 "Recently deleted" and "Activity" show only the switch between them, "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same, the two views as entries with a check mark under the heading "View mode".
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", single lists, "My day" and "My week" have the layout switch, and the List and Board layouts of "All" and of a list add the grouping button ([[decisions#One layout control for every section]]). The layout, grouping and sort buttons show their current mode, cycle on a click and offer their modes in a menu when held, long-pressed or right-clicked ([[packages/plugin/src/view/attach.ts#holdMenu]]; [[decisions#Hold a mode button for its menu]], [[openspec:main-view#Header mode menus]]); in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
 ### View toggles
 
@@ -742,7 +760,7 @@ In wider windows the header and the sidebar switch separately: the header become
 
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap. The header's backdrop filter makes it a stacking context, so it has a z-index between the detail drawer and the sidebar drawer (the [[view#What now]] screen lies above both); without it, what opens below the search box would lie under the board, also on desktop.
 
-The day span, the views of "Activity" and "Completed only" are checked entries of the `⋯` menu.
+The day span, the views of "Activity" and "Completed only" are checked entries of the `⋯` menu, and so are the layouts and the groupings of "All" and of a list.
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks, lists, kanban columns, contexts and memos is off. Task rows can be swiped instead (see [[view#Phone layout#Row swipes]]). The clipboard is used there with "Cut" and "Copy" in batch mode and "Paste" in the menus of lists, days and quadrants and in the `⋯` menu ([[constraints#Touch devices and small screens]]). Tasks can be reordered there only with the commands "Move selected task up" and "down", until a touch gesture for it exists ([[decisions#Task menu without a second way to do things]]).
 

@@ -21,6 +21,7 @@
   import { quadrantDrop } from "#obsidian-plugin/view/task/dragDrop";
 
   // @tg: implements:: [[openspec:matrix-board#Quadrants]] {reviewed: "fp:f0a0002da807"}
+  // @tg: implements:: [[openspec:list-boards#Matrix layout]]
   // @tg: implements:: [[openspec:matrix-board#Zooming a quadrant]] {reviewed: "fp:f0a0002da807"}
   let { ctx }: { ctx: QxViewContext } = $props();
 
@@ -34,7 +35,7 @@
   const quads = $derived.by(() => {
     void ctx.rev;
     const hideDone = !ctx.searchShowsClosed && ctx.hideDone();
-    const onlyList = ctx.quadListFilter && ctx.store.list(ctx.quadListFilter) ? ctx.quadListFilter : "";
+    const onlyList = ctx.matrixList();
     return QUADS.filter((q) => !ctx.expandedQuad || ctx.expandedQuad === q.cls).map((q) => {
       const rows: TaskHit[] = [];
       for (const l of ctx.store.lists) {
@@ -51,7 +52,7 @@
   // @tg: implements:: [[openspec:matrix-board#New task in a quadrant]] {reviewed: "fp:dc1a30353efc"}
   function add(q: (typeof QUADS)[number]) {
     const dateStr = ctx.quadDateFilter === "today" ? today() : ctx.quadDateFilter === "custom" ? ctx.quadCustomDate : undefined;
-    ctx.openContextAddModal({ dateStr, important: q.imp, urgent: q.urg, defaultList: ctx.quadListFilter || null });
+    ctx.openContextAddModal({ dateStr, important: q.imp, urgent: q.urg, defaultList: ctx.matrixList() || null });
   }
 
   reportBoardTasks(() => ctx, () => quads.flatMap((q) => q.rows));

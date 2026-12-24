@@ -602,6 +602,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.collapsedRailGroups = Object.assign({}, DEFAULT_SETTINGS.collapsedRailGroups, loaded.collapsedRailGroups || {});
     settings.listColors = Object.assign({}, loaded.listColors || {});
     settings.listIcons = Object.assign({}, loaded.listIcons || {});
+    settings.listLayouts = Object.assign({}, loaded.listLayouts || {});
     settings.pinnedLists = Array.isArray(loaded.pinnedLists) ? [...loaded.pinnedLists] : [];
     settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
     // Was a toggle before it could be limited to desktop or mobile devices

@@ -233,9 +233,10 @@ export const COMMANDS: readonly CommandDef[] = [
     scope: "view",
     id: "view-switch-layout",
     name: () => tr("command.switchLayout"),
-    // "All" switches between list and kanban, "My day" and "My week" between list and timeline
+    // "All" and a list switch between list and kanban, "My day" and "My week" between list and timeline
     // @tg: implements:: [[openspec:planning-boards#Planning board layouts]]
-    available: (ctx) => ctx.section === "all" || ctx.section === "day" || ctx.section === "week",
+    // @tg: implements:: [[openspec:list-boards#Layout switch]]
+    available: (ctx) => ctx.section === "all" || ctx.section === "single-list" || ctx.section === "day" || ctx.section === "week",
     run: toggleBoardLayout,
   },
   { scope: "view", id: "view-undo", name: () => tr("command.undo"), available: (ctx) => ctx.store.canUndo, run: (ctx) => ctx.doUndo() },

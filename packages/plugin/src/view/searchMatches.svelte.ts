@@ -53,11 +53,12 @@ export function otherMatchesShown(ctx: QxViewContext): boolean {
 }
 
 /** Whether the board of the current section lists its cards in a `.qx-stream-wrap`, which then holds the other matches */
-export function boardHasStream(ctx: QxViewContext, kanban: boolean): boolean {
+export function boardHasStream(ctx: QxViewContext, listStream: boolean): boolean {
   switch (ctx.section) {
     case "all":
-      return !kanban;
     case "single-list":
+      // Only the List layout grouped by list
+      return listStream;
     case "unscheduled":
     case "waiting":
     case "day":

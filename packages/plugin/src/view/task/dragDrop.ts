@@ -7,6 +7,7 @@ import { humanDate } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+import type { RowDrop } from "#obsidian-plugin/view/host.svelte.js";
 import { batchSelection, menuActsOnBatch, runBatchOn } from "./batchSelect";
 import { dayHint, dropOnDay } from "./cardDrops";
 import {
@@ -216,11 +217,14 @@ function dropGroupAsSubtasks(ctx: QxViewContext, group: string[], parentId: stri
   void runBatchOn(ctx, group, (ids) => ctx.store.batchMoveSubtasks(ids, parentId, beforeId));
 }
 
-/** A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list */
+/**
+ * A draggable task; with `inlineListName`, dropping another task on it moves that task before it in the list (or does
+ * what the function given in its place does)
+ */
 // @tg: implements:: [[openspec:task-rows#Dragging tasks]] {reviewed: "fp:4292912d2bf7"}
 // @tg: implements:: [[openspec:list-boards#Drag and drop in list boards]] {reviewed: "fp:c39b353511e0"}
 // @tg: implements:: [[openspec:task-operations#Manual order within lists]] {reviewed: "fp:c39b353511e0"}
-export function taskDrag(ctx: QxViewContext, taskId: string, inlineListName?: string): Attachment<HTMLElement> | undefined {
+export function taskDrag(ctx: QxViewContext, taskId: string, inlineListName?: string | RowDrop): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
   return listeners((row, on) => {
     row.draggable = true;
@@ -271,7 +275,7 @@ export function taskDrag(ctx: QxViewContext, taskId: string, inlineListName?: st
         if (!draggedId || draggedId === taskId || !takes(ev)) return;
         ev.preventDefault();
         ev.stopPropagation();
-        listBodyDrop(ctx, inlineListName)(draggedId, taskId, ctx.draggingGroup);
+        (typeof inlineListName === "function" ? inlineListName : listBodyDrop(ctx, inlineListName))(draggedId, taskId, ctx.draggingGroup);
       });
     }
     return () => {

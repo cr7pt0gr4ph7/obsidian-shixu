@@ -2,9 +2,10 @@
 
 ### Requirement: Layout property names
 
-The settings SHALL have the property names "List layout property" and "List columns property" with
-the other list property names, with the defaults `layout` and `columns` in every interface language
-and the same rules (see "List property names").
+The settings SHALL have the property names "List layout property", "List grouping property" and
+"Board grouping property" with the other list property names, with the defaults `layout`,
+`list-group-by` and `board-group-by` in every interface language and the same rules (see "List
+property names").
 
 #### Scenario: Rename the layout property
 - **GIVEN** a list file has `layout: board` and the layout property is renamed to `qx-layout`
@@ -46,4 +47,4 @@ the frontmatter"); its description SHALL say so.
 - **THEN** the list `Work` has the default date "Today"
 
 #### Scenario: Description names the layout
-- **THEN** the description of "Store list appearance in frontmatter" says that a list's color, icon, layout and columns are kept in its file
+- **THEN** the description of "Store list appearance in frontmatter" says that a list's color, icon, layout and grouping are kept in its file

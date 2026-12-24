@@ -121,3 +121,60 @@ export function longPress(onPress: (pos: { x: number; y: number }) => void): Att
     };
   };
 }
+
+/**
+ * A header button that cycles modes on a click and offers them in a menu: holding the mouse button on it for half a
+ * second, a long press on a touch device and a right-click call `open`. The click that ends a hold or long press does
+ * not cycle
+ */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function holdMenu(open: (button: HTMLElement) => void): Attachment<HTMLElement> {
+  return (el) => {
+    let timer: number | null = null;
+    let fired = false;
+    const cancel = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+    };
+    const fire = () => {
+      fired = true;
+      open(el);
+    };
+    const down = (ev: MouseEvent) => {
+      if (ev.button !== 0) return;
+      cancel();
+      fired = false;
+      timer = window.setTimeout(() => {
+        timer = null;
+        fire();
+      }, 500);
+    };
+    // The click after a hold or long press: swallowed before the button's own handler
+    const click = (ev: MouseEvent) => {
+      if (!fired) return;
+      fired = false;
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    };
+    const context = (ev: MouseEvent) => {
+      ev.preventDefault();
+      cancel();
+      open(el);
+    };
+    const detachTouch = longPress(() => fire())(el);
+    el.addEventListener("mousedown", down);
+    el.addEventListener("mouseup", cancel);
+    el.addEventListener("mouseleave", cancel);
+    el.addEventListener("click", click, true);
+    el.addEventListener("contextmenu", context);
+    return () => {
+      cancel();
+      if (typeof detachTouch === "function") detachTouch();
+      el.removeEventListener("mousedown", down);
+      el.removeEventListener("mouseup", cancel);
+      el.removeEventListener("mouseleave", cancel);
+      el.removeEventListener("click", click, true);
+      el.removeEventListener("contextmenu", context);
+    };
+  };
+}

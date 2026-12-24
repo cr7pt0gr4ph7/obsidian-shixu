@@ -1,12 +1,13 @@
 // What deleting a list takes out of the settings, and putting it back when the deletion is undone. The file itself is
 // kept as text in the undo step (see `TaskStore.deleteList` and `TaskStore.undo`).
 import { findContext } from "#task-store/contexts";
-import type { TaskStoreSettings } from "#task-store/settings";
+import type { ListLayoutChoice, TaskStoreSettings } from "#task-store/settings";
 
 /** What the settings held about a deleted list: a value it did not have is missing */
 export interface DeletedListSettings {
   color?: string;
   icon?: string;
+  layout?: ListLayoutChoice;
   /** The whole list order and pins before the deletion, for the list's place in them; missing if it was in neither */
   order?: string[];
   pinned?: string[];
@@ -22,6 +23,7 @@ export function takeListSettings(s: TaskStoreSettings, name: string): DeletedLis
   if (s.pinnedLists?.includes(name)) taken.pinned = [...s.pinnedLists];
   if (s.listColors?.[name]) taken.color = s.listColors[name];
   if (s.listIcons?.[name]) taken.icon = s.listIcons[name];
+  if (s.listLayouts?.[name]) taken.layout = s.listLayouts[name];
   const contexts = (s.contexts || []).filter((c) => c.defaultList === name);
   if (contexts.length) taken.contexts = contexts.map((c) => c.name);
   for (const c of contexts) delete c.defaultList;
@@ -29,6 +31,7 @@ export function takeListSettings(s: TaskStoreSettings, name: string): DeletedLis
   s.pinnedLists = (s.pinnedLists || []).filter((n) => n !== name);
   if (s.listColors) delete s.listColors[name];
   if (s.listIcons) delete s.listIcons[name];
+  if (s.listLayouts) delete s.listLayouts[name];
   return taken;
 }
 
@@ -51,6 +54,9 @@ export function putBackListSettings(s: TaskStoreSettings, name: string, taken: D
   else delete s.listColors[as];
   if (taken.icon) s.listIcons[as] = taken.icon;
   else delete s.listIcons[as];
+  s.listLayouts = { ...(s.listLayouts || {}) };
+  if (taken.layout) s.listLayouts[as] = taken.layout;
+  else delete s.listLayouts[as];
 }
 
 /**

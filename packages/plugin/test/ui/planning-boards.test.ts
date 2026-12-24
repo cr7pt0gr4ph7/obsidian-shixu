@@ -649,7 +649,7 @@ describe("planning boards", () => {
       expect(report).toContain("- [ ] [Home] Plan (2026-12-16)");
       expect(report).not.toContain("Review");
       expect(h.notices.at(-1)).toBe("Weekly report copied to clipboard");
-      await h.click(h.button("Board"));
+      await h.click(h.button("List"));
       await h.click(navBtn(h, "This week"));
       await h.click(h.button("Report"));
       expect(h.clipboard.text.split("\n")[0]).toBe("## Weekly report · 2026-12-14 ~ 2026-12-20");
@@ -1158,10 +1158,10 @@ describe("planning boards", () => {
     it("shows a timeline of Monday to Sunday after clicking Board in My week, also after a restart", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" }, now: "2026-12-19T10:00" });
       expect(h.$(".qx-tlb")).toBeNull();
-      await h.click(h.button("Board", h.header));
+      await h.click(h.button("List", h.header));
       expect(tlDates(h)).toEqual(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
       expect(h.$(".qx-day-card:not(.qx-shelf-card)")).toBeNull();
-      expect(text(h.$(".qx-plan-layout-btn", h.header))).toBe("List");
+      expect(text(h.$(".qx-plan-layout-btn", h.header))).toBe("Board");
       expect(h.saved.weekLayout).toBe("board");
       await h.restart();
       expect(tlDates(h)).toHaveLength(7);
@@ -1170,7 +1170,7 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Planning board layouts#Switch back to the list]]
     it("shows the seven day cards again after clicking List, also after a restart", async () => {
       const h = await setup({ files: { Home: "" }, settings: WEEK_BOARD });
-      await h.click(h.button("List", h.header));
+      await h.click(h.button("Board", h.header));
       expect(h.$(".qx-tlb")).toBeNull();
       expect(cards(h)).toHaveLength(7);
       expect(h.saved.weekLayout).toBe("list");
@@ -1191,7 +1191,7 @@ describe("planning boards", () => {
     // @tg: verifies:: [[openspec:planning-boards#Planning board layouts#Each board keeps its own layout]]
     it("switches only My week, leaving My day and the kanban layout of All alone", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week", boardLayout: "kanban" } });
-      await h.click(h.button("Board", h.header));
+      await h.click(h.button("List", h.header));
       expect(h.$(".qx-tlb")).not.toBeNull();
       await h.click(h.railItem("My day"));
       expect(h.$(".qx-tlb")).toBeNull();
@@ -1223,10 +1223,10 @@ describe("planning boards", () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" } });
       await h.click(h.button("Batch", h.header));
       await h.click(h.$(".qx-task-line", h.row("a"))!);
-      await h.click(h.button("Board", h.header));
+      await h.click(h.button("List", h.header));
       expect(h.$(".qx-batchbar")).toBeNull();
       expect(h.$$(".qx-batch-chk")).toHaveLength(0);
-      await h.click(h.button("List", h.header));
+      await h.click(h.button("Board", h.header));
       expect(h.$(".qx-batchbar")).not.toBeNull();
       expect(h.$$(".qx-task.is-selected")).toEqual([h.row("a")]);
     });

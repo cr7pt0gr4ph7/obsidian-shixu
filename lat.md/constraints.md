@@ -114,6 +114,7 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:task-rows#Task menu]] {strength: must, note: "opened by a long press, without key names"}
 - constrains:: [[decisions#Paste lands after the selected task]] {strength: must}
 - constrains:: [[openspec:statistics-and-reports#Trend chart]] {strength: must}
+- constrains:: [[openspec:list-boards#Status groups]] {strength: must, note: "no dragging cards on touch; the status menu sets the status"}
 - constrains:: [[openspec:statistics-and-reports#Year heatmap]] {strength: must}
 - constrains:: [[openspec:statistics-and-reports#Log selection]] {strength: must}
 - constrains:: [[openspec:mobile#Focus timer on phones]] {strength: must}

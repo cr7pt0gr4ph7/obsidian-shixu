@@ -513,7 +513,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain(
-        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags)"
+        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags, layout, list-group-by, board-group-by)"
       );
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);
@@ -540,7 +540,16 @@ describe("settings", () => {
     it("has inputs for the list icon, color, default date and default tags properties, each describing its default", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Field names");
-      expect(section(t.el, "List properties")).toEqual(["List icon property", "List color property", "List goal property", "List default date property", "List default tags property"]);
+      expect(section(t.el, "List properties")).toEqual([
+        "List icon property",
+        "List color property",
+        "List goal property",
+        "List default date property",
+        "List default tags property",
+        "List layout property",
+        "List grouping property",
+        "Board grouping property",
+      ]);
       expect(t.input("List default date property").value).toBe("default-date");
       expect(t.input("List default tags property").value).toBe("default-tags");
       const codes = [...t.setting("List default date property").querySelectorAll(".setting-item-description code")].map((c) => c.textContent);
@@ -756,6 +765,13 @@ describe("settings", () => {
       expect(h.file("Home")).toBe(before);
       expect(ic(h, "Home").classList).toContain("c-teal");
       expect(ic(h, "Home").getAttribute("data-icon")).toBe("star");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Storing the list appearance#Description names the layout]]
+    it("says in the toggle's description that a list's color, icon, layout and grouping are kept in its file", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h);
+      expect(text(t.setting(TOGGLE).querySelector(".setting-item-description"))).toContain("Keep a list's color, icon, layout and grouping in the list file's frontmatter");
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance#Defaults are not covered]]
@@ -1420,7 +1436,7 @@ describe("settings", () => {
       await h.click(h.$(".qx-header .qx-hide-done-btn")!);
       expect(h.queryRow("done")).not.toBeNull();
       await h.click(h.railItem("All"));
-      await h.click(h.button("Board"));
+      await h.click(h.button("List", h.header));
       while (text(h.$(".qx-sort")) !== "Manual") await h.click(h.$(".qx-sort")!);
 
       await h.restart();
@@ -1436,7 +1452,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "week" } });
       expect(h.settings.dayLayout).toBe("list");
       expect(h.settings.weekLayout).toBe("list");
-      await h.click(h.button("Board", h.header));
+      await h.click(h.button("List", h.header));
       await h.restart();
       expect(h.$(".qx-tlb")).not.toBeNull();
       await h.click(h.railItem("My day"));
@@ -1484,7 +1500,7 @@ describe("settings", () => {
       const h = await setup({ files: { A: "", B: "" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".qx-sort")!);
       await h.click(h.$(".qx-header .qx-hide-done-btn")!);
-      await h.click(h.button("Board"));
+      await h.click(h.button("List", h.header));
       await h.click(h.railItem("A").querySelector(".qx-rail-pin")!);
       expect(h.saved.sortMode).toBe("time");
       expect(h.saved.hideDoneByView.tasks).toBe(false);
