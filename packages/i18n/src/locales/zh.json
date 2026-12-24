@@ -1759,6 +1759,7 @@
       "unknown": "未知"
     },
     "menu": "状态",
+    "menuHeading": "事项状态",
     "setTasks_other": "已将 {{count}} 条事项设为{{status}}"
   }
 }

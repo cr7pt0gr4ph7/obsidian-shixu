@@ -269,7 +269,7 @@ describe("task statuses", () => {
       const c = circle(h, "a");
       c.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
       await vi.advanceTimersByTimeAsync(500);
-      expect(h.menu.titles()[0]).toBe("To do");
+      expect(h.menu.titles().slice(0, 2)).toEqual(["Task status", "To do"]);
       expect(checked(h.menu)).toEqual(["To do"]);
       // The button is let go: mouseup and the click that ends the hold
       c.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
@@ -281,8 +281,19 @@ describe("task statuses", () => {
     it("lists the statuses in order, with Other after a separator and without Non-task", async () => {
       const h = await boot({ Home: "- [ ] a" }, { settings: withStatuses(IDEA, QUOTE) });
       const m = await statusMenu(h, "a");
-      expect(m.titles()).toEqual(["To do", "In progress", "Waiting", "Scheduled", "Unclear", "Completed", "Failed", "Idea"]);
+      expect(m.titles()).toEqual(["Task status", "To do", "In progress", "Waiting", "Scheduled", "Unclear", "Completed", "Failed", "Idea"]);
       expect(m.items.at(-2)!.isSeparator).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:task-statuses#Status menu#Heading]]
+    it("starts with the heading Task status, a label that cannot be picked", async () => {
+      const h = await boot({ Home: "- [ ] a" });
+      const m = await statusMenu(h, "a");
+      const head = m.items[0];
+      expect(head.title).toBe("Task status");
+      expect(head.isLabel).toBe(true);
+      expect(head.callback).toBeNull();
+      expect(head.dom!.classList).toContain("qx-menu-heading");
     });
 
     // @tg: verifies:: [[openspec:task-statuses#Status menu#Pick a status]]
@@ -297,7 +308,7 @@ describe("task statuses", () => {
     it("opens the status menu on a long press on the circle, and the task menu on the title", async () => {
       const h = await boot({ Home: "- [ ] a" }, { coarse: true });
       await h.touch(circle(h, "a"), { x: 10, y: 10 }, { x: 10, y: 10 }, 500);
-      expect(h.menu.titles()[0]).toBe("To do");
+      expect(h.menu.titles().slice(0, 2)).toEqual(["Task status", "To do"]);
       h.menu.hide();
       await h.touch(line(h.row("a")).querySelector(".qx-task-title")!, { x: 80, y: 10 }, { x: 80, y: 10 }, 500);
       expect(h.menu.titles()[0]).toBe("Mark complete");

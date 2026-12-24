@@ -1878,6 +1878,7 @@
       "unknown": "Unknown"
     },
     "menu": "Status",
+    "menuHeading": "Task status",
     "setTasks_one": "Set {{count}} task to {{status}}",
     "setTasks_other": "Set {{count}} tasks to {{status}}"
   }

@@ -401,7 +401,7 @@ The circle shows the symbol of the task's status in its list's color: an icon na
 
 Holding the mouse button on the circle for half a second, a long press on it and a right-click open the status menu ([[packages/plugin/src/view/task/statusMenu.ts#openStatusMenu]]); the click that ends a hold doesn't toggle the task. The touch long press on the circle stops there, so the row's own long press, which opens the task menu, doesn't start ([[decisions#Status menu on the circle]]). The task menu and the menu of a selection have the same statuses under "Status", the drawer shows the status as a button after the list pill, and the batch bar has a "Status" button.
 
-The menu lists the statuses in the order of the settings page, with statuses of the type Other after a separator and without Non-task ones, and marks the current status. Picking one is one undo step for all the tasks it applies to ([[packages/task-store/src/store.ts#TaskStore#batchSetStatus]]).
+The menu starts with the heading "Task status": Obsidian's own label item (`MenuItem.setIsLabel`, grayed out and not clickable, as Obsidian uses it for "N files selected"), made smaller with the class `qx-menu-heading` on the item's undocumented element, since Obsidian draws labels at the medium UI size. The class also hides the item's empty icon slot, so the heading starts at the left edge of the status icons. It lists the statuses in the order of the settings page, with statuses of the type Other after a separator and without Non-task ones, and marks the current status. Picking one is one undo step for all the tasks it applies to ([[packages/task-store/src/store.ts#TaskStore#batchSetStatus]]).
 
 - defines:: [[openspec:task-statuses#Status menu]]
 - defines:: [[openspec:task-statuses#Status symbols]]

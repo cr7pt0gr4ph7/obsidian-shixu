@@ -27,6 +27,18 @@
   cursor: default;
 }
 
+// The heading of a menu ("Task status" over the status menu): Obsidian's label item, grayed out already, made smaller
+.menu-item.is-label.qx-menu-heading {
+  font-size: var(--font-ui-smaller);
+  padding-top: var(--size-4-1);
+  padding-bottom: 0;
+
+  // No icon: without its empty slot, the text starts at the left edge of the icons below
+  .menu-item-icon {
+    display: none;
+  }
+}
+
 // "Saving changes to tasks…": the Obsidian notice shown while slow writes to the list files run (`src/savingNotice.ts`).
 // Notices are outside the view, so they use Obsidian's variables, not the view's --qx-* tokens.
 .qx-saving-notice {

@@ -63,6 +63,11 @@ export async function setStatusOf(ctx: TaskHost, ids: string[], box: TaskStatus,
 export function openStatusMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: number }, ids: string[], via: ChangeVia = "menu"): Menu {
   const menu = new Menu();
   const current = ids.length === 1 ? (ctx.store.find(ids[0])?.task.status ?? null) : null;
+  // A small grayed out heading: Obsidian's own label item (not clickable), smaller through its undocumented element
+  menu.addItem((m) => {
+    m.setTitle(tr("statuses.menuHeading")).setIsLabel(true);
+    (m as unknown as { dom?: HTMLElement }).dom?.addClass("qx-menu-heading");
+  });
   addStatusItems(menu, current, (box) => void setStatusOf(ctx, ids, box, via));
   if ("pageX" in at) menu.showAtMouseEvent(at);
   else menu.showAtPosition(at);

@@ -659,7 +659,7 @@ describe("task rows", () => {
     it("opens the status menu on a right-click on the circle without completing the task", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(h.$(".qx-circle", h.row("a"))!);
-      expect(h.menu.titles()[0]).toBe("To do");
+      expect(h.menu.titles().slice(0, 2)).toEqual(["Task status", "To do"]);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
       expect(h.vault.writes).toEqual([]);
     });

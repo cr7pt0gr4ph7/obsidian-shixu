@@ -148,7 +148,8 @@ Changing or deleting a status SHALL NOT change any list file.
 ### Requirement: Status menu
 
 Holding the pointer down on a row's circle for half a second, a long press on it and a right-click
-on it SHALL open the status menu instead of toggling the task. The menu SHALL list every status in
+on it SHALL open the status menu instead of toggling the task. The menu SHALL start with the small,
+grayed out heading "Task status", which cannot be picked, and SHALL list every status in
 the order of the "Task statuses" page with its symbol and label, statuses of the type Other after a
 separator, and SHALL mark the task's status. Statuses of the type Non-task SHALL NOT be offered. The
 task menu SHALL offer the same statuses under "Status", the detail drawer SHALL show the status as
@@ -158,6 +159,10 @@ press on the rest of a row SHALL still open the task menu.
 #### Scenario: Hold the circle
 - **WHEN** the user holds the mouse button down on the circle of `- [ ] a` for half a second
 - **THEN** the status menu opens with "To do" marked, and `a` is not completed
+
+#### Scenario: Heading
+- **WHEN** the user right-clicks the circle of `- [ ] a`
+- **THEN** the status menu starts with the heading "Task status", grayed out, and clicking it changes nothing
 
 #### Scenario: Pick a status
 - **WHEN** the user picks "In progress" in the status menu of `- [ ] a`
