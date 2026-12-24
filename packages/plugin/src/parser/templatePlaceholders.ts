@@ -1,6 +1,6 @@
 // Placeholders of templates: expressions in double braces (`📅 {{date+3d}}`, `{{date:D MMM}}`, `{{title}}`), replaced
 // by their values when a template is used
-import { ExpressionError, fieldNames, parseExpression, Temporal, type ExpressionValue } from "quiet-tasks-expression-parser";
+import { ExpressionError, fieldNames, parseExpression, Temporal, type ExpressionValue } from "@quiet-tasks/expression-parser";
 import { tr } from "../i18n";
 import type { QxSettings } from "../settings";
 import { addDays, diffDays, fmtDate, parseDate } from "./dates";

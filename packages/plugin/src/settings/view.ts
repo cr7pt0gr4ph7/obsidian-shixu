@@ -49,7 +49,7 @@ import {
   parseMinutes,
   planningOptions,
 } from "../features/planning/planning";
-import { WEEKDAYS } from "quiet-tasks-expression-parser";
+import { WEEKDAYS } from "@quiet-tasks/expression-parser";
 import type QxPlugin from "../main";
 import { normalizeFilePath, type Retention } from "../features/history/file";
 import { CalendarFeedModal } from "../view/modals/calendarFeed";

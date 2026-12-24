@@ -5,7 +5,7 @@ square brackets and operators. It does not know what an operator means or which 
 operators it has. Reading never fails.
 
 ```ts
-import { createQueryParser } from "quiet-tasks-query-parser";
+import { createQueryParser } from "@quiet-tasks/query-parser";
 
 const parse = createQueryParser([
   { name: "title", acceptsSubexpressions: true, acceptsValues: true },

@@ -10,7 +10,7 @@ import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } fr
 import type { Retention } from "../features/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "../dateChips";
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "../features/whatnow/whatNow";
-import { WEEKDAYS, type Weekday } from "quiet-tasks-expression-parser";
+import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
 
 export type SortMode = "smart" | "time" | "manual";
 
