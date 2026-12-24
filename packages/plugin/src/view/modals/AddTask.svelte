@@ -527,7 +527,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="qx-add-editor-card">
-  <div class="qx-add-title-row">
+  <div class="qx-add-title-row" class:has-template-btn={hasTemplates}>
     <input class="qx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} {@attach titleInput} />
     {#if hasTemplates}
       <button
@@ -536,7 +536,8 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
         {@attach tooltip(tr("templates.pickTemplate"), { placement: "top" })}
         onmousedown={(ev) => ev.preventDefault()}
         onclick={() => templateSuggest?.showAll()}
-      ><span class="qx-add-template-ic" {@attach icon("layout-template")}></span><span>{tr("templates.template")}</span></button>
+        {@attach icon("layout-template")}
+      ></button>
     {/if}
   </div>
   <SmartPreview text={title} {store} list={listName} />

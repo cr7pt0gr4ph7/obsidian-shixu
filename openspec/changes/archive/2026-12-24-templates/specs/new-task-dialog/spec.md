@@ -2,8 +2,8 @@
 
 ### Requirement: Templates in the dialog
 
-While task templates exist, the dialog SHALL show a "Template" button beside the title that opens
-the template suggestions, and a title that starts with `/` SHALL open them too (see templates
+While task templates exist, the dialog SHALL show a "Template" icon button inside the title field, at its right end, that
+opens the template suggestions, and a title that starts with `/` SHALL open them too (see templates
 "Template suggestions"). Picking a template SHALL replace the title with the template task's title
 and set the note, tags, priority, repeat rule and time from it; the list SHALL stay as it is. If
 the template's task has a date placeholder and the dialog has no date, the date SHALL be set to
@@ -30,7 +30,7 @@ subtasks SHALL be one undo step.
 
 #### Scenario: Template button
 - **GIVEN** the task templates `Packing` and `Trip`
-- **WHEN** the user clicks "Template" beside the title
+- **WHEN** the user clicks the "Template" button in the title field
 - **THEN** both templates are suggested
 
 #### Scenario: No templates, no button

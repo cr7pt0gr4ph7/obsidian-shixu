@@ -1040,6 +1040,11 @@ describe("templates in the dialog", () => {
   it("suggests all task templates from the Template button", async () => {
     const h = await setup({ files: { Home: "", ...trip, ...tpl("Packing", "- [ ] Pack") }, open: false });
     await h.runCommand("Quick add task");
+    // an icon button inside the title field, with no text
+    expect(templateButton(h)!.parentElement).toBe(title(h).parentElement);
+    expect(templateButton(h)!.parentElement!.classList.contains("has-template-btn")).toBe(true);
+    expect(text(templateButton(h)!)).toBe("");
+    expect(templateButton(h)!.getAttribute("aria-label")).toBe("Pick a template (or type / in the title)");
     await h.click(templateButton(h)!);
     expect(suggestions()).toEqual(["Packing", "Trip"]);
     expect(document.activeElement).toBe(title(h));

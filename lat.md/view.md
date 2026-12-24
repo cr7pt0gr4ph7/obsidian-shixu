@@ -551,7 +551,7 @@ While the popup is open, it keeps its side and horizontal offset from the input 
 
 Templates are offered in four places: suggestions below a title or "Add task" text that starts with `/`, the "Template" button in "New task", the template choice of "New list", and the commands "New task from template…" and "Open template…".
 
-The `/` suggestions use the same popup as the other inputs ([[packages/plugin/src/view/suggest/template.ts#TemplateSuggest]]); while they are open, Enter and Escape act on them, not on the input. "New list" offers "None" and the list templates, with a "Start" date for templates with date placeholders ([[packages/plugin/src/view/modals/newList.ts#NewListModal]]). "Save as template…" is in the task menu (single task only) and the list menu. See [[decisions#A slash opens the template suggestions]].
+The button is an icon at the right end of the title field, like a search box's clear button. The `/` suggestions use the same popup as the other inputs ([[packages/plugin/src/view/suggest/template.ts#TemplateSuggest]]); while they are open, Enter and Escape act on them, not on the input. "New list" offers "None" and the list templates, with a "Start" date for templates with date placeholders ([[packages/plugin/src/view/modals/newList.ts#NewListModal]]). "Save as template…" is in the task menu (single task only) and the list menu. See [[decisions#A slash opens the template suggestions]].
 
 - defines:: [[openspec:templates#Template suggestions]]
 - defines:: [[openspec:templates#New list from a template]]
