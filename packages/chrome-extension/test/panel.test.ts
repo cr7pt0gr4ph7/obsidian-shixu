@@ -174,7 +174,7 @@ describe("connection", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     open();
     await fireEvent.click(await button("Connect"));
-    expect(screen.getByText(/^\d{6}$/)).toBeTruthy();
+    expect(screen.getByText(/^\d{3} \d{3}$/)).toBeTruthy();
     await vi.advanceTimersByTimeAsync(3000);
     await button('Complete "Call the dentist"');
   });

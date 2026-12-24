@@ -25,7 +25,8 @@
   <h2>{tr("unpairedTitle")}</h2>
   {#if attempt}
     <p>{tr("pairingCode")}</p>
-    <p class="code" role="status">{attempt.code}</p>
+    <!-- In two groups, as Obsidian shows it -->
+    <p class="code" role="status">{attempt.code.slice(0, 3)} {attempt.code.slice(3)}</p>
     <button class="button" onclick={() => attempt?.cancel()}>{tr("cancel")}</button>
   {:else}
     <p>{tr("unpairedText")}</p>

@@ -14,5 +14,6 @@
 
 ## 3. Release
 
-- [ ] 3.1 Test with the plugin in Obsidian on Windows, macOS and Linux
-- [ ] 3.2 User documentation
+- [x] 3.1 Test with the plugin in Obsidian on Linux: connecting, capturing, completing and reopening, Obsidian closed and started
+- [ ] 3.2 The same on Windows and macOS, with "Start Obsidian" through Chrome's question
+- [ ] 3.3 User documentation
