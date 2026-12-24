@@ -5250,3 +5250,162 @@ Folders by subject, next to `features/`: parsers and features import what they n
 Splitting the class too, one class or mixin per group of operations: they all share the lists, undo steps, log and saving, so each part would need nearly the whole store.
 
 </option>
+
+## Own local server for external apps
+
+The plugin runs an HTTP server of its own on `127.0.0.1`, off by default, and every app uses the same interface: JSON requests and a stream of changes.
+
+Browser extensions, GNOME Shell and scripts can all speak HTTP without anything else installed.
+
+<option id="own-server" outcome="chosen">
+
+A server in the plugin: nothing else to install, a token for each app, and the rules for who gets in are ours.
+
+</option>
+
+<option id="local-rest-api" outcome="deferred">
+
+Routes in the community plugin "Local REST API": a second plugin to install, with one key for the whole vault. Recorded in the change `external-apps-through-local-rest-api`.
+
+</option>
+
+<option id="obsidian-links" outcome="rejected">
+
+`obsidian://` links only: they cannot answer, so an app could neither show tasks nor know whether one was added.
+
+</option>
+
+<option id="vault-files" outcome="rejected">
+
+Reading the list files directly: browser extensions cannot, and each app would need the parsers and its own idea of today.
+
+</option>
+
+<consequence kind="risk">
+
+An open port is reachable for web pages and other users of the computer, so each request is checked.
+
+</consequence>
+
+- motivated_by:: [[constraints#Obsidian URIs come from anywhere]] {weight: secondary, note: "links are one-way and anyone can open them"}
+- motivated_by:: [[decisions#The panel shows the day cards of My day]] {weight: secondary, note: "one definition of today"}
+
+## Web pages refused by what browsers send
+
+The server for apps answers only requests to `127.0.0.1` by that address, with an extension's origin or none, and with `Sec-Fetch-Site` absent, `none` or `same-origin`; it sends no CORS headers.
+
+Chrome extensions send `none`, Thunderbird add-ons `same-origin`, other programs nothing. Web pages always send `cross-site` or `same-site`, even where `Origin` is missing.
+
+<option id="token-only" outcome="rejected">
+
+Only the token: any page could then find out that the plugin is there and open connection dialogs.
+
+</option>
+
+- motivated_by:: [[constraints#Web pages can reach local servers]] {weight: primary}
+
+## Apps confirmed in Obsidian with a code
+
+An app is connected by a dialog in Obsidian that shows the app's name and the code the app shows too. The app makes up the code, so that all open vaults show the same one.
+
+<option id="copy-token" outcome="rejected">
+
+Copying a token from the settings into the app: more steps, and a password in the clipboard.
+
+</option>
+
+<option id="server-code" outcome="rejected">
+
+A code made up by the server: with several vaults open, each would show another one.
+
+</option>
+
+<consequence kind="risk">
+
+A program that takes the port while an app is being connected can pose as Obsidian. It has to run on the computer at that moment.
+
+</consequence>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: primary}
+
+## Server proves itself before the token is sent
+
+`GET /v1/hello` returns a value that only a server knowing the app's token can compute from the app's random text and the port, and the client checks it before it sends the token.
+
+The key is the SHA-256 hash of the token, the only thing the plugin keeps of it. The client checks again after a failed request or 30 seconds without an answer.
+
+<option id="tls" outcome="rejected">
+
+HTTPS: the certificate would be self-made, which browsers refuse until the user installs it.
+
+</option>
+
+<option id="signed-requests" outcome="rejected">
+
+Signing every request instead of sending a token: safer, but hard to use from a script or `curl`.
+
+</option>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: primary}
+
+## Ports in a fixed range
+
+The server for apps takes the first free port from 27184 to 27193, and apps ask all ten. The range cannot be changed in the settings.
+
+Each open vault needs a port of its own, so apps have to search anyway.
+
+<option id="setting" outcome="rejected">
+
+A port in the settings: the user would have to enter it in every app, once per vault.
+
+</option>
+
+<option id="port-file" outcome="rejected">
+
+Any free port, written to a file: browser extensions cannot read files.
+
+</option>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: primary}
+
+## Changes announced without their content
+
+The change stream of the server for apps only says that something has changed and gives a revision; apps then load the views they show.
+
+It uses Server-Sent Events read with `fetch`. An app that was away compares the revision of `ready` with that of its views, so nothing has to be sent again.
+
+<option id="websocket" outcome="rejected">
+
+WebSocket: needs a protocol implementation in the plugin, and nothing has to go the other way.
+
+</option>
+
+<option id="polling" outcome="rejected">
+
+Asking regularly: slow to notice changes, or a constant load.
+
+</option>
+
+- motivated_by:: [[decisions#One coarse change event]] {weight: primary}
+
+## Captures from apps open the dialog
+
+Text selected in an app opens Obsidian's prefilled "New task" dialog, one after another when there are several. Forms inside the apps are a second step, in the change `task-forms-in-external-apps`.
+
+The server also adds tasks directly, for quick add in GNOME Shell now and for the forms later, so these need no other interface.
+
+- motivated_by:: [[decisions#Links ask before adding]] {weight: secondary, note: "the same prefilled dialog"}
+
+## New tasks sent with a key
+
+Every request that adds a task or capture has a random key made with the task. The plugin remembers keys for 30 days, so an app can send a request again when it doesn't know whether the first one arrived.
+
+The app removes a waiting task only after the plugin's answer. Lost answers are normal here: Obsidian or a browser's background worker can stop at any time.
+
+<option id="compare-content" outcome="rejected">
+
+Comparing titles: two equal tasks can be meant, and the user may have changed the first one already.
+
+</option>
+
+- motivated_by:: [[constraints#Any program can take a local port]] {weight: secondary, note: "an answer may be missing because the server moved or stopped"}

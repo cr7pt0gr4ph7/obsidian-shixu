@@ -1,5 +1,5 @@
 {
   // Only lists the packages for the editor; every package has its own tsconfig.json that extends tsconfig.base.json
   "files": [],
-  "references": [{ "path": "./packages/chrome" }, { "path": "./packages/expression-parser" }, { "path": "./packages/plugin" }, { "path": "./packages/query-parser" }]
+  "references": [{ "path": "./packages/app-client" }, { "path": "./packages/chrome" }, { "path": "./packages/expression-parser" }, { "path": "./packages/plugin" }, { "path": "./packages/query-parser" }]
 }

@@ -291,7 +291,9 @@ The repository is an npm workspace with its packages in `packages/`. The paths i
 
 They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `@quiet-tasks/query-parser` and `@quiet-tasks/expression-parser`. The Chrome extension in `packages/chrome/` is built on its own, see [[chrome]].
 
-The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The two parsers have no build output: their `build` only checks types, and the plugin bundles their TypeScript source.
+`packages/app-client/` is for programs outside Obsidian: the contract of the interface, a client and a mock server ([[external-apps#Client package]]). The apps get packages of their own: [[chrome]], [[thunderbird]] and [[gnome]].
+
+The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The two parsers and the app client have no build output: their `build` only checks types, and the packages that use them bundle their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
@@ -303,7 +305,7 @@ Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Imports 
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
 
-The core query syntax has its own unit tests in `packages/query-parser/test/`, template expressions in `packages/expression-parser/test/`.
+The core query syntax has its own unit tests in `packages/query-parser/test/`, template expressions in `packages/expression-parser/test/`, the client for external apps in `packages/app-client/test/`.
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 
