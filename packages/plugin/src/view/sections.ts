@@ -61,6 +61,7 @@ export const SECTIONS = translatedTable<{ key: SectionName | "activity"; label: 
 /** The views of "Activity" as its switch names them, in its order */
 export const HISTORY_VIEWS = translatedTable<{ key: HistorySection; label: string; icon: string }>(() => [
   { key: "activity", label: tr("activity.changes"), icon: "history" },
+  // @tg: implements:: [[openspec:recently-deleted#Recently deleted section]]
   { key: "deleted", label: tr("common.recentlyDeleted"), icon: "trash-2" },
 ]);
 
