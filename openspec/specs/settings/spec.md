@@ -747,8 +747,9 @@ service or on another device, the plugin SHALL load the changed settings without
 view and the open settings tab SHALL show the new values. The task lists SHALL be read again when
 the task folder, the memo folder, the field names, emoji shorthands or the date emoji changed, and
 the interface texts SHALL switch when the language changed. A
-changed settings file that cannot be read SHALL leave the current settings in place, and initial
-values picked for settings missing from the changed file SHALL NOT be saved.
+changed settings file that cannot be read, e.g. because it is empty or only partly written, SHALL
+leave the current settings in place, and the next save SHALL write these. Initial values picked for
+settings missing from the changed file SHALL NOT be saved.
 
 #### Scenario: Synced sort order
 - **GIVEN** the view is open with the sort order "Priority first"
@@ -779,6 +780,16 @@ values picked for settings missing from the changed file SHALL NOT be saved.
 - **GIVEN** the sort order is "Date first"
 - **WHEN** the settings file changes but cannot be read
 - **THEN** the sort order stays "Date first" and nothing is saved
+
+#### Scenario: Save after an unreadable change
+- **GIVEN** automatic postponing is off and the settings file was emptied by another program
+- **WHEN** the plugin saves its settings
+- **THEN** the settings file says that automatic postponing is off, and holds all other settings too
+
+#### Scenario: Complete again
+- **GIVEN** the settings file was read while another program had written only part of it
+- **WHEN** the file is complete, with a daily goal of 3
+- **THEN** the daily goal is 3
 
 ### Requirement: Today panel and status bar settings
 
