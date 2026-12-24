@@ -1,0 +1,165 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1f2328, #ededf2);
+  --muted: light-dark(#666c75, #a4a6b0);
+  --border: light-dark(#dfe1e6, #45454f);
+  --hover: light-dark(#f1f3f5, #3a3a44);
+  --surface: light-dark(#ffffff, #2b2a33);
+  --accent: light-dark(#1b7f42, #4cc97f);
+  --on-accent: light-dark(#ffffff, #10251a);
+  --alert: light-dark(#c02a37, #ff8a93);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  font: menu;
+  color: var(--text);
+  background: var(--surface);
+}
+
+main {
+  min-height: 60px;
+  max-height: 520px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+h2 {
+  margin: 12px 4px 4px;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+button,
+.primary {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--hover);
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.choice {
+  display: flex;
+  gap: 4px;
+}
+
+.primary,
+.primary:hover {
+  display: inline-block;
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+  text-decoration: none;
+}
+
+.notice {
+  margin: 0 0 8px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--hover);
+}
+
+.error {
+  color: var(--alert);
+}
+
+.empty {
+  padding: 16px 0;
+  text-align: center;
+}
+
+.empty p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+
+label:hover {
+  background: var(--hover);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
+.details {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+
+.details.overdue,
+.important {
+  color: var(--alert);
+}
+
+.important {
+  font-weight: 700;
+}
+
+.done .title {
+  color: var(--muted);
+  text-decoration: line-through;
+}

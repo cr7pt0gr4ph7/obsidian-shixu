@@ -11,6 +11,7 @@
     { "path": "./packages/task-parser" },
     { "path": "./packages/task-query" },
     { "path": "./packages/task-store" },
+    { "path": "./packages/thunderbird-addon" },
     { "path": "./packages/utilities" }
   ]
 }

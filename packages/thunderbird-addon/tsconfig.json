@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Referenced by the root tsconfig.json
+    "composite": true,
+    "strict": true,
+    "types": ["node", "thunderbird-webext-browser"],
+    "outDir": "dist/types"
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "static/_locales/*/messages.json"]
+}

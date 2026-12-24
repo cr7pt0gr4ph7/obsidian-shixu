@@ -1,0 +1,31 @@
+{
+  "name": "@quiet-tasks/thunderbird-addon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/thunderbird-addon"
+  },
+  "imports": {
+    "#thunderbird/*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "npm run check && node build.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/app-client": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/thunderbird-webext-browser": "^127.0.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.2",
+    "jsdom": "^31.3.0",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

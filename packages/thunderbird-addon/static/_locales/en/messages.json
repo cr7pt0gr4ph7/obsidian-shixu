@@ -1,0 +1,67 @@
+{
+  "extensionName": {
+    "message": "Quiet Tasks"
+  },
+  "extensionDescription": {
+    "message": "Adds tasks from your mails to the Quiet Tasks plugin for Obsidian, and shows and completes your tasks."
+  },
+  "showTasks": {
+    "message": "Show tasks"
+  },
+  "addToQuietTasks": {
+    "message": "Add to Quiet Tasks"
+  },
+  "addToQuietTasksHint": {
+    "message": "Add the selected text or this mail to Quiet Tasks"
+  },
+  "mailWithoutSubject": {
+    "message": "Mail without subject"
+  },
+  "today": {
+    "message": "Today"
+  },
+  "all": {
+    "message": "All"
+  },
+  "overdue": {
+    "message": "Overdue"
+  },
+  "later": {
+    "message": "Later"
+  },
+  "noDate": {
+    "message": "No date"
+  },
+  "noTasks": {
+    "message": "No tasks"
+  },
+  "important": {
+    "message": "Important"
+  },
+  "queuedOne": {
+    "message": "1 new task is waiting for Obsidian."
+  },
+  "queuedMany": {
+    "message": "$COUNT$ new tasks are waiting for Obsidian.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "changeFailed": {
+    "message": "The task couldn't be changed. Please try again."
+  },
+  "notRunning": {
+    "message": "Obsidian isn't running."
+  },
+  "startObsidian": {
+    "message": "Start Obsidian"
+  },
+  "notConnected": {
+    "message": "Thunderbird isn't connected to Quiet Tasks yet."
+  },
+  "connect": {
+    "message": "Connect"
+  }
+}
