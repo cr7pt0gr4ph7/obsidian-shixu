@@ -49,6 +49,7 @@ import {
   parseMinutes,
   planningOptions,
 } from "../features/planning/planning";
+import { WEEKDAYS } from "quiet-tasks-expression-parser";
 import type QxPlugin from "../main";
 import { normalizeFilePath, type Retention } from "../features/history/file";
 import { CalendarFeedModal } from "../view/modals/calendarFeed";
@@ -279,6 +280,7 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[decisions#Settings tab from setting definitions]] {reviewed: "fp:0cba24551f69"}
   // @tg: implements:: [[openspec:settings#General settings]] {reviewed: "fp:d9eaa6c83cb8"}
   // @tg: implements:: [[openspec:settings#Markdown format settings]] {reviewed: "fp:0cba24551f69"}
+  // @tg: implements:: [[openspec:settings#Week start setting]]
   // @tg: implements:: [[openspec:settings#View preferences]] {reviewed: "fp:0cba24551f69"}
   // @tg: implements:: [[openspec:settings#Date emoji hint for deadlines]] {reviewed: "fp:0cba24551f69"}
   getSettingDefinitions(): SettingDefinitionItem[] {
@@ -321,6 +323,16 @@ export class QxSettingTab extends PluginSettingTab {
                 goals: tr("goals.goals"),
                 stats: tr("common.statistics"),
               },
+            },
+          },
+          {
+            name: tr("settings.weekStartsOn"),
+            desc: trHtml("settings.weekStartsOnDesc"),
+            control: {
+              type: "dropdown",
+              key: "weekStartsOn",
+              defaultValue: "monday",
+              options: Object.fromEntries(WEEKDAYS.map((day, i) => [day, tr("settings.weekdays", { returnObjects: true })[i]])),
             },
           },
           {

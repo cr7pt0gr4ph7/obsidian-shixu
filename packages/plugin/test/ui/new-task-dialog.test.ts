@@ -1096,6 +1096,40 @@ describe("templates in the dialog", () => {
     expect(h.lines("Home")).toEqual(["- [ ] Trip", "  - [ ] Pack 📅 2026-12-19"]);
   });
 
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Calculated dates and times]]
+  it("fills in calculated dates and times and follows a changed date", async () => {
+    const body = "- [ ] Rent 🛫 {{startofmonth(date)}} 📅 {{date+1M}} ⏰ {{time+30m}} 🗓️ {{date+2M}}\n  - [ ] Check 📅 {{date}}";
+    const h = await setup({ files: { Home: "", ...tpl("Rent", body) }, open: false, now: "2026-12-20T10:00" });
+    await pickTyped(h, "/rent", null);
+    expect([dates(h)[0].value, dates(h)[1].value, (m(h).querySelector(".qx-field-deadline") as HTMLInputElement).value]).toEqual(["2026-12-01", "2027-01-20", "2027-02-20"]);
+    await h.change(dates(h)[1], "2027-01-31");
+    await h.click(h.button("Create task", m(h)));
+    const lines = h.lines("Home");
+    expect(lines[0]).toContain("⏰ 10:30");
+    expect(lines[0]).toContain("📅 2027-01-31");
+    expect(lines[0]).not.toContain("{{");
+    expect(lines[1]).toBe("  - [ ] Check 📅 2026-12-31");
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Date of the template left unchanged]]
+  it("counts from today while the date is the one from the template", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Report", "- [ ] Report {{date:D MMM}} 🛫 {{date+1d}} 📅 {{endofmonth(date)}}") }, open: false, now: "2026-12-24T10:00" });
+    await pickTyped(h, "/report", null);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Report 24 Dec 🛫 2026-12-25 📅 2026-12-31"]);
+  });
+
+  // @tg: verifies:: [[openspec:templates#Placeholders without a value]]
+  it("says at once why a date has no value, and on Create task why a text has none", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Mail", "- [ ] Mail {{name}} 📅 {{date+5}}") }, open: false });
+    await pickTyped(h, "/mail", null);
+    expect(dates(h)[1].value).toBe("");
+    expect(h.notices).toEqual(["Left as written in the template:\n{{date+5}}: Can't add a date and a number. Give the number a unit, such as 5d."]);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Mail {{name}} 📅 {{date+5}}"]);
+    expect(h.notices.at(-1)).toBe('Left as written in the template:\n{{name}}: There is no field "name".');
+  });
+
   // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#One undo step for a template task]]
   it("undoes the task and its subtasks together", async () => {
     const h = await setup({ files: { Home: "", ...tpl("Three", "- [ ] Three\n  - [ ] a\n  - [ ] b\n  - [ ] c") }, settings: ALL });

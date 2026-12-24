@@ -4351,7 +4351,7 @@ Brackets in a value count in pairs, as in Dataview, so a value may hold wikilink
 
 ## Placeholders are kept beside the values
 
-A template placeholder `{{…}}` read as the value of an attribute is stored in the task's `placeholders`, by attribute, while the attribute itself stays unset. Nothing fills placeholders in yet; templates are to build on this.
+A template placeholder `{{…}}` read as the value of an attribute is stored in the task's `placeholders`, by attribute, while the attribute itself stays unset. Only using a template fills placeholders in.
 
 - motivated_by:: [[decisions#Read leniently, write canonically]]
 
@@ -4370,6 +4370,49 @@ The placeholder in the attribute itself, e.g. `{{time+5m}}` as the task's time. 
 Placeholders are hidden from the parsers before links and fields ([[packages/plugin/src/parser/placeholders.ts#maskPlaceholders]]), as they may hold brackets of any kind. Only a placeholder that is the whole value counts; `⏰ {{hour}}:30` stays in the title.
 
 A save forgets the placeholder of an attribute that has a value ([[packages/plugin/src/parser/placeholders.ts#settlePlaceholders]]), so it does not come back when the value is removed. Quick add only leaves placeholders alone: like fields, they are read from the written line.
+
+## Template expressions in their own package
+
+The package `packages/expression-parser/` reads and evaluates the text inside a placeholder `{{…}}`. The syntax tree, the parser and the evaluator are in separate folders, and it knows nothing about tasks or Obsidian. Asked for by the user.
+
+- motivated_by:: [[decisions#Placeholders are kept beside the values]] {weight: primary}
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+
+Evaluation is pure. An expression sees its surroundings only through the accessor `fields.get(name)`, so even the current date has to be passed as a field, and the first day of the week as an option. The same input always gives the same value.
+
+It is not built on the search query's parser: a query is a list of words and operators where nearly any text is valid, while an expression has precedence, types and units, and most wrong texts deserve a message.
+
+Dates, times and durations are `Temporal` values. Engines without `Temporal`, which include most phones, get it from `temporal-polyfill`, which uses the engine's own where there is one.
+
+<option id="expressions-with-date" outcome="rejected">
+
+JavaScript's `Date`: it has no type for a date without a time, a time without a date or a duration, and none with a time zone of its own, which the rules for subtracting dates need.
+
+</option>
+
+## Formats are written by the caller
+
+The format after an expression, as in `date:D MMM`, is read by the expression package but written by a function that the caller passes. The plugin passes Obsidian's Moment.js.
+
+- motivated_by:: [[decisions#Template expressions in their own package]] {weight: primary}
+
+So formats and the names of months match Obsidian's Templates plugin, and the package neither bundles a date library for them nor reads the language from its environment.
+
+A time in the format of a date is refused instead of written with some day ([[packages/expression-parser/src/eval/format.ts#applyFormat]]). The package does not know the format's letters, so it writes the time on two different days and compares.
+
+## Durations in expressions have two parts
+
+A duration in a template expression is an exact number of months plus an exact length of time, with a week of 7 and a day of 24 hours. Whatever would need the length of a month is refused with a message.
+
+- motivated_by:: [[decisions#Template expressions in their own package]] {weight: primary}
+
+So `1y / 1M` is 12 and `7d = 1w`, but `1M - 1d` and `1M / 2` have no value. Two durations are ordered only when the order holds for any months they may fall into: `1M > 27d` is true, `1M < 30d` is refused. Fractions are calculated exactly, so `0.1h` is 6 minutes ([[packages/expression-parser/src/eval/duration.ts]]).
+
+<option id="average-month" outcome="rejected">
+
+Count a month as 30 or 30.44 days: every calculation would have a value, but `date + 1M / 2` would land on a day nobody expects.
+
+</option>
 
 ## What now as a layer of the view
 
@@ -5072,6 +5115,21 @@ For a task template the given day becomes the date of the template's task, and i
 - motivated_by:: [[decisions#Relative dates as date placeholders]]
 
 List templates have no task to anchor on, so their prompt asks for a "Start" day.
+
+The task's own date can be any expression, such as `{{date+1M}}` or `{{endofmonth(date)}}`, which cannot be turned around. As a later day never gives an earlier date, [[packages/plugin/src/parser/templatePlaceholders.ts#dayThatGives]] finds the template's day by halving a range of days. Today comes first where it gives the date, as the "New task" dialog fills in its date from today.
+
+## Placeholders of templates are expressions
+
+A placeholder in a template is a template expression with the fields `date`, `time` and `title`. One without a value stays as written, and a notice says why. Asked for by the user.
+
+- motivated_by:: [[decisions#Template expressions in their own package]] {weight: primary}
+- motivated_by:: [[decisions#Relative dates as date placeholders]] {weight: secondary}
+
+Field names ignore case here, unlike in the package, as `{{Date + 3D}}` was accepted before. A date with a time is refused in place of a date instead of cut off: `{{date+1m}}` adds a minute, and most likely a month was meant.
+
+The notice is shown for unknown names too. They may be meant to be filled in by hand, but a mistyped name looks the same, and nothing is lost by the notice.
+
+The template's `time` has no date, so `{{time:YYYY-MM-DD}}`, which Obsidian's Templates plugin accepts, is refused with a message; `{{date ~ time:YYYY-MM-DD HH:mm}}` writes both.
 
 ## Placeholders are replaced when the task is created
 

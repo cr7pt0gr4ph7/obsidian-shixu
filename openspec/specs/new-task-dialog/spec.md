@@ -497,7 +497,8 @@ opens the template suggestions, and a title that starts with `/` SHALL open them
 "Template suggestions"). Picking a template SHALL replace the title with the template task's title
 and set the note, tags, priority, repeat rule and time from it; the list SHALL stay as it is. If
 the template's task has a date placeholder and the dialog has no date, the date SHALL be set to
-today plus the placeholder's offset (the start date likewise); a date already set SHALL be kept.
+the date the placeholder gives with today as the template's day; a date already set SHALL be kept.
+The start date, the deadline and the time SHALL be set from their placeholders for the template's day.
 The template's top-level subtasks SHALL be added to the "Subtasks" section after those already
 there, where they can be renamed, checked, removed and reordered like the others; their own
 attributes, notes and subtasks SHALL be carried along without being shown. Placeholders in the
@@ -557,3 +558,16 @@ subtasks SHALL be one undo step.
 #### Scenario: One undo step for a template task
 - **WHEN** the user creates a task with three subtasks from a template and undoes once
 - **THEN** the task and its subtasks are removed together
+
+#### Scenario: Calculated dates and times
+- **GIVEN** it is 2026-12-20 10:00 and the task template `- [ ] Rent 🛫 {{startofmonth(date)}} 📅 {{date+1M}} ⏰ {{time+30m}}` with the subtask `  - [ ] Check 📅 {{date}}`
+- **WHEN** the user picks it
+- **THEN** the start date is 2026-12-01, the date 2027-01-20 and the time 10:30
+- **WHEN** the user changes the date to 2027-01-31 and creates the task
+- **THEN** `Rent` is dated 2027-01-31 and `Check` 2026-12-31
+
+#### Scenario: Date of the template left unchanged
+- **GIVEN** today is 2026-12-24 and the task template `- [ ] Report {{date:D MMM}} 📅 {{endofmonth(date)}}`
+- **WHEN** the user picks it in the dialog without a date and creates the task
+- **THEN** `Report 24 Dec` is dated 2026-12-31
+

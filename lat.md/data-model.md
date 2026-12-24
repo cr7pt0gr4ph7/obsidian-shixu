@@ -397,7 +397,7 @@ The names of the goal properties and the state words in [[goals#Goal]] notes are
 
 Text of the form `{{…}}` that is to be filled in later. Where an attribute's value is expected (`⏰ {{time+5m}}`), it is that attribute's placeholder: the attribute is unset, and the text is written back.
 
-See [[decisions#Placeholders are kept beside the values]].
+See [[decisions#Placeholders are kept beside the values]]. What the text between the braces means is defined by [[architecture#Architecture#Parsers#Template expressions]].
 
 - defines:: [[openspec:task-file-format#Template placeholders]]
 
@@ -405,11 +405,13 @@ See [[decisions#Placeholders are kept beside the values]].
 
 A Markdown file in the list file format in the [[data-model#Template#Template folder]], used to create tasks or lists. Templates are read when offered, never cached, and are edited, renamed and deleted as files.
 
-The plugin fills in its placeholders only in template files: `{{date}}`, `{{date+3d}}` or `{{date-1d}}` after a date marker, `{{date}}`, `{{date:FORMAT}}`, `{{time}}`, `{{time:FORMAT}}` and `{{title}}` in titles and notes. Code: [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]], [[packages/plugin/src/features/templates/templates.ts#useTemplateTask]].
+The plugin fills in placeholders only when a template is used. Each holds an expression with the fields `date` (the template's day), `time` (now) and `title` (the list's name), after a date marker or `⏰` and in titles, notes and text. See [[decisions#Placeholders of templates are expressions]]. Code: [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]], [[packages/plugin/src/features/templates/templates.ts#useTemplateTask]].
 
 - defines:: [[openspec:templates#Template files]]
 - defines:: [[openspec:templates#Date placeholders]]
 - defines:: [[openspec:templates#Text placeholders]]
+- defines:: [[openspec:templates#Time placeholders]]
+- defines:: [[openspec:templates#Placeholders without a value]]
 - defines:: [[openspec:templates#Tasks made from a template]]
 - defines:: [[openspec:templates#Opening a template]]
 

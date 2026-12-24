@@ -67,8 +67,9 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
   import { listTitle, type TaskNode } from "../../store";
-  import { placeholderOffset, taskTemplates, useTemplateTask, type TaskTemplate } from "../../features/templates/templates";
-  import { fillPlaceholders, shiftDay } from "../../parser/templatePlaceholders";
+  import { DATE_KEYS, taskTemplates, templateDay, useTemplateTask, type TaskTemplate, type TemplateUse } from "../../features/templates/templates";
+  import { fillPlaceholders, placeholderDate, placeholderTime } from "../../parser/templatePlaceholders";
+  import { placeholderProblems } from "../templates";
   import { TemplateSuggest } from "../suggest/template";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:308301b7750b"}
@@ -291,8 +292,8 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 
   // ---------- Templates ----------
 
-  /** The template picked last: the offset of its date placeholder and the attributes the dialog has no field for */
-  let picked: { dueOffset: number | null; extra: AddTaskDefaults["extra"] } | null = null;
+  /** The template picked last: its task and the attributes the dialog has no field for */
+  let picked: { task: TaskNode; extra: AddTaskDefaults["extra"] } | null = null;
   // The "Template" button is shown while task templates exist
   let hasTemplates = $state(false);
   // svelte-ignore state_referenced_locally
@@ -328,17 +329,21 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
     if (t.time) time = t.time;
     for (const l of t.links) if (!links.some((x) => x.target === l.target)) links.push({ type: l.type, target: l.target });
     // Dates: from today where the dialog has none, those already set are kept
-    const dueOffset = placeholderOffset(t, "due");
-    if (!due && dueOffset !== null) due = shiftDay(today(), dueOffset);
-    const base = due ? shiftDay(due, -(dueOffset ?? 0)) : today();
-    const startOffset = placeholderOffset(t, "startDate");
-    if (!start && startOffset !== null) start = shiftDay(base, startOffset);
-    const deadlineOffset = placeholderOffset(t, "deadline");
-    if (!deadline && deadlineOffset !== null) deadline = shiftDay(base, deadlineOffset);
+    const problems = placeholderProblems();
+    const use = templateUse(listName, problems.onProblem);
     const rest = { ...(t.placeholders ?? {}) };
-    for (const key of ["due", "startDate", "deadline"] as const) if (placeholderOffset(t, key) !== null) delete rest[key];
+    const values = (day: string) => ({ ...use, day, title: listTitle(use.list) });
+    if (!due && rest.due) due = placeholderDate(rest.due, values(today())) ?? "";
+    const base = values(templateDay(t, due || null, use));
+    if (!start && rest.startDate) start = placeholderDate(rest.startDate, base) ?? "";
+    if (!deadline && rest.deadline) deadline = placeholderDate(rest.deadline, base) ?? "";
+    if (rest.time) time = placeholderTime(rest.time, base) ?? time;
+    // Those without a value are written as they are
+    const filled = { due, startDate: start, deadline, time };
+    for (const key of [...DATE_KEYS, "time"] as const) if (filled[key]) delete rest[key];
+    problems.show();
     picked = {
-      dueOffset,
+      task: t,
       extra: {
         shelved: t.shelved || undefined,
         estimate: t.estimate || undefined,
@@ -355,11 +360,18 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
     titleEl?.focus();
   }
 
+  /** What a template is used with from this dialog, besides its day */
+  const templateUse = (list: string, onProblem: TemplateUse["onProblem"]): Omit<TemplateUse, "day"> => ({
+    list,
+    created: store.createdDate(),
+    weekStartsOn: store.getSettings().weekStartsOn,
+    onProblem,
+  });
+
   /** A subtask from the template, ready to be written: its node used for the template's day, renamed and checked as in the dialog */
   // @tg: implements:: [[openspec:new-task-dialog#Templates in the dialog]]
-  function templateSub(x: { title: string; done: boolean; node?: TaskNode }, day: string, list: string, created: string | null): TaskNode {
-    const node = useTemplateTask(x.node!, { day, list, created });
-    if (x.title !== x.node!.title) node.title = fillPlaceholders(x.title, { day, title: listTitle(list) });
+  function templateSub(x: { title: string; done: boolean; node?: TaskNode }, use: TemplateUse): TaskNode {
+    const node = useTemplateTask({ ...x.node!, title: x.title }, use);
     if (x.done) {
       node.status = "x";
       node.completedAt = today();
@@ -423,11 +435,12 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
     // Text left in the subtask input counts as one more subtask
     const pending = (subAddEl ? subAddEl.value : subDraft).trim();
     // With a template: the dialog's date is the given day, from which the template's day follows
-    const tplDay = picked ? (due ? shiftDay(due, -(picked.dueOffset ?? 0)) : today()) : null;
-    const fill = tplDay ? (text: string) => fillPlaceholders(text, { day: tplDay, title: listTitle(list) }) : undefined;
-    const created = store.createdDate();
+    const problems = placeholderProblems();
+    const shared = templateUse(list, problems.onProblem);
+    const use = picked && { ...shared, day: templateDay(picked.task, due || null, shared) };
+    const fill = use ? (text: string) => fillPlaceholders(text, { ...use, title: listTitle(list) }) : undefined;
     const subtasks = [
-      ...subs.map((x) => ({ title: x.title, done: x.done, node: x.node && tplDay ? templateSub(x, tplDay, list, created) : undefined })),
+      ...subs.map((x) => ({ title: x.title, done: x.done, node: x.node && use ? templateSub(x, use) : undefined })),
       ...(pending ? [{ title: pending, done: false }] : []),
     ];
 
@@ -457,6 +470,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
     });
     if (id) await initial.onTaskCreated?.({ list, id, replace });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
+    problems.show();
     initial.onDone?.(list);
     hintEvents.trigger("newTask.created", { keepOpen, asDone: markDone });
     onCreated?.();

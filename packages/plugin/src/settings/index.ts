@@ -10,6 +10,7 @@ import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } fr
 import type { Retention } from "../features/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "../dateChips";
 import type { DurationTag, ManualOrderChoice, WhatNowSkips } from "../features/whatnow/whatNow";
+import { WEEKDAYS, type Weekday } from "quiet-tasks-expression-parser";
 
 export type SortMode = "smart" | "time" | "manual";
 
@@ -230,6 +231,8 @@ export interface QxSettings {
   /** Mark an active goal as neglected after this many days without a completed work item (0: never) */
   goalNeglectDays: number;
   defaultSection: string;
+  /** The first day of the week in template expressions; boards and statistics count from Monday */
+  weekStartsOn: Weekday;
   hideDone: boolean;
   hideDoneByView: { tasks: boolean; plan: boolean; month: boolean };
   sortMode: SortMode;
@@ -505,6 +508,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   dayEmoji: "📅",
   subtaskIndent: "obsidian",
   defaultSection: "day",
+  weekStartsOn: "monday",
   hideDone: false,
   hideDoneByView: { tasks: true, plan: true, month: false },
   sortMode: "smart",
@@ -602,6 +606,12 @@ export const MAX_DAILY_GOAL = 10;
 // @tg: implements:: [[openspec:settings#Daily goal setting]]
 export function toDailyGoal(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= MAX_DAILY_GOAL ? value : 0;
+}
+
+/** A saved first day of the week; anything but the English name of a weekday is Monday */
+// @tg: implements:: [[openspec:settings#Week start setting]]
+export function toWeekday(value: unknown): Weekday {
+  return WEEKDAYS.find((day) => day === value) ?? "monday";
 }
 
 /** Saved rest days: the distinct weekday numbers from 0 to 6, in ascending order */

@@ -7,6 +7,18 @@ import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTempla
 import { TextPromptModal } from "./modals/prompt";
 import { NewListModal } from "./modals/newList";
 
+/** Collects the placeholders without a value while a template is used, to `show` them in one notice afterwards */
+// @tg: implements:: [[openspec:templates#Placeholders without a value]]
+export function placeholderProblems() {
+  const found = new Map<string, string>();
+  return {
+    onProblem: (placeholder: string, message: string) => void found.set(placeholder, message),
+    show: () => {
+      if (found.size) new Notice([tr("templates.placeholdersLeft"), ...[...found].map(([placeholder, message]) => `${placeholder}: ${message}`)].join("\n"), 10_000);
+    },
+  };
+}
+
 /** Ask for a name and save the task with its subtasks as a task template; the task is not changed */
 // @tg: implements:: [[openspec:templates#Saving a task as a template]]
 // @tg: implements:: [[openspec:task-rows#Task menu]]
@@ -49,13 +61,16 @@ export async function promptNewListWithTemplates(app: App, store: TaskStore, onC
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
-      const starter = from ? listStarter(store, from.template, from.start, store.createdDate()) : undefined;
+      const problems = placeholderProblems();
+      const { weekStartsOn } = store.getSettings();
+      const starter = from ? listStarter(store, from.template, { day: from.start, created: store.createdDate(), weekStartsOn, onProblem: problems.onProblem }) : undefined;
       const created = await store.addList(name, starter);
       if (!created) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;
       }
       new Notice(tr("view.createdList", { name: created }));
+      problems.show();
       onCreated?.(created);
     },
   }).open();

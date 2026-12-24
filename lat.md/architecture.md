@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [search-query, calendar-events]
+openspec: [search-query, calendar-events, template-expressions]
 ---
 # Architecture
 
@@ -111,6 +111,26 @@ Code: [[packages/plugin/src/query/parse.ts#parseQuery]], [[packages/plugin/src/q
 - defines:: [[openspec:search-query#Query round trip]]
 - defines:: [[openspec:search-query#Query problems]]
 - defines:: [[openspec:search-query#Query functions for other plugins]]
+
+### Template expressions
+
+The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates fill in their placeholders with it in [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]].
+
+[[packages/expression-parser/src/parser/parser.ts#parseExpression]] reads the tokens of [[packages/expression-parser/src/parser/lexer.ts#tokenize]]; every node keeps its position. [[packages/expression-parser/src/eval/evaluate.ts#evaluateExpression]] computes the value. Both throw an `ExpressionError` with a sentence for the user and the part of the text it is about.
+
+The plugin's entry is [[packages/plugin/src/parser/templateExpressions.ts#evaluateTemplateExpression]], which passes along the setting "Week starts on" and a function that writes dates with Obsidian's Moment.js. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
+
+- defines:: [[openspec:template-expressions#Literals]]
+- defines:: [[openspec:template-expressions#Operator precedence]]
+- defines:: [[openspec:template-expressions#Arithmetic with dates, times and durations]]
+- defines:: [[openspec:template-expressions#Comparisons]]
+- defines:: [[openspec:template-expressions#Rounding functions]]
+- defines:: [[openspec:template-expressions#Start and end functions]]
+- defines:: [[openspec:template-expressions#Field names]]
+- defines:: [[openspec:template-expressions#Error messages]]
+- defines:: [[openspec:template-expressions#Formats]]
+- defines:: [[openspec:template-expressions#Evaluation without side effects]]
+- defines:: [[openspec:template-expressions#Fields as the only input]]
 
 ## View
 
@@ -234,9 +254,9 @@ Realizes: [[import]].
 
 The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-They are the plugin in `packages/plugin/` and the core query syntax in `packages/query-parser/`, which the plugin imports as `quiet-tasks-query-parser`.
+They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `quiet-tasks-query-parser` and `quiet-tasks-expression-parser`.
 
-The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The query parser has no build output: its `build` only checks types, and the plugin bundles its TypeScript source.
+The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The two parsers have no build output: their `build` only checks types, and the plugin bundles their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
@@ -246,7 +266,7 @@ Realizes: [[decisions#One npm workspace for all packages]].
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
 
-The core query syntax has its own unit tests in `packages/query-parser/test/`.
+The core query syntax has its own unit tests in `packages/query-parser/test/`, template expressions in `packages/expression-parser/test/`.
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 

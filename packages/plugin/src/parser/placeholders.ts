@@ -2,7 +2,8 @@
 // where an attribute's value is expected (`⏰ {{time+5m}}`) is kept as that attribute's value
 import type { TaskNode } from "../store";
 
-const PLACEHOLDER_RE = /\{\{[^\n]*?\}\}/g;
+/** Every placeholder of a text, which ends at the first `}}` of its line */
+export const PLACEHOLDER_RE = /\{\{[^\n]*?\}\}/g;
 
 /** What stands for a placeholder in masked text: still in braces, which end a tag and may be in a link */
 export const MASKED_SRC = "\\{\\{\\u2063\\d+\\u2063\\}\\}";
