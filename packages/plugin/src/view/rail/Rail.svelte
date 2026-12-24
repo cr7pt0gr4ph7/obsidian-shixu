@@ -27,10 +27,14 @@
 
   const groups: { label: string; items: typeof SECTIONS }[] = [];
   for (const s of SECTIONS) {
+    if (s.group === null) continue;
     const last = groups[groups.length - 1];
     if (last && last.label === s.group) last.items.push(s);
     else groups.push({ label: s.group, items: [s] });
   }
+
+  /** The sections with an icon button at the bottom, left of the gear */
+  const footSections = SECTIONS.filter((s) => s.group === null);
 
   const info = $derived.by(() => {
     void ctx.rev;
@@ -64,6 +68,14 @@
     if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.mobileNavOpen = false;
     ctx.setSection(key);
+  }
+
+  // @tg: implements:: [[openspec:sidebar#Activity button]]
+  async function openFootSection(key: Section) {
+    const wasDrawer = ctx.mobileNavOpen;
+    await openSection(key);
+    // The drawer of narrow views closed with the focus in it
+    if (wasDrawer) ctx.contentEl.focus({ preventScroll: true });
   }
 
   async function toggleTree(kind: "listTreeView" | "tagTreeView") {
@@ -174,10 +186,21 @@
     <div class="qx-rail-tags"><RailTags {ctx} /></div>
   {/if}
 
-  <!-- Gear at the bottom: opens this plugin's settings page (sticky at the bottom, always visible however long the list is) -->
+  <!-- "Activity" and the gear, which opens this plugin's settings page (sticky at the bottom, always visible however long the list is) -->
   <div class="qx-rail-spacer"></div>
   <div class="qx-rail-foot">
+    {#each footSections as s (s.key)}
+      <!-- svelte-ignore a11y_consider_explicit_label -->
+      <button
+        class="qx-rail-foot-btn qx-rail-{s.key}"
+        class:is-active={ctx.section === s.key}
+        aria-current={ctx.section === s.key ? "page" : undefined}
+        {@attach tooltip(s.label, { placement: "top" })}
+        onclick={() => openFootSection(s.key)}
+        {@attach icon(s.icon)}
+      ></button>
+    {/each}
     <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "top" })} onclick={openSettings} {@attach icon("settings")}></button>
+    <button class="qx-rail-foot-btn qx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "top" })} onclick={openSettings} {@attach icon("settings")}></button>
   </div>
 </div>

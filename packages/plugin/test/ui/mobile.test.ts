@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import { css, Harness, MEMOS, settle, setup, text } from "./harness";
-import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
+import { activityButton, DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
 
 /** A phone: a touch device with a view 400 pixels wide */
 const PHONE = { coarse: true, width: 400 };
@@ -700,12 +700,22 @@ describe("mobile: Recently deleted and Activity", () => {
     expect(h.lines("Home")).toEqual(["- [ ] a"]);
   });
 
+  // @tg: verifies:: [[openspec:sidebar#Activity button#Open Activity from the drawer]]
+  it("closes the drawer and shows Activity", async () => {
+    const h = await withKept([]);
+    await h.click(h.$(".qx-mobile-menu-btn")!);
+    await h.click(activityButton(h));
+    await flush(h);
+    expect(h.$(".qx-rail")!.classList).not.toContain("is-mobile-open");
+    expect(text(h.$(".qx-title"))).toBe("Activity");
+  });
+
   // @tg: verifies:: [[openspec:activity-log#Clearing the log#Clear on a phone]]
   it("offers Clear log in the ⋯ menu of Activity", async () => {
     const h = await setup({ ...PHONE_, open: false });
     h.vault.seedHidden(DEFAULT_LOG, '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n');
     await h.openView();
-    await h.click(h.railItem("Activity"));
+    await h.click(activityButton(h));
     await flush(h);
     await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
     expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toContain("Clear log");

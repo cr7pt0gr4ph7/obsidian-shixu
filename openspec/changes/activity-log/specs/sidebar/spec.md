@@ -1,3 +1,24 @@
+## ADDED Requirements
+
+### Requirement: Activity button
+
+An icon button (`history`) at the bottom of the sidebar, left of the gear button and always visible like it, SHALL show
+the section "Activity". Its tooltip SHALL read "Activity", and it SHALL be marked active while the section is shown.
+As with the entries, a click SHALL close the sidebar drawer and leave the focus on the view.
+
+#### Scenario: Left of the gear
+- **WHEN** the sidebar is shown
+- **THEN** its last row holds the "Activity" button followed by the gear button, both without a label
+
+#### Scenario: Open Activity
+- **WHEN** the user clicks the "Activity" button
+- **THEN** "Activity" is shown, the button is marked active and no entry of the sidebar is
+
+#### Scenario: Open Activity from the drawer
+- **GIVEN** the sidebar drawer is open on a phone
+- **WHEN** the user taps the "Activity" button
+- **THEN** the drawer closes and "Activity" is shown
+
 ## MODIFIED Requirements
 
 ### Requirement: Section entries and counts
@@ -10,7 +31,7 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 #### Scenario: Group headings
 - **WHEN** the sidebar is shown
-- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics", "Goals" and "Activity" under Insights
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" and "Goals" under Insights
 
 #### Scenario: Open Goals
 - **WHEN** the user clicks "Goals"
@@ -24,7 +45,7 @@ SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — a
 — open tasks with neither date, start date nor deadline; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
 "Recurring" — open repeating tasks; "Waiting for" — open waiting tasks, subtasks included (see `waiting-for`); "Memos" — the number of memos; "Goals" — the number of active
 goals; "Recently deleted" — the number of deleted tasks it shows, whatever their status. "My week", "My month",
-"Statistics" and "Activity" SHALL show no count.
+"Statistics" and the "Activity" button SHALL show no count.
 
 #### Scenario: Count of My day
 - **GIVEN** two open tasks dated today, one overdue open task and one completed task dated today
@@ -47,7 +68,7 @@ goals; "Recently deleted" — the number of deleted tasks it shows, whatever the
 - **THEN** "Recurring" shows no badge
 
 #### Scenario: Sections without a count
-- **THEN** "My week", "My month", "Statistics" and "Activity" never show a badge
+- **THEN** "My week", "My month", "Statistics" and the "Activity" button never show a badge
 
 #### Scenario: My day counts actionable tasks only
 - **GIVEN** today is 2026-12-05, the list `Work` with the open tasks `- [ ] a 📅 2026-12-05 ^a1`, `- [ ] b 📅 2026-12-05 [blockedBy::[[Work#^a1]]]` and `- [ ] c 📅 2026-12-05 [waiting::[[Alice]]]`

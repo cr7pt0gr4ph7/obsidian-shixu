@@ -172,7 +172,7 @@ describe("main view", () => {
     it("lists the sections grouped in the sidebar, plus one entry per list, and opens on My day by default", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { defaultSection: undefined } });
       expect(h.$$(".qx-rail > .qx-rail-group:not(.qx-rail-group-row)").map((g) => g.textContent)).toEqual(["Tasks", "Notes", "Planning", "Insights"]);
-      expect(h.railLabels(".qx-rail-item").slice(0, 14)).toEqual([
+      expect(h.railLabels(".qx-rail-item").slice(0, 13)).toEqual([
         "All",
         "Matrix",
         "Schedule",
@@ -186,7 +186,6 @@ describe("main view", () => {
         "My month",
         "Statistics",
         "Goals",
-        "Activity",
       ]);
       expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["Home", "Work"]);
       expect(h.$(".qx-title")?.textContent).toBe("My day");
@@ -206,7 +205,7 @@ describe("main view", () => {
         Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Recently deleted"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month"],
-        Insights: ["Statistics", "Goals", "Activity"],
+        Insights: ["Statistics", "Goals"],
       });
     });
 
@@ -1667,7 +1666,7 @@ describe("main view", () => {
     it("clears the search of Goals, Memos, Recently deleted and Activity", async () => {
       const h = await setup({ files: { Home: "- [ ] a", "Projects/Memos/One.md": "1" } });
       for (const label of ["Goals", "Memos", "Recently deleted", "Activity"]) {
-        await h.click(h.railItem(label));
+        await openSection(h, label);
         const box = () => h.$(".qx-header .qx-search") as HTMLInputElement;
         await h.type(box(), "one");
         await h.blur(box());
@@ -2281,7 +2280,7 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "" }, hotkeys: { "search-tasks": ["Mod+Shift+F"] } });
       const tips: Record<string, string | null> = {};
       for (const label of ["Recently deleted", "Activity", "Memos", "Goals"]) {
-        await h.click(h.railItem(label));
+        await openSection(h, label);
         tips[label] = h.$(".qx-header .qx-search")!.getAttribute("aria-label");
       }
       expect(tips).toEqual({ "Recently deleted": "Search (/)", Activity: "Search (/)", Memos: "Search (/)", Goals: "Search (/)" });

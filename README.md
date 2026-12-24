@@ -43,7 +43,7 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Projects/Memos`, or `项目/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
 | **Statistics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag`, context and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
 | **Recently Deleted** (`最近删除`) | Undo a deletion days later | Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
-| **Activity** (`活动记录`) | See what changed, and when | Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
+| **Activity** (`活动记录`) | See what changed, and when | Opened with the icon beside the gear at the bottom of the sidebar. Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
 
 ## 🔥 Standout Capabilities
 

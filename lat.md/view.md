@@ -23,7 +23,7 @@ On opening it loads the lists and shows the default section. Sections are keyed 
 
 One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos", "Goals", "Statistics", "Recently deleted" and "Activity" are not task boards.
 
-The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics", "Goals"), plus one section per list. "Recently deleted" (under Tasks) and "Activity" (under Insights) show the history files and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics", "Goals"), plus one section per list. "Recently deleted" (under Tasks) and "Activity" (an icon button at the bottom of the sidebar) show the history files and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
 
 - defines:: [[openspec:main-view#Sections]]
 
@@ -256,7 +256,9 @@ The streak skips rest days, days off and, if allowed, one missed day a week, wit
 
 The left column of the view: the sections with their open-task counts, then "My contexts", "My favorites", "My lists" and "Tags", each collapsible; lists and tags are searchable. Lists and tags can be shown as trees by `/`.
 
-"Recently deleted" counts the kept tasks it shows instead; "Activity" has no count.
+"Recently deleted" counts the kept tasks it shows instead.
+
+The last row stays visible while the sidebar scrolls. It holds two icon buttons: "Activity", which is marked while its section is shown, and the gear, which opens the settings. A section whose `group` is null in [[packages/plugin/src/view/sections.ts#SECTIONS]] gets its button there instead of an entry under a heading; see [[decisions#Activity beside the gear]].
 
 In tree display a parent path that no task uses as a tag is a group row with the number of open tasks below it, each counted once: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
@@ -272,6 +274,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 
 - defines:: [[openspec:sidebar#Section entries and counts]]
 - defines:: [[openspec:sidebar#Section counts]]
+- defines:: [[openspec:sidebar#Activity button]]
 - defines:: [[openspec:sidebar#My lists]]
 - defines:: [[openspec:sidebar#Reordering favorites]]
 - defines:: [[openspec:sidebar#Dropping tasks on tags and My day]]

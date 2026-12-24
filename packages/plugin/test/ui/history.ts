@@ -29,8 +29,11 @@ export function historyFile(h: Harness, path: string): string | undefined {
   return h.vault.hiddenText(path) ?? h.vault.text(path);
 }
 
+/** The icon button "Activity" at the bottom of the sidebar */
+export const activityButton = (h: Harness) => h.$(".qx-rail-foot .qx-rail-activity")!;
+
 /** Open a section from the sidebar and wait until its history file is read */
 export async function openSection(h: Harness, label: string) {
-  await h.click(h.railItem(label));
+  await h.click(label === "Activity" ? activityButton(h) : h.railItem(label));
   await flush(h);
 }

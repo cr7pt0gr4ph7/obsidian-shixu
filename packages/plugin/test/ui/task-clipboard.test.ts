@@ -5,6 +5,7 @@ import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 import { line } from "./helpers";
+import { openSection } from "./history";
 
 const ALL = { defaultSection: "all", sortMode: "manual" } as const;
 
@@ -477,7 +478,7 @@ describe("task clipboard", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await select(h, "a");
       await copy(h);
-      await h.click(h.railItem(section));
+      await openSection(h, section);
       h.root.focus();
       await paste(h);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);

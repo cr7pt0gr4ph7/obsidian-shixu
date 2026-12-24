@@ -46,7 +46,7 @@ export function railKeys(ctx: QxViewContext): Attachment<HTMLElement> {
      */
     function returnFocus() {
       const row = rail.ownerDocument.activeElement;
-      if (row?.matches(".qx-rail-item") && rail.contains(row) && !row.matches(":focus-visible")) ctx.contentEl.focus({ preventScroll: true });
+      if (row?.matches(".qx-rail-item, .qx-rail-activity") && rail.contains(row) && !row.matches(":focus-visible")) ctx.contentEl.focus({ preventScroll: true });
     }
     // `contextmenu` in the capture phase: before the menu opens
     const RETURN_ON = ["pointerup", "contextmenu", "dragend"] as const;

@@ -734,6 +734,7 @@
   padding: 6px 0 12px;
   display: flex;
   justify-content: flex-end;
+  gap: 2px;
   background: inherit;
   z-index: 1;
 }
@@ -747,7 +748,7 @@
   }
 }
 
-.qx-root button.qx-rail-settings {
+.qx-root button.qx-rail-foot-btn {
   width: 28px;
   height: 28px;
   min-height: 28px;
@@ -769,6 +770,10 @@
   }
   &:hover {
     background: var(--qx-hover);
+    color: var(--qx-primary);
+  }
+  &.is-active {
+    background: color-mix(in srgb, var(--qx-primary) 14%, transparent);
     color: var(--qx-primary);
   }
 }
