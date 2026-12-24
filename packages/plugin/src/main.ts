@@ -620,6 +620,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.batchCheckboxListColor = toPlatformChoice(loaded.batchCheckboxListColor, DEFAULT_SETTINGS.batchCheckboxListColor);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
+    settings.doubleClickEditsTitle = toPlatformChoice(loaded.doubleClickEditsTitle, DEFAULT_SETTINGS.doubleClickEditsTitle);
     settings.newTaskDateChips = toDateChips(loaded.newTaskDateChips, DEFAULT_NEW_TASK_DATE_CHIPS);
     settings.detailDateChips = toDateChips(loaded.detailDateChips, DEFAULT_DETAIL_DATE_CHIPS);
 

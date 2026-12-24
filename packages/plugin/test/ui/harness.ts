@@ -443,6 +443,20 @@ export class Harness {
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...init }));
     await settle();
   }
+  /** One press and click of a pointer; `detail`: which click of a double-click it is */
+  async pointerClick(el: Element, { detail = 1, pointerType = "mouse" } = {}) {
+    const down = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+    Object.defineProperty(down, "pointerType", { value: pointerType });
+    el.dispatchEvent(down);
+    await this.click(el, { detail });
+  }
+  /** A double-click as browsers send it: both clicks, then "dblclick" at the element if it is still there */
+  async pointerDblclick(el: Element, { pointerType = "mouse", gapMs = 120 } = {}) {
+    await this.pointerClick(el, { pointerType });
+    await this.advance(gapMs);
+    await this.pointerClick(el, { detail: 2, pointerType });
+    if (el.isConnected) await this.dblclick(el);
+  }
   async dblclick(el: Element) {
     el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true }));
     await settle();

@@ -24,6 +24,7 @@
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { rowSwipeable } from "./swipe";
+  import { openUnlessDoubleClick } from "./titleClick";
   import { hintEvents } from "#obsidian-plugin/features/hints/index";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
 
@@ -248,10 +249,32 @@
     else toggleIn(ctx.expandedDoneSubs, t.id);
   }
 
+  /** The title was last pressed by touch, where a tap always opens the details (a mouse connected to a phone is no touch) */
+  let touched = false;
+  function onTitlePointerDown(ev: PointerEvent) {
+    touched = ev.pointerType === "touch";
+  }
+
+  /** Whether a double-click on the title edits it ("doubleClickEditsTitle" on this device) */
+  function doubleClickEdits(): boolean {
+    return !touched && !ctx.isBatchMode() && platformChoiceApplies(ctx.store.getSettings().doubleClickEditsTitle, Platform.isMobile);
+  }
+
+  // A click on the title opens the details once no second click can follow, which would edit the title. Clicks that
+  // select rows, and clicks made by code (`detail` 0), act at once like clicks on the rest of the line.
+  // @tg: implements:: [[openspec:task-rows#Editing a title by double-click]]
+  // @tg: implements:: [[openspec:settings#Customizations]] {confidence: partial}
+  function onTitleClick(ev: MouseEvent) {
+    if (ev.detail === 0 || ev.shiftKey || !doubleClickEdits()) return;
+    ev.stopPropagation();
+    if (ev.detail === 1) openUnlessDoubleClick(ev.currentTarget as HTMLElement, () => ctx.rowClick(t.id, rowEl, ev));
+  }
+
   // Inline title editing (double-click the title)
-  // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:fd705dc4c2fd"}
+  // @tg: implements:: [[openspec:task-rows#Row actions]]
+  // @tg: implements:: [[openspec:task-rows#Editing a title by double-click]]
   function startEdit(ev: MouseEvent) {
-    if (ctx.isBatchMode()) return;
+    if (!doubleClickEdits()) return;
     ev.stopPropagation();
     editing = true;
   }
@@ -420,7 +443,8 @@
             {@attach editInput}
           />
         {:else}
-          <span class="qx-title-text" ondblclick={startEdit}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <span class="qx-title-text" onpointerdown={onTitlePointerDown} onclick={onTitleClick} ondblclick={startEdit}
             >{#if t.title.includes("[[")}<LinkedText text={t.title} onOpenLink={(link) => ctx.openWikiLink(link)} />{:else}{t.title}{/if}</span
           >
         {/if}

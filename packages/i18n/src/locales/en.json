@@ -508,6 +508,8 @@
     "confirmSubtasksToTopLevelDesc": "When a batch selection dragged into a list contains subtasks whose task is not selected too, ask before turning them into top-level tasks. \"Do not ask in the future\" in that dialog turns this off.",
     "dropRightHalfNests": "Drop on the right half of a task to make it a subtask",
     "dropRightHalfNestsDesc": "Where it is on, a task dragged over another task's line shows the hints \"Insert as top-level task\" on the left half and \"Insert as sub-task\" on the right half. A task dropped anywhere on the right half of a task becomes its subtask, with its own subtasks and note. On the left half a task is reordered or moved to another list or day as before, and a dragged subtask becomes a top-level task before that task. Elsewhere the whole line reorders a task, and makes a dragged subtask the last subtask of that task.",
+    "doubleClickEditsTitle": "Double-click a task's title to edit it",
+    "doubleClickEditsTitleDesc": "Where it is on, a double-click on the title of a task edits it in its row, and a single click on the title waits a moment for a second one before it opens the task details. Elsewhere a click on the title opens the details at once. A tap on a touchscreen always opens the details, so on a phone this only matters with a mouse connected.",
     "customizations": "Customizations",
     "customizationsDesc": "Adjust how the view responds to your mouse and keyboard, and which date chips the task dialogs show.",
     "newTaskDateChips": "Date chips in \"New task\"",

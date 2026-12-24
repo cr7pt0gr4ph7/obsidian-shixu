@@ -129,6 +129,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   confirmSubtasksToTopLevel: boolean;
   /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
   dropRightHalfNests: PlatformChoice;
+  /** On which devices a double-click on a task's title edits it in place (elsewhere: every click opens the details at once) */
+  doubleClickEditsTitle: PlatformChoice;
   /** The date chips of the "New task" dialog */
   newTaskDateChips: DateChip[];
   /** The date chips of the task details */
@@ -335,6 +337,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   batchCheckboxListColor: "on",
   confirmSubtasksToTopLevel: true,
   dropRightHalfNests: "on",
+  doubleClickEditsTitle: "on",
   get newTaskDateChips() {
     return [...DEFAULT_NEW_TASK_DATE_CHIPS];
   },
