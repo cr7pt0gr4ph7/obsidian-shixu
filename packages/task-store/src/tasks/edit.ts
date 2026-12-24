@@ -2,7 +2,7 @@
 import { copyLinks } from "@quiet-tasks/task-parser/taskLinks";
 import { addDays, diffDays, fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { dropPlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
-import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import { isUnscheduled, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { nextUid, type TaskNode } from "@quiet-tasks/task-parser/model";
 import { isCompletedStatus, isOpenStatus, openBox } from "@quiet-tasks/task-parser/statuses";
 
@@ -41,7 +41,8 @@ export function rescheduleTask(t: TaskNode, dateStr: string) {
 /**
  * What a drop on the day `dateStr` does to a task. An open one is rescheduled. A completed or failed one has no plan
  * left to move: it gets the day as its completion date, and as its date too (a multi-day task keeps its length) so that
- * the boards that list tasks on their planned day show it there. `byCompletion`: the board lists completed tasks on
+ * the boards that list tasks on their planned day show it there; one without any date is listed on its completion date
+ * and gets no other. `byCompletion`: the board lists completed tasks on
  * their completion date ("My month"), so their date stays. Nothing changes on the day the task is on already; returns
  * false when it can't go there: no task was completed after today
  */
@@ -57,7 +58,7 @@ export function dropOnDate(t: TaskNode, dateStr: string, byCompletion = false): 
   if (!completionOnly) {
     if (t.startDate && t.due) t.startDate = shiftDay(t.startDate, diffDays(t.due, dateStr));
     else if (t.startDate) t.startDate = dateStr;
-    if (t.due || !t.startDate) t.due = dateStr;
+    if (t.due || (!t.startDate && !isUnscheduled(t))) t.due = dateStr;
     t.shelved = false;
   }
   t.completedAt = dateStr;
@@ -67,7 +68,8 @@ const shiftDay = (d: string, n: number) => fmtDate(addDays(parseDate(d) ?? new D
 
 /**
  * What a drop at the hour `hour` of the day `dateStr` does to a task, see `TaskStore.dropInTimeline`. Returns false
- * when it can't go there: a completed task on a later day
+ * when it can't go there: a completed task on a later day. A completed task without any date is there by its completion
+ * date, which is the only one that moves
  */
 export function dropAtHour(t: TaskNode, dateStr: string, hour: number | null | "keep", fromDay: string | null): void | false {
   let due = dateStr;
@@ -80,7 +82,13 @@ export function dropAtHour(t: TaskNode, dateStr: string, hour: number | null | "
   }
   const closed = !isOpenStatus(t.status);
   // A new time on the same day is no new date: it leaves the postponed count and the completion date alone
-  if (due !== t.due || t.shelved) {
+  if (closed && isUnscheduled(t)) {
+    if (t.completedAt !== dateStr) {
+      if (dateStr > today()) return false;
+      t.completedAt = dateStr;
+    }
+    t.shelved = false;
+  } else if (due !== t.due || t.shelved) {
     if (!closed) rescheduleTask(t, due);
     else {
       if (due !== t.due) {

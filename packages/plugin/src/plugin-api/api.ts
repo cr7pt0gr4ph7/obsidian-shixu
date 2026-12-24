@@ -298,7 +298,7 @@ function dateRange(v: unknown): [string, string] {
   return fail("invalid", `Malformed date filter: ${JSON.stringify(v)}`);
 }
 
-/** Whether a task's date (a deadline-only task's deadline), or its range from start date to date, covers a day of [from, to] */
+/** Whether a task's date (a deadline-only task's deadline, else a completed task's completion date), or its range from start date to date, covers a day of [from, to] */
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 function coversRange(t: TaskNode, [from, to]: [string, string]): boolean {
   let start = t.startDate ?? planDate(t);

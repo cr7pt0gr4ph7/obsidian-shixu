@@ -4352,6 +4352,24 @@ Let a move change the deadline of a deadline-only task: a drag could then change
 
 </option>
 
+## Completed tasks without a date sit on their completion date
+
+A completed or failed task with neither a date, a start date nor a deadline is placed, sorted and filtered by its completion date. The maintainer asked for this on 2026-12-24.
+
+Only "My month" and the figures showed such tasks on that day before; "My day", "My week", "Schedule", the Today panel and the filters for a day left out work done without a plan. A task with one of these dates keeps its place. The rule is in [[packages/task-parser/src/taskDates.ts#undatedCompletionDay]], used by `planDate` and `taskCoversDate`, so every board, filter and count follows it, "Day complete" and the progress bar included.
+
+The task is still unscheduled: "Unscheduled", the matrix's "No date" and `date:none` ask which dates a task has, not which day it is on. Dropping it on another day changes the completion date alone ([[packages/task-store/src/tasks/edit.ts#dropOnDate]]), as a date would invent a plan it never had.
+
+- motivated_by:: [[decisions#One completion day for every figure]] {weight: primary}
+- motivated_by:: [[decisions#Deadline-only tasks sit on their deadline]] {weight: secondary, note: "the same fallback, one step further"}
+- motivated_by:: [[decisions#A completed task dropped on a day is completed that day]] {weight: secondary, note: "a drop changes the completion date"}
+
+<option outcome="rejected">
+
+Showing every completed task on its completion date: tasks with a date would leave the day they were planned for.
+
+</option>
+
 ## Deadline shown as a row mark only
 
 The deadline appears as a mark in the task's row ("Due Fri", "Overdue 3 days"), highlighted a settable number of days before it; the task appears once, on its date, with no second entry on the deadline's day.

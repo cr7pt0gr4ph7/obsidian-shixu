@@ -722,7 +722,8 @@ A completed task dropped on a day SHALL be completed on that day: its completion
 task appears there, with the notice "Completion date set to <date>". On the day cards of "My day" and "My week", in the
 timeline, in "Schedule" and on "My day" in the sidebar, which show a completed task on its planned day, its planned
 dates SHALL move to that day as well, keeping the length of a multi-day task; in "My month", which shows it on its
-completion date, they SHALL stay. A completed task has no place in the manual order of a day, so it is not put
+completion date, they SHALL stay. A completed task without a date, a start date and a deadline SHALL only get the new
+completion date (and in the timeline and "Schedule" the time), and no date. A completed task has no place in the manual order of a day, so it is not put
 before the row it was dropped on. It SHALL NOT be counted as postponed.
 
 A day after today SHALL be refused, as the task can't have been completed then: nothing changes and the notice "A
@@ -752,6 +753,11 @@ SHALL stay unchanged there while the open ones are rescheduled.
 - **GIVEN** the completed task `c 🛫 2026-12-04 📅 2026-12-05 ✅ 2026-12-05`
 - **WHEN** the user drops it on the card of 2026-12-02 in "My week"
 - **THEN** it reads `🛫 2026-12-01 📅 2026-12-02 ✅ 2026-12-02`
+
+#### Scenario: Completed task without a date
+- **GIVEN** the task `c ✅ 2026-12-05` in "My week"
+- **WHEN** the user drops it on the card of 2026-12-03
+- **THEN** it reads `✅ 2026-12-03` without a `📅` date, and the card of that day shows it
 
 ### Requirement: Notice of the switch to manual sorting
 

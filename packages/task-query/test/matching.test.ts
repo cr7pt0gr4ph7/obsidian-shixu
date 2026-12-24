@@ -503,6 +503,16 @@ describe("date operators", () => {
     for (const q of ["date:today", "scheduled:today"]) expect(matching(q, files), q).toEqual(["a", "b", "c", "f"]);
     expect(lists(files)[0].tasks.filter((t) => taskCoversDate(t, NOW)).map((t) => t.title)).toEqual(["a", "b", "c", "f"]);
   });
+
+  // @tg: verifies:: [[openspec:search-query#Date operators#Completed task without a date]]
+  it("matches date: for a completed task without a date on its completion date", () => {
+    const files = { Home: "- [x] a ✅ 2026-12-19\n- [x] b 📅 2026-12-18 ✅ 2026-12-19\n- [-] c ❌ 2026-12-17\n- [x] d" };
+    expect(matching("date:today", files)).toEqual(["a"]);
+    expect(lists(files)[0].tasks.filter((t) => taskCoversDate(t, NOW)).map((t) => t.title)).toEqual(["a"]);
+    expect(matching("date:<today", files)).toEqual(["b", "c"]);
+    expect(matching("date:none", files)).toEqual(["a", "c", "d"]);
+    expect(matching("date:any", files)).toEqual(["b"]);
+  });
 });
 
 describe("date values", () => {

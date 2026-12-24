@@ -242,6 +242,8 @@ A day-off task is a marker, not work: it is shown as a row on its days, but not 
 
 A task with neither a date (`📅`/`⏳`), a start date (`🛫`) nor a deadline (`🗓️`). The "Unscheduled" board lists them for triage, its sidebar counts the open ones, and the matrix shows them under "No date".
 
+A completed task without these dates appears on its completion date on the planning boards, and stays unscheduled ([[decisions#Completed tasks without a date sit on their completion date]]).
+
 Deadline-only tasks are not unscheduled; the board lists them only with its toggle "Show deadline-only tasks".
 
 - defines:: [[openspec:unscheduled-board#Unscheduled board]]

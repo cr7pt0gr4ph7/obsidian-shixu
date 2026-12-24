@@ -97,6 +97,39 @@ describe("planning boards", () => {
       expect(h.titles(cardFor(h, "Dec 9"))).toEqual(["c"]);
       expect(h.titles()).toEqual(["c"]);
     });
+
+    const DONE_UNDATED = {
+      files: { Home: "- [x] a ✅ 2026-12-18\n- [-] b ❌ 2026-12-18\n- [x] c ✅ 2026-12-16\n- [x] d\n- [/] e ✅ 2026-12-18" },
+      now: "2026-12-18T10:00",
+      settings: { hideDoneByView: { tasks: false, plan: false, month: false } },
+    };
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Completed task without a date]]
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Completed task without any date]]
+    it("shows completed and failed tasks without a date on their completion date", async () => {
+      const h = await setup(DONE_UNDATED);
+      const day = (d: string) => h.titles(h.$(`.qx-day-card[data-date="${d}"]`)!).sort();
+      expect(day("2026-12-18")).toEqual(["a", "b"]);
+      await h.click(h.railItem("My week"));
+      expect(day("2026-12-18")).toEqual(["a", "b"]);
+      expect(day("2026-12-16")).toEqual(["c"]);
+      expect(h.titles()).not.toContain("d");
+      // In progress is open: a left-over completion date places nothing
+      expect(h.titles()).not.toContain("e");
+      await h.click(h.railItem("My month"));
+      expect(h.titles(streamCard(h, "2026-12-18")).sort()).toEqual(["a", "b"]);
+      expect(h.titles(streamCard(h, "2026-12-16"))).toEqual(["c"]);
+      await h.click(h.railItem("Schedule"));
+      expect(h.titles(h.$(".qx-timeline-allday")!).sort()).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Completed task with a date]]
+    it("keeps completed tasks with a date or a deadline on that day", async () => {
+      const h = await setup({ ...DONE_UNDATED, files: { Home: "- [x] a 📅 2026-12-15 ✅ 2026-12-18\n- [x] b 🗓️ 2026-12-16 ✅ 2026-12-18" } });
+      await h.click(h.railItem("My week"));
+      const day = (d: string) => h.titles(h.$(`.qx-day-card[data-date="${d}"]`)!);
+      expect([day("2026-12-15"), day("2026-12-16"), day("2026-12-18")]).toEqual([["a"], ["b"], []]);
+    });
   });
 
   describe("multi-day progress badge", () => {

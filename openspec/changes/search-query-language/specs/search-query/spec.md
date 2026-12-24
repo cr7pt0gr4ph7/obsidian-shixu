@@ -336,12 +336,13 @@ tested. `waiting:` SHALL match an open task that waits for somebody whose name c
 
 `date:` SHALL look at the days a task is planned for, the days on which the quick filter "Today" shows
 it: from its start date to its date, one of them alone, or for a task with neither its deadline (see
-task-operations "Deadline-only tasks"). `deadline:`, `start:`, `completed:` and `created:` SHALL look at
+task-operations "Deadline-only tasks"), or for a completed or failed task without any of these its completion
+date (see planning-boards "Tasks on a day"). `deadline:`, `start:`, `completed:` and `created:` SHALL look at
 the deadline, the start date, the day of completion or failure, and the creation date. `scheduled:`
 SHALL mean the same as `date:` and `due:` the same as `deadline:`. A
 day, period or range as value SHALL match when it shares at least one day with the task's days; a
 comparison SHALL compare a single date, for `date:` the last of the task's days. `none` SHALL match a
-task without that date (for `date:` an unscheduled one) and `any` one with it.
+task without that date (for `date:` an unscheduled one, also when it is completed) and `any` one with it.
 
 #### Scenario: Planned span
 - **GIVEN** today is 2026-12-19 and the tasks `a 🛫 2026-12-17 📅 2026-12-21`, `b 📅 2026-12-19` and `c 📅 2026-12-20`
@@ -368,6 +369,10 @@ task without that date (for `date:` an unscheduled one) and `any` one with it.
 #### Scenario: Same tasks as the Today filter
 - **GIVEN** today is 2026-12-19 and the tasks `a 📅 2026-12-19`, `b 🛫 2026-12-17 📅 2026-12-21`, `c 🗓️ 2026-12-19`, `d 📅 2026-12-21 🗓️ 2026-12-19`, `e 📅 2026-12-18` and `f 🛫 2026-12-19`
 - **THEN** `date:today` and `scheduled:today` match `a`, `b`, `c` and `f`, the tasks that the quick filter "Today" shows
+
+#### Scenario: Completed task without a date
+- **GIVEN** today is 2026-12-19 and the tasks `- [x] a ✅ 2026-12-19` and `- [x] b 📅 2026-12-18 ✅ 2026-12-19`
+- **THEN** `date:today` and `date:none` match only `a`, and `date:any` matches only `b`
 
 ### Requirement: Date values
 

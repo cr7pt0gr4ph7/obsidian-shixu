@@ -192,7 +192,7 @@ subtasks' if it has none. It takes durations in the same forms: `estimate:30m`, 
 
 | Operator | The date it looks at |
 | --- | --- |
-| `date:` or `scheduled:` | The days a task is planned for: from its start date to its date, one of them alone, or its deadline if it has neither |
+| `date:` or `scheduled:` | The days a task is planned for: from its start date to its date, one of them alone, or its deadline if it has neither. A completed or failed task without any of these counts on the day it was completed |
 | `start:` | The start date (`🛫`) |
 | `deadline:` or `due:` | The deadline (`🗓️`): the day the task must be done by |
 | `completed:` | The day the task was completed or failed (`✅`, `❌`) |

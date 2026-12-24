@@ -195,7 +195,7 @@ error (`invalid`).
 (a list name), `tag` (a tag of the task itself, with or without `#`), `status` (a status ID or `"any"`), `statusType` (a status type as in "Task objects";
 without `status` and `statusType`, the tasks that count as open), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
 `{ from, to }`: tasks whose date, or range from start date to date, covers a day of it; for a deadline-only task,
-its deadline), `unscheduled` (`true`: tasks with neither date, start date nor deadline), `important`, `urgent` and `shelved`
+its deadline, and for a completed or failed task without any of these dates, its completion date), `unscheduled` (`true`: tasks with neither date, start date nor deadline), `important`, `urgent` and `shelved`
 (booleans), and `text` (text contained, ignoring case, in the task's own title, note, tags or list name,
 not in its subtasks). The result SHALL hold top-level tasks only,
 each with its subtasks, in the sidebar's list order and then the order in the file. With
@@ -235,6 +235,11 @@ does not exist SHALL be an error (`unknown-list`).
 - **THEN** the result holds only `A`
 - **WHEN** it awaits `api.tasks({ unscheduled: true })`
 - **THEN** the result holds neither
+
+#### Scenario: Completed today without a date
+- **GIVEN** today is 2026-12-05 and the completed task `A` has only the completion date 2026-12-05
+- **WHEN** a script awaits `api.tasks({ status: "completed", date: "today" })`
+- **THEN** the result holds `A`
 
 #### Scenario: Completed in a list
 - **GIVEN** `Work` holds the open task `A` and the completed task `B`
