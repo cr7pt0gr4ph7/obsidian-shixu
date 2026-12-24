@@ -1,10 +1,9 @@
 // Turns what was selected on a page into the task to create
-import type { NewTask } from "#chrome/backend/backend";
+import type { NewTask } from "#chrome-extension/backend/backend";
+import { LIMITS, pageLink } from "@quiet-tasks/app-client";
 import type { FrameSelection } from "./readSelection";
 import { linkToPassage } from "./textFragment";
 
-/** What Quiet Tasks accepts; longer texts are cut, and a longer address goes into the note */
-export const LIMITS = { text: 500, note: 10_000, url: 2_000 } as const;
 /** A first line up to this length becomes the title as it is, a longer one is cut */
 const TITLE = 120;
 
@@ -34,7 +33,7 @@ const tidy = (text: string) =>
 
 /** The address without a user name and password in it; null for pages that only open in this browser */
 function webAddress(url: string): string | null {
-  if (!/^https?:/i.test(url) || !URL.canParse(url)) return null;
+  if (!pageLink(url)) return null;
   const u = new URL(url);
   if (!u.username && !u.password) return url;
   u.username = u.password = "";
@@ -53,6 +52,7 @@ export function toNewTask({ page, menuText, selection }: Capture): NewTask {
   if (url) {
     const passage = selection?.main && selection.cut && text ? linkToPassage(url, selection.text, selection.cut) : url;
     const address = passage.length <= LIMITS.url ? passage : url;
+    // The plugin refuses a longer one
     if (address.length <= LIMITS.url) task.link = { url: address, title: cutAt(pageTitle, LIMITS.text) || new URL(url).host };
     else notes.unshift(address);
   }

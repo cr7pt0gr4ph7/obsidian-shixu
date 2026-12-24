@@ -1,21 +1,21 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BackendError } from "#chrome/backend/backend";
-import { DemoBackend } from "#chrome/backend/demo";
-import { memoryStorage, type Storage } from "#chrome/backend/storage";
-import { setLang } from "#chrome/i18n";
-import { type Request, WAITING_CHANGED } from "#chrome/messages";
-import Panel from "#chrome/panel/Panel.svelte";
+import { BackendError } from "#chrome-extension/backend/backend";
+import { memoryStorage, type Storage } from "#chrome-extension/backend/storage";
+import { setLang } from "#chrome-extension/i18n";
+import { type Request, WAITING_CHANGED } from "#chrome-extension/messages";
+import Panel from "#chrome-extension/panel/Panel.svelte";
 import { fakeChrome } from "./chrome";
+import { FakeBackend } from "./fake";
 
 let fake: ReturnType<typeof fakeChrome>;
 let storage: Storage;
-let backend: DemoBackend;
+let backend: FakeBackend;
 
 beforeEach(() => {
   fake = fakeChrome();
   storage = memoryStorage();
-  backend = new DemoBackend(storage);
+  backend = new FakeBackend(storage);
   // The worker's side
   fake.chrome.runtime.sendMessage.mockImplementation(async (m) => {
     const request = m as Request;
@@ -68,6 +68,15 @@ describe("tasks in the side panel", () => {
     await button('Complete "Call the dentist"');
     await backend.change((s) => void (s.tasks[2].title = "Call the doctor"));
     await button('Complete "Call the doctor"');
+  });
+
+  // @tg: verifies:: [[openspec:chrome-extension#Tasks in the side panel#Context chosen in Obsidian]]
+  it("names the context that hides tasks, and tells that there are more", async () => {
+    const view = backend.view.bind(backend);
+    vi.spyOn(backend, "view").mockImplementation(async (choice) => ({ ...(await view(choice)), context: "Office", truncated: true }));
+    open();
+    await screen.findByText("Context: Office");
+    screen.getByText("Only the first 500 tasks are shown");
   });
 
   // @tg: verifies:: [[openspec:chrome-extension#Page text is only text#Markup in a title]]
@@ -143,6 +152,23 @@ describe("connection", () => {
   });
 
   // @tg: verifies:: [[openspec:chrome-extension#Connecting to Obsidian#Pair]]
+  it("tries often to connect after Obsidian was started, until it is there", async () => {
+    const retry = vi.fn();
+    const subscribe = backend.subscribe.bind(backend);
+    vi.spyOn(backend, "subscribe").mockImplementation((on) => ({ ...subscribe(on), retry }));
+    await backend.change((s) => void (s.running = false));
+    open();
+    const link = await screen.findByRole("link", { name: "Start Obsidian" });
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    await fireEvent.click(link);
+    vi.advanceTimersByTime(3000);
+    expect(retry).toHaveBeenCalledTimes(3);
+    await backend.change((s) => void (s.running = true));
+    await button('Complete "Call the dentist"');
+    vi.advanceTimersByTime(3000);
+    expect(retry).toHaveBeenCalledTimes(3);
+  });
+
   it("shows the code while pairing, then the tasks", async () => {
     await backend.disconnect();
     vi.useFakeTimers({ shouldAdvanceTime: true });

@@ -54,5 +54,6 @@
   "shortcutText": "New task from the selected text or page",
   "shortcutNone": "Not set",
   "changeShortcut": "Change…",
-  "demo": "Sample tasks, not connected to Obsidian"
+  "context": "Context: {{name}}",
+  "truncated": "Only the first {{count}} tasks are shown"
 }

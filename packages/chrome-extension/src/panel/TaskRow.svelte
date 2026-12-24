@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Check, Repeat, X } from "lucide";
-  import type { PanelTask } from "#chrome/backend/backend";
-  import { lang, tr } from "#chrome/i18n";
+  import type { PanelTask } from "#chrome-extension/backend/backend";
+  import { lang, tr } from "#chrome-extension/i18n";
   import Icon from "./Icon.svelte";
 
   interface Props {

@@ -24,6 +24,6 @@ None. The plugin's side is the change `external-apps`.
 
 ## Impact
 
-- New package `packages/chrome/`. The plugin itself is not changed.
-- Needs the server and the client package of the change `external-apps`. Until they are connected, the extension works on sample tasks.
-- Chrome 116 or later. Chrome warns at installation about access to `127.0.0.1` only, not to web pages.
+- New package `packages/chrome-extension/`. The plugin itself is not changed.
+- Needs the server and the client package of the change `external-apps`. Until the plugin has the server, the extension is tested with the client's mock server.
+- Chrome 140 or later. Chrome warns at installation about access to `127.0.0.1` only, not to web pages.

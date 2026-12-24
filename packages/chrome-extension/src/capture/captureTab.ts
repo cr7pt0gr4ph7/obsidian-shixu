@@ -1,4 +1,4 @@
-import type { NewTask } from "#chrome/backend/backend";
+import type { NewTask } from "#chrome-extension/backend/backend";
 import { toNewTask, type Capture } from "./newTask";
 import { readSelection, type FrameSelection } from "./readSelection";
 

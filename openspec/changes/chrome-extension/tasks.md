@@ -1,4 +1,4 @@
-## 1. Extension with sample tasks
+## 1. Extension
 
 - [x] 1.1 Package, build, archive for the Chrome Web Store
 - [x] 1.2 Capture with context menu, shortcut and panel button, with link to the passage
@@ -8,9 +8,9 @@
 
 ## 2. Connection to Obsidian
 
-- [ ] 2.1 `TaskBackend` and `Outbox` with the client of the change `external-apps`
-- [ ] 2.2 Test against its mock server
-- [ ] 2.3 Remove the sample tasks from the build
+- [x] 2.1 `TaskBackend` and `Outbox` with the client of the change `external-apps`
+- [x] 2.2 Test against its mock server, in Chrome 140 and 159
+- [x] 2.3 Remove the sample tasks from the build
 
 ## 3. Release
 

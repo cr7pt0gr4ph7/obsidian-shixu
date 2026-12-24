@@ -104,7 +104,7 @@ New tasks SHALL be saved in the extension before they are sent, and SHALL stay t
 
 ### Requirement: Tasks in the side panel
 
-The side panel SHALL show the open and completed tasks of today or of one list, as Quiet Tasks groups and sorts them, with date, list, tags and marks. For today it SHALL show the progress. It SHALL remember the chosen view.
+The side panel SHALL show the open and completed tasks of today or of one list, as Quiet Tasks groups and sorts them, with date, list, tags and marks. For today it SHALL show the progress. If a context is chosen in Obsidian, which hides tasks, the panel SHALL name it. It SHALL remember the chosen view.
 
 #### Scenario: Today
 
@@ -115,6 +115,12 @@ The side panel SHALL show the open and completed tasks of today or of one list, 
 
 - **WHEN** the user chooses a list
 - **THEN** the panel shows its tasks, and again when it is opened the next time
+
+#### Scenario: Context chosen in Obsidian
+
+- **GIVEN** a context is chosen in Obsidian
+- **WHEN** the panel shows tasks
+- **THEN** it names the context above them
 
 #### Scenario: Changed in Obsidian
 
@@ -136,6 +142,12 @@ Tasks SHALL be completed and reopened with the button in front of them, with mou
 
 - **WHEN** the user presses the button of a completed task
 - **THEN** the task is open again
+
+#### Scenario: Reopen a repeating task
+
+- **GIVEN** the user has just completed a repeating task in the panel
+- **WHEN** they reopen it
+- **THEN** its next occurrence, which completing has added, is gone again
 
 #### Scenario: Obsidian refuses
 

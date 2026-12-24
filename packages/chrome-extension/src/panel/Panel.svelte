@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
+  import { LIMITS } from "@quiet-tasks/app-client";
   import { ChevronRight, Plus, Settings as Gear } from "lucide";
-  import { BackendError, type ConnectionState, type PanelTask, type TaskBackend, type TaskView, type ViewChoice, type WaitingTask } from "#chrome/backend/backend";
-  import type { Storage } from "#chrome/backend/storage";
-  import { tr } from "#chrome/i18n";
-  import { ask, WAITING_CHANGED } from "#chrome/messages";
+  import { BackendError, type ConnectionState, type ListChoice, type PanelTask, type Subscription, type TaskBackend, type TaskView, type ViewChoice, type WaitingTask } from "#chrome-extension/backend/backend";
+  import type { Storage } from "#chrome-extension/backend/storage";
+  import { tr } from "#chrome-extension/i18n";
+  import { ask, WAITING_CHANGED } from "#chrome-extension/messages";
   import Connect from "./Connect.svelte";
   import Icon from "./Icon.svelte";
   import Settings from "./Settings.svelte";
@@ -24,7 +25,7 @@
   let connection: ConnectionState = $state("connecting");
   // @tg: implements:: [[openspec:chrome-extension#Starting Obsidian]]
   let vault: { name: string; openUrl: string } | null = $state(null);
-  let lists: string[] = $state([]);
+  let lists: ListChoice[] = $state([]);
   /** Name of the shown list; empty for today */
   let list = $state("");
   let view: TaskView | null = $state.raw(null);
@@ -32,6 +33,8 @@
   let busy: string[] = $state([]);
   let message = $state("");
   let showClosed = $state(false);
+  let subscription: Subscription | undefined;
+  let starting: ReturnType<typeof setInterval> | undefined;
   let rows: HTMLElement | undefined = $state();
 
   const VIEW = "view";
@@ -44,7 +47,7 @@
     try {
       const names = await backend.lists();
       // The list may have been deleted or renamed
-      if (list && !names.includes(list)) list = "";
+      if (list && !names.some((l) => l.name === list)) list = "";
       const loaded = await backend.view(choice);
       // A later request may have been answered first
       if (current < shown) return;
@@ -62,15 +65,15 @@
 
   // @tg: implements:: [[openspec:chrome-extension#Tasks in the side panel]]
   onMount(() => {
-    let stop = () => {};
     let closed = false;
     const start = async () => {
       list = (await storage.get<string>(VIEW)) ?? "";
       if (closed) return;
-      stop = backend.subscribe({
+      subscription = backend.subscribe({
         onChange: load,
         onState: async (s) => {
           connection = s;
+          if (s === "connected") clearInterval(starting);
           vault = await backend.vault();
           if (s === "connected") await Promise.all([load(), ask({ type: "flush" })]);
         },
@@ -87,10 +90,18 @@
     void start();
     return () => {
       closed = true;
-      stop();
+      subscription?.close();
+      clearInterval(starting);
       chrome.runtime.onMessage.removeListener(onMessage);
     };
   });
+
+  /** Obsidian takes some seconds to start: try more often than usual for a minute */
+  function awaitObsidian() {
+    clearInterval(starting);
+    let tries = 60;
+    starting = setInterval(() => (tries-- ? subscription?.retry() : clearInterval(starting)), 1000);
+  }
 
   async function show(name: string) {
     list = name;
@@ -136,9 +147,9 @@
   <TaskRow {task} today={view!.today} hideList={!!list} busy={busy.includes(task.id)} onToggle={() => toggle(task)} />
 {/snippet}
 
-<main>
-  {#if backend.demo}<p class="demo">{tr("demo")}</p>{/if}
+<svelte:document onvisibilitychange={() => document.visibilityState === "visible" && subscription?.retry()} />
 
+<main>
   {#if settings}
     <Settings {backend} {connection} vault={vault?.name ?? null} onBack={() => (settings = false)} />
   {:else}
@@ -146,7 +157,7 @@
       {#if connection === "connected"}
         <select aria-label={tr("view")} value={list} onchange={(e) => show(e.currentTarget.value)}>
           <option value="">{tr("today")}</option>
-          {#each lists as name (name)}<option value={name}>{name}</option>{/each}
+          {#each lists as { name, title } (name)}<option value={name}>{title}</option>{/each}
         </select>
       {:else}
         <h1>Quiet Tasks</h1>
@@ -166,7 +177,7 @@
         <h2>{tr("unreachableTitle")}</h2>
         <p>{tr("unreachableText")}</p>
         <!-- A plain link: Chrome opens other apps from it without an empty tab -->
-        <a class="button primary" href={vault?.openUrl ?? "obsidian://open"}>{tr("startObsidian")}</a>
+        <a class="button primary" href={vault?.openUrl ?? "obsidian://open"} onclick={awaitObsidian}>{tr("startObsidian")}</a>
         <p class="hint">{tr("unreachableHint")}</p>
       </section>
     {:else if !view}
@@ -178,6 +189,7 @@
           <span>{tr("progress", view.progress)}</span>
         </div>
       {/if}
+      {#if view.context}<p class="hint">{tr("context", { name: view.context })}</p>{/if}
       <div class="tasks" bind:this={rows}>
         {#if view.open.length}
           <ul class="card">
@@ -199,6 +211,7 @@
             </ul>
           {/if}
         {/if}
+        {#if view.truncated}<p class="hint">{tr("truncated", { count: LIMITS.tasks })}</p>{/if}
       </div>
     {/if}
   {/if}
@@ -236,15 +249,6 @@
 
   select:hover {
     background: var(--hover);
-  }
-
-  .demo {
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: var(--hover);
-    color: var(--meta);
-    font-size: 11.5px;
-    text-align: center;
   }
 
   .message {

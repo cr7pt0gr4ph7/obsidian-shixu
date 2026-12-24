@@ -1,7 +1,7 @@
 <script lang="ts">
   import { X } from "lucide";
-  import type { WaitingTask } from "#chrome/backend/backend";
-  import { tr } from "#chrome/i18n";
+  import type { WaitingTask } from "#chrome-extension/backend/backend";
+  import { tr } from "#chrome-extension/i18n";
   import Icon from "./Icon.svelte";
 
   let { tasks, onDiscard }: { tasks: WaitingTask[]; onDiscard: (key: string) => void } = $props();

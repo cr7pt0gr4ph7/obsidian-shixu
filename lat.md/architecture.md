@@ -289,7 +289,7 @@ Realizes: [[import]].
 
 The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `@quiet-tasks/query-parser` and `@quiet-tasks/expression-parser`. The Chrome extension in `packages/chrome/` is built on its own, see [[chrome]].
+They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `@quiet-tasks/query-parser` and `@quiet-tasks/expression-parser`. The Chrome extension in `packages/chrome-extension/` is built on its own, see [[chrome]].
 
 `packages/app-client/` is for programs outside Obsidian: the contract of the interface, a client and a mock server ([[external-apps#Client package]]). The apps get packages of their own: [[chrome]], [[thunderbird]] and [[gnome]].
 

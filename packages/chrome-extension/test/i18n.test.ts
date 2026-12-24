@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { resolveLang, setLang, tr } from "#chrome/i18n";
-import en from "#chrome/locales/en.json";
-import zh from "#chrome/locales/zh.json";
+import { resolveLang, setLang, tr } from "#chrome-extension/i18n";
+import en from "#chrome-extension/locales/en.json";
+import zh from "#chrome-extension/locales/zh.json";
 
 afterEach(() => setLang("en"));
 

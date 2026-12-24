@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowLeft } from "lucide";
-  import type { ConnectionState, TaskBackend } from "#chrome/backend/backend";
-  import { tr } from "#chrome/i18n";
+  import type { ConnectionState, TaskBackend } from "#chrome-extension/backend/backend";
+  import { tr } from "#chrome-extension/i18n";
   import Connect from "./Connect.svelte";
   import Icon from "./Icon.svelte";
 

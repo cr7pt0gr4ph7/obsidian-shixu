@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
-  import type { PairingAttempt, TaskBackend } from "#chrome/backend/backend";
-  import { tr } from "#chrome/i18n";
+  import type { PairingAttempt, TaskBackend } from "#chrome-extension/backend/backend";
+  import { tr } from "#chrome-extension/i18n";
 
   let { backend }: { backend: TaskBackend } = $props();
 

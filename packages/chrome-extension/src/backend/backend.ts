@@ -5,6 +5,7 @@ export interface PanelTask {
   id: string;
   /** Plain text */
   title: string;
+  /** What to show for its list */
   list: string;
   status: "open" | "done" | "failed";
   /** `YYYY-MM-DD` */
@@ -29,6 +30,22 @@ export interface TaskView {
   open: PanelTask[];
   closed: PanelTask[];
   progress: { done: number; total: number };
+  /** The context chosen in Obsidian, which hides tasks of others */
+  context: string | null;
+  /** There are more tasks than these */
+  truncated: boolean;
+}
+
+export interface ListChoice {
+  name: string;
+  /** What to show */
+  title: string;
+}
+
+export interface Subscription {
+  close(): void;
+  /** Try to connect now instead of waiting */
+  retry(): void;
 }
 
 /** `unpaired`: the user has not connected the extension in Obsidian, or has disconnected it there */
@@ -50,17 +67,16 @@ export interface PairingAttempt {
 
 /** The side of the panel: tasks and the connection. Requests fail with a `BackendError` */
 export interface TaskBackend {
-  /** Works on sample tasks instead of Obsidian */
-  readonly demo: boolean;
-  lists(): Promise<string[]>;
+  lists(): Promise<ListChoice[]>;
   view(choice: ViewChoice): Promise<TaskView>;
   complete(id: string): Promise<void>;
+  /** Takes back the completion if that was the last change in Obsidian, which also removes the next occurrence of a repeating task */
   reopen(id: string): Promise<void>;
   /**
-   * Follow changes until the returned function is called. Reports the state at once and tries again by itself after
+   * Follow changes until `close`. Reports the state at once and tries again by itself after
    * a lost connection; `onChange` tells to load the view again
    */
-  subscribe(on: { onChange: () => void; onState: (s: ConnectionState) => void }): () => void;
+  subscribe(on: { onChange: () => void; onState: (s: ConnectionState) => void }): Subscription;
   /** Name of the connected vault and the link that starts Obsidian with it; null if not paired */
   vault(): Promise<{ name: string; openUrl: string } | null>;
   pair(): PairingAttempt;

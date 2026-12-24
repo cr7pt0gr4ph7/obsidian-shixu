@@ -1,22 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { NewTask, Outbox } from "#chrome/backend/backend";
-import { DemoBackend } from "#chrome/backend/demo";
-import { memoryStorage } from "#chrome/backend/storage";
-import { WAITING_CHANGED } from "#chrome/messages";
-import { createWorker } from "#chrome/worker";
+import type { NewTask, Outbox } from "#chrome-extension/backend/backend";
+import { memoryStorage } from "#chrome-extension/backend/storage";
+import { WAITING_CHANGED } from "#chrome-extension/messages";
+import { createWorker } from "#chrome-extension/worker";
 import { fakeChrome } from "./chrome";
+import { FakeBackend } from "./fake";
 
 const tab = { id: 1, windowId: 7, url: "https://example.com/", title: "A page" };
 
 let fake: ReturnType<typeof fakeChrome>;
-let backend: DemoBackend;
+let backend: FakeBackend;
 const running = (value: boolean) => backend.change((s) => void (s.running = value));
 const send = (request: unknown) => new Promise((respond) => void fake.chrome.runtime.onMessage.fire(request, { id: "extension" }, respond));
 const waiting = async () => (await backend.waiting()).map((t) => t.text);
 
 beforeEach(async () => {
   fake = fakeChrome();
-  backend = new DemoBackend(memoryStorage());
+  backend = new FakeBackend(memoryStorage());
   await running(true);
 });
 

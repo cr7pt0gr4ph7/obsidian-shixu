@@ -1,7 +1,7 @@
 import { mount } from "svelte";
-import { createBackend } from "#chrome/backend/index";
-import { chromeStorage } from "#chrome/backend/storage";
-import { lang } from "#chrome/i18n";
+import { createBackend } from "#chrome-extension/backend/index";
+import { chromeStorage } from "#chrome-extension/backend/storage";
+import { lang } from "#chrome-extension/i18n";
 import "./panel.css";
 import Panel from "./Panel.svelte";
 

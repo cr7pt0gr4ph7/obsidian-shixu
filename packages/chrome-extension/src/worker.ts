@@ -92,7 +92,8 @@ export function createWorker(outbox: Outbox) {
   // Opened here and not by Chrome itself (`openPanelOnActionClick`), which would not give access to the page
   chrome.action.onClicked.addListener((tab) => void chrome.sidePanel.open({ windowId: tab.windowId }));
 
-  // Scripts in web pages, which the storage is open to by default, must not see the tasks or the token
+  // Scripts in web pages, which the storage is open to by default, must not see the tasks or the token.
+  // Needs Chrome 140, the minimum in the manifest
   void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
   // Chrome may drop alarms when it is restarted or updated
   void showWaiting();

@@ -3,7 +3,7 @@ type: [Concept, Decision, Constraint]
 ---
 # Chrome extension
 
-The Chrome extension in `packages/chrome/` (`@quiet-tasks/chrome`) creates tasks from web pages and shows and completes tasks in Chrome's side panel.
+The Chrome extension in `packages/chrome-extension/` (`@quiet-tasks/chrome-extension`) creates tasks from web pages and shows and completes tasks in Chrome's side panel.
 
 Its behavior is specified in the change `chrome-extension`: [[openspec:chrome-extension#Task from a page]], [[openspec:chrome-extension#Tasks wait for Obsidian]], [[openspec:chrome-extension#Tasks in the side panel]].
 
@@ -11,17 +11,17 @@ Its behavior is specified in the change `chrome-extension`: [[openspec:chrome-ex
 
 The extension has two parts, the background worker and the side panel, which both reach Quiet Tasks through interfaces of their own.
 
-- The worker ([[packages/chrome/src/worker.ts#createWorker]]) handles the context menu, the shortcut and the toolbar button, and is the only place that changes the waiting tasks. Chrome stops it at any time, so it keeps nothing in memory.
-- The panel (`packages/chrome/src/panel/`) shows tasks and holds the connection. It asks the worker for everything about new tasks, with the messages in `packages/chrome/src/messages.ts`.
-- [[packages/chrome/src/backend/backend.ts#TaskBackend]] is what the panel needs, [[packages/chrome/src/backend/backend.ts#Outbox]] what the worker needs. Only [[packages/chrome/src/backend/demo.ts#DemoBackend]] implements them so far, with sample tasks and a strip in the panel that says so.
+- The worker ([[packages/chrome-extension/src/worker.ts#createWorker]]) handles the context menu, the shortcut and the toolbar button, and is the only place that changes the waiting tasks. Chrome stops it at any time, so it keeps nothing in memory.
+- The panel (`packages/chrome-extension/src/panel/`) shows tasks and holds the connection. It asks the worker for everything about new tasks, with the messages in `packages/chrome-extension/src/messages.ts`.
+- [[packages/chrome-extension/src/backend/backend.ts#TaskBackend]] is what the panel needs, [[packages/chrome-extension/src/backend/backend.ts#Outbox]] what the worker needs. [[packages/chrome-extension/src/backend/obsidian.ts#ObsidianBackend]] and [[packages/chrome-extension/src/backend/obsidian.ts#ObsidianOutbox]] implement them with the shared client ([[external-apps#Client package]]); the connection and the queue are in `chrome.storage.local`.
 
-The build writes `packages/chrome/dist/`, which Chrome can load as an unpacked extension, and in it `quiet-tasks-chrome.zip` for the Chrome Web Store.
+The build writes `packages/chrome-extension/dist/`, which Chrome can load as an unpacked extension, and in it `quiet-tasks-chrome.zip` for the Chrome Web Store.
 
 ## How a selection becomes a task
 
-[[packages/chrome/src/capture/captureTab.ts#captureTab]] reads the selection of every frame it may read, chooses the one the user means, and [[packages/chrome/src/capture/newTask.ts#toNewTask]] makes title, note and link of it.
+[[packages/chrome-extension/src/capture/captureTab.ts#captureTab]] reads the selection of every frame it may read, chooses the one the user means, and [[packages/chrome-extension/src/capture/newTask.ts#toNewTask]] makes title, note and link of it.
 
-Each frame keeps its selection after the user has gone on to another, so the frame with the focus or the clicked one counts. [[packages/chrome/src/capture/textFragment.ts#linkToPassage]] builds the `#:~:text=` part, which leads to the passage: whole words only, and each part within one paragraph.
+Each frame keeps its selection after the user has gone on to another, so the frame with the focus or the clicked one counts. [[packages/chrome-extension/src/capture/textFragment.ts#linkToPassage]] builds the `#:~:text=` part, which leads to the passage: whole words only, and each part within one paragraph.
 
 ## Chrome stops the background worker
 
@@ -38,6 +38,12 @@ It covers frames of the same site, but not of other sites, PDFs or Chrome's own 
 
 - constrains:: [[openspec:chrome-extension#Selected text]] {strength: must, source: "Chrome permission activeTab"}
 - constrains:: [[openspec:chrome-extension#Ways to capture]] {strength: must}
+
+## Storage closed to scripts in pages from Chrome 140
+
+An extension's local storage is open to its scripts in web pages unless `storage.local.setAccessLevel` closes it, which Chrome has from version 140. Source: tests with Chrome 116 to 159.
+
+- constrains:: [[chrome#Chrome 140 or later]] {strength: must, source: "Tests with Chrome 138, 139 and 140 on Linux"}
 
 ## Links to other apps can leave empty tabs
 
@@ -57,6 +63,24 @@ A stream in the worker: Chrome stops it after 30 seconds, and nobody sees the ta
 </option>
 
 - motivated_by:: [[chrome#Chrome stops the background worker]] {weight: primary}
+
+## Chrome 140 or later
+
+The extension requires Chrome 140, so that the token and the waiting tasks are always out of reach for scripts in web pages.
+
+<option id="older-chrome" outcome="rejected">
+
+Chrome 116, the first with a side panel that an extension can open: the storage would stay open there without a word.
+
+</option>
+
+- motivated_by:: [[chrome#Storage closed to scripts in pages from Chrome 140]] {weight: primary}
+
+## Reopening takes the completion back
+
+The button of a task completed in the panel first asks Obsidian to undo the completion, so the next occurrence of a repeating task goes away too.
+
+Obsidian only undoes the last change. After any later one, or for a task completed elsewhere, the task is just reopened.
 
 ## Access only to the page in use
 

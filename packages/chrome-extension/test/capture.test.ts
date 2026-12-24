@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { captureTab, chooseFrame } from "#chrome/capture/captureTab";
-import { LIMITS, toNewTask } from "#chrome/capture/newTask";
-import { readSelection } from "#chrome/capture/readSelection";
-import { linkToPassage } from "#chrome/capture/textFragment";
+import { captureTab, chooseFrame } from "#chrome-extension/capture/captureTab";
+import { LIMITS } from "@quiet-tasks/app-client";
+import { toNewTask } from "#chrome-extension/capture/newTask";
+import { readSelection } from "#chrome-extension/capture/readSelection";
+import { linkToPassage } from "#chrome-extension/capture/textFragment";
 import { fakeChrome } from "./chrome";
 
 const page = { url: "https://example.com/bees?a=1#top", title: "About bees" };

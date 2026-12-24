@@ -52,5 +52,6 @@
   "shortcutText": "用所选文字或当前页面新建事项",
   "shortcutNone": "未设置",
   "changeShortcut": "更改…",
-  "demo": "示例事项，未连接到 Obsidian"
+  "context": "情境：{{name}}",
+  "truncated": "仅显示前 {{count}} 个事项"
 }

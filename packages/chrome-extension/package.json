@@ -1,17 +1,17 @@
 {
-  "name": "@quiet-tasks/chrome",
+  "name": "@quiet-tasks/chrome-extension",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
-    "directory": "packages/chrome"
+    "directory": "packages/chrome-extension"
   },
   "imports": {
-    "#chrome/*.json": "./src/*.json",
-    "#chrome/*.svelte": "./src/*.svelte",
-    "#chrome/*": "./src/*.ts"
+    "#chrome-extension/*.json": "./src/*.json",
+    "#chrome-extension/*.svelte": "./src/*.svelte",
+    "#chrome-extension/*": "./src/*.ts"
   },
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
@@ -33,6 +33,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@quiet-tasks/app-client": "*",
     "lucide": "^1.94.0"
   }
 }

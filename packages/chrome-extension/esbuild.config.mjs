@@ -46,7 +46,7 @@ const ctx = await esbuild.context({
   conditions: ["svelte", "browser"],
   mainFields: ["svelte", "browser", "module", "main"],
   format: "esm",
-  target: "chrome116",
+  target: "chrome140",
   logLevel: "info",
   sourcemap: prod ? false : "inline",
   minify: prod,

@@ -1,10 +1,9 @@
-// Sample tasks in the extension's storage in place of Obsidian, to build and try the extension without the plugin's
-// server. Panel and worker share them through the storage.
-import type { ConnectionState, FlushResult, NewTask, Outbox, PairingAttempt, PanelTask, TaskBackend, TaskView, ViewChoice, WaitingTask } from "./backend";
-import { BackendError } from "./backend";
-import type { Storage } from "./storage";
+// Sample tasks in place of Obsidian, to test panel and worker without a server
+import type { ConnectionState, FlushResult, NewTask, Outbox, PairingAttempt, PanelTask, Subscription, TaskBackend, TaskView, ViewChoice, WaitingTask } from "#chrome-extension/backend/backend";
+import { BackendError } from "#chrome-extension/backend/backend";
+import type { Storage } from "#chrome-extension/backend/storage";
 
-export interface DemoState {
+export interface FakeState {
   paired: boolean;
   /** Whether the pretended Obsidian is running */
   running: boolean;
@@ -12,7 +11,7 @@ export interface DemoState {
   waiting: (WaitingTask & { task: NewTask })[];
 }
 
-const KEY = "demo";
+const KEY = "fake";
 const LISTS = ["Inbox", "Home", "Work"];
 const OPEN_URL = "obsidian://open?vault=Demo";
 
@@ -38,7 +37,7 @@ const task = (id: string, title: string, list: string, more: Partial<PanelTask> 
   ...more,
 });
 
-export const initialState = (): DemoState => ({
+const initialState = (): FakeState => ({
   paired: true,
   running: true,
   waiting: [],
@@ -53,18 +52,17 @@ export const initialState = (): DemoState => ({
   ],
 });
 
-export class DemoBackend implements TaskBackend, Outbox {
-  readonly demo = true;
+export class FakeBackend implements TaskBackend, Outbox {
   private last: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly storage: Storage) {}
 
-  async read(): Promise<DemoState> {
-    return (await this.storage.get<DemoState>(KEY)) ?? initialState();
+  async read(): Promise<FakeState> {
+    return (await this.storage.get<FakeState>(KEY)) ?? initialState();
   }
 
   /** Change the state, one change after another */
-  change(f: (s: DemoState) => void): Promise<void> {
+  change(f: (s: FakeState) => void): Promise<void> {
     const next = this.last.then(async () => {
       const s = await this.read();
       f(s);
@@ -74,16 +72,16 @@ export class DemoBackend implements TaskBackend, Outbox {
     return next;
   }
 
-  private async connected(): Promise<DemoState> {
+  private async connected(): Promise<FakeState> {
     const s = await this.read();
     if (!s.paired) throw new BackendError("unpaired");
     if (!s.running) throw new BackendError("unreachable");
     return s;
   }
 
-  async lists(): Promise<string[]> {
+  async lists() {
     await this.connected();
-    return LISTS;
+    return LISTS.map((name) => ({ name, title: name }));
   }
 
   async view(choice: ViewChoice): Promise<TaskView> {
@@ -96,6 +94,8 @@ export class DemoBackend implements TaskBackend, Outbox {
       open: tasks.filter((t) => shown(t) && t.status === "open"),
       closed: tasks.filter((t) => shown(t) && t.status !== "open"),
       progress: { done: ofToday.filter((t) => t.status !== "open").length, total: ofToday.length },
+      context: null,
+      truncated: false,
     };
   }
 
@@ -113,7 +113,7 @@ export class DemoBackend implements TaskBackend, Outbox {
     return this.setStatus(id, "open");
   }
 
-  subscribe(on: { onChange: () => void; onState: (s: ConnectionState) => void }): () => void {
+  subscribe(on: { onChange: () => void; onState: (s: ConnectionState) => void }): Subscription {
     let state: ConnectionState = "connecting";
     let closed = false;
     on.onState(state);
@@ -126,9 +126,12 @@ export class DemoBackend implements TaskBackend, Outbox {
     };
     const stop = this.storage.watch(KEY, () => void update());
     void update();
-    return () => {
-      closed = true;
-      stop();
+    return {
+      close: () => {
+        closed = true;
+        stop();
+      },
+      retry: () => {},
     };
   }
 
