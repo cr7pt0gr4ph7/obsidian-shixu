@@ -558,12 +558,13 @@ describe("task rows", () => {
     // @tg: verifies:: [[openspec:task-rows#Task menu]]
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu items of an open task]]
     // @tg: verifies:: [[openspec:task-rows#Task menu#Menu of a completed task]]
-    it("offers the task actions on right-click of the row or the circle", async () => {
+    it("offers the task actions on right-click of the row", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "", Other: "" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
-      await h.contextmenu(h.$(".qx-circle", h.row("a"))!);
+      await h.contextmenu(line(h.row("a")));
       expect(h.menu.titles()).toEqual([
         "Mark complete",
         "Mark failed",
+        "Status",
         "Start focus",
         "Move to today",
         "Move to tomorrow",
@@ -655,10 +656,10 @@ describe("task rows", () => {
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#Right-click the circle]]
-    it("opens the menu on a right-click on the circle without completing the task", async () => {
+    it("opens the status menu on a right-click on the circle without completing the task", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(h.$(".qx-circle", h.row("a"))!);
-      expect(h.menu.titles()[0]).toBe("Mark complete");
+      expect(h.menu.titles().slice(0, 2)).toEqual(["Task status", "To do"]);
       expect(h.lines("Home")).toEqual(["- [ ] a"]);
       expect(h.vault.writes).toEqual([]);
     });
@@ -1719,7 +1720,7 @@ describe("task rows", () => {
       await h.click(h.$(".qx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
       // Home holds every selected task, so it is left out
       expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
       await h.chooseMenu("Move to list", "Work");

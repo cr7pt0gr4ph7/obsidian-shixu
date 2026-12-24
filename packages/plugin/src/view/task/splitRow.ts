@@ -9,6 +9,7 @@ import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
 import { draggedIds, TASK } from "./dragBase";
 import { cardEffectAt } from "./dropZone";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /**
  * Whether "dropRightHalfNests" applies on this device: the line of a top-level task row is then split in two halves,
@@ -98,7 +99,7 @@ export function hideDropHints(row?: HTMLElement) {
 function topHint(ctx: QxViewContext, row: HTMLElement, placesTopLevel: boolean): string | null {
   const effect = cardEffectAt(ctx, row);
   const ids = draggedIds(ctx);
-  const closed = ids.length === 1 && !ctx.draggingGroup && ctx.store.find(ids[0])?.task.status !== " ";
+  const closed = ids.length === 1 && !ctx.draggingGroup && !isOpenStatus(ctx.store.find(ids[0])?.task.status);
   if (effect && (!placesTopLevel || closed)) return effect.refuses?.(ids) ? null : effect.hint(ids);
   return tr("view.dropHintTopLevel");
 }

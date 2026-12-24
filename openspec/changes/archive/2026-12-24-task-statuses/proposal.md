@@ -1,0 +1,123 @@
+## Why
+
+A task is open (`- [ ]`), completed (`- [x]`) or failed (`- [-]`). Work that has been started, that
+waits for something or that is not yet clear looks like any other open task. Other plugins and themes
+use more boxes for this (`- [/]`, `- [<]`, `- [?]`, …), and the plugin damages them: `- [/] x` is read
+as an open task titled `[/] x`, and the next save of the list writes `- [ ] [/] x`.
+
+## What Changes
+
+**Statuses are defined by the user**
+
+- A status has: the boxes it is read from (the first is the one written), a symbol shown in the
+  row's circle, an ID, a label and a type. The symbol is the name of an icon of Obsidian's icon set,
+  or SVG text that is pasted or loaded from a file.
+- The type says what the status means to the plugin: Open, In progress, Waiting/Blocked, Completed,
+  Failed, Non-task, Other. A box that no status defines has the type Unknown.
+- The plugin comes with seven statuses:
+
+  | ID | Box | Label | Type |
+  | --- | --- | --- | --- |
+  | `open` | `[ ]` | To do | Open |
+  | `in-progress` | `[/]` | In progress | In progress |
+  | `waiting` | `[&]` | Waiting | Waiting/Blocked |
+  | `scheduled` | `[<]` | Scheduled | Open |
+  | `unclear` | `[?]` | Unclear | Open |
+  | `completed` | `[x]`, also reads `[X]` | Completed | Completed |
+  | `failed` | `[-]` | Failed | Failed |
+
+  The labels of these IDs are translated with the interface. A status the user adds has the label
+  they type.
+- A new settings page "Task statuses" lists the statuses; they can be added, changed, reordered and
+  deleted there. It is opened from a new row below "Field names" in the settings tab.
+- A box that no status defines is kept as written. Its task counts as open, and its circle always
+  shows the character of the box (`!`, `*`, `i`), with the label "Unknown".
+
+**Setting a status**
+
+- A click on a row's circle completes the task, whatever open status it has; a click on a completed
+  or failed task reopens it. This is as today.
+- Holding the click on the circle, a long press on it or a right-click opens a menu with all
+  statuses. A long press on the rest of the row still opens the task menu. The task menu, the
+  detail drawer and the batch bar offer the same choice.
+- Marking a task as waiting for someone ("Waiting for…") also gives it the "Waiting" status, and
+  "Answer received" sets it back to "To do". A `[waiting::…]` field typed in the file changes
+  nothing else on the line.
+
+**What a status means elsewhere**
+
+- Open, In progress, Waiting/Blocked, Other and Unknown count as open: in counts, for overdue and
+  auto-postpone, for subtask counts, for blockers and for "Hide completed". No date is written.
+- A task with a status of the type Other is never overdue and is not auto-postponed.
+- A line with a status of the type Non-task stays in its place in the file and is left out of
+  boards, counts, statistics and reports.
+- Only a status of the type Completed writes `✅` and creates the next occurrence of a repeating
+  task. Only the type Failed writes `❌`.
+- "Priority first" puts tasks in progress before other open tasks and waiting tasks after them.
+- New quick filters "In progress" and "Waiting" on the list boards. "Waiting" shows tasks with a
+  status of that type and tasks with a waiting field.
+- The daily and weekly reports list tasks in progress under "Working on" and waiting tasks under
+  "Waiting", before the other open tasks.
+- Progress bars and statistics keep their numbers: done / total.
+- In the plugin API, `status` of a task becomes the ID of its status (`open`, `in-progress`,
+  `completed`, `failed`, …) and a new `statusType` names the type. **BREAKING** for scripts that
+  test for `"done"`.
+
+Not part of this change: kanban columns by status (change `kanban-columns`), importing the status
+sets of themes, cleaning up task lines across the vault (deferred change `vault-data-cleanup`).
+
+## Capabilities
+
+### New Capabilities
+
+- `task-statuses`: the statuses, their types and what each type means; the default statuses; the
+  settings page; the status menu.
+
+### Modified Capabilities
+
+- `task-file-format`: "Task lines" (every single character is a box; unknown boxes are kept).
+- `task-operations`: "Completing, failing and reopening".
+- `list-boards`: "Quick filters".
+- `waiting-for`: marking a task as waiting and "Answer received" set the status.
+- `statistics-and-reports`: "Working on" and "Waiting" in the reports.
+- `plugin-api`: "Task objects", "Changing tasks", "Querying tasks", version 2.
+
+The circle, the status menu, the drawer, the batch bar, the settings page and the rules for
+auto-postpone, repeating tasks and sorting are specified in `task-statuses`.
+
+## Impact
+
+- Requirements added or modified: [[openspec:task-file-format#Task lines]],
+  [[openspec:task-file-format#Writing task lines]],
+  [[openspec:task-operations#Completing, failing and reopening]],
+  [[openspec:task-operations#Next occurrence of repeating tasks]],
+  [[openspec:task-operations#Automatic postponing of overdue tasks]],
+  [[openspec:task-rows#Row content]], [[openspec:task-rows#Task menu]],
+  [[openspec:list-boards#Quick filters]], [[openspec:statistics-and-reports#Daily report]],
+  [[openspec:statistics-and-reports#Weekly report]], and the new capability `task-statuses`.
+- Decisions and constraints that bind the area:
+  - [[decisions#Read leniently, write canonically]]: today's reading of `- [/] x` breaks its
+    lossless round trip; this change restores it. `[X]` is still written as `[x]`.
+  - [[constraints#Tasks plugin task format]] (strength "should"): `[ ]`, `[/]`, `[x]` and `[-]`
+    mean the same as in the Tasks plugin. `[&]` is a box of the plugin's own; the Tasks plugin reads it
+    as an unknown to-do.
+  - [[decisions#Tasks plugin emoji syntax with inline fields]]: the status dates stay `✅` and `❌`.
+  - [[decisions#Auto-postpone overdue tasks]] and [[decisions#Shelving keeps the date]]: a status of
+    the type Waiting/Blocked does not exempt a task; a waiting field still does.
+  - [[decisions#Next occurrence as a new copy]]: the copy starts with the status `open`.
+  - [[decisions#Count top-level tasks in statistics]]: unchanged.
+  - [[decisions#Task identity from content]]: the status is part of a task's signature, so a status
+    changed in the file gives the task a new id, as completing it in the file does today.
+  - [[decisions#Settings never rewrite list files]]: changing or deleting a status changes no file;
+    its box becomes unknown and stays as written.
+  - [[decisions#Menu button for every context menu]]: the status menu is also reachable from the
+    task menu, so the circle needs no `⋯` button.
+  - [[constraints#Touch devices and small screens]]: the long press on the circle.
+- lat.md sections touched: [[data-model#Task status]], [[task-lifecycle#Closing and reopening]],
+  [[task-lifecycle#Rescheduling#Auto-postpone]], [[view#Task row]], [[view#Detail drawer]],
+  [[settings]], and new decisions in `decisions.md` (see the design).
+- Code: `TASK_LINE_RE`, `parseTaskLine`, `serializeTask` and `TaskStatus` in `packages/plugin/src/store.ts`; about
+  80 places that compare `status` with `" "`, `"x"` or `"-"`; `TaskRow`, `TaskDetail`, the task
+  menu, the batch bar, the quick filters, `smartSort`, `packages/plugin/src/stats.ts`, `packages/plugin/src/plugin-api/api.ts`, the settings
+  and the settings tab, English and Chinese texts, styles.
+- New settings: the list of statuses. List files change only where the user sets a status.

@@ -4,6 +4,7 @@ import { setLang } from "@quiet-tasks/i18n";
 import { LEGACY_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { setStableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
+import { defaultTaskStatuses, setTaskStatuses } from "#obsidian-plugin/statuses";
 
 // The source modules keep their configuration in module-level state.
 // Reset it before every test so that tests do not depend on each other's order.
@@ -11,6 +12,7 @@ beforeEach(() => {
   setLang("zh");
   setQuickAddLanguages(["zh"]);
   setFieldNames(LEGACY_FIELD_NAMES);
+  setTaskStatuses(defaultTaskStatuses());
   setEmojiShorthands(false);
   setDayEmoji("📅");
   setInsertSpaceAfterDateEmoji(true);

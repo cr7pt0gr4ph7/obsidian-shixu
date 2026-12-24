@@ -5,6 +5,7 @@ import type { TaskStore } from "./store";
 import { applyPatch, rescheduleTask } from "./tasks/edit";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { today } from "@quiet-tasks/utilities/dates";
+import { isOpenStatus, waitingStatusChange } from "@quiet-tasks/task-parser/statuses";
 
 /** A person with the entry that names them in a list */
 export type NamedPerson = Person & { entry: string };
@@ -95,7 +96,7 @@ export function sharedBlockerCandidates(store: TaskStore, hits: readonly TaskHit
   const out: TaskHit[] = [];
   for (const list of [...own, ...store.lists.filter((l) => !own.has(l))]) {
     for (const task of list.tasks) {
-      if (task.status !== " " || tasks.has(task) || parents.has(task)) continue;
+      if (!isOpenStatus(task.status) || tasks.has(task) || parents.has(task)) continue;
       if ([...tasks].some((t) => store.deps.dependsOn(task, t))) continue;
       out.push({ list, task });
     }
@@ -131,7 +132,7 @@ export function editedCopy(store: TaskStore, h: TaskHit, edit: BatchEdit, target
   set("startDate", edit.startDate);
   // A start date alone also gives a task without a date its date
   if (patch.startDate && !t.due && edit.due === undefined) patch.due = patch.startDate;
-  if (edit.due && edit.quickDate && t.status === " ") rescheduleTask(t, edit.due);
+  if (edit.due && edit.quickDate && isOpenStatus(t.status)) rescheduleTask(t, edit.due);
   else set("due", edit.due);
   set("deadline", edit.deadline);
   set("time", edit.time);
@@ -149,7 +150,7 @@ export function editedCopy(store: TaskStore, h: TaskHit, edit: BatchEdit, target
       return link;
     });
   }
-  const open = t.status === " ";
+  const open = isOpenStatus(t.status);
   if (edit.waiting && open) {
     const keys = new Map((t.waiting || []).map((e) => [e, personOf(store, e, h.list.path).key]));
     const people = new Map(edit.waiting.add.map((p) => [p.key, p]));
@@ -162,6 +163,10 @@ export function editedCopy(store: TaskStore, h: TaskHit, edit: BatchEdit, target
     // The first person starts the wait today, without people there is none
     if (t.waiting?.length && !patch.waiting.length) patch.since = null;
     else if (!t.waiting?.length && patch.waiting.length) patch.since = today();
+    // @tg: implements:: [[openspec:waiting-for#Waiting status from the waiting actions]]
+    const added = patch.waiting.some((e) => !(t.waiting || []).includes(e));
+    const box = added ? waitingStatusChange(t.status, true) : t.waiting?.length && !patch.waiting.length ? waitingStatusChange(t.status, false) : null;
+    if (box !== null) patch.status = box;
   }
   if (edit.since !== undefined && open && (patch.waiting ?? t.waiting)?.length) patch.since = edit.since;
   applyPatch(t, patch);

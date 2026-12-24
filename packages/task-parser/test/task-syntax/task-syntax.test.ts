@@ -45,7 +45,7 @@ describe("task syntax fixture format", () => {
     ["an unknown case key", g("      - input: '- x'\n        expected: {}\n"), /unknown key "expected"/],
     ["an unknown expect key", g("      - input: '- x'\n        expect: { date: 2026-12-06 }\n"), /unknown key "date"/],
     ["an unknown date emoji", g("      - input: '- x'\n", "date_emoji: 🛫\n"), /expected one of/],
-    ["an unknown status", g("      - input: '- x'\n        expect: { status: x }\n"), /expected one of open, done, failed/],
+    ["an unknown status", g("      - input: '- x'\n        expect: { status: x }\n"), /expected one of open, done, failed, in-progress/],
     ["an unquoted task line", g("      - input:\n          - [x]\n"), /expected a string/],
     ["an input with several lines", g('      - input: "- a\\n- b"\n'), /expected a single line/],
     ["a time that is not HH:MM", g("      - input: '- x'\n        expect: { time: '9:00' }\n"), /expected HH:MM/],

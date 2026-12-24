@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Week board ("My week"): clean single-column vertical layout of the week's days (instead of 7 mostly empty columns)
   import { addDays, fmtDate, today } from "@quiet-tasks/utilities/dates";
   import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
@@ -42,7 +43,7 @@
       const isToday = d === todayStr;
       const rows = sortDayRows(
         ctx,
-        rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || r.task.status === " "))
+        rowsForDay(ctx, d, isToday, true).filter((r) => matchesQuery(ctx, r.task, r.list.name) && (!hideDone || isOpenStatus(r.task.status)))
       );
       return {
         d,

@@ -176,3 +176,65 @@
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
 }
+
+// "Task statuses": one row per status, its symbol before the label, the inputs on a line of their own below it (wrapping
+// only on narrow windows), the label input taking the room the others leave
+// @tg: implements:: [[openspec:task-statuses#Task statuses page]]
+.qx-status-row {
+  flex-wrap: wrap;
+  gap: 6px;
+  .setting-item-info {
+    flex: 1 0 100%;
+  }
+  .setting-item-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .setting-item-control {
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: minmax(4em, 1fr) minmax(4em, 6.5em) 3.5em auto minmax(5em, 8em) repeat(4, auto);
+    gap: 6px;
+    > * {
+      min-width: 0;
+      width: auto;
+    }
+  }
+  .is-mobile & .setting-item-control {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .qx-status-symbol {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 2px solid var(--interactive-accent);
+    color: var(--interactive-accent);
+    font-size: 10px;
+    font-weight: 700;
+    svg {
+      width: 10px;
+      height: 10px;
+      stroke-width: 3px;
+    }
+  }
+  .is-mobile & {
+    input.qx-status-label {
+      flex: 1 1 8em;
+    }
+    input.qx-status-id {
+      width: 7em;
+    }
+    input.qx-status-boxes {
+      width: 4.5em;
+    }
+    input.qx-status-symbol-input {
+      width: 8em;
+    }
+  }
+}

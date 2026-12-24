@@ -1,6 +1,7 @@
 // The list figures: numbers about a list's tasks, written to its frontmatter
 import { planDate } from "@quiet-tasks/task-parser/taskDates";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
+import { isCompletedStatus, isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
 /** Names of the list figures, in the order they are added to a frontmatter block */
 export const LIST_FIGURE_NAMES = ["tasks-open", "tasks-done", "tasks-progress", "tasks-next-due", "tasks-last-done"] as const;
@@ -17,11 +18,11 @@ export function listFigures(tasks: TaskNode[]): [name: string, value: string][] 
   let nextDue = "";
   let lastDone = "";
   for (const t of tasks) {
-    if (t.status === " ") {
+    if (isOpenStatus(t.status)) {
       open++;
       const day = t.shelved ? null : planDate(t);
       if (day && (!nextDue || day < nextDue)) nextDue = day;
-    } else if (t.status === "x") {
+    } else if (isCompletedStatus(t.status)) {
       done++;
       const d = t.completedAt?.slice(0, 10) ?? "";
       if (d > lastDone) lastDone = d;

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tooltip } from "#obsidian-plugin/view/attach";
+  import { isCompletedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Month board ("My month"): compact completion heatmap calendar on the left and a continuously scrolling feed of the days on the right
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayIndex } from "@quiet-tasks/utilities/dates";
   import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
@@ -70,14 +71,14 @@
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
         const shown = matchesQuery(ctx, t, l.name);
-        if (t.status === "x") {
+        if (isCompletedStatus(t.status)) {
           const bucketDate = t.completedAt || planDate(t);
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
           if (!push(bucketDate, l, t, shown)) continue;
           doneCountByDay.set(bucketDate, (doneCountByDay.get(bucketDate) || 0) + 1);
           if (!isDayOffTask(t, dayOffTag)) goalCountByDay.set(bucketDate, (goalCountByDay.get(bucketDate) || 0) + 1);
           monthDoneTotal++;
-        } else if (t.status === " " && t.startDate && t.due && t.startDate < t.due) {
+        } else if (isOpenStatus(t.status) && t.startDate && t.due && t.startDate < t.due) {
           for (let dd = 1; dd <= daysInMonth; dd++) {
             const ds = `${monthPrefix}${pad(dd)}`;
             if (ds >= t.startDate && ds <= t.due) {
@@ -87,7 +88,7 @@
         } else {
           const bucketDate = planDate(t) || t.startDate;
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
-          if (push(bucketDate, l, t, shown) && t.status === " " && !isDayOffTask(t, dayOffTag)) openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
+          if (push(bucketDate, l, t, shown) && isOpenStatus(t.status) && !isDayOffTask(t, dayOffTag)) openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
         }
       }
     }
@@ -115,9 +116,9 @@
       .map(({ ds }) => {
         const dObj = parseDateOrToday(ds);
         const raw = byDay.get(ds) || [];
-        const rows = ctx.sortRows(ctx.monthOnlyDone ? raw.filter((r) => r.task.status === "x") : raw);
-        const doneN = rows.filter((r) => r.task.status === "x").length;
-        const openN = rows.filter((r) => r.task.status === " " && !isDayOffTask(r.task, dayOffTag)).length;
+        const rows = ctx.sortRows(ctx.monthOnlyDone ? raw.filter((r) => isCompletedStatus(r.task.status)) : raw);
+        const doneN = rows.filter((r) => isCompletedStatus(r.task.status)).length;
+        const openN = rows.filter((r) => isOpenStatus(r.task.status) && !isDayOffTask(r.task, dayOffTag)).length;
         const noMatches = !rows.length && (raw.length > 0 || hiddenDays.has(ds));
         const dayEvents = events.get(ds) ?? [];
         const taskBadge =

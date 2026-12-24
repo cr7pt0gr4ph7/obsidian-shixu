@@ -1717,7 +1717,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a", [`${GOALS}/G.md`]: "" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch", h.header));
       const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".qx-batch-acts > *");
-      expect(actions()).toHaveLength(11);
+      expect(actions()).toHaveLength(12);
       expect(actions().filter((el) => !el.disabled)).toEqual([]);
       await h.click(line(h.row("a")));
       expect(actions().filter((el) => el.disabled)).toEqual([]);
@@ -2563,7 +2563,7 @@ describe("deadlines", () => {
     // @tg: verifies:: [[openspec:task-operations#Planning a deadline-only task#Tomorrow from the menu]]
     it("gives it tomorrow from the menu, without a postponed field", async () => {
       const h = await setup({ files: { Home: "- [ ] Tax return 🗓️ 2026-12-15" }, settings: { defaultSection: "all" }, now: "2026-12-18T10:00" });
-      await h.contextmenu(h.$(".qx-circle", h.row("Tax return"))!);
+      await h.contextmenu(line(h.row("Tax return")));
       await h.chooseMenu("Move to tomorrow");
       expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-19 🗓️ 2026-12-15"]);
     });

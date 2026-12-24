@@ -4,6 +4,7 @@ import { durationText, type Goal } from "@quiet-tasks/task-store/goals";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
+import { isCompletedStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** A task or subtask that counts toward a goal */
 export interface WorkItem {
@@ -42,7 +43,7 @@ export function goalWorkItems(store: TaskStore): Map<Goal, WorkItem[]> {
       for (const task of tasks) {
         const goals = new Set(store.goalsOf(task, list));
         if (!parent) for (const g of listGoals) goals.add(g);
-        if (task.status !== "-") for (const g of goals) out.get(g)?.push({ task, list, parent });
+        if (!isFailedStatus(task.status)) for (const g of goals) out.get(g)?.push({ task, list, parent });
         walk(task.children, task);
       }
     };
@@ -58,8 +59,8 @@ const byDate = (a: WorkItem, b: WorkItem) => (a.task.due || "9999-99-99").locale
 // @tg: implements:: [[openspec:goals#Goal target]]
 // @tg: implements:: [[openspec:goals#Next tasks of a goal]]
 export function goalFigures(goal: Goal, items: WorkItem[], today: string, neglectDays: number): GoalFigures {
-  const done = items.filter((i) => i.task.status === "x");
-  const openAll = items.filter((i) => i.task.status === " ");
+  const done = items.filter((i) => isCompletedStatus(i.task.status));
+  const openAll = items.filter((i) => isOpenStatus(i.task.status));
   const repeating = openAll.filter((i) => !!i.task.repeat);
   const open = openAll.filter((i) => !i.task.repeat).sort(byDate);
   let ratio: number;

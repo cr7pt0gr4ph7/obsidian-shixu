@@ -10,6 +10,8 @@ import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { inContext, inNoContext, type ContextChoice } from "#obsidian-plugin/features/contexts/contexts";
 import { formatDuration, taskTime } from "@quiet-tasks/utilities/duration";
 import { focusedMinutes, type FocusEntry } from "@quiet-tasks/task-store/focusLog";
+import { isCompletedStatus, isFailedStatus, isOpenStatus, statusTypeOf } from "#obsidian-plugin/statuses";
+import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
 
 /** ` | **Focused**: 1h10m` for a report period with focus sessions, empty without */
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]]
@@ -32,7 +34,7 @@ function spentSuffix(t: TaskNode): string {
  */
 // @tg: implements:: [[openspec:statistics-and-reports#Completion day]]
 export function completionDay(t: TaskNode): string | null {
-  return t.status === "x" ? t.completedAt || t.due || null : null;
+  return isCompletedStatus(t.status) ? t.completedAt || t.due || null : null;
 }
 
 /** The task's tags and those of all its subtasks, each once */
@@ -576,7 +578,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
     perList.set(l.name, row);
     for (const t of l.tasks) {
       if (!counted(t, l.name)) continue;
-      if (t.status === " ") {
+      if (isOpenStatus(t.status)) {
         totalOpen++;
         row.open++;
         const plan = planDate(t);
@@ -586,7 +588,7 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
         else if (t.important) quadCounts[1]++;
         else if (t.urgent) quadCounts[2]++;
         else quadCounts[3]++;
-      } else if (t.status === "x") {
+      } else if (isCompletedStatus(t.status)) {
         totalDone++;
         row.done++;
         const day = completionDay(t);
@@ -845,6 +847,38 @@ export function computeStats(store: TaskStore, opts: StatsOptions = {}): StatsDa
 
 // ---------- Reports ----------
 
+/**
+ * "Working on" (open top-level tasks whose status has the type In progress) and "Waiting" (open top-level tasks with a
+ * status of the type Waiting/Blocked or a waiting field) of the reports, each written with its box; a group without
+ * tasks is left out. Returns the tasks listed, which the other open groups of the report leave out
+ */
+// @tg: implements:: [[openspec:statistics-and-reports#Working on and waiting in reports]]
+function pushWorkingAndWaiting(store: TaskStore, lines: string[]): Set<TaskNode> {
+  const working: { list: string; t: TaskNode }[] = [];
+  const waiting: { list: string; t: TaskNode }[] = [];
+  for (const l of store.lists) {
+    for (const t of l.tasks) {
+      if (!isOpenStatus(t.status)) continue;
+      const type = statusTypeOf(t.status);
+      if (type === "in-progress") working.push({ list: l.name, t });
+      else if (type === "waiting" || isWaiting(t)) waiting.push({ list: l.name, t });
+    }
+  }
+  const listed = new Set<TaskNode>();
+  for (const [heading, items] of [
+    [tr("stats.workingOnHeading"), working],
+    [tr("stats.waitingHeading"), waiting],
+  ] as const) {
+    if (!items.length) continue;
+    lines.push("", heading);
+    for (const x of items) {
+      lines.push(`- [${x.t.status}] [${x.list}] ${x.t.title}`);
+      listed.add(x.t);
+    }
+  }
+  return listed;
+}
+
 // @tg: implements:: [[openspec:statistics-and-reports#Daily report]]
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in reports]] {confidence: partial}
 export function buildDailyMarkdownReport(store: TaskStore): string {
@@ -857,9 +891,9 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
 
   for (const l of store.lists) {
     for (const t of l.tasks) {
-      if (t.status === "x" && completionDay(t) === now) doneToday.push({ list: l.name, t });
-      else if (t.status === " " && (planDate(t) ?? "9999") <= now) openToday.push({ list: l.name, t });
-      else if (t.status === " " && planDate(t) === tomorrow) nextTomorrow.push({ list: l.name, t });
+      if (isCompletedStatus(t.status) && completionDay(t) === now) doneToday.push({ list: l.name, t });
+      else if (isOpenStatus(t.status) && (planDate(t) ?? "9999") <= now) openToday.push({ list: l.name, t });
+      else if (isOpenStatus(t.status) && planDate(t) === tomorrow) nextTomorrow.push({ list: l.name, t });
     }
   }
 
@@ -873,18 +907,20 @@ export function buildDailyMarkdownReport(store: TaskStore): string {
   if (!doneToday.length) lines.push(tr("stats.dailyNoneDone"));
   else for (const x of doneToday) lines.push(`- [x] [${x.list}] ${x.t.title}${spentSuffix(x.t)}`);
 
+  const grouped = pushWorkingAndWaiting(store, lines);
+  const rest = openToday.filter((x) => !grouped.has(x.t));
   lines.push("", tr("stats.dailyOpenHeading"));
-  if (!openToday.length) lines.push(tr("stats.dailyAllCleared"));
+  if (!rest.length) lines.push(tr("stats.dailyAllCleared"));
   else {
-    for (const x of openToday) {
+    for (const x of rest) {
       const flag = x.t.important && x.t.urgent ? tr("stats.flagImportantUrgent") : x.t.important ? tr("stats.flagImportant") : "";
-      lines.push(`- [ ] [${x.list}] ${x.t.title}${flag}`);
+      lines.push(`- [${x.t.status}] [${x.list}] ${x.t.title}${flag}`);
     }
   }
 
   lines.push("", tr("stats.dailyTomorrowHeading", { tomorrow }));
   if (!nextTomorrow.length) lines.push(tr("stats.nothingScheduled"));
-  else for (const x of nextTomorrow) lines.push(`- [ ] [${x.list}] ${x.t.title}${x.t.time ? ` ${x.t.time}` : ""}`);
+  else for (const x of nextTomorrow) lines.push(`- [${x.t.status}] [${x.list}] ${x.t.title}${x.t.time ? ` ${x.t.time}` : ""}`);
 
   return lines.join("\n");
 }
@@ -912,7 +948,7 @@ export function buildWeeklyMarkdownReport(store: TaskStore, day?: string): strin
         if (!doneByList.has(l.name)) doneByList.set(l.name, []);
         doneByList.get(l.name)?.push({ t, day });
         totalDone++;
-      } else if (t.status === " " && (planDate(t) ?? "") > weekEnd && (planDate(t) ?? "") <= nextWeekEnd) {
+      } else if (isOpenStatus(t.status) && (planDate(t) ?? "") > weekEnd && (planDate(t) ?? "") <= nextWeekEnd) {
         nextWeekPlan.push({ list: l.name, t });
       }
     }
@@ -934,9 +970,11 @@ export function buildWeeklyMarkdownReport(store: TaskStore, day?: string): strin
     }
   }
 
+  const grouped = pushWorkingAndWaiting(store, lines);
+  const plan = nextWeekPlan.filter((x) => !grouped.has(x.t));
   lines.push("", tr("stats.weeklyNextHeading"));
-  if (!nextWeekPlan.length) lines.push(tr("stats.nothingScheduled"));
-  else for (const x of nextWeekPlan) lines.push(tr("stats.nextWeekItem", { list: x.list, title: x.t.title, due: planDate(x.t) }));
+  if (!plan.length) lines.push(tr("stats.nothingScheduled"));
+  else for (const x of plan) lines.push(tr("stats.nextWeekItem", { list: x.list, title: x.t.title, due: planDate(x.t) }));
 
   return lines.join("\n");
 }
@@ -1039,7 +1077,7 @@ export function buildYearReviewMarkdown(store: TaskStore, year: number, now = to
 
   for (const l of store.lists) {
     for (const t of l.tasks) {
-      if (t.status === "-") {
+      if (isFailedStatus(t.status)) {
         if (t.completedAt && t.completedAt >= start && t.completedAt <= end) failed++;
         continue;
       }

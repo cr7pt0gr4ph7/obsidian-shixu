@@ -7,6 +7,7 @@ import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model
 import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import { lastSegment, noteName } from "@quiet-tasks/utilities/paths";
+import { isOpenStatus, statusTypeOf } from "@quiet-tasks/task-parser/statuses";
 
 /** The parts of a link's inner text `path#^block|alias` */
 export interface ParsedLink {
@@ -95,7 +96,7 @@ export class DependencyIndex {
 
   /** Whether a task counts as done here: completed or failed, also while its completion is still shown as open */
   private closed(t: TaskNode): boolean {
-    return t.status !== " " || this.store.isCompletionHeld(t.id);
+    return !isOpenStatus(t.status) || this.store.isCompletionHeld(t.id);
   }
 
   /** The path of the file a link from `sourcePath` leads to, as Obsidian resolves it, else a list by name or path */
@@ -277,11 +278,11 @@ export class DependencyIndex {
     return candidate !== t && walk(candidate);
   }
 
-  /** An open task is actionable when it is neither blocked nor waiting */
+  /** An open task is actionable when it is neither blocked nor waiting (for someone, or with a status of the type Waiting/Blocked) */
   // @tg: implements:: [[openspec:task-dependencies#Actionable tasks]]
   // @tg: implements:: [[decisions#One rule for actionable tasks]]
   isActionable(t: TaskNode): boolean {
-    return t.status === " " && !isWaiting(t) && !this.isBlocked(t);
+    return isOpenStatus(t.status) && statusTypeOf(t.status) !== "waiting" && !isWaiting(t) && !this.isBlocked(t);
   }
 }
 
@@ -290,7 +291,7 @@ export class DependencyIndex {
 /** An open task with at least one person is waiting; a completed task keeps its fields as a record */
 // @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]]
 export function isWaiting(t: TaskNode): boolean {
-  return t.status === " " && (t.waiting?.length ?? 0) > 0;
+  return isOpenStatus(t.status) && (t.waiting?.length ?? 0) > 0;
 }
 
 /** Whole days a task has waited (0 on the first day), or null without a since date */

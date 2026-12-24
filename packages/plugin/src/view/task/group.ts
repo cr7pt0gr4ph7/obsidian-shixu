@@ -1,6 +1,7 @@
 // Task groups: which rows a group shows (open tasks, then completed tasks while expanded, one page at a time)
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** `parent`: the task of a subtask listed on its own (the "Waiting for" board), named in its meta */
 export type GroupRow = TaskHit & { parent?: TaskNode | null };
@@ -10,8 +11,8 @@ export const DONE_PAGE = 20;
 
 /** Splits a group's rows into open rows and the completed rows it currently shows */
 export function visibleGroupRows(ctx: QxViewContext, rows: GroupRow[], colKey: string) {
-  const openRows = rows.filter((r) => r.task.status === " ");
-  const doneRows = rows.filter((r) => r.task.status !== " ");
+  const openRows = rows.filter((r) => isOpenStatus(r.task.status));
+  const doneRows = rows.filter((r) => !isOpenStatus(r.task.status));
   const expanded = !!ctx.query || ctx.expandedDoneCols.has(colKey);
   const limit = ctx.donePageLimits.get(colKey) || DONE_PAGE;
   const sortedDone = [...doneRows].sort((a, b) =>

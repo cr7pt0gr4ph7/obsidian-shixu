@@ -2,6 +2,7 @@
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { matchesQuery, matchesQuickFilter } from "#obsidian-plugin/view/filters";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** "Favorites" quick filter: in the "All" view, only show pinned lists */
 export function visibleLists(ctx: QxViewContext): ListInfo[] {
@@ -15,7 +16,7 @@ export function noPinnedLists(ctx: QxViewContext): boolean {
 }
 
 export function isTaskVisible(ctx: QxViewContext, t: TaskNode, listName: string): boolean {
-  if (!ctx.searchShowsClosed && ctx.hideDone() && t.status !== " ") return false;
+  if (!ctx.searchShowsClosed && ctx.hideDone() && !isOpenStatus(t.status)) return false;
   if (!matchesQuickFilter(ctx, t)) return false;
   return matchesQuery(ctx, t, listName);
 }

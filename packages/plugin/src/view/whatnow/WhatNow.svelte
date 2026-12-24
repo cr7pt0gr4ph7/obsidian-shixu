@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // The "What now?" screen: one suggested task on a calm layer over the whole view, with the reason it was picked,
   // its time, note and subtasks, the answers "Done", "Not now", "Later today" and "Open", focus, the hint chips, and
   // the detail drawer opened from it. The board below stays as it was.
@@ -71,7 +72,7 @@
   const shown = $derived.by(() => {
     if (view.kind !== "task") return null;
     const t = view.row.task;
-    const subtasks = t.children.map((c) => ({ id: c.id, title: c.title, open: c.status === " ", actionable: ctx.store.deps.isActionable(c) }));
+    const subtasks = t.children.map((c) => ({ id: c.id, title: c.title, open: isOpenStatus(c.status), actionable: ctx.store.deps.isActionable(c) }));
     const open = subtasks.filter((c) => c.open);
     return {
       id: t.id,

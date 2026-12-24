@@ -8,6 +8,7 @@ import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "./context.svelte";
 import { filterLabel, listRef, matchesFilters, matchesQuickFilter, QUICK_FILTERS } from "./filters";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** What a shown task was like, to tell what its disappearance comes from */
 interface Shown {
@@ -96,6 +97,6 @@ function hiddenBy(ctx: QxViewContext, task: TaskNode, list: ListInfo, was: Shown
     return tr("view.hiddenByContext", { name: ctx.activeContext()?.name ?? tr("view.unassigned") });
   }
   // A completed subtask is shown inside its task; as a top-level task it is not
-  if (task.status !== " " && was.wasSubtask && top === task && ctx.hideDone() && !ctx.searchShowsClosed) return tr("view.hiddenByDone");
+  if (!isOpenStatus(task.status) && was.wasSubtask && top === task && ctx.hideDone() && !ctx.searchShowsClosed) return tr("view.hiddenByDone");
   return null;
 }

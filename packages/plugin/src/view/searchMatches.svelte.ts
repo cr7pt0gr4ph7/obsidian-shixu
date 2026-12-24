@@ -5,6 +5,7 @@ import type { QxViewContext } from "./context.svelte";
 import { matchesDeep } from "@quiet-tasks/task-query";
 import { untrack } from "svelte";
 import { watchHidden } from "./hiddenNotice";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** Up to this many other matches are all listed */
 export const OTHER_MATCHES_ALL_UP_TO = 10;
@@ -83,5 +84,5 @@ export function otherMatches(ctx: QxViewContext): TaskHit[] {
     for (const task of list.tasks) if (!shown?.has(task.id) && ctx.inActiveContext(task) && matchesDeep(q, task, list)) rows.push({ list, task });
   }
   const sorted = ctx.sortRows(rows);
-  return [...sorted.filter((r) => r.task.status === " "), ...sorted.filter((r) => r.task.status !== " ")];
+  return [...sorted.filter((r) => isOpenStatus(r.task.status)), ...sorted.filter((r) => !isOpenStatus(r.task.status))];
 }

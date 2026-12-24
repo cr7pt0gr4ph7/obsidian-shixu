@@ -6,6 +6,7 @@ import { tr } from "@quiet-tasks/i18n";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import type { TaskStatus } from "#obsidian-plugin/statuses";
 import {
   batchCanShelve,
   batchComplete,
@@ -17,6 +18,7 @@ import {
   batchMoveToList,
   batchPostponeOneWeek,
   batchReopen,
+  batchSetStatus,
   batchTasks,
   batchToggleShelved,
   batchTopLevel,
@@ -41,6 +43,8 @@ import { copyToClipboard } from "./clipboard";
 import { promptSaveTaskTemplate } from "#obsidian-plugin/view/templates";
 import { menuShortcut, addSubmenu, showMenu } from "#obsidian-plugin/view/widgets";
 import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
+import { isCompletedStatus, isDueStatus, isOpenStatus } from "#obsidian-plugin/statuses";
+import { addStatusItems, setStatusOf } from "./statusMenu";
 
 export interface TaskMeta {
   repeat: string | null;
@@ -63,10 +67,10 @@ export interface TaskMeta {
 // @tg: implements:: [[openspec:task-rows#Deadline mark]]
 // @tg: implements:: [[decisions#Deadline shown as a row mark only]]
 export function deadlineMark(t: TaskNode, warnDays: number, now = today()): TaskMeta["deadline"] {
-  if (t.status !== " " || !t.deadline) return null;
+  if (!isOpenStatus(t.status) || !t.deadline) return null;
   const tip = tr("view.deadlineTip", { date: t.deadline });
   const left = diffDays(now, t.deadline);
-  if (left < 0) return { text: tr("view.deadlineOverdue", { count: -left }), tip, state: "overdue" };
+  if (left < 0 && isDueStatus(t.status)) return { text: tr("view.deadlineOverdue", { count: -left }), tip, state: "overdue" };
   const warn = (warnDays > 0 && left <= warnDays) || (!!t.due && t.due > t.deadline);
   return { text: deadlineText(t.deadline, left, now), tip, state: warn ? "warn" : "" };
 }
@@ -88,7 +92,7 @@ function deadlineText(deadline: string, left: number, now: string): string {
 // @tg: implements:: [[openspec:task-rows#Time on rows]] {confidence: partial}
 export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskMeta {
   const time = timeLabel(taskTime(t));
-  if (t.status !== " ") {
+  if (!isOpenStatus(t.status)) {
     const d = parseDate(t.completedAt);
     const wd = d ? " " + weekdayShort(d.getDay()) : "";
     return {
@@ -96,12 +100,13 @@ export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskM
       date: null,
       postponed: 0,
       deadline: null,
-      completed: (t.status === "x" ? tr("view.completedPrefix") : tr("view.failedPrefix")) + (t.completedAt ? `${t.completedAt}${wd}` : ""),
+      completed: (isCompletedStatus(t.status) ? tr("view.completedPrefix") : tr("view.failedPrefix")) + (t.completedAt ? `${t.completedAt}${wd}` : ""),
       time,
     };
   }
   const clock = t.time ? ` ${t.time}` : "";
-  const isOverdue = overdueDays(t.due) > 0;
+  // A task of the type Other is never overdue
+  const isOverdue = isDueStatus(t.status) && overdueDays(t.due) > 0;
   let date: TaskMeta["date"] = null;
   if (t.startDate && t.due && t.startDate < t.due) {
     const totalDays = diffDays(t.startDate, t.due) + 1;
@@ -121,7 +126,7 @@ export function taskMeta(t: TaskNode, contextDate?: string, warnDays = 2): TaskM
   return {
     repeat: t.repeat ? "↻ " + humanRepeat(t.repeat) : null,
     date,
-    postponed: t.postponed || overdueDays(t.due),
+    postponed: t.postponed || (isDueStatus(t.status) ? overdueDays(t.due) : 0),
     deadline: deadlineMark(t, warnDays),
     completed: null,
     time,
@@ -160,23 +165,24 @@ export function openTaskMenu(
 
 function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boolean): Menu {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(t.status === " " ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => toggleComplete(ctx, t.id, "menu")));
-  if (t.status === " ") {
+  menu.addItem((m) => m.setTitle(isOpenStatus(t.status) ? tr("view.markComplete") : tr("common.reopen")).setIcon("check").onClick(() => toggleComplete(ctx, t.id, "menu")));
+  if (isOpenStatus(t.status)) {
     menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => markFailed(ctx, t.id, "menu")));
   }
+  addStatusSubmenu(menu, t.status, (box) => void setStatusOf(ctx, [t.id], box, "menu"));
   // "Start focus" on open tasks, "Stop focus" on the task of the running session
   if (ctx.focus) {
     const focus = ctx.focus;
     if (focus.taskId === t.id && !focus.state.away) {
       menu.addItem((m) => m.setTitle(tr("focus.stopFocus")).setIcon("square").onClick(() => void focus.stop()));
-    } else if (t.status === " ") {
+    } else if (isOpenStatus(t.status)) {
       menu.addItem((m) => m.setTitle(tr("focus.startFocus")).setIcon("timer").onClick(() => void focus.start(t.id)));
     }
   }
   menu.addSeparator();
   // A completed or failed task moves to the day it was completed on, which is never a later day
   // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
-  const open = t.status === " ";
+  const open = isOpenStatus(t.status);
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => moveToDay(ctx, t, today(), "menu")));
   if (open) menu.addItem((m) => m.setTitle(tr("view.moveToTomorrow")).setIcon("sunrise").onClick(() => moveToDate(ctx, t.id, daysFromToday(1), "menu")));
   else menu.addItem((m) => m.setTitle(tr("view.moveToYesterday")).setIcon("sunset").onClick(() => moveToDay(ctx, t, daysFromToday(-1), "menu")));
@@ -216,7 +222,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
 
   menu.addSeparator();
   // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
-  if (t.status === " " && isWaiting(t)) {
+  if (isOpenStatus(t.status) && isWaiting(t)) {
     addSubmenu(menu, (m) => m.setTitle(tr("view.followUp")).setIcon("calendar-clock"), (sub) => addFollowUpDays(ctx, sub, t.id));
     menu.addItem((m) => m.setTitle(tr("view.answerReceived")).setIcon("message-circle-reply").onClick(() => void ctx.store.answerReceived(t.id)));
     menu.addSeparator();
@@ -235,6 +241,12 @@ function addMoveToList(menu: Menu, lists: ListInfo[], move: (name: string) => vo
   });
 }
 
+/** "Status" with the status menu as its submenu; `current` is checked, `pick` gets the chosen box */
+// @tg: implements:: [[openspec:task-statuses#Status menu]]
+function addStatusSubmenu(menu: Menu, current: TaskStatus | null, pick: (box: TaskStatus) => void) {
+  addSubmenu(menu, (m) => m.setTitle(tr("statuses.menu")).setIcon("circle-dot"), (sub) => addStatusItems(sub, current, pick));
+}
+
 /**
  * Task menu of a row that is part of the batch selection, also opened by the batch bar's `⋯`: every action applies to all
  * selected tasks, like the bar's buttons; "Edit details" opens the batch details dialog. "Open
@@ -251,9 +263,10 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
     menu.addItem((m) => m.setTitle(tr("view.markComplete")).setIcon("check").onClick(() => void batchComplete(ctx)));
     menu.addItem((m) => m.setTitle(tr("view.markFailed")).setIcon("x").onClick(() => void batchFail(ctx)));
   }
-  if (tasks.some((h) => h.task.status !== " ")) {
+  if (tasks.some((h) => !isOpenStatus(h.task.status))) {
     menu.addItem((m) => m.setTitle(tr("common.reopen")).setIcon("rotate-ccw").onClick(() => void batchReopen(ctx)));
   }
+  addStatusSubmenu(menu, null, (box) => void batchSetStatus(ctx, box));
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.moveToToday")).setIcon("sun").onClick(() => void batchToToday(ctx)));
   // Without an open task in the selection the entries are those of a completed task

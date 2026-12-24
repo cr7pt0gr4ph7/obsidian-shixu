@@ -41,6 +41,7 @@ import { detachTask, findSiblingsOf, findTask, removeTask, subtreeIdSet, walkTas
 import { noteName, parentFolder } from "@quiet-tasks/utilities/paths";
 import { uniq } from "@quiet-tasks/utilities/text";
 import { placeBefore, placeBlock, sameOrder, type BlockPlace } from "@quiet-tasks/utilities/collections";
+import { completedBox, failedBox, isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus, openBox, waitingStatusChange } from "@quiet-tasks/task-parser/statuses";
 
 /** A save found the list file changed since the store last read or wrote it */
 export class SaveConflictError extends Error {
@@ -303,7 +304,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     for (const id of before) {
       if (after.has(id)) continue;
       const hit = this.find(id);
-      if (hit && hit.task.status === " ") titles.push(hit.task.title);
+      if (hit && isOpenStatus(hit.task.status)) titles.push(hit.task.title);
     }
     if (titles.length) this.trigger("unblocked", titles);
     return result;
@@ -469,7 +470,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
         walkTasks([top], (t) => {
           for (const tag of t.tags || []) {
             allSet.add(tag);
-            if (count && t.status === " ") openMap.set(tag, (openMap.get(tag) || 0) + 1);
+            if (count && isOpenStatus(t.status)) openMap.set(tag, (openMap.get(tag) || 0) + 1);
           }
         });
       }
@@ -490,7 +491,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       for (const top of l.tasks) {
         if (counted && !counted(top)) continue;
         walkTasks([top], (t) => {
-          if (t.status !== " ") return;
+          if (!isOpenStatus(t.status)) return;
           for (const tag of new Set(t.tags || [])) {
             const tasks = byTag.get(tag);
             if (tasks) tasks.push(t);
@@ -1396,7 +1397,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const hits: TaskHit[] = [];
     for (const list of this.lists) {
       walkTasks(list.tasks, (task, parent) => {
-        if (task.status === " " && !task.shelved && task.due && task.due < now && !(parent === null && isDayOffTask(task, tag))) hits.push({ list, task });
+        if (isDueStatus(task.status) && !task.shelved && task.due && task.due < now && !(parent === null && isDayOffTask(task, tag))) hits.push({ list, task });
       });
     }
     return hits;
@@ -1813,7 +1814,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const startVal = defaults?.startDate || null;
     const finalStart = startVal && dueVal && startVal > dueVal ? dueVal : startVal;
     const finalDue = startVal && dueVal && startVal > dueVal ? startVal : dueVal;
-    const stVal: TaskStatus = defaults?.status || " ";
+    const stVal: TaskStatus = defaults?.status || openBox();
     const node: TaskNode = {
       ...blankNode(),
       title: p.title,
@@ -1862,7 +1863,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       const child: TaskNode = {
         ...blankNode(),
         title: sp.title,
-        status: sub.done ? "x" : " ",
+        status: sub.done ? completedBox() : openBox(),
         createdAt: node.createdAt,
         due: sp.due,
         deadline: sp.deadline ?? null,
@@ -1989,32 +1990,77 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   }
 
   /** Give a task another status (with a completion note, if closed), as one logged undo step; the caller saves its list */
-  private changeStatus({ list, task: t }: TaskHit, status: TaskStatus, completedAt?: string, completionNote = "") {
-    const kind = status === " " ? "reopen" : status === "-" ? "fail" : "complete";
-    const undo = this.pushUndo(phraseOf(kind, t.title, null, {}), [list]);
-    const fields: Record<string, string> = { list: list.name, from: statusWord(t.status) };
-    if (t.status !== " " && t.completedAt) fields.completed = t.completedAt;
+  // @tg: implements:: [[openspec:task-statuses#Setting a status]]
+  private changeStatus(hit: TaskHit, status: TaskStatus, completedAt?: string, completionNote = "") {
+    const { list, task: t } = hit;
+    const kind = statusChangeKind(t.status, status);
+    const undo = this.pushUndo(phraseOf(kind, t.title, null, { to: statusWord(status) }), [list]);
+    const fields = this.applyStatus(hit, status, completedAt, completionNote);
+    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
+  }
+
+  /**
+   * Give a task another status, with what goes with it: the completion or failure date (kept when a closed task changes
+   * between closed statuses), the next occurrence of a repeating task that gets completed, the end of its focus session
+   * and its completion note. Returns the log fields
+   */
+  private applyStatus(hit: TaskHit, status: TaskStatus, completedAt?: string, completionNote = ""): Record<string, string> {
+    const t = hit.task;
+    const fields: Record<string, string> = { list: hit.list.name, from: statusWord(t.status) };
+    if (!isOpenStatus(t.status) && t.completedAt) fields.completed = t.completedAt;
     fields.to = statusWord(status);
-    if (status === " ") reopenTask(t);
-    else {
-      const next = this.closeTask({ list, task: t }, status, completedAt);
+    if (isOpenStatus(status)) reopenTask(t, status);
+    else if (!isOpenStatus(t.status)) {
+      t.status = status;
+      t.completedAt = completedAt || t.completedAt || today();
+      addCompletionNote(t, completionNote);
+    } else {
+      const next = this.closeTask(hit, status, completedAt);
       if (next) fields.next = next;
       // After the next occurrence was copied from the task, which must not carry this note
       addCompletionNote(t, completionNote);
     }
-    this.log({ kind, title: t.title, count: null, fields, tasks: [] }, undo);
+    return fields;
   }
 
   /**
    * Complete or fail a task on the day `completedAt` (today by default). A focus session on it ends here: its time is
    * recorded with the status change. Returns the date of the next occurrence a completed repeating task spawned
    */
-  private closeTask({ list, task: t }: TaskHit, status: "x" | "-", completedAt?: string): string | null {
-    const focused = t.status === " " ? (this.onClose?.(t) ?? 0) : 0;
+  private closeTask({ list, task: t }: TaskHit, status: TaskStatus, completedAt?: string): string | null {
+    const focused = isOpenStatus(t.status) ? (this.onClose?.(t) ?? 0) : 0;
     if (focused > 0) t.spent = (t.spent || 0) + focused;
     t.status = status;
     t.completedAt = completedAt || today();
-    return status === "x" && t.repeat ? this.spawnNextRepeatIfNeeded(list, t) : null;
+    return isCompletedStatus(status) && t.repeat ? this.spawnNextRepeatIfNeeded(list, t) : null;
+  }
+
+  /**
+   * Give tasks a status (a box), as one undo step: what `setStatus` does for one task. Tasks that have it already are
+   * left alone; returns how many changed
+   */
+  // @tg: implements:: [[openspec:task-statuses#Status menu]]
+  // @tg: implements:: [[openspec:task-statuses#Setting a status]]
+  async batchSetStatus(ids: string[], status: TaskStatus): Promise<number> {
+    return this.reportUnblocked(async () => {
+      this.releaseHolds();
+      const hits = this.hits(ids, (h) => h.task.status !== status);
+      if (!hits.length) return 0;
+      if (hits.length === 1) {
+        this.changeStatus(hits[0], status);
+        await this.persist(hits[0].list);
+        return 1;
+      }
+      const affected = listsOf(hits);
+      const kinds = new Set(hits.map((h) => statusChangeKind(h.task.status, status)));
+      const kind = kinds.size === 1 ? [...kinds][0] : "set-status";
+      const to = statusWord(status);
+      const undo = this.pushUndo(phraseOf(kind, null, hits.length, { to }), affected);
+      const tasks = hits.map((h) => ({ title: h.task.title, fields: this.applyStatus(h, status) }));
+      this.log({ kind, title: null, count: hits.length, fields: { to }, tasks }, undo);
+      await this.saveAll(affected);
+      return hits.length;
+    });
   }
 
   /**
@@ -2072,7 +2118,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   // @tg: implements:: [[decisions#Completion note in the title or the note]]
   async completeWithNote(id: string, note: string, completedAt?: string, fail = false) {
     this.releaseHolds();
-    if (this.find(id)?.task.status !== " ") return;
+    if (!isOpenStatus(this.find(id)?.task.status)) return;
     return this.reportUnblocked(() => this.toggleTask(id, fail, completedAt, undefined, note));
   }
 
@@ -2086,13 +2132,13 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const hit = this.find(id);
     if (!hit) return;
     const t = hit.task;
-    this.changeStatus(hit, t.status !== " " ? " " : fail ? "-" : "x", completedAt, completionNote);
-    const hold = holdOpenMs !== undefined && t.status !== " ";
+    this.changeStatus(hit, !isOpenStatus(t.status) ? openBox() : fail ? failedBox() : completedBox(), completedAt, completionNote);
+    const hold = holdOpenMs !== undefined && !isOpenStatus(t.status);
     const saved = this.persist(hit.list, !hold);
     if (hold) {
       // Saved as completed, shown as open until the view's animation ends (`releaseHold`), at the latest after `holdOpenMs`
       this.held.set(id, { task: t, status: t.status, completedAt: t.completedAt ?? null, timer: setTimeout(() => this.releaseHold(id), holdOpenMs) });
-      t.status = " ";
+      t.status = openBox();
       t.completedAt = null;
       this.trigger("update");
     }
@@ -2278,7 +2324,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
         if (startAfter !== undefined && (t.startDate ?? "none") === startAfter) t.startDate = startBefore === "none" ? null : startBefore;
       } else if (kind === "status") {
         t.status = statusOfWord(f.from);
-        t.completedAt = t.status === " " ? null : f.completed || today();
+        t.completedAt = isOpenStatus(t.status) ? null : f.completed || today();
       } else if (target) {
         const d = detachTask(hit.list.tasks, t.id);
         if (d) target.tasks.push(d);
@@ -2331,7 +2377,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   /** Tasks dropped on the day `dateStr` as a whole (see `dropOnDate`); subtasks become top-level tasks. One undo step; returns how many changed */
   // @tg: implements:: [[openspec:task-operations#Dropping a completed task on a day]]
   async dropOnDay(ids: string[], dateStr: string, byCompletion = false): Promise<number> {
-    const anyOpen = ids.some((id) => this.find(id)?.task.status === " ");
+    const anyOpen = ids.some((id) => isOpenStatus(this.find(id)?.task.status));
     return this.applyDrop(ids, anyOpen ? "reschedule" : "edit", (t) => dropOnDate(t, dateStr, byCompletion), { toTopLevel: true });
   }
 
@@ -2852,7 +2898,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const alreadyExists = siblings.some(
       (x) =>
         x !== t &&
-        x.status === " " &&
+        isOpenStatus(x.status) &&
         // A reopened task keeps its completion note, which the next occurrence never had
         (x.title === t.title || t.title.startsWith(`${x.title} -> `)) &&
         x.repeat === t.repeat &&
@@ -2940,7 +2986,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const lists = [hit.list, ...this.lists.filter((l) => l !== hit.list)];
     for (const l of lists) {
       for (const t of l.tasks) {
-        if (t.status !== " " || t === hit.task || t === parent || current.has(t)) continue;
+        if (!isOpenStatus(t.status) || t === hit.task || t === parent || current.has(t)) continue;
         if (this.deps.dependsOn(t, hit.task)) continue;
         out.push({ list: l, task: t });
       }
@@ -3056,6 +3102,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * today; a person the task already waits for is not added again (returns false)
    */
   // @tg: implements:: [[openspec:waiting-for#Marking a task as waiting]]
+  // @tg: implements:: [[openspec:waiting-for#Waiting status from the waiting actions]]
   async addWaiting(id: string, entry: string, samePerson: (a: string, b: string) => boolean = (a, b) => a.toLowerCase() === b.toLowerCase()): Promise<boolean> {
     this.releaseHolds();
     const hit = this.find(id);
@@ -3066,6 +3113,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     this.pushUndo(tr("undo.waiting", { title: t.title }), [hit.list], { kind: "waiting", hits: [hit] });
     if (!t.waiting?.length) t.since = today();
     t.waiting = [...(t.waiting || []), value];
+    t.status = waitingStatusChange(t.status, true) ?? t.status;
     await this.persist(hit.list);
     return true;
   }
@@ -3079,7 +3127,10 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const t = hit.task;
     this.pushUndo(tr("undo.edit", { title: t.title }), [hit.list], { kind: "edit", hits: [hit] });
     t.waiting = t.waiting.filter((w) => w !== entry);
-    if (!t.waiting.length) t.since = null;
+    if (!t.waiting.length) {
+      t.since = null;
+      t.status = waitingStatusChange(t.status, false) ?? t.status;
+    }
     await this.persist(hit.list);
   }
 
@@ -3096,6 +3147,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
 
   /** "Answer received": the task no longer waits; the waiting and since fields are removed */
   // @tg: implements:: [[openspec:waiting-for#Follow up and answer received]]
+  // @tg: implements:: [[openspec:waiting-for#Waiting status from the waiting actions]]
   async answerReceived(id: string) {
     this.releaseHolds();
     const hit = this.find(id);
@@ -3103,6 +3155,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     this.pushUndo(tr("undo.answerReceived", { title: hit.task.title }), [hit.list], { kind: "answer-received", hits: [hit] });
     hit.task.waiting = [];
     hit.task.since = null;
+    hit.task.status = waitingStatusChange(hit.task.status, false) ?? hit.task.status;
     await this.persist(hit.list);
   }
 
@@ -3511,15 +3564,15 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]]
   async batchComplete(ids: string[]) {
-    return this.reportUnblocked(() => this.closeTasks(ids, "x"));
+    return this.reportUnblocked(() => this.closeTasks(ids, completedBox()));
   }
 
   /** Complete or fail the open tasks among `ids` as one undo step; returns how many */
-  private async closeTasks(ids: string[], status: "x" | "-"): Promise<number> {
+  private async closeTasks(ids: string[], status: TaskStatus): Promise<number> {
     this.releaseHolds();
-    const hits = this.hits(ids, (h) => h.task.status === " ");
+    const hits = this.hits(ids, (h) => isOpenStatus(h.task.status));
     if (!hits.length) return 0;
-    const done = status === "x";
+    const done = isCompletedStatus(status);
     const affected = listsOf(hits);
     const undo = this.pushUndo(tr(done ? "undo.completeTasks" : "undo.failTasks", { count: hits.length }), affected);
     const nexts = new Map(hits.map((h) => [h.task, this.closeTask(h, status)]));
@@ -3537,14 +3590,14 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   /** Mark the open tasks among `ids` as failed (repeating tasks spawn no next occurrence, as with a single task) */
   // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
   async batchFail(ids: string[]) {
-    return this.reportUnblocked(() => this.closeTasks(ids, "-"));
+    return this.reportUnblocked(() => this.closeTasks(ids, failedBox()));
   }
 
   /** Reopen the completed and failed tasks among `ids` */
   // @tg: implements:: [[openspec:task-rows#Task menu of a batch selection]]
   async batchReopen(ids: string[]) {
     this.releaseHolds();
-    const hits = this.hits(ids, (x) => x.task.status !== " ");
+    const hits = this.hits(ids, (x) => !isOpenStatus(x.task.status));
     if (!hits.length) return 0;
     const affected = listsOf(hits);
     const undo = this.pushUndo(tr("undo.reopenTasks", { count: hits.length }), affected);
@@ -3565,7 +3618,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
   async setCompletionDate(id: string, dateStr: string) {
     const t = this.find(id)?.task;
-    if (!t || t.status === " " || t.completedAt === dateStr) return;
+    if (!t || isOpenStatus(t.status) || t.completedAt === dateStr) return;
     await this.update(id, { completedAt: dateStr });
   }
 
@@ -3580,8 +3633,8 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     this.releaseHolds();
     const now = today();
     const all = this.hits(ids);
-    const hits = completion ? all.filter((h) => h.task.status === " ") : all;
-    const closed = completion && dateStr <= now ? all.filter((h) => h.task.status !== " " && h.task.completedAt !== dateStr) : [];
+    const hits = completion ? all.filter((h) => isOpenStatus(h.task.status)) : all;
+    const closed = completion && dateStr <= now ? all.filter((h) => !isOpenStatus(h.task.status) && h.task.completedAt !== dateStr) : [];
     const count = hits.length + closed.length;
     if (!count) return 0;
     const affected = listsOf([...hits, ...closed]);
@@ -3610,7 +3663,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   // @tg: implements:: [[openspec:task-operations#Applying a proposed timetable]]
   async applyTimetable(times: Map<string, string>, clear: string[]): Promise<number> {
     this.releaseHolds();
-    const timed = [...times].map(([id, time]) => ({ hit: this.find(id), time })).filter((x) => !!x.hit && x.hit.task.status === " ");
+    const timed = [...times].map(([id, time]) => ({ hit: this.find(id), time })).filter((x) => !!x.hit && isOpenStatus(x.hit.task.status));
     const cleared = this.hits(
       clear.filter((id) => !times.has(id)),
       (h) => h.task.proposed
@@ -3775,11 +3828,11 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     // A completed task can't go to a later day, and one that is on the day already stays as it is (see dropOnDate)
-    const goes = (h: TaskHit) => h.task.status === " " || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
+    const goes = (h: TaskHit) => isOpenStatus(h.task.status) || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
     const resched = hits.filter((h) => !dayIds.includes(h.task.id) && goes(h));
     // With `toTopLevel` subtasks are top-level tasks of the day afterwards, so they get a place in its order too
     const topLevel = (h: TaskHit) => toTopLevel || h.list.tasks.includes(h.task);
-    const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (h.task.status === " " && topLevel(h))).map((h) => h.task.id);
+    const ordered = hits.filter((h) => dayIds.includes(h.task.id) || (isOpenStatus(h.task.status) && topLevel(h))).map((h) => h.task.id);
     const changes = this.orderChanges(placeBefore(dayIds, ordered, String, beforeId));
     if (!resched.length && !changes.length) return 0;
     const affected = listsOf([...resched, ...changes]);
@@ -3802,14 +3855,14 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const target = edit.list !== undefined ? this.list(edit.list) : undefined;
     const hits = this.hits(ids);
     const moving = target ? this.outermostHits(ids).filter((h) => h.list !== target) : [];
-    const candidates = edit.blockers?.add.length ? new Set(sharedBlockerCandidates(this, hits.filter((h) => h.task.status === " ")).map((c) => c.task.id)) : null;
+    const candidates = edit.blockers?.add.length ? new Set(sharedBlockerCandidates(this, hits.filter((h) => isOpenStatus(h.task.status))).map((c) => c.task.id)) : null;
     const fields = (t: TaskNode) => JSON.stringify({ ...t, children: undefined });
     const changes = hits
       .map((h) => {
         const list = target ?? h.list;
-        const own = h.task.status === " " && edit.blockers ? this.deps.blockers(h.task).map((b) => ({ link: b.link, key: blockerKey(b) })) : [];
+        const own = isOpenStatus(h.task.status) && edit.blockers ? this.deps.blockers(h.task).map((b) => ({ link: b.link, key: blockerKey(b) })) : [];
         const removed = own.filter((b) => edit.blockers!.remove.includes(b.key)).map((b) => b.link);
-        const added = h.task.status !== " " ? [] : (edit.blockers?.add ?? []).filter((id) => candidates!.has(id) && !own.some((b) => b.key === id)).map((id) => this.find(id)!);
+        const added = !isOpenStatus(h.task.status) ? [] : (edit.blockers?.add ?? []).filter((id) => candidates!.has(id) && !own.some((b) => b.key === id)).map((id) => this.find(id)!);
         return { ...h, target: list, next: editedCopy(this, h, edit, list), removed, added };
       })
       .filter((c) => c.removed.length || c.added.length || fields(c.next) !== fields(c.task) || moving.some((m) => m.task === c.task));
@@ -3869,9 +3922,17 @@ const idOf = (t: TaskNode) => t.id;
 /** The lists the tasks are in, each once */
 const listsOf = (hits: readonly TaskHit[]): ListInfo[] => [...new Set(hits.map((h) => h.list))];
 
-function reopenTask(t: TaskNode) {
-  t.status = " ";
+/** Give a task a status that counts as open (To do by default), without a completion date */
+function reopenTask(t: TaskNode, status: TaskStatus = openBox()) {
+  t.status = status;
   t.completedAt = null;
+}
+
+/** The log kind of a status change: completing, failing, reopening a closed task as To do, or setting another status */
+function statusChangeKind(from: TaskStatus, to: TaskStatus): string {
+  if (isFailedStatus(to)) return "fail";
+  if (isCompletedStatus(to)) return "complete";
+  return !isOpenStatus(from) && to === openBox() ? "reopen" : "set-status";
 }
 
 /** The fields among `keys` that `fields` has */

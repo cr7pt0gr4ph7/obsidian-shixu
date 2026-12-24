@@ -6,6 +6,7 @@ import type { TaskRef } from "@quiet-tasks/task-store/store";
 import type { TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { moveToDate, toggleComplete } from "#obsidian-plugin/view/task/actions";
+import { openBox } from "#obsidian-plugin/statuses";
 import {
   candidates,
   emptyReason,
@@ -179,7 +180,7 @@ export async function whatNowUndo(ctx: QxViewContext) {
   const done = ws?.done ?? null;
   await ctx.doUndo();
   if (ws && done && ctx.whatNow === ws) {
-    ws.shown = { ...done, id: null, status: " " };
+    ws.shown = { ...done, id: null, status: openBox() };
     ws.done = null;
   }
 }

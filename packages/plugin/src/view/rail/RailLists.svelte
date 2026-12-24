@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box
   import { tr } from "@quiet-tasks/i18n";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
@@ -33,7 +34,7 @@
     return ctx.store.getSettings().listSort ?? "manual";
   });
   // Open top-level tasks of a list, inside the chosen context (the number its entry shows)
-  const listOpen = (l: ListInfo) => l.tasks.filter((t) => t.status === " " && ctx.inActiveContext(t)).length;
+  const listOpen = (l: ListInfo) => l.tasks.filter((t) => isOpenStatus(t.status) && ctx.inActiveContext(t)).length;
   // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
   const sortedLists = $derived(sortItems(lists, sort, (l) => l.name, listOpen));
 

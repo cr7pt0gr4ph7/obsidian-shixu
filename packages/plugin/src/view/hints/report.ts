@@ -6,6 +6,7 @@ import { hintEvents } from "#obsidian-plugin/features/hints/index";
 import type { ChangeVia, NavVia, TaskChange } from "#obsidian-plugin/features/hints/events";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskStore } from "#obsidian-plugin/store";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** A new date as the batch actions name it: `today`, `tomorrow`, `week` (in seven days) or another `date` */
 export function rescheduleValue(date: string): string {
@@ -23,7 +24,7 @@ export function reportChange(taskId: string, change: TaskChange, via: ChangeVia,
 
 /** Completing, failing or reopening a task, depending on its current status */
 export function reportToggle(store: TaskStore, taskId: string, via: ChangeVia, fail = false) {
-  const open = store.find(taskId)?.task.status === " ";
+  const open = isOpenStatus(store.find(taskId)?.task.status);
   reportChange(taskId, !open ? "reopen" : fail ? "fail" : "complete", via);
 }
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { openStatusMenu, statusMark } from "./statusMenu";
+  import { boxLabel, isOpenStatus } from "#obsidian-plugin/statuses";
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
   import { reportChange, reportMove, reportReschedule, reportToggle } from "#obsidian-plugin/view/hints/report";
   import { Menu, Notice } from "obsidian";
@@ -57,10 +59,10 @@
       // Subtasks and links in the order they are written
       items: taskItems(task).map((it) =>
         it.sub
-          ? { key: it.sub.id, sub: { id: it.sub.id, title: it.sub.title, done: it.sub.status !== " " } }
+          ? { key: it.sub.id, sub: { id: it.sub.id, title: it.sub.title, done: !isOpenStatus(it.sub.status) } }
           : { key: linkKey(it.link.target), link: { type: it.link.type, target: it.link.target, ...describeLink(it.link.target) } }
       ),
-      subs: task.children.map((c) => ({ id: c.id, title: c.title, done: c.status !== " " })),
+      subs: task.children.map((c) => ({ id: c.id, title: c.title, done: !isOpenStatus(c.status) })),
     };
   });
   const listInfo = $derived.by(() => {
@@ -108,7 +110,7 @@
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.contains(active) && active.matches("input, textarea")) active.blur();
     void ctx.flushPendingEdits().then(async () => {
-      if (markDone && task.status === " ") {
+      if (markDone && isOpenStatus(task.status)) {
         reportToggle(ctx.store, task.id, "drawer");
         await ctx.store.toggle(task.id);
       }
@@ -558,7 +560,7 @@
   // @tg: implements:: [[openspec:task-detail#Completing with a note]]
   // @tg: implements:: [[openspec:task-detail#Failing on another day or with a note]]
   function openCompleteMenu(ev: MouseEvent, fail: boolean) {
-    if (task.status !== " ") return;
+    if (!isOpenStatus(task.status)) return;
     ev.preventDefault();
     ev.stopPropagation();
     const button = ev.currentTarget as HTMLElement;
@@ -597,7 +599,7 @@
   /** Complete or fail the task on `date` */
   function closeOn(date: string, fail: boolean) {
     completePopover = null;
-    if (task.status === " ") {
+    if (isOpenStatus(task.status)) {
       reportToggle(ctx.store, task.id, "drawer", fail);
       void ctx.store.toggle(task.id, fail, date);
     }
@@ -607,7 +609,7 @@
   async function closeWithNote(note: string, date: string, fail: boolean) {
     completePopover = null;
     await flushAll();
-    if (task.status !== " ") return;
+    if (!isOpenStatus(task.status)) return;
     reportToggle(ctx.store, task.id, "drawer", fail);
     await ctx.store.completeWithNote(task.id, note, date, fail);
   }
@@ -686,6 +688,16 @@
       </span>
       <span class="qx-detail-list-chev" {@attach icon("chevron-down")}></span>
     </div>
+    <!-- The task's status: a click opens the status menu -->
+    <!-- @tg: implements:: [[openspec:task-statuses#Status menu]] -->
+    <button
+      class="qx-detail-status {listColorClass(listInfo.color)}"
+      style:--qx-c={listColorVar(listInfo.color)}
+      data-focus-key="status"
+      aria-haspopup="menu"
+      onclick={(ev) => openStatusMenu(ctx, ev, [task.id], "drawer")}
+      ><span class="qx-detail-status-ic" {@attach statusMark(t.status)}></span><span class="qx-detail-status-label">{boxLabel(t.status)}</span></button
+    >
     <!-- svelte-ignore a11y_consider_explicit_label -->
     <button class="qx-icon-btn" {@attach tooltip(tips.close)} data-focus-key="close" onclick={() => (ctx.selectedId = null)} {@attach icon("x")}></button>
   </div>
@@ -829,7 +841,7 @@
           </select>
         </div>
       </div>
-      {#if t.status === " " && quickDates.length}
+      {#if isOpenStatus(t.status) && quickDates.length}
         <!-- svelte-ignore a11y_interactive_supports_focus -->
         <div class="qx-detail-row qx-detail-quick" role="toolbar" onkeydown={onQuickKey}>
           {#each quickDates as q, i (q.label)}
@@ -876,7 +888,7 @@
           />
         </div>
       </div>
-      <FocusControls {ctx} {task} open={t.status === " "} />
+      <FocusControls {ctx} {task} open={isOpenStatus(t.status)} />
     </div>
 
     <!-- Priority: colored quadrant pills consistent with the "New task" modal -->
@@ -927,7 +939,7 @@
   <div class="qx-detail-btns">
     <button
       class="qx-btn-primary"
-      {@attach tooltip(t.status === " " ? tips.complete : undefined, { placement: "top" })}
+      {@attach tooltip(isOpenStatus(t.status) ? tips.complete : undefined, { placement: "top" })}
       data-focus-key="btn:done"
       data-focus-group="bottom"
       onclick={() => {
@@ -936,9 +948,9 @@
       }}
       oncontextmenu={(ev) => openCompleteMenu(ev, false)}
     >
-      {t.status === " " ? tr("common.complete") : tr("common.reopen")}
+      {isOpenStatus(t.status) ? tr("common.complete") : tr("common.reopen")}
     </button>
-    {#if t.status === " "}
+    {#if isOpenStatus(t.status)}
       <button
         class="qx-btn"
         data-focus-key="btn:fail"
@@ -955,7 +967,7 @@
   </div>
 </div>
 
-{#if completePopover && t.status === " "}
+{#if completePopover && isOpenStatus(t.status)}
   {@const { kind, fail, anchor } = completePopover}
   {#if kind === "note"}
     <CompleteNotePopover bind:this={notePopover} {anchor} {fail} onCommit={(note, date) => closeWithNote(note, date, fail)} onCancel={cancelCompletePopover} />

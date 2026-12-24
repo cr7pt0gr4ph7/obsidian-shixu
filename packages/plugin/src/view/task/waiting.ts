@@ -6,6 +6,7 @@ import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** The people a task waits for, each once */
 export function peopleOf(ctx: TaskHost, task: TaskNode, list: ListInfo): (Person & { entry: string })[] {
@@ -66,7 +67,7 @@ export function waitingCards(
     for (const top of l.tasks) {
       walkTasks([top], (t, parent) => {
         const open = isWaiting(t);
-        if ((!open && (hideDone || t.status === " ")) || !accept(t, l, top)) return;
+        if ((!open && (hideDone || isOpenStatus(t.status))) || !accept(t, l, top)) return;
         const days = waitingDays(t, now);
         for (const p of peopleOf(ctx, t, l)) {
           const card = cards.get(p.key) ?? { person: p, rows: [], open: 0, oldest: null };

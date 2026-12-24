@@ -129,6 +129,7 @@ color: "#2563eb"
 | Token | Meaning |
 | ----- | ----- |
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled |
+| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants), with **Use emoji shorthands** on |
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[shelved::yes]` / `📑` | Set aside on the **Shelved tasks** card of **My Day** and **My Week** |
@@ -231,7 +232,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 
 | Function | Does |
 | --- | --- |
-| `version` | `1`. Raised only when a documented call changes its behavior. |
+| `version` | `2`. Raised only when a documented call changes its behavior. Version 2 names statuses by their ID (`"completed"` instead of version 1's `"done"`). |
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
 | `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list`, `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
@@ -239,7 +240,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
 | `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
-| `setStatus(ref, status)` | Sets `"open"`, `"done"` or `"failed"`. |
+| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Task statuses**. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags`, `note` and the [times and links](#deadline-times-and-links) below. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
 | `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |
@@ -250,7 +251,7 @@ Each change is one undo step. Asking for what is already the case (completing a 
 
 ### Tasks
 
-A task is a plain copy that does not follow later changes; ask again after a change event. Fields: `id`, `ref`, `list`, `path` (the list file), `title`, `status` (`"open"`, `"done"`, `"failed"`; later versions may add values), `date`, `startDate`, `deadline`, `completedAt`, `createdAt` (`YYYY-MM-DD` or `null`), `time` (`HH:mm` or `null`), `repeat` (the rule as written, or `null`), `important`, `urgent`, `shelved`, `postponed` (days), `estimate` and `spent` (minutes, `0` for none), `goals` (names), `blockedBy` (the `ref` of each blocking task; a link for one outside the lists), `waitingFor` (people as written: `Bob` or `[[Alice]]`), `waitingSince` (a date or `null`), `links` (as written), `tags` (without `#`), `note` (one string), `blockId`, `parent` (the parent's `id`, or `null`) and `subtasks`.
+A task is a plain copy that does not follow later changes; ask again after a change event. Fields: `id`, `ref`, `list`, `path` (the list file), `title`, `status` (the ID of its status, such as `"open"`, `"in-progress"`, `"completed"` or `"failed"`; `"unknown"` for a box no status defines), `statusType` (`"open"`, `"in-progress"`, `"waiting"`, `"completed"`, `"failed"`, `"other"` or `"unknown"`), `date`, `startDate`, `deadline`, `completedAt`, `createdAt` (`YYYY-MM-DD` or `null`), `time` (`HH:mm` or `null`), `repeat` (the rule as written, or `null`), `important`, `urgent`, `shelved`, `postponed` (days), `estimate` and `spent` (minutes, `0` for none), `goals` (names), `blockedBy` (the `ref` of each blocking task; a link for one outside the lists), `waitingFor` (people as written: `Bob` or `[[Alice]]`), `waitingSince` (a date or `null`), `links` (as written), `tags` (without `#`), `note` (one string), `blockId`, `parent` (the parent's `id`, or `null`) and `subtasks`.
 
 ### Deadline, times and links
 
@@ -288,7 +289,8 @@ A title can match several tasks of a list (subtasks included). Of several, the o
 | --- | --- |
 | `list` | Tasks of that list. |
 | `tag` | Tasks with that tag (with or without `#`). |
-| `status` | `"open"` (default), `"done"`, `"failed"` or `"any"`. |
+| `status` | A status ID, `"unknown"` or `"any"`. Without `status` and `statusType`: the tasks that count as open (to do, in progress, waiting, …). |
+| `statusType` | Tasks whose status has that type (see `statusType` above). |
 | `date` | `"today"`, `"tomorrow"`, `"YYYY-MM-DD"` or `{ from, to }`: tasks whose date, or range from start date to date, covers one of these days. A task with only a deadline counts by its deadline. |
 | `unscheduled` | `true`: tasks with neither date, start date nor deadline. |
 | `important`, `urgent`, `shelved` | Tasks with that flag set (`true`) or not set (`false`). |
@@ -301,7 +303,7 @@ A failing call rejects with an `Error` whose `code` is `not-found` (no task matc
 
 ### What stays the same
 
-The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `1`. Later versions may add functions, optional arguments, filters, task fields, `status` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](packages/plugin/src/plugin-api/api.ts).
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `2`. Later versions may add functions, optional arguments, filters, task fields, `status` and `statusType` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](docs/internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](packages/plugin/src/plugin-api/api.ts).
 
 A change callback that changes tasks is called again by its own change: avoid such loops in your script.
 
@@ -562,22 +564,22 @@ const today = await api.tasks({ date: "today" });
 
 | 函数 | 作用 |
 | --- | --- |
-| `version` | `1`；只有已记载的调用行为改变时才会提高。 |
+| `version` | `2`；只有已记载的调用行为改变时才会提高。版本 2 用状态 ID 表示状态（版本 1 的 `"done"` 现为 `"completed"`）。 |
 | `ready()` | 清单读取完成后 resolve。 |
 | `lists()` | 清单名称，按侧边栏顺序。 |
 | `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
 | `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
-| `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（默认 `"open"`，`"any"` 为全部）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
+| `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（状态 ID、`"unknown"` 或 `"any"`；不给 `status` 和 `statusType` 时为所有算作未完成的任务）、`statusType`（状态类型）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |
 | `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
-| `setStatus(ref, status)` | 设为 `"open"`、`"done"` 或 `"failed"`。 |
+| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → 事项状态”中添加的状态。 |
 | `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note` 及下述时长与关联字段；`null` 删除日期、截止日期、时间、重复规则、预计或实际用时。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
 | `pin(ref)` | 为任务写入块 ID（`^qx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |
 | `open(target?)` | 打开视图并显示 `{ section }`（`all`、`matrix`、`schedule`、`unscheduled`、`recurring`、`waiting`、`memos`、`day`、`week`、`month`、`goals`、`stats`）、`{ list }` 或 `{ task }`（在详情抽屉中显示该任务）。 |
 | `on("change", callback)` | 任务或清单变化后（通过 API、在视图中、撤销、或清单文件在别处被编辑后）调用 `callback`，每个修改步骤调用一次；返回取消订阅的函数。 |
 
-**任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（`"open"`、`"done"`、`"failed"`，以后可能增加取值）、`date`、`startDate`、`deadline`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`estimate`、`spent`（分钟，无则为 `0`）、`goals`（目标名称）、`blockedBy`（受阻于的任务的 `ref`）、`waitingFor`（等待的人）、`waitingSince`、`links`（链接）、`tags`、`note`、`blockId`、`parent`、`subtasks`。
+**任务对象**是不会随之变化的普通副本，字段：`id`、`ref`、`list`、`path`、`title`、`status`（状态 ID，如 `"open"`、`"in-progress"`、`"completed"`、`"failed"`；没有状态定义的勾选框为 `"unknown"`）、`statusType`（`"open"`、`"in-progress"`、`"waiting"`、`"completed"`、`"failed"`、`"other"` 或 `"unknown"`）、`date`、`startDate`、`deadline`、`completedAt`、`createdAt`、`time`、`repeat`、`important`、`urgent`、`shelved`、`postponed`、`estimate`、`spent`（分钟，无则为 `0`）、`goals`（目标名称）、`blockedBy`（受阻于的任务的 `ref`）、`waitingFor`（等待的人）、`waitingSince`、`links`（链接）、`tags`、`note`、`blockId`、`parent`、`subtasks`。
 
 **截止日期、时长与关联**：`addTask`（字段或 `defaults`）与 `update` 还接受 `deadline`、`estimate` 与 `spent`（分钟数或 `"1h30m"`）、`goals`（已有目标的名称）、`blockedBy`（任务引用）、`waitingFor`（姓名或 `"[[Alice]]"`）、`waitingSince` 与 `links`（笔记链接或网址）。数组会替换原有的值，空数组则清除。
 
@@ -585,7 +587,7 @@ const today = await api.tasks({ date: "today" });
 
 **错误**：失败的调用以带 `code` 的 `Error` 拒绝：`not-found`、`ambiguous`、`unknown-list`（API 不会新建清单）、`invalid`（参数缺失或格式错误）；失败的调用不会修改任何文件。
 
-**稳定性**：`api.version` 为 `1` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["quiet-tasks"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/plugin-api/api.ts`](packages/plugin/src/plugin-api/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
+**稳定性**：`api.version` 为 `2` 期间，以上函数、参数、字段、引用形式、视图名称与错误代码保持不变；以后的版本可能增加函数、可选参数、筛选条件、字段与取值。查询语言的函数是另一个对象 `app.plugins.plugins["quiet-tasks"].queries`（`parseQuery`、`serializeQuery`、`problemsOf`、`queryTasks`，见 [`docs/internals/search.md`](docs/internals/search.md)）。插件对象上的其他内容（`store`、`settings` 等）不属于 API。TypeScript 类型声明见 [`packages/plugin/src/plugin-api/api.ts`](packages/plugin/src/plugin-api/api.ts)；QuickAdd、Templater 与 Dataview JS 的示例见上方英文部分的 "Recipes"。
 
 <div align="center">
 

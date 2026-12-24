@@ -9,6 +9,7 @@ import type { TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { matchesQuery } from "#obsidian-plugin/view/filters";
 import { rowsForDay, sortDayRows } from "./days";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 
 /** A task of the proposal with its start and end in minutes */
@@ -45,13 +46,13 @@ export function fitCandidates(ctx: QxViewContext, date: string, isToday: boolean
 function planRows(ctx: QxViewContext, date: string, isToday: boolean): TaskHit[] {
   return rowsForDay(ctx, date, isToday).filter(
     ({ list, task: t }) =>
-      t.status === " " && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name)
+      isOpenStatus(t.status) && !t.shelved && (!t.time || t.proposed) && !(t.due && t.due > date) && matchesQuery(ctx, t, list.name)
   );
 }
 
 /** Whether the day has an open task with a proposed time ("Re-fit") */
 function hasProposed(ctx: QxViewContext, date: string, isToday: boolean): boolean {
-  return rowsForDay(ctx, date, isToday).some((r) => r.task.status === " " && r.task.proposed && !!r.task.time);
+  return rowsForDay(ctx, date, isToday).some((r) => isOpenStatus(r.task.status) && r.task.proposed && !!r.task.time);
 }
 
 /** Label of the button and why it is disabled (null: enabled) */
@@ -93,7 +94,7 @@ export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
   for (const r of planRows(ctx, date, isToday)) if (r.task.proposed && ctx.store.onHold(r.task)) planned.add(r.task.id);
   // Fixed tasks: every other open task of the day with a time, whether or not a filter hides it
   const busy = rowsForDay(ctx, date, isToday)
-    .filter((r) => r.task.status === " " && r.task.time && !planned.has(r.task.id))
+    .filter((r) => isOpenStatus(r.task.status) && r.task.time && !planned.has(r.task.id))
     .map((r) => parseClock(r.task.time!))
     .filter((m): m is number => m !== null)
     .map((start) => ({ start, end: start + opts.length }));

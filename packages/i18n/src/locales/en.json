@@ -801,7 +801,31 @@
     "dialogsAnswerIs": "Answer: {{answer}}.",
     "dialogsNotShown": "Not shown yet",
     "dialogAddingFromLinks": "Adding from links",
-    "dialogAddingFromLinksDesc": "Asks, at the first link that adds a task, whether links may add tasks without the \"New task\" dialog."
+    "dialogAddingFromLinksDesc": "Asks, at the first link that adds a task, whether links may add tasks without the \"New task\" dialog.",
+    "taskStatuses": "Task statuses",
+    "taskStatusesDesc": "The boxes of task lines, such as [/] for in progress, and what each status means.",
+    "taskStatusesCount_one": "{{count}} status",
+    "taskStatusesCount_other": "{{count}} statuses",
+    "taskStatusesHelp": "A task line's box (<code>- [/]</code>) gives it its status. A status is written with its first box and read from all of them. Its type says what it means: tasks of the types Open, In progress, Waiting/Blocked and Other count as open; Other is never overdue; Non-task lines stay in the file and are shown nowhere. A box no status has is kept as written and shows its character. Changing a status changes no file. Symbol: the name of an icon, or SVG loaded from a file.",
+    "statusUsed_one": "{{count}} task",
+    "statusUsed_other": "{{count}} tasks",
+    "statusLabel": "Label",
+    "statusId": "ID",
+    "statusBoxes": "Boxes",
+    "statusType": "Type",
+    "statusSymbol": "Symbol",
+    "statusSymbolPlaceholder": "Icon name",
+    "statusSymbolSvg": "SVG from a file",
+    "statusLoadSvg": "Load SVG file",
+    "statusMoveUp": "Move up",
+    "statusMoveDown": "Move down",
+    "statusDelete": "Delete status",
+    "statusAdd": "Add status",
+    "statusNew": "New status",
+    "statusSvgInvalid": "The file is not an SVG drawing",
+    "statusIdInvalid": "A status ID must not be empty, contain spaces or be used by another status",
+    "statusBoxesInvalid": "A status needs at least one box, and every box is exactly one character (␣ for a space)",
+    "statusBoxTaken": "This box belongs to another status"
   },
   "stats": {
     "chartTitle": {
@@ -960,7 +984,9 @@
     "goalStreak_one": "Goal reached {{count}} day in a row",
     "goalStreak_other": "Goal reached {{count}} days in a row",
     "goalNone_one": "Goal: {{count}} task a day",
-    "goalNone_other": "Goal: {{count}} tasks a day"
+    "goalNone_other": "Goal: {{count}} tasks a day",
+    "workingOnHeading": "### ▶️ Working on",
+    "waitingHeading": "### ⏳ Waiting"
   },
   "undo": {
     "add": "add \"{{title}}\"",
@@ -1029,7 +1055,10 @@
     "restore": "restore \"{{title}}\"",
     "revert": "revert {{label}}",
     "autoPostpone_one": "auto-postpone {{count}} task to today",
-    "autoPostpone_other": "auto-postpone {{count}} tasks to today"
+    "autoPostpone_other": "auto-postpone {{count}} tasks to today",
+    "setStatus": "set \"{{title}}\" to {{status}}",
+    "setStatusTasks_one": "set {{count}} task to {{status}}",
+    "setStatusTasks_other": "set {{count}} tasks to {{status}}"
   },
   "view": {
     "activeDays_one": "{{count}} active day",
@@ -1727,7 +1756,10 @@
       "open": "open",
       "done": "completed",
       "failed": "failed"
-    }
+    },
+    "setStatus": "Set \"{{title}}\" to {{status}}",
+    "setStatusTasks_one": "Set {{count}} task to {{status}}",
+    "setStatusTasks_other": "Set {{count}} tasks to {{status}}"
   },
   "whatNow": {
     "title": "What now?",
@@ -1830,5 +1862,31 @@
     "createTask": "Create task",
     "prepareFor": "Prepare for {{title}}",
     "close": "Close"
+  },
+  "statuses": {
+    "unknown": "Unknown",
+    "label": {
+      "open": "To do",
+      "in-progress": "In progress",
+      "waiting": "Waiting",
+      "scheduled": "Scheduled",
+      "unclear": "Unclear",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "type": {
+      "open": "Open",
+      "in-progress": "In progress",
+      "waiting": "Waiting/Blocked",
+      "completed": "Completed",
+      "failed": "Failed",
+      "non-task": "Non-task",
+      "other": "Other",
+      "unknown": "Unknown"
+    },
+    "menu": "Status",
+    "menuHeading": "Task status",
+    "setTasks_one": "Set {{count}} task to {{status}}",
+    "setTasks_other": "Set {{count}} tasks to {{status}}"
   }
 }

@@ -13,8 +13,10 @@ import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLIN
 import { CALLOUT_RE, type Fence, fenceCloses, fenceOpen, indentWidth } from "./listFile";
 import { blankNode, type TaskNode } from "#task-parser/model";
 import { uniq } from "@quiet-tasks/utilities/text";
+import { canonicalBox, isFailedStatus } from "#task-parser/statuses";
 
-const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?)?(.*)$/;
+/** A list item, with its box: `[ ]`, `[x]`, `[X]` and `[-]` as always; any other single character only before a space or the end of the line */
+const TASK_LINE_RE = /^(\s*)-(?=\s|\[|$)\s?(?:\[([ xX-])\]\s?|\[([^\[\]\s])\](?:\s|$))?(.*)$/u;
 /** Markdown horizontal rules (`---`, `- - -`, `***`, `___` etc.), which must not be parsed as tasks */
 export const THEMATIC_BREAK_RE = /^\s*([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 
@@ -67,9 +69,11 @@ export function parseTaskLine(line: string): TaskNode | null {
   if (!m) return null;
   const node = blankNode();
   const placeholders: Placeholders = {};
-  const st = m[2] || " ";
-  node.status = st === "x" || st === "X" ? "x" : st === "-" ? "-" : " ";
-  let rest = m[3];
+  // Any box: a status's box is written as its first box, an unknown box is kept as it is
+  // @tg: implements:: [[openspec:task-statuses#Status definitions]]
+  // @tg: implements:: [[openspec:task-statuses#Unknown boxes]]
+  node.status = canonicalBox(m[2] ?? m[3] ?? " ");
+  let rest = m[4];
   // A block id ends the line in Obsidian: take it off first, so no attribute (e.g. a custom repeat rule) takes it in
   const trailingBlock = /(?:^|\s)\^([A-Za-z0-9-]+)\s*$/.exec(rest);
   if (trailingBlock) {
@@ -524,12 +528,19 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   field("source", fieldNames.source, false, EMOJI_SOURCE);
   field("link", fieldNames.link, false, EMOJI_LINK);
   if (t.links?.length && !mixed) s += ` ${linkText(items.flatMap((it) => it.link ?? []))}`;
-  dateOf("completedAt", t.status === "-" ? "❌" : "✅");
+  dateOf("completedAt", isFailedStatus(t.status) ? "❌" : "✅");
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
   lines.push(...noteLines(t.note, `${pad}  `));
+  // Non-task lines among the subtasks, at their place (see `parseTaskSection`)
+  const hidden = new Map<TaskNode | null, string[]>();
+  for (const h of t.hiddenLines ?? []) {
+    const anchor = [...h.after].reverse().find((c) => t.children.includes(c)) ?? null;
+    hidden.set(anchor, [...(hidden.get(anchor) ?? []), ...h.lines.map((l) => (l ? `${pad}${unit}${l}` : ""))]);
+  }
+  lines.push(...(hidden.get(null) ?? []));
   for (const it of items) {
-    if (it.sub) lines.push(serializeTask(it.sub, indent + 1));
+    if (it.sub) lines.push(serializeTask(it.sub, indent + 1), ...(hidden.get(it.sub) ?? []));
     else if (mixed) lines.push(`${pad}${unit}- ${linkText([it.link])}`);
   }
   return lines.join("\n");

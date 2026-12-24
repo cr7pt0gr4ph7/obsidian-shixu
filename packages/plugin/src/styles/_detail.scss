@@ -171,6 +171,39 @@
   background: var(--qx-bg);
 }
 
+// The task's status next to the list pill: its symbol and label; a click opens the status menu
+.qx-root .qx-detail .qx-detail-head button.qx-detail-status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  height: auto;
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--qx-muted);
+  background: var(--qx-bg);
+  box-shadow: none;
+  .qx-detail-status-ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid var(--qx-c, var(--qx-green));
+    color: var(--qx-c, var(--qx-green));
+    font-size: 9px;
+    font-weight: 700;
+    svg {
+      width: 9px;
+      height: 9px;
+      stroke-width: 3px;
+    }
+  }
+}
+
 .qx-detail .qx-detail-listpill {
   // Top left of the task detail page: colored list pill that can be clicked to switch lists directly; fills
   // the header next to its buttons

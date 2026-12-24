@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Matrix board: tasks in the four important/urgent quadrants (a single quadrant can be enlarged to full screen)
   import { today } from "@quiet-tasks/utilities/dates";
   import { tr } from "@quiet-tasks/i18n";
@@ -39,11 +40,11 @@
       for (const l of ctx.store.lists) {
         if (onlyList && l.name !== onlyList) continue;
         for (const t of l.tasks) {
-          if ((!hideDone || t.status === " ") && q.test(t) && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) rows.push({ list: l, task: t });
+          if ((!hideDone || isOpenStatus(t.status)) && q.test(t) && quadDateMatches(ctx, t) && matchesQuery(ctx, t, l.name)) rows.push({ list: l, task: t });
         }
       }
       const sorted = ctx.sortRows(rows);
-      return { q, rows: sorted, open: sorted.filter((r) => r.task.status === " ").length };
+      return { q, rows: sorted, open: sorted.filter((r) => isOpenStatus(r.task.status)).length };
     });
   });
 

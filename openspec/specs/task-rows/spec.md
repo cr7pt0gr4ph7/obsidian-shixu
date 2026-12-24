@@ -289,10 +289,10 @@ Expanded subtasks SHALL be indented with open subtasks first and the completed o
 
 ### Requirement: Task menu
 
-Right-clicking a row or its circle, clicking the row's `⋯` button, or long-pressing it for 500 ms on a
+Right-clicking a row (the circle opens the status menu instead, see task-statuses "Status menu"), clicking the row's `⋯` button, or long-pressing it for 500 ms on a
 touch device (cancelled if the finger moves more than 10 pixels; the device vibrates briefly), SHALL
 open a menu with: "Mark
-complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
+complete" or "Reopen"; "Mark failed" (open tasks); "Status" with a submenu of the statuses (see task-statuses "Status menu"); "Start focus" (open tasks; "Stop focus" for the task of the running focus
 session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow" (completed and failed tasks: "Move to yesterday"; see "Completion date from the task menu"), in "My day" and "My week" for top-level
 tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists, "Duplicate" (see task-operations "Duplicating tasks") and "Save as template…" (see templates "Saving a task as a template"); for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
@@ -306,7 +306,7 @@ selection").
 #### Scenario: Menu items of an open task
 - **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Save as template…", "Edit details", "Open file" and "Delete", and nothing else
+- **THEN** the menu offers "Mark complete", "Mark failed", "Status", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Save as template…", "Edit details", "Open file" and "Delete", and nothing else
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
@@ -324,7 +324,7 @@ selection").
 
 #### Scenario: Right-click the circle
 - **WHEN** the user right-clicks the circle of a task
-- **THEN** the task menu opens and the task is not completed
+- **THEN** the status menu opens and the task is not completed
 
 #### Scenario: Menu button on hover
 - **WHEN** the user hovers over a task row, or the focus is in it
@@ -921,7 +921,7 @@ own selection does not count. Outside batch mode, and while nothing is counted, 
 
 In batch mode, when more than one of the tasks the batch actions apply to (see "Batch selection per view") is selected, the task menu (see "Task menu") of a selected row SHALL apply
 its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
-tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Move to today", "Move to
+tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Status" with a submenu of the statuses (every selected task gets the chosen status, see task-statuses "Status menu"), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
 "Postpone one week", "Move to list" with a submenu of the lists that do not already hold every selected task, "Duplicate"
 (every selected task gets a copy, see task-operations "Duplicating tasks"), "Edit details"
@@ -940,7 +940,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
 
 #### Scenario: Mark the selection as failed in one undo step
 - **GIVEN** batch mode with two open tasks selected

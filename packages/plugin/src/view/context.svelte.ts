@@ -18,11 +18,11 @@ import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
-import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "./task/batchSelect";
+import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
 import { clickFilter, negateKey } from "./filters";
-import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "./task/dragDrop";
-import { dropHints } from "./task/splitRow";
-import { batchTaskMenu } from "./task/row";
+import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
+import { dropHints } from "#obsidian-plugin/view/task/splitRow";
+import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 import { queryFacts } from "#obsidian-plugin/queryFacts";
@@ -31,11 +31,12 @@ import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
 import type { Goal } from "@quiet-tasks/task-store/goals";
 import { periodContaining, type LogSelection, type StatsPeriod } from "#obsidian-plugin/features/statistics/stats";
 import type { BlockMove } from "#obsidian-plugin/features/planning/planning";
-import type { WhatNowScreen } from "./whatnow/screen";
+import type { WhatNowScreen } from "#obsidian-plugin/view/whatnow/screen";
 import type { CalendarStore } from "#obsidian-plugin/calendar/store";
 import type { DayEvent } from "@quiet-tasks/calendar/days";
 import { isCoarsePointer } from "./mobile";
 import { undoLatest, undoThrough } from "./undoNotice";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -553,7 +554,7 @@ export class QxViewContext extends TaskHost {
   /** The number of open top-level tasks that pass `test`, in every list */
   countOpen(test: (t: TaskNode) => boolean): number {
     let open = 0;
-    for (const l of this.store.lists) for (const t of l.tasks) if (t.status === " " && test(t)) open++;
+    for (const l of this.store.lists) for (const t of l.tasks) if (isOpenStatus(t.status) && test(t)) open++;
     return open;
   }
 

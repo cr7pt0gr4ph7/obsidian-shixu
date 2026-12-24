@@ -1,14 +1,15 @@
 // Keyboard shortcuts of the main view (active while the view is focused)
-import { reportToggle } from "./hints/report";
+import { reportToggle } from "#obsidian-plugin/view/hints/report";
 import type { QxViewContext } from "./context.svelte";
 import { isImeEvent } from "./ime";
-import { setBatchMode } from "./task/batchSelect";
-import { focusSearch } from "./header/actions";
+import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
+import { focusSearch } from "#obsidian-plugin/view/header/actions";
 import { isHistorySection } from "./sections";
-import { endCut } from "./task/clipboard";
-import { moveSelection } from "./task/keyMove";
-import { indentSelection, unindentSelection } from "./task/keyIndent";
-import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, whatNowNext, whatNowOpen, whatNowSkip, whatNowUndo, whatNowView } from "./whatnow/screen";
+import { endCut } from "#obsidian-plugin/view/task/clipboard";
+import { moveSelection } from "#obsidian-plugin/view/task/keyMove";
+import { indentSelection, unindentSelection } from "#obsidian-plugin/view/task/keyIndent";
+import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, whatNowNext, whatNowOpen, whatNowSkip, whatNowUndo, whatNowView } from "#obsidian-plugin/view/whatnow/screen";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
 // @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:b491dc7b7030"}
@@ -147,7 +148,7 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     const hit = ctx.store.find(ctx.selectedId);
     if (!hit) return;
     ev.preventDefault();
-    if (ctx.focus.taskId === hit.task.id || hit.task.status === " ") void ctx.focusTask(hit.task.id);
+    if (ctx.focus.taskId === hit.task.id || isOpenStatus(hit.task.status)) void ctx.focusTask(hit.task.id);
     return;
   }
 

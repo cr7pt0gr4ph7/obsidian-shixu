@@ -237,6 +237,7 @@ export class MenuItem {
   checked = false;
   isLabel = false;
   isSeparator = false;
+  isLabel = false;
   submenu: Menu | null = null;
   callback: ((ev?: unknown) => unknown) | null = null;
   /** Undocumented element of a menu item, used by the plugin for a tooltip */
@@ -258,6 +259,10 @@ export class MenuItem {
     return this;
   }
   setSection() {
+    return this;
+  }
+  setIsLabel(isLabel: boolean) {
+    this.isLabel = isLabel;
     return this;
   }
   setWarning() {

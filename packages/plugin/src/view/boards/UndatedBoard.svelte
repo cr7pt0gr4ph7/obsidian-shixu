@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -22,9 +23,9 @@
     return ctx.store.lists
       .map((l) => {
         const rows = ctx.sortRows(
-          l.tasks.filter((t) => shown(t) && (!hideDone || t.status === " ") && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
+          l.tasks.filter((t) => shown(t) && (!hideDone || isOpenStatus(t.status)) && matchesQuery(ctx, t, l.name)).map((task) => ({ list: l, task }))
         );
-        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length };
+        return { list: l, rows, open: rows.filter((r) => isOpenStatus(r.task.status)).length };
       })
       .filter((s) => s.rows.length);
   });

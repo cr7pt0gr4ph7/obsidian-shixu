@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isCompletedStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // "Matches in other views": compact, grayed out list of the tasks matching the search that the current board doesn't
   // show, below the board's cards (at the end of its `.qx-stream-wrap`, or below the board for boards without one).
   // Clicking a task opens it in the detail drawer; right-clicking or long-pressing it opens the task menu. Clicking
@@ -72,7 +73,7 @@
         <li>
           <button
             class="qx-other-match"
-            class:is-done={r.status !== " "}
+            class:is-done={!isOpenStatus(r.status)}
             data-task-id={r.id}
             onclick={() => {
               ctx.selectedId = r.id;
@@ -80,7 +81,7 @@
             oncontextmenu={(ev) => openMenu(ev, r.task, r.listInfo)}
             {@attach longPress((pos) => openMenu(pos, r.task, r.listInfo))}
           >
-            <span class="qx-other-match-ic" {@attach icon(r.status === "x" ? "check-circle-2" : r.status === "-" ? "x-circle" : "circle")}></span>
+            <span class="qx-other-match-ic" {@attach icon(isCompletedStatus(r.status) ? "check-circle-2" : isFailedStatus(r.status) ? "x-circle" : "circle")}></span>
             <span class="qx-other-match-title">{r.title}</span>
             <span class="qx-other-match-meta">{r.listName}{r.date ? ` · ${r.date}` : ""}</span>
           </button>

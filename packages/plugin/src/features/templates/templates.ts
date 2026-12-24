@@ -17,6 +17,7 @@ import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock }
 import { serializeTask } from "@quiet-tasks/task-parser/format/taskLine";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
+import { openBox } from "#obsidian-plugin/statuses";
 
 export type TemplateKind = "task" | "list";
 
@@ -108,7 +109,7 @@ export function useTemplateTask(task: TaskNode, use: TemplateUse): TaskNode {
   const values = { ...use, title: listTitle(use.list) };
   const fill = (text: string) => fillPlaceholders(text, values);
   walkTasks([copy], (t) => {
-    t.status = " ";
+    t.status = openBox();
     t.completedAt = null;
     t.createdAt = use.created;
     dropPlaceholders(t, ["completedAt", "createdAt"]);
@@ -172,7 +173,7 @@ function asTemplateTasks(tasks: TaskNode[], anchor: string | null): TaskNode[] {
   return tasks.map((task) => {
     const copy = copyForClipboard(task);
     walkTasks([copy], (t) => {
-      t.status = " ";
+      t.status = openBox();
       t.completedAt = null;
       t.shelved = false;
       dropPlaceholders(t, ["completedAt", "shelved"]);

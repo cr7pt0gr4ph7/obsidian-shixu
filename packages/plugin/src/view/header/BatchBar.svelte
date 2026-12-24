@@ -3,11 +3,13 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { batchSelection, runBatch, runBatchOn, type BatchAction } from "#obsidian-plugin/view/task/batchSelect";
-  import { batchDuplicate, batchEditDetails, batchHasOpen, batchToToday, batchToTomorrow } from "#obsidian-plugin/view/task/actions";
+  import { batchDuplicate, batchEditDetails, batchHasOpen, batchSetStatus, batchToToday, batchToTomorrow } from "#obsidian-plugin/view/task/actions";
   import { copyToClipboard } from "#obsidian-plugin/view/task/clipboard";
   import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { addStatusItems } from "#obsidian-plugin/view/task/statusMenu";
+  import { Menu } from "obsidian";
 
   // @tg: implements:: [[openspec:task-operations#Batch actions]] {reviewed: "fp:57a79bf32415"}
   // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
@@ -17,6 +19,13 @@
     void ctx.rev;
     return ctx.store.lists.map((l) => l.name);
   });
+
+  // @tg: implements:: [[openspec:task-statuses#Status menu]]
+  function openStatus(ev: MouseEvent) {
+    const menu = new Menu();
+    addStatusItems(menu, null, (box) => void batchSetStatus(ctx, box));
+    menu.showAtMouseEvent(ev);
+  }
 
   const run = (fn: (ids: string[]) => Promise<number>, msg: (n: number) => string, action: BatchAction) => runBatch(ctx, fn, msg, action);
 
@@ -113,6 +122,10 @@
         {#each goals as name (name)}<option value={name}>{name}</option>{/each}
       </select>
     {/if}
+    <!-- @tg: implements:: [[openspec:task-statuses#Status menu]] -->
+    <button class="qx-btn qx-btn-xs qx-batch-status" disabled={!selection.length} aria-haspopup="menu" onclick={openStatus}>
+      {tr("statuses.menu")}
+    </button>
     <button class="qx-btn qx-btn-xs qx-batch-details" disabled={!selection.length} onclick={() => batchEditDetails(ctx)}>
       {tr("view.editDetails")}
     </button>

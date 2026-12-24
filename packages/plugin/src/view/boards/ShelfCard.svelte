@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // The "Shelved tasks" card below the day cards of "My day" and "My week": shown while any task is shelved
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -21,7 +22,7 @@
     if (!all.length) return null;
     const shown = all.filter((r) => matchesQuery(ctx, r.task, r.list.name));
     return {
-      open: shown.filter((r) => r.task.status === " ").length,
+      open: shown.filter((r) => isOpenStatus(r.task.status)).length,
       rows: ctx.sortRows(visibleShelvedRows(ctx, all)),
     };
   });

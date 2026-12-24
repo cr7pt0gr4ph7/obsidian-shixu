@@ -147,7 +147,7 @@ icon in the header.
 The list boards SHALL show the quick filters "All", "Today" (tasks on today, including multi-day
 tasks covering it; an overdue task is not on today), "Overdue" (open tasks whose date or deadline is
 before today, see task-operations "Overdue by deadline"), "Postponed" (open tasks that were postponed or are overdue), "Important", "Urgent",
-"Recurring", "Actionable" (open tasks that are neither blocked nor waiting, see "Actionable tasks" in `task-dependencies`) and — in "All" only — "Favorites" (only pinned lists; with none pinned an empty state is
+"Recurring", "In progress" (tasks whose status has the type In progress), "Waiting" (open tasks whose status has the type Waiting/Blocked or that wait for someone, see `waiting-for`), "Actionable" (open tasks that are neither blocked nor waiting, see "Actionable tasks" in `task-dependencies`) and — in "All" only — "Favorites" (only pinned lists; with none pinned an empty state is
 shown). Quick filters SHALL apply to top-level tasks, and choosing one SHALL clear the tag filter.
 The chosen quick filter SHALL stay highlighted for as long as it applies, also when a tag, list or goal
 filter is added; "All" SHALL be highlighted only while neither a quick filter nor such a filter is active.
@@ -213,6 +213,16 @@ filter is added; "All" SHALL be highlighted only while neither a quick filter no
 - **GIVEN** the list `Work` with the open tasks `- [ ] a ^a1`, `- [ ] b [blockedBy::[[Work#^a1]]]` and `- [ ] c [waiting::[[Alice]]]`, and the completed task `- [x] d ✅ 2026-12-05`
 - **WHEN** the user picks "Actionable"
 - **THEN** only `a` is shown
+
+#### Scenario: In progress filter
+- **GIVEN** the tasks `- [ ] a`, `- [/] b` and `- [x] c ✅ 2026-12-05`
+- **WHEN** the user picks "In progress"
+- **THEN** only `b` is shown
+
+#### Scenario: Waiting filter
+- **GIVEN** the tasks `- [ ] a`, `- [&] b` and `- [ ] c [waiting::[[Alice]]]`
+- **WHEN** the user picks "Waiting"
+- **THEN** `b` and `c` are shown
 
 ### Requirement: Tag pills
 

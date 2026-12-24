@@ -11,9 +11,13 @@ import { isUnscheduled, planDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import { SECTION_NAMES, type Section, type SectionName } from "#obsidian-plugin/view/sections";
+import { completedBox, isCompletedStatus, isOpenStatus, openBox, statusById, statusIdOfBox, statusTypeOf } from "#obsidian-plugin/statuses";
 
-/** The status of a task as the API names it; later versions may add values */
-export type QxTaskStatus = "open" | "done" | "failed";
+/** The status of a task as the API names it: the ID of its status (see the "Task statuses" settings), or `"unknown"` */
+export type QxTaskStatus = "open" | "in-progress" | "waiting" | "scheduled" | "unclear" | "completed" | "failed" | "unknown" | (string & {});
+
+/** What a task's status means: its type */
+export type QxStatusType = "open" | "in-progress" | "waiting" | "completed" | "failed" | "other" | "unknown";
 
 /** A task as the API returns it: a plain copy that does not follow later changes */
 export interface QxTask {
@@ -25,6 +29,7 @@ export interface QxTask {
   path: string;
   title: string;
   status: QxTaskStatus;
+  statusType: QxStatusType;
   date: string | null;
   startDate: string | null;
   deadline: string | null;
@@ -121,8 +126,9 @@ export interface QxTaskChanges extends QxPlanFields {
 export interface QxTaskQuery {
   list?: string;
   tag?: string;
-  /** Default `"open"`; `"any"` for every status */
+  /** A status ID, or `"any"` for every status; without `status` and `statusType`, the tasks that count as open */
   status?: QxTaskStatus | "any";
+  statusType?: QxStatusType;
   date?: "today" | "tomorrow" | string | { from: string; to: string };
   unscheduled?: boolean;
   important?: boolean;
@@ -151,7 +157,9 @@ export class QxApiError extends Error {
 }
 
 export interface QxApi {
-  readonly version: 1;
+  /** 2 since `status` holds status IDs (`"completed"` instead of version 1's `"done"`) */
+  // @tg: implements:: [[openspec:plugin-api#Version 2]]
+  readonly version: 2;
   ready(): Promise<void>;
   lists(): Promise<string[]>;
   addTask(text: string, options?: QxAddOptions): Promise<QxTask>;
@@ -180,8 +188,7 @@ export interface ApiHandle {
   dispose(): void;
 }
 
-const STATUS_WORD: Record<TaskStatus, QxTaskStatus> = { " ": "open", x: "done", "-": "failed" };
-const STATUS_CHAR: Record<QxTaskStatus, TaskStatus> = { open: " ", done: "x", failed: "-" };
+const STATUS_TYPE_NAMES: readonly QxStatusType[] = ["open", "in-progress", "waiting", "completed", "failed", "other", "unknown"];
 
 const fail = (code: QxErrorCode, message: string): never => {
   throw new QxApiError(code, message);
@@ -196,7 +203,8 @@ export function toApiTask(store: TaskStore, list: ListInfo, t: TaskNode, parent:
     list: list.name,
     path: list.path,
     title: t.title,
-    status: STATUS_WORD[t.status] ?? "open",
+    status: statusIdOfBox(t.status),
+    statusType: statusTypeOf(t.status) as QxStatusType,
     date: t.due,
     startDate: t.startDate,
     deadline: t.deadline,
@@ -266,7 +274,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v =
 const NEW_TASK_FIELDS = ["title", "list", "parent", "date", "startDate", "deadline", "time", "repeat", "important", "urgent", "tags", "note", ...EXTRA_FIELDS, "subtasks"] as const;
 const DEFAULT_FIELDS = ["date", "startDate", "deadline", "time", "repeat", "important", "urgent", "tags", "note", ...EXTRA_FIELDS] as const;
 const CHANGE_FIELDS = ["title", "list", "date", "startDate", "deadline", "time", "repeat", "important", "urgent", "shelved", "tags", "note", ...EXTRA_FIELDS] as const;
-const QUERY_FIELDS = ["list", "tag", "status", "date", "unscheduled", "important", "urgent", "shelved", "text", "subtasks"] as const;
+const QUERY_FIELDS = ["list", "tag", "status", "statusType", "date", "unscheduled", "important", "urgent", "shelved", "text", "subtasks"] as const;
 
 /** Whether the task's own title, note, `#tags` or its list's name contain `q` (lowercase), not its subtasks' */
 function containsText(t: TaskNode, q: string, listName: string): boolean {
@@ -420,8 +428,15 @@ export function createApi(host: ApiHost): ApiHandle {
       const q = (query ?? {}) as QxTaskQuery & Record<string, unknown>;
       checkKeys(q, QUERY_FIELDS, "filter");
       const lists = q.list !== undefined ? [listOrFail(q.list)] : store().lists;
-      const status = q.status ?? "open";
-      if (status !== "any" && !(status in STATUS_CHAR)) return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
+      const status = q.status;
+      if (status !== undefined && status !== "any" && status !== "unknown" && (typeof status !== "string" || !statusById(status)))
+        return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
+      const statusType = q.statusType;
+      if (statusType !== undefined && !STATUS_TYPE_NAMES.includes(statusType)) return fail("invalid", `Unknown status type: ${JSON.stringify(statusType)}`);
+      // @tg: implements:: [[openspec:plugin-api#Querying tasks]]
+      const statusMatches = (t: TaskNode) =>
+        (status === undefined ? statusType !== undefined || isOpenStatus(t.status) : status === "any" || statusIdOfBox(t.status) === status) &&
+        (statusType === undefined || statusTypeOf(t.status) === statusType);
       const range = q.date !== undefined ? dateRange(q.date) : null;
       for (const k of ["unscheduled", "important", "urgent", "shelved", "subtasks"] as const) checkBool(k, q[k]);
       if (q.tag !== undefined && typeof q.tag !== "string") return fail("invalid", "tag must be a string");
@@ -429,7 +444,7 @@ export function createApi(host: ApiHost): ApiHandle {
       const tag = q.tag?.replace(/^#/, "");
       const text = q.text?.toLowerCase();
       const matches = (list: ListInfo, t: TaskNode) =>
-        (status === "any" || t.status === STATUS_CHAR[status as QxTaskStatus]) &&
+        statusMatches(t) &&
         (!range || coversRange(t, range)) &&
         (q.unscheduled === undefined || isUnscheduled(t) === q.unscheduled) &&
         (q.important === undefined || t.important === q.important) &&
@@ -459,9 +474,20 @@ export function createApi(host: ApiHost): ApiHandle {
   // @tg: implements:: [[openspec:plugin-api#Changing tasks]]
   const setStatus = (ref: unknown, status: unknown) =>
     run(async () => {
-      if (typeof status !== "string" || !(status in STATUS_CHAR)) return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
+      const def = typeof status === "string" ? statusById(status) : undefined;
+      if (!def) return fail("invalid", `Unknown status: ${JSON.stringify(status)}`);
       const hit = target(ref);
-      await store().setStatus(hit.task.id, STATUS_CHAR[status as QxTaskStatus]);
+      await store().setStatus(hit.task.id, def.boxes[0]);
+      return snapshot(hit.task.id);
+    });
+
+  /** `complete`: complete a task that is not completed, or reopen (`done` false) one that is completed or failed */
+  // @tg: implements:: [[openspec:plugin-api#Changing tasks]]
+  const complete = (ref: unknown, done: boolean) =>
+    run(async () => {
+      const hit = target(ref);
+      const already = done ? isCompletedStatus(hit.task.status) : isOpenStatus(hit.task.status);
+      if (!already) await store().setStatus(hit.task.id, done ? completedBox() : openBox());
       return snapshot(hit.task.id);
     });
 
@@ -546,7 +572,7 @@ export function createApi(host: ApiHost): ApiHandle {
   const ref = host.store.on("update", onUpdate);
 
   const api = {
-    version: 1 as const,
+    version: 2 as const,
     ready: () => run(() => undefined),
     lists: () => run(() => store().lists.map((l) => l.name)),
     addTask: addTask as QxApi["addTask"],
@@ -554,7 +580,7 @@ export function createApi(host: ApiHost): ApiHandle {
     get: get as QxApi["get"],
     complete: ((ref: unknown, done: unknown = true) => {
       if (typeof done !== "boolean") return Promise.reject(new QxApiError("invalid", "done must be true or false"));
-      return setStatus(ref, done ? "done" : "open");
+      return complete(ref, done);
     }) as QxApi["complete"],
     setStatus: setStatus as QxApi["setStatus"],
     update: update as QxApi["update"],

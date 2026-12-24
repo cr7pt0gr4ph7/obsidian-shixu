@@ -13,8 +13,22 @@ groups:
       # @tg: verifies:: [[openspec:task-file-format#Task lines#Bare dash]]
       - input: ["-", "- [ ]", "- [ ] "]
         expect: { title: "" }
+      # @tg: verifies:: [[openspec:task-file-format#Task lines#Boxes of other statuses]]
+      - input: "- [/] a"
+        expect: { title: a, status: in-progress }
+      - input: "- [&] a"
+        expect: { title: a, status: waiting }
+      - input: "- [<] a"
+        expect: { title: a, status: scheduled }
       - input: "- [?] a"
-        expect: { title: "[?] a" }
+        expect: { title: a, status: unclear }
+      - input: "- [!] a"
+        expect: { title: a, status: unknown-! }
+      - input: ["- [!]a", "- [ab] a"]
+        expect: {}
+      # @tg: verifies:: [[openspec:task-file-format#Task lines#Wikilink at the start of the title]]
+      - input: "- [[Plan]] review"
+        expect: { title: "[[Plan]] review" }
 
   - name: Not a task
     cases:

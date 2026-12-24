@@ -195,6 +195,7 @@ describe("Matches in other views", () => {
     expect(menu.titles()).toEqual([
       tr("view.markComplete"),
       tr("view.markFailed"),
+      tr("statuses.menu"),
       tr("view.moveToToday"),
       tr("view.moveToTomorrow"),
       tr("view.postponeOneWeek"),

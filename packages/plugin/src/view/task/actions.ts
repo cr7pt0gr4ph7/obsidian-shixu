@@ -12,6 +12,8 @@ import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleVal
 import { batchSelection, runBatch, runBatchOn } from "./batchSelect";
 import { BatchDetailModal } from "#obsidian-plugin/view/modals/batchDetail";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
+import type { TaskStatus } from "#obsidian-plugin/statuses";
+import { boxLabel, isOpenStatus } from "#obsidian-plugin/statuses";
 
 /**
  * Run a change to one task; from a row or its menu (not a command), touch devices get the undo notice for it
@@ -67,7 +69,7 @@ export function moveToDate(ctx: TaskHost, id: string, date: string, via: ChangeV
 // @tg: implements:: [[openspec:task-rows#Completion date from the task menu]]
 // @tg: implements:: [[decisions#Date moves of completed tasks change the completion date]]
 export async function moveToDay(ctx: TaskHost, t: TaskNode, date: string, via: ChangeVia): Promise<void> {
-  if (t.status === " ") return moveToDate(ctx, t.id, date, via);
+  if (isOpenStatus(t.status)) return moveToDate(ctx, t.id, date, via);
   if (t.completedAt === date) return;
   const done = tr("view.completionDateSet", { date });
   const undoShown = await noticed(ctx, via, () => ctx.store.setCompletionDate(t.id, date), done);
@@ -139,13 +141,20 @@ export function batchFail(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchFail(ids), (n) => tr("view.failedTasks", { count: n }), { action: "fail" });
 }
 
+/** Give the selected tasks the status with the box `box` (see `TaskStore.batchSetStatus`) */
+// @tg: implements:: [[openspec:task-statuses#Status menu]]
+export function batchSetStatus(ctx: QxViewContext, box: TaskStatus): Promise<void> {
+  const status = boxLabel(box);
+  return runBatch(ctx, (ids) => ctx.store.batchSetStatus(ids, box), (n) => tr("statuses.setTasks", { count: n, status }), { action: "status" });
+}
+
 export function batchReopen(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchReopen(ids), (n) => tr("view.reopenedTasks", { count: n }), { action: "reopen" });
 }
 
 /** Whether the selection holds an open task, so that it can be moved to a later day */
 export function batchHasOpen(ctx: QxViewContext): boolean {
-  return batchTasks(ctx).some((h) => h.task.status === " ");
+  return batchTasks(ctx).some((h) => isOpenStatus(h.task.status));
 }
 
 /** Move the selected open tasks to `date`; completed and failed ones get it as their completion date if it isn't later than today */

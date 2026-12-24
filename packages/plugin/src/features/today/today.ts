@@ -8,6 +8,7 @@ import type { QxSettings, SortMode } from "#obsidian-plugin/settings/index";
 import { isDayOffTask, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { smartSort, sortByDayOrder } from "#obsidian-plugin/tasks/order";
+import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
 
 export interface DayRow {
   list: ListInfo;
@@ -26,7 +27,7 @@ export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolea
     for (const t of l.tasks) {
       if (skipShelved && t.shelved) continue;
       if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
-      else if (isToday && (planDate(t) ?? d) < d && t.status === " " && !isDayOffTask(t, dayOffTag)) rows.push({ list: l, task: t });
+      else if (isToday && (planDate(t) ?? d) < d && isDueStatus(t.status) && !isDayOffTask(t, dayOffTag)) rows.push({ list: l, task: t });
     }
   }
   return rows;
@@ -76,8 +77,8 @@ export function dayCounts(rows: Iterable<{ task: TaskNode }>, d: string, dayOffT
   const out: DayCounts = { done: 0, failed: 0, openEnds: 0, openContinues: 0 };
   for (const { task: t } of rows) {
     if (isDayOffTask(t, dayOffTag)) continue;
-    if (t.status === "x") out.done++;
-    else if (t.status === "-") out.failed++;
+    if (isCompletedStatus(t.status)) out.done++;
+    else if (isFailedStatus(t.status)) out.failed++;
     else if (t.startDate && t.due && t.due > d) out.openContinues++;
     else out.openEnds++;
   }
@@ -89,7 +90,7 @@ export function dayCounts(rows: Iterable<{ task: TaskNode }>, d: string, dayOffT
 // @tg: implements:: [[openspec:sidebar#Section counts]]
 // @tg: implements:: [[decisions#The number of a day counts all open tasks]]
 export function dayOpenCount(rows: readonly DayRow[], dayOffTag: string): number {
-  return rows.filter((r) => r.task.status === " " && !isDayOffTask(r.task, dayOffTag)).length;
+  return rows.filter((r) => isOpenStatus(r.task.status) && !isDayOffTask(r.task, dayOffTag)).length;
 }
 
 /**
@@ -101,7 +102,7 @@ export function dayOpenCount(rows: readonly DayRow[], dayOffTag: string): number
 // @tg: implements:: [[decisions#The number of a day counts all open tasks]]
 export function dayProgress(rows: readonly DayRow[], d: string, dayOffTag: string, isActionable: (t: TaskNode) => boolean): DayProgress {
   const { done, openEnds } = dayCounts(
-    rows.filter((r) => r.task.status !== " " || isActionable(r.task)),
+    rows.filter((r) => !isOpenStatus(r.task.status) || isActionable(r.task)),
     d,
     dayOffTag
   );
@@ -163,14 +164,14 @@ export function todaySummary(lists: readonly ListInfo[], settings: QxSettings, t
   const rows = rowsOnDay(lists, todayStr, true, true, dayOffTag).filter((r) => inContext(r.task));
   const progress = dayProgress(rows, todayStr, dayOffTag, isActionable);
   const timed = sortForDay(
-    rows.filter((r) => r.task.status === " " && r.task.time && r.task.time >= now),
+    rows.filter((r) => isOpenStatus(r.task.status) && r.task.time && r.task.time >= now),
     sortModeOf(settings)
   );
   let next: TodaySummary["next"] = null;
   for (const r of timed) if (!next || r.task.time! < next.time) next = { time: r.task.time!, title: linkText(r.task.title) };
   let overdue = 0;
   for (const l of lists) {
-    for (const t of l.tasks) if (t.status === " " && !t.shelved && (planDate(t) ?? todayStr) < todayStr && inContext(t) && !isDayOffTask(t, dayOffTag)) overdue++;
+    for (const t of l.tasks) if (isDueStatus(t.status) && !t.shelved && (planDate(t) ?? todayStr) < todayStr && inContext(t) && !isDayOffTask(t, dayOffTag)) overdue++;
   }
   return { progress, next, overdue, tooltip: progressTooltip(dayTitle(todayStr, todayStr), progress) };
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // "All" board in kanban layout: a summary column, one column per list (drag the header to reorder) and a "New list" column
   import { tr } from "@quiet-tasks/i18n";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
@@ -31,10 +32,10 @@
     return {
       empty: noPinnedLists(ctx),
       allRows,
-      allOpen: allRows.filter((r) => r.task.status === " ").length,
+      allOpen: allRows.filter((r) => isOpenStatus(r.task.status)).length,
       cols: lists.map((l) => {
         const rows = ctx.sortRows(l.tasks.map((task) => ({ list: l, task }))).filter((r) => isTaskVisible(ctx, r.task, l.name));
-        return { list: l, rows, open: rows.filter((r) => r.task.status === " ").length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
+        return { list: l, rows, open: rows.filter((r) => isOpenStatus(r.task.status)).length, color: ctx.store.colorOf(l.name), icon: ctx.store.iconOf(l.name) };
       }),
     };
   });

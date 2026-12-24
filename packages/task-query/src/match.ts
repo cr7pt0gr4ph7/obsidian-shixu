@@ -4,11 +4,12 @@ import { hasContextTag, type ContextTags } from "./contextTags";
 import { taskTime } from "@quiet-tasks/utilities/duration";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
 import type { DateField, QueryNode, Reach, TextField, TextTerm } from "./types";
+import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
 /** What a query reads of a task (a `TaskNode` of the store has all of it) */
 export interface QueryTask {
   title: string;
-  status: " " | "x" | "-";
+  status: string;
   createdAt: string | null;
   startDate: string | null;
   due: string | null;
@@ -70,7 +71,7 @@ const NO_FACTS: QueryFacts = {
   changes: () => 0,
   people: () => [],
   isBlocked: () => false,
-  isActionable: (t) => t.status === " ",
+  isActionable: (t) => isOpenStatus(t.status),
 };
 
 /** What a compiled query needs besides the day: the contexts that `context:` looks up by name, and the facts of tasks */
@@ -318,13 +319,13 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
     case "status":
       switch (n.value) {
         case "open":
-          return (t) => t.status === " ";
+          return (t) => isOpenStatus(t.status);
         case "done":
-          return (t) => t.status === "x";
+          return (t) => isCompletedStatus(t.status);
         case "failed":
-          return (t) => t.status === "-";
+          return (t) => isFailedStatus(t.status);
         case "closed":
-          return (t) => t.status !== " ";
+          return (t) => !isOpenStatus(t.status);
       }
       break;
     case "is":
@@ -341,7 +342,7 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
           return (t) => t.postponed > 0;
         case "overdue":
           // The rule of `isOverdue` in the store: the date or the deadline has passed
-          return (t, env) => t.status === " " && ((!!t.due && t.due < env.now) || (!!t.deadline && t.deadline < env.now));
+          return (t, env) => isDueStatus(t.status) && ((!!t.due && t.due < env.now) || (!!t.deadline && t.deadline < env.now));
         case "waiting":
           return (t, env) => cx.facts.people(t, env.list).length > 0;
         case "blocked":

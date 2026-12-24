@@ -8,6 +8,7 @@ import { parseTaskSection } from "@quiet-tasks/task-parser/format/listFile";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { applyQuickFields, parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 
 /** Quote markers at the start of a line: `>`, `> >`, … */
 const QUOTE_RE = /^[ \t]*(?:>[ \t]?)+/;
@@ -83,7 +84,7 @@ export function captureText(text: string): CapturedTask {
     return out;
   }
   out.title = node.title;
-  out.done = node.status !== " ";
+  out.done = !isOpenStatus(node.status);
   out.completedAt = node.completedAt;
   out.due = node.due;
   out.startDate = node.startDate;
@@ -168,7 +169,7 @@ export function captureItems(text: string, now: string = today()): TaskNode[] {
     });
     walkTasks(tasks, (t) => {
       t.blockId = undefined;
-      if (t.status !== " " && !t.completedAt) t.completedAt = now;
+      if (!isOpenStatus(t.status) && !t.completedAt) t.completedAt = now;
       if (!plainNodes.has(t)) return;
       const p = parseSmartInput(t.title, now);
       t.title = p.title || t.title;

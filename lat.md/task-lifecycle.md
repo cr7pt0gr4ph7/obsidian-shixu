@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, task-rows, commands, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log, templates]
+openspec: [task-statuses, task-operations, task-rows, commands, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log, templates]
 ---
 # Task lifecycle
 
@@ -131,11 +131,17 @@ Date and time inputs save only when they are left, so a half-typed date is never
 
 Completing sets `[x]` and today's `✅` date; failing sets `[-]` and today's `❌` date. Reopening removes the status and the date. Completing (not failing) a repeating task also creates its next occurrence.
 
+A click on the circle completes any task that counts as open, whatever its status, and reopens a closed one as `[ ]`. Any other status is set from the status menu ([[view#Task row#Status menu]]): only a status of the type Completed writes `✅` and creates the next occurrence, only Failed writes `❌`, any other removes the date. Moving between two closed statuses keeps the date; setting the status a task has changes nothing.
+
+Adding a person under "Waiting for" in the plugin also sets the first Waiting status of an open task; "Answer received" and removing the last person set `[ ]` again, in the same undo step ([[decisions#Waiting actions set the status]]).
+
 The next occurrence keeps the distance between date and deadline; a deadline-only task repeats from its deadline. A multi-day task keeps its length, and subtasks their priority.
 
 Completing or failing the task of a running focus session ends the session and adds its time to the task in the same step; deleting it keeps the session in the focus log only.
 
 - defines:: [[openspec:task-operations#Completing, failing and reopening]]
+- defines:: [[openspec:task-statuses#Setting a status]]
+- defines:: [[openspec:waiting-for#Waiting status from the waiting actions]]
 - defines:: [[openspec:task-operations#Next occurrence of repeating tasks]]
 - defines:: [[openspec:task-operations#Deadline of the next occurrence]]
 - defines:: [[openspec:focus-timer#Closing or deleting the focused task]]
@@ -168,7 +174,7 @@ Quick add also knows `next weekend` / `下周末`, the same day as `next saturda
 
 When the lists first load after Obsidian starts and when the day changes, every open overdue task, subtasks included, gets today's date and its overdue days are added to its postponed counter.
 
-Shelved, blocked and waiting tasks keep their date: a task that could not be done collects no postponed days for it ([[decisions#Blocked and waiting tasks keep their date]]).
+Shelved, blocked and waiting tasks keep their date: a task that could not be done collects no postponed days for it ([[decisions#Blocked and waiting tasks keep their date]]). Only the waiting field counts here: a task with just a Waiting status is postponed like any open task ([[decisions#A waiting status is postponed like any open task]]). A task of the type Other is never overdue and keeps its date.
 
 Day-off tasks keep their dates, and days off are not added to a moved task's counter ([[decisions#Days off are not postponed days]]).
 

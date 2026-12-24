@@ -1,6 +1,7 @@
 // Blockers typed in quick add (`blocked by [[Plan slides]]`): which task a link without a block id names by its title
 import { parseLink } from "./dependencies";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
+import { isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
 const plain = (s: string) => s.replace(/\[\[|\]\]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
@@ -17,7 +18,7 @@ export function findBlockerByTitle(lists: readonly ListInfo[], link: string, exc
   const partial: TaskHit[] = [];
   for (const list of lists) {
     for (const task of list.tasks) {
-      if (task.status !== " " || exclude(task)) continue;
+      if (!isOpenStatus(task.status) || exclude(task)) continue;
       const title = plain(task.title);
       if (title === name) return { list, task };
       if (title.includes(name)) partial.push({ list, task });
