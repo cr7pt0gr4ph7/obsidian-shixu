@@ -3,6 +3,8 @@
 An extension for GNOME Shell 46 to 51: an icon in the top bar whose menu shows the tasks of today, completes them,
 shows them in Obsidian and adds new ones. It talks to the Quiet Tasks plugin on the same computer.
 
+[`docs/external-apps.md`](../../docs/external-apps.md) describes installing and using it.
+
 ## Install
 
 ```bash

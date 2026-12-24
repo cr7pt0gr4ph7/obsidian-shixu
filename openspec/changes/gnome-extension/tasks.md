@@ -19,5 +19,5 @@
 
 - [x] 3.1 Annotate the code with `@tg: implements::` and the tests with `@tg: verifies::`.
 - [x] 3.2 Describe the extension, its decisions and constraints in `lat.md/gnome.md`.
-- [ ] 3.3 Mention the extension in the README once it can be connected.
+- [x] 3.3 Mention the extension in the README and describe it in `docs/external-apps.md`.
 - [x] 3.4 Run `tg check`, `tg ontology check` and `tg trace gnome-extension --gaps`.

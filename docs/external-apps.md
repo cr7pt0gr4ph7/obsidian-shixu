@@ -127,6 +127,8 @@ Obsidian.
   whether apps can connect, and why not.
 - **Obsidian is busy or refused the connection:** wait a minute, then connect again.
 - **Tasks are missing:** if you chose a context in Obsidian, the apps show only its tasks. They name the context.
+- **Overdue tasks are listed under Today:** Quiet Tasks moves them to today, unless you turn off **Auto-postpone overdue
+  tasks** in its settings.
 - **A completed overdue task is gone:** it belongs to its own day, as in Obsidian. Use the app's undo described above, or
   **Undo** in Obsidian.
 
@@ -136,9 +138,10 @@ Obsidian.
 | --- | --- | --- |
 | Chrome | Linux, with Obsidian | Windows and macOS |
 | Thunderbird | Versions 153 and 162 on Linux, with Obsidian | Windows and macOS; opening a mail from the task's details while Thunderbird is closed |
-| GNOME | GNOME 46, 50 and 51, without Obsidian | With Obsidian, also as Flatpak or Snap; GNOME 47 to 49 |
+| GNOME | GNOME 46 under Wayland, with Obsidian; GNOME 50 and 51 with a stand-in for Obsidian | GNOME 47 to 49; Obsidian with GNOME 50 or 51, with X11, or installed as Flatpak or Snap |
 
-Bringing Obsidian's window to the front was tested on Linux with X11, not under Wayland and not on Windows or macOS. If
+From Chrome and Thunderbird, bringing Obsidian's window to the front was tested on Linux with X11, not under Wayland and not on
+Windows or macOS. If
 Obsidian stays in the background, switch to it yourself: the dialog is waiting there.
 
 ## Build the apps
