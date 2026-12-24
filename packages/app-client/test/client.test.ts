@@ -385,7 +385,13 @@ describe("queue", () => {
 describe("links", () => {
   it("makes links to mails", () => {
     expect(mailLink("<a+b=/$_@example.com>", " Hello ")).toEqual({ url: "mid:a+b=/$_@example.com", title: "Hello" });
-    expect(mailLink("a%b(c) [ü]@example.com")).toEqual({ url: "mid:a%25b%28c%29%20%5B%C3%BC%5D@example.com" });
+    const url = (id: string) => mailLink(id)?.url;
+    for (const id of ["pct%8@example.com", "(par)[9]@example.com", "x@[192.0.2.1]", "all/7?a=b&c#d+e@example.com"]) expect(url(id)).toBe(`mid:${id}`);
+    // What would end the Markdown link is encoded, and then `%` too
+    expect(url("a%b)@example.com")).toBe("mid:a%25b%29@example.com");
+    expect(url("a((b))@example.com")).toBe("mid:a%28%28b%29%29@example.com");
+    expect(url("a]b@example.com")).toBe("mid:a%5Db@example.com");
+    expect(url("a <ü>\\@example.com")).toBe("mid:a%20%3C%C3%BC%3E%5C@example.com");
     expect(mailLink("a@b")).toEqual({ url: "mid:a@b" });
     expect(mailLink("<>")).toBeNull();
   });

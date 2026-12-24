@@ -309,7 +309,7 @@ export const conformanceTests: ConformanceTest[] = [
   {
     name: "links to pages and mails, no others",
     async run(t) {
-      const links = [{ url: "https://example.com/a", title: "Page" }, { url: "mid:a+b=c%25d@example.com", title: "Mail" }, { url: `https://example.com/#:~:text=${"a".repeat(8000)}`, title: "Long" }];
+      const links = [{ url: "https://example.com/a", title: "Page" }, { url: "mid:a+b=c%d(e)/?#@[192.0.2.1]", title: "Mail" }, { url: `https://example.com/#:~:text=${"a".repeat(8000)}`, title: "Long" }];
       const task = await addTask(t, { title: title("Links"), links });
       assert.deepEqual(task.links, links.map((l) => ({ label: l.title, url: l.url })));
       for (const url of ["javascript:alert(1)", "file:///etc/passwd", "obsidian://open", "message:x", "https://a b"]) {

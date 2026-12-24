@@ -242,9 +242,10 @@ $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 0b9f…' -H 'Conte
 | `list` | Chosen in the dialog; the usual list if there is none with this name |
 | `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`, each address up to 8,192 characters. The plugin keeps addresses as they are and makes titles safe for Markdown |
 
-A `mid` address is `mid:` and the `Message-ID` of a mail without `<` and `>`. Percent-encode only `%`, spaces, brackets,
-parentheses, `<`, `>`, `\` and characters outside ASCII: Thunderbird 153 ESR looks up the id as it is in the link, while
-162 decodes it first.
+A `mid` address is `mid:` and the `Message-ID` of a mail without `<` and `>`. Leave the id as it is,
+because Thunderbird 153 ESR finds no encoded id. Only an id that would break a Markdown link has to be percent-encoded: one
+with spaces, `<`, `>`, `\`, characters outside ASCII, or parentheses or brackets that are not in pairs or are nested. Then
+encode these characters and `%`.
 
 The status is 202: the plugin has taken over, so remove the capture from your queue. While another dialog is open the
 `state` is `waiting`, and the dialogs open one after another, also after Obsidian was restarted. It is `done` once the
