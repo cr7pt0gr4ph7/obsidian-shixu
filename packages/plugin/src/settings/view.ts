@@ -32,6 +32,7 @@ import { normalizeFilePath, type Retention } from "#obsidian-plugin/features/his
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
+import { humanDate } from "#obsidian-plugin/dateLabels";
 import { moveItem } from "@quiet-tasks/utilities/collections";
 
 /** Locale keys of the choices of "Subtask indentation" */
@@ -191,6 +192,16 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Settings changed outside the plugin]]
   refreshIfShown() {
     if (this.containerEl.isConnected) this.refresh();
+  }
+
+  /**
+   * Show a change of the connected applications or the local server. Also while the tab is closed: Obsidian 1.13 and
+   * later keeps the definitions it read last and shows those when the tab opens.
+   */
+  // @tg: [[constraints#Settings tab rendering by Obsidian version]]
+  refreshExternalApps() {
+    if (requireApiVersion("1.13.0")) this.update();
+    else this.refreshIfShown();
   }
 
   // @tg: implements:: [[decisions#Settings tab from setting definitions]]
@@ -388,6 +399,7 @@ export class QxSettingTab extends PluginSettingTab {
       ...this.whatNowDefinitions(),
       this.keywordDefinitions(),
       this.captureDefinitions(),
+      ...this.externalAppsDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
       {
@@ -1650,6 +1662,42 @@ export class QxSettingTab extends PluginSettingTab {
         },
       ],
     };
+  }
+
+  /** "External apps" (computers only): the switch of the local server with its state, and the connected apps */
+  // @tg: implements:: [[openspec:settings#External apps settings]]
+  private externalAppsDefinitions(): SettingDefinitionItem[] {
+    const external = this.plugin.externalApps;
+    if (!external) return [];
+    const { state } = external;
+    const { enabled, list } = external.apps;
+    const status =
+      state.kind === "running"
+        ? tr("externalApps.running", { address: `127.0.0.1:${state.port}` })
+        : state.kind === "failed"
+          ? tr(state.reason === "ports-taken" ? "externalApps.portsTaken" : "externalApps.failed")
+          : "";
+    return [
+      {
+        type: "group",
+        heading: tr("externalApps.heading"),
+        items: [
+          {
+            id: "external-apps",
+            name: tr("externalApps.enable"),
+            desc: `${tr("externalApps.enableDesc")} ${status}`.trim(),
+            render: (setting) => void setting.addToggle((toggle) => toggle.setValue(enabled).onChange((on) => void external.setEnabled(on))),
+          },
+          ...list.map((app) => ({
+            id: `connected-app-${app.id}`,
+            name: app.name,
+            desc: tr("externalApps.appDesc", { connected: humanDate(app.connectedOn), used: app.lastUsedOn ? humanDate(app.lastUsedOn) : tr("externalApps.never") }),
+            render: (setting: Setting) => void setting.addButton((b) => b.setButtonText(tr("externalApps.disconnect")).onClick(() => external.revoke(app.id))),
+          })),
+          ...(enabled && !list.length ? [{ id: "no-connected-apps", name: "", desc: tr("externalApps.empty"), render: () => {} }] : []),
+        ],
+      },
+    ];
   }
 
   /**

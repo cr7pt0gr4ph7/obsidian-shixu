@@ -257,6 +257,19 @@ Code: [[packages/plugin/src/calendar/store.ts#CalendarStore]]; the view reads it
 
 Realizes: [[decisions#Calendar events are not tasks]], [[decisions#Feeds are settings, events a disposable cache]], [[decisions#Parse feeds with ical.js]], [[decisions#Event times in the device's time zone]], [[decisions#Refresh without background work]], [[openspec:calendar-events#Refreshing feeds]], [[openspec:calendar-events#Event cache]], [[openspec:calendar-events#Feed errors]], [[openspec:calendar-events#Event times]].
 
+## Local server
+
+An HTTP server on 127.0.0.1 through which the [[external-apps]] use the tasks, on desktop only and off by default. It lives in `packages/plugin/src/features/external-apps/`.
+
+- [[packages/plugin/src/features/external-apps/externalApps.ts#ExternalApps]] ties it to the plugin: started when the workspace is ready, stopped with the plugin, turned on and off by the settings.
+- [[packages/plugin/src/features/external-apps/server.ts#LocalServer]] knows HTTP and nothing of tasks: ports, the checks of each request ([[packages/plugin/src/features/external-apps/guard.ts#senderOrigin]]), bodies, errors and the change streams.
+- [[packages/plugin/src/features/external-apps/appApi.ts#AppApi]] answers the requests. What apps send is checked and cleaned in `input.ts`.
+- [[packages/plugin/src/features/external-apps/views.ts#viewOf]] gives the views with the functions of the panel and the lists, and [[packages/plugin/src/features/external-apps/tasks.ts#AppTasks]] turns tasks into the interface's form and finds them by id.
+- [[packages/plugin/src/features/external-apps/captures.ts#CaptureQueue]] shows one dialog after another, [[packages/plugin/src/features/external-apps/requestKeys.ts#RequestKeys]] recognizes repeated requests, [[packages/plugin/src/features/external-apps/changeFeed.ts#ChangeFeed]] numbers and announces changes.
+- [[packages/plugin/src/features/external-apps/connectedApps.ts#ConnectedApps]] and [[packages/plugin/src/features/external-apps/pairing.ts#Pairings]] decide who gets in. Everything kept goes through [[packages/plugin/src/utilities/deviceStorage.ts#deviceStorage]], which the focus timer uses as well.
+
+Realizes: [[decisions#Own local server for external apps]], [[decisions#Web pages refused by what browsers send]], [[decisions#Access of other applications kept on the device]], [[decisions#Node modules loaded only on desktop]].
+
 ## Localization
 
 i18next with English and Chinese resources in `packages/i18n/src/locales/`; the language is resolved once from Obsidian's locale. Code: [[packages/i18n/src/index.ts#resolveLang]].

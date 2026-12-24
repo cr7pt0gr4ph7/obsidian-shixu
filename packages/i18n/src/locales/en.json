@@ -1823,5 +1823,22 @@
     "createTask": "Create task",
     "prepareFor": "Prepare for {{title}}",
     "close": "Close"
+  },
+  "externalApps": {
+    "heading": "External apps",
+    "enable": "Allow external apps",
+    "enableDesc": "Lets programs on this computer that you allow read, complete and add tasks while Obsidian is running. Applies to this device only.",
+    "running": "Running at {{address}}.",
+    "portsTaken": "External apps can't connect: the ports 27184 to 27193 are in use.",
+    "failed": "External apps can't connect: the server could not start. The developer console has the details.",
+    "empty": "No apps are connected. Start connecting in the app.",
+    "appDesc": "Connected: {{connected}} · Last used: {{used}}",
+    "never": "never",
+    "disconnect": "Disconnect",
+    "connectTitle": "Connect \"{{app}}\"?",
+    "connectMessage": "\"{{app}}\" asks to read and change the tasks in the vault \"{{vault}}\". Allow it only if you just started this there and it shows the code {{code}}.",
+    "allow": "Allow",
+    "dontAllow": "Don't allow",
+    "captureOf": "New task (1 of {{count}})"
   }
 }

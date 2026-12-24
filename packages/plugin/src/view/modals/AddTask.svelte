@@ -14,6 +14,8 @@
     goals?: Goal[];
     /** Initial title, e.g. the text of an "Add task" field handed over to the dialog */
     title?: string;
+    /** `title` was not written as a task (e.g. the subject of a mail): it is taken literally until the user edits it */
+    literalTitle?: boolean;
     /** Opened where tasks have no date ("Unscheduled"): the list's default date is not filled in */
     noDate?: boolean;
     onDone?: (listName: string) => void;
@@ -34,6 +36,8 @@
     replaceSelection?: { checked: boolean; remember: (checked: boolean) => void | Promise<void> };
     /** Called with each task created, after it is written; `replace`: "Replace selection with link" was checked */
     onTaskCreated?: (created: { list: string; id: string; replace: boolean }) => void | Promise<void>;
+    /** Called when the dialog was closed, whether it created a task or not */
+    onClosed?: () => void;
     /** A task template applied when the dialog opens ("New task from template…") */
     template?: TaskTemplate;
   }
@@ -102,6 +106,8 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   const initial = opts;
 
   let title = $state(initial.title ?? "");
+  // @tg: implements:: [[openspec:external-apps#Capturing from an app]]
+  const literal = $derived(!!initial.literalTitle && title === initial.title);
   let note = $state((initial.note ?? []).join("\n"));
 
   // ---------- Links (e.g. the source link of captured text) ----------
@@ -448,7 +454,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       extra: picked ? { ...picked.extra, ...initial.extra } : initial.extra,
       withBlockId: replace || undefined,
       fill,
-    });
+    }, literal ? "title" : false);
     if (id) await initial.onTaskCreated?.({ list, id, replace });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
     problems.show();
@@ -535,7 +541,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       ></button>
     {/if}
   </div>
-  <SmartPreview text={title} {store} list={listName} />
+  <SmartPreview text={literal ? "" : title} {store} list={listName} />
   {#if links.length}
     <div class="qx-add-links">
       {#each links as l (l.target)}

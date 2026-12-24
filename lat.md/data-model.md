@@ -296,9 +296,11 @@ The fields are always written as fields, after the blockers. A `since` field wit
 
 ## Link
 
-A note or web page a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip: `source`, the note a task was captured from ([[decisions#Source link as a link type]]), or `link`, any other.
+A note, web page or mail a task refers to: a wikilink, a Markdown link or a web address. A link has a type, which decides its icon and tooltip: `source`, the note a task was captured from ([[decisions#Source link as a link type]]), or `link`, any other.
 
 Links have a place among the task's subtasks. Links before all subtasks are written on the task line, `[link::[[Plan]], https://example.com]` or `🔗[[Plan]]`, with source links first as `[source::[[Note]]]` or `↪️[[Note]]`; once one follows a subtask, every link is an indented line, `- [link::[[Plan]]]`. Each link remembers the subtasks before it ([[packages/task-parser/src/taskLinks.ts#taskItems]]). See [[decisions#Links among the subtasks]].
+
+A link to a mail is a Markdown link with a `mid:` address (RFC 2392), `[Invoice](mid:abc@example.com)`, as the apps send it. The address holds the mail's `Message-ID` and is kept as it is. A bare `mid:` address is no link: it may contain characters that end a field.
 
 - defines:: [[openspec:task-links#Link types]]
 - defines:: [[openspec:task-links#Links in a task line]]

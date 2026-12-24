@@ -100,6 +100,8 @@ export interface AddTaskDefaults {
   blockers?: BlockerSpec[];
   /** The caller already filled in the list's defaults for new tasks (the "New task" dialog): don't apply them again */
   listDefaultsApplied?: boolean;
+  /** The day from which words such as "tomorrow" in the title are read (default: today) */
+  typedOn?: string;
   /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
   noDate?: boolean;
   /** Links of the new task, in this order before its subtasks (e.g. the source link of a captured task) */
@@ -1646,6 +1648,11 @@ export class TaskStore extends Events {
     return this.held.has(id);
   }
 
+  /** How many completed tasks are still shown as open */
+  get heldCompletions(): number {
+    return this.held.size;
+  }
+
   /** Show a held completion: the task now appears completed in the view */
   // @tg: implements:: [[openspec:task-rows#Checking animation]]
   releaseHold(id: string) {
@@ -1791,12 +1798,13 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-operations#Adding a task]] {reviewed: "fp:95814fe8b8a5"}
   // @tg: implements:: [[openspec:task-operations#List defaults apply to new top-level tasks only]] {reviewed: "fp:95814fe8b8a5"}
-  async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults, literal = false): Promise<string | null> {
+  async addTask(listName: string, input: string, parentId?: string, defaults?: AddTaskDefaults, literal: boolean | "title" = false): Promise<string | null> {
     this.releaseHolds();
     const list = this.list(listName);
     if (!list || !input.trim()) return null;
-    // literal: the title as given, without quick-add parsing (the plugin API's `addTask(fields)`)
-    const p = literal ? { ...literalInput(input) } : parseSmartInput(input);
+    // literal: the title as given, without quick-add parsing (the plugin API's `addTask(fields)`); "title": only the title,
+    // while the subtasks are parsed
+    const p = literal ? { ...literalInput(input) } : parseSmartInput(input, defaults?.typedOn);
     let mergedTags = mergeTags(defaults?.tags || [], p.tags);
     let dueVal = p.due ?? defaults?.due ?? null;
     if (!parentId && !defaults?.listDefaultsApplied) {
@@ -1852,7 +1860,7 @@ export class TaskStore extends Events {
         continue;
       }
       if (!sub.title.trim()) continue;
-      const sp = literal ? literalInput(sub.title) : parseSmartInput(sub.title);
+      const sp = literal === true ? literalInput(sub.title) : parseSmartInput(sub.title);
       const child: TaskNode = {
         ...blankNode(),
         title: sp.title,
@@ -1870,7 +1878,7 @@ export class TaskStore extends Events {
       applyQuickFields(child, sp);
       node.children.push(child);
     }
-    const typed = this.typedBlockers(literal ? [] : [{ task: node, list }], parentId, planned?.links);
+    const typed = this.typedBlockers(literal === true ? [] : [{ task: node, list }], parentId, planned?.links);
     const affected = [...new Set([...(planned?.lists ?? []), ...typed.lists, list])];
     const undo = this.pushUndo(tr("undo.add", { title: node.title }), affected);
     planned?.assign();

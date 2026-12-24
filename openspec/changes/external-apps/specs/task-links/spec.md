@@ -5,7 +5,7 @@
 The plugin SHALL read the links of a task from `[link::…]` fields with one or more links separated by
 commas, and from `🔗` followed by a link, in both forms on one line. A link SHALL be a wikilink
 (`[[Note]]`, `[[Note#Part|Alias]]`), a Markdown link to a web address (`[Title](https://…)`) or to a mail
-(`[Subject](mid:…)`, with the percent-encoded `Message-ID` of the mail), or a web address starting with
+(`[Subject](mid:…)`, with the `Message-ID` of the mail), or a web address starting with
 `http://` or `https://`. A `mid:` address outside a Markdown link SHALL be no link. Links SHALL be kept as written, and a link written twice
 SHALL count once. A field with any other value SHALL stay in the title. If nothing would be left as
 the title, the links SHALL stay in the title instead. Source links SHALL be read the same way from
@@ -58,8 +58,8 @@ name.
 - **THEN** the task is written as `- [ ] a 📅 2026-12-07 [source::[[Meeting notes]]] [link::https://example.com]`
 
 #### Scenario: Mail link
-- **GIVEN** the task `- [ ] Answer Bob [link::[Invoice](mid:abc%2B1@example.com)]`
-- **THEN** its title is `Answer Bob` and it has the link `[Invoice](mid:abc%2B1@example.com)`
+- **GIVEN** the task `- [ ] Answer Bob [link::[Invoice](mid:abc+1@example.com)]`
+- **THEN** its title is `Answer Bob` and it has the link `[Invoice](mid:abc+1@example.com)`
 
 #### Scenario: Bare mail address
 - **GIVEN** the task `- [ ] a [link::mid:abc@example.com]`
