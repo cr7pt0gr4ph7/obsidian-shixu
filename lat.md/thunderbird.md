@@ -6,18 +6,36 @@ openspec: [thunderbird-extension]
 
 The add-on in `packages/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec change `thunderbird-extension`.
 
-It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them. Both are independent pages that share only the add-on's storage.
+It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them; a settings tab connects the add-on to a vault. They are independent pages that share only the add-on's storage.
 
-Until the plugin offers its server, the add-on runs on a stand-in with sample tasks, [[packages/thunderbird-addon/src/fakeClient.ts#createFakeClient]]. It sends nothing anywhere.
+It talks to the plugin as [[external-apps]] describes, with the client from `packages/app-client/`.
 
-## Client interface owned by the add-on
+## Background page owns the queue
 
-The add-on talks to Quiet Tasks only through its own interface [[packages/thunderbird-addon/src/taskClient.ts#TaskClient]]: status, connect, list, complete, reopen, create, flush and subscribe.
+Only the background page changes the waiting tasks, through [[packages/thunderbird-addon/src/queue.ts#sendTask]]. The popup and the settings read them from the storage and send the background page a message to retry, delete or send.
+
+- motivated_by:: [[external-apps#Waiting tasks]]
+- defines:: [[openspec:thunderbird-extension#Obsidian is not running]]
+- defines:: [[openspec:thunderbird-extension#New tasks that Obsidian refuses]]
+
+Two pages with a queue each would overwrite each other's changes, because the storage has no locks. Every new task goes through the queue, also while Obsidian runs, so that none is lost when Thunderbird is closed at that moment.
+
+## Connecting in a tab
+
+"Connect" in the popup opens the settings in a tab, [[packages/thunderbird-addon/src/settingsPage.ts#SettingsPage]], which starts pairing at once.
 
 - defines:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]]
-- defines:: [[openspec:thunderbird-extension#Obsidian is not running]]
+- defines:: [[openspec:thunderbird-extension#Disconnecting]]
 
-[[packages/thunderbird-addon/src/client.ts#createClient]] is the one place that chooses an implementation. The way requests, pairing and the queue work can change without the rest of the add-on. The queue belongs behind the interface: `create` answers whether the task was sent or waits.
+The user has to go to Obsidian to allow the add-on. That closes the popup, and the attempt with it, because the page that began it holds it.
+
+## Helper tab brings Obsidian to the front
+
+If Obsidian answers that it could not come to the front, the background page opens its `obsidian://` link in an inactive tab and closes the tab after two seconds.
+
+- defines:: [[openspec:thunderbird-extension#Adding a task from a mail]]
+
+An add-on has no other way to open such a link without a click. Thunderbird 153 and 162 hand it over without asking and leave the tab empty. Closed within 50 ms, the link is lost; from 100 ms on it arrives (measured on Linux).
 
 ## New task from a mail
 
@@ -77,17 +95,17 @@ With the host permission, requests need no CORS headers from the plugin. `localh
 
 Thunderbird ends an add-on's background page after 30 seconds without events, even while it holds an open change stream. Source: Thunderbird's Manifest V3, measured in 153 and 162.
 
-- constrains:: [[thunderbird#Client interface owned by the add-on]] {strength: must, note: "subscribe only in an open page"}
+- constrains:: [[thunderbird#Background page owns the queue]] {strength: must, note: "an alarm instead of the change stream"}
 
-So the background page keeps no state, adds all listeners while its script loads, and an alarm wakes it each minute while tasks wait, see [[packages/thunderbird-addon/src/queue.ts#showQueued]].
+So the background page keeps no state, adds all listeners while its script loads, and an alarm wakes it each minute while tasks wait, see [[packages/thunderbird-addon/src/queue.ts#flushQueue]].
 
 ## Links to mails
 
-A `mid:` link opens a mail by its Message-ID. Thunderbird 153 looks for the text after `mid:` as it is, later versions decode it first. Source: Thunderbird's `mid:` handler.
+A `mid:` link opens a mail by its Message-ID. Thunderbird 153 looks for the text after `mid:` as it is and finds no encoded id; 162 decodes it. Source: Thunderbird's `mid:` handler.
 
 - constrains:: [[openspec:thunderbird-extension#Link back to the mail]] {strength: must}
 
-[[packages/thunderbird-addon/src/mail.ts#mailLink]] therefore escapes only what can't stand in a link. Thunderbird finds only mails that it has indexed.
+[[packages/app-client/src/links.ts#mailLink]] therefore leaves an id as it is unless it would break the link. `/`, `?`, `#`, `&`, `+`, `%`, brackets and parentheses in an id work in both versions. Thunderbird finds only mails that it has indexed.
 
 In Obsidian the link works as `[text](mid:…)`. A bare `mid:` address or `<mid:…>` is taken for a mail address, and Obsidian asks before it opens the first such link.
 

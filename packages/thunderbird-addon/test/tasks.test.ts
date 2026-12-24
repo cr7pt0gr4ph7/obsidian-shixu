@@ -1,22 +1,24 @@
+import type { Task, View } from "@quiet-tasks/app-client";
 import { expect, it } from "vitest";
-import { groupTasks, localDate } from "#thunderbird/tasks";
-import { sampleState } from "#thunderbird/fakeClient";
+import { groupTasks, keepCompleted } from "#thunderbird/tasks";
 
-const today = "2026-12-24";
-const { tasks } = sampleState(new Date(2026, 11, 24, 23, 30));
-const names = (onlyToday: boolean) => groupTasks(tasks, today, onlyToday).map((g) => [g.name, g.tasks.map((t) => t.title)]);
+const task = (id: string, more: Partial<Task> = {}): Task => ({ id, titleText: id, closed: false, overdue: false, date: null, time: null, subtasks: [], ...more }) as Task;
+const view = (tasks: Task[], more: Partial<View> = {}): View => ({ tasks, context: null, truncated: false, ...more }) as View;
+const ids = (tasks: Task[]) => tasks.map((t) => t.id);
 
-it("formats the local day", () => {
-  expect(localDate(new Date(2026, 0, 5, 0, 1))).toBe("2026-01-05");
-  expect(localDate(new Date(2026, 11, 24, 23, 59))).toBe("2026-12-24");
+it("takes today's tasks as Obsidian gives them and sorts the others by day", () => {
+  // "waiting" has no date, but Obsidian counts it among today's
+  const today = view([task("late", { overdue: true, date: "2026-12-20" }), task("waiting"), task("now", { date: "2026-12-24" })]);
+  const lists = [view([task("far", { date: "2027-01-02" }), task("waiting"), task("idea")]), view([task("near", { date: "2026-12-26" })], { truncated: true })];
+  const { groups, truncated } = groupTasks(today, lists);
+  expect(Object.values(groups).map(ids)).toEqual([["late"], ["waiting", "now"], ["near", "far"], ["idea"]]);
+  expect(truncated).toBe(true);
 });
 
-it("groups by day and leaves out empty groups", () => {
-  expect(names(false)).toEqual([
-    ["overdue", ["Send the travel receipts"]],
-    ["today", ["Review the office contract", "Call Anna"]],
-    ["later", ["Prepare the agenda"]],
-    ["noDate", ["Look for a new desk lamp"]],
-  ]);
-  expect(names(true).map(([name]) => name)).toEqual(["overdue", "today"]);
+it("keeps completed tasks and subtasks in their places and leaves out closed ones", () => {
+  const shown = [task("a"), task("b"), task("c", { subtasks: [task("c1"), task("c2")] })];
+  const open = [task("a"), task("new"), task("c", { subtasks: [task("c1", { closed: true }), task("c2"), task("c3", { closed: true })] })];
+  const kept = keepCompleted(shown, open, new Map([["b", null], ["c1", null]]));
+  expect(ids(kept)).toEqual(["a", "b", "new", "c"]);
+  expect(ids(kept[3].subtasks)).toEqual(["c1", "c2"]);
 });

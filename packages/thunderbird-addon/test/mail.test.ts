@@ -1,5 +1,6 @@
+import { LIMITS } from "@quiet-tasks/app-client";
 import { describe, expect, it } from "vitest";
-import { MAX_NOTE, MAX_TITLE, mailLink, taskFromMail, type Mail } from "#thunderbird/mail";
+import { MAX_TITLE, taskFromMail, type Mail } from "#thunderbird/mail";
 
 const mail = (more: Partial<Mail> = {}): Mail => ({ subject: "Contract", headerMessageId: "html.1@example.com", external: false, ...more });
 const create = (selection: string, more?: Partial<Mail>) => taskFromMail(mail(more), selection, "Mail without subject");
@@ -19,7 +20,7 @@ describe("title and note", () => {
   it("cuts a long line at a word and keeps all of it in the note", () => {
     const line = "word ".repeat(40).trim();
     const { title, note } = create(line);
-    expect([...title].length).toBeLessThanOrEqual(MAX_TITLE);
+    expect([...title!].length).toBeLessThanOrEqual(MAX_TITLE);
     expect(title).toMatch(/ word…$/);
     expect(note).toBe(line);
   });
@@ -32,7 +33,7 @@ describe("title and note", () => {
 
   // @tg: verifies:: [[openspec:thunderbird-extension#Title and note#No subject]]
   it("names a mail without subject", () => {
-    expect(create("", { subject: " " })).toMatchObject({ title: "Mail without subject", link: { title: "Mail without subject" } });
+    expect(create("", { subject: " " })).toMatchObject({ title: "Mail without subject", links: [{ title: "Mail without subject" }] });
   });
 
   // @tg: verifies:: [[openspec:thunderbird-extension#Title and note#Markup and hidden characters]]
@@ -46,27 +47,23 @@ describe("title and note", () => {
   });
 
   it("limits the note", () => {
-    expect([...create("a\n" + "b".repeat(MAX_NOTE * 2)).note]).toHaveLength(MAX_NOTE);
+    expect([...create("a\n" + "b".repeat(LIMITS.note * 2)).note!]).toHaveLength(LIMITS.note);
   });
 });
 
 describe("link back to the mail", () => {
   // @tg: verifies:: [[openspec:thunderbird-extension#Link back to the mail#Ordinary mail]]
   it("is a mid: link with the subject as its text", () => {
-    expect(create("Selected").link).toEqual({ url: "mid:html.1@example.com", title: "Contract" });
+    expect(create("Selected").links).toEqual([{ url: "mid:html.1@example.com", title: "Contract" }]);
   });
 
   // @tg: verifies:: [[openspec:thunderbird-extension#Link back to the mail#Unusual message id]]
-  it("escapes only what can't stand in a link", () => {
-    expect(mailLink(mail({ headerMessageId: "odd/3+x=y%25z&a#b@example.com" }))).toBe("mid:odd/3+x=y%25z&a#b@example.com");
-    expect(mailLink(mail({ headerMessageId: "a (b)[c]<é>@example.com" }))).toBe("mid:a%20%28b%29%5Bc%5D%3C%C3%A9%3E@example.com");
+  it("keeps the characters of an unusual id", () => {
+    expect(create("", { headerMessageId: "odd/3?x=y%25z&a#b@example.com" }).links?.[0].url).toBe("mid:odd/3?x=y%25z&a#b@example.com");
   });
 
   // @tg: verifies:: [[openspec:thunderbird-extension#Link back to the mail#Mail that can't be found again]]
   it("is left out when Thunderbird could not find the mail", () => {
-    expect(mailLink(mail({ headerMessageId: "" }))).toBeNull();
-    expect(mailLink(mail({ headerMessageId: "md5:abc" }))).toBeNull();
-    expect(mailLink(mail({ headerMessageId: "\ud800@example.com" }))).toBeNull();
-    expect(create("", { external: true }).link).toBeNull();
+    for (const more of [{ headerMessageId: "" }, { headerMessageId: "md5:abc" }, { external: true }]) expect(create("", more).links).toEqual([]);
   });
 });

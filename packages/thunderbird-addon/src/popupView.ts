@@ -1,171 +1,231 @@
-// The popup of the toolbar button: today's tasks or all open ones, with checkboxes, and what to do when Obsidian can't
-// be reached. Everything is built from DOM nodes and text, never from HTML, because titles can come from mails.
-import { groupTasks, localDate, type GroupName } from "./tasks";
-import type { ClientStatus, Task, TaskClient } from "./taskClient";
-import type en from "../static/_locales/en/messages.json";
+// The popup of the toolbar button: today's tasks or all open ones, with checkboxes; the new tasks that wait; and what to
+// do when the add-on is not connected or Obsidian can't be reached.
+import { ApiError, watch, type Connection, type QueueItem, type QuietTasksClient, type Task, type TaskChanged, type Watch, type WatchState } from "@quiet-tasks/app-client";
+import { CONNECTION_KEY, createClient, forgetConnection, loadConnection, lostAccess, QUEUE_KEY, startUrl, MAX_WAITING, waitingTasks } from "./client";
+import { button, draw, el, t, type Child, type MessageKey } from "./dom";
+import type { QueueRequest } from "./queue";
+import { keepCompleted, loadTasks, type GroupName, type TaskView } from "./tasks";
 
-export type MessageKey = keyof typeof en;
+const GROUPS: Record<GroupName, MessageKey> = { overdue: "overdue", today: "today", later: "later", noDate: "noDate" };
+const names = Object.keys(GROUPS) as GroupName[];
 
-export interface PopupEnv {
-  t(key: MessageKey, substitutions?: string): string;
-  lang: string;
-  showQueued(queued: number): Promise<void>;
-}
-
-/** Starts Obsidian, or brings it to the front, and shows Quiet Tasks */
-export const START_OBSIDIAN_URL = "obsidian://quiet-tasks";
-
-const GROUP_TITLE: Record<GroupName, MessageKey> = { overdue: "overdue", today: "today", later: "later", noDate: "noDate" };
-
-type Child = Node | string | null | false;
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...children: Child[]): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children.filter((c): c is Node | string => c !== null && c !== false));
-  return node;
-}
+const send = (request: QueueRequest): void => void browser.runtime.sendMessage(request).catch((e: unknown) => console.error("Quiet Tasks:", e));
 
 export class TaskPopup {
-  private status: ClientStatus | null = null;
-  /** The open tasks, and those completed since the popup opened: they stay in place, so that a wrong click can be taken back */
-  private shown: Task[] = [];
-  private readonly completed = new Map<string, Task>();
-  private readonly pending = new Set<string>();
+  /** Undefined until it is known */
+  private connection: Connection | null | undefined;
+  private client: QuietTasksClient | null = null;
+  private watching: Watch | null = null;
+  private state: WatchState = "connecting";
+  private waiting: QueueItem[] = [];
+  private view: TaskView | null = null;
   private onlyToday = true;
-  private failed = false;
+  private readonly completed = new Map<string, TaskChanged | null>();
+  private readonly pending = new Set<string>();
+  private failed: MessageKey | null = null;
   private loads = 0;
 
-  constructor(
-    private readonly root: HTMLElement,
-    private readonly client: TaskClient,
-    private readonly env: PopupEnv
-  ) {}
+  constructor(private readonly root: HTMLElement) {}
 
-  /** Show the tasks and follow changes; the subscription ends with the popup's page */
+  /** Show the tasks and follow changes until the returned function is called; closing the popup ends it as well */
   start(): () => void {
-    void this.client
-      .flush()
-      .catch(() => {})
-      .then(() => this.load());
-    return this.client.subscribe(() => void this.load());
+    const onStorage = (changes: Record<string, unknown>) => {
+      if (CONNECTION_KEY in changes) void this.connect();
+      if (QUEUE_KEY in changes) void this.loadWaiting();
+    };
+    browser.storage.local.onChanged.addListener(onStorage);
+    void this.loadWaiting().then(() => this.connect());
+    return () => {
+      browser.storage.local.onChanged.removeListener(onStorage);
+      this.watching?.close();
+    };
+  }
+
+  private async loadWaiting(): Promise<void> {
+    this.waiting = await waitingTasks();
+    this.render();
+  }
+
+  /** Follow the vault the add-on is connected to now */
+  private async connect(): Promise<void> {
+    const connection = await loadConnection();
+    const same = this.connection?.appId === connection?.appId && this.connection !== undefined;
+    this.connection = connection;
+    if (same) return this.render(); // only its port or name has changed
+    this.watching?.close();
+    this.client = connection && createClient(connection);
+    this.view = null;
+    this.completed.clear();
+    this.state = "connecting";
+    this.watching = this.client && watch(this.client, { onChange: () => void this.load(), onState: (s) => this.setState(s) });
+    this.render();
+  }
+
+  private setState(state: WatchState): void {
+    // While it tries again, the popup goes on saying that Obsidian can't be reached
+    if (state === "connecting") return;
+    this.state = state;
+    if (state === "connected") send({ type: "flush" });
+    if (state === "unpaired" && this.connection) void forgetConnection(this.connection);
+    this.render();
   }
 
   private async load(): Promise<void> {
     const load = ++this.loads;
-    let status: ClientStatus = { connection: "unreachable", queued: this.status?.queued ?? 0 };
-    let open: Task[] | null = null;
+    const { client } = this;
+    if (!client) return;
     try {
-      status = await this.client.status();
-      if (status.connection === "connected") open = await this.client.list();
-    } catch {
-      status = { ...status, connection: "unreachable" };
+      const view = await loadTasks(client, this.onlyToday);
+      if (load !== this.loads || client !== this.client) return; // a later load has begun
+      for (const task of names.flatMap((name) => view.groups[name])) this.forgetReopened(task);
+      for (const name of names) view.groups[name] = keepCompleted(this.view?.groups[name] ?? [], view.groups[name], this.completed);
+      this.view = view;
+      if (this.failed === "loadFailed") this.failed = null;
+    } catch (e) {
+      if (load !== this.loads || client !== this.client) return;
+      if (lostAccess(e)) return forgetConnection(client.connection);
+      if (e instanceof ApiError) this.failed = "loadFailed"; // no answer at all is noticed by `watch`
     }
-    if (load !== this.loads) return; // a later load has begun
-    this.status = status;
-    if (open) this.shown = this.withCompleted(open);
     this.render();
-    await this.env.showQueued(status.queued);
   }
 
-  /** The open tasks with the completed ones after the task they followed so far */
-  private withCompleted(open: Task[]): Task[] {
-    for (const t of open) if (!this.pending.has(t.ref)) this.completed.delete(t.ref); // reopened elsewhere
-    const tasks = open.filter((t) => !this.completed.has(t.ref));
-    let at = 0;
-    for (const { ref } of this.shown) {
-      const task = this.completed.get(ref);
-      if (task) tasks.splice(at++, 0, task);
-      else at = tasks.findIndex((t) => t.ref === ref) + 1 || at;
-    }
-    return tasks;
+  /** A task completed here is open again, because it was reopened in Obsidian */
+  private forgetReopened(task: Task): void {
+    if (!task.closed && !this.pending.has(task.id)) this.completed.delete(task.id);
+    task.subtasks.forEach((s) => this.forgetReopened(s));
   }
 
   // @tg: implements:: [[openspec:thunderbird-extension#Completing and reopening]]
   private async toggle(task: Task, done: boolean): Promise<void> {
-    this.pending.add(task.ref);
-    this.failed = false;
-    if (done) this.completed.set(task.ref, { ...task, status: "done" });
+    const client = this.client!;
+    this.pending.add(task.id);
+    this.failed = null;
+    const change = this.completed.get(task.id);
+    if (done) this.completed.set(task.id, null);
     this.render();
     try {
-      if (done) await this.client.complete(task.ref);
+      if (done) this.completed.set(task.id, await client.complete(task.id));
       else {
-        await this.client.reopen(task.ref);
-        this.completed.delete(task.ref);
+        await this.takeBack(client, change?.undo ?? null, change?.task.id ?? task.id);
+        this.completed.delete(task.id);
       }
     } catch {
-      this.failed = true;
-      if (done) this.completed.delete(task.ref);
+      this.failed = "changeFailed";
+      if (done) this.completed.delete(task.id);
     }
-    this.pending.delete(task.ref);
+    this.pending.delete(task.id);
     await this.load();
   }
 
+  /** Undoing also removes the next occurrence of a repeating task, but works only for the latest change in Obsidian */
+  private async takeBack(client: QuietTasksClient, undo: string | null, id: string): Promise<void> {
+    if (undo) {
+      try {
+        await client.undo(undo);
+        return;
+      } catch (e) {
+        if (!(e instanceof ApiError && e.code === "undo-expired")) throw e;
+      }
+    }
+    await client.reopen(id);
+  }
+
   private render(): void {
-    const { t } = this.env;
-    if (!this.status) return;
-    const { connection, queued } = this.status;
-    const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : undefined;
-    this.root.replaceChildren(
-      ...[
-        connection === "connected" && this.header(),
-        queued > 0 && el("p", { className: "notice" }, queued === 1 ? t("queuedOne") : t("queuedMany", String(queued))),
-        this.failed && el("p", { className: "notice error", role: "alert" }, t("changeFailed")),
-        connection === "connected" ? this.taskList() : this.disconnected(connection),
-      ].filter((n): n is HTMLElement => n !== false)
+    if (this.connection === undefined) return;
+    const { view, failed } = this;
+    draw(
+      this.root,
+      this.header(),
+      ...this.waitingTasks(),
+      failed && el("p", { className: "notice error", role: "alert" }, t(failed)),
+      ...(!this.connection
+        ? [this.notConnected()]
+        : this.state === "unreachable"
+          ? [this.notRunning(this.connection)]
+          : view
+            ? [view.context !== null && el("p", { className: "notice" }, t("context", view.context)), this.taskList(view), view.truncated && el("p", { className: "notice" }, t("truncated"))]
+            : [])
     );
-    if (focused) [...this.root.querySelectorAll<HTMLElement>("[data-key]")].find((n) => n.dataset.key === focused)?.focus();
   }
 
   private header(): HTMLElement {
-    const { t } = this.env;
-    const choice = (label: string, onlyToday: boolean) => {
-      const button = el("button", { type: "button", ariaPressed: String(this.onlyToday === onlyToday) }, label);
-      button.dataset.key = `show-${onlyToday}`;
-      button.addEventListener("click", () => {
-        this.onlyToday = onlyToday;
-        this.render();
-      });
-      return button;
-    };
-    return el("header", {}, el("h1", {}, t("extensionName")), el("div", { className: "choice" }, choice(t("today"), true), choice(t("all"), false)));
+    const choice = (label: MessageKey, onlyToday: boolean) =>
+      button(label, t(label), () => this.show(onlyToday), { ariaPressed: String(this.onlyToday === onlyToday) });
+    const settings = button("settings", "⚙\ufe0e", () => openSettings(), { className: "icon", title: t("settings"), ariaLabel: t("settings") });
+    const connected = !!this.connection && this.state !== "unreachable";
+    return el("header", {}, el("h1", {}, t("extensionName")), el("div", { className: "choice" }, connected && choice("today", true), connected && choice("all", false), settings));
   }
 
-  // @tg: implements:: [[openspec:thunderbird-extension#Obsidian is not running]] {confidence: partial, note: "the button"}
-  // @tg: implements:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]] {confidence: partial, note: "the button; pairing follows"}
-  private disconnected(connection: "unpaired" | "unreachable"): HTMLElement {
-    const { t } = this.env;
-    if (connection === "unreachable") {
-      const start = el("a", { className: "primary", href: START_OBSIDIAN_URL }, t("startObsidian"));
-      return el("section", { className: "empty" }, el("p", {}, t("notRunning")), start);
-    }
-    const connect = el("button", { type: "button", className: "primary" }, t("connect"));
-    connect.addEventListener("click", () => void this.client.connect().then(() => this.load()));
-    return el("section", { className: "empty" }, el("p", {}, t("notConnected")), connect);
+  private async show(onlyToday: boolean): Promise<void> {
+    this.onlyToday = onlyToday;
+    this.render();
+    await this.load();
   }
 
-  private taskList(): HTMLElement {
-    const { t } = this.env;
-    const tasks = this.shown.map((task) => this.completed.get(task.ref) ?? { ...task, status: "open" as const });
-    const groups = groupTasks(tasks, localDate(new Date()), this.onlyToday);
-    if (!groups.length) return el("section", { className: "empty" }, el("p", {}, t("noTasks")));
-    return el("div", { className: "groups" }, ...groups.map((g) => el("section", {}, el("h2", {}, t(GROUP_TITLE[g.name])), el("ul", {}, ...g.tasks.map((task) => this.row(task, g.name))))));
+  // @tg: implements:: [[openspec:thunderbird-extension#New tasks that Obsidian refuses]]
+  private waitingTasks(): Child[] {
+    const refused = this.waiting.filter((i) => i.error);
+    const waiting = this.waiting.length - refused.length;
+    return [
+      waiting > 0 && el("p", { className: "notice" }, waiting === 1 ? t("queuedOne") : t("queuedMany", String(waiting))),
+      this.waiting.length >= MAX_WAITING && el("p", { className: "notice error" }, t("queueFull")),
+      refused.length > 0 && el("section", { className: "notice" }, el("p", { className: "error" }, t("refused")), el("ul", {}, ...refused.map((i) => this.refusedTask(i)))),
+    ];
   }
 
-  private row(task: Task, group: GroupName): HTMLElement {
-    const box = el("input", { type: "checkbox", checked: task.status === "done", disabled: this.pending.has(task.ref) });
-    box.dataset.key = task.ref;
-    box.addEventListener("change", () => void this.toggle(task, box.checked));
-    const day = group === "overdue" || group === "later" ? this.formatDay(task.date!) : "";
-    const details = [day, task.time ?? "", task.list].filter(Boolean).join(" · ");
+  private refusedTask({ key, body, error }: QueueItem): HTMLElement {
     return el(
       "li",
-      { className: task.status === "done" ? "done" : "" },
-      el("label", {}, box, el("span", { className: "text" }, el("span", { className: "title", dir: "auto" }, task.title), el("span", { className: `details ${group}` }, details)), task.important && el("span", { className: "important", title: this.env.t("important"), role: "img", ariaLabel: this.env.t("important") }, "!"))
+      { className: "refused" },
+      el("span", { className: "text" }, el("span", { className: "title", dir: "auto" }, ("title" in body && body.title) || ""), el("span", { className: "details" }, error!.message)),
+      button(`retry-${key}`, t("retry"), () => send({ type: "retry", key })),
+      button(`remove-${key}`, t("delete"), () => send({ type: "remove", key }))
     );
   }
 
-  private formatDay(date: string): string {
-    const [y, m, d] = date.split("-").map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(this.env.lang, { month: "short", day: "numeric" });
+  // @tg: implements:: [[openspec:thunderbird-extension#Obsidian is not running]] {confidence: partial, note: "the button"}
+  private notRunning({ vault, openUrl }: Connection): HTMLElement {
+    const start = el("a", { className: "primary", href: startUrl(openUrl) }, t("startObsidian"));
+    start.dataset.key = "start";
+    return el("section", { className: "empty" }, el("p", {}, t("notRunning")), start, el("p", { className: "hint" }, t("notRunningHint", vault.name)));
   }
+
+  // @tg: implements:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]] {confidence: partial, note: "the button"}
+  private notConnected(): HTMLElement {
+    return el("section", { className: "empty" }, el("p", {}, t("notConnected")), button("connect", t("connect"), () => openSettings("#connect"), { className: "primary" }));
+  }
+
+  private taskList({ groups }: TaskView): HTMLElement {
+    const shown = names.filter((name) => groups[name].length && (!this.onlyToday || name === "overdue" || name === "today"));
+    if (!shown.length) return el("section", { className: "empty" }, el("p", {}, t("noTasks")));
+    return el("div", {}, ...shown.map((name) => el("section", {}, el("h2", {}, t(GROUPS[name])), this.rows(groups[name], name))));
+  }
+
+  private rows(tasks: Task[], group: GroupName | null): HTMLElement {
+    return el("ul", {}, ...tasks.map((task) => this.row(task, group)));
+  }
+
+  /** A task, or with the group null a subtask, whose list is that of its task */
+  private row(task: Task, group: GroupName | null): HTMLElement {
+    const done = this.completed.has(task.id);
+    const box = el("input", { type: "checkbox", checked: done, disabled: this.pending.has(task.id) });
+    box.dataset.key = task.id;
+    box.addEventListener("change", () => void this.toggle(task, box.checked));
+    const day = group !== "today" && task.date ? formatDay(task.date) : "";
+    const details = [day, task.time, group && task.list.split("/").pop()].filter(Boolean).join(" · ");
+    const important = task.important && el("span", { className: "important", title: t("important"), role: "img", ariaLabel: t("important") }, "!");
+    const text = el("span", { className: "text" }, el("span", { className: "title", dir: "auto" }, task.titleText), details !== "" && el("span", { className: `details ${group ?? ""}` }, details));
+    return el("li", { className: done ? "done" : "" }, el("label", {}, box, text, important), !done && task.subtasks.length > 0 && this.rows(task.subtasks, null));
+  }
+}
+
+/** The settings are a tab, because the popup closes when the user goes to Obsidian */
+async function openSettings(hash = ""): Promise<void> {
+  await browser.tabs.create({ url: browser.runtime.getURL(`settings.html${hash}`) });
+  window.close();
+}
+
+function formatDay(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(document.documentElement.lang || undefined, { month: "short", day: "numeric" });
 }

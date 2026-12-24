@@ -53,7 +53,7 @@
     "message": "无法更改事项，请重试。"
   },
   "notRunning": {
-    "message": "Obsidian 未运行。"
+    "message": "无法连接到 Quiet Tasks。"
   },
   "startObsidian": {
     "message": "启动 Obsidian"
@@ -63,5 +63,86 @@
   },
   "connect": {
     "message": "连接"
+  },
+  "notRunningHint": {
+    "message": "请在 Obsidian 中打开仓库「$VAULT$」，并确认 Quiet Tasks 设置中的「允许外部应用」已开启。",
+    "placeholders": {
+      "vault": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "loadFailed": {
+    "message": "无法加载事项。"
+  },
+  "context": {
+    "message": "只显示情境「$NAME$」中的事项。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "truncated": {
+    "message": "Obsidian 中还有更多事项。"
+  },
+  "queueFull": {
+    "message": "等待中的事项已达上限。请启动 Obsidian 以发送它们。"
+  },
+  "refused": {
+    "message": "Quiet Tasks 未接受："
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "stepOpen": {
+    "message": "在 Obsidian 中打开你的仓库。"
+  },
+  "stepAllow": {
+    "message": "在 Quiet Tasks 的设置中开启「允许外部应用」。"
+  },
+  "stepConnect": {
+    "message": "点击「连接」，然后在 Obsidian 中允许 Thunderbird。"
+  },
+  "compareCode": {
+    "message": "Obsidian 会询问是否允许 Thunderbird 连接。仅当 Obsidian 显示以下代码时才允许："
+  },
+  "compareVaults": {
+    "message": "如果打开了多个仓库，每个仓库都会询问。请在要查看其事项的仓库中允许。"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "pairingDenied": {
+    "message": "Obsidian 中拒绝了连接。一分钟后可以重试。"
+  },
+  "pairingExpired": {
+    "message": "Obsidian 中没有人回应，请重试。"
+  },
+  "pairingBusy": {
+    "message": "Obsidian 正在处理另一个连接请求，请过一两分钟再试。"
+  },
+  "pairingUnreachable": {
+    "message": "没有打开的仓库作出回应。请检查前两个步骤。"
+  },
+  "connectedTo": {
+    "message": "已连接到仓库「$VAULT$」。",
+    "placeholders": {
+      "vault": {
+        "content": "$1"
+      }
+    }
+  },
+  "disconnect": {
+    "message": "断开连接"
+  },
+  "disconnectedHere": {
+    "message": "此处已断开连接，但无法连接到 Obsidian。请同时在 Quiet Tasks 设置的「外部应用」中移除 Thunderbird。"
   }
 }

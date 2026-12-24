@@ -1,28 +1,55 @@
-// Dates and grouping of the tasks in the popup
-import type { Task } from "./taskClient";
+// What the popup shows: the views of Quiet Tasks by day, with the tasks that were just completed in their places
+import type { QuietTasksClient, Task, TaskChanged, View } from "@quiet-tasks/app-client";
 
 export type GroupName = "overdue" | "today" | "later" | "noDate";
+export type Groups = Record<GroupName, Task[]>;
 
-export interface TaskGroup {
-  name: GroupName;
-  tasks: Task[];
+export interface TaskView {
+  groups: Groups;
+  /** The context chosen in Obsidian, which leaves out other tasks */
+  context: string | null;
+  /** There are more tasks than Obsidian gave */
+  truncated: boolean;
 }
 
-/** A day in the local time zone as `YYYY-MM-DD` */
-export function localDate(d: Date): string {
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-}
+const byDay = (a: Task, b: Task) => (a.date ?? "").localeCompare(b.date ?? "") || (a.time ?? "~").localeCompare(b.time ?? "~");
 
-const groupOf = (task: Task, today: string): GroupName => {
-  if (!task.date) return "noDate";
-  if (task.date === today) return "today";
-  return task.date < today ? "overdue" : "later";
-};
-
-/** The tasks by day, without empty groups; `onlyToday` leaves out what is neither due today nor overdue */
+/** Today's tasks as Quiet Tasks chooses and sorts them, and the open tasks of `lists` that are not among them */
 // @tg: implements:: [[openspec:thunderbird-extension#Task popup]]
-export function groupTasks(tasks: Task[], today: string, onlyToday: boolean): TaskGroup[] {
-  const names: GroupName[] = onlyToday ? ["overdue", "today"] : ["overdue", "today", "later", "noDate"];
-  return names.map((name) => ({ name, tasks: tasks.filter((t) => groupOf(t, today) === name) })).filter((g) => g.tasks.length > 0);
+export function groupTasks(today: View, lists: View[]): TaskView {
+  const known = new Set(today.tasks.map((t) => t.id));
+  const others = lists.flatMap((l) => l.tasks).filter((t) => !known.has(t.id));
+  return {
+    groups: {
+      overdue: today.tasks.filter((t) => t.overdue),
+      today: today.tasks.filter((t) => !t.overdue),
+      later: others.filter((t) => t.date).sort(byDay),
+      noDate: others.filter((t) => !t.date),
+    },
+    context: today.context,
+    truncated: [today, ...lists].some((v) => v.truncated),
+  };
+}
+
+export async function loadTasks(client: QuietTasksClient, onlyToday: boolean): Promise<TaskView> {
+  if (onlyToday) return groupTasks(await client.today(), []);
+  const [today, { lists }] = await Promise.all([client.today(), client.lists()]);
+  return groupTasks(today, await Promise.all(lists.filter((l) => l.open).map((l) => client.list(l.name))));
+}
+
+/** The tasks completed since the popup opened, by the id they had before */
+export type Completed = ReadonlyMap<string, TaskChanged | null>;
+
+/** `open` with the completed tasks of `shown` after the task they followed, so that a wrong click can be taken back */
+export function keepCompleted(shown: Task[], open: Task[], completed: Completed): Task[] {
+  const before = new Map(shown.map((t) => [t.id, t]));
+  const tasks = open
+    .filter((t) => !t.closed && !completed.has(t.id))
+    .map((t) => ({ ...t, subtasks: keepCompleted(before.get(t.id)?.subtasks ?? [], t.subtasks, completed) }));
+  let at = 0;
+  for (const task of shown) {
+    if (completed.has(task.id)) tasks.splice(at++, 0, task);
+    else at = tasks.findIndex((t) => t.id === task.id) + 1 || at;
+  }
+  return tasks;
 }
