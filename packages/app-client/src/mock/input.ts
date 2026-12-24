@@ -47,8 +47,18 @@ export function readLinks(v: unknown): TaskLink[] {
     const { url, title } = object(x, "A link") as Partial<Record<keyof LinkInput, unknown>>;
     if (typeof url !== "string" || url.length > LIMITS.url || !/^(https?:\/\/|mid:)[^\s\u0000-\u001f]+$/i.test(url)) return invalid("A link needs an address with http, https or mid");
     if (title !== undefined && typeof title !== "string") return invalid('"title" of a link must be a string');
-    return { url, label: cleanLine((title ?? "").replace(/[[\]|]/g, " ")) || (/^mid:/i.test(url) ? "Mail" : url) };
+    const label = cleanLine((title ?? "").replace(/[[\]|]/g, " "));
+    return { url: storedAddress(url, label !== ""), label: label || (/^mid:/i.test(url) ? "Mail" : url) };
   });
+}
+
+/** The address as the plugin writes it into a task line: as it is, unless a Markdown link cannot hold it */
+function storedAddress(url: string, titled: boolean): string {
+  const mail = /^mid:/i.test(url);
+  // Without a title, a web address is written on its own if it can be
+  if (!mail && !titled && /^[^\s,[\]<>]+$/.test(url)) return url;
+  if ((mail ? /^(?:[^()<>]|\([^()<>]*\))+$/ : /^(?:[^()[\]]|\([^()[\]]*\))+$/).test(url)) return url;
+  return url.replace(mail ? /[()<>]/g : /[()<>[\]]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 
 export interface Capture {

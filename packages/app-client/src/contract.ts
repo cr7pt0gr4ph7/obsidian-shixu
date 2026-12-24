@@ -159,7 +159,7 @@ export type StatusType = "open" | "in-progress" | "waiting" | "completed" | "fai
 /** A link of a task, or a link in its title */
 export interface TaskLink {
   label: string;
-  /** An address with `http`, `https` or `mid`; null for a link to a note, which only Obsidian can open */
+  /** An address with `http`, `https` or `mid`; null for a link to a note, which only Obsidian can open. Can differ from the address an app sent, see `LinkInput` */
   url: string | null;
 }
 
@@ -218,7 +218,7 @@ export interface View {
 }
 
 export interface LinkInput {
-  /** `http`, `https`, or `mid` for a mail. The plugin keeps it as it is */
+  /** `http`, `https`, or `mid` for a mail. The plugin keeps it as it is, but encodes characters a Markdown link cannot hold */
   url: string;
   title?: string;
 }

@@ -242,7 +242,15 @@ $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 0b9f…' -H 'Conte
 | `title` | Instead of `text`: a title taken as it is, so that "tomorrow" or "#1234" in a mail stays text. One of the two is needed; it may be empty if there is a link |
 | `note` | Further lines |
 | `list` | Chosen in the dialog; the usual list if there is none with this name |
-| `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`, each address up to 8,192 characters. The plugin keeps addresses as they are and makes titles safe for Markdown |
+| `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`, each address up to 8,192 characters. The plugin makes titles safe for Markdown and keeps addresses as they are, with the exceptions below |
+
+The plugin percent-encodes an address that a Markdown link cannot hold, so the `url` of a task's link can differ from the
+one sent. Don't compare the two to find a task again:
+
+- `http` and `https`: if the address has brackets, or parentheses that are not in pairs or are nested, all of `( ) [ ] < >`
+  in it are encoded. `https://e.com/?x[]=1` becomes `https://e.com/?x%5B%5D=1`, and `https://e.com/a_(b)` stays.
+  An address without a title can keep its parentheses.
+- `mid`: if the address has `<`, `>`, or parentheses that are not in pairs or are nested, all of `( ) < >` in it are encoded.
 
 A `mid` address is `mid:` and the `Message-ID` of a mail without `<` and `>`. Leave the id as it is,
 because Thunderbird 153 ESR finds no encoded id. Only an id that would break a Markdown link has to be percent-encoded: one
