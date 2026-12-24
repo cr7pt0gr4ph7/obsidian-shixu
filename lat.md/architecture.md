@@ -331,6 +331,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
 - `packages/ui-obsidian/`: dialogs, menus and suggestion inputs that need Obsidian, see [[architecture#Packages#Interface packages]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
+- `packages/webextension-client/`: what the extensions for Chrome and Thunderbird share, see [[external-apps#Browser extension package]]
 
 A package only imports packages listed in its `package.json`, and none imports the plugin. The apps for programs outside Obsidian are in `packages/integrations/`, each a package that is built on its own: [[chrome]] in `packages/integrations/chrome-extension/`, [[thunderbird]] in `packages/integrations/thunderbird-addon/` and [[gnome]] in `packages/integrations/gnome-extension/`.
 

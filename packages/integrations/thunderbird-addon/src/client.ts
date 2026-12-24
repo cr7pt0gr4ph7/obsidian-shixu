@@ -1,30 +1,17 @@
 // The connection to Quiet Tasks in Obsidian, kept in the add-on's local storage. Every page of the add-on reads it there
 // and makes a client of its own from it.
-import { ApiError, extensionStorage, QuietTasksClient, type Connection, type QueueItem } from "@quiet-tasks/app-client";
+import { ApiError, extensionStorage, type QueueItem } from "@quiet-tasks/app-client";
+import { SavedConnection } from "@quiet-tasks/webextension-client/connection";
+import { localStorageOf } from "@quiet-tasks/webextension-client/storage";
 
-export const CONNECTION_KEY = "connection";
 export const QUEUE_KEY = "queue";
 /** More new tasks are not taken in while Obsidian is closed */
 export const MAX_WAITING = 100;
 
-export async function loadConnection(): Promise<Connection | null> {
-  return ((await browser.storage.local.get(CONNECTION_KEY))[CONNECTION_KEY] as Connection | undefined) ?? null;
-}
-
-export const saveConnection = (c: Connection): Promise<void> => browser.storage.local.set({ [CONNECTION_KEY]: { ...c } });
-
-/** Forget a connection, but not one that has replaced it in the meantime */
-export async function forgetConnection({ appId }: Connection): Promise<void> {
-  if ((await loadConnection())?.appId === appId) await browser.storage.local.remove(CONNECTION_KEY);
-}
+export const addonStorage = () => localStorageOf(browser.storage.local);
 
 // @tg: implements:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]] {confidence: partial, note: "the requests; pairing is in settingsPage.ts"}
-export function createClient(connection: Connection): QuietTasksClient {
-  return new QuietTasksClient(connection, {
-    // The server has another port or the vault another name. Not saved if the user has disconnected since
-    onConnectionChange: (c) => void loadConnection().then((saved) => (saved?.appId === c.appId ? saveConnection(c) : undefined)),
-  });
-}
+export const savedConnection = () => new SavedConnection(addonStorage());
 
 /** Whether Quiet Tasks does not accept the add-on any more, so that it has to be connected again */
 export const lostAccess = (e: unknown): boolean => e instanceof ApiError && (e.code === "unauthorized" || e.code === "forbidden");

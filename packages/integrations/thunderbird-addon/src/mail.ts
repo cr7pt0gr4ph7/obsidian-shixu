@@ -1,6 +1,7 @@
 // Turns a mail and the text selected in it into a new task. Mail text is untrusted: it is cleaned here, stays plain
 // text, and is never inserted as HTML.
 import { LIMITS, mailLink, type CaptureRequest, type LinkInput } from "@quiet-tasks/app-client";
+import { cut, cutAtWord, MAX_TITLE, oneLine, withoutHidden } from "@quiet-tasks/webextension-client/text";
 
 export interface Mail {
   subject: string;
@@ -10,37 +11,15 @@ export interface Mail {
   external: boolean;
 }
 
-/** Longer titles are cut at a word; the whole text is then in the note */
-export const MAX_TITLE = 120;
-
-// Control characters except tab and line feed, zero-width characters, soft hyphens and marks that change the text's direction
-const INVISIBLE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
-
+/** The lines without hidden characters, and without empty ones at both ends. Indentation stays, as mails use it for lists */
 function cleanLines(text: string): string[] {
-  const lines = text
-    .replace(/\r\n?/g, "\n")
-    .replace(INVISIBLE, "")
+  const lines = withoutHidden(text)
     .split("\n")
     .map((line) => line.replace(/\u00a0/g, " ").trimEnd());
   while (lines.length && !lines[0].trim()) lines.shift();
   while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
   return lines;
 }
-
-/** Cut to `max` characters with an ellipsis, without splitting a character in two */
-function cut(text: string, max: number): string {
-  const chars = [...text];
-  return chars.length <= max ? text : chars.slice(0, max - 1).join("").trimEnd() + "…";
-}
-
-function shorten(text: string): string {
-  const title = cut(text, MAX_TITLE);
-  if (title === text) return text;
-  const space = title.lastIndexOf(" ");
-  return space > MAX_TITLE / 2 ? title.slice(0, space) + "…" : title;
-}
-
-const oneLine = (text: string) => cleanLines(text).join(" ").replace(/\s+/g, " ").trim();
 
 /** The link back to the mail, or null if Thunderbird could not find it again */
 // @tg: implements:: [[openspec:thunderbird-extension#Link back to the mail]]
@@ -58,8 +37,8 @@ export function taskFromMail(mail: Mail, selection: string, noSubject: string): 
   const subject = oneLine(mail.subject) || noSubject;
   const lines = cleanLines(selection);
   const first = lines.length ? oneLine(lines[0]) : subject;
-  const title = shorten(first);
-  const link = linkTo(mail, shorten(subject));
+  const title = cutAtWord(first, MAX_TITLE);
+  const link = linkTo(mail, cutAtWord(subject, MAX_TITLE));
   return {
     title,
     note: lines.length > 1 || title !== first ? cut(lines.join("\n") || subject, LIMITS.note) : "",

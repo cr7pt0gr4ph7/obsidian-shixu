@@ -65,6 +65,11 @@ The first line of the selected text SHALL become the title of the task. If the t
 - **WHEN** the user captures without a selection
 - **THEN** the title of the page is the title of the task
 
+#### Scenario: Hidden characters
+
+- **WHEN** the selected text or the title of the page has control characters, zero-width characters or marks that change the direction of the text
+- **THEN** the task is created without them
+
 #### Scenario: Selection cuts through words
 
 - **WHEN** the selection starts or ends within a word

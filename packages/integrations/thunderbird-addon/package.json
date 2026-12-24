@@ -17,7 +17,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/app-client": "*"
+    "@quiet-tasks/app-client": "*",
+    "@quiet-tasks/webextension-client": "*"
   },
   "devDependencies": {
     "@types/node": "^22",

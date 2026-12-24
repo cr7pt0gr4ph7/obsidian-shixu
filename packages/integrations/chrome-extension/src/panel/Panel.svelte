@@ -3,7 +3,7 @@
   import { LIMITS } from "@quiet-tasks/app-client";
   import { ChevronRight, Plus, Settings as Gear } from "lucide";
   import { BackendError, type ConnectionState, type ListChoice, type PanelTask, type Subscription, type TaskBackend, type TaskView, type ViewChoice, type WaitingTask } from "#chrome-extension/backend/backend";
-  import type { Storage } from "#chrome-extension/backend/storage";
+  import type { Storage } from "@quiet-tasks/webextension-client/storage";
   import { tr } from "#chrome-extension/i18n";
   import { ask, WAITING_CHANGED } from "#chrome-extension/messages";
   import Connect from "./Connect.svelte";

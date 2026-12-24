@@ -18,6 +18,7 @@ import {
   QuietTasksClient,
   serverProof,
   sha256Hex,
+  spacedCode,
   sseParser,
   UnreachableError,
   watch,
@@ -120,6 +121,10 @@ describe("pairing", () => {
     await vi.waitFor(() => expect(mock.question).toEqual({ name: "Chrome", code: p.code }));
     mock.approvePairing();
     expect(await p.result).toMatchObject({ state: "approved", connection: { port: mock.port, server: mock.server, vault: mock.vault } });
+  });
+
+  it("shows the code in two groups", () => {
+    expect(spacedCode("012345")).toBe("012 345");
   });
 
   it("asks every open vault and withdraws the other questions", async () => {

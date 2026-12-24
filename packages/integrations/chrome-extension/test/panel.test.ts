@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BackendError } from "#chrome-extension/backend/backend";
-import { memoryStorage, type Storage } from "#chrome-extension/backend/storage";
+import { memoryStorage, type Storage } from "@quiet-tasks/webextension-client/storage";
 import { setLang } from "#chrome-extension/i18n";
 import { type Request, WAITING_CHANGED } from "#chrome-extension/messages";
 import Panel from "#chrome-extension/panel/Panel.svelte";

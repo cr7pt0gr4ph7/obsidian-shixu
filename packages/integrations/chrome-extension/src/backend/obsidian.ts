@@ -5,56 +5,32 @@ import {
   isUnpaired,
   OfflineQueue,
   pair,
-  QuietTasksClient,
   UnreachableError,
   watch,
   type ClientOptions,
-  type Connection,
   type PairingOptions,
+  type QuietTasksClient,
   type StorageArea,
   type Task,
   type Watch,
   type WatchOptions,
 } from "@quiet-tasks/app-client";
+import { SavedConnection } from "@quiet-tasks/webextension-client/connection";
+import type { Storage } from "@quiet-tasks/webextension-client/storage";
 import type { ConnectionState, FlushResult, ListChoice, NewTask, Outbox, PairingAttempt, PanelTask, Subscription, TaskBackend, TaskView, ViewChoice, WaitingTask } from "./backend";
 import { BackendError } from "./backend";
-import type { Storage } from "./storage";
-
-const CONNECTION = "connection";
 
 /** Ports and waiting times, for tests */
 export type Options = Pick<ClientOptions, "ports"> & Pick<PairingOptions, "pollMs"> & Pick<WatchOptions, "retryMs">;
 
-/** The saved connection, which panel and worker share, and the client for it */
-class SavedConnection {
-  private current: QuietTasksClient | null = null;
-
-  constructor(
-    readonly storage: Storage,
-    private readonly options: Options,
-  ) {}
-
-  async read(): Promise<Connection | null> {
-    return (await this.storage.get<Connection | null>(CONNECTION)) ?? null;
-  }
-
-  save(c: Connection | null): Promise<void> {
-    return this.storage.set(CONNECTION, c);
-  }
-
-  /** null if the extension is not paired */
-  async client(): Promise<QuietTasksClient | null> {
-    const saved = await this.read();
-    if (saved?.token !== this.current?.connection.token) {
-      this.current = saved && new QuietTasksClient(saved, { ports: this.options.ports, onConnectionChange: (c) => void this.update(c) });
-    }
-    return this.current;
-  }
-
-  /** The port or the vault's name changed; not if the user has disconnected or paired again since */
-  private async update(c: Connection) {
-    if ((await this.read())?.token === c.token) await this.save(c);
-  }
+/** The client of the saved connection, kept until the user pairs again; null if the extension is not paired */
+function currentClient(saved: SavedConnection): () => Promise<QuietTasksClient | null> {
+  let current: QuietTasksClient | null = null;
+  return async () => {
+    const connection = await saved.read();
+    if (connection?.token !== current?.connection.token) current = connection && saved.client(connection);
+    return current;
+  };
 }
 
 const reasonOf = (e: unknown) => (isUnpaired(e) ? "unpaired" : e instanceof UnreachableError ? "unreachable" : "refused");
@@ -78,6 +54,7 @@ const toPanelTask = (t: Task): PanelTask => ({
 // @tg: implements:: [[chrome#The panel holds the connection]]
 export class ObsidianBackend implements TaskBackend {
   private readonly saved: SavedConnection;
+  private readonly client: () => Promise<QuietTasksClient | null>;
   /** How to take back a completion, by the id of the task */
   private readonly undo = new Map<string, string>();
 
@@ -85,11 +62,12 @@ export class ObsidianBackend implements TaskBackend {
     storage: Storage,
     private readonly options: Options = {},
   ) {
-    this.saved = new SavedConnection(storage, options);
+    this.saved = new SavedConnection(storage, { ports: options.ports });
+    this.client = currentClient(this.saved);
   }
 
   private async send<T>(f: (c: QuietTasksClient) => Promise<T>): Promise<T> {
-    const client = await this.saved.client();
+    const client = await this.client();
     if (!client) throw new BackendError("unpaired");
     try {
       return await f(client);
@@ -142,7 +120,7 @@ export class ObsidianBackend implements TaskBackend {
       on.onState(s);
     };
     const start = async () => {
-      const client = await this.saved.client();
+      const client = await this.client();
       const now = client?.connection.token ?? null;
       // Only the port or the name of the vault may have changed
       if (closed || now === token) return;
@@ -164,7 +142,7 @@ export class ObsidianBackend implements TaskBackend {
       }));
     };
     setState("connecting");
-    const stop = this.saved.storage.watch(CONNECTION, () => void start());
+    const stop = this.saved.watch(() => void start());
     void start();
     return {
       close: () => {
@@ -191,19 +169,20 @@ export class ObsidianBackend implements TaskBackend {
   }
 
   async disconnect(): Promise<void> {
-    const client = await this.saved.client();
+    const client = await this.client();
+    if (!client) return;
     // Without Obsidian the token stays valid there, but nobody has it any more
-    await client?.disconnect().catch(() => undefined);
-    await this.saved.save(null);
+    await client.disconnect().catch(() => undefined);
+    await this.saved.forget(client.connection);
   }
 }
 
 export class ObsidianOutbox implements Outbox {
-  private readonly saved: SavedConnection;
+  private readonly client: () => Promise<QuietTasksClient | null>;
   private readonly queue: OfflineQueue;
 
   constructor(storage: Storage, area: StorageArea, options: Options = {}) {
-    this.saved = new SavedConnection(storage, options);
+    this.client = currentClient(new SavedConnection(storage, { ports: options.ports }));
     this.queue = new OfflineQueue(extensionStorage(area));
   }
 
@@ -213,7 +192,7 @@ export class ObsidianOutbox implements Outbox {
   }
 
   async flush(): Promise<FlushResult> {
-    const client = await this.saved.client();
+    const client = await this.client();
     if (!client) {
       const waiting = (await this.waiting()).filter((t) => !t.refused).length;
       return waiting ? { waiting, stopped: "unpaired" } : { waiting };

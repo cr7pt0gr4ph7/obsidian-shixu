@@ -1,6 +1,7 @@
 import type { MockOptions, MockServer } from "@quiet-tasks/app-client/mock";
 import { afterEach, expect, it, vi } from "vitest";
-import { CONNECTION_KEY, MAX_WAITING, QUEUE_KEY } from "#thunderbird/client";
+import { CONNECTION_KEY } from "@quiet-tasks/webextension-client/connection";
+import { MAX_WAITING, QUEUE_KEY } from "#thunderbird/client";
 import { stubBrowser, type StubOptions } from "./browser-stub";
 import { connectTo, startMock } from "./mock-obsidian";
 

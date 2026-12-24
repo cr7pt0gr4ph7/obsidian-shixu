@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import type { MockServer } from "@quiet-tasks/app-client/mock";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { CONNECTION_KEY, QUEUE_KEY } from "#thunderbird/client";
+import { CONNECTION_KEY } from "@quiet-tasks/webextension-client/connection";
+import { QUEUE_KEY } from "#thunderbird/client";
 import { TaskPopup } from "#thunderbird/popupView";
 import { stubBrowser } from "./browser-stub";
 import { connectTo, startMock } from "./mock-obsidian";

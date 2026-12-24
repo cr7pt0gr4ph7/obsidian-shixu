@@ -21,7 +21,7 @@ import { extensionStorage, OfflineQueue, pageLink, pair, QuietTasksClient, watch
 
 // Once: show the code and wait for "Allow" in Obsidian. Do this in a page, not in a service worker
 const attempt = pair({ name: "Chrome", kind: "chrome" });
-showCode(attempt.code);
+showCode(spacedCode(attempt.code));
 const result = await attempt.result; // approved, denied, expired, busy, cancelled or unreachable
 if (result.state === "approved") await chrome.storage.local.set({ connection: result.connection });
 

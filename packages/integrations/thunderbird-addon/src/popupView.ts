@@ -1,7 +1,7 @@
 // The popup of the toolbar button: today's tasks or all open ones, with checkboxes; the new tasks that wait; and what to
 // do when the add-on is not connected or Obsidian can't be reached.
 import { ApiError, watch, type Connection, type QueueItem, type QuietTasksClient, type StatusType, type Task, type TaskChanged, type Watch, type WatchState } from "@quiet-tasks/app-client";
-import { CONNECTION_KEY, createClient, forgetConnection, loadConnection, lostAccess, QUEUE_KEY, startUrl, MAX_WAITING, waitingTasks } from "./client";
+import { addonStorage, lostAccess, MAX_WAITING, QUEUE_KEY, savedConnection, startUrl, waitingTasks } from "./client";
 import { button, draw, el, t, type Child, type MessageKey } from "./dom";
 import type { QueueRequest } from "./queue";
 import { keepCompleted, loadTasks, type GroupName, type TaskView } from "./tasks";
@@ -14,6 +14,7 @@ const names = Object.keys(GROUPS) as GroupName[];
 const send = (request: QueueRequest): void => void browser.runtime.sendMessage(request).catch((e: unknown) => console.error("Quiet Tasks:", e));
 
 export class TaskPopup {
+  private readonly saved = savedConnection();
   /** Undefined until it is known */
   private connection: Connection | null | undefined;
   private client: QuietTasksClient | null = null;
@@ -31,14 +32,10 @@ export class TaskPopup {
 
   /** Show the tasks and follow changes until the returned function is called; closing the popup ends it as well */
   start(): () => void {
-    const onStorage = (changes: Record<string, unknown>) => {
-      if (CONNECTION_KEY in changes) void this.connect();
-      if (QUEUE_KEY in changes) void this.loadWaiting();
-    };
-    browser.storage.local.onChanged.addListener(onStorage);
+    const stops = [this.saved.watch(() => void this.connect()), addonStorage().watch(QUEUE_KEY, () => void this.loadWaiting())];
     void this.loadWaiting().then(() => this.connect());
     return () => {
-      browser.storage.local.onChanged.removeListener(onStorage);
+      stops.forEach((stop) => stop());
       this.watching?.close();
     };
   }
@@ -50,12 +47,12 @@ export class TaskPopup {
 
   /** Follow the vault the add-on is connected to now */
   private async connect(): Promise<void> {
-    const connection = await loadConnection();
+    const connection = await this.saved.read();
     const same = this.connection?.appId === connection?.appId && this.connection !== undefined;
     this.connection = connection;
     if (same) return this.render(); // only its port or name has changed
     this.watching?.close();
-    this.client = connection && createClient(connection);
+    this.client = connection && this.saved.client(connection);
     this.view = null;
     this.completed.clear();
     this.state = "connecting";
@@ -68,7 +65,7 @@ export class TaskPopup {
     if (state === "connecting") return;
     this.state = state;
     if (state === "connected") send({ type: "flush" });
-    if (state === "unpaired" && this.connection) void forgetConnection(this.connection);
+    if (state === "unpaired" && this.connection) void this.saved.forget(this.connection);
     this.render();
   }
 
@@ -85,7 +82,7 @@ export class TaskPopup {
       if (this.failed === "loadFailed") this.failed = null;
     } catch (e) {
       if (load !== this.loads || client !== this.client) return;
-      if (lostAccess(e)) return forgetConnection(client.connection);
+      if (lostAccess(e)) return this.saved.forget(client.connection);
       if (e instanceof ApiError) this.failed = "loadFailed"; // no answer at all is noticed by `watch`
     }
     this.render();

@@ -1,6 +1,7 @@
 import { LIMITS } from "@quiet-tasks/app-client";
+import { MAX_TITLE } from "@quiet-tasks/webextension-client/text";
 import { describe, expect, it } from "vitest";
-import { MAX_TITLE, taskFromMail, type Mail } from "#thunderbird/mail";
+import { taskFromMail, type Mail } from "#thunderbird/mail";
 
 const mail = (more: Partial<Mail> = {}): Mail => ({ subject: "Contract", headerMessageId: "html.1@example.com", external: false, ...more });
 const create = (selection: string, more?: Partial<Mail>) => taskFromMail(mail(more), selection, "Mail without subject");
@@ -25,6 +26,11 @@ describe("title and note", () => {
     expect(note).toBe(line);
   });
 
+  it("keeps the last word of a long line if it just fits", () => {
+    const fits = "word ".repeat(23) + "end";
+    expect(create(`${fits} and more`).title).toBe(`${fits}…`);
+  });
+
   // @tg: verifies:: [[openspec:thunderbird-extension#Title and note#Nothing selected]]
   it("uses the subject when nothing is selected", () => {
     expect(create("")).toMatchObject({ title: "Contract", note: "" });
@@ -43,11 +49,11 @@ describe("title and note", () => {
 
   it("keeps emoji that are joined or longer than one code unit", () => {
     expect(create("👩‍💻 Call").title).toBe("👩‍💻 Call");
-    expect(create("😀".repeat(200)).title).toBe("😀".repeat(MAX_TITLE - 1) + "…");
+    expect(create("😀".repeat(200)).title).toBe("😀".repeat(MAX_TITLE / 2 - 1) + "…");
   });
 
   it("limits the note", () => {
-    expect([...create("a\n" + "b".repeat(LIMITS.note * 2)).note!]).toHaveLength(LIMITS.note);
+    expect(create("a\n" + "b".repeat(LIMITS.note * 2)).note).toHaveLength(LIMITS.note);
   });
 });
 

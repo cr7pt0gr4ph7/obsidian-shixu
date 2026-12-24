@@ -51,6 +51,6 @@ To try the add-on without Obsidian, start the [mock server](../../app-client/REA
 | `src/background.ts` | Adding a task from the open mail |
 | `src/mail.ts` | Title, note and link of the new task |
 | `src/queue.ts` | The tasks that wait for Obsidian |
-| `src/client.ts` | The connection to Obsidian, on top of `packages/app-client` |
+| `src/client.ts` | The connection to Obsidian, on top of `packages/app-client` and `packages/webextension-client` |
 | `src/popupView.ts`, `src/tasks.ts` | The popup and what it shows |
 | `src/settingsPage.ts` | Connecting and disconnecting |

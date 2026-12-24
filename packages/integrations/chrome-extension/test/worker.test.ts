@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NewTask, Outbox } from "#chrome-extension/backend/backend";
-import { memoryStorage } from "#chrome-extension/backend/storage";
+import { memoryStorage } from "@quiet-tasks/webextension-client/storage";
 import { WAITING_CHANGED } from "#chrome-extension/messages";
 import { createWorker } from "#chrome-extension/worker";
 import { fakeChrome } from "./chrome";

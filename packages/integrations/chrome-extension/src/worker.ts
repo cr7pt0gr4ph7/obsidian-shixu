@@ -1,3 +1,4 @@
+import { wakeWhileWaiting } from "@quiet-tasks/webextension-client/alarm";
 import type { FlushResult, NewTask, Outbox } from "./backend/backend";
 import { captureTab } from "./capture/captureTab";
 import { tr } from "./i18n";
@@ -16,8 +17,7 @@ export function createWorker(outbox: Outbox) {
     await chrome.action.setBadgeBackgroundColor({ color: BLUE });
     await chrome.action.setBadgeText({ text: count ? String(count) : "" });
     await chrome.action.setTitle({ title: count ? tr("badgeWaiting", { count }) : tr("extName") });
-    if (!all.some((t) => !t.refused)) await chrome.alarms.clear(ALARM);
-    else if (!(await chrome.alarms.get(ALARM))) await chrome.alarms.create(ALARM, { periodInMinutes: 1 });
+    await wakeWhileWaiting(chrome.alarms, ALARM, all.some((t) => !t.refused));
     // Fails if no panel is open
     await chrome.runtime.sendMessage(WAITING_CHANGED).catch(() => undefined);
   };
