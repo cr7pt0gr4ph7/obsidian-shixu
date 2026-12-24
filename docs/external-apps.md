@@ -1,0 +1,151 @@
+# Tasks in Chrome, Thunderbird and GNOME
+
+Three companion apps bring Quiet Tasks to where your tasks come from:
+
+| App | New tasks from | Shows |
+| --- | --- | --- |
+| [Chrome extension](#chrome) | Selected text or the page you are on | Today or one list, in Chrome's side panel |
+| [Thunderbird add-on](#thunderbird) | A mail or text selected in it | Today or all open tasks, in a popup |
+| [GNOME Shell extension](#gnome) | A text field in the top bar | Today, in the top bar's menu |
+
+They work with Obsidian on the same computer, while it is running. Tasks you add while it is closed
+[wait in the app](#when-obsidian-is-closed). Phones and tablets are not supported.
+
+For now you build the apps yourself from this repository, see [Build the apps](#build-the-apps).
+
+## Connect an app
+
+You do this once for each app.
+
+1. Open your vault in Obsidian and turn on **Settings → Quiet Tasks → External apps → Allow external apps**.
+2. [Install the app](#build-the-apps) and choose **Connect** in it. Where the button is, is described for each app below.
+3. The app shows a code of six digits, and Obsidian asks whether the app may connect. Choose **Allow** if both show the same
+   code. If you did not just start this yourself, choose **Don't allow**.
+
+An app is connected to one vault. If several vaults are open and allow external apps, each one asks: allow it in the vault whose
+tasks you want to see.
+
+To take the access back, choose **Disconnect** next to the app under **External apps**, or in the settings of the app. If
+you disconnect in the app while Obsidian is closed, remove it in Obsidian as well.
+
+**What a connected app may do:** read, complete, reopen and add tasks in this vault. Web pages, other computers and programs
+that you have not allowed have no access. The setting applies to this vault on this device only.
+
+## Chrome
+
+Needs Chrome 140 or later.
+
+**Install:** [build it](#build-the-apps), open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and
+select the folder `packages/chrome-extension/dist`. Chrome loads it from there, so keep the folder.
+
+**Connect:** click the Quiet Tasks icon in Chrome's toolbar. The side panel opens; choose **Connect**.
+
+**Add a task:** select text on a page, right-click it and choose **New task from selection**, or press
+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>. The "New task" dialog opens in Obsidian:
+
+- The first selected line is the title. If you selected more, all of it is in the note.
+- The task links to the page, at the place you selected.
+- Without a selection, **New task from this page** or the same shortcut uses the page's title.
+
+Nothing is saved until you confirm the dialog. The side panel's settings show the shortcut and let you change it; if another
+extension uses it already, Chrome assigns none. In a PDF, or in a part of a page that comes from another website, use the
+context menu. The button in the side panel needs a click on the toolbar icon first, on each page.
+
+**View and complete:** the side panel shows today's tasks, overdue ones included, or a list you choose. Click the circle to
+complete a task, and **Undo** to take that back.
+
+## Thunderbird
+
+Needs Thunderbird 153 or later.
+
+**Install:** [build it](#build-the-apps), open **Add-ons and Themes** in Thunderbird, choose **Install Add-on From File…** in
+the gear menu and select `packages/thunderbird-addon/dist/quiet-tasks-thunderbird-<version>.xpi`.
+
+**Connect:** click **Quiet Tasks** in Thunderbird's toolbar, then **Connect**.
+
+**Add a task:** open a mail and choose **Add to Quiet Tasks** above it or in its context menu, or press
+<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. The "New task" dialog opens in Obsidian:
+
+- If text is selected in the mail, its first line is the title. If the title doesn't show all of it, the note does.
+- If nothing is selected, the subject is the title.
+- The task links to the mail, unless Thunderbird could not find it again, such as a mail opened from a file.
+
+Nothing is saved until you confirm the dialog.
+
+**Open the mail from the task:** click the link in Obsidian. Obsidian asks before it opens the first link of this kind, and your
+system must open `mid:` links with Thunderbird. This step has not been tested yet.
+
+**View and complete:** the popup of **Quiet Tasks** in the toolbar shows today's tasks, overdue ones included, or **All** open
+ones. Check a task to complete it; until you close the popup, clearing the checkbox takes that back.
+
+## GNOME
+
+Needs GNOME Shell 46 to 51.
+
+**Install:** run in the folder of the repository:
+
+```bash
+npm ci
+npm run build -w packages/gnome-extension
+gnome-extensions install --force packages/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
+```
+
+Log out and in again, then turn it on:
+
+```bash
+gnome-extensions enable quiet-tasks@cr7pt0gr4ph7.github.io
+```
+
+**Connect:** click the Quiet Tasks icon in the top bar, choose **Settings**, then **Connect…** next to **Vault**.
+
+**Add a task:** open the menu, or press <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> in any window, type the task and press
+<kbd>Enter</kbd>. The text is read like quick add in Obsidian, so `Call Anna tomorrow 14:00 #work` sets the date, time and tag.
+The task is added at once, without a dialog. The settings change the shortcut or turn it off.
+
+**View and complete:** the menu lists today's tasks, overdue ones included, and the number next to the icon says how many are
+open. Click a task to complete it; until you close the menu, a second click takes that back. The button beside a task shows it in
+Obsidian.
+
+## When Obsidian is closed
+
+- **New tasks wait in the app**, also when you restart it or the computer. The app shows them or how many there are, and sends
+  them within about a minute once Obsidian runs with your vault. You can keep working in the meantime.
+- From Chrome and Thunderbird, Obsidian then shows the "New task" dialog for each waiting task, one after the other. From GNOME
+  they are added without a dialog, and "tomorrow" counts from the day you typed it.
+- **Tasks can't be shown or completed** until Obsidian runs. The app offers **Start Obsidian**, which opens your vault.
+
+## If something doesn't work
+
+- **The app doesn't find Obsidian:** check that the vault is open and **Allow external apps** is on. The setting says below it
+  whether apps can connect, and why not.
+- **Obsidian is busy or refused the connection:** wait a minute, then connect again.
+- **Tasks are missing:** if you chose a context in Obsidian, the apps show only its tasks. They name the context.
+- **A completed overdue task is gone:** it belongs to its own day, as in Obsidian. Use the app's undo described above, or
+  **Undo** in Obsidian.
+
+## Tested so far
+
+| | Tested | Not tested yet |
+| --- | --- | --- |
+| Chrome | Linux, with Obsidian | Windows and macOS |
+| Thunderbird | Versions 153 and 162 on Linux, with Obsidian | Windows and macOS, opening a mail from its task |
+| GNOME | GNOME 46, 50 and 51, without Obsidian | With Obsidian, also as Flatpak or Snap; GNOME 47 to 49 |
+
+Bringing Obsidian's window to the front was tested on Linux with X11, not under Wayland and not on Windows or macOS. If
+Obsidian stays in the background, switch to it yourself: the dialog is waiting there.
+
+## Build the apps
+
+You need [Node.js](https://nodejs.org) with npm. Download this repository as "Build from Source" in the
+[README](../README.md) describes, and run in its folder:
+
+```bash
+npm ci
+npm run build -w packages/chrome-extension
+npm run build -w packages/thunderbird-addon
+```
+
+For GNOME, see [its section](#gnome). If the settings of Quiet Tasks have no **External apps**, your version of the plugin is
+too old: build the plugin from the same source.
+
+Developers can connect programs of their own, see the [HTTP interface](external-apps-api.md).
