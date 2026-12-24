@@ -125,7 +125,8 @@ Ask about once a second. `state` is `pending`, `denied`, `expired`, or `approved
 ```
 
 The token is given out until its first use. It is a password for the user's tasks: keep it in local extension storage or
-in a keyring, never in synced storage or a log.
+in a keyring, never in synced storage or a log. GSettings, where a GNOME Shell extension may have no keyring, is all right: only
+the user's own programs can read it, and those can read the vault too.
 
 ### `DELETE /v1/pairing/{id}`
 
@@ -323,6 +324,15 @@ data: {"revision":"481fb4a3-4","today":"2026-12-25"}
 
 Keep new tasks in a queue with their keys, and send them in order once `/v1/hello` proves the server. "Start Obsidian"
 opens `openUrl`; then try `/v1/hello` every second or so for a minute. Reading and completing tasks need Obsidian.
+
+What to do with a waiting task depends on the answer:
+
+| Answer | |
+| --- | --- |
+| 200, 201, 202 | Remove it, also if `replayed` is true |
+| `invalid`, `unknown-list`, `too-large`, `idempotency-conflict`, `not-found`, `ambiguous` | Refused for good: keep it, show the message, and don't send it again by itself. After the user has corrected it, send it with a new key |
+| `unauthorized`, `forbidden` | Keep all and offer to pair again |
+| Any other error, or no answer | Keep all and try again later with the same key; after `too-many` wait for `Retry-After` |
 
 ## From GNOME Shell (GJS, libsoup 3)
 
