@@ -1,6 +1,6 @@
 import { App, Modal } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import { sourceKind } from "@quiet-tasks/calendar/feeds";
 import { IcsFileSuggest } from "#obsidian-plugin/view/suggest/ics";
 

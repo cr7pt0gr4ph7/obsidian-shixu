@@ -6,7 +6,8 @@
   import { batchDuplicate, batchEditDetails, batchHasOpen, batchSetStatus, batchToToday, batchToTomorrow } from "#obsidian-plugin/view/task/actions";
   import { copyToClipboard } from "#obsidian-plugin/view/task/clipboard";
   import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { addStatusItems } from "#obsidian-plugin/view/task/statusMenu";
   import { Menu } from "obsidian";
@@ -141,7 +142,6 @@
     <button class="qx-btn qx-btn-xs qx-btn-danger" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" })}>
       {tr("common.delete")}
     </button>
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-btn qx-btn-xs qx-batch-more" disabled={!selection.length} aria-haspopup="menu" {@attach tooltip(tr("view.moreOptions"), { placement: "top" })} onclick={openMenu} {@attach icon("ellipsis")}></button>
+    <IconButton class="qx-btn qx-btn-xs qx-batch-more" icon="ellipsis" tip={tr("view.moreOptions")} placement="top" disabled={!selection.length} aria-haspopup="menu" onclick={openMenu} />
   </div>
 </div>

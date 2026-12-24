@@ -2,7 +2,7 @@
   // Search button in the "My lists" / "Tags" header: expands or collapses the search box below it (collapsing clears the filter)
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
   let { ctx, key }: { ctx: QxViewContext; key: "lists" | "tags" } = $props();
@@ -28,12 +28,11 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_consider_explicit_label -->
-<button
-  class="qx-rail-plus qx-rail-search-toggle"
-  class:is-active={shown}
-  {@attach tooltip(tr("view.search"), { placement: "top" })}
+<IconButton
+  class={["qx-rail-plus qx-rail-search-toggle", { "is-active": shown }]}
+  icon="search"
+  tip={tr("view.search")}
+  placement="top"
   aria-pressed={shown}
   onclick={toggle}
-  {@attach icon("search")}
-></button>
+/>

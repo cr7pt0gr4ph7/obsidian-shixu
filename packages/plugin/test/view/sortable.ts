@@ -1,4 +1,4 @@
-// Test helper for src/view/controls/sortable.ts: jsdom has no layout, so the rows of the list get fake 30 px boxes,
+// Test helper for packages/ui-controls/src/sortable.ts: jsdom has no layout, so the rows of the list get fake 30 px boxes,
 // moved by their translateY() like in a browser
 const ROW = 30;
 

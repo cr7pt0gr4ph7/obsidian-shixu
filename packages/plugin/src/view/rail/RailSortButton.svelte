@@ -2,7 +2,7 @@
   // Sort toggle in the heading of a sidebar group: shows the current order, a click switches to the next one
   import { tr } from "@quiet-tasks/i18n";
   import { nextSort, type RailSort } from "#obsidian-plugin/sidebar/sort";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
 
   let { sort, sorts, cls, onchange }: { sort: RailSort; sorts: readonly RailSort[]; cls: string; onchange: (sort: RailSort) => void } = $props();
 
@@ -15,5 +15,4 @@
   });
 </script>
 
-<!-- svelte-ignore a11y_consider_explicit_label -->
-<button class="qx-rail-plus qx-rail-sort {cls}" data-sort={sort} {@attach tooltip(tip, { placement: "top" })} onclick={() => onchange(nextSort(sorts, sort))} {@attach icon(ICONS[sort].icon)}></button>
+<IconButton class="qx-rail-plus qx-rail-sort {cls}" icon={ICONS[sort].icon} {tip} placement="top" data-sort={sort} onclick={() => onchange(nextSort(sorts, sort))} />

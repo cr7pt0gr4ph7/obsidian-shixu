@@ -4,7 +4,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
   import { selectionLabel, type StatsData } from "#obsidian-plugin/features/statistics/stats";
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import { STATS_LOG_PAGE, type QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Completed log]]

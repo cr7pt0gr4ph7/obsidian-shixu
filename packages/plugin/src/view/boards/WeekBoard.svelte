@@ -7,7 +7,7 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
-  import { icon } from "#obsidian-plugin/view/attach";
+  import { chevron } from "@quiet-tasks/ui-controls/attach";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
@@ -86,7 +86,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="qx-day-card-head is-clickable" onclick={() => toggleCollapsed(day.d)} oncontextmenu={onMenu}>
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
-        <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+        <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
         <span class="qx-day-card-title">{day.title}{day.isToday ? tr("view.todaySuffix") : ""}</span>
         <ColCount n={day.open} />
         {#if day.planned}<span class="qx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}

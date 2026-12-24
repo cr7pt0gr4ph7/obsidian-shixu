@@ -55,15 +55,6 @@ export function menuShortcut(label: string, keys: string): string {
   return Platform.isMobile ? label : withShortcut(label, keys);
 }
 
-/** A key handler for an element with the role of a button: Enter and Space do what a click does */
-export function onButtonKey(press: (ev: KeyboardEvent) => void) {
-  return (ev: KeyboardEvent) => {
-    if (ev.key !== "Enter" && ev.key !== " ") return;
-    ev.preventDefault();
-    press(ev);
-  };
-}
-
 /** Adds an entry, described by `entry`, with a submenu, which `fill` fills. Submenus are not in Obsidian's public API, so only where they exist */
 export function addSubmenu(menu: Menu, entry: (m: MenuItem) => unknown, fill: (sub: Menu) => void) {
   menu.addItem((m) => {

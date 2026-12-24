@@ -10,10 +10,11 @@
   import { tr } from "@quiet-tasks/i18n";
   import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
   import { humanDate } from "#obsidian-plugin/dateLabels";
-  import { autoSize } from "#obsidian-plugin/view/controls/autoSize";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
-  import { placeAbove } from "./completePopover";
+  import { autoSize } from "@quiet-tasks/ui-controls/autoSize";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
+  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+  import { placeAbove } from "@quiet-tasks/ui-controls/popover";
 
   // @tg: implements:: [[openspec:task-detail#Completing with a note]]
   let {
@@ -98,7 +99,7 @@
     <textarea rows="1" placeholder={Platform.isMobile ? "" : tr("view.completionNoteHint")} bind:value={note} {@attach autoSize(34, 160, note)}></textarea>
   </label>
   <div class="qx-complete-note-dates">
-    <PillGroup {pills} {selected} onSelect={onPill} />
+    <PillGroup tip={withShortcut} {pills} {selected} onSelect={onPill} />
     <input class="qx-complete-note-picker" type="date" tabindex="-1" aria-hidden="true" max={now} bind:this={picker} onchange={onPicked} />
   </div>
   <div class="qx-popover-btns">

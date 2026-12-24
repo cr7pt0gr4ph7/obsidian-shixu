@@ -960,7 +960,7 @@ Auto-postpone skips shelved tasks, so their dates and postponed counters stay as
 
 Subtasks in the detail drawer and the "New task" dialog are reordered by dragging a grip with pointer events, not with HTML drag and drop, and with Alt+↑/↓ from the keyboard.
 
-Both views use the `sortable()` attachment in `packages/plugin/src/view/controls/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it. The rows it passes slide aside by one row ([[packages/plugin/src/view/controls/sortable.ts#slideOffsets]], animated in CSS), so the gap they open shows the slot computed by [[packages/plugin/src/view/controls/sortable.ts#dropSlot]]. Positions are measured once when the drag starts, because the sliding rows' boxes move with their transforms. Releasing calls the view's move function: the drawer calls [[packages/task-store/src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[packages/plugin/src/view/controls/sortable.ts#moveInArray]]. The rows keep their slid positions until the list has re-rendered in the new order, then lose them without animating, so nothing jumps back for a frame. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
+Both views use the `sortable()` attachment in `packages/ui-controls/src/sortable.ts`. A press on the grip captures the pointer; after a few pixels the row lifts and follows it. The rows it passes slide aside by one row ([[packages/ui-controls/src/sortable.ts#slideOffsets]], animated in CSS), so the gap they open shows the slot computed by [[packages/ui-controls/src/sortable.ts#dropSlot]]. Positions are measured once when the drag starts, because the sliding rows' boxes move with their transforms. Releasing calls the view's move function: the drawer calls [[packages/task-store/src/store.ts#TaskStore#reorderSibling]], which writes the file as one undo step; the dialog moves its in-memory rows with [[packages/ui-controls/src/sortable.ts#moveInArray]]. The rows keep their slid positions until the list has re-rendered in the new order, then lose them without animating, so nothing jumps back for a frame. Focus goes back to the control that had it, because moving a keyed row in the DOM blurs it.
 
 <option outcome="rejected">
 
@@ -1369,7 +1369,7 @@ Icon-only buttons whose tooltip comes from `{@attach tooltip(...)}` carry `<!-- 
 
 The "Subtasks" section ("Subtasks & Links" in the detail drawer) collapses from a chevron after its label, and opens collapsed when it has no entries yet.
 
-Most tasks have no subtasks, so an always-open empty section and its add input take room above the dates and priority. The state lives in the component (`packages/plugin/src/view/controls/CollapseToggle.svelte`) and is set anew each time the drawer opens for a task (it is keyed by task id) or the dialog opens; the `done/total` count stays in the heading so a collapsed section still says what it holds. The dialog keeps the subtask input's text in state, so collapsing does not lose it.
+Most tasks have no subtasks, so an always-open empty section and its add input take room above the dates and priority. The state lives in the component (`packages/ui-controls/src/CollapseToggle.svelte`) and is set anew each time the drawer opens for a task (it is keyed by task id) or the dialog opens; the `done/total` count stays in the heading so a collapsed section still says what it holds. The dialog keeps the subtask input's text in state, so collapsing does not lose it.
 
 <option outcome="chosen">
 
@@ -1431,7 +1431,7 @@ Converting a subtask to a link drops its status and attributes, which undo bring
 
 A character typed while the "Subtasks" heading has the focus expands the section and goes to the subtask input, which takes the focus.
 
-A user who tabs to the heading and starts typing wants a subtask. Keys that act on the heading itself keep their meaning: Enter and Space toggle it, Tab and Shift+Tab move on, and Ctrl/Cmd+Enter saves the drawer or creates the task. [[packages/plugin/src/view/controls/typedText.ts#typedText]] decides what counts as typing: one printable character without Ctrl/Cmd, or with AltGr for keyboards that type characters with it. The keydown is cancelled and the character inserted by hand at the end of the input's text, because the input does not exist yet while the section is collapsed.
+A user who tabs to the heading and starts typing wants a subtask. Keys that act on the heading itself keep their meaning: Enter and Space toggle it, Tab and Shift+Tab move on, and Ctrl/Cmd+Enter saves the drawer or creates the task. [[packages/ui-controls/src/keys.ts#typedText]] decides what counts as typing: one printable character without Ctrl/Cmd, or with AltGr for keyboards that type characters with it. The keydown is cancelled and the character inserted by hand at the end of the input's text, because the input does not exist yet while the section is collapsed.
 
 <option outcome="rejected">
 
@@ -1831,6 +1831,43 @@ The task store is the one package that needs Obsidian, for the vault. It declare
 <option outcome="rejected">
 
 Folders with lint rules for what may be imported: the rules would have to be kept in a configuration file, while the dependencies in `package.json` are needed anyway.
+
+</option>
+
+## Controls in a package without dependencies
+
+Buttons, switches, pills and the attachments behind them are in `packages/ui-controls/`, which depends on nothing but Svelte. Controls that need Obsidian or the interface texts belong in another `ui-*` package above it. Asked for by the user.
+
+- motivated_by:: [[decisions#Packages without Obsidian below the plugin]] {weight: primary}
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+
+A control that takes its texts as props can be used by any part of the interface and by programs outside Obsidian, and its tests need no stub of Obsidian. Controls that looked and behaved nearly alike are one component each; those that differ on purpose, in their keys, roles or focus, stay apart.
+
+The styles stay in the plugin, because `styles.css` is one file whose rules depend on their order. Rows that appear by the hundred keep their own markup, since every component adds to the time to mount them.
+
+<option outcome="rejected">
+
+Handing the interface texts to the package through `@quiet-tasks/i18n`: a control would then decide on its wording, and could not be used without this plugin's texts.
+
+</option>
+
+## Icon renderer set by the host
+
+The controls draw icons with a function that the host sets once, `setIconRenderer()`. The plugin sets Obsidian's `setIcon` when it loads.
+
+- motivated_by:: [[decisions#Controls in a package without dependencies]] {weight: primary}
+
+There is one set of icons per program, so a single setting is enough. Without it, controls work but show no icons.
+
+<option outcome="rejected">
+
+Passing the function to every control, as a prop or in Svelte's context: attachments such as `icon("x")` have no access to a context outside a component, and the function never differs between two controls.
+
+</option>
+
+<option outcome="rejected">
+
+Shipping the icons with the package: the plugin uses the icons Obsidian has, so that they match the rest of its interface and those the user picks for lists.
 
 </option>
 
@@ -4965,7 +5002,7 @@ Swipes on task rows are on when the primary pointer is coarse, whatever the wind
 
 - motivated_by:: [[constraints#Touch devices and small screens]] {weight: primary}
 
-It is the test that turns dragging off ([[packages/plugin/src/view/mobile.ts#isCoarsePointer]], used by `packages/plugin/src/view/task/dragDrop.ts`); [[packages/plugin/src/view/context.svelte.ts#QxViewContext#swipesOn]] adds the setting and batch mode. Tablets in the wide layout get swipes; a narrow desktop window does not.
+It is the test that turns dragging off ([[packages/ui-controls/src/touch.ts#isCoarsePointer]], used by `packages/plugin/src/view/task/dragDrop.ts`); [[packages/plugin/src/view/context.svelte.ts#QxViewContext#swipesOn]] adds the setting and batch mode. Tablets in the wide layout get swipes; a narrow desktop window does not.
 
 <option outcome="rejected">
 
@@ -4979,7 +5016,7 @@ The view listens for touches once on the board, finds the row under the finger a
 
 - motivated_by:: [[decisions#Cheap setup per task row]] {weight: primary}
 
-Rows are mounted by the hundred, and per-row listeners were a measurable part of rendering. [[packages/plugin/src/view/task/swipe.ts#rowSwipes]] is attached to `.qx-board` in `Body.svelte`; rows of such a board get `touch-action: pan-y`, so the browser keeps vertical scrolling and hands sideways movement to the view. The long press keeps its per-row timer, which a recognized swipe cancels through [[packages/plugin/src/view/mobile.ts#cancelPendingLongPress]], since the board keeps the swipe's later touch events from the row.
+Rows are mounted by the hundred, and per-row listeners were a measurable part of rendering. [[packages/plugin/src/view/task/swipe.ts#rowSwipes]] is attached to `.qx-board` in `Body.svelte`; rows of such a board get `touch-action: pan-y`, so the browser keeps vertical scrolling and hands sideways movement to the view. The long press keeps its per-row timer, which a recognized swipe cancels through [[packages/ui-controls/src/touch.ts#cancelPendingLongPress]], since the board keeps the swipe's later touch events from the row.
 
 <option outcome="rejected">
 
@@ -5836,7 +5873,7 @@ The header buttons that cycle modes (layout, grouping, sort) go to the next mode
 - motivated_by:: [[decisions#One layout control for every section]]
 - motivated_by:: [[constraints#Touch devices and small screens]]
 
-A click stays a single step for the common case of two modes, and with three or more the menu reaches any mode at once. The click that ends a hold does not cycle. The user asked for this on 2026-12-24. Code: [[packages/plugin/src/view/attach.ts#holdMenu]], [[packages/plugin/src/view/header/actions.ts#openModeMenu]].
+A click stays a single step for the common case of two modes, and with three or more the menu reaches any mode at once. The click that ends a hold does not cycle. The user asked for this on 2026-12-24. Code: [[packages/ui-controls/src/attach.ts#holdMenu]], [[packages/plugin/src/view/header/actions.ts#openModeMenu]].
 
 ## Columns per status type
 

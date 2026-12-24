@@ -3,7 +3,8 @@
   // heatmap, the "Completed by" card and the completed log of the chosen period
   import { tr } from "@quiet-tasks/i18n";
   import { computeFocusStats, computeStats } from "#obsidian-plugin/features/statistics/stats";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { matchesFilters } from "#obsidian-plugin/view/filters";
   import { copyDailyReport, copyWeeklyReport } from "#obsidian-plugin/view/header/actions";
@@ -46,11 +47,8 @@
       <div class="qx-stats-sub">{s.subtitle}</div>
     </div>
     <div class="qx-stats-actions">
-      <button class="qx-btn" onclick={() => void copyDailyReport(ctx.store)}
-        ><span class="qx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyDailyReport")}</span></button
-      ><button class="qx-btn-primary" onclick={() => void copyWeeklyReport(ctx.store)}
-        ><span class="qx-btn-ic" {@attach icon("copy")}></span><span>{tr("stats.copyWeeklyReport")}</span></button
-      >
+      <LabelButton class="qx-btn" icon="copy" label={tr("stats.copyDailyReport")} onclick={() => void copyDailyReport(ctx.store)} />
+      <LabelButton class="qx-btn-primary" icon="copy" label={tr("stats.copyWeeklyReport")} onclick={() => void copyWeeklyReport(ctx.store)} />
     </div>
   </div>
 

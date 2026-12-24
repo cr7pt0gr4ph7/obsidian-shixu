@@ -9,12 +9,12 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { cutOffTooltip, icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { cutOffTooltip, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openListMenu } from "./menus";
   import { favoriteDrag } from "./railDrag";
-  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { reportMove, reportNav } from "#obsidian-plugin/view/hints/report";
 
   let {
@@ -130,7 +130,7 @@
   class:is-drag-over={dragOver}
   class:is-pinned={info.pinned}
   data-rail-key="{group}:list:{list.name}"
-  {@attach (depth > 0 ? tooltip : cutOffTooltip)(list.name, { placement: "right" })}
+  {@attach depth > 0 ? tooltip(list.name, { placement: "right" }) : cutOffTooltip(list.name, { label: ".qx-rail-label", placement: "right" })}
   draggable={reorderable && !isCoarsePointer() ? "true" : undefined}
   {ondragstart}
   {ondragend}

@@ -2,7 +2,7 @@
   // A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags)
   import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { cutOffTooltip, icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { chevron, cutOffTooltip, tooltip } from "@quiet-tasks/ui-controls/attach";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openTagMenu } from "./menus";
@@ -82,7 +82,7 @@
   class:qx-rail-has-more={!!tag}
   class:is-pinned={pinned}
   data-rail-key={tag ? `${group}:tag:${tag}` : undefined}
-  {@attach tag && label !== tag ? tooltip(`#${tag}`, { placement: "right" }) : cutOffTooltip(tag ? `#${tag}` : label, { placement: "right" })}
+  {@attach tag && label !== tag ? tooltip(`#${tag}`, { placement: "right" }) : cutOffTooltip(tag ? `#${tag}` : label, { label: ".qx-rail-label", placement: "right" })}
   {onclick}
   oncontextmenu={tag ? openMenu : undefined}
   {@attach tag && tagDrop(ctx, tag)}
@@ -90,7 +90,7 @@
 >
   <div class="qx-rail-left" style:--qx-depth={String(depth)}>
     {#if toggle}
-      <span class="qx-rail-tag-chevron" onclick={onToggle} {@attach icon(toggle.collapsed ? "chevron-right" : "chevron-down")}></span>
+      <span class="qx-rail-tag-chevron" onclick={onToggle} {@attach chevron(!toggle.collapsed)}></span>
     {:else}
       <span class="qx-rail-hash">#</span>
     {/if}

@@ -14,10 +14,11 @@
   import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHost } from "./host.svelte";
-  import { icon, tooltip } from "./attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
-  import { isImeEvent } from "./ime";
-  import { isCoarsePointer } from "./mobile";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { withShortcut } from "./shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
@@ -262,10 +263,8 @@
           {@attach chipInput}
         />
       {/if}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-addrow-btn qx-addrow-send clickable-icon" {@attach tooltip(tips.send, { placement: "top" })} onmousedown={keepFocus} onclick={() => void submit(false)} {@attach icon("send-horizontal")}></button>
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-addrow-btn qx-addrow-expand clickable-icon" {@attach tooltip(tips.expand, { placement: "top" })} onmousedown={keepFocus} onclick={handOver} {@attach icon("maximize-2")}></button>
+      <IconButton class="qx-addrow-btn qx-addrow-send clickable-icon" icon="send-horizontal" tip={tips.send} placement="top" onmousedown={keepFocus} onclick={() => void submit(false)} />
+      <IconButton class="qx-addrow-btn qx-addrow-expand clickable-icon" icon="maximize-2" tip={tips.expand} placement="top" onmousedown={keepFocus} onclick={handOver} />
     </div>
     <SmartPreview {text} store={ctx.store} list={targetList} />
   </div>

@@ -4,12 +4,11 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import CollapseToggle from "@quiet-tasks/ui-controls/CollapseToggle.svelte";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
   let { ctx, key, label, children }: { ctx: QxViewContext; key: RailGroupKey; label: string; children?: Snippet } = $props();
 
-  const uid = $props.id();
   const collapsed = $derived.by(() => {
     void ctx.rev;
     return isRailGroupCollapsed(ctx, key);
@@ -23,9 +22,13 @@
 </script>
 
 <div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed}>
-  <button class="qx-rail-group-toggle" aria-expanded={!collapsed} aria-labelledby={uid} {@attach tooltip(collapsed ? tr("common.expand") : tr("common.collapse"), { placement: "top" })} onclick={toggle}>
-    <span id={uid}>{label}</span>
-    <span class="qx-rail-group-chevron" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
-  </button>
+  <CollapseToggle
+    class="qx-rail-group-toggle"
+    chevronClass="qx-rail-group-chevron"
+    {label}
+    {collapsed}
+    onToggle={toggle}
+    tip={collapsed ? tr("common.expand") : tr("common.collapse")}
+  />
   {@render children?.()}
 </div>

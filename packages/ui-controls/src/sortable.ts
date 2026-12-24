@@ -3,7 +3,7 @@
 // Pointer events instead of HTML drag and drop: they also work with touch, and a row's text input stays selectable.
 import { tick } from "svelte";
 import type { Attachment } from "svelte/attachments";
-import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { isImeEvent } from "./ime";
 
 /** A row of a sortable list: a direct child of the list element with this attribute */
 export const SORT_KEY = "data-sort-key";

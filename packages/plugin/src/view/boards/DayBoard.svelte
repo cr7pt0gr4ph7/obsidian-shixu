@@ -7,7 +7,7 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { chevron, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
@@ -172,7 +172,7 @@
         oncontextmenu={onMenu}
       >
         <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
-        {#if day.i > 0}<span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>{/if}
+        {#if day.i > 0}<span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>{/if}
         <span class="qx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />
         {#if day.planned}<span class="qx-day-planned">{tr("view.plannedTime", { time: formatDuration(day.planned) })}</span>{/if}

@@ -2,7 +2,8 @@
   // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker) and icons
   import { tr } from "@quiet-tasks/i18n";
   import { isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE } from "@quiet-tasks/task-store/lists/appearance";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { colorName } from "./modals";
 
   let {
@@ -84,8 +85,7 @@
 <div class="qx-appear-sec-title">{tr("modal.icon")}</div>
 <div class="qx-appear-icons {listColorClass(color)}" style:--qx-c={listColorVar(color)}>
   {#each LIST_ICONS as ic (ic.id)}
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-appear-icon-btn" class:is-on={ic.id === iconId} {@attach tooltip(ic.label)} onclick={() => (iconId = ic.id)} {@attach icon(ic.id)}></button>
+    <IconButton class={["qx-appear-icon-btn", { "is-on": ic.id === iconId }]} icon={ic.id} tip={ic.label} onclick={() => (iconId = ic.id)} />
   {/each}
 </div>
 

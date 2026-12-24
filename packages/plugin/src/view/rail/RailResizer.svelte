@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   // Drag the sidebar's right border to resize; width is saved to settings, double-click restores the default
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

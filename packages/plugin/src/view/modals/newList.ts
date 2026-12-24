@@ -3,7 +3,7 @@ import { tr } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
 import type { ListTemplate } from "#obsidian-plugin/features/templates/templates";
 import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 
 /**
  * The name prompt of a new list (sidebar `+`, kanban "New list" column): the name and, while list templates exist, a

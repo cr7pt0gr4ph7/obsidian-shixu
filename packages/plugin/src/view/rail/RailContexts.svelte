@@ -4,7 +4,7 @@
   import { CONTEXT_SORTS, contextTagsLabel, inNoContext } from "#obsidian-plugin/features/contexts/contexts";
   import type { RailSort } from "#obsidian-plugin/sidebar/sort";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { openContextDialog } from "./menus";
   import { isRailGroupCollapsed } from "./rail";
   import RailContextItem from "./RailContextItem.svelte";
@@ -52,12 +52,10 @@
     {#if info.items.length}
       <RailSortButton sort={info.sort} sorts={CONTEXT_SORTS} cls="qx-rail-context-sort" onchange={setSort} />
     {/if}
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-rail-plus" {@attach tooltip(tr("view.newContext"), { placement: "top" })} onclick={() => openContextDialog(ctx, null)} {@attach icon("plus")}></button>
+    <IconButton class="qx-rail-plus" icon="plus" tip={tr("view.newContext")} placement="top" onclick={() => openContextDialog(ctx, null)} />
   </div>
   {#if info.anyActive}
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-rail-tag-clear" {@attach tooltip(tr("view.clearContext"), { placement: "top" })} onclick={clear} {@attach icon("x")}></button>
+    <IconButton class="qx-rail-tag-clear" icon="x" tip={tr("view.clearContext")} placement="top" onclick={clear} />
   {/if}
 </RailGroupHead>
 {#if !info.collapsed}

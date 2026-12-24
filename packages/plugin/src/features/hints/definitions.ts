@@ -3,7 +3,7 @@
 
 import { lang, tr } from "@quiet-tasks/i18n";
 import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector, type HintParams } from "./detectors";
-import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { eventOf, type HintEvent, type TaskChange } from "./events";
 
 /** Where a hint is shown: in the Quiet Tasks view, or in the "New task" dialog */

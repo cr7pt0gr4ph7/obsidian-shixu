@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   // Batch mode: card header checkbox that selects or deselects every task row the card shows
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

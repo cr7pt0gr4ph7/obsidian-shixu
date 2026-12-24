@@ -3,6 +3,7 @@
   // and "Do not ask in the future"
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
 
   /** Up to this many subtasks are listed in full; longer lists show the first SHORT_LIST and "and N more" */
   const FULL_LIST = 7;
@@ -39,7 +40,7 @@
     <li><button class="qx-subtask-list-more" onclick={() => (showAll = true)}>{tr("modal.andMore", { count: hidden })}</button></li>
   {/if}
 </ul>
-<label class="qx-modal-check"><input type="checkbox" bind:checked={dontAsk} />{tr("modal.doNotAskAgain")}</label>
+<Checkbox class="qx-modal-check" label={tr("modal.doNotAskAgain")} bind:checked={dontAsk} />
 <div class="qx-modal-btns">
   <button class="qx-btn" aria-label={withShortcut(tr("common.cancel"), "Esc")} data-tooltip-position="top" onclick={() => onAnswer(false, false)}>{tr("common.cancel")}</button>
   <button

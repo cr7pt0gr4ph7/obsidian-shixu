@@ -1,5 +1,7 @@
 import { beforeEach } from "vitest";
 import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
+import { setIcon } from "obsidian";
+import { setIconRenderer } from "@quiet-tasks/ui-controls/attach";
 import { setLang } from "@quiet-tasks/i18n";
 import { LEGACY_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
@@ -20,6 +22,8 @@ beforeEach(() => {
   setSubtaskIndent("2-spaces");
   setEditorUsesTabs(() => true);
   setStableSuggestPopups("on");
+  // As the plugin does when it loads; component tests mount without it
+  setIconRenderer(setIcon);
 });
 
 // Tests in jsdom (test/ui, test/view): give the elements Obsidian's DOM helpers (installs only once)

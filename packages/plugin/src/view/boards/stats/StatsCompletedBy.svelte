@@ -5,7 +5,9 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
   import type { StatsContextRow, StatsData } from "#obsidian-plugin/features/statistics/stats";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
+  import Segmented from "@quiet-tasks/ui-controls/Segmented.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "#obsidian-plugin/view/filters";
 
@@ -53,13 +55,7 @@
 <div class="qx-stats-card qx-completed-by">
   <div class="qx-stats-card-head">
     <div class="qx-stats-card-title">{tr("stats.completedBy")}</div>
-    <div class="qx-seg-group qx-stats-tabs" role="tablist">
-      {#each tabs as t (t.key)}
-        <button class="qx-seg-btn" role="tab" class:is-on={tab === t.key} aria-selected={tab === t.key} onclick={() => (ctx.statsTab = t.key)}
-          >{t.label()}</button
-        >
-      {/each}
-    </div>
+    <Segmented class="qx-stats-tabs" tabs segments={tabs.map((t) => ({ value: t.key, label: t.label() }))} selected={tab} onSelect={(key) => (ctx.statsTab = key)} />
   </div>
 
   {#if tab === "lists"}
@@ -138,9 +134,5 @@
     </div>
   {/if}
 
-  <label class="qx-stats-switch"
-    ><input type="checkbox" checked={ctx.statsIncludeRepeating} onchange={(e) => (ctx.statsIncludeRepeating = e.currentTarget.checked)} /><span
-      >{tr("stats.includeRepeating")}</span
-    ></label
-  >
+  <Checkbox class="qx-stats-switch" label={tr("stats.includeRepeating")} checked={ctx.statsIncludeRepeating} onChange={(on) => (ctx.statsIncludeRepeating = on)} />
 </div>

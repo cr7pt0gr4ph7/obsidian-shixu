@@ -1,14 +1,39 @@
-// Svelte attachments shared by the view's components
-import { setIcon, type TooltipOptions } from "obsidian";
+// Svelte attachments for icons, tooltips and touch gestures
 import type { Attachment } from "svelte/attachments";
-import { bindDrawerSwipeClose, setPendingLongPress, vibrate } from "./mobile";
+import { bindDrawerSwipeClose, setPendingLongPress, vibrate } from "./touch";
 
-/** Draws an Obsidian (Lucide) icon into the element */
+/** Draws the icon `name` into an element */
+export type IconRenderer = (el: HTMLElement, name: string) => void;
+
+let renderIcon: IconRenderer | null = null;
+
+/** Sets what draws the icons. The host calls it once, before it mounts a component; without it, no icon is drawn */
+// @tg: implements:: [[decisions#Icon renderer set by the host]]
+export function setIconRenderer(render: IconRenderer) {
+  renderIcon = render;
+}
+
+/** Draws an icon into the element, with the host's {@link setIconRenderer} */
 export function icon(name: string): Attachment<HTMLElement> {
   return (el) => {
-    setIcon(el, name);
-    return () => el.empty();
+    renderIcon?.(el, name);
+    return () => el.replaceChildren();
   };
+}
+
+/** The arrow of something that can be collapsed: down while it is open, right while it is collapsed */
+export function chevron(open: boolean): Attachment<HTMLElement> {
+  return icon(open ? "chevron-down" : "chevron-right");
+}
+
+/** Options of a {@link tooltip}, the same as those of Obsidian's `setTooltip()` */
+export interface TooltipOptions {
+  placement?: "bottom" | "right" | "left" | "top";
+  classes?: string[];
+  /** Milliseconds until the tooltip shows */
+  delay?: number;
+  /** Distance to the element in pixels */
+  gap?: number;
 }
 
 /** Attributes that {@link tooltip} sets, from `aria-label` to the `data-tooltip-*` options */
@@ -37,17 +62,17 @@ export function tooltip(text: string | null | undefined, options?: TooltipOption
 }
 
 /**
- * A {@link tooltip} with the full name of a sidebar row, only while the row's label is cut off ("…"). Measured when the
- * pointer enters, just before Obsidian looks for a tooltip
+ * A {@link tooltip} with the full name of a row, only while its label (the element that `options.label` selects) is cut off ("…").
+ * Measured when the pointer enters, just before Obsidian looks for a tooltip
  */
 // @tg: implements:: [[openspec:sidebar#Names cut off in the sidebar]]
-export function cutOffTooltip(text: string, options?: TooltipOptions): Attachment<HTMLElement> {
+export function cutOffTooltip(text: string, options: TooltipOptions & { label: string }): Attachment<HTMLElement> {
   return (el) => {
     let remove: ReturnType<Attachment<HTMLElement>>;
     const measure = () => {
       if (remove) remove();
-      const label = el.querySelector<HTMLElement>(".qx-rail-label");
-      remove = label && label.scrollWidth > label.clientWidth ? tooltip(text, options)(el) : undefined;
+      const cut = el.querySelector<HTMLElement>(options.label);
+      remove = cut && cut.scrollWidth > cut.clientWidth ? tooltip(text, options)(el) : undefined;
     };
     el.addEventListener("pointerenter", measure);
     return () => {
@@ -123,7 +148,7 @@ export function longPress(onPress: (pos: { x: number; y: number }) => void): Att
 }
 
 /**
- * A header button that cycles modes on a click and offers them in a menu: holding the mouse button on it for half a
+ * A button that cycles modes on a click and offers them in a menu: holding the mouse button on it for half a
  * second, a long press on a touch device and a right-click call `open`. The click that ends a hold or long press does
  * not cycle
  */

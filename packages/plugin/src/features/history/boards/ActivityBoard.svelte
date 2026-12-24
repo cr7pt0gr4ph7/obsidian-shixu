@@ -5,8 +5,8 @@
   import { tr } from "@quiet-tasks/i18n";
   import { changeText, describeEntry } from "@quiet-tasks/task-store/history/describe";
   import type { LogEntry } from "@quiet-tasks/task-store/history/log";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import { chevron, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { canRevert, openFromLog, openableRecords, revertLogEntry } from "#obsidian-plugin/view/history";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
@@ -78,7 +78,7 @@
             <div class="qx-history-main">
               {#if it.batch}
                 <button class="qx-log-text qx-log-toggle" aria-expanded={open} onclick={() => toggle(it.key)}
-                  ><span class="qx-log-caret" {@attach icon(open ? "chevron-down" : "chevron-right")}></span>{it.text}</button
+                  ><span class="qx-log-caret" {@attach chevron(open)}></span>{it.text}</button
                 >
               {:else if recs.length}
                 <button class="qx-log-text qx-log-open" onclick={() => openFromLog(ctx, it.entry, recs[0])}>{it.text}</button>

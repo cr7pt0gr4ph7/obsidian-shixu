@@ -7,7 +7,9 @@
   import { tr } from "@quiet-tasks/i18n";
   import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, longPress } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
@@ -142,9 +144,7 @@
 </script>
 
 {#snippet btn(cls: string, ic: string | null, label: string, onclick: () => void, tip?: string)}
-  <button class="qx-btn {cls}" {@attach tooltip(tip)} {onclick}
-    >{#if ic}<span class="qx-btn-ic" {@attach icon(ic)}></span>{/if}<span class="qx-btn-label">{label}</span></button
-  >
+  <LabelButton class="qx-btn {cls}" icon={ic} {label} {tip} {onclick} />
 {/snippet}
 
 <div class="qx-whatnow" class:is-phone={phone} role="dialog" aria-label={tr("whatNow.title")}>
@@ -249,8 +249,7 @@
             {@render btn("qx-wn-later", "clock", tr("whatNow.laterToday"), () => void whatNowSkip(ctx, true), withShortcut(tr("whatNow.laterToday"), "L"))}
           {/if}
           {@render btn("qx-wn-open", "panel-right-open", tr("whatNow.open"), () => whatNowOpen(ctx), withShortcut(tr("whatNow.open"), "Enter"))}
-          <!-- svelte-ignore a11y_consider_explicit_label -->
-          <button class="qx-btn qx-wn-menu" {@attach tooltip(tr("view.moreOptions"))} onclick={(ev) => menu(ev)} {@attach icon("ellipsis")}></button>
+          <IconButton class="qx-btn qx-wn-menu" icon="ellipsis" tip={tr("view.moreOptions")} onclick={(ev) => menu(ev)} />
         </div>
       </div>
     {:else if view.kind === "done"}

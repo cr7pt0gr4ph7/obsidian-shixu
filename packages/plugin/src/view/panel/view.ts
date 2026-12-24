@@ -3,7 +3,7 @@ import { ItemView, Scope, WorkspaceLeaf } from "obsidian";
 import { mount, unmount } from "svelte";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { isImeEvent } from "#obsidian-plugin/view/ime";
+import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import { updateViewTitles } from "#obsidian-plugin/view/widgets";
 import { TodayPanelContext } from "./context.svelte";
 import TodayPanel from "./TodayPanel.svelte";

@@ -8,7 +8,9 @@
   import type { GoalFigures, WorkItem } from "#obsidian-plugin/features/goals/goalStats";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import ProgressBar from "@quiet-tasks/ui-controls/ProgressBar.svelte";
   import { isPopping, toggleFromCircle } from "#obsidian-plugin/view/task/checkPop";
   import { goalDrop, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
   import { openTaskMenu, taskMeta } from "#obsidian-plugin/view/task/row";
@@ -93,11 +95,9 @@
       {#if period}<span class="qx-goal-period">{period}</span>{/if}{#if left}<span class="qx-goal-left" class:is-ended={left.ended}>{left.text}</span>{/if}
     </span>
     {#if !past}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-goal-add clickable-icon" {@attach tooltip(tr("common.newTask"))} onclick={() => newTaskForGoal(ctx, goal)} {@attach icon("plus")}></button>
+      <IconButton class="qx-goal-add clickable-icon" icon="plus" tip={tr("common.newTask")} onclick={() => newTaskForGoal(ctx, goal)} />
     {/if}
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-goal-more clickable-icon" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu} {@attach icon("ellipsis")}></button>
+    <IconButton class="qx-goal-more clickable-icon" icon="ellipsis" tip={tr("view.moreOptions")} onclick={openMenu} />
   </div>
 
   {#if figures.neglected && !past}
@@ -105,9 +105,7 @@
   {/if}
 
   <div class="qx-goal-progress">
-    <div class="qx-goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-      <div class="qx-goal-fill" style:width="{percent}%"></div>
-    </div>
+    <ProgressBar class="qx-goal-bar" fillClass="qx-goal-fill" {percent} announced />
     <button class="qx-goal-figures" {@attach tooltip(tr("goals.showTasks"))} onclick={openTasks}>{figures.text}</button>
   </div>
 

@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon } from "#obsidian-plugin/view/attach";
+  import { chevron, icon } from "@quiet-tasks/ui-controls/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
@@ -55,7 +55,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="qx-list-sec-head" onclick={toggle} oncontextmenu={onMenu}>
   <SelectAll {ctx} ids={groupRowIds(ctx, rows, groupKey)} />
-  <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+  <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
   <span class="qx-list-ic {listColorClass(look.color)}" style:--qx-c={listColorVar(look.color)} onclick={openAppearance} {@attach icon(look.icon)}></span>
   <span class="qx-col-name">{l.name}</span>
   <ColCount n={open} />

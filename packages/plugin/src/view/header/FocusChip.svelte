@@ -3,7 +3,8 @@
   // its buttons. On phones it is a bar of its own. Only this chip changes every second.
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:main-view#Focus chip in the header]]
@@ -35,17 +36,23 @@
       <span class="qx-focus-text" onclick={openTask}
         ><span class="qx-focus-clock">{d.clock}</span>{#if !own}<span class="qx-focus-sep">{" · "}</span><span class="qx-focus-title">{d.title}</span>{/if}</span
       >
-      <button class="qx-btn qx-btn-xs qx-focus-pause" {@attach tooltip(withShortcut(d.paused ? tr("focus.resume") : tr("focus.pause"), pauseKey))} onclick={() => ctx.focus?.togglePause()}
-        ><span class="qx-btn-ic" {@attach icon(d.paused ? "play" : "pause")}></span><span class="qx-btn-label">{d.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
-      >
-      <button class="qx-btn qx-btn-xs qx-focus-stop" {@attach tooltip(tr("focus.stop"))} onclick={() => void ctx.focus?.stop()}
-        ><span class="qx-btn-ic" {@attach icon("square")}></span><span class="qx-btn-label">{tr("focus.stop")}</span></button
-      >
+      <LabelButton
+        class="qx-btn qx-btn-xs qx-focus-pause"
+        icon={d.paused ? "play" : "pause"}
+        label={d.paused ? tr("focus.resume") : tr("focus.pause")}
+        tip={withShortcut(d.paused ? tr("focus.resume") : tr("focus.pause"), pauseKey)}
+        onclick={() => ctx.focus?.togglePause()}
+      />
+      <LabelButton class="qx-btn qx-btn-xs qx-focus-stop" icon="square" label={tr("focus.stop")} tip={tr("focus.stop")} onclick={() => void ctx.focus?.stop()} />
     {:else if d.phase === "break"}
       <span class="qx-focus-text"><span class="qx-focus-title">{tr("focus.break")}</span><span class="qx-focus-sep">{" "}</span><span class="qx-focus-clock">{d.clock}</span></span>
-      <button class="qx-btn qx-btn-xs qx-focus-pause" {@attach tooltip(d.paused ? tr("focus.resume") : tr("focus.pause"))} onclick={() => ctx.focus?.togglePause()}
-        ><span class="qx-btn-ic" {@attach icon(d.paused ? "play" : "pause")}></span><span class="qx-btn-label">{d.paused ? tr("focus.resume") : tr("focus.pause")}</span></button
-      >
+      <LabelButton
+        class="qx-btn qx-btn-xs qx-focus-pause"
+        icon={d.paused ? "play" : "pause"}
+        label={d.paused ? tr("focus.resume") : tr("focus.pause")}
+        tip={d.paused ? tr("focus.resume") : tr("focus.pause")}
+        onclick={() => ctx.focus?.togglePause()}
+      />
       <button class="qx-btn qx-btn-xs qx-focus-skip" onclick={() => ctx.focus?.skipBreak()}>{tr("focus.skipBreak")}</button>
     {:else if d.phase === "pendingBreak"}
       <span class="qx-focus-text"><span class="qx-focus-title">{tr("focus.breakReady", { time: d.clock })}</span></span>

@@ -17,8 +17,9 @@
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { blockDrag, blockDropZone, taskDrag, timelineDropTarget } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
-  import { icon, longPress, tooltip } from "#obsidian-plugin/view/attach";
-  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { dayOpenCount } from "#obsidian-plugin/features/today/today";
   import { rowsForDay, sortDayRows } from "./days";
   import { boardEvents } from "#obsidian-plugin/view/calendar/events";
@@ -272,8 +273,7 @@
               >
                 <span class="qx-tl-time">{item.range}</span>
                 <span class="qx-tl-title">{b.task.title}</span>
-                <!-- svelte-ignore a11y_consider_explicit_label (the tooltip attachment sets aria-label) -->
-                <button class="clickable-icon qx-tl-block-menu" {@attach tooltip(tr("view.blockMenu"))} onclick={(ev) => onBlockMenu(ev, b)} {@attach icon("ellipsis")}></button>
+                <IconButton class="clickable-icon qx-tl-block-menu" icon="ellipsis" tip={tr("view.blockMenu")} onclick={(ev) => onBlockMenu(ev, b)} />
                 <button class="clickable-icon qx-tl-block-remove" onclick={(ev) => onBlockRemove(ev, b.task.id)} {@attach tooltip(tr("view.blockRemove"))}>✕</button>
               </div>
             {/if}

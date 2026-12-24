@@ -2,7 +2,7 @@
   // "Unassigned" at the end of "My contexts": click to show only the tasks that belong to no context, click again to clear
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
 
   let { ctx, count, active }: { ctx: QxViewContext; count: number; active: boolean } = $props();
 

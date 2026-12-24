@@ -1,4 +1,13 @@
-// Telling a key press that types text apart from keys that act (Enter, Tab, arrows, shortcuts)
+// Keys of elements that are not real buttons or fields
+
+/** A key handler for an element with the role of a button: Enter and Space do what a click does */
+export function onButtonKey(press: (ev: KeyboardEvent) => void) {
+  return (ev: KeyboardEvent) => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    ev.preventDefault();
+    press(ev);
+  };
+}
 
 /**
  * The text a key press types into a field: one printable character (Space excluded), without

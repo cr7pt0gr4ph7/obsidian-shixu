@@ -10,7 +10,11 @@
   import { clearLog, historyViewTooltip, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import type { Menu } from "obsidian";
-  import { holdMenu, icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { holdMenu, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
+  import Segmented from "@quiet-tasks/ui-controls/Segmented.svelte";
   import SearchBox from "./SearchBox.svelte";
   import UndoButton from "./UndoButton.svelte";
   import { hasTaskOperators, parseQuery, withoutErrors } from "@quiet-tasks/task-query";
@@ -234,8 +238,8 @@
   }
 
   // @tg: implements:: [[openspec:main-view#Completed only in My month]] {reviewed: "fp:13423c485998"}
-  function setMonthOnlyDone(ev: Event) {
-    ctx.monthOnlyDone = (ev.currentTarget as HTMLInputElement).checked;
+  function setMonthOnlyDone(on: boolean) {
+    ctx.monthOnlyDone = on;
     ctx.render();
   }
 </script>
@@ -246,13 +250,15 @@
 
 <!-- `modes`: the button cycles modes on a click and offers them in a menu on a long press (see `holdMenu`) -->
 {#snippet iconBtn(cls: string, ic: string, label: string, onclick: (ev: MouseEvent) => void, title?: string, hintTarget?: string, modes?: (menu: Menu) => void)}
-  <button
+  <LabelButton
     class={cls}
-    {@attach tooltip(title)}
+    icon={ic}
+    {label}
+    tip={title}
     {onclick}
     data-hint-target={hintTarget}
     {@attach modes ? holdMenu((button) => openModeMenu(button, modes)) : undefined}
-  ><span class="qx-btn-ic" {@attach icon(ic)}></span><span class="qx-btn-label">{label}</span></button>
+  />
 {/snippet}
 
 <!-- The layout switch of "My day" and "My week": like the one of "All", it shows the current layout -->
@@ -276,8 +282,7 @@
 <div class="qx-header" bind:this={headerEl}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="qx-title-wrap" oncontextmenu={openTitleMenu}>
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-mobile-menu-btn" {@attach tooltip(tr("view.menu"))} onclick={toggleMobileNav} {@attach icon("menu")}></button>
+    <IconButton class="qx-mobile-menu-btn" icon="menu" tip={tr("view.menu")} onclick={toggleMobileNav} />
     {#if info.list}
       {@const l = info.list}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -290,8 +295,7 @@
     {/if}
     <div class="qx-title">{title}</div>
     {#if info.list}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-title-more clickable-icon" {@attach tooltip(tr("view.moreOptions"))} onclick={openTitleMenu} {@attach icon("ellipsis")}></button>
+      <IconButton class="qx-title-more clickable-icon" icon="ellipsis" tip={tr("view.moreOptions")} onclick={openTitleMenu} />
     {/if}
   </div>
 
@@ -329,20 +333,14 @@
       {@render navBtn("‹", () => movePlan(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
       {@render navBtn("›", () => movePlan(ctx, 1), tr("common.nextDay"))}
-      <div class="qx-seg-group">
-        {#each [1, 3, 7] as const as sp (sp)}
-          {@const label = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp })}
-          <button
-            class="qx-seg-btn"
-            class:is-on={info.daySpan === sp}
-            {@attach tooltip(compact >= 2 ? label : undefined)}
-            data-short={sp}
-            onclick={() => setDaySpan(ctx, sp)}
-          >
-            <span class="qx-seg-long">{label}</span>
-          </button>
-        {/each}
-      </div>
+      <Segmented
+        segments={([1, 3, 7] as const).map((sp) => {
+          const label = sp === 1 ? tr("common.todayOnly") : tr("view.daySpan", { sp });
+          return { value: sp, label, short: sp, tip: compact >= 2 ? label : undefined };
+        })}
+        selected={info.daySpan}
+        onSelect={(sp) => setDaySpan(ctx, sp)}
+      />
       {@render planLayoutBtn()}
       {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
     {:else if ctx.section === "week"}
@@ -359,13 +357,12 @@
 
     <!-- "Activity": the switch between its two views, before the buttons of the shown one -->
     {#if isHistorySection(ctx.section)}
-      <div class="qx-seg-group qx-history-views">
-        {#each HISTORY_VIEWS as view (view.key)}
-          <button class="qx-seg-btn" class:is-on={ctx.section === view.key} aria-pressed={ctx.section === view.key} {@attach tooltip(historyViewTooltip(ctx, view.key))} onclick={() => ctx.setSection(view.key)}>
-            {view.label}
-          </button>
-        {/each}
-      </div>
+      <Segmented
+        class="qx-history-views"
+        segments={HISTORY_VIEWS.map((view) => ({ value: view.key, label: view.label, tip: historyViewTooltip(ctx, view.key) }))}
+        selected={ctx.section}
+        onSelect={(view) => ctx.setSection(view)}
+      />
     {/if}
     {#if ctx.section === "deleted"}
       {#if ctx.deletedEntries.length}
@@ -420,110 +417,88 @@
 
   <div class="qx-header-right">
     {#if isTaskView}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-mobile-search-btn"
-        class:is-on={ctx.mobileSearchOpen || !!ctx.query}
-        {@attach tooltip(withShortcut(tr("view.search"), "/", cmd("search-tasks")))}
+      <IconButton
+        class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.query }]}
+        icon="search"
+        tip={withShortcut(tr("view.search"), "/", cmd("search-tasks"))}
         onclick={toggleMobileSearch}
-        {@attach icon("search")}
-      ></button>
+      />
       <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} query operators />
       {#if ctx.section === "month"}
-        <label class="qx-toggle qx-month-done-toggle">
-          <input type="checkbox" checked={ctx.monthOnlyDone} onchange={setMonthOnlyDone} />
-          <span>{tr("view.completedOnly")}</span>
-        </label>
+        <Checkbox class="qx-toggle qx-month-done-toggle" label={tr("view.completedOnly")} checked={ctx.monthOnlyDone} onChange={setMonthOnlyDone} />
       {/if}
       <div class="qx-view-toggles">
       {#if ctx.section !== "month" && !info.statusGrouped}
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button
-          class="qx-btn qx-hide-done-btn"
-          class:is-on={!info.hideDone}
-          {@attach tooltip(withShortcut(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"), null, cmd("view-toggle-hide-completed")))}
+        <IconButton
+          class={["qx-btn qx-hide-done-btn", { "is-on": !info.hideDone }]}
+          icon={info.hideDone ? "square" : "square-check-big"}
+          tip={withShortcut(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"), null, cmd("view-toggle-hide-completed"))}
           aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
-          {@attach icon(info.hideDone ? "square" : "square-check-big")}
-        ></button>
+        />
       {/if}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-btn qx-row-tags-btn"
-        class:is-on={info.showTags}
-        {@attach tooltip(info.showTags ? tr("view.hideTags") : tr("view.showTags"))}
+      <IconButton
+        class={["qx-btn qx-row-tags-btn", { "is-on": info.showTags }]}
+        icon="tag"
+        tip={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
-        {@attach icon("tag")}
-      ></button>
+      />
       {#if ctx.section === "unscheduled"}
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button
-          class="qx-btn qx-deadline-only-btn"
-          class:is-on={info.showDeadlineOnly}
-          {@attach tooltip(info.showDeadlineOnly ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly"))}
+        <IconButton
+          class={["qx-btn qx-deadline-only-btn", { "is-on": info.showDeadlineOnly }]}
+          icon="calendar-clock"
+          tip={info.showDeadlineOnly ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly")}
           aria-pressed={info.showDeadlineOnly}
           onclick={() => void toggleDeadlineOnly(ctx)}
-          {@attach icon("calendar-clock")}
-        ></button>
+        />
       {/if}
       {#if ctx.rowsNameLists()}
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button
-          class="qx-btn qx-row-lists-btn"
-          class:is-on={info.showLists}
-          {@attach tooltip(info.showLists ? tr("view.hideLists") : tr("view.showLists"))}
+        <IconButton
+          class={["qx-btn qx-row-lists-btn", { "is-on": info.showLists }]}
+          icon="folder"
+          tip={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
-          {@attach icon("folder")}
-        ></button>
+        />
       {/if}
       <!-- Calendar events on the planning boards, while a feed exists; a dot while a feed's last refresh failed -->
       {#if info.eventsButton}
-        <!-- svelte-ignore a11y_consider_explicit_label -->
-        <button
-          class="qx-btn qx-events-btn"
-          class:is-on={info.showEvents}
-          class:has-warning={info.eventsWarning}
-          {@attach tooltip(info.eventsTooltip)}
+        <IconButton
+          class={["qx-btn qx-events-btn", { "is-on": info.showEvents, "has-warning": info.eventsWarning }]}
+          icon="calendar"
+          tip={info.eventsTooltip}
           aria-pressed={info.showEvents}
           onclick={() => void toggleEvents(ctx)}
-          {@attach icon("calendar")}
-        ></button>
+        />
       {/if}
       </div>
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
+      <IconButton
         class="qx-mobile-more-btn"
+        icon="ellipsis"
+        tip={tr("view.moreOptions")}
         data-hint-target="batch"
-        {@attach tooltip(tr("view.moreOptions"))}
         onclick={(ev) => openMobileMoreMenu(ctx, ev)}
-        {@attach icon("ellipsis")}
-      ></button>
+      />
       {@render whatNowBtn()}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-header-add" {@attach tooltip(withShortcut(tr("common.newTask"), "N", cmd("view-new-task")))} onclick={() => ctx.openContextAddModal()} {@attach icon("plus")}></button>
+      <IconButton class="qx-header-add" icon="plus" tip={withShortcut(tr("common.newTask"), "N", cmd("view-new-task"))} onclick={() => ctx.openContextAddModal()} />
     {:else if ctx.section === "memos"}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-mobile-search-btn"
-        class:is-on={ctx.mobileSearchOpen || !!ctx.memoQuery}
-        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+      <IconButton
+        class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.memoQuery }]}
+        icon="search"
+        tip={withShortcut(tr("view.search"), "/")}
         onclick={toggleMobileSearch}
-        {@attach icon("search")}
-      ></button>
+      />
       <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query note={memoNote} />
       {@render whatNowBtn()}
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-mobile-search-btn"
-        class:is-on={ctx.mobileSearchOpen || !!ctx.goalQuery}
-        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+      <IconButton
+        class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.goalQuery }]}
+        icon="search"
+        tip={withShortcut(tr("view.search"), "/")}
         onclick={toggleMobileSearch}
-        {@attach icon("search")}
-      ></button>
+      />
       <SearchBox placeholder={tr("view.search")} value={ctx.goalQuery} onChange={setGoalQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
       {#if info.canUndo}
         <UndoButton {ctx} title={undoTitle} />
@@ -531,22 +506,14 @@
       {@render whatNowBtn()}
       {@render iconBtn("qx-btn qx-goals-new", "plus", tr("goals.newGoal"), () => new GoalDialogModal(ctx.app, ctx.store).open())}
     {:else if isHistorySection(ctx.section)}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-mobile-search-btn"
-        class:is-on={ctx.mobileSearchOpen || !!ctx.historyQuery}
-        {@attach tooltip(withShortcut(tr("view.search"), "/"))}
+      <IconButton
+        class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.historyQuery }]}
+        icon="search"
+        tip={withShortcut(tr("view.search"), "/")}
         onclick={toggleMobileSearch}
-        {@attach icon("search")}
-      ></button>
+      />
       <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-mobile-more-btn"
-        {@attach tooltip(tr("view.moreOptions"))}
-        onclick={(ev) => openMobileMoreMenu(ctx, ev)}
-        {@attach icon("ellipsis")}
-      ></button>
+      <IconButton class="qx-mobile-more-btn" icon="ellipsis" tip={tr("view.moreOptions")} onclick={(ev) => openMobileMoreMenu(ctx, ev)} />
       {@render whatNowBtn()}
     {:else}
       <!-- "Statistics" -->

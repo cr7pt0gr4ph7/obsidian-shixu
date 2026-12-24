@@ -7,10 +7,10 @@
   import type { ListInfo, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
-  import { icon } from "#obsidian-plugin/view/attach";
+  import { icon } from "@quiet-tasks/ui-controls/attach";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";

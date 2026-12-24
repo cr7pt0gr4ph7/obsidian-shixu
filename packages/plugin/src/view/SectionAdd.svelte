@@ -5,7 +5,7 @@
    * The header's right-click menu comes from openSectionMenu(); with `onMore`, a `⋯` button after "+" opens it.
    */
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, tooltip } from "./attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import type { ResetOrder } from "./widgets";
 
   // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
@@ -23,14 +23,11 @@
 </script>
 
 {#if resetOrder?.enabled}
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="qx-sec-add-btn qx-reset-order-btn" {@attach tooltip(tr("view.resetManualOrder"))} onclick={reset} {@attach icon("rotate-ccw")}></button>
+  <IconButton class="qx-sec-add-btn qx-reset-order-btn" icon="rotate-ccw" tip={tr("view.resetManualOrder")} onclick={reset} />
 {/if}
 {#if onAdd}
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="qx-sec-add-btn" {@attach tooltip(title)} onclick={add} {@attach icon("plus")}></button>
+  <IconButton class="qx-sec-add-btn" icon="plus" tip={title} onclick={add} />
 {/if}
 {#if onMore}
-  <!-- svelte-ignore a11y_consider_explicit_label -->
-  <button class="qx-sec-more-btn" {@attach tooltip(tr("view.moreOptions"))} onclick={onMore} {@attach icon("ellipsis")}></button>
+  <IconButton class="qx-sec-more-btn" icon="ellipsis" tip={tr("view.moreOptions")} onclick={onMore} />
 {/if}

@@ -6,7 +6,8 @@
   import type { Attachment } from "svelte/attachments";
   import { tr } from "@quiet-tasks/i18n";
   import { sameSelection, type LogSelection, type StatsBar, type StatsData, type StatsHeatCell } from "#obsidian-plugin/features/statistics/stats";
-  import { tooltip } from "#obsidian-plugin/view/attach";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
+  import Segmented from "@quiet-tasks/ui-controls/Segmented.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Trend chart]]
@@ -52,13 +53,15 @@
   <div class="qx-stats-card-head">
     <div class="qx-stats-card-title">{title}</div>
     {#if s.heatmap}
-      <div class="qx-seg-group qx-year-layout">
-        {#each ["months", "weeks"] as const as l (l)}
-          <button class="qx-seg-btn" class:is-on={ctx.statsYearLayout === l} aria-pressed={ctx.statsYearLayout === l} onclick={() => (ctx.statsYearLayout = l)}
-            >{tr(l === "months" ? "stats.layoutMonths" : "stats.layoutWeeks")}</button
-          >
-        {/each}
-      </div>
+      <Segmented
+        class="qx-year-layout"
+        segments={[
+          { value: "months", label: tr("stats.layoutMonths") },
+          { value: "weeks", label: tr("stats.layoutWeeks") },
+        ]}
+        selected={ctx.statsYearLayout}
+        onSelect={(l) => (ctx.statsYearLayout = l)}
+      />
     {/if}
   </div>
   <div class="qx-period-summary">

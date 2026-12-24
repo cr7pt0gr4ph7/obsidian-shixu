@@ -3,8 +3,8 @@
   import type { Snippet } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
   import { FIRST_PAINT_ROWS, type QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon } from "#obsidian-plugin/view/attach";
-  import Empty from "#obsidian-plugin/view/Empty.svelte";
+  import { chevron } from "@quiet-tasks/ui-controls/attach";
+  import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import { groupRows } from "#obsidian-plugin/features/grouping/grouping";
   import { emptyState } from "#obsidian-plugin/view/filters";
   import { taskDropEnd } from "./dragDrop";
@@ -83,7 +83,7 @@
   <div class="qx-done-group">
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="qx-done-head" onclick={toggleDone}>
-      <span class="qx-done-chev" {@attach icon(expanded ? "chevron-down" : "chevron-right")}></span>
+      <span class="qx-done-chev" {@attach chevron(expanded)}></span>
       <span>{tr("view.completedCount", { n: doneRows.length })}</span>
     </div>
     {#if expanded}

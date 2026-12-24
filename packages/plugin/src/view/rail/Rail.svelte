@@ -5,7 +5,8 @@
   import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
   import { SECTIONS, sectionEntry, type Section } from "#obsidian-plugin/view/sections";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, swipeClose } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
   import { railKeys } from "./keys";
   import { promptNewList } from "./menus";
@@ -113,8 +114,7 @@
   <div class="qx-logo">
     <span class="qx-logo-icon" {@attach icon("calendar-check")}></span>
     <span class="qx-logo-text">{tr("common.pluginName")}</span>
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-logo-add" {@attach tooltip(tr("common.newTask"))} onclick={addTask} {@attach icon("plus")}></button>
+    <IconButton class="qx-logo-add" icon="plus" tip={tr("common.newTask")} onclick={addTask} />
   </div>
 
   {#each groups as g (g.label)}
@@ -142,18 +142,16 @@
   <RailGroupHead {ctx} key="lists" label={tr("view.myLists")}>
     <div class="qx-rail-group-actions">
       <RailSearchToggle {ctx} key="lists" />
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-rail-plus qx-rail-tree-toggle"
-        class:is-active={info.listTree}
-        {@attach tooltip(info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "top" })}
+      <IconButton
+        class={["qx-rail-plus qx-rail-tree-toggle", { "is-active": info.listTree }]}
+        icon="folder-tree"
+        tip={info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
+        placement="top"
         aria-pressed={info.listTree}
         onclick={() => toggleTree("listTreeView")}
-        {@attach icon("folder-tree")}
-      ></button>
+      />
       <RailSortButton sort={info.listSort} sorts={MANUAL_SORTS} cls="qx-rail-list-sort" onchange={(s) => setSort("listSort", s)} />
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-rail-plus" {@attach tooltip(tr("common.newList"), { placement: "top" })} onclick={() => promptNewList(ctx)} {@attach icon("plus")}></button>
+      <IconButton class="qx-rail-plus" icon="plus" tip={tr("common.newList")} placement="top" onclick={() => promptNewList(ctx)} />
     </div>
   </RailGroupHead>
   {#if !info.listsCollapsed}
@@ -165,20 +163,18 @@
   <RailGroupHead {ctx} key="tags" label={tr("common.tags")}>
     <div class="qx-rail-group-actions">
       <RailSearchToggle {ctx} key="tags" />
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-rail-plus qx-rail-tree-toggle"
-        class:is-active={info.tagTree}
-        {@attach tooltip(info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree"), { placement: "top" })}
+      <IconButton
+        class={["qx-rail-plus qx-rail-tree-toggle", { "is-active": info.tagTree }]}
+        icon="folder-tree"
+        tip={info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
+        placement="top"
         aria-pressed={info.tagTree}
         onclick={() => toggleTree("tagTreeView")}
-        {@attach icon("folder-tree")}
-      ></button>
+      />
       <RailSortButton sort={info.tagSort} sorts={TAG_SORTS} cls="qx-rail-tag-sort" onchange={(s) => setSort("tagSort", s)} />
     </div>
     {#if ctx.filters.some((f) => f.kind === "tag")}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-rail-tag-clear" {@attach tooltip(tr("view.clearTagFilter"), { placement: "top" })} onclick={clearTag} {@attach icon("x")}></button>
+      <IconButton class="qx-rail-tag-clear" icon="x" tip={tr("view.clearTagFilter")} placement="top" onclick={clearTag} />
     {/if}
   </RailGroupHead>
   {#if !info.tagsCollapsed}
@@ -190,17 +186,15 @@
   <div class="qx-rail-spacer"></div>
   <div class="qx-rail-foot">
     {#each footSections as s (s.key)}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button
-        class="qx-rail-foot-btn qx-rail-{s.key}"
-        class:is-active={sectionEntry(ctx.section)?.key === s.key}
+      <IconButton
+        class={[`qx-rail-foot-btn qx-rail-${s.key}`, { "is-active": sectionEntry(ctx.section)?.key === s.key }]}
+        icon={s.icon}
+        tip={s.label}
+        placement="top"
         aria-current={sectionEntry(ctx.section)?.key === s.key ? "page" : undefined}
-        {@attach tooltip(s.label, { placement: "top" })}
         onclick={() => openFootSection(s.key)}
-        {@attach icon(s.icon)}
-      ></button>
+      />
     {/each}
-    <!-- svelte-ignore a11y_consider_explicit_label -->
-    <button class="qx-rail-foot-btn qx-rail-settings" {@attach tooltip(tr("view.openSettings"), { placement: "top" })} onclick={openSettings} {@attach icon("settings")}></button>
+    <IconButton class="qx-rail-foot-btn qx-rail-settings" icon="settings" tip={tr("view.openSettings")} placement="top" onclick={openSettings} />
   </div>
 </div>

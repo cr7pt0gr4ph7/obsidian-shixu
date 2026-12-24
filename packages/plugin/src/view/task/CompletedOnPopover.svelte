@@ -2,12 +2,12 @@
   /**
    * Floating popover of the detail drawer's "Completed on..." and "Failed on..." menu entries: a date field with
    * "Complete" (with `fail`, "Mark failed") and "Cancel". It is placed above the anchor (the footer's "Complete" or
-   * "Failed" button), see completePopover.ts. Enter or the first button commits the date, Escape, "Cancel" or a click
+   * "Failed" button), see placeAbove. Enter or the first button commits the date, Escape, "Cancel" or a click
    * outside closes it.
    */
   import { tr } from "@quiet-tasks/i18n";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
-  import { placeAbove } from "./completePopover";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+  import { placeAbove } from "@quiet-tasks/ui-controls/popover";
 
   // @tg: implements:: [[openspec:task-detail#Completing on another day]]
   let {

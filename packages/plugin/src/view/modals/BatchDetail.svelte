@@ -14,9 +14,10 @@
   import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
-  import PillGroup from "#obsidian-plugin/view/controls/PillGroup.svelte";
-  import { isImeEvent } from "#obsidian-plugin/view/ime";
+  import { icon, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "#obsidian-plugin/view/shortcuts";
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
@@ -343,14 +344,12 @@
           {@attach listInput}
         />
         {#if draft.has("list")}
-          <!-- svelte-ignore a11y_consider_explicit_label -->
-          <button class="qx-batch-field-btn" {@attach tooltip(tr("view.batchKeep", { field: tr("view.listTitle") }), { placement: "top" })} onclick={() => reset("list")} {@attach icon("undo-2")}></button>
+          <IconButton class="qx-batch-field-btn" icon="undo-2" tip={tr("view.batchKeep", { field: tr("view.listTitle") })} placement="top" onclick={() => reset("list")} />
         {:else}
           <span class="qx-detail-list-chev" {@attach icon("chevron-down")}></span>
         {/if}
       </div>
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <button class="qx-icon-btn" {@attach tooltip(tips.close)} onclick={close} {@attach icon("x")}></button>
+      <IconButton class="qx-icon-btn" icon="x" tip={tips.close} onclick={close} />
     </div>
 
     <div class="qx-detail-body">
@@ -378,7 +377,7 @@
           </BatchField>
         </div>
         {#if open.length && quickDates.length}
-          <PillGroup class="qx-detail-row qx-detail-quick" pills={quickDates.map((q) => ({ label: q.label, cls: "qx-btn qx-btn-xs" }))} selected={pickedDate} onSelect={(i) => pickDate(quickDates[i].date)} />
+          <PillGroup tip={withShortcut} class="qx-detail-row qx-detail-quick" pills={quickDates.map((q) => ({ label: q.label, cls: "qx-btn qx-btn-xs" }))} selected={pickedDate} onSelect={(i) => pickDate(quickDates[i].date)} />
         {/if}
       </div>
 
@@ -391,7 +390,7 @@
       </div>
 
       <BatchField label={tr("common.priority")} mixed={now.priority.mixed} changed={draft.has("priority")} covers={false} onReset={() => reset("priority")}>
-        <PillGroup class="qx-detail-pri-pills" pills={FLAGS} selected={draft.has("priority") || !now.priority.mixed ? (shown("priority") as number) : -1} onSelect={(i) => set("priority", i)} />
+        <PillGroup tip={withShortcut} class="qx-detail-pri-pills" pills={FLAGS} selected={draft.has("priority") || !now.priority.mixed ? (shown("priority") as number) : -1} onSelect={(i) => set("priority", i)} />
       </BatchField>
 
       <BatchSet label={tr("common.tags")} entries={tagEntries} total={hits.length} changes={tags}>

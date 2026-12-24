@@ -7,12 +7,12 @@
   // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import RailMore from "./RailMore.svelte";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { moveContext } from "#obsidian-plugin/features/contexts/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
-  import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
+  import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 
   let {
     ctx,

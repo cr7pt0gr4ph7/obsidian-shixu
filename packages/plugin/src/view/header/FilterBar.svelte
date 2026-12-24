@@ -12,7 +12,7 @@
     type QuickFilter,
     type ViewFilter,
   } from "#obsidian-plugin/view/filters";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import QuadFilterBar from "#obsidian-plugin/view/boards/QuadFilterBar.svelte";
   import type { ContextChoice } from "#obsidian-plugin/features/contexts/contexts";

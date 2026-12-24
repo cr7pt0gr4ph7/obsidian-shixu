@@ -1,8 +1,6 @@
-// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tick } from "svelte";
-import { fitInputText, middleEllipsis } from "#obsidian-plugin/view/controls/middleEllipsis";
-import { setup, settle } from "../ui/harness";
+import { fitInputText, middleEllipsis } from "#ui-controls/middleEllipsis";
 
 const max = (n: number) => (s: string) => [...s].length <= n;
 
@@ -20,7 +18,7 @@ describe("middleEllipsis", () => {
   });
 });
 
-describe("list pill", () => {
+describe("fitInputText", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -64,33 +62,5 @@ describe("list pill", () => {
     el.remove();
     await resize(30);
     expect(shown).toEqual(["abcde…ijkl", "abc…jkl", null]);
-  });
-
-  // @tg: verifies:: [[openspec:task-detail#List selector#Long list name shortened in the middle]]
-  // @tg: verifies:: [[openspec:task-detail#List selector#Full name while focused]]
-  // @tg: verifies:: [[openspec:task-detail#List selector#Full name in the tooltip]]
-  it("shows a long name shortened in the middle, and the full one with focus", async () => {
-    const resize = fakeLayout();
-    const name = "Garden plans for the summer 2027";
-    const h = await setup({ now: "2026-12-21T10:00", files: { [name]: "- [ ] a 📅 2026-12-21" }, width: 1200 });
-    await h.click(h.row("a").querySelector(".qx-task-line")!);
-    await resize(154);
-    const input = h.detail!.querySelector<HTMLInputElement>(".qx-detail-list-input")!;
-    const short = () => h.detail!.querySelector<HTMLElement>(".qx-detail-list-short");
-    expect(short()?.textContent).toMatch(/^Garden.*….*2027$/);
-    expect(input.value).toBe(name);
-    expect(getComputedStyle(short()!).display).not.toBe("none");
-    // The tooltip of the pill and its input is the full name; what the input does is its description
-    expect(input.getAttribute("aria-label")).toBe(name);
-    expect(input.closest(".qx-detail-listpill")!.getAttribute("aria-label")).toBe(name);
-    expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).toBe("Change list");
-    input.focus();
-    await settle();
-    expect(getComputedStyle(short()!).display).toBe("none");
-    expect([input.value, input.selectionStart, input.selectionEnd]).toEqual([name, 0, name.length]);
-    input.blur();
-    await resize(1000);
-    expect(short()).toBeNull();
-    expect(input.classList).not.toContain("is-shortened");
   });
 });

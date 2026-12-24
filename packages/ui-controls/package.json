@@ -1,0 +1,38 @@
+{
+  "name": "@quiet-tasks/ui-controls",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/ui-controls"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#ui-controls/*.svelte": "./src/*.svelte",
+    "#ui-controls/*": "./src/*.ts"
+  },
+  "exports": {
+    "./*.svelte": "./src/*.svelte",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
+    "build": "npm run check",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^22",
+    "jsdom": "^31.3.0",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "svelte": "^5.61.1"
+  }
+}

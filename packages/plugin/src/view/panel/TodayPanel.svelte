@@ -5,7 +5,7 @@
   import { today } from "@quiet-tasks/utilities/dates";
   import { tr } from "@quiet-tasks/i18n";
   import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "#obsidian-plugin/features/today/today";
-  import { icon, tooltip } from "#obsidian-plugin/view/attach";
+  import { chevron, icon } from "@quiet-tasks/ui-controls/attach";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import DayProgress from "#obsidian-plugin/view/DayProgress.svelte";
@@ -13,7 +13,7 @@
   import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import type { TodayPanelContext } from "./context.svelte";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
-  import { onButtonKey } from "#obsidian-plugin/view/widgets";
+  import { onButtonKey } from "@quiet-tasks/ui-controls/keys";
 
   // @tg: implements:: [[openspec:today-panel#Today panel content]]
   // @tg: implements:: [[decisions#The panel shows the day cards of My day]]
@@ -87,7 +87,7 @@
           onclick={() => toggleCollapsed(card.d)}
           onkeydown={onButtonKey(() => toggleCollapsed(card.d))}
         >
-          <span class="qx-agenda-chev" {@attach icon(collapsed ? "chevron-right" : "chevron-down")}></span>
+          <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
           <span class="qx-day-card-title">{card.title}</span>
           <ColCount n={card.progress.open} />
         </div>
