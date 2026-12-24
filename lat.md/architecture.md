@@ -24,7 +24,7 @@ Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[pac
 
 Before it loads the settings it runs the temporary [[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
 
-Loading the settings also cleans the saved contexts ([[packages/plugin/src/features/contexts/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/plugin/src/features/contexts/contexts.ts#validChoice]]) and reads their sort order ([[packages/plugin/src/features/contexts/contexts.ts#validContextSort]]).
+Loading the settings also cleans the saved contexts ([[packages/task-views/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/task-views/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/task-views/src/contexts.ts#validContextSort]]).
 
 It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#QxPlugin#activate]] and [[packages/plugin/src/main.ts#QxPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
@@ -74,7 +74,7 @@ Deleting keeps the tasks first, undo steps carry hooks that change the deleted t
 
 The task store is one class. Its types, and everything that works on given tasks or text without the store, are modules of their own, grouped by what they are about.
 
-- `packages/task-parser/` and `packages/task-store/src/tasks/`: the task itself. [[packages/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/plugin/src/tasks/order.ts]] sorts tasks, [[packages/task-store/src/tasks/edit.ts]] applies an edit or a drop to one task, and [[packages/task-parser/src/statuses.ts]] says what each status box means (its type, the statuses the user defined). The labels of statuses are in [[packages/task-store/src/statusLabels.ts]], which needs the interface language, and their SVG symbols in [[packages/plugin/src/statuses.ts]], which needs the DOM; that module passes on the other two, so the plugin imports statuses from one place.
+- `packages/task-parser/` and `packages/task-store/src/tasks/`: the task itself. [[packages/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/task-store/src/tasks/edit.ts]] applies an edit or a drop to one task, and [[packages/task-parser/src/statuses.ts]] says what each status box means (its type, the statuses the user defined). The labels of statuses are in [[packages/task-store/src/statusLabels.ts]], which needs the interface language, and their SVG symbols in [[packages/plugin/src/statuses.ts]], which needs the DOM; that module passes on the other two, so the plugin imports statuses from one place.
 - `packages/task-parser/src/format/`: tasks as text, see [[architecture#Task store#List file codec]].
 - `packages/task-store/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/task-store/src/lists/folders.ts]]), its color and icon ([[packages/task-store/src/lists/appearance.ts]]) and its figures ([[packages/task-store/src/lists/figures.ts]]).
 
@@ -106,7 +106,7 @@ Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`)
 
 Before any of this, [[packages/task-parser/src/text/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
 
-Code: [[packages/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveDayWord]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveWeekday]], [[packages/task-parser/src/text/repeat.ts#nextOccurrence]], [[packages/plugin/src/dateLabels.ts#humanRepeat]].
+Code: [[packages/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveDayWord]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveWeekday]], [[packages/task-parser/src/text/repeat.ts#nextOccurrence]], [[packages/task-views/src/dateLabels.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
 
@@ -148,6 +148,18 @@ The plugin's entry is [[packages/plugin/src/parser/templateExpressions.ts#evalua
 - defines:: [[openspec:template-expressions#Evaluation without side effects]]
 - defines:: [[openspec:template-expressions#Fields as the only input]]
 
+## Task views
+
+The package `packages/task-views/` decides which tasks a view shows, in which order and with which figures. It has no components and needs neither Obsidian nor Svelte.
+
+- Tasks: those of a day and its progress ([[packages/task-views/src/today.ts#rowsOnDay]], [[packages/task-views/src/today.ts#dayProgress]]), those of a context ([[packages/task-views/src/contexts.ts#matchesChoice]]) and those "What now?" suggests ([[packages/task-views/src/whatNow.ts#candidates]]).
+- Order: the sort modes and the manual order of a day ([[packages/task-views/src/order.ts]]), the orders of the sidebar ([[packages/task-views/src/sidebarSort.ts#sortItems]]) and the group headers between rows ([[packages/task-views/src/grouping.ts#groupRows]]).
+- Figures: [[architecture#View#Statistics and reports]] and [[architecture#View#Goal figures]].
+
+The wording of dates is there too ([[packages/task-views/src/dateLabels.ts]]). The functions are given the lists, the settings and today's date, so they are tested without a view.
+
+Realizes: [[decisions#Task views in their own package]].
+
 ## View
 
 The Obsidian view and everything drawn in it, written as Svelte 5 components. A reactive view context holds the view state (section, selection, filters, per-board state) and is passed to every component.
@@ -156,9 +168,9 @@ The view context extends the row host [[packages/plugin/src/view/host.svelte.ts#
 
 Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[packages/plugin/src/view/task/batchSelect.ts#batchClick]] and [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]].
 
-The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/plugin/src/features/grouping/grouping.ts#groupRows]]; with the toggle off it returns no rules.
+The context also answers whether the header's "Groups" toggle is on and which grouping rules apply, so list boards can insert group headers with [[packages/task-views/src/grouping.ts#groupRows]]; with the toggle off it returns no rules.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/plugin/src/features/contexts/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/task-views/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
@@ -216,9 +228,9 @@ The statistics board and the Markdown report builders read the store and compute
 
 `computeStats` takes one options object: the period, the switches, the log selection and a predicate that keeps only the tasks of the chosen context and the tag and list filters. It stays a pure function of the store. The reports always cover all tasks. The board's state (period, switches, tab, selection) lives on the view context for the session.
 
-The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/plugin/src/features/statistics/stats.ts#computeFocusStats]]).
+The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/task-views/src/stats.ts#computeFocusStats]]).
 
-Code: [[packages/plugin/src/features/statistics/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/plugin/src/features/statistics/stats.ts#completionDay]], [[packages/plugin/src/features/statistics/stats.ts#comparisonRange]], [[packages/plugin/src/features/statistics/stats.ts#buildDailyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildWeeklyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildMonthlyMarkdownReport]], [[packages/plugin/src/features/statistics/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
+Code: [[packages/task-views/src/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/task-views/src/stats.ts#completionDay]], [[packages/task-views/src/stats.ts#comparisonRange]], [[packages/task-views/src/stats.ts#buildDailyMarkdownReport]], [[packages/task-views/src/stats.ts#buildWeeklyMarkdownReport]], [[packages/task-views/src/stats.ts#buildMonthlyMarkdownReport]], [[packages/task-views/src/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
 
 Realizes: [[view#Report]].
 
@@ -226,7 +238,7 @@ Realizes: [[view#Report]].
 
 The "Goals" section's figures are computed apart from its markup too: work items, progress or target figures, next and repeating tasks and the neglected mark, for every goal in one pass.
 
-Code: [[packages/plugin/src/features/goals/goalStats.ts#goalWorkItems]] and [[packages/plugin/src/features/goals/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
+Code: [[packages/task-views/src/goalStats.ts#goalWorkItems]] and [[packages/task-views/src/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
 
 Realizes: [[goals#Goals section]].
 
@@ -313,6 +325,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
 - `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
+- `packages/task-views/`: which tasks a view shows, in which order and with which figures, see [[architecture#Task views]]
 - `packages/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
 - `packages/ui-obsidian/`: dialogs, menus and suggestion inputs that need Obsidian, see [[architecture#Packages#Interface packages]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]

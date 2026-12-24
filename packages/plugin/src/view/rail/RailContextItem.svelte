@@ -10,7 +10,7 @@
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import RailMore from "./RailMore.svelte";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
-  import { moveContext } from "#obsidian-plugin/features/contexts/contexts";
+  import { moveContext } from "@quiet-tasks/task-views/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 

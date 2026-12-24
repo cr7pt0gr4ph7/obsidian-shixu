@@ -17,7 +17,7 @@
   import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
   import { openTaskMenu } from "#obsidian-plugin/view/task/row";
   import { toggleComplete } from "#obsidian-plugin/view/task/actions";
-  import { hintLabel, TIME_HINTS, whyLine } from "#obsidian-plugin/features/whatnow/whatNow";
+  import { hintLabel, TIME_HINTS, whyLine } from "@quiet-tasks/task-views/whatNow";
   import {
     closeWhatNow,
     keepShown,

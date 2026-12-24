@@ -7,7 +7,7 @@
   import { tick, untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { addDays, diffDays, fmtDate, today } from "@quiet-tasks/utilities/dates";
-  import { humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { humanRepeat } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import { autoSize, resizeTextarea } from "@quiet-tasks/ui-controls/autoSize";
   import { fitInputText } from "@quiet-tasks/ui-controls/middleEllipsis";

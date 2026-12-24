@@ -1,6 +1,6 @@
 // The "What now?" screen's state and actions: opening and closing it, the suggestion it shows, "Done", "Not now",
 // "Later today", the hints, the skips saved with the settings and the suggestions from "Unscheduled". The order of
-// the suggestions and their reasons come from `src/features/whatnow/whatNow.ts`.
+// the suggestions and their reasons come from `@quiet-tasks/task-views/whatNow`.
 import { today } from "@quiet-tasks/utilities/dates";
 import type { TaskRef } from "@quiet-tasks/task-store/store";
 import type { TaskHit } from "@quiet-tasks/task-parser/model";
@@ -22,7 +22,7 @@ import {
   type Reason,
   type WhatNowOptions,
   type WhatNowRow,
-} from "#obsidian-plugin/features/whatnow/whatNow";
+} from "@quiet-tasks/task-views/whatNow";
 
 /** The state of the shown "What now?" screen (`QxViewContext.whatNow`) */
 export interface WhatNowScreen {

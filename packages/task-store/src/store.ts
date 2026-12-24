@@ -17,7 +17,8 @@ import { goalLinkPath, linkFromText } from "@quiet-tasks/task-parser/text/links"
 import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./lists/defaults";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./lists/undo";
 import { WriteActivity } from "./writeActivity";
-import { DependencyIndex, isWaiting, parseLink } from "./blockers/dependencies";
+import { DependencyIndex, parseLink } from "./blockers/dependencies";
+import { isWaiting } from "./blockers/waiting";
 import { formatDuration } from "@quiet-tasks/utilities/duration";
 import { appendFocusLogLine, formatFocusLogLine, parseFocusLog, type FocusEntry, type FocusLogRecord } from "./focusLog";
 import { copyLinks, itemKey, setTaskItems, taskItems, type TaskLink } from "@quiet-tasks/task-parser/taskLinks";

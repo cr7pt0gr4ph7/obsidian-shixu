@@ -1,5 +1,5 @@
 // Helpers that several UI tests share, on top of the harness
-import type { TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import type { TaskContext } from "@quiet-tasks/task-views/contexts";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { type Harness, setup, type SetupOptions } from "./harness";
 

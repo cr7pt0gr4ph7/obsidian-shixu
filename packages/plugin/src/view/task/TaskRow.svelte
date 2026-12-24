@@ -20,7 +20,7 @@
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
-  import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
+  import { isWaiting } from "@quiet-tasks/task-store/blockers/waiting";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { rowSwipeable } from "./swipe";

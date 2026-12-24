@@ -13,7 +13,7 @@ import type { BatchSelectionScope, BoardLayout, Grouping, PlanLayout } from "#ob
 import { type UndoStep } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
 import { TaskNode, type ListInfo } from "@quiet-tasks/task-parser/model";
-import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
 import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
@@ -30,7 +30,7 @@ import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type Compile
 import { commandHotkey } from "@quiet-tasks/ui-obsidian/shortcuts";
 import { fullCommandId, HEADER_COMMANDS } from "./headerCommands";
 import type { Goal } from "@quiet-tasks/task-store/goals";
-import { periodContaining, type LogSelection, type StatsPeriod } from "#obsidian-plugin/features/statistics/stats";
+import { periodContaining, type LogSelection, type StatsPeriod } from "@quiet-tasks/task-views/stats";
 import type { BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { WhatNowScreen } from "#obsidian-plugin/view/whatnow/screen";
 import type { CalendarStore } from "#obsidian-plugin/calendar/store";

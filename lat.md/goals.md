@@ -91,7 +91,7 @@ A list file can name goals in its frontmatter, `goal: "[[Ship v2]]"` or a YAML l
 
 The "Goals" section, after "Statistics" under "Insights", shows every active goal as a card, ordered by the end of its period, and the reached and dropped goals in a collapsed "Past goals" group.
 
-The board is `packages/plugin/src/view/goals/GoalBoard.svelte`, each card `packages/plugin/src/view/goals/GoalCard.svelte`; the header offers a search by name with a text of its own ([[decisions#Goals have a search text of their own]]), undo and "New goal". The figures come from [[packages/plugin/src/features/goals/goalStats.ts]], unit-free of the view.
+The board is `packages/plugin/src/view/goals/GoalBoard.svelte`, each card `packages/plugin/src/view/goals/GoalCard.svelte`; the header offers a search by name with a text of its own ([[decisions#Goals have a search text of their own]]), undo and "New goal". The figures come from [[packages/task-views/src/goalStats.ts]], unit-free of the view.
 
 - defines:: [[openspec:goals#Goals section]]
 - defines:: [[openspec:goals#Goal card]]
@@ -104,7 +104,7 @@ The board is `packages/plugin/src/view/goals/GoalBoard.svelte`, each card `packa
 
 A task or subtask that counts toward a goal: a task that names it, a subtask that names it itself, or a top-level task of a list linked to it. Failed tasks never count.
 
-[[packages/plugin/src/features/goals/goalStats.ts#goalWorkItems]] collects them for every goal in one pass over the lists. Subtasks are an exception to [[decisions#Count top-level tasks in statistics]], see [[decisions#Linked subtasks count toward goals]].
+[[packages/task-views/src/goalStats.ts#goalWorkItems]] collects them for every goal in one pass over the lists. Subtasks are an exception to [[decisions#Count top-level tasks in statistics]], see [[decisions#Linked subtasks count toward goals]].
 
 - defines:: [[openspec:goals#Work items of a goal]]
 
@@ -112,7 +112,7 @@ A task or subtask that counts toward a goal: a task that names it, a subtask tha
 
 A card's bar shows completed work items against completed and open ones ("14 of 22 tasks"), or, for a goal with a target, against the target ("5 / 12 books"). Open repeating tasks are listed with their rule instead.
 
-[[packages/plugin/src/features/goals/goalStats.ts#goalFigures]] computes the figures and the next tasks; the card lists the next three open tasks by date as rows that complete the task or open the drawer.
+[[packages/task-views/src/goalStats.ts#goalFigures]] computes the figures and the next tasks; the card lists the next three open tasks by date as rows that complete the task or open the drawer.
 
 - defines:: [[openspec:goals#Goal progress]]
 - defines:: [[openspec:goals#Goal target]]

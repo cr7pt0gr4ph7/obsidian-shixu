@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/contexts/spec.md
 import { describe, expect, it } from "vitest";
-import type { TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import type { TaskContext } from "@quiet-tasks/task-views/contexts";
 import { Harness, settle, setup, text } from "./harness";
 import { WORK } from "./helpers";
 

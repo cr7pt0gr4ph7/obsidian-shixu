@@ -1,16 +1,16 @@
 // The lists of tasks apps can ask for, as the plugin shows them
 import { LIMITS, type Lists, type Task, type View, type ViewName } from "@quiet-tasks/app-client";
 import { defaultListName } from "#obsidian-plugin/entry";
-import { validChoice } from "#obsidian-plugin/features/contexts/contexts";
-import { contextFilter, dayProgress, rowsOnDay, sortForDay, sortModeOf, type DayRow } from "#obsidian-plugin/features/today/today";
+import { validChoice } from "@quiet-tasks/task-views/contexts";
+import { contextFilter, dayProgress, rowsOnDay, sortForDay, sortModeOf, type DayRow } from "@quiet-tasks/task-views/today";
 import { tr } from "@quiet-tasks/i18n";
 import { listTitle } from "@quiet-tasks/task-store/lists/folders";
 import { today } from "@quiet-tasks/utilities/dates";
-import { sortItems } from "#obsidian-plugin/sidebar/sort";
+import { sortItems } from "@quiet-tasks/task-views/sidebarSort";
 import { isOpenStatus } from "#obsidian-plugin/statuses";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isOverdue } from "@quiet-tasks/task-parser/taskDates";
-import { smartSort } from "#obsidian-plugin/tasks/order";
+import { smartSort } from "@quiet-tasks/task-views/order";
 import { Refusal } from "./refusal";
 
 /** The rows of today's card in the Today panel, open and closed */

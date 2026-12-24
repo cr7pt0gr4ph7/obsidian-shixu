@@ -4,7 +4,7 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { tr } from "@quiet-tasks/i18n";
   import { parseDateOrToday, fmtTime } from "@quiet-tasks/utilities/dates";
-  import { weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { icon } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { createTaskFromEvent } from "./events";

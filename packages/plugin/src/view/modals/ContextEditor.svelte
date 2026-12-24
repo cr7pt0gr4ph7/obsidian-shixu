@@ -3,7 +3,7 @@
   import { Notice, type App } from "obsidian";
   import type { Attachment } from "svelte/attachments";
   import { tr } from "@quiet-tasks/i18n";
-  import { contextProblem, DEFAULT_CONTEXT_ICON, nextContextColor, saveContext, type ContextTag, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+  import { contextProblem, DEFAULT_CONTEXT_ICON, nextContextColor, saveContext, type ContextTag, type TaskContext } from "@quiet-tasks/task-views/contexts";
   import { findContext } from "@quiet-tasks/task-store/contexts";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";

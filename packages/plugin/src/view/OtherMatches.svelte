@@ -4,7 +4,7 @@
   // show, below the board's cards (at the end of its `.qx-stream-wrap`, or below the board for boards without one).
   // Clicking a task opens it in the detail drawer; right-clicking or long-pressing it opens the task menu. Clicking
   // the header runs the search in "All"; clicking "and N more" lists more of the matches
-  import { humanDate } from "#obsidian-plugin/dateLabels";
+  import { humanDate } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "./context.svelte";
   import { icon, longPress } from "@quiet-tasks/ui-controls/attach";

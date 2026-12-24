@@ -1,6 +1,6 @@
 // Contexts: which tasks belong to one, checking and saving contexts, loading them from data.json
 import { describe, expect, it } from "vitest";
-import { contextProblem, deleteContext, moveContext, nextContextSort, sortContexts, validContextSort, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
+import { contextProblem, deleteContext, moveContext, nextContextSort, sortContexts, validContextSort, inContext, inNoContext, matchesChoice, validChoice, nextContextColor, normalizeContexts, saveContext, type ContextSettings, type TaskContext } from "#task-views/contexts";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 
 const task = (md: string) => parseMarkdown(md, "L:")[0];
@@ -37,7 +37,8 @@ describe("tasks in a context", () => {
 
   // @tg: verifies:: [[openspec:contexts#Tasks in a context#Context without tags]]
   it("matches nothing without tags", () => {
-    expect(inContext(task("- [ ] report #work"), { name: "Empty", tags: [], color: "blue", icon: "layers" })).toBe(false);
+    const empty: TaskContext = { name: "Empty", tags: [], color: "blue", icon: "layers" };
+    expect(inContext(task("- [ ] report #work"), empty)).toBe(false);
   });
 });
 

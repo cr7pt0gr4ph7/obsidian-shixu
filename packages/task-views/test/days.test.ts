@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayCounts } from "#obsidian-plugin/features/today/today";
+import { dayCounts } from "#task-views/today";
 import { dayOffDates, postponedDays } from "@quiet-tasks/task-parser/taskDates";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 

@@ -3,7 +3,7 @@
   import { isCompletedStatus, isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Schedule board: hourly timeline (07:00–23:00) of timed tasks, with drop targets for each hour
   import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
-  import { weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
@@ -20,7 +20,7 @@
   import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
-  import { dayOpenCount } from "#obsidian-plugin/features/today/today";
+  import { dayOpenCount } from "@quiet-tasks/task-views/today";
   import { rowsForDay, sortDayRows } from "./days";
   import { boardEvents } from "#obsidian-plugin/view/calendar/events";
   import EventRow from "#obsidian-plugin/view/calendar/EventRow.svelte";

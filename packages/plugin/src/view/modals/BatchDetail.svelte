@@ -11,7 +11,7 @@
   import { formatDuration, parseDurationInput } from "@quiet-tasks/utilities/duration";
   import type { Goal } from "@quiet-tasks/task-store/goals";
   import { tr } from "@quiet-tasks/i18n";
-  import { humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { humanRepeat } from "@quiet-tasks/task-views/dateLabels";
   import type { TaskStore } from "#obsidian-plugin/store";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { icon, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";

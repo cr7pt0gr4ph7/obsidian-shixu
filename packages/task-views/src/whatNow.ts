@@ -2,15 +2,14 @@
 // one, the length of a task for the time hint, and the skips of "Not now" and "Later today". Plain functions over
 // the task lists and a few options, so the screen, the tests and later callers agree on what is suggested.
 import { addDays, diffDays, fmtDate, parseDate } from "@quiet-tasks/utilities/dates";
-import { humanRepeat } from "#obsidian-plugin/dateLabels";
+import { humanRepeat } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { taskTime } from "@quiet-tasks/utilities/duration";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
-import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
 import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-import { priorityOf } from "#obsidian-plugin/tasks/order";
-import { isOpenStatus } from "#obsidian-plugin/statuses";
+import { priorityOf } from "./order";
+import { isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
 /** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
 export type ManualOrderChoice = "tie" | "first";
@@ -23,6 +22,14 @@ export interface DurationTag {
   tag: string;
   minutes: number;
 }
+
+/** The duration tags of a new installation */
+export const DEFAULT_DURATION_TAGS: readonly DurationTag[] = [
+  { tag: "5min", minutes: 5 },
+  { tag: "15min", minutes: 15 },
+  { tag: "30min", minutes: 30 },
+  { tag: "1h", minutes: 60 },
+];
 
 /** The range of a duration tag's minutes */
 export const DURATION_TAG_MINUTES = { min: 1, max: 480 } as const;

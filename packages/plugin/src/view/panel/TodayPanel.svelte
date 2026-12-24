@@ -4,7 +4,7 @@
   // only open tasks in them; today's card has the progress bar and its done list
   import { today } from "@quiet-tasks/utilities/dates";
   import { tr } from "@quiet-tasks/i18n";
-  import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "#obsidian-plugin/features/today/today";
+  import { dayProgress, daysFrom, dayTitle, progressTooltip, rowsOnDay, sortForDay } from "@quiet-tasks/task-views/today";
   import { chevron, icon } from "@quiet-tasks/ui-controls/attach";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";

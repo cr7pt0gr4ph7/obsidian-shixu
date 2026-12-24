@@ -1,7 +1,8 @@
 // Waiting for people in the view: the row mark, the people of a task, and the "Waiting for" board's cards
 import { tr } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
-import { isWaiting, personOf, waitingDays, type Person } from "@quiet-tasks/task-store/blockers/dependencies";
+import { personOf, type Person } from "@quiet-tasks/task-store/blockers/dependencies";
+import { isWaiting, waitingDays } from "@quiet-tasks/task-store/blockers/waiting";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

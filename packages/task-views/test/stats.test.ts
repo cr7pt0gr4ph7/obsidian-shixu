@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import {
   barKindOf,
   buildYearReviewMarkdown,
@@ -15,18 +14,27 @@ import {
   shiftPeriod,
   streakFrom,
   type StreakRules,
-} from "#obsidian-plugin/features/statistics/stats";
+} from "#task-views/stats";
 import { setLang } from "@quiet-tasks/i18n";
-import { TaskStore } from "#obsidian-plugin/store";
+import type { ListInfo } from "@quiet-tasks/task-parser/model";
+import type { StatsStore } from "#task-views/store";
+import { dayOffDates } from "@quiet-tasks/task-parser/taskDates";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 
 // A Saturday; the week starts on Monday 2026-11-30
 const NOW = "2026-12-05";
 
-const makeStore = (lists: Record<string, string>) => {
-  const store = new TaskStore({} as never, () => DEFAULT_SETTINGS);
-  store.lists = Object.entries(lists).map(([name, md]) => ({ name, path: `T/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(md, name + ":") })) as never;
-  return store;
+const makeStore = (lists: Record<string, string>, dayOffTag = ""): StatsStore => {
+  const infos = Object.entries(lists).map(([name, md]) => ({ name, path: `T/${name}.md`, frontmatter: "", preamble: "", tasks: parseMarkdown(md, name + ":") })) as unknown as ListInfo[];
+  return {
+    lists: infos,
+    focusEntries: [],
+    getSettings: () => ({ contexts: [], restDays: [], allowMissedDay: false, dailyGoal: 0 }),
+    dayOffTag: () => dayOffTag,
+    dayOffDates: () => dayOffDates(infos.flatMap((l) => l.tasks), dayOffTag),
+    colorOf: () => "blue",
+    iconOf: () => "list",
+  };
 };
 
 const store = makeStore({
@@ -222,8 +230,7 @@ describe("streak helpers", () => {
   });
 
   it("counts completions per day without day-off tasks", () => {
-    const s = new TaskStore({} as never, () => ({ ...DEFAULT_SETTINGS, dayOffTag: "off" }));
-    s.lists = [{ name: "A", path: "T/A.md", frontmatter: "", preamble: "", tasks: parseMarkdown("- [x] a ✅ 2026-12-18\n- [x] b ✅ 2026-12-18\n  - [x] sub ✅ 2026-12-18\n- [x] Sick #off 📅 2026-12-18 ✅ 2026-12-18", "A:") }] as never;
+    const s = makeStore({ A: "- [x] a ✅ 2026-12-18\n- [x] b ✅ 2026-12-18\n  - [x] sub ✅ 2026-12-18\n- [x] Sick #off 📅 2026-12-18 ✅ 2026-12-18" }, "off");
     expect([...completionsByDay(s)]).toEqual([["2026-12-18", 2]]);
   });
 });

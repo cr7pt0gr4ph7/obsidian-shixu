@@ -2,7 +2,7 @@
 // and the proposal of an open preview, computed by the placement rule in `src/features/planning/planning.ts`
 import { Menu, Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
-import { humanDate } from "#obsidian-plugin/dateLabels";
+import { humanDate } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { TaskHit } from "@quiet-tasks/task-parser/model";

@@ -1,6 +1,6 @@
 // Tasks as apps see them, and the ids by which apps name them
 import type { StatusType, Task, TaskLink } from "@quiet-tasks/app-client";
-import { linkText } from "#obsidian-plugin/features/today/today";
+import { linkText } from "@quiet-tasks/task-views/today";
 import { describeLink, maskLinks } from "@quiet-tasks/task-parser/text/links";
 import { isOpenStatus, statusIdOfBox, statusTypeOf } from "#obsidian-plugin/statuses";
 import type { TaskStore } from "#obsidian-plugin/store";

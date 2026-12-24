@@ -1,14 +1,14 @@
-// Unit tests for src/features/whatnow/whatNow.ts: the candidates of "What now?", the order of suggestions, the why line, the length of a
+// Unit tests for src/whatNow.ts: the candidates of "What now?", the order of suggestions, the why line, the length of a
 // task for the time hint, the skips and the duration tag settings. Today is 2026-12-22 throughout.
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
-import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
+import { isWaiting } from "@quiet-tasks/task-store/blockers/waiting";
 import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import {
+  DEFAULT_DURATION_TAGS,
   candidates,
   durationTagProblem,
   emptyReason,
@@ -23,7 +23,7 @@ import {
   validSkips,
   whyLine,
   type WhatNowOptions,
-} from "#obsidian-plugin/features/whatnow/whatNow";
+} from "#task-views/whatNow";
 
 const TODAY = "2026-12-22";
 

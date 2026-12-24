@@ -2,7 +2,7 @@
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Day board ("My day"): stacked focus feed of one or more upcoming days, with the day's progress and manual task order
   import { addDays, diffDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
-  import { fmtMonthDay, weekdayShort } from "#obsidian-plugin/dateLabels";
+  import { fmtMonthDay, weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
@@ -22,9 +22,9 @@
   import { matchesQuery } from "#obsidian-plugin/view/filters";
   import { dayCompleteCount, dayOrderIds, dayResetOrder, plannedMinutes, rowsForDay, sortDayRows, visibleShelvedRows } from "./days";
   import { formatDuration } from "@quiet-tasks/utilities/duration";
-  import { dayProgress } from "#obsidian-plugin/features/today/today";
+  import { dayProgress } from "@quiet-tasks/task-views/today";
   import ShelfCard from "./ShelfCard.svelte";
-  import { completionsByDay, streakFrom, streakRules } from "#obsidian-plugin/features/statistics/stats";
+  import { completionsByDay, streakFrom, streakRules } from "@quiet-tasks/task-views/stats";
   import { untrack } from "svelte";
   import TimelineBoard from "./TimelineBoard.svelte";
   import EventLine from "#obsidian-plugin/view/calendar/EventLine.svelte";

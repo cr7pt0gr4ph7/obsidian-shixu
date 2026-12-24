@@ -3,7 +3,7 @@
   // Recurring board: repeating tasks grouped by repeat rule
   import { today } from "@quiet-tasks/utilities/dates";
   import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
-  import { humanRepeat } from "#obsidian-plugin/dateLabels";
+  import { humanRepeat } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

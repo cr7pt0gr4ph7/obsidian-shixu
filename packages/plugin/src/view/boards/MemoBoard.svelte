@@ -2,7 +2,7 @@
   // Memo board: Markdown notes in the memo folder, grouped by subfolder (drag to categorize), with an editor and preview (Ctrl/Cmd+E)
   import { TFile } from "obsidian";
   import { fmtDate } from "@quiet-tasks/utilities/dates";
-  import { humanDate } from "#obsidian-plugin/dateLabels";
+  import { humanDate } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import { icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
