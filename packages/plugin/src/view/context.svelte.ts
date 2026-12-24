@@ -106,7 +106,7 @@ export class QxViewContext extends TaskHost {
   statsShowPrevious = $state(false);
   statsIncludeRepeating = $state(true);
   statsYearLayout: "months" | "weeks" = $state("months");
-  statsTab: "lists" | "tags" | "weekdays" = $state("lists");
+  statsTab: "lists" | "tags" | "contexts" | "weekdays" = $state("lists");
   /** Number of tasks the completed log shows */
   statsLogLimit = $state(STATS_LOG_PAGE);
   /** What a click on a bar, heatmap day or weekday row narrowed the completed log to */

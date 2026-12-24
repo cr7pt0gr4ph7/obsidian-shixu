@@ -372,7 +372,7 @@ or tapping a day SHALL show its tooltip text in a line under the heatmap.
 ### Requirement: Completed by tags and weekdays
 
 The "Completed by" card SHALL have the tabs "Lists" (shown first; see "Quadrant distribution and
-list progress"), "Tags" and "Weekdays", the chosen tab kept until the view is closed. "Tags" SHALL
+list progress"), "Tags", "Contexts" (see "Completed by contexts") and "Weekdays", the chosen tab kept until the view is closed. "Tags" SHALL
 show the 8 tags with the most tasks completed in the shown period, most first and by name on a tie,
 each with a bar relative to the highest count and its count; a task SHALL count for each of its
 tags, including a tag that only one of its subtasks has, and a nested tag SHALL count as it is
@@ -407,11 +407,65 @@ the period. With no completed task in the period, both tabs SHALL show an empty 
 - **WHEN** the user switches to "All" and back to "Statistics"
 - **THEN** "Weekdays" is still shown
 
+### Requirement: Completed by contexts
+
+While there are contexts, the "Completed by" card SHALL have the tab "Contexts" between "Tags" and
+"Weekdays"; without contexts the tab SHALL NOT be shown, and "Lists" SHALL be shown if it was
+chosen. "Contexts" SHALL show each context that has tasks completed in the shown period, most first
+and by name on a tie, with its icon, a bar in its color relative to the highest count and its count,
+followed by "Unassigned" with the completed tasks that belong to no context, if there are any. A task
+SHALL count in each context it belongs to (see contexts "Tasks in a context"). With no completed task
+in the period the tab SHALL show the empty message of the other tabs. A click on a row SHALL choose
+that context or "Unassigned" as in "My contexts", and clear the choice if it is the chosen one; the
+row of the chosen one SHALL be highlighted.
+
+#### Scenario: Completed tasks per context
+- **GIVEN** the contexts `Home` (tag `home`) and `Work` (tag `work`), and in the shown period the completed tasks `a #work`, `b #work/client`, `c #home #work`, `d` with the completed subtask `d1 #work`, and `e`
+- **WHEN** the tab "Contexts" is shown
+- **THEN** it lists `Work` with 4 and a full bar, `Home` with 1 and "Unassigned" with 1, both with a bar a quarter as long
+
+#### Scenario: Context without completed tasks
+- **GIVEN** the contexts `Home` and `Work`, and only tasks tagged `#work` completed in the shown period
+- **THEN** "Contexts" lists only `Work`
+
+#### Scenario: No contexts
+- **GIVEN** there are no contexts
+- **THEN** the card shows only the tabs "Lists", "Tags" and "Weekdays"
+
+#### Scenario: Last context deleted
+- **GIVEN** the tab "Contexts" is shown and `Work` is the only context
+- **WHEN** the user deletes `Work`
+- **THEN** the tab "Lists" is shown
+
+#### Scenario: Nothing completed by context
+- **GIVEN** the interface is English, the context `Work`, and nothing was completed in the shown period
+- **THEN** "Contexts" reads "Nothing completed in this period"
+
+#### Scenario: Choose a context from its row
+- **GIVEN** the tab "Contexts" lists `Work`, `Home` and "Unassigned", and no task belongs to two contexts
+- **WHEN** the user clicks the row `Work`
+- **THEN** `Work` is chosen in "My contexts", every figure counts only tasks in `Work`, and the tab lists only `Work`, highlighted
+- **WHEN** the user clicks the row `Work` again
+- **THEN** no context is chosen and the tab lists all three rows
+
+#### Scenario: Choose Unassigned from its row
+- **WHEN** the user clicks the row "Unassigned"
+- **THEN** "Unassigned" is chosen in "My contexts" and every figure counts only tasks that belong to no context
+
+#### Scenario: Context row tooltip
+- **GIVEN** the interface is English and no context is chosen
+- **THEN** the row `Work` has the tooltip "Show only tasks in Work" and the row "Unassigned" the tooltip "Show only tasks that belong to no context"
+
+#### Scenario: Leave repeating tasks out of the contexts
+- **GIVEN** the context `Home`, and in the shown period 3 completed copies of a repeating task `#home` and the completed task `Fix tap #home`
+- **WHEN** the user turns "Include repeating tasks" off
+- **THEN** "Contexts" shows `Home` with 1
+
 ### Requirement: Repeating tasks in the breakdowns
 
 The "Completed by" card SHALL have a switch "Include repeating tasks", on by default and kept until
 the view is closed. While it is off, completed tasks that have a repeat rule SHALL be left out of the
-tasks completed in the period on the three tabs. Every other figure of "Statistics" and every report
+tasks completed in the period on every tab. Every other figure of "Statistics" and every report
 SHALL always count them.
 
 #### Scenario: Leave out a daily habit

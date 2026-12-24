@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/statistics-and-reports/spec.md
 import { describe, expect, it, vi } from "vitest";
+import type { TaskContext } from "../../src/features/contexts/contexts";
 import type { ViewFilter } from "../../src/view/filters";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
+import { WORK } from "./helpers";
 
 const STATS = { defaultSection: "stats" as const };
 const kpi = (h: Harness, label: string) => h.$$(".qx-kpi-card").find((c) => text(c.querySelector(".qx-kpi-label")) === label)!;
@@ -37,6 +39,10 @@ const listRow = (h: Harness, name: string) => h.$$(".qx-completed-by .qx-list-st
 const tagRow = (h: Harness, tag: string) => h.$(`.qx-tag-rows .qx-count-row[data-tag="${tag}"]`)!;
 const countRows = (h: Harness, sel: string) => h.$$(`${sel} .qx-count-row`).map((r) => `${text(r.querySelector(".qx-count-name"))}: ${text(r.querySelector(".qx-count-val"))}`);
 const tagRows = (h: Harness) => countRows(h, ".qx-tag-rows");
+const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" };
+const tabs = (h: Harness) => h.$$(".qx-stats-tabs .qx-seg-btn").map(text);
+const contextRow = (h: Harness, name: string) => h.$$(".qx-context-rows .qx-count-row").find((r) => text(r.querySelector(".qx-list-stat-name")) === name)!;
+const contextRows = (h: Harness) => h.$$(".qx-context-rows .qx-count-row").map((r) => `${text(r.querySelector(".qx-list-stat-name"))}: ${text(r.querySelector(".qx-count-val"))}`);
 const weekdayRows = (h: Harness) => countRows(h, ".qx-weekday-rows");
 const logTitles = (h: Harness) => h.$$(".qx-done-log-title").map(text);
 const logDays = (h: Harness) => h.$$(".qx-done-log-date").map(text);
@@ -750,6 +756,101 @@ describe("statistics and reports", () => {
       await h.click(h.railItem("All"));
       await h.click(h.railItem("Statistics"));
       expect(tab(h, "Weekdays").classList).toContain("is-on");
+    });
+  });
+
+  describe("completed by contexts", () => {
+    const CONTEXTS = { ...STATS, contexts: [HOME, WORK] };
+    const APART = "- [x] a #work ✅ 2026-12-10\n- [x] b #work ✅ 2026-12-10\n- [x] c #home ✅ 2026-12-11\n- [x] d ✅ 2026-12-12";
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Completed tasks per context]]
+    it("counts a task in each of its contexts, most first, then the tasks in none", async () => {
+      const h = await setup({
+        ...FRI,
+        files: { Inbox: "- [x] a #work ✅ 2026-12-10\n- [x] b #work/client ✅ 2026-12-10\n- [x] c #home #work ✅ 2026-12-11\n- [x] d ✅ 2026-12-12\n  - [x] d1 #work ✅ 2026-12-12\n- [x] e ✅ 2026-12-12" },
+        settings: CONTEXTS,
+      });
+      expect(tabs(h)).toEqual(["Lists", "Tags", "Contexts", "Weekdays"]);
+      await h.click(tab(h, "Contexts"));
+      expect(contextRows(h)).toEqual(["Work: 4", "Home: 1", "Unassigned: 1"]);
+      expect(h.$$(".qx-context-rows .qx-count-fill").map((f) => f.style.width)).toEqual(["100%", "25%", "25%"]);
+      expect(contextRow(h, "Work").querySelector(".qx-count-fill")!.classList).toContain("c-blue");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Context without completed tasks]]
+    it("leaves out contexts without completed tasks", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: "- [x] a #work ✅ 2026-12-10\n- [ ] b #home" }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      expect(contextRows(h)).toEqual(["Work: 1"]);
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#No contexts]]
+    it("has no tab Contexts without contexts", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: APART }, settings: STATS });
+      expect(tabs(h)).toEqual(["Lists", "Tags", "Weekdays"]);
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Last context deleted]]
+    it("shows Lists after the last context was deleted", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: APART }, settings: { ...STATS, contexts: [WORK] } });
+      await h.click(tab(h, "Contexts"));
+      h.ctx.store.getSettings().contexts = [];
+      h.ctx.refresh();
+      await settle();
+      expect(tabs(h)).toEqual(["Lists", "Tags", "Weekdays"]);
+      expect(tab(h, "Lists").classList).toContain("is-on");
+      expect(listRow(h, "Inbox")).toBeTruthy();
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Nothing completed by context]]
+    it("reads \"Nothing completed in this period\" on Contexts", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: "- [ ] open #work" }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      expect(text(h.$(".qx-completed-by .qx-empty"))).toBe("Nothing completed in this period");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Choose a context from its row]]
+    it("chooses a context by its row and clears it by a second click", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: APART }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      await h.click(contextRow(h, "Work"));
+      expect(h.ctx.activeChoice()).toEqual({ kind: "context", name: "Work" });
+      expect(h.$('.qx-rail-contexts [data-rail-key="contexts:Work"]')!.classList).toContain("is-active");
+      expect(summary(h)).toBe("2 done");
+      expect(contextRows(h)).toEqual(["Work: 2"]);
+      expect(contextRow(h, "Work").classList).toContain("is-selected");
+      expect(contextRow(h, "Work").getAttribute("aria-label")).toBe("Show all tasks (clear context)");
+      await h.click(contextRow(h, "Work"));
+      expect(h.ctx.activeChoice()).toBeNull();
+      expect(contextRows(h)).toEqual(["Work: 2", "Home: 1", "Unassigned: 1"]);
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Choose Unassigned from its row]]
+    it("chooses Unassigned by its row", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: APART }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      await h.click(contextRow(h, "Unassigned"));
+      expect(h.ctx.activeChoice()).toEqual({ kind: "unassigned" });
+      expect(logTitles(h)).toEqual(["d"]);
+      expect(contextRow(h, "Unassigned").classList).toContain("is-selected");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Context row tooltip]]
+    it("says in the tooltips what a click shows", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: APART }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      expect(contextRow(h, "Work").getAttribute("aria-label")).toBe("Show only tasks in Work");
+      expect(contextRow(h, "Unassigned").getAttribute("aria-label")).toBe("Show only tasks that belong to no context");
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Leave repeating tasks out of the contexts]]
+    it("leaves the completed copies of a repeating task out of Contexts", async () => {
+      const habit = [1, 2, 3].map((d) => `- [x] Water plants #home 📅 2026-12-0${d} 🔁 every day ✅ 2026-12-0${d}`);
+      const h = await setup({ ...FRI, files: { Inbox: lines(habit, "- [x] Fix tap #home ✅ 2026-12-04") }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      expect(contextRows(h)).toEqual(["Home: 4"]);
+      await h.toggle(repeatingSwitch(h));
+      expect(contextRows(h)).toEqual(["Home: 1"]);
     });
   });
 

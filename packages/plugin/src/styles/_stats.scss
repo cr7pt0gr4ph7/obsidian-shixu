@@ -494,7 +494,7 @@
   }
 }
 
-// "Completed by": tabs, list, tag and weekday rows
+// "Completed by": tabs, list, tag, context and weekday rows
 .qx-stats-tabs {
   flex-wrap: wrap;
 }
@@ -545,7 +545,8 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--qx-primary);
+  // Context rows set the color of their context
+  background: var(--qx-c, var(--qx-primary));
 }
 
 .qx-count-val {

@@ -1,16 +1,17 @@
 <script lang="ts">
-  // "Completed by" card of the statistics board: the tabs "Lists", "Tags" and "Weekdays" and the switch "Include
-  // repeating tasks". List and tag rows filter like the list names and tag chips of task rows; weekday rows select
-  // that weekday for the completed log
+  // "Completed by" card of the statistics board: the tabs "Lists", "Tags", "Contexts" (while there are contexts) and
+  // "Weekdays" and the switch "Include repeating tasks". List and tag rows filter like the list names and tag chips of
+  // task rows; context rows choose the context as in the sidebar; weekday rows select that weekday for the completed log
   import { listColorClass, listColorVar } from "../../../lists/appearance";
   import { tr } from "../../../i18n";
-  import type { StatsData } from "../../../features/statistics/stats";
+  import type { StatsContextRow, StatsData } from "../../../features/statistics/stats";
   import { icon, tooltip } from "../../attach";
   import type { QxViewContext } from "../../context.svelte";
   import { filterTip, keepShiftClickFromSelecting, type ViewFilter } from "../../filters";
 
   // @tg: implements:: [[openspec:statistics-and-reports#Quadrant distribution and list progress]]
   // @tg: implements:: [[openspec:statistics-and-reports#Completed by tags and weekdays]]
+  // @tg: implements:: [[openspec:statistics-and-reports#Completed by contexts]]
   // @tg: implements:: [[openspec:statistics-and-reports#Repeating tasks in the breakdowns]]
   // @tg: implements:: [[openspec:statistics-and-reports#Filtering from the breakdowns]]
   let { ctx, s }: { ctx: QxViewContext; s: StatsData } = $props();
@@ -18,12 +19,29 @@
   const TABS = [
     { key: "lists", label: () => tr("stats.tabLists") },
     { key: "tags", label: () => tr("stats.tabTags") },
+    { key: "contexts", label: () => tr("stats.tabContexts") },
     { key: "weekdays", label: () => tr("stats.tabWeekdays") },
   ] as const;
+
+  const tabs = $derived(TABS.filter((t) => t.key !== "contexts" || s.contexts));
+  // "Lists" again when the last context is deleted while "Contexts" is chosen
+  const tab = $derived(ctx.statsTab === "contexts" && !s.contexts ? "lists" : ctx.statsTab);
+  const chosen = $derived.by(() => {
+    void ctx.rev;
+    return ctx.activeChoice();
+  });
 
   // The same click handling as the tag chips and list names of task rows
   function filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     ctx.filterBy(ev, kind, value);
+  }
+
+  const isChosen = (c: StatsContextRow) =>
+    c.choice.kind === "context" ? chosen?.kind === "context" && chosen.name === c.choice.name : chosen?.kind === "unassigned";
+
+  function contextTip(c: StatsContextRow): string {
+    if (isChosen(c)) return tr("view.clearContext");
+    return c.choice.kind === "context" ? tr("stats.contextTip", { name: c.name }) : tr("stats.unassignedTip");
   }
 
   function selectWeekday(day: number) {
@@ -36,15 +54,15 @@
   <div class="qx-stats-card-head">
     <div class="qx-stats-card-title">{tr("stats.completedBy")}</div>
     <div class="qx-seg-group qx-stats-tabs" role="tablist">
-      {#each TABS as t (t.key)}
-        <button class="qx-seg-btn" role="tab" class:is-on={ctx.statsTab === t.key} aria-selected={ctx.statsTab === t.key} onclick={() => (ctx.statsTab = t.key)}
+      {#each tabs as t (t.key)}
+        <button class="qx-seg-btn" role="tab" class:is-on={tab === t.key} aria-selected={tab === t.key} onclick={() => (ctx.statsTab = t.key)}
           >{t.label()}</button
         >
       {/each}
     </div>
   </div>
 
-  {#if ctx.statsTab === "lists"}
+  {#if tab === "lists"}
     <div class="qx-list-stat-rows">
       {#each s.lists as l (l.name)}
         <button
@@ -67,7 +85,7 @@
     </div>
   {:else if !s.breakdownDone}
     <div class="qx-empty qx-empty-compact">{tr("stats.nothingInPeriod")}</div>
-  {:else if ctx.statsTab === "tags"}
+  {:else if tab === "tags"}
     <div class="qx-count-rows qx-tag-rows">
       {#each s.tags as t (t.tag)}
         <button
@@ -85,6 +103,27 @@
         </button>
       {/each}
       {#if s.moreTags}<div class="qx-count-more">{tr("stats.moreTags", { count: s.moreTags })}</div>{/if}
+    </div>
+  {:else if tab === "contexts"}
+    <div class="qx-count-rows qx-context-rows">
+      {#each s.contexts ?? [] as c (`${c.choice.kind}:${c.name}`)}
+        {@const on = isChosen(c)}
+        <button
+          class="qx-count-row"
+          class:is-selected={on}
+          aria-pressed={on}
+          {@attach tooltip(contextTip(c))}
+          onclick={() => void ctx.setActiveContext(on ? null : c.choice)}
+        >
+          <span class="qx-list-stat-left"
+            ><span class="qx-list-ic {listColorClass(c.color)}" style:--qx-c={listColorVar(c.color)} {@attach icon(c.icon)}></span><span class="qx-list-stat-name"
+              >{c.name}</span
+            ></span
+          ><span class="qx-count-track"
+            ><span class="qx-count-fill {listColorClass(c.color)}" style:--qx-c={listColorVar(c.color)} style:width="{c.width}%"></span></span
+          ><span class="qx-count-val">{c.count}</span>
+        </button>
+      {/each}
     </div>
   {:else}
     <div class="qx-count-rows qx-weekday-rows">
