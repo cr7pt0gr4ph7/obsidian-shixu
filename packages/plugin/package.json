@@ -41,6 +41,7 @@
     "@quiet-tasks/expression-parser": "*",
     "@quiet-tasks/i18n": "*",
     "@quiet-tasks/query-parser": "*",
+    "@quiet-tasks/task-parser": "*",
     "@quiet-tasks/utilities": "*",
     "ical.js": "^2.2.1",
     "lucide": "^1.94.0"

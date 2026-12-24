@@ -1,8 +1,8 @@
 // Entry points shared by the ways into the plugin from outside the view (the plugin API, and later `obsidian://`
 // links and capture from the editor): task references and the default list of a new task
 import type { TaskStore } from "./store";
-import type { ListInfo, TaskNode, TaskHit } from "./tasks/model";
-import { walkTasks } from "./tasks/tree";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 
 /** The result of resolving a reference; null when it is not a reference at all */
 export interface ResolvedRef {

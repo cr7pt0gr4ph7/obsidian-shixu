@@ -3,7 +3,7 @@
 // the suggestions and their reasons come from `src/features/whatnow/whatNow.ts`.
 import { today } from "@quiet-tasks/utilities/dates";
 import type { TaskRef } from "#obsidian-plugin/store";
-import type { TaskHit } from "#obsidian-plugin/tasks/model";
+import type { TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { moveToDate, toggleComplete } from "#obsidian-plugin/view/task/actions";
 import {

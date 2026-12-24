@@ -1,8 +1,8 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
 import { tr, translatedTable } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
-import { isOverdue, taskCoversDate } from "#obsidian-plugin/tasks/dates";
-import { TaskNode } from "#obsidian-plugin/tasks/model";
+import { isOverdue, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep, type QueryList } from "#obsidian-plugin/query/index";
 

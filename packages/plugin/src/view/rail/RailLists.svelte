@@ -1,7 +1,7 @@
 <script lang="ts">
   // "My lists": shows all lists flat, or as a tree by the subfolder path in the list name; filtered by the input in the search box
   import { tr } from "@quiet-tasks/i18n";
-  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { sortItems } from "#obsidian-plugin/sidebar/sort";

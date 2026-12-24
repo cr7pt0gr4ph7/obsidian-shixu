@@ -2,7 +2,7 @@
 // shown while the box is empty
 import packageJson from "#obsidian-plugin/package.json" with { type: "json" };
 import { tr } from "@quiet-tasks/i18n";
-import { recognizedFieldNames } from "#obsidian-plugin/tasks/format/options";
+import { recognizedFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { locateProblems, type LocatedProblem } from "#obsidian-plugin/query/index";
 
 /** The user documentation of the query language, opened by "Syntax help" */

@@ -2,8 +2,8 @@
 import { tr } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
 import { isWaiting, personOf, waitingDays, type Person } from "#obsidian-plugin/features/blockers/dependencies";
-import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 

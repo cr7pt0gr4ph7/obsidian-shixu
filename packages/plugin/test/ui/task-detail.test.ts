@@ -6,7 +6,7 @@ import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
 import { line } from "./helpers";
 import { dragRow } from "../view/sortable";
-import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 
 const ALL = { defaultSection: "all" as const };
 

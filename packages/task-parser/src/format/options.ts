@@ -1,10 +1,8 @@
 // How task attributes are written in list files: field names, emojis and indentation. The current choices are module
 // state set from the settings; reading recognizes every form
-import { App } from "obsidian";
-import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "#obsidian-plugin/parser/placeholders";
-import { BUILTIN_FIELD_NAMES, DayEmoji, DEFAULT_SETTINGS, FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames, SubtaskIndent } from "#obsidian-plugin/settings/index";
-import { setQueryFieldNames } from "#obsidian-plugin/query/parse";
-import { TASK_LINK_SRC } from "#obsidian-plugin/parser/links";
+import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "#task-parser/text/placeholders";
+import { BUILTIN_FIELD_NAMES, type FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames } from "#task-parser/fieldNames";
+import { TASK_LINK_SRC } from "#task-parser/text/links";
 import { escapeRe, uniq } from "@quiet-tasks/utilities/text";
 
 const BUILTIN_YES = ["是", "true", "yes", "1"];
@@ -127,17 +125,19 @@ export function getEmojiShorthands(): boolean {
 
 /** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names, see `recognizedFieldNames`) */
 // @tg: implements:: [[openspec:task-file-format#Configurable field names]] {reviewed: "fp:1709932338f0"}
-export function setFieldNames(names: FieldNames) {
+export function setFieldNames(names: Partial<FieldNames>) {
   // Names saved before a field existed: the built-in name of the set with the same word for "yes"
   const base = BUILTIN_FIELD_NAMES.find((f) => f.yes === names.yes) ?? BUILTIN_FIELD_NAMES[1];
   fieldNames = { ...base, ...Object.fromEntries(Object.entries(names).filter(([, v]) => typeof v === "string" && v)) };
   buildFieldRegexes();
-  setQueryFieldNames(fieldNames);
 }
 
 export function getFieldNames(): FieldNames {
   return { ...fieldNames };
 }
+
+/** Emoji used when writing a task's date: 📅 (default) or ⏳ in the style of the Tasks plugin's "scheduled date" */
+export type DayEmoji = "📅" | "⏳";
 
 /** Date emojis that can be selected for writing (see `DayEmoji`) */
 export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
@@ -181,17 +181,21 @@ export function getInsertSpaceAfterDateEmoji(): boolean {
   return insertSpaceAfterDateEmoji;
 }
 
+/** Indentation of each subtask level in written list files: what Obsidian's editor uses (one tab or four spaces), two spaces, four spaces or one tab */
+export type SubtaskIndent = "obsidian" | "2-spaces" | "4-spaces" | "tab";
+export const DEFAULT_SUBTASK_INDENT: SubtaskIndent = "obsidian";
+
 /** Subtask indentations that can be selected for writing (see `SubtaskIndent`) */
 export const SUBTASK_INDENTS: SubtaskIndent[] = ["obsidian", "2-spaces", "4-spaces", "tab"];
 
 const INDENT_TEXT: Record<Exclude<SubtaskIndent, "obsidian">, string> = { "2-spaces": "  ", "4-spaces": "    ", tab: "\t" };
 
-let subtaskIndent: SubtaskIndent = DEFAULT_SETTINGS.subtaskIndent;
+let subtaskIndent: SubtaskIndent = DEFAULT_SUBTASK_INDENT;
 
 /** Set the indentation written before each subtask level; any indentation is recognized when parsing */
 // @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
 export function setSubtaskIndent(indent: SubtaskIndent) {
-  subtaskIndent = SUBTASK_INDENTS.includes(indent) ? indent : DEFAULT_SETTINGS.subtaskIndent;
+  subtaskIndent = SUBTASK_INDENTS.includes(indent) ? indent : DEFAULT_SUBTASK_INDENT;
 }
 
 export function getSubtaskIndent(): SubtaskIndent {
@@ -203,19 +207,6 @@ let editorUsesTabs: () => boolean = () => true;
 /** Set how to look up Obsidian's "Indent using tabs", which "Like Obsidian" follows; it is asked at each write */
 export function setEditorUsesTabs(read: () => boolean) {
   editorUsesTabs = read;
-}
-
-/**
- * Whether Obsidian's editor indents with tabs ("Indent using tabs" in its Editor settings) rather than four spaces.
- * The public API has no way to read this: if the vault's `getConfig` is missing or fails, it is Obsidian's default, tabs.
- */
-// @tg: implements:: [[decisions#Subtask indentation follows the editor]]
-export function readUseTab(app: App): boolean {
-  try {
-    return (app.vault as unknown as { getConfig?(key: string): unknown }).getConfig?.("useTab") !== false;
-  } catch {
-    return true;
-  }
 }
 
 /** The text written before each subtask level */

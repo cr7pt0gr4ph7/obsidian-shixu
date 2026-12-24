@@ -1,8 +1,8 @@
 // Quick add: the estimate, the people a task waits for, its blockers and its links, written with keywords
 // (`est 2h`, `waiting for Alice`, `blocked by [[…]]`, `link: [[…]]`) or as in a task line (`[estimate::2h]`, `⛔[[…]]`)
-import { LINK_MASK } from "./links";
-import { type TaskLink } from "#obsidian-plugin/features/links/taskLinks";
-import { wikilinkInner } from "#obsidian-plugin/tasks/format/options";
+import { LINK_MASK } from "#task-parser/text/links";
+import { type TaskLink } from "#task-parser/taskLinks";
+import { wikilinkInner } from "#task-parser/format/options";
 import type { QuickAddLang } from "./quickAddLangs";
 
 /** What quick add recognizes besides dates, priority and tags; the same values as the fields of a task */

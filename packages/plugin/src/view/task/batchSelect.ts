@@ -6,7 +6,7 @@ import { hintEvents } from "#obsidian-plugin/features/hints/index";
 import type { TaskChange } from "#obsidian-plugin/features/hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { toggleIn } from "@quiet-tasks/utilities/collections";
 

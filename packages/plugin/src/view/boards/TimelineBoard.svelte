@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { pad } from "@quiet-tasks/utilities/dates";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";

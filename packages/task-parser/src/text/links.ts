@@ -118,3 +118,8 @@ export function linkFromText(text: string): string | null {
   const name = value.replace(/[[\]|#^\\]/g, " ").replace(/\s+/g, " ").trim();
   return name ? `[[${name}]]` : null;
 }
+
+/** The note a wikilink's text points to: without its alias, heading or block part */
+export function goalLinkPath(link: string): string {
+  return link.split("|")[0].split("#")[0].split("^")[0].trim();
+}

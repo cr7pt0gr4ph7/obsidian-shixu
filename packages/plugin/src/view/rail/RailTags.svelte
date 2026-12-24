@@ -3,7 +3,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { sortItems } from "#obsidian-plugin/sidebar/sort";
-  import type { TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskNode } from "@quiet-tasks/task-parser/model";
   import { railSearchMatches } from "./rail";
   import RailNoMatch from "./RailNoMatch.svelte";
   import RailTagItem from "./RailTagItem.svelte";

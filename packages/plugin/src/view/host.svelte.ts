@@ -8,7 +8,7 @@ import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import type { Attachment } from "svelte/attachments";
 import type { SortMode } from "#obsidian-plugin/settings/index";
 import { TaskStore } from "#obsidian-plugin/store";
-import { TaskNode } from "#obsidian-plugin/tasks/model";
+import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { smartSort } from "#obsidian-plugin/tasks/order";
 import { activeGroupingRules, type ActiveGroupingRule } from "#obsidian-plugin/features/grouping/grouping";
 import { findContext, matchesChoice, validChoice, type ContextChoice, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";

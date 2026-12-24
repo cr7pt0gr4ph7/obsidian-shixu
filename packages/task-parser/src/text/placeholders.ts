@@ -1,6 +1,6 @@
 // Template placeholders (`{{…}}`): text that is filled in later. Nothing is read from inside one, and one that stands
 // where an attribute's value is expected (`⏰ {{time+5m}}`) is kept as that attribute's value
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { TaskNode } from "#task-parser/model";
 
 /** Every placeholder of a text, which ends at the first `}}` of its line */
 export const PLACEHOLDER_RE = /\{\{[^\n]*?\}\}/g;

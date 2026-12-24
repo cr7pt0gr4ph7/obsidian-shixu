@@ -1,11 +1,12 @@
 // Unit tests of the timeline's placement helper (src/view/boards/timeline.ts) and of TaskStore.dropInTimeline
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TFile } from "obsidian";
-import { DEFAULT_SETTINGS, ENGLISH_FIELD_NAMES } from "#obsidian-plugin/settings/index";
+import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
+import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { TaskStore } from "#obsidian-plugin/store";
-import { setFieldNames } from "#obsidian-plugin/tasks/format/options";
-import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
+import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { buildTimeline, placeInHours, timelineHour } from "#obsidian-plugin/view/boards/timeline";
 
 function memoryVault(written: Map<string, string>) {

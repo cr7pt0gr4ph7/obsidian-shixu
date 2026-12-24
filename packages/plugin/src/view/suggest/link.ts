@@ -1,5 +1,5 @@
 import { App, TFile } from "obsidian";
-import { linkFromText } from "#obsidian-plugin/parser/links";
+import { linkFromText } from "@quiet-tasks/task-parser/text/links";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { tr } from "@quiet-tasks/i18n";
 import { containsWords } from "./match";

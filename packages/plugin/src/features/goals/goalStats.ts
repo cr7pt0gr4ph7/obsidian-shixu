@@ -3,7 +3,7 @@ import { diffDays, fmtDate } from "@quiet-tasks/utilities/dates";
 import { durationText, type Goal } from "./goals";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 
 /** A task or subtask that counts toward a goal */
 export interface WorkItem {

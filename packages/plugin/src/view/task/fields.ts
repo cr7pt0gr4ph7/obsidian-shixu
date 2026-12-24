@@ -3,7 +3,7 @@ import { tr } from "@quiet-tasks/i18n";
 import { Notice } from "obsidian";
 import { dateChipDate, dateChipLabel, type DateChip } from "#obsidian-plugin/dateChips";
 import { parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
-import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 
 const REPEATS = ["", "every day", "every weekday", "every week", "every month", "every year"];
 

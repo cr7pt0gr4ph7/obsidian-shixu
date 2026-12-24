@@ -1,5 +1,4 @@
-// The YAML frontmatter of a file as raw text: reading its properties, and changing single ones in place
-import { parseYaml } from "obsidian";
+// The YAML frontmatter of a file as raw text: splitting it off, and changing single properties in place
 import { escapeRe } from "@quiet-tasks/utilities/text";
 
 /** Split YAML frontmatter and body from the top of the text */
@@ -7,27 +6,6 @@ export function splitFrontmatter(text: string): { frontmatter: string; body: str
   const m = /^(---\r?\n[\s\S]*?\r?\n---\r?\n?)/.exec(text);
   if (!m) return { frontmatter: "", body: text };
   return { frontmatter: m[1], body: text.slice(m[1].length) };
-}
-
-/** Parsed frontmatter blocks, keyed by their raw text (`colorOf` / `iconOf` run for every row on every render) */
-const parsedFrontmatter = new Map<string, Record<string, unknown>>();
-
-/** Top-level properties of a raw frontmatter block (`---` … `---`); an empty object if there is none or it is not valid YAML */
-export function parseFrontmatter(frontmatter: string): Record<string, unknown> {
-  if (!frontmatter) return {};
-  let parsed = parsedFrontmatter.get(frontmatter);
-  if (!parsed) {
-    const inner = frontmatter.replace(/^---\r?\n/, "").replace(/\r?\n?---\r?\n?$/, "");
-    try {
-      const value: unknown = parseYaml(inner);
-      parsed = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-    } catch {
-      parsed = {};
-    }
-    if (parsedFrontmatter.size > 500) parsedFrontmatter.clear();
-    parsedFrontmatter.set(frontmatter, parsed);
-  }
-  return parsed;
 }
 
 /** The lines between the `---` lines of a raw frontmatter block, and its line ending */

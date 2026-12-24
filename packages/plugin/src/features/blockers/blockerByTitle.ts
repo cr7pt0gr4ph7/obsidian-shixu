@@ -1,6 +1,6 @@
 // Blockers typed in quick add (`blocked by [[Plan slides]]`): which task a link without a block id names by its title
 import { parseLink } from "./dependencies";
-import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 
 const plain = (s: string) => s.replace(/\[\[|\]\]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 

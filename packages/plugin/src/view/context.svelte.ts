@@ -11,7 +11,7 @@ import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
 import type { BatchSelectionScope, BoardLayout, PlanLayout } from "#obsidian-plugin/settings/index";
 import { TaskStore, type UndoStep } from "#obsidian-plugin/store";
-import { TaskNode } from "#obsidian-plugin/tasks/model";
+import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
 import type { Section } from "./sections";
 import type { DeletedEntry } from "#obsidian-plugin/features/history/deleted";

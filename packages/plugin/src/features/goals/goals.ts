@@ -144,11 +144,6 @@ export function goalNameError(name: string, existing: string[]): "empty" | "char
   return null;
 }
 
-/** The note a wikilink's text points to: without its alias, heading or block part */
-export function goalLinkPath(link: string): string {
-  return link.split("|")[0].split("#")[0].split("^")[0].trim();
-}
-
 /**
  * Goal links in a list's frontmatter property: one wikilink, a plain name, or a list of them, as the link texts
  * (`Ship v2`, `Goals/Ship v2|Ship`); empty for anything else

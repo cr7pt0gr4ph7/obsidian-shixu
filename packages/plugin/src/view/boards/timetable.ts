@@ -5,7 +5,7 @@ import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilitie
 import { humanDate } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "#obsidian-plugin/features/planning/planning";
-import type { TaskHit } from "#obsidian-plugin/tasks/model";
+import type { TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { matchesQuery } from "#obsidian-plugin/view/filters";
 import { rowsForDay, sortDayRows } from "./days";

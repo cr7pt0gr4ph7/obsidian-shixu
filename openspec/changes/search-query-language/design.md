@@ -9,7 +9,7 @@ their quick filters, and four of them (`ListBoard`, `QuadrantBoard`, `QuadFilter
 names with the same box.
 
 Relative dates exist only inside the quick-add parser (`parseSmartInput` in
-`packages/plugin/src/parser/quickAdd.ts`), which finds date words anywhere in a title and removes them. Its keyword
+`packages/task-parser/src/quickAdd/quickAdd.ts`), which finds date words anywhere in a title and removes them. Its keyword
 tables cover English and Chinese.
 
 The plugin offers nothing to other plugins yet.

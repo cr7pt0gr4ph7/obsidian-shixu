@@ -3,9 +3,9 @@
 // `matchesFilters`). Contexts are kept in the settings, together with the choice (a context or "Unassigned").
 import { tr } from "@quiet-tasks/i18n";
 import { LIST_ICONS, listColorValue, PALETTE } from "#obsidian-plugin/lists/appearance";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { MANUAL_SORTS, nextSort, sortItems, validSort, type RailSort } from "#obsidian-plugin/sidebar/sort";
-import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { hasContextTag, inContext, type ContextTag } from "./contextTags";
 
 export { hasContextTag, inContext, type ContextTag };

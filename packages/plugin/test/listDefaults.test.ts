@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatDefaultTags, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "#obsidian-plugin/listDefaults";
-import { replaceFrontmatterProp } from "#obsidian-plugin/tasks/format/frontmatter";
+import { replaceFrontmatterProp } from "@quiet-tasks/task-parser/format/frontmatter";
 
 describe("list defaults", () => {
   // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter]]

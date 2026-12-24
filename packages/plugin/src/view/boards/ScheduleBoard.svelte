@@ -4,7 +4,7 @@
   import { weekdayShort } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";

@@ -1,10 +1,10 @@
 <script lang="ts">
   // Recurring board: repeating tasks grouped by repeat rule
   import { today } from "@quiet-tasks/utilities/dates";
-  import { canonicalRepeat } from "#obsidian-plugin/parser/repeat";
+  import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
   import { humanRepeat } from "#obsidian-plugin/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import type { TaskHit } from "#obsidian-plugin/tasks/model";
+  import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
   import { icon } from "#obsidian-plugin/view/attach";

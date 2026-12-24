@@ -6,7 +6,7 @@
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import type { RailGroupKey } from "#obsidian-plugin/settings/index";
   import { listColorClass, listColorVar } from "#obsidian-plugin/lists/appearance";
-  import type { ListInfo } from "#obsidian-plugin/tasks/model";
+  import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { cutOffTooltip, icon, tooltip } from "#obsidian-plugin/view/attach";
   import PinButton from "./PinButton.svelte";

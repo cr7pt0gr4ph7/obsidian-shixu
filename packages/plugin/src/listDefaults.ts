@@ -1,6 +1,6 @@
 // A list's defaults for new tasks: the default date and default tags kept in the list file's frontmatter
 import { addDays, fmtDate, parseDate, parseDateOrToday } from "@quiet-tasks/utilities/dates";
-import { isValidTag } from "./parser/tags";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 
 /** A list's defaults for new tasks; `date` is a canonical default date (see `parseDefaultDate`) */
 export interface ListDefaults {

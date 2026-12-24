@@ -1,8 +1,8 @@
 // Unit tests for src/features/grouping/grouping.ts: grouping rules and group headers between task rows
 import { describe, expect, it } from "vitest";
 import { activeGroupingRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "#obsidian-plugin/features/grouping/grouping";
-import type { TaskNode } from "#obsidian-plugin/tasks/model";
-import { parseTaskLine } from "#obsidian-plugin/tasks/format/taskLine";
+import type { TaskNode } from "@quiet-tasks/task-parser/model";
+import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 
 function task(line: string): TaskNode {
   const t = parseTaskLine(line);

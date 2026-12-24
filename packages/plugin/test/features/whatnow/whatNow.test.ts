@@ -2,11 +2,12 @@
 // task for the time hint, the skips and the duration tag settings. Today is 2026-12-22 throughout.
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
-import { DEFAULT_DURATION_TAGS, ENGLISH_FIELD_NAMES } from "#obsidian-plugin/settings/index";
+import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
+import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { isWaiting } from "#obsidian-plugin/features/blockers/dependencies";
-import { setFieldNames } from "#obsidian-plugin/tasks/format/options";
-import { parseMarkdown } from "#obsidian-plugin/tasks/format/listFile";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
+import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import {
   candidates,
   durationTagProblem,

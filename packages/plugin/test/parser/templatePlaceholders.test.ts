@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
 import { datePlaceholder, dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, type FillValues } from "#obsidian-plugin/parser/templatePlaceholders";
-import { parseSmartInput } from "#obsidian-plugin/parser/quickAdd";
+import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 
 beforeEach(() => setLang("en"));
 

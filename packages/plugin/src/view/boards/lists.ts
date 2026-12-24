@@ -1,5 +1,5 @@
 // Helpers shared by the list boards: all lists, a single list and the kanban board
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { matchesQuery, matchesQuickFilter } from "#obsidian-plugin/view/filters";
 

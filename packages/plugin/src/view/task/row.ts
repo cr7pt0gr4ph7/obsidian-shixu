@@ -3,7 +3,7 @@ import { Menu, Notice } from "obsidian";
 import { diffDays, overdueDays, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { humanDate, humanRepeat, weekdayShort } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import {

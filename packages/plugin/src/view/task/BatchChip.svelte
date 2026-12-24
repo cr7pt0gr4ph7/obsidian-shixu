@@ -2,7 +2,7 @@
   // Batch mode: "N tasks selected" chip in a card header or a task row, counting the selected tasks among `tasks` and
   // their subtasks at any depth
   import { tr } from "@quiet-tasks/i18n";
-  import type { TaskNode } from "#obsidian-plugin/tasks/model";
+  import type { TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 
   // @tg: implements:: [[openspec:task-rows#Selection count chips]] {reviewed: "fp:633bc8aa96ec"}

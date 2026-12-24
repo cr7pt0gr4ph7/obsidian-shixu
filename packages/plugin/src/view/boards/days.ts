@@ -1,5 +1,5 @@
 // Helpers of the day and week boards: the tasks of a day and their manual order
-import type { ListInfo, TaskNode, TaskHit } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { dayCounts, rowsOnDay, sortForDay } from "#obsidian-plugin/features/today/today";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";

@@ -74,8 +74,8 @@ Deleting keeps the tasks first, undo steps carry hooks that change the deleted t
 
 The task store is one class. Its types, and everything that works on given tasks or text without the store, are modules of their own, grouped by what they are about.
 
-- `packages/plugin/src/tasks/`: the task itself. [[packages/plugin/src/tasks/model.ts]] has the types of tasks and lists, [[packages/plugin/src/tasks/tree.ts]] finds and removes tasks in a tree, [[packages/plugin/src/tasks/dates.ts]] says what a task's dates mean, [[packages/plugin/src/tasks/order.ts]] sorts tasks, and [[packages/plugin/src/tasks/edit.ts]] applies an edit or a drop to one task.
-- `packages/plugin/src/tasks/format/`: tasks as text, see [[architecture#Task store#List file codec]].
+- `packages/task-parser/` and `packages/plugin/src/tasks/`: the task itself. [[packages/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/plugin/src/tasks/order.ts]] sorts tasks, and [[packages/plugin/src/tasks/edit.ts]] applies an edit or a drop to one task.
+- `packages/task-parser/src/format/`: tasks as text, see [[architecture#Task store#List file codec]].
 - `packages/plugin/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/plugin/src/lists/folders.ts]]), its color and icon ([[packages/plugin/src/lists/appearance.ts]]) and its figures ([[packages/plugin/src/lists/figures.ts]]).
 
 They never import the store as a value, so the parsers and features can use them alone.
@@ -86,13 +86,13 @@ Realizes: [[decisions#Store split by subject]].
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back.
 
-The current Markdown format settings (field names, emojis, indentation) are module state set from the settings, in [[packages/plugin/src/tasks/format/options.ts]].
+The current Markdown format settings (field names, emojis, indentation) are module state set from the settings, in [[packages/task-parser/src/format/options.ts]].
 
 The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before. A block id at the end of a task line is read before the attributes and written after them, so links to it keep working.
 
-Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/plugin/src/tasks/format/frontmatter.ts#setFrontmatterProps]], [[packages/plugin/src/tasks/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/lists/figures.ts#listFigures]].
+Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/task-parser/src/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/plugin/src/lists/figures.ts#listFigures]].
 
-Code: [[packages/plugin/src/tasks/format/listFile.ts#splitListFile]], [[packages/plugin/src/tasks/format/listFile.ts#parseTaskSection]], [[packages/plugin/src/tasks/format/taskLine.ts#parseTaskLine]], [[packages/plugin/src/tasks/format/taskLine.ts#serializeTask]], [[packages/plugin/src/tasks/format/taskLine.ts#noteLines]], [[packages/plugin/src/tasks/format/listFile.ts#serializeTaskSection]], [[packages/plugin/src/tasks/format/listFile.ts#collapseBlankLines]]; tags in [[packages/plugin/src/parser/tags.ts#extractTags]].
+Code: [[packages/task-parser/src/format/listFile.ts#splitListFile]], [[packages/task-parser/src/format/listFile.ts#parseTaskSection]], [[packages/task-parser/src/format/taskLine.ts#parseTaskLine]], [[packages/task-parser/src/format/taskLine.ts#serializeTask]], [[packages/task-parser/src/format/taskLine.ts#noteLines]], [[packages/task-parser/src/format/listFile.ts#serializeTaskSection]], [[packages/task-parser/src/format/listFile.ts#collapseBlankLines]]; tags in [[packages/task-parser/src/text/tags.ts#extractTags]].
 
 Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 
@@ -104,9 +104,9 @@ The quick-add keywords are tables per parsing language; the date words among the
 
 Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
-Before any of this, [[packages/plugin/src/parser/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
+Before any of this, [[packages/task-parser/src/text/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
 
-Code: [[packages/plugin/src/parser/quickAdd.ts#parseSmartInput]], [[packages/plugin/src/parser/dateWords.ts#resolveDayWord]], [[packages/plugin/src/parser/dateWords.ts#resolveWeekday]], [[packages/plugin/src/parser/repeat.ts#nextOccurrence]], [[packages/plugin/src/dateLabels.ts#humanRepeat]].
+Code: [[packages/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveDayWord]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveWeekday]], [[packages/task-parser/src/text/repeat.ts#nextOccurrence]], [[packages/plugin/src/dateLabels.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
 
@@ -186,7 +186,7 @@ The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars i
 
 Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 
-Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/plugin/src/tasks/dates.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
+Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/task-parser/src/taskDates.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
 
 Realizes: [[view#Section]].
 
@@ -294,6 +294,7 @@ The plugin is in `packages/plugin/`. The other packages have no build of their o
 - `packages/expression-parser/`: template expressions
 - `packages/i18n/`: interface texts, see [[architecture#Localization]]
 - `packages/query-parser/`: the core query syntax
+- `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
 A package only imports packages listed in its `package.json`, and none imports the plugin.
@@ -302,7 +303,7 @@ The root `package.json` lists the workspaces and forwards `check`, `build`, `dev
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
-Within the plugin, `#obsidian-plugin/tasks/model` stands for `src/tasks/model.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
+Within the plugin, `#obsidian-plugin/view/sections` stands for `src/view/sections.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
 Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
 
@@ -314,4 +315,4 @@ The other packages have their own unit tests in their `test/` folder.
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 
-File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/plugin/test/quick-add/`, task syntax fixtures in `packages/plugin/test/task-syntax/`.
+File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/task-parser/test/quick-add/`, task syntax fixtures in `packages/task-parser/test/task-syntax/`.

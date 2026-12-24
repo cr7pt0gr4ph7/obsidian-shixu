@@ -2,9 +2,10 @@
 // operators and fields their meaning. It never fails: a term that cannot be read becomes an `error` node in its place,
 // holding its text as typed, and the terms around it are read as usual
 import { createQueryParser, type OperatorDefinition, type OperatorSyntax, type SyntaxNode } from "@quiet-tasks/query-parser";
-import { BUILTIN_FIELD_NAMES, FieldNames, LEGACY_FIELD_NAMES, recognizedNames } from "#obsidian-plugin/settings/index";
+import { BUILTIN_FIELD_NAMES, type FieldNames } from "@quiet-tasks/task-parser/fieldNames";
+import { fieldNames, recognizedFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { parseDuration } from "@quiet-tasks/utilities/duration";
-import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { readDateValue } from "./dateValue";
 import {
   DateField,
@@ -44,33 +45,30 @@ const ALIASES: Record<string, string> = { scheduled: "date", due: "deadline" };
 /** Fields in square brackets: the flags of `is:`, the number fields, the date fields, goals and people */
 type BracketField = "important" | "urgent" | "shelved" | "postponed" | "subtasks" | "estimate" | "goal" | "waiting" | DateField;
 
-let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
+/** The field names `bracketFields` and `yesWords` were made for */
+let builtFor: FieldNames | null = null;
 let bracketFields = new Map<string, BracketField>();
 let yesWords = new Set<string>();
 
-function buildBracketFields() {
+/**
+ * Look up the field names in force in square brackets: the configured names of the task file format. Built-in English
+ * and Chinese names are always recognized too, a configured name shadowing a built-in one
+ */
+// @tg: implements:: [[decisions#Configured field names shadow built-in names]]
+function useFieldNames() {
+  if (builtFor === fieldNames) return;
+  builtFor = fieldNames;
   const m = new Map<string, BracketField>();
   for (const f of ["subtasks", "date", "start", "deadline", "completed", "created"] as const) m.set(f, f);
   for (const [alias, f] of Object.entries(ALIASES)) m.set(alias, f as DateField);
   // The names a task line recognizes for each of these fields, configured names shadowing built-in ones
   for (const key of ["important", "urgent", "shelved", "postponed", "estimate", "goal", "waiting"] as const) {
-    for (const n of recognizedNames(fieldNames, key)) m.set(n.toLowerCase(), key);
+    for (const n of recognizedFieldNames(key)) m.set(n.toLowerCase(), key);
   }
   // A name configured for the order field is no query field
   m.delete(fieldNames.order.toLowerCase());
   bracketFields = m;
   yesWords = new Set([fieldNames.yes, ...BUILTIN_FIELD_NAMES.map((f) => f.yes), "true", "1"].map((w) => w.toLowerCase()));
-}
-buildBracketFields();
-
-/**
- * Set the field names that square brackets look up (the configured names of the task file format). Built-in English
- * and Chinese names are always recognized too, a configured name shadowing a built-in one
- */
-// @tg: implements:: [[decisions#Configured field names shadow built-in names]]
-export function setQueryFieldNames(names: FieldNames) {
-  fieldNames = { ...names };
-  buildBracketFields();
 }
 
 /** Where each `error` node of the last parsed trees stands in its text: [start, end) */
@@ -199,6 +197,7 @@ function interpretList(n: OperatorSyntax, value: SyntaxNode): QueryNode {
 function interpretBracket(n: SyntaxNode & { type: "bracket" }): QueryNode {
   const raw = n.value;
   if (!n.name && raw === null) return errorOf(n, "empty-group");
+  useFieldNames();
   const field = bracketFields.get(n.name.toLowerCase());
   if (!field) return errorOf(n, "unknown-field");
   if (field === "important" || field === "urgent" || field === "shelved") {

@@ -1,9 +1,9 @@
 // What an edit, a quick date, a drop on a day or "Duplicate" does to a single task
-import { copyLinks } from "#obsidian-plugin/features/links/taskLinks";
+import { copyLinks } from "@quiet-tasks/task-parser/taskLinks";
 import { addDays, diffDays, fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
-import { dropPlaceholders } from "#obsidian-plugin/parser/placeholders";
-import { taskCoversDate } from "./dates";
-import { nextUid, type TaskNode } from "./model";
+import { dropPlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
+import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import { nextUid, type TaskNode } from "@quiet-tasks/task-parser/model";
 
 /**
  * A proposed time belongs to its day: when the task's date changes to `newDue`, the time is removed with its marker.

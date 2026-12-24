@@ -5,10 +5,10 @@ import { addDays, diffDays, fmtDate, parseDate } from "@quiet-tasks/utilities/da
 import { humanRepeat } from "#obsidian-plugin/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { taskTime } from "@quiet-tasks/utilities/duration";
-import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { DEFAULT_DURATION_TAGS } from "#obsidian-plugin/settings/index";
-import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "#obsidian-plugin/tasks/dates";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { priorityOf } from "#obsidian-plugin/tasks/order";
 
 /** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */

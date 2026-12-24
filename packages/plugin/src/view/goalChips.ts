@@ -2,7 +2,7 @@
 import { tr } from "@quiet-tasks/i18n";
 import type { Goal } from "#obsidian-plugin/features/goals/goals";
 import type { TaskStore } from "#obsidian-plugin/store";
-import type { ListInfo, TaskNode } from "#obsidian-plugin/tasks/model";
+import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 
 export interface GoalChip {
   /** The link text, unique within the line */

@@ -3,7 +3,7 @@
 import { personOf, type Blocker, type Person } from "./features/blockers/dependencies";
 import type { TaskStore } from "./store";
 import { applyPatch, rescheduleTask } from "./tasks/edit";
-import type { ListInfo, TaskNode, TaskHit } from "./tasks/model";
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { today } from "@quiet-tasks/utilities/dates";
 
 /** A person with the entry that names them in a list */

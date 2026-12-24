@@ -2,13 +2,13 @@
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
-import { isValidTag } from "#obsidian-plugin/parser/tags";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { addDays, fmtDate, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { defaultListName, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
 import type { AddTaskDefaults, TaskStore } from "#obsidian-plugin/store";
-import { isUnscheduled, planDate } from "#obsidian-plugin/tasks/dates";
-import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "#obsidian-plugin/tasks/model";
-import { walkTasks } from "#obsidian-plugin/tasks/tree";
+import { isUnscheduled, planDate } from "@quiet-tasks/task-parser/taskDates";
+import type { ListInfo, TaskNode, TaskStatus, TaskHit } from "@quiet-tasks/task-parser/model";
+import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import { SECTION_NAMES, type Section, type SectionName } from "#obsidian-plugin/view/sections";
 
 /** The status of a task as the API names it; later versions may add values */

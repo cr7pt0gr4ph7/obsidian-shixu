@@ -1,36 +1,13 @@
 import { App, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
-import { QUICK_ADD_LANGS, QuickAddLang, quickAddLanguageDesc, setQuickAddLanguages } from "#obsidian-plugin/parser/quickAdd";
+import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
+import { quickAddLanguageDesc } from "./quickAddHelp";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
-import {
-  DEFAULT_SETTINGS,
-  DayEmoji,
-  FieldNames,
-  NAMED_FIELDS,
-  isValidFieldName,
-  isValidPropertyName,
-  LIST_PROPERTY_KEYS,
-  ListPropertyKey,
-  PLATFORM_CHOICES,
-  PlatformChoice,
-  SubtaskIndent,
-  GOAL_PROPERTY_KEYS,
-  GOAL_STATE_KEYS,
-  GoalNames,
-  isValidStateWord,
-  FOCUS_RANGES,
-  FocusNumberKey,
-  CHINESE_FOCUS_LOG_FILE,
-  LEGACY_DEFAULT_FOLDERS,
-  MAX_DAILY_GOAL,
-  toDailyGoal,
-  toRestDays,
-  ONE_TIME_DIALOGS,
-  type DialogAnswers,
-} from ".";
-import { isValidTag } from "#obsidian-plugin/parser/tags";
-import { DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "#obsidian-plugin/tasks/format/options";
+import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, PLATFORM_CHOICES, PlatformChoice, GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
+import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
+import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { GroupingRule, parseGroupMatch } from "#obsidian-plugin/features/grouping/grouping";
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "#obsidian-plugin/features/whatnow/whatNow";
 import { FolderSuggest } from "#obsidian-plugin/view/suggest/folder";
