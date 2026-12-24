@@ -327,7 +327,7 @@ Whether Obsidian mobile shows plugin entries in the editor's long-press menu has
 
 Calendar feeds are iCalendar (RFC 5545) text in the variations of each provider: Google, Outlook and iCloud differ in time zone names, recurrence exceptions and what they put in a feed. Source: RFC 5545 and the providers' exports.
 
-The plugin reads leniently: an event it cannot read is skipped, the others are shown ([[packages/plugin/src/calendar/ics.ts#parseFeed]]).
+The plugin reads leniently: an event it cannot read is skipped, the others are shown ([[packages/calendar/src/ics.ts#parseFeed]]).
 
 - constrains:: [[openspec:calendar-events#Events on a day]] {strength: must, source: "RFC 5545"}
 - constrains:: [[openspec:calendar-events#Recurring events]] {strength: must}

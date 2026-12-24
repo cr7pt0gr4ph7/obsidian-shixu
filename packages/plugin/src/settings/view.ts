@@ -30,7 +30,7 @@ import { WEEKDAYS } from "@quiet-tasks/expression-parser";
 import type QxPlugin from "#obsidian-plugin/main";
 import { normalizeFilePath, type Retention } from "#obsidian-plugin/features/history/file";
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
-import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "#obsidian-plugin/calendar/feeds";
+import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
 import { moveItem } from "@quiet-tasks/utilities/collections";
 

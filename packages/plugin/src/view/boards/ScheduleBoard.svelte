@@ -21,7 +21,7 @@
   import { rowsForDay, sortDayRows } from "./days";
   import { boardEvents } from "#obsidian-plugin/view/calendar/events";
   import EventRow from "#obsidian-plugin/view/calendar/EventRow.svelte";
-  import type { DayEvent } from "#obsidian-plugin/calendar/days";
+  import type { DayEvent } from "@quiet-tasks/calendar/days";
   import {
     applyTimetable,
     blockRange,

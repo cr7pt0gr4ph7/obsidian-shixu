@@ -251,7 +251,7 @@ Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kep
 
 The plugin-owned store of calendar feeds: it fetches each feed with `requestUrl` (or reads its vault file), parses it, keeps a cache file per feed and tells the views when events change.
 
-The parsing is in `packages/plugin/src/calendar/` ([[packages/plugin/src/calendar/ics.ts#parseFeed]], [[packages/plugin/src/calendar/ics.ts#occurrencesBetween]], time zones in [[packages/plugin/src/calendar/zones.ts]]), the per-day placement in [[packages/plugin/src/calendar/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[packages/plugin/src/main.ts#QxPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
+The parsing is in the package `packages/calendar/` ([[packages/calendar/src/ics.ts#parseFeed]], [[packages/calendar/src/ics.ts#occurrencesBetween]], time zones in [[packages/calendar/src/zones.ts]]), the per-day placement in [[packages/calendar/src/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, every 30 minutes while a view is open, on becoming visible, by the command "Refresh calendars" and on a change of a vault feed file ([[packages/plugin/src/main.ts#QxPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
 
 Code: [[packages/plugin/src/calendar/store.ts#CalendarStore]]; the view reads it as `ctx.calendar`.
 
@@ -291,6 +291,7 @@ The repository is an npm workspace with its packages in `packages/`. The paths i
 
 The plugin is in `packages/plugin/`. The other packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
+- `packages/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
 - `packages/expression-parser/`: template expressions
 - `packages/i18n/`: interface texts, see [[architecture#Localization]]
 - `packages/query-parser/`: the core query syntax

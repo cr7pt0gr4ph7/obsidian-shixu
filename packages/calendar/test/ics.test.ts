@@ -1,8 +1,8 @@
 // Unit tests of reading calendar feeds (src/calendar/ics.ts, zones.ts, days.ts): which events fall on a day, recurring
 // events, time zones and what is skipped. The device's time zone is set per test through TZ.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { parseFeed, occurrencesBetween, eventCount, NotACalendarError } from "#obsidian-plugin/calendar/ics";
-import { eventsOnDay, eventLine, sortEvents, type DayEvent } from "#obsidian-plugin/calendar/days";
+import { parseFeed, occurrencesBetween, eventCount, NotACalendarError } from "#calendar/ics";
+import { eventsOnDay, eventLine, sortEvents, type DayEvent } from "#calendar/days";
 import { setLang } from "@quiet-tasks/i18n";
 import { ics } from "./fixtures";
 

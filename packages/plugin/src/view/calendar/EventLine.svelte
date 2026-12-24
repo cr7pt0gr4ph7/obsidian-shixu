@@ -2,8 +2,8 @@
   // The events of a day card: one compact line (`3 events · 09:30 Standup · 11:00 Review …`) that a click expands to
   // one line per event and collapses again. The expanded state is not saved.
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import type { DayEvent } from "#obsidian-plugin/calendar/days";
-  import { eventLine } from "#obsidian-plugin/calendar/days";
+  import type { DayEvent } from "@quiet-tasks/calendar/days";
+  import { eventLine } from "@quiet-tasks/calendar/days";
   import { icon } from "#obsidian-plugin/view/attach";
   import EventRow from "./EventRow.svelte";
   import { toggleIn } from "@quiet-tasks/utilities/collections";

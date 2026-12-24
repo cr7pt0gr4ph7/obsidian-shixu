@@ -64,7 +64,7 @@ void i18n.init({
   interpolation: { escapeValue: false }, // texts go through setText / textContent, never innerHTML
 });
 
-const translate = i18n.t.bind(i18n) as (key: string, options?: Record<string, unknown>) => unknown;
+const translate = i18n.t.bind(i18n) as unknown as (key: string, options?: Record<string, unknown>) => unknown;
 
 /**
  * Translated strings by key and options. A board calls `tr` a few times for each of hundreds of task rows, and
@@ -94,7 +94,7 @@ function cachedTranslate(key: string, options?: Record<string, unknown>): unknow
 }
 
 /** Translate a key (i18next `t`). Named `tr` because `t` is the usual local name for tasks in this codebase. */
-export const tr = cachedTranslate as typeof i18n.t;
+export const tr = cachedTranslate as unknown as typeof i18n.t;
 
 export function lang(): Lang {
   return i18n.language === "zh" ? "zh" : "en";

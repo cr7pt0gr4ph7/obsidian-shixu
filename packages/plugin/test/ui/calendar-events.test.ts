@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { apiVersion, Modal, requestUrlMock } from "obsidian";
 import type { Harness, SetupOptions } from "./harness";
 import { settle, setup, text } from "./harness";
-import { ics } from "../calendar/fixtures";
+
+/** A feed with the given VEVENT bodies */
+const ics = (...events: string[]) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//test//EN", ...events.map((e) => `BEGIN:VEVENT\n${e.trim()}\nEND:VEVENT`), "END:VCALENDAR"].join("\n");
 
 const URL = "https://example.com/team.ics";
 const FEED = { id: "feed-1", name: "Team", source: URL, color: "#3b82f6", enabled: true };

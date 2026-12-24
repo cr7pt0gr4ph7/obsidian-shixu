@@ -38,12 +38,12 @@
     "yaml": "^2.9.1"
   },
   "dependencies": {
+    "@quiet-tasks/calendar": "*",
     "@quiet-tasks/expression-parser": "*",
     "@quiet-tasks/i18n": "*",
     "@quiet-tasks/task-parser": "*",
     "@quiet-tasks/task-query": "*",
     "@quiet-tasks/utilities": "*",
-    "ical.js": "^2.2.1",
     "lucide": "^1.94.0"
   }
 }
