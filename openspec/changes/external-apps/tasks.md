@@ -33,7 +33,8 @@
 - [x] 4.1 In a test vault run the conformance tests against real Obsidian. Verify: all pass.
 - [x] 4.2 Send a capture while Obsidian's window is minimized and while it is behind another. Verify: the dialog is in front, or `focused` is false.
 - [x] 4.3 Leave the window hidden for ten minutes with a stream open. Verify: the longest silence is below 90 seconds and a change arrives within two.
-- [ ] 4.4 Click a mail link with Thunderbird installed. Verify: the mail opens.
+- [x] 4.4 Click a mail link with Thunderbird installed. Verify: the mail opens. Tested on Linux with Thunderbird 153 and 162: from a
+      note with Thunderbird running and closed, from the task's details with Thunderbird running. Not on Windows and macOS.
 - [x] 4.5 Load the plugin in Obsidian's mobile emulation (`app.emulateMobile(true)`). Verify: it loads, without the settings group.
 
 ## 5. Traceability and docs

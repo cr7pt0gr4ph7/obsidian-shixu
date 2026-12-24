@@ -72,8 +72,14 @@ the gear menu and select `packages/thunderbird-addon/dist/quiet-tasks-thunderbir
 
 Nothing is saved until you confirm the dialog.
 
-**Open the mail from the task:** click the link in Obsidian. Obsidian asks before it opens the first link of this kind, and your
-system must open `mid:` links with Thunderbird. This step has not been tested yet.
+**Open the mail from the task:** click the link in Obsidian. Thunderbird opens the mail, also if it was closed.
+
+- Obsidian asks before it opens such a link, until you tick **Always open mid:// links**.
+- If Thunderbird is already running, Obsidian can stay in front: switch to Thunderbird yourself.
+- If nothing opens on Linux, Thunderbird is not set up for `mid:` links yet. That is always so with the archive from
+  thunderbird.net; the [add-on's README](../packages/thunderbird-addon/README.md#connect) says what to do.
+- Thunderbird 153 doesn't find a mail whose internal id has rare characters such as `%`. Thunderbird 162 does.
+- Windows and macOS are not tested. On macOS the links may not reach Thunderbird.
 
 **View and complete:** the popup of **Quiet Tasks** in the toolbar shows today's tasks, overdue ones included, or **All** open
 ones. Check a task to complete it; until you close the popup, clearing the checkbox takes that back.
@@ -128,7 +134,7 @@ Obsidian.
 | | Tested | Not tested yet |
 | --- | --- | --- |
 | Chrome | Linux, with Obsidian | Windows and macOS |
-| Thunderbird | Versions 153 and 162 on Linux, with Obsidian | Windows and macOS, opening a mail from its task |
+| Thunderbird | Versions 153 and 162 on Linux, with Obsidian | Windows and macOS; opening a mail from the task's details while Thunderbird is closed |
 | GNOME | GNOME 46, 50 and 51, without Obsidian | With Obsidian, also as Flatpak or Snap; GNOME 47 to 49 |
 
 Bringing Obsidian's window to the front was tested on Linux with X11, not under Wayland and not on Windows or macOS. If
