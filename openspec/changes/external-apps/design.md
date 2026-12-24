@@ -17,6 +17,8 @@ Tried out before writing this, on Linux:
 | What do web pages send? | `Sec-Fetch-Site: cross-site` or `same-site`; a simple GET has no `Origin`, a simple POST has one |
 | GNOME | GJS 1.80 with libsoup 3.4 can send the requests, compute the proof and read the stream |
 | `obsidian://open?vault=…` | Obsidian's code accepts the vault's id (`app.appId`) as well as its name, and focuses an open vault |
+| "Reload app without saving"? | Streams end and the port is free, but the plugin's `onunload` does not run, so nothing may be saved only there |
+| Several vaults? | Each window has its own process and plugin; a second server on the same port gets `EADDRINUSE` |
 
 Not tried: focusing the window under Wayland, and on Windows and macOS; the timers of a window that has been hidden for long.
 
@@ -63,7 +65,8 @@ Not tried: focusing the window under Wayland, and on Windows and macOS; the time
    - *Rejected:* opening all dialogs on top of each other: the last capture would be on top, and closing them is a guessing game.
    - *Rejected:* one list dialog for all captures. Better with many, but it is a second dialog to build; the queue can be shown that way later.
 7. **Bringing the window to the front is attempted, then checked.** `getCurrentWindow()` of `electron.remote`: `restore()` if minimized, `show()`, `focus()`; after up to
-   300 ms report `isFocused()`. `remote` is no API of Obsidian, so without it report the document's focus. The app then opens the `obsidian://` link, which the desktop lets through as an action of the user.
+   300 ms report `isFocused()`. `remote` is no API of Obsidian, so without it report the document's focus. If Obsidian's
+   settings are open in a window of their own, the dialog opens there, and that is the window to focus. The app then opens the `obsidian://` link, which the desktop lets through as an action of the user.
 8. **The revision is a counter of its own.** It rises with the store's `revision`, with the chosen context and with settings that the views use, and is
    prefixed with a random value for this run. Changes are collected for 250 ms.
    - *Rejected:* the store's `revision` alone: it does not move when another context is chosen.

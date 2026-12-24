@@ -308,6 +308,8 @@ data: {"revision":"481fb4a3-4","today":"2026-12-25"}
 - `day`: a new day has begun.
 - A comment line is sent about every 20 seconds. After 90 seconds of silence take the stream for dead and connect again. (While
   its window is hidden, Obsidian's timers can slow down to one a minute.)
+- A stream can end at any time without a last event, also when Obsidian reloads. Connect again: 401 means that the app was
+  disconnected, no answer that Obsidian or the server is off.
 - An app can have four streams; a fifth ends the oldest. Revoking the token ends all of them.
 - A service worker of a Chrome extension is stopped after 30 seconds without events and cannot be relied on to hold the
   stream. Keep it in the page or side panel that shows tasks.
@@ -330,7 +332,8 @@ Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_fin
 Gio._promisify(Soup.Session.prototype, 'send_async', 'send_finish');
 Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
 
-const session = new Soup.Session();
+// libsoup's default of 60 seconds without data is shorter than the 90 after which a stream counts as dead
+const session = new Soup.Session({ timeout: 90 });
 const utf8 = (s) => new TextEncoder().encode(s);
 
 async function call(port, token, method, path, body = null, key = null, cancellable = null) {

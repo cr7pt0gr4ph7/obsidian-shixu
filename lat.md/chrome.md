@@ -3,7 +3,7 @@ type: Concept
 ---
 # Chrome extension
 
-Planned: captures text selected on a web page and shows today's tasks in Chrome's side panel. It will be in `packages/chrome-extension/` as `@quiet-tasks/chrome-extension`.
+Planned: captures text selected on a web page and shows today's tasks in Chrome's side panel. It will be in `packages/chrome/` as `@quiet-tasks/chrome`.
 
 It talks to the plugin as [[external-apps]] describes, with the client from `packages/app-client/`.
 
