@@ -6,7 +6,7 @@ openspec: [gnome-extension]
 
 An icon in GNOME's top bar whose menu shows the tasks of today, completes them and adds new ones. It is the package `packages/gnome-extension/`, for GNOME Shell 46 to 51.
 
-It uses the plugin's local server, see [[external-apps#External apps#App interface]]. So far it has been tested with the mock server only, not with Obsidian.
+It uses the plugin's local server, see [[external-apps#External apps#App interface]]. It has been tried with the plugin in Obsidian, see [[gnome#GNOME extension#Testing the extension]].
 
 ## Parts of the extension
 
@@ -27,7 +27,9 @@ Realizes: [[decisions#One npm workspace for all packages]].
 
 It connects through the settings window to the mock server of `packages/app-client/`, see [[external-apps#External apps#Client package]]. Two shells at once need a network namespace each, because pairing asks every server on the ports. `soup.js` and the user interface are tested only there.
 
-It passed in GNOME 46.0, 50.1 and 51.0. 47 to 49 are listed as supported from the porting guides only. A system without GNOME's own Chinese translation shows the extension in English: GLib translates nothing for a program that lacks the language.
+With the plugin in Obsidian 1.15.1 it was tried by hand in GNOME 46.0 on Wayland: connecting, adding with a date and time, completing and reopening (also a repeating task), showing a task, closing and starting Obsidian, disconnecting in Obsidian. Obsidian as Flatpak or Snap is untested. The menu has no "Overdue" group while the plugin postpones overdue tasks automatically, which is its default.
+
+The shell test passed in GNOME 46.0, 50.1 and 51.0. 47 to 49 are listed as supported from the porting guides only. A system without GNOME's own Chinese translation shows the extension in English: GLib translates nothing for a program that lacks the language.
 
 ## One adapter for the connection
 
@@ -80,6 +82,14 @@ A file: it needs its own handling of writes that are still running when the exte
 A completed task keeps its row, checked, until the menu closes, so a wrong click is taken back with a second one. The list from Obsidian no longer contains it; the model remembers the row's place.
 
 - constrains:: [[openspec:gnome-extension#Completing tasks]] {strength: must}
+
+## The shell raises Obsidian's window
+
+The extension activates the window of the connected vault itself and opens the `obsidian://` link only if there is none. On Wayland a program cannot raise itself, and Obsidian stayed minimized even when it got the link.
+
+The window is found by its class and by the vault's name at the end of its title. Of two vaults with the same name the one used last comes to the front.
+
+- constrains:: [[openspec:gnome-extension#Opening a task in Obsidian]]
 
 ## Extensions run inside the shell
 

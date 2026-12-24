@@ -41,13 +41,13 @@ export default class QuietTasksExtension extends Extension {
             icon: Gio.icon_new_for_string(this.dir.resolve_relative_path('icons/quiet-tasks-symbolic.svg').get_path()),
             openPreferences: () => this.openPreferences(),
             startObsidian: () => {
-                startObsidian(this._connection?.openUrl);
+                startObsidian(this._connection);
                 this._model.expectObsidian();
             },
             openTask: async ref => {
                 const focused = await this._model?.open(ref);
                 if (focused === false)
-                    startObsidian(this._connection?.openUrl);
+                    startObsidian(this._connection);
             },
         });
         Main.panel.addToStatusArea(this.uuid, this._indicator);
