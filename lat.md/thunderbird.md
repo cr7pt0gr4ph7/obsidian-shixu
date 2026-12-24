@@ -105,9 +105,13 @@ A `mid:` link opens a mail by its Message-ID. Thunderbird 153 looks for the text
 
 - constrains:: [[openspec:thunderbird-extension#Link back to the mail]] {strength: must}
 
-[[packages/app-client/src/links.ts#mailLink]] therefore leaves an id as it is unless it would break the link. `/`, `?`, `#`, `&`, `+`, `%`, brackets and parentheses in an id work in both versions. Thunderbird finds only mails that it has indexed.
+[[packages/app-client/src/links.ts#mailLink]] therefore leaves an id as it is unless it would break the link. `/`, `?`, `#`, `&`, `+`, `%`, brackets and parentheses in an id work in both versions when the link reaches Thunderbird unchanged. Thunderbird finds only mails that it has indexed.
 
-In Obsidian the link works as `[text](mid:…)`. A bare `mid:` address or `<mid:…>` is taken for a mail address, and Obsidian asks before it opens the first such link.
+In Obsidian the link works as `[text](mid:…)`. A bare `mid:` address or `<mid:…>` is taken for a mail address, and Obsidian asks before it opens such a link, until "Always open mid:// links" is ticked.
+
+Obsidian encodes `%`, `[`, `]`, `{`, `}`, `|`, `^` and `` ` `` in the links of a note. Thunderbird 162 decodes them; 153 says that it did not find the mail. Such ids are rare, and no other way to write the link avoids it.
+
+The system has to know Thunderbird as the program for `mid:`. On Linux that is `x-scheme-handler/mid` in its desktop file; the link then opens the mail whether Thunderbird runs or not.
 
 ## Building the add-on
 

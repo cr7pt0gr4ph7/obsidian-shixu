@@ -27,6 +27,11 @@ Themes" and choose "Install Add-on From File…". For development, load `dist/ad
 While Obsidian is closed, new tasks wait in Thunderbird and are sent once it runs again. To disconnect, open the
 add-on's settings with the gear in the popup.
 
+The link in a task opens the mail in Thunderbird, also when Thunderbird is closed. Obsidian asks before it opens such a
+link; tick "Always open mid:// links" to be asked only once. If nothing opens on Linux, make Thunderbird the program for
+these links, with the name of its desktop file: `xdg-mime default thunderbird.desktop x-scheme-handler/mid`. Thunderbird
+from the archive on thunderbird.net has no desktop file, so create one first, with `%u` in its `Exec` line.
+
 To try the add-on without Obsidian, start the [mock server](../app-client/README.md) with
 `npm run mock -w packages/app-client`.
 
