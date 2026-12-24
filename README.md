@@ -429,7 +429,7 @@ npm run build
 
 ```
 
-The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md).
+The repository is an npm workspace: run the commands in its root. The plugin is the package `packages/plugin/`; the core syntax of search queries is read by [`packages/query-parser/`](packages/query-parser/README.md), template expressions by [`packages/expression-parser/`](packages/expression-parser/README.md). The Chrome extension in [`packages/chrome/`](packages/chrome/README.md) is a package of its own.
 
 Inside a package, imports of files in other folders start with a `#` and the package's name, which stands for its `src/` folder: `import { walkTasks } from "#obsidian-plugin/tasks/tree"` reads `packages/plugin/src/tasks/tree.ts`. The `imports` field in each `package.json` defines this.
 

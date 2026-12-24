@@ -1,0 +1,49 @@
+// The parts of Chrome's interface the extension uses, for tests
+import { vi } from "vitest";
+
+type Listener = (...args: any[]) => unknown;
+
+const event = () => {
+  const listeners: Listener[] = [];
+  return {
+    addListener: (l: Listener) => void listeners.push(l),
+    removeListener: (l: Listener) => void listeners.splice(listeners.indexOf(l), 1),
+    /** Tell all listeners, as Chrome does */
+    fire: (...args: unknown[]) => listeners.map((l) => l(...args)),
+  };
+};
+
+export function fakeChrome() {
+  const alarms = new Map<string, unknown>();
+  let badge = "";
+  const chrome = {
+    action: {
+      onClicked: event(),
+      setBadgeText: vi.fn(async ({ text }: { text: string }) => void (badge = text)),
+      setBadgeBackgroundColor: vi.fn(async () => {}),
+      setTitle: vi.fn(async () => {}),
+    },
+    alarms: {
+      onAlarm: event(),
+      get: async (name: string) => alarms.get(name),
+      create: async (name: string, how: unknown) => void alarms.set(name, how),
+      clear: async (name: string) => alarms.delete(name),
+    },
+    commands: { onCommand: event(), getAll: vi.fn(async () => [{ name: "capture", shortcut: "Alt+Shift+Q" }]) },
+    contextMenus: { onClicked: event(), create: vi.fn(), removeAll: vi.fn((done: () => void) => done()) },
+    runtime: {
+      id: "extension",
+      onInstalled: event(),
+      onStartup: event(),
+      onMessage: event(),
+      sendMessage: vi.fn(async (_: unknown): Promise<unknown> => undefined),
+    },
+    scripting: { executeScript: vi.fn(async (_: unknown): Promise<unknown[]> => []) },
+    sidePanel: { open: vi.fn(async () => {}) },
+    storage: { local: { setAccessLevel: vi.fn(async () => {}) } },
+    tabs: { query: vi.fn(async (_: unknown): Promise<unknown[]> => []), update: vi.fn(async () => {}), create: vi.fn(async () => {}) },
+    windows: { getCurrent: async () => ({ id: 7 }) },
+  };
+  vi.stubGlobal("chrome", chrome);
+  return { chrome, alarms, badge: () => badge };
+}

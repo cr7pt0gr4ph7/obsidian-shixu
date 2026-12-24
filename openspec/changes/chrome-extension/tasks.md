@@ -1,0 +1,18 @@
+## 1. Extension with sample tasks
+
+- [x] 1.1 Package, build, archive for the Chrome Web Store
+- [x] 1.2 Capture with context menu, shortcut and panel button, with link to the passage
+- [x] 1.3 Waiting tasks with badge and alarm
+- [x] 1.4 Side panel: today and lists, complete, reopen, waiting tasks, connection, settings
+- [x] 1.5 English and Chinese, light and dark, keyboard
+
+## 2. Connection to Obsidian
+
+- [ ] 2.1 `TaskBackend` and `Outbox` with the client of the change `external-apps`
+- [ ] 2.2 Test against its mock server
+- [ ] 2.3 Remove the sample tasks from the build
+
+## 3. Release
+
+- [ ] 3.1 Test with the plugin in Obsidian on Windows, macOS and Linux
+- [ ] 3.2 User documentation

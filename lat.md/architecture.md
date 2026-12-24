@@ -289,7 +289,7 @@ Realizes: [[import]].
 
 The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `@quiet-tasks/query-parser` and `@quiet-tasks/expression-parser`.
+They are the plugin in `packages/plugin/`, the core query syntax in `packages/query-parser/` and template expressions in `packages/expression-parser/`, which the plugin imports as `@quiet-tasks/query-parser` and `@quiet-tasks/expression-parser`. The Chrome extension in `packages/chrome/` is built on its own, see [[chrome]].
 
 The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The two parsers have no build output: their `build` only checks types, and the plugin bundles their TypeScript source.
 

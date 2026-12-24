@@ -11,6 +11,7 @@ The detailed, testable behavior lives in the OpenSpec specifications under `open
 - [[settings]] — settings, first-launch defaults and the interface language
 - [[import]] — the Shiguangxu import tool
 - [[api]] — the API for other plugins and scripts: task objects, task references and the change event
+- [[chrome]] — the Chrome extension: tasks from web pages, and the side panel
 - [[decisions]] — design choices and the alternatives they rule out
 - [[constraints]] — rules from Obsidian, other plugins and file systems that bind the design
 - [[architecture]] — the parts of the code and where each concept is realized

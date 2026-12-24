@@ -1,0 +1,38 @@
+{
+  "name": "@quiet-tasks/chrome",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/chrome"
+  },
+  "imports": {
+    "#chrome/*.json": "./src/*.json",
+    "#chrome/*.svelte": "./src/*.svelte",
+    "#chrome/*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
+    "build": "npm run check && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "esbuild-svelte": "^0.9.5",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.3.0",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "lucide": "^1.94.0"
+  }
+}
