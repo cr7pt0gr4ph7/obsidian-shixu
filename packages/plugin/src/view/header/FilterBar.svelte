@@ -16,7 +16,7 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import QuadFilterBar from "#obsidian-plugin/view/boards/QuadFilterBar.svelte";
   import type { ContextChoice } from "@quiet-tasks/task-views/contexts";
-  import { isHistorySection } from "#obsidian-plugin/view/sections";
+  import { sectionTraits } from "#obsidian-plugin/view/sections";
 
   let { ctx }: { ctx: QxViewContext } = $props();
 
@@ -146,7 +146,7 @@
       {@render filterPills(extraFilters)}
     {/if}
   </div>
-{:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length)}
+{:else if ctx.section === "stats" ? ctx.filters.length : sectionTraits(ctx.section).tasks && (ctx.query || ctx.filters.length)}
   <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
        ("Statistics" applies the tag, list and goal filters but not the search) -->
   <div class="qx-filterbar">

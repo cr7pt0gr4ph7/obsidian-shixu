@@ -36,9 +36,23 @@ It also loads the lists once the workspace is ready and owns the day rollover: a
 
 Code: [[packages/plugin/src/main.ts#QxPlugin]]; initial settings in [[packages/plugin/src/settings/index.ts#resolveInitialSettings]]; the settings tab in [[packages/plugin/src/settings/view.ts#QxSettingTab]], drawn by Obsidian from its setting definitions or, before Obsidian 1.13, by [[packages/plugin/src/settings/compat.ts#renderSettingPages]] and [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]].
 
+It loads the [[architecture#Extension system]] before the view is registered, runs the sub-plugins' `onReady` once the lists are loaded, and names a sub-plugin that fails in a notice.
+
 It creates the [[api#API object]] as `plugin.api` and removes its change callbacks on unload, and rebuilds open Quiet Tasks views that an earlier instance of the plugin made, so that they use its store ([[decisions#One store for the view and the API]]).
 
 Realizes: [[openspec:main-view#Opening the view]], [[openspec:main-view#Day rollover]], [[openspec:task-operations#Automatic postponing of overdue tasks]], [[openspec:settings#Initial values of unsaved settings]].
+
+## Extension system
+
+Features add their parts to the plugin through typed extension points, so that a feature can be loaded and unloaded while the plugin runs, in any order. So far the core's own sections and sidebar groups use it; no feature can be switched off yet.
+
+A sub-plugin declares its extensions in `setup()`. [[packages/plugin/src/extensions/host.ts#SubPluginHost]] sets up all sub-plugins, publishes their extensions in one step in [[packages/plugin/src/extensions/registry.ts#ExtensionRegistry]] and removes them again when a sub-plugin is unloaded. See [[decisions#Extensions are collected and published at once]].
+
+The points are the keys of [[packages/plugin/src/extensions/types.ts#ExtensionMap]]: `section` (a page of the view with its sidebar entry) and `sidebar-group` (a collapsible group below the sections). The core reads them with [[packages/plugin/src/extensions/index.ts#extensions]] whenever it needs them and never keeps an extension; the plugin redraws open views when a point changes.
+
+The core registers its own parts through the same points ([[packages/plugin/src/view/coreExtensions.ts#CORE]]). What the header, the keys and the clipboard may do in a section comes from its traits ([[packages/plugin/src/view/sections.ts#sectionTraits]]), see [[decisions#Sections describe themselves with traits]].
+
+Calls into an extension go through [[packages/plugin/src/extensions/guard.ts#guarded]], and its components are drawn in an error boundary: an error leaves out only that part and is logged once.
 
 ## Task store
 
@@ -196,7 +210,7 @@ The view is built from Svelte components, one folder per area of the screen; sma
 
 The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars in `packages/plugin/src/view/header/`, one component per board in `packages/plugin/src/view/boards/` ("Recently deleted" and "Activity log" in `packages/plugin/src/features/history/boards/`), task rows, groups, drag and drop and the detail drawer in `packages/plugin/src/view/task/`, shared controls in [[architecture#Packages#Interface packages]], those that need the store or the parser (the quick-add preview, the goal picker) in `packages/plugin/src/view/controls/`, and modals in `packages/plugin/src/view/modals/`.
 
-Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
+Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (draws the board of the section's extension), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 
 Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/task-parser/src/taskDates.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
 

@@ -54,6 +54,9 @@ import { queryFacts } from "./queryFacts";
 import { HintManager } from "#obsidian-plugin/features/hints/manager";
 import { HINTS } from "#obsidian-plugin/features/hints/definitions";
 import { activeHints, setActiveHints } from "#obsidian-plugin/features/hints/index";
+import { SubPluginHost } from "./extensions/host";
+import { extensions, setActiveExtensions } from "./extensions/index";
+import { CORE } from "./view/coreExtensions";
 import { normalizeHintSettings } from "#obsidian-plugin/features/hints/state";
 import { createApi, type ApiHandle, type QxApi } from "#obsidian-plugin/plugin-api/api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "#obsidian-plugin/features/capture/captureUi";
@@ -101,6 +104,8 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   private statusBarEl: HTMLElement | null = null;
   /** Usage hints: feature code reports events with `hints.events.trigger(name, data)` */
   hints!: HintManager;
+  /** Loads the sub-plugins and publishes their extensions */
+  private subPlugins: SubPluginHost | null = null;
   /** The focus timer: owned by the plugin, shown by the views and the status bar item */
   focus!: FocusTimer;
   private focusStatusBar: FocusStatusBar | null = null;
@@ -158,6 +163,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         })
       );
     }
+    this.setupExtensions();
     this.setupFocusTimer();
     this.setupCalendars();
     this.apiHandle = createApi(this);
@@ -244,6 +250,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       void this.externalApps?.start();
       void this.ensureTasksLoaded().then(() => {
         this.focus.restore();
+        this.subPlugins?.ready();
         this.updateStatusBar();
         // Calendars after the tasks, so a board is shown before the feeds are read
         void this.calendar.loadCache().then(() => this.refreshCalendars(false));
@@ -259,6 +266,30 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         this.refreshCalendarsIfDue(true);
       }, 60000)
     );
+  }
+
+  /** Publish the core's extensions and those of the sub-plugins; open views follow every later change of them */
+  // @tg: implements:: [[openspec:extension-system#Feature that fails]] {confidence: partial}
+  private setupExtensions() {
+    const host = new SubPluginHost(this.app, this.store, (plugin) => new Notice(tr("extensions.failed", { name: plugin.name() })));
+    this.subPlugins = host;
+    setActiveExtensions(host.extensions);
+    host.load([CORE]);
+    this.register(host.extensions.onChange(() => this.refreshViews()));
+  }
+
+  /** Draw the open Quiet Tasks views and Today panels again */
+  private refreshViews() {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_QX)) {
+      if (leaf.view instanceof QxView) leaf.view.ctx.refresh();
+    }
+    this.refreshTodayPanels();
+  }
+
+  private refreshTodayPanels() {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)) {
+      if (leaf.view instanceof TodayPanelView) leaf.view.ctx.refresh();
+    }
   }
 
   /**
@@ -801,6 +832,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     if (activeHints() === this.hints) setActiveHints(null);
     this.externalApps?.dispose();
     this.externalApps = null;
+    if (this.subPlugins && extensions() === this.subPlugins.extensions) setActiveExtensions(null);
+    this.subPlugins?.dispose();
+    this.subPlugins = null;
     this.apiHandle?.dispose();
     this.apiHandle = null;
     unregisterIcons(this.addedIcons);
@@ -951,9 +985,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     await this.saveData(this.settings);
     // The status bar item and the Today panel follow the settings saved from the view or the settings tab at once
     this.updateStatusBar();
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)) {
-      if (leaf.view instanceof TodayPanelView) leaf.view.ctx.refresh();
-    }
+    this.refreshTodayPanels();
     this.externalApps?.settingsChanged();
     await this.backups.update(this.settings, this.settings.settingsBackups);
   }

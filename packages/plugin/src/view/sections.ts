@@ -1,4 +1,6 @@
-// Sections of the main view: the boards that can be shown, with their sidebar label, group and icon
+// Sections of the main view: their names, and what the code reads of their extensions (see coreExtensions.ts)
+import { extensions } from "#obsidian-plugin/extensions/index";
+import { SECTION_GROUPS, type SectionExtension, type SectionGroup, type SectionTraits } from "#obsidian-plugin/extensions/types";
 import { tr, translatedTable } from "@quiet-tasks/i18n";
 
 /** The names of the sections that can be chosen as "Default view" and opened by name (all but a single list's section) */
@@ -40,23 +42,30 @@ export function toSectionName(value: unknown): SectionName | undefined {
   return Object.prototype.hasOwnProperty.call(OLD_SECTION_NAMES, value) ? OLD_SECTION_NAMES[value] : undefined;
 }
 
+/** What applies to a section that is not there, e.g. because its feature is off */
+const NO_TRAITS: SectionTraits = { tasks: false, batch: false, hideCompleted: false, arrange: false, paste: false, main: false, detail: false, closesDetail: false };
+
+export function sectionExtension(section: Section): SectionExtension | undefined {
+  return extensions().get("section", section);
+}
+
+export function sectionTraits(section: Section): SectionTraits {
+  return sectionExtension(section)?.traits ?? NO_TRAITS;
+}
+
+const GROUP_LABELS = { tasks: "common.tasks", notes: "view.notes", planning: "common.planning", insights: "view.insights" } as const satisfies Record<SectionGroup, string>;
+
+/** The sections of the sidebar under their headings; a heading without sections is left out */
 // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:7f125a49c79b"}
-export const SECTIONS = translatedTable<{ key: SectionName | "activity"; label: string; /** Heading in the sidebar; null for the icon button at its bottom */ group: string | null; icon: string }>(() => [
-  { key: "all", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
-  { key: "matrix", label: tr("common.matrix"), group: tr("common.tasks"), icon: "layout-grid" },
-  { key: "schedule", label: tr("common.schedule"), group: tr("common.tasks"), icon: "clock" },
-  { key: "unscheduled", label: tr("common.unscheduled"), group: tr("common.tasks"), icon: "archive" },
-  { key: "recurring", label: tr("common.recurring"), group: tr("common.tasks"), icon: "repeat" },
-  { key: "waiting", label: tr("view.waitingFor"), group: tr("common.tasks"), icon: "hourglass" },
-  { key: "memos", label: tr("common.memos"), group: tr("view.notes"), icon: "sticky-note" },
-  { key: "day", label: tr("common.myDay"), group: tr("common.planning"), icon: "sun" },
-  { key: "week", label: tr("common.myWeek"), group: tr("common.planning"), icon: "calendar-days" },
-  { key: "month", label: tr("common.myMonth"), group: tr("common.planning"), icon: "calendar" },
-  { key: "stats", label: tr("common.statistics"), group: tr("view.insights"), icon: "bar-chart-3" },
-  { key: "goals", label: tr("goals.goals"), group: tr("view.insights"), icon: "target" },
-  // @tg: implements:: [[openspec:activity-log#Activity section]]
-  { key: "activity", label: tr("common.activity"), group: null, icon: "history" },
-]);
+export function sectionGroups(): { key: SectionGroup; label: string; items: SectionExtension[] }[] {
+  const all = extensions().all("section");
+  return SECTION_GROUPS.map((key) => ({ key, label: tr(GROUP_LABELS[key]), items: all.filter((s) => s.group === key) })).filter((g) => g.items.length);
+}
+
+/** The sections with an icon button at the bottom of the sidebar, left of the gear */
+export function footSections(): SectionExtension[] {
+  return extensions().all("section").filter((s) => s.group === "foot");
+}
 
 /** The views of "Activity" as its switch names them, in its order */
 export const HISTORY_VIEWS = translatedTable<{ key: HistorySection; label: string; icon: string }>(() => [
@@ -65,11 +74,10 @@ export const HISTORY_VIEWS = translatedTable<{ key: HistorySection; label: strin
   { key: "deleted", label: tr("common.recentlyDeleted"), icon: "trash-2" },
 ]);
 
-/** The entry of `SECTIONS` that stands for a section: "Recently deleted" belongs to "Activity", a single list has none */
+/** The section whose title and sidebar entry stand for a section: "Recently deleted" belongs to "Activity" */
 // @tg: implements:: [[openspec:activity-log#Views of Activity]]
-export function sectionEntry(section: Section) {
-  const key = section === "deleted" ? "activity" : section;
-  return SECTIONS.find((s) => s.key === key);
+export function sectionEntry(section: Section): SectionExtension | undefined {
+  return sectionExtension(section === "deleted" ? "activity" : section);
 }
 
 /**
@@ -80,7 +88,8 @@ export function sectionEntry(section: Section) {
 // @tg: implements:: [[openspec:commands#Section cycling]]
 export function adjacentSection(section: Section, delta: 1 | -1): Section {
   // "Activity" is not in the cycle; from it, the cycle starts over as from a list
-  const keys: readonly Section[] = SECTIONS.map((s) => s.key).filter((k) => !isHistorySection(k));
+  const keys = sectionGroups().flatMap((g) => g.items.filter((s) => s.traits.main).map((s) => s.id));
+  if (!keys.length) return section;
   const i = keys.indexOf(section);
   if (i < 0) return delta > 0 ? keys[0] : keys[keys.length - 1];
   return keys[(i + delta + keys.length) % keys.length];

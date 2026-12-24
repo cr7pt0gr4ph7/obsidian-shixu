@@ -14,7 +14,7 @@ import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { shownMonday } from "#obsidian-plugin/view/boards/days";
 import { fitButtonState, openTimetable } from "#obsidian-plugin/view/boards/timetable";
-import { HISTORY_VIEWS, isHistorySection } from "#obsidian-plugin/view/sections";
+import { HISTORY_VIEWS, isHistorySection, sectionTraits } from "#obsidian-plugin/view/sections";
 import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
 import { addListEntries } from "#obsidian-plugin/view/rail/menus";
 import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
@@ -67,14 +67,14 @@ export async function setDaySpan(ctx: QxViewContext, sp: 1 | 3 | 7) {
 /** Sections whose header has the "Hide completed" toggle (not grouped by status, whose "Done" group shows them anyway) */
 // @tg: implements:: [[openspec:main-view#Hide completed tasks]]
 export function hasHideCompletedToggle(ctx: QxViewContext): boolean {
-  return !ctx.statusGrouped() && ctx.section !== "month" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
+  return !ctx.statusGrouped() && sectionTraits(ctx.section).hideCompleted;
 }
 
 /** Sections whose header has the "Batch" button */
 export function hasBatchButton(ctx: QxViewContext): boolean {
   // The timeline has no batch mode (see "Planning board layouts")
   if (ctx.planBoard()) return false;
-  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
+  return sectionTraits(ctx.section).batch;
 }
 
 // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}
@@ -503,7 +503,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
       }
     }
   }
-  if (ctx.section !== "memos" && ctx.section !== "stats") {
+  if (sectionTraits(ctx.section).tasks) {
     if (ctx.section === "month") {
       menu.addSeparator();
       addSortItem(menu, ctx);

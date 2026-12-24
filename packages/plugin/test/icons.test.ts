@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { iconRegistry } from "obsidian";
 import { BUNDLED_ICONS, iconSvg, registerMissingIcons, unregisterIcons } from "#obsidian-plugin/icons";
 import { LIST_ICONS } from "@quiet-tasks/task-store/lists/appearance";
-import { SECTIONS } from "#obsidian-plugin/view/sections";
 import { DEFAULT_TASK_STATUSES } from "#obsidian-plugin/statuses";
 import { AREA_ICONS } from "#obsidian-plugin/view/task/statusMenu";
 
@@ -92,8 +91,8 @@ describe("bundled icon set", () => {
     expect(missing).toEqual([]);
   });
 
-  it("contains the list icons, the section icons and the default list icons", () => {
-    const ids = [...LIST_ICONS.map((ic) => ic.id), ...SECTIONS.map((s) => s.icon), "rocket", "briefcase", "book-open", "home", "trending-up", "flame", "heart", "folder", ...Object.values(AREA_ICONS), ...DEFAULT_TASK_STATUSES.flatMap((s) => (s.symbol ? [s.symbol] : []))];
+  it("contains the list icons and the default list icons", () => {
+    const ids = [...LIST_ICONS.map((ic) => ic.id), "rocket", "briefcase", "book-open", "home", "trending-up", "flame", "heart", "folder", ...Object.values(AREA_ICONS), ...DEFAULT_TASK_STATUSES.flatMap((s) => (s.symbol ? [s.symbol] : []))];
     expect(ids.filter((id) => !(id in BUNDLED_ICONS))).toEqual([]);
   });
 

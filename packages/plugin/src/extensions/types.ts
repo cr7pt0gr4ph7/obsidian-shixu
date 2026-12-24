@@ -88,8 +88,8 @@ export interface SectionExtension extends Extension {
   readonly id: Section;
   label(): string;
   readonly icon: string;
-  /** The heading it stands under in the sidebar; null: not in the sidebar */
-  readonly group: SectionGroup | null;
+  /** The heading it stands under in the sidebar; "foot": an icon button at the bottom, left of the gear; null: not in the sidebar */
+  readonly group: SectionGroup | "foot" | null;
   readonly traits: SectionTraits;
   readonly board: SvelteComponent<{ ctx: QxViewContext }>;
   /** Classes of the scrolling element around the board */

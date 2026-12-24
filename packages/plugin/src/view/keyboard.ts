@@ -4,12 +4,19 @@ import type { QxViewContext } from "./context.svelte";
 import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
 import { focusSearch } from "#obsidian-plugin/view/header/actions";
-import { isHistorySection } from "./sections";
+import { guarded } from "#obsidian-plugin/extensions/guard";
+import { sectionExtension } from "./sections";
 import { endCut } from "#obsidian-plugin/view/task/clipboard";
 import { moveSelection } from "#obsidian-plugin/view/task/keyMove";
 import { indentSelection, unindentSelection } from "#obsidian-plugin/view/task/keyIndent";
 import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, whatNowNext, whatNowOpen, whatNowSkip, whatNowUndo, whatNowView } from "#obsidian-plugin/view/whatnow/screen";
 import { isOpenStatus } from "#obsidian-plugin/statuses";
+
+/** Let the section use Escape, e.g. to clear a search of its own */
+function sectionTookEscape(ctx: QxViewContext): boolean {
+  const section = sectionExtension(ctx.section);
+  return !!section && guarded(section, () => section.onEscape?.(ctx) ?? false, false);
+}
 
 // @tg: implements:: [[openspec:main-view#Keyboard shortcuts]] {reviewed: "fp:280b9772f921"}
 // @tg: implements:: [[openspec:main-view#Escape key]] {reviewed: "fp:b491dc7b7030"}
@@ -59,17 +66,7 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     } else if (ctx.batchMode) {
       setBatchMode(ctx, false);
       ctx.render();
-    } else if (ctx.section === "memos" && ctx.memoQuery) {
-      ctx.memoQuery = "";
-      ctx.render();
-    } else if (ctx.section === "goals") {
-      // Only its own search: the task boards' search and filters are not shown here
-      ctx.goalQuery = "";
-      ctx.render();
-    } else if (isHistorySection(ctx.section) && ctx.historyQuery) {
-      ctx.historyQuery = "";
-      ctx.render();
-    } else if (ctx.query || ctx.filters.length) {
+    } else if (!sectionTookEscape(ctx) && (ctx.query || ctx.filters.length)) {
       ctx.query = "";
       ctx.filters = [];
       ctx.render();

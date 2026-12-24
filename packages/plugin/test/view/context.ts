@@ -4,7 +4,10 @@ import { DEFAULT_SETTINGS, type QxSettings } from "#obsidian-plugin/settings/ind
 import { TaskStore } from "#obsidian-plugin/store";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
+import { SubPluginHost } from "#obsidian-plugin/extensions/host";
+import { setActiveExtensions } from "#obsidian-plugin/extensions/index";
 import { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { CORE } from "#obsidian-plugin/view/coreExtensions";
 
 /** Lists given as Markdown task lines, keyed by list name */
 export function makeContext(lists: Record<string, string>, settings: Partial<QxSettings> = {}) {
@@ -32,6 +35,11 @@ export function makeContext(lists: Record<string, string>, settings: Partial<QxS
     preamble: "",
     tasks: parseMarkdown(md, name + ":"),
   })) as unknown as ListInfo[];
+  const host = new SubPluginHost(app as never, store, (_, e) => {
+    throw e;
+  });
+  host.load([CORE]);
+  setActiveExtensions(host.extensions);
   const contentEl = document.createElement("div");
   document.body.appendChild(contentEl);
   const ctx = new QxViewContext(app as never, contentEl, store, async () => {}, () => {});

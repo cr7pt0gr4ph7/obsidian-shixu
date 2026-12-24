@@ -33,8 +33,8 @@ This file explains the choices. What the code does today limits them:
 ### Sub-plugins declare, the host publishes at once
 
 `setup()` only declares extensions. The host runs the setup of all sub-plugins and then publishes all their
-extensions in one step. During `setup()` the reader is empty, so no sub-plugin can see whether another one
-ran before it. State is restored and timers are started in `onReady`.
+extensions in one step. During `setup()` the reader does not have the extensions of this step yet, so no sub-plugin
+can see whether another one ran before it. State is restored and timers are started in `onReady`.
 
 - Rejected: publishing each extension as it is registered. Code would come to depend on the load order
   without anyone noticing.
@@ -57,8 +57,9 @@ timer off, but has to survive when Obsidian closes.
 ### Order is data
 
 Readers get extensions sorted by `order`, then `id`. Built-in items get orders in steps of 100, so there is
-room between them. A duplicate id within a point is an error, because no order-independent winner exists; a test
-that loads all bundled sub-plugins catches it before a release.
+room between them. A duplicate id within a point is an error, because no order-independent winner exists: of the
+sub-plugins loaded together, all that share the id are left out. A test that loads all bundled sub-plugins catches it
+before a release.
 
 ### The core uses the points for its own parts
 
@@ -123,6 +124,7 @@ part of the work: a new section only works once the header, the shortcuts, the b
 traits.
 
 - motivated_by: [[lat.md/decisions#Decisions#One view with sections]]
+- Comparisons about one board of the core stay, such as the day that "My day" shows or the second layout of "All".
 - If the open section goes away, the view shows "My day". The saved "Default view" is kept, because the feature may
   come back.
 

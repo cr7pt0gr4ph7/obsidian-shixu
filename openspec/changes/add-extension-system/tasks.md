@@ -1,21 +1,22 @@
 ## 1. Registry and host
 
-- [ ] 1.1 Add `packages/plugin/src/extensions/` with the interfaces of `interfaces.ts`, the registry (sorted, cached
+- [x] 1.1 Add `packages/plugin/src/extensions/` with the interfaces of `interfaces.ts`, the registry (sorted, cached
       arrays; duplicate ids throw) and the host (collect, publish once, `onReady`, `onSwitchOff`, unload, `failed`). Annotate with
       `@tg: implements::` for `[[openspec:extension-system#Switching a feature off and on]]` `{confidence: partial}`,
       `[[openspec:extension-system#Data of a feature that is off]]`,
       `[[openspec:extension-system#Stable order]]` and `[[openspec:extension-system#Feature that fails]]`.
-- [ ] 1.2 Add the guard for calls into extensions, with one log entry per extension.
-- [ ] 1.3 Unit tests: the same published lists for every load order; an empty reader during `setup()`; nothing left after
+- [x] 1.2 Add the guard for calls into extensions, with one log entry per extension.
+- [x] 1.3 Unit tests: the same published lists for every load order; a reader without them during `setup()`; nothing left after
       unloading; a `setup()` that throws publishes nothing.
-- [ ] 1.4 Load the host in `main.ts` before the lists are read for the first time, and refresh open views on `onChange`.
+- [x] 1.4 Load the host in `main.ts` before the lists are read for the first time, and refresh open views on `onChange`.
 
 ## 2. The core on the extension points
 
-- [ ] 2.1 Replace the comparisons with section names in `packages/plugin/src/` by `SectionTraits`, without a visible change.
+- [x] 2.1 Replace the comparisons with section names in `packages/plugin/src/` that ask what a section can do by
+      `SectionTraits`, without a visible change. Those about one board of the core stay.
       Verify: `npm test` passes unchanged.
-- [ ] 2.2 Register the existing sections and sidebar groups through `section` and `sidebar-group`; build the sidebar, the
-      body, the counts, the section cycle and "Default view" from them.
+- [x] 2.2 Register the existing sections and sidebar groups through `section` and `sidebar-group`; build the sidebar, the
+      body, the counts and the section cycle from them.
 - [ ] 2.3 Register the existing row details through `task-row-item`. Verify: measure drawing a list of 500 tasks before and
       after.
 - [ ] 2.4 Add `TaskNode.fields` and move `estimate` and `spent` behind `task-field`, including `keepOn` for the clipboard, the
@@ -41,7 +42,7 @@
 
 - [ ] 4.1 Make "Memos" the sub-plugin `memos` with its section, header actions, command and settings. The memo folder stays
       excluded from the lists in the store.
-- [ ] 4.2 Fall back to "My day" and keep the saved "Default view"; reject `api.open({ section: "memos" })` while it is off.
+- [ ] 4.2 Offer only the registered sections as "Default view" in the settings. Fall back to "My day" and keep the saved "Default view"; reject `api.open({ section: "memos" })` while it is off.
       Annotate with `@tg: implements::` for `[[openspec:memos#Switching Memos off]]` and `[[openspec:memos#View without Memos]]`.
 - [ ] 4.3 Tests for each scenario of both requirements, annotated with `@tg: verifies::`.
 

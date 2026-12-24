@@ -2,7 +2,8 @@
 import type { App, Component as ObsidianComponent, Menu, SettingDefinitionItem } from "obsidian";
 import type { Component as SvelteComponent } from "svelte";
 import type { CommandDef } from "../../../packages/plugin/src/commands";
-import type { ListInfo, TaskNode, TaskStatus, TaskStore } from "../../../packages/plugin/src/store";
+import type { TaskStore } from "../../../packages/plugin/src/store";
+import type { ListInfo, TaskNode, TaskStatus } from "../../../packages/task-parser/src/model";
 import type { QxViewContext } from "../../../packages/plugin/src/view/context.svelte";
 import type { TaskHost } from "../../../packages/plugin/src/view/host.svelte";
 
@@ -59,7 +60,7 @@ export interface SubPlugin {
 export interface SubPluginContext {
   readonly app: App;
   readonly store: TaskStore;
-  /** Published extensions. Empty during `setup()`; use it from `onReady` or later */
+  /** Published extensions. Without those that are loaded together with this sub-plugin until `onReady` */
   readonly extensions: ExtensionReader;
   /** Loaded and unloaded with the sub-plugin: `lifetime.registerEvent(…)`, `.registerInterval(…)`, `.register(…)` */
   readonly lifetime: ObsidianComponent;
@@ -72,11 +73,16 @@ export interface SubPluginContext {
   onSwitchOff(callback: () => Promise<void> | void): void;
 }
 
-export interface SubPluginHost extends ExtensionReader {
+export interface SubPluginHost {
+  readonly extensions: ExtensionReader;
   /** Sets up all of them, then publishes once. One that fails is reported and left out */
-  load(plugins: readonly SubPlugin[]): Promise<void>;
-  /** Runs its `onSwitchOff` callbacks if `switchedOff`, then removes its extensions and unloads its `lifetime` */
-  unload(id: string, switchedOff: boolean): Promise<void>;
+  load(plugins: readonly SubPlugin[]): void;
+  /** The lists are loaded: runs the `onReady` callbacks, and from then on those of later loads at once */
+  ready(): void;
+  /** Runs its `onSwitchOff` callbacks, then removes its extensions and unloads its `lifetime` */
+  switchOff(id: string): Promise<void>;
+  /** Quiet Tasks is unloaded: removes everything without `onSwitchOff` */
+  dispose(): void;
   /** Why a sub-plugin could not be loaded, for the settings */
   readonly failed: ReadonlyMap<string, Error>;
 }
@@ -119,37 +125,42 @@ export type TaskFieldEntries = {
 
 /** What the header, the shortcuts and the batch bar find out today by comparing section names */
 export interface SectionTraits {
-  /** Shows tasks: search, filters, "New task" and the detail drawer apply */
+  /** Shows task rows: search, filters and the task actions of the header apply */
   readonly tasks: boolean;
   readonly batch: boolean;
   readonly hideCompleted: boolean;
-  /** Tasks can be pasted, and moved with Alt+↑/↓ */
-  readonly arrangeable: boolean;
+  /** Tasks can be moved with Alt+↑/↓ */
+  readonly arrange: boolean;
+  readonly paste: boolean;
   /** Can be chosen as "Default view" and is part of "Next section" and "Previous section" */
   readonly main: boolean;
-  /** Layouts of the layout switch; none: no switch */
-  readonly layouts?: readonly ("list" | "board")[];
+  /** The detail drawer can be open over it */
+  readonly detail: boolean;
+  /** Going to it closes the drawer of the section before */
+  readonly closesDetail: boolean;
 }
 
 export interface SectionExtension extends Extension {
   label(): string;
   readonly icon: string;
-  /** The heading it stands under in the sidebar */
-  readonly group: "tasks" | "notes" | "planning" | "insights";
+  /** The heading it stands under in the sidebar; "foot" for an icon button beside the gear, null for a section that is opened from elsewhere */
+  readonly group: "tasks" | "notes" | "planning" | "insights" | "foot" | null;
   readonly traits: SectionTraits;
   readonly board: SvelteComponent<{ ctx: QxViewContext }>;
+  /** CSS classes of the element around the board */
+  readonly boardClass?: string;
   /** Buttons and search box at the right of the header */
   readonly headerActions?: SvelteComponent<{ ctx: QxViewContext }>;
   /** The number in the sidebar; null for none */
   count?(ctx: QxViewContext): number | null;
+  /** Escape was pressed: true if it was used, e.g. to clear the section's own search */
+  onEscape?(ctx: QxViewContext): boolean;
 }
 
 /** A collapsible group of the sidebar, such as "My favorites" or "Tags" */
 export interface SidebarGroupExtension extends Extension {
-  label(): string;
+  /** Draws the heading too, since its buttons share state with the content */
   readonly content: SvelteComponent<{ ctx: QxViewContext }>;
-  /** Buttons at the right of the group's heading */
-  readonly headActions?: SvelteComponent<{ ctx: QxViewContext }>;
 }
 
 /** A bar right below the header, such as the focus chip. It renders nothing while it has nothing to show */

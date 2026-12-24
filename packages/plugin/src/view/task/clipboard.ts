@@ -10,6 +10,7 @@ import { clipboardText, parseClipboardTasks } from "@quiet-tasks/task-parser/for
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { findTask } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { sectionTraits } from "#obsidian-plugin/view/sections";
 import { dayOrderIds } from "#obsidian-plugin/view/boards/days";
 import { shortcutKeys } from "@quiet-tasks/ui-obsidian/shortcuts";
 import { batchSelection } from "./batchSelect";
@@ -18,12 +19,9 @@ import { QUADRANTS } from "./keyMove";
 /** A card whose menu offers "Paste": a list, a day (of a day card or of "My month"; `time`: one of its hours) or a quadrant */
 export type PasteCard = { list: string } | { date: string; time?: string } | { quad: number };
 
-/** Boards where tasks can't be pasted */
-const NO_PASTE = new Set(["recurring", "stats", "memos", "goals", "deleted", "activity"]);
-
 /** Whether tasks can be pasted on the current board (for the phone's `⋯` menu) */
 export function canPasteHere(ctx: QxViewContext): boolean {
-  return !NO_PASTE.has(ctx.section);
+  return sectionTraits(ctx.section).paste;
 }
 
 /** Clipboard text compared without line ending and trailing whitespace differences */

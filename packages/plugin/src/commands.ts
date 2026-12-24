@@ -12,7 +12,7 @@ import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./view/context.svelte";
 import { copyMonthlyReport, copyWeeklyReport, focusSearch, hasBatchButton, hasHideCompletedToggle, setHideDone, toggleBatchMode, toggleBoardLayout } from "./view/header/actions";
 import { ListPickerModal } from "./view/modals/listPicker";
-import { adjacentSection, isHistorySection, type Section } from "./view/sections";
+import { adjacentSection, sectionTraits, type Section } from "./view/sections";
 import {
   batchCanShelve,
   batchComplete,
@@ -163,8 +163,7 @@ export const COMMANDS: readonly CommandDef[] = [
       const view = await host.activate();
       if (!view) return;
       // "Memos", "Goals", "Statistics", "Recently deleted" and "Activity" have no task search
-      const s = view.ctx.section;
-      if (s === "memos" || s === "goals" || s === "stats" || isHistorySection(s)) view.ctx.setSection("all");
+      if (!sectionTraits(view.ctx.section).tasks) view.ctx.setSection("all");
       focusSearch(view.ctx);
     },
   },

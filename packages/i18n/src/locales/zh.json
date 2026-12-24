@@ -204,6 +204,9 @@
     "recentlyDeleted": "最近删除",
     "activity": "活动记录"
   },
+  "extensions": {
+    "failed": "「{{name}}」无法启动，详情见开发者控制台。"
+  },
   "dashboard": {
     "cardsView": "进行中",
     "create": "创建",
