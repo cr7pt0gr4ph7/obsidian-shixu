@@ -4,9 +4,8 @@
 import { TFile } from "obsidian";
 import { today } from "@quiet-tasks/utilities/dates";
 import { dropPlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
-import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "#obsidian-plugin/parser/templatePlaceholders";
-import type { ListStarter } from "@quiet-tasks/task-store/store";
-import type { TaskStore } from "#obsidian-plugin/store";
+import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "#task-templates/placeholders";
+import type { ListStarter, TaskStore } from "@quiet-tasks/task-store/store";
 import { LIST_ICONS, listColorValue } from "@quiet-tasks/task-store/lists/appearance";
 import { LIST_FIGURE_NAMES } from "@quiet-tasks/task-store/lists/figures";
 import { listTitle } from "@quiet-tasks/task-store/lists/folders";
@@ -17,7 +16,7 @@ import { parseTaskSection, serializeTaskSection, splitListFile, type TextBlock }
 import { serializeTask } from "@quiet-tasks/task-parser/format/taskLine";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
-import { openBox } from "#obsidian-plugin/statuses";
+import { openBox } from "@quiet-tasks/task-parser/statuses";
 
 export type TemplateKind = "task" | "list";
 

@@ -1,7 +1,7 @@
 import { App, Modal } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
-import type { ListTemplate } from "#obsidian-plugin/features/templates/templates";
+import type { ListTemplate } from "@quiet-tasks/task-templates/templates";
 import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
 import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 

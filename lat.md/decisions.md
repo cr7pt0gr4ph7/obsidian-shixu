@@ -1928,6 +1928,20 @@ Also moving the date chips (`dateChips.ts`) and "Fit my day" (`features/planning
 
 </option>
 
+## Templates in their own package
+
+Reading the templates of the vault, filling in their placeholders and saving tasks and lists as templates is the package `packages/task-templates/`. The plugin keeps the dialogs, menus and suggestions.
+
+- motivated_by:: [[decisions#Packages without Obsidian below the plugin]] {weight: primary}
+
+Placeholders are evaluated by a package below it ([[decisions#Template expressions in their own package]]). It lies above `packages/task-store/` and needs Obsidian as the store does: [[packages/task-templates/src/templates.ts#listStarter]] reads frontmatter with the store's modules, and [[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]] writes dates with Obsidian's Moment.js. The only setting it needs is given with each use of a template ([[packages/task-templates/src/placeholders.ts#FillValues]]).
+
+<option outcome="rejected">
+
+Passing in the function that formats dates, so that the package does not name Obsidian: every use of a template would have to hand it on, and the package would still need Obsidian through the task store.
+
+</option>
+
 ## Core query syntax in its own package
 
 The package `packages/query-parser/` reads the core syntax of a query without knowing what operators mean; its caller passes the known operators. Asked for by the user.
@@ -5308,7 +5322,7 @@ For a task template the given day becomes the date of the template's task, and i
 
 List templates have no task to anchor on, so their prompt asks for a "Start" day.
 
-The task's own date can be any expression, such as `{{date+1M}}` or `{{endofmonth(date)}}`, which cannot be turned around. As a later day never gives an earlier date, [[packages/plugin/src/parser/templatePlaceholders.ts#dayThatGives]] finds the template's day by halving a range of days. Today comes first where it gives the date, as the "New task" dialog fills in its date from today.
+The task's own date can be any expression, such as `{{date+1M}}` or `{{endofmonth(date)}}`, which cannot be turned around. As a later day never gives an earlier date, [[packages/task-templates/src/placeholders.ts#dayThatGives]] finds the template's day by halving a range of days. Today comes first where it gives the date, as the "New task" dialog fills in its date from today.
 
 ## Placeholders of templates are expressions
 

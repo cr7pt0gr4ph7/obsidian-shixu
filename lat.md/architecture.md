@@ -130,11 +130,11 @@ Code: [[packages/task-query/src/parse.ts#parseQuery]], [[packages/task-query/src
 
 ### Template expressions
 
-The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates fill in their placeholders with it in [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]].
+The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates fill in their placeholders with it in [[packages/task-templates/src/placeholders.ts#fillPlaceholders]].
 
 [[packages/expression-parser/src/parser/parser.ts#parseExpression]] reads the tokens of [[packages/expression-parser/src/parser/lexer.ts#tokenize]]; every node keeps its position. [[packages/expression-parser/src/eval/evaluate.ts#evaluateExpression]] computes the value. Both throw an `ExpressionError` with a sentence for the user and the part of the text it is about.
 
-The plugin's entry is [[packages/plugin/src/parser/templateExpressions.ts#evaluateTemplateExpression]], which passes along the setting "Week starts on" and a function that writes dates with Obsidian's Moment.js. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
+The entry for templates is [[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]], which passes along the setting "Week starts on" and a function that writes dates with Obsidian's Moment.js. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
 
 - defines:: [[openspec:template-expressions#Literals]]
 - defines:: [[openspec:template-expressions#Operator precedence]]
@@ -325,6 +325,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
 - `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
+- `packages/task-templates/`: tasks and lists made from templates, and templates saved from them, see [[decisions#Templates in their own package]]
 - `packages/task-views/`: which tasks a view shows, in which order and with which figures, see [[architecture#Task views]]
 - `packages/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
 - `packages/ui-obsidian/`: dialogs, menus and suggestion inputs that need Obsidian, see [[architecture#Packages#Interface packages]]

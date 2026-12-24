@@ -14,6 +14,7 @@
     { "path": "./packages/task-parser" },
     { "path": "./packages/task-query" },
     { "path": "./packages/task-store" },
+    { "path": "./packages/task-templates" },
     { "path": "./packages/task-views" },
     { "path": "./packages/ui-controls" },
     { "path": "./packages/ui-obsidian" },
