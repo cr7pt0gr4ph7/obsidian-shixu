@@ -32,7 +32,7 @@ import { periodContaining, type LogSelection, type StatsPeriod } from "#obsidian
 import type { BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { WhatNowScreen } from "./whatnow/screen";
 import type { CalendarStore } from "#obsidian-plugin/calendar/store";
-import type { DayEvent } from "#obsidian-plugin/calendar/days";
+import type { DayEvent } from "@quiet-tasks/calendar/days";
 import { isCoarsePointer } from "./mobile";
 import { undoLatest, undoThrough } from "./undoNotice";
 

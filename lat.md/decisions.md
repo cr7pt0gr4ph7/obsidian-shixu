@@ -4897,7 +4897,7 @@ Timed events are converted to the device's time zone and all-day events keep the
 
 - motivated_by:: [[constraints#Calendar feed format]] {weight: primary}
 
-ical.js treats an unregistered zone as floating, so the plugin converts named zones itself with `Intl` ([[packages/plugin/src/calendar/zones.ts#zonedToEpoch]]), maps Outlook's Windows zone names to IANA names ([[packages/plugin/src/calendar/zones.ts#ianaZone]]) and falls back to the feed's own `VTIMEZONE`.
+ical.js treats an unregistered zone as floating, so the plugin converts named zones itself with `Intl` ([[packages/calendar/src/zones.ts#zonedToEpoch]]), maps Outlook's Windows zone names to IANA names ([[packages/calendar/src/zones.ts#ianaZone]]) and falls back to the feed's own `VTIMEZONE`.
 
 ## Refresh without background work
 

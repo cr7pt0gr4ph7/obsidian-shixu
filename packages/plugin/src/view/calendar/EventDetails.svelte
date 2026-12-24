@@ -7,7 +7,7 @@
   import { weekdayShort } from "#obsidian-plugin/dateLabels";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import { createTaskFromEvent } from "./events";
-  import type { DayEvent } from "#obsidian-plugin/calendar/days";
+  import type { DayEvent } from "@quiet-tasks/calendar/days";
 
   // @tg: implements:: [[openspec:calendar-events#Event details]]
   // @tg: implements:: [[openspec:calendar-events#Events on phones]]

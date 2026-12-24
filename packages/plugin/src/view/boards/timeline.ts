@@ -3,7 +3,7 @@
 import { pad } from "@quiet-tasks/utilities/dates";
 import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
-import type { DayEvent } from "#obsidian-plugin/calendar/days";
+import type { DayEvent } from "@quiet-tasks/calendar/days";
 
 /** A day column of the timeline: its date, heading, open count and tasks (filtered and in display order) */
 export type TimelineDay = { d: string; isToday: boolean; title: string; open: number; rows: TaskHit[]; events?: DayEvent[] };

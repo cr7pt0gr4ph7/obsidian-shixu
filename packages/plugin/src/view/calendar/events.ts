@@ -1,7 +1,7 @@
 // Calendar events in the view: whether they are shown, the events of the days a board shows, filtered by the search,
 // and the actions of an event (details, "Create task")
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import type { DayEvent } from "#obsidian-plugin/calendar/days";
+import type { DayEvent } from "@quiet-tasks/calendar/days";
 import type { QueryNode } from "@quiet-tasks/task-query";
 import { tr } from "@quiet-tasks/i18n";
 

@@ -3,10 +3,10 @@
 import { Events } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { addDays, fmtDate, parseDateOrToday } from "@quiet-tasks/utilities/dates";
-import type { CalendarFeed } from "./feeds";
-import { fetchAddress, secretName, sourceKind } from "./feeds";
-import { NotACalendarError, eventCount, occurrencesBetween, parseFeed, type ParsedFeed } from "./ics";
-import { eventsOnDay, sortEvents, type DayEvent } from "./days";
+import type { CalendarFeed } from "@quiet-tasks/calendar/feeds";
+import { fetchAddress, secretName, sourceKind } from "@quiet-tasks/calendar/feeds";
+import { NotACalendarError, eventCount, occurrencesBetween, parseFeed, type ParsedFeed } from "@quiet-tasks/calendar/ics";
+import { eventsOnDay, sortEvents, type DayEvent } from "@quiet-tasks/calendar/days";
 
 /** What a feed's cache file holds: the feed's text as fetched last, and when */
 export interface CacheEntry {
