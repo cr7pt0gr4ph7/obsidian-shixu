@@ -367,7 +367,9 @@ A port belongs to whichever program listens first, so an app cannot tell from th
 
 ## Timers of hidden windows run slowly
 
-Chromium may run the timers of a window that has been hidden for minutes only once a minute, which slows whatever the plugin does regularly. Source: Chromium's timer throttling; not measured in Obsidian.
+Chromium may run the timers of a window that has been hidden for minutes only once a minute, which slows whatever the plugin does regularly. Source: Chromium's timer throttling.
+
+It did not happen in Obsidian 1.15.1 on Linux with X11: in a window minimized for nine minutes, timers of five seconds stayed on time. Windows, macOS and Wayland were not tried.
 
 Clients of the server for apps therefore take a silent stream for dead only after 90 seconds, although the server aims at a sign every 20.
 

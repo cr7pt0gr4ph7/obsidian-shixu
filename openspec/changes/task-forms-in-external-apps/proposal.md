@@ -41,6 +41,6 @@ lists to choose from, and the queue of the client library keeps complete tasks a
 ## Impact
 
 - Needs the change `external-apps` and the companions.
-- Code: `packages/chrome`, `packages/thunderbird`, perhaps `packages/gnome`; `packages/app-client` if the form's logic is shared.
+- Code: `packages/chrome-extension`, `packages/thunderbird-addon`, perhaps `packages/gnome-extension`; `packages/app-client` if the form's logic is shared.
 - lat.md: [[chrome]], [[thunderbird]], [[gnome]], [[external-apps]].
 - Decisions: [[decisions#Captures from apps open the dialog]] would hold only for the setting "Dialog in Obsidian".
