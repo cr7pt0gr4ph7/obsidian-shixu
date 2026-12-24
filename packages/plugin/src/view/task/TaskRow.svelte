@@ -4,7 +4,7 @@
   import { flushSync } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
-  import { platformChoiceApplies } from "#obsidian-plugin/settings/index";
+  import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost, RowDrop } from "#obsidian-plugin/view/host.svelte.js";

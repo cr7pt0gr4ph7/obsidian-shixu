@@ -1,12 +1,12 @@
 import { App, TFile } from "obsidian";
-import { containsWords } from "./match";
+import { containsWords } from "@quiet-tasks/ui-obsidian/suggest/match";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { isInFolder } from "@quiet-tasks/task-store/lists/folders";
 import { personOf } from "@quiet-tasks/task-store/blockers/dependencies";
 import { tr } from "@quiet-tasks/i18n";
-import { MAX_SUGGESTIONS, PickerSuggest } from "./picker";
+import { MAX_SUGGESTIONS, PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
 /**
  * Suggestion input for a blocker of a task, or of several tasks: the open top-level tasks they can be blocked by (see

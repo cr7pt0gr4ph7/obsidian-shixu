@@ -46,6 +46,7 @@
     "@quiet-tasks/task-query": "*",
     "@quiet-tasks/task-store": "*",
     "@quiet-tasks/ui-controls": "*",
+    "@quiet-tasks/ui-obsidian": "*",
     "@quiet-tasks/utilities": "*",
     "lucide": "^1.94.0"
   }

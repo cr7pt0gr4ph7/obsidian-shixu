@@ -2,9 +2,9 @@ import { App, setIcon } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { Goal } from "@quiet-tasks/task-store/goals";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
-import { PickerSuggest } from "./picker";
-import { prefixFirst } from "./match";
+import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
+import { PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
+import { prefixFirst } from "@quiet-tasks/ui-obsidian/suggest/match";
 
 /** A suggestion of a goal input: an active goal, or the "New goal" entry (with the typed name, if any) */
 export type GoalChoice = { goal: Goal | null; name: string };

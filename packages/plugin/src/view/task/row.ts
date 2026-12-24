@@ -41,7 +41,7 @@ import { isWaiting } from "@quiet-tasks/task-store/blockers/dependencies";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
 import { promptSaveTaskTemplate } from "#obsidian-plugin/view/templates";
-import { menuShortcut, addSubmenu, showMenu } from "#obsidian-plugin/view/widgets";
+import { menuShortcut, addSubmenu, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
 import { isCompletedStatus, isDueStatus, isOpenStatus } from "#obsidian-plugin/statuses";
 import { addStatusItems, setStatusOf } from "./statusMenu";

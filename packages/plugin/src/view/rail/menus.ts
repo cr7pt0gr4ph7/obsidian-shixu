@@ -2,17 +2,17 @@
 import { Menu, Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
-import { ConfirmModal } from "#obsidian-plugin/view/modals/confirm";
+import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
 import { deleteContext, moveContext } from "#obsidian-plugin/features/contexts/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
-import { TextPromptModal } from "#obsidian-plugin/view/modals/prompt";
+import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { anchorRailRow, railRowOf } from "./rail";
 import { followListInFilters } from "#obsidian-plugin/view/filters";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
-import { menuShortcut } from "#obsidian-plugin/view/widgets";
+import { menuShortcut } from "@quiet-tasks/ui-obsidian/menu";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 
 // @tg: implements:: [[openspec:task-lists#List menu]]

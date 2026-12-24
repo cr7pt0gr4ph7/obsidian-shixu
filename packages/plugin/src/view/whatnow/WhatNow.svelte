@@ -10,7 +10,7 @@
   import { icon, longPress } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
   import FocusChip from "#obsidian-plugin/view/header/FocusChip.svelte";

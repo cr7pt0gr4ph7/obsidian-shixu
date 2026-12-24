@@ -4,7 +4,7 @@
   import type { TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
   import { lang, tr } from "@quiet-tasks/i18n";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, confirmDeleteMemo, moveMemoTo, openMemoNote, renameMemo } from "./memo";

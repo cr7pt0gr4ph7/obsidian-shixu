@@ -1,7 +1,7 @@
 import { App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import SubtasksToTopLevel from "./SubtasksToTopLevel.svelte";
-import { SvelteModal } from "./svelteModal";
+import { SvelteModal } from "@quiet-tasks/ui-obsidian/modals/svelteModal";
 
 /** The subtasks a confirmation lists: title and the title of the current parent */
 export interface SubtaskEntry {

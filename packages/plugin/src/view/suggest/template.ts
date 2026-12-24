@@ -1,5 +1,5 @@
 import { App, setIcon } from "obsidian";
-import { PickerSuggest } from "./picker";
+import { PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { matchTemplates, taskTemplates, templateQuery, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
 

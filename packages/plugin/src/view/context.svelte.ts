@@ -27,7 +27,8 @@ import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 import { queryFacts } from "#obsidian-plugin/queryFacts";
 import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "@quiet-tasks/task-query";
-import { commandHotkey, HEADER_COMMANDS } from "./shortcuts";
+import { commandHotkey } from "@quiet-tasks/ui-obsidian/shortcuts";
+import { fullCommandId, HEADER_COMMANDS } from "./headerCommands";
 import type { Goal } from "@quiet-tasks/task-store/goals";
 import { periodContaining, type LogSelection, type StatsPeriod } from "#obsidian-plugin/features/statistics/stats";
 import type { BlockMove } from "#obsidian-plugin/features/planning/planning";
@@ -477,7 +478,7 @@ export class QxViewContext extends TaskHost {
    */
   // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
   refreshHotkeys() {
-    const key = JSON.stringify(HEADER_COMMANDS.map((c) => commandHotkey(this.app, c)));
+    const key = JSON.stringify(HEADER_COMMANDS.map((c) => commandHotkey(this.app, fullCommandId(c))));
     if (this.hotkeysKey !== null && key !== this.hotkeysKey) this.hotkeysRev++;
     this.hotkeysKey = key;
   }

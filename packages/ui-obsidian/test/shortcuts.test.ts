@@ -1,8 +1,7 @@
-// Shortcut hints in tooltips (src/view/shortcuts.ts): formatting a hotkey and looking up the one the user bound to a command
+// Shortcut hints in tooltips (src/shortcuts.ts): formatting a hotkey and looking up the one the user bound to a command
 import { afterEach, describe, expect, it } from "vitest";
 import { Platform } from "obsidian";
-import manifest from "../../../manifest.json";
-import { commandHotkey, hotkeyText, PLUGIN_ID, withShortcut, type Hotkey } from "#obsidian-plugin/view/shortcuts";
+import { commandHotkey, hotkeyText, withShortcut, type Hotkey } from "#ui-obsidian/shortcuts";
 
 const platform = Platform as { isMacOS?: boolean };
 afterEach(() => {
@@ -52,40 +51,36 @@ describe("commandHotkey", () => {
     getDefaultHotkeys: (id: string) => defaults[id],
   });
 
-  it("uses the plugin's id from manifest.json", () => {
-    expect(PLUGIN_ID).toBe(manifest.id);
-  });
-
   it("is null without an app or a hotkey manager", () => {
-    expect(commandHotkey(null, "view-new-task")).toBeNull();
-    expect(commandHotkey({} as never, "view-new-task")).toBeNull();
-    expect(commandHotkey(app({}), "view-new-task")).toBeNull();
+    expect(commandHotkey(null, "quiet-tasks:view-new-task")).toBeNull();
+    expect(commandHotkey({} as never, "quiet-tasks:view-new-task")).toBeNull();
+    expect(commandHotkey(app({}), "quiet-tasks:view-new-task")).toBeNull();
   });
 
   it("is null when the hotkey manager fails", () => {
-    expect(commandHotkey(app({ getHotkeys: () => { throw new Error("changed"); } }), "view-new-task")).toBeNull();
-    expect(commandHotkey(app({ getHotkeys: () => [{ modifiers: ["Alt"] }] }), "view-new-task")).toBeNull();
+    expect(commandHotkey(app({ getHotkeys: () => { throw new Error("changed"); } }), "quiet-tasks:view-new-task")).toBeNull();
+    expect(commandHotkey(app({ getHotkeys: () => [{ modifiers: ["Alt"] }] }), "quiet-tasks:view-new-task")).toBeNull();
   });
 
   it("is null when the command has no hotkey", () => {
-    expect(commandHotkey(app(manager({})), "view-new-task")).toBeNull();
-    expect(commandHotkey(app(manager({ "quiet-tasks:view-new-task": [] })), "view-new-task")).toBeNull();
+    expect(commandHotkey(app(manager({})), "quiet-tasks:view-new-task")).toBeNull();
+    expect(commandHotkey(app(manager({ "quiet-tasks:view-new-task": [] })), "quiet-tasks:view-new-task")).toBeNull();
   });
 
   it("returns the hotkey bound to the command under the plugin's id", () => {
     const m = manager({ "quiet-tasks:view-new-task": [hk("Alt+N")], "view-new-task": [hk("Alt+X")] });
-    expect(commandHotkey(app(m), "view-new-task")).toEqual(hk("Alt+N"));
+    expect(commandHotkey(app(m), "quiet-tasks:view-new-task")).toEqual(hk("Alt+N"));
   });
 
   it("returns only the first of several hotkeys", () => {
-    expect(commandHotkey(app(manager({ "quiet-tasks:view-toggle-batch-mode": [hk("Alt+B"), hk("F6")] })), "view-toggle-batch-mode")).toEqual(hk("Alt+B"));
+    expect(commandHotkey(app(manager({ "quiet-tasks:view-toggle-batch-mode": [hk("Alt+B"), hk("F6")] })), "quiet-tasks:view-toggle-batch-mode")).toEqual(hk("Alt+B"));
   });
 
   it("falls back to the default hotkeys until the user changed them", () => {
     const defaults = { "quiet-tasks:view-undo": [hk("Alt+U")] };
-    expect(commandHotkey(app(manager({}, defaults)), "view-undo")).toEqual(hk("Alt+U"));
+    expect(commandHotkey(app(manager({}, defaults)), "quiet-tasks:view-undo")).toEqual(hk("Alt+U"));
     // The user removed the default hotkey
-    expect(commandHotkey(app(manager({ "quiet-tasks:view-undo": [] }, defaults)), "view-undo")).toBeNull();
+    expect(commandHotkey(app(manager({ "quiet-tasks:view-undo": [] }, defaults)), "quiet-tasks:view-undo")).toBeNull();
   });
 });
 
@@ -99,8 +94,8 @@ describe("withShortcut", () => {
 
   it("names the user's hotkey after the fixed key, or alone", () => {
     const a = app({ "quiet-tasks:view-new-task": [hk("Alt+N")], "quiet-tasks:view-toggle-batch-mode": [hk("Alt+B")] });
-    expect(withShortcut("New task", "N", { app: a, command: "view-new-task" })).toBe("New task (N, Alt+N)");
-    expect(withShortcut("Batch", null, { app: a, command: "view-toggle-batch-mode" })).toBe("Batch (Alt+B)");
-    expect(withShortcut("Hide completed", null, { app: a, command: "view-toggle-hide-completed" })).toBe("Hide completed");
+    expect(withShortcut("New task", "N", { app: a, command: "quiet-tasks:view-new-task" })).toBe("New task (N, Alt+N)");
+    expect(withShortcut("Batch", null, { app: a, command: "quiet-tasks:view-toggle-batch-mode" })).toBe("Batch (Alt+B)");
+    expect(withShortcut("Hide completed", null, { app: a, command: "quiet-tasks:view-toggle-hide-completed" })).toBe("Hide completed");
   });
 });

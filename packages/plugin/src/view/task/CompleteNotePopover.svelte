@@ -12,7 +12,7 @@
   import { humanDate } from "#obsidian-plugin/dateLabels";
   import { autoSize } from "@quiet-tasks/ui-controls/autoSize";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { placeAbove } from "@quiet-tasks/ui-controls/popover";
 

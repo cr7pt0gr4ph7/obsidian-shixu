@@ -2,7 +2,7 @@ import { App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { TaskStore } from "#obsidian-plugin/store";
 import ListAppearance from "./ListAppearance.svelte";
-import { SvelteModal } from "./svelteModal";
+import { SvelteModal } from "@quiet-tasks/ui-obsidian/modals/svelteModal";
 
 /** Shiguangxu-style: list icon and theme color customization modal (with live preview, 16 icons, 12 theme colors) */
 // @tg: implements:: [[openspec:task-lists#List appearance dialog]]

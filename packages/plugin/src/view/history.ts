@@ -2,14 +2,14 @@
 // opening a task from the log and clearing the log
 import { Menu, Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import { ConfirmModal } from "./modals/confirm";
+import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import type { QxViewContext } from "./context.svelte";
 import type { HistorySection } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import { logRecords, type LogEntry, type LogTask } from "@quiet-tasks/task-store/history/log";
 import { retentionDays } from "@quiet-tasks/task-store/history/file";
 import { revertKind } from "@quiet-tasks/task-store/history/describe";
-import { addSubmenu, showMenu } from "./widgets";
+import { addSubmenu, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 
 const t = tr as (key: string, options?: Record<string, unknown>) => string;
 

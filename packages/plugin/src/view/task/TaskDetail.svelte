@@ -12,7 +12,7 @@
   import { autoSize, resizeTextarea } from "@quiet-tasks/ui-controls/autoSize";
   import { fitInputText } from "@quiet-tasks/ui-controls/middleEllipsis";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { normalizeNoteLines } from "@quiet-tasks/task-parser/format/listFile";
@@ -40,7 +40,7 @@
   import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "./fields";
   import FocusControls from "./FocusControls.svelte";
   import { formatDuration, parseDurationInput, taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
-  import { suggester, type PickerSuggest } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester, type PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}

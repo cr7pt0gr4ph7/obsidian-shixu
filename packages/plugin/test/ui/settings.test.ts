@@ -6,7 +6,7 @@ import type { Harness } from "./harness";
 import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { Temporal } from "@quiet-tasks/expression-parser";
 import { evaluateTemplateExpression } from "#obsidian-plugin/parser/templateExpressions";
-import { setStableSuggestPopups, stableSuggestPopups } from "#obsidian-plugin/view/suggest/placement";
+import { setStableSuggestPopups, stableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";
 
 const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link", source: "source" };

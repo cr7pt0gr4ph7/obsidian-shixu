@@ -2,7 +2,7 @@
   // Focus controls in the drawer's "Time" row: "Start focus" for an open task; while the shown task is the
   // focused one, its running time with "Pause" or "Resume" and "Stop"
   import { tr } from "@quiet-tasks/i18n";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
   import type { TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";

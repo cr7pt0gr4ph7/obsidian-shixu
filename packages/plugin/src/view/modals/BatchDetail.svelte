@@ -18,7 +18,7 @@
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
-  import { withShortcut } from "#obsidian-plugin/view/shortcuts";
+  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
@@ -27,7 +27,7 @@
   import BatchSet, { type SetChange } from "#obsidian-plugin/view/task/BatchSet.svelte";
   import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "#obsidian-plugin/view/task/fields";
   import { keepTab } from "#obsidian-plugin/view/task/keepTab";
-  import { suggester } from "#obsidian-plugin/view/suggest/picker";
+  import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:task-detail#Batch details dialog]]
   // @tg: implements:: [[openspec:task-detail#Mixed fields in the batch details]]

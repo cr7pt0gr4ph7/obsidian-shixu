@@ -6,7 +6,7 @@ import type { TaskStore } from "#obsidian-plugin/store";
 import { listTitle } from "@quiet-tasks/task-store/lists/folders";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { listStarter, listTemplates, listTemplateText, taskTemplates, taskTemplateText, templateFile, type TaskTemplate } from "#obsidian-plugin/features/templates/templates";
-import { TextPromptModal } from "./modals/prompt";
+import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { NewListModal } from "./modals/newList";
 
 /** Collects the placeholders without a value while a template is used, to `show` them in one notice afterwards */

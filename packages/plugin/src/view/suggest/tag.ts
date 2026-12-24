@@ -1,7 +1,7 @@
 import { App } from "obsidian";
 import { TaskStore } from "#obsidian-plugin/store";
-import { PickerSuggest } from "./picker";
-import { prefixFirst } from "./match";
+import { PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
+import { prefixFirst } from "@quiet-tasks/ui-obsidian/suggest/match";
 
 const TAG_SEPARATOR = /[\s,，]/;
 

@@ -11,7 +11,7 @@ import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import { findTask } from "@quiet-tasks/task-parser/tree";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { dayOrderIds } from "#obsidian-plugin/view/boards/days";
-import { shortcutKeys } from "#obsidian-plugin/view/shortcuts";
+import { shortcutKeys } from "@quiet-tasks/ui-obsidian/shortcuts";
 import { batchSelection } from "./batchSelect";
 import { QUADRANTS } from "./keyMove";
 
