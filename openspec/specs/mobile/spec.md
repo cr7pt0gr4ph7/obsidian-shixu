@@ -115,7 +115,7 @@ groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My da
 planning-boards "Fit my day button"), "Paste" where tasks can be pasted (see task-clipboard "Clipboard
 controls"), on a list's page the entries of the list's menu from "Icon & color" to "Delete list" (see
 task-lists "List menu") and undo; right after "What now?", while a focus session exists, its entries (see "Focus timer on
-phones"). The chosen day span and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
+phones"). In "Activity" the views "Changes" and "Recently deleted" SHALL follow "What now?". The chosen day span, the shown view of "Activity" and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
 
 #### Scenario: Daily report on a phone
@@ -141,7 +141,7 @@ batch mode nor the groups entry.
 
 #### Scenario: Nothing in the menu
 - **GIVEN** "Recently deleted" is empty on a phone and there is nothing to undo
-- **THEN** the `⋯` menu holds only "What now?"
+- **THEN** the `⋯` menu holds only "What now?" and the views of "Activity", "Changes" and "Recently deleted"
 
 #### Scenario: Menu on a list's page
 - **GIVEN** the list `Work` is shown on a phone

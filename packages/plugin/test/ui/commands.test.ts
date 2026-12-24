@@ -369,8 +369,7 @@ describe("commands", () => {
         seen.push(h.ctx.section === "month" ? "My month" : title(h));
       }
       expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My week", "My month", "Statistics", "Goals"]);
-      // "Recently deleted" is in the sidebar but not in the cycle
-      expect(h.railLabels().filter((l) => l !== "Recently deleted").slice(0, 12)).toEqual(seen);
+      expect(h.railLabels().slice(0, 12)).toEqual(seen);
     });
 
     // @tg: verifies:: [[openspec:commands#Section cycling#Recently deleted is not in the cycle]]
@@ -378,7 +377,7 @@ describe("commands", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "waiting" } });
       await h.runCommand("Next section");
       expect(title(h)).toBe("Memos");
-      await h.click(h.railItem("Recently deleted"));
+      await openSection(h, "Recently deleted");
       await h.runCommand("Next section");
       expect(title(h)).toBe("All");
     });

@@ -136,7 +136,7 @@ expiring, until the user restores or removes them.
 
 ### Requirement: Recently deleted section
 
-The section "Recently deleted" SHALL list the kept tasks grouped by the day of deletion, newest
+"Recently deleted", a view of "Activity" (see activity-log "Views of Activity"), SHALL list the kept tasks grouped by the day of deletion, newest
 first. A row SHALL show the task's title, its date if it has one, the list it was deleted from with
 that list's color, the number of its subtasks if it has any, for a subtask deleted on its own the
 title of its parent, and the number of days until the entry expires. A row SHALL have the buttons

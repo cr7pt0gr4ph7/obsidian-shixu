@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { css, GOALS, MEMOS, setup, settle, text, type Harness } from "./harness";
-import { DEFAULT_DELETED, deletedFile, flush, openSection } from "./history";
+import { DEFAULT_DELETED, deletedFile, flush, openSection, shownHistoryView } from "./history";
 import { expectFailure } from "../expect-failure";
 import { Platform } from "obsidian";
 
@@ -110,12 +110,13 @@ describe("main view", () => {
     it.each([
       ["Open Waiting for", "Waiting for"],
       ["Open Goals", "Goals"],
-      ["Open recently deleted", "Recently deleted"],
-      ["Open activity", "Activity"],
-    ])("%s opens %s", async (command, section) => {
+      ["Open recently deleted", "Activity", "Recently deleted"],
+      ["Open activity", "Activity", "Changes"],
+    ])("%s opens %s", async (command, section, view = "") => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       await h.runCommand(command);
       expect(h.$(".qx-title")?.textContent).toBe(section);
+      expect(shownHistoryView(h)).toBe(view);
     });
 
     // @tg: verifies:: [[openspec:main-view#Opening the view#Commands for Unscheduled, Recurring and Memos]]
@@ -172,14 +173,13 @@ describe("main view", () => {
     it("lists the sections grouped in the sidebar, plus one entry per list, and opens on My day by default", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "- [ ] b" }, settings: { defaultSection: undefined } });
       expect(h.$$(".qx-rail > .qx-rail-group:not(.qx-rail-group-row)").map((g) => g.textContent)).toEqual(["Tasks", "Notes", "Planning", "Insights"]);
-      expect(h.railLabels(".qx-rail-item").slice(0, 13)).toEqual([
+      expect(h.railLabels(".qx-rail-item").slice(0, 12)).toEqual([
         "All",
         "Matrix",
         "Schedule",
         "Unscheduled",
         "Recurring",
         "Waiting for",
-        "Recently deleted",
         "Memos",
         "My day",
         "My week",
@@ -202,7 +202,7 @@ describe("main view", () => {
         else if (current && el.classList.contains("qx-rail-item")) groups[current].push(el.querySelector(".qx-rail-label")!.textContent!);
       }
       expect(groups).toEqual({
-        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Recently deleted"],
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month"],
         Insights: ["Statistics", "Goals"],
@@ -2550,8 +2550,8 @@ describe("main view: Recently deleted and Activity", () => {
     h.vault.seedHidden(DEFAULT_DELETED, deletedFile([["2026-12-04 10:00", "Home", ["- [ ] a"]]]));
     await h.openView();
     await openSection(h, "Recently deleted");
-    expect(text(h.$(".qx-title"))).toBe("Recently deleted");
-    expect(headerControls(h)).toEqual({ buttons: ["Empty"], search: true, sort: false, hideDone: false, add: false });
+    expect(text(h.$(".qx-title"))).toBe("Activity");
+    expect(headerControls(h)).toEqual({ buttons: ["Changes", "Recently deleted", "Empty"], search: true, sort: false, hideDone: false, add: false });
     expect(h.queryByText(".qx-header button", /^(Batch|Groups)$/)).toBeNull();
   });
 
@@ -2572,7 +2572,7 @@ describe("main view: Recently deleted and Activity", () => {
     await openSection(h, "Activity");
     expect(text(h.$(".qx-title"))).toBe("Activity");
     const c = headerControls(h);
-    expect(c.buttons.filter((b) => b !== "Undo")).toEqual(["Clear log"]);
+    expect(c.buttons.filter((b) => b !== "Undo")).toEqual(["Changes", "Recently deleted", "Clear log"]);
     expect({ ...c, buttons: undefined }).toEqual({ buttons: undefined, search: true, sort: false, hideDone: false, add: false });
     expect(h.queryByText(".qx-header button", /^(Batch|Groups)$/)).toBeNull();
   });

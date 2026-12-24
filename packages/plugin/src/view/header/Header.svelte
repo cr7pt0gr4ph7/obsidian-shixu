@@ -5,7 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut, type CommandShortcut, type HeaderCommand } from "#obsidian-plugin/view/shortcuts";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
-  import { SECTIONS, isHistorySection } from "#obsidian-plugin/view/sections";
+  import { HISTORY_VIEWS, isHistorySection, sectionEntry } from "#obsidian-plugin/view/sections";
   import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
   import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -80,7 +80,7 @@
   const title = $derived.by(() => {
     if (ctx.section === "month") return fmtMonth(ctx.monthCursor.getFullYear(), ctx.monthCursor.getMonth());
     if (ctx.section === "single-list") return info.list ? info.list.name : tr("view.listTitle");
-    return SECTIONS.find((x) => x.key === ctx.section)?.label ?? tr("common.pluginName");
+    return sectionEntry(ctx.section)?.label ?? tr("common.pluginName");
   });
   const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && !isHistorySection(ctx.section));
 
@@ -320,6 +320,16 @@
       {@render navBtn("›", () => moveSchedule(ctx, 1), tr("common.nextDay"))}
     {/if}
 
+    <!-- "Activity": the switch between its two views, before the buttons of the shown one -->
+    {#if isHistorySection(ctx.section)}
+      <div class="qx-seg-group qx-history-views">
+        {#each HISTORY_VIEWS as view (view.key)}
+          <button class="qx-seg-btn" class:is-on={ctx.section === view.key} aria-pressed={ctx.section === view.key} onclick={() => ctx.setSection(view.key)}>
+            {view.label}
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if ctx.section === "deleted"}
       {#if ctx.deletedEntries.length}
         {@render iconBtn("qx-btn qx-empty-deleted-btn qx-collapsible", "trash-2", tr("deleted.empty"), () => purgeDeleted(ctx, null))}

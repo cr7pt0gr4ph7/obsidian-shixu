@@ -3,8 +3,8 @@
 ### Requirement: Sections
 
 The view SHALL offer these sections, grouped in the sidebar: Tasks — "All", "Matrix", "Schedule",
-"Unscheduled", "Recurring", "Waiting for", "Recently deleted"; Notes — "Memos"; Planning — "My day", "My week", "My month";
-Insights — "Statistics", "Goals"; plus one section per list (opened from the sidebar). On opening, the view
+"Unscheduled", "Recurring", "Waiting for"; Notes — "Memos"; Planning — "My day", "My week", "My month";
+Insights — "Statistics", "Goals"; plus "Recently deleted", a view of "Activity" (see activity-log "Views of Activity"), and one section per list (opened from the sidebar). On opening, the view
 SHALL show the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
 "Recently deleted" SHALL NOT be offered as a default view.
 
@@ -15,7 +15,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 #### Scenario: Sidebar groups
 - **WHEN** the view is shown
-- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics" and "Goals"
+- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring" and "Waiting for", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics" and "Goals"
 
 #### Scenario: Default view by default
 - **GIVEN** the setting "Default view" was never changed
@@ -103,7 +103,7 @@ deleted tasks; see recently-deleted "Removing deleted tasks for good"), the "Und
 #### Scenario: Header of Recently deleted
 - **GIVEN** a task was deleted and is kept
 - **WHEN** "Recently deleted" is shown
-- **THEN** the header shows the title "Recently deleted", "Empty" and the search box, and no sort button, "Batch", "Groups", "Hide completed", tags or lists button or `+`
+- **THEN** the header shows the title "Activity", the view switch with "Recently deleted" marked, "Empty" and the search box, and no sort button, "Batch", "Groups", "Hide completed", tags or lists button or `+`
 
 ### Requirement: Header search and toggles
 

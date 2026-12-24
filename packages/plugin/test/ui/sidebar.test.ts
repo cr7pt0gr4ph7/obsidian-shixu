@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { Harness, settle, setup, text } from "./harness";
 import { setViewWidth } from "./dom";
-import { DEFAULT_DELETED, activityButton, deletedFile, flush } from "./history";
+import { activityButton } from "./history";
 
 /** Text of an entry's count badge, or null */
 const badge = (el: HTMLElement) => el.querySelector(".qx-rail-badge")?.textContent ?? null;
@@ -87,7 +87,7 @@ describe("sidebar", () => {
         else if (el.classList.contains("qx-rail-item")) groups[group].push(label(el));
       }
       expect(groups).toEqual({
-        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Recently deleted"],
+        Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month"],
         Insights: ["Statistics", "Goals"],
@@ -1375,31 +1375,6 @@ describe("sidebar: hiding", () => {
     expect(shownRail(h)).toBe(true);
     await h.click(h.$(".qx-mobile-menu-btn")!);
     expect(h.$(".qx-rail")!.classList).toContain("is-mobile-open");
-  });
-});
-
-describe("sidebar: Recently deleted", () => {
-  // @tg: verifies:: [[openspec:sidebar#Section counts#Count of Recently deleted]]
-  it("counts the kept tasks it shows", async () => {
-    const h = await setup({ open: false, now: "2026-12-20T10:00", settings: { keepDeletedTasks: "30" } });
-    h.vault.seedHidden(
-      DEFAULT_DELETED,
-      deletedFile([
-        ["2026-11-01 10:00", "Home", ["- [ ] old"]],
-        ["2026-12-19 10:00", "Home", ["- [x] a ✅ 2026-12-19"]],
-        ["2026-12-19 11:00", "Home", ["- [ ] b"]],
-      ])
-    );
-    await h.openView();
-    await flush(h);
-    expect(badge(h.railItem("Recently deleted"))).toBe("2");
-  });
-
-  // @tg: verifies:: [[openspec:sidebar#Section counts#Recently deleted without a badge]]
-  it("shows no badge while no task is kept", async () => {
-    const h = await setup();
-    await flush(h);
-    expect(badge(h.railItem("Recently deleted"))).toBeNull();
   });
 });
 

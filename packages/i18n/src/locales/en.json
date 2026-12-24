@@ -1623,6 +1623,7 @@
     "removed_other": "Removed {{count}} deleted tasks for good"
   },
   "activity": {
+    "changes": "Changes",
     "add": "Added \"{{title}}\"",
     "edit": "Edited \"{{title}}\"",
     "complete": "Completed \"{{title}}\"",

@@ -1537,6 +1537,7 @@
     "removed_other": "已永久移除 {{count}} 条已删除的事项"
   },
   "activity": {
+    "changes": "更改",
     "add": "添加了「{{title}}」",
     "edit": "编辑了「{{title}}」",
     "complete": "完成了「{{title}}」",

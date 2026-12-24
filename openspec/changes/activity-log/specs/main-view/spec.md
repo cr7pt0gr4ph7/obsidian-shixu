@@ -3,9 +3,9 @@
 ### Requirement: Sections
 
 The view SHALL offer these sections, grouped in the sidebar: Tasks — "All", "Matrix", "Schedule",
-"Unscheduled", "Recurring", "Waiting for", "Recently deleted"; Notes — "Memos"; Planning — "My day", "My week", "My month";
-Insights — "Statistics", "Goals"; plus "Activity", opened with a button at the bottom of the sidebar (see
-sidebar "Activity button"), and one section per list (opened from the sidebar). On opening, the view
+"Unscheduled", "Recurring", "Waiting for"; Notes — "Memos"; Planning — "My day", "My week", "My month";
+Insights — "Statistics", "Goals"; plus "Activity" with the views "Changes" and "Recently deleted", opened with a button
+at the bottom of the sidebar (see sidebar "Activity button" and activity-log "Views of Activity"), and one section per list (opened from the sidebar). On opening, the view
 SHALL show the section chosen in Settings → "Default view" ("My day" by default) and load the lists.
 "Recently deleted" and "Activity" SHALL NOT be offered as a default view.
 
@@ -16,7 +16,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 #### Scenario: Sidebar groups
 - **WHEN** the view is shown
-- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics" and "Goals"
+- **THEN** the sidebar shows the group Tasks with "All", "Matrix", "Schedule", "Unscheduled", "Recurring" and "Waiting for", the group Notes with "Memos", the group Planning with "My day", "My week" and "My month", and the group Insights with "Statistics" and "Goals"
 
 #### Scenario: Default view by default
 - **GIVEN** the setting "Default view" was never changed
@@ -46,7 +46,7 @@ SHALL show the section chosen in Settings → "Default view" ("My day" by defaul
 
 The header SHALL show the section's title (for a single list: its icon, which opens "List
 details", and its name and a `⋯` button with the list's menu, see task-lists "List menu"; for "My month": the month and year) and, depending on the section:
-date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
+the switch between the views of "Activity", date navigation (see the boards), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My month"), the sort button (not in "Schedule", "Recently deleted" and "Activity"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Empty" button ("Recently deleted", while it holds
 deleted tasks; see recently-deleted "Removing deleted tasks for good"), the "Clear log" button ("Activity",
@@ -105,12 +105,12 @@ while the log holds entries; see activity-log "Clearing the log"), the "Undo" bu
 #### Scenario: Header of Recently deleted
 - **GIVEN** a task was deleted and is kept
 - **WHEN** "Recently deleted" is shown
-- **THEN** the header shows the title "Recently deleted", "Empty" and the search box, and no sort button, "Batch", "Groups", "Hide completed", tags or lists button or `+`
+- **THEN** the header shows the title "Activity", the view switch with "Recently deleted" marked, "Empty" and the search box, and no sort button, "Batch", "Groups", "Hide completed", tags or lists button or `+`
 
 #### Scenario: Header of Activity
 - **GIVEN** the activity log holds entries
 - **WHEN** "Activity" is shown
-- **THEN** the header shows the title "Activity", "Clear log" and the search box, and no sort button, "Batch", "Groups", "Hide completed", tags or lists button or `+`
+- **THEN** the header shows the title "Activity", the view switch with "Changes" marked, "Clear log" and the search box, and no sort button, "Batch", "Groups", "Hide completed", tags or lists button or `+`
 
 ### Requirement: Header search and toggles
 

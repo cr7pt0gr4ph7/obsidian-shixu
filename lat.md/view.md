@@ -23,7 +23,7 @@ On opening it loads the lists and shows the default section. Sections are keyed 
 
 One of the view's pages, chosen in the sidebar. Most sections are boards that show tasks; "Memos", "Goals", "Statistics", "Recently deleted" and "Activity" are not task boards.
 
-The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics", "Goals"), plus one section per list. "Recently deleted" (under Tasks) and "Activity" (an icon button at the bottom of the sidebar) show the history files and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
+The sidebar groups them: Tasks ("All", "Matrix", "Schedule", "Unscheduled", "Recurring"), Notes ("Memos"), Planning ("My day", "My week", "My month") and Insights ("Statistics", "Goals"), plus one section per list. "Activity" (an icon button at the bottom of the sidebar) shows the history files in two views, "Changes" and "Recently deleted", and cannot be the default view. "Goals" shows goal cards ([[goals#Goals section]]) and opens the drawer of a task listed on a card.
 
 - defines:: [[openspec:main-view#Sections]]
 
@@ -224,7 +224,7 @@ The kept tasks of the [[data-model#Deleted tasks file]], grouped by day of delet
 
 A row shows the title, its date, its list in the list's color (plain when the list is gone), its number of subtasks, a subtask's parent and the days left.
 
-Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu (`⋯` button, right-click or long-press) adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when the section is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[packages/plugin/src/view/history.ts]].
+Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu (`⋯` button, right-click or long-press) adds "Restore to list". The search box filters by title, and an empty section names the retention period. The view reads the file when "Activity" is shown and after every store update ([[decisions#History files read on demand]]). Code: `DeletedBoard.svelte`, [[packages/plugin/src/view/history.ts]].
 
 - defines:: [[openspec:recently-deleted#Recently deleted section]]
 
@@ -232,9 +232,12 @@ Rows are read-only: no checkbox, no drag and drop, no drawer. Their menu (`⋯` 
 
 The [[data-model#Activity log]], grouped by day, newest first: each entry's time, a translated sentence ("Completed "Send invoice"", "Moved 12 tasks to Work") and its list. Batch entries are collapsed and expand to their tasks with their values before and after.
 
+The log is the view "Changes"; the switch at the start of the header changes to [[view#Section#Recently deleted]]. Inside, the two stay sections of their own (`activity` and `deleted`), so each keeps its command, buttons and search; [[packages/plugin/src/view/sections.ts#sectionEntry]] gives both the title and sidebar button of "Activity". [[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]] reads both files, so switching shows no empty view first. See [[decisions#Recently deleted as a view of Activity]].
+
 Clicking a title opens the task in the detail drawer if its list still holds a task with that title; a deleted task's entry opens "Recently deleted". Date, status and list changes offer "Revert". The search box finds entries by their text and by their tasks' titles. Code: `ActivityBoard.svelte`, [[packages/task-store/src/history/describe.ts#describeEntry]].
 
 - defines:: [[openspec:activity-log#Activity section]]
+- defines:: [[openspec:activity-log#Views of Activity]]
 - defines:: [[openspec:activity-log#Opening a task from the log]]
 - defines:: [[openspec:statistics-and-reports#Statistics period]]
 - defines:: [[openspec:statistics-and-reports#Period summary]]
@@ -256,9 +259,7 @@ The streak skips rest days, days off and, if allowed, one missed day a week, wit
 
 The left column of the view: the sections with their open-task counts, then "My contexts", "My favorites", "My lists" and "Tags", each collapsible; lists and tags are searchable. Lists and tags can be shown as trees by `/`.
 
-"Recently deleted" counts the kept tasks it shows instead.
-
-The last row stays visible while the sidebar scrolls. It holds two icon buttons: "Activity", which is marked while its section is shown, and the gear, which opens the settings. A section whose `group` is null in [[packages/plugin/src/view/sections.ts#SECTIONS]] gets its button there instead of an entry under a heading; see [[decisions#Activity beside the gear]].
+The last row stays visible while the sidebar scrolls. It holds two icon buttons: "Activity", which is marked while either of its views is shown, and the gear, which opens the settings. A section whose `group` is null in [[packages/plugin/src/view/sections.ts#SECTIONS]] gets its button there instead of an entry under a heading; see [[decisions#Activity beside the gear]].
 
 In tree display a parent path that no task uses as a tag is a group row with the number of open tasks below it, each counted once: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
@@ -333,7 +334,7 @@ The bar above the board: the section title and the controls that apply to it, su
 
 The search box is `packages/plugin/src/view/header/SearchBox.svelte`; its problem line and operator list hang below it, so the header keeps its height ([[packages/plugin/src/view/header/searchQuery.ts#shownProblem]]).
 
-"Recently deleted" and "Activity" show only "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same actions.
+"Recently deleted" and "Activity" show only the switch between them, "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same, the two views as entries with a check mark.
 
 The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", "My day" and "My week" have the layout switch; in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
@@ -722,7 +723,7 @@ In wider windows the header and the sidebar switch separately: the header become
 
 The search box opens from the header's search button and spans the row below the header; its problem line and operator list span it too, and an operator is chosen by a tap. The header's backdrop filter makes it a stacking context, so it has a z-index between the detail drawer and the sidebar drawer (the [[view#What now]] screen lies above both); without it, what opens below the search box would lie under the board, also on desktop.
 
-The day span and "Completed only" are checked entries of the `⋯` menu.
+The day span, the views of "Activity" and "Completed only" are checked entries of the `⋯` menu.
 
 On touch devices long-press opens the task menu, swipes close drawers, and dragging tasks, lists, kanban columns, contexts and memos is off. Task rows can be swiped instead (see [[view#Phone layout#Row swipes]]). The clipboard is used there with "Cut" and "Copy" in batch mode and "Paste" in the menus of lists, days and quadrants and in the `⋯` menu ([[constraints#Touch devices and small screens]]). Tasks can be reordered there only with the commands "Move selected task up" and "down", until a touch gesture for it exists ([[decisions#Task menu without a second way to do things]]).
 

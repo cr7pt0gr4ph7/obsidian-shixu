@@ -2376,6 +2376,17 @@ It is looked up now and then, not worked in, so it need not take a row among the
 
 - motivated_by:: [[view#Sidebar]]
 
+## Recently deleted as a view of Activity
+
+"Recently deleted" is not a section with a sidebar entry, but the second view of "Activity", chosen with a switch in the header.
+
+Both answer "what happened to my tasks?" and both are needed rarely. The switch looks like the day span buttons of "My day", as it also picks what the section shows. "Activity" opens with "Changes", not with the view used last, so the sidebar button always does the same.
+
+The number of kept tasks is no longer shown in the sidebar: a badge on an icon that also stands for the log would be ambiguous, and nothing has to be done about deleted tasks.
+
+- motivated_by:: [[decisions#Activity beside the gear]]
+- motivated_by:: [[view#Section#Activity]]
+
 ## Keyboard moves do what a drop does
 
 Alt+↑ and Alt+↓ give the result of dropping the task on the neighbouring row: the file order or the
