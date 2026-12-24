@@ -439,7 +439,7 @@
       "is": "important, urgent, overdue, waiting, blocked, actionable, repeating, shelved, subtask; is:(…) tests the top-level task alone",
       "line": "Within the title or a single note line",
       "link": "Has a link that contains it",
-      "list": "In the list with that name",
+      "list": "In the list with that name, or in lists that match list:(task:… tag:…)",
       "match-case": "With upper and lower case as written",
       "note": "In the note",
       "path": "In a list file whose path contains it",

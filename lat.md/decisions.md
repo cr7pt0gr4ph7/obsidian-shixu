@@ -1809,6 +1809,15 @@ Read every `name:value` as an operator and let the caller turn unknown ones back
 
 </option>
 
+## List expressions
+
+`list:(…)` means the tasks of a list that matches the expression: names, `task:` with a query one of its tasks matches, and `tag:` for the tags in the list file's frontmatter. Decided by the user; no other operator works on lists for now.
+
+- motivated_by:: [[decisions#Queries test one task at a time]] {weight: secondary, note: "asks about the other tasks of the list, which no other operator can"}
+- motivated_by:: [[decisions#Query tree with a canonical text]] {weight: secondary}
+
+Every part says something about the list alone, so `list:(Work OR task:call)` reads as `(list:Work OR list:(task:call))` and the tree needs no expression node. A word inside `task:` leaves out the list's name, or `list:(task:work)` would find every task of the list "Work". The tags are those Obsidian reads (`tags`, `tag`), not the default tags of new tasks.
+
 ## Unreadable terms are error nodes
 
 A term that cannot be read becomes an `error` node in its place, holding its complete text as typed and a problem code; the terms around it are read as usual. Chosen by the user.

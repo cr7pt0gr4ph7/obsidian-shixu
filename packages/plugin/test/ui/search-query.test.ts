@@ -18,6 +18,40 @@ async function finder(files: Record<string, string>) {
 }
 
 describe("search query", () => {
+  describe("list expressions", () => {
+    // @tg: verifies:: [[openspec:search-query#List expressions#Lists by the tags of their file]]
+    it("matches list:(tag:…) by the tags in the frontmatter of the list's file", async () => {
+      const { h, find } = await finder({
+        "Projects/Tasks/Alpha.md": "---\ntags: [project, area/work]\n---\n- [ ] a",
+        Beta: "- [ ] b #project",
+        "Projects/Tasks/Gamma.md": "---\nTag: Project\n---\n- [ ] g",
+      });
+      expect(find("list:(tag:#project)").sort()).toEqual(["a", "g"]);
+      expect(find("list:(tag:#area/)")).toEqual(["a"]);
+      expect(find("list:(tag:#area)")).toEqual([]);
+      h.ctx.setSection("all");
+      await h.type(search(h), "list:(tag:#area/)");
+      expect(h.titles()).toEqual(["a"]);
+      expect(problemLine(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:search-query#List expressions#Change to a list]]
+    it("follows changes to the tasks of a list", async () => {
+      const h = await setup({ files: { Home: "- [ ] Clean\n- [ ] Write", Work: "- [ ] w" } });
+      h.ctx.setSection("all");
+      await h.type(search(h), "list:(task:call)");
+      expect(h.titles()).toEqual([]);
+      const task = h.store.list("Home")!.tasks[1];
+      await h.store.update(task.id, { title: "Call Anna" });
+      await h.advance(0);
+      expect(h.titles().sort()).toEqual(["Call Anna", "Clean"]);
+      // Changes to the file from outside, too
+      await h.vault.externalModify("Projects/Tasks/Work.md", "- [ ] w\n- [ ] Call Ben\n");
+      await h.advance(1000);
+      expect(h.titles().sort()).toEqual(["Call Anna", "Call Ben", "Clean", "w"]);
+    });
+  });
+
   describe("goals, people and blockers", () => {
     // @tg: verifies:: [[openspec:search-query#Goal, waiting and link operators#Goal]]
     it("matches goal: as the goal filter does", async () => {

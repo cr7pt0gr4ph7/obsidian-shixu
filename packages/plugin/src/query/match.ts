@@ -34,6 +34,8 @@ export interface QueryTask {
 export interface QueryList {
   name: string;
   path: string;
+  /** Its top-level tasks, for `list:(task:…)`; without them no task is found in the list */
+  tasks?: readonly QueryTask[];
 }
 
 /** A context ("Work") as a query reads it: its name and its tags (see `contextTags.ts`) */
@@ -50,6 +52,10 @@ export interface QueryFacts {
   goals(t: QueryTask, list: QueryList): string[];
   /** The names of the goals the list is linked to */
   listGoals(list: QueryList): string[];
+  /** The tags in the frontmatter of the list's file, without `#` */
+  listTags(list: QueryList): string[];
+  /** Counts the changes made since the query was compiled: what it found out about a list holds until the next one */
+  changes(): number;
   /** The names of the people an open task waits for, with the alias a link gives them; none for a task that does not wait */
   people(t: QueryTask, list: QueryList): string[];
   isBlocked(t: QueryTask): boolean;
@@ -60,6 +66,8 @@ export interface QueryFacts {
 const NO_FACTS: QueryFacts = {
   goals: () => [],
   listGoals: () => [],
+  listTags: () => [],
+  changes: () => 0,
   people: () => [],
   isBlocked: () => false,
   isActionable: (t) => t.status === " ",
@@ -86,6 +94,8 @@ interface Env {
   now: string;
   /** The places text terms look at: every place, or the ones an `in` node names */
   scope: "all" | Exclude<TextField, "line">;
+  /** Inside `list:(task:…)`: text terms leave out the list's name, or every task of a list named so would match */
+  inList?: boolean;
   /** Inside `line:`: the one line text terms look at */
   line?: string;
 }
@@ -117,7 +127,8 @@ export function withoutErrors(tree: QueryNode): QueryNode {
       case "not":
       case "in":
       case "case":
-      case "scope": {
+      case "scope":
+      case "list-task": {
         const term = strip(n.term);
         return term ? { ...n, term } : null;
       }
@@ -138,7 +149,7 @@ function places(t: QueryTask, env: Env): string[] {
     case "content":
       return [t.title, ...t.note];
     default:
-      return [t.title, ...t.note, ...(t.tags || []).map((tag) => "#" + tag), env.list.name];
+      return [t.title, ...t.note, ...(t.tags || []).map((tag) => "#" + tag), ...(env.inList ? [] : [env.list.name])];
   }
 }
 
@@ -204,6 +215,27 @@ function withSubtasks(self: (t: QueryTask) => boolean, deep: boolean): Test {
   return (t) => any(t);
 }
 
+/** A test of one tag against an exact tag, or the tags nested below it, ignoring case */
+function tagTest(name: string, nested: boolean): (tag: string) => boolean {
+  const tag = name.toLowerCase();
+  return nested ? (x) => x.toLowerCase().startsWith(tag + "/") : (x) => x.toLowerCase() === tag;
+}
+
+/** A test of the list alone. It runs once per list and change, not for each of the list's tasks */
+function listTest(facts: QueryFacts, test: (env: Env) => boolean): Test {
+  const known = new Map<string, boolean>();
+  let changes = facts.changes();
+  return (_t, env) => {
+    if (facts.changes() !== changes) {
+      known.clear();
+      changes = facts.changes();
+    }
+    let result = known.get(env.list.path);
+    if (result === undefined) known.set(env.list.path, (result = test(env)));
+    return result;
+  };
+}
+
 function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
   const now = cx.now;
   switch (n.type) {
@@ -259,6 +291,18 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
       if (n.by === "path") return (_t, env) => test(env.list.path);
       return (_t, env) => test((env.list.path.split("/").pop() ?? "").replace(/\.md$/i, ""));
     }
+    case "list-task": {
+      // Like a query of its own on the tasks of the list, each on its own; closed ones and subtasks count too
+      const f = compile(n.term, sensitive, { ...cx, negated: false, single: false });
+      const found = (t: QueryTask, env: Env): boolean => f(t, env) || t.children.some((c) => found(c, { ...env, subtask: true }));
+      return listTest(cx.facts, ({ list, now }) =>
+        (list.tasks ?? []).some((t) => found(t, { list, now, subtask: false, root: t, scope: "all", inList: true }))
+      );
+    }
+    case "list-tag": {
+      const test = tagTest(n.tag, n.nested);
+      return listTest(cx.facts, ({ list }) => cx.facts.listTags(list).some(test));
+    }
     case "context": {
       // One of the context's tags on the task (or a task below it, see `Reach`); an unknown name matches nothing
       const name = n.term.value.toLowerCase();
@@ -268,11 +312,8 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
     }
     case "tag": {
       // The tag on the task (or a task below it, see `Reach`)
-      const tag = n.tag.toLowerCase();
-      const has = n.nested
-        ? (t: QueryTask) => (t.tags || []).some((x) => x.toLowerCase().startsWith(tag + "/"))
-        : (t: QueryTask) => (t.tags || []).some((x) => x.toLowerCase() === tag);
-      return withSubtasks(has, reachesDown(n.reach, cx));
+      const test = tagTest(n.tag, n.nested);
+      return withSubtasks((t) => (t.tags || []).some(test), reachesDown(n.reach, cx));
     }
     case "status":
       switch (n.value) {
@@ -398,6 +439,7 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
 // @tg: implements:: [[openspec:search-query#Top-level and whole-tree groups]]
 // @tg: implements:: [[openspec:search-query#Goal, waiting and link operators]]
 // @tg: implements:: [[openspec:search-query#Estimate operator]]
+// @tg: implements:: [[openspec:search-query#List expressions]] {confidence: partial}
 export function compileQuery(tree: QueryNode, now: string, opts: CompileOptions = {}): CompiledQuery {
   return { now, test: compile(tree, false, { now, contexts: opts.contexts ?? [], facts: opts.facts ?? NO_FACTS, negated: false, single: false }) };
 }

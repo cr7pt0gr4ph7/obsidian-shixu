@@ -91,6 +91,7 @@ quotes (`list:"Side projects"`). A value in parentheses is a query of its own
 | Operator | Example | Matches |
 | --- | --- | --- |
 | `list:` | `list:Work` | Tasks in the list with exactly this name (ignoring case) |
+| `list:(…)` | `list:(task:call)` | Tasks in lists that match what is in the parentheses, see below |
 | `file:` | `file:work` | Tasks in lists whose file name contains the text |
 | `path:` | `path:Projects/` | Tasks in lists whose file path contains the text |
 | `tag:` | `tag:#work` | Tasks with exactly this tag, or with a subtask that has it |
@@ -98,6 +99,19 @@ quotes (`list:"Side projects"`). A value in parentheses is a query of its own
 | `tag-any:`, `tag-self:` | `tag-self:#work` | Like `tag:`, see below |
 | `context:` | `context:Work` | Tasks in the context with this name (ignoring case), or with a subtask in it |
 | `context-any:`, `context-self:` | `context-self:Work` | Like `context:`, see below |
+
+`list:(…)` finds the tasks of every list that matches what is in the parentheses:
+
+| Inside `list:(…)` | Example | Matches lists |
+| --- | --- | --- |
+| A name | `list:(Work OR Home)` | With that name |
+| `task:` | `list:(task:call)` | That contain a task or subtask matching `call`, open or completed. The list's own name doesn't count |
+| | `list:(task:(call status:open))` | The same with a whole query |
+| `tag:` | `list:(tag:#project)` | With the tag in the frontmatter of the list file (`tags: [project]`); `tag:#project/` for nested tags |
+
+They combine with spaces, `OR`, `-` and parentheses: `list:(tag:#project -task:(status:open))` finds
+the tasks of project lists without an open task. Other operators don't work directly inside
+`list:(…)`.
 
 `context:` looks at the context's tags: a task is in "Work" when it has one of them. A name that is
 no context finds nothing, and a name with spaces needs quotes: `context:"Deep work"`.

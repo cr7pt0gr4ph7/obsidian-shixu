@@ -162,6 +162,38 @@ describe("list and tag operators", () => {
     expect(shown("list:/work$/", { Work: "- [ ] a", Homework: "- [ ] b", Workshop: "- [ ] c" })).toEqual(["a", "b"]);
   });
 
+  // @tg: verifies:: [[openspec:search-query#List expressions#Lists by a task in them]]
+  it("matches list:(task:…) for every task of a list that contains a matching task", () => {
+    const files = { Bank: "- [ ] Call Anna\n- [ ] Pay rent", Home: "- [ ] Clean", Old: "- [ ] o\n  - [x] recall ✅ 2026-12-01" };
+    expect(shown("list:(task:call)", files)).toEqual(["Call Anna", "Pay rent", "o"]);
+    expect(shown("-list:(task:call)", files)).toEqual(["Clean"]);
+    expect(shown("list:(task:call) pay", files)).toEqual(["Pay rent"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#List expressions#Task query]]
+  it("takes a whole query in task:, which one task has to match", () => {
+    const files = { A: "- [ ] Call Anna #x", B: "- [ ] Call Ben\n- [ ] Write #x", C: "- [x] c ✅ 2026-12-01\n  - [ ] d" };
+    expect(shown("list:(task:(call tag:#x))", files)).toEqual(["Call Anna"]);
+    expect(shown("list:(task:(status:done))", files)).toEqual(["c"]);
+    expect(shown("list:(task:(is:subtask))", files)).toEqual(["c"]);
+    expect(shown("list:(task:(list:b))", files)).toEqual(["Call Ben", "Write"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#List expressions#Name of the list is no text of its tasks]]
+  it("leaves the list's name out of the text in list:(task:…)", () => {
+    const files = { Work: "- [ ] Write", Home: "- [ ] Work out" };
+    expect(shown("list:(task:work)", files)).toEqual(["Work out"]);
+    expect(shown("list:(task:(-work))", files)).toEqual(["Write"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#List expressions#Combined terms]]
+  it("combines terms in list:(…)", () => {
+    const files = { Work: "- [ ] w", Home: "- [ ] Call Anna\n- [ ] h", Trips: "- [ ] t" };
+    expect(shown("list:(Work OR Home)", files)).toEqual(["w", "Call Anna", "h"]);
+    expect(shown("list:((Work OR Home) -task:call)", files)).toEqual(["w"]);
+    expect(shown("list:(Work Home)", files)).toEqual([]);
+  });
+
   // @tg: verifies:: [[openspec:search-query#List and tag operators#File and path]]
   it("matches file: in the file name and path: in the vault path", () => {
     const files = { "Lists/Projects/Alpha.md": "- [ ] a", "Lists/Home.md": "- [ ] h" };

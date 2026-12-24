@@ -101,7 +101,7 @@ An `error` holds the term's text as typed and a code:
 | Code | Term | Example of `text` |
 | --- | --- | --- |
 | `missing-value` | An operator without a value | `tag:` |
-| `bad-value` | A value the operator does not take | `status:maybe`, `date:tomorow`, `postponed:many`, `estimate:long`, `tag:#12`, `list:(a b)`, `[postponed:many]` |
+| `bad-value` | A value the operator does not take | `status:maybe`, `date:tomorow`, `postponed:many`, `estimate:long`, `tag:#12`, `goal:(a b)`, `list:(is:open)`, `[postponed:many]` |
 | `unsupported` | Obsidian's `section:` and `block:`, with their value | `block:(dog cat)` |
 | `unknown-field` | A name in square brackets that is no field | `[colour:red]` |
 | `bad-regex` | A regular expression that does not compile | `/(/` |
@@ -146,6 +146,8 @@ Details:
 | `case` | `sensitive`; `term` | `match-case:API`, `ignore-case:api` |
 | `scope` | `scope`: `top` or `tree`; `term` | `is:(context:Work)`, `has:(is:subtask tag:#x)` (always in parentheses) |
 | `list` | `by`: `name`, `file` or `path`; `term` (a `word`, `phrase` or `regex`) | `list:Work`, `path:Projects/` |
+| `list-task` | `term` | `list:(task:call)`, `list:(task:(call status:open))` |
+| `list-tag` | `tag` (without `#`); `nested` | `list:(tag:#work)`, `list:(tag:#work/)` |
 | `context` | `term` (a `word` or `phrase`: the context's name as typed); `reach`: `auto`, `any` or `self` | `context:Work`, `context-any:"Deep work"`, `context-self:Work` |
 | `tag` | `tag` (a valid tag, without `#`); `nested`; `reach`: `auto`, `any` or `self` | `tag:#work`, `tag-any:#work/`, `tag-self:#work` |
 | `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
@@ -203,6 +205,7 @@ Spellings that mean the same read as the same tree:
 | `[goal::[[Ship v2]]]`, `[waiting::[[Alice]]]` | `goal:"Ship v2"`, `waiting:Alice` |
 | `task:call` | `call` |
 | `task-todo:call`, `task-done:call` | `(call status:open)`, `(call status:closed)`: an `and` node |
+| `list:(Work OR -task:call)` | `(list:Work OR -list:(task:call))`: every part of a list expression says something about the list alone |
 | `[important]`, `[important:yes]`, `[important::yes]` | `is:important` |
 | `[shelved:null]`, `[important:no]` | `-is:shelved`, `-is:important` |
 | `[postponed:>2]`, `[date:<today]` | `postponed:>2`, `date:<today` |
@@ -250,6 +253,8 @@ when it or any task below it matches; this is the same rule the tag filter follo
 | `scope` | `top`: the term matches the top-level task alone. `tree`: the term matches the task or a task below it, each on its own. See the consequences below |
 | `in` | Its term matches in the named place only. `content` is title and note. `line` tests the whole term against the title, then against each note line on its own |
 | `list` | `name`: the list's name equals a `word` or `phrase` (ignoring case), or matches a `regex`. `file` and `path`: the file name without extension, or the vault path, contains the text |
+| `list-task` | A task or subtask of the list, open or closed, matches the term as a query of its own; a word inside it is not looked for in the list's name |
+| `list-tag` | The frontmatter of the list's file has the tag, in `tags` or `tag` (`QueryFacts.listTags`), exactly or with `nested` below it |
 | `context` | One of the tags of the context of that name (ignoring case) is on the task, or on a task below it as the reach says. A name that is no context matches nothing |
 | `tag` | The task has exactly that tag (ignoring case), or with `nested` a tag that starts with it and `/`; or a task below it does, as the reach says |
 | `status` | The task's status. `closed` is `done` or `failed` |
@@ -293,6 +298,11 @@ Consequences worth knowing:
   stored query keeps working when a context's tags change, and the view compiles its query again
   when they do. A task is in a context when it has one of the context's tags; the reach decides
   whether its subtasks count, as for `tag:`.
+- **`list:(…)`** is one term: a part that says nothing about a list makes all of it one `error`. A
+  problem inside `task:` stays inside it, as in every operator that takes a query.
+- **`list-task` and `list-tag` ask about the list**, so the answer is kept per list and asked again when
+  `QueryFacts.changes` says that a task or list changed. Without that, a list of n tasks would be
+  searched n times.
 - **`line:` with several words** needs them in the same line: `line:(ask invoice)` does not match
   a title with "ask" and a note line with "invoice".
 - **`case` reaches everything below it**, regular expressions included, and an inner `case` wins.
@@ -377,7 +387,7 @@ A feature that stores queries decides for itself and says so in its own specific
 - **The pill** shows the text as typed, not the canonical text.
 - **"Hide completed".** The list boards, "Unscheduled" and "Matrix" show closed tasks during a
   search when the tree without its errors contains, anywhere, a `word`, `phrase` or `regex` that is not the value of
-  a `list`, `context`, `repeat`, `goal`, `waiting` or `link` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
+  a `list`, `list-task`, `context`, `repeat`, `goal`, `waiting` or `link` node, a `status` node with `done`, `failed` or `closed`, or a `date` node on
   `completed`. Otherwise the toggle decides. `status:open` therefore does not unhide anything.
 - **"Matches in other views"** runs the same compiled query over the top-level tasks of all lists,
   with the subtask rule, ignoring the filters and "Hide completed".

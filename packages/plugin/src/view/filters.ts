@@ -166,10 +166,11 @@ export function matchesQuery(ctx: QxViewContext, t: TaskNode, listName?: string)
   return !ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, listName));
 }
 
-/** The name and path of a list, as a query reads them */
+/** The name, path and tasks of a list, as a query reads them */
 export function listRef(ctx: QxViewContext, listName?: string): QueryList {
   if (!listName) return { name: "", path: "" };
-  return { name: listName, path: ctx.store.list(listName)?.path ?? "" };
+  const list = ctx.store.list(listName);
+  return { name: listName, path: list?.path ?? "", tasks: list?.tasks };
 }
 
 // @tg: implements:: [[openspec:list-boards#Quick filters]]

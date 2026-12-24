@@ -177,6 +177,45 @@ Obsidian defines it.
 - **GIVEN** the tasks `a #work`, `b #work/client` and `c #work/client/acme`
 - **THEN** `tag:#work/` matches `b` and `c`, and `tag:#work OR tag:#work/` all three
 
+### Requirement: List expressions
+
+`list:` with parentheses SHALL match the tasks of every list that matches the expression in them. In
+it, a word, phrase or regular expression SHALL mean the list's name, as directly after `list:`;
+`task:` with a value SHALL match a list in which a task or subtask, open or closed, matches the value
+as a query of its own; `tag:` SHALL match a list whose file has the tag in its frontmatter, in the
+property `tags` or `tag`, ignoring case, with a `/` at the end for tags nested below it. Inside
+`task:`, text SHALL NOT be looked for in the list's name. The terms SHALL combine with spaces, `OR`,
+`-` and parentheses. Any other operator and square brackets SHALL make the whole `list:(…)` a
+problem.
+
+#### Scenario: Lists by a task in them
+- **GIVEN** the list `Bank` with the tasks `Call Anna` and `Pay rent`, and the list `Home` with the task `Clean`
+- **WHEN** the query is `list:(task:call)`
+- **THEN** `Call Anna` and `Pay rent` match, and `Clean` does not
+
+#### Scenario: Task query
+- **GIVEN** the list `A` with the task `Call Anna #x`, and the list `B` with the tasks `Call Ben` and `Write #x`
+- **WHEN** the query is `list:(task:(call tag:#x))`
+- **THEN** only the task of `A` matches
+
+#### Scenario: Name of the list is no text of its tasks
+- **GIVEN** the list `Work` with the task `Write`, and the list `Home` with the task `Work out`
+- **WHEN** the query is `list:(task:work)`
+- **THEN** only `Work out` matches
+
+#### Scenario: Lists by the tags of their file
+- **GIVEN** the list `Alpha` whose frontmatter has `tags: [project, area/work]`, and the list `Beta` with the task `b #project`
+- **THEN** `list:(tag:#project)` and `list:(tag:#area/)` match only the tasks of `Alpha`
+
+#### Scenario: Combined terms
+- **GIVEN** the lists `Work`, `Home` and `Trips`, of which `Home` has a task `Call Anna`
+- **THEN** `list:(Work OR Home)` matches the tasks of `Work` and `Home`, and `list:((Work OR Home) -task:call)` those of `Work`
+
+#### Scenario: Change to a list
+- **GIVEN** the search `list:(task:call)` in "All" and the list `Home` with the tasks `Clean` and `Write`
+- **WHEN** `Write` is renamed to `Call Anna`
+- **THEN** `Clean` and `Call Anna` are shown
+
 ### Requirement: Context operator
 
 `context:` SHALL match the tasks of the context ("My contexts") whose name equals its value, ignoring
@@ -507,7 +546,7 @@ of the query from being read:
 | Code | Term |
 | --- | --- |
 | `missing-value` | An operator followed by whitespace, `)` or the end (`tag:`) |
-| `bad-value` | An operator with a value it does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `estimate:long`, `tag:#12`, `list:(a b)`, `[postponed:many]`) |
+| `bad-value` | An operator with a value it does not take (`status:maybe`, `date:tomorow`, `postponed:many`, `estimate:long`, `tag:#12`, `goal:(a b)`, `list:(is:open)`, `[postponed:many]`) |
 | `unsupported` | Obsidian's `section:` and `block:`, with their value |
 | `unknown-field` | Square brackets with a name that is no field (`[colour:red]`) |
 | `bad-regex` | A regular expression that does not compile |
@@ -530,8 +569,8 @@ problem in it.
 - **THEN** the problem is `bad-value` for `date:tomorow`, inside the value of `title:`
 
 #### Scenario: Whole operator as problem
-- **WHEN** the text `list:(a b)` is read
-- **THEN** the problem is `bad-value` for `list:(a b)`
+- **WHEN** the text `goal:(a b)` is read
+- **THEN** the problem is `bad-value` for `goal:(a b)`
 
 #### Scenario: Open quote is no problem
 - **WHEN** the text `"pay inv` is read
@@ -568,6 +607,8 @@ The plugin SHALL read every text into a tree of these nodes:
 | `in` | `title`, `note`, `content` or `line`, and a term |
 | `case` | Whether case matters, and a term |
 | `list` | `name`, `file` or `path`, and a word, phrase or regex |
+| `list-task` | A term: `list:(task:…)` |
+| `list-tag` | The tag and whether nested tags are meant: `list:(tag:…)` |
 | `context` | A word or phrase: the context's name; the reach (`auto`, `any`, `self`) |
 | `scope` | `top` (`is:(…)`) or `tree` (`has:(…)`), and a term |
 | `tag` | The tag, whether nested tags are meant, and the reach (`auto`, `any`, `self`) |
@@ -628,6 +669,7 @@ The plugin SHALL write every tree as one text, its canonical text, by these rule
 | `regex` | Between slashes, with `\/` for a slash |
 | `tag` | With `#`, and a `/` at the end when nested tags are meant |
 | The reach of `tag` and `context` | In the name: `tag:`, `tag-any:`, `tag-self:` |
+| `list-task`, `list-tag` | In parentheses of their own: `list:(task:call)`, `list:(tag:#work)`. Terms combined inside `list:(…)` are combined `list:` terms |
 | `scope` | `is:` or `has:`, always followed by its term in parentheses |
 | `and`, `or` inside another node | In parentheses, except an `and` directly inside an `or` |
 | `error` | Its text, unchanged, in its place among the other terms |

@@ -29,8 +29,8 @@ const define = (names: string[], acceptsSubexpressions: boolean): OperatorDefini
 
 /** Every operator, Obsidian's unsupported `section:` and `block:` included */
 const OPERATORS: OperatorDefinition[] = [
-  ...define([...QUERY_OPERATORS, "is", "has", "section", "block"], true),
-  ...define(["list", "file", "path", "context", "context-any", "context-self", "tag", "tag-any", "tag-self", "status"], false),
+  ...define([...QUERY_OPERATORS, "is", "has", "list", "section", "block"], true),
+  ...define(["file", "path", "context", "context-any", "context-self", "tag", "tag-any", "tag-self", "status"], false),
   ...define(["postponed", "subtasks", "estimate", "repeat", "goal", "waiting", "link"], false),
   ...define(["date", "scheduled", "start", "deadline", "due", "completed", "created"], false),
 ];
@@ -114,6 +114,7 @@ function interpretOperator(n: OperatorSyntax): QueryNode {
   const name = n.name;
   if (name === "section" || name === "block") return errorOf(n, "unsupported");
   if (!n.value) return errorOf(n, "missing-value");
+  if (name === "list") return interpretList(n, n.value);
   const value = interpret(n.value);
   switch (name) {
     case "title":
@@ -138,10 +139,9 @@ function interpretOperator(n: OperatorSyntax): QueryNode {
   if (value.type === "error") return errorOf(n, value.code);
   if (n.problem || (value.type !== "word" && value.type !== "phrase" && value.type !== "regex")) return errorOf(n, "bad-value");
   switch (name) {
-    case "list":
     case "file":
     case "path":
-      return { type: "list", by: name === "list" ? "name" : name, term: value };
+      return { type: "list", by: name, term: value };
     case "repeat":
     case "waiting":
     case "link":
@@ -151,6 +151,48 @@ function interpretOperator(n: OperatorSyntax): QueryNode {
   if (name.startsWith("context")) return { type: "context", term: value, reach: reachOf(name) };
   if (name === "goal") return { type: "goal", term: value };
   return interpretValue(ALIASES[name] ?? name, value.value) ?? errorOf(n, "bad-value");
+}
+
+/**
+ * `list:` with an expression about lists: a name, `task:` with a query that one of the list's tasks matches, `tag:` with
+ * a tag of the list's file, and combinations of them. Each part says something about the list alone, so a combination
+ * is the same combination of `list:` terms. A part that says nothing about a list makes the whole operator one `error`
+ */
+// @tg: implements:: [[openspec:search-query#List expressions]] {confidence: partial}
+// @tg: implements:: [[decisions#List expressions]]
+function interpretList(n: OperatorSyntax, value: SyntaxNode): QueryNode {
+  let problem: ProblemCode | null = null;
+  const refuse = (code: ProblemCode): QueryNode => {
+    problem ??= code;
+    return { type: "all" };
+  };
+  const read = (x: SyntaxNode): QueryNode => {
+    switch (x.type) {
+      case "and":
+      case "or":
+        return { type: x.type, terms: x.terms.map(read) };
+      case "not":
+        return { type: "not", term: read(x.term) };
+      case "group":
+        return x.term ? read(x.term) : refuse("empty-group");
+      case "operator":
+        if (x.name === "task" && x.value) return { type: "list-task", term: interpret(x.value) };
+    }
+    const term = interpret(x);
+    switch (term.type) {
+      case "error":
+        return refuse(term.code);
+      case "word":
+      case "phrase":
+      case "regex":
+        return { type: "list", by: "name", term };
+      case "tag":
+        if (x.type === "operator" && x.name === "tag") return { type: "list-tag", tag: term.tag, nested: term.nested };
+    }
+    return refuse("bad-value");
+  };
+  const tree = read(value);
+  return problem ? errorOf(n, problem) : tree;
 }
 
 function interpretBracket(n: SyntaxNode & { type: "bracket" }): QueryNode {
@@ -279,6 +321,7 @@ export function problemsOf(tree: QueryNode): ErrorNode[] {
       case "in":
       case "case":
       case "scope":
+      case "list-task":
         walk(n.term);
         break;
     }

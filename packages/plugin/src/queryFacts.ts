@@ -1,10 +1,17 @@
 // What the search query language asks the task store: goals, people and blockers, which depend on links into other notes
 import { isWaiting, personOf } from "./features/blockers/dependencies";
+import { parseDefaultTags } from "./listDefaults";
 import type { QueryFacts, QueryList, QueryTask } from "./query";
-import type { ListInfo, TaskNode, TaskStore } from "./store";
+import { parseFrontmatter, type ListInfo, type TaskNode, type TaskStore } from "./store";
+
+/** The tags of a note's frontmatter, from the properties Obsidian reads them from: `tags` or `tag`, in any case */
+export function frontmatterTags(frontmatter: string): string[] {
+  return Object.entries(parseFrontmatter(frontmatter)).flatMap(([key, value]) => (/^tags?$/i.test(key) ? parseDefaultTags(value) : []));
+}
 
 /** The facts of the store's own tasks (a query is only run on the tasks and lists of the store) */
 // @tg: implements:: [[openspec:search-query#Goal, waiting and link operators]] {confidence: partial}
+// @tg: implements:: [[openspec:search-query#List expressions]] {confidence: partial}
 // @tg: implements:: [[openspec:search-query#Status and flag operators]] {confidence: partial}
 export function queryFacts(store: TaskStore): QueryFacts {
   const task = (t: QueryTask) => t as TaskNode;
@@ -12,6 +19,8 @@ export function queryFacts(store: TaskStore): QueryFacts {
     // Also the goals whose note is missing, by the name their chip shows
     goals: (t, list: QueryList) => (t.goals.length ? store.goalLinks(task(t), list as ListInfo).map((g) => g.name) : []),
     listGoals: (list) => store.listGoals(list.name).map((g) => g.name),
+    listTags: (list) => frontmatterTags(store.list(list.name)?.frontmatter ?? ""),
+    changes: () => store.changes,
     people: (t, list) => {
       if (!isWaiting(task(t))) return [];
       return task(t).waiting.flatMap((entry) => {
