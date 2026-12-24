@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { Harness, settle, setup, text } from "./harness";
 import { setViewWidth } from "./dom";
-import { DEFAULT_DELETED, deletedFile, flush } from "./history";
+import { DEFAULT_DELETED, activityButton, deletedFile, flush } from "./history";
 
 /** Text of an entry's count badge, or null */
 const badge = (el: HTMLElement) => el.querySelector(".qx-rail-badge")?.textContent ?? null;
@@ -90,7 +90,7 @@ describe("sidebar", () => {
         Tasks: ["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Recently deleted"],
         Notes: ["Memos"],
         Planning: ["My day", "My week", "My month"],
-        Insights: ["Statistics", "Goals", "Activity"],
+        Insights: ["Statistics", "Goals"],
       });
     });
   });
@@ -197,7 +197,8 @@ describe("sidebar", () => {
         files: { Home: ["- [ ] today 📅 2026-12-05", "- [ ] this week 📅 2026-12-06", "- [ ] this month 📅 2026-12-20", "- [x] done 📅 2026-12-05 ✅ 2026-12-05"].join("\n") },
       });
       expect(badge(h.railItem("My day"))).toBe("1");
-      for (const s of ["My week", "My month", "Statistics", "Activity"]) expect(h.railItem(s).querySelector(".qx-rail-badge"), s).toBeNull();
+      for (const s of ["My week", "My month", "Statistics"]) expect(h.railItem(s).querySelector(".qx-rail-badge"), s).toBeNull();
+      expect(text(activityButton(h))).toBe("");
     });
   });
 
@@ -1259,6 +1260,27 @@ describe("sidebar", () => {
       rail.scrollTop = 10000;
       await h.click(foot.querySelector(".qx-rail-settings")!);
       expect(h.app.setting.opened).toBe(true);
+    });
+  });
+
+  describe("activity button", () => {
+    // @tg: verifies:: [[openspec:sidebar#Activity button#Left of the gear]]
+    it("stands left of the gear, without a label", async () => {
+      const h = await setup();
+      const buttons = h.$$(".qx-rail-foot button");
+      expect(buttons.map((b) => b.getAttribute("aria-label"))).toEqual(["Activity", "Open settings"]);
+      expect(buttons.map((b) => text(b))).toEqual(["", ""]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Activity button#Open Activity]]
+    it("shows Activity and is marked active", async () => {
+      const h = await setup();
+      expect(activityButton(h).classList).not.toContain("is-active");
+      await h.click(activityButton(h));
+      expect(text(h.$(".qx-title"))).toBe("Activity");
+      expect(activityButton(h).classList).toContain("is-active");
+      expect(activityButton(h).getAttribute("aria-current")).toBe("page");
+      expect(h.$$(".qx-rail-item.is-active")).toHaveLength(0);
     });
   });
 

@@ -2352,6 +2352,14 @@ A header button to hide the sidebar: the header already collapses its controls t
 
 
 
+## Activity beside the gear
+
+"Activity" is opened with an icon button in the sidebar's bottom row, left of the gear, not with an entry under "Insights".
+
+It is looked up now and then, not worked in, so it need not take a row among the boards. The bottom row is always visible, so it is as quick to reach as before. An icon without a label is enough there: the tooltip names it, and the command "Open activity" stays.
+
+- motivated_by:: [[view#Sidebar]]
+
 ## Keyboard moves do what a drop does
 
 Alt+↑ and Alt+↓ give the result of dropping the task on the neighbouring row: the file order or the

@@ -38,7 +38,7 @@ export function toSectionName(value: unknown): SectionName | undefined {
 }
 
 // @tg: implements:: [[openspec:main-view#Sections]] {reviewed: "fp:7f125a49c79b"}
-export const SECTIONS = translatedTable<{ key: SectionName | HistorySection; label: string; group: string; icon: string }>(() => [
+export const SECTIONS = translatedTable<{ key: SectionName | HistorySection; label: string; /** Heading in the sidebar; null for the icon button at its bottom */ group: string | null; icon: string }>(() => [
   { key: "all", label: tr("common.all"), group: tr("common.tasks"), icon: "inbox" },
   { key: "matrix", label: tr("common.matrix"), group: tr("common.tasks"), icon: "layout-grid" },
   { key: "schedule", label: tr("common.schedule"), group: tr("common.tasks"), icon: "clock" },
@@ -54,7 +54,7 @@ export const SECTIONS = translatedTable<{ key: SectionName | HistorySection; lab
   { key: "stats", label: tr("common.statistics"), group: tr("view.insights"), icon: "bar-chart-3" },
   { key: "goals", label: tr("goals.goals"), group: tr("view.insights"), icon: "target" },
   // @tg: implements:: [[openspec:activity-log#Activity section]]
-  { key: "activity", label: tr("common.activity"), group: tr("view.insights"), icon: "history" },
+  { key: "activity", label: tr("common.activity"), group: null, icon: "history" },
 ]);
 
 /**

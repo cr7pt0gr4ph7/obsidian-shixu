@@ -8,7 +8,7 @@ common changes be reverted after a restart, and also answers "what did I do toda
 
 ## What Changes
 
-- A new section "Activity" in the sidebar group Insights. It lists what the plugin changed, newest
+- A new section "Activity", opened with an icon button at the bottom of the sidebar, left of the gear. It lists what the plugin changed, newest
   first and grouped by day: "Completed "Send invoice"", "Auto-postponed 4 tasks to today", "Moved
   12 tasks to Work", "Deleted list "Old" (3 tasks)". Entries for several tasks can be expanded.
 - Every change the plugin makes to tasks and lists is logged, including undo. Changes made in the
@@ -36,7 +36,7 @@ common changes be reverted after a restart, and also answers "what did I do toda
 
 - `main-view`: "Sections" gains "Activity"; "Header" and "Header search and toggles" describe its
   header (title, "Clear log", search box).
-- `sidebar`: "Section entries and counts" and "Section counts" gain the entry, without a badge.
+- `sidebar`: a new "Activity button" at the bottom, without a badge ("Section counts").
 - `commands`: "Section cycling" leaves "Activity" out.
 - `settings`: "History settings" gains "Keep activity log" and "Activity log file".
 

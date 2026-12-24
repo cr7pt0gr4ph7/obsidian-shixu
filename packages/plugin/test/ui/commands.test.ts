@@ -9,6 +9,7 @@ import { COMMAND_IDS } from "../fixtures/command-ids";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 import { line } from "./helpers";
+import { openSection } from "./history";
 
 const ALL = { defaultSection: "all" as const };
 
@@ -368,8 +369,8 @@ describe("commands", () => {
         seen.push(h.ctx.section === "month" ? "My month" : title(h));
       }
       expect(seen).toEqual(["All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for", "Memos", "My day", "My week", "My month", "Statistics", "Goals"]);
-      // "Recently deleted" and "Activity" are in the sidebar but not in the cycle
-      expect(h.railLabels().filter((l) => l !== "Recently deleted" && l !== "Activity").slice(0, 12)).toEqual(seen);
+      // "Recently deleted" is in the sidebar but not in the cycle
+      expect(h.railLabels().filter((l) => l !== "Recently deleted").slice(0, 12)).toEqual(seen);
     });
 
     // @tg: verifies:: [[openspec:commands#Section cycling#Recently deleted is not in the cycle]]
@@ -387,7 +388,7 @@ describe("commands", () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "goals" } });
       await h.runCommand("Next section");
       expect(title(h)).toBe("All");
-      await h.click(h.railItem("Activity"));
+      await openSection(h, "Activity");
       await h.runCommand("Previous section");
       expect(title(h)).toBe("Goals");
     });
@@ -791,7 +792,7 @@ describe("search and paste in the history sections", () => {
   // @tg: verifies:: [[openspec:commands#Search tasks command#In Recently deleted]]
   it.each(["Recently deleted", "Activity"])("Search tasks switches from %s to All", async (section) => {
     const h = await setup({ files: { Home: "- [ ] a" } });
-    await h.click(h.railItem(section));
+    await openSection(h, section);
     await h.runCommand("Search tasks");
     expect(h.$(".qx-title")?.textContent).toBe("All");
     expect(document.activeElement?.classList).toContain("qx-search");
@@ -800,7 +801,7 @@ describe("search and paste in the history sections", () => {
   // @tg: verifies:: [[openspec:commands#View commands#Recently deleted and Activity]]
   it.each(["Recently deleted", "Activity"])("offers no batch, hide completed or paste command in %s", async (section) => {
     const h = await setup({ files: { Home: "- [ ] a" } });
-    await h.click(h.railItem(section));
+    await openSection(h, section);
     for (const id of ["view-toggle-batch-mode", "view-toggle-hide-completed", "view-paste"]) expect(h.available(id)).toBe(false);
   });
 });
