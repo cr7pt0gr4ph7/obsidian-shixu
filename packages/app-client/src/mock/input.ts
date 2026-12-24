@@ -1,6 +1,6 @@
 // Checking and cleaning what a client sends, by the rules the plugin follows too
 import { LIMITS, type AppKind, type CaptureRequest, type LinkInput, type NewTaskRequest, type OpenRequest, type PairingRequest, type TaskLink } from "#app-client/contract";
-import { Refusal } from "#app-client/mock/refusal";
+import { Refusal } from "#app-client/refusal";
 
 type Fields = Record<string, unknown>;
 const invalid = (message: string): never => {

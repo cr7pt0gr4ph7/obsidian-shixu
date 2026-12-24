@@ -1,12 +1,6 @@
 // Obsidian's per-vault local storage: values that stay on this device and are not in data.json, which may be synced
 import type { App } from "obsidian";
-
-export interface DeviceStorage {
-  /** The saved value, or null when there is none or it cannot be read */
-  load(): unknown;
-  /** Save a plain value; null removes it. False if it could not be kept (no storage, or it is full) */
-  save(value: unknown): boolean;
-}
+import type { DeviceStorage } from "@quiet-tasks/app-server/deviceStorage";
 
 /** The value saved under `key` on this device; an Obsidian without its own functions for it uses the window's local storage */
 export function deviceStorage(app: App, key: string): DeviceStorage {

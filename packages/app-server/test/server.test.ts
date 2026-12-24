@@ -3,8 +3,8 @@ import * as http from "node:http";
 import * as net from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HEARTBEAT_MS, LIMITS } from "@quiet-tasks/app-client";
-import { Refusal } from "#obsidian-plugin/features/external-apps/refusal";
-import { LocalServer, type AppReply, type AppRequest, type ServerState } from "#obsidian-plugin/features/external-apps/server";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
+import { LocalServer, type AppReply, type AppRequest, type ServerState } from "#app-server/server";
 
 const READY = { event: "ready", data: { revision: "r", today: "2026-03-01" } } as const;
 const change = (revision: string) => ({ event: "change", data: { revision } }) as const;
@@ -195,7 +195,7 @@ describe("change streams", () => {
     const s = make();
     await s.start();
     const other = await stream(ports[0], "tb");
-    const open = [];
+    const open: Awaited<ReturnType<typeof stream>>[] = [];
     for (let i = 0; i <= LIMITS.streams; i++) open.push(await stream(ports[0]));
     await vi.waitFor(() => expect(open.map((x) => x.ended)).toEqual([true, false, false, false, false]));
     expect(other.ended).toBe(false);

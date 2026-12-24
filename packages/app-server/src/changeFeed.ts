@@ -19,7 +19,7 @@ export class ChangeFeed {
   private count = 0;
   private told = 0;
   private last: string | null = null;
-  private timer: number | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
 
   /** `run`: a random text of this start of the plugin, so that no revision of an earlier one comes again */
   constructor(
@@ -47,7 +47,7 @@ export class ChangeFeed {
   /** Something may have changed */
   check() {
     if (this.timer !== null || !this.host.heard()) return;
-    this.timer = window.setTimeout(() => {
+    this.timer = setTimeout(() => {
       this.timer = null;
       const { revision } = this;
       if (this.count === this.told) return;
@@ -64,7 +64,7 @@ export class ChangeFeed {
   }
 
   dispose() {
-    if (this.timer !== null) window.clearTimeout(this.timer);
+    if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
   }
 }

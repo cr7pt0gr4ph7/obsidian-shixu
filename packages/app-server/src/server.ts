@@ -3,7 +3,7 @@
 import type { IncomingMessage, Server, ServerResponse } from "http";
 import { API_VERSION, ERROR_STATUS, HEARTBEAT_MS, LIMITS, type StreamEvent } from "@quiet-tasks/app-client";
 import { bearerToken, senderOrigin } from "./guard";
-import { Refusal } from "./refusal";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 
 export interface AppRequest {
   method: string;

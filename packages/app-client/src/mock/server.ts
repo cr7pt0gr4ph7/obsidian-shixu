@@ -19,7 +19,7 @@ import {
 } from "#app-client/contract";
 import { serverProof } from "#app-client/proof";
 import { readCapture, readNewTask, readOpen, readPairing, type Capture } from "#app-client/mock/input";
-import { Refusal } from "#app-client/mock/refusal";
+import { Refusal } from "#app-client/refusal";
 import { MockTasks, readQuickAdd } from "#app-client/mock/tasks";
 
 const CAPABILITIES: Capability[] = ["captures", "tasks", "views", "undo", "open", "events"];

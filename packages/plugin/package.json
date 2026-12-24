@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@quiet-tasks/app-client": "*",
+    "@quiet-tasks/app-server": "*",
     "@quiet-tasks/calendar": "*",
     "@quiet-tasks/expression-parser": "*",
     "@quiet-tasks/i18n": "*",

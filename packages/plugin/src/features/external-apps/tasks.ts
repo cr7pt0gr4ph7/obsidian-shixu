@@ -1,5 +1,6 @@
 // Tasks as apps see them, and the ids by which apps name them
 import type { StatusType, Task, TaskLink } from "@quiet-tasks/app-client";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 import { linkText } from "@quiet-tasks/task-views/today";
 import { describeLink, maskLinks } from "@quiet-tasks/task-parser/text/links";
 import { isOpenStatus, statusIdOfBox, statusTypeOf } from "#obsidian-plugin/statuses";
@@ -7,7 +8,6 @@ import type { TaskStore } from "#obsidian-plugin/store";
 import { isOverdue } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskHit, TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
-import { Refusal } from "./refusal";
 
 const labelOf = (link: string) => (link.startsWith("[[") ? linkText(link) : (/^\[(.*)\]\(/.exec(link)?.[1] ?? link));
 

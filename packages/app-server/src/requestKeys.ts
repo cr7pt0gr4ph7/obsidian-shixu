@@ -1,7 +1,7 @@
 // The keys of requests that added something, so that an app which did not get the answer can send its request again
-import type { DeviceStorage } from "#obsidian-plugin/utilities/deviceStorage";
+import type { DeviceStorage } from "./deviceStorage";
 import type { NodeCrypto } from "./connectedApps";
-import { Refusal } from "./refusal";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 export const KEYS_PER_APP = 1000;

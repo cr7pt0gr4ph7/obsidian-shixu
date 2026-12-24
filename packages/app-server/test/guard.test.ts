@@ -1,7 +1,7 @@
 import type { IncomingHttpHeaders } from "node:http";
 import { describe, expect, it } from "vitest";
-import { bearerToken, senderOrigin } from "#obsidian-plugin/features/external-apps/guard";
-import { Refusal } from "#obsidian-plugin/features/external-apps/refusal";
+import { bearerToken, senderOrigin } from "#app-server/guard";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 
 const PORT = 27184;
 const check = (headers: IncomingHttpHeaders) => senderOrigin({ host: "127.0.0.1:27184", ...headers }, PORT);

@@ -272,16 +272,16 @@ Realizes: [[decisions#Calendar events are not tasks]], [[decisions#Feeds are set
 
 ## Local server
 
-An HTTP server on 127.0.0.1 through which the [[external-apps]] use the tasks, on desktop only and off by default. It lives in `packages/plugin/src/features/external-apps/`.
+An HTTP server on 127.0.0.1 through which the [[external-apps]] use the tasks, on desktop only and off by default. The part that knows no tasks is `packages/app-server/`, the rest `packages/plugin/src/features/external-apps/`.
 
 - [[packages/plugin/src/features/external-apps/externalApps.ts#ExternalApps]] ties it to the plugin: started when the workspace is ready, stopped with the plugin, turned on and off by the settings.
-- [[packages/plugin/src/features/external-apps/server.ts#LocalServer]] knows HTTP and nothing of tasks: ports, the checks of each request ([[packages/plugin/src/features/external-apps/guard.ts#senderOrigin]]), bodies, errors and the change streams.
+- [[packages/app-server/src/server.ts#LocalServer]] knows HTTP and nothing of tasks: ports, the checks of each request ([[packages/app-server/src/guard.ts#senderOrigin]]), bodies, errors and the change streams.
 - [[packages/plugin/src/features/external-apps/appApi.ts#AppApi]] answers the requests. What apps send is checked and cleaned in `input.ts`.
 - [[packages/plugin/src/features/external-apps/views.ts#viewOf]] gives the views with the functions of the panel and the lists, and [[packages/plugin/src/features/external-apps/tasks.ts#AppTasks]] turns tasks into the interface's form and finds them by id.
-- [[packages/plugin/src/features/external-apps/captures.ts#CaptureQueue]] shows one dialog after another, [[packages/plugin/src/features/external-apps/requestKeys.ts#RequestKeys]] recognizes repeated requests, [[packages/plugin/src/features/external-apps/changeFeed.ts#ChangeFeed]] numbers and announces changes.
-- [[packages/plugin/src/features/external-apps/connectedApps.ts#ConnectedApps]] and [[packages/plugin/src/features/external-apps/pairing.ts#Pairings]] decide who gets in. Everything kept goes through [[packages/plugin/src/utilities/deviceStorage.ts#deviceStorage]], which the focus timer uses as well.
+- [[packages/plugin/src/features/external-apps/captures.ts#CaptureQueue]] shows one dialog after another, [[packages/app-server/src/requestKeys.ts#RequestKeys]] recognizes repeated requests, [[packages/app-server/src/changeFeed.ts#ChangeFeed]] numbers and announces changes.
+- [[packages/app-server/src/connectedApps.ts#ConnectedApps]] and [[packages/app-server/src/pairing.ts#Pairings]] decide who gets in. Everything kept goes through [[packages/plugin/src/utilities/deviceStorage.ts#deviceStorage]], which the focus timer uses as well.
 
-Realizes: [[decisions#Own local server for external apps]], [[decisions#Web pages refused by what browsers send]], [[decisions#Access of other applications kept on the device]], [[decisions#Node modules loaded only on desktop]].
+Realizes: [[decisions#Own local server for external apps]], [[decisions#Web pages refused by what browsers send]], [[decisions#Access of other applications kept on the device]], [[decisions#Node modules loaded only on desktop]], [[decisions#Mock server checks requests on its own]].
 
 ## Localization
 
@@ -318,6 +318,7 @@ The repository is an npm workspace with its packages in `packages/` and `package
 The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
 - `packages/app-client/`: for programs outside Obsidian, the contract of the interface, a client and a mock server, see [[external-apps#Client package]]
+- `packages/app-server/`: the local server for those programs, without what it answers, see [[architecture#Local server]]
 - `packages/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
 - `packages/expression-parser/`: template expressions
 - `packages/i18n/`: interface texts, see [[architecture#Localization]]

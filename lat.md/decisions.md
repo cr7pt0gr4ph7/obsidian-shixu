@@ -5658,6 +5658,20 @@ Only the token: any page could then find out that the plugin is there and open c
 
 - motivated_by:: [[constraints#Web pages can reach local servers]] {weight: primary}
 
+## Mock server checks requests on its own
+
+The mock server of `packages/app-client/` and the plugin's server in `packages/app-server/` share the contract and the error a request is refused with, but each checks senders, tokens, pairing and bodies with code of its own.
+
+- motivated_by:: [[constraints#Web pages can reach local servers]] {weight: secondary, note: "a mistake in these checks opens the tasks to web pages"}
+
+The conformance tests run against both. A mistake in a check that both use would pass them twice; a second reading of the contract finds it. The mock server's checks are few and rarely change.
+
+<option outcome="rejected">
+
+Building the mock server on `packages/app-server/`: less code, but the client's package would need the server's, and the tests would compare the server with itself.
+
+</option>
+
 ## Apps confirmed in Obsidian with a code
 
 An app is connected by a dialog in Obsidian that shows the app's name and the code the app shows too. The app makes up the code, so that all open vaults show the same one.

@@ -1,7 +1,7 @@
 // The apps the user let connect, each with a token of its own that can be revoked. Kept on this device only and with the
 // hash of the token, so neither synced settings nor the storage itself give access.
 import type { AppKind } from "@quiet-tasks/app-client";
-import type { DeviceStorage } from "#obsidian-plugin/utilities/deviceStorage";
+import type { DeviceStorage } from "./deviceStorage";
 
 export interface ConnectedApp {
   id: string;

@@ -3,6 +3,7 @@
   "files": [],
   "references": [
     { "path": "./packages/app-client" },
+    { "path": "./packages/app-server" },
     { "path": "./packages/calendar" },
     { "path": "./packages/expression-parser" },
     { "path": "./packages/i18n" },

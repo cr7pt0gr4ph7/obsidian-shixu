@@ -76,4 +76,6 @@ See [[decisions#New tasks sent with a key]].
 
 The GNOME Shell extension runs in GJS, which has no `fetch`; it follows the reference and uses the package's types and mock server only.
 
+The plugin's server is the package `packages/app-server/`, see [[architecture#Local server]]. The two share the contract and [[packages/app-client/src/refusal.ts#Refusal]], and nothing that checks a request ([[decisions#Mock server checks requests on its own]]).
+
 Code: [[packages/app-client/src/client.ts#QuietTasksClient]], [[packages/app-client/src/pairing.ts#pair]], [[packages/app-client/src/events.ts#watch]], [[packages/app-client/src/mock/server.ts#MockServer]], [[packages/app-client/src/conformance/suite.ts#conformanceTests]].

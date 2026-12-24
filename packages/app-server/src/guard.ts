@@ -1,7 +1,7 @@
 // Who may send a request at all. Any program on the computer and any open web page can reach a port on 127.0.0.1, so the
 // address alone protects nothing.
 import type { IncomingHttpHeaders } from "http";
-import { Refusal } from "./refusal";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 
 const EXTENSION_ORIGIN = /^(?:chrome|moz)-extension:\/\/[a-z0-9-]+$/i;
 
