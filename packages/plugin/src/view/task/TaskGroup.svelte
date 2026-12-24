@@ -8,9 +8,8 @@
   import { groupRows } from "#obsidian-plugin/features/grouping/grouping";
   import { emptyState } from "#obsidian-plugin/view/filters";
   import { taskDropEnd } from "./dragDrop";
-  import { visibleGroupRows, type GroupRow } from "./group";
+  import { toggleDoneGroup, visibleGroupRows, type GroupRow } from "./group";
   import TaskRow from "./TaskRow.svelte";
-  import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:list-boards#Completed tasks in a group]] {reviewed: "fp:e1d08691568f"}
   let {
@@ -54,7 +53,7 @@
 
   // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:3376dbac9908"}
   function toggleDone() {
-    toggleIn(ctx.expandedDoneCols, colKey);
+    toggleDoneGroup(ctx, colKey, expanded);
   }
 </script>
 

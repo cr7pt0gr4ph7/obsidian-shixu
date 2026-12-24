@@ -284,7 +284,9 @@ section or column shows the "Add task" line instead (see inline-add-row "Add tas
 
 The "Completed (n)" group SHALL be collapsed by default; clicking its heading SHALL expand or
 collapse it. Each section or column SHALL keep its state and number of shown tasks until the view is
-reopened. While a search query is entered the group SHALL be expanded and hold only matching tasks.
+reopened. While a search query is entered the group SHALL hold only matching tasks, and SHALL also be
+expanded when no open task of its section or column matches. Clicking its heading during a search SHALL
+expand or collapse it until the search changes, without changing its state without a search.
 An expanded group SHALL show 20 tasks and a "Load more (n left)" button that shows 30 more each time.
 
 #### Scenario: Load more
@@ -293,8 +295,23 @@ An expanded group SHALL show 20 tasks and a "Load more (n left)" button that sho
 - **THEN** 45 completed tasks are listed
 
 #### Scenario: Search expands the group
+- **GIVEN** a list in which only completed tasks mention "invoice"
 - **WHEN** the user searches for `invoice`
 - **THEN** the "Completed (n)" group is expanded and lists only completed tasks mentioning "invoice"
+
+#### Scenario: Open tasks match too
+- **GIVEN** a list with a collapsed completed group, and an open and a completed task that mention "invoice"
+- **WHEN** the user searches for `invoice`
+- **THEN** the open task is listed and the "Completed (1)" group stays collapsed
+
+#### Scenario: Click the heading during a search
+- **GIVEN** a search has expanded a "Completed (n)" group that was collapsed before
+- **WHEN** the user clicks the group's heading
+- **THEN** the group is collapsed
+- **WHEN** the user changes the search, and still only completed tasks of the list match
+- **THEN** the group is expanded again
+- **WHEN** the user clears the search
+- **THEN** the group is collapsed, as before the search
 
 #### Scenario: Collapsed by default
 - **GIVEN** "Hide completed" is off and a list with completed tasks

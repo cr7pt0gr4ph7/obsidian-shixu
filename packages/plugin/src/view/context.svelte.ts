@@ -102,6 +102,14 @@ export class QxViewContext extends TaskHost {
   /** The "All day" strip of the timeline shows all chips of every day (kept until the view is reopened) */
   timelineStripExpanded = $state(false);
   readonly expandedDoneCols = new SvelteSet<string>();
+  /**
+   * Completed groups opened (true) or closed (false) by a click during the current search, by group key. A changed search
+   * starts with none; `expandedDoneCols` holds the state without a search
+   */
+  readonly searchDoneCols: SvelteMap<string, boolean> = $derived.by(() => {
+    void this.query;
+    return new SvelteMap<string, boolean>();
+  });
   readonly donePageLimits = new SvelteMap<string, number>();
   /** "Statistics": the shown period (null: the current month, see `statsShownPeriod`); kept until the view closes */
   statsPeriod: StatsPeriod | null = $state.raw(null);

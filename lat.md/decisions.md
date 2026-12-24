@@ -1377,6 +1377,20 @@ Remember the last state across tasks or in the settings: a task with subtasks co
 
 - motivated_by:: [[constraints#Constraints#Touch devices and small screens]]
 
+## A search opens the completed group only without open matches
+
+A search opens a card's "Completed (n)" group when none of its open tasks match. Otherwise the group stays as the user left it. Decided by the maintainer on 2026-12-24.
+
+With an open match, that is most likely the task looked for, and the group's count already says that completed tasks match too. Without one, a collapsed group would hide the only matches. A click on the heading wins until the search changes and does not touch the state without a search ([[packages/plugin/src/view/task/group.ts#toggleDoneGroup]]).
+
+<option outcome="rejected">
+
+Always open during a search, as before: clicks on the heading did nothing visible, and completed matches filled cards that had open ones.
+
+</option>
+
+- motivated_by:: [[view#Section#List boards]] {weight: primary}
+
 ## Links among the subtasks
 
 A task's links are listed together with its subtasks, and are written on the task line until one of them stands after a subtask.
