@@ -352,6 +352,12 @@ describe("plugin API", () => {
       expect(titles(await api.tasks({ unscheduled: true }))).toEqual(["D"]);
     });
 
+    // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Completed today without a date]]
+    it("finds a completed task without a date by its completion date", async () => {
+      const { api } = await start({ files: { Inbox: "- [x] A ✅ 2026-12-05\n- [x] B ✅ 2026-12-04\n- [x] C 📅 2026-12-04 ✅ 2026-12-05" } });
+      expect(titles(await api.tasks({ status: "completed", date: "today" }))).toEqual(["A"]);
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Completed in a list]]
     it("finds the completed tasks of a list", async () => {
       const { api } = await start({ files: { Work: "- [ ] A\n- [x] B ✅ 2026-12-04", Home: "- [x] C ✅ 2026-12-04" } });

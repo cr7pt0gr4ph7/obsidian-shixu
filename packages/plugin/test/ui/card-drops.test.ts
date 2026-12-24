@@ -308,6 +308,21 @@ describe("dropping a completed task on a day", () => {
     await h.drag(h.row("c", day(h, "2026-12-05")), head(day(h, "2026-12-02")));
     expect(h.lines("Home")).toEqual(["- [x] c 🛫 2026-12-01 📅 2026-12-02 ✅ 2026-12-02"]);
   });
+
+  // @tg: verifies:: [[openspec:task-operations#Dropping a completed task on a day#Completed task without a date]]
+  it("gives a completed task without a date the completion date alone", async () => {
+    const h = await board("week", { Home: "- [x] c ✅ 2026-12-05" }, shown);
+    await h.drag(h.row("c"), head(day(h, "2026-12-03")));
+    expect(h.lines("Home")).toEqual(["- [x] c ✅ 2026-12-03"]);
+    expect(h.titles(day(h, "2026-12-03"))).toEqual(["c"]);
+    const id = h.store.lists[0].tasks[0].id;
+    // In the timeline: another hour of the same day, another day, and a day after today
+    await h.store.dropInTimeline(id, "2026-12-03", 9);
+    expect(h.lines("Home")).toEqual(["- [x] c ⏰ 09:00 ✅ 2026-12-03"]);
+    await h.store.dropInTimeline(id, "2026-12-04", "keep");
+    expect(h.lines("Home")).toEqual(["- [x] c ⏰ 09:00 ✅ 2026-12-04"]);
+    expect(await h.store.dropInTimeline(id, "2026-12-06", 9)).toBe(0);
+  });
 });
 
 describe("dropping in Schedule", () => {

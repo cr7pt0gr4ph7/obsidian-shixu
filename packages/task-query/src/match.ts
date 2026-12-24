@@ -1,6 +1,7 @@
 // Matching a search query tree against tasks: leaving out the terms with problems, compiling a tree once (dates
 // resolved, regular expressions built) and testing it against each task and subtask on its own
 import { hasContextTag, type ContextTags } from "./contextTags";
+import { undatedCompletionDay } from "@quiet-tasks/task-parser/taskDates";
 import { taskTime } from "@quiet-tasks/utilities/duration";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
 import type { DateField, QueryNode, Reach, TextField, TextTerm } from "./types";
@@ -184,6 +185,9 @@ function dateTest(field: DateField, r: ResolvedDates): Test {
       const d = dateOf(t, field);
       return d ? [d, d] : null;
     }
+    // A completed task without a date is on its completion date, but still has no date for "none" and "any"
+    const doneOn = r.kind === "span" ? undatedCompletionDay(t) : null;
+    if (doneOn) return [doneOn, doneOn];
     const planned = plannedDays(t);
     // A comparison looks at the last day, not at the span from the start date
     return planned && r.kind === "span" && r.cmp ? [planned[1], planned[1]] : planned;

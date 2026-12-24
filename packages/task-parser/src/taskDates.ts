@@ -1,7 +1,7 @@
 // What a task's dates mean: the day it is planned for, whether it is overdue, and days off
 import { addDays, fmtDate, overdueDays, parseDate, today } from "@quiet-tasks/utilities/dates";
 import type { TaskNode } from "./model";
-import { isDueStatus, isFailedStatus } from "#task-parser/statuses";
+import { isDueStatus, isFailedStatus, isOpenStatus } from "#task-parser/statuses";
 
 /** Whether a task has a deadline but neither a date nor a start date: it is placed by its deadline */
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
@@ -10,13 +10,24 @@ export function isDeadlineOnly(t: TaskNode): boolean {
 }
 
 /**
+ * The day a completed or failed task without a date, a start date and a deadline is placed on: its completion date.
+ * Null for every other task
+ */
+// @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
+// @tg: implements:: [[decisions#Completed tasks without a date sit on their completion date]]
+export function undatedCompletionDay(t: Pick<TaskNode, "status" | "due" | "startDate" | "deadline" | "completedAt">): string | null {
+  return !isOpenStatus(t.status) && !t.due && !t.startDate && !t.deadline ? t.completedAt || null : null;
+}
+
+/**
  * The day a task is planned by, for placing, sorting, filtering and counting it: its date, else the deadline of a
- * deadline-only task. The deadline of a task with a date or a start date never counts here.
+ * deadline-only task, else the completion date of a completed or failed task (see `undatedCompletionDay`). The deadline
+ * of a task with a date or a start date never counts here.
  */
 // @tg: implements:: [[openspec:task-operations#Deadline-only tasks]]
 // @tg: implements:: [[decisions#Deadline-only tasks sit on their deadline]]
 export function planDate(t: TaskNode): string | null {
-  return t.due || (t.startDate ? null : t.deadline || null);
+  return t.due || (t.startDate ? null : t.deadline || undatedCompletionDay(t));
 }
 
 /** Whether an open task's deadline is before `now`: it is overdue whatever its date is */
@@ -31,7 +42,10 @@ export function isOverdue(t: TaskNode, now = today()): boolean {
   return (isDueStatus(t.status) && !!t.due && t.due < now) || deadlinePassed(t, now);
 }
 
-/** Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end) */
+/**
+ * Whether a task covers the given date (supports single-day tasks and multi-day tasks from 🛫 start to 📅 end; a completed
+ * task without any of these dates is on its completion date)
+ */
 // @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
 export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   if (t.startDate && t.due && t.startDate <= t.due) {
@@ -40,7 +54,7 @@ export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   if (t.due) return t.due === dateStr;
   if (t.startDate) return t.startDate === dateStr;
   if (t.deadline) return t.deadline === dateStr;
-  return false;
+  return undatedCompletionDay(t) === dateStr;
 }
 
 /**
@@ -84,7 +98,7 @@ export function postponedDays(from: string, now: string, daysOff: Set<string>): 
   return count;
 }
 
-/** Whether a task is unscheduled: it has neither a date (📅/⏳), a start date (🛫) nor a deadline (🗓️) */
+/** Whether a task is unscheduled: it has neither a date (📅/⏳), a start date (🛫) nor a deadline (🗓️), completed or not */
 // @tg: implements:: [[openspec:unscheduled-board#Unscheduled board]]
 // @tg: implements:: [[openspec:matrix-board#Dated and undated filter]]
 // @tg: implements:: [[openspec:sidebar#Section counts]]

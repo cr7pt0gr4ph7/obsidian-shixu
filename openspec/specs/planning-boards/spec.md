@@ -14,7 +14,10 @@ A top-level task SHALL appear on a day if its date is that day; a task with both
 a later or equal date SHALL appear on every day from the start date to the date; a task with only a
 start date SHALL appear on its start date. A task with a deadline (`🗓️`) but neither a date nor a
 start date (a deadline-only task) SHALL appear on the day of its deadline; the deadline of a task
-that has a date or a start date SHALL NOT place it on any day. On today, open tasks with a date
+that has a date or a start date SHALL NOT place it on any day. A completed or failed task with neither a date, a
+start date nor a deadline SHALL appear on the day of its completion date (`✅`, `❌`); without that date it SHALL
+appear on no day. The same days SHALL count wherever the plugin sorts or filters tasks by day (the sort modes, the
+quick filter "Today", the matrix's date filters, `date:` in a search and `date` in the API). On today, open tasks with a date
 before today, and open deadline-only tasks whose deadline is before today, SHALL also appear in "My
 day", "My week", "Schedule" and the Today panel, except day-off tasks (see "Days off"); "My month"
 SHALL list them on their own days only (see "My month day stream").
@@ -66,6 +69,18 @@ SHALL list them on their own days only (see "My month day stream").
 #### Scenario: Passed deadline on today
 - **GIVEN** today is 2026-12-18 and the open task `- [ ] Tax return 🗓️ 2026-12-15`
 - **THEN** it appears on today's card in "My day" and not on the card of 2026-12-19
+
+#### Scenario: Completed task without a date
+- **GIVEN** today is 2026-12-18 and the tasks `- [x] a ✅ 2026-12-18`, `- [-] b ❌ 2026-12-18` and `- [x] c ✅ 2026-12-16`
+- **THEN** `a` and `b` appear on December 18 and `c` on December 16, in "My day", "My week", "My month" and "Schedule"
+
+#### Scenario: Completed task with a date
+- **GIVEN** the tasks `- [x] a 📅 2026-12-15 ✅ 2026-12-18` and `- [x] b 🗓️ 2026-12-16 ✅ 2026-12-18`
+- **THEN** in "My day" `a` appears on December 15 only and `b` on December 16 only
+
+#### Scenario: Completed task without any date
+- **GIVEN** the task `- [x] a`
+- **THEN** it appears on no day
 
 ### Requirement: Multi-day progress badge
 
