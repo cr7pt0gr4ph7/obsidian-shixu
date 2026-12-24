@@ -9,11 +9,11 @@
 
 ## 2. Connection to the plugin
 
-- [ ] 2.1 Replace the stand-in in `packages/thunderbird-addon/src/client.ts` with the shared client package, and remove
-      `fakeClient.ts`.
-- [ ] 2.2 Pairing behind "Connect", and a settings page if the pairing needs one.
-- [ ] 2.3 Test against the mock server, then against Obsidian with the plugin.
-- [ ] 2.4 Try out on Windows and macOS: "Start Obsidian", and opening a `mid:` link from Obsidian.
+- [x] 2.1 Replace the stand-in with the shared client package and its queue.
+- [x] 2.2 Pairing behind "Connect", and a settings page.
+- [x] 2.3 Test against the mock server, in Thunderbird 153 and 162 on Linux.
+- [ ] 2.4 Test against Obsidian with the plugin.
+- [ ] 2.5 Try out on Windows and macOS: "Start Obsidian", and opening a `mid:` link from Obsidian.
 
 ## 3. Finish
 

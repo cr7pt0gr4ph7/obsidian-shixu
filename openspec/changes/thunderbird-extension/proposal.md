@@ -14,6 +14,8 @@ check a task off.
   and completes and reopens them.
 - **While Obsidian is closed**, new tasks wait in the add-on and are sent once Obsidian can be
   reached. The popup offers to start Obsidian.
+- **Settings of the add-on** connect it to a vault, after the user has compared a code and allowed it
+  in Obsidian, and disconnect it.
 
 Not part of this change: a form for new tasks inside the add-on, a page or space of its own in
 Thunderbird, and editing tasks in the popup beyond completing and reopening.
@@ -34,13 +36,15 @@ None. What the plugin offers to other apps is a change of its own.
   [[openspec:thunderbird-extension#Title and note]],
   [[openspec:thunderbird-extension#Link back to the mail]],
   [[openspec:thunderbird-extension#Obsidian is not running]],
+  [[openspec:thunderbird-extension#New tasks that Obsidian refuses]],
   [[openspec:thunderbird-extension#Task popup]],
   [[openspec:thunderbird-extension#Completing and reopening]],
   [[openspec:thunderbird-extension#Connecting to Quiet Tasks]],
+  [[openspec:thunderbird-extension#Disconnecting]],
   [[openspec:thunderbird-extension#Language and look]],
   [[openspec:thunderbird-extension#Permissions]].
 - lat.md sections: new file `lat.md/thunderbird.md`; [[architecture#Packages]] names the package.
 - Decisions that bind the area: [[decisions#One npm workspace for all packages]],
   [[decisions#Imports start at the package's source folder]].
-- Depends on the plugin's server for other apps and the client package shared with the browser
-  extension. Until both exist, the add-on runs on a stand-in with sample tasks.
+- Uses the client package `packages/app-client/`, see [[external-apps#Client package]], and needs the
+  plugin's server for other apps, which is a change of its own.

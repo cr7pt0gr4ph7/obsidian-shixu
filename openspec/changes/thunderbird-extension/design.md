@@ -1,8 +1,8 @@
 ## Context
 
-The add-on was tried out in Thunderbird 153.9 ESR and 162.0 on Linux. The plugin's server for other
-apps, the pairing and the queue belong to a client package shared with the browser extension, which
-is designed in a change of its own.
+The add-on was tried out in Thunderbird 153.9 ESR and 162.0 on Linux. Requests,
+pairing and the queue come from the client package shared with the browser extension, see
+[[external-apps#Client package]]; the plugin's server is a change of its own.
 
 ## Goals / Non-Goals
 
@@ -14,7 +14,7 @@ is designed in a change of its own.
 
 **Non-Goals:**
 
-- A form for new tasks in the add-on. It would call the same `create` with more fields.
+- A form for new tasks in the add-on. The plugin takes a finished task as well as a capture, and the queue holds both.
 - Showing which mails already have a task.
 
 ## Decisions
@@ -24,8 +24,10 @@ Recorded in `lat.md/thunderbird.md`:
 1. [[thunderbird#Tasks in a toolbar popup]] rather than in a space or tab.
 2. [[thunderbird#One action for new tasks]] rather than one for the selection and one for the mail.
 3. [[thunderbird#First selected line is the title]].
-4. [[thunderbird#Client interface owned by the add-on]].
-5. [[thunderbird#Smallest set of permissions]].
+4. [[thunderbird#Background page owns the queue]].
+5. [[thunderbird#Connecting in a tab]] rather than in the popup.
+6. [[thunderbird#Helper tab brings Obsidian to the front]].
+7. [[thunderbird#Smallest set of permissions]].
 
 ## Constraints
 

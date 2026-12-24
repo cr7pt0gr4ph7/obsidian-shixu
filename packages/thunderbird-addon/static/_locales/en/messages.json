@@ -53,15 +53,96 @@
     "message": "The task couldn't be changed. Please try again."
   },
   "notRunning": {
-    "message": "Obsidian isn't running."
+    "message": "Quiet Tasks can't be reached."
   },
   "startObsidian": {
     "message": "Start Obsidian"
   },
   "notConnected": {
-    "message": "Thunderbird isn't connected to Quiet Tasks yet."
+    "message": "Thunderbird isn't connected to Quiet Tasks."
   },
   "connect": {
     "message": "Connect"
+  },
+  "notRunningHint": {
+    "message": "Open the vault “$VAULT$” in Obsidian. “Allow external apps” must be on in the settings of Quiet Tasks.",
+    "placeholders": {
+      "vault": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "loadFailed": {
+    "message": "The tasks couldn't be loaded."
+  },
+  "context": {
+    "message": "Only tasks of the context “$NAME$” are shown.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "truncated": {
+    "message": "There are more tasks in Obsidian."
+  },
+  "queueFull": {
+    "message": "No more tasks can wait. Start Obsidian to send them."
+  },
+  "refused": {
+    "message": "Quiet Tasks didn't accept:"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "stepOpen": {
+    "message": "Open your vault in Obsidian."
+  },
+  "stepAllow": {
+    "message": "Turn on “Allow external apps” in the settings of Quiet Tasks."
+  },
+  "stepConnect": {
+    "message": "Choose “Connect”, then allow Thunderbird in Obsidian."
+  },
+  "compareCode": {
+    "message": "Obsidian asks whether Thunderbird may connect. Allow it only if Obsidian shows this code:"
+  },
+  "compareVaults": {
+    "message": "If several vaults are open, each one asks. Allow it in the vault whose tasks you want to see."
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "pairingDenied": {
+    "message": "The connection was refused in Obsidian. You can try again in a minute."
+  },
+  "pairingExpired": {
+    "message": "Nobody answered in Obsidian. Please try again."
+  },
+  "pairingBusy": {
+    "message": "Obsidian is busy with another request to connect. Please try again in a minute or two."
+  },
+  "pairingUnreachable": {
+    "message": "No open vault answers. Please check the first two steps."
+  },
+  "connectedTo": {
+    "message": "Connected to the vault “$VAULT$”.",
+    "placeholders": {
+      "vault": {
+        "content": "$1"
+      }
+    }
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "disconnectedHere": {
+    "message": "Disconnected here, but Obsidian couldn't be reached. Remove Thunderbird there too, in the settings of Quiet Tasks under “External apps”."
   }
 }

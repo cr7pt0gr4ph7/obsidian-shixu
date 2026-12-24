@@ -17,7 +17,7 @@ fs.writeFileSync(`${OUT}/manifest.json`, JSON.stringify({ ...manifest, version }
 
 // Not minified: reviewers of addons.thunderbird.net read the packed code
 await esbuild.build({
-  entryPoints: ["src/background.ts", "src/popup.ts"],
+  entryPoints: ["src/background.ts", "src/popup.ts", "src/settings.ts"],
   bundle: true,
   format: "iife",
   target: ["firefox153"],
