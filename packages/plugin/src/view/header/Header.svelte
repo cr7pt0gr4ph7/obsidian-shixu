@@ -12,7 +12,7 @@
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import SearchBox from "./SearchBox.svelte";
   import UndoButton from "./UndoButton.svelte";
-  import { hasTaskOperators, parseQuery, withoutErrors } from "#obsidian-plugin/query/index";
+  import { hasTaskOperators, parseQuery, withoutErrors } from "@quiet-tasks/task-query";
   import { batchSelection } from "#obsidian-plugin/view/task/batchSelect";
   import { untrack } from "svelte";
   import { clampRailWidth, RAIL_HANDLE_WIDTH } from "#obsidian-plugin/view/rail/rail";

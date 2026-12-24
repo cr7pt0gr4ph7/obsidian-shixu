@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "#obsidian-plugin/query/index";
+import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "#task-query/index";
 import { dated, lists, matching, NOW, shown } from "./helpers";
 
 describe("words and phrases", () => {

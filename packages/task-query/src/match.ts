@@ -1,6 +1,6 @@
 // Matching a search query tree against tasks: leaving out the terms with problems, compiling a tree once (dates
 // resolved, regular expressions built) and testing it against each task and subtask on its own
-import { hasContextTag, type ContextTags } from "#obsidian-plugin/features/contexts/contextTags";
+import { hasContextTag, type ContextTags } from "./contextTags";
 import { taskTime } from "@quiet-tasks/utilities/duration";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
 import type { DateField, QueryNode, Reach, TextField, TextTerm } from "./types";

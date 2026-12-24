@@ -28,7 +28,7 @@ Loading the settings also cleans the saved contexts ([[packages/plugin/src/featu
 
 It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#QxPlugin#activate]] and [[packages/plugin/src/main.ts#QxPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
-Its `queries` field offers the query functions to other plugins as `app.plugins.plugins["quiet-tasks"].queries` ([[packages/plugin/src/query/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
+Its `queries` field offers the query functions to other plugins as `app.plugins.plugins["quiet-tasks"].queries` ([[packages/task-query/src/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
 It owns the [[architecture#Focus timer]]: it creates the timer with its device-local storage, hooks it into the store, adds its commands and, on desktop, its status bar item, and restores it once the lists are loaded.
 
@@ -112,7 +112,7 @@ Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule
 
 ### Query language
 
-The search query module (`packages/plugin/src/query/`) reads a query into a plain-data tree, writes a tree as its canonical text, and compiles a tree to match tasks.
+The package `packages/task-query/` reads a query into a plain-data tree, writes a tree as its canonical text, and compiles a tree to match tasks.
 
 It has no view or Obsidian imports, so the search box, other plugins and later features share it.
 
@@ -120,7 +120,7 @@ The core syntax is read by the package `packages/query-parser/` ([[packages/quer
 
 A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. `date` holds the planned days and `deadline` the deadline, with `scheduled:` and `due:` as other names ([[decisions#Due means the deadline in queries]]); goals, people and blockers come from the caller as facts ([[decisions#Query facts come from the store]]). `tag` and `context` nodes carry a reach; compiling tracks whether a node stands under an odd number of `not` nodes, where `auto` looks at the task alone. `scope` nodes (`is:(…)`, `has:(…)`) test their term on the top-level task, which `matches` receives as the root, or on the task and each task below it. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
 
-Code: [[packages/plugin/src/query/parse.ts#parseQuery]], [[packages/plugin/src/query/serialize.ts#serializeQuery]], [[packages/plugin/src/query/match.ts#compileQuery]], [[packages/plugin/src/query/match.ts#matchesDeep]], [[packages/plugin/src/query/dateValue.ts#resolveDateValue]], [[packages/plugin/src/query/api.ts#queryTasks]].
+Code: [[packages/task-query/src/parse.ts#parseQuery]], [[packages/task-query/src/serialize.ts#serializeQuery]], [[packages/task-query/src/match.ts#compileQuery]], [[packages/task-query/src/match.ts#matchesDeep]], [[packages/task-query/src/dateValue.ts#resolveDateValue]], [[packages/task-query/src/api.ts#queryTasks]].
 
 - defines:: [[openspec:search-query#Query tree]]
 - defines:: [[openspec:search-query#Canonical query text]]
@@ -295,6 +295,7 @@ The plugin is in `packages/plugin/`. The other packages have no build of their o
 - `packages/i18n/`: interface texts, see [[architecture#Localization]]
 - `packages/query-parser/`: the core query syntax
 - `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
+- `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
 A package only imports packages listed in its `package.json`, and none imports the plugin.

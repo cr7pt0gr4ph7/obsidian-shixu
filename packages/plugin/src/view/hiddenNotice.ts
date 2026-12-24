@@ -2,7 +2,7 @@
 // or "Hide completed": without it the task seems to be lost
 import { Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
-import { matchesDeep } from "#obsidian-plugin/query/index";
+import { matchesDeep } from "@quiet-tasks/task-query";
 import type { TaskStore } from "#obsidian-plugin/store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";

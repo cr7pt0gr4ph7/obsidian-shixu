@@ -3,7 +3,7 @@
 import packageJson from "#obsidian-plugin/package.json" with { type: "json" };
 import { tr } from "@quiet-tasks/i18n";
 import { recognizedFieldNames } from "@quiet-tasks/task-parser/format/options";
-import { locateProblems, type LocatedProblem } from "#obsidian-plugin/query/index";
+import { locateProblems, type LocatedProblem } from "@quiet-tasks/task-query";
 
 /** The user documentation of the query language, opened by "Syntax help" */
 export const SEARCH_SYNTAX_URL = `${packageJson.repository.url}/blob/v2/docs/search-syntax.md`;

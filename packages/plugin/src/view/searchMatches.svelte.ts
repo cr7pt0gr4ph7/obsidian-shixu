@@ -2,7 +2,7 @@
 // the other tasks of all lists that match it (`OtherMatches.svelte`)
 import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./context.svelte";
-import { matchesDeep } from "#obsidian-plugin/query/index";
+import { matchesDeep } from "@quiet-tasks/task-query";
 import { untrack } from "svelte";
 import { watchHidden } from "./hiddenNotice";
 

@@ -1926,7 +1926,7 @@ Never match list names, since `list:` does it exactly: typing the name of a list
 
 ## Query facts come from the store
 
-Goals, people and blockers are links that only the task store resolves, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); the query module keeps no import of the store.
+Goals, people and blockers are links that only the task store resolves, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); `@quiet-tasks/task-query` keeps no import of the store.
 
 `goal:` follows the goal filter and `is:actionable` the "Actionable" filter, through the same functions, so typed and clicked filters cannot drift apart.
 
@@ -3276,7 +3276,7 @@ A tag picked in the sidebar no longer jumps from "Statistics" to "All".
 
 A row of the "Contexts" tab in "Completed by" chooses its context, exactly as its entry in "My contexts" does, instead of adding a filter for the statistics alone.
 
-The rows count tasks with [[packages/plugin/src/features/contexts/contextTags.ts#inContext]], so a task in two contexts counts in both, as a task with two tags does on "Tags". "Unassigned" comes last and accounts for the tasks in no context.
+The rows count tasks with [[packages/task-query/src/contextTags.ts#inContext]], so a task in two contexts counts in both, as a task with two tags does on "Tags". "Unassigned" comes last and accounts for the tasks in no context.
 
 Specified in [[openspec:statistics-and-reports#Completed by contexts]].
 

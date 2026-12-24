@@ -408,7 +408,7 @@ nothing guards against that.
 ## Adding an operator
 
 1. Add a node type, or a value to `is`, `has` or `status`, with its canonical text.
-2. Add its name to `OPERATORS` in `packages/plugin/src/query/parse.ts`, with what it accepts. The
+2. Add its name to `OPERATORS` in `packages/task-query/src/parse.ts`, with what it accepts. The
    query-parser package needs no change.
 3. Teach `parseQuery`, `serializeQuery`, `compileQuery` and `matches` about it. The round-trip test
    generates trees from the node table and fails until all of them agree.

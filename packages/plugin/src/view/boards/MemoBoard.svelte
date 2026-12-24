@@ -8,7 +8,7 @@
   import { isCoarsePointer } from "#obsidian-plugin/view/mobile";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import Empty from "#obsidian-plugin/view/Empty.svelte";
-  import { matchesName, parseQuery, withoutErrors } from "#obsidian-plugin/query/index";
+  import { matchesName, parseQuery, withoutErrors } from "@quiet-tasks/task-query";
   import MemoEditor from "./MemoEditor.svelte";
   import { categoryLabel, memoCategories, memoCategory, moveMemoTo, openMemoMenu, promptNewCategory, promptNewMemo } from "./memo";
 
