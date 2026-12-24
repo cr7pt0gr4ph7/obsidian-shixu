@@ -1,0 +1,52 @@
+.quiet-tasks-count {
+    padding: 0 4px 0 0;
+}
+
+.quiet-tasks-entry {
+    width: 25em;
+}
+
+.quiet-tasks-scroll {
+    max-height: 28em;
+    width: 27em;
+}
+
+.quiet-tasks-row:hover {
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+.quiet-tasks-check {
+    border: 2px solid rgba(128, 128, 128, 0.8);
+    border-radius: 99px;
+    icon-size: 12px;
+    width: 12px;
+    height: 12px;
+}
+
+.quiet-tasks-done .quiet-tasks-check {
+    background-color: #3a8f5c;
+    border-color: #3a8f5c;
+    color: #ffffff;
+}
+
+.quiet-tasks-done StLabel {
+    color: rgba(128, 128, 128, 1);
+    text-decoration: line-through;
+}
+
+.quiet-tasks-open {
+    border-radius: 99px;
+    color: rgba(128, 128, 128, 1);
+    icon-size: 14px;
+    padding: 2px 4px;
+}
+
+.quiet-tasks-open:hover,
+.quiet-tasks-open:focus {
+    background-color: rgba(128, 128, 128, 0.35);
+}
+
+.quiet-tasks-detail,
+.quiet-tasks-message {
+    font-size: 0.9em;
+}

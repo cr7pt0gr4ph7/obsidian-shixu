@@ -14,7 +14,7 @@ The detailed, testable behavior lives in the OpenSpec specifications under `open
 - [[external-apps]] — programs outside Obsidian that show, complete and add tasks: the interface, connecting an app and captures
 - [[chrome]] — the planned Chrome extension
 - [[thunderbird]] — the planned Thunderbird add-on
-- [[gnome]] — the planned GNOME Shell extension
+- [[gnome]] — the extension for GNOME's top bar: its parts, decisions and the rules of GNOME Shell
 - [[decisions]] — design choices and the alternatives they rule out
 - [[constraints]] — rules from Obsidian, other plugins and file systems that bind the design
 - [[architecture]] — the parts of the code and where each concept is realized

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.quiet-tasks" path="/org/gnome/shell/extensions/quiet-tasks/">
+    <key name="show-count" type="b">
+      <default>true</default>
+      <summary>Show the number of open tasks next to the icon</summary>
+    </key>
+    <key name="quick-add-shortcut" type="as">
+      <default>['&lt;Super&gt;&lt;Alt&gt;n']</default>
+      <summary>Keyboard shortcut that opens the menu with the cursor in the new task's field</summary>
+    </key>
+    <key name="queue" type="s">
+      <default>'[]'</default>
+      <summary>New tasks that were not sent to Obsidian yet, as JSON</summary>
+    </key>
+    <key name="connection" type="s">
+      <default>''</default>
+      <summary>The connected vault with the token for it, as JSON; empty if there is none</summary>
+    </key>
+  </schema>
+</schemalist>

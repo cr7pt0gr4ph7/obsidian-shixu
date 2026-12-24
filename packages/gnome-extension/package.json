@@ -1,0 +1,23 @@
+{
+  "name": "@quiet-tasks/gnome-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/gnome-extension"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && node scripts/check.mjs",
+    "build": "npm run check && node scripts/build.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@quiet-tasks/app-client": "*",
+    "@types/node": "^22",
+    "fflate": "^0.8.2",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
