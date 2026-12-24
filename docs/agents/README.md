@@ -14,6 +14,8 @@ that work on this plugin. Each guide is written to be followed step by step.
 | [`performance.md`](performance.md) | The view feels slow: measure an interaction in real Obsidian, profile it and make it faster. |
 | [`duplicate-code.md`](duplicate-code.md) | You look for duplicated code, or want to know where a helper is written more than once. |
 | [`near-duplicates.cjs`](near-duplicates.cjs) | Script for `duplicate-code.md`. |
+| [`packages.md`](packages.md) | You need to know which package holds some code, how to import it, or whether code could be a package of its own. |
+| [`package-candidates.cjs`](package-candidates.cjs) | Script for `packages.md`. |
 | [`translations.md`](translations.md) | You need to update or rebuild the `translated` branch (English code comments). |
 | [`translation-map.json`](translation-map.json) | Data for `translations.md`. Regenerate it with `harvest.py`; don't edit it by hand. |
 | [`conventional-commits.md`](conventional-commits.md) | You write a commit message. |
@@ -25,6 +27,10 @@ Since [cr7pt0gr4ph7/obsidian-shixu#135](https://github.com/cr7pt0gr4ph7/obsidian
 the repository is an npm workspace and the plugin is the package `packages/plugin/`.
 Branches without that change have the plugin in the repository root. Check with
 `ls packages/plugin`.
+
+Much of the plugin's code that needs no view then moves on to packages of its own, such as `packages/task-parser/` and
+`packages/task-store/`: [`packages.md`](packages.md) lists what is where. The other guides may still name the old places in
+`src/`.
 
 - **Paths:** `src/`, `test/`, `main.js`, `styles.css`, `esbuild.config.mjs` and
   `vitest.config.mts` in these guides are relative to the plugin's folder:
@@ -230,6 +236,18 @@ What it covers:
 - **Findings** by area: the task store, types, small helpers, suggestion inputs, view code, settings, styles, tests.
 - **Alike on purpose:** fixtures, translations and tables that should stay as they are.
 - **Pitfalls** when removing a duplicate: small differences between the copies, `@tg:` comments, undo and log calls.
+
+## Packages and their dependencies
+
+[`packages.md`](packages.md) explains the packages of the repository and how code is split between them.
+
+What it covers:
+
+- **The packages:** what each holds, where its code was before, and which way they may depend on each other.
+- **Imports:** `#<package>/…` within a package, `@quiet-tasks/<package>/…` between them.
+- **Rebasing** a branch from before the split.
+- **Finding candidates** for further packages with dependency-cruiser and
+  [`package-candidates.cjs`](package-candidates.cjs), what was left in the plugin and why.
 
 ## Translating code comments on the `translated` branch
 

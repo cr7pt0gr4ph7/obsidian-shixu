@@ -1,8 +1,8 @@
 # Duplicated and near-duplicated code (guide for agents)
 
 How to look for duplicated code in the whole repository, what a search of `v2` found on 2026-12-23, and where the merged
-code lives since. The merges are on the branch `claude/v2-duplicate-code`: until it is in `v2`, the modules below exist
-only there.
+code lives since. The merges are in `v2` since [cr7pt0gr4ph7/obsidian-shixu#168](https://github.com/cr7pt0gr4ph7/obsidian-shixu/pull/168).
+Many of the modules below then move to packages of their own: see [`packages.md`](packages.md).
 Paths are relative to `packages/plugin/src/` unless they start with `test/`. Names are given instead of line numbers,
 since lines move; search for the name. **Check a finding against the current code before you act on it.**
 

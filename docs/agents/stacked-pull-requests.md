@@ -34,6 +34,10 @@ all as merged, while `v2` only got #125. The rest needed another pull request wi
    The answer holds the stack's `number`. A 422 means that the pull requests don't form a chain: each base branch must be
    the head branch of the one before.
 
+   Do this right after opening the pull requests, without long checks in between: the user may merge the lower ones
+   meanwhile, which deletes their branches. Opening the next one then fails with a 422 (`"field":"base"`); check
+   `pulls?state=all`, and start the stack with the lowest one that is still open, on `v2`.
+
 4. **Check it** (next section). Don't report a stack as created before this shows all its pull requests.
 
 With GitHub CLI 2.90 or later and the `gh stack` extension, `gh stack link --base v2 201 202 203` does the same. In
@@ -90,4 +94,5 @@ describe only what this pull request adds.
   [Merging stacked pull requests](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/merging-stacked-pull-requests),
   [CLI commands](https://docs.github.com/en/pull-requests/reference/stacked-prs-cli-commands).
 - Checked in this repository on 2026-12-22: listing stacks through the REST API works, and #125 to #130 had no stack.
-  Creating, changing and merging a stack are described as in GitHub's documentation and not tried yet.
+  Changing and merging a stack are described as in GitHub's documentation and not tried yet.
+- Creating one works as described: stack 180 with five pull requests, on 2026-12-24.
