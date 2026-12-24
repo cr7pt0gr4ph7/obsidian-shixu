@@ -415,7 +415,7 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 * **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length** (30 minutes) and **Break between tasks** (10 minutes) for **Fit my day**. Changing them does not touch your files.
 
-* **External Apps** (desktop only): **Allow external apps** lets programs on this computer, such as browser and mail extensions, show today's tasks, complete them and add new ones while Obsidian is running. It is off by default and applies to this vault on this device only. Each app has to be allowed once: Obsidian shows a dialog with the code that the app shows, and **Disconnect** takes the access back. Web pages and other computers have no access. To write an app of your own, see [the reference](docs/external-apps-api.md).
+* **External Apps** (desktop only): **Allow external apps** lets programs on this computer, such as browser and mail extensions, show today's tasks, complete them and add new ones while Obsidian is running. It is off by default and applies to this vault on this device only. Each app has to be allowed once: Obsidian shows a dialog with the code that the app shows, and **Disconnect** takes the access back. Web pages and other computers have no access. [Tasks in Chrome, Thunderbird and GNOME](docs/external-apps.md) describes the companion apps: installing, connecting and using them. To write an app of your own, see [the reference](docs/external-apps-api.md).
 
 ### 🌐 Interface Language
 

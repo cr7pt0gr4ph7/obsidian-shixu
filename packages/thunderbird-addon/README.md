@@ -6,6 +6,8 @@ Turns mails into tasks in [Quiet Tasks](../../README.md) and shows and completes
   selected text, or from the subject when nothing is selected.
 - The **Quiet Tasks** button in the toolbar shows today's or all open tasks, with checkboxes.
 
+[`docs/external-apps.md`](../../docs/external-apps.md) describes installing and using it.
+
 ## Build and try out
 
 ```

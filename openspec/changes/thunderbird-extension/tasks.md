@@ -17,6 +17,6 @@
 
 ## 3. Finish
 
-- [ ] 3.1 User documentation in `README.md`: installing and connecting.
+- [x] 3.1 User documentation in `docs/external-apps.md`: installing and connecting.
 - [ ] 3.2 Run `npm run check`, `npm run build`, `npm test`, `tg check`, `tg ontology check` and
       `tg trace thunderbird-extension --gaps`, and close every gap they report.

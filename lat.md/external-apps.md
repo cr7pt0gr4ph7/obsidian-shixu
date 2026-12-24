@@ -6,7 +6,7 @@ openspec: [external-apps]
 
 Programs outside Obsidian that show, complete and add tasks through a server the plugin runs on the same computer. The plugin's side is described in [[architecture#Local server]].
 
-`docs/external-apps-api.md` is the reference with every request and answer. The apps are [[chrome]], [[thunderbird]] and [[gnome]]; the user's own programs can use the interface too.
+`docs/external-apps.md` describes installing and using the apps for users; `docs/external-apps-api.md` is the reference with every request and answer. The apps are [[chrome]], [[thunderbird]] and [[gnome]]; the user's own programs can use the interface too.
 
 ## App interface
 
