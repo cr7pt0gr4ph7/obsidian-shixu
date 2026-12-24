@@ -12,7 +12,7 @@ The detailed, testable behavior lives in the OpenSpec specifications under `open
 - [[import]] — the Shiguangxu import tool
 - [[api]] — the API for other plugins and scripts: task objects, task references and the change event
 - [[external-apps]] — programs outside Obsidian that show, complete and add tasks: the interface, connecting an app and captures
-- [[chrome]] — the planned Chrome extension
+- [[chrome]] — the Chrome extension: tasks from web pages, and the side panel
 - [[thunderbird]] — the Thunderbird add-on: tasks from mails, the popup, and Thunderbird's limits
 - [[gnome]] — the planned GNOME Shell extension
 - [[decisions]] — design choices and the alternatives they rule out

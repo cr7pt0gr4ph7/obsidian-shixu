@@ -4,6 +4,7 @@
   "references": [
     { "path": "./packages/app-client" },
     { "path": "./packages/calendar" },
+    { "path": "./packages/chrome-extension" },
     { "path": "./packages/expression-parser" },
     { "path": "./packages/i18n" },
     { "path": "./packages/plugin" },

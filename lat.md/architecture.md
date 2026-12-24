@@ -302,7 +302,7 @@ Realizes: [[import]].
 
 The repository is an npm workspace with its packages in `packages/`. The paths in these files start at the repository root.
 
-The plugin is in `packages/plugin/`. The other packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
+The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
 - `packages/app-client/`: for programs outside Obsidian, the contract of the interface, a client and a mock server, see [[external-apps#Client package]]
 - `packages/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
@@ -314,9 +314,9 @@ The plugin is in `packages/plugin/`. The other packages have no build of their o
 - `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
 - `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
-A package only imports packages listed in its `package.json`, and none imports the plugin. The apps outside Obsidian get packages of their own: [[chrome]], [[thunderbird]] and [[gnome]].
+A package only imports packages listed in its `package.json`, and none imports the plugin. The apps outside Obsidian have packages of their own, which are built on their own: [[chrome]] in `packages/chrome-extension/` and [[thunderbird]] in `packages/thunderbird-addon/`; [[gnome]] is planned.
 
-The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The other packages have no build output: their `build` only checks types, and the packages that use them bundle their TypeScript source.
+The root `package.json` lists the workspaces and forwards `check`, `build`, `dev`, `test` and `test:watch` to them; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, and the packages that use them bundle their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
