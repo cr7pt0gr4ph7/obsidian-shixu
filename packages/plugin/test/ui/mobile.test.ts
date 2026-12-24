@@ -663,7 +663,7 @@ describe("mobile: Recently deleted and Activity", () => {
     expect(h.$(".qx-rail")!.classList).not.toContain("is-mobile-open");
     // The header's button row is hidden on phones
     await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
-    const views = () => Menu.last!.items.filter((i) => !i.isSeparator).slice(1, 3).map((i) => [i.title, i.checked]);
+    const views = () => Menu.last!.items.filter((i) => !i.isSeparator).slice(2, 4).map((i) => [i.title, i.checked]);
     expect(views()).toEqual([["Changes", true], ["Recently deleted", false]]);
     await h.chooseMenu("Recently deleted");
     await flush(h);
@@ -680,7 +680,8 @@ describe("mobile: Recently deleted and Activity", () => {
     await flush(h);
     await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
     const titles = Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title);
-    expect(titles.slice(0, 4)).toEqual(["What now?", "Changes", "Recently deleted", "Empty recently deleted"]);
+    expect(titles.slice(0, 5)).toEqual(["What now?", "View mode", "Changes", "Recently deleted", "Empty recently deleted"]);
+    expect(Menu.last!.items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["View mode"]);
     expect(titles.some((t) => t.startsWith("Undo: "))).toBe(true);
     expect(titles.some((t) => /sort|batch|groups/i.test(t))).toBe(false);
   });
@@ -690,7 +691,7 @@ describe("mobile: Recently deleted and Activity", () => {
     const h = await withKept([]);
     await openSection(h, "Recently deleted");
     await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
-    expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["What now?", "Changes", "Recently deleted"]);
+    expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["What now?", "View mode", "Changes", "Recently deleted"]);
   });
 
   // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Restore on a phone]]

@@ -4,6 +4,7 @@ import { Menu, Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "./modals/confirm";
 import type { QxViewContext } from "./context.svelte";
+import type { HistorySection } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import { logRecords, type LogEntry, type LogTask } from "@quiet-tasks/task-store/history/log";
 import { retentionDays } from "@quiet-tasks/task-store/history/file";
@@ -56,6 +57,18 @@ export function deletedEmptyMessage(ctx: QxViewContext): string {
   if (r === "off") return t("deleted.emptyMessageOff");
   const days = retentionDays(r);
   return days === null ? t("deleted.emptyMessageForever") : t("deleted.emptyMessage", { count: days });
+}
+
+/** The tooltip of a view in the switch of "Activity"; the one of "Recently deleted" names the retention period */
+// @tg: implements:: [[openspec:activity-log#Views of Activity]]
+export function historyViewTooltip(ctx: QxViewContext, view: HistorySection): string {
+  if (view === "activity") return t("activity.changesTooltip");
+  // The setting is not reactive: read it again on every render, as the board does
+  void ctx.rev;
+  const r = ctx.store.deleted.retention;
+  if (r === "off") return t("deleted.viewTooltipOff");
+  const days = retentionDays(r);
+  return days === null ? t("deleted.viewTooltipForever") : t("deleted.viewTooltip", { count: days });
 }
 
 /** "Revert" of a log entry of the day `day`; for automatic postponing, after turning off the setting in a dialog */

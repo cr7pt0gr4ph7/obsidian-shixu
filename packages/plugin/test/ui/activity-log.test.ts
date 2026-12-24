@@ -400,6 +400,25 @@ describe("activity log", () => {
       expect(entries(h)).toHaveLength(1);
     });
 
+    // @tg: verifies:: [[openspec:activity-log#Views of Activity#Tooltips of the switch]]
+    it("says in the tooltips what each view shows, with the current retention period", async () => {
+      const h = await withBoth();
+      await openActivity(h);
+      const tips = () => historyViews(h).map((b) => b.getAttribute("aria-label"));
+      const other = 'You can restore them. Change the period with "Keep deleted tasks" in the settings.';
+      expect(tips()).toEqual(["Show all changes to your tasks and lists. Many of them can be reverted.", `Show tasks deleted within the last 30 days. ${other}`]);
+      const keep = async (value: "7" | "forever" | "off") => {
+        h.plugin.settings.keepDeletedTasks = value;
+        // As the settings tab does after a change of this setting
+        h.plugin.store.trigger("update");
+        await flush(h);
+        return tips()[1];
+      };
+      expect(await keep("7")).toBe(`Show tasks deleted within the last 7 days. ${other}`);
+      expect(await keep("forever")).toContain("Show all deleted tasks.");
+      expect(await keep("off")).toContain("Tasks you delete now are not kept");
+    });
+
     // @tg: verifies:: [[openspec:activity-log#Views of Activity#Opens with the changes]]
     it("shows the changes again when Activity is opened from the sidebar", async () => {
       const h = await withBoth();

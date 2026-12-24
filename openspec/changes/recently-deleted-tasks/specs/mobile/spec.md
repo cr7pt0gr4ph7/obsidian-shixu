@@ -15,7 +15,7 @@ without hovering.
 #### Scenario: Menu in Recently deleted
 - **GIVEN** "Recently deleted" lists two tasks on a phone
 - **WHEN** the user opens `⋯`
-- **THEN** the menu offers "Changes", "Recently deleted" with the check mark, "Empty recently deleted" and, while undo is possible, "Undo: …", and no sort, batch or groups entries
+- **THEN** the menu offers, under the heading "View mode", "Changes" and "Recently deleted" with the check mark, then "Empty recently deleted" and, while undo is possible, "Undo: …", and no sort, batch or groups entries
 
 #### Scenario: Restore on a phone
 - **GIVEN** the view is 400 pixels wide and "Recently deleted" lists `a`

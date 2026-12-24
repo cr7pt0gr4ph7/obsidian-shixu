@@ -235,6 +235,7 @@ export class MenuItem {
   icon: string | null = null;
   disabled = false;
   checked = false;
+  isLabel = false;
   isSeparator = false;
   submenu: Menu | null = null;
   callback: ((ev?: unknown) => unknown) | null = null;
@@ -260,6 +261,10 @@ export class MenuItem {
     return this;
   }
   setWarning() {
+    return this;
+  }
+  setIsLabel(isLabel: boolean) {
+    this.isLabel = isLabel;
     return this;
   }
   onClick(cb: (ev?: unknown) => unknown) {

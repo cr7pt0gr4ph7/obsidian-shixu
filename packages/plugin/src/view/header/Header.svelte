@@ -7,7 +7,7 @@
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { HISTORY_VIEWS, isHistorySection, sectionEntry } from "#obsidian-plugin/view/sections";
   import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
-  import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
+  import { clearLog, historyViewTooltip, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "#obsidian-plugin/view/attach";
   import SearchBox from "./SearchBox.svelte";
@@ -324,7 +324,7 @@
     {#if isHistorySection(ctx.section)}
       <div class="qx-seg-group qx-history-views">
         {#each HISTORY_VIEWS as view (view.key)}
-          <button class="qx-seg-btn" class:is-on={ctx.section === view.key} aria-pressed={ctx.section === view.key} onclick={() => ctx.setSection(view.key)}>
+          <button class="qx-seg-btn" class:is-on={ctx.section === view.key} aria-pressed={ctx.section === view.key} {@attach tooltip(historyViewTooltip(ctx, view.key))} onclick={() => ctx.setSection(view.key)}>
             {view.label}
           </button>
         {/each}

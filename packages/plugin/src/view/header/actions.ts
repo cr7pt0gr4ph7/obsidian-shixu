@@ -272,11 +272,12 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
   menu.addItem((m) => m.setTitle(tr("whatNow.title")).setIcon("sparkles").onClick(() => void openWhatNow(ctx)));
   menu.addSeparator();
 
-  // "Activity": its two views, then emptying the shown one, and undo
+  // "Activity": its two views under a heading, then emptying the shown one, and undo
   // @tg: implements:: [[openspec:activity-log#Views of Activity]]
   // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]
   // @tg: implements:: [[openspec:activity-log#Clearing the log]]
   if (isHistorySection(ctx.section)) {
+    menu.addItem((m) => m.setTitle(tr("activity.viewMode")).setIsLabel(true));
     for (const view of HISTORY_VIEWS) {
       menu.addItem((m) => m.setTitle(view.label).setIcon(view.icon).setChecked(ctx.section === view.key).onClick(() => ctx.setSection(view.key)));
     }

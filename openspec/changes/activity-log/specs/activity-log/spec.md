@@ -170,7 +170,10 @@ entries it SHALL show an empty message.
 "Activity" SHALL have two views: "Changes", the entries of the log, and "Recently deleted", the kept tasks (see
 recently-deleted "Recently deleted section"). A switch of two buttons, "Changes" and "Recently deleted", SHALL be the
 first control after the section's title, with the shown view marked; on phones the `⋯` menu SHALL offer the two instead,
-with the check mark on the shown one. The title SHALL read "Activity" in both.
+under the heading "View mode" and with the check mark on the shown one. The title SHALL read "Activity" in both.
+Each button of the switch SHALL have a tooltip that says what its view shows. The one of "Recently deleted" SHALL name the
+period that "Keep deleted tasks" sets, say that the tasks can be restored and name that setting; with the setting "Off" it
+SHALL say that tasks deleted from now on are not kept.
 The "Activity" button of the sidebar SHALL open "Changes"; the commands "Open activity" and "Open recently deleted" SHALL each
 open their view. Each view SHALL have a search of its own, which is cleared when the view is left.
 
@@ -180,6 +183,13 @@ open their view. Each view SHALL have a search of its own, which is cleared when
 - **THEN** the entry is listed and "Changes" is marked in the header
 - **WHEN** the user clicks "Recently deleted" in the header
 - **THEN** the deleted task is listed instead, the title still reads "Activity" and the "Activity" button of the sidebar stays marked active
+
+#### Scenario: Tooltips of the switch
+- **GIVEN** "Keep deleted tasks" is "30 days"
+- **WHEN** the user points at "Recently deleted" in the header of "Activity"
+- **THEN** its tooltip names tasks deleted within the last 30 days, restoring them and the setting "Keep deleted tasks"
+- **WHEN** the user sets "Keep deleted tasks" to "7 days"
+- **THEN** the tooltip names 7 days
 
 #### Scenario: Opens with the changes
 - **GIVEN** the user switched "Activity" to "Recently deleted" and then opened "All"
