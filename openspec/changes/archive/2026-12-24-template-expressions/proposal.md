@@ -11,7 +11,8 @@ times and lengths, and messages a user understands when an expression is wrong.
 - **Evaluation is pure** and reads values only through the fields it is given; the current date is a field like any other.
 - **Setting "Week starts on"** for `startofweek` and `endofweek`.
 
-Not part of this change: filling in the placeholders of templates with these expressions, and using the first day of the week on boards and in statistics.
+Not part of this change: filling in the placeholders of templates with these expressions (see the change
+`template-placeholder-expressions`), and using the first day of the week on boards and in statistics.
 
 ## Capabilities
 

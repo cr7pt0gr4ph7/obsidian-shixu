@@ -98,6 +98,43 @@ describe("templates", () => {
     });
   });
 
+  describe("expressions in placeholders", () => {
+    // @tg: verifies:: [[openspec:templates#Date placeholders#Calculated dates]]
+    it("dates tasks with functions, months and the setting for the week's first day", async () => {
+      const body = "- [ ] Report 📅 {{endofmonth(date)}}\n  - [ ] Plan 🛫 {{startofweek(date)}} 📅 {{date+1M}}";
+      const h = await setup({ files: { Home: "", ...task("Report", body) }, settings: { ...ALL, weekStartsOn: "sunday" }, now: "2026-12-24T10:00" });
+      await useInField(h, "Home", "/report");
+      expect(h.lines("Home")).toEqual(["- [ ] Report 📅 2026-12-31", "  - [ ] Plan 🛫 2026-12-20 📅 2027-01-24"]);
+    });
+
+    // @tg: verifies:: [[openspec:templates#Time placeholders#Time after the current one]]
+    it("sets the time from the current time", async () => {
+      const h = await setup({ files: { Home: "", ...task("Call", "- [ ] Call back 📅 {{date}} ⏰ {{time+1h}}") }, settings: ALL, now: "2026-12-24T10:00" });
+      await useInField(h, "Home", "/call");
+      expect(h.lines("Home")).toEqual(["- [ ] Call back 📅 2026-12-24 ⏰ 11:00"]);
+    });
+
+    // @tg: verifies:: [[openspec:templates#Placeholders without a value#Mistake in a date]]
+    it("keeps a date placeholder without a value and says why in one notice", async () => {
+      const h = await setup({ files: { Home: "", ...task("Rent", "- [ ] Rent {{amount}} 📅 {{date+1m}}\n  - [ ] Transfer 📅 {{date}}") }, settings: ALL, now: "2026-12-24T10:00" });
+      await useInField(h, "Home", "/rent");
+      expect(h.lines("Home")).toEqual(["- [ ] Rent {{amount}} 📅 {{date+1m}}", "  - [ ] Transfer 📅 2026-12-24"]);
+      expect(h.notices.at(-1)).toBe(
+        'Left as written in the template:\n{{date+1m}}: This gives a date with a time, but a date alone is needed. Months are written with M, minutes with m.\n{{amount}}: There is no field "amount".',
+      );
+    });
+
+    // @tg: verifies:: [[openspec:templates#The template's day#Given day and months]]
+    it("finds the template's day for a given day from a calculated date", async () => {
+      const h = await setup({ files: { Home: "", ...task("Rent", "- [ ] Rent 📅 {{date+1M}}\n  - [ ] Check account 📅 {{date}}") }, now: "2026-12-24T10:00" });
+      const input = h.$(".qx-addrow-input") as HTMLInputElement | null;
+      if (!input) await h.click(h.$("button.qx-addrow")!);
+      await h.type(field(h), "/rent");
+      await h.press("Enter", {}, field(h));
+      expect(h.lines("Home")).toEqual(["- [ ] Rent 📅 2026-12-24", "  - [ ] Check account 📅 2026-11-24"]);
+    });
+  });
+
   describe("text placeholders", () => {
     // @tg: verifies:: [[openspec:templates#Text placeholders#Date and title in a task title]]
     it("fills in the day and the list's name without its folders", async () => {
@@ -305,6 +342,19 @@ describe("templates", () => {
       await h.click(h.button("OK", el));
       expect(h.file("Work/Shop")).toBe("---\ncolor: teal\n---\n# Shop\n\nPlan for Shop.\n\n- [ ] Design 🛫 2026-12-28 📅 2027-01-01\n");
       expect(h.store.colorOf("Work/Shop")).toBe("teal");
+    });
+
+    // @tg: verifies:: [[openspec:templates#Placeholders without a value#New list]]
+    it("tells about placeholders without a value once for the whole list", async () => {
+      const h = await setup({ files: { Home: "", ...list("Sprint", "# Sprint\n\nUntil {{endofweek(date):D MMM}} with {{team}}.\n\n- [ ] Ask {{team}} 📅 {{date}}\n") }, settings: ALL });
+      const el = await prompt(h);
+      await h.type(el.querySelector(".qx-modal-input") as HTMLInputElement, "Shop");
+      await h.change(templateSelect(el)!, "0");
+      expect(startRow(el)!.classList.contains("qx-hidden")).toBe(false);
+      await h.change(el.querySelector(".qx-newlist-date") as HTMLInputElement, "2026-12-28");
+      await h.click(h.button("OK", el));
+      expect(h.file("Shop")).toBe("# Shop\n\nUntil 3 Jan with {{team}}.\n\n- [ ] Ask {{team}} 📅 2026-12-28\n");
+      expect(h.notices.filter((n) => n.includes("{{team}}"))).toEqual(['Left as written in the template:\n{{team}}: There is no field "team".']);
     });
 
     // @tg: verifies:: [[openspec:templates#New list from a template#No template selected]]

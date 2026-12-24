@@ -4,7 +4,7 @@
 import { TFile } from "obsidian";
 import { today } from "../../parser/dates";
 import { dropPlaceholders } from "../../parser/placeholders";
-import { datePlaceholderOffset, fillPlaceholders, hasDatePlaceholder, relativeDate, shiftDay } from "../../parser/templatePlaceholders";
+import { dayThatGives, fillPlaceholders, hasDatePlaceholder, placeholderDate, placeholderTime, relativeDate, type FillValues } from "../../parser/templatePlaceholders";
 import {
   copyForClipboard,
   LIST_FIGURE_NAMES,
@@ -49,7 +49,7 @@ export interface ListTemplate {
 }
 
 /** The three dates a placeholder can stand for */
-const DATE_KEYS = ["startDate", "due", "deadline"] as const;
+export const DATE_KEYS = ["startDate", "due", "deadline"] as const;
 
 async function readFile(store: TaskStore, file: TFile): Promise<string> {
   return store.app.vault.read(file);
@@ -95,15 +95,8 @@ export function matchTemplates<T extends { name: string }>(templates: T[], words
   return templates.filter((t) => words.every((w) => t.name.toLowerCase().includes(w))).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The offset of the task's own date placeholder for this date, or null */
-export function placeholderOffset(t: TaskNode, key: (typeof DATE_KEYS)[number]): number | null {
-  return datePlaceholderOffset(t.placeholders?.[key]);
-}
-
-/** What a template is used with */
-export interface TemplateUse {
-  /** The template's day: what `{{date}}` stands for */
-  day: string;
+/** What a template is used with; `day` is the template's day, what `{{date}}` stands for */
+export interface TemplateUse extends Omit<FillValues, "title"> {
   /** The name of the list the tasks go to (its folders are left out for `{{title}}`) */
   list: string;
   /** The created date of new tasks, or null */
@@ -112,25 +105,33 @@ export interface TemplateUse {
 
 /**
  * A copy of a template's task and its subtasks as tasks of a list: open, without completion date, block id, postponed
- * count and day order, with the created date of a new task, the date placeholders replaced by the dates they stand
- * for and the text placeholders of titles and notes filled in. The template's task is not changed.
+ * count and day order, with the created date of a new task, the placeholders of dates and of the time replaced by what
+ * they stand for and those of titles and notes filled in. The template's task is not changed.
  */
 // @tg: implements:: [[openspec:templates#Tasks made from a template]]
 // @tg: implements:: [[openspec:templates#Date placeholders]]
+// @tg: implements:: [[openspec:templates#Time placeholders]]
 // @tg: implements:: [[openspec:templates#Text placeholders]]
 export function useTemplateTask(task: TaskNode, use: TemplateUse): TaskNode {
   const copy = copyForClipboard(task);
-  const fill = (text: string) => fillPlaceholders(text, { day: use.day, title: listTitle(use.list) });
+  const values = { ...use, title: listTitle(use.list) };
+  const fill = (text: string) => fillPlaceholders(text, values);
   walkTasks([copy], (t) => {
     t.status = " ";
     t.completedAt = null;
     t.createdAt = use.created;
     dropPlaceholders(t, ["completedAt", "createdAt"]);
     for (const key of DATE_KEYS) {
-      const offset = placeholderOffset(t, key);
-      if (offset === null) continue;
-      t[key] = shiftDay(use.day, offset);
+      const placeholder = t.placeholders?.[key];
+      const date = placeholder && placeholderDate(placeholder, values);
+      if (!date) continue;
+      t[key] = date;
       dropPlaceholders(t, [key]);
+    }
+    const time = t.placeholders?.time && placeholderTime(t.placeholders.time, values);
+    if (time) {
+      t.time = time;
+      dropPlaceholders(t, ["time"]);
     }
     t.title = fill(t.title);
     t.note = t.note.map(fill);
@@ -140,24 +141,23 @@ export function useTemplateTask(task: TaskNode, use: TemplateUse): TaskNode {
 
 /**
  * The template's day for a task template used with a given day (the dialog's date, the day of a card), which becomes
- * the date of the template's task: that day minus the offset of the task's own date placeholder. Without a given day:
- * today.
+ * the date of the template's task: the day from which the task's own date placeholder gives the given day. Without a
+ * given day: today.
  */
 // @tg: implements:: [[openspec:templates#The template's day]]
-export function templateDay(task: TaskNode, given: string | null): string {
+export function templateDay(task: TaskNode, given: string | null, use: Omit<TemplateUse, "day">): string {
   if (!given) return today();
-  return shiftDay(given, -(placeholderOffset(task, "due") ?? 0));
+  return dayThatGives(task.placeholders?.due, given, { ...use, title: listTitle(use.list) });
 }
 
 /** A task template used for `given` (or without a day) in a list: see `templateDay` and `useTemplateTask` */
 // @tg: implements:: [[openspec:templates#The template's day]]
-export function taskFromTemplate(task: TaskNode, given: string | null, list: string, created: string | null): TaskNode {
-  const node = useTemplateTask(task, { day: templateDay(task, given), list, created });
-  if (given) {
-    node.due = given;
-    dropPlaceholders(node, ["due"]);
-  }
-  return node;
+export function taskFromTemplate(task: TaskNode, given: string | null, use: Omit<TemplateUse, "day">): TaskNode {
+  const day = templateDay(task, given, use);
+  if (!given) return useTemplateTask(task, { ...use, day });
+  const dated = { ...task, due: given };
+  dropPlaceholders(dated, ["due"]);
+  return useTemplateTask(dated, { ...use, day });
 }
 
 /** The earliest date of the tasks, of the first kind among `keys` that any of them has */
@@ -227,11 +227,11 @@ export function listTemplateText(store: TaskStore, list: ListInfo, name: string)
 
 /**
  * What a list made from a template starts with: the template's frontmatter, its preamble, tasks and other text with
- * every placeholder replaced for the `start` day, and the color and icon of its frontmatter if they are valid
+ * every placeholder replaced for the start day `use.day`, and the color and icon of its frontmatter if they are valid
  */
 // @tg: implements:: [[openspec:templates#New list from a template]]
 // @tg: implements:: [[openspec:templates#The template's day]]
-export function listStarter(store: TaskStore, tpl: ListTemplate, start: string, created: string | null): ListStarter {
+export function listStarter(store: TaskStore, tpl: ListTemplate, use: Omit<TemplateUse, "list">): ListStarter {
   const keys = store.listPropertyNames();
   const props = parseFrontmatter(tpl.frontmatter);
   const icon = typeof props[keys.icon] === "string" ? (props[keys.icon] as string).trim().toLowerCase() : null;
@@ -240,8 +240,8 @@ export function listStarter(store: TaskStore, tpl: ListTemplate, start: string, 
     color: listColorValue(props[keys.color]),
     icon: icon && LIST_ICONS.some((ic) => ic.id === icon) ? icon : null,
     body: (name) => {
-      const fill = (text: string) => fillPlaceholders(text, { day: start, title: listTitle(name) });
-      const tasks = tpl.tasks.map((t) => useTemplateTask(t, { day: start, list: name, created }));
+      const fill = (text: string) => fillPlaceholders(text, { ...use, title: listTitle(name) });
+      const tasks = tpl.tasks.map((t) => useTemplateTask(t, { ...use, list: name }));
       const texts = tpl.texts.map((b) => ({ ...b, lines: b.lines.map(fill) }));
       const pre = tpl.preamble.trim() ? `${fill(tpl.preamble.trim())}\n\n` : "";
       return { text: pre + serializeTaskSection(tasks, texts) };

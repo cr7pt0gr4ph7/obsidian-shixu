@@ -114,7 +114,7 @@ Code: [[packages/plugin/src/query/parse.ts#parseQuery]], [[packages/plugin/src/q
 
 ### Template expressions
 
-The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates do not use it yet: they fill in their placeholders with [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]].
+The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates fill in their placeholders with it in [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]].
 
 [[packages/expression-parser/src/parser/parser.ts#parseExpression]] reads the tokens of [[packages/expression-parser/src/parser/lexer.ts#tokenize]]; every node keeps its position. [[packages/expression-parser/src/eval/evaluate.ts#evaluateExpression]] computes the value. Both throw an `ExpressionError` with a sentence for the user and the part of the text it is about.
 

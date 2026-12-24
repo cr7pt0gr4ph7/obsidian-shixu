@@ -1541,7 +1541,11 @@
     "chooseTemplate": "Choose a template to open…",
     "noMatching": "No matching template",
     "taskKind": "Task template",
-    "listKind": "List template"
+    "listKind": "List template",
+    "placeholdersLeft": "Left as written in the template:",
+    "noDate": "This doesn't give a date.",
+    "dateWithTime": "This gives a date with a time, but a date alone is needed. Months are written with M, minutes with m.",
+    "noTime": "This doesn't give a time."
   },
   "today": {
     "title": "Today",

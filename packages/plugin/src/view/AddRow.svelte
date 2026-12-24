@@ -21,6 +21,7 @@
   import { ListSuggest } from "./suggest/list";
   import { TemplateSuggest } from "./suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "../features/templates/templates";
+  import { placeholderProblems } from "./templates";
 
   // @tg: implements:: [[openspec:inline-add-row#Add task line]] {reviewed: "fp:ce9ed52ac16e"}
   let {
@@ -139,10 +140,12 @@
     if (!target || submitting) return;
     submitting = true;
     try {
-      const node = taskFromTemplate(tpl.task, date ?? null, target, ctx.store.createdDate());
+      const problems = placeholderProblems();
+      const node = taskFromTemplate(tpl.task, date ?? null, { list: target, created: ctx.store.createdDate(), weekStartsOn: ctx.store.getSettings().weekStartsOn, onProblem: problems.onProblem });
       const tag = ctx.defaultTag();
       if (!(await ctx.store.addTemplateTask(target, node, tag ? [tag] : []))) return;
       new Notice(tr("modal.addedTo", { listName: target }));
+      problems.show();
       ctx.lastAddList = target;
       setText("");
       if (inputEl) inputEl.value = "";

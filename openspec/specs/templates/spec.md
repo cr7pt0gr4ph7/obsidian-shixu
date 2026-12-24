@@ -27,13 +27,19 @@ deleted outside the plugin is offered in its new state without a restart.
 
 ### Requirement: Date placeholders
 
-In a template, `{{date}}` SHALL stand for the template's day (see "The template's day"),
-`{{date+N<unit>}}` for the day N units after it and `{{date-N<unit>}}` for the day N units before
-it, with the units `d` (days) and `w` (weeks). Spaces inside the braces and upper-case letters SHALL
-be accepted. Written in place of the date after a date marker (`🛫`, `📅`, `⏳` or `🗓️`), a date
-placeholder SHALL give the task that date when the template is used. A date marker followed by
-anything else that is not a date SHALL be read as it is in a list file. The plugin SHALL write
-offsets in days.
+A placeholder in a template, `{{…}}` up to the first `}}` of the line, SHALL hold an expression (see template-expressions)
+that can use these fields, whose names SHALL be read in upper and lower case:
+
+| Field | Value |
+| --- | --- |
+| `date` | the template's day (see "The template's day"), a date without a time |
+| `time` | the current time |
+| `title` | the name of the list the template is used for, without its folders, a text |
+
+Written in place of the date after a date marker (`🛫`, `📅`, `⏳` or `🗓️`), a placeholder whose value is a date without a
+time SHALL give the task that date when the template is used: `{{date}}`, `{{date+3d}}`, `{{date-2w}}` or
+`{{endofmonth(date)}}`. A date marker followed by anything else that is not a date SHALL be read as it is in a list file.
+The plugin SHALL write offsets in days.
 
 #### Scenario: Dates around the template's day
 - **GIVEN** the template's day is 2026-12-24
@@ -50,15 +56,38 @@ offsets in days.
 - **WHEN** the template line `- [ ] Follow up 📅 {{date+1w}}` is used
 - **THEN** the task is dated 2027-01-06
 
+#### Scenario: Calculated dates
+- **GIVEN** the template's day is Thursday 2026-12-24 and weeks start on Sunday
+- **WHEN** the template line `- [ ] Report 📅 {{endofmonth(date)}}` and its subtask `  - [ ] Plan 🛫 {{startofweek(date)}} 📅 {{date+1M}}` are used
+- **THEN** the task is dated 2026-12-31, and the subtask starts on 2026-12-20 and is dated 2027-01-24
+
+### Requirement: Time placeholders
+
+Written in place of the time after `⏰`, a placeholder whose value is a time, or a date with a time, SHALL give the task
+that time, in hours and minutes, when the template is used.
+
+#### Scenario: Time after the current one
+- **GIVEN** it is 10:00
+- **WHEN** the template line `- [ ] Call back ⏰ {{time+1h}}` is used
+- **THEN** the task's time is 11:00
+
 ### Requirement: Text placeholders
 
-In the titles and notes of a template's tasks, and in the preamble and the text outside tasks of a
-list template, the plugin SHALL replace, when the template is used: `{{date}}` and its offset forms
-by that day as `YYYY-MM-DD`; `{{date:FORMAT}}` and `{{date+N<unit>:FORMAT}}` by that day in the given
-Moment.js format; `{{time}}` by the current time as `HH:mm` and `{{time:FORMAT}}` in the given
-format; and `{{title}}` by the name of the list the template is used for, without its folders.
-Spaces around a format SHALL be ignored. Other text in double braces SHALL be left as it is. Until the template is used, the placeholders
-SHALL be shown as written.
+In the titles and notes of a template's tasks, and in the preamble and the text outside tasks of a list template, the
+plugin SHALL replace every placeholder by the value of its expression when the template is used. A value without a format
+SHALL be written as follows:
+
+| Value | Written as |
+| --- | --- |
+| Date | `2026-12-24`, with a time `2026-12-24 09:30` |
+| Time | `09:30` |
+| Duration | `1h 30m`, with the units `y`, `M`, `w`, `d`, `h`, `m` and `s` |
+| Number | `1.5` |
+| Text | the text itself |
+| Boolean | `true` or `false` |
+
+`{{date:D MMM}}` and `{{time:H.mm}}` SHALL write a date or time in a Moment.js format (see template-expressions
+"Formats"). Until the template is used, the placeholders SHALL be shown as written.
 
 #### Scenario: Date and title in a task title
 - **GIVEN** the template's day is 2026-12-24 and the task template line `- [ ] Review {{title}} {{date:D MMM}}`
@@ -74,12 +103,31 @@ SHALL be shown as written.
 - **WHEN** a template task titled `Mail {{name}}` is used
 - **THEN** the task is titled `Mail {{name}}`
 
+### Requirement: Placeholders without a value
+
+A placeholder SHALL stay as written when its expression cannot be read or has no value, or when the value is not of the
+type its place needs. After the template was used, one notice SHALL list each of these placeholders once with the reason
+in a sentence. In the "New task" dialog, the notice for the dates and the time of the template's task SHALL be shown when the
+template is picked. Placeholders of other attributes than dates and the time SHALL be kept without a notice.
+
+#### Scenario: Mistake in a date
+- **WHEN** the template line `- [ ] Rent {{amount}} 📅 {{date+1m}}` is used
+- **THEN** `- [ ] Rent {{amount}} 📅 {{date+1m}}` is added, and a notice says that `{{date+1m}}` gives a date with a time while a date alone is needed, with the hint that months are written with `M`, and that there is no field "amount"
+
+#### Scenario: New list
+- **GIVEN** a list template that has `{{team}}` in its preamble and in a task's title
+- **WHEN** a list is created from it
+- **THEN** both stay as written and one notice names `{{team}}` once
+
 ### Requirement: The template's day
 
 The day that `{{date}}` stands for SHALL be chosen when a template is used. For a task template used
 with a given day (the date of the "New task" dialog, or the day of the card of an "Add task" field),
-the template's task SHALL get that day as its date, and the template's day SHALL be that day minus
-the offset of the task's own date placeholder (the day itself if the task has none). Without a given
+the template's task SHALL get that day as its date, and the template's day SHALL be the day from which
+the task's own date placeholder gives that date: three days earlier for `{{date+3d}}`. Of several such
+days it SHALL be today, or else the one nearest to the given day, and if there is none, the day nearest to the given
+day that gives the next date before or after it. If the task has no date placeholder that depends on
+`date`, it SHALL be the given day itself. Without a given
 day, the template's day SHALL be today. For a list template the template's day SHALL be the start
 day chosen when the list is created, today by default.
 
@@ -97,6 +145,11 @@ day chosen when the list is created, today by default.
 - **GIVEN** today is 2026-12-20 and the task template `- [ ] Trip 📅 {{date+4d}}`
 - **WHEN** it is used in the "Add task" field of a list section
 - **THEN** `Trip` is dated 2026-12-24
+
+#### Scenario: Given day and months
+- **GIVEN** the task template `- [ ] Rent 📅 {{date+1M}}` with the subtask `  - [ ] Check account 📅 {{date}}`
+- **WHEN** it is used for 2026-12-24
+- **THEN** `Rent` is dated 2026-12-24 and `Check account` 2026-11-24
 
 ### Requirement: Tasks made from a template
 
@@ -222,7 +275,7 @@ be changed.
 
 While list templates exist, the name prompts of the sidebar's `+` and of the kanban board's "New
 list" column SHALL offer a "Template" selector with "None" (preselected) and the list templates by
-name. With a template that contains date placeholders selected, the prompt SHALL also offer a
+name. With a template selected that has a placeholder using `date`, the prompt SHALL also offer a
 "Start" date, preset to today, which is the template's day. Creating the list with a template
 SHALL write a list file with the template's frontmatter, the list's own heading, and the template's
 preamble, tasks and text outside tasks with all placeholders replaced. A valid color and icon in

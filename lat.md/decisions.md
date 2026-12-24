@@ -4351,7 +4351,7 @@ Brackets in a value count in pairs, as in Dataview, so a value may hold wikilink
 
 ## Placeholders are kept beside the values
 
-A template placeholder `{{…}}` read as the value of an attribute is stored in the task's `placeholders`, by attribute, while the attribute itself stays unset. Nothing fills placeholders in yet; templates are to build on this.
+A template placeholder `{{…}}` read as the value of an attribute is stored in the task's `placeholders`, by attribute, while the attribute itself stays unset. Only using a template fills placeholders in.
 
 - motivated_by:: [[decisions#Read leniently, write canonically]]
 
@@ -5115,6 +5115,21 @@ For a task template the given day becomes the date of the template's task, and i
 - motivated_by:: [[decisions#Relative dates as date placeholders]]
 
 List templates have no task to anchor on, so their prompt asks for a "Start" day.
+
+The task's own date can be any expression, such as `{{date+1M}}` or `{{endofmonth(date)}}`, which cannot be turned around. As a later day never gives an earlier date, [[packages/plugin/src/parser/templatePlaceholders.ts#dayThatGives]] finds the template's day by halving a range of days. Today comes first where it gives the date, as the "New task" dialog fills in its date from today.
+
+## Placeholders of templates are expressions
+
+A placeholder in a template is a template expression with the fields `date`, `time` and `title`. One without a value stays as written, and a notice says why. Asked for by the user.
+
+- motivated_by:: [[decisions#Template expressions in their own package]] {weight: primary}
+- motivated_by:: [[decisions#Relative dates as date placeholders]] {weight: secondary}
+
+Field names ignore case here, unlike in the package, as `{{Date + 3D}}` was accepted before. A date with a time is refused in place of a date instead of cut off: `{{date+1m}}` adds a minute, and most likely a month was meant.
+
+The notice is shown for unknown names too. They may be meant to be filled in by hand, but a mistyped name looks the same, and nothing is lost by the notice.
+
+The template's `time` has no date, so `{{time:YYYY-MM-DD}}`, which Obsidian's Templates plugin accepts, is refused with a message; `{{date ~ time:YYYY-MM-DD HH:mm}}` writes both.
 
 ## Placeholders are replaced when the task is created
 

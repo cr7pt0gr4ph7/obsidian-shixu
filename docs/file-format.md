@@ -91,8 +91,8 @@ Fields of your own, such as `[slot::⏰ 09:00]`, stay in the title exactly as yo
 inside them is read as a date, time, tag or other attribute. The same goes for a field with a value that
 does not fit, such as `[estimate::by noon]`.
 
-Text between `{{` and `}}` is a placeholder for templates. Quiet Tasks does not fill it in and reads nothing
-from inside it. Where a value is expected, as in `⏰ {{time+5m}}` or `[estimate::{{length}}]`, it is kept as that
+Text between `{{` and `}}` is a [placeholder for templates](#templates). In a list file Quiet Tasks does not fill it
+in and reads nothing from inside it. Where a value is expected, as in `⏰ {{time+5m}}` or `[estimate::{{length}}]`, it is kept as that
 value: the task counts as having no time or estimate until you set one, which replaces the placeholder.
 
 ## List properties
@@ -110,6 +110,25 @@ All are optional and go into the frontmatter of a list file.
 
 ¹ Only used while **Store list appearance in frontmatter** is on.<br>
 ² Only written while **Write list figures to frontmatter** is on.
+
+## Templates
+
+Files in the template folder are written like list files. Using one replaces the text between `{{` and `}}` by its value:
+
+| Template | Becomes |
+| --- | --- |
+| `📅 {{date}}`, `📅 {{date+3d}}`, `📅 {{date-2w}}` | The day the template is used for, or a day before or after it |
+| `📅 {{date+1M}}`, `📅 {{endofmonth(date)}}` | The same day of the next month, the last day of the month |
+| `🛫 {{startofweek(date) + 1w}}` | The first day of the next week (see the setting **Week starts on**) |
+| `⏰ {{time+30m}}` | Half an hour from now |
+| `{{date:D MMM}}`, `{{date + 1w:dddd}}`, `{{time:H.mm}}` | In titles, notes and other text: a date or time in a [Moment.js format](https://momentjs.com/docs/#/displaying/format/) |
+| `{{title}}` | The name of the list the template is used for |
+
+Units are `y`, `M` (months), `w`, `d`, `h`, `m` (minutes) and `s`. Besides `startofweek` and `endofweek` there are the same
+functions for `month` and `year`, and `round`, `floor` and `ceil`. All operators are listed in the
+[expression parser's README](../packages/expression-parser/README.md).
+
+A placeholder with a mistake or an unknown name stays as you wrote it, and a notice says why.
 
 ## Goal files
 

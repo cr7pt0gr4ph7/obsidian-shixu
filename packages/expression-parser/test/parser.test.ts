@@ -1,6 +1,6 @@
 // Unit tests for reading expressions into syntax trees
 import { describe, expect, it } from "vitest";
-import { ExpressionError, parseExpression, type ExpressionNode } from "../src";
+import { ExpressionError, fieldNames, parseExpression, type ExpressionNode } from "../src";
 
 /** A short notation of a tree with all parentheses, to compare its shape */
 function show(n: ExpressionNode): string {
@@ -199,5 +199,12 @@ describe("errors", () => {
     expect(errorOf("(".repeat(100_000)).message).toBe("The expression is nested too deeply.");
     expect(errorOf("-".repeat(100_000) + "1").message).toBe("The expression is nested too deeply.");
     expect(shape("(".repeat(100) + "1" + ")".repeat(100))).toBe("1");
+  });
+});
+
+describe("fieldNames", () => {
+  // @tg: verifies:: [[openspec:template-expressions#Fields as the only input]]
+  it("lists the fields of an expression without evaluating it", () => {
+    expect([...fieldNames(parseExpression("round(a - b, -c) * 'd' > a + 1h:HH"))]).toEqual(["a", "b", "c"]);
   });
 });

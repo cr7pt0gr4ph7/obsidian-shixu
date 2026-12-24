@@ -1,6 +1,7 @@
 // Template expressions, the text inside `{{…}}`: reading them into a syntax tree and evaluating it
 export { ExpressionError } from "./errors";
 export type { ArithmeticOperator, BinaryOperator, ComparisonOperator, DurationPart, DurationUnit, ExpressionNode, FunctionName, UnaryOperator } from "./nodes";
+export { fieldNames } from "./nodes";
 export { parseExpression } from "./parser";
 export { createFields, evaluateExpression, toFieldName, WEEKDAYS } from "./eval";
 export type { DateValue, EvaluationOptions, ExpressionContext, ExpressionValue, Weekday } from "./eval";
