@@ -1,11 +1,12 @@
 ---
 type: [Concept, Decision, Constraint]
+openspec: [chrome-extension]
 ---
 # Chrome extension
 
 The Chrome extension in `packages/chrome-extension/` (`@quiet-tasks/chrome-extension`) creates tasks from web pages and shows and completes tasks in Chrome's side panel.
 
-Its behavior is specified in the change `chrome-extension`: [[openspec:chrome-extension#Task from a page]], [[openspec:chrome-extension#Tasks wait for Obsidian]], [[openspec:chrome-extension#Tasks in the side panel]].
+Its behavior is specified in the specification `chrome-extension`: [[openspec:chrome-extension#Task from a page]], [[openspec:chrome-extension#Tasks wait for Obsidian]], [[openspec:chrome-extension#Tasks in the side panel]].
 
 ## Parts of the extension
 

@@ -4,7 +4,7 @@ openspec: [thunderbird-extension]
 ---
 # Thunderbird add-on
 
-The add-on in `packages/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec change `thunderbird-extension`.
+The add-on in `packages/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec specification `thunderbird-extension`.
 
 It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them; a settings tab connects the add-on to a vault. They are independent pages that share only the add-on's storage.
 

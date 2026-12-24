@@ -141,8 +141,7 @@ Obsidian.
 | GNOME | GNOME 46 under Wayland, with Obsidian; GNOME 50 and 51 with a stand-in for Obsidian | GNOME 47 to 49; Obsidian with GNOME 50 or 51, with X11, or installed as Flatpak or Snap |
 
 From Chrome and Thunderbird, bringing Obsidian's window to the front was tested on Linux with X11, not under Wayland and not on
-Windows or macOS. If
-Obsidian stays in the background, switch to it yourself: the dialog is waiting there.
+Windows or macOS. If Obsidian stays in the background, switch to it yourself: the dialog is waiting there.
 
 ## Build the apps
 
