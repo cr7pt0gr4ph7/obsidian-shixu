@@ -1412,6 +1412,152 @@ describe("task operations", () => {
     });
   });
 
+  describe("duplicating tasks", () => {
+    const all = { defaultSection: "all" as const, hideDoneByView: { tasks: false, plan: true, month: false } };
+    const bar = (h: Harness) => h.$(".qx-batchbar")!;
+    const expand = (h: Harness, title: string) => h.click(h.$(".qx-chevron", h.row(title))!);
+    const duplicate = async (h: Harness, title: string) => {
+      await h.contextmenu(line(h.row(title)));
+      await h.chooseMenu("Duplicate");
+    };
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate a task with subtasks]]
+    it("inserts an open copy with its subtasks right after the task", async () => {
+      const h = await setup({ files: { Home: "- [ ] Pack #trip 📅 2026-12-24\n  - [x] Passport ✅ 2026-12-04\n  - [ ] Charger\n- [ ] Other" }, settings: all });
+      await duplicate(h, "Pack");
+      expect(h.lines("Home")).toEqual([
+        "- [ ] Pack #trip 📅 2026-12-24",
+        "  - [x] Passport ✅ 2026-12-04",
+        "  - [ ] Charger",
+        "- [ ] Pack #trip 📅 2026-12-24",
+        "  - [ ] Passport",
+        "  - [ ] Charger",
+        "- [ ] Other",
+      ]);
+      expect(h.notices.at(-1)).toBe("Task duplicated");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate a completed task]]
+    it("makes an open copy of a completed or failed task and leaves the original as it is", async () => {
+      const h = await setup({ files: { Home: "- [x] Call Anna 📅 2026-12-03 ✅ 2026-12-04\n- [-] Gym ❌ 2026-12-04" }, settings: all });
+      await h.click(h.$(".qx-done-head")!);
+      await duplicate(h, "Call Anna");
+      await duplicate(h, "Gym");
+      expect(h.lines("Home")).toEqual(["- [x] Call Anna 📅 2026-12-03 ✅ 2026-12-04", "- [ ] Call Anna 📅 2026-12-03", "- [-] Gym ❌ 2026-12-04", "- [ ] Gym"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate keeps dates, time, repeat rule, priority and note]]
+    it("keeps the start date, date, deadline, time, repeat rule, flags, estimate and note", async () => {
+      const task = ["- [ ] Review 🛫 2026-12-07 📅 2026-12-08 🗓️ 2026-12-10 ⏰ 09:00 🔁 every week [important::yes] [estimate::1h]", "  > agenda"];
+      const h = await setup({ files: { Home: task.join("\n") }, settings: all });
+      await duplicate(h, "Review");
+      expect(h.lines("Home")).toEqual([...task, ...task]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate drops the block id, the postponed count and the time spent]]
+    it("drops the block id, the postponed count and the time spent of the copy only", async () => {
+      const h = await setup({ files: { Home: "- [ ] Plan 📅 2026-12-10 [postponed::3] [spent::30m] ^plan" }, settings: all });
+      await duplicate(h, "Plan");
+      expect(h.lines("Home")).toEqual(["- [ ] Plan 📅 2026-12-10 [postponed::3] [spent::30m] ^plan", "- [ ] Plan 📅 2026-12-10"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate gets a created date]]
+    it("gives the copy and its subtasks today's created date when the setting is on", async () => {
+      const h = await setup({ files: { Home: "- [ ] a ➕ 2026-12-01\n  - [ ] b ➕ 2026-12-01" }, settings: { ...all, setCreatedDate: true } });
+      await duplicate(h, "a");
+      expect(h.lines("Home")).toEqual(["- [ ] a ➕ 2026-12-01", "  - [ ] b ➕ 2026-12-01", "- [ ] a ➕ 2026-12-05", "  - [ ] b ➕ 2026-12-05"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate without created dates]]
+    it("gives the copy no created date when the setting is off", async () => {
+      const h = await setup({ files: { Home: "- [ ] a ➕ 2026-12-01" }, settings: { ...all, setCreatedDate: false } });
+      await duplicate(h, "a");
+      expect(h.lines("Home")).toEqual(["- [ ] a ➕ 2026-12-01", "- [ ] a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate a subtask]]
+    it("inserts the copy of a subtask right after it under the same parent", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] a\n  - [ ] b\n- [ ] q" }, settings: all });
+      await expand(h, "p");
+      await duplicate(h, "a");
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] a", "  - [ ] a", "  - [ ] b", "- [ ] q"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate a shelved task]]
+    it("keeps the shelf mark and the date", async () => {
+      const h = await setup({ files: { Home: "- [ ] Read 📅 2026-12-05 [shelved::yes]" }, settings: all });
+      await duplicate(h, "Read");
+      expect(h.lines("Home")).toEqual(["- [ ] Read 📅 2026-12-05 [shelved::yes]", "- [ ] Read 📅 2026-12-05 [shelved::yes]"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate keeps blockers, people waited for and goals]]
+    it("keeps the blockers, the people waited for and the goals", async () => {
+      const task = "- [ ] Ship [goal::[[Launch]]] [blockedBy::[[Home#^qa]]] [waiting::[[Alice]]] [since::2026-12-01]";
+      const h = await setup({ files: { Home: `- [ ] QA ^qa\n${task}` }, settings: all });
+      await duplicate(h, "Ship");
+      expect(h.lines("Home")).toEqual(["- [ ] QA ^qa", task, task]);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate a task with its selected subtask]]
+    it("copies a selected subtask once, with its selected parent", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n- [ ] b" }, settings: all });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      for (const t of ["s", "p", "b"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Duplicate", bar(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "- [ ] p", "  - [ ] s", "- [ ] b", "- [ ] b"]);
+      expect(h.notices.at(-1)).toBe("Duplicated 2 tasks");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Duplicate only a selected subtask]]
+    it("copies only the selected subtask under its parent", async () => {
+      const h = await setup({ files: { Home: "- [ ] p\n  - [ ] s\n  - [ ] t" }, settings: all });
+      await expand(h, "p");
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("s")));
+      await h.click(h.button("Duplicate", bar(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] p", "  - [ ] s", "  - [ ] s", "  - [ ] t"]);
+      expect(h.notices.at(-1)).toBe("Duplicated 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks#Undo a duplicate]]
+    it("removes every copy of one duplicate action with one undo", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n  > n\n- [ ] c", Work: "- [ ] w" }, settings: all });
+      const before = { home: h.file("Home"), work: h.file("Work") };
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "c", "w"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Duplicate", bar(h)));
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] a", "- [ ] b", "  > n", "- [ ] c", "- [ ] c"]);
+      expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] w"]);
+      await h.click(h.$(".qx-undo-btn", h.header)!);
+      expect(h.file("Home")).toBe(before.home);
+      expect(h.file("Work")).toBe(before.work);
+    });
+
+    // @tg: verifies:: [[openspec:task-operations#Duplicating tasks]]
+    it("leaves the drawer closed and names the copy in the undo step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: all });
+      await duplicate(h, "a");
+      expect(h.detail).toBeNull();
+      expect(h.store.lastUndoLabel).toBe('duplicate "a"');
+    });
+  });
+
+  describe("identical twins after duplicating", () => {
+    // @tg: [[decisions#Task identity from content]]
+    it("keeps the original's id when the file changes outside the plugin", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
+      const id = h.row("a").dataset.id!;
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Duplicate");
+      const path = h.store.lists[0].path;
+      await h.vault.externalModify(path, `${h.file("Home")!.trimEnd()}\n- [ ] c\n`);
+      await h.advance(1000);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] a", "- [ ] b", "- [ ] c"]);
+      expect(h.store.lists[0].tasks.findIndex((t) => t.id === id)).toBe(0);
+    });
+  });
+
   describe("batch actions", () => {
     // Fails on the current implementation: BatchBar clears batch mode only after the store has
     // already triggered the re-render, so the batch bar and "Exit batch" stay visible.
@@ -1502,6 +1648,18 @@ describe("task operations", () => {
       expect(h.notices.at(-1)).toBe('Moved 2 tasks to "Home"');
     });
 
+    // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch duplicate]]
+    it("gives every selected task a copy right after it, reports it and keeps the originals selected", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "c"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Duplicate", h.$(".qx-batchbar")!));
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] a", "- [ ] b", "- [ ] c", "- [ ] c"]);
+      expect(h.notices.at(-1)).toBe("Duplicated 2 tasks");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+    });
+
     // @tg: verifies:: [[openspec:task-operations#Batch actions#Batch delete]]
     it("deletes the three selected tasks, reports it and keeps batch mode with nothing selected", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c\n- [ ] d" }, settings: { defaultSection: "all" } });
@@ -1565,7 +1723,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Home: "- [ ] a", [`${GOALS}/G.md`]: "" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch", h.header));
       const actions = () => h.$$<HTMLButtonElement | HTMLSelectElement>(".qx-batch-acts > *");
-      expect(actions()).toHaveLength(10);
+      expect(actions()).toHaveLength(11);
       expect(actions().filter((el) => !el.disabled)).toEqual([]);
       await h.click(line(h.row("a")));
       expect(actions().filter((el) => el.disabled)).toEqual([]);

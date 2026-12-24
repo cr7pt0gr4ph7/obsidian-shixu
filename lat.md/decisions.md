@@ -269,6 +269,8 @@ Tasks get in-memory ids when lists are read. After a re-read, a task keeps its o
 
 The selection, the open detail drawer and expanded rows survive outside edits without writing ids into the files.
 
+A fresh duplicate matches its original on all four. On a re-read the first of the two lines keeps the old id, so the original keeps its identity; a drawer open on the copy closes on an outside edit. Accepted as is ([[decisions#A duplicate is the same task, open again]]).
+
 <option outcome="rejected">
 
 Writing a block id or an id field into every task line: exact identity, but clutter in every line the user reads.
@@ -390,6 +392,8 @@ Moving the same task to its next date: a shorter file, but the completion would 
 </option>
 
 The copy is the same work again, so it keeps what was planned: a multi-day task its length (the start date moves with the date) and subtasks their priority. What belongs to one occurrence is dropped, such as the time spent and the dates of subtasks.
+
+The duplicate check also sees a duplicated repeating task: while an unchanged duplicate is open, completing its twin creates no next occurrence. Two identical repeating tasks on one day are one series to the plugin.
 
 - motivated_by:: [[data-model#Repeat rule]] {weight: primary}
 
@@ -2492,10 +2496,11 @@ Links such as `[[List#^id]]` must keep pointing at one task, as for the next occ
 repeating task. Completion is kept because the clipboard text is what gets pasted, also into a note,
 and one text with two readings would be hard to explain.
 
-<option id="copy-reset-to-open" outcome="deferred">
+<option id="copy-reset-to-open" outcome="rejected">
 
 Paste copies as open tasks with open subtasks, as a next occurrence is: better for "do this again",
-worse for moving finished work into a note. A later "Duplicate" entry can do this.
+worse for moving finished work into a note. "Duplicate" does this instead, see
+[[decisions#A duplicate is the same task, open again]].
 
 </option>
 
@@ -4920,6 +4925,41 @@ Everything that knows the plugin's former names is in one module with one call a
 - motivated_by:: [[decisions#Named Quiet Tasks, prefixed Qx]] {weight: primary}
 
 [[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] runs only while no settings are saved under the new id. It copies files instead of moving them, so the old plugin keeps working if the user goes back, and saves the settings last, so an interrupted copy runs again. Its file header lists what to delete with it.
+
+## A duplicate is the same task, open again
+
+"Duplicate" inserts a copy right after the task that keeps everything the user planned and drops what records the original's history: status, completion date, postponed counter, time spent, created date and block id.
+
+Kept: the title, tags, note, start date, date, deadline, time, repeat rule, flags, shelf mark, day order, estimate, blockers, people waited for, goals, links and the subtasks with their attributes. The created date is set as for a new task. The user decided that a duplicate of a repeating task repeats.
+
+- motivated_by:: [[data-model#Task]] {weight: primary}
+- motivated_by:: [[decisions#A copy is a new task]] {weight: secondary, note: "the same split of kept and dropped fields, but reset to open"}
+
+<option id="reset-subtask-dates" outcome="rejected">
+
+Reset the subtasks' dates as the next occurrence does: there the dates belong to the finished occurrence, a duplicate is made of a plan the user still wants as it is.
+
+</option>
+
+<option id="drop-repeat" outcome="rejected">
+
+Drop the repeat rule: decided against by the user.
+
+</option>
+
+<option id="copy-suffix" outcome="rejected">
+
+A "(copy)" suffix in the title: the user would remove it almost every time.
+
+</option>
+
+<option id="append-to-list" outcome="rejected">
+
+Append the copy to the end of the list, as "Move to list" does: it would be out of sight in a long list.
+
+</option>
+
+The block id goes because `[[List#^id]]` links must point at one task. "Duplicate" has no second place in the task menu, so it fits [[decisions#Task menu without a second way to do things]]. Paste would place every copy after one anchor, so [[packages/plugin/src/store.ts#TaskStore#duplicateTasks]] places each copy after its own original.
 
 ## Task menu without a second way to do things
 

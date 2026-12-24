@@ -109,6 +109,15 @@ export async function deleteTask(ctx: TaskHost, t: TaskNode, via: ChangeVia): Pr
   if (!undoShown) new Notice(tr("common.deleted"));
 }
 
+/** "Duplicate": an open copy of the task right after it (see `TaskStore.duplicateTasks`); the drawer stays as it is */
+// @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
+export async function duplicateTask(ctx: TaskHost, t: TaskNode, via: ChangeVia): Promise<void> {
+  reportChange(t.id, "duplicate", via);
+  const done = tr("view.taskDuplicated");
+  const undoShown = await noticed(ctx, via, () => ctx.store.duplicateTasks([t.id]), done);
+  if (!undoShown) new Notice(done);
+}
+
 export function openInFile(ctx: TaskHost, id: string): Promise<void> {
   return ctx.openTaskInFile(id);
 }
@@ -205,4 +214,10 @@ export function batchEditDetails(ctx: QxViewContext) {
   const apply = (edit: BatchEdit) =>
     void runBatchOn(ctx, ids, (sel) => ctx.store.batchEdit(sel, edit), (n) => tr("view.editedTasks", { count: n }), { action: { action: "edit" } });
   new BatchDetailModal(ctx.app, ctx.store, ids, apply).open();
+}
+
+/** Give every selected task a copy right after it; a selected subtask of a selected task is copied with its parent */
+// @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
+export function batchDuplicate(ctx: QxViewContext): Promise<void> {
+  return runBatch(ctx, async (ids) => (await ctx.store.duplicateTasks(ids)).length, (n) => tr("view.duplicatedTasks", { count: n }), { action: "duplicate" });
 }

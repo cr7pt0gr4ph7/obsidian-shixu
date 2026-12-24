@@ -45,6 +45,8 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
       return one ? t("undo.edit", { title }) : t("undo.editTasks", { count: n });
     case "paste":
       return one ? t("undo.paste", { title }) : t("undo.pasteTasks", { count: n });
+    case "duplicate":
+      return one ? t("undo.duplicate", { title }) : t("undo.duplicateTasks", { count: n });
     case "complete":
       return one ? t("undo.complete", { title }) : t("undo.completeTasks", { count: n });
     case "fail":
@@ -133,6 +135,7 @@ export function describeEntry(e: LogEntry): string {
     case "add":
     case "edit":
     case "paste":
+    case "duplicate":
     case "complete":
     case "fail":
     case "reopen":

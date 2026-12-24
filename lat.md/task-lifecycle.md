@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log]
+openspec: [task-operations, task-rows, commands, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log]
 ---
 # Task lifecycle
 
@@ -242,6 +242,16 @@ A copy leaves out the block id, the postponed counter, the manual order and the 
 - defines:: [[openspec:task-clipboard#Clipboard controls]]
 - defines:: [[openspec:task-clipboard#Clipboard failures]]
 
+## Duplicating a task
+
+"Duplicate" in the task menu, the menu of a batch selection, the batch bar and the command "Duplicate selected task" puts an open copy of each task right after it, as one undo step.
+
+The copy keeps what was planned and drops what happened to the original ([[decisions#A duplicate is the same task, open again]]): [[packages/plugin/src/store.ts#copyForDuplicate]] makes it next to the clipboard's copy, and [[packages/plugin/src/store.ts#TaskStore#duplicateTasks]] inserts each copy after its original, a subtask's copy under the same parent. A selected subtask of a selected task is copied with its parent only, by the same rule as moving and deleting. The menu, the bar and the command share [[packages/plugin/src/view/task/actions.ts#duplicateTask]] and [[packages/plugin/src/view/task/actions.ts#batchDuplicate]]; the activity log records the step as "Duplicated".
+
+- defines:: [[openspec:task-operations#Duplicating tasks]]
+- defines:: [[openspec:commands#Selected task commands]]
+- defines:: [[openspec:commands#Task commands in batch mode]]
+
 ## Deleting a task
 
 Deleting removes the task's lines, subtasks and note included, without asking; undo and "Recently deleted" are the safety nets.
@@ -262,7 +272,7 @@ The entry leaves the deleted tasks file, and restoring is an undo step of its ow
 
 ## Batch actions
 
-In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, cuts, copies or deletes them at once, as a single undo step.
+In batch mode the user selects several tasks, subtasks included, and completes, reschedules ("Today", "Tomorrow"), moves, duplicates, cuts, copies or deletes them at once, as a single undo step.
 
 Actions, drops, cut, copy and paste keep batch mode and the selection, so several can follow each other; only the user ends it ([[decisions#Only the user ends batch mode]]).
 
@@ -280,7 +290,7 @@ In batch mode, the task menu of a selected row acts on the whole selection, like
 - defines:: [[openspec:task-rows#Task menu of a batch selection]]
 - defines:: [[openspec:task-operations#Batch bar menu]]
 
-[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch bar's `⋯` opens the batch menu for any selection. It leaves out "Open file", opens [[task-lifecycle#Batch actions#Details of a selection]] with "Edit details", and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
+[[packages/plugin/src/view/task/row.ts#openTaskMenu]] asks [[packages/plugin/src/view/task/batchSelect.ts#menuActsOnBatch]] which menu to build. The batch bar's `⋯` opens the batch menu for any selection. It leaves out "Open file", offers "Duplicate" for the whole selection, opens [[task-lifecycle#Batch actions#Details of a selection]] with "Edit details", and adds "Reopen" next to "Mark complete" and "Mark failed" when the selection mixes open and closed tasks, backed by the store's `batchFail` and `batchReopen`. The batch menu and the bar run their actions through [[packages/plugin/src/view/task/batchSelect.ts#runBatch]], so each is one undo step, ends batch mode and reports a count. The usual menu never ends batch mode, so a single selected task can be edited or rescheduled without losing the selection; deleting it only drops it from the selection of every view.
 
 "Edit details" in the usual menu opens the detail drawer in batch mode too, over the kept selection.
 

@@ -199,6 +199,7 @@ describe("Matches in other views", () => {
       tr("view.moveToTomorrow"),
       tr("view.postponeOneWeek"),
       tr("view.moveToList"),
+      tr("view.duplicate"),
       tr("view.editDetails"),
       tr("common.openFile"),
       tr("common.delete"),

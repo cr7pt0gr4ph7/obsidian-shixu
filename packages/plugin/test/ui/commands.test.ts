@@ -464,6 +464,17 @@ describe("commands", () => {
       expect(h.store.find(h.ctx.selectedId!)!.task.due).toBe("2026-12-12");
     });
 
+    // @tg: verifies:: [[openspec:commands#Selected task commands#Duplicate by command]]
+    it("duplicates the selected task and keeps it selected", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-08\n- [ ] b" }, settings: ALL });
+      await select(h, "a");
+      const id = h.ctx.selectedId;
+      await h.runCommand("Duplicate selected task");
+      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-08", "- [ ] a 📅 2026-12-08", "- [ ] b"]);
+      expect(h.ctx.selectedId).toBe(id);
+      expect(h.notices.at(-1)).toBe("Task duplicated");
+    });
+
     // @tg: verifies:: [[openspec:commands#Selected task commands#Toggle important and urgent]]
     it("toggles the important and urgent flags and the drawer follows", async () => {
       const h = await setup({ files: { Home: "- [ ] Call Anna" }, settings: ALL });
@@ -685,6 +696,18 @@ describe("commands", () => {
       await h.runCommand("Copy selected tasks");
       expect(h.clipboard.text).toBe("- [ ] a\n- [ ] b");
       expect(h.ctx.batchMode).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:commands#Task commands in batch mode#Duplicate the ticked tasks]]
+    it("duplicates the ticked tasks in one undo step and keeps batch mode", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
+      await tick(h, "a", "c");
+      await h.runCommand("Duplicate selected task");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] a", "- [ ] b", "- [ ] c", "- [ ] c"]);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.notices.at(-1)).toBe("Duplicated 2 tasks");
+      await h.runCommand("Undo last change");
+      expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
     });
 
     // @tg: verifies:: [[openspec:commands#Task commands in batch mode]]
