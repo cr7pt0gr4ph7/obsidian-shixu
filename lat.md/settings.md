@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [shixu-migration, what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events]
+openspec: [shixu-migration, what-now, settings, localization, task-dependencies, waiting-for, recently-deleted, activity-log, calendar-events, templates]
 ---
 # Settings and language
 
@@ -17,6 +17,8 @@ The tab is described by setting definitions, which Obsidian 1.13 and later rende
 "Customizations" ends with the date chips of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
 "Swipe actions on task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
+
+"Template folder" follows "Mark goals as neglected after" and must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
 
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 

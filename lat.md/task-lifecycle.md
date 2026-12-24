@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [task-operations, task-rows, commands, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log]
+openspec: [task-operations, task-rows, commands, quick-add-parsing, new-task-dialog, task-capture, obsidian-links, inline-add-row, task-clipboard, task-dependencies, waiting-for, recently-deleted, activity-log, templates]
 ---
 # Task lifecycle
 
@@ -23,6 +23,16 @@ The dialog can also collect subtasks before the task exists, with the same rows 
 - defines:: [[openspec:new-task-dialog#Collapsible subtasks section]]
 - defines:: [[openspec:new-task-dialog#Keep open]]
 - defines:: [[openspec:inline-add-row#Adding a task]]
+
+### From a template
+
+A task can start from a [[data-model#Template#Task template]]: picked with the "Template" button or a `/` title in "New task", typed as `/name` in a card's "Add task" line, or with the command "New task from template…".
+
+In the dialog the template fills in the title, note, tags, priority, repeat, time, links, dates and subtasks, which stay editable; placeholders are filled in on "Create task". In the "Add task" line, picking a template adds the task at once with the card's day, as one undo step ([[packages/plugin/src/store.ts#TaskStore#addTemplateTask]]). Every task made from a template is open and gets a new creation date.
+
+- defines:: [[openspec:templates#Tasks made from a template]]
+- defines:: [[openspec:templates#Template suggestions]]
+- defines:: [[openspec:templates#The template's day]]
 
 ### Capture from notes
 

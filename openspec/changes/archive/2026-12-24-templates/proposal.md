@@ -86,4 +86,5 @@ template into an existing list.
   list name prompt, task and list menus, settings, commands, locales.
 - Pull request #159 (branch `claude/v2-duplicate-task`, "Duplicate") also changes
   `[[openspec:task-rows#Task menu]]` and `[[openspec:commands#Commands and their ids]]`. These
-  deltas are written against `v2` without it; once it is merged, take over its wording.
+  deltas are written against `v2` without it; whichever is merged second takes over the other's
+  wording. Copies of task trees reuse the clipboard's `copyForClipboard`.

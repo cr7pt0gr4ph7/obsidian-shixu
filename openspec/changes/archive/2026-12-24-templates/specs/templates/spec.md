@@ -51,7 +51,7 @@ list template, the plugin SHALL replace, when the template is used: `{{date}}` a
 by that day as `YYYY-MM-DD`; `{{date:FORMAT}}` and `{{date+N<unit>:FORMAT}}` by that day in the given
 Moment.js format; `{{time}}` by the current time as `HH:mm` and `{{time:FORMAT}}` in the given
 format; and `{{title}}` by the name of the list the template is used for, without its folders.
-Other text in double braces SHALL be left as it is. Until the template is used, the placeholders
+Spaces around a format SHALL be ignored. Other text in double braces SHALL be left as it is. Until the template is used, the placeholders
 SHALL be shown as written.
 
 #### Scenario: Date and title in a task title
@@ -140,7 +140,7 @@ selection SHALL NOT offer "Save as template…".
 #### Scenario: Save a task with subtasks
 - **GIVEN** the task `- [ ] Trip to Oslo 📅 2026-12-24 #travel ^oslo` with the subtasks `  - [x] Book flights 📅 2026-12-10 ✅ 2026-12-09` and `  - [ ] Pack`
 - **WHEN** the user chooses "Save as template…" and enters `Trip`
-- **THEN** `<template folder>/Tasks/Trip.md` reads `# Trip`, `- [ ] Trip to Oslo 📅 {{date}} #travel`, `  - [ ] Book flights 📅 {{date-14d}}`, `  - [ ] Pack`, and the notice reads "Saved template "Trip""
+- **THEN** `<template folder>/Tasks/Trip.md` reads `# Trip`, `- [ ] Trip to Oslo #travel 📅 {{date}}`, `  - [ ] Book flights 📅 {{date-14d}}`, `  - [ ] Pack`, and the notice reads "Saved template "Trip""
 
 #### Scenario: Task without a date
 - **GIVEN** the task `- [ ] Onboarding 🛫 2026-12-01` with the subtask `  - [ ] Laptop 📅 2026-12-03`
@@ -202,6 +202,11 @@ be changed.
 - **WHEN** the user chooses "Save as template…" and enters `Project`
 - **THEN** `<template folder>/Lists/Project.md` has `color: teal` and `icon: star` in its frontmatter, the heading `# Project`, the preamble `Launch plan.` and the tasks `- [ ] Design 🛫 {{date}} 📅 {{date+4d}}` and `- [ ] Kickoff 📅 {{date}}`
 
+#### Scenario: Appearance kept in the settings
+- **GIVEN** "Store list appearance in frontmatter" is off and the list `Home` is teal with the icon `star` in the settings
+- **WHEN** the user saves `Home` as the template `Chores`
+- **THEN** `Chores.md` has `color: teal` and `icon: star` in its frontmatter
+
 #### Scenario: List template name already taken
 - **GIVEN** the list template `Project` exists
 - **WHEN** the user saves a list as the template `Project`
@@ -245,6 +250,10 @@ undo step.
 - **GIVEN** "Store list appearance in frontmatter" is off and the list template `Project` has `color: teal`
 - **WHEN** the user creates the list `Shop` from it
 - **THEN** `Shop` is shown in teal
+
+#### Scenario: Not an undo step
+- **WHEN** the user creates the list `Shop` from a template
+- **THEN** no undo step is added
 
 #### Scenario: New list from the list suggestions
 - **GIVEN** the list template `Project` exists

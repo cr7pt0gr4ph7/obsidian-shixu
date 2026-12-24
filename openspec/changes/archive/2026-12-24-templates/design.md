@@ -40,15 +40,17 @@ A date in a template is written as a placeholder after the usual date marker. De
 - Rejected: bare offsets (`📅 +3d`): shorter, but a second notation next to the text placeholders.
 - Rejected: real dates plus an anchor date in the frontmatter: no new syntax, but "3 days after"
   cannot be read off the line and other tools show the template's tasks as overdue.
-- Core Templates has `{{date}}`, `{{date:FORMAT}}`, `{{time}}` and `{{title}}` but, as far as we
-  know, no date arithmetic; the offset form is this plugin's extension. Not verified against the
-  core plugin in this change; verify before implementing and adjust the wording if it differs.
+- Core Templates has `{{date}}`, `{{date:FORMAT}}`, `{{time}}`, `{{time:FORMAT}}` and `{{title}}`
+  (case-insensitive) and no date arithmetic; the offset form is this plugin's extension. Verified
+  against Obsidian 1.12's `app.js` (the function that fills in a template replaces
+  `/{{(date|time)(?::(.*?))?}}/gi` and `{{title}}`).
 - -contradicts:: `[[constraints#Tasks plugin task format]]` (strength: should). `📅 {{date}}` is
   not a date the Tasks plugin understands. Accepted because it only occurs in template files.
 - motivated_by:: `[[decisions#Read leniently, write canonically]]`: spaces and letter case inside
   the braces are accepted; the plugin writes `{{date}}`, `{{date+Nd}}`, `{{date-Nd}}`.
-- Only template files are read with placeholders. In a list file `📅 {{date}}` stays what it is
-  today: text of the title.
+- Only template files are filled in. In a list file `📅 {{date}}` stays what it already is: a
+  placeholder kept as the value of the date (task-file-format "Template placeholders"), never
+  replaced.
 
 ### The template's day is the task's date
 

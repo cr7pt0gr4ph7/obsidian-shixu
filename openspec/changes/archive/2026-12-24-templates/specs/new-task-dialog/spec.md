@@ -26,7 +26,7 @@ subtasks SHALL be one undo step.
 #### Scenario: Create from the template
 - **GIVEN** the dialog after picking `Trip` as above, with the list `Home`
 - **WHEN** the user changes the title to `Trip to Oslo` and clicks "Create task"
-- **THEN** `- [ ] Trip to Oslo 📅 2026-12-24 #travel [important::yes]` with the subtasks `  - [ ] Book flights 📅 2026-12-10` and `  - [ ] Pack` is appended to `Home`
+- **THEN** `- [ ] Trip to Oslo #travel 📅 2026-12-24 [important::yes]` with the subtasks `  - [ ] Book flights 📅 2026-12-10` and `  - [ ] Pack` is appended to `Home`
 
 #### Scenario: Template button
 - **GIVEN** the task templates `Packing` and `Trip`
@@ -56,6 +56,13 @@ subtasks SHALL be one undo step.
 - **GIVEN** today is 2026-12-20 and the dialog after picking the template `- [ ] Trip 📅 {{date}}` with the subtask `  - [ ] Pack 📅 {{date-1d}}`
 - **WHEN** the user picks "No date" and creates the task
 - **THEN** `Trip` has no date and `Pack` is dated 2026-12-19
+
+#### Scenario: Placeholders shown as written
+- **GIVEN** the dialog's list is `Work/Website`, its date 2026-12-24, and the task template `- [ ] Review {{title}} {{date:D MMM}}` with the note line `> by {{date+1d}}`
+- **WHEN** the user picks the template
+- **THEN** the title input holds `Review {{title}} {{date:D MMM}}` and the note `by {{date+1d}}`
+- **WHEN** the user clicks "Create task"
+- **THEN** `- [ ] Review Website 24 Dec 📅 2026-12-24` with the note line `> by 2026-12-25` is appended to `Work/Website`
 
 #### Scenario: One undo step for a template task
 - **WHEN** the user creates a task with three subtasks from a template and undoes once

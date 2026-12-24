@@ -24,6 +24,59 @@ there are no task templates yet.
 
 ## MODIFIED Requirements
 
+### Requirement: Command availability
+
+The commands whose id starts with `open`, and "Quick add task", "New task from template…", "Search
+tasks" and the report commands SHALL be available everywhere in Obsidian, and so SHALL "Update list figures" and "Create list
+dashboard" while the setting "Write list figures to frontmatter" is on (see list-figures "Figures in
+all lists" and "List dashboard"). The commands whose id starts with `view-` SHALL
+be available only while the Quiet Tasks view is the active tab; those whose id starts with `task-` only
+while the Quiet Tasks view is the active tab and a task is selected, that is, shown in the detail drawer
+(for batch mode see "Task commands in batch mode"). "Add to Quiet Tasks" SHALL be available while a Markdown file outside the task folder is the active tab in
+the editor (source mode or live preview), and "Add task about this note" while a Markdown file outside
+the task folder is the active tab (see task-capture "Not offered in list files"). The commands whose id starts with `focus-` SHALL be
+available everywhere in Obsidian while the focus timer has something for them to act on (see focus-timer
+"Pausing and stopping" and "Breaks"). A command that is not available SHALL NOT be
+offered in the command palette and its hotkey SHALL do nothing in the plugin. The view's fixed keys
+(see main-view "Keyboard shortcuts" and "Escape key") SHALL keep working whether or not the user
+bound hotkeys to commands.
+
+#### Scenario: Task command without a selected task
+- **GIVEN** the Quiet Tasks view is the active tab and no task is selected
+- **WHEN** the user opens the command palette
+- **THEN** "Quiet Tasks: Delete selected task" is not offered and "Quiet Tasks: Next section" is
+
+#### Scenario: View command in a note
+- **GIVEN** the Quiet Tasks view is open in a background tab with a task selected, and a note is the active tab
+- **WHEN** the user presses the hotkey bound to "Move selected task to tomorrow"
+- **THEN** the task is not changed
+
+#### Scenario: Available from the command palette
+- **GIVEN** the Quiet Tasks view is the active tab and a task is selected
+- **WHEN** the user opens the command palette and runs "Quiet Tasks: Toggle important on selected task"
+- **THEN** the selected task's important flag changes
+
+#### Scenario: Fixed keys keep working
+- **GIVEN** the user bound Alt+N to "New task in current section" and the view has focus
+- **WHEN** the user presses `N`
+- **THEN** "New task" opens
+- **WHEN** the user closes the dialog and presses Alt+N
+- **THEN** "New task" opens again
+
+#### Scenario: Hotkey while typing in the drawer
+- **GIVEN** the user is typing `call back` in the selected task's note and has bound Alt+T to "Move selected task to tomorrow"
+- **WHEN** the user presses Alt+T
+- **THEN** the note `call back` is saved and the task's date becomes tomorrow
+
+#### Scenario: Capture commands in a note
+- **GIVEN** the note `Meeting notes.md` is open in live preview and is the active tab
+- **WHEN** the user opens the command palette and types `Quiet Tasks`
+- **THEN** "Quiet Tasks: Add to Quiet Tasks" and "Quiet Tasks: Add task about this note" are offered
+
+#### Scenario: Capture commands in the reading view
+- **GIVEN** the note `Meeting notes.md` is shown in the reading view
+- **THEN** "Quiet Tasks: Add task about this note" is offered and "Quiet Tasks: Add to Quiet Tasks" is not
+
 ### Requirement: Commands and their ids
 
 The plugin SHALL register the commands below under these ids and SHALL NOT give any command a

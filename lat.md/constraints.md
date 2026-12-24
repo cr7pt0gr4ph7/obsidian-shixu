@@ -21,6 +21,7 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:focus-timer#Recording spent time]] {strength: must, note: "the list in memory can be stale when a session ends"}
 - constrains:: [[openspec:focus-timer#Finding the focused task]] {strength: must}
 - constrains:: [[openspec:planning-boards#Timetable preview]] {strength: must, note: "an open preview is computed again from the re-read lists"}
+- constrains:: [[openspec:templates#Template files]] {strength: must}
 
 ## Obsidian tag syntax
 
@@ -90,6 +91,7 @@ The view's key handler checks this before any shortcut, Escape included, so leav
 - constrains:: [[openspec:task-operations#Moving tasks with the keyboard]] {strength: must}
 - constrains:: [[openspec:task-clipboard#Browser clipboard keys kept]] {strength: must}
 - constrains:: [[openspec:what-now#Keys on the screen]] {strength: must}
+- constrains:: [[decisions#A slash opens the template suggestions]] {strength: should}
 
 ## Obsidian language is read at load
 
@@ -124,6 +126,7 @@ Obsidian runs on phones and tablets, where HTML drag and drop does not work with
 - constrains:: [[openspec:mobile#Swipe recognition]] {strength: must}
 - constrains:: [[openspec:mobile#Where swipes apply]] {strength: must, note: "by pointer, since dragging is off on touch"}
 - constrains:: [[openspec:task-operations#Undo notice on touch devices]] {strength: must, note: "no Ctrl/Cmd+Z on phones"}
+- constrains:: [[decisions#A slash opens the template suggestions]] {strength: must}
 ## System clipboard access
 
 A web view may read the clipboard freely only inside a `paste` event. Reading it from a menu click needs the asynchronous clipboard API, which can be refused and, on iOS, asks the user. Source: the Clipboard API and the mobile web views.
@@ -164,6 +167,8 @@ The characters `\ / : * ? " < > |` are not allowed in file names on every system
 - constrains:: [[openspec:memos#Creating memos and categories]] {strength: must}
 - constrains:: [[openspec:import#Lists]] {strength: must}
 - constrains:: [[openspec:import#Memos]] {strength: must}
+- constrains:: [[openspec:templates#Saving a task as a template]] {strength: must}
+- constrains:: [[openspec:templates#Saving a list as a template]] {strength: must}
 
 ## Shiguangxu export format
 

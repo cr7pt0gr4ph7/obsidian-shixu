@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links, calendar-events]
+openspec: [what-now, recently-deleted, activity-log, main-view, commands, sidebar, list-boards, planning-boards, inline-add-row, matrix-board, unscheduled-board, recurring-board, task-rows, task-detail, mobile, statistics-and-reports, memos, contexts, usage-hints, today-panel, status-bar, task-dependencies, waiting-for, focus-timer, task-links, calendar-events, templates]
 ---
 # The Quiet Tasks view
 
@@ -546,6 +546,18 @@ The suggestions of the list, tag and folder inputs open in Obsidian's popup, bel
 While the popup is open, it keeps its side and horizontal offset from the input as the suggestions change, and moves only when it has grown too large for its place (see [[decisions#Suggestion popups keep their place]]). The setting "Keep suggestion popups in place" under "Quirks & workarounds" turns this off on all or some devices. Code: [[packages/plugin/src/view/suggest/placement.ts#StableInputSuggest]], [[packages/plugin/src/view/suggest/placement.ts#layoutSuggest]].
 
 - defines:: [[openspec:main-view#Stable suggestion popups]]
+
+## Template pickers
+
+Templates are offered in four places: suggestions below a title or "Add task" text that starts with `/`, the "Template" button in "New task", the template choice of "New list", and the commands "New task from template…" and "Open template…".
+
+The `/` suggestions use the same popup as the other inputs ([[packages/plugin/src/view/suggest/template.ts#TemplateSuggest]]); while they are open, Enter and Escape act on them, not on the input. "New list" offers "None" and the list templates, with a "Start" date for templates with date placeholders ([[packages/plugin/src/view/modals/newList.ts#NewListModal]]). "Save as template…" is in the task menu (single task only) and the list menu. See [[decisions#A slash opens the template suggestions]].
+
+- defines:: [[openspec:templates#Template suggestions]]
+- defines:: [[openspec:templates#New list from a template]]
+- defines:: [[openspec:templates#Saving a task as a template]]
+- defines:: [[openspec:templates#Saving a list as a template]]
+- defines:: [[openspec:templates#Opening a template]]
 
 ## Filters
 

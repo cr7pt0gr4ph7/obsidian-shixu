@@ -1,6 +1,6 @@
 ---
 type: Concept
-openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows, calendar-events]
+openspec: [what-now, task-file-format, task-lists, recurrence, memos, list-figures, task-dependencies, waiting-for, focus-timer, task-links, recently-deleted, activity-log, task-operations, task-rows, calendar-events, templates]
 ---
 # Data model
 
@@ -101,7 +101,7 @@ Free text between a list file's heading and its first task line. It belongs to t
 
 The vault folder whose Markdown files, at any depth, are the lists. It defaults to `Projects/Tasks` (`项目/事项` in Chinese); `/` means the vault root.
 
-If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round. The [[data-model#Deleted tasks file]] and the [[data-model#Activity log]] are neither lists nor memos, wherever they lie.
+If the memo folder lies inside the task folder, its files are memos, not lists, and the other way round. The [[data-model#Deleted tasks file]], the [[data-model#Activity log]] and the files of the [[data-model#Template#Template folder]] are neither lists nor memos, wherever they lie.
 
 - defines:: [[openspec:task-lists#List discovery]]
 - defines:: [[openspec:settings#Folder settings]]
@@ -400,6 +400,49 @@ Text of the form `{{…}}` that is to be filled in later. Where an attribute's v
 See [[decisions#Placeholders are kept beside the values]].
 
 - defines:: [[openspec:task-file-format#Template placeholders]]
+
+## Template
+
+A Markdown file in the list file format in the [[data-model#Template#Template folder]], used to create tasks or lists. Templates are read when offered, never cached, and are edited, renamed and deleted as files.
+
+The plugin fills in its placeholders only in template files: `{{date}}`, `{{date+3d}}` or `{{date-1d}}` after a date marker, `{{date}}`, `{{date:FORMAT}}`, `{{time}}`, `{{time:FORMAT}}` and `{{title}}` in titles and notes. Code: [[packages/plugin/src/parser/templatePlaceholders.ts#fillPlaceholders]], [[packages/plugin/src/features/templates/templates.ts#useTemplateTask]].
+
+- defines:: [[openspec:templates#Template files]]
+- defines:: [[openspec:templates#Date placeholders]]
+- defines:: [[openspec:templates#Text placeholders]]
+- defines:: [[openspec:templates#Tasks made from a template]]
+- defines:: [[openspec:templates#Opening a template]]
+
+### Task template
+
+A template in the task subfolder whose first top-level task, with its subtasks and note, becomes a new task. Other tasks and text in the file are ignored.
+
+The given day (the dialog's date, the card's day) becomes the date of the template's task, and the other dates move with it ([[packages/plugin/src/features/templates/templates.ts#taskFromTemplate]]).
+
+- defines:: [[openspec:templates#Task templates hold one task]]
+- defines:: [[openspec:templates#The template's day]]
+- defines:: [[openspec:templates#Saving a task as a template]]
+- defines:: [[openspec:templates#Template suggestions]]
+
+### List template
+
+A template in the list subfolder that becomes a whole new list: frontmatter, preamble, tasks and text.
+
+Its color and icon are always in the frontmatter and are applied to the new list, into the settings while appearance is not kept in the frontmatter.
+
+A list template with date placeholders asks for a "Start" day, which `{{date}}` stands for ([[packages/plugin/src/features/templates/templates.ts#listStarter]]).
+
+- defines:: [[openspec:templates#Saving a list as a template]]
+- defines:: [[openspec:templates#New list from a template]]
+
+### Template folder
+
+The vault folder of the templates, `Projects/Templates` by default (`项目/模板` in Chinese), with the subfolders `Tasks` and `Lists` (`事项`, `清单`) whose names are saved on first launch.
+
+Its files are never lists, memos or goals, even inside the task folder.
+
+- defines:: [[openspec:settings#Folder settings]]
+- defines:: [[openspec:task-lists#List discovery]]
 
 ## Time fields
 

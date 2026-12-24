@@ -44,7 +44,7 @@ menu").
 
 #### Scenario: Menu items
 - **WHEN** the user right-clicks the list `Work` in the sidebar
-- **THEN** the menu offers "New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list"
+- **THEN** the menu offers "New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file" and "Delete list"
 
 #### Scenario: Pinned list menu
 - **GIVEN** the list `Work` is pinned
