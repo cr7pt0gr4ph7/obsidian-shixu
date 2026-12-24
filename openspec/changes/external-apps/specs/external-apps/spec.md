@@ -410,7 +410,8 @@ window allow. An app SHALL have at most four streams; a fifth SHALL end the olde
 Titles and texts from apps SHALL be cleaned like those of links (see obsidian-links "Text from links"),
 notes SHALL be cut at 10,000 characters, and control characters and characters that change the direction of text SHALL be
 removed. A link SHALL need an address with `http`, `https` or `mid`, at most 8,192 characters long; any other SHALL be
-refused with `invalid`. The server SHALL refuse a body of more than 64 KB with `too-large` and one that is
+refused with `invalid`. An address SHALL be kept as it is, except that characters a Markdown link cannot hold SHALL be
+percent-encoded, such as an unpaired parenthesis or the brackets of a web address. The server SHALL refuse a body of more than 64 KB with `too-large` and one that is
 not declared as JSON with `unsupported-media-type`.
 
 #### Scenario: Several lines as a title
