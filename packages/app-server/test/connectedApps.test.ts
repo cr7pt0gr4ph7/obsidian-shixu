@@ -1,6 +1,6 @@
 import * as crypto from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { ConnectedApps } from "#obsidian-plugin/features/external-apps/connectedApps";
+import { ConnectedApps } from "#app-server/connectedApps";
 
 function setup(saved: unknown = null) {
   const box = { value: saved, saves: 0, day: "2026-03-01" };

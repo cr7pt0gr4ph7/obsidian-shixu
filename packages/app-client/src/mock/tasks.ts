@@ -2,7 +2,7 @@
 // a day, the order and quick add are only roughly those of the plugin.
 import { LIMITS, type ListEntry, type NewTaskRequest, type StatusType, type Task, type TaskLink } from "#app-client/contract";
 import { randomHex } from "#app-client/proof";
-import { Refusal } from "#app-client/mock/refusal";
+import { Refusal } from "#app-client/refusal";
 
 export interface MockTask {
   n: number;

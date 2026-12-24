@@ -1,11 +1,11 @@
 // Checking and cleaning what an app sends in the body of a request
 import { LIMITS, type AppKind, type OpenRequest, type PairingRequest } from "@quiet-tasks/app-client";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 import { cleanLinkNote, cleanLinkText } from "#obsidian-plugin/features/obsidian-links/uri";
 import { parseDate, fmtDate } from "@quiet-tasks/utilities/dates";
 import { linkTo } from "@quiet-tasks/task-parser/text/links";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import type { AddTaskDefaults } from "@quiet-tasks/task-store/store";
-import { Refusal } from "./refusal";
 
 type Fields = Record<string, unknown>;
 const invalid = (message: string): never => {

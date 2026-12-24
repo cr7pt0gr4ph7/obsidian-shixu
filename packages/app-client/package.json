@@ -13,6 +13,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./refusal": "./src/refusal.ts",
     "./mock": "./src/mock/server.ts",
     "./conformance": "./src/conformance/suite.ts"
   },

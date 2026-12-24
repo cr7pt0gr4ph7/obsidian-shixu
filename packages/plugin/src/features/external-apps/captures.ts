@@ -2,13 +2,13 @@
 // the user has created or dismissed them
 import { Notice, type App } from "obsidian";
 import { LIMITS, type CaptureState } from "@quiet-tasks/app-client";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
+import type { DeviceStorage } from "@quiet-tasks/app-server/deviceStorage";
 import { defaultListName } from "#obsidian-plugin/entry";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
-import type { DeviceStorage } from "#obsidian-plugin/utilities/deviceStorage";
 import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
 import type { Capture } from "./input";
-import { Refusal } from "./refusal";
 
 interface QueuedCapture extends Capture {
   id: string;

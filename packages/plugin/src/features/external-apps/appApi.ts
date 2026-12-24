@@ -1,6 +1,12 @@
 // The requests of apps and their answers, as docs/external-apps-api.md describes them
 import type { App } from "obsidian";
 import { API_VERSION, LIMITS, serverProof, SERVICE_NAME, type Capability, type CaptureAccepted, type Focused, type Hello, type Info, type TaskAdded, type TaskChanged, type ViewName } from "@quiet-tasks/app-client";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
+import type { ChangeFeed } from "@quiet-tasks/app-server/changeFeed";
+import type { ConnectedApp, ConnectedApps } from "@quiet-tasks/app-server/connectedApps";
+import type { Pairings } from "@quiet-tasks/app-server/pairing";
+import type { RequestKeys } from "@quiet-tasks/app-server/requestKeys";
+import type { AppReply, AppRequest } from "@quiet-tasks/app-server/server";
 import { defaultListName } from "#obsidian-plugin/entry";
 import { today } from "@quiet-tasks/utilities/dates";
 import { completedBox, isOpenStatus, openBox } from "#obsidian-plugin/statuses";
@@ -8,13 +14,7 @@ import type { TaskStore } from "#obsidian-plugin/store";
 import type { TaskHit, TaskNode } from "@quiet-tasks/task-parser/model";
 import { SECTION_NAMES, type SectionName } from "#obsidian-plugin/view/sections";
 import type { CaptureQueue } from "./captures";
-import type { ChangeFeed } from "./changeFeed";
-import type { ConnectedApp, ConnectedApps } from "./connectedApps";
 import { readCapture, readNewTask, readOpen, readPairing } from "./input";
-import type { Pairings } from "./pairing";
-import { Refusal } from "./refusal";
-import type { RequestKeys } from "./requestKeys";
-import type { AppReply, AppRequest } from "./server";
 import type { AppTasks } from "./tasks";
 import { listsOf, viewOf } from "./views";
 import { bringToFront } from "./windowFocus";

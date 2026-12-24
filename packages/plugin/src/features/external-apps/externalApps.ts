@@ -2,17 +2,18 @@
 // and the connected apps. Desktop only: Obsidian on phones has no Node.
 import { Notice, Platform } from "obsidian";
 import { PORTS } from "@quiet-tasks/app-client";
+import { ChangeFeed } from "@quiet-tasks/app-server/changeFeed";
+import { ConnectedApps } from "@quiet-tasks/app-server/connectedApps";
+import type { DeviceStorage } from "@quiet-tasks/app-server/deviceStorage";
+import { Pairings } from "@quiet-tasks/app-server/pairing";
+import { RequestKeys } from "@quiet-tasks/app-server/requestKeys";
+import { LocalServer, type ServerState } from "@quiet-tasks/app-server/server";
 import { tr } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
-import { deviceStorage, type DeviceStorage } from "#obsidian-plugin/utilities/deviceStorage";
+import { deviceStorage } from "#obsidian-plugin/utilities/deviceStorage";
 import { ConnectAppModal } from "#obsidian-plugin/view/modals/connectApp";
 import { AppApi, vaultOf, type AppApiHost } from "./appApi";
 import { CaptureQueue } from "./captures";
-import { ChangeFeed } from "./changeFeed";
-import { ConnectedApps } from "./connectedApps";
-import { Pairings } from "./pairing";
-import { RequestKeys } from "./requestKeys";
-import { LocalServer, type ServerState } from "./server";
 import { AppTasks } from "./tasks";
 import { todayProgress } from "./views";
 import { bringToFront } from "./windowFocus";

@@ -1,7 +1,7 @@
 // Connecting an app: it asks with a name and a code, the user answers in a dialog that shows both, and the app fetches the
 // answer with its token.
 import { PAIRING_TIMEOUT_MS, type PairingApproved, type PairingRequest, type PairingStarted, type PairingState } from "@quiet-tasks/app-client";
-import { Refusal } from "./refusal";
+import { Refusal } from "@quiet-tasks/app-client/refusal";
 
 /** No new question for so long after the user refused one */
 export const REFUSED_PAUSE_MS = 60_000;
@@ -18,7 +18,7 @@ interface Pairing {
   id: string;
   expires: number;
   state: PairingState;
-  timer: number;
+  timer: ReturnType<typeof setTimeout> | undefined;
   close(): void;
 }
 
@@ -37,12 +37,12 @@ export class Pairings {
     const seconds = (until: number) => Math.max(1, Math.ceil((until - now) / 1000));
     if (busy) throw new Refusal("too-many", "Another app is asking", seconds(busy.expires));
     if (this.refusedUntil > now) throw new Refusal("too-many", "The last request was refused", seconds(this.refusedUntil));
-    const p: Pairing = { id: this.host.newId(), expires: now + PAIRING_TIMEOUT_MS, state: { state: "pending" }, timer: 0, close: () => {} };
+    const p: Pairing = { id: this.host.newId(), expires: now + PAIRING_TIMEOUT_MS, state: { state: "pending" }, timer: undefined, close: () => {} };
     this.last = p;
-    p.timer = window.setTimeout(() => this.pending(), PAIRING_TIMEOUT_MS + 1);
+    p.timer = setTimeout(() => this.pending(), PAIRING_TIMEOUT_MS + 1);
     p.close = this.host.ask(request, (allow) => {
       if (this.pending() !== p) return;
-      window.clearTimeout(p.timer);
+      clearTimeout(p.timer);
       if (allow) p.state = this.host.connect(request, origin);
       else {
         p.state = { state: "denied" };
@@ -74,7 +74,7 @@ export class Pairings {
     const p = this.last;
     this.last = null;
     if (!p) return;
-    window.clearTimeout(p.timer);
+    clearTimeout(p.timer);
     if (p.state.state === "pending") p.close();
   }
 

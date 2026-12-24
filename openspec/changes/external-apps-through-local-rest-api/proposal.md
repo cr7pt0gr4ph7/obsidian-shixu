@@ -44,7 +44,7 @@ second plugin, each app can have a token that can be revoked, and the rules for 
 ## Impact
 
 - Builds on the change `external-apps`, whose handlers should not depend on how a request arrives.
-- Code: `packages/plugin/src/features/external-apps/`; another base address in `packages/app-client/src/transport.ts` and
+- Code: `packages/app-server/`, `packages/plugin/src/features/external-apps/`; another base address in `packages/app-client/src/transport.ts` and
   `packages/app-client/src/discovery.ts`; the companions' connection page.
 - Decisions: [[decisions#Own local server for external apps]] would no longer be the only way.
 - Constraints: [[constraints#Web pages can reach local servers]].
