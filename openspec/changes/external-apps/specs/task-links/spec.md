@@ -6,7 +6,8 @@ The plugin SHALL read the links of a task from `[link::…]` fields with one or 
 commas, and from `🔗` followed by a link, in both forms on one line. A link SHALL be a wikilink
 (`[[Note]]`, `[[Note#Part|Alias]]`), a Markdown link to a web address (`[Title](https://…)`) or to a mail
 (`[Subject](mid:…)`, with the `Message-ID` of the mail), or a web address starting with
-`http://` or `https://`. A `mid:` address outside a Markdown link SHALL be no link. Links SHALL be kept as written, and a link written twice
+`http://` or `https://`. The `Message-ID` SHALL be kept unencoded, also with `%`, `/`, `?`, `#`,
+brackets and parentheses in pairs. A `mid:` address outside a Markdown link SHALL be no link. Links SHALL be kept as written, and a link written twice
 SHALL count once. A field with any other value SHALL stay in the title. If nothing would be left as
 the title, the links SHALL stay in the title instead. Source links SHALL be read the same way from
 `[source::…]` fields and from `↪️` (also without the variation selector, `↪`) followed by a link.
@@ -60,6 +61,10 @@ name.
 #### Scenario: Mail link
 - **GIVEN** the task `- [ ] Answer Bob [link::[Invoice](mid:abc+1@example.com)]`
 - **THEN** its title is `Answer Bob` and it has the link `[Invoice](mid:abc+1@example.com)`
+
+#### Scenario: Mail id with brackets
+- **GIVEN** the task `- [ ] a [link::[Invoice](mid:a+b=c%d(e)/?#@[192.0.2.1])]`
+- **THEN** its title is `a` and it has the link `[Invoice](mid:a+b=c%d(e)/?#@[192.0.2.1])`
 
 #### Scenario: Bare mail address
 - **GIVEN** the task `- [ ] a [link::mid:abc@example.com]`
