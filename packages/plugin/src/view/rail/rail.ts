@@ -109,9 +109,6 @@ export function sectionCount(ctx: QxViewContext, key: Section): number | null {
       return ctx.store.memoFiles().length;
     case "goals":
       return ctx.store.activeGoals().length;
-    case "deleted":
-      // @tg: implements:: [[openspec:sidebar#Section counts]]
-      return ctx.deletedEntries.length;
     default:
       return null;
   }

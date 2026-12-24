@@ -10,7 +10,7 @@ The sidebar SHALL list the sections under their group headings and mark the show
 
 #### Scenario: Group headings
 - **WHEN** the sidebar is shown
-- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring", "Waiting for" and "Recently deleted" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" and "Goals" under Insights
+- **THEN** "All", "Matrix", "Schedule", "Unscheduled", "Recurring" and "Waiting for" are listed under Tasks, "Memos" under Notes, "My day", "My week" and "My month" under Planning, and "Statistics" and "Goals" under Insights
 
 #### Scenario: Open Goals
 - **WHEN** the user clicks "Goals"
@@ -23,7 +23,7 @@ SHALL show a count badge (hidden when zero) of open top-level tasks: "All" — a
 "Matrix" — open important or urgent tasks; "Schedule" — open tasks on today with a time; "Unscheduled"
 — open tasks with neither date, start date nor deadline; "My day" — open actionable tasks (see "Actionable tasks" in `task-dependencies`) on today or overdue;
 "Recurring" — open repeating tasks; "Waiting for" — open waiting tasks, subtasks included (see `waiting-for`); "Memos" — the number of memos; "Goals" — the number of active
-goals; "Recently deleted" — the number of deleted tasks it shows, whatever their status. "My week", "My month" and "Statistics" SHALL show no count.
+goals. "My week", "My month" and "Statistics" SHALL show no count.
 
 #### Scenario: Count of My day
 - **GIVEN** two open tasks dated today, one overdue open task and one completed task dated today
@@ -67,11 +67,3 @@ goals; "Recently deleted" — the number of deleted tasks it shows, whatever the
 #### Scenario: Deadline-only tasks in the counts
 - **GIVEN** today is 2026-12-18 and the open top-level tasks `- [ ] a 🗓️ 2026-12-18`, `- [ ] b 🗓️ 2026-12-15` and `- [ ] c 🗓️ 2026-12-31`
 - **THEN** "My day" shows 2 and "Unscheduled" shows no badge
-
-#### Scenario: Count of Recently deleted
-- **GIVEN** today is 2026-12-20, "Keep deleted tasks" is "30 days" and the deleted tasks file holds two tasks deleted on 2026-12-19 and one deleted on 2026-11-01
-- **THEN** "Recently deleted" shows the badge 2
-
-#### Scenario: Recently deleted without a badge
-- **GIVEN** no deleted task is kept
-- **THEN** "Recently deleted" is listed without a badge

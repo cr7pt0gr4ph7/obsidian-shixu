@@ -32,8 +32,20 @@ export function historyFile(h: Harness, path: string): string | undefined {
 /** The icon button "Activity" at the bottom of the sidebar */
 export const activityButton = (h: Harness) => h.$(".qx-rail-foot .qx-rail-activity")!;
 
-/** Open a section from the sidebar and wait until its history file is read */
+/** The buttons "Changes" and "Recently deleted" in the header of "Activity" */
+export const historyViews = (h: Harness) => h.$$(".qx-header .qx-history-views button");
+
+/** The view of "Activity" that is switched on, "Changes" or "Recently deleted"; empty in other sections */
+export const shownHistoryView = (h: Harness) =>
+  historyViews(h)
+    .filter((b) => b.getAttribute("aria-pressed") === "true")
+    .map((b) => b.textContent!.trim())
+    .join();
+
+/** Open a section from the sidebar ("Recently deleted": from the header of "Activity") and wait until its history file is read */
 export async function openSection(h: Harness, label: string) {
-  await h.click(label === "Activity" ? activityButton(h) : h.railItem(label));
+  const history = label === "Activity" || label === "Recently deleted";
+  await h.click(history ? activityButton(h) : h.railItem(label));
+  if (label === "Recently deleted") await h.click(historyViews(h)[1]);
   await flush(h);
 }

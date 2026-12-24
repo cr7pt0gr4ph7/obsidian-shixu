@@ -11,6 +11,8 @@ common changes be reverted after a restart, and also answers "what did I do toda
 - A new section "Activity", opened with an icon button at the bottom of the sidebar, left of the gear. It lists what the plugin changed, newest
   first and grouped by day: "Completed "Send invoice"", "Auto-postponed 4 tasks to today", "Moved
   12 tasks to Work", "Deleted list "Old" (3 tasks)". Entries for several tasks can be expanded.
+- "Activity" has two views: "Changes", the log, and "Recently deleted" (change `recently-deleted-tasks`). A switch in the
+  header changes between them; "Recently deleted" has no entry of its own in the sidebar.
 - Every change the plugin makes to tasks and lists is logged, including undo. Changes made in the
   editor or by sync, and changes to settings and memos, are not.
 - Clicking a task in an entry opens it in the detail drawer, if a task with that title is still in
@@ -73,7 +75,8 @@ common changes be reverted after a restart, and also answers "what did I do toda
     selected top-level tasks; auto-postpone counts subtasks too, as its notice does.
 - Requirements added: [[openspec:activity-log#Logging changes]],
   [[openspec:activity-log#Activity log file]], [[openspec:activity-log#Log retention]],
-  [[openspec:activity-log#Activity section]], [[openspec:activity-log#Opening a task from the log]],
+  [[openspec:activity-log#Activity section]], [[openspec:activity-log#Views of Activity]],
+  [[openspec:activity-log#Opening a task from the log]],
   [[openspec:activity-log#Reverting a logged change]],
   [[openspec:activity-log#Reverting automatic postponing]], [[openspec:activity-log#Clearing the log]].
 - Requirements modified: [[openspec:main-view#Sections]], [[openspec:main-view#Header]],

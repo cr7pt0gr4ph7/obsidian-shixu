@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import { Harness, setup, text } from "./harness";
 import { line } from "./helpers";
-import { DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, openSection } from "./history";
+import { activityButton, DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, historyViews, openSection, shownHistoryView } from "./history";
 
 const LIST = { defaultSection: "list", autoPostpone: false };
 const log = (h: Harness, path = DEFAULT_LOG) => historyFile(h, path) ?? "";
@@ -370,6 +370,79 @@ describe("activity log", () => {
     });
   });
 
+  describe("views of Activity", () => {
+    const LOG = '# Activity log\n\n## 2026-12-05\n\n- 09:00 add "a" [list:: Home]\n';
+    const DELETED = deletedFile([["2026-12-04 10:00", "Home", ["- [ ] old"]]]);
+    async function withBoth() {
+      const h = await setup({ open: false, files: { Home: "- [ ] a" } });
+      h.vault.seedHidden(DEFAULT_LOG, LOG);
+      h.vault.seedHidden(DEFAULT_DELETED, DELETED);
+      await h.openView();
+      return h;
+    }
+
+    // @tg: verifies:: [[openspec:activity-log#Views of Activity#Switch to Recently deleted]]
+    it("switches between the changes and Recently deleted in the header", async () => {
+      const h = await withBoth();
+      await openActivity(h);
+      expect(historyViews(h).map(text)).toEqual(["Changes", "Recently deleted"]);
+      expect(shownHistoryView(h)).toBe("Changes");
+      expect(entryTexts(h)).toEqual(['09:00 Added "a"']);
+      await h.click(historyViews(h)[1]);
+      // Both files are read when "Activity" opens, so the rows are there at once
+      expect(h.$$(".qx-deleted-row")).toHaveLength(1);
+      expect(entries(h)).toHaveLength(0);
+      expect(shownHistoryView(h)).toBe("Recently deleted");
+      expect(text(h.$(".qx-title"))).toBe("Activity");
+      expect(activityButton(h).classList).toContain("is-active");
+      await h.click(historyViews(h)[0]);
+      expect(shownHistoryView(h)).toBe("Changes");
+      expect(entries(h)).toHaveLength(1);
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Views of Activity#Tooltips of the switch]]
+    it("says in the tooltips what each view shows, with the current retention period", async () => {
+      const h = await withBoth();
+      await openActivity(h);
+      const tips = () => historyViews(h).map((b) => b.getAttribute("aria-label"));
+      const other = 'You can restore them. Change the period with "Keep deleted tasks" in the settings.';
+      expect(tips()).toEqual(["Show all changes to your tasks and lists. Many of them can be reverted.", `Show tasks deleted within the last 30 days. ${other}`]);
+      const keep = async (value: "7" | "forever" | "off") => {
+        h.plugin.settings.keepDeletedTasks = value;
+        // As the settings tab does after a change of this setting
+        h.plugin.store.trigger("update");
+        await flush(h);
+        return tips()[1];
+      };
+      expect(await keep("7")).toBe(`Show tasks deleted within the last 7 days. ${other}`);
+      expect(await keep("forever")).toContain("Show all deleted tasks.");
+      expect(await keep("off")).toContain("Tasks you delete now are not kept");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Views of Activity#Opens with the changes]]
+    it("shows the changes again when Activity is opened from the sidebar", async () => {
+      const h = await withBoth();
+      await openSection(h, "Recently deleted");
+      await h.click(h.railItem("All"));
+      expect(historyViews(h)).toEqual([]);
+      await openActivity(h);
+      expect(shownHistoryView(h)).toBe("Changes");
+      await h.click(historyViews(h)[1]);
+      await h.click(activityButton(h));
+      expect(shownHistoryView(h)).toBe("Changes");
+    });
+
+    // @tg: verifies:: [[openspec:activity-log#Views of Activity#Search per view]]
+    it("starts the other view without the search", async () => {
+      const h = await withBoth();
+      await openActivity(h);
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, "nothing");
+      await h.click(historyViews(h)[1]);
+      expect((h.$(".qx-header .qx-search") as HTMLInputElement).value).toBe("");
+      expect(h.$$(".qx-deleted-row")).toHaveLength(1);
+    });
+  });
+
   describe("opening a task from the log", () => {
     // @tg: verifies:: [[openspec:activity-log#Opening a task from the log#Open a task]]
     it("opens the task in the detail drawer", async () => {
@@ -397,7 +470,7 @@ describe("activity log", () => {
       const h = await withLog({}, '# Activity log\n\n## 2026-12-05\n\n- 09:00 delete "a" [list:: Home]\n');
       await openActivity(h);
       await h.click(entry(h, 'Deleted "a"').querySelector(".qx-log-open")!);
-      expect(text(h.$(".qx-title"))).toBe("Recently deleted");
+      expect(shownHistoryView(h)).toBe("Recently deleted");
     });
   });
 

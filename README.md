@@ -42,8 +42,8 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **Goals** (`目标`) | Work toward something bigger | One note per goal with a period and an optional target; cards show progress, time left and the next tasks, and mark goals you have not worked on for a while |
 | **Memos** (`备忘录`) | Capture quick reference notes | Folder-categorized Markdown memos (default `Projects/Memos`, or `项目/备忘录` with a Chinese interface) with instant Edit / Preview toggle (`Ctrl/Cmd + E`) |
 | **Statistics** (`统计复盘`) | Review execution trends | KPI cards and quadrant split for today; any **week, month, quarter, year or custom range** with a comparison to the period before, a bar chart or **year heatmap**, completions by list, `#tag`, context and weekday, and the completed tasks. Tag and list filters apply; click a bar to see its tasks, a tag or list to filter, a task to open it. One-click **Copy Year in Review** |
-| **Recently Deleted** (`最近删除`) | Undo a deletion days later | Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
-| **Activity** (`活动记录`) | See what changed, and when | Opened with the icon beside the gear at the bottom of the sidebar. Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
+| **Recently Deleted** (`最近删除`) | Undo a deletion days later | A view of **Activity**, chosen in its header. Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
+| **Activity** (`活动记录`) | See what changed, and when | Opened with the icon beside the gear at the bottom of the sidebar. Its header switches between **Changes** and **Recently deleted**. Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
 
 ## 🔥 Standout Capabilities
 
@@ -522,7 +522,7 @@ Notes:
 
   * 柔和低饱和色块区分日期、重复、标签与备注，视觉层次清爽不刺眼。
 
-* **最近删除与活动记录**：在插件中删除的事项会保留在「最近删除」中（默认 30 天，可在设置「历史」中调整），可连同子事项与备注一起恢复；「活动记录」按天列出插件做过的每项更改（包括自动顺延），日期、状态与清单的更改可在重启后「还原」。两者都是可读的 Markdown 文件，默认位于插件文件夹中，也可移入库中。
+* **最近删除与活动记录**：在插件中删除的事项会保留在「最近删除」中（默认 30 天，可在设置「历史」中调整），可连同子事项与备注一起恢复；点击侧边栏底部齿轮旁的图标打开「活动记录」，可在其标题栏切换「更改」与「最近删除」；「活动记录」按天列出插件做过的每项更改（包括自动顺延），日期、状态与清单的更改可在重启后「还原」。两者都是可读的 Markdown 文件，默认位于插件文件夹中，也可移入库中。
 
 * **子任务层级与 `#标签` 体系**：子任务带缩进与 `1.5px` 竖向引导线，未完成置顶、已完成折叠；侧边栏常驻「标签」总览与计数，点击即可跨视图筛选（自动递归匹配子任务标签）。
 

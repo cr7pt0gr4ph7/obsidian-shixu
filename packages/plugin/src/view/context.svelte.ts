@@ -14,7 +14,7 @@ import { type UndoStep } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "#obsidian-plugin/features/contexts/contexts";
-import type { Section } from "./sections";
+import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
@@ -307,18 +307,18 @@ export class QxViewContext extends TaskHost {
   }
 
   /**
-   * Read the deleted tasks file (for the sidebar badge and "Recently deleted") and, while "Activity" is shown, the
-   * activity log; never cached, so changes from outside the plugin show up
+   * While "Activity" is shown, read the files of its two views: the activity log and the deleted tasks file, both, so that
+   * switching shows no empty view first; read anew each time, so changes from outside the plugin show up
    */
   // @tg: implements:: [[openspec:recently-deleted#Deleted tasks file changed outside the plugin]]
   // @tg: implements:: [[openspec:activity-log#Activity section]]
   async loadHistory(): Promise<void> {
     const token = ++this.historyToken;
-    const showLog = this.section === "activity";
-    const [deleted, days] = await Promise.all([this.store.deleted.entries(), showLog ? this.store.activity.days() : Promise.resolve(null)]);
+    if (!isHistorySection(this.section)) return;
+    const [deleted, days] = await Promise.all([this.store.deleted.entries(), this.store.activity.days()]);
     if (token !== this.historyToken) return;
     this.deletedEntries = deleted;
-    if (days) this.logDays = days;
+    this.logDays = days;
   }
 
   /** Show the section of a list */

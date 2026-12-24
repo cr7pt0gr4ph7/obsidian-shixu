@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import { css, Harness, MEMOS, settle, setup, text } from "./harness";
-import { activityButton, DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush } from "./history";
+import { activityButton, DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, openSection } from "./history";
 
 /** A phone: a touch device with a view 400 pixels wide */
 const PHONE = { coarse: true, width: 400 };
@@ -655,43 +655,49 @@ describe("mobile: Recently deleted and Activity", () => {
   }
 
   // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Open from the drawer]]
-  it("closes the drawer and shows Recently deleted", async () => {
+  it("opens Recently deleted with the Activity button of the drawer and the ⋯ menu", async () => {
     const h = await withKept(["a"]);
     await h.click(h.$(".qx-mobile-menu-btn")!);
-    await h.click(h.railItem("Recently deleted"));
+    await h.click(activityButton(h));
     await flush(h);
     expect(h.$(".qx-rail")!.classList).not.toContain("is-mobile-open");
-    expect(text(h.$(".qx-title"))).toBe("Recently deleted");
+    // The header's button row is hidden on phones
+    await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
+    const views = () => Menu.last!.items.filter((i) => !i.isSeparator).slice(2, 4).map((i) => [i.title, i.checked]);
+    expect(views()).toEqual([["Changes", true], ["Recently deleted", false]]);
+    await h.chooseMenu("Recently deleted");
+    await flush(h);
+    await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
+    expect(views()).toEqual([["Changes", false], ["Recently deleted", true]]);
+    expect(h.$$(".qx-deleted-row")).toHaveLength(1);
   });
 
   // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Menu in Recently deleted]]
   it("offers Empty recently deleted and undo in the ⋯ menu, and no sort, batch or groups entries", async () => {
     const h = await withKept(["a", "b"]);
-    await h.click(h.railItem("Recently deleted"));
-    await flush(h);
+    await openSection(h, "Recently deleted");
     await h.click(h.byText("button", "Restore", h.$$(".qx-deleted-row")[0]));
     await flush(h);
     await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
     const titles = Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title);
-    expect(titles.slice(0, 2)).toEqual(["What now?", "Empty recently deleted"]);
+    expect(titles.slice(0, 5)).toEqual(["What now?", "View mode", "Changes", "Recently deleted", "Empty recently deleted"]);
+    expect(Menu.last!.items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["View mode"]);
     expect(titles.some((t) => t.startsWith("Undo: "))).toBe(true);
     expect(titles.some((t) => /sort|batch|groups/i.test(t))).toBe(false);
   });
 
   // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Nothing in the menu]]
-  it("offers only What now in an empty Recently deleted with nothing to undo", async () => {
+  it("offers only What now and the views in an empty Recently deleted with nothing to undo", async () => {
     const h = await withKept([]);
-    await h.click(h.railItem("Recently deleted"));
-    await flush(h);
+    await openSection(h, "Recently deleted");
     await h.click(h.$(".qx-header .qx-mobile-more-btn")!);
-    expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["What now?"]);
+    expect(Menu.last!.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(["What now?", "View mode", "Changes", "Recently deleted"]);
   });
 
   // @tg: verifies:: [[openspec:mobile#Recently deleted on phones#Restore on a phone]]
   it("restores with the Restore button, which is shown without hovering", async () => {
     const h = await withKept(["a"]);
-    await h.click(h.railItem("Recently deleted"));
-    await flush(h);
+    await openSection(h, "Recently deleted");
     const btn = h.byText("button", "Restore", h.$$(".qx-deleted-row")[0]);
     expect(css(btn).display).not.toBe("none");
     expect(css(h.$(".qx-deleted-row .qx-history-actions")!).display).not.toBe("none");

@@ -3,7 +3,7 @@
   import { untrack } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
   import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
-  import { SECTIONS, type Section } from "#obsidian-plugin/view/sections";
+  import { SECTIONS, sectionEntry, type Section } from "#obsidian-plugin/view/sections";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, swipeClose, tooltip } from "#obsidian-plugin/view/attach";
   import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
@@ -193,8 +193,8 @@
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button
         class="qx-rail-foot-btn qx-rail-{s.key}"
-        class:is-active={ctx.section === s.key}
-        aria-current={ctx.section === s.key ? "page" : undefined}
+        class:is-active={sectionEntry(ctx.section)?.key === s.key}
+        aria-current={sectionEntry(ctx.section)?.key === s.key ? "page" : undefined}
         {@attach tooltip(s.label, { placement: "top" })}
         onclick={() => openFootSection(s.key)}
         {@attach icon(s.icon)}

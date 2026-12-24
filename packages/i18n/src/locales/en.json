@@ -1608,6 +1608,10 @@
     "emptyMessage_other": "Deleted tasks appear here and are kept for {{count}} days.",
     "emptyMessageForever": "Deleted tasks appear here and are kept until you remove them.",
     "emptyMessageOff": "Deleted tasks are not kept: \"Keep deleted tasks\" is off.",
+    "viewTooltip_one": "Show tasks deleted within the last {{count}} day. You can restore them. Change the period with \"Keep deleted tasks\" in the settings.",
+    "viewTooltip_other": "Show tasks deleted within the last {{count}} days. You can restore them. Change the period with \"Keep deleted tasks\" in the settings.",
+    "viewTooltipForever": "Show all deleted tasks. You can restore them. Limit how long they are kept with \"Keep deleted tasks\" in the settings.",
+    "viewTooltipOff": "Show recently deleted tasks. Tasks you delete now are not kept: \"Keep deleted tasks\" is off in the settings.",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
     "subtasks_one": "{{count}} subtask",
@@ -1623,6 +1627,9 @@
     "removed_other": "Removed {{count}} deleted tasks for good"
   },
   "activity": {
+    "viewMode": "View mode",
+    "changes": "Changes",
+    "changesTooltip": "Show all changes to your tasks and lists. Many of them can be reverted.",
     "add": "Added \"{{title}}\"",
     "edit": "Edited \"{{title}}\"",
     "complete": "Completed \"{{title}}\"",

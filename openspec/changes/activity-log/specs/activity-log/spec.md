@@ -165,6 +165,42 @@ entries it SHALL show an empty message.
 - **WHEN** the user opens "Activity"
 - **THEN** the entry is listed
 
+### Requirement: Views of Activity
+
+"Activity" SHALL have two views: "Changes", the entries of the log, and "Recently deleted", the kept tasks (see
+recently-deleted "Recently deleted section"). A switch of two buttons, "Changes" and "Recently deleted", SHALL be the
+first control after the section's title, with the shown view marked; on phones the `⋯` menu SHALL offer the two instead,
+under the heading "View mode" and with the check mark on the shown one. The title SHALL read "Activity" in both.
+Each button of the switch SHALL have a tooltip that says what its view shows. The one of "Recently deleted" SHALL name the
+period that "Keep deleted tasks" sets, say that the tasks can be restored and name that setting; with the setting "Off" it
+SHALL say that tasks deleted from now on are not kept.
+The "Activity" button of the sidebar SHALL open "Changes"; the commands "Open activity" and "Open recently deleted" SHALL each
+open their view. Each view SHALL have a search of its own, which is cleared when the view is left.
+
+#### Scenario: Switch to Recently deleted
+- **GIVEN** the log holds an entry and one deleted task is kept
+- **WHEN** the user opens "Activity"
+- **THEN** the entry is listed and "Changes" is marked in the header
+- **WHEN** the user clicks "Recently deleted" in the header
+- **THEN** the deleted task is listed instead, the title still reads "Activity" and the "Activity" button of the sidebar stays marked active
+
+#### Scenario: Tooltips of the switch
+- **GIVEN** "Keep deleted tasks" is "30 days"
+- **WHEN** the user points at "Recently deleted" in the header of "Activity"
+- **THEN** its tooltip names tasks deleted within the last 30 days, restoring them and the setting "Keep deleted tasks"
+- **WHEN** the user sets "Keep deleted tasks" to "7 days"
+- **THEN** the tooltip names 7 days
+
+#### Scenario: Opens with the changes
+- **GIVEN** the user switched "Activity" to "Recently deleted" and then opened "All"
+- **WHEN** the user clicks the "Activity" button of the sidebar
+- **THEN** "Changes" is shown
+
+#### Scenario: Search per view
+- **GIVEN** the user searched in "Changes"
+- **WHEN** the user switches to "Recently deleted"
+- **THEN** the search box is empty and all kept tasks are listed
+
 ### Requirement: Opening a task from the log
 
 Clicking the title of a task in an entry SHALL open that task in the detail drawer if the list the

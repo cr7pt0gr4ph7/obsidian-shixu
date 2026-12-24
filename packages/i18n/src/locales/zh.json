@@ -1526,6 +1526,9 @@
     "emptyMessage_other": "删除的事项会显示在这里，保留 {{count}} 天。",
     "emptyMessageForever": "删除的事项会显示在这里，保留到你手动移除为止。",
     "emptyMessageOff": "不保留删除的事项：「保留已删除事项」已关闭。",
+    "viewTooltip_other": "显示最近 {{count}} 天内删除的事项，可以恢复。可在设置的「保留已删除事项」中更改期限。",
+    "viewTooltipForever": "显示所有已删除的事项，可以恢复。可在设置的「保留已删除事项」中限制保留时间。",
+    "viewTooltipOff": "显示最近删除的事项。现在删除的事项不会保留：设置中的「保留已删除事项」已关闭。",
     "daysLeft_other": "剩余 {{count}} 天",
     "subtasks_other": "{{count}} 个子事项",
     "subtaskOf": "「{{parent}}」的子事项",
@@ -1537,6 +1540,9 @@
     "removed_other": "已永久移除 {{count}} 条已删除的事项"
   },
   "activity": {
+    "viewMode": "视图模式",
+    "changes": "更改",
+    "changesTooltip": "显示事项和清单的所有更改，其中许多可以撤回。",
     "add": "添加了「{{title}}」",
     "edit": "编辑了「{{title}}」",
     "complete": "完成了「{{title}}」",

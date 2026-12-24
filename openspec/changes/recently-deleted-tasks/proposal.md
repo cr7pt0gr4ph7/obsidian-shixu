@@ -8,7 +8,7 @@ known name and time. Deleted tasks should be kept for a while and be restorable 
 
 ## What Changes
 
-- A new section "Recently deleted" in the sidebar group Tasks, with a count badge. It lists the
+- A new view "Recently deleted" of the section "Activity" (change `activity-log`), chosen with a switch in its header. It lists the
   tasks deleted in the plugin, grouped by the day of deletion: title, date, original list, number
   of subtasks and the days left until the entry expires.
 - Each row has "Restore" (back to the end of its original list, with subtasks and note; the list is
@@ -42,7 +42,6 @@ known name and time. Deleted tasks should be kept for a while and be restorable 
 - `memos`: "Memo files and categories" excludes the deleted tasks file when it lies in the memo folder.
 - `main-view`: "Sections" gains "Recently deleted"; "Header" and "Header search and toggles"
   describe its header (title, "Empty", search box).
-- `sidebar`: "Section entries and counts" and "Section counts" gain the entry and its badge.
 - `commands`: "Section cycling" leaves "Recently deleted" out.
 - `task-operations`: "Undo" covers restoring a deleted task and updates "Recently deleted".
 - `settings`: new requirement "History settings".
