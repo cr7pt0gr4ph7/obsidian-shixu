@@ -5,8 +5,9 @@ import type { LinkInput } from "#app-client/contract";
 export function mailLink(messageId: string, subject?: string): LinkInput | null {
   const id = messageId.trim().replace(/^<|>$/g, "");
   if (!id) return null;
-  // `@` may stay as it is (RFC 2392); parentheses and quotes would end a Markdown link early
-  const url = "mid:" + encodeURIComponent(id).replace(/%40/g, "@").replace(/[()'!*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  // Thunderbird 153 ESR looks up the id as it is in the link, later versions decode it. So only what would break the
+  // link in Markdown is encoded, and `%`, which would be decoded
+  const url = "mid:" + id.replace(/[^\x21-\x7e]+|[%()<>[\]\\]/gu, (c) => (/[()]/.test(c) ? (c === "(" ? "%28" : "%29") : encodeURIComponent(c)));
   return subject?.trim() ? { url, title: subject.trim() } : { url };
 }
 

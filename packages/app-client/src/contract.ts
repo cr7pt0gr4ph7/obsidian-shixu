@@ -16,8 +16,8 @@ export const LIMITS = {
   text: 500,
   /** Characters of a note; the rest is cut off */
   note: 10_000,
-  /** Characters of an address of a link; a longer one is refused */
-  url: 2_000,
+  /** Characters of an address of a link; a longer one is refused. Page links with a text fragment are long */
+  url: 8_192,
   /** Links of one task */
   links: 20,
   /** Characters of an `Idempotency-Key` */
@@ -218,14 +218,17 @@ export interface View {
 }
 
 export interface LinkInput {
-  /** `http`, `https`, or `mid` for a mail */
+  /** `http`, `https`, or `mid` for a mail. The plugin keeps it as it is */
   url: string;
   title?: string;
 }
 
-/** `POST /v1/captures`: opens the plugin's prefilled "New task" dialog */
+/** `POST /v1/captures`: opens the plugin's prefilled "New task" dialog. Exactly one of `text` and `title` */
 export interface CaptureRequest {
-  text: string;
+  /** The dialog reads it as quick add does */
+  text?: string;
+  /** Taken literally, for text the user did not write as a task, such as a mail's subject */
+  title?: string;
   note?: string;
   list?: string;
   links?: LinkInput[];

@@ -272,6 +272,9 @@ export const conformanceTests: ConformanceTest[] = [
       refused(await post({ body: {} }), 400, "invalid");
       refused(await post({ body: { text: "x", note: "x".repeat(LIMITS.body) } }), 413, "too-large");
       refused(await a.post("/captures", { text: "x" }), 400, "invalid");
+      refused(await a.post("/captures", { text: "x", title: "x" }, { "Idempotency-Key": "both" }), 400, "invalid");
+      refused(await a.post("/captures", { note: "x" }, { "Idempotency-Key": "neither" }), 400, "invalid");
+      refused(await a.post("/captures", { title: "x", links: [{ url: `https://example.com/${"a".repeat(LIMITS.url)}` }] }, { "Idempotency-Key": "long" }), 400, "invalid");
       refused(await a.get("/views/list?list=" + randomHex()), 404, "unknown-list");
       refused(await a.post("/tasks", { text: "x", title: "x" }, { "Idempotency-Key": randomHex() }), 400, "invalid");
       refused(await a.post("/tasks", { title: "x", date: "2026-02-30" }, { "Idempotency-Key": randomHex() }), 400, "invalid");
@@ -306,7 +309,7 @@ export const conformanceTests: ConformanceTest[] = [
   {
     name: "links to pages and mails, no others",
     async run(t) {
-      const links = [{ url: "https://example.com/a", title: "Page" }, { url: "mid:a%2Bb@example.com", title: "Mail" }];
+      const links = [{ url: "https://example.com/a", title: "Page" }, { url: "mid:a+b=c%25d@example.com", title: "Mail" }, { url: `https://example.com/#:~:text=${"a".repeat(8000)}`, title: "Long" }];
       const task = await addTask(t, { title: title("Links"), links });
       assert.deepEqual(task.links, links.map((l) => ({ label: l.title, url: l.url })));
       for (const url of ["javascript:alert(1)", "file:///etc/passwd", "obsidian://open", "message:x", "https://a b"]) {

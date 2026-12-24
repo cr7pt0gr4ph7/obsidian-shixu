@@ -31,7 +31,7 @@ const { undo } = await client.complete(tasks[0].id);
 // New tasks go through the queue, whether Obsidian is running or not
 const queue = new OfflineQueue(extensionStorage(chrome.storage.local));
 const link = pageLink(tab.url, tab.title);
-await queue.add("capture", { text: selection, links: link ? [link] : [] });
+await queue.add("capture", { title: selection, links: link ? [link] : [] });
 const { sent, waiting, stopped } = await queue.flush(client);
 
 // While a list of tasks is on the screen

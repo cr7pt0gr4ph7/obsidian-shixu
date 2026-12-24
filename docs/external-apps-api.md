@@ -227,18 +227,23 @@ Opens the plugin's "New task" dialog, filled in, in front of the user. This is w
 
 ```console
 $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 0b9f…' -H 'Content-Type: application/json' \
-       -d '{"text":"Answer Bob","note":"He asks for the invoice",
-            "links":[{"url":"mid:a%2Bb@example.com","title":"Invoice"}]}' \
+       -d '{"title":"Answer Bob","note":"He asks for the invoice",
+            "links":[{"url":"mid:a+b@example.com","title":"Invoice"}]}' \
        http://127.0.0.1:27184/v1/captures
 {"capture":{"id":"5b1c…","state":"open"},"focused":true,"openUrl":"obsidian://open?vault=…","replayed":false}
 ```
 
 | Field | |
 | --- | --- |
-| `text` | The title; the dialog reads it like quick add. May be empty if there is a link |
+| `text` | The title; the dialog reads it like quick add. For what the user typed as a task |
+| `title` | Instead of `text`: a title taken as it is, so that "tomorrow" or "#1234" in a mail stays text. One of the two is needed; it may be empty if there is a link |
 | `note` | Further lines |
 | `list` | Chosen in the dialog; the usual list if there is none with this name |
-| `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`. A `mid` address is `mid:` and the percent-encoded `Message-ID` of a mail without `<` and `>` |
+| `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`, each address up to 8,192 characters. The plugin keeps addresses as they are and makes titles safe for Markdown |
+
+A `mid` address is `mid:` and the `Message-ID` of a mail without `<` and `>`. Percent-encode only `%`, spaces, brackets,
+parentheses, `<`, `>`, `\` and characters outside ASCII: Thunderbird 153 ESR looks up the id as it is in the link, while
+162 decodes it first.
 
 The status is 202: the plugin has taken over, so remove the capture from your queue. While another dialog is open the
 `state` is `waiting`, and the dialogs open one after another, also after Obsidian was restarted. It is `done` once the
@@ -311,8 +316,8 @@ data: {"revision":"481fb4a3-4","today":"2026-12-25"}
 - A stream can end at any time without a last event, also when Obsidian reloads. Connect again: 401 means that the app was
   disconnected, no answer that Obsidian or the server is off.
 - An app can have four streams; a fifth ends the oldest. Revoking the token ends all of them.
-- A service worker of a Chrome extension is stopped after 30 seconds without events and cannot be relied on to hold the
-  stream. Keep it in the page or side panel that shows tasks.
+- Chrome stops an extension's service worker, and Thunderbird an add-on's background page, after 30 seconds, even while a
+  stream delivers data. Keep the stream in the page, popup or side panel that shows tasks.
 
 ## When Obsidian is not running
 

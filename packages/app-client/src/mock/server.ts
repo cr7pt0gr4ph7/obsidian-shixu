@@ -184,7 +184,8 @@ export class MockServer {
     if (!c) return;
     if (create) {
       const known = c.list !== null && this.tasks.lists.some((l) => l.name === c.list);
-      this.tasks.add({ ...toFields(readQuickAdd(c.text || c.links[0].label, this.today())), note: c.note, links: c.links }, known ? c.list : null);
+      const title = c.text || c.links[0].label;
+      this.tasks.add({ ...toFields(c.literal ? { title, tags: [] } : readQuickAdd(title, this.today())), note: c.note, links: c.links }, known ? c.list : null);
       this.changed();
     }
     if (this.captures.length) this.log(`Dialog "New task (1 of ${this.captures.length})": ${this.captures[0].text}`);

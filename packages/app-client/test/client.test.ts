@@ -194,7 +194,7 @@ describe("requests", () => {
   it("reports the wait of a busy server", async () => {
     const e = new ApiError("too-many", 429, "x", 60_000);
     const { client, mock } = await setup();
-    mock.captures = Array.from({ length: 50 }, (_, i) => ({ id: String(i), text: "x", note: "", list: null, links: [] }));
+    mock.captures = Array.from({ length: 50 }, (_, i) => ({ id: String(i), text: "x", literal: false, note: "", list: null, links: [] }));
     await expect(client.capture({ text: "x" }, "k")).rejects.toMatchObject({ code: e.code, retryAfterMs: 60_000 });
   });
 });
@@ -351,6 +351,21 @@ describe("queue", () => {
     expect(mock.captures.map((c) => c.text)).toEqual(["a", "b"]);
   });
 
+  it("captures a title as it is, and a text as quick add", async () => {
+    const { client, mock } = await setup();
+    const queue = new OfflineQueue(memoryStorage());
+    await queue.add("capture", { title: "Due tomorrow #1234", list: "Inbox" });
+    await queue.add("capture", { text: "Due tomorrow #phone", list: "Inbox" });
+    await queue.flush(client);
+    mock.closeCapture();
+    mock.closeCapture();
+    const { tasks } = await client.list("Inbox");
+    expect(tasks.slice(-2).map((t) => [t.title, t.date !== null, t.tags])).toEqual([
+      ["Due tomorrow #1234", false, []],
+      ["Due", true, ["phone"]],
+    ]);
+  });
+
   it("has a limit", async () => {
     const queue = new OfflineQueue(memoryStorage(), { maxItems: 1 });
     await queue.add("capture", { text: "a" });
@@ -369,7 +384,8 @@ describe("queue", () => {
 
 describe("links", () => {
   it("makes links to mails", () => {
-    expect(mailLink("<a+b(c)@example.com>", " Hello ")).toEqual({ url: "mid:a%2Bb%28c%29@example.com", title: "Hello" });
+    expect(mailLink("<a+b=/$_@example.com>", " Hello ")).toEqual({ url: "mid:a+b=/$_@example.com", title: "Hello" });
+    expect(mailLink("a%b(c) [ü]@example.com")).toEqual({ url: "mid:a%25b%28c%29%20%5B%C3%BC%5D@example.com" });
     expect(mailLink("a@b")).toEqual({ url: "mid:a@b" });
     expect(mailLink("<>")).toBeNull();
   });

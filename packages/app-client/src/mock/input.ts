@@ -53,6 +53,8 @@ export function readLinks(v: unknown): TaskLink[] {
 
 export interface Capture {
   text: string;
+  /** `text` was sent as `title` */
+  literal: boolean;
   note: string;
   list: string | null;
   links: TaskLink[];
@@ -60,10 +62,12 @@ export interface Capture {
 
 export function readCapture(body: unknown): Capture {
   const f = object(body) as Fields & Partial<CaptureRequest>;
-  const t = cleanLine(text(f, "text") ?? invalid('"text" is missing'));
+  const literal = typeof f.title === "string";
+  if ((typeof f.text === "string") === literal) return invalid('Exactly one of "text" and "title" is needed');
+  const t = cleanLine((text(f, "text") ?? text(f, "title"))!);
   const links = readLinks(f.links);
-  if (!t && !links.length) return invalid('"text" is empty');
-  return { text: t, note: cleanNote(text(f, "note") ?? ""), list: text(f, "list") ?? null, links };
+  if (!t && !links.length) return invalid("The capture has neither a title nor a link");
+  return { text: t, literal, note: cleanNote(text(f, "note") ?? ""), list: text(f, "list") ?? null, links };
 }
 
 function day(f: Fields, name: string): string | undefined {
