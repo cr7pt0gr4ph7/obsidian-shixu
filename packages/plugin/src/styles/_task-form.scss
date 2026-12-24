@@ -54,6 +54,35 @@
   border-color: rgba(255, 255, 255, 0.07) !important;
 }
 
+// The title and, while task templates exist, the "Template" icon button inside it at the right
+// end, like the clear button of a search box
+.qx-add-title-row {
+  position: relative;
+  &.has-template-btn .qx-add-title-inp {
+    padding-right: 28px;
+  }
+}
+
+.qx-add-template-btn.clickable-icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--text-faint);
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+  &:hover {
+    color: var(--text-normal);
+  }
+}
+
 .qx-add-title-inp {
   width: 100%;
   border: none !important;

@@ -114,6 +114,7 @@ describe("settings", () => {
         "Memo folder",
         "Goal folder",
         "Mark goals as neglected after",
+        "Template folder",
         "Default sort order",
         "Auto-postpone overdue tasks",
         "Warn before a deadline",
@@ -1486,6 +1487,9 @@ describe("settings", () => {
         folder: "Work/Tasks",
         memoFolder: "Work/Notes",
         goalFolder: "Work/Goals",
+        templateFolder: "Work/Templates",
+        templateTaskFolderName: "Tasks",
+        templateListFolderName: "Lists",
         fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", link: "ref", source: "from-note", yes: "y" },
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
@@ -2657,5 +2661,89 @@ describe("dialogs page", () => {
     expect(text(t.setting("Show again").querySelector(".setting-item-description"))).toContain("Answer: Not shown yet.");
     expect(t.toggle("Show again").checked).toBe(true);
     expect(t.toggle("Show again").disabled).toBe(true);
+  });
+});
+
+describe("template folder", () => {
+  /** The names of the task templates, as "Open template…" lists them */
+  async function templateNames(h: Harness): Promise<string[]> {
+    await h.runCommand("Open template…");
+    if (!h.modals.length) return [];
+    const names = (h.modal as unknown as { shownTexts: string[] }).shownTexts;
+    h.modal.close();
+    return names;
+  }
+
+  // @tg: verifies:: [[openspec:settings#Template folder setting#Move the template folder]]
+  it("reads the templates from the subfolders of a new template folder without creating it", async () => {
+    const h = await setup({ files: { Home: "", "Projects/Templates/Tasks/Old.md": "- [ ] old\n", "Meta/Templates/Tasks/Tasks/New.md": "- [ ] new\n" } });
+    const t = settingsTab(h);
+    expect(t.input("Template folder")).toBeDefined();
+    await h.change(t.input("Template folder"), "Meta/Templates/Tasks");
+    expect(h.saved.templateFolder).toBe("Meta/Templates/Tasks");
+    expect(await templateNames(h)).toEqual(["New"]);
+    expect(h.vault.has("Meta/Templates/Tasks/Lists")).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Template folder setting#Empty template folder means the default]]
+  it("reads the templates from Projects/Templates after clearing the template folder", async () => {
+    const h = await setup({ files: { Home: "", "Projects/Templates/Tasks/Trip.md": "- [ ] trip\n" }, settings: { templateFolder: "Other" } });
+    expect(await templateNames(h)).toEqual([]);
+    const t = settingsTab(h);
+    await h.change(t.input("Template folder"), "");
+    expect(h.saved.templateFolder).toBe("Projects/Templates");
+    expect(await templateNames(h)).toEqual(["Trip"]);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Template folder setting#Same folder as the tasks is rejected]]
+  it("rejects the task folder as the template folder", async () => {
+    const h = await setup({ files: { Home: "" } });
+    const t = settingsTab(h);
+    await h.change(t.input("Template folder"), TASKS);
+    expect(h.notices.at(-1)).toBe("The template folder must differ from the task, memo and goal folders");
+    expect(h.saved.templateFolder).toBe("Projects/Templates");
+    expect(t.input("Template folder").value).toBe("Projects/Templates");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Template folder setting#Template folders created on first save]]
+  it("creates the template folder and its subfolder when the first template is saved", async () => {
+    const h = await setup({ files: { Home: "- [ ] Trip" }, settings: { defaultSection: "all" } });
+    expect(h.vault.has("Projects/Templates")).toBe(false);
+    await h.contextmenu(h.$(".qx-task-line", h.row("Trip"))!);
+    await h.chooseMenu("Save as template…");
+    await h.click(h.button("OK", h.modal.contentEl));
+    expect(h.vault.has("Projects/Templates/Tasks")).toBe(true);
+    expect(h.file("Projects/Templates/Tasks/Trip.md")).toBe("# Trip\n\n- [ ] Trip\n");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Initial template folder#New English vault gets the template folder]]
+  it("saves the English template folder in a new English vault", async () => {
+    const h = await setup({ files: {}, rawData: undefined, open: false });
+    expect(h.saved.templateFolder).toBe("Projects/Templates");
+    expect(h.saved.templateTaskFolderName).toBe("Tasks");
+    expect(h.saved.templateListFolderName).toBe("Lists");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Initial template folder#Existing Chinese vault gets the template folder]]
+  it("saves the template folder next to the Chinese folders of an existing vault", async () => {
+    const h = await setup({ files: {}, folders: ["时序/事项"], rawData: { folder: "时序/事项" }, open: false });
+    expect(h.saved.templateFolder).toBe("时序/模板");
+    expect(h.saved.templateTaskFolderName).toBe("事项");
+    expect(h.saved.templateListFolderName).toBe("清单");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Initial template folder#Subfolder names survive a language change]]
+  it("keeps reading the saved subfolder after switching to Chinese", async () => {
+    await withChinese({ files: { "Projects/Templates/Tasks/Trip.md": "- [ ] trip\n" }, settings: { templateFolder: "Projects/Templates", templateTaskFolderName: "Tasks", templateListFolderName: "Lists" } }, async (h) => {
+      expect(h.saved.templateTaskFolderName).toBe("Tasks");
+      expect(h.plugin.store.templateFiles("task").map((f) => f.name)).toEqual(["Trip"]);
+    });
+  });
+
+  // @tg: verifies:: [[openspec:settings#General settings#General section]]
+  it("offers Template folder after the goal settings", async () => {
+    const h = await setup({ files: { Home: "" } });
+    const names = section(settingsTab(h).el, "General");
+    expect(names[names.indexOf("Mark goals as neglected after") + 1]).toBe("Template folder");
   });
 });

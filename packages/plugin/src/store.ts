@@ -102,6 +102,17 @@ export class SaveConflictError extends Error {
   }
 }
 
+/** What a new list file starts with besides its heading, e.g. from a list template (see `TaskStore.addList`) */
+export interface ListStarter {
+  /** Frontmatter, with its `---` lines, or "" */
+  frontmatter: string;
+  /** The text after the heading for the list's cleaned-up name: preamble, tasks and other text */
+  body: (name: string) => { text: string };
+  /** A valid color and icon for the list, saved in the settings while list appearance is not kept in the frontmatter */
+  color?: string | null;
+  icon?: string | null;
+}
+
 /** What the list dialog changed: each value given is saved (see `TaskStore.saveListProperties`) */
 export interface ListPropertyChanges {
   color?: string;
@@ -127,8 +138,13 @@ export interface AddTaskDefaults {
   note?: string[];
   status?: TaskStatus;
   completedAt?: string | null;
-  /** Subtasks created together with the task, each parsed with quick add like a subtask typed in the drawer */
-  subtasks?: { title: string; done?: boolean }[];
+  /**
+   * Subtasks created together with the task, each parsed with quick add like a subtask typed in the drawer; one with a
+   * `node` (a subtask of a template, made ready with `useTemplateTask`) is added as that node, with its subtasks
+   */
+  subtasks?: { title: string; done?: boolean; node?: TaskNode }[];
+  /** Fills in the text placeholders of a template in the parsed title and the note (see `fillPlaceholders`) */
+  fill?: (text: string) => string;
   /** Goals the task is linked to */
   goals?: Goal[];
   /** Tasks the new task is blocked by */
@@ -1692,7 +1708,16 @@ export function getFolder(vault: Vault, folder: string): TFolder | null {
 }
 
 /** Level-1 heading in a list file: the last segment of the list name (without the subfolder path) */
-function listTitle(name: string): string {
+/** A typed list or template name made fit for a file path: `/` separates folders, other characters files can't have become `_` */
+// @tg: [[constraints#Portable file names]]
+export function cleanListName(input: string): string | null {
+  const clean = (seg: string) => seg.trim().replace(/[\\/:*?"<>|]/g, "_");
+  const segments = input.split("/").map(clean).filter((seg) => seg && seg !== "." && seg !== "..");
+  return segments.length ? segments.join("/") : null;
+}
+
+/** A list's name without its folders: the heading of its file */
+export function listTitle(name: string): string {
   return name.slice(name.lastIndexOf("/") + 1);
 }
 
@@ -2741,12 +2766,15 @@ export class TaskStore extends Events {
    */
   // @tg: implements:: [[openspec:task-lists#List discovery]]
   // @tg: implements:: [[openspec:task-lists#Focus log file is not a list]]
+  // @tg: implements:: [[openspec:task-lists#Template files are not lists]]
   private listFiles(): ListFile[] {
     const folder = this.folder;
     const memo = this.memoFolder;
     const goal = this.goalFolder;
+    const template = this.templateFolder;
     const skipMemo = memo !== folder && isInFolder(memo, folder);
     const skipGoal = goal !== folder && isInFolder(goal, folder);
+    const skipTemplate = template !== folder && isInFolder(template, folder);
     const focusLog = this.focusLogPath;
     const history = this.historyPaths();
     const files = this.app.vault.getMarkdownFiles().filter((f) => {
@@ -2754,6 +2782,7 @@ export class TaskStore extends Events {
         isInFolder(f.path, folder) &&
         !(skipMemo && isInFolder(f.path, memo)) &&
         !(skipGoal && isInFolder(f.path, goal)) &&
+        !(skipTemplate && isInFolder(f.path, template)) &&
         f.path !== focusLog &&
         !history.has(f.path)
       );
@@ -2767,26 +2796,19 @@ export class TaskStore extends Events {
    * With recursion enabled, "/" can specify subfolders (e.g. "Work/Projects"); otherwise "/" is replaced with "_" like other illegal characters.
    */
   private listTarget(input: string): { name: string; path: string } | null {
-    const clean = (seg: string) => seg.trim().replace(/[\\/:*?"<>|]/g, "_");
-    const segments = input.split("/").map(clean).filter((seg) => seg && seg !== "." && seg !== "..")
-    if (!segments.length) return null;
-    const name = segments.join("/");
-    return { name, path: normalizePath(`${this.folder}/${name}.md`) };
+    const name = cleanListName(input);
+    return name ? { name, path: normalizePath(`${this.folder}/${name}.md`) } : null;
   }
 
   /** Memo files: Markdown files under the memo folder (at any depth), skipping list folders nested inside */
   // @tg: implements:: [[openspec:memos#Memo files and categories]]
   // @tg: implements:: [[openspec:memos#Goal notes are not memos]]
+  // @tg: implements:: [[openspec:task-lists#Template files are not lists]]
   memoFiles(): TFile[] {
     const memo = this.memoFolder;
-    const tasks = this.folder;
-    const goal = this.goalFolder;
-    const skipTasks = tasks !== memo && isInFolder(tasks, memo);
-    const skipGoal = goal !== memo && isInFolder(goal, memo);
+    const skip = [this.folder, this.goalFolder, this.templateFolder].filter((f) => f !== memo && isInFolder(f, memo));
     const history = this.historyPaths();
-    return this.app.vault
-      .getMarkdownFiles()
-      .filter((f) => isInFolder(f.path, memo) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipGoal && isInFolder(f.path, goal)) && !history.has(f.path));
+    return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, memo) && !skip.some((x) => isInFolder(f.path, x)) && !history.has(f.path));
   }
 
   /** The deleted tasks file and the activity log, which are neither lists nor memos wherever they are */
@@ -2799,15 +2821,55 @@ export class TaskStore extends Events {
   /** Goal notes: Markdown files under the goal folder (at any depth), skipping task and memo folders nested inside */
   // @tg: implements:: [[openspec:goals#Goal notes]]
   // @tg: implements:: [[openspec:task-lists#Goal notes are not lists]]
+  // @tg: implements:: [[openspec:task-lists#Template files are not lists]]
   goalFiles(): TFile[] {
     const goal = this.goalFolder;
-    const tasks = this.folder;
-    const memo = this.memoFolder;
-    const skipTasks = tasks !== goal && isInFolder(tasks, goal);
-    const skipMemo = memo !== goal && isInFolder(memo, goal);
+    const skip = [this.folder, this.memoFolder, this.templateFolder].filter((f) => f !== goal && isInFolder(f, goal));
+    return this.app.vault.getMarkdownFiles().filter((f) => isInFolder(f.path, goal) && !skip.some((x) => isInFolder(f.path, x)));
+  }
+
+  /**
+   * The files of one kind of template: the Markdown files in its subfolder of the template folder (at any depth),
+   * skipping the task, memo and goal folders when they lie inside it; with each its name, the path relative to the
+   * subfolder without `.md`. Sorted by name; read from the vault on every call.
+   */
+  // @tg: implements:: [[openspec:templates#Template files]]
+  // @tg: implements:: [[openspec:task-lists#Template files are not lists]]
+  templateFiles(kind: "task" | "list"): { name: string; file: TFile }[] {
+    const sub = this.templateSubfolder(kind);
+    const template = this.templateFolder;
+    const skip = [this.folder, this.memoFolder, this.goalFolder].filter((f) => f !== template && isInFolder(f, template));
+    const prefix = isRootFolder(sub) ? "" : sub + "/";
     return this.app.vault
       .getMarkdownFiles()
-      .filter((f) => isInFolder(f.path, goal) && !(skipTasks && isInFolder(f.path, tasks)) && !(skipMemo && isInFolder(f.path, memo)));
+      .filter((f) => isInFolder(f.path, sub) && !skip.some((x) => isInFolder(f.path, x)))
+      .map((file) => ({ name: file.path.slice(prefix.length).replace(/\.md$/i, ""), file }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** The folder of task templates or of list templates */
+  templateSubfolder(kind: "task" | "list"): string {
+    const s = this.getSettings();
+    const name = kind === "task" ? s.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName : s.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName;
+    return normalizePath(isRootFolder(this.templateFolder) ? name : `${this.templateFolder}/${name}`);
+  }
+
+  /**
+   * Create the template `name` (cleaned like a list name) of `kind` with this content, and its folders. Returns its
+   * name, "exists" if a template of that name exists (nothing is written), or null for a name that is empty once cleaned
+   */
+  // @tg: implements:: [[openspec:templates#Saving a task as a template]]
+  // @tg: implements:: [[openspec:templates#Saving a list as a template]]
+  // @tg: implements:: [[openspec:settings#Template folder setting]]
+  async createTemplate(kind: "task" | "list", name: string, content: (name: string) => string): Promise<string | "exists" | null> {
+    const clean = cleanListName(name);
+    if (!clean) return null;
+    const path = normalizePath(`${this.templateSubfolder(kind)}/${clean}.md`);
+    if (this.app.vault.getAbstractFileByPath(path)) return "exists";
+    // Inside the task folder the new file is no list: nothing needs to be read again
+    this.markSelfWrite(path);
+    await this.createFile(path, content(clean));
+    return clean;
   }
 
   // @tg: implements:: [[openspec:task-lists#List order]]
@@ -2855,6 +2917,12 @@ export class TaskStore extends Events {
   // @tg: implements:: [[openspec:settings#Goal folder setting]]
   get goalFolder(): string {
     const path = normalizePath(this.getSettings().goalFolder || DEFAULT_SETTINGS.goalFolder);
+    return isRootFolder(path) ? ROOT_FOLDER : path;
+  }
+
+  // @tg: implements:: [[openspec:settings#Template folder setting]]
+  get templateFolder(): string {
+    const path = normalizePath(this.getSettings().templateFolder || DEFAULT_SETTINGS.templateFolder);
     return isRootFolder(path) ? ROOT_FOLDER : path;
   }
 
@@ -3409,16 +3477,24 @@ export class TaskStore extends Events {
   /** Creates a list file; returns the list's name (cleaned up for the file system), or null if none was created */
   // @tg: implements:: [[openspec:task-lists#Creating lists]] {reviewed: "fp:9727972a1153"}
   // @tg: implements:: [[openspec:task-lists#Duplicate and new list files]]
-  async addList(name: string): Promise<string | null> {
+  // @tg: implements:: [[openspec:templates#New list from a template]]
+  async addList(name: string, starter?: ListStarter): Promise<string | null> {
     const target = this.listTarget(name);
     if (!target) return null;
     const { name: safe, path } = target;
     if (this.app.vault.getAbstractFileByPath(path)) return null;
     this.markSelfWrite(path);
-    const frontmatter = this.listFiguresOn() ? setFrontmatterProps("", listFigures([])) : "";
-    await this.createFile(path, `${frontmatter}# ${listTitle(safe)}\n\n`);
-    this.colorOf(safe);
+    const body = starter ? starter.body(safe) : null;
+    let frontmatter = starter?.frontmatter ?? "";
+    if (this.listFiguresOn()) frontmatter = setFrontmatterProps(frontmatter, listFigures(body ? parseTaskSection(splitListFile(`# x\n\n${body.text}`).taskText).tasks : []));
+    await this.createFile(path, `${frontmatter}# ${listTitle(safe)}\n\n${body?.text ?? ""}`);
     const s = this.getSettings();
+    // The appearance of a template: in the file's frontmatter already, or into the settings while it is kept there
+    if (starter && !this.appearanceInFrontmatter()) {
+      if (starter.color) s.listColors = { ...(s.listColors || {}), [safe]: starter.color };
+      if (starter.icon) s.listIcons = { ...(s.listIcons || {}), [safe]: starter.icon };
+    }
+    this.colorOf(safe);
     // The whole order, not just the new name: lists missing from it are shown after those in it
     s.listOrder = [...this.sortLists(this.listFiles()).map((e) => e.name).filter((n) => n !== safe), safe];
     await this.saveSettings();
@@ -3570,7 +3646,15 @@ export class TaskStore extends Events {
     applyQuickFields(node, p);
     // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:1ee7128a56bc"}
     if (defaults?.withBlockId) node.blockId = this.freshBlockId(list);
+    if (defaults?.fill) {
+      node.title = defaults.fill(node.title);
+      node.note = node.note.map(defaults.fill);
+    }
     for (const sub of defaults?.subtasks || []) {
+      if (sub.node) {
+        node.children.push(sub.node);
+        continue;
+      }
       if (!sub.title.trim()) continue;
       const sp = literal ? literalInput(sub.title) : parseSmartInput(sub.title);
       const child: TaskNode = {
@@ -3604,6 +3688,26 @@ export class TaskStore extends Events {
     }
     this.log({ kind: "add", title: node.title, count: null, fields: { list: list.name }, tasks: [] }, undo);
     for (const l of blockerLists) await this.persist(l, false);
+    await this.persist(list);
+    return node.id;
+  }
+
+  /**
+   * Add a task made from a template (see `useTemplateTask`) with its subtasks to the end of a list, as one undo step.
+   * Where the task sets no value of its own, `tags` and the list's defaults for new tasks apply as to a typed task.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Templates in the field]]
+  // @tg: implements:: [[openspec:templates#Tasks made from a template]]
+  async addTemplateTask(listName: string, node: TaskNode, tags: string[] = []): Promise<string | null> {
+    this.releaseHolds();
+    const list = this.list(listName);
+    if (!list) return null;
+    const fromList = this.listDefaults(listName);
+    node.tags = mergeTags(mergeTags(node.tags, tags), fromList.tags);
+    if (!node.due && !node.startDate && !node.placeholders?.due && fromList.date) node.due = resolveDefaultDate(fromList.date, today()) || null;
+    const undo = this.pushUndo(tr("undo.add", { title: node.title }), [list]);
+    list.tasks.push(node);
+    this.log({ kind: "add", title: node.title, count: null, fields: { list: list.name }, tasks: [] }, undo);
     await this.persist(list);
     return node.id;
   }
@@ -4616,7 +4720,7 @@ export class TaskStore extends Events {
 
   /** Returns today when "Set created date" is enabled, otherwise null */
   // @tg: implements:: [[openspec:task-file-format#Created date]]
-  private createdDate(): string | null {
+  createdDate(): string | null {
     return this.getSettings().setCreatedDate ? today() : null;
   }
 

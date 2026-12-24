@@ -34,6 +34,8 @@
     replaceSelection?: { checked: boolean; remember: (checked: boolean) => void | Promise<void> };
     /** Called with each task created, after it is written; `replace`: "Replace selection with link" was checked */
     onTaskCreated?: (created: { list: string; id: string; replace: boolean }) => void | Promise<void>;
+    /** A task template applied when the dialog opens ("New task from template…") */
+    template?: TaskTemplate;
   }
 </script>
 
@@ -64,6 +66,10 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   import type { Goal } from "../../features/goals/goals";
   import GoalPicker from "../controls/GoalPicker.svelte";
   import { chosenGoalChips } from "../goalChips";
+  import { listTitle, type TaskNode } from "../../store";
+  import { placeholderOffset, taskTemplates, useTemplateTask, type TaskTemplate } from "../../features/templates/templates";
+  import { fillPlaceholders, shiftDay } from "../../parser/templatePlaceholders";
+  import { TemplateSuggest } from "../suggest/template";
 
   // @tg: implements:: [[openspec:new-task-dialog#Dialog fields]] {reviewed: "fp:308301b7750b"}
   // @tg: implements:: [[openspec:new-task-dialog#Presets from the context]] {reviewed: "fp:308301b7750b"}
@@ -111,7 +117,8 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   // ---------- Subtasks ----------
 
   // Subtasks are kept here until the task is created, then written together with it
-  let subs: { key: number; title: string; done: boolean }[] = $state([]);
+  // A subtask from a template carries its node (attributes, note and subtasks), which is not shown
+  let subs: { key: number; title: string; done: boolean; node?: TaskNode }[] = $state([]);
   let nextSubKey = 0;
   let subAddEl: HTMLInputElement | undefined = $state();
   // Text in the subtask input, kept while the section is collapsed and the input is gone
@@ -282,6 +289,102 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   // @tg: implements:: [[openspec:goals#Goals in the new task dialog]] {reviewed: "fp:308301b7750b"}
   let goals: Goal[] = $state([...(initial.goals ?? [])]);
 
+  // ---------- Templates ----------
+
+  /** The template picked last: the offset of its date placeholder and the attributes the dialog has no field for */
+  let picked: { dueOffset: number | null; extra: AddTaskDefaults["extra"] } | null = null;
+  // The "Template" button is shown while task templates exist
+  let hasTemplates = $state(false);
+  // svelte-ignore state_referenced_locally
+  void taskTemplates(store).then((all) => (hasTemplates = all.length > 0));
+
+  let templateSuggest: TemplateSuggest | null = null;
+  const titleInput: Attachment<HTMLInputElement> = (el) => {
+    templateSuggest = new TemplateSuggest(app, el, store, (tpl) => applyTemplate(tpl.task));
+    return () => {
+      templateSuggest?.close();
+      templateSuggest = null;
+    };
+  };
+
+  /**
+   * Fill the dialog from a template's task: the title and note as written, its tags, priority, repeat rule, time and
+   * links, a date from its date placeholders where the dialog has none, and its subtasks after those already there.
+   * The list stays; nothing is written.
+   */
+  // @tg: implements:: [[openspec:new-task-dialog#Templates in the dialog]]
+  function applyTemplate(t: TaskNode) {
+    title = t.title;
+    note = t.note.join("\n");
+    if (tagEl) addTags(tagEl, t.tags);
+    // Opened with a template: the tags input is not there yet
+    else pendingTags = [...t.tags];
+    important = t.important;
+    urgent = t.urgent;
+    if (t.repeat) {
+      if (!REPEATS.includes(t.repeat)) REPEATS.push(t.repeat);
+      repeat = t.repeat;
+    }
+    if (t.time) time = t.time;
+    for (const l of t.links) if (!links.some((x) => x.target === l.target)) links.push({ type: l.type, target: l.target });
+    // Dates: from today where the dialog has none, those already set are kept
+    const dueOffset = placeholderOffset(t, "due");
+    if (!due && dueOffset !== null) due = shiftDay(today(), dueOffset);
+    const base = due ? shiftDay(due, -(dueOffset ?? 0)) : today();
+    const startOffset = placeholderOffset(t, "startDate");
+    if (!start && startOffset !== null) start = shiftDay(base, startOffset);
+    const deadlineOffset = placeholderOffset(t, "deadline");
+    if (!deadline && deadlineOffset !== null) deadline = shiftDay(base, deadlineOffset);
+    const rest = { ...(t.placeholders ?? {}) };
+    for (const key of ["due", "startDate", "deadline"] as const) if (placeholderOffset(t, key) !== null) delete rest[key];
+    picked = {
+      dueOffset,
+      extra: {
+        shelved: t.shelved || undefined,
+        estimate: t.estimate || undefined,
+        spent: t.spent || undefined,
+        waiting: t.waiting.length ? [...t.waiting] : undefined,
+        since: t.since ?? undefined,
+        blockedBy: t.blockedBy.length ? [...t.blockedBy] : undefined,
+        goals: t.goals.length ? [...t.goals] : undefined,
+        placeholders: Object.keys(rest).length ? rest : undefined,
+      },
+    };
+    for (const c of t.children) subs.push({ key: nextSubKey++, title: c.title, done: false, node: c });
+    if (t.children.length) subsCollapsed = false;
+    titleEl?.focus();
+  }
+
+  /** A subtask from the template, ready to be written: its node used for the template's day, renamed and checked as in the dialog */
+  // @tg: implements:: [[openspec:new-task-dialog#Templates in the dialog]]
+  function templateSub(x: { title: string; done: boolean; node?: TaskNode }, day: string, list: string, created: string | null): TaskNode {
+    const node = useTemplateTask(x.node!, { day, list, created });
+    if (x.title !== x.node!.title) node.title = fillPlaceholders(x.title, { day, title: listTitle(list) });
+    if (x.done) {
+      node.status = "x";
+      node.completedAt = today();
+    }
+    return node;
+  }
+
+  let pendingTags: string[] = [];
+
+  /** Add the tags the input doesn't hold yet (ignoring case) */
+  function addTags(el: HTMLInputElement, tags: string[]) {
+    const have = tokensOf(el.value);
+    const add = tags.filter((tag) => !have.some((x) => tagKey(x) === tag.toLowerCase())).map((tag) => `#${tag}`);
+    el.value = [...have, ...add].join(" ");
+  }
+
+  $effect(() => {
+    if (tagEl && pendingTags.length) {
+      addTags(tagEl, pendingTags);
+      pendingTags = [];
+    }
+  });
+
+  if (initial.template) applyTemplate(initial.template.task);
+
   // ---------- Submitting ----------
 
   let submitting = false;
@@ -319,7 +422,14 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
     const finalDue = due || (markDone ? initial.completedAt || today() : null);
     // Text left in the subtask input counts as one more subtask
     const pending = (subAddEl ? subAddEl.value : subDraft).trim();
-    const subtasks = [...subs.map((x) => ({ title: x.title, done: x.done })), ...(pending ? [{ title: pending, done: false }] : [])];
+    // With a template: the dialog's date is the given day, from which the template's day follows
+    const tplDay = picked ? (due ? shiftDay(due, -(picked.dueOffset ?? 0)) : today()) : null;
+    const fill = tplDay ? (text: string) => fillPlaceholders(text, { day: tplDay, title: listTitle(list) }) : undefined;
+    const created = store.createdDate();
+    const subtasks = [
+      ...subs.map((x) => ({ title: x.title, done: x.done, node: x.node && tplDay ? templateSub(x, tplDay, list, created) : undefined })),
+      ...(pending ? [{ title: pending, done: false }] : []),
+    ];
 
     submitting = true;
     const replace = !!initial.replaceSelection && replaceSelection;
@@ -341,8 +451,9 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
       // The fields already show the list's defaults, as the user left them
       listDefaultsApplied: true,
       links: links.length ? links.map((l) => ({ type: l.type, target: l.target })) : undefined,
-      extra: initial.extra,
+      extra: picked ? { ...picked.extra, ...initial.extra } : initial.extra,
       withBlockId: replace || undefined,
+      fill,
     });
     if (id) await initial.onTaskCreated?.({ list, id, replace });
     new Notice(markDone ? tr("modal.addedCompletedTaskTo", { listName: list }) : tr("modal.addedTo", { listName: list }));
@@ -354,6 +465,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
       title = "";
       note = "";
       subs = [];
+      picked = null;
       // The text was captured once: the next task neither links to it nor replaces it
       links = [];
       replaceSelection = false;
@@ -373,6 +485,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
       const withMod = ev.ctrlKey || ev.metaKey;
       if (!withMod && ev.target === tagEl && tagSuggest?.consumes(ev)) return;
       if (!withMod && ev.target === listEl && listSuggest?.consumes(ev)) return;
+      if (!withMod && ev.target === titleEl && templateSuggest?.consumes(ev)) return;
       // Enter in the subtask input adds a subtask instead, in the goal input it picks a goal
       if (!withMod && ev.target === subAddEl) return;
       if (!withMod && (ev.target as HTMLElement).matches?.(".qx-goal-input")) return;
@@ -397,7 +510,7 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
   // @tg: implements:: [[openspec:new-task-dialog#Keyboard submission]] {reviewed: "fp:308301b7750b"}
   function onTitleKey(ev: KeyboardEvent) {
     if (isImeEvent(ev)) return;
-    if (ev.key === "Escape") {
+    if (ev.key === "Escape" && !templateSuggest?.consumes(ev) && !ev.defaultPrevented) {
       ev.preventDefault();
       close();
     }
@@ -414,7 +527,19 @@ import { dateChipDate, dateChipLabel } from "../../dateChips";
 
 <!-- 1. Title and auto-height note input card (distraction-free minimal input) -->
 <div class="qx-add-editor-card">
-  <input class="qx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} />
+  <div class="qx-add-title-row" class:has-template-btn={hasTemplates}>
+    <input class="qx-add-title-inp" type="text" placeholder={tr("view.newTaskTitle")} bind:value={title} bind:this={titleEl} onkeydown={onTitleKey} {@attach titleInput} />
+    {#if hasTemplates}
+      <button
+        class="qx-add-template-btn clickable-icon"
+        aria-label={tr("templates.template")}
+        {@attach tooltip(tr("templates.pickTemplate"), { placement: "top" })}
+        onmousedown={(ev) => ev.preventDefault()}
+        onclick={() => templateSuggest?.showAll()}
+        {@attach icon("layout-template")}
+      ></button>
+    {/if}
+  </div>
   <SmartPreview text={title} {store} list={listName} />
   {#if links.length}
     <div class="qx-add-links">

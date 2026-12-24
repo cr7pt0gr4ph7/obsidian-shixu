@@ -251,6 +251,18 @@ describe("task lists", () => {
       expect(h.saved.listColors.Garden).toBeTruthy();
     });
 
+    // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files#New list file from a template]]
+    it("starts a new list with the tasks of the chosen list template", async () => {
+      const h = await setup({ files: { Inbox: "", Work: "", "Projects/Templates/Lists/Project.md": "# Project\n\n- [ ] Design\n" }, settings: ALL });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await h.type(h.modal.contentEl.querySelector(".qx-modal-input") as HTMLInputElement, "Shop");
+      await h.change(h.modal.contentEl.querySelector(".qx-newlist-select") as HTMLSelectElement, "0");
+      await h.click(h.button("OK", h.modal.contentEl));
+      expect(h.file("Shop")).toBe("# Shop\n\n- [ ] Design\n");
+      expect(listLabels(h)).toEqual(["Inbox", "Work", "Shop"]);
+      expect(h.saved.listColors.Shop).toBeTruthy();
+    });
+
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files]]
     it("gives a new list a color and appends it to the list order", async () => {
       const h = await setup({ files: { B: "", A: "" }, settings: { ...ALL, listOrder: ["B", "A"] } });
@@ -880,11 +892,21 @@ describe("task lists", () => {
       expect((h.app.workspace.activeLeaf!.view as unknown as { file: { path: string } }).file.path).toBe(`${TASKS}/Home.md`);
     });
 
+    // @tg: verifies:: [[openspec:task-lists#List menu#Save as template in the list menu]]
+    it("offers Save as template before Open file, prefilled with the list's name", async () => {
+      const h = await setup({ files: { "Work/Website": "- [ ] a" }, settings: ALL });
+      await h.contextmenu(railEntry(h, "Work/Website"));
+      const titles = h.menu.titles();
+      expect(titles.indexOf("Save as template…")).toBe(titles.indexOf("Open file") - 1);
+      await h.chooseMenu("Save as template…");
+      expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("Website");
+    });
+
     // @tg: verifies:: [[openspec:task-lists#List menu]]
     // @tg: verifies:: [[openspec:task-lists#List menu#Menu items]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file", "Delete list"];
+      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "Delete list"];
       await h.contextmenu(railEntry(h, "Home"));
       expect(h.menu.titles()).toEqual(expected);
       await h.click(h.$(".qx-rail-more", railEntry(h, "Home")) ?? h.$(".qx-list-section[data-list='Home'] .qx-sec-more-btn")!);

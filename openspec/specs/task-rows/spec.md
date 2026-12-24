@@ -294,7 +294,7 @@ touch device (cancelled if the finger moves more than 10 pixels; the device vibr
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Start focus" (open tasks; "Stop focus" for the task of the running focus
 session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow" (completed and failed tasks: "Move to yesterday"; see "Completion date from the task menu"), in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists, and "Duplicate" (see task-operations "Duplicating tasks"); for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list" with a submenu of the other lists, "Duplicate" (see task-operations "Duplicating tasks") and "Save as template…" (see templates "Saving a task as a template"); for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
 selection").
 
@@ -306,7 +306,7 @@ selection").
 #### Scenario: Menu items of an open task
 - **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Open file" and "Delete", and nothing else
+- **THEN** the menu offers "Mark complete", "Mark failed", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Save as template…", "Edit details", "Open file" and "Delete", and nothing else
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
@@ -370,6 +370,15 @@ selection").
 - **GIVEN** the only list is `Inbox`
 - **WHEN** the user right-clicks a task
 - **THEN** the menu offers "Duplicate" and no "Move to list"
+
+#### Scenario: Save as template in the menu
+- **WHEN** the user right-clicks a task's row, or a subtask's row
+- **THEN** the menu offers "Save as template…"
+
+#### Scenario: No Save as template for a batch selection
+- **GIVEN** batch mode with two tasks selected
+- **WHEN** the user right-clicks one of them
+- **THEN** the menu offers no "Save as template…"
 
 ### Requirement: Completion date from the task menu
 

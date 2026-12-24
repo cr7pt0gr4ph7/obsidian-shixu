@@ -43,6 +43,8 @@ import { canIndent, canUnindent, indentSelection, unindentSelection } from "./vi
 import { boardMoves, keyMoveApplies, moveSelection } from "./view/task/keyMove";
 import { QxView } from "./view/view";
 import { openWhatNow } from "./view/whatnow/screen";
+import { AddTaskModal } from "./view/modals/addTask";
+import { pickTaskTemplate, pickTemplateToOpen } from "./view/templates";
 import type { FocusTimer } from "./focus/timer";
 
 /** What the commands need from the plugin */
@@ -184,6 +186,29 @@ export const COMMANDS: readonly CommandDef[] = [
       // The current month, not the one "My month" shows, so that the command means the same everywhere
       const now = new Date();
       await copyMonthlyReport(host.store, now.getFullYear(), now.getMonth());
+    },
+  },
+  {
+    scope: "anywhere",
+    id: "new-task-from-template",
+    name: () => tr("command.newTaskFromTemplate"),
+    // @tg: implements:: [[openspec:commands#New task from template command]]
+    async run(host) {
+      await host.ensureTasksLoaded();
+      const store = host.store;
+      await pickTaskTemplate(host.app, store, (template) =>
+        new AddTaskModal(host.app, store, { defaultList: store.lastAddList, onDone: (l) => (store.lastAddList = l), template }).open()
+      );
+    },
+  },
+  {
+    scope: "anywhere",
+    id: "open-template",
+    name: () => tr("command.openTemplate"),
+    // @tg: implements:: [[openspec:templates#Opening a template]]
+    async run(host) {
+      await host.ensureTasksLoaded();
+      await pickTemplateToOpen(host.app, host.store);
     },
   },
 

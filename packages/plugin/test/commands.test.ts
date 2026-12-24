@@ -28,7 +28,7 @@ function availableIn(opts: { section?: Section; select?: string; batch?: string[
   return new Set(COMMANDS.filter((c) => commandAvailable(c, ctx)).map((c) => c.id));
 }
 
-const ANYWHERE = ["open-unscheduled", "open-recurring", "open-memos", "open-waiting", "open-goals", "open-recently-deleted", "open-activity", "open-what-now", "search-tasks", "report-copy-weekly", "report-copy-monthly", "focus-pause", "focus-stop", "focus-last"];
+const ANYWHERE = ["open-unscheduled", "open-recurring", "open-memos", "open-waiting", "open-goals", "open-recently-deleted", "open-activity", "open-what-now", "search-tasks", "report-copy-weekly", "report-copy-monthly", "new-task-from-template", "open-template", "focus-pause", "focus-stop", "focus-last"];
 
 describe("command availability", () => {
   it("offers the commands available everywhere without a view, and nothing else", () => {

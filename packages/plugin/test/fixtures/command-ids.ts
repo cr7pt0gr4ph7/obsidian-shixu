@@ -29,6 +29,8 @@ export const COMMAND_IDS: [id: string, name: string][] = [
   ["search-tasks", "Search tasks"],
   ["report-copy-weekly", "Copy weekly report"],
   ["report-copy-monthly", "Copy monthly report"],
+  ["new-task-from-template", "New task from template…"],
+  ["open-template", "Open template…"],
   ["view-new-task", "New task in current section"],
   ["view-next-section", "Next section"],
   ["view-previous-section", "Previous section"],

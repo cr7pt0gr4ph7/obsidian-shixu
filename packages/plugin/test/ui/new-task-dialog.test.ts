@@ -997,3 +997,141 @@ describe("deadline in the dialog", () => {
     expect(deadline(h).value).toBe("2026-12-11");
   });
 });
+
+describe("templates in the dialog", () => {
+  const TT = "Projects/Templates/Tasks";
+  const tpl = (name: string, body: string) => ({ [`${TT}/${name}.md`]: `# ${name}\n\n${body}\n` });
+  const trip = tpl("Trip", "- [ ] Trip 📅 {{date}} #travel [important::yes]\n  - [ ] Book flights 📅 {{date-14d}}\n  - [ ] Pack");
+  const suggestions = () => [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")].map((el) => text(el));
+  const subTitles = (h: Harness) => [...m(h).querySelectorAll<HTMLInputElement>(".qx-subtask input[type=text]")].map((i) => i.value);
+  const templateButton = (h: Harness) => m(h).querySelector(".qx-add-template-btn") as HTMLElement | null;
+
+  /** Open the dialog with the date 2026-12-24 and pick the template named by `query` by typing it */
+  async function pickTyped(h: Harness, query: string, date: string | null = "2026-12-24") {
+    await h.runCommand("Quick add task");
+    if (date) await h.change(dates(h)[1], date);
+    await h.type(title(h), query);
+    await h.press("Enter", {}, title(h));
+  }
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Pick a template by typing]]
+  it("fills the fields and subtasks from the template picked by typing", async () => {
+    const h = await setup({ files: { Home: "", ...trip }, open: false });
+    await pickTyped(h, "/tr");
+    expect(h.modals).toHaveLength(1);
+    expect(title(h).value).toBe("Trip");
+    expect(tagInput(h).value).toBe("#travel");
+    expect(selectedPri(h)).toEqual(["Important"]);
+    expect(dates(h)[1].value).toBe("2026-12-24");
+    expect(subTitles(h)).toEqual(["Book flights", "Pack"]);
+    expect(h.lines("Home")).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Create from the template]]
+  it("creates the task and its subtasks with the dates of the template's day", async () => {
+    const h = await setup({ files: { Home: "", ...trip }, open: false });
+    await pickTyped(h, "/tr");
+    await h.type(title(h), "Trip to Oslo");
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Trip to Oslo #travel 📅 2026-12-24 [important::yes]", "  - [ ] Book flights 📅 2026-12-10", "  - [ ] Pack"]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Template button]]
+  it("suggests all task templates from the Template button", async () => {
+    const h = await setup({ files: { Home: "", ...trip, ...tpl("Packing", "- [ ] Pack") }, open: false });
+    await h.runCommand("Quick add task");
+    // an icon button inside the title field, with no text
+    expect(templateButton(h)!.parentElement).toBe(title(h).parentElement);
+    expect(templateButton(h)!.parentElement!.classList.contains("has-template-btn")).toBe(true);
+    expect(text(templateButton(h)!)).toBe("");
+    expect(templateButton(h)!.getAttribute("aria-label")).toBe("Pick a template (or type / in the title)");
+    await h.click(templateButton(h)!);
+    expect(suggestions()).toEqual(["Packing", "Trip"]);
+    expect(document.activeElement).toBe(title(h));
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#No templates, no button]]
+  it("shows no Template button and no suggestions without task templates", async () => {
+    const h = await setup({ files: { Home: "" }, open: false });
+    await h.runCommand("Quick add task");
+    expect(templateButton(h)).toBeNull();
+    await h.type(title(h), "/x");
+    expect(suggestions()).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Date from the template]]
+  it("sets the date from the template's offset when the dialog has none", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Invoice", "- [ ] Send invoice 📅 {{date+3d}}") }, open: false, now: "2026-12-20T10:00" });
+    await pickTyped(h, "/invoice", null);
+    expect(dates(h)[1].value).toBe("2026-12-23");
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Nested subtasks carried along]]
+  it("carries the note and subtasks of a template's subtask along without showing them", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Trip", "- [ ] Trip\n  - [ ] Pack\n    > see list\n    - [ ] Charger") }, open: false });
+    await pickTyped(h, "/trip", null);
+    expect(subTitles(h)).toEqual(["Pack"]);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Trip", "  - [ ] Pack", "    > see list", "    - [ ] Charger"]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Removed and renamed template subtasks]]
+  it("creates the subtasks as renamed and removed in the dialog", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("AB", "- [ ] AB\n  - [ ] A 📅 {{date-1d}}\n  - [ ] B") }, open: false });
+    await pickTyped(h, "/ab");
+    const inputs = [...m(h).querySelectorAll<HTMLInputElement>(".qx-subtask input[type=text]")];
+    await h.change(inputs[0], "A2");
+    await h.click(m(h).querySelectorAll(".qx-subtask button")[1]);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] AB 📅 2026-12-24", "  - [ ] A2 📅 2026-12-23"]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Date cleared after picking]]
+  it("counts from today when the date is cleared after picking", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Trip", "- [ ] Trip 📅 {{date}}\n  - [ ] Pack 📅 {{date-1d}}") }, open: false, now: "2026-12-20T10:00" });
+    await pickTyped(h, "/trip", null);
+    expect(dates(h)[1].value).toBe("2026-12-20");
+    await h.click(presets(h).find((p) => text(p) === "No date")!);
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toEqual(["- [ ] Trip", "  - [ ] Pack 📅 2026-12-19"]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#One undo step for a template task]]
+  it("undoes the task and its subtasks together", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Three", "- [ ] Three\n  - [ ] a\n  - [ ] b\n  - [ ] c") }, settings: ALL });
+    await h.click(h.$(".qx-header-add")!);
+    await h.type(title(h), "/three");
+    await h.press("Enter", {}, title(h));
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Home")).toHaveLength(4);
+    h.root.focus();
+    await h.press("z", { ctrl: true }, h.root);
+    expect(h.lines("Home")).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:new-task-dialog#Templates in the dialog#Placeholders shown as written]]
+  it("shows the placeholders of the title and note as written and fills them in on Create task", async () => {
+    const h = await setup({ files: { "Work/Website": "", ...tpl("Review", "- [ ] Review {{title}} {{date:D MMM}}\n  > by {{date+1d}}") }, open: false });
+    await h.runCommand("Quick add task");
+    await h.change(list(h), "Work/Website");
+    await h.change(dates(h)[1], "2026-12-24");
+    await h.type(title(h), "/review");
+    await h.press("Enter", {}, title(h));
+    expect(title(h).value).toBe("Review {{title}} {{date:D MMM}}");
+    expect((m(h).querySelector(".qx-add-note-inp") as HTMLTextAreaElement).value).toBe("by {{date+1d}}");
+    await h.click(h.button("Create task", m(h)));
+    expect(h.lines("Work/Website")).toEqual(["- [ ] Review Website 24 Dec 📅 2026-12-24", "  > by 2026-12-25"]);
+  });
+
+  // @tg: verifies:: [[openspec:templates#Template suggestions]]
+  it("closes the suggestions with Escape and keeps the dialog and the text", async () => {
+    const h = await setup({ files: { Home: "", ...trip }, open: false });
+    await h.runCommand("Quick add task");
+    await h.type(title(h), "/tr");
+    expect(suggestions()).toEqual(["Trip"]);
+    await h.press("Escape", {}, title(h));
+    expect(suggestions()).toEqual([]);
+    expect(h.modals).toHaveLength(1);
+    expect(title(h).value).toBe("/tr");
+  });
+});

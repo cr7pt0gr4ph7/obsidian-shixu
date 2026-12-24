@@ -804,3 +804,47 @@ describe("search and paste in the history sections", () => {
     for (const id of ["view-toggle-batch-mode", "view-toggle-hide-completed", "view-paste"]) expect(h.available(id)).toBe(false);
   });
 });
+
+describe("template commands", () => {
+  const TT = "Projects/Templates/Tasks";
+  const templates = { [`${TT}/Packing.md`]: "# Packing\n\n- [ ] Pack\n", [`${TT}/Trip.md`]: "# Trip\n\n- [ ] Trip\n  - [ ] Book flights\n" };
+  const picker = (h: Harness) => h.modal as unknown as { inputEl: HTMLInputElement; shownTexts: string[] };
+
+  // @tg: verifies:: [[openspec:commands#Commands and their ids#Template commands]]
+  it("offers New task from template and Open template in the palette", async () => {
+    const h = await setup({ files: { Home: "" }, open: false });
+    expect(h.palette.filter((n) => /template/i.test(n))).toEqual(["New task from template…", "Open template…"]);
+  });
+
+  // @tg: verifies:: [[openspec:commands#New task from template command#Pick a template from the command]]
+  it("opens the New task dialog with the picked template, without the view", async () => {
+    const h = await setup({ files: { Home: "", ...templates }, open: false });
+    await h.runCommand("New task from template…");
+    expect(picker(h).shownTexts).toEqual(["Packing", "Trip"]);
+    await h.type(picker(h).inputEl, "tr");
+    await h.press("Enter", {}, picker(h).inputEl);
+    expect(h.leaf).toBeNull();
+    expect(h.modal.titleEl.textContent).toBe("New task");
+    expect((h.modal.contentEl.querySelector(".qx-add-title-inp") as HTMLInputElement).value).toBe("Trip");
+    expect([...h.modal.contentEl.querySelectorAll<HTMLInputElement>(".qx-subtask input[type=text]")].map((i) => i.value)).toEqual(["Book flights"]);
+    await h.click(h.button("Create task", h.modal.contentEl));
+    expect(h.lines("Home")).toEqual(["- [ ] Trip", "  - [ ] Book flights"]);
+  });
+
+  // @tg: verifies:: [[openspec:commands#New task from template command#Cancel the template picker]]
+  it("closes the picker with Escape and opens no dialog", async () => {
+    const h = await setup({ files: { Home: "", ...templates }, open: false });
+    await h.runCommand("New task from template…");
+    await h.press("Escape", {}, picker(h).inputEl);
+    expect(h.modals).toHaveLength(0);
+    expect(h.lines("Home")).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:commands#New task from template command#No task templates]]
+  it("says there are no task templates yet", async () => {
+    const h = await setup({ files: { Home: "" }, open: false });
+    await h.runCommand("New task from template…");
+    expect(h.modals).toHaveLength(0);
+    expect(h.notices).toContain("There are no task templates yet");
+  });
+});

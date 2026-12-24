@@ -686,3 +686,59 @@ describe("inline add row", () => {
     });
   });
 });
+
+describe("templates in the field", () => {
+  const TT = "Projects/Templates/Tasks";
+  const tpl = (name: string, body: string) => ({ [`${TT}/${name}.md`]: `# ${name}\n\n${body}\n` });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Templates in the field#Template in a day card]]
+  it("adds the template's task with the day of the card and keeps the field open", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Trip", "- [ ] Trip 📅 {{date}}\n  - [ ] Pack 📅 {{date-1d}}") }, now: "2026-12-24T10:00" });
+    await h.click(h.railItem("My day"));
+    const input = await openField(h, cardFor(h, "Today"));
+    await h.type(input, "/trip");
+    expect(suggestions().map(text)).toEqual(["Trip"]);
+    await h.press("Enter", {}, input);
+    expect(h.lines("Home")).toEqual(["- [ ] Trip 📅 2026-12-24", "  - [ ] Pack 📅 2026-12-23"]);
+    expect(h.notices).toContain('Added to "Home"');
+    expect(field(h)!.value).toBe("");
+    expect(document.activeElement).toBe(field(h));
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Templates in the field#Template in a list section]]
+  it("adds the template's task to the section's list with the dates from today", async () => {
+    const h = await setup({ files: { Home: "", Work: "", ...tpl("Invoice", "- [ ] Send invoice 📅 {{date+3d}}") }, settings: ALL, now: "2026-12-20T10:00" });
+    const input = await openField(h, section(h, "Work"));
+    await h.type(input, "/inv");
+    suggestions()[0].dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    await settle();
+    expect(h.lines("Work")).toEqual(["- [ ] Send invoice 📅 2026-12-23"]);
+    expect(h.lines("Home")).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Templates in the field#Suggestions closed with Escape]]
+  it("closes the suggestions with Escape and keeps the field open with its text", async () => {
+    const h = await setup({ files: { Home: "", ...tpl("Trip", "- [ ] Trip") }, settings: ALL });
+    const input = await openField(h, section(h, "Home"));
+    await h.type(input, "/tr");
+    expect(suggestions()).toHaveLength(1);
+    await h.press("Escape", {}, input);
+    expect(suggestions()).toHaveLength(0);
+    expect(field(h, section(h, "Home"))!.value).toBe("/tr");
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Templates in the field]]
+  it("adds the active tag and the list's default tags, and one undo step", async () => {
+    const h = await setup({ files: { "Projects/Tasks/Home.md": "---\ndefault-tags: home\n---\n# Home\n\n- [ ] x #errand\n", ...tpl("Trip", "- [ ] Trip #travel\n  - [ ] Pack") }, settings: ALL });
+    h.ctx.activeTag = "errand";
+    await settle();
+    const input = await openField(h, section(h, "Home"));
+    await h.type(input, "/trip");
+    await h.press("Enter", {}, input);
+    const tasks = () => h.lines("Home").filter((l) => /^\s*- \[/.test(l));
+    expect(tasks().slice(1)).toEqual(["- [ ] Trip #travel #errand #home", "  - [ ] Pack"]);
+    h.root.focus();
+    await h.press("z", { ctrl: true }, h.root);
+    expect(tasks()).toEqual(["- [ ] x #errand"]);
+  });
+});

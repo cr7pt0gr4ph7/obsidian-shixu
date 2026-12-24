@@ -74,6 +74,8 @@ working.
 | `focus-pause` | Pause or resume focus |
 | `focus-stop` | Stop focus |
 | `focus-last` | Start focus on last task |
+| `new-task-from-template` | New task from template… |
+| `open-template` | Open template… |
 
 #### Scenario: Commands in the palette
 - **GIVEN** the Quiet Tasks view is the active tab and a task is shown in the detail drawer
@@ -100,10 +102,14 @@ working.
 - **WHEN** the user runs "Quiet Tasks: What now?"
 - **THEN** the Quiet Tasks view becomes the active tab and shows the "What now?" screen
 
+#### Scenario: Template commands
+- **WHEN** the user opens the command palette and types `template`
+- **THEN** "New task from template…" and "Open template…" are offered
+
 ### Requirement: Command availability
 
-The commands whose id starts with `open`, and "Quick add task", "Search tasks" and the report
-commands SHALL be available everywhere in Obsidian, and so SHALL "Update list figures" and "Create list
+The commands whose id starts with `open`, and "Quick add task", "New task from template…", "Search
+tasks" and the report commands SHALL be available everywhere in Obsidian, and so SHALL "Update list figures" and "Create list
 dashboard" while the setting "Write list figures to frontmatter" is on (see list-figures "Figures in
 all lists" and "List dashboard"). The commands whose id starts with `view-` SHALL
 be available only while the Quiet Tasks view is the active tab; those whose id starts with `task-` only
@@ -482,3 +488,25 @@ SHALL be available on boards where tasks can be pasted, also with no task select
 #### Scenario: Not offered in Recurring
 - **GIVEN** "Recurring" is shown and a top-level task is selected
 - **THEN** the command palette offers neither "Move selected task up" nor "Paste tasks", and offers "Copy selected tasks"
+
+### Requirement: New task from template command
+
+"New task from template…" SHALL open a picker with a search field that lists the task templates by
+name; choosing one SHALL open the "New task" dialog with that template applied (see new-task-dialog
+"Templates in the dialog"), as "Quick add task" opens it, also while the view is not open. Escape
+SHALL close the picker without opening the dialog. Without any task template, a notice SHALL say
+there are no task templates yet.
+
+#### Scenario: Pick a template from the command
+- **GIVEN** the task templates `Packing` and `Trip`, and the view is not open
+- **WHEN** the user runs "New task from template…", types `tr` and presses Enter
+- **THEN** the "New task" dialog opens with the title and subtasks of `Trip`
+
+#### Scenario: Cancel the template picker
+- **WHEN** the user runs "New task from template…" and presses Escape
+- **THEN** no dialog opens and nothing is created
+
+#### Scenario: No task templates
+- **GIVEN** there is no task template
+- **WHEN** the user runs "New task from template…"
+- **THEN** a notice says there are no task templates yet
