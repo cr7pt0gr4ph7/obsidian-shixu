@@ -20,7 +20,7 @@ Tried out before writing this, on Linux:
 | "Reload app without saving"? | Streams end and the port is free, but the plugin's `onunload` does not run, so nothing may be saved only there |
 | Several vaults? | Each window has its own process and plugin; a second server on the same port gets `EADDRINUSE` |
 
-Not tried: focusing the window under Wayland, and on Windows and macOS; the timers of a window that has been hidden for long.
+Not tried: focusing the window under Wayland, and on Windows and macOS.
 
 ## Goals / Non-Goals
 
@@ -39,14 +39,14 @@ Not tried: focusing the window under Wayland, and on Windows and macOS; the time
 ## Decisions
 
 1. **The server is Node's `http` module, required only on computers when the setting is on.** A `require` inside the function that
-   starts the server, after checking `Platform.isDesktopApp`; an import at the top would break the plugin on phones.
+   starts the server, after checking `Platform.isMobile`; an import at the top would break the plugin on phones.
    - motivated_by [[decisions#Own local server for external apps]].
 2. **Everything about apps is kept on the device.** The toggle, the server's id, the connected apps (id, name, kind, origin, hash of the token,
    connected and last used), waiting captures and used keys are in `app.saveLocalStorage`, as the running focus timer is.
    - motivated_by [[constraints#Plugin settings sync as one file]] and [[decisions#Running timer kept on the device]].
    - *Rejected:* `secretStorage` for the tokens. It needs Obsidian 1.11.4, and a hash is no secret worth protecting there.
    - *Rejected:* `data.json`. An app connected on one computer would be let in on every other, and last-used times would be written all the time.
-   - Write last-used times at most once a minute.
+   - Keep only the day an app was last used, so that it is written at most once a day.
 3. **The views call the functions of the Today panel.** `rowsOnDay`, `contextFilter`, `sortForDay` and `dayProgress` for `today` and `overdue`,
    the order of the list's section for `list`.
    - motivated_by [[decisions#The panel shows the day cards of My day]].

@@ -723,7 +723,7 @@ let keymapInstalled = false;
 let currentHarness: Harness | null = null;
 
 /** Close the views of the previous test, so their document listeners don't see this test's events */
-async function teardown() {
+export async function teardown() {
   const prev = currentHarness;
   currentHarness = null;
   if (!prev) return;

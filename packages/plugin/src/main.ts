@@ -62,6 +62,8 @@ import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/sto
 import { normalizeFeeds, sourceKind } from "@quiet-tasks/calendar/feeds";
 import { normalizeFilePath, pluginFolder, toRetention } from "@quiet-tasks/task-store/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
+import { ExternalApps } from "./features/external-apps/externalApps";
+import { deviceStorage } from "./utilities/deviceStorage";
 import { lastSegment } from "@quiet-tasks/utilities/paths";
 
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
@@ -72,6 +74,8 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what the README documents is promised */
   api!: QxApi;
   private apiHandle: ApiHandle | null = null;
+  /** The local server for other applications; null on phones */
+  externalApps: ExternalApps | null = null;
   /** Query functions for other plugins: `app.plugins.plugins["quiet-tasks"].queries` (see docs/internals/search.md) */
   readonly queries: QxQueryApi<TaskNode> = createQueryApi(
     () => this.store?.lists ?? [],
@@ -150,6 +154,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.setupCalendars();
     this.apiHandle = createApi(this);
     this.api = this.apiHandle.api;
+    this.externalApps = ExternalApps.create(this, () => this.settingTab?.refreshExternalApps());
 
     this.registerView(
       VIEW_TYPE_QX,
@@ -228,6 +233,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     // Load the lists once the workspace is ready, so overdue tasks are postponed without opening the view,
     // and check for a new day every minute
     this.app.workspace.onLayoutReady(() => {
+      void this.externalApps?.start();
       void this.ensureTasksLoaded().then(() => {
         this.focus.restore();
         this.updateStatusBar();
@@ -254,31 +260,13 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:focus-timer#Timer outside the view]]
   // @tg: implements:: [[openspec:focus-timer#Timer kept per device]]
   private setupFocusTimer() {
-    const key = FOCUS_STORAGE_KEY;
-    const app = this.app as unknown as { loadLocalStorage?(k: string): unknown; saveLocalStorage?(k: string, v: unknown): void };
+    const storage = deviceStorage(this.app, FOCUS_STORAGE_KEY);
     this.focus = new FocusTimer(
       this.store,
       () => this.settings,
       {
-        load: () => {
-          try {
-            if (app.loadLocalStorage) return app.loadLocalStorage(key);
-            const raw = window.localStorage?.getItem(key);
-            return raw ? JSON.parse(raw) : null;
-          } catch {
-            return null;
-          }
-        },
-        save: (value: FocusState) => {
-          const plain = value.session || value.pendingBreak || value.last || value.count.n ? JSON.parse(JSON.stringify(value)) : null;
-          try {
-            if (app.saveLocalStorage) app.saveLocalStorage(key, plain);
-            else if (plain) window.localStorage?.setItem(key, JSON.stringify(plain));
-            else window.localStorage?.removeItem(key);
-          } catch {
-            // Storage unavailable: the timer still runs until Obsidian closes
-          }
-        },
+        load: () => storage.load(),
+        save: (value: FocusState) => storage.save(value.session || value.pendingBreak || value.last || value.count.n ? JSON.parse(JSON.stringify(value)) : null),
       },
       defaultEffects(Platform.isMobile)
     );
@@ -800,6 +788,8 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   onunload() {
     this.hints?.dispose();
     if (activeHints() === this.hints) setActiveHints(null);
+    this.externalApps?.dispose();
+    this.externalApps = null;
     this.apiHandle?.dispose();
     this.apiHandle = null;
     unregisterIcons(this.addedIcons);
@@ -953,5 +943,6 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)) {
       if (leaf.view instanceof TodayPanelView) leaf.view.ctx.refresh();
     }
+    this.externalApps?.settingsChanged();
   }
 }

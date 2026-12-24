@@ -242,11 +242,14 @@ only one of them could be changed as asked; if none fits, with `not-found`.
 
 ### Requirement: Capturing from an app
 
-`POST /v1/captures` SHALL open the "New task" dialog with `text` as the title, parsed with quick add as the
-user types, `note` as the note, `list` as the list and `links` as links of the type `link`, as "Adding
+`POST /v1/captures` SHALL open the "New task" dialog with `text` or `title` as the title, `note` as the note, `list` as the list and `links` as links of the type `link`, as "Adding
 from a link" in obsidian-links does, and SHALL bring Obsidian's window to the front. It SHALL always open the dialog,
 whatever "Add tasks from links without asking" is set to. A `list` that does not exist SHALL select the
 list the previous new task went to and show the notice "No list "<name>"".
+
+A capture SHALL have either `text` or `title`; one with both, or with neither, SHALL be refused with
+`invalid`. `text` SHALL be parsed with quick add as if the user had typed it. `title` SHALL be used as it is, without
+quick add, until the user changes the title in the dialog, and MAY be empty if the capture has a link.
 
 Captures that arrive while the dialog of another is open SHALL wait. Their dialogs SHALL open one after
 another in the order of arrival, whether the previous one created its task or was closed. While captures wait, the dialog's
@@ -261,6 +264,12 @@ shown again after Obsidian was restarted. More than 50 captures SHALL be refused
 #### Scenario: Mail
 - **WHEN** an app captures `Answer Bob` with a link to `mid:abc@example.com` titled `Invoice`, and the user creates the task
 - **THEN** the task has the link `[Invoice](mid:abc@example.com)`
+
+#### Scenario: Subject of a mail
+- **WHEN** an app captures the title `Meeting tomorrow #urgent`, and the user creates the task
+- **THEN** the task has this title and no date
+- **WHEN** an app captures the title `Meeting tomorrow`, and the user changes it to `Meeting tomorrow 9:00` and creates the task
+- **THEN** the task `Meeting` is added for tomorrow at 9:00
 
 #### Scenario: Several captures at once
 - **WHEN** an app sends the captures `a`, `b` and `c`
@@ -400,7 +409,7 @@ window allow. An app SHALL have at most four streams; a fifth SHALL end the olde
 
 Titles and texts from apps SHALL be cleaned like those of links (see obsidian-links "Text from links"),
 notes SHALL be cut at 10,000 characters, and control characters and characters that change the direction of text SHALL be
-removed. A link SHALL need an address with `http`, `https` or `mid`, at most 2,000 characters long; any other SHALL be
+removed. A link SHALL need an address with `http`, `https` or `mid`, at most 8,192 characters long; any other SHALL be
 refused with `invalid`. The server SHALL refuse a body of more than 64 KB with `too-large` and one that is
 not declared as JSON with `unsupported-media-type`.
 

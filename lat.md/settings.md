@@ -144,6 +144,16 @@ A new or changed source is fetched once and the row shows "42 events · Updated 
 - defines:: [[openspec:calendar-events#Feed URLs as secrets]]
 - defines:: [[openspec:calendar-events#Feed URLs stay private]]
 
+### External apps
+
+The group "External apps", on desktop only: the switch "Allow external apps" with the server's address or why it does not run, and below it the connected apps with "Disconnect".
+
+- defines:: [[openspec:settings#External apps settings]]
+
+The switch is off at first and applies to this vault on this device; it is not part of the plugin settings (see [[decisions#Access of other applications kept on the device]]). Each app shows the days it was connected and last used. "Disconnect" revokes its token and ends its change streams at once, without asking, because the app can be connected again.
+
+Apps are connected from the app, see [[external-apps#App connection]].
+
 ### Contexts
 
 The contexts of "My contexts" are saved in their manual order as `contexts` (name, color, icon, tags with `includeSubtags`, optional `defaultList`), and the choice as `activeContext`: `{kind: "context", name}`, `{kind: "unassigned"}` or null.

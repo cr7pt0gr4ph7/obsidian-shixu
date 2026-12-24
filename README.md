@@ -415,6 +415,8 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 * **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length** (30 minutes) and **Break between tasks** (10 minutes) for **Fit my day**. Changing them does not touch your files.
 
+* **External Apps** (desktop only): **Allow external apps** lets programs on this computer, such as browser and mail extensions, show today's tasks, complete them and add new ones while Obsidian is running. It is off by default and applies to this vault on this device only. Each app has to be allowed once: Obsidian shows a dialog with the code that the app shows, and **Disconnect** takes the access back. Web pages and other computers have no access. To write an app of your own, see [the reference](docs/external-apps-api.md).
+
 ### 🌐 Interface Language
 
 Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Quick add parsing** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.

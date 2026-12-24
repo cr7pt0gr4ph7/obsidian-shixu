@@ -137,7 +137,7 @@ export function takeLinkedFields(text: string, links: string[], langs: readonly 
     }
   };
   const isWikilink = (l: string) => wikilinkInner(l) !== null;
-  const isTaskLink = (l: string) => isWikilink(l) || /^(?:https?:|\[[^[\]]*\]\(https?:)/i.test(l);
+  const isTaskLink = (l: string) => isWikilink(l) || /^(?:https?:|\[[^[\]]*\]\((?:https?|mid):)/i.test(l);
   const add = <T>(to: T[], values: T[]) => to.push(...values.filter((v) => !to.includes(v)));
   const linkList = `(${LINK_MASK}(?:${SEP}${LINK_MASK})*)(?=\\s|$)`;
   for (const l of langs) {
