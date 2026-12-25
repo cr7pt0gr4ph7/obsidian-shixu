@@ -1901,7 +1901,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1943,8 +1943,6 @@ describe("settings", () => {
         "group:More settings",
         "group:Today panel and status bar",
         "group:Quirks & workarounds",
-        "group:History",
-        "group:Backups",
         "group:Help & quick syntax",
       ]);
       const check = (groups: Item[]) => {
@@ -2628,7 +2626,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#History section]]
   it("offers both retention dropdowns and both files under History", async () => {
     const h = await setup();
-    const t = settingsTab(h);
+    const t = settingsTab(h, "History & backups");
     expect(section(t.el, "History")).toEqual(["Keep deleted tasks", "Deleted tasks file", "Keep activity log", "Activity log file"]);
     expect([...t.select("Keep deleted tasks").options].map((o) => o.text)).toEqual(RETENTION);
     expect([...t.select("Keep activity log").options].map((o) => o.text)).toEqual(RETENTION);
@@ -2639,7 +2637,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Defaults]]
   it("keeps 30 days with empty paths and the default paths as placeholders in a new installation", async () => {
     const h = await setup({ rawData: undefined });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "History & backups");
     expect(t.select("Keep deleted tasks").value).toBe("30");
     expect(t.select("Keep activity log").value).toBe("30");
     expect(t.input("Deleted tasks file").value).toBe("");
@@ -2651,10 +2649,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Chinese label for forever]]
   it("shows 永久 for ∞ in a Chinese interface", async () => {
     await withChinese({}, (h) => {
-      const tab = h.app.__settingTabs[0];
-      document.body.appendChild(tab.containerEl);
-      tab.display();
-      const selects = [...tab.containerEl.querySelectorAll("select")].filter((s) => [...s.options].some((o) => o.value === "forever"));
+      const selects = [...openSettings(h, "历史与备份").querySelectorAll("select")].filter((s) => [...s.options].some((o) => o.value === "forever"));
       expect(selects).toHaveLength(2);
       for (const s of selects) expect([...s.options].find((o) => o.value === "forever")!.text).toBe("永久");
     });
@@ -2663,7 +2658,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Path without extension]]
   it("appends .md to a path without it", async () => {
     const h = await setup();
-    const t = settingsTab(h);
+    const t = settingsTab(h, "History & backups");
     await h.change(t.input("Deleted tasks file"), "Projects/Deleted");
     expect(h.saved.deletedTasksFile).toBe("Projects/Deleted.md");
     expect(t.input("Deleted tasks file").value).toBe("Projects/Deleted.md");
@@ -2672,7 +2667,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Half-typed path is not used]]
   it("keeps using the previous file while a path is being typed", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "History & backups");
     await h.type(t.input("Deleted tasks file"), "Projects/Del");
     await deleteTask(h, "a");
     expect(h.settings.deletedTasksFile).toBe("");
@@ -2683,7 +2678,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Empty means the default]]
   it("uses the default file again after clearing the path", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", deletedTasksFile: "Projects/Deleted.md" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "History & backups");
     await h.change(t.input("Deleted tasks file"), "");
     expect(h.saved.deletedTasksFile).toBe("");
     await deleteTask(h, "a");
@@ -2702,7 +2697,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Log file in the vault]]
   it("saves Projects/Log as Projects/Log.md and logs there", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "History & backups");
     await h.change(t.input("Activity log file"), "Projects/Log");
     expect(h.saved.activityLogFile).toBe("Projects/Log.md");
     await h.store.toggle(h.store.lists[0].tasks[0].id);

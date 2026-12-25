@@ -418,8 +418,6 @@ export class QxSettingTab extends PluginSettingTab {
       this.pageLinks(),
       this.todayDefinitions(),
       this.quirkDefinitions(),
-      this.historyDefinitions(),
-      this.backupDefinitions(),
       {
         type: "group",
         heading: tr("settings.helpQuickSyntax"),
@@ -520,6 +518,13 @@ export class QxSettingTab extends PluginSettingTab {
               },
             ]
           : []),
+        {
+          type: "page",
+          id: "history",
+          name: tr("settings.historyPage"),
+          desc: tr("settings.historyPageDesc"),
+          items: [this.historyDefinitions(), this.backupDefinitions()],
+        },
       ],
     };
   }
