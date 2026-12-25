@@ -417,7 +417,6 @@ export class QxSettingTab extends PluginSettingTab {
       },
       this.pageLinks(),
       this.todayDefinitions(),
-      ...this.externalAppsDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
       this.backupDefinitions(),
@@ -508,6 +507,19 @@ export class QxSettingTab extends PluginSettingTab {
           desc: tr("settings.markdownPageDesc"),
           items: [this.fieldDefinitions()],
         },
+        // On computers only
+        ...(this.plugin.externalApps
+          ? [
+              {
+                type: "page" as const,
+                id: "external-apps",
+                name: tr("externalApps.heading"),
+                desc: tr("settings.externalAppsPageDesc"),
+                displayValue: () => tr(this.plugin.externalApps?.apps.enabled ? "settings.platformOn" : "settings.platformOff"),
+                items: this.externalAppsDefinitions(),
+              },
+            ]
+          : []),
       ],
     };
   }
@@ -1966,7 +1978,7 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "External apps" (computers only): the switch of the local server with its state, and the connected apps */
+  /** The page "External apps" (computers only): the switch of the local server with its state, and the connected apps */
   // @tg: implements:: [[openspec:settings#External apps settings]]
   private externalAppsDefinitions(): SettingDefinitionItem[] {
     const external = this.plugin.externalApps;
@@ -1982,7 +1994,6 @@ export class QxSettingTab extends PluginSettingTab {
     return [
       {
         type: "group",
-        heading: tr("externalApps.heading"),
         items: [
           {
             id: "external-apps",

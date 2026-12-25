@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations" and "Markdown settings".
+The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings" and "External apps".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -161,7 +161,7 @@ A new or changed source is fetched once and the row shows "42 events · Updated 
 
 ### External apps
 
-The group "External apps", on desktop only: the switch "Allow external apps" with the server's address or why it does not run, and below it the connected apps with "Disconnect".
+The page "External apps", on desktop only, whose link shows "On" or "Off": the switch "Allow external apps" with the server's address or why it does not run, and below it the connected apps with "Disconnect".
 
 - defines:: [[openspec:settings#External apps settings]]
 
