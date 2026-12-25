@@ -14,6 +14,7 @@
   "action": {
     "default_title": "__MSG_extensionName__",
     "default_label": "",
+    "allowed_spaces": [],
     "default_icon": "icons/toolbar.svg"
   },
   "message_display_action": {

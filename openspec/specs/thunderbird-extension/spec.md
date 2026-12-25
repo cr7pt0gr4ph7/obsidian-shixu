@@ -135,7 +135,7 @@ popup SHALL show its title and the reason, with "Try again" and "Delete".
 
 ### Requirement: Task popup
 
-The add-on's button in Thunderbird's toolbar SHALL show only its icon and the number of waiting tasks,
+The add-on's button in Thunderbird's toolbar SHALL be there on every tab, not only in the mail space. It SHALL show only its icon and the number of waiting tasks,
 without a text or an arrow, and SHALL open a popup with the open tasks that are
 overdue or due today, and with "All" every open task, under "Overdue", "Today", "Later" and "No
 date". Which tasks belong to today, and their order, SHALL be as in Obsidian. Each task SHALL show its
@@ -147,6 +147,10 @@ When a context chosen in Obsidian leaves out tasks, the popup SHALL name it. The
 - **GIVEN** the toolbar shows icons beside text, as Thunderbird does at first
 - **THEN** the button shows its icon without a text or an arrow
 - **AND** a click on it opens the popup
+
+#### Scenario: Every tab
+- **WHEN** the user switches to the calendar, the address book or the add-on's settings
+- **THEN** the button is still in the toolbar
 
 #### Scenario: Today's tasks
 - **GIVEN** an overdue task, two tasks due today, one due in three days and one without a date
