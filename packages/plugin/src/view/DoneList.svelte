@@ -5,12 +5,13 @@
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import { tr } from "@quiet-tasks/i18n";
   import { humanDate } from "@quiet-tasks/task-views/dateLabels";
-  import { doneAreas, doneAreaTitle, linkText } from "@quiet-tasks/task-views/today";
+  import { doneAreas, doneIconHint, linkText } from "@quiet-tasks/task-views/today";
   import { lastPlannedDay } from "@quiet-tasks/task-parser/taskDates";
-  import { icon } from "@quiet-tasks/ui-controls/attach";
+  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { onButtonKey } from "@quiet-tasks/ui-controls/keys";
   import type { TaskHost } from "./host.svelte";
-  import { CARRIED_ICON } from "./task/statusMenu";
+  import DoneAreaHead from "./DoneAreaHead.svelte";
+  import { AREA_ICONS } from "./task/statusMenu";
 
   // @tg: implements:: [[openspec:planning-boards#Day progress bar]] {confidence: partial}
   // @tg: implements:: [[openspec:today-panel#Today panel progress]] {confidence: partial}
@@ -27,22 +28,22 @@
 
 <div class="qx-day-done-list" class:is-hidden={hidden}>
   {#each done.areas as { area, rows: areaRows } (area)}
-    {#if done.titled}<div class="qx-done-area-head" role="heading" aria-level={4}>{doneAreaTitle(area)}</div>{/if}
+    {#if done.titled}<DoneAreaHead {area} />{/if}
     {#each areaRows as r (r.task.id)}
       {@const failed = isFailedStatus(r.task.status)}
-      {@const carried = area === "earlier"}
-      {@const when = carried ? lastPlannedDay(r.task) : area === "other" ? r.task.completedAt : null}
+      {@const areaIcon = AREA_ICONS[area]}
+      {@const when = area === "earlier" ? lastPlannedDay(r.task) : area === "other" ? r.task.completedAt : null}
       <div
         class="qx-day-done-item"
         class:is-fail={failed}
-        class:is-carried={carried}
+        class:is-off-plan={!!areaIcon}
         class:is-selected={r.task.id === ctx.selectedId}
         role="button"
         tabindex="0"
         onclick={(ev) => open(ev, r.task.id)}
         onkeydown={onButtonKey((ev) => open(ev, r.task.id))}
       >
-        <span class="qx-day-done-ic" {@attach icon(carried ? CARRIED_ICON : failed ? "x" : "check")}></span>
+        <span class="qx-day-done-ic" {@attach icon(areaIcon ?? (failed ? "x" : "check"))} {@attach tooltip(doneIconHint(r.task, date))}></span>
         <span class="qx-day-done-title">{linkText(r.task.title)}</span>
         {#if when}<span class="qx-day-done-date">{humanDate(when)}</span>{/if}
         <span class="qx-day-done-list-name">{r.list.name}</span>

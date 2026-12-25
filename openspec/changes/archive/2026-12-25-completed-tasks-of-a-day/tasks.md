@@ -7,8 +7,9 @@
 ## 2. Display
 
 - [x] 2.1 Sort the completed tasks of a day into three areas with headings, in the cards and the done list
-- [x] 2.2 Show the history icon at tasks planned earlier, in rows, the done list, the timeline and "Schedule"
-- [x] 2.3 English and Chinese texts
+- [x] 2.2 Show an icon at tasks closed on another day than planned, in rows, the done list, the timeline and "Schedule"
+- [x] 2.3 Add tooltips to the headings and the icons
+- [x] 2.4 English and Chinese texts
 
 ## 3. Tests and docs
 

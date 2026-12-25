@@ -211,25 +211,65 @@ describe("planning boards", () => {
 
     const LATE = "- [x] a 📅 2026-12-15 ✅ 2026-12-18\n- [-] b 📅 2026-12-15 ❌ 2026-12-18";
 
-    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Icons for tasks planned earlier]]
-    it("marks tasks planned earlier with a history icon, a failed one in red", async () => {
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Icons for tasks closed on another day]]
+    it("marks tasks closed on another day than planned with an icon per area, a failed one in red", async () => {
       const h = await setup({ files: { Home: LATE }, now, settings: { ...shown, defaultSection: "week" } });
       const circle = (d: string, t: string) => h.row(t, h.$(`.qx-day-card[data-date="${d}"]`)!).querySelector(".qx-circle")!;
-      expect(["a", "b"].map((t) => circle("2026-12-18", t).classList.contains("is-carried"))).toEqual([true, true]);
-      expect(["a", "b"].map((t) => circle("2026-12-18", t).classList.contains("is-carried-fail"))).toEqual([false, true]);
-      expect(["a", "b"].map((t) => text(circle("2026-12-15", t)))).toEqual(["✓", "✕"]);
+      for (const [day, name] of [["2026-12-18", "history"], ["2026-12-15", "rotate-cw-clock"]]) {
+        expect(["a", "b"].map((t) => circle(day, t).dataset.icon)).toEqual([name, name]);
+        expect(["a", "b"].map((t) => circle(day, t).classList.contains("is-off-plan"))).toEqual([true, true]);
+        expect(["a", "b"].map((t) => circle(day, t).classList.contains("is-off-plan-fail"))).toEqual([false, true]);
+      }
       expect(h.$$(".qx-meta-planned").map(text)).toHaveLength(2);
       expect(text(h.$(".qx-meta-planned"))).toBe("planned 12/15 Tue");
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Tooltips of the icons]]
+    it("tells the planned day or the completion day in the tooltip of the icon", async () => {
+      const files = { Home: `${LATE}\n- [x] c 📅 2026-12-18 ✅ 2026-12-18\n- [x] d 📅 2026-12-18\n- [ ] e 📅 2026-12-18` };
+      const h = await setup({ files, now, settings: { ...shown, defaultSection: "week" } });
+      const names = (d: string, ts: string[]) =>
+        ts.map((t) => h.row(t, h.$(`.qx-day-card[data-date="${d}"]`)!).querySelector(".qx-circle")!).map((c) => [c.getAttribute("aria-label"), c.getAttribute("aria-description")]);
+      expect(names("2026-12-18", ["a", "b", "c", "d", "e"])).toEqual([
+        ["Originally planned for 2026-12-15 Tue", "Reopen"],
+        ["Originally planned for 2026-12-15 Tue", "Reopen"],
+        ["Completed on 2026-12-18 Fri", "Reopen"],
+        ["Reopen", null],
+        ["Complete", null],
+      ]);
+      expect(names("2026-12-15", ["a", "b"])).toEqual([
+        ["Completed on 2026-12-18 Fri", "Reopen"],
+        ["Failed on 2026-12-18 Fri", "Reopen"],
+      ]);
+      await h.click(h.railItem("My day"));
+      const tips = Object.fromEntries(h.$$(".qx-day-done-item").map((e) => [text(e.querySelector(".qx-day-done-title")), e.querySelector(".qx-day-done-ic")!.getAttribute("aria-label")]));
+      expect(tips).toEqual({ a: "Originally planned for 2026-12-15 Tue", b: "Originally planned for 2026-12-15 Tue", c: "Completed on 2026-12-18 Fri", d: null });
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Tooltips of the headings]]
+    it("explains each area in the tooltip of its heading, which keeps its text as its name", async () => {
+      const h = await setup({ files: { Home: `${LATE}\n- [x] c 📅 2026-12-18 ✅ 2026-12-18\n- [x] d 📅 2026-12-18 ✅ 2026-12-17` }, now, settings: shown });
+      for (const root of [h.$(".qx-day-done-list")!, cardFor(h, "Today").querySelector(".qx-day-card-body")!]) {
+        const hs = [...root.querySelectorAll(".qx-done-area-head")];
+        expect(hs.map((e) => e.getAttribute("aria-label"))).toEqual([
+          "Tasks planned for an earlier day that were completed or failed on this day",
+          "Tasks completed or failed on this day that were planned for it, for a later day or for no day",
+          "Tasks planned for this day that were completed or failed on an earlier or later day",
+        ]);
+        expect(hs.map((e) => text(document.getElementById(e.getAttribute("aria-labelledby")!)))).toEqual(hs.map(text));
+      }
+    });
+
     // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Icon in the timeline and Schedule]]
-    it("shows the icon in the timeline and in Schedule too", async () => {
+    it("shows the icons in the timeline and in Schedule too", async () => {
       const h = await setup({ files: { Home: LATE.replace("2026-12-15 ✅", "2026-12-15 ⏰ 09:00 ✅") }, now, settings: { ...WEEK_BOARD, ...shown } });
-      const carried = (root: ParentNode) => root.querySelectorAll(".qx-circle.is-carried").length;
-      expect([carried(tlCell(h, "2026-12-18", 9)), carried(tlChipBox(h, "2026-12-18"))]).toEqual([1, 1]);
-      expect([carried(tlCell(h, "2026-12-15", 9)), carried(tlChipBox(h, "2026-12-15"))]).toEqual([0, 0]);
+      const icons = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>(".qx-circle.is-off-plan")].map((c) => [c.dataset.icon, c.getAttribute("aria-label")]);
+      const planned = ["history", "Originally planned for 2026-12-15 Tue"];
+      expect([icons(tlCell(h, "2026-12-18", 9)), icons(tlChipBox(h, "2026-12-18"))]).toEqual([[planned], [planned]]);
+      expect(icons(tlCell(h, "2026-12-15", 9))).toEqual([["rotate-cw-clock", "Completed on 2026-12-18 Fri"]]);
+      expect(icons(tlChipBox(h, "2026-12-15"))).toEqual([["rotate-cw-clock", "Failed on 2026-12-18 Fri"]]);
       await h.click(h.railItem("Schedule"));
-      expect(h.$$(".qx-circle.is-carried")).toHaveLength(2);
+      expect(icons(h.root)).toEqual([planned, planned]);
     });
   });
 

@@ -100,13 +100,15 @@
   color: var(--qx-meta-ink);
 }
 
-.qx-day-done-item.is-fail.is-carried .qx-day-done-ic {
+.qx-day-done-item.is-fail.is-off-plan .qx-day-done-ic {
   color: var(--text-error, #ef4444);
 }
 
 // The heading of an area of completed tasks (planned earlier, of the day, completed on another day)
 // @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
 .qx-done-area-head {
+  // As wide as its text, so the tooltip is at the text
+  width: fit-content;
   padding: 8px 8px 3px;
   font-size: 11px;
   font-weight: 600;

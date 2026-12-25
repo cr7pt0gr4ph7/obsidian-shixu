@@ -10,8 +10,8 @@
   import type { TaskHost, RowDrop } from "#obsidian-plugin/view/host.svelte.js";
   import { lastPlannedDay } from "@quiet-tasks/task-parser/taskDates";
   import { humanDate } from "@quiet-tasks/task-views/dateLabels";
-  import { doneArea } from "@quiet-tasks/task-views/today";
-  import { chevron, icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { doneArea, doneIconHint } from "@quiet-tasks/task-views/today";
+  import { chevron, description, icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
   import { LINK_TYPES } from "#obsidian-plugin/features/links/linkTypes";
@@ -130,9 +130,11 @@
     void ctx.rev;
     return isWaiting(task) ? waitingLabel(ctx, task, list) : null;
   });
-  /** Closed on the shown day, but planned for an earlier one */
+  /** The area of the shown day a closed task is in, and the tooltip of its circle there */
   // @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
-  const carried = $derived(depth === 0 && !!contextDate && doneArea(t, contextDate) === "earlier");
+  const area = $derived(depth === 0 && contextDate ? doneArea(t, contextDate) : null);
+  const circleHint = $derived(depth === 0 && contextDate ? doneIconHint(t, contextDate) : null);
+  const circleAction = $derived(open ? tr("common.complete") : tr("common.reopen"));
   const showShelved = $derived(depth === 0 && t.shelved && ctx.marksShelved());
   const hasMeta = $derived(
     showShelved ||
@@ -414,9 +416,10 @@
         class:is-popping={popping}
         class:is-focused={focused}
         style:--qx-c={listColorVar(color)}
-        aria-label={open ? tr("common.complete") : tr("common.reopen")}
+        aria-label={circleHint ?? circleAction}
+        {@attach description(circleHint && circleAction)}
         data-status={t.status}
-        {@attach statusMark(t.status, popping, carried)}
+        {@attach statusMark(t.status, popping, area)}
         onclick={toggleDone}
         oncontextmenu={openStatusMenuAt}
         onmousedown={onCircleMouseDown}
@@ -506,7 +509,7 @@
               {@attach tooltip(meta.deadline.tip)}>{meta.deadline.text}</span
             >{/if}{#if meta.postponed > 0}<span class="qx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span
             >{meta.completed}</span
-          >{#if carried}<span class="qx-meta-planned">{tr("view.plannedOn", { date: humanDate(lastPlannedDay(t) ?? "") })}</span>{/if}{/if}{#if meta.time}<span class="qx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
+          >{#if area === "earlier"}<span class="qx-meta-planned">{tr("view.plannedOn", { date: humanDate(lastPlannedDay(t) ?? "") })}</span>{/if}{/if}{#if meta.time}<span class="qx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
       </div>
     {/if}
 

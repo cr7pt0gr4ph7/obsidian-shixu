@@ -6,7 +6,8 @@
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { groupRows } from "@quiet-tasks/task-views/grouping";
-  import { doneAreas, doneAreaTitle } from "@quiet-tasks/task-views/today";
+  import { doneAreas } from "@quiet-tasks/task-views/today";
+  import DoneAreaHead from "#obsidian-plugin/view/DoneAreaHead.svelte";
   import TaskRow from "./TaskRow.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:6f7634521f74"}
@@ -69,7 +70,7 @@
   {@render item(it)}
 {/each}
 {#each areas as a (a.area)}
-  <div class="qx-done-area-head" role="heading" aria-level={4}>{doneAreaTitle(a.area)}</div>
+  <DoneAreaHead area={a.area} />
   {#each a.items as it (it.kind === "row" ? it.row.task.id : it.key)}
     {@render item(it, 5)}
   {/each}

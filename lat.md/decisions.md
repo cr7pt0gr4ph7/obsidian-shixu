@@ -4505,7 +4505,7 @@ Showing every completed task on its completion date alone: tasks with a date wou
 
 A completed or failed task is on every day it was planned for and on the day it was closed. The maintainer asked for this on 2026-12-25, so that an overdue task completed today is among today's completed tasks.
 
-Two requirements give the rule: what was done on a day is visible on that day, and what was planned for a day is visible on that day. [[packages/task-parser/src/taskDates.ts#isOnDate]] states it, and `rowsOnDay` applies it, so every board, the Today panel, the status bar and external apps agree. Showing a task twice is only clear if each place says why it is there, hence the areas of [[packages/task-views/src/today.ts#doneAreas]] and the icon of a task planned earlier.
+Two requirements give the rule: what was done on a day is visible on that day, and what was planned for a day is visible on that day. [[packages/task-parser/src/taskDates.ts#isOnDate]] states it, and `rowsOnDay` applies it, so every board, the Today panel, the status bar and external apps agree. Showing a task twice is only clear if each place says why it is there, hence the areas of [[packages/task-views/src/today.ts#doneAreas]] the icons of tasks closed on another day than planned, and the tooltips of both. A tooltip is the `aria-label` ([[decisions#Tooltips from aria-label]]), so a circle with one keeps "Reopen" as its `aria-description`, and a heading is named by its text through `aria-labelledby`.
 
 The filters for a day, the matrix and the API keep asking for the planned day ([[packages/task-parser/src/taskDates.ts#taskCoversDate]]): `completed:` already asks for the other one. Statistics, the heatmap and the badges of "My month" count a task once, on its completion day.
 

@@ -14,6 +14,7 @@ import {
   statusOfBox,
   type TaskStatusDef,
 } from "#obsidian-plugin/statuses";
+import type { DoneArea } from "@quiet-tasks/task-views/today";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { reportChange } from "#obsidian-plugin/view/hints/report";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
@@ -93,20 +94,21 @@ export function statusMarkOf(box: TaskStatus): StatusMark {
   return { kind: "icon", name: s.symbol };
 }
 
-/** The icon of a task closed on a day after the one it was planned for, in place of its check mark or cross */
-export const CARRIED_ICON = "history";
+/** The icon of a task closed on another day than planned, in place of its check mark or cross, by its area on the shown day */
+export const AREA_ICONS: Partial<Record<DoneArea, string>> = { earlier: "history", other: "rotate-cw-clock" };
 
 /**
  * Draw the mark of a box into an element (the circle); `popping`: the check of a task that is being completed;
- * `carried`: the task was closed on the shown day but planned earlier
+ * `area`: the area of the shown day a closed task is in
  */
-export function statusMark(box: TaskStatus, popping = false, carried = false): Attachment<HTMLElement> {
+export function statusMark(box: TaskStatus, popping = false, area: DoneArea | null = null): Attachment<HTMLElement> {
   return (el) => {
-    const mark: StatusMark = popping ? { kind: "text", text: "✓" } : carried ? { kind: "icon", name: CARRIED_ICON } : statusMarkOf(box);
+    const areaIcon = area && !popping ? AREA_ICONS[area] : undefined;
+    const mark: StatusMark = popping ? { kind: "text", text: "✓" } : areaIcon ? { kind: "icon", name: areaIcon } : statusMarkOf(box);
     el.replaceChildren();
     el.classList.toggle("has-symbol", mark.kind === "icon" || mark.kind === "svg");
-    el.classList.toggle("is-carried", carried && !popping);
-    el.classList.toggle("is-carried-fail", carried && !popping && isFailedStatus(box));
+    el.classList.toggle("is-off-plan", !!areaIcon);
+    el.classList.toggle("is-off-plan-fail", !!areaIcon && isFailedStatus(box));
     el.classList.toggle("is-unknown-status", !statusOfBox(box));
     if (mark.kind === "text") el.textContent = mark.text;
     else if (mark.kind === "icon") setIcon(el, mark.name);

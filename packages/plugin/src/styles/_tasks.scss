@@ -375,13 +375,13 @@ $task-two-rows-max: 480px;
   color: #ffffff;
 }
 
-// A task closed on the shown day but planned earlier: a green or red icon in place of the filled circle, on the day boards
+// A task closed on another day than it was planned for: a green or red icon in place of the filled circle, on the day boards
 // @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
-.qx-root button.qx-circle.has-symbol.is-carried:not(.clickable-icon):not(.is-popping) {
+.qx-root button.qx-circle.has-symbol.is-off-plan:not(.clickable-icon):not(.is-popping) {
   background-color: transparent;
   border-color: transparent;
   color: #22c55e;
-  &.is-carried-fail {
+  &.is-off-plan-fail {
     color: var(--text-error, #ef4444);
   }
   svg {

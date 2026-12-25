@@ -1,6 +1,6 @@
 // Today's tasks as "My day" counts them, as plain functions over the store and the settings: used by the day boards,
 // the Today panel and the status bar item, so that all three agree on what is on a day.
-import { addDays, fmtDate, parseDateOrToday, diffDays } from "@quiet-tasks/utilities/dates";
+import { addDays, fmtDate, parseDate, parseDateOrToday, diffDays } from "@quiet-tasks/utilities/dates";
 import { fmtMonthDay, weekdayShort } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { matchesChoice, validChoice, type ContextSettings } from "./contexts";
@@ -61,6 +61,26 @@ export function doneAreas<T extends { task: TaskNode }>(rows: readonly T[], d: s
 /** The heading of an area of completed tasks */
 export function doneAreaTitle(area: DoneArea): string {
   return area === "earlier" ? tr("common.doneEarlierPlan") : area === "day" ? tr("common.doneThisDay") : tr("common.doneOtherDay");
+}
+
+/** What the tooltip of an area's heading says about the tasks in it */
+export function doneAreaHint(area: DoneArea): string {
+  return area === "earlier" ? tr("common.doneEarlierPlanHint") : area === "day" ? tr("common.doneThisDayHint") : tr("common.doneOtherDayHint");
+}
+
+/**
+ * The tooltip of a closed task's icon on day `d`: the day it was planned for in the area `earlier`, the day it was
+ * closed in the others; null for an open task and for one without a completion date
+ */
+// @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
+export function doneIconHint(t: TaskNode, d: string): string | null {
+  const area = doneArea(t, d);
+  const day = area === "earlier" ? lastPlannedDay(t) : area ? t.completedAt : null;
+  if (!day) return null;
+  const parsed = parseDate(day);
+  const date = parsed ? `${day} ${weekdayShort(parsed.getDay())}` : day;
+  if (area === "earlier") return tr("common.originallyPlannedFor", { date });
+  return isFailedStatus(t.status) ? tr("common.failedOnDate", { date }) : tr("common.completedOnDate", { date });
 }
 
 /** The sort mode the settings choose */

@@ -15,9 +15,17 @@ Each area with tasks SHALL have its heading; without a task in the first and the
 sort mode and group headers SHALL apply inside each area. A task can be on several days, in another area on each, but
 SHALL be in one area of a day only.
 
-A task of the first area SHALL have a history icon in place of its check mark or cross, green for a completed and red for
-a failed one, also in the timeline and in "Schedule", which have no areas. Its row SHALL also name the day it was planned
-for. In the list below the progress bar the lines of the first area SHALL show the planned date and those of the last the
+A task of the first area SHALL have a history icon (`history`) in place of its check mark or cross and one of the last
+area a clock with a clockwise arrow (`rotate-cw-clock`), green for a completed and red for a failed task, also in the
+timeline and in "Schedule", which have no areas. The row of a task of the first area SHALL also name the day it was
+planned for.
+
+The tooltip of a heading SHALL say which tasks the area holds; the heading SHALL still be named by its text. The
+tooltip of the check mark, cross or icon of a completed or failed task on a day SHALL be "Originally planned for <date>"
+in the first area and "Completed on <date>" or "Failed on <date>" in the others, and as without a day while the task has
+no completion date.
+
+In the list below the progress bar the lines of the first area SHALL show the planned date and those of the last the
 completion date.
 
 #### Scenario: Three areas
@@ -33,13 +41,21 @@ completion date.
 - **GIVEN** every completed task of the day was planned for it and completed on it
 - **THEN** they are listed without a heading
 
-#### Scenario: Icons for tasks planned earlier
+#### Scenario: Icons for tasks closed on another day
 - **GIVEN** today is 2026-12-18 and the tasks `- [x] a 📅 2026-12-15 ✅ 2026-12-18` and `- [-] b 📅 2026-12-15 ❌ 2026-12-18`
-- **THEN** today's card shows a green history icon at `a` and a red one at `b`, and the card of December 15 shows the usual check mark and cross
+- **THEN** today's card shows a green history icon at `a` and a red one at `b`, and the card of December 15 shows a clock with a clockwise arrow at both, green at `a` and red at `b`
+
+#### Scenario: Tooltips of the icons
+- **GIVEN** the same tasks and `- [x] c 📅 2026-12-18 ✅ 2026-12-18`
+- **THEN** on today's card the tooltip of the icon is "Originally planned for 2026-12-15 Tue" at `a` and `b` and "Completed on 2026-12-18 Fri" at `c`, and on the card of December 15 it is "Completed on 2026-12-18 Fri" at `a` and "Failed on 2026-12-18 Fri" at `b`
+
+#### Scenario: Tooltips of the headings
+- **WHEN** the user points at the heading "Completed on another day"
+- **THEN** its tooltip says "Tasks planned for this day that were completed or failed on an earlier or later day"
 
 #### Scenario: Icon in the timeline and Schedule
 - **GIVEN** the same tasks and "Hide completed" off
-- **THEN** the timeline and "Schedule" show the history icon at both on December 18 and not on December 15
+- **THEN** the timeline and "Schedule" show the history icon at both on December 18, and the timeline shows the clock with a clockwise arrow at both on December 15
 
 ## MODIFIED Requirements
 

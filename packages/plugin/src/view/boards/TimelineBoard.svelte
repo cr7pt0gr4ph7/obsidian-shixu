@@ -5,7 +5,7 @@
   // chips and multi-day bars, and one row per hour from 07:00 to 23:00 whose height follows its fullest cell. The
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
   import { tr } from "@quiet-tasks/i18n";
-  import { doneArea } from "@quiet-tasks/task-views/today";
+  import { doneArea, doneIconHint } from "@quiet-tasks/task-views/today";
   import { pad } from "@quiet-tasks/utilities/dates";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
@@ -111,7 +111,7 @@
 </script>
 
 {#snippet itemBody(it: Item, showTime: boolean, day?: string)}
-  <TaskCircle {ctx} id={it.id} status={it.status} color={it.color} carried={!!day && doneArea(it.task, day) === "earlier"} />
+  <TaskCircle {ctx} id={it.id} status={it.status} color={it.color} area={day ? doneArea(it.task, day) : null} hint={day ? doneIconHint(it.task, day) : null} />
   {#if showTime && it.time}<span class="qx-tlb-time">{it.time}</span>{/if}
   <span class="qx-tlb-title">{it.title}</span>
   <!-- svelte-ignore a11y_consider_explicit_label -->
