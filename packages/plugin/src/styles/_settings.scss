@@ -177,34 +177,70 @@
   color: var(--text-muted);
 }
 
-// "Task statuses": one row per status, its symbol before the label, the inputs on a line of their own below it (wrapping
-// only on narrow windows), the label input taking the room the others leave
+// "Task statuses": one row per status, its symbol and name with the buttons beside them, the inputs on a line of their
+// own below. Each row is a grid of its own, so no column's width may depend on the row's values. On a phone and in a
+// narrow window the inputs are in pairs, with the symbol below them
 // @tg: implements:: [[openspec:task-statuses#Task statuses page]]
-.qx-status-row {
+.setting-item.qx-status-row {
+  container-type: inline-size;
   flex-wrap: wrap;
   gap: 6px;
+  .is-phone .modal &:not(.setting-item-heading) {
+    flex-direction: row;
+    align-items: center;
+  }
   .setting-item-info {
-    flex: 1 0 100%;
+    flex: 1 1 0;
+    margin-inline-end: 0;
   }
   .setting-item-name {
     display: flex;
     align-items: center;
     gap: 8px;
   }
+  // A status without a delete button leaves its place empty
+  .qx-status-buttons {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(4, 32px);
+    gap: 6px;
+    button {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    svg {
+      flex: none;
+    }
+    .is-mobile & {
+      grid-template-columns: repeat(4, 40px);
+    }
+    .is-mobile & button {
+      height: 40px;
+    }
+  }
   .setting-item-control {
     flex: 1 0 100%;
     display: grid;
-    grid-template-columns: minmax(4em, 1fr) minmax(4em, 6.5em) 3.5em auto minmax(5em, 8em) repeat(4, auto);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 3.5em 9.75em minmax(0, 1.2fr);
     gap: 6px;
-    > * {
+    // Obsidian measures the width of a dropdown with a second, invisible one
+    > :not(.is-measuring) {
+      width: 100%;
       min-width: 0;
-      width: auto;
+      max-width: none;
     }
   }
-  .is-mobile & .setting-item-control {
-    display: flex;
-    flex-wrap: wrap;
+  @container (max-width: 540px) {
+    // The second column holds the type, whose longest name has to fit on a phone
+    .setting-item-control {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+    .qx-status-symbol-input {
+      grid-column: 1 / -1;
+    }
   }
+  // The circle of a task row, in the accent color as there is no list
   .qx-status-symbol {
     display: inline-flex;
     flex: 0 0 auto;
@@ -217,24 +253,19 @@
     color: var(--interactive-accent);
     font-size: 10px;
     font-weight: 700;
+    line-height: 1;
+    &.is-done {
+      background-color: var(--interactive-accent);
+      color: #ffffff;
+    }
+    &.is-fail {
+      border-color: var(--text-faint);
+      background-color: var(--text-faint);
+    }
     svg {
       width: 10px;
       height: 10px;
       stroke-width: 3px;
-    }
-  }
-  .is-mobile & {
-    input.qx-status-label {
-      flex: 1 1 8em;
-    }
-    input.qx-status-id {
-      width: 7em;
-    }
-    input.qx-status-boxes {
-      width: 4.5em;
-    }
-    input.qx-status-symbol-input {
-      width: 8em;
     }
   }
 }

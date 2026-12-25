@@ -61,6 +61,8 @@ Below "Field names", the link "Task statuses" opens a page with one row per stat
 
 A change saves `taskStatuses` and reads the lists again without writing them: a deleted status's box becomes unknown and stays as written ([[decisions#Settings never rewrite list files]]). [[packages/task-parser/src/statuses.ts#normalizeTaskStatuses]] repairs a saved list on load, and `onExternalSettingsChange` picks up a list changed on another device.
 
+The symbol before a status's name looks like the circle of a task row in the accent color, filled for the types Completed and Failed. The buttons stand beside the name and the inputs on the line below. Every row is a grid of its own, so its columns have widths that don't depend on the values: they line up between the rows, and a long value never squeezes the buttons. Where a row is at most 540px wide, as on phones, the inputs stand in pairs. The buttons are outside the row's control element, which is all Obsidian empties when it renders a row again, so `render` returns a cleanup that removes them.
+
 - defines:: [[openspec:task-statuses#Task statuses page]]
 
 "Subtask indentation" ("Like Obsidian", "2 spaces", "4 spaces" or "1 tab") defaults to "Like Obsidian": a tab or four spaces, whichever Obsidian's editor uses (see [[decisions#Subtask indentation follows the editor]]). Installs without a saved value get it as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
