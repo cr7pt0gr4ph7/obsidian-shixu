@@ -432,10 +432,10 @@ describe("settings", () => {
 
   describe("day planning", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Day planning section]]
-    it("follows General with the working hours, the task length and the break", async () => {
+    it("starts Planning & focus with the working hours, the task length and the break", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
-      expect(t.headings().slice(0, 3)).toEqual(["General", "More settings", "Day planning"]);
+      const t = settingsTab(h, "Planning & focus");
+      expect(t.headings()).toEqual(["Planning & focus", "Day planning", "What now?", "Focus"]);
       expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length", "Break between tasks"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
       expect(t.input("Default task length").value).toBe("30");
@@ -445,7 +445,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
     it("saves working hours in the normal form when the input is left", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning & focus");
       await h.change(t.input("Working hours"), "8:00-16:00");
       expect(h.saved.workingHours).toBe("08:00-16:00");
       expect(t.input("Working hours").value).toBe("08:00-16:00");
@@ -454,7 +454,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Invalid working hours]]
     it.each(["9-25", "14:00-12:00", "09:00-13:00, 12:00-18:00"])("rejects %j with a notice and keeps the previous value", async (value) => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning & focus");
       await h.change(t.input("Working hours"), value);
       expect(h.notices.at(-1)).toMatch(/^Working hours are periods like 09:00-12:30/);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
@@ -464,7 +464,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Empty means default]]
     it("restores the default working hours when the input is cleared", async () => {
       const h = await setup({ files: { Home: "" }, settings: { workingHours: "08:00-16:00" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning & focus");
       await h.change(t.input("Working hours"), "");
       expect(h.saved.workingHours).toBe("09:00-12:30, 14:00-18:00");
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
@@ -473,7 +473,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Length out of range]]
     it("rejects a task length out of range with a notice naming the range", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning & focus");
       await h.change(t.input("Default task length"), "0");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 5 to 240");
       expect(t.input("Default task length").value).toBe("30");
@@ -490,7 +490,7 @@ describe("settings", () => {
     it("does not change list files", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]" }, settings: { autoPostpone: false } });
       const before = h.file("Home");
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning & focus");
       await h.change(t.input("Working hours"), "13:00-17:00");
       await h.change(t.input("Default task length"), "60");
       expect(h.saved.workingHours).toBe("13:00-17:00");
@@ -1745,11 +1745,9 @@ describe("settings", () => {
 
   describe("What now", () => {
     // @tg: verifies:: [[openspec:settings#What now settings#Initial values]]
-    it("shows the manual order choice and the initial duration tags after Focus", async () => {
+    it("shows the manual order choice and the initial duration tags", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
-      const headings = t.headings();
-      expect(headings.indexOf("What now?")).toBe(headings.indexOf("Focus") + 1);
+      const t = settingsTab(h, "Planning & focus");
       const order = t.select("Day's manual order");
       expect(order.value).toBe("tie");
       expect(text(order.selectedOptions[0])).toBe("Only as a tie-breaker");
@@ -1764,6 +1762,27 @@ describe("settings", () => {
         ["30min", "30"],
         ["1h", "60"],
       ]);
+    });
+
+    // In Obsidian 1.13 and later, the rows of an open page are not in the tab's `containerEl`
+    // @tg: verifies:: [[openspec:settings#Settings pages#Page stays open]]
+    it.each(["1.12.0", "1.13.0"])("adds a duration tag on the open page of Obsidian %s, focuses it and marks it while repeated", async (version) => {
+      apiVersion.current = version;
+      try {
+        const h = await setup({ files: { Home: "" } });
+        const el = version === "1.13.0" ? openNativePage(h, "planning") : openSettings(h, "Planning & focus");
+        await h.click(settingRow(el, "Add duration tag").querySelector("button")!);
+        const inputs = [...el.querySelectorAll<HTMLInputElement>(".qx-duration-tag-input")];
+        expect(inputs).toHaveLength(5);
+        expect(document.activeElement).toBe(inputs[4]);
+        await h.type(inputs[4], "5min");
+        expect(inputs.map((x) => x.classList.contains("is-invalid"))).toEqual([false, false, false, false, true]);
+        await h.type(inputs[0], "10min");
+        expect(inputs.map((x) => x.classList.contains("is-invalid"))).toEqual([false, false, false, false, false]);
+        expect(h.saved.durationTags!.map((x) => x.tag)).toEqual(["10min", "15min", "30min", "1h", "5min"]);
+      } finally {
+        apiVersion.current = "1.12.0";
+      }
     });
   });
 
@@ -1882,7 +1901,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Customizations", "Markdown settings"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Customizations", "Markdown settings"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1921,16 +1940,12 @@ describe("settings", () => {
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
         "group:More settings",
-        "group:Day planning",
         "group:Motivation",
         "group:Task groups",
         "list:",
         "group:Calendars",
         "list:",
         "group:Today panel and status bar",
-        "group:Focus",
-        "group:What now?",
-        "list:",
         "group:Quirks & workarounds",
         "group:History",
         "group:Backups",
