@@ -61,6 +61,7 @@ shows the settings anew, SHALL leave the page open. Obsidian's settings search (
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Adding tasks" (see "Quick add settings and help" and "Capture settings")
+- "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 
@@ -141,7 +142,7 @@ does not know SHALL be treated like an unset "Default view".
 
 ### Requirement: Day planning settings
 
-The settings tab SHALL offer, in a section "Day planning": "Working hours" (one or
+The page "Planning & focus" SHALL start with the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`), "Default task
 length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
@@ -150,8 +151,8 @@ rejected with a notice and the previous value restored; empty SHALL mean the def
 these settings SHALL NOT change any list file.
 
 #### Scenario: Day planning section
-- **WHEN** the user opens the plugin's settings tab on a new installation
-- **THEN** "Day planning" follows "General" and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length" with 30 and "Break between tasks" with 10
+- **WHEN** the user opens "Planning & focus" in the plugin's settings on a new installation
+- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length" with 30 and "Break between tasks" with 10
 
 #### Scenario: Change the working hours
 - **WHEN** the user sets "Working hours" to `8:00-16:00` and leaves the input
@@ -1139,7 +1140,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The settings tab SHALL have a group "Focus" with: "Default mode" ("Countdown" or "Stopwatch",
+The page "Planning & focus" SHALL end with a group "Focus" with: "Default mode" ("Countdown" or "Stopwatch",
 initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
@@ -1163,7 +1164,7 @@ SHALL rewrite no file.
 - **THEN** the file is unchanged and the estimate is still 1h15m
 
 #### Scenario: Desktop-only settings
-- **WHEN** the user opens the settings on a phone
+- **WHEN** the user opens "Planning & focus" in the settings on a phone
 - **THEN** "Focus" has no "System notification" and no "Show timer in status bar"
 
 ### Requirement: Focus log file setting
@@ -1346,7 +1347,7 @@ also use the Tasks plugin.
 
 ### Requirement: What now settings
 
-The settings tab SHALL have a group "What now?", after "Focus", with: "Day's manual order", a
+The page "Planning & focus" SHALL have a group "What now?", after "Day planning", with: "Day's manual order", a
 choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
 of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
 field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
@@ -1359,7 +1360,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 #### Scenario: Initial values
 - **GIVEN** a new installation
-- **WHEN** the user opens the settings tab
+- **WHEN** the user opens "Planning & focus" in the settings
 - **THEN** the group "What now?" shows "Day's manual order" set to "Only as a tie-breaker" and the duration tags `5min` (5), `15min` (15), `30min` (30) and `1h` (60)
 
 #### Scenario: Add a duration tag

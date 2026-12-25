@@ -416,13 +416,10 @@ export class QxSettingTab extends PluginSettingTab {
         ],
       },
       this.pageLinks(),
-      this.dayPlanningDefinitions(),
       this.motivationDefinitions(),
       ...this.groupingDefinitions(),
       ...this.calendarDefinitions(),
       this.todayDefinitions(),
-      this.focusDefinitions(),
-      ...this.whatNowDefinitions(),
       ...this.externalAppsDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
@@ -467,6 +464,13 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.addingTasksPage"),
           desc: tr("settings.addingTasksPageDesc"),
           items: [this.keywordDefinitions(), this.captureDefinitions()],
+        },
+        {
+          type: "page",
+          id: "planning",
+          name: tr("settings.planningPage"),
+          desc: tr("settings.planningPageDesc"),
+          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions()],
         },
         {
           type: "page",
@@ -1332,8 +1336,8 @@ export class QxSettingTab extends PluginSettingTab {
         const inputs: HTMLInputElement[] = [];
         // Every row is checked again: a change can make a later row a repeat, or stop it being one
         const showValidity = () => {
-          const rowsEls = this.containerEl.querySelectorAll<HTMLElement>(".qx-duration-tag");
-          rowsEls.forEach((el, k) => {
+          const rowsEls = setting.settingEl.parentElement?.querySelectorAll<HTMLElement>(".qx-duration-tag");
+          rowsEls?.forEach((el, k) => {
             const problem = k < rows.length ? durationTagProblem(rows, k) : null;
             el.querySelectorAll("input").forEach((input) => input.toggleClass("is-invalid", !!problem));
             const h = el.querySelector(".qx-duration-hint");
@@ -1398,11 +1402,10 @@ export class QxSettingTab extends PluginSettingTab {
         ...this.listEdits(rows, changed),
         addItem: {
           name: tr("settings.durationTagAdd"),
-          action: () => {
+          action: (button) => {
             rows.push({ tag: "", minutes: 15 });
             changed();
-            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".qx-duration-tag-input");
-            inputs[inputs.length - 1]?.focus();
+            this.focusLast(button, ".qx-duration-tag-input");
           },
         },
       },

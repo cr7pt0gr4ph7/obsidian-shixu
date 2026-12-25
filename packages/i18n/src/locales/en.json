@@ -491,6 +491,8 @@
     "markdownPageDesc": "How tasks and lists are written to your files: field names, statuses, emojis and indentation.",
     "addingTasksPage": "Adding tasks",
     "addingTasksPageDesc": "How quick add reads what you type, and adding tasks from links and notes.",
+    "planningPage": "Planning & focus",
+    "planningPageDesc": "Working hours for \"Fit my day\", suggestions of \"What now?\" and the focus timer.",
     "batchClickSelectsOnly": "Click selects only one task in batch mode",
     "batchClickSelectsOnlyDesc": "Where it is on, clicking a task in batch mode selects only that task, as in file managers; Ctrl+Click (Cmd+Click on macOS) and the task's checkbox add or remove single tasks. Elsewhere a click adds or removes the task like Ctrl+Click. Shift+Click and Ctrl+Shift+Click select ranges either way.",
     "batchSelectionScope": "Batch selection",
