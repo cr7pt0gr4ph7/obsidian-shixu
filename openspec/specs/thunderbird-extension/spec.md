@@ -251,6 +251,26 @@ there too.
 - **WHEN** "Disconnect" is chosen while Obsidian is closed
 - **THEN** the settings offer "Connect" and say that Thunderbird must be removed in Obsidian too
 
+### Requirement: Choice of the toolbar icon
+
+The add-on's settings SHALL offer three icons for its buttons, in the toolbar and above a mail, under "Icon":
+"Square", "Circle" and "Calendar", the icon of the plugin's tab in Obsidian. The circle SHALL be the default. A
+choice SHALL apply at once and SHALL be kept when Thunderbird is closed. The context menu of both buttons SHALL
+offer "Settings for Quiet Tasks…", which opens the settings.
+
+#### Scenario: Default icon
+- **GIVEN** the user never chose an icon
+- **THEN** the buttons show the circle, and it is chosen in the settings
+
+#### Scenario: Choose an icon
+- **WHEN** the user chooses "Calendar" in the settings
+- **THEN** both buttons show the calendar at once
+- **AND** after a restart they still show it, and it is chosen in the settings
+
+#### Scenario: Settings from the menu
+- **WHEN** the user right-clicks a button of the add-on and chooses "Settings for Quiet Tasks…"
+- **THEN** the add-on's settings open and no task is created
+
 ### Requirement: Language and look
 
 The add-on SHALL be in Chinese when Thunderbird is, and in English otherwise. Its pages SHALL follow

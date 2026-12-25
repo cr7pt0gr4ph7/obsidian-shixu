@@ -2,6 +2,7 @@ import type { MockOptions, MockServer } from "@quiet-tasks/app-client/mock";
 import { afterEach, expect, it, vi } from "vitest";
 import { CONNECTION_KEY } from "@quiet-tasks/webextension-client/connection";
 import { MAX_WAITING, QUEUE_KEY } from "#thunderbird/client";
+import { ICON_KEY } from "#thunderbird/toolbarIcon";
 import { stubBrowser, type StubOptions } from "./browser-stub";
 import { connectTo, startMock } from "./mock-obsidian";
 
@@ -140,4 +141,24 @@ it("keeps a refused task without sending it again by itself, until it is retried
   await browser.runtime.sendMessage({ type: "remove", key: waiting()[0].key });
   expect(waiting()).toEqual([]);
   expect(browser.action.setBadgeText).toHaveBeenLastCalledWith({ text: null });
+});
+
+// @tg: verifies:: [[openspec:thunderbird-extension#Choice of the toolbar icon#Settings from the menu]]
+it("opens the settings from the context menu of its buttons", async () => {
+  const { browser, waiting } = await load();
+  browser.runtime.onInstalled.emit();
+  expect(browser.menus.create).toHaveBeenCalledWith({ id: "settings", title: "Settings for Quiet Tasks…", contexts: ["action", "message_display_action"] });
+  browser.menus.onClicked.emit({ menuItemId: "settings" }, tab);
+  await vi.waitFor(() => expect(browser.runtime.openOptionsPage).toHaveBeenCalledOnce());
+  expect(waiting()).toEqual([]);
+});
+
+it.each([[undefined, "toolbar"], ["calendar", "toolbar-calendar"]])("shows the chosen icon on both buttons when it starts (%s)", async (chosen, file) => {
+  const { browser } = await load();
+  browser.data[ICON_KEY] = chosen;
+  vi.resetModules(); // Thunderbird was restarted
+  await import("#thunderbird/background");
+  const icon = { path: `/icons/${file}.svg` };
+  await vi.waitFor(() => expect(browser.action.setIcon).toHaveBeenLastCalledWith(icon));
+  expect(browser.messageDisplayAction.setIcon).toHaveBeenLastCalledWith(icon);
 });
