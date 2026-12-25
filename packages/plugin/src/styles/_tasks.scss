@@ -375,6 +375,23 @@ $task-two-rows-max: 480px;
   color: #ffffff;
 }
 
+// A task closed on the shown day but planned earlier: a green or red icon in place of the filled circle, on the day boards
+// @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
+.qx-root button.qx-circle.has-symbol.is-carried:not(.clickable-icon):not(.is-popping) {
+  background-color: transparent;
+  border-color: transparent;
+  color: #22c55e;
+  &.is-carried-fail {
+    color: var(--text-error, #ef4444);
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    flex: none;
+    stroke-width: 2.5px;
+  }
+}
+
 // The task of the running or paused focus session: a ring around its circle (static, so rows never tick)
 .qx-root button.qx-circle.is-focused:not(.clickable-icon) {
   box-shadow: 0 0 0 2px var(--background-primary, #fff), 0 0 0 4px color-mix(in srgb, var(--qx-c, var(--qx-primary)) 70%, transparent);

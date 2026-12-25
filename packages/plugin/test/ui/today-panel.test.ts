@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/today-panel/spec.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { css, settle, setup, text } from "./harness";
@@ -249,6 +249,16 @@ describe("today panel", () => {
       expect(h.ctx.dayProgressExpanded).toBe(false);
       await h.press("Enter", {}, h.$(".qx-day-progress", h.panelRoot)!);
       expect(h.$(".qx-day-done-list", h.panelRoot)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:today-panel#Today panel progress#Completing an overdue task in the panel]]
+    it("keeps an overdue task completed in the panel in its done list", async () => {
+      const h = await panel({ files: { Home: "- [ ] late 📅 2026-12-18\n- [ ] c 📅 2026-12-21" }, settings: { autoPostpone: false } });
+      await h.click(h.$(".qx-day-progress", h.panelRoot)!);
+      await h.click(h.row("late", h.panelRoot).querySelector(".qx-circle")!);
+      await vi.waitFor(() => expect(h.$$(".qx-day-done-title", h.panelRoot).map(text)).toEqual(["late"]));
+      expect(h.$$(".qx-done-area-head", h.panelRoot).map(text)).toEqual(["Planned earlier, completed this day"]);
+      expect(text(h.$(".qx-day-progress-text", h.panelRoot))).toBe("1/2 (50%)");
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel progress#Reopen from the done list]]

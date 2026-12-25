@@ -71,7 +71,7 @@ export interface PairingAttempt {
 export interface TaskBackend {
   lists(): Promise<ListChoice[]>;
   view(choice: ViewChoice): Promise<TaskView>;
-  /** Gives the id of the completed task, for `reopen`: it may not be in any view now, as an overdue one leaves today */
+  /** Gives the id of the completed task, for `reopen`: it may not be in any view now */
   complete(id: string): Promise<string>;
   /** Takes back the completion if that was the last change in Obsidian, which also removes the next occurrence of a repeating task */
   reopen(id: string): Promise<void>;

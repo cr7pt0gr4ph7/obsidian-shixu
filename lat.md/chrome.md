@@ -86,7 +86,7 @@ Obsidian only undoes the last change. After any later one, or for a task complet
 
 ## Undo for a completed task
 
-After completing a task, the panel names it and offers "Undo", since an overdue task belongs to its own day once it is completed and so leaves today, as in Obsidian.
+After completing a task, the panel names it and offers "Undo", since a completed task leaves the panel's list of open tasks at once.
 
 "Undo" works like the button of the completed task. The panel remembers every task completed in it until it is closed, so that after one "Undo" it offers the completion before that.
 

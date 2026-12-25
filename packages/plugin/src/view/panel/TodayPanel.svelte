@@ -101,7 +101,7 @@
       {#if card.i === 0 && card.progress.total + card.doneRows.length > 0}
         <DayProgress tip={card.tooltip} done={card.progress.done} total={card.progress.total} pct={card.progress.pct} expanded={ctx.progressExpanded} onToggle={toggleProgress} />
         {#if ctx.progressExpanded}
-          <DoneList {ctx} rows={card.doneRows} />
+          <DoneList {ctx} rows={card.doneRows} date={card.d} />
         {/if}
       {/if}
 

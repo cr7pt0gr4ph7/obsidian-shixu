@@ -5,7 +5,7 @@ import { fmtMonthDay, weekdayShort } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { matchesChoice, validChoice, type ContextSettings } from "./contexts";
 import type { TaskViewSettings } from "./settings";
-import { isDayOffTask, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import { closedOnDate, isDayOffTask, isOnDate, lastPlannedDay, planDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { smartSort, sortByDayOrder, type SortMode } from "./order";
 import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus } from "@quiet-tasks/task-parser/statuses";
@@ -16,7 +16,7 @@ export interface DayRow {
 }
 
 /**
- * All top-level tasks covering a given day (today additionally includes overdue open tasks, except day-off tasks of
+ * All top-level tasks of a given day: those planned for it and those completed or failed on it (today additionally includes overdue open tasks, except day-off tasks of
  * `dayOffTag`), unaffected by search and "hide completed". With `skipShelved` (My day, My week, the Today panel),
  * shelved tasks are left out.
  */
@@ -26,11 +26,41 @@ export function rowsOnDay(lists: readonly ListInfo[], d: string, isToday: boolea
   for (const l of lists) {
     for (const t of l.tasks) {
       if (skipShelved && t.shelved) continue;
-      if (taskCoversDate(t, d)) rows.push({ list: l, task: t });
+      if (isOnDate(t, d)) rows.push({ list: l, task: t });
       else if (isToday && (planDate(t) ?? d) < d && isDueStatus(t.status) && !isDayOffTask(t, dayOffTag)) rows.push({ list: l, task: t });
     }
   }
   return rows;
+}
+
+/**
+ * Where a day's completed and failed tasks are listed in its card: `earlier` was planned before the day and closed on
+ * it, `day` was closed on the day it was planned for or ahead of its plan, `other` was planned for the day and closed
+ * on another one
+ */
+export type DoneArea = "earlier" | "day" | "other";
+
+/** The area of day `d` a task on that day belongs to; null for an open task */
+// @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
+export function doneArea(t: TaskNode, d: string): DoneArea | null {
+  if (isOpenStatus(t.status)) return null;
+  if (!closedOnDate(t, d)) return t.completedAt ? "other" : "day";
+  return (lastPlannedDay(t) ?? d) < d ? "earlier" : "day";
+}
+
+/**
+ * The completed and failed tasks among the rows of day `d` in their areas, each in the given order. Areas without tasks
+ * are left out; `titled` tells whether the areas need headings: not while every task is in `day`
+ */
+// @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
+export function doneAreas<T extends { task: TaskNode }>(rows: readonly T[], d: string): { titled: boolean; areas: { area: DoneArea; rows: T[] }[] } {
+  const areas = (["earlier", "day", "other"] as const).map((area) => ({ area, rows: rows.filter((r) => doneArea(r.task, d) === area) })).filter((a) => a.rows.length);
+  return { titled: areas.some((a) => a.area !== "day"), areas };
+}
+
+/** The heading of an area of completed tasks */
+export function doneAreaTitle(area: DoneArea): string {
+  return area === "earlier" ? tr("common.doneEarlierPlan") : area === "day" ? tr("common.doneThisDay") : tr("common.doneOtherDay");
 }
 
 /** The sort mode the settings choose */

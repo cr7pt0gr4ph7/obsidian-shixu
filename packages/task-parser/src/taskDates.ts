@@ -30,6 +30,11 @@ export function planDate(t: TaskNode): string | null {
   return t.due || (t.startDate ? null : t.deadline || undatedCompletionDay(t));
 }
 
+/** The last day a task is planned for: its `planDate`, or the start date of a task with only that */
+export function lastPlannedDay(t: TaskNode): string | null {
+  return planDate(t) || t.startDate;
+}
+
 /** Whether an open task's deadline is before `now`: it is overdue whatever its date is */
 // @tg: implements:: [[openspec:task-operations#Overdue by deadline]]
 export function deadlinePassed(t: TaskNode, now = today()): boolean {
@@ -55,6 +60,21 @@ export function taskCoversDate(t: TaskNode, dateStr: string): boolean {
   if (t.startDate) return t.startDate === dateStr;
   if (t.deadline) return t.deadline === dateStr;
   return undatedCompletionDay(t) === dateStr;
+}
+
+/** Whether a task is completed or failed with the completion date `dateStr` */
+export function closedOnDate(t: TaskNode, dateStr: string): boolean {
+  return !isOpenStatus(t.status) && t.completedAt === dateStr;
+}
+
+/**
+ * Whether a task belongs to the given day: it is planned for it (`taskCoversDate`), or it was completed or failed on it.
+ * This is what the boards list; the filters for a day ask for the planned day alone
+ */
+// @tg: implements:: [[openspec:planning-boards#Tasks on a day]]
+// @tg: implements:: [[decisions#Closed tasks show on their planned day and their completion day]]
+export function isOnDate(t: TaskNode, dateStr: string): boolean {
+  return taskCoversDate(t, dateStr) || closedOnDate(t, dateStr);
 }
 
 /**

@@ -414,6 +414,13 @@ describe("lists and views", () => {
     expect(await app.view("today")).not.toHaveProperty("completed");
   });
 
+  // @tg: verifies:: [[openspec:external-apps#Views for apps#Overdue task closed today]]
+  it("counts an overdue task closed today among today's closed tasks", async () => {
+    const { app } = await withApp({ now, files: { Inbox: "- [x] a 📅 2026-12-20 ✅ 2026-12-24\n" } });
+    const v = await app.view("today?completed=true");
+    expect([titles(v.completed!), v.tasks, v.progress]).toEqual([["a"], [], { done: 1, total: 1 }]);
+  });
+
   const REVIEW = { id: "review", boxes: ["r"], symbol: "eye", label: "Review", type: "in-progress" };
   const IDEA = { id: "idea", boxes: ["i"], symbol: "", label: "Idea", type: "other" };
 

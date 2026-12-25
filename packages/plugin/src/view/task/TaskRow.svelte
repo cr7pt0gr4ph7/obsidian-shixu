@@ -8,6 +8,9 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
   import type { TaskHost, RowDrop } from "#obsidian-plugin/view/host.svelte.js";
+  import { lastPlannedDay } from "@quiet-tasks/task-parser/taskDates";
+  import { humanDate } from "@quiet-tasks/task-views/dateLabels";
+  import { doneArea } from "@quiet-tasks/task-views/today";
   import { chevron, icon, longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { type TaskLinkType } from "@quiet-tasks/task-parser/taskLinks";
@@ -127,6 +130,9 @@
     void ctx.rev;
     return isWaiting(task) ? waitingLabel(ctx, task, list) : null;
   });
+  /** Closed on the shown day, but planned for an earlier one */
+  // @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
+  const carried = $derived(depth === 0 && !!contextDate && doneArea(t, contextDate) === "earlier");
   const showShelved = $derived(depth === 0 && t.shelved && ctx.marksShelved());
   const hasMeta = $derived(
     showShelved ||
@@ -410,7 +416,7 @@
         style:--qx-c={listColorVar(color)}
         aria-label={open ? tr("common.complete") : tr("common.reopen")}
         data-status={t.status}
-        {@attach statusMark(t.status, popping)}
+        {@attach statusMark(t.status, popping, carried)}
         onclick={toggleDone}
         oncontextmenu={openStatusMenuAt}
         onmousedown={onCircleMouseDown}
@@ -500,7 +506,7 @@
               {@attach tooltip(meta.deadline.tip)}>{meta.deadline.text}</span
             >{/if}{#if meta.postponed > 0}<span class="qx-meta-od">{tr("view.postponedDays", { count: meta.postponed })}</span>{/if}{:else}{@render goalChipList()}<span
             >{meta.completed}</span
-          >{/if}{#if meta.time}<span class="qx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
+          >{#if carried}<span class="qx-meta-planned">{tr("view.plannedOn", { date: humanDate(lastPlannedDay(t) ?? "") })}</span>{/if}{/if}{#if meta.time}<span class="qx-meta-time" class:is-over={meta.time.over} {@attach tooltip(tr("view.timeTooltip"))}>{meta.time.text}</span>{/if}
       </div>
     {/if}
 

@@ -170,7 +170,7 @@ Tasks SHALL be completed and reopened with the button in front of them, with mou
 
 #### Scenario: Undo for an overdue task
 
-- **GIVEN** the user has completed an overdue task, which today no longer shows
+- **GIVEN** the user has completed an overdue task, which is no longer among today's open tasks
 - **WHEN** they press "Undo"
 - **THEN** the task is open again and one of today's tasks
 

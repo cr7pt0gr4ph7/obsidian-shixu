@@ -124,7 +124,7 @@ export class MockTasks {
     const lists = list === null ? this.lists : [this.list(list)];
     const all = lists.flatMap((l) => l.tasks.map((t) => ({ l, t })));
     const isOverdue = (t: MockTask) => !isClosed(t) && !!t.date && t.date < today;
-    const onToday = (t: MockTask) => t.date === today || isOverdue(t);
+    const onToday = (t: MockTask) => t.date === today || isOverdue(t) || (isClosed(t) && t.completedAt === today);
     const inView = (t: MockTask) => (name === "today" ? onToday(t) : name === "overdue" ? isOverdue(t) : true);
     const wire = (rows: typeof all) => rows.slice(0, LIMITS.tasks).map(({ l, t }) => this.wire(l, t));
     const open = all.filter((r) => inView(r.t) && !isClosed(r.t));

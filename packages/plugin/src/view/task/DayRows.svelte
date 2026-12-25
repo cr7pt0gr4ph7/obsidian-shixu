@@ -6,6 +6,7 @@
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { groupRows } from "@quiet-tasks/task-views/grouping";
+  import { doneAreas, doneAreaTitle } from "@quiet-tasks/task-views/today";
   import TaskRow from "./TaskRow.svelte";
 
   // @tg: implements:: [[openspec:planning-boards#Group headers in a day card]] {reviewed: "fp:6f7634521f74"}
@@ -31,7 +32,13 @@
     void ctx.rev;
     return ctx.groupingRules();
   });
-  const items = $derived(groupRows(rows, rules, tr("view.otherGroup")));
+  /** The completed rows in their areas, while they need headings; otherwise the rows go on after the open ones as they are */
+  // @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
+  const areas = $derived.by(() => {
+    const done = contextDate ? doneAreas(rows, contextDate) : null;
+    return done?.titled ? done.areas.map((a) => ({ area: a.area, items: groupRows(a.rows, rules, tr("view.otherGroup")) })) : [];
+  });
+  const items = $derived(groupRows(areas.length ? rows.filter((r) => isOpenStatus(r.task.status)) : rows, rules, tr("view.otherGroup")));
   /** Where the completed rows start (the sort mode puts them last), with the group header right above the first of them */
   const split = $derived.by(() => {
     let i = items.findIndex((it) => it.kind === "row" && !isOpenStatus(it.row.task.status));
@@ -41,11 +48,11 @@
   });
 </script>
 
-{#snippet item(it: (typeof items)[number])}
+{#snippet item(it: (typeof items)[number], level = 4)}
   {#if it.kind === "row"}
     <TaskRow {ctx} list={it.row.list} task={it.row.task} {contextDate} {dayIds} />
   {:else}
-    <div class="qx-task-group-head" class:is-other={it.other} role="heading" aria-level={4}>{it.header}</div>
+    <div class="qx-task-group-head" class:is-other={it.other} role="heading" aria-level={level}>{it.header}</div>
   {/if}
 {/snippet}
 
@@ -53,11 +60,17 @@
   {@render item(it)}
 {/each}
 <!-- The "Add task" line is enough to show that the card has no tasks -->
-{#if !items.length && !addRow && emptyText}
+{#if !items.length && !areas.length && !addRow && emptyText}
   <div class="qx-empty qx-empty-compact">{emptyText}</div>
 {/if}
 <!-- Outside the blocks above, so the field is not remounted (and keeps the focus) when a task is added -->
 {@render addRow?.()}
 {#each items.slice(split) as it (it.kind === "row" ? it.row.task.id : it.key)}
   {@render item(it)}
+{/each}
+{#each areas as a (a.area)}
+  <div class="qx-done-area-head" role="heading" aria-level={4}>{doneAreaTitle(a.area)}</div>
+  {#each a.items as it (it.kind === "row" ? it.row.task.id : it.key)}
+    {@render item(it, 5)}
+  {/each}
 {/each}

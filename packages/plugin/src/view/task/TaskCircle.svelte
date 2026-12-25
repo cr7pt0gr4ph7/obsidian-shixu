@@ -7,7 +7,7 @@
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   import { statusMark } from "./statusMenu";
 
-  let { ctx, id, status, color }: { ctx: QxViewContext; id: string; status: string; color: string } = $props();
+  let { ctx, id, status, color, carried = false }: { ctx: QxViewContext; id: string; status: string; color: string; carried?: boolean } = $props();
 
   function toggle(ev: MouseEvent) {
     ev.stopPropagation();
@@ -20,5 +20,5 @@
   class:is-popping={isPopping(id)}
   style:--qx-c={listColorVar(color)}
   aria-label={isOpenStatus(status) ? tr("common.complete") : tr("common.reopen")}
-  {@attach statusMark(status, isPopping(id))}
+  {@attach statusMark(status, isPopping(id), carried)}
   onclick={toggle}></button>

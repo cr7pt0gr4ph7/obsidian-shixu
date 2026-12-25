@@ -93,12 +93,20 @@ export function statusMarkOf(box: TaskStatus): StatusMark {
   return { kind: "icon", name: s.symbol };
 }
 
-/** Draw the mark of a box into an element (the circle); `popping`: the check of a task that is being completed */
-export function statusMark(box: TaskStatus, popping = false): Attachment<HTMLElement> {
+/** The icon of a task closed on a day after the one it was planned for, in place of its check mark or cross */
+export const CARRIED_ICON = "history";
+
+/**
+ * Draw the mark of a box into an element (the circle); `popping`: the check of a task that is being completed;
+ * `carried`: the task was closed on the shown day but planned earlier
+ */
+export function statusMark(box: TaskStatus, popping = false, carried = false): Attachment<HTMLElement> {
   return (el) => {
-    const mark: StatusMark = popping ? { kind: "text", text: "✓" } : statusMarkOf(box);
+    const mark: StatusMark = popping ? { kind: "text", text: "✓" } : carried ? { kind: "icon", name: CARRIED_ICON } : statusMarkOf(box);
     el.replaceChildren();
     el.classList.toggle("has-symbol", mark.kind === "icon" || mark.kind === "svg");
+    el.classList.toggle("is-carried", carried && !popping);
+    el.classList.toggle("is-carried-fail", carried && !popping && isFailedStatus(box));
     el.classList.toggle("is-unknown-status", !statusOfBox(box));
     if (mark.kind === "text") el.textContent = mark.text;
     else if (mark.kind === "icon") setIcon(el, mark.name);

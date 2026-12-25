@@ -81,7 +81,7 @@ describe("planning boards", () => {
 
     // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Overdue tasks on today]]
     // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Overdue tasks only on today]]
-    it("shows an open overdue task on today's card alone, and no completed one", async () => {
+    it("shows an open overdue task on today's card alone, and none completed on its own day", async () => {
       const h = await setup({
         files: { Home: "- [ ] late 📅 2026-12-15\n- [x] late done 📅 2026-12-15 ✅ 2026-12-15" },
         now: "2026-12-18T10:00",
@@ -124,11 +124,112 @@ describe("planning boards", () => {
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Completed task with a date]]
-    it("keeps completed tasks with a date or a deadline on that day", async () => {
+    it("shows completed tasks with a date or a deadline on that day and on their completion date", async () => {
       const h = await setup({ ...DONE_UNDATED, files: { Home: "- [x] a 📅 2026-12-15 ✅ 2026-12-18\n- [x] b 🗓️ 2026-12-16 ✅ 2026-12-18" } });
+      expect(h.titles(cardFor(h, "Today")).sort()).toEqual(["a", "b"]);
+      const days = (cls: string) => h.$$(cls).map((c) => [c.dataset.date, h.titles(c).sort()]).filter(([, t]) => t!.length);
+      const both = [["2026-12-15", ["a"]], ["2026-12-16", ["b"]], ["2026-12-18", ["a", "b"]]];
       await h.click(h.railItem("My week"));
-      const day = (d: string) => h.titles(h.$(`.qx-day-card[data-date="${d}"]`)!);
-      expect([day("2026-12-15"), day("2026-12-16"), day("2026-12-18")]).toEqual([["a"], ["b"], []]);
+      expect(days(".qx-day-card")).toEqual(both);
+      await h.click(h.railItem("My month"));
+      expect(days(".qx-month-day-card")).toEqual(both);
+      await h.click(h.railItem("Schedule"));
+      expect(h.titles(h.$(".qx-timeline-allday")!).sort()).toEqual(["a", "b"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Completing an overdue task]]
+    // @tg: verifies:: [[openspec:planning-boards#Day progress bar#Completing an overdue task moves the bar]]
+    it("keeps an overdue task completed today among today's completed tasks and counts it", async () => {
+      const h = await setup({ files: { Home: "- [ ] late 📅 2026-12-15\n- [ ] b 📅 2026-12-18" }, now: "2026-12-18T10:00", settings: { autoPostpone: false } });
+      expect(text(h.$(".qx-day-progress-text"))).toBe("0/2 (0%)");
+      await h.click(h.row("late").querySelector(".qx-circle")!);
+      await vi.waitFor(() => expect(h.lines("Home")[0]).toBe("- [x] late 📅 2026-12-15 ✅ 2026-12-18"));
+      await h.click(h.$(".qx-day-progress")!);
+      expect(text(h.$(".qx-day-progress-text"))).toBe("1/2 (50%)");
+      expect(h.$$(".qx-day-done-title").map(text)).toEqual(["late"]);
+      await h.click(h.$(".qx-header .qx-hide-done-btn")!);
+      await h.click(h.railItem("My week"));
+      expect(h.titles(h.$('.qx-day-card[data-date="2026-12-15"]')!)).toEqual(["late"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Filters ask for the planned day]]
+    it("finds a completed task by its planned day alone", async () => {
+      const h = await setup({ ...DONE_UNDATED, files: { Home: "- [x] a 📅 2026-12-15 ✅ 2026-12-18\n- [x] b 📅 2026-12-18 ✅ 2026-12-18" } });
+      await h.click(h.railItem("My week"));
+      await h.type(h.$(".qx-header .qx-search") as HTMLInputElement, "date:today");
+      expect(h.titles()).toEqual(["b"]);
+    });
+  });
+
+  describe("completed tasks of a day", () => {
+    const shown = { autoPostpone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
+    const now = "2026-12-18T10:00";
+    const heads = (root: ParentNode) => [...root.querySelectorAll(".qx-done-area-head")].map(text);
+    /** Area headings and titles in the order they are shown */
+    const listing = (root: ParentNode, title: string) => [...root.querySelectorAll(`.qx-done-area-head, ${title}`)].map(text);
+
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Three areas]]
+    it("sorts them into three areas in the done list and in the card", async () => {
+      const Home = "- [x] late 📅 2026-12-15 ✅ 2026-12-18\n- [x] done 📅 2026-12-18 ✅ 2026-12-18\n- [x] ahead 📅 2026-12-20 ✅ 2026-12-18\n- [x] before 📅 2026-12-18 ✅ 2026-12-17\n- [ ] open 📅 2026-12-18";
+      const h = await setup({ files: { Home }, now, settings: shown });
+      const all = listing(h.$(".qx-day-done-list")!, ".qx-day-done-title");
+      const [first, day, other] = ["Planned earlier, completed this day", "Completed this day", "Completed on another day"];
+      expect(all.filter((t) => t === first || t === day || t === other)).toEqual([first, day, other]);
+      expect(all.slice(0, 2)).toEqual([first, "late"]);
+      expect(all.slice(3, 5).sort()).toEqual(["ahead", "done"]);
+      expect(all.slice(5)).toEqual([other, "before"]);
+      expect(h.$$(".qx-day-done-date").map(text)).toEqual(["12/15 Tue", "Yesterday"]);
+      expect(listing(cardFor(h, "Today").querySelector(".qx-day-card-body")!, ".qx-title-text")).toEqual(["open", ...all]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Task in different areas of two days]]
+    it("lists a task completed late on both days, in another area each", async () => {
+      const h = await setup({ files: { Home: "- [x] late 📅 2026-12-15 ✅ 2026-12-18" }, now, settings: { ...shown, defaultSection: "week" } });
+      const day = (d: string) => listing(h.$(`.qx-day-card[data-date="${d}"]`)!, ".qx-title-text");
+      expect(day("2026-12-15")).toEqual(["Completed on another day", "late"]);
+      expect(day("2026-12-18")).toEqual(["Planned earlier, completed this day", "late"]);
+      expect(day("2026-12-16")).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#No headings on an ordinary day]]
+    it("shows no heading when all were planned for the day and completed on it", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-18 ✅ 2026-12-18\n- [x] b ✅ 2026-12-18\n- [ ] c 📅 2026-12-18" }, now, settings: shown });
+      expect(heads(h.root)).toEqual([]);
+      expect(h.$$(".qx-day-done-title")).toHaveLength(2);
+    });
+
+    it("puts group headers inside each area", async () => {
+      const h = await setup({
+        files: { Home: "- [x] late #one 📅 2026-12-15 ✅ 2026-12-18\n- [x] done #one 📅 2026-12-18 ✅ 2026-12-18" },
+        now,
+        settings: { ...shown, groupTasks: true, groupingRules: [{ enabled: true, header: "Header 1", match: "#one" }] },
+      });
+      const body = cardFor(h, "Today").querySelector(".qx-day-card-body")!;
+      expect(heads(body)).toHaveLength(2);
+      expect([...body.querySelectorAll(".qx-task-group-head")].every((e) => e.getAttribute("aria-level") === "5")).toBe(true);
+    });
+
+    const LATE = "- [x] a 📅 2026-12-15 ✅ 2026-12-18\n- [-] b 📅 2026-12-15 ❌ 2026-12-18";
+
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Icons for tasks planned earlier]]
+    it("marks tasks planned earlier with a history icon, a failed one in red", async () => {
+      const h = await setup({ files: { Home: LATE }, now, settings: { ...shown, defaultSection: "week" } });
+      const circle = (d: string, t: string) => h.row(t, h.$(`.qx-day-card[data-date="${d}"]`)!).querySelector(".qx-circle")!;
+      expect(["a", "b"].map((t) => circle("2026-12-18", t).classList.contains("is-carried"))).toEqual([true, true]);
+      expect(["a", "b"].map((t) => circle("2026-12-18", t).classList.contains("is-carried-fail"))).toEqual([false, true]);
+      expect(["a", "b"].map((t) => text(circle("2026-12-15", t)))).toEqual(["✓", "✕"]);
+      expect(h.$$(".qx-meta-planned").map(text)).toHaveLength(2);
+      expect(text(h.$(".qx-meta-planned"))).toBe("planned 12/15 Tue");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Completed tasks of a day#Icon in the timeline and Schedule]]
+    it("shows the icon in the timeline and in Schedule too", async () => {
+      const h = await setup({ files: { Home: LATE.replace("2026-12-15 ✅", "2026-12-15 ⏰ 09:00 ✅") }, now, settings: { ...WEEK_BOARD, ...shown } });
+      const carried = (root: ParentNode) => root.querySelectorAll(".qx-circle.is-carried").length;
+      expect([carried(tlCell(h, "2026-12-18", 9)), carried(tlChipBox(h, "2026-12-18"))]).toEqual([1, 1]);
+      expect([carried(tlCell(h, "2026-12-15", 9)), carried(tlChipBox(h, "2026-12-15"))]).toEqual([0, 0]);
+      await h.click(h.railItem("Schedule"));
+      expect(h.$$(".qx-circle.is-carried")).toHaveLength(2);
     });
   });
 
@@ -820,7 +921,7 @@ describe("planning boards", () => {
       });
       await h.click(h.railItem("My month"));
       const dates = h.$$(".qx-month-day-card").map((c) => c.dataset.date);
-      expect(dates).toEqual(["2026-12-04", "2026-12-05", "2026-12-06", "2026-12-10", "2026-12-14", "2026-12-15", "2026-12-20"]);
+      expect(dates).toEqual(["2026-12-01", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-10", "2026-12-14", "2026-12-15", "2026-12-20"]);
       const card = (d: string) => h.$(`.qx-month-day-card[data-date='${d}']`)!;
       expect(text(card("2026-12-10").querySelector(".qx-col-count"))).toBe("1 done · 1 open");
       expect(text(card("2026-12-14").querySelector(".qx-col-count"))).toBe("1 open");
@@ -837,13 +938,13 @@ describe("planning boards", () => {
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month day stream#Placement in the stream]]
-    it("lists completed tasks on their completion date, multi-day tasks on each day and start-only tasks on their start date", async () => {
+    it("lists completed tasks on their planned day and their completion date, multi-day tasks on each day and start-only tasks on their start date", async () => {
       const h = await setup({
         files: { Home: "- [x] fin 📅 2026-12-02 ✅ 2026-12-04\n- [ ] trip 🛫 2026-12-08 📅 2026-12-10\n- [ ] begin 🛫 2026-12-12" },
         settings: { defaultSection: "month" },
       });
       const days = (title: string) => streamDates(h).filter((d) => h.titles(streamCard(h, d)).includes(title));
-      expect(days("fin")).toEqual(["2026-12-04"]);
+      expect(days("fin")).toEqual(["2026-12-02", "2026-12-04"]);
       expect(days("trip")).toEqual(["2026-12-08", "2026-12-09", "2026-12-10"]);
       expect(days("begin")).toEqual(["2026-12-12"]);
     });
@@ -857,6 +958,15 @@ describe("planning boards", () => {
       const badge = (d: string) => text(streamCard(h, d).querySelector(".qx-col-count"));
       expect(badge("2026-12-03")).toBe("2 done · 1 open");
       expect(badge("2026-12-04")).toBe("1 open");
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#My month day stream#Card of a day whose task was done later]]
+    it("counts a task done later on its completion day only", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-02 ✅ 2026-12-04" }, settings: { defaultSection: "month" } });
+      const badge = (d: string) => text(streamCard(h, d).querySelector(".qx-col-count"));
+      expect([badge("2026-12-02"), badge("2026-12-04")]).toEqual(["0 done", "1 done"]);
+      expect(h.titles(streamCard(h, "2026-12-02"))).toEqual(["a"]);
+      expect([2, 4].map((d) => hmCell(h, d).classList.contains("hm-1"))).toEqual([false, true]);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#My month day stream#New task from a stream card]]

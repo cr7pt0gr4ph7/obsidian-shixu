@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayCounts } from "#task-views/today";
+import { dayCounts, doneArea, rowsOnDay } from "#task-views/today";
 import { dayOffDates, postponedDays } from "@quiet-tasks/task-parser/taskDates";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 
@@ -22,6 +22,37 @@ describe("dayCounts", () => {
 
   it("leaves day-off tasks out", () => {
     expect(dayCounts(rows("- [ ] Holiday #off 📅 2026-12-21\n- [x] a ✅ 2026-12-21"), "2026-12-21", "off")).toEqual({ done: 1, failed: 0, openEnds: 0, openContinues: 0 });
+  });
+});
+
+describe("completed tasks on a day", () => {
+  /** The days from December 13 to 21 a task is on, with its area */
+  const days = (md: string) => {
+    const lists = [{ name: "A", tasks: parseMarkdown(md, "A:") }] as unknown as Parameters<typeof rowsOnDay>[0];
+    return Array.from({ length: 9 }, (_, i) => `2026-12-${13 + i}`).flatMap((d) => rowsOnDay(lists, d, d === "2026-12-18").map((r) => `${d.slice(8)} ${doneArea(r.task, d)}`));
+  };
+
+  it.each([
+    ["on time", "- [x] a 📅 2026-12-15 ✅ 2026-12-15", ["15 day"]],
+    ["late", "- [x] a 📅 2026-12-15 ✅ 2026-12-18", ["15 other", "18 earlier"]],
+    ["failed late", "- [-] a 📅 2026-12-15 ❌ 2026-12-18", ["15 other", "18 earlier"]],
+    ["with a deadline alone, late", "- [x] a 🗓️ 2026-12-16 ✅ 2026-12-18", ["16 other", "18 earlier"]],
+    ["with a start date alone, late", "- [x] a 🛫 2026-12-16 ✅ 2026-12-18", ["16 other", "18 earlier"]],
+    ["without a date", "- [x] a ✅ 2026-12-18", ["18 day"]],
+    ["without a completion date", "- [x] a 📅 2026-12-15", ["15 day"]],
+    ["still open", "- [ ] a 📅 2026-12-15", ["15 null", "18 null"]],
+    ["reopened with a left-over completion date", "- [/] a 📅 2026-12-20 ✅ 2026-12-14", ["20 null"]],
+    ["within its range", "- [x] a 🛫 2026-12-14 📅 2026-12-16 ✅ 2026-12-15", ["14 other", "15 day", "16 other"]],
+  ])("places a task %s", (_, md, expected) => expect(days(md)).toEqual(expected));
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Task completed ahead of its date]]
+  it("places a task completed ahead of its date on both days", () => {
+    expect(days("- [x] a 📅 2026-12-20 ✅ 2026-12-18")).toEqual(["18 day", "20 other"]);
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Tasks on a day#Multi-day task completed after its last day]]
+  it("places a multi-day task on its days and its completion date, not between them", () => {
+    expect(days("- [x] a 🛫 2026-12-14 📅 2026-12-15 ✅ 2026-12-18")).toEqual(["14 other", "15 other", "18 earlier"]);
   });
 });
 
