@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Modal, requestUrlMock } from "obsidian";
 import type { Harness, SetupOptions } from "./harness";
 import { settle, setup, text } from "./harness";
+import { openNativePage, openSettings, settingRow } from "./settings-page";
 
 /** A feed with the given VEVENT bodies */
 const ics = (...events: string[]) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//test//EN", ...events.map((e) => `BEGIN:VEVENT\n${e.trim()}\nEND:VEVENT`), "END:VCALENDAR"].join("\n");
@@ -55,20 +56,15 @@ async function show(h: Harness, label: string) {
   await h.click(h.railItem(label));
 }
 
-/** Open the plugin's settings tab, attached to the document */
-function settingsTab(h: Harness) {
-  const tab = h.app.__settingTabs[0];
-  document.body.appendChild(tab.containerEl);
-  tab.display();
-  const el = tab.containerEl;
-  const setting = (name: string) => [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name)!;
+/** Open the settings page "Calendars", attached to the document */
+function settingsTab(h: Harness, el = openSettings(h, "Calendars")) {
   return {
     el,
-    setting,
+    setting: (name: string) => settingRow(el, name),
     rows: () => [...el.querySelectorAll<HTMLElement>(".qx-feed-row")],
     row: (name: string) => [...el.querySelectorAll<HTMLElement>(".qx-feed-row")].find((r) => r.querySelector<HTMLInputElement>(".qx-feed-name-input")?.value === name)!,
     status: (name: string) => text([...el.querySelectorAll<HTMLElement>(".qx-feed-row")].find((r) => r.querySelector<HTMLInputElement>(".qx-feed-name-input")?.value === name)?.querySelector(".qx-feed-status")),
-    redraw: () => tab.display(),
+    redraw: () => h.app.__settingTabs[0].display(),
   };
 }
 
@@ -385,6 +381,35 @@ describe("calendar events", () => {
       await show(h, "Schedule");
       expect(eventTitles(h)).toEqual(["Public holiday", "Standup", "Review"]);
       expect([...h.vault.hidden.keys()].filter((k) => k.includes("calendar-cache/") && k.endsWith(".json"))).toHaveLength(1);
+    });
+  });
+
+  describe("settings page", () => {
+    // @tg: verifies:: [[openspec:calendar-events#Calendar feeds#Number of calendars on the link]]
+    it("says on the link how many calendars there are", async () => {
+      const value = (h: Harness) => text(settingRow(openSettings(h), "Calendars").querySelector(".qx-settings-page-value"));
+      const h = await withFeed({ feeds: [FEED, { ...FEED, id: "feed-2", name: "Home" }] });
+      expect(value(h)).toBe("2 calendars");
+      const t = settingsTab(h);
+      await h.click(t.row("Home").querySelector<HTMLElement>("button[aria-label='Delete']")!);
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(t.rows()).toHaveLength(1);
+      expect(value(h)).toBe("1 calendar");
+      h.settings.calendarFeeds = [];
+      expect(value(h)).toBe("");
+    });
+
+    // In Obsidian 1.13 and later, the rows of an open page are not in the tab's `containerEl`
+    // @tg: verifies:: [[openspec:calendar-events#Feed errors]]
+    it.each(["1.12.0", "1.13.0"])("shows a failed refresh on the open page of Obsidian %s", async (version) => {
+      apiVersion.current = version;
+      const h = await withFeed();
+      const t = settingsTab(h, version === "1.13.0" ? openNativePage(h, "calendars") : undefined);
+      expect(t.status("Team")).toContain("Updated 10:00");
+      requestUrlMock.offline = true;
+      await h.runCommand("Refresh calendars");
+      expect(t.row("Team").querySelector(".qx-feed-status")!.classList.contains("is-error")).toBe(true);
+      requestUrlMock.offline = false;
     });
   });
 

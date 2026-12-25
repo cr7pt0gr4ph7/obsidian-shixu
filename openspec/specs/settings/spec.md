@@ -64,6 +64,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
 - "Motivation" (see "Motivation settings", "Streak settings" and "Daily goal setting")
 - "Task groups" (see "Grouping rule settings")
+- "Calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 
