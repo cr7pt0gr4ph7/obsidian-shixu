@@ -41,7 +41,7 @@ without the view. The title input SHALL have focus.
 - **THEN** the dialog opens, headed "New task from selection", with that title, the source link `[[Meeting notes]]` and the focus in the title
 
 #### Scenario: From a link
-- **WHEN** the link `obsidian://quiet-tasks?add=Buy%20milk` is opened and adding without asking is off
+- **WHEN** the link `obsidian://quiet-tasks?add=Buy%20milk` is opened and "Adding from links" is answered with "Always ask"
 - **THEN** the "New task" dialog opens with the title `Buy milk`
 
 ### Requirement: Dialog fields

@@ -156,8 +156,6 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   todayPanelDaySpan: 1 | 3 | 7;
   /** Usage hints: "Usage hints" and what is saved about each hint (see src/features/hints/state.ts) */
   hints: HintSettings;
-  /** "Add tasks from links without asking": an `obsidian://quiet-tasks?add=…` link adds its task without the dialog */
-  addFromLinksWithoutAsking: boolean;
   /** "Replace selection with link": "Add to Quiet Tasks" replaces the captured text with a link to the new task */
   replaceSelectionWithLink: boolean;
   /** The answers given to the dialogs shown only once (see "One-time questions" in the settings); a missing key: not answered */
@@ -199,18 +197,27 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
 
 /** The dialogs shown only once, and the answers each takes */
 export interface DialogAnswers {
-  /** "Add tasks from links without asking?", shown by the first link that adds a task */
+  /**
+   * "Add tasks from links without asking?", shown by the first link that adds a task: always show the "New task" dialog
+   * ("ask") or add the task without it ("add"); missing while unanswered, so the next such link shows the question
+   */
   addingFromLinks?: "ask" | "add";
 }
 export const ONE_TIME_DIALOGS = ["addingFromLinks"] as const satisfies readonly (keyof DialogAnswers)[];
 
-/** Saved dialog answers: only known dialogs with a known answer */
+/**
+ * Saved dialog answers: only known dialogs with a known answer. Earlier versions also saved the setting
+ * `addFromLinksWithoutAsking`, which decided once the question was answered: where it is saved, it corrects the answer, so
+ * links keep doing what they did. It never answers the question on its own. The caller drops the old setting, or it would
+ * undo a later choice.
+ */
 // @tg: implements:: [[openspec:settings#One-time questions page]]
-export function toDialogAnswers(value: unknown): DialogAnswers {
+export function toDialogAnswers(saved: { dialogs?: unknown; addFromLinksWithoutAsking?: unknown }): DialogAnswers {
   const out: DialogAnswers = {};
-  if (!value || typeof value !== "object") return out;
-  const v = (value as Record<string, unknown>).addingFromLinks;
-  if (v === "ask" || v === "add") out.addingFromLinks = v;
+  const { dialogs, addFromLinksWithoutAsking: old } = saved;
+  if (!dialogs || typeof dialogs !== "object") return out;
+  const v = (dialogs as Record<string, unknown>).addingFromLinks;
+  if (v === "ask" || v === "add") out.addingFromLinks = old === undefined ? v : old === true ? "add" : "ask";
   return out;
 }
 
@@ -354,7 +361,6 @@ export const DEFAULT_SETTINGS: QxSettings = {
   get hints() {
     return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
   },
-  addFromLinksWithoutAsking: false,
   replaceSelectionWithLink: false,
   get dialogs() {
     return {};

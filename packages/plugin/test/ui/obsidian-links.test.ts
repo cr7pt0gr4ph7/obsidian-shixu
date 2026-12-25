@@ -5,9 +5,9 @@ import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
 
 /** Settings of a user who answered the first adding link with "Always ask" */
-const ASKS = { dialogs: { addingFromLinks: "ask" }, addFromLinksWithoutAsking: false };
+const ASKS = { dialogs: { addingFromLinks: "ask" } };
 /** Settings of a user who answered it with "Add without asking" */
-const SILENT = { dialogs: { addingFromLinks: "add" }, addFromLinksWithoutAsking: true };
+const SILENT = { dialogs: { addingFromLinks: "add" } };
 
 const boot = (opts: SetupOptions = {}) =>
   setup({ open: false, ...opts, files: { Inbox: "", Home: "", Work: "", ...(opts.files ?? {}) }, settings: { listOrder: ["Inbox", "Home", "Work"], ...(opts.settings ?? {}) } });
@@ -178,7 +178,6 @@ describe("obsidian://quiet-tasks links", () => {
       await h.click(h.button("Add without asking", confirm(h).contentEl));
       expect(h.lines("Inbox")).toEqual(["- [ ] Call Anna"]);
       expect(h.modals).toHaveLength(0);
-      expect(h.saved.addFromLinksWithoutAsking).toBe(true);
       expect(h.saved.dialogs).toEqual({ addingFromLinks: "add" });
       await h.openLink("obsidian://quiet-tasks?add=Second");
       expect(h.modals).toHaveLength(0);
@@ -192,7 +191,7 @@ describe("obsidian://quiet-tasks links", () => {
       await h.click(h.button("Always ask", confirm(h).contentEl));
       expect(isNewTask(h)).toBe(true);
       expect(title(h).value).toBe("Call Anna");
-      expect(h.saved.addFromLinksWithoutAsking).toBe(false);
+      expect(h.saved.dialogs).toEqual({ addingFromLinks: "ask" });
       h.modal.close();
       await h.openLink("obsidian://quiet-tasks?add=Second");
       expect(h.modals).toHaveLength(1);

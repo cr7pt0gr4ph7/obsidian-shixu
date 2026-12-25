@@ -655,9 +655,10 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       settings[key] = Number.isInteger(v) && v >= min && v <= max ? v : DEFAULT_SETTINGS[key];
     }
     for (const key of ["autoStartBreaks", "focusSound", "focusNotification", "focusStatusBar"] as const) settings[key] = loaded[key] !== false;
-    settings.addFromLinksWithoutAsking = loaded.addFromLinksWithoutAsking === true;
     settings.replaceSelectionWithLink = loaded.replaceSelectionWithLink === true;
-    settings.dialogs = toDialogAnswers(loaded.dialogs);
+    settings.dialogs = toDialogAnswers(loaded);
+    // Its value is in the answer now
+    delete (settings as { addFromLinksWithoutAsking?: unknown }).addFromLinksWithoutAsking;
     if (typeof loaded.focusLogFile === "string" && loaded.focusLogFile.trim()) settings.focusLogFile = normalizePath(loaded.focusLogFile);
     settings.whatNowManualOrder = toManualOrder(loaded.whatNowManualOrder);
     settings.durationTags = toDurationTags(loaded.durationTags);

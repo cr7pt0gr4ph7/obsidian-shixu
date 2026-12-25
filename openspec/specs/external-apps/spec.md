@@ -264,7 +264,7 @@ only one of them could be changed as asked; if none fits, with `not-found`.
 
 `POST /v1/captures` SHALL open the "New task" dialog with `text` or `title` as the title, `note` as the note, `list` as the list and `links` as links of the type `link`, as "Adding
 from a link" in obsidian-links does, and SHALL bring Obsidian's window to the front. It SHALL always open the dialog,
-whatever "Add tasks from links without asking" is set to. A `list` that does not exist SHALL select the
+whatever "Adding from links" is answered with. A `list` that does not exist SHALL select the
 list the previous new task went to and show the notice "No list "<name>"".
 
 A capture SHALL have either `text` or `title`; one with both, or with neither, SHALL be refused with

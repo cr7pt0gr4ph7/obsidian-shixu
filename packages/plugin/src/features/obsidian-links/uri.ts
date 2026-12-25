@@ -1,7 +1,7 @@
 // `obsidian://quiet-tasks?…` links: opening a section, a list, a task or a tag filter, and adding a task from quick-add text,
 // for phone shortcuts, launchers and bookmarklets. The parameters mirror the plugin API's `open()` and `addTask()`.
 // Any app or web page can open such a link, so a link only adds a task without the "New task" dialog when the user
-// turned that on, and the first adding link asks.
+// answered so to the question of the first adding link, or chose so under "One-time questions" in the settings.
 import { Notice, type App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { linkFromText } from "@quiet-tasks/task-parser/text/links";
@@ -117,14 +117,13 @@ async function addFromLink(host: LinkHost, params: Record<string, string | undef
   add(host, params, text);
 }
 
-/** Record the answer to "Add tasks from links without asking?" and the setting it chooses */
+/** Record the answer to "Add tasks from links without asking?" */
 async function answer(host: LinkHost, choice: "ask" | "add") {
   host.settings.dialogs = { ...(host.settings.dialogs ?? {}), addingFromLinks: choice };
-  host.settings.addFromLinksWithoutAsking = choice === "add";
   await host.saveSettings();
 }
 
-/** Add the task of a link at once while "Add tasks from links without asking" is on, else open the prefilled dialog */
+/** Add the task of a link at once if the answer is "Add without asking", else open the prefilled dialog */
 // @tg: implements:: [[openspec:obsidian-links#Adding without asking]]
 function add(host: LinkHost, params: Record<string, string | undefined>, text: string) {
   const { store } = host;
@@ -133,7 +132,7 @@ function add(host: LinkHost, params: Record<string, string | undefined>, text: s
   const named = params.list !== undefined ? store.list(params.list) : null;
   const unknownList = params.list !== undefined && !named;
   const list = named?.name ?? defaultListName(store);
-  if (host.settings.addFromLinksWithoutAsking === true && !unknownList && text && list) {
+  if (host.settings.dialogs?.addingFromLinks === "add" && !unknownList && text && list) {
     void (async () => {
       const id = await store.addTask(list, text, undefined, { note: note.length ? note : undefined, links: link ? [{ type: "link", target: link }] : undefined });
       if (!id) return;

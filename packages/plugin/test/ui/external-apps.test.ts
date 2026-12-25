@@ -525,7 +525,7 @@ describe("captures", () => {
 
   // @tg: verifies:: [[openspec:external-apps#Capturing from an app#Text selected in a browser]]
   it("open the prefilled dialog, also when links add tasks without asking", async () => {
-    const { h, app } = await withApp({ settings: { addFromLinksWithoutAsking: true } });
+    const { h, app } = await withApp({ settings: { dialogs: { addingFromLinks: "add" } } });
     const r = await app.post("/captures", { text: "Read this", note: "one\ntwo", list: "Inbox", ...link("https://example.com/post", "A post") });
     expect([r.status, r.body.capture.state, r.body.replayed]).toEqual([202, "open", false]);
     expect(field(h).value).toBe("Read this");
