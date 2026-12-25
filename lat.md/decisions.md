@@ -6059,6 +6059,7 @@ A value saved for a removed setting stays in `data.json` and is ignored: it caus
 - "Fill checkboxes in the list color": a checked batch checkbox always has its list's color, as the completion circle does, so the colors mean the same in and out of batch mode (see [[view#The Quiet Tasks view#Task row]]).
 - "Default sort order": only the row went, since the header's sort button (the `⋯` menu on phones) changes and saves the same value for all boards (see [[view#Sort mode]]). No choice was lost or reset.
 - 'Show "Day complete"': the line is always shown. It is one quiet line that comes only on a finished day, takes the place of the hint for an empty card and disappears with the next open task (see [[decisions#A finished day is derived, not stored]]).
+- "Space after date emojis": dates and times are always written with the space, as the Tasks plugin writes them ([[constraints#Tasks plugin task format]]). Lines without it are read as before, and no file is rewritten because of the update ([[decisions#Settings never rewrite list files]]).
 
 <option outcome="rejected">
 

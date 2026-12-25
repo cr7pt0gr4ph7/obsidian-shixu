@@ -816,29 +816,27 @@ the `⏳` date SHALL be read as the task's deadline (the Tasks plugin rewrites `
 
 ### Requirement: Space after date emojis
 
-With the setting "Space after date emojis" on (the default), the plugin SHALL write a space
-between `➕`, `🛫`, the date emoji, `🗓️`, `⏰`, `✅` or `❌` and the value (`📅 2026-12-05`); with it off,
-none (`📅2026-12-05`). Both forms SHALL always be recognized.
-
-#### Scenario: Compact writing
-- **GIVEN** the setting is off
-- **WHEN** a task with date 2026-12-05 and time 09:30 is written
-- **THEN** the line contains `📅2026-12-05 ⏰09:30`
+The plugin SHALL write a space between `➕`, `🛫`, the date emoji, `🗓️`, `⏰`, `✅` or `❌` and the value
+(`📅 2026-12-05`). This SHALL NOT depend on a setting: a choice saved by an earlier version SHALL have no effect. Lines
+without the space (`📅2026-12-05`) SHALL be recognized too, and SHALL stay as they are until their list is saved for
+another reason.
 
 #### Scenario: Default writing
 - **GIVEN** a new installation
 - **WHEN** a task with the created date 2026-12-01, the date 2026-12-05 and the time 09:30 is written
 - **THEN** the line contains `➕ 2026-12-01 📅 2026-12-05 ⏰ 09:30`
 
-#### Scenario: Compact completed task
-- **GIVEN** the setting is off
-- **WHEN** a task completed on 2026-12-05 is written
-- **THEN** the line ends with `✅2026-12-05`
+#### Scenario: Lines without the space
+- **GIVEN** a list file contains `- [ ] a 📅2026-12-05 ⏰09:30` and `- [x] b ✅2026-12-05`
+- **WHEN** the plugin reads the file
+- **THEN** `a` has the date 2026-12-05 and the time 09:30, `b` is completed on 2026-12-05, and the file is unchanged
+- **WHEN** another task of the list is completed
+- **THEN** the lines are `- [ ] a 📅 2026-12-05 ⏰ 09:30` and `- [x] b ✅ 2026-12-05`
 
-#### Scenario: Both forms read
-- **GIVEN** the setting is on
-- **WHEN** the plugin reads `- [ ] a 📅2026-12-05`
-- **THEN** the date is 2026-12-05
+#### Scenario: Turned off in an earlier version
+- **GIVEN** an earlier version saved that no space is written
+- **WHEN** the list with `- [ ] a 📅2026-12-05` is saved
+- **THEN** the line is `- [ ] a 📅 2026-12-05`
 
 ### Requirement: Subtask indentation
 
@@ -1186,7 +1184,7 @@ stay where it is in the text. The plugin SHALL NOT fill in placeholders.
 
 A task MAY have a deadline in addition to, or without, its date. The plugin SHALL read it from
 `🗓️ YYYY-MM-DD`, with or without the variation selector (U+FE0F) after `🗓` and with or without a
-space before the date, and SHALL write it as `🗓️`, following "Space after date emojis". The date
+space before the date, and SHALL write it as `🗓️` with a space (see "Space after date emojis"). The date
 emoji setting SHALL NOT change how the deadline is written. Subtasks MAY have a deadline too. A
 second `🗓️` date in a line SHALL stay in the title.
 
@@ -1207,11 +1205,6 @@ second `🗓️` date in a line SHALL stay in the title.
 - **GIVEN** the selected date emoji is `📅`
 - **WHEN** a task with the date 2026-12-08 and the deadline 2026-12-11 is written
 - **THEN** the line contains `📅 2026-12-08 🗓️ 2026-12-11`
-
-#### Scenario: No space after date emojis
-- **GIVEN** "Space after date emojis" is off
-- **WHEN** a task with the deadline 2026-12-11 is written
-- **THEN** the line contains `🗓️2026-12-11`
 
 #### Scenario: Completed task keeps its deadline
 - **WHEN** the plugin reads and writes `- [x] a 📅 2026-12-08 🗓️ 2026-12-11 ✅ 2026-12-09`

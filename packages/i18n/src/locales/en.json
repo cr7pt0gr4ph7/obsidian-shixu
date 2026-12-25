@@ -620,8 +620,6 @@
     "groupsDesc": "With \"Groups\" turned on in the header, each run of tasks that match the same rule gets a header. The first matching rule counts; the order of the tasks doesn't change.",
     "groupsHeading": "Task groups",
     "helpQuickSyntax": "Help & quick syntax",
-    "insertSpaceAfterDateEmoji": "Space after date emojis",
-    "insertSpaceAfterDateEmojiDesc": "Write <code>📅 2026-12-05</code> instead of <code>📅2026-12-05</code>, for all dates and times.",
     "language": "Language",
     "languageDesc": "Folder and field names you already use don't change.",
     "languageObsidian": "Same as Obsidian ({{language}})",

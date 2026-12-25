@@ -947,7 +947,7 @@ describe("settings", () => {
     it("offers the format settings under Markdown settings", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Emoji shorthands", "Space after date emojis", "Subtask indentation", "Add creation date to new tasks"]);
+      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Emoji shorthands", "Subtask indentation", "Add creation date to new tasks"]);
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
       expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
     });
@@ -988,25 +988,11 @@ describe("settings", () => {
       expect(h.lines("Home").slice(0, 2)).toEqual(["- [ ] p", "    - [ ] c"]);
     });
 
-    // @tg: verifies:: [[openspec:settings#Markdown format settings#Space setting does not rewrite files]]
-    it("leaves the file unchanged after turning off the space after date emojis until the list is saved again", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Markdown settings");
-      const writes = h.vault.writes.length;
-      await h.toggle(t.toggle("Space after date emojis"));
-      expect(h.saved.insertSpaceAfterDateEmoji).toBe(false);
-      expect(h.vault.writes.length).toBe(writes);
-      expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b"]);
-      await h.click(h.$(".qx-circle", h.row("b"))!);
-      expect(h.lines("Home")[0]).toBe("- [ ] a 📅2026-12-05");
-    });
-
     // @tg: verifies:: [[openspec:settings#Markdown format settings]]
-    it("offers emoji shorthands, the space after date emojis and both date emojis", async () => {
+    it("offers emoji shorthands and both date emojis", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
       expect(t.toggle("Emoji shorthands")).not.toBeNull();
-      expect(t.toggle("Space after date emojis")).not.toBeNull();
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
     });
   });
