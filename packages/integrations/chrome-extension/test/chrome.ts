@@ -22,6 +22,7 @@ export function fakeChrome() {
       setBadgeText: vi.fn(async ({ text }: { text: string }) => void (badge = text)),
       setBadgeBackgroundColor: vi.fn(async () => {}),
       setTitle: vi.fn(async () => {}),
+      setIcon: vi.fn(async (_: { path: Record<number, string> }) => {}),
     },
     alarms: {
       onAlarm: event(),

@@ -208,6 +208,21 @@ The extension SHALL be connected by the user's consent in Obsidian. While it wai
 - **WHEN** the user disconnects in the settings
 - **THEN** the panel shows no tasks and offers to connect again
 
+### Requirement: Choice of the toolbar icon
+
+The context menu of the extension's toolbar button SHALL offer three icons under "Icon" and mark the chosen one: "Square",
+"Circle" and "Calendar", the icon of the plugin's tab in Obsidian. The square SHALL be the default. A
+choice SHALL apply at once and SHALL be kept when Chrome is closed.
+
+#### Scenario: Default icon
+- **GIVEN** the user never chose an icon
+- **THEN** the square is shown and marked in the menu
+
+#### Scenario: Choose an icon
+- **WHEN** the user chooses "Calendar" in the menu
+- **THEN** the icon changes at once and no task is created
+- **AND** after a restart the same icon is shown and marked
+
 ### Requirement: Page text is only text
 
 Text from web pages and tasks SHALL be shown as text and never as HTML.

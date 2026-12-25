@@ -1,15 +1,19 @@
 import { wakeWhileWaiting } from "@quiet-tasks/webextension-client/alarm";
+import type { Storage } from "@quiet-tasks/webextension-client/storage";
 import type { FlushResult, NewTask, Outbox } from "./backend/backend";
 import { captureTab } from "./capture/captureTab";
 import { tr } from "./i18n";
 import { WAITING_CHANGED, type Answers, type CaptureAnswer, type Request } from "./messages";
+import { createToolbarIcon } from "./toolbarIcon";
 
 const ALARM = "send-waiting";
 const RED = "#ef4444";
 const BLUE = "#0071e3";
 
 /** Registers all listeners at once: Chrome only wakes the worker for those that exist after its first run */
-export function createWorker(outbox: Outbox) {
+export function createWorker(outbox: Outbox, storage: Storage) {
+  const icon = createToolbarIcon(storage);
+
   /** Show how many tasks wait, and try again every minute while some do */
   const showWaiting = async () => {
     const all = await outbox.waiting();
@@ -81,10 +85,11 @@ export function createWorker(outbox: Outbox) {
     chrome.contextMenus.removeAll(() => {
       chrome.contextMenus.create({ id: "selection", title: tr("menuSelection"), contexts: ["selection"] });
       chrome.contextMenus.create({ id: "page", title: tr("menuPage"), contexts: ["page", "action"] });
+      void icon.addMenu();
     });
   });
   chrome.contextMenus.onClicked.addListener((menu, tab) => {
-    if (tab) void capture(tab, menu);
+    if (!icon.choose(menu.menuItemId) && tab) void capture(tab, menu);
   });
   chrome.commands.onCommand.addListener((command, tab) => {
     if (command === "capture" && tab) void capture(tab);
@@ -97,6 +102,7 @@ export function createWorker(outbox: Outbox) {
   void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
   // Chrome may drop alarms when it is restarted or updated
   void showWaiting();
+  void icon.show();
 
   chrome.runtime.onStartup.addListener(() => void flush());
   chrome.alarms.onAlarm.addListener((alarm) => {
