@@ -417,7 +417,6 @@ export class QxSettingTab extends PluginSettingTab {
       },
       this.pageLinks(),
       this.dayPlanningDefinitions(),
-      this.customizationDefinitions(),
       this.motivationDefinitions(),
       ...this.groupingDefinitions(),
       ...this.calendarDefinitions(),
@@ -464,6 +463,13 @@ export class QxSettingTab extends PluginSettingTab {
       type: "group",
       heading: tr("settings.morePages"),
       items: [
+        {
+          type: "page",
+          id: "interaction",
+          name: tr("settings.customizations"),
+          desc: tr("settings.customizationsDesc"),
+          items: [this.customizationDefinitions()],
+        },
         {
           type: "page",
           id: "markdown",
@@ -1161,14 +1167,12 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** Optional changes to how the view reacts to input */
+  /** "Customizations": optional changes to how the view reacts to input, and the date chips of the dialogs */
   // @tg: implements:: [[openspec:settings#Customizations]] {reviewed: "fp:be5d80d24e70"}
   private customizationDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
-      heading: tr("settings.customizations"),
       items: [
-        groupDescription(tr("settings.customizationsDesc")),
         {
           name: tr("settings.batchClickSelectsOnly"),
           desc: tr("settings.batchClickSelectsOnlyDesc"),
