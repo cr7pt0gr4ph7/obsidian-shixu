@@ -5,6 +5,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
   import { weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
+  import { doneArea, doneIconHint } from "@quiet-tasks/task-views/today";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -252,7 +253,7 @@
                 {@attach taskDrag(ctx, r.task.id)}
                 {@attach r.proposed && tooltip(tr("view.proposedTime"))}
               >
-                <TaskCircle {ctx} id={r.task.id} status={r.status} color={r.color} />
+                <TaskCircle {ctx} id={r.task.id} status={r.status} color={r.color} area={doneArea(r.task, data.dStr)} hint={doneIconHint(r.task, data.dStr)} />
                 <span class="qx-tl-time">{r.time || hour.label}</span>
                 <span class="qx-tl-title">{r.title}</span>
                 {#if r.task.shelved}<span class="qx-meta-shelved" {@attach tooltip(tr("view.shelved"))} {@attach icon("archive")}></span>{/if}

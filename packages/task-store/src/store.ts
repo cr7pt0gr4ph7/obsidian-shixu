@@ -29,7 +29,7 @@ import { localStamp } from "./history/file";
 import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./history/renames";
 import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/describe";
 import { LIST_ICONS, listColorValue, PALETTE } from "./lists/appearance";
-import { dayOffDates, isDayOffTask, isDeadlineOnly, postponedDays, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
+import { dayOffDates, isDayOffTask, isDeadlineOnly, isOnDate, postponedDays } from "@quiet-tasks/task-parser/taskDates";
 import { applyPatch, copyForDuplicate, countPostponed, dropAtHour, dropOnDate, dropProposedTime, FAKE_REPEAT_NAMES, rescheduleTask } from "./tasks/edit";
 import { cleanListName, isInFolder, isRootFolder, listTitle, ROOT_FOLDER } from "./lists/folders";
 import { removeFrontmatterProps, replaceFrontmatterProp, setFrontmatterProps, splitFrontmatter, yamlScalar } from "@quiet-tasks/task-parser/format/frontmatter";
@@ -3901,7 +3901,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     const hits = this.outermostHits(ids);
     if (!hits.length) return 0;
     // A completed task can't go to a later day, and one that is on the day already stays as it is (see dropOnDate)
-    const goes = (h: TaskHit) => isOpenStatus(h.task.status) || (dateStr <= today() && (!taskCoversDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
+    const goes = (h: TaskHit) => isOpenStatus(h.task.status) || (dateStr <= today() && (!isOnDate(h.task, dateStr) || h.task.shelved || !h.list.tasks.includes(h.task)));
     const resched = hits.filter((h) => !dayIds.includes(h.task.id) && goes(h));
     // With `toTopLevel` subtasks are top-level tasks of the day afterwards, so they get a place in its order too
     const topLevel = (h: TaskHit) => toTopLevel || h.list.tasks.includes(h.task);

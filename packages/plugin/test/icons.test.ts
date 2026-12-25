@@ -7,6 +7,7 @@ import { BUNDLED_ICONS, iconSvg, registerMissingIcons, unregisterIcons } from "#
 import { LIST_ICONS } from "@quiet-tasks/task-store/lists/appearance";
 import { SECTIONS } from "#obsidian-plugin/view/sections";
 import { DEFAULT_TASK_STATUSES } from "#obsidian-plugin/statuses";
+import { AREA_ICONS } from "#obsidian-plugin/view/task/statusMenu";
 
 afterEach(() => iconRegistry.clear());
 
@@ -92,13 +93,13 @@ describe("bundled icon set", () => {
   });
 
   it("contains the list icons, the section icons and the default list icons", () => {
-    const ids = [...LIST_ICONS.map((ic) => ic.id), ...SECTIONS.map((s) => s.icon), "rocket", "briefcase", "book-open", "home", "trending-up", "flame", "heart", "folder", ...DEFAULT_TASK_STATUSES.flatMap((s) => (s.symbol ? [s.symbol] : []))];
+    const ids = [...LIST_ICONS.map((ic) => ic.id), ...SECTIONS.map((s) => s.icon), "rocket", "briefcase", "book-open", "home", "trending-up", "flame", "heart", "folder", ...Object.values(AREA_ICONS), ...DEFAULT_TASK_STATUSES.flatMap((s) => (s.symbol ? [s.symbol] : []))];
     expect(ids.filter((id) => !(id in BUNDLED_ICONS))).toEqual([]);
   });
 
   it("bundles no icon that src/ doesn't use", () => {
     const names = iconNamesInSources();
-    const used = new Set([...names.keys(), ...LIST_ICONS.map((ic) => ic.id), ...DEFAULT_TASK_STATUSES.map((s) => s.symbol)]);
+    const used = new Set([...names.keys(), ...LIST_ICONS.map((ic) => ic.id), ...DEFAULT_TASK_STATUSES.map((s) => s.symbol), ...Object.values(AREA_ICONS)]);
     expect(Object.keys(BUNDLED_ICONS).filter((id) => !used.has(id))).toEqual([]);
   });
 });

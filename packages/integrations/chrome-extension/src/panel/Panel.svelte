@@ -32,7 +32,7 @@
   let waiting: WaitingTask[] = $state([]);
   let busy: string[] = $state([]);
   let message = $state("");
-  /** Tasks completed here, the last one at the end. An overdue one leaves today at once, so its row cannot take it back */
+  /** Tasks completed here, the last one at the end. A completed one leaves the open tasks at once, so its row cannot take it back */
   let completions: { id: string; title: string }[] = $state([]);
   const last = $derived(completions.at(-1));
   let showClosed = $state(false);

@@ -291,6 +291,21 @@ describe("dropping a completed task on a day", () => {
     expect(h.titles(h.$('.qx-month-day-card[data-date="2026-12-03"]')!)).toContain("c");
   });
 
+  // @tg: verifies:: [[openspec:task-operations#Dropping a completed task on a day#Day it was completed on]]
+  it("leaves a task dropped on the day it was completed on as it is", async () => {
+    const late = "- [x] c 📅 2026-12-03 ✅ 2026-12-05";
+    const h = await board("week", { Home: late }, shown);
+    await h.drag(h.row("c", day(h, "2026-12-03")), head(day(h, "2026-12-05")));
+    expect(h.lines("Home")).toEqual([late]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Dropping a completed task on a day#Hour of the day it was completed on]]
+  it("changes only the time at another hour of the day it was completed on", async () => {
+    const h = await board("week", { Home: "- [x] c 📅 2026-12-03 ⏰ 09:00 ✅ 2026-12-05" }, shown);
+    await h.store.dropInTimeline(h.store.lists[0].tasks[0].id, "2026-12-05", 14, "2026-12-05");
+    expect(h.lines("Home")).toEqual(["- [x] c 📅 2026-12-03 ⏰ 14:00 ✅ 2026-12-05"]);
+  });
+
   // @tg: verifies:: [[openspec:task-operations#Dropping a completed task on a day#Selection with completed tasks]]
   it("leaves out the completed tasks of a selection dropped on a later day", async () => {
     const h = await board("day", { Home: `${DONE}\n- [ ] a 📅 2026-12-05` }, { ...shown, daySpan: 3 });

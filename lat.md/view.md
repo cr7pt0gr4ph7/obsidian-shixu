@@ -113,7 +113,7 @@ Why headers never reorder tasks: [[decisions#Group headers follow the row order]
 
 The date-based boards: "My day" (1, 3 or 7 day cards, then the [[data-model#Shelf]]), "My week" (Monday to Sunday, then the shelf), "My month" (completion heatmap and day stream) and "Schedule" (one day as an hourly timeline).
 
-Which task shows on which day follows one rule for all of them, including multi-day and overdue tasks. Days, cards, hour slots and "All day / no time" of "Schedule" are drop targets that reschedule.
+Which task shows on which day follows one rule for all of them, including multi-day, overdue and completed tasks: a completed one is on its planned days and on its completion day, in areas that say which ([[decisions#Closed tasks show on their planned day and their completion day]]). Days, cards, hour slots and "All day / no time" of "Schedule" are drop targets that reschedule.
 
 Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
 
@@ -135,6 +135,7 @@ The timed tasks of "Schedule" act like the events of the timeline: task menu on 
 - defines:: [[openspec:planning-boards#Schedule interactions]]
 - defines:: [[openspec:planning-boards#Task menu of a schedule event]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
+- defines:: [[openspec:planning-boards#Completed tasks of a day]]
 
 #### Fit my day
 

@@ -148,7 +148,7 @@ describe("complete and reopen", () => {
 
   // @tg: verifies:: [[openspec:chrome-extension#Complete and reopen#Undo for an overdue task]]
   it("takes back completed tasks that are not shown any more, the last one first", async () => {
-    // As in Obsidian, a completed overdue task is no longer one of today's
+    // A view need not hold a completed task, e.g. when it is cut at the limit
     const view = backend.view.bind(backend);
     vi.spyOn(backend, "view").mockImplementation(async (choice) => {
       const v = await view(choice);

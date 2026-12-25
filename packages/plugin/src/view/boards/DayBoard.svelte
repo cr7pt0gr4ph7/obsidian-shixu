@@ -206,7 +206,7 @@
           expanded={ctx.dayProgressExpanded}
           onToggle={toggleProgress}
         />
-        <DoneList {ctx} rows={day.doneRows} hidden={!ctx.dayProgressExpanded} />
+        <DoneList {ctx} rows={day.doneRows} date={day.d} hidden={!ctx.dayProgressExpanded} />
       {/if}
 
       {#if !collapsed}

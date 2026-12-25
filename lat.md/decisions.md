@@ -1565,9 +1565,9 @@ A task is noticed as failed late just as often as it is ticked off late, and why
 
 ## A completed task dropped on a day is completed that day
 
-Dropping a completed task on another day changes its completion date, and on boards that show it on its planned day the planned dates too, so that it appears where it was dropped. The maintainer decided the first part on 2026-12-23.
+Dropping a completed task on another day changes its completion date, and outside "My month" the planned dates too, so that it moves to where it was dropped. The maintainer decided the first part on 2026-12-23.
 
-"My month" lists completed tasks on their completion date, but the day cards, the timeline and "Schedule" list them on their planned date: with the completion date alone, the task would stay where it was and the drop would look broken. [[packages/task-store/src/store.ts#TaskStore#dropOnDay]] therefore moves the planned range along there, keeping its length. A later day is refused with a notice, as a task cannot be completed in the future; a mixed selection reschedules its open tasks only.
+The boards list a completed task on its planned days too: with the completion date alone, the task would stay where it was dragged from and the drop would look broken. [[packages/task-store/src/store.ts#TaskStore#dropOnDay]] therefore moves the planned range along on the day cards, in the timeline and in "Schedule", keeping its length. On a day the task is on already, nothing changes. A later day is refused with a notice, as a task cannot be completed in the future; a mixed selection reschedules its open tasks only.
 
 - motivated_by:: [[decisions#Date moves of completed tasks change the completion date]] {weight: primary}
 
@@ -3103,7 +3103,7 @@ A separate, simpler row component for the panel: two rows to keep alike in conte
 
 A card of the Today panel is computed by the same functions as the card of that day in "My day": tasks on a day, overdue tasks on today, shelved tasks left out, the day order, group headers and the progress bar.
 
-The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and whether its done list is open are its own. The done list itself is one component for both (`DoneList.svelte`): slim lines, since a finished task only needs to be recognized, and its details, one click away, reopen it.
+The panel narrows by the chosen context, a saved mode, and not by the search and filters of a session of the main view. The status bar item counts with the same functions. The panel always hides completed tasks in its cards and keeps them behind the progress bar, and its day span and whether its done list is open are its own. The done list itself is one component for both (`DoneList.svelte`): slim lines, since a finished task only needs to be recognized, and its details, one click away, reopen it. It has the areas of [[decisions#Closed tasks show on their planned day and their completion day]].
 
 <option outcome="rejected">
 
@@ -4497,7 +4497,48 @@ The task is still unscheduled: "Unscheduled", the matrix's "No date" and `date:n
 
 <option outcome="rejected">
 
-Showing every completed task on its completion date: tasks with a date would leave the day they were planned for.
+Showing every completed task on its completion date alone: tasks with a date would leave the day they were planned for. They are on both days since [[decisions#Closed tasks show on their planned day and their completion day]].
+
+</option>
+
+## Closed tasks show on their planned day and their completion day
+
+A completed or failed task is on every day it was planned for and on the day it was closed. The maintainer asked for this on 2026-12-25, so that an overdue task completed today is among today's completed tasks.
+
+Two requirements give the rule: what was done on a day is visible on that day, and what was planned for a day is visible on that day. [[packages/task-parser/src/taskDates.ts#isOnDate]] states it, and `rowsOnDay` applies it, so every board, the Today panel, the status bar and external apps agree. Showing a task twice is only clear if each place says why it is there, hence the areas of [[packages/task-views/src/today.ts#doneAreas]] the icons of tasks closed on another day than planned, and the tooltips of both. A tooltip is the `aria-label` ([[decisions#Tooltips from aria-label]]), so a circle with one keeps "Reopen" as its `aria-description`, and a heading is named by its text through `aria-labelledby`.
+
+The filters for a day, the matrix and the API keep asking for the planned day ([[packages/task-parser/src/taskDates.ts#taskCoversDate]]): `completed:` already asks for the other one. Statistics, the heatmap and the badges of "My month" count a task once, on its completion day.
+
+- motivated_by:: [[decisions#One completion day for every figure]] {weight: secondary, note: "figures still count a task once"}
+- motivated_by:: [[decisions#Completed tasks without a date sit on their completion date]] {weight: secondary, note: "the same for tasks with a plan"}
+
+<option outcome="chosen">
+
+Both days, with the completed tasks of a day in three areas: planned earlier, of the day, completed on another day.
+
+</option>
+
+<option outcome="rejected">
+
+Only the completion date: every task is in one place, but a past day no longer shows what was planned for it.
+
+</option>
+
+<option outcome="rejected">
+
+Both days in one list with a mark and a date on each row: shorter, but the reader has to work out per row why it is there.
+
+</option>
+
+<option outcome="rejected">
+
+Only adding late completions to today: they would leave the day again at midnight, and past days would follow another rule than today.
+
+</option>
+
+<option outcome="rejected">
+
+Moving the date to the completion date on completing: one place without a new rule, but the plan is lost from the file.
 
 </option>
 

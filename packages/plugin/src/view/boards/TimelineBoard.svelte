@@ -5,6 +5,7 @@
   // chips and multi-day bars, and one row per hour from 07:00 to 23:00 whose height follows its fullest cell. The
   // board scrolls sideways when the columns need more than its width; the hour labels and headings stay in place
   import { tr } from "@quiet-tasks/i18n";
+  import { doneArea, doneIconHint } from "@quiet-tasks/task-views/today";
   import { pad } from "@quiet-tasks/utilities/dates";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
@@ -109,8 +110,8 @@
   const stripLayer = (i: number) => (el: HTMLElement) => el.parentElement?.querySelector<HTMLElement>(`:scope > .qx-tlb-strip-day[data-col="${i}"]`) ?? null;
 </script>
 
-{#snippet itemBody(it: Item, showTime: boolean)}
-  <TaskCircle {ctx} id={it.id} status={it.status} color={it.color} />
+{#snippet itemBody(it: Item, showTime: boolean, day?: string)}
+  <TaskCircle {ctx} id={it.id} status={it.status} color={it.color} area={day ? doneArea(it.task, day) : null} hint={day ? doneIconHint(it.task, day) : null} />
   {#if showTime && it.time}<span class="qx-tlb-time">{it.time}</span>{/if}
   <span class="qx-tlb-title">{it.title}</span>
   <!-- svelte-ignore a11y_consider_explicit_label -->
@@ -134,7 +135,7 @@
     {@attach longPress((pos) => openTaskMenu(ctx, pos, it.task, it.list))}
     {@attach timelineDrag(ctx, it.id, () => day)}
   >
-    {@render itemBody(it, kind === "event")}
+    {@render itemBody(it, kind === "event", day)}
   </div>
 {/snippet}
 

@@ -5,7 +5,7 @@
   import { addDays, fmtDate, pad, parseDateOrToday, today, weekdayIndex } from "@quiet-tasks/utilities/dates";
   import { fmtMonthDay, weekdayShort } from "@quiet-tasks/task-views/dateLabels";
   import { tr } from "@quiet-tasks/i18n";
-  import { isDayOffTask, planDate } from "@quiet-tasks/task-parser/taskDates";
+  import { isDayOffTask, lastPlannedDay, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
   import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
@@ -43,11 +43,14 @@
     if (ctx.monthSelectedDate !== selected) ctx.monthSelectedDate = selected;
   });
 
+  /** The one day a completed task counts for in the calendar and the badges: its completion date */
+  const doneDay = (t: TaskNode) => t.completedAt || planDate(t);
+
   const data = $derived.by(() => {
     void ctx.rev;
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const todayStr = today();
-    // Group the month's tasks by date (completion records go under completedAt first, incomplete tasks under due)
+    // Group the month's tasks by date (completed and failed tasks under their planned days and their completion day)
     const byDay = new Map<string, TaskHit[]>();
     // Days with tasks that the search, the filters or the chosen context hide
     const hiddenDays = new Set<string>();
@@ -67,18 +70,29 @@
       byDay.get(ds)?.push({ list, task });
       return true;
     };
+    /** Files a completed or failed task under its planned days and its completion day */
+    const pushClosed = (list: ListInfo, t: TaskNode, shown: boolean) => {
+      const days = new Set<string>();
+      if (t.startDate && t.due && t.startDate < t.due) {
+        for (let dd = 1; dd <= daysInMonth; dd++) if (taskCoversDate(t, `${monthPrefix}${pad(dd)}`)) days.add(`${monthPrefix}${pad(dd)}`);
+      } else days.add(lastPlannedDay(t) ?? "");
+      days.add(t.completedAt || "");
+      for (const ds of days) if (ds.startsWith(monthPrefix)) push(ds, list, t, shown);
+    };
     let monthDoneTotal = 0;
     for (const l of ctx.store.lists) {
       for (const t of l.tasks) {
         const shown = matchesQuery(ctx, t, l.name);
         if (isCompletedStatus(t.status)) {
-          const bucketDate = t.completedAt || planDate(t);
-          if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
-          if (!push(bucketDate, l, t, shown)) continue;
+          pushClosed(l, t, shown);
+          const bucketDate = doneDay(t);
+          if (!shown || !bucketDate?.startsWith(monthPrefix)) continue;
           doneCountByDay.set(bucketDate, (doneCountByDay.get(bucketDate) || 0) + 1);
           if (!isDayOffTask(t, dayOffTag)) goalCountByDay.set(bucketDate, (goalCountByDay.get(bucketDate) || 0) + 1);
           monthDoneTotal++;
-        } else if (isOpenStatus(t.status) && t.startDate && t.due && t.startDate < t.due) {
+        } else if (!isOpenStatus(t.status)) {
+          pushClosed(l, t, shown);
+        } else if (t.startDate && t.due && t.startDate < t.due) {
           for (let dd = 1; dd <= daysInMonth; dd++) {
             const ds = `${monthPrefix}${pad(dd)}`;
             if (ds >= t.startDate && ds <= t.due) {
@@ -86,9 +100,9 @@
             }
           }
         } else {
-          const bucketDate = planDate(t) || t.startDate;
+          const bucketDate = lastPlannedDay(t);
           if (!bucketDate || !bucketDate.startsWith(monthPrefix)) continue;
-          if (push(bucketDate, l, t, shown) && isOpenStatus(t.status) && !isDayOffTask(t, dayOffTag)) openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
+          if (push(bucketDate, l, t, shown) && !isDayOffTask(t, dayOffTag)) openCountByDay.set(bucketDate, (openCountByDay.get(bucketDate) || 0) + 1);
         }
       }
     }
@@ -117,12 +131,12 @@
         const dObj = parseDateOrToday(ds);
         const raw = byDay.get(ds) || [];
         const rows = ctx.sortRows(ctx.monthOnlyDone ? raw.filter((r) => isCompletedStatus(r.task.status)) : raw);
-        const doneN = rows.filter((r) => isCompletedStatus(r.task.status)).length;
+        const doneN = rows.filter((r) => isCompletedStatus(r.task.status) && doneDay(r.task) === ds).length;
         const openN = rows.filter((r) => isOpenStatus(r.task.status) && !isDayOffTask(r.task, dayOffTag)).length;
         const noMatches = !rows.length && (raw.length > 0 || hiddenDays.has(ds));
         const dayEvents = events.get(ds) ?? [];
         const taskBadge =
-          doneN > 0 ? tr("view.badgeDone", { doneN }) + (openN > 0 ? tr("view.badgeOpenSuffix", { openN }) : "") : openN > 0 ? tr("view.badgeOpen", { openN }) : "";
+          doneN > 0 ? tr("view.badgeDone", { doneN }) + (openN > 0 ? tr("view.badgeOpenSuffix", { openN }) : "") : openN > 0 ? tr("view.badgeOpen", { openN }) : rows.some((r) => !isOpenStatus(r.task.status)) ? tr("view.badgeDone", { doneN }) : "";
         const eventBadge = dayEvents.length ? tr("calendar.eventCount", { count: dayEvents.length }) : "";
         // @tg: implements:: [[openspec:planning-boards#My month day stream]]
         const badge = [taskBadge, eventBadge].filter(Boolean).join(" · ") || (noMatches ? tr("history.noMatches") : tr("view.free"));

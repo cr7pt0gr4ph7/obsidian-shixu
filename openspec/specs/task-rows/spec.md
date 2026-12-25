@@ -16,7 +16,9 @@ number of completed subtasks (`1/3`) if it has subtasks, and right-aligned meta 
 row is at most 480 pixels wide, or on phones, the meta information SHALL be shown on a second line below
 the title instead, so the title keeps the row's full width. In a wider row the title SHALL keep the
 width it needs, up to 40% of the row; meta information that doesn't fit beside that SHALL go below the
-title. The completion circle SHALL be named after what it does, "Complete" or "Reopen".
+title. The completion circle SHALL be named after what it does, "Complete" or "Reopen"; that of a completed or
+failed task shown for a day has the tooltip of planning-boards "Completed tasks of a day" as its name and what it does
+as its description.
 
 #### Scenario: Wikilink with alias
 - **WHEN** a task is titled `Read [[Book notes|notes]]`

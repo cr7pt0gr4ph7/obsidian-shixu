@@ -184,8 +184,8 @@ and the number of their open top-level tasks, and the list a new task would go t
 `GET /v1/views/today` SHALL give the open tasks that today's card of the Today panel holds, in its order
 (see today-panel "Today panel content"), with the overdue ones; `/v1/views/overdue` SHALL give the overdue
 ones among them; `/v1/views/list` SHALL give the open tasks of one list in the order of the list's
-section. With `completed=true` the first SHALL also give the closed tasks of today and the last those of
-the list. Every view SHALL be narrowed by the context chosen in Obsidian, and name it, but not by the search
+section. With `completed=true` the first SHALL also give the closed tasks of today, those planned for
+it and those closed on it, and the last those of the list. Every view SHALL be narrowed by the context chosen in Obsidian, and name it, but not by the search
 and the filters of the Quiet Tasks view. Every view SHALL give the plugin's current day and today's progress as
 the Today panel counts it. Which tasks are open, closed or overdue SHALL follow from the type of their status
 (see task-statuses "Status types").
@@ -209,6 +209,11 @@ the Today panel counts it. Which tasks are open, closed or overdue SHALL follow 
 - **GIVEN** today is 2026-12-24 and `- [x] a 📅 2026-12-24 ✅ 2026-12-24`
 - **WHEN** an app requests the view `today` with `completed=true`
 - **THEN** `a` is in `completed` and not in `tasks`
+
+#### Scenario: Overdue task closed today
+- **GIVEN** today is 2026-12-24 and `- [x] a 📅 2026-12-20 ✅ 2026-12-24`
+- **WHEN** an app requests the view `today` with `completed=true`
+- **THEN** `a` is in `completed`, and the progress counts it as done
 
 #### Scenario: Statuses in views
 - **GIVEN** today's tasks `- [/] a`, `- [&] b`, `- [!] c` and `- [-] d`, and the user's status `review` of the type In progress on `- [r] e`

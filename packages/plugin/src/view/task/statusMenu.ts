@@ -14,6 +14,7 @@ import {
   statusOfBox,
   type TaskStatusDef,
 } from "#obsidian-plugin/statuses";
+import type { DoneArea } from "@quiet-tasks/task-views/today";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { reportChange } from "#obsidian-plugin/view/hints/report";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
@@ -93,12 +94,21 @@ export function statusMarkOf(box: TaskStatus): StatusMark {
   return { kind: "icon", name: s.symbol };
 }
 
-/** Draw the mark of a box into an element (the circle); `popping`: the check of a task that is being completed */
-export function statusMark(box: TaskStatus, popping = false): Attachment<HTMLElement> {
+/** The icon of a task closed on another day than planned, in place of its check mark or cross, by its area on the shown day */
+export const AREA_ICONS: Partial<Record<DoneArea, string>> = { earlier: "history", other: "rotate-cw-clock" };
+
+/**
+ * Draw the mark of a box into an element (the circle); `popping`: the check of a task that is being completed;
+ * `area`: the area of the shown day a closed task is in
+ */
+export function statusMark(box: TaskStatus, popping = false, area: DoneArea | null = null): Attachment<HTMLElement> {
   return (el) => {
-    const mark: StatusMark = popping ? { kind: "text", text: "✓" } : statusMarkOf(box);
+    const areaIcon = area && !popping ? AREA_ICONS[area] : undefined;
+    const mark: StatusMark = popping ? { kind: "text", text: "✓" } : areaIcon ? { kind: "icon", name: areaIcon } : statusMarkOf(box);
     el.replaceChildren();
     el.classList.toggle("has-symbol", mark.kind === "icon" || mark.kind === "svg");
+    el.classList.toggle("is-off-plan", !!areaIcon);
+    el.classList.toggle("is-off-plan-fail", !!areaIcon && isFailedStatus(box));
     el.classList.toggle("is-unknown-status", !statusOfBox(box));
     if (mark.kind === "text") el.textContent = mark.text;
     else if (mark.kind === "icon") setIcon(el, mark.name);

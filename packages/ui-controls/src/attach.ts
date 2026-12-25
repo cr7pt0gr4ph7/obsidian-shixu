@@ -62,6 +62,18 @@ export function tooltip(text: string | null | undefined, options?: TooltipOption
 }
 
 /**
+ * What a screen reader adds to the element's name (`aria-description`), for one whose {@link tooltip} took the place of
+ * another name. An attachment, because Svelte's checks don't know the attribute yet (it is new in ARIA 1.3)
+ */
+export function description(text: string | null | undefined): Attachment<HTMLElement> {
+  return (el) => {
+    if (!text) return;
+    el.setAttribute("aria-description", text);
+    return () => el.removeAttribute("aria-description");
+  };
+}
+
+/**
  * A {@link tooltip} with the full name of a row, only while its label (the element that `options.label` selects) is cut off ("…").
  * Measured when the pointer enters, just before Obsidian looks for a tooltip
  */
