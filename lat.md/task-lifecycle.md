@@ -57,7 +57,7 @@ Dragging does the same in both directions. Text from a note dropped on the view 
 
 `obsidian://quiet-tasks` links open a section, a list, a task or a tag filter, or add a task from quick-add text, for phone shortcuts, launchers and bookmarklets.
 
-`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when "Add tasks from links without asking" is on and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[packages/plugin/src/features/obsidian-links/uri.ts#cleanLinkTarget]]).
+`?add=` with `list`, `note` and `link` opens the prefilled dialog, or adds the task at once when the answer to that question is "Add without asking" and the list exists; the first adding link asks ([[decisions#Links ask before adding]]). Texts are cleaned of line breaks and trailing block ids, and only web addresses and wikilinks are taken as links ([[packages/plugin/src/features/obsidian-links/uri.ts#cleanLinkTarget]]).
 
 - defines:: [[openspec:obsidian-links#Link action]]
 - defines:: [[openspec:obsidian-links#Opening from a link]]

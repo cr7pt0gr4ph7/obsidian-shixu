@@ -4949,9 +4949,9 @@ One "New task" dialog per item: slow for long lists.
 
 ## Links ask before adding
 
-An `obsidian://quiet-tasks` link that adds a task opens the prefilled "New task" dialog unless "Add tasks from links without asking" is on; the first such link asks once and its answer sets the option.
+An `obsidian://quiet-tasks` link that adds a task opens the prefilled "New task" dialog unless the user chose "Add without asking"; the first such link asks once, and the answer can be changed in the settings.
 
-"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing ([[packages/plugin/src/features/obsidian-links/uri.ts#handleQxLink]]).
+"Add without asking" adds the task at hand, "Always ask" opens the dialog; closing the confirmation records nothing, and as long as there is no answer no link adds a task silently ([[packages/plugin/src/features/obsidian-links/uri.ts#handleQxLink]]).
 
 <option id="always-dialog" outcome="rejected">
 
@@ -4970,9 +4970,17 @@ Silent by default, like Obsidian's own `new` action: any web page could fill the
 
 ## One-time dialogs on their own page
 
-Dialogs shown only once keep their answers in the `dialogs` setting, and the settings page "One-time questions" lists each with its answer and an "Ask again" toggle, like "Field names".
+Dialogs shown only once keep their answers in the `dialogs` setting, and the settings page "One-time questions" has a dropdown for each: "Decide next time" while unanswered, or one of its answers.
 
-Turning "Ask again" on forgets the answer but keeps the setting it chose; "Reset all" forgets every answer. Usage hints keep their own settings ([[packages/plugin/src/settings/index.ts#ONE_TIME_DIALOGS]]).
+The answer is the only setting of what the dialog decides. "Decide next time" forgets it and "Reset all" forgets every answer, so the dialog comes again and nothing happens silently until then. Usage hints keep their own settings ([[packages/plugin/src/settings/index.ts#ONE_TIME_DIALOGS]]).
+
+Until 2026-12-25 the answer also set the toggle "Add tasks from links without asking" on another page, and that toggle decided. [[packages/plugin/src/settings/index.ts#toDialogAnswers]] merges the two whenever settings are loaded, also synced ones: once answered, the saved toggle wins over the answer, since it is what links followed; without an answer the question stays open, also with the toggle on. The old key is dropped from the settings, or it would undo a later choice. An older version on another device then reads the toggle as off and asks, which errs on the safe side.
+
+<option id="separate-toggle" outcome="rejected">
+
+A toggle besides the answer: two places for one choice that can disagree, and "Ask again" had to leave the toggle on, so forgetting the answer did not take the permission back.
+
+</option>
 
 - motivated_by:: [[decisions#Setting row with a toggle and a reset button]] {weight: secondary}
 
@@ -6060,6 +6068,7 @@ A value saved for a removed setting stays in `data.json` and is ignored: it caus
 - "Default sort order": only the row went, since the header's sort button (the `⋯` menu on phones) changes and saves the same value for all boards (see [[view#Sort mode]]). No choice was lost or reset.
 - 'Show "Day complete"': the line is always shown. It is one quiet line that comes only on a finished day, takes the place of the hint for an empty card and disappears with the next open task (see [[decisions#A finished day is derived, not stored]]).
 - "Space after date emojis": dates and times are always written with the space, as the Tasks plugin writes them ([[constraints#Tasks plugin task format]]). Lines without it are read as before, and no file is rewritten because of the update ([[decisions#Settings never rewrite list files]]).
+- "Add tasks from links without asking": it repeated an answer that has a place of its own. Here nobody gets the default: the saved choice becomes the answer, and the old key is dropped (see [[decisions#One-time dialogs on their own page]]).
 
 <option outcome="rejected">
 

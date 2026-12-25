@@ -1866,7 +1866,7 @@ describe("settings", () => {
       check(defs);
       expect(list(h).items).toHaveLength(2);
       const adding = page(h, "adding-tasks");
-      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add keywords", "From links and notes"]);
+      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add keywords", "From notes"]);
       expect(adding.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
 
@@ -2639,11 +2639,10 @@ describe("deadline settings", () => {
 
 describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Capture group]]
-  it("offers both capture settings under From links and notes, off in a new installation", async () => {
+  it("offers Replace selection with link under From notes, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding tasks");
-    expect(section(t.el, "From links and notes")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);
-    expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
+    expect(section(t.el, "From notes")).toEqual(["Replace selection with link"]);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
   });
 
@@ -2663,7 +2662,10 @@ describe("capture settings", () => {
 
 describe("one-time questions page", () => {
   const value = (t: ReturnType<typeof settingsTab>) => text(t.setting("One-time questions").querySelector(".qx-settings-page-value"));
-  const ANSWERED = { dialogs: { addingFromLinks: "add" as const }, addFromLinksWithoutAsking: true };
+  const ANSWERED = { dialogs: { addingFromLinks: "add" as const } };
+  const FROM_LINKS = "Adding from links";
+  const QUESTION = "Add tasks from links without asking?";
+  const BUY_MILK = "obsidian://quiet-tasks?add=Buy%20milk&list=Inbox";
 
   // @tg: verifies:: [[openspec:settings#One-time questions page#Dialogs entry]]
   it("lists One-time questions right before Usage hints, with None yet", async () => {
@@ -2675,38 +2677,101 @@ describe("one-time questions page", () => {
   });
 
   // @tg: verifies:: [[openspec:settings#One-time questions page#Answered dialog listed]]
-  it("lists an answered dialog with its answer and Ask again off", async () => {
+  it("lists an answered dialog with its answer, the other choices and who can open links", async () => {
     const h = await setup({ files: {}, settings: ANSWERED });
     expect(value(settingsTab(h))).toBe("1 answered");
     const t = settingsTab(h, "One-time questions");
-    expect(t.headings()).toContain("Adding from links");
-    expect(text(t.setting("Ask again").querySelector(".setting-item-description"))).toContain("Answer: Add without asking.");
-    expect(t.toggle("Ask again").checked).toBe(false);
+    expect([...t.select(FROM_LINKS).options].map((o) => o.text)).toEqual(["Decide next time", "Always ask", "Add without asking"]);
+    expect(t.select(FROM_LINKS).selectedOptions[0].text).toBe("Add without asking");
+    expect(text(t.setting(FROM_LINKS).querySelector(".setting-item-description"))).toContain("Any app or web page can open such links.");
   });
 
-  // @tg: verifies:: [[openspec:settings#One-time questions page#Ask again]]
-  it("asks again after turning Ask again on, keeping the setting until answered", async () => {
-    const h = await setup({ open: false, files: { Inbox: "" }, settings: { ...ANSWERED, defaultList: "Inbox" } });
-    const t = settingsTab(h, "One-time questions");
-    await h.click(t.toggle("Ask again"));
-    await h.advance(30);
-    expect(h.plugin.settings.dialogs.addingFromLinks).toBeUndefined();
-    expect(h.plugin.settings.addFromLinksWithoutAsking).toBe(true);
-    await h.openLink("obsidian://quiet-tasks?add=Buy%20milk&list=Inbox");
-    expect(h.modal.titleEl.textContent).toBe("Add tasks from links without asking?");
-    expect(h.plugin.settings.addFromLinksWithoutAsking).toBe(true);
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Changing an answer]]
+  it("follows an answer changed in the settings, also after a restart", async () => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: ANSWERED });
+    await h.change(settingsTab(h, "One-time questions").select(FROM_LINKS), "ask");
+    expect(h.saved.dialogs).toEqual({ addingFromLinks: "ask" });
+    await h.restart();
+    await h.openLink(BUY_MILK);
+    expect(h.modal.titleEl.textContent).toBe("New task");
+    h.modal.close();
+    await h.change(settingsTab(h, "One-time questions").select(FROM_LINKS), "add");
+    await h.openLink(BUY_MILK);
+    expect(h.modals).toHaveLength(0);
+    expect(h.lines("Inbox")).toEqual(["- [ ] Buy milk"]);
+  });
+
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Taking an answer back]]
+  it("shows the question again and adds nothing after choosing Decide next time", async () => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: ANSWERED });
+    await h.change(settingsTab(h, "One-time questions").select(FROM_LINKS), "unanswered");
+    expect(h.saved.dialogs).toEqual({});
+    expect(value(settingsTab(h))).toBe("None yet");
+    await h.openLink(BUY_MILK);
+    expect(h.modal.titleEl.textContent).toBe(QUESTION);
+    expect(h.lines("Inbox")).toEqual([]);
   });
 
   // @tg: verifies:: [[openspec:settings#One-time questions page#Reset all]]
-  it("shows every dialog as not asked yet after Reset all", async () => {
-    const h = await setup({ files: {}, settings: ANSWERED });
+  it("shows every dialog as unanswered after Reset all, and the question at the next link", async () => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: ANSWERED });
     await h.click(settingsTab(h, "One-time questions").button("Ask everything again"));
     await h.click(h.button("Reset all", h.modal.contentEl));
     await h.advance(30);
-    const t = settingsTab(h, "One-time questions");
-    expect(text(t.setting("Ask again").querySelector(".setting-item-description"))).toContain("Answer: Not asked yet.");
-    expect(t.toggle("Ask again").checked).toBe(true);
-    expect(t.toggle("Ask again").disabled).toBe(true);
+    expect(settingsTab(h, "One-time questions").select(FROM_LINKS).selectedOptions[0].text).toBe("Decide next time");
+    await h.openLink(BUY_MILK);
+    expect(h.modal.titleEl.textContent).toBe(QUESTION);
+    expect(h.lines("Inbox")).toEqual([]);
+  });
+
+  // The setting "Add tasks from links without asking" of earlier versions, saved next to the answer. `undefined`: not saved
+  const MIGRATION = [
+    ["add", true, "add"],
+    ["add", false, "ask"],
+    ["add", undefined, "add"],
+    ["ask", true, "add"],
+    ["ask", false, "ask"],
+    ["ask", undefined, "ask"],
+    [undefined, true, undefined],
+    [undefined, false, undefined],
+    ["whatever", true, undefined],
+  ] as const;
+  const saved = (answer: string | undefined, old: boolean | undefined) => ({
+    dialogs: answer === undefined ? {} : { addingFromLinks: answer },
+    ...(old === undefined ? {} : { addFromLinksWithoutAsking: old }),
+  });
+  /** What a link that adds a task does: "add" adds it silently, "ask" opens "New task", undefined shows the question */
+  const effect = async (h: Harness) => {
+    await h.openLink(BUY_MILK);
+    if (!h.modals.length) return h.lines("Inbox").length === 1 ? "add" : "nothing";
+    expect(h.lines("Inbox")).toEqual([]);
+    return h.modal.titleEl.textContent === "New task" ? "ask" : h.modal.titleEl.textContent === QUESTION ? undefined : "other";
+  };
+
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Setting of an earlier version]]
+  it.each(MIGRATION)("reads the answer %s with the old setting %s as %s", async (answer, old, effective) => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: saved(answer, old) as never });
+    expect(h.settings.dialogs.addingFromLinks).toBe(effective);
+    expect(await effect(h)).toBe(effective);
+  });
+
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Synced from an earlier version]]
+  it.each(MIGRATION)("reads a synced answer %s with the old setting %s as %s", async (answer, old, effective) => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: { dialogs: { addingFromLinks: effective === "add" ? "ask" : "add" } } });
+    h.data.value = { ...(h.data.value as object), ...saved(answer, old) };
+    await h.plugin.onExternalSettingsChange();
+    await settle();
+    expect(h.settings.dialogs.addingFromLinks).toBe(effective);
+    expect(await effect(h)).toBe(effective);
+  });
+
+  it("keeps a later choice after a restart: the old setting is no longer saved", async () => {
+    const h = await setup({ open: false, files: { Inbox: "" }, settings: saved("add", true) as never });
+    await h.change(settingsTab(h, "One-time questions").select(FROM_LINKS), "ask");
+    expect(h.saved).not.toHaveProperty("addFromLinksWithoutAsking");
+    await h.restart();
+    expect(h.settings.dialogs.addingFromLinks).toBe("ask");
+    expect(await effect(h)).toBe("ask");
   });
 });
 

@@ -4,7 +4,7 @@ import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-task
 import { quickAddLanguageDesc } from "./quickAddHelp";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
-import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, toDialogAnswers, type DialogAnswers } from ".";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/task-store/settings";
 import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
@@ -69,6 +69,10 @@ function trHtml(key: string, options?: Record<string, unknown>): DocumentFragmen
   const translate = tr as (key: string, options?: Record<string, unknown>) => string;
   return html`${html.raw(translate(key, { ...options, interpolation: { escapeValue: true } }))}`;
 }
+
+/** Prefix of the control keys of the one-time questions, e.g. `dialogs.addingFromLinks`, and their value while unanswered */
+const DIALOG_KEY = "dialogs.";
+const UNANSWERED = "unanswered";
 
 /** Prefix of the control keys of the quick-add language toggles, e.g. `quickAddLang.en` */
 const QUICK_ADD_LANG_KEY = "quickAddLang.";
@@ -147,6 +151,7 @@ export class QxSettingTab extends PluginSettingTab {
 
   getControlValue(key: string): unknown {
     const s = this.plugin.settings;
+    if (key.startsWith(DIALOG_KEY)) return s.dialogs[key.slice(DIALOG_KEY.length) as keyof DialogAnswers] ?? UNANSWERED;
     if (key.startsWith(QUICK_ADD_LANG_KEY)) return s.quickAddLanguages.includes(key.slice(QUICK_ADD_LANG_KEY.length) as QuickAddLang);
     switch (key) {
       case "defaultSection":
@@ -169,6 +174,12 @@ export class QxSettingTab extends PluginSettingTab {
 
   async setControlValue(key: string, value: unknown): Promise<void> {
     const s = this.plugin.settings;
+    if (key.startsWith(DIALOG_KEY)) {
+      // Anything but a known answer leaves the question unanswered, so it is asked
+      s.dialogs = toDialogAnswers({ dialogs: { ...s.dialogs, [key.slice(DIALOG_KEY.length)]: value } });
+      await this.plugin.saveSettings();
+      return;
+    }
     if (key.startsWith(QUICK_ADD_LANG_KEY)) {
       const lang = key.slice(QUICK_ADD_LANG_KEY.length) as QuickAddLang;
       const set = new Set(s.quickAddLanguages);
@@ -1969,18 +1980,13 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "From links and notes": adding tasks from `obsidian://quiet-tasks` links without the dialog, and "Replace selection with link" */
+  /** "From notes": "Replace selection with link" */
   // @tg: implements:: [[openspec:settings#Capture settings]]
   private captureDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
       heading: tr("settings.captureHeading"),
       items: [
-        {
-          name: tr("settings.addFromLinksWithoutAsking"),
-          desc: trHtml("settings.addFromLinksWithoutAskingDesc"),
-          control: { type: "toggle", key: "addFromLinksWithoutAsking" },
-        },
         {
           name: tr("capture.replaceSelection"),
           desc: tr("settings.replaceSelectionDesc"),
@@ -2026,34 +2032,24 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page "One-time questions", linked from "General": each dialog the plugin shows only once, what it asks, the answer given and
-   * "Ask again", which makes it unanswered without changing the setting its answer chose; "Reset all" does so for all
+   * The page "One-time questions", linked from "General": for each dialog the plugin shows only once, what it decides and a
+   * dropdown with the answer, where it can be changed or taken back; "Reset all" takes all answers back
    */
   // @tg: implements:: [[openspec:settings#One-time questions page]]
   // @tg: implements:: [[openspec:settings#General settings]]
   private dialogsPage(): SettingDefinitionPage {
-    const answers = () => this.plugin.settings.dialogs ?? {};
-    const answerLabel = (key: keyof DialogAnswers) => {
-      const a = answers()[key];
-      return a === "add" ? tr("links.uri.addWithoutAsking") : a === "ask" ? tr("links.uri.alwaysAsk") : tr("settings.dialogsNotShown");
-    };
-    const forget = async (keys: readonly (keyof DialogAnswers)[]) => {
-      const next = { ...answers() };
-      for (const k of keys) delete next[k];
-      this.plugin.settings.dialogs = next;
+    const forgetAll = async () => {
+      this.plugin.settings.dialogs = {};
       await this.plugin.saveSettings();
       this.refresh();
     };
-    const dialogs: { key: keyof DialogAnswers; name: string; desc: string }[] = [
-      { key: "addingFromLinks", name: tr("settings.dialogAddingFromLinks"), desc: tr("settings.dialogAddingFromLinksDesc") },
-    ];
     return {
       type: "page",
       id: "dialogs",
       name: tr("settings.dialogs"),
       desc: tr("settings.dialogsDesc"),
       displayValue: () => {
-        const count = ONE_TIME_DIALOGS.filter((k) => answers()[k] !== undefined).length;
+        const count = ONE_TIME_DIALOGS.filter((k) => this.plugin.settings.dialogs[k] !== undefined).length;
         return count ? tr("settings.dialogsAnswered", { count }) : tr("settings.dialogsNoneAnswered");
       },
       items: [
@@ -2061,6 +2057,20 @@ export class QxSettingTab extends PluginSettingTab {
           type: "group",
           items: [
             groupDescription(tr("settings.dialogsPageDesc")),
+            {
+              name: tr("settings.dialogAddingFromLinks"),
+              desc: trHtml("settings.dialogAddingFromLinksDesc"),
+              control: {
+                type: "dropdown",
+                key: `${DIALOG_KEY}addingFromLinks`,
+                defaultValue: UNANSWERED,
+                options: {
+                  [UNANSWERED]: tr("settings.dialogsUnanswered"),
+                  ask: tr("links.uri.alwaysAsk"),
+                  add: tr("links.uri.addWithoutAsking"),
+                },
+              },
+            },
             {
               id: "dialogs-reset",
               name: tr("settings.dialogsReset"),
@@ -2074,36 +2084,13 @@ export class QxSettingTab extends PluginSettingTab {
                         title: tr("settings.dialogsReset"),
                         message: tr("settings.dialogsResetConfirm"),
                         confirmText: tr("settings.dialogsResetButton"),
-                        onConfirm: () => forget(ONE_TIME_DIALOGS),
+                        onConfirm: forgetAll,
                       }).open();
                     })
                 ),
             },
           ],
         },
-        ...dialogs.map(
-          (d): SettingDefinitionGroup => ({
-            type: "group",
-            heading: d.name,
-            items: [
-              {
-                id: `dialog-${d.key}`,
-                name: tr("settings.dialogsShowAgain"),
-                desc: `${d.desc} ${tr("settings.dialogsAnswerIs", { answer: answerLabel(d.key) })}`,
-                render: (setting) => {
-                  setting.settingEl.dataset.dialog = d.key;
-                  setting.addToggle((toggle) => {
-                    const unanswered = answers()[d.key] === undefined;
-                    toggle.setValue(unanswered).setDisabled(unanswered);
-                    toggle.onChange((on) => {
-                      if (on) void forget([d.key]);
-                    });
-                  });
-                },
-              },
-            ],
-          })
-        ),
       ],
     };
   }

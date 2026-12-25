@@ -1370,16 +1370,15 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding tasks" SHALL have a group "From links and notes" after "Quick add keywords" with two toggles: "Add tasks
-from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
-description says that any app or web page can open such links, and "Replace selection with link" (off
-by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
-name changes too. Changes SHALL be saved immediately.
+The page "Adding tasks" SHALL have a group "From notes" after "Quick add keywords" with the toggle "Replace selection with
+link" (off by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same name changes
+too. Changes SHALL be saved immediately. Whether links add tasks without the dialog SHALL be chosen on another page (see
+"One-time questions page").
 
 #### Scenario: Capture group
 - **GIVEN** a new installation
 - **WHEN** the user opens "Adding tasks" in the plugin's settings
-- **THEN** "From links and notes" offers "Add tasks from links without asking" and "Replace selection with link", both off
+- **THEN** "From notes" offers "Replace selection with link", which is off
 
 #### Scenario: Dialog toggle changes the setting
 - **GIVEN** "Replace selection with link" is off
@@ -1392,11 +1391,17 @@ name changes too. Changes SHALL be saved immediately.
 place of the other settings, like "Field names" (see "Markdown field settings"), with a way back. The
 entry SHALL show "None yet" or how many dialogs were answered. The page SHALL list each dialog the
 plugin shows only once, at first "Adding from links" (see obsidian-links "First link that adds a
-task"): its name, what it asks, the answer given ("Not asked yet", "Always ask" or "Add without
-asking") and a toggle "Ask again". Turning "Ask again" on SHALL make the dialog unanswered, so that
-it is shown the next time it applies, without changing the setting its answer set. "Reset all" SHALL
-do so for every dialog after a confirmation. Which dialogs were answered and how SHALL be kept in the
-plugin's settings.
+task"): its name, what it decides and a selector with the answer. The selector SHALL offer "Decide next time", which is chosen
+while the dialog is unanswered, and the dialog's answers, for "Adding from links" "Always ask" and "Add without asking". The
+answer SHALL be the only place that decides: choosing another one SHALL apply from the next time on, and "Decide next time"
+SHALL make the dialog unanswered, so that it is shown the next time it applies. The description of "Adding from links" SHALL
+say that any app or web page can open such links. "Reset all" SHALL make every dialog unanswered after a confirmation. Which
+dialogs were answered and how SHALL be kept in the plugin's settings.
+
+Earlier versions saved the setting "Add tasks from links without asking" besides the answer. Where the settings hold it, at
+the start or in a file changed outside the plugin, links SHALL keep doing what they did: with an answer, the setting being on
+SHALL be read as "Add without asking" and off as "Always ask", whatever the answer is. Without an answer the dialog SHALL stay
+unanswered, also with the setting on. The setting SHALL NOT be saved again.
 
 #### Scenario: Dialogs entry
 - **GIVEN** a new installation
@@ -1406,16 +1411,31 @@ plugin's settings.
 #### Scenario: Answered dialog listed
 - **GIVEN** the user answered "Add without asking" to the first adding link
 - **WHEN** the user opens "One-time questions"
-- **THEN** the page lists "Adding from links" with the answer "Add without asking" and "Ask again" off, and the entry showed "1 answered"
+- **THEN** the page lists "Adding from links" with "Add without asking" chosen, and the entry showed "1 answered"
 
-#### Scenario: Ask again
+#### Scenario: Changing an answer
 - **GIVEN** "Adding from links" was answered with "Add without asking"
-- **WHEN** the user turns "Ask again" on and then opens a link that adds a task
-- **THEN** the confirmation is shown again, and until it is answered "Add tasks from links without asking" stays on
+- **WHEN** the user chooses "Always ask" and then opens a link that adds a task
+- **THEN** the prefilled "New task" dialog opens and nothing is added yet
+
+#### Scenario: Taking an answer back
+- **GIVEN** "Adding from links" was answered with "Add without asking"
+- **WHEN** the user chooses "Decide next time" and then opens a link that adds a task
+- **THEN** the confirmation is shown again, and nothing is added before it is answered
 
 #### Scenario: Reset all
 - **WHEN** the user clicks "Reset all" on the page and confirms
-- **THEN** every dialog on the page shows "Not asked yet"
+- **THEN** every dialog on the page shows "Decide next time"
+
+#### Scenario: Setting of an earlier version
+- **GIVEN** an earlier version saved the answer "Always ask", and the user turned "Add tasks from links without asking" on later
+- **WHEN** the plugin starts
+- **THEN** "Adding from links" shows "Add without asking"
+
+#### Scenario: Synced from an earlier version
+- **GIVEN** the plugin is running
+- **WHEN** the settings file changes to one with the answer "Add without asking" and "Add tasks from links without asking" off
+- **THEN** "Adding from links" shows "Always ask", and the next link that adds a task opens the dialog
 
 ### Requirement: Template folder setting
 

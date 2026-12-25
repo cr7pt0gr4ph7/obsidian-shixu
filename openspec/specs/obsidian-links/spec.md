@@ -78,14 +78,14 @@ dropped into list files".
 ### Requirement: Adding from a link
 
 A link with `add` SHALL open the "New task" dialog prefilled with `add` as the title, parsed with quick
-add as the user types, unless adding without asking is on (see "Adding without asking"). `list` SHALL
+add as the user types, unless the answer is "Add without asking" (see "Adding without asking"). `list` SHALL
 select that list; `note` SHALL fill the note; `link` SHALL add a web address or wikilink as a link of
 the type `link` (see task-links "Links in a task line"). A `list` that does not exist SHALL select the
 list the previous new task went to and show the notice "No list "<name>"". The dialog SHALL open
 whether or not the Quiet Tasks view is open, and SHALL NOT open the view.
 
 #### Scenario: Prefilled dialog
-- **GIVEN** today is Tuesday 2026-12-22 and adding without asking is off
+- **GIVEN** today is Tuesday 2026-12-22 and "Adding from links" is answered with "Always ask"
 - **WHEN** the link `obsidian://quiet-tasks?add=Buy%20milk%20tomorrow%20%23errand&list=Home` is opened
 - **THEN** the "New task" dialog opens with the title `Buy milk tomorrow #errand`, the list `Home` and the preview of 2026-12-23 and `#errand`
 
@@ -100,19 +100,19 @@ whether or not the Quiet Tasks view is open, and SHALL NOT open the view.
 
 ### Requirement: Adding without asking
 
-While "Add tasks from links without asking" is on (see settings "Capture settings"), a link with `add`
+While "Adding from links" is answered with "Add without asking" (see settings "One-time questions page"), a link with `add`
 SHALL add the task right away, as the API's `addTask` does with the parsed text, `list`, `note` and
 `link`, show the notice "Added to "<list>"", and not open the dialog or the view. The task SHALL be one
 undo step. A link whose `list` does not exist, or whose `add` is empty after cleaning, SHALL open the
 dialog instead (see "Adding from a link").
 
 #### Scenario: Silent add
-- **GIVEN** "Add tasks from links without asking" is on and the previous new task went to `Inbox`
+- **GIVEN** "Adding from links" is answered with "Add without asking" and the previous new task went to `Inbox`
 - **WHEN** a phone shortcut opens `obsidian://quiet-tasks?add=Call%20Anna%20%23phone`
 - **THEN** `- [ ] Call Anna #phone` is added to the end of `Inbox.md`, the notice "Added to "Inbox"" is shown and no dialog opens
 
 #### Scenario: Unknown list opens the dialog
-- **GIVEN** "Add tasks from links without asking" is on
+- **GIVEN** "Adding from links" is answered with "Add without asking"
 - **WHEN** the link `obsidian://quiet-tasks?add=x&list=Wrok` is opened
 - **THEN** no task is added and the dialog opens
 
@@ -127,20 +127,21 @@ While the dialog "Adding from links" has not been answered (see settings "One-ti
 `add` SHALL first show a confirmation titled "Add tasks from links without asking?" with the message
 "A link asks to add "<text>". Links can come from any app or web page. Add tasks from links right
 away from now on, or always show the "New task" dialog first?", where `<text>` is the cleaned `add`
-text, and the buttons "Always ask" and "Add without asking". "Add without asking" SHALL turn the
-setting on and add this task as "Adding without asking" describes; "Always ask" SHALL leave the
-setting off and open the prefilled dialog. Either answer SHALL mark the dialog as answered. Closing
-the confirmation otherwise SHALL add nothing and record nothing.
+text, and the buttons "Always ask" and "Add without asking". "Add without asking" SHALL
+add this task as "Adding without asking" describes; "Always ask" SHALL open the prefilled dialog. Either answer SHALL be
+recorded and apply to later links, until it is changed in the settings. Closing
+the confirmation otherwise SHALL add nothing and record nothing. While the dialog is unanswered, no task SHALL be added
+without the user's click.
 
 #### Scenario: Answer add without asking
 - **GIVEN** the confirmation was never answered
 - **WHEN** the link `obsidian://quiet-tasks?add=Call%20Anna` is opened and the user clicks "Add without asking"
-- **THEN** `Call Anna` is added without the dialog, "Add tasks from links without asking" is on, and the next link adds without the confirmation
+- **THEN** `Call Anna` is added without the dialog, the settings show "Add without asking", and the next link adds without the confirmation
 
 #### Scenario: Answer always ask
 - **GIVEN** the confirmation was never answered
 - **WHEN** the user opens an adding link and clicks "Always ask"
-- **THEN** the prefilled dialog opens, the setting stays off, and the next link opens the dialog without the confirmation
+- **THEN** the prefilled dialog opens, the settings show "Always ask", and the next link opens the dialog without the confirmation
 
 #### Scenario: Closed without an answer
 - **GIVEN** the confirmation was never answered
