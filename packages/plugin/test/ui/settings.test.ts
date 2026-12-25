@@ -7,7 +7,7 @@ import { BASE_SETTINGS, TASKS, settle, setup, text } from "./harness";
 import { Temporal } from "@quiet-tasks/expression-parser";
 import { evaluateTemplateExpression } from "@quiet-tasks/task-templates/expressions";
 import { setStableSuggestPopups, stableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
-import { openNativePage, openSettings, settingRow } from "./settings-page";
+import { openNativePage, openSettings, settingButton, settingRow } from "./settings-page";
 import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";
 
 const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link", source: "source" };
@@ -97,26 +97,21 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#General section]]
-    it("offers Language, Default view, both folders, Default sort order, Auto-postpone, swipe actions and usage hints under General", async () => {
+    it("offers the general settings under General and the folders under Folders", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
       expect(section(t.el, "General")).toEqual([
         "Language",
         "Default view",
-        "Week starts on",
-        "Task folder",
-        "Memo folder",
-        "Goal folder",
-        "Mark goals as neglected after",
-        "Template folder",
         "Default sort order",
         "Auto-postpone overdue tasks",
         "Warn before a deadline",
-        "Swipe actions on task rows",
+        "Week starts on",
         "Dialogs",
         "Show usage hints",
       ]);
+      expect(section(t.el, "Folders")).toEqual(["Task folder", "Memo folder", "Goal folder", "Template folder"]);
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
     });
 
@@ -125,27 +120,27 @@ describe("settings", () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h);
       expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
-      expect(t.toggle("Swipe actions on task rows").checked).toBe(true);
+      expect(settingsTab(h, "Customizations").toggle("Swipe actions on task rows").checked).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:settings#General settings#Swipe setting from an earlier version]]
+    // @tg: verifies:: [[openspec:settings#Customizations#Swipe setting from an earlier version]]
     it("has swipe actions on with settings saved before the setting existed", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos", autoPostpone: false } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Customizations");
       expect(t.toggle("Swipe actions on task rows").checked).toBe(true);
       expect(h.settings.swipeActions).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:settings#General settings#Swipe setting updates the open view]]
+    // @tg: verifies:: [[openspec:settings#Customizations#Swipe setting updates the open view]]
     it("stops row swipes in the open view when swipe actions are turned off", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, coarse: true });
       const swipe = (title: string) => h.swipe(h.row(title).querySelector(":scope > .qx-task-line")!, [{ x: 200, y: 100 }, { x: 300, y: 100 }]);
-      await h.toggle(settingsTab(h).toggle("Swipe actions on task rows"));
+      await h.toggle(settingsTab(h, "Customizations").toggle("Swipe actions on task rows"));
       expect(h.saved.swipeActions).toBe(false);
       await swipe("a");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
       // and back on
-      await h.toggle(settingsTab(h).toggle("Swipe actions on task rows"));
+      await h.toggle(settingsTab(h, "Customizations").toggle("Swipe actions on task rows"));
       await swipe("b");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [x] b 📅 2026-12-05 ✅ 2026-12-05"]);
     });
@@ -565,10 +560,9 @@ describe("settings", () => {
     it("links to the field names from Markdown settings instead of listing them, showing Default", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Markdown settings")[0]).toBe("Field names");
-      expect(section(t.el, "Markdown settings")).not.toContain("Important field");
+      expect(section(t.el, "Markdown settings")).toEqual(["Task statuses", "Field names"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("Default");
-      expect(t.headings()).toEqual(["Markdown settings"]);
+      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Custom names on the link]]
@@ -587,7 +581,7 @@ describe("settings", () => {
       expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Link field", "Source field", "Value for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
-      expect(t.headings()).toEqual(["Markdown settings"]);
+      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("1 custom name");
     });
 
@@ -801,7 +795,7 @@ describe("settings", () => {
     it("comes right before the list figures under Markdown settings and describes both modes", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Markdown settings").slice(-4)).toEqual([TOGGLE, "Write list figures to frontmatter", "List figures in all lists", "Set creation date on new tasks"]);
+      expect(section(t.el, "List files")).toEqual([TOGGLE, "Write list figures to frontmatter", "List figures in all lists"]);
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("frontmatter");
       expect(desc).toContain("settings only");
@@ -975,19 +969,16 @@ describe("settings", () => {
     it("offers the format settings under Markdown settings", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Markdown settings")).toEqual(
-        expect.arrayContaining(["Use emoji shorthands", "Space after date emojis", "Date emoji"])
-      );
+      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Use emoji shorthands", "Space after date emojis", "Subtask indentation", "Set creation date on new tasks"]);
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
-      expect(section(t.el, "Markdown settings")).toContain("Subtask indentation");
       expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
     });
 
-    // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting last]]
-    it("ends Markdown settings with Set creation date on new tasks, off in a new installation", async () => {
+    // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting off by default]]
+    it("ends Task lines with Set creation date on new tasks, off in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Markdown settings").at(-1)).toBe("Set creation date on new tasks");
+      expect(section(t.el, "Task lines").at(-1)).toBe("Set creation date on new tasks");
       expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
       await h.toggle(t.toggle("Set creation date on new tasks"));
       expect(h.saved.setCreatedDate).toBe(true);
@@ -1168,11 +1159,14 @@ describe("settings", () => {
     const EDIT = "Double-click a task's title to edit it";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
-    it("has the Customizations page start with the batch click setting, desktop only by default", async () => {
+    it("groups how the view reacts to input on the page Customizations, with the batch click on the desktop only by default", async () => {
       const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h, "Customizations");
-      expect(section(t.el, "Customizations")).toEqual([NAME, SCOPE, ANIMATION, FILL, ASK, NEST, EDIT, 'Date chips in "New task"', "Date chips in the task details"]);
+      expect(section(t.el, "Task rows")).toEqual(["Swipe actions on task rows", EDIT, ANIMATION]);
+      expect(section(t.el, "Drag and drop")).toEqual([NEST, ASK]);
+      expect(section(t.el, "Batch mode")).toEqual([NAME, SCOPE, FILL]);
+      expect(section(t.el, "Date chips")).toEqual(['Date chips in "New task"', "Date chips in the task details"]);
       expect([...t.select(SCOPE).options].map((o) => [o.value, o.text])).toEqual([
         ["view", "Per view"],
         ["global", "All views"],
@@ -1771,7 +1765,7 @@ describe("settings", () => {
       try {
         const h = await setup({ files: { Home: "" } });
         const el = version === "1.13.0" ? openNativePage(h, "planning") : openSettings(h, "Planning & focus");
-        await h.click(settingRow(el, "Add duration tag").querySelector("button")!);
+        await h.click(settingButton(el, "Add duration tag"));
         const inputs = [...el.querySelectorAll<HTMLInputElement>(".qx-duration-tag-input")];
         expect(inputs).toHaveLength(5);
         expect(document.activeElement).toBe(inputs[4]);
@@ -1800,8 +1794,9 @@ describe("settings", () => {
     it("says what a rule does while there are none", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Task groups");
-      // The page starts with a description. Without rules, the list says what a rule does above "Add group"
-      expect(section(t.el, "Task groups")).toEqual(["", "", "Add group"]);
+      // The page starts with a description and "Add group". Without rules, the list says below it what a rule does
+      expect(section(t.el, "Task groups")).toEqual(["", ""]);
+      expect(settingButton(t.el, "Add group")).toBeTruthy();
       expect(t.el.textContent).toContain("Add a header with the tasks it groups.");
     });
 
@@ -1810,10 +1805,10 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "all", groupTasks: true } });
       expect(h.$(".qx-task-group-head")).toBeNull();
       const t = settingsTab(h, "Task groups");
-      await h.click(t.button("Add group"));
+      await h.click(settingButton(t.el, "Add group"));
       const [r] = ruleRows(t.el);
       // Rules have no visible name, only an accessible one
-      expect(section(t.el, "Task groups")).toEqual(["", "", "Add group"]);
+      expect(section(t.el, "Task groups")).toEqual(["", ""]);
       expect(r.row.getAttribute("aria-label")).toBe("Group 1");
       await h.type(r.header, "Work");
       await h.type(r.match, "#Work");
@@ -1901,7 +1896,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "History & backups"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Customizations", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1913,7 +1908,7 @@ describe("settings", () => {
       expect(t.headings()[0]).toBe("Task statuses");
       expect(document.activeElement).toBe(back());
       await h.click(back());
-      expect(t.headings()).toEqual(["Markdown settings"]);
+      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
       expect(document.activeElement).toBe(t.button("Task statuses"));
       await h.click(back());
       expect(t.headings()[0]).toBe("General");
@@ -1924,11 +1919,10 @@ describe("settings", () => {
   describe("setting definitions", () => {
     type Item = { type?: string; heading?: string; id?: string; name?: string; render?: unknown; control?: { key: string }; action?: unknown; items?: Item[] };
     const definitions = (h: Harness) => h.app.__settingTabs[0].getSettingDefinitions() as Item[];
-    const page = (h: Harness, id: string) => definitions(h)[1].items!.find((d) => d.id === id)!;
+    const page = (h: Harness, id: string) => definitions(h)[2].items!.find((d) => d.id === id)!;
     const list = (h: Harness) => page(h, "task-groups").items!.find((d) => d.type === "list" && (d as { id?: string }).id === "grouping-rules") as Item & {
       onReorder(from: number, to: number): void;
       onDelete(i: number): void;
-      addItem: { name: string; action(el: HTMLElement): void };
     };
 
     afterEach(() => {
@@ -1940,6 +1934,7 @@ describe("settings", () => {
       const defs = definitions(h);
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
+        "group:Folders",
         "group:More settings",
         "group:Today panel and status bar",
         "group:Quirks & workarounds",
@@ -1974,7 +1969,7 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Reorder, disable and delete rules]]
-    it("moves, deletes and adds rules through the list and renders the tab again with update()", async () => {
+    it("moves and deletes rules through the list and renders the tab again with update()", async () => {
       apiVersion.current = "1.13.0";
       const h = await setup({
         files: { Home: "" },
@@ -1992,14 +1987,9 @@ describe("settings", () => {
       expect(h.settings.groupingRules.map((r) => r.header)).toEqual(["B", "A"]);
       list(h).onDelete(1);
       expect(h.settings.groupingRules.map((r) => r.header)).toEqual(["B"]);
-      expect(list(h).addItem.name).toBe("Add group");
-      list(h).addItem.action(document.createElement("div"));
       await h.advance(0);
-      expect(h.saved.groupingRules).toEqual([
-        { enabled: true, header: "B", match: "#b" },
-        { enabled: true, header: "", match: "" },
-      ]);
-      expect(update).toHaveBeenCalledTimes(3);
+      expect(h.saved.groupingRules).toEqual([{ enabled: true, header: "B", match: "#b" }]);
+      expect(update).toHaveBeenCalledTimes(2);
       expect(display).not.toHaveBeenCalled();
     });
 
@@ -2009,7 +1999,7 @@ describe("settings", () => {
       apiVersion.current = "1.13.0";
       const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "A", match: "#a" }] } });
       const el = openNativePage(h, "task-groups");
-      await h.click(settingRow(el, "Add group").querySelector("button")!);
+      await h.click(settingButton(el, "Add group"));
       const inputs = [...el.querySelectorAll<HTMLInputElement>(".qx-group-header-input")];
       expect(inputs.map((x) => x.value)).toEqual(["A", ""]);
       expect(document.activeElement).toBe(inputs[1]);
@@ -2085,7 +2075,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { subtaskIndent: "tab" } });
       const t = settingsTab(h, "Markdown settings");
       await changeExternally(h, { subtaskIndent: "2-spaces" });
-      expect(t.headings()).toEqual(["Markdown settings"]);
+      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
       expect(t.select("Subtask indentation").value).toBe("2-spaces");
       apiVersion.current = "1.13.0";
       const el = openNativePage(h, "markdown");
@@ -2332,7 +2322,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Neglected goals setting#Default]]
     it("is 14 in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined, open: false });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Motivation");
       expect(t.input("Mark goals as neglected after").value).toBe("14");
     });
 
@@ -2341,7 +2331,7 @@ describe("settings", () => {
       const h = await setup({ now: "2026-12-15T10:00", files: { Home: "- [x] a [goal::[[G]]] ✅ 2026-12-05\n- [ ] b [goal::[[G]]]", "Projects/Goals/G.md": "" } });
       await h.click(h.railItem("Goals"));
       expect(neglected(h)).toBeNull();
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Motivation");
       await h.change(t.input("Mark goals as neglected after"), "7");
       expect(h.saved.goalNeglectDays).toBe(7);
       expect(text(neglected(h))).toBe("Nothing completed for 10 days");
@@ -2352,7 +2342,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "", "Projects/Goals/G.md": "" } });
       await h.click(h.railItem("Goals"));
       expect(text(neglected(h))).toBe("No open task");
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Motivation");
       await h.change(t.input("Mark goals as neglected after"), "0");
       expect(neglected(h)).toBeNull();
     });
@@ -2360,7 +2350,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Neglected goals setting#Invalid value]]
     it("rejects a value that is not a whole number of days", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Motivation");
       await h.change(t.input("Mark goals as neglected after"), "-3");
       expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 365");
       expect(t.input("Mark goals as neglected after").value).toBe("14");
@@ -2446,7 +2436,8 @@ describe("settings: motivation", () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Motivation");
       expect(t.el.textContent).toContain("Optional encouragement in the view.");
-      expect(section(t.el, "Motivation")).toEqual(["", SHOW, GOAL, REST, MISSED, TAG, REMIND]);
+      expect(section(t.el, "Motivation")).toEqual(["", GOAL, SHOW, "Mark goals as neglected after"]);
+      expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
       expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
       expect(t.toggle(SHOW).checked).toBe(true);
     });
@@ -2899,9 +2890,9 @@ describe("template folder", () => {
   });
 
   // @tg: verifies:: [[openspec:settings#General settings#General section]]
-  it("offers Template folder after the goal settings", async () => {
+  it("offers Template folder after Goal folder", async () => {
     const h = await setup({ files: { Home: "" } });
-    const names = section(settingsTab(h).el, "General");
-    expect(names[names.indexOf("Mark goals as neglected after") + 1]).toBe("Template folder");
+    const names = section(settingsTab(h).el, "Folders");
+    expect(names[names.indexOf("Goal folder") + 1]).toBe("Template folder");
   });
 });

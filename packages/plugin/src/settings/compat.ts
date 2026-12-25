@@ -47,16 +47,20 @@ const descriptions = new WeakSet<SettingDefinition>();
 /**
  * A row that only shows `desc`, for the first place of a group: Obsidian's setting groups have no description of their
  * own. Obsidian 1.13 and later show it as a row of the group (styled by `cls`); `renderSettingDefinitions` shows it
- * below the group's heading, like `new Setting(...).setHeading().setDesc(...)`.
+ * below the group's heading, like `new Setting(...).setHeading().setDesc(...)`. `controls` adds controls to the row; only
+ * for groups without a heading, which show it as a row in every version.
  */
-export function groupDescription(desc: string | DocumentFragment, cls = "qx-group-description"): SettingDefinition {
+export function groupDescription(desc: string | DocumentFragment, controls?: (setting: Setting) => void): SettingDefinition {
   const def: SettingDefinition = {
     id: "description",
     // Obsidian skips definitions without a name, control, render or action
     name: "",
     desc,
     searchable: false,
-    render: (setting) => void setting.setClass(cls),
+    render: (setting) => {
+      setting.setClass("qx-group-description");
+      controls?.(setting);
+    },
   };
   descriptions.add(def);
   return def;

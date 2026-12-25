@@ -51,3 +51,10 @@ export function openNativePage(h: Harness, ...path: string[]): HTMLElement {
   tab.update();
   return el;
 }
+
+/** The button with the text `label` among the settings in `el` */
+export function settingButton(el: HTMLElement, label: string): HTMLButtonElement {
+  const button = [...el.querySelectorAll<HTMLButtonElement>(".setting-item button")].find((b) => b.textContent === label);
+  if (!button) throw new Error(`No button "${label}"`);
+  return button;
+}

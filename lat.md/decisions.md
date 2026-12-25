@@ -878,9 +878,11 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 
 The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings; so are most areas of the tab, see [[decisions#One page per settings area]]. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings/compat.ts#groupDescription]]), because Obsidian's groups have none.
+[[packages/plugin/src/settings/view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings; so are most areas of the tab, see [[decisions#One page per settings area]]. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button. A group's description is a row of its own ([[packages/plugin/src/settings/compat.ts#groupDescription]]), because Obsidian's groups have none.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[packages/plugin/src/settings/compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
+The button that adds a row to a list stands in the row above it, which names or explains the list, instead of being the list's own `addItem`: Obsidian draws that as a lone "+" in a header above the list's box, which looked unrelated to both. The class `qx-attached-list` joins the list's box to the row above.
+
+[[packages/plugin/src/settings/view.ts#QxSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down" and "Delete" buttons for the rows of a list. [[packages/plugin/src/settings/compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
 
 <option outcome="rejected">
 
@@ -902,7 +904,7 @@ Every setting is described once. Obsidian's settings search finds Quiet Tasks' s
 
 <consequence kind="bad">
 
-The two Obsidian lines show the grouping rules differently (drag handle and "+" against buttons), and the compatibility renderer only covers what Quiet Tasks uses well: a page's `status` and `page` factory, group search, `cls` and `extraButtons` are ignored, and an opened page is forgotten when the tab is left.
+The two Obsidian lines show the grouping rules differently (drag handle against buttons), and the compatibility renderer only covers what Quiet Tasks uses well: a page's `status` and `page` factory, group search, `cls` and `extraButtons` are ignored, and an opened page is forgotten when the tab is left.
 
 </consequence>
 
@@ -912,7 +914,7 @@ The two Obsidian lines show the grouping rules differently (drag handle and "+" 
 
 The settings tab keeps the general settings and links to a page for each other area under "More settings", because one tab with every setting took many screens to scroll through.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; a page holds the same groups of definitions as before. "General", "Today panel and status bar" and "Quirks & workarounds" stay on the tab. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
+[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; the links to the pages used most come first. "General", "Folders", "Today panel and status bar" and "Quirks & workarounds" stay on the tab. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
 
 <option outcome="rejected">
 

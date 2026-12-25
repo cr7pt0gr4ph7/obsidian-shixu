@@ -343,49 +343,6 @@ export class QxSettingTab extends PluginSettingTab {
             },
           },
           {
-            name: tr("settings.weekStartsOn"),
-            desc: trHtml("settings.weekStartsOnDesc"),
-            control: {
-              type: "dropdown",
-              key: "weekStartsOn",
-              defaultValue: "monday",
-              options: Object.fromEntries(WEEKDAYS.map((day, i) => [day, tr("settings.weekdays", { returnObjects: true })[i]])),
-            },
-          },
-          {
-            id: "folder",
-            name: tr("settings.taskFolder"),
-            desc: trHtml("settings.taskFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
-          },
-          {
-            id: "memoFolder",
-            name: tr("settings.memoFolder"),
-            desc: trHtml("settings.memoFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
-          },
-          {
-            id: "goalFolder",
-            name: tr("settings.goalFolder"),
-            desc: trHtml("settings.goalFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
-          },
-          {
-            id: "goalNeglectDays",
-            name: tr("settings.goalNeglectDays"),
-            desc: tr("settings.goalNeglectDaysDesc"),
-            render: (setting) => this.addDaysField(setting, "goalNeglectDays", 365, "qx-neglect-days"),
-          },
-          {
-            id: "templateFolder",
-            name: tr("settings.templateFolder"),
-            desc: trHtml("settings.templateFolderDesc", {
-              tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
-              lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
-            }),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
-          },
-          {
             name: tr("settings.defaultSortOrder"),
             desc: tr("settings.sortOrderDesc"),
             control: {
@@ -407,12 +364,50 @@ export class QxSettingTab extends PluginSettingTab {
             render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
           },
           {
-            name: tr("settings.swipeActions"),
-            desc: tr("settings.swipeActionsDesc"),
-            control: { type: "toggle", key: "swipeActions" },
+            name: tr("settings.weekStartsOn"),
+            desc: trHtml("settings.weekStartsOnDesc"),
+            control: {
+              type: "dropdown",
+              key: "weekStartsOn",
+              defaultValue: "monday",
+              options: Object.fromEntries(WEEKDAYS.map((day, i) => [day, tr("settings.weekdays", { returnObjects: true })[i]])),
+            },
           },
           this.dialogsPage(),
           this.hintDefinition(),
+        ],
+      },
+      {
+        type: "group",
+        heading: tr("settings.foldersHeading"),
+        items: [
+          {
+            id: "folder",
+            name: tr("settings.taskFolder"),
+            desc: trHtml("settings.taskFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
+          },
+          {
+            id: "memoFolder",
+            name: tr("settings.memoFolder"),
+            desc: trHtml("settings.memoFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
+          },
+          {
+            id: "goalFolder",
+            name: tr("settings.goalFolder"),
+            desc: trHtml("settings.goalFolderDesc"),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
+          },
+          {
+            id: "templateFolder",
+            name: tr("settings.templateFolder"),
+            desc: trHtml("settings.templateFolderDesc", {
+              tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
+              lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
+            }),
+            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
+          },
         ],
       },
       this.pageLinks(),
@@ -461,6 +456,13 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
+          id: "interaction",
+          name: tr("settings.customizations"),
+          desc: tr("settings.customizationsDesc"),
+          items: this.customizationDefinitions(),
+        },
+        {
+          type: "page",
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
@@ -471,7 +473,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "motivation",
           name: tr("settings.motivation"),
           desc: tr("settings.motivationPageDesc"),
-          items: [this.motivationDefinitions()],
+          items: this.motivationDefinitions(),
         },
         {
           type: "page",
@@ -493,17 +495,10 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
-          id: "interaction",
-          name: tr("settings.customizations"),
-          desc: tr("settings.customizationsDesc"),
-          items: [this.customizationDefinitions()],
-        },
-        {
-          type: "page",
           id: "markdown",
           name: tr("settings.fieldsHeading"),
           desc: tr("settings.markdownPageDesc"),
-          items: [this.fieldDefinitions()],
+          items: this.fieldDefinitions(),
         },
         // On computers only
         ...(this.plugin.externalApps
@@ -529,55 +524,63 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "Markdown settings": links to the pages with the field names and the statuses, then the format options and "Set creation date on new tasks" */
-  private fieldDefinitions(): SettingDefinitionGroup {
-    return {
-      type: "group",
-      items: [
-        this.fieldNamesPage(),
-        this.taskStatusesPage(),
-        {
-          name: tr("settings.emojiShorthands"),
-          desc: trHtml("settings.emojiShorthandsDesc"),
-          control: { type: "toggle", key: "emojiShorthands" },
-        },
-        {
-          name: tr("settings.insertSpaceAfterDateEmoji"),
-          desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
-          control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
-        },
-        {
-          name: tr("settings.dayEmoji"),
-          desc: trHtml("settings.dayEmojiDesc"),
-          control: {
-            type: "dropdown",
-            key: "dayEmoji",
-            options: Object.fromEntries(DAY_EMOJIS.map((e) => [e, tr(e === "📅" ? "settings.dayEmojiDue" : "settings.dayEmojiScheduled")])),
+  /** "Markdown settings": links to the pages with the statuses and the field names, then how task lines are written and what is kept in list files */
+  private fieldDefinitions(): SettingDefinitionGroup[] {
+    return [
+      { type: "group", items: [this.taskStatusesPage(), this.fieldNamesPage()] },
+      {
+        type: "group",
+        heading: tr("settings.taskFormatHeading"),
+        items: [
+          {
+            name: tr("settings.dayEmoji"),
+            desc: trHtml("settings.dayEmojiDesc"),
+            control: {
+              type: "dropdown",
+              key: "dayEmoji",
+              options: Object.fromEntries(DAY_EMOJIS.map((e) => [e, tr(e === "📅" ? "settings.dayEmojiDue" : "settings.dayEmojiScheduled")])),
+            },
           },
-        },
-        {
-          name: tr("settings.subtaskIndent"),
-          desc: trHtml("settings.subtaskIndentDesc"),
-          control: {
-            type: "dropdown",
-            key: "subtaskIndent",
-            options: Object.fromEntries(SUBTASK_INDENTS.map((i) => [i, tr(SUBTASK_INDENT_LABELS[i])])),
+          {
+            name: tr("settings.emojiShorthands"),
+            desc: trHtml("settings.emojiShorthandsDesc"),
+            control: { type: "toggle", key: "emojiShorthands" },
           },
-        },
-        {
-          name: tr("settings.storeListAppearanceInFrontmatter"),
-          desc: tr("settings.storeListAppearanceInFrontmatterDesc", { defaultDate: DEFAULT_SETTINGS.listDefaultDateField, defaultTags: DEFAULT_SETTINGS.listDefaultTagsField }),
-          control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
-        },
-        this.listFiguresToggle(),
-        this.listFiguresActions(),
-        {
-          name: tr("settings.setCreatedDate"),
-          desc: trHtml("settings.setCreatedDateDesc"),
-          control: { type: "toggle", key: "setCreatedDate" },
-        },
-      ],
-    };
+          {
+            name: tr("settings.insertSpaceAfterDateEmoji"),
+            desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
+            control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
+          },
+          {
+            name: tr("settings.subtaskIndent"),
+            desc: trHtml("settings.subtaskIndentDesc"),
+            control: {
+              type: "dropdown",
+              key: "subtaskIndent",
+              options: Object.fromEntries(SUBTASK_INDENTS.map((i) => [i, tr(SUBTASK_INDENT_LABELS[i])])),
+            },
+          },
+          {
+            name: tr("settings.setCreatedDate"),
+            desc: trHtml("settings.setCreatedDateDesc"),
+            control: { type: "toggle", key: "setCreatedDate" },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: tr("settings.listFilesHeading"),
+        items: [
+          {
+            name: tr("settings.storeListAppearanceInFrontmatter"),
+            desc: tr("settings.storeListAppearanceInFrontmatterDesc", { defaultDate: DEFAULT_SETTINGS.listDefaultDateField, defaultTags: DEFAULT_SETTINGS.listDefaultTagsField }),
+            control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
+          },
+          this.listFiguresToggle(),
+          this.listFiguresActions(),
+        ],
+      },
+    ];
   }
 
   /** "Write list figures to frontmatter", right after "Store list appearance in frontmatter" */
@@ -778,7 +781,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page "Task statuses", linked below "Field names": one row per status in its order, with its symbol, label, ID,
+   * The page "Task statuses", linked above "Field names": one row per status in its order, with its symbol, label, ID,
    * boxes and type, buttons to move it and (except for `open`, `completed` and `failed`) to delete it, and "Add status".
    * A value is committed on leaving its input; an invalid one is rejected with a notice and the previous value comes back.
    * No list file is changed: the lists are read again with the new statuses
@@ -1103,6 +1106,11 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
+  /** The button that adds a row to the list below, in the row that explains the list */
+  private addRowButton(setting: Setting, name: string, add: (button: HTMLElement) => void) {
+    setting.addButton((b) => b.setButtonText(name).onClick(() => add(b.buttonEl)));
+  }
+
   /** Suggests the tags of the tasks and their parents in a field of the settings; `set` gets the picked `#tag` */
   private suggestTag(text: TextComponent, set: (tag: string) => void) {
     new TagSuggest(this.app, text.inputEl, this.plugin.store, {
@@ -1215,80 +1223,100 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "Customizations": optional changes to how the view reacts to input, and the date chips of the dialogs */
+  /** "Customizations": how the view reacts to swipes, clicks, drags and batch mode, and the date chips of the dialogs */
   // @tg: implements:: [[openspec:settings#Customizations]] {reviewed: "fp:be5d80d24e70"}
-  private customizationDefinitions(): SettingDefinitionGroup {
-    return {
-      type: "group",
-      items: [
-        {
-          name: tr("settings.batchClickSelectsOnly"),
-          desc: tr("settings.batchClickSelectsOnlyDesc"),
-          control: {
-            type: "dropdown",
-            key: "batchClickSelectsOnly",
-            defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
-            options: platformChoiceOptions(),
+  private customizationDefinitions(): SettingDefinitionGroup[] {
+    return [
+      {
+        type: "group",
+        heading: tr("settings.taskRowsHeading"),
+        items: [
+          {
+            name: tr("settings.swipeActions"),
+            desc: tr("settings.swipeActionsDesc"),
+            control: { type: "toggle", key: "swipeActions" },
           },
-        },
-        {
-          name: tr("settings.batchSelectionScope"),
-          desc: tr("settings.batchSelectionScopeDesc"),
-          control: {
-            type: "dropdown",
-            key: "batchSelectionScope",
-            defaultValue: DEFAULT_SETTINGS.batchSelectionScope,
-            options: { view: tr("settings.batchSelectionScopeView"), global: tr("settings.batchSelectionScopeGlobal") },
+          {
+            name: tr("settings.doubleClickEditsTitle"),
+            desc: tr("settings.doubleClickEditsTitleDesc"),
+            control: {
+              type: "dropdown",
+              key: "doubleClickEditsTitle",
+              defaultValue: DEFAULT_SETTINGS.doubleClickEditsTitle,
+              options: platformChoiceOptions(),
+            },
           },
-        },
-        {
-          name: tr("settings.checkingAnimation"),
-          desc: tr("settings.checkingAnimationDesc"),
-          control: {
-            type: "dropdown",
-            key: "checkingAnimation",
-            defaultValue: DEFAULT_SETTINGS.checkingAnimation,
-            options: platformChoiceOptions(),
+          {
+            name: tr("settings.checkingAnimation"),
+            desc: tr("settings.checkingAnimationDesc"),
+            control: {
+              type: "dropdown",
+              key: "checkingAnimation",
+              defaultValue: DEFAULT_SETTINGS.checkingAnimation,
+              options: platformChoiceOptions(),
+            },
           },
-        },
-        {
-          name: tr("settings.batchCheckboxListColor"),
-          desc: tr("settings.batchCheckboxListColorDesc"),
-          control: {
-            type: "dropdown",
-            key: "batchCheckboxListColor",
-            defaultValue: DEFAULT_SETTINGS.batchCheckboxListColor,
-            options: platformChoiceOptions(),
+        ],
+      },
+      {
+        type: "group",
+        heading: tr("settings.dragDropHeading"),
+        items: [
+          {
+            name: tr("settings.dropRightHalfNests"),
+            desc: tr("settings.dropRightHalfNestsDesc"),
+            control: {
+              type: "dropdown",
+              key: "dropRightHalfNests",
+              defaultValue: DEFAULT_SETTINGS.dropRightHalfNests,
+              options: platformChoiceOptions(),
+            },
           },
-        },
-        {
-          name: tr("settings.confirmSubtasksToTopLevel"),
-          desc: tr("settings.confirmSubtasksToTopLevelDesc"),
-          control: { type: "toggle", key: "confirmSubtasksToTopLevel" },
-        },
-        {
-          name: tr("settings.dropRightHalfNests"),
-          desc: tr("settings.dropRightHalfNestsDesc"),
-          control: {
-            type: "dropdown",
-            key: "dropRightHalfNests",
-            defaultValue: DEFAULT_SETTINGS.dropRightHalfNests,
-            options: platformChoiceOptions(),
+          {
+            name: tr("settings.confirmSubtasksToTopLevel"),
+            desc: tr("settings.confirmSubtasksToTopLevelDesc"),
+            control: { type: "toggle", key: "confirmSubtasksToTopLevel" },
           },
-        },
-        {
-          name: tr("settings.doubleClickEditsTitle"),
-          desc: tr("settings.doubleClickEditsTitleDesc"),
-          control: {
-            type: "dropdown",
-            key: "doubleClickEditsTitle",
-            defaultValue: DEFAULT_SETTINGS.doubleClickEditsTitle,
-            options: platformChoiceOptions(),
+        ],
+      },
+      {
+        type: "group",
+        heading: tr("settings.batchModeHeading"),
+        items: [
+          {
+            name: tr("settings.batchClickSelectsOnly"),
+            desc: tr("settings.batchClickSelectsOnlyDesc"),
+            control: {
+              type: "dropdown",
+              key: "batchClickSelectsOnly",
+              defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
+              options: platformChoiceOptions(),
+            },
           },
-        },
-        ...dateChipDefinitions(this.plugin),
-      ],
-    };
+          {
+            name: tr("settings.batchSelectionScope"),
+            desc: tr("settings.batchSelectionScopeDesc"),
+            control: {
+              type: "dropdown",
+              key: "batchSelectionScope",
+              defaultValue: DEFAULT_SETTINGS.batchSelectionScope,
+              options: { view: tr("settings.batchSelectionScopeView"), global: tr("settings.batchSelectionScopeGlobal") },
+            },
+          },
+          {
+            name: tr("settings.batchCheckboxListColor"),
+            desc: tr("settings.batchCheckboxListColorDesc"),
+            control: {
+              type: "dropdown",
+              key: "batchCheckboxListColor",
+              defaultValue: DEFAULT_SETTINGS.batchCheckboxListColor,
+              options: platformChoiceOptions(),
+            },
+          },
+        ],
+      },
+      { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) },
+    ];
   }
 
   /**
@@ -1361,6 +1389,11 @@ export class QxSettingTab extends PluginSettingTab {
       this.saveAndUpdate();
       this.refresh();
     };
+    const addTag = (button: HTMLElement) => {
+      rows.push({ tag: "", minutes: 15 });
+      changed();
+      this.focusLast(button, ".qx-duration-tag-input");
+    };
     const problemText = { tag: tr("settings.durationTagInvalid"), repeated: tr("settings.durationTagRepeated"), minutes: tr("settings.durationMinutesInvalid") };
 
     const rowDefinition = (row: DurationTag, i: number): SettingDefinition => ({
@@ -1431,22 +1464,15 @@ export class QxSettingTab extends PluginSettingTab {
               options: { tie: tr("settings.whatNowManualOrderTie"), first: tr("settings.whatNowManualOrderFirst") },
             },
           },
-          { id: "durationTags", name: tr("settings.durationTags"), desc: tr("settings.durationTagsDesc"), render: () => {} },
+          { id: "durationTags", name: tr("settings.durationTags"), desc: tr("settings.durationTagsDesc"), render: (setting) => this.addRowButton(setting, tr("settings.durationTagAdd"), addTag) },
         ],
       },
       {
         type: "list",
         id: "duration-tags",
+        cls: "qx-attached-list",
         items: rows.map(rowDefinition),
         ...this.listEdits(rows, changed),
-        addItem: {
-          name: tr("settings.durationTagAdd"),
-          action: (button) => {
-            rows.push({ tag: "", minutes: 15 });
-            changed();
-            this.focusLast(button, ".qx-duration-tag-input");
-          },
-        },
       },
     ];
   }
@@ -1491,89 +1517,103 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Motivation": optional encouragement in the view ("Day complete", the streak's rest rules and evening reminder, the
-   * daily goal). Every change is saved at once and shown in an open view; no list file is rewritten.
+   * "Motivation": optional encouragement in the view (the daily goal, "Day complete" and the mark of neglected goals, then
+   * the streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
    */
   // @tg: implements:: [[openspec:settings#Motivation settings]]
   // @tg: implements:: [[openspec:settings#Streak settings]]
   // @tg: implements:: [[openspec:settings#Daily goal setting]]
-  private motivationDefinitions(): SettingDefinitionGroup {
+  private motivationDefinitions(): SettingDefinitionGroup[] {
     const weekdays = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
     const short = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
-    return {
-      type: "group",
-      items: [
-        groupDescription(tr("settings.motivationDesc")),
-        {
-          name: tr("settings.showDayComplete"),
-          desc: tr("settings.showDayCompleteDesc"),
-          control: { type: "toggle", key: "showDayComplete" },
-        },
-        {
-          name: tr("settings.dailyGoal"),
-          desc: tr("settings.dailyGoalDesc"),
-          control: {
-            type: "dropdown",
-            key: "dailyGoal",
-            defaultValue: "0",
-            options: {
-              "0": tr("settings.dailyGoalOff"),
-              ...Object.fromEntries(Array.from({ length: MAX_DAILY_GOAL }, (_, i) => [String(i + 1), tr("settings.dailyGoalCount", { count: i + 1 })])),
+    return [
+      {
+        type: "group",
+        items: [
+          groupDescription(tr("settings.motivationDesc")),
+          {
+            name: tr("settings.dailyGoal"),
+            desc: tr("settings.dailyGoalDesc"),
+            control: {
+              type: "dropdown",
+              key: "dailyGoal",
+              defaultValue: "0",
+              options: {
+                "0": tr("settings.dailyGoalOff"),
+                ...Object.fromEntries(Array.from({ length: MAX_DAILY_GOAL }, (_, i) => [String(i + 1), tr("settings.dailyGoalCount", { count: i + 1 })])),
+              },
             },
           },
-        },
-        {
-          id: "restDays",
-          name: tr("settings.restDays"),
-          desc: tr("settings.restDaysDesc"),
-          // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
-          render: (setting) => {
-            setting.setClass("qx-rest-days");
-            weekdays.forEach((name, i) => {
-              const day = (i + 1) % 7;
-              // One element per day, so that a line never ends between a name and its toggle
-              const dayEl = setting.controlEl.createSpan({ cls: "qx-toggle-pair" });
-              dayEl.createSpan({ cls: "qx-toggle-pair-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
-              setting.addToggle((toggle) => {
-                toggle
-                  .setValue((this.plugin.settings.restDays || []).includes(day))
-                  .setTooltip(name)
-                  .onChange((on) => void this.setRestDay(day, on));
-                dayEl.appendChild(toggle.toggleEl);
-              });
-            });
+          {
+            name: tr("settings.showDayComplete"),
+            desc: tr("settings.showDayCompleteDesc"),
+            control: { type: "toggle", key: "showDayComplete" },
           },
-        },
-        {
-          name: tr("settings.allowMissedDay"),
-          desc: tr("settings.allowMissedDayDesc"),
-          control: { type: "toggle", key: "allowMissedDay" },
-        },
-        {
-          id: "dayOffTag",
-          name: tr("settings.dayOffTag"),
-          desc: trHtml("settings.dayOffTagDesc"),
-          render: (setting) =>
-            void setting.addText((text) => {
-              text.setValue(this.plugin.settings.dayOffTag);
-              text.inputEl.addEventListener("change", () => void this.commitDayOffTag(text.inputEl));
-              new TagSuggest(this.app, text.inputEl, this.plugin.store, {
-                multi: false,
-                parents: true,
-                onPick: (tag) => {
-                  text.setValue(tag);
-                  void this.commitDayOffTag(text.inputEl);
-                },
+          {
+            id: "goalNeglectDays",
+            name: tr("settings.goalNeglectDays"),
+            desc: tr("settings.goalNeglectDaysDesc"),
+            render: (setting) => this.addDaysField(setting, "goalNeglectDays", 365, "qx-neglect-days"),
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: tr("settings.streakHeading"),
+        items: [
+          {
+            id: "restDays",
+            name: tr("settings.restDays"),
+            desc: tr("settings.restDaysDesc"),
+            // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
+            render: (setting) => {
+              setting.setClass("qx-rest-days");
+              weekdays.forEach((name, i) => {
+                const day = (i + 1) % 7;
+                // One element per day, so that a line never ends between a name and its toggle
+                const dayEl = setting.controlEl.createSpan({ cls: "qx-toggle-pair" });
+                dayEl.createSpan({ cls: "qx-toggle-pair-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
+                setting.addToggle((toggle) => {
+                  toggle
+                    .setValue((this.plugin.settings.restDays || []).includes(day))
+                    .setTooltip(name)
+                    .onChange((on) => void this.setRestDay(day, on));
+                  dayEl.appendChild(toggle.toggleEl);
+                });
               });
-            }),
-        },
-        {
-          name: tr("settings.streakReminder"),
-          desc: tr("settings.streakReminderDesc"),
-          control: { type: "toggle", key: "streakReminder" },
-        },
-      ],
-    };
+            },
+          },
+          {
+            id: "dayOffTag",
+            name: tr("settings.dayOffTag"),
+            desc: trHtml("settings.dayOffTagDesc"),
+            render: (setting) =>
+              void setting.addText((text) => {
+                text.setValue(this.plugin.settings.dayOffTag);
+                text.inputEl.addEventListener("change", () => void this.commitDayOffTag(text.inputEl));
+                new TagSuggest(this.app, text.inputEl, this.plugin.store, {
+                  multi: false,
+                  parents: true,
+                  onPick: (tag) => {
+                    text.setValue(tag);
+                    void this.commitDayOffTag(text.inputEl);
+                  },
+                });
+              }),
+          },
+          {
+            name: tr("settings.allowMissedDay"),
+            desc: tr("settings.allowMissedDayDesc"),
+            control: { type: "toggle", key: "allowMissedDay" },
+          },
+          {
+            name: tr("settings.streakReminder"),
+            desc: tr("settings.streakReminderDesc"),
+            control: { type: "toggle", key: "streakReminder" },
+          },
+        ],
+      },
+    ];
   }
 
   /** Turn a weekday (0 = Sunday) on or off under "Rest days" */
@@ -1630,9 +1670,9 @@ export class QxSettingTab extends PluginSettingTab {
 
   /**
    * Grouping rules on the page "Task groups": a description, then a list with one row per rule (its header,
-   * match expression and an "Enabled" toggle). Obsidian 1.13 and later move and delete rules with the list's drag
-   * handle and delete button and add one with its "+" button; older versions get "Move up", "Move down" and "Delete"
-   * buttons and an "Add group" row (see `renderSettingDefinitions`). Texts are saved as they are typed; rows are
+   * match expression and an "Enabled" toggle); "Add group" in the description's row adds one. Obsidian 1.13 and later move
+   * and delete rules with the list's drag handle and delete button; older versions get "Move up", "Move down" and "Delete"
+   * buttons (see `renderSettingDefinitions`). Texts are saved as they are typed; rows are
    * rendered again when rules are added, moved or deleted.
    */
   // @tg: implements:: [[openspec:settings#Grouping rule settings]]
@@ -1641,6 +1681,12 @@ export class QxSettingTab extends PluginSettingTab {
     const changed = () => {
       this.saveAndUpdate();
       this.refresh();
+    };
+
+    const addRule = (button: HTMLElement) => {
+      rules.push({ enabled: true, header: "", match: "" });
+      changed();
+      this.focusLast(button, ".qx-group-header-input");
     };
 
     const ruleDefinition = (rule: GroupingRule, i: number): SettingDefinition => ({
@@ -1700,21 +1746,14 @@ export class QxSettingTab extends PluginSettingTab {
     });
 
     return [
-      { type: "group", items: [groupDescription(tr("settings.groupsDesc"))] },
+      { type: "group", items: [groupDescription(tr("settings.groupsDesc"), (setting) => this.addRowButton(setting, tr("settings.groupAdd"), addRule))] },
       {
         type: "list",
         id: "grouping-rules",
+        cls: "qx-attached-list",
         items: rules.map(ruleDefinition),
         ...this.listEdits(rules, changed),
         emptyState: tr("settings.groupAddDesc"),
-        addItem: {
-          name: tr("settings.groupAdd"),
-          action: (button) => {
-            rules.push({ enabled: true, header: "", match: "" });
-            changed();
-            this.focusLast(button, ".qx-group-header-input");
-          },
-        },
       },
     ];
   }
@@ -1782,8 +1821,8 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page "Calendars": its description, "Store feed URLs as secrets", "Refresh", and a list with one row per
-   * feed (name, source, color, "Enabled" and its status), built like the grouping rules. Rows are rendered again when
+   * The page "Calendars": its description, a list with one row per feed (name, source, color, "Enabled" and its status),
+   * built like the grouping rules, then "Refresh" and "Store feed URLs as secrets". Rows are rendered again when
    * feeds are added, deleted or get a new source.
    */
   // @tg: implements:: [[openspec:calendar-events#Calendar feeds]]
@@ -1791,6 +1830,23 @@ export class QxSettingTab extends PluginSettingTab {
   private calendarDefinitions(): SettingDefinitionItem[] {
     const feeds = this.plugin.settings.calendarFeeds;
     const hasSecrets = this.plugin.secretStorage() !== null;
+
+    const addFeed = () => {
+      new CalendarFeedModal(this.app, {
+        title: tr("calendar.add"),
+        name: "",
+        source: "",
+        confirmText: tr("calendar.addButton"),
+        onSubmit: ({ name, source }) => {
+          const fallback = sourceKind(source) === "url" ? hostOf(source) : source.replace(/^.*\//, "").replace(/\.ics$/i, "");
+          const feed: CalendarFeed = { id: newFeedId(feeds), name: name || fallback, source: "", color: nextFeedColor(feeds), enabled: true };
+          this.setFeedSource(feed, source);
+          feeds.push(feed);
+          this.refresh();
+          void this.checkFeed(feed);
+        },
+      }).open();
+    };
 
     const feedDefinition = (feed: CalendarFeed, i: number): SettingDefinition => ({
       id: `feed-${i}`,
@@ -1860,39 +1916,12 @@ export class QxSettingTab extends PluginSettingTab {
     return [
       {
         type: "group",
-        items: [
-          groupDescription(tr("calendar.headingDesc")),
-          {
-            id: "storeFeedUrlsAsSecrets",
-            name: tr("calendar.secrets"),
-            desc: hasSecrets ? tr("calendar.secretsDesc") : tr("calendar.secretsUnavailable"),
-            render: (setting) =>
-              void setting.addToggle((toggle) => {
-                toggle.setValue(hasSecrets && this.plugin.settings.storeFeedUrlsAsSecrets === true).setDisabled(!hasSecrets);
-                toggle.onChange((on) => {
-                  if (!this.plugin.calendar.moveAddresses(on)) return;
-                  this.plugin.settings.storeFeedUrlsAsSecrets = on;
-                  void (async () => {
-                    await this.plugin.saveSettings();
-                    // Older backups of the settings still hold the addresses
-                    if (on) await this.plugin.backups.replaceAll(this.plugin.settings, this.plugin.settings.settingsBackups);
-                    this.refresh();
-                  })();
-                });
-              }),
-          },
-          {
-            id: "refreshCalendars",
-            name: tr("calendar.refreshName"),
-            desc: tr("calendar.refreshDesc"),
-            render: (setting) =>
-              void setting.addButton((button) => button.setButtonText(tr("calendar.refresh")).onClick(() => void this.plugin.refreshCalendars(true))),
-          },
-        ],
+        items: [groupDescription(tr("calendar.headingDesc"), (setting) => this.addRowButton(setting, tr("calendar.add"), addFeed))],
       },
       {
         type: "list",
         id: "calendar-feeds",
+        cls: "qx-attached-list",
         items: feeds.map(feedDefinition),
         onReorder: (from, to) => {
           const [feed] = feeds.splice(from, 1);
@@ -1919,25 +1948,37 @@ export class QxSettingTab extends PluginSettingTab {
           }).open();
         },
         emptyState: tr("calendar.empty"),
-        addItem: {
-          name: tr("calendar.add"),
-          action: () => {
-            new CalendarFeedModal(this.app, {
-              title: tr("calendar.add"),
-              name: "",
-              source: "",
-              confirmText: tr("calendar.addButton"),
-              onSubmit: ({ name, source }) => {
-                const fallback = sourceKind(source) === "url" ? hostOf(source) : source.replace(/^.*\//, "").replace(/\.ics$/i, "");
-                const feed: CalendarFeed = { id: newFeedId(feeds), name: name || fallback, source: "", color: nextFeedColor(feeds), enabled: true };
-                this.setFeedSource(feed, source);
-                feeds.push(feed);
-                this.refresh();
-                void this.checkFeed(feed);
-              },
-            }).open();
+      },
+      {
+        type: "group",
+        items: [
+          {
+            id: "refreshCalendars",
+            name: tr("calendar.refreshName"),
+            desc: tr("calendar.refreshDesc"),
+            render: (setting) =>
+              void setting.addButton((button) => button.setButtonText(tr("calendar.refresh")).onClick(() => void this.plugin.refreshCalendars(true))),
           },
-        },
+          {
+            id: "storeFeedUrlsAsSecrets",
+            name: tr("calendar.secrets"),
+            desc: hasSecrets ? tr("calendar.secretsDesc") : tr("calendar.secretsUnavailable"),
+            render: (setting) =>
+              void setting.addToggle((toggle) => {
+                toggle.setValue(hasSecrets && this.plugin.settings.storeFeedUrlsAsSecrets === true).setDisabled(!hasSecrets);
+                toggle.onChange((on) => {
+                  if (!this.plugin.calendar.moveAddresses(on)) return;
+                  this.plugin.settings.storeFeedUrlsAsSecrets = on;
+                  void (async () => {
+                    await this.plugin.saveSettings();
+                    // Older backups of the settings still hold the addresses
+                    if (on) await this.plugin.backups.replaceAll(this.plugin.settings, this.plugin.settings.settingsBackups);
+                    this.refresh();
+                  })();
+                });
+              }),
+          },
+        ],
       },
     ];
   }

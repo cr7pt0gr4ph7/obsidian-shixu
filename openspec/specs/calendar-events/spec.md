@@ -10,7 +10,8 @@ Defines the calendar feeds a user adds in the settings (iCalendar addresses or `
 
 The settings SHALL have the page "Calendars", with a description. Its link SHALL show how many
 calendars there are, and nothing without calendars. The page SHALL list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
-and a control to delete the feed, and a control "Add calendar". A feed's color SHALL be chosen with
+and a control to delete the feed. The page's description SHALL have a button "Add calendar"; the feeds SHALL follow it in the
+same box, and after them "Refresh" and "Store feed URLs as secrets". A feed's color SHALL be chosen with
 the same color picker as a list's color; a new feed SHALL get a color no other feed uses. Without
 feeds, the list SHALL say what a feed is. Changes SHALL be saved immediately and SHALL update an
 open view. Deleting a feed SHALL ask for confirmation and SHALL remove its events and its cache.

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { apiVersion, Modal, requestUrlMock } from "obsidian";
 import type { Harness, SetupOptions } from "./harness";
 import { settle, setup, text } from "./harness";
-import { openNativePage, openSettings, settingRow } from "./settings-page";
+import { openNativePage, openSettings, settingButton, settingRow } from "./settings-page";
 
 /** A feed with the given VEVENT bodies */
 const ics = (...events: string[]) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//test//EN", ...events.map((e) => `BEGIN:VEVENT\n${e.trim()}\nEND:VEVENT`), "END:VCALENDAR"].join("\n");
@@ -71,7 +71,7 @@ function settingsTab(h: Harness, el = openSettings(h, "Calendars")) {
 /** Add a feed through "Add calendar" in the settings */
 async function addFeed(h: Harness, name: string, source: string) {
   const t = settingsTab(h);
-  await h.click(t.setting("Add calendar").querySelector("button")!);
+  await h.click(settingButton(t.el, "Add calendar"));
   const m = h.modal.contentEl;
   await h.type(m.querySelector(".qx-feed-name") as HTMLInputElement, name);
   await h.type(m.querySelector(".qx-feed-source") as HTMLInputElement, source);
@@ -236,7 +236,7 @@ describe("calendar events", () => {
     it("suggests the vault's .ics files and reads the one picked", async () => {
       const h = await setup({ now: NOW, files: { "Calendars/School.ics": TEAM, "Calendars/notes.md": "x" } });
       const t = settingsTab(h);
-      await h.click(t.setting("Add calendar").querySelector("button")!);
+      await h.click(settingButton(t.el, "Add calendar"));
       const m = h.modal.contentEl;
       await h.type(m.querySelector(".qx-feed-name") as HTMLInputElement, "School");
       const source = m.querySelector(".qx-feed-source") as HTMLInputElement;
@@ -256,7 +256,7 @@ describe("calendar events", () => {
     it("marks another source as invalid and does not save it", async () => {
       const h = await setup({ now: NOW });
       const t = settingsTab(h);
-      await h.click(t.setting("Add calendar").querySelector("button")!);
+      await h.click(settingButton(t.el, "Add calendar"));
       const m = h.modal.contentEl;
       const source = m.querySelector(".qx-feed-source") as HTMLInputElement;
       await h.type(source, "ftp://example.com/a.ics");
