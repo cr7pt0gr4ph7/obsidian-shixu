@@ -2028,17 +2028,17 @@ describe("task operations", () => {
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Settings are not undoable]]
     it("keeps a changed setting after Ctrl+Z in the view", async () => {
-      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all", sortMode: "smart" } });
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       const tab = h.app.__settingTabs[0];
       document.body.appendChild(tab.containerEl);
       tab.display();
-      const setting = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Default sort order")!;
-      await h.change(setting.querySelector("select") as HTMLSelectElement, "time");
-      expect(h.settings.sortMode).toBe("time");
+      const setting = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Default view")!;
+      await h.change(setting.querySelector("select") as HTMLSelectElement, "week");
+      expect(h.settings.defaultSection).toBe("week");
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
-      expect(h.settings.sortMode).toBe("time");
-      expect(h.saved.sortMode).toBe("time");
+      expect(h.settings.defaultSection).toBe("week");
+      expect(h.saved.defaultSection).toBe("week");
     });
 
     // @tg: verifies:: [[openspec:task-operations#Undo access and scope#Updating all lists is not a step]]

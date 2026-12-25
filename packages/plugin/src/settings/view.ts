@@ -122,7 +122,6 @@ export class QxSettingTab extends PluginSettingTab {
 
   /** Control keys that do more than save the setting when they change; run after saving */
   private readonly controlEffects: Partial<Record<string, (value: unknown) => void | Promise<void>>> = {
-    sortMode: () => this.plugin.store.trigger("update"),
     emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
@@ -153,8 +152,6 @@ export class QxSettingTab extends PluginSettingTab {
     switch (key) {
       case "defaultSection":
         return s.defaultSection || "day";
-      case "sortMode":
-        return s.sortMode || "smart";
       case "autoPostpone":
         return s.autoPostpone !== false;
       case "swipeActions":
@@ -339,16 +336,6 @@ export class QxSettingTab extends PluginSettingTab {
                 goals: tr("goals.goals"),
                 stats: tr("common.statistics"),
               },
-            },
-          },
-          {
-            name: tr("settings.defaultSortOrder"),
-            desc: trHtml("settings.sortOrderDesc"),
-            control: {
-              type: "dropdown",
-              key: "sortMode",
-              defaultValue: "smart",
-              options: { smart: tr("common.priorityFirst"), time: tr("common.dateFirst"), manual: tr("common.manual") },
             },
           },
           {
