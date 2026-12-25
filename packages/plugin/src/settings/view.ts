@@ -267,7 +267,7 @@ export class QxSettingTab extends PluginSettingTab {
 
   private cleanups: (() => void)[] = [];
 
-  /** "Show usage hints" with the "Reset hints" button next to its toggle, which asks before resetting */
+  /** "Usage hints" with the "Reset hints" button next to its toggle, which asks before resetting */
   // @tg: implements:: [[openspec:settings#Usage hint settings]]
   // @tg: implements:: [[decisions#Setting row with a toggle and a reset button]]
   private hintDefinition(): SettingDefinition {
@@ -344,7 +344,7 @@ export class QxSettingTab extends PluginSettingTab {
           },
           {
             name: tr("settings.defaultSortOrder"),
-            desc: tr("settings.sortOrderDesc"),
+            desc: trHtml("settings.sortOrderDesc"),
             control: {
               type: "dropdown",
               key: "sortMode",
@@ -381,6 +381,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.foldersHeading"),
         items: [
+          groupDescription(trHtml("settings.foldersDesc")),
           {
             id: "folder",
             name: tr("settings.taskFolder"),
@@ -1124,7 +1125,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /** The status bar item; phones have no status bar, so there the group says so and both settings are disabled */
-  // @tg: implements:: [[openspec:settings#Today panel and status bar settings]]
+  // @tg: implements:: [[openspec:settings#Status bar settings]]
   private todayDefinitions(): SettingDefinitionGroup {
     const mobile = Platform.isMobile;
     return {
@@ -1139,7 +1140,6 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           name: tr("settings.statusBarClick"),
-          desc: tr("settings.statusBarClickDesc"),
           control: {
             type: "dropdown",
             key: "statusBarClick",
@@ -1223,8 +1223,8 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "Customizations": how the view reacts to swipes, clicks, drags and batch mode, and the date chips of the dialogs */
-  // @tg: implements:: [[openspec:settings#Customizations]] {reviewed: "fp:be5d80d24e70"}
+  /** "Working with tasks": how the view reacts to swipes, clicks, drags and batch mode, and the date chips of the dialogs */
+  // @tg: implements:: [[openspec:settings#Working with tasks]] {reviewed: "fp:be5d80d24e70"}
   private customizationDefinitions(): SettingDefinitionGroup[] {
     return [
       {
@@ -1295,7 +1295,7 @@ export class QxSettingTab extends PluginSettingTab {
           },
           {
             name: tr("settings.batchSelectionScope"),
-            desc: tr("settings.batchSelectionScopeDesc"),
+            desc: trHtml("settings.batchSelectionScopeDesc"),
             control: {
               type: "dropdown",
               key: "batchSelectionScope",
@@ -2003,7 +2003,7 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "Capture": adding tasks from `obsidian://quiet-tasks` links without the dialog, and "Replace selection with link" */
+  /** "From links and notes": adding tasks from `obsidian://quiet-tasks` links without the dialog, and "Replace selection with link" */
   // @tg: implements:: [[openspec:settings#Capture settings]]
   private captureDefinitions(): SettingDefinitionGroup {
     return {
@@ -2012,7 +2012,7 @@ export class QxSettingTab extends PluginSettingTab {
       items: [
         {
           name: tr("settings.addFromLinksWithoutAsking"),
-          desc: tr("settings.addFromLinksWithoutAskingDesc"),
+          desc: trHtml("settings.addFromLinksWithoutAskingDesc"),
           control: { type: "toggle", key: "addFromLinksWithoutAsking" },
         },
         {
@@ -2060,10 +2060,10 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page "Dialogs", linked from "General": each dialog the plugin shows only once, what it asks, the answer given and
-   * "Show again", which makes it unanswered without changing the setting its answer chose; "Reset all" does so for all
+   * The page "One-time questions", linked from "General": each dialog the plugin shows only once, what it asks, the answer given and
+   * "Ask again", which makes it unanswered without changing the setting its answer chose; "Reset all" does so for all
    */
-  // @tg: implements:: [[openspec:settings#Dialogs page]]
+  // @tg: implements:: [[openspec:settings#One-time questions page]]
   // @tg: implements:: [[openspec:settings#General settings]]
   private dialogsPage(): SettingDefinitionPage {
     const answers = () => this.plugin.settings.dialogs ?? {};

@@ -93,7 +93,7 @@ only be watched while Obsidian runs and SHALL NOT be saved or sent anywhere.
 The plugin SHALL show at most one hint at a time, each hint at most once per session, and no hint
 within three minutes after another hint's card was closed. A hint whose pattern happened while it
 couldn't be shown SHALL be shown when it can, in the same session, if it can be shown where it belongs; it
-SHALL be forgotten when the session ends. While "Show usage hints" is off, no hint SHALL be shown.
+SHALL be forgotten when the session ends. While "Usage hints" is off, no hint SHALL be shown.
 
 #### Scenario: One hint at a time
 - **GIVEN** the batch actions hint is shown
@@ -108,7 +108,7 @@ SHALL be forgotten when the session ends. While "Show usage hints" is off, no hi
 - **THEN** no hint is shown
 
 #### Scenario: Hints turned off
-- **GIVEN** "Show usage hints" is off
+- **GIVEN** "Usage hints" is off
 - **WHEN** the user changes three tasks to "Tomorrow" one after the other
 - **THEN** no hint is shown
 
@@ -121,7 +121,7 @@ SHALL be forgotten when the session ends. While "Show usage hints" is off, no hi
 
 Each hint except the batch actions hint SHALL name the actions that show its feature is known. When the user does one of them,
 the hint SHALL be disabled by the system for good (until "Reset hints"), whether it was shown or not,
-also while "Show usage hints" is off, and an open card of that hint SHALL close.
+also while "Usage hints" is off, and an open card of that hint SHALL close.
 
 #### Scenario: Keep open user never sees the keep-open hint
 - **GIVEN** the user once turned on "Keep open" in the "New task" dialog
@@ -129,8 +129,8 @@ also while "Show usage hints" is off, and an open card of that hint SHALL close.
 - **THEN** the keep-open hint is not shown
 
 #### Scenario: Known while hints are off
-- **GIVEN** "Show usage hints" is off and the user turns on "Keep open" in the "New task" dialog
-- **WHEN** the user turns "Show usage hints" on and creates tasks in the dialog, reopening it each time
+- **GIVEN** "Usage hints" is off and the user turns on "Keep open" in the "New task" dialog
+- **WHEN** the user turns "Usage hints" on and creates tasks in the dialog, reopening it each time
 - **THEN** the keep-open hint is not shown
 
 ### Requirement: Batch actions hint
@@ -299,7 +299,7 @@ count as knowing the feature.
 
 ### Requirement: Swipe hint
 
-On touch devices, while "Swipe actions on task rows" is on, the plugin SHALL show a hint about
+On touch devices, while "Swipe actions" is on, the plugin SHALL show a hint about
 swiping when the user has completed three tasks within 10 minutes by tapping their circles on
 rows where swipes apply (see mobile "Where swipes apply"). The hint SHALL read "Swipe a task to
 the right to complete it, or to the left for its menu." and have no "Show me" button. Completing
@@ -332,6 +332,6 @@ devices with a fine pointer the hint SHALL never be shown.
 - **THEN** no swipe hint is shown
 
 #### Scenario: Swipes turned off
-- **GIVEN** a touch device and "Swipe actions on task rows" is off
+- **GIVEN** a touch device and "Swipe actions" is off
 - **WHEN** the user completes three tasks by tapping their circles within two minutes
 - **THEN** no swipe hint is shown

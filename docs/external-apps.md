@@ -129,8 +129,8 @@ Obsidian.
   whether apps can connect, and why not.
 - **Obsidian is busy or refused the connection:** wait a minute, then connect again.
 - **Tasks are missing:** if you chose a context in Obsidian, the apps show only its tasks. They name the context.
-- **Overdue tasks are listed under Today:** Quiet Tasks moves them to today, unless you turn off **Auto-postpone overdue
-  tasks** in its settings.
+- **Overdue tasks are listed under Today:** Quiet Tasks dates them today, unless you turn off
+  **Move overdue tasks to today** in its settings.
 - **Statuses:** tasks in progress and waiting ones are marked in every app. Failed tasks are listed only in Chrome, under
   the completed ones. Your own statuses show as the type you gave them; set a status in Obsidian.
 - **A completed overdue task is gone:** it belongs to its own day, as in Obsidian. Use the app's undo described above, or

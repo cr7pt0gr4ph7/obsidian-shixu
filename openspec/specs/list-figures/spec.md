@@ -45,7 +45,7 @@ figures: the tasks of the file are the only source of the list's state.
   and `tasks-last-done:`
 
 #### Scenario: Overdue date is kept
-- **GIVEN** today is 2026-12-19, "Auto-postpone overdue tasks" is off and the only open task of a
+- **GIVEN** today is 2026-12-19, "Move overdue tasks to today" is off and the only open task of a
   list is `- [ ] a 📅 2026-12-03`
 - **THEN** the list's `tasks-next-due` is `2026-12-03`
 
@@ -171,12 +171,12 @@ setting is off, the plugin SHALL neither add, change nor remove figures when it 
 - **AND** the next change to `Home` in the plugin writes the current figures
 
 #### Scenario: Date changes
-- **GIVEN** the setting is on, "Auto-postpone overdue tasks" is off and a list's only open task is dated 2026-12-19
+- **GIVEN** the setting is on, "Move overdue tasks to today" is off and a list's only open task is dated 2026-12-19
 - **WHEN** the date changes to 2026-12-20 while the view is open
 - **THEN** no list file is written
 
 #### Scenario: Automatic postponing carries the figures
-- **GIVEN** the setting is on, "Auto-postpone overdue tasks" is on, today is 2026-12-20 and `Home.md` has the open task `- [ ] a 📅 2026-12-19` and `tasks-next-due: 2026-12-19`
+- **GIVEN** the setting is on, "Move overdue tasks to today" is on, today is 2026-12-20 and `Home.md` has the open task `- [ ] a 📅 2026-12-19` and `tasks-next-due: 2026-12-19`
 - **WHEN** the view opens
 - **THEN** `Home.md` is written once, with the task dated 2026-12-20 and `tasks-next-due: 2026-12-20`
 

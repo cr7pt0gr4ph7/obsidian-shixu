@@ -914,7 +914,7 @@ The two Obsidian lines show the grouping rules differently (drag handle against 
 
 The settings tab keeps the general settings and links to a page for each other area under "More settings", because one tab with every setting took many screens to scroll through.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; the links to the pages used most come first. "General", "Folders", "Today panel and status bar" and "Quirks & workarounds" stay on the tab. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
+[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; the links to the pages used most come first. "General", "Folders", "Status bar" and "Quirks & workarounds" stay on the tab. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
 
 <option outcome="rejected">
 
@@ -1532,7 +1532,7 @@ A `⋯` or chevron next to "Complete" that opens the same menu: no room in the p
 
 <option outcome="rejected">
 
-"Completed on planned date" as the date minus the postponed days, the day the task was first planned for: the entry would name another date than the drawer shows, and the count leaves out days off. So with "Auto-postpone overdue tasks" on, the entry gives the day the task was moved to, usually today.
+"Completed on planned date" as the date minus the postponed days, the day the task was first planned for: the entry would name another date than the drawer shows, and the count leaves out days off. So with "Move overdue tasks to today" on, the entry gives the day the task was moved to, usually today.
 
 </option>
 
@@ -1631,7 +1631,7 @@ Clicking the circle of an open task completes and saves it at once, then plays t
 
 The Tasks and Plan boards hide completed tasks by default, and every board moves a completed task out of the open tasks, so a task shown as completed at once loses its row before any animation on it is seen. The store therefore holds the completion back from the view: [[packages/task-store/src/store.ts#TaskStore#toggle]] with a hold time writes the task completed (see [[decisions#Optimistic saves with rollback]]), then sets its status in memory back to open and remembers the real one. [[packages/task-store/src/store.ts#TaskStore#releaseHold]] shows the completion, at the latest after 2 seconds. Every other store operation shows held completions first, so none reads a held task as open, and saving a list never writes one back as open. Toggling a held task (e.g. "Complete" in its menu, which still offers it) only shows the completion.
 
-[[packages/plugin/src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.qx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate checking a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
+[[packages/plugin/src/view/task/checkPop.ts#toggleFromCircle]] keeps the ids of popping tasks in a module-level `SvelteSet`, which task rows and Schedule board events read for the `is-popping` class. For a task row it then animates the row element with the Web Animations API: 70 ms after the click, while the pop is still growing towards its peak, a slide to the right edge of the nearest clipping ancestor (the `.qx-list-section`, column or card, all `overflow: hidden`), then a collapse of its height and of the gap after it, so the rows below move up smoothly. Timeouts, not the animations' `finished` promises, pace the steps, so the UI tests (jsdom has no `animate()`) see the same timing. After the last step it releases the hold; once the view has redrawn, the animations are cancelled, so a row the board still shows comes back. The animation stops early when the hold ends some other way, e.g. a failed save that reopens the task. Reopening, the keyboard, the task menu and batch actions stay instant, and so does checking when the system asks for reduced motion or the "Animate completing a task" setting (`checkingAnimation`, a `PlatformChoice`) is off on this device: some users find any delay before a task is done slower than it is worth, whatever their system's motion setting. The UI test harness emulates reduced motion by default, so tests that click a circle see the result at once; `setup({ motion: true })` turns the animation on.
 
 <option outcome="chosen">
 
@@ -2096,7 +2096,7 @@ Only the task itself (as `tag:` first did): `title:call tag:#x` then misses a ta
 
 A top-level task row is split while another task is dragged over it: its right half makes the dragged task a subtask, the left half of its line places it as a top-level task. Hints over the line say which.
 
-"Drop on the right half of a task to make it a subtask" turns the split off per device.
+"Drop on the right half to make a subtask" turns the split off per device.
 
 [[packages/plugin/src/view/task/splitRow.ts#splitsRow]] decides whether a row is split for the drag (the setting applies, the row is a top-level task's, the dragged tasks fit there), and [[packages/plugin/src/view/task/splitRow.ts#rowHalf]] which half the pointer is on, against the middle of the whole `.qx-task` row. On the row's own line the right half nests ([[packages/plugin/src/view/task/dragDrop.ts#nestsHere]]): [[packages/plugin/src/view/task/dragDrop.ts#subtaskDropTarget]] marks the row with the outline a dragged subtask gets and drops through [[packages/task-store/src/store.ts#TaskStore#nestTasks]], which moves single tasks and batch selections in one undo step. The rest of the right half of an expanded row is its subtask area, which places any dragged task between two subtasks ([[packages/plugin/src/view/task/dragDrop.ts#subtaskArea]], [[packages/task-store/src/store.ts#TaskStore#moveSubtask]] and [[packages/task-store/src/store.ts#TaskStore#batchMoveSubtasks]] take top-level tasks), so the whole right half makes a subtask.
 
@@ -2373,7 +2373,7 @@ Retiring it after one batch action on two or more tasks, like the other hints: u
 
 ## Setting row with a toggle and a reset button
 
-"Show usage hints" is the last row of "General", with the toggle and a "Reset hints" button in the same row; resetting asks first in the shared confirmation dialog.
+"Usage hints" is the last row of "General", with the toggle and a "Reset hints" button in the same row; resetting asks first in the shared confirmation dialog.
 
 Two controls don't justify a heading of their own, and a button right next to a toggle is easy to hit by mistake. The row is a setting definition with a `render` function, so Obsidian 1.13 renders and searches it and older versions get it from the compatibility rendering.
 
@@ -4314,7 +4314,7 @@ Reverting would have to find and delete the copy.
 
 ## Reverting auto-postpone turns it off
 
-"Revert" on an auto-postpone entry first asks to turn off "Auto-postpone overdue tasks", and does so before reverting.
+"Revert" on an auto-postpone entry first asks to turn off "Move overdue tasks to today", and does so before reverting.
 
 With the setting on, the reverted tasks are overdue and would be postponed again the next time the view opens.
 
@@ -4970,9 +4970,9 @@ Silent by default, like Obsidian's own `new` action: any web page could fill the
 
 ## One-time dialogs on their own page
 
-Dialogs shown only once keep their answers in the `dialogs` setting, and the settings page "Dialogs" lists each with its answer and a "Show again" toggle, like "Field names".
+Dialogs shown only once keep their answers in the `dialogs` setting, and the settings page "One-time questions" lists each with its answer and an "Ask again" toggle, like "Field names".
 
-Turning "Show again" on forgets the answer but keeps the setting it chose; "Reset all" forgets every answer. Usage hints keep their own settings ([[packages/plugin/src/settings/index.ts#ONE_TIME_DIALOGS]]).
+Turning "Ask again" on forgets the answer but keeps the setting it chose; "Reset all" forgets every answer. Usage hints keep their own settings ([[packages/plugin/src/settings/index.ts#ONE_TIME_DIALOGS]]).
 
 - motivated_by:: [[decisions#Setting row with a toggle and a reset button]] {weight: secondary}
 

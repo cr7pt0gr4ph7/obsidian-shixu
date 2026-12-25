@@ -29,8 +29,8 @@ function settingsTab(h: Harness) {
   document.body.appendChild(tab.containerEl);
   tab.hide();
   tab.display();
-  const row = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Show usage hints");
-  if (!row) throw new Error('No setting "Show usage hints"');
+  const row = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Usage hints");
+  if (!row) throw new Error('No setting "Usage hints"');
   return {
     row,
     toggle: row.querySelector("input[type=checkbox]") as HTMLInputElement,
@@ -568,7 +568,7 @@ describe("usage hints", () => {
       const t = settingsTab(h);
       expect(t.toggle.checked).toBe(true);
       expect(text(t.reset)).toBe("Reset hints");
-      expect(text(t.row.querySelector(".setting-item-description"))).toBe("Now and then, point to a faster way of doing what you just did");
+      expect(text(t.row.querySelector(".setting-item-description"))).toBe("Now and then, shows a faster way to do what you just did.");
     });
 
     // @tg: verifies:: [[openspec:settings#Usage hint settings#Turning hints off]]

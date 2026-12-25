@@ -77,7 +77,7 @@ describe("status bar", () => {
     });
 
     // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Turned off]]
-    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Group in the settings tab]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Group in the settings tab]]
     it("disappears at once when the setting is turned off, and comes back when it is turned on", async () => {
       const h = await boot({ Home: EIGHT });
       const tab = h.app.__settingTabs[0] as unknown as { setControlValue(k: string, v: unknown): Promise<void>; getControlValue(k: string): unknown };
@@ -216,7 +216,7 @@ describe("status bar", () => {
     });
 
     // @tg: verifies:: [[openspec:status-bar#Clicking the status bar item#Click opens My day]]
-    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Click action saved]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Click action saved]]
     it("opens My day when the setting says so, also after a restart", async () => {
       const h = await boot({ Home: EIGHT }, { settings: { defaultSection: "all" } });
       const tab = h.app.__settingTabs[0] as unknown as { setControlValue(k: string, v: unknown): Promise<void> };

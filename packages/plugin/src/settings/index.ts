@@ -27,7 +27,7 @@ export type BatchSelectionScope = "view" | "global";
  * A saved value as a `PlatformChoice`: a legacy boolean of a setting that used to be a toggle becomes "on" (`true`) or
  * "off" (`false`), a valid choice stays as it is, and anything else becomes `fallback`
  */
-// @tg: implements:: [[openspec:settings#Customizations]]
+// @tg: implements:: [[openspec:settings#Working with tasks]]
 export function toPlatformChoice(value: unknown, fallback: PlatformChoice): PlatformChoice {
   if (value === true) return "on";
   if (value === false) return "off";
@@ -157,13 +157,13 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   statusBarClick: StatusBarClick;
   /** Number of day cards the Today panel shows, apart from the day span of "My day" */
   todayPanelDaySpan: 1 | 3 | 7;
-  /** Usage hints: "Show usage hints" and what is saved about each hint (see src/features/hints/state.ts) */
+  /** Usage hints: "Usage hints" and what is saved about each hint (see src/features/hints/state.ts) */
   hints: HintSettings;
   /** "Add tasks from links without asking": an `obsidian://quiet-tasks?add=…` link adds its task without the dialog */
   addFromLinksWithoutAsking: boolean;
   /** "Replace selection with link": "Add to Quiet Tasks" replaces the captured text with a link to the new task */
   replaceSelectionWithLink: boolean;
-  /** The answers given to the dialogs shown only once (see "Dialogs" in the settings); a missing key: not answered */
+  /** The answers given to the dialogs shown only once (see "One-time questions" in the settings); a missing key: not answered */
   dialogs: DialogAnswers;
   /** Mode of new focus sessions */
   focusMode: FocusMode;
@@ -210,7 +210,7 @@ export interface DialogAnswers {
 export const ONE_TIME_DIALOGS = ["addingFromLinks"] as const satisfies readonly (keyof DialogAnswers)[];
 
 /** Saved dialog answers: only known dialogs with a known answer */
-// @tg: implements:: [[openspec:settings#Dialogs page]]
+// @tg: implements:: [[openspec:settings#One-time questions page]]
 export function toDialogAnswers(value: unknown): DialogAnswers {
   const out: DialogAnswers = {};
   if (!value || typeof value !== "object") return out;

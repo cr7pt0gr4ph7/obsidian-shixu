@@ -14,7 +14,7 @@ export interface SavedHintState {
 
 /** The `hints` setting */
 export interface HintSettings {
-  /** "Show usage hints" */
+  /** "Usage hints" */
   enabled: boolean;
   /** Per hint id; hints never shown and never turned off have no entry */
   state: Record<string, SavedHintState>;

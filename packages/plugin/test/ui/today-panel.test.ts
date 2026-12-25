@@ -122,7 +122,7 @@ describe("today panel", () => {
     });
 
     // @tg: verifies:: [[openspec:today-panel#Today panel content#Three days]]
-    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Panel day span survives a restart]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Panel day span survives a restart]]
     it("shows three cards after a click on 3 days, also after a restart", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-23" } });
       await h.click(spanBtn(h, "3 days"));

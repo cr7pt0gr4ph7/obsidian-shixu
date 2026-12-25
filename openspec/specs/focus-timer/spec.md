@@ -192,7 +192,7 @@ and the item SHALL show today's progress again as status-bar describes.
 - **THEN** the status bar shows no timer and the header chip does
 
 #### Scenario: Today's progress comes back
-- **GIVEN** "Show today's progress in the status bar" is on and a session runs for `Write report`
+- **GIVEN** "Show today's progress" is on and a session runs for `Write report`
 - **WHEN** the user stops the session
 - **THEN** the status bar item shows today's progress again
 

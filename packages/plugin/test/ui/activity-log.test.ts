@@ -694,7 +694,7 @@ describe("activity log", () => {
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-20 [postponed::2]");
       await openActivity(h);
       await h.click(h.byText("button", "Revert", entry(h, "Auto-postponed 4 tasks to today")));
-      expect(text(h.modal.contentEl)).toContain("Auto-postpone overdue tasks");
+      expect(text(h.modal.contentEl)).toContain("Move overdue tasks to today");
       await h.click(h.button("Turn off and revert", h.modal.contentEl));
       await flush(h);
       expect(h.settings.autoPostpone).toBe(false);

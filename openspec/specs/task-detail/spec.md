@@ -640,7 +640,7 @@ when it is completed today. "Reopen" SHALL have no such menu.
 - **THEN** the line becomes `- [x] a ✅ 2026-12-04` and the footer shows "Reopen"
 
 #### Scenario: Completed on planned date
-- **GIVEN** today is 2026-12-05 and "Auto-postpone overdue tasks" is off
+- **GIVEN** today is 2026-12-05 and "Move overdue tasks to today" is off
 - **WHEN** the user right-clicks "Complete" on `- [ ] a 📅 2026-12-01` and chooses "Completed on planned date"
 - **THEN** the line becomes `- [x] a 📅 2026-12-01 ✅ 2026-12-01`
 
@@ -719,7 +719,7 @@ failed" instead of "Complete".
 - **THEN** the line becomes `- [-] a ❌ 2026-12-04` and the footer shows "Reopen"
 
 #### Scenario: Failed on planned date
-- **GIVEN** today is 2026-12-05 and "Auto-postpone overdue tasks" is off
+- **GIVEN** today is 2026-12-05 and "Move overdue tasks to today" is off
 - **WHEN** the user right-clicks "Failed" on `- [ ] a 📅 2026-12-01 🔁 every week` and chooses "Failed on planned date"
 - **THEN** the line becomes `- [-] a 📅 2026-12-01 🔁 every week ❌ 2026-12-01`, and no next occurrence is added
 

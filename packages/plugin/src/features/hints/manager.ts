@@ -114,7 +114,7 @@ export class HintManager {
     this.tryShow();
   }
 
-  /** "Show usage hints": turning it off closes the shown card */
+  /** "Usage hints": turning it off closes the shown card */
   setEnabled(on: boolean) {
     this.settings().enabled = on;
     if (!on && this.current) this.close(this.current.def.id, "off");
