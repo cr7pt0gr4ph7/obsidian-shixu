@@ -297,7 +297,7 @@ describe("calendar events", () => {
     it("refreshes from the Refresh button in the settings", async () => {
       const h = await withFeed();
       requestUrlMock.calls.length = 0;
-      await h.click(settingsTab(h).setting("Refresh").querySelector("button")!);
+      await h.click(settingsTab(h).setting("Refresh calendars").querySelector("button")!);
       expect(requestUrlMock.calls).toEqual([URL]);
     });
 
@@ -457,8 +457,8 @@ describe("calendar events", () => {
     it("moves the addresses to secret storage and keeps the feed working", async () => {
       const h = await withFeed();
       const t = settingsTab(h);
-      expect(text(t.setting("Store feed URLs as secrets").querySelector(".setting-item-description"))).toContain("synced or committed");
-      await h.toggle(t.setting("Store feed URLs as secrets").querySelector("input")!);
+      expect(text(t.setting("Keep addresses out of the settings file").querySelector(".setting-item-description"))).toContain("synced or committed");
+      await h.toggle(t.setting("Keep addresses out of the settings file").querySelector("input")!);
       expect(JSON.stringify(h.saved)).not.toContain(URL);
       expect(h.saved.storeFeedUrlsAsSecrets).toBe(true);
       expect(h.app.secretStorage.getSecret(h.saved.calendarFeeds[0].secret)).toBe(URL);
@@ -476,7 +476,7 @@ describe("calendar events", () => {
       vi.setSystemTime(Date.now() + 4 * 60 * 60 * 1000);
       await h.plugin.saveSettings();
       expect(files().every((f) => f?.includes(URL))).toBe(true);
-      await h.toggle(settingsTab(h).setting("Store feed URLs as secrets").querySelector("input")!);
+      await h.toggle(settingsTab(h).setting("Keep addresses out of the settings file").querySelector("input")!);
       await settle();
       expect(files()[0]).toBeDefined();
       expect(files()[0]).not.toContain(URL);
@@ -487,8 +487,8 @@ describe("calendar events", () => {
     it("moves the addresses back into the settings file", async () => {
       const h = await withFeed();
       const t = settingsTab(h);
-      await h.toggle(t.setting("Store feed URLs as secrets").querySelector("input")!);
-      await h.toggle(settingsTab(h).setting("Store feed URLs as secrets").querySelector("input")!);
+      await h.toggle(t.setting("Keep addresses out of the settings file").querySelector("input")!);
+      await h.toggle(settingsTab(h).setting("Keep addresses out of the settings file").querySelector("input")!);
       expect(h.saved.calendarFeeds[0].source).toBe(URL);
       expect(h.saved.calendarFeeds[0].secret).toBeUndefined();
     });
@@ -496,7 +496,7 @@ describe("calendar events", () => {
     it("keeps vault paths in the settings file", async () => {
       const file = { id: "feed-2", name: "School", source: "Calendars/School.ics", color: "#10b981", enabled: true };
       const h = await withFeed({ feeds: [FEED, file], files: { "Calendars/School.ics": TEAM } });
-      await h.toggle(settingsTab(h).setting("Store feed URLs as secrets").querySelector("input")!);
+      await h.toggle(settingsTab(h).setting("Keep addresses out of the settings file").querySelector("input")!);
       expect(h.saved.calendarFeeds[1].source).toBe("Calendars/School.ics");
     });
 
@@ -520,7 +520,7 @@ describe("calendar events", () => {
     it("is disabled before Obsidian 1.11.4 and says why", async () => {
       apiVersion.current = "1.10.0";
       const h = await withFeed();
-      const s = settingsTab(h).setting("Store feed URLs as secrets");
+      const s = settingsTab(h).setting("Keep addresses out of the settings file");
       expect(s.querySelector<HTMLInputElement>("input")!.disabled).toBe(true);
       expect(text(s.querySelector(".setting-item-description"))).toContain("Needs Obsidian 1.11.4 or later");
     });

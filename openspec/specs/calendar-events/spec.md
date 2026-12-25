@@ -11,9 +11,9 @@ Defines the calendar feeds a user adds in the settings (iCalendar addresses or `
 The settings SHALL have the page "Calendars", with a description. Its link SHALL show how many
 calendars there are, and nothing without calendars. The page SHALL list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
 and a control to delete the feed. The page's description SHALL have a button "Add calendar"; the feeds SHALL follow it in the
-same box, and after them "Refresh" and "Store feed URLs as secrets". A feed's color SHALL be chosen with
-the same color picker as a list's color; a new feed SHALL get a color no other feed uses. Without
-feeds, the list SHALL say what a feed is. Changes SHALL be saved immediately and SHALL update an
+same box, and after them "Refresh calendars" and "Keep addresses out of the settings file". A feed's color SHALL be chosen with
+the same color picker as a list's color; a new feed SHALL get a color no other feed uses. The description
+SHALL say what a feed is; without feeds, the list SHALL say that there are none. Changes SHALL be saved immediately and SHALL update an
 open view. Deleting a feed SHALL ask for confirmation and SHALL remove its events and its cache.
 
 #### Scenario: Add a feed
@@ -22,7 +22,7 @@ open view. Deleting a feed SHALL ask for confirmation and SHALL remove its event
 
 #### Scenario: No feeds
 - **GIVEN** a new installation
-- **THEN** the settings page "Calendars" shows no rows and a text that explains what a calendar feed is
+- **THEN** the settings page "Calendars" says "No calendars yet." below a description that explains what a calendar feed is
 
 #### Scenario: Disable a feed
 - **GIVEN** the feed `Work` has an event today
@@ -144,7 +144,7 @@ in its tooltip. A refresh the user asked for SHALL show a notice naming the feed
 
 ### Requirement: Feed URLs as secrets
 
-The settings page "Calendars" SHALL offer "Store feed URLs as secrets", with a description, off by
+The settings page "Calendars" SHALL offer "Keep addresses out of the settings file", with a description, off by
 default. While it is off, feed addresses SHALL be saved in the plugin's settings file, and the
 description SHALL say that this file may be synced or committed with the vault. While it is on,
 feed addresses SHALL be saved in Obsidian's secret storage and SHALL NOT be written to the settings
@@ -155,21 +155,21 @@ SHALL show no events. Paths of vault files are not secrets and SHALL stay in the
 
 #### Scenario: Turn it on
 - **GIVEN** the feed `Work` with an address in the settings file
-- **WHEN** the user turns "Store feed URLs as secrets" on
+- **WHEN** the user turns "Keep addresses out of the settings file" on
 - **THEN** the settings file no longer contains the address, and the feed keeps working
 
 #### Scenario: Turn it off
-- **GIVEN** "Store feed URLs as secrets" is on
+- **GIVEN** "Keep addresses out of the settings file" is on
 - **WHEN** the user turns it off
 - **THEN** the addresses are saved in the settings file again
 
 #### Scenario: Second device
-- **GIVEN** "Store feed URLs as secrets" is on and the settings were synced to a phone that has no secret for `Work`
+- **GIVEN** "Keep addresses out of the settings file" is on and the settings were synced to a phone that has no secret for `Work`
 - **THEN** the row of `Work` on the phone says "Enter the address on this device", and after the user enters it the events appear
 
 #### Scenario: Older Obsidian
 - **GIVEN** Obsidian 1.10
-- **THEN** "Store feed URLs as secrets" is disabled and says that it needs Obsidian 1.11.4 or later
+- **THEN** "Keep addresses out of the settings file" is disabled and says that it needs Obsidian 1.11.4 or later
 
 ### Requirement: Feed URLs stay private
 

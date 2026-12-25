@@ -51,7 +51,7 @@
     return whatNowView(ctx);
   });
 
-  // A change of "Day's manual order" picks the suggestion again: the setting decides what comes first
+  // A change of "Manual order" picks the suggestion again: the setting decides what comes first
   // @tg: implements:: [[openspec:settings#What now settings]]
   const manualOrder = $derived.by(() => {
     void ctx.rev;
