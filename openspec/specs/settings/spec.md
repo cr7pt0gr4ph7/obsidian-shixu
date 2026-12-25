@@ -458,14 +458,14 @@ setting with a description:
 
 - "Task rows": "Swipe actions", "Edit titles by double-click" and "Animate completing a task"
 - "Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
-- "Batch mode": "Click selects a single task", "Batch selection" and "Fill checkboxes in the list color"
+- "Batch mode": "Click selects a single task" and "Batch selection"
 - "Date chips": the two rows of "Date chip settings"
 
 "Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
 right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
 
 "Edit titles by double-click", "Animate completing a task",
-"Drop on the right half to make a subtask", "Click selects a single task" and "Fill checkboxes in the list color" SHALL be
+"Drop on the right half to make a subtask" and "Click selects a single task" SHALL be
 selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
 every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only".
 "Click selects a single task" SHALL be "Desktop only" by default, the others "On".
@@ -488,8 +488,7 @@ in file managers (see task-rows, "Batch range selection"); elsewhere a click add
 saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`). "Batch selection" SHALL be
 a selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether each
 view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and "Global batch
-selection"). Where "Fill checkboxes in the list color" is on, a checked batch checkbox is filled with its
-task's list color (gray for a failed task); elsewhere it is filled with the theme's accent color.
+selection").
 
 Changes SHALL be saved immediately and apply to an open view.
 
@@ -497,7 +496,7 @@ Changes SHALL be saved immediately and apply to an open view.
 - **WHEN** the user opens "Working with tasks" in the plugin's settings
 - **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen
 - **AND** "Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
-- **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, and "Fill checkboxes in the list color" with "On" chosen
+- **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
 - **AND** "Date chips" offers "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
@@ -527,22 +526,6 @@ Changes SHALL be saved immediately and apply to an open view.
 - **THEN** the animation plays before the task is completed
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** the task is completed at once
-
-#### Scenario: Checkbox fill on by default
-- **WHEN** the user opens "Working with tasks" on a new installation
-- **THEN** "Fill checkboxes in the list color" has a description and "On" is chosen
-
-#### Scenario: Turning off the checkbox fill
-- **GIVEN** the Quiet Tasks view is open in batch mode
-- **WHEN** the user sets "Fill checkboxes in the list color" to "Off" and checks a task
-- **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
-
-#### Scenario: Checkbox fill on some devices
-- **GIVEN** "Fill checkboxes in the list color" is "Desktop only"
-- **WHEN** the user checks a task in batch mode in the desktop app
-- **THEN** its checkbox is filled with the list color
-- **WHEN** the user does the same in Obsidian's mobile app
-- **THEN** its checkbox is filled with the theme's accent color
 
 #### Scenario: Nesting by drop on some devices
 - **GIVEN** "Drop on the right half to make a subtask" is "Mobile only"

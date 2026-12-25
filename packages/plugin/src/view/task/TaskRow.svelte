@@ -87,12 +87,6 @@
   const pr = $derived((t.important ? 2 : 0) + (t.urgent ? 1 : 0));
   // In batch mode every row, subtasks included, shows a checkbox
   const batchRow = $derived(ctx.isBatchMode());
-  // Whether a checked batch checkbox is filled with the list color ("batchCheckboxListColor" on this device)
-  // @tg: implements:: [[openspec:settings#Working with tasks]] {confidence: partial, reviewed: "fp:60624bb9ea8c"}
-  const batchFill = $derived.by(() => {
-    void ctx.rev;
-    return platformChoiceApplies(ctx.store.getSettings().batchCheckboxListColor, Platform.isMobile);
-  });
   // In batch mode only the batch selection is highlighted, not the task open in the detail drawer
   const selected = $derived(ctx.isBatchMode() ? ctx.inBatch(t.id) : t.id === ctx.selectedId);
   // The focused task's row and its top-level task's row are marked at the circle (no running time: only the chip ticks)
@@ -404,7 +398,6 @@
     {#if batchRow}
       <input
         class="qx-batch-chk {listColorClass(color)}"
-        class:qx-list-fill={batchFill}
         style:--qx-c={listColorVar(color)}
         type="checkbox"
         checked={ctx.inBatch(t.id)}

@@ -6049,3 +6049,25 @@ Grouped by status, the "Done" group always lists completed and failed tasks, and
 - motivated_by:: [[decisions#Columns per status type]]
 
 Hiding them would leave the "Done" column empty and useless as a drop target's feedback. The column shows the newest completions first, 20 at a time, so it stays short. The saved "Hide completed" choice is left as it is and applies again when grouped by list. Code: [[packages/plugin/src/view/context.svelte.ts#QxViewContext#hideDone]].
+
+## Removed settings keep their default
+
+A setting that hardly anybody needs to change goes, and the plugin then behaves for everybody as the setting's default did. The user decided this on 2026-12-25, to make the settings shorter.
+
+A value saved for a removed setting stays in `data.json` and is ignored: it causes no error, and an older version of the plugin on another device still finds it.
+
+- "Fill checkboxes in the list color": a checked batch checkbox always has its list's color, as the completion circle does, so the colors mean the same in and out of batch mode (see [[view#The Quiet Tasks view#Task row]]).
+
+<option outcome="rejected">
+
+Keep the settings and move them to a page for rare ones: each still has to be described, translated, tested and read past, for a choice hardly anybody makes.
+
+</option>
+
+<consequence kind="bad">
+
+Who had changed one of these settings gets the default's behavior after the update and cannot turn it back.
+
+</consequence>
+
+- motivated_by:: [[decisions#One page per settings area]] {weight: secondary, note: "the settings are long even when spread over pages"}

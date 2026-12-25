@@ -123,8 +123,6 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   batchSelectionScope: BatchSelectionScope;
   /** On which devices the checking animation (pop, slide out, close the gap) plays before a task checked from its circle is completed */
   checkingAnimation: PlatformChoice;
-  /** On which devices a checked batch checkbox is filled with its task's list color (elsewhere: the theme's accent color) */
-  batchCheckboxListColor: PlatformChoice;
   /** Ask before a dragged batch selection turns subtasks (whose task is not selected) into top-level tasks */
   confirmSubtasksToTopLevel: boolean;
   /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
@@ -334,7 +332,6 @@ export const DEFAULT_SETTINGS: QxSettings = {
   batchClickSelectsOnly: "desktop",
   batchSelectionScope: "view",
   checkingAnimation: "on",
-  batchCheckboxListColor: "on",
   confirmSubtasksToTopLevel: true,
   dropRightHalfNests: "on",
   doubleClickEditsTitle: "on",

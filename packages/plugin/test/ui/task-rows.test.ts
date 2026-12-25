@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu, Platform } from "obsidian";
+import { compile } from "sass";
 import { css, Harness, settle, setup, text } from "./harness";
 import { line } from "./helpers";
 import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "#obsidian-plugin/view/task/checkPop";
@@ -1392,6 +1393,23 @@ describe("task rows", () => {
       // subtasks get one too
       expect(h.$(".qx-circle", h.row("sub"))).toBeNull();
       expect(h.$(".qx-batch-chk", h.row("sub"))).not.toBeNull();
+    });
+
+    // The colors need a browser; this checks the variables they come from
+    // @tg: verifies:: [[openspec:task-rows#Batch mode#Checkbox in the list color]]
+    it("draws and fills the checkbox in the list color, whatever an earlier version saved for the fill", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a" },
+        settings: { defaultSection: "all", listColors: { Home: "#14b8a6" }, batchCheckboxListColor: "off" } as never,
+      });
+      await h.click(h.button("Batch"));
+      const box = h.$(".qx-batch-chk", h.row("a")) as HTMLInputElement;
+      expect(box.style.getPropertyValue("--qx-c")).toBe("#14b8a6");
+      const styles = compile("src/styles/main.scss").css;
+      const own = styles.match(/\n\.qx-root input\.qx-batch-chk \{([^}]*)\}/)?.[1];
+      expect(own).toContain("--qx-chk-ink: var(--qx-c, ");
+      expect(own).toContain("--checkbox-color: var(--qx-chk-ink);");
+      expect(styles).toMatch(/\.qx-batch-chk:not\(:checked\) \{\s*border-color: var\(--qx-chk-ink\);/);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Batch mode#Deselect a row]]
