@@ -721,8 +721,9 @@ drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit de
 task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). Views without rows to select ("Memos", "Goals", "Statistics", the
 board layout of "My day" and "My week") SHALL NOT show the bar while batch mode is on; the selections of the
-other views SHALL be kept. A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. An unchecked row checkbox SHALL
-have a border in its task's list color, as the circle it replaces has.
+other views SHALL be kept. A checkbox SHALL take exactly the place of the circle, so turning batch mode on or off doesn't move the rest of the row. A row checkbox SHALL
+have its task's list color (gray for a failed task), as the circle it replaces has: its border while it is unchecked, its
+fill while it is checked. This SHALL NOT depend on a setting: a choice saved by an earlier version SHALL have no effect.
 
 #### Scenario: Select by clicking rows
 - **GIVEN** batch mode is on, and "Click selects a single task" is off
@@ -760,7 +761,7 @@ have a border in its task's list color, as the circle it replaces has.
 - **WHEN** the user turns batch mode on
 - **THEN** the task's row shows an unchecked checkbox with a teal border
 - **WHEN** the user checks it
-- **THEN** the checkbox is filled teal (unless "Fill checkboxes in the list color" is off on this device, see settings, "Working with tasks")
+- **THEN** the checkbox is filled teal
 
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone

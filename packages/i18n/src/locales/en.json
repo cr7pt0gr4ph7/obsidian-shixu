@@ -548,8 +548,6 @@
     "platformOff": "Off",
     "checkingAnimation": "Animate completing a task",
     "checkingAnimationDesc": "The circle pops and the task slides out of its row. Never shown when your system asks for reduced motion.",
-    "batchCheckboxListColor": "Fill checkboxes in the list color",
-    "batchCheckboxListColorDesc": "When off, the checkboxes of selected tasks have your theme's accent color.",
     "confirmSubtasksToTopLevel": "Ask before subtasks become top-level tasks",
     "confirmSubtasksToTopLevelDesc": "When you drag a batch selection that has subtasks without their parent task.",
     "dropRightHalfNests": "Drop on the right half to make a subtask",

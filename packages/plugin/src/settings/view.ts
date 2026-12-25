@@ -132,7 +132,6 @@ export class QxSettingTab extends PluginSettingTab {
       return on ? this.plugin.confirmUpdateListFigures(true) : this.plugin.confirmRemoveListFigures(true);
     },
     stableSuggestPopups: (v) => setStableSuggestPopups(v as PlatformChoice),
-    batchCheckboxListColor: () => this.plugin.store.trigger("update"),
     // Open views clear their batch selection when they see the new scope (see `QxViewContext.refresh`)
     batchSelectionScope: () => this.plugin.store.trigger("update"),
     focusStatusBar: () => this.plugin.refreshFocusStatusBar(),
@@ -1303,16 +1302,6 @@ export class QxSettingTab extends PluginSettingTab {
               key: "batchSelectionScope",
               defaultValue: DEFAULT_SETTINGS.batchSelectionScope,
               options: { view: tr("settings.batchSelectionScopeView"), global: tr("settings.batchSelectionScopeGlobal") },
-            },
-          },
-          {
-            name: tr("settings.batchCheckboxListColor"),
-            desc: tr("settings.batchCheckboxListColorDesc"),
-            control: {
-              type: "dropdown",
-              key: "batchCheckboxListColor",
-              defaultValue: DEFAULT_SETTINGS.batchCheckboxListColor,
-              options: platformChoiceOptions(),
             },
           },
         ],

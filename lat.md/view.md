@@ -443,7 +443,7 @@ Clicking the circle of an open task completes and saves it at once, fills the ci
 
 - defines:: [[openspec:task-rows#Checking animation]]
 
-In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. It is drawn in the list color the circle has (gray for a failed task): its border while unchecked, and its fill while checked where the "Fill checkboxes in the list color" setting is on (elsewhere the theme's accent color). The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
+In batch mode a checkbox takes the circle's exact place, so rows don't move when batch mode is toggled. It is drawn in the list color the circle has (gray for a failed task): its border while unchecked, and its fill while checked (see [[decisions#Removed settings keep their default]]). The plugin's rules for it outweigh Obsidian's own checkbox rule, which adds a margin. A card header's "select all" checkbox gets a left margin per header kind that lines it up with the row checkboxes below, and a right margin that leaves the same space after it as a row leaves before its title. Negative vertical margins keep the taller checkbox from making the header, and so the rows below it, grow.
 
 ## Add task line
 

@@ -80,7 +80,6 @@ The page "Working with tasks" holds how the view reacts to input, in the groups 
 - "Drop on the right half to make a subtask" ("On" by default) chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]). It is read during the drag. "Ask before subtasks become top-level tasks" is a toggle next to it.
 - "Click selects a single task" turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]).
 - "Batch selection" ("Per view" by default, or "All views") chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view.
-- "Fill checkboxes in the list color" ("On" by default) chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Quiet Tasks view#Task row]]); a change redraws the open view.
 
 Except for the toggles and "Batch selection" they are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only. The batch click, the checking animation and the title click are read at click time, so they apply without reopening the view.
 

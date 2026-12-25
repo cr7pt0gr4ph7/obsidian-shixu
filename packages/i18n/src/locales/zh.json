@@ -532,8 +532,6 @@
     "platformOff": "关闭",
     "checkingAnimation": "完成事项时播放动画",
     "checkingAnimationDesc": "圆圈弹跳，事项从所在行滑出。系统要求减少动态效果时不播放。",
-    "batchCheckboxListColor": "复选框以清单颜色填充",
-    "batchCheckboxListColorDesc": "关闭后，已选事项的复选框使用主题强调色。",
     "confirmSubtasksToTopLevel": "子任务变为顶级任务前询问",
     "confirmSubtasksToTopLevelDesc": "拖动的批量选择中有子任务、但未包含其父任务时询问。",
     "dropRightHalfNests": "拖到右半边设为子任务",

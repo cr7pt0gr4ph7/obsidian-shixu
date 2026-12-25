@@ -352,18 +352,19 @@
 }
 
 // Obsidian draws checkboxes itself and fills them with `--checkbox-color`, its own accent color by default. The rows'
-// batch checkboxes have a setting for their color (below)
+// batch checkboxes take their list's color (below)
 .qx-root input[type="checkbox"]:not(.qx-batch-chk) {
   --checkbox-color: var(--qx-primary);
   --checkbox-color-hover: var(--qx-primary-hover);
 }
 
 // A row checkbox is drawn in its task's list color, like the completion circle it replaces (a failed task's in
-// the gray of its circle): its border while unchecked, and, with the "batchCheckboxListColor" setting on for this
-// device (`.qx-list-fill`), its fill and border while checked; otherwise a checked one keeps Obsidian's accent
-// color. Obsidian fills a checked box with `--checkbox-color` (`--checkbox-color-hover` while hovered).
+// the gray of its circle): its border while unchecked, its fill and border while checked. Obsidian fills a checked
+// box with `--checkbox-color` (`--checkbox-color-hover` while hovered).
 .qx-root input.qx-batch-chk {
   --qx-chk-ink: var(--qx-c, var(--qx-green));
+  --checkbox-color: var(--qx-chk-ink);
+  --checkbox-color-hover: color-mix(in srgb, var(--qx-chk-ink) 85%, black);
 }
 
 .qx-root .qx-task.is-fail input.qx-batch-chk {
@@ -372,11 +373,6 @@
 
 .qx-root input.qx-batch-chk:not(:checked) {
   border-color: var(--qx-chk-ink);
-}
-
-.qx-root input.qx-batch-chk.qx-list-fill {
-  --checkbox-color: var(--qx-chk-ink);
-  --checkbox-color-hover: color-mix(in srgb, var(--qx-chk-ink) 85%, black);
 }
 
 // Partly selected card. Obsidian draws checkboxes itself (`appearance: none`) and has no style for this state:
