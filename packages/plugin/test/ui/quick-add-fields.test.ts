@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
+import { openSettings, settingRow } from "./settings-page";
 
 const m = (h: Harness) => h.modal.contentEl as HTMLElement;
 const titleInput = (h: Harness) => m(h).querySelector(".qx-add-title-inp") as HTMLInputElement;
@@ -101,11 +102,8 @@ describe("estimate, people, blockers and links in quick add", () => {
   // @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Keyword help of the fields]]
   it("lists examples in each language's keyword help", async () => {
     const h = await boot({ Home: "" });
-    const tab = h.app.__settingTabs[0];
-    document.body.appendChild(tab.containerEl);
-    tab.display();
-    const desc = (name: string) =>
-      text([...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name)!.querySelector(".setting-item-description"));
+    const el = openSettings(h, "Adding tasks");
+    const desc = (name: string) => text(settingRow(el, name).querySelector(".setting-item-description"));
     for (const x of ["est 2h", "waiting for Alice", "blocked by [[Task]]", "link: [[Note]]"]) expect(desc("English")).toContain(x);
     for (const x of ["预计2小时", "等待 张三", "受阻于[[事项]]", "链接：[[笔记]]"]) expect(desc("Chinese (中文)")).toContain(x);
     for (const x of ["dauert 2 std", "warten auf [[Anna]]"]) expect(desc("German (Deutsch)")).toContain(x);

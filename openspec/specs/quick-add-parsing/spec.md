@@ -10,8 +10,8 @@ task. The same parser drives the live preview in the "New task" dialog.
 
 ### Requirement: Recognized languages
 
-The plugin SHALL recognize the keywords of the languages enabled under Settings → "Quick add
-parsing" (any combination of English, Chinese and German; English and Chinese by default). `#tags`, times such as `15:30` and dates such
+The plugin SHALL recognize the keywords of the languages enabled under Settings → "Adding
+tasks" → "Quick add parsing" (any combination of English, Chinese and German; English and Chinese by default). `#tags`, times such as `15:30` and dates such
 as `12/9` and `2026-12-09` SHALL always be recognized, even with no language enabled. Keywords SHALL
 be matched case-insensitively.
 

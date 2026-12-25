@@ -60,6 +60,7 @@ another page. A page with one group SHALL NOT repeat its name as the group's hea
 shows the settings anew, SHALL leave the page open. Obsidian's settings search (Obsidian 1.13 and later) SHALL find the
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
+- "Adding tasks" (see "Quick add settings and help" and "Capture settings")
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 
@@ -379,8 +380,8 @@ task-file-format "Created date").
 
 ### Requirement: Quick add settings and help
 
-Under "Quick add parsing" the settings SHALL have one toggle per language (Chinese, English, German) as
-described in quick-add-parsing, and at the end a "Help & quick syntax" section about quick syntax, tag filters,
+The page "Adding tasks" SHALL start with the group "Quick add parsing" with one toggle per language (Chinese,
+English, German) as described in quick-add-parsing. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Turn off Chinese
@@ -388,8 +389,8 @@ search, mouse/touch actions and keyboard shortcuts.
 - **THEN** new tasks no longer recognize Chinese keywords
 
 #### Scenario: Language toggles
-- **WHEN** the user opens "Quick add parsing"
-- **THEN** there is one toggle each for Chinese, English and German, each describing the keywords of its language
+- **WHEN** the user opens "Adding tasks"
+- **THEN** "Quick add parsing" has one toggle each for Chinese, English and German, each describing the keywords of its language
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab
@@ -397,7 +398,7 @@ search, mouse/touch actions and keyboard shortcuts.
 
 ### Requirement: Quirks and workarounds
 
-After "Quick add parsing" and before "Help & quick syntax", the settings SHALL have a "Quirks & workarounds"
+Before "Help & quick syntax", the settings tab SHALL have a "Quirks & workarounds"
 section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
 suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
 "Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
@@ -405,7 +406,7 @@ suggestion popups in place" SHALL choose on which devices suggestion popups keep
 
 #### Scenario: Quirks section
 - **WHEN** the user opens the settings tab
-- **THEN** a described "Quirks & workarounds" section follows "Quick add parsing", with "Keep suggestion popups in place" set to "On"
+- **THEN** a described "Quirks & workarounds" section comes before "Help & quick syntax", with "Keep suggestion popups in place" set to "On"
 
 #### Scenario: Turning off stable suggestion popups
 - **WHEN** the user sets "Keep suggestion popups in place" to "Off"
@@ -1379,7 +1380,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The settings tab SHALL have a group "Capture" after "Quick add parsing" with two toggles: "Add tasks
+The page "Adding tasks" SHALL have a group "Capture" after "Quick add parsing" with two toggles: "Add tasks
 from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
 description says that links can come from any app or web page, and "Replace selection with link" (off
 by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
@@ -1387,7 +1388,7 @@ name changes too. Changes SHALL be saved immediately.
 
 #### Scenario: Capture group
 - **GIVEN** a new installation
-- **WHEN** the user opens the plugin's settings tab
+- **WHEN** the user opens "Adding tasks" in the plugin's settings
 - **THEN** "Capture" offers "Add tasks from links without asking" and "Replace selection with link", both off
 
 #### Scenario: Dialog toggle changes the setting
@@ -1482,7 +1483,7 @@ language or of "Template folder" SHALL NOT change the saved subfolder names.
 
 ### Requirement: External apps settings
 
-On computers the settings tab SHALL have a group "External apps" after "Capture". Its toggle "Allow
+On computers the settings tab SHALL have a group "External apps". Its toggle "Allow
 external apps", off by default, SHALL be described with "Lets programs on this computer that you allow
 read, complete and add tasks while Obsidian is running. Applies to this device only." and SHALL start and
 stop the server at once (see external-apps "Local server for apps"). The toggle SHALL be kept on the device, not in the synced
