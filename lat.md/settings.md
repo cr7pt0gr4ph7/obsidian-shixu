@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Customizations" and "Markdown settings".
+The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations" and "Markdown settings".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -148,7 +148,7 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 ### Calendars
 
-The "Calendars" section: the "Store feed URLs as secrets" toggle, "Refresh", and a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled".
+The settings page "Calendars", whose link shows how many there are: the "Store feed URLs as secrets" toggle, "Refresh", and a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled".
 
 "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 

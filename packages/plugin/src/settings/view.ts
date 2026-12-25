@@ -416,7 +416,6 @@ export class QxSettingTab extends PluginSettingTab {
         ],
       },
       this.pageLinks(),
-      ...this.calendarDefinitions(),
       this.todayDefinitions(),
       ...this.externalAppsDefinitions(),
       this.quirkDefinitions(),
@@ -483,6 +482,17 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.groupsHeading"),
           desc: tr("settings.groupsPageDesc"),
           items: this.groupingDefinitions(),
+        },
+        {
+          type: "page",
+          id: "calendars",
+          name: tr("calendar.heading"),
+          desc: tr("settings.calendarsPageDesc"),
+          displayValue: () => {
+            const count = this.plugin.settings.calendarFeeds.length;
+            return count ? tr("calendar.feedCount", { count }) : "";
+          },
+          items: this.calendarDefinitions(),
         },
         {
           type: "page",
@@ -1740,12 +1750,14 @@ export class QxSettingTab extends PluginSettingTab {
     return { text: tr("calendar.notRefreshed"), error: false };
   }
 
-  /** Show the feeds' status again after a refresh, if the tab is open */
+  /** The elements with the feeds' status while the page is shown, by the feed's id */
+  private feedStatusEls = new Map<string, HTMLElement>();
+
+  /** Show the feeds' status again after a refresh, if the page is open */
   refreshCalendarStatus() {
-    if (!this.containerEl.isConnected) return;
-    for (const el of this.containerEl.querySelectorAll<HTMLElement>(".qx-feed-status")) {
-      const feed = this.plugin.settings.calendarFeeds.find((f) => f.id === el.dataset.feed);
-      if (!feed) continue;
+    for (const feed of this.plugin.settings.calendarFeeds) {
+      const el = this.feedStatusEls.get(feed.id);
+      if (!el) continue;
       const st = this.feedStatus(feed);
       el.setText(st.text);
       el.toggleClass("is-error", st.error);
@@ -1753,7 +1765,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Calendars": the heading with its description, "Store feed URLs as secrets", "Refresh", and a list with one row per
+   * The page "Calendars": its description, "Store feed URLs as secrets", "Refresh", and a list with one row per
    * feed (name, source, color, "Enabled" and its status), built like the grouping rules. Rows are rendered again when
    * feeds are added, deleted or get a new source.
    */
@@ -1772,7 +1784,7 @@ export class QxSettingTab extends PluginSettingTab {
         row.settingEl.setAttr("role", "group");
         row.settingEl.setAttr("aria-label", feed.name || tr("calendar.unnamed"));
         const status = row.settingEl.createDiv({ cls: "qx-feed-status" });
-        status.dataset.feed = feed.id;
+        this.feedStatusEls.set(feed.id, status);
         const st = this.feedStatus(feed);
         status.setText(st.text);
         status.toggleClass("is-error", st.error);
@@ -1821,14 +1833,16 @@ export class QxSettingTab extends PluginSettingTab {
             if (v) void this.plugin.calendar.refreshFeed(feed).then(() => this.refreshCalendarStatus());
           });
         });
-        return () => status.remove();
+        return () => {
+          status.remove();
+          if (this.feedStatusEls.get(feed.id) === status) this.feedStatusEls.delete(feed.id);
+        };
       },
     });
 
     return [
       {
         type: "group",
-        heading: tr("calendar.heading"),
         items: [
           groupDescription(tr("calendar.headingDesc")),
           {

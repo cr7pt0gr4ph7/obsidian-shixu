@@ -8,8 +8,8 @@ Defines the calendar feeds a user adds in the settings (iCalendar addresses or `
 
 ### Requirement: Calendar feeds
 
-The settings tab SHALL have a "Calendars" section, with a description. It SHALL
-list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
+The settings SHALL have the page "Calendars", with a description. Its link SHALL show how many
+calendars there are, and nothing without calendars. The page SHALL list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
 and a control to delete the feed, and a control "Add calendar". A feed's color SHALL be chosen with
 the same color picker as a list's color; a new feed SHALL get a color no other feed uses. Without
 feeds, the list SHALL say what a feed is. Changes SHALL be saved immediately and SHALL update an
@@ -21,7 +21,7 @@ open view. Deleting a feed SHALL ask for confirmation and SHALL remove its event
 
 #### Scenario: No feeds
 - **GIVEN** a new installation
-- **THEN** the "Calendars" section shows no rows and a text that explains what a calendar feed is
+- **THEN** the settings page "Calendars" shows no rows and a text that explains what a calendar feed is
 
 #### Scenario: Disable a feed
 - **GIVEN** the feed `Work` has an event today
@@ -31,6 +31,11 @@ open view. Deleting a feed SHALL ask for confirmation and SHALL remove its event
 #### Scenario: Delete a feed
 - **WHEN** the user deletes the feed `Work` and confirms
 - **THEN** the row and its events are gone, and its cache file is removed
+
+#### Scenario: Number of calendars on the link
+- **GIVEN** two calendar feeds
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** the link "Calendars" shows "2 calendars"
 
 ### Requirement: Feed sources
 
@@ -70,7 +75,7 @@ still be saved.
 
 The plugin SHALL refresh every enabled feed when it starts, every 30 minutes while a Quiet Tasks view is
 open, when the window becomes visible again and the last refresh is more than 30 minutes old, and
-when the user runs the command "Refresh calendars" or clicks "Refresh" in the "Calendars" section.
+when the user runs the command "Refresh calendars" or clicks "Refresh" on the settings page "Calendars".
 A feed from a vault file SHALL be read again when the file changes. A refresh SHALL NOT delay the
 first display of a board.
 
@@ -138,7 +143,7 @@ in its tooltip. A refresh the user asked for SHALL show a notice naming the feed
 
 ### Requirement: Feed URLs as secrets
 
-The "Calendars" section SHALL offer "Store feed URLs as secrets", with a description, off by
+The settings page "Calendars" SHALL offer "Store feed URLs as secrets", with a description, off by
 default. While it is off, feed addresses SHALL be saved in the plugin's settings file, and the
 description SHALL say that this file may be synced or committed with the vault. While it is on,
 feed addresses SHALL be saved in Obsidian's secret storage and SHALL NOT be written to the settings
@@ -173,7 +178,7 @@ or the developer console. The plugin SHALL send a feed's address only to that ad
 
 #### Scenario: Saved address
 - **GIVEN** the feed `Work` with the source `https://calendar.google.com/calendar/ical/abc/private-123/basic.ics`
-- **WHEN** the user opens the "Calendars" section
+- **WHEN** the user opens the settings page "Calendars"
 - **THEN** the row shows `calendar.google.com` and not the rest of the address
 
 #### Scenario: Error text
