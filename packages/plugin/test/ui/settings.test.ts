@@ -2348,7 +2348,6 @@ describe("settings", () => {
 });
 
 describe("settings: motivation", () => {
-  const SHOW = 'Show "Day complete"';
   const REST = "Rest days";
   const MISSED = "Allow one missed day a week";
   const TAG = "Day-off tag";
@@ -2360,35 +2359,20 @@ describe("settings: motivation", () => {
 
   describe("motivation settings", () => {
     // @tg: verifies:: [[openspec:settings#Motivation settings#Motivation section]]
-    it("has a described Motivation page, with the toggle on", async () => {
+    it("has a described Motivation page, without a setting for \"Day complete\"", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Motivation");
       expect(t.el.textContent).toContain("Optional encouragement, worked out from your task lists.");
-      expect(section(t.el, "Motivation")).toEqual(["", GOAL, SHOW, "Mark goals as neglected after"]);
+      expect(section(t.el, "Motivation")).toEqual(["", GOAL, "Mark goals as neglected after"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
-      expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
-      expect(t.toggle(SHOW).checked).toBe(true);
-    });
-
-    // @tg: verifies:: [[openspec:settings#Motivation settings#Turning the line off]]
-    it("hides the line in an open view and keeps the toggle off after a restart", async () => {
-      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21" }, now: MON });
-      expect(text(h.$(".qx-day-complete"))).toBe("Day complete · 2 done");
-      const t = settingsTab(h, "Motivation");
-      await h.toggle(t.toggle(SHOW));
-      expect(h.$(".qx-day-complete")).toBeNull();
-      expect(h.saved.showDayComplete).toBe(false);
-      await h.restart();
-      expect(settingsTab(h, "Motivation").toggle(SHOW).checked).toBe(false);
-      expect(h.$(".qx-day-complete")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
-    it("names the page 激励 and the toggle 显示「今日已完成」 in Chinese", async () => {
+    it("names the page 激励 and the daily goal 每日目标 in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
         const t = settingsTab(h, "激励");
         expect(t.headings()).toContain("激励");
-        expect(t.toggle("显示「今日已完成」")).not.toBeNull();
+        expect(t.select("每日目标")).not.toBeNull();
       });
     });
   });

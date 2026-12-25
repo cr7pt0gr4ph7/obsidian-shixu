@@ -805,7 +805,7 @@ neither SHALL shelved tasks. A card whose open tasks have no estimate SHALL show
 
 ### Requirement: Day complete
 
-With the setting 'Show "Day complete"' on (see settings, "Motivation settings"), the card of today
+The card of today
 in "My day" SHALL show the line "Day complete · N done" as the first thing in its body, in place of
 the hint for a card without tasks, while today is complete. Today SHALL be complete when at least
 one top-level task on today (see "Tasks on a day") is completed and none that ends today is open;
@@ -916,9 +916,9 @@ no other board SHALL show it.
 - **GIVEN** the interface is Chinese and today is complete with 7 completed tasks
 - **THEN** the line reads "今日已完成 · 共 7 项"
 
-#### Scenario: Setting off
-- **GIVEN** 'Show "Day complete"' is off and today is complete
-- **THEN** today's card does not show the line
+#### Scenario: Turned off in an earlier version
+- **GIVEN** an earlier version saved that the line is not shown, and today is complete
+- **THEN** today's card shows the line
 
 ### Requirement: Days off
 

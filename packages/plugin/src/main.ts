@@ -662,7 +662,6 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.whatNowManualOrder = toManualOrder(loaded.whatNowManualOrder);
     settings.durationTags = toDurationTags(loaded.durationTags);
     settings.whatNowSkips = validSkips(loaded.whatNowSkips, today());
-    settings.showDayComplete = loaded.showDayComplete !== false;
     settings.restDays = toRestDays(loaded.restDays);
     settings.allowMissedDay = loaded.allowMissedDay === true;
     settings.dayOffTag = typeof loaded.dayOffTag === "string" && isValidTag(loaded.dayOffTag.replace(/^#/, "")) ? loaded.dayOffTag.replace(/^#/, "") : "";

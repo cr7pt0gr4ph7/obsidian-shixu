@@ -776,8 +776,6 @@
     "focusRangeInvalid": "Enter a whole number from {{min}} to {{max}}",
     "motivation": "Motivation",
     "motivationDesc": "Optional encouragement, worked out from your task lists.",
-    "showDayComplete": "Show \"Day complete\"",
-    "showDayCompleteDesc": "A line in \"My day\" once every task of today is done, e.g. \"Day complete · 7 done\".",
     "restDays": "Rest days",
     "restDaysDesc": "Days you can skip without ending the streak; tasks completed on them still count. Also applies to past days.",
     "weekdays": [

@@ -759,8 +759,6 @@
     "focusRangeInvalid": "请输入 {{min}} 到 {{max}} 之间的整数",
     "motivation": "激励",
     "motivationDesc": "可选的激励提示，根据你的事项清单计算。",
-    "showDayComplete": "显示「今日已完成」",
-    "showDayCompleteDesc": "今天的事项全部完成后，在「我的一天」中显示一行字，例如「今日已完成 · 共 7 项」。",
     "restDays": "休息日",
     "restDaysDesc": "这些日子没有完成事项也不会中断连续记录；完成的事项照样计入。也适用于过去的日子。",
     "weekdays": [
