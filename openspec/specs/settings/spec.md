@@ -51,6 +51,33 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **WHEN** the user turns "Swipe actions on task rows" off and returns to the view
 - **THEN** swiping a row no longer completes the task, without reopening the view
 
+### Requirement: Settings pages
+
+The settings tab SHALL show "General", "Today panel and status bar" and "Quirks & workarounds" itself and hold the
+settings of each other area on a page of its own, linked from the group "More settings" after "General". A link SHALL show the name of the page and one line on
+what it holds. A page SHALL open in place of the tab and offer a way back, one page at a time where a page is linked from
+another page. A page with one group SHALL NOT repeat its name as the group's heading. Adding, moving or deleting an entry of a list, and any other change that
+shows the settings anew, SHALL leave the page open. Obsidian's settings search (Obsidian 1.13 and later) SHALL find the
+settings on the pages and lead to the page a setting is on. The pages are, in this order:
+
+- "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
+
+#### Scenario: Links to the pages
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** "More settings" after "General" links to the pages in this order, each link with a description
+
+#### Scenario: Back through nested pages
+- **GIVEN** the user opened "Task statuses" from "Markdown settings"
+- **WHEN** the user goes back
+- **THEN** "Markdown settings" is shown, with the focus on the link "Task statuses"
+- **WHEN** the user goes back again
+- **THEN** the settings tab is shown, with the focus on the link "Markdown settings"
+
+#### Scenario: Page stays open
+- **GIVEN** the user opened "Task statuses"
+- **WHEN** the user clicks "Add status"
+- **THEN** the page stays open, shows the new status and its label has the focus
+
 ### Requirement: Week start setting
 
 "General" SHALL offer, after "Default view", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
@@ -112,7 +139,7 @@ does not know SHALL be treated like an unset "Default view".
 
 ### Requirement: Day planning settings
 
-The settings tab SHALL offer, in a section "Day planning" after "General": "Working hours" (one or
+The settings tab SHALL offer, in a section "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`), "Default task
 length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
@@ -229,8 +256,8 @@ open view.
 
 ### Requirement: Markdown field settings
 
-"Markdown settings" SHALL start with the entry "Field names", which opens a page of its own in place of
-the other settings, the way Obsidian's "Excluded files" does; the page SHALL offer a way back. The
+The page "Markdown settings" SHALL start with the entry "Field names", which opens a page of its own (see
+"Settings pages"), the way Obsidian's "Excluded files" does. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
 proposed, postponed, order, blocked-by, waiting, since, estimate, spent and link fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
@@ -241,19 +268,19 @@ goal property name"),
 with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Field names link
-- **WHEN** the user opens the plugin's settings tab on a new installation
+- **WHEN** the user opens "Markdown settings" on a new installation
 - **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
 - **GIVEN** the important field name is `prio` and the list color property is `qx-color`
-- **WHEN** the user opens the plugin's settings tab
+- **WHEN** the user opens "Markdown settings"
 - **THEN** "Field names" shows "2 custom names"
 
 #### Scenario: Open and leave the field names
 - **WHEN** the user clicks "Field names"
 - **THEN** only the page "Field names" is shown, with "Task fields", "Goals" and "List properties"
 - **WHEN** the user goes back
-- **THEN** the other settings are shown again
+- **THEN** "Markdown settings" is shown again
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
@@ -315,10 +342,10 @@ task-file-format "Configurable field names").
 
 ### Requirement: Markdown format settings
 
-The section SHALL also have "Use emoji shorthands", "Space after date emojis", the
+The page SHALL also have "Use emoji shorthands", "Space after date emojis", the
 "Date emoji" ("📅 Date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
 "2 spaces", "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
-first three SHALL re-read the lists. The section SHALL end with "Set creation date on new tasks" (off by default; see
+first three SHALL re-read the lists. The page SHALL end with "Set creation date on new tasks" (off by default; see
 task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
@@ -422,8 +449,8 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 
 ### Requirement: Customizations
 
-The settings tab SHALL have a "Customizations" section, with a description, right after "General" and
-before "Markdown settings", for optional changes to how the view responds to mouse and keyboard input and to the date chips of the
+The settings tab SHALL have a "Customizations" section, with a description, before "Motivation",
+for optional changes to how the view responds to mouse and keyboard input and to the date chips of the
 task dialogs. It SHALL offer "Click selects only one task in batch mode",
 with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
 `on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
@@ -456,7 +483,7 @@ apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description, between "General" and "Markdown settings", offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" and "Double-click a task's title to edit it" with the same four choices and "On" chosen, "Date chips in "New task"" and "Date chips in the task details"
+- **THEN** a "Customizations" heading with a description offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" and "Double-click a task's title to edit it" with the same four choices and "On" chosen, "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
@@ -758,7 +785,7 @@ frontmatter". Switching it SHALL NOT change a file unless the user confirms the 
 
 When the settings file (`data.json`) is changed outside the plugin while it runs, e.g. by a sync
 service or on another device, the plugin SHALL load the changed settings without a restart. The open
-view and the open settings tab SHALL show the new values. The task lists SHALL be read again when
+view and the open settings tab or page SHALL show the new values. The task lists SHALL be read again when
 the task folder, the memo folder, the field names, emoji shorthands or the date emoji changed, and
 the interface texts SHALL switch when the language changed. A
 changed settings file that cannot be read, e.g. because it is empty or only partly written, SHALL
@@ -789,6 +816,11 @@ settings missing from the changed file SHALL NOT be saved.
 - **GIVEN** the settings tab is open
 - **WHEN** the settings file changes the default view
 - **THEN** the tab shows the new default view
+
+#### Scenario: Open settings page
+- **GIVEN** the settings page "Markdown settings" is open
+- **WHEN** the setting "Subtask indentation" is changed outside the plugin
+- **THEN** the page stays open and shows the new value
 
 #### Scenario: Unreadable change
 - **GIVEN** the sort order is "Date first"
@@ -1106,7 +1138,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The settings tab SHALL have a group "Focus", after "Markdown settings", with: "Default mode" ("Countdown" or "Stopwatch",
+The settings tab SHALL have a group "Focus" with: "Default mode" ("Countdown" or "Stopwatch",
 initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
@@ -1157,15 +1189,15 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The settings tab SHALL have a "Motivation" section, with a description, after "Customizations" and
-before "Markdown settings", for optional encouragement in the view. It SHALL offer the toggle
+The settings tab SHALL have a "Motivation" section, with a description, after "Customizations",
+for optional encouragement in the view. It SHALL offer the toggle
 'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
 and apply to an open view.
 
 #### Scenario: Motivation section
 - **WHEN** the user opens the settings tab of a new installation
-- **THEN** a "Motivation" heading with a description, between "Customizations" and "Markdown settings", offers 'Show "Day complete"', which has a description and is on
+- **THEN** a "Motivation" heading with a description, after "Customizations", offers 'Show "Day complete"', which has a description and is on
 
 #### Scenario: Turning the line off
 - **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
@@ -1308,8 +1340,8 @@ and the deadline of a task as its due date, so "⏳ Scheduled date" is the choic
 also use the Tasks plugin.
 
 #### Scenario: Hint shown
-- **WHEN** the user opens the plugin's settings tab
-- **THEN** under "Markdown settings" the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
+- **WHEN** the user opens "Markdown settings" in the plugin's settings
+- **THEN** the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
 
 ### Requirement: What now settings
 
@@ -1342,7 +1374,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 - **WHEN** the user sets "Day's manual order" to "Always first"
 - **THEN** the screen suggests `a` first
 
-- **WHEN** the user opens "Markdown fields"
+- **WHEN** the user opens "Markdown settings"
 - **THEN** the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
 
 ### Requirement: Capture settings

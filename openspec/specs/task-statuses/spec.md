@@ -125,8 +125,8 @@ SVG text SHALL be shown without scripts, event handlers and references to other 
 
 ### Requirement: Task statuses page
 
-The settings tab SHALL have a row "Task statuses" directly below "Field names" that opens the page
-"Task statuses". The page SHALL list the statuses in their order, each with its symbol, label, ID,
+"Markdown settings" SHALL have a row "Task statuses" directly below "Field names" that opens the page
+"Task statuses" (see settings, "Settings pages"). The page SHALL list the statuses in their order, each with its symbol, label, ID,
 boxes and type, and SHALL let the user add, change, reorder and delete statuses. An ID that is
 empty or already used, an empty list of boxes, a box that is not exactly one character and a box
 that another status has SHALL be rejected with a notice, and the previous value SHALL be kept.
@@ -139,7 +139,7 @@ the values.
 - **THEN** the page shows the symbols of "Completed" and "Failed" on a filled circle and those of the other default statuses in an outlined one
 
 #### Scenario: Open the page
-- **WHEN** the user clicks "Task statuses" below "Field names" in the settings
+- **WHEN** the user clicks "Task statuses" below "Field names" under "Markdown settings"
 - **THEN** the page lists "To do", "In progress", "Waiting", "Scheduled", "Unclear", "Completed" and "Failed"
 
 #### Scenario: Add a status

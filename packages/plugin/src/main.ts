@@ -162,7 +162,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.setupCalendars();
     this.apiHandle = createApi(this);
     this.api = this.apiHandle.api;
-    this.externalApps = ExternalApps.create(this, () => this.settingTab?.refreshExternalApps());
+    this.externalApps = ExternalApps.create(this, () => this.settingTab?.refreshIfShown());
 
     this.registerView(
       VIEW_TYPE_QX,

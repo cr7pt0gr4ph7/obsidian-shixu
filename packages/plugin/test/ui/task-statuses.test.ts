@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // UI tests for the change "task-statuses": openspec/specs/task-statuses/spec.md, and the scenarios it added to
 // task-file-format, task-operations, list-boards, waiting-for, statistics-and-reports and task-rows
-import { describe, expect, it, vi } from "vitest";
-import { Menu } from "obsidian";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { apiVersion, Menu } from "obsidian";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, settle, text } from "./harness";
+import { openNativePage, openSettings, settingRow } from "./settings-page";
 import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
 
 const ALL = { defaultSection: "list" as const, sortMode: "manual" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
@@ -36,17 +37,11 @@ async function statusMenu(h: Harness, title: string): Promise<Menu> {
   return h.menu;
 }
 const checked = (m: Menu) => m.items.filter((i) => i.checked).map((i) => i.title);
-const ui = (h: Harness) => h.app.__settingTabs[0];
 
 /** The settings tab on the page "Task statuses", attached to the document */
 function statusesPage(h: Harness) {
-  const tab = ui(h);
-  document.body.appendChild(tab.containerEl);
-  tab.hide();
-  tab.display();
-  const el: HTMLElement = tab.containerEl;
-  const link = [...el.querySelectorAll<HTMLElement>(".qx-settings-page-link")].find((x) => text(x.querySelector(".setting-item-name")) === "Task statuses");
-  if (!link) throw new Error("No link to Task statuses");
+  const el = openSettings(h, "Markdown settings");
+  const link = settingRow(el, "Task statuses");
   link.click();
   const rows = () => [...el.querySelectorAll<HTMLElement>(".qx-status-row")];
   const row = (id: string) => el.querySelector<HTMLElement>(`.qx-status-row[data-status-id="${id}"]`)!;
@@ -195,14 +190,14 @@ describe("task statuses", () => {
   });
 
   describe("Task statuses page", () => {
+    afterEach(() => {
+      apiVersion.current = "1.12.0";
+    });
+
     // @tg: verifies:: [[openspec:task-statuses#Task statuses page#Open the page]]
     it("is linked below Field names and lists the default statuses", async () => {
       const h = await boot({ Home: "" });
-      const tab = ui(h);
-      document.body.appendChild(tab.containerEl);
-      tab.hide();
-      tab.display();
-      const links = [...tab.containerEl.querySelectorAll<HTMLElement>(".qx-settings-page-link")].map((x) => text(x.querySelector(".setting-item-name")));
+      const links = [...openSettings(h, "Markdown settings").querySelectorAll<HTMLElement>(".qx-settings-page-link")].map((x) => text(x.querySelector(".setting-item-name")));
       expect(links[links.indexOf("Field names") + 1]).toBe("Task statuses");
       const page = statusesPage(h);
       expect(page.names()).toEqual(["To do", "In progress", "Waiting", "Scheduled", "Unclear", "Completed", "Failed"]);
@@ -225,6 +220,18 @@ describe("task statuses", () => {
       expect(drawerStatus(await openDrawer(h, "Check draft"))).toBe("Review");
       expect((await statusMenu(h, "Check draft")).titles()).toContain("Review");
       expect(h.file("Home")).toContain("- [r] Check draft");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Settings pages#Page stays open]]
+    it("focuses the label of an added status on a page outside the tab's element, as in Obsidian 1.13", async () => {
+      const h = await boot({ Home: "" });
+      apiVersion.current = "1.13.0";
+      const el = openNativePage(h, "markdown", "task-statuses");
+      await h.click([...el.querySelectorAll<HTMLButtonElement>("button")].find((b) => text(b) === "Add status")!);
+      await settle();
+      const labels = [...el.querySelectorAll<HTMLInputElement>(".qx-status-label")];
+      expect(labels).toHaveLength(8);
+      expect(document.activeElement).toBe(labels.at(-1));
     });
 
     // @tg: verifies:: [[openspec:task-statuses#Task statuses page#Box already used]]

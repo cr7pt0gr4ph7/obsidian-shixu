@@ -191,6 +191,8 @@ Obsidian 1.13 and later render a settings tab from `getSettingDefinitions()` and
 
 Obsidian also skips a definition that has no name, control, render or action, and on `update()` keeps each row's element, clearing only its controls before rendering it again.
 
+A `page` definition opens as an element of its own: while it is shown, the tab's `containerEl` is not in the document, so code that looks for a row there finds nothing. `update()` shows the open page again, found by its `id`, and keeps its scroll position. The settings search also finds what is on a page. Checked with Obsidian 1.15.1.
+
 It reads the definitions when the tab is added and on `update()`, not when the tab opens, so a state shown in them that changes while the settings are closed needs an `update()` too. Checked with Obsidian 1.15.1.
 
 - constrains:: [[decisions#Settings tab from setting definitions]] {strength: must, source: "Obsidian API 1.13"}

@@ -487,6 +487,8 @@
     "swipeActionsDesc": "On touch devices: swipe a task to the right to complete it, to the left for its menu",
     "swipeActions": "Swipe actions on task rows",
     "back": "Back",
+    "morePages": "More settings",
+    "markdownPageDesc": "How tasks and lists are written to your files: field names, statuses, emojis and indentation.",
     "batchClickSelectsOnly": "Click selects only one task in batch mode",
     "batchClickSelectsOnlyDesc": "Where it is on, clicking a task in batch mode selects only that task, as in file managers; Ctrl+Click (Cmd+Click on macOS) and the task's checkbox add or remove single tasks. Elsewhere a click adds or removes the task like Ctrl+Click. Shift+Click and Ctrl+Shift+Click select ranges either way.",
     "batchSelectionScope": "Batch selection",

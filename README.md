@@ -129,7 +129,7 @@ color: "#2563eb"
 | Token | Meaning |
 | ----- | ----- |
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled |
-| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
+| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Markdown settings → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants), with **Use emoji shorthands** on |
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[shelved::yes]` / `📑` | Set aside on the **Shelved tasks** card of **My Day** and **My Week** |
@@ -240,7 +240,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
 | `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
-| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Task statuses**. |
+| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Markdown settings → Task statuses**. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags`, `note` and the [times and links](#deadline-times-and-links) below. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
 | `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |
@@ -576,7 +576,7 @@ const today = await api.tasks({ date: "today" });
 | `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（状态 ID、`"unknown"` 或 `"any"`；不给 `status` 和 `statusType` 时为所有算作未完成的任务）、`statusType`（状态类型）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |
 | `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
-| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → 事项状态”中添加的状态。 |
+| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → Markdown 设置 → 事项状态”中添加的状态。 |
 | `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note` 及下述时长与关联字段；`null` 删除日期、截止日期、时间、重复规则、预计或实际用时。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
 | `pin(ref)` | 为任务写入块 ID（`^qx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |
