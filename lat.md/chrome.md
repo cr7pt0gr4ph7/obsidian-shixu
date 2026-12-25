@@ -54,6 +54,19 @@ Chrome asks before it opens an `obsidian://` link. A plain link and `tabs.update
 - constrains:: [[openspec:chrome-extension#Starting Obsidian]] {strength: must, source: "Tests with Chrome 159 on Linux"}
 - constrains:: [[openspec:chrome-extension#Tasks wait for Obsidian]] {strength: must}
 
+## Choice of icon
+
+The toolbar button's context menu offers a square, a circle and a calendar. The square stays the default. Asked for by the user on 2026-12-25.
+
+- constrains:: [[openspec:chrome-extension#Choice of the toolbar icon]]
+- motivated_by:: [[decisions#Bundled Lucide icons]] {weight: secondary, note: "the plugin draws the tab icon from the same set"}
+
+The calendar is Lucide's `calendar-check`, the icon of the Quiet Tasks tab in Obsidian; the other two are the project's own drawings. [[packages/integrations/chrome-extension/src/toolbarIcon.ts#createToolbarIcon]] keeps the choice in the extension's storage and sets the icon whenever the worker starts, as Chrome forgets it.
+
+Only the toolbar button changes: `chrome://extensions` shows the icon of the manifest. Chrome takes no SVG: `calendar-*.png` and `circle-*.png` are rendered from the SVG files next to them, which are not packed. The calendar has a drawing of its own for 16 pixels, `calendar-16.svg`, as its check mark was too faint when scaled down. The user chose it on 2026-12-25.
+
+Lucide's ISC License allows this if its notice comes with every copy: `LUCIDE-LICENSE.txt`, the `LICENSE` file of the `lucide` package, lies next to the icons and is packed with the extension.
+
 ## The panel holds the connection
 
 The open side panel follows the changes in Obsidian, and the background worker only sends new tasks.

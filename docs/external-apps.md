@@ -54,6 +54,8 @@ context menu. The button in the side panel needs a click on the toolbar icon fir
 **View and complete:** the side panel shows today's tasks, overdue ones included, or a list you choose. Click the circle to
 complete a task, and **Undo** to take that back.
 
+**Change the icon:** right-click the toolbar icon and choose a square, a circle or a calendar under **Icon**.
+
 ## Thunderbird
 
 Needs Thunderbird 153 or later.

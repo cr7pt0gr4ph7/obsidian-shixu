@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- "calendar-check" from Lucide (ISC License, see LUCIDE-LICENSE.txt), redrawn on the pixels of a 16px icon with a larger check mark.
+       The lines at the top are 1.5 pixels wide: their inner pixels are translucent -->
+  <rect width="16" height="16" rx="4" fill="#0071e3"/>
+  <path d="M4 1h1.5v2H4zM10.5 1H12v2h-1.5z" fill="#fff"/>
+  <rect x="2.5" y="3.5" width="11" height="10" rx="1" fill="none" stroke="#fff"/>
+  <path d="M3 5h10v1H3z" fill="#fff"/>
+  <path d="M5.25 9.5l2 2 3.75-3.75" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
