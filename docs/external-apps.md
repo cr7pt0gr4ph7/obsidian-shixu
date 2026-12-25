@@ -113,6 +113,8 @@ The task is added at once, without a dialog. The settings change the shortcut or
 open. Click a task to complete it; until you close the menu, a second click takes that back. The button beside a task shows it in
 Obsidian.
 
+**Change the icon:** open the menu, choose **Settings** and pick a square, a circle or a calendar under **Icon**.
+
 ## When Obsidian is closed
 
 - **New tasks wait in the app**, also when you restart it or the computer. The app shows them or how many there are, and sends

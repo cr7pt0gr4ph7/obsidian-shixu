@@ -159,7 +159,7 @@ async function main() {
     await sleep(1500);
     check('the settings open', windows(), ['Quiet Tasks']);
     // The first click into a new window does not always arrive; this one goes to an empty place
-    await clickWindow(450);
+    await clickWindow(540);
     await clickWindow(97);
     await until(() => mockLog().includes('Code '));
     await sleep(1500);
@@ -181,6 +181,19 @@ async function main() {
     await sleep(700);
     check('it can be connected again', shell('qt.model.connection'), 'online');
     await recordShortcut();
+    const shownIcon = () => shell("qt.button._icon.gicon.to_string().split('/').pop()");
+    // @tg: verifies:: [[openspec:gnome-extension#Choice of the icon#Default icon]]
+    check('the icon is the circle', [shownIcon(), setting('icon')], ['quiet-tasks-symbolic.svg', 'circle']);
+    // @tg: verifies:: [[openspec:gnome-extension#Choice of the icon#Choose an icon]]
+    for (const [name, y, file] of [
+        ['square', 348, 'quiet-tasks-square-symbolic.svg'],
+        ['circle', 403, 'quiet-tasks-symbolic.svg'],
+        ['calendar', 458, 'quiet-tasks-calendar-symbolic.svg'],
+    ]) {
+        await clickWindow(y);
+        check(`the ${name} is chosen in the settings and shown at once`, [setting('icon'), shownIcon()], [name, file]);
+    }
+    picture('icons');
     shell('global.get_window_actors().forEach(a => a.meta_window.delete(global.get_current_time())); 0');
     await sleep(500);
 
@@ -312,6 +325,7 @@ async function main() {
     }
     await until(() => shell('qt.model.count') !== null);
     check('it can be turned off and on', shell('[qt.extension.state, qt.button._count.text]'), [1, '68']);
+    check('the chosen icon is kept', shownIcon(), 'quiet-tasks-calendar-symbolic.svg');
 
     await mock('r');
     await click('qt.button');

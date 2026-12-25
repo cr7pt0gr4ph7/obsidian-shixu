@@ -6,6 +6,7 @@ import Gtk from 'gi://Gtk';
 import {HttpAdapter} from './core/http-adapter.js';
 import {parseConnection} from './core/api.js';
 import {pair} from './core/pairing.js';
+import {iconOf} from './icons.js';
 import {createPlatform} from './soup.js';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -136,6 +137,35 @@ function connectionGroup(window, settings) {
     return group;
 }
 
+// @tg: implements:: [[openspec:gnome-extension#Choice of the icon]]
+function iconGroup(dir, settings) {
+    const group = new Adw.PreferencesGroup({title: _('Icon')});
+    const labels = {square: _('Square'), circle: _('Circle'), calendar: _('Calendar')};
+    let first = null;
+    const buttons = Object.entries(labels).map(([name, title]) => {
+        const button = new Gtk.CheckButton({group: first, valign: Gtk.Align.CENTER});
+        first ??= button;
+        const row = new Adw.ActionRow({title, activatable_widget: button});
+        row.add_prefix(new Gtk.Image({gicon: iconOf(dir, name)}));
+        row.add_suffix(button);
+        group.add(row);
+        return {name, button};
+    });
+    const sync = () => {
+        for (const {name, button} of buttons)
+            button.active = name === settings.get_string('icon');
+    };
+    settings.connect('changed::icon', sync);
+    sync();
+    for (const {name, button} of buttons) {
+        button.connect('toggled', () => {
+            if (button.active)
+                settings.set_string('icon', name);
+        });
+    }
+    return group;
+}
+
 export default class QuietTasksPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
@@ -166,6 +196,7 @@ export default class QuietTasksPreferences extends ExtensionPreferences {
 
         page.add(connectionGroup(window, settings));
         page.add(group);
+        page.add(iconGroup(this.dir, settings));
         window.add(page);
     }
 }
