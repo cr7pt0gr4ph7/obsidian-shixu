@@ -110,7 +110,6 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   /** The task statuses of the "Task statuses" page, in their order (see `statuses.ts`) */
   taskStatuses: TaskStatusDef[];
   emojiShorthands: boolean;
-  insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
   /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
   stableSuggestPopups: PlatformChoice;
@@ -295,7 +294,6 @@ export const DEFAULT_SETTINGS: QxSettings = {
   listFiguresInFrontmatter: false,
   emojiShorthands: false,
   setCreatedDate: false,
-  insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   stableSuggestPopups: "on",
   dayEmoji: "📅",

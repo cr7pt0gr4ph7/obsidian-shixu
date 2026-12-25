@@ -169,18 +169,6 @@ export function getDayEmoji(): DayEmoji {
   return dayEmoji;
 }
 
-/** Whether to put a space between the emoji and the date when writing dates (`📅 2026-12-05` / `📅2026-12-05`); both forms are always recognized when parsing */
-export let insertSpaceAfterDateEmoji = true;
-
-// @tg: implements:: [[openspec:task-file-format#Space after date emojis]]
-export function setInsertSpaceAfterDateEmoji(space: boolean) {
-  insertSpaceAfterDateEmoji = space;
-}
-
-export function getInsertSpaceAfterDateEmoji(): boolean {
-  return insertSpaceAfterDateEmoji;
-}
-
 /** Indentation of each subtask level in written list files: what Obsidian's editor uses (one tab or four spaces), two spaces, four spaces or one tab */
 export type SubtaskIndent = "obsidian" | "2-spaces" | "4-spaces" | "tab";
 export const DEFAULT_SUBTASK_INDENT: SubtaskIndent = "obsidian";

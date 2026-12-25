@@ -603,8 +603,6 @@
     "groupsDesc": "在顶栏开启「分组」后，每段匹配同一规则的连续事项上方会显示标题。以第一条匹配的规则为准；事项的顺序不变。",
     "groupsHeading": "事项分组",
     "helpQuickSyntax": "使用帮助与快捷语法",
-    "insertSpaceAfterDateEmoji": "日期 emoji 后加空格",
-    "insertSpaceAfterDateEmojiDesc": "写作 <code>📅 2026-12-05</code> 而不是 <code>📅2026-12-05</code>，适用于所有日期和时间。",
     "language": "语言",
     "languageDesc": "已在使用的文件夹和字段名不会改变。",
     "languageObsidian": "跟随 Obsidian（{{language}}）",

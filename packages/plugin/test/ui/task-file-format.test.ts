@@ -1074,27 +1074,24 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Default writing]]
     it.each(LANGUAGES)("writes a space after each date emoji in a new installation of $obsidian Obsidian", async ({ language }) => {
       await newInstall(language, "- [ ] a ➕2026-12-01 📅2026-12-05 ⏰09:30", async (h, save) => {
-        expect(h.settings.insertSpaceAfterDateEmoji).toBe(true);
         expect(await save()).toEqual(["- [ ] a ➕ 2026-12-01 📅 2026-12-05 ⏰ 09:30"]);
       });
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Compact completed task]]
-    it("writes ✅ without a space when the setting is off", async () => {
-      const [line] = await roundTrip("- [x] a ✅ 2026-12-05", { settings: { insertSpaceAfterDateEmoji: false } });
-      expect(line.endsWith("✅2026-12-05")).toBe(true);
+    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Lines without the space]]
+    it("reads lines without the space, leaves the file alone and writes them with it at the next save", async () => {
+      const lines = ["- [ ] a 📅2026-12-05 ⏰09:30", "- [x] b ✅2026-12-05"];
+      const h = await boot(`${lines.join("\n")}\n- [ ] ${FILLER}`);
+      expect(task(h, "a")).toMatchObject({ due: "2026-12-05", time: "09:30" });
+      expect(allTasks(h).find((t) => t.title === "b")!.completedAt).toBe("2026-12-05");
+      expect(h.lines("Home").slice(0, 2)).toEqual(lines);
+      expect(await save(h)).toEqual(["- [ ] a 📅 2026-12-05 ⏰ 09:30", "- [x] b ✅ 2026-12-05"]);
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Compact writing]]
-    it("writes the date and the time without a space when the setting is off", async () => {
-      const lines = await roundTrip("- [ ] a 📅 2026-12-05 ⏰ 09:30", { settings: { insertSpaceAfterDateEmoji: false } });
-      expect(lines).toEqual(["- [ ] a 📅2026-12-05 ⏰09:30"]);
-    });
-
-    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Both forms read]]
-    it("reads a date without a space while the setting is on", async () => {
-      const h = await boot("- [ ] a 📅2026-12-05", { settings: { insertSpaceAfterDateEmoji: true } });
-      expect(task(h, "a").due).toBe("2026-12-05");
+    // @tg: verifies:: [[openspec:task-file-format#Space after date emojis#Turned off in an earlier version]]
+    it("writes the space although an earlier version saved it as turned off", async () => {
+      const lines = await roundTrip("- [ ] a 📅2026-12-05", { settings: { insertSpaceAfterDateEmoji: false } as never });
+      expect(lines).toEqual(["- [ ] a 📅 2026-12-05"]);
     });
   });
 
@@ -1324,12 +1321,6 @@ describe("deadlines in task lines", () => {
   it("writes the date with 📅 before the deadline when 📅 is selected", async () => {
     const { lines } = await roundTrip("- [ ] a ⏳ 2026-12-08 🗓️ 2026-12-11");
     expect(lines).toEqual(["- [ ] a 📅 2026-12-08 🗓️ 2026-12-11"]);
-  });
-
-  // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#No space after date emojis]]
-  it("follows Space after date emojis", async () => {
-    const { lines } = await roundTrip("- [ ] a 🗓️ 2026-12-11", { insertSpaceAfterDateEmoji: false });
-    expect(lines).toEqual(["- [ ] a 🗓️2026-12-11"]);
   });
 
   // @tg: verifies:: [[openspec:task-file-format#Deadline attribute#Completed task keeps its deadline]]

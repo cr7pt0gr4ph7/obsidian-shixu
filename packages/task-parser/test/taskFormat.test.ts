@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { ENGLISH_FIELD_NAMES } from "#task-parser/fieldNames";
 import { isUnscheduled } from "#task-parser/taskDates";
-import { recognizedFieldNames, setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "#task-parser/format/options";
+import { recognizedFieldNames, setDayEmoji, setEmojiShorthands, setFieldNames } from "#task-parser/format/options";
 import { collapseBlankLines, firstTaskLine, parseMarkdown, parseTaskSection, serializeTaskSection, serializeTasks } from "#task-parser/format/listFile";
 import { isTaskLine, parseTaskLine, serializeTask } from "#task-parser/format/taskLine";
 
@@ -702,13 +702,8 @@ describe("space after date and time emojis", () => {
     expect(parse("- [-] F ❌2026-02-11").completedAt).toBe("2026-02-11");
   });
 
-  it("writes without a space when disabled", () => {
-    setInsertSpaceAfterDateEmoji(false);
-    expect(serializeTask(parse(spaced))).toBe(compact);
-    expect(serializeTask(parse("- [-] F ❌ 2026-02-11"))).toBe("- [-] F ❌2026-02-11");
-  });
-
-  it("writes with a space when enabled", () => {
+  it("writes with a space, also a line that had none", () => {
     expect(serializeTask(parse(compact))).toBe(spaced);
+    expect(serializeTask(parse("- [-] F ❌2026-02-11"))).toBe("- [-] F ❌ 2026-02-11");
   });
 });

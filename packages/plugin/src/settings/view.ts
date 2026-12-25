@@ -7,7 +7,7 @@ import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/task-store/settings";
-import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
+import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { GroupingRule, parseGroupMatch } from "@quiet-tasks/task-views/grouping";
@@ -188,7 +188,6 @@ export class QxSettingTab extends PluginSettingTab {
     if (key === "dailyGoal") value = toDailyGoal(Number(value));
     if (key === "settingsBackups") value = toBackupCount(Number(value));
     (s as unknown as Record<string, unknown>)[key] = value;
-    if (key === "insertSpaceAfterDateEmoji") setInsertSpaceAfterDateEmoji(value as boolean);
     if (key === "subtaskIndent") setSubtaskIndent(value as SubtaskIndent);
     await this.plugin.saveSettings();
     await this.controlEffects[key]?.(value);
@@ -532,11 +531,6 @@ export class QxSettingTab extends PluginSettingTab {
             name: tr("settings.emojiShorthands"),
             desc: trHtml("settings.emojiShorthandsDesc"),
             control: { type: "toggle", key: "emojiShorthands" },
-          },
-          {
-            name: tr("settings.insertSpaceAfterDateEmoji"),
-            desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
-            control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
           },
           {
             name: tr("settings.subtaskIndent"),

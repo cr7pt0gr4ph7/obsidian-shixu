@@ -9,7 +9,7 @@ import { goalLinkPath, hideInLinks, linksIn } from "#task-parser/text/links";
 import { extractTags, firstTagIndex } from "#task-parser/text/tags";
 import { formatDuration, parseDuration } from "@quiet-tasks/utilities/duration";
 import { taskItems, type TaskLink } from "#task-parser/taskLinks";
-import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
+import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
 import { CALLOUT_RE, type Fence, fenceCloses, fenceOpen, indentWidth } from "./listFile";
 import { blankNode, type TaskNode } from "#task-parser/model";
 import { uniq } from "@quiet-tasks/utilities/text";
@@ -462,6 +462,7 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:task-file-format#Goal field]]
 // @tg: implements:: [[openspec:task-file-format#Goal emoji shorthand]]
 // @tg: implements:: [[openspec:task-file-format#Block ids at the end of task lines]]
+// @tg: implements:: [[openspec:task-file-format#Space after date emojis]]
 // @tg: implements:: [[openspec:task-file-format#Subtask indentation]]
 // @tg: implements:: [[openspec:task-dependencies#Writing blocked-by links]] {reviewed: "fp:6277ba992c08"}
 // @tg: implements:: [[openspec:waiting-for#Waiting fields in a task line]] {reviewed: "fp:6277ba992c08"}
@@ -480,7 +481,7 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   if (t.tags && t.tags.length) {
     for (const tag of t.tags) s += ` #${tag}`;
   }
-  const date = (emoji: string, value: string) => ` ${emoji}${insertSpaceAfterDateEmoji ? " " : ""}${value}`;
+  const date = (emoji: string, value: string) => ` ${emoji} ${value}`;
   const ph = t.placeholders ?? {};
   /** A placeholder as the value of a field, unless the attribute has a value; `emoji` instead of a name with shorthands on */
   const field = (key: PlaceholderKey, name: string, isSet = false, emoji?: string) => {
