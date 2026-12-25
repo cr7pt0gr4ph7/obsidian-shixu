@@ -58,6 +58,8 @@ Tasks are shown in the popup of a button in Thunderbird's toolbar, not in a spac
 
 The popup opens next to the mail, needs no experiment API, and the change stream is needed only while it is open.
 
+The button is there on every tab, not only in the mail space, which is Thunderbird's default. Asked for by the user on 2026-12-25. The empty `allowed_spaces` in the manifest means all spaces; an update adds the button to them (Thunderbird 162).
+
 <option id="space" outcome="rejected">
 
 A space in the spaces toolbar: more room, but it covers the mail, and Obsidian already shows the full view.

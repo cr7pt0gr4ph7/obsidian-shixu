@@ -132,12 +132,16 @@ popup SHALL show its title and the reason, with "Try again" and "Delete".
 
 ### Requirement: Task popup
 
-The button "Quiet Tasks" in Thunderbird's toolbar SHALL open a popup with the open tasks that are
+The button "Quiet Tasks" in Thunderbird's toolbar SHALL be there on every tab, not only in the mail space, and SHALL open a popup with the open tasks that are
 overdue or due today, and with "All" every open task, under "Overdue", "Today", "Later" and "No
 date". Which tasks belong to today, and their order, SHALL be as in Obsidian. Each task SHALL show its
 title, its list, its time, a date that is not today, whether it is in progress, waiting or important, and its
 open subtasks.
 When a context chosen in Obsidian leaves out tasks, the popup SHALL name it. The popup SHALL follow changes in Obsidian while it is open.
+
+#### Scenario: Every tab
+- **WHEN** the user switches to the calendar, the address book or the add-on's settings
+- **THEN** the button is still in the toolbar
 
 #### Scenario: Today's tasks
 - **GIVEN** an overdue task, two tasks due today, one due in three days and one without a date
