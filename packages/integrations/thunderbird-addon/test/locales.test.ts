@@ -23,6 +23,6 @@ it("uses every text", () => {
 // @tg: verifies:: [[openspec:thunderbird-extension#Permissions#Access asked for]]
 it("asks for no more access than it needs", () => {
   const manifest = JSON.parse(read("static/manifest.json"));
-  expect(manifest.permissions).toEqual(["alarms", "menus", "messagesRead", "scripting", "storage"]);
+  expect(manifest.permissions).toEqual(["alarms", "menus", "messagesRead", "notifications", "scripting", "storage"]);
   expect(manifest.host_permissions).toEqual(["http://127.0.0.1/*"]);
 });

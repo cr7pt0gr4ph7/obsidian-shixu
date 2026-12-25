@@ -15,6 +15,7 @@ const event = () => {
 
 export function fakeChrome() {
   const alarms = new Map<string, unknown>();
+  const notices = new Map<string, { title: string; message: string }>();
   let badge = "";
   const chrome = {
     action: {
@@ -31,7 +32,15 @@ export function fakeChrome() {
     },
     commands: { onCommand: event(), getAll: vi.fn(async () => [{ name: "capture", shortcut: "Alt+Shift+Q" }]) },
     contextMenus: { onClicked: event(), create: vi.fn(), removeAll: vi.fn((done: () => void) => done()) },
+    notifications: {
+      onClicked: event(),
+      create: vi.fn(async (id: string, notice: { title: string; message: string }) => void notices.set(id, notice)),
+      clear: vi.fn(async (id: string) => notices.delete(id)),
+      getAll: async () => Object.fromEntries([...notices.keys()].map((id) => [id, true])),
+    },
     runtime: {
+      getURL: (path: string) => `chrome-extension://extension/${path}`,
+      openOptionsPage: vi.fn(async () => {}),
       id: "extension",
       onInstalled: event(),
       onStartup: event(),
@@ -45,5 +54,5 @@ export function fakeChrome() {
     windows: { getCurrent: async () => ({ id: 7 }) },
   };
   vi.stubGlobal("chrome", chrome);
-  return { chrome, alarms, badge: () => badge };
+  return { chrome, alarms, notices, badge: () => badge };
 }

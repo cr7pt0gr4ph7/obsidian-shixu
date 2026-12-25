@@ -7,7 +7,7 @@ openspec: [thunderbird-extension]
 
 The add-on in `packages/integrations/thunderbird-addon/` turns mails into tasks and shows and completes tasks in Thunderbird. Its behavior is specified in the OpenSpec specification `thunderbird-extension`.
 
-It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them; a settings tab connects the add-on to a vault. They are independent pages that share only the add-on's storage.
+It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them; a settings tab connects the add-on to a vault; a small window asks about a new task while there is no connection. They are independent pages that share only the add-on's storage.
 
 It talks to the plugin as [[external-apps]] describes, with the client from `packages/app-client/` and what it shares with the Chrome extension ([[external-apps#Browser extension package]]).
 
@@ -29,6 +29,29 @@ Two pages with a queue each would overwrite each other's changes, because the st
 - defines:: [[openspec:thunderbird-extension#Disconnecting]]
 
 The user has to go to Obsidian to allow the add-on. That closes the popup, and the attempt with it, because the page that began it holds it.
+
+## Asking before a task is kept
+
+Without a connection, a new task is not put into the queue: a window asks whether to connect now, to connect later or to discard it. Asked for by the user.
+
+- defines:: [[openspec:thunderbird-extension#New task while not connected]]
+- defines:: [[openspec:thunderbird-extension#Reminder to connect]]
+
+[[packages/integrations/thunderbird-addon/src/unsent.ts#askToConnect]] holds the task in the session storage under the id of the window, because the background page may end while the window is open. Closing the window without "Connect later" or "Connect" drops the task.
+
+"Ask again on next task" is kept in the session storage too, so that the window appears at least once after every start of Thunderbird. Without the question, new tasks are always kept, even if the last one was discarded: dropping them unseen would lose tasks, while a waiting one can still be deleted. A notification names each of them.
+
+After "Connect" the task is an ordinary waiting task. It stays when connecting is cancelled or fails, and can be deleted in the popup. A connection that Obsidian has ended is noticed only while sending; the new task then leaves the queue again and the window asks.
+
+While Obsidian is only closed, nothing is asked: the task waits, and [[packages/integrations/thunderbird-addon/src/notices.ts#tellWaiting]] shows a notification instead of the popup, which would cover the mail.
+
+## Icon only in the toolbar
+
+The toolbar button has an empty label and no popup in the manifest, so that Thunderbird shows only the icon and the badge. A click gives it the popup, opens it and takes it away again.
+
+- defines:: [[openspec:thunderbird-extension#Task popup]] {note: "the button"}
+
+Thunderbird 153 and 162 draw an arrow beside every button that has a popup, and no setting turns it off. `action.openPopup` needs a popup at that moment only. The three calls are sent at once and are handled in order, so the arrow is there for a moment at most.
 
 ## Helper tab brings Obsidian to the front
 
@@ -86,7 +109,7 @@ The dialog in Obsidian is where the user corrects a title such as "Hello Bob,". 
 
 ## Smallest set of permissions
 
-The add-on asks for `messagesRead`, `scripting`, `menus`, `storage`, `alarms` and `http://127.0.0.1/*` only. `messagesModify` is not needed to read the selection.
+The add-on asks for `messagesRead`, `scripting`, `menus`, `storage`, `alarms`, `notifications` and `http://127.0.0.1/*` only. `messagesModify` is not needed to read the selection.
 
 - defines:: [[openspec:thunderbird-extension#Permissions]]
 

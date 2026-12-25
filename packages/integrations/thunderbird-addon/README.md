@@ -4,7 +4,7 @@ Turns mails into tasks in [Quiet Tasks](../../../README.md) and shows and comple
 
 - **Add to Quiet Tasks**, in the message toolbar, the context menu of a mail and as Ctrl+Shift+Y, makes a task from the
   selected text, or from the subject when nothing is selected.
-- The **Quiet Tasks** button in the toolbar shows today's or all open tasks, with checkboxes.
+- The Quiet Tasks icon in the toolbar shows today's or all open tasks, with checkboxes.
 
 [`docs/external-apps.md`](../../../docs/external-apps.md) describes installing and using it.
 
@@ -21,10 +21,11 @@ Themes" and choose "Install Add-on From File…". For development, load `dist/ad
 ## Connect
 
 1. In Obsidian, turn on "Allow external apps" in the settings of Quiet Tasks.
-2. In Thunderbird, click **Quiet Tasks** in the toolbar, then **Connect**.
+2. In Thunderbird, click the Quiet Tasks icon in the toolbar, then **Connect**.
 3. Obsidian asks whether Thunderbird may connect. Compare the code and allow it.
 
-While Obsidian is closed, new tasks wait in Thunderbird and are sent once it runs again. To disconnect, open the
+While Obsidian is closed, new tasks wait in Thunderbird and are sent once it runs again. While Thunderbird is not
+connected, a window asks whether to connect now or later, or to discard the task. To disconnect, open the
 add-on's settings with the gear in the popup.
 
 The link in a task opens the mail in Thunderbird, also when Thunderbird is closed. Obsidian asks before it opens such a
@@ -51,6 +52,8 @@ To try the add-on without Obsidian, start the [mock server](../../app-client/REA
 | `src/background.ts` | Adding a task from the open mail |
 | `src/mail.ts` | Title, note and link of the new task |
 | `src/queue.ts` | The tasks that wait for Obsidian |
+| `src/unsent.ts`, `src/connectDialogView.ts` | Asking about a new task while the add-on is not connected |
+| `src/notices.ts` | Notifications |
 | `src/client.ts` | The connection to Obsidian, on top of `packages/app-client` and `packages/webextension-client` |
 | `src/popupView.ts`, `src/tasks.ts` | The popup and what it shows |
 | `src/settingsPage.ts` | Connecting and disconnecting |

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { NewTask, Outbox } from "#chrome-extension/backend/backend";
+import type { FlushResult, NewTask, Outbox } from "#chrome-extension/backend/backend";
 import { memoryStorage } from "@quiet-tasks/webextension-client/storage";
 import { WAITING_CHANGED } from "#chrome-extension/messages";
 import { createWorker } from "#chrome-extension/worker";
@@ -102,6 +102,49 @@ describe("tasks that wait for Obsidian", () => {
     waiting: async () => [],
     remove: async () => {},
     ...more,
+  });
+
+  // @tg: verifies:: [[openspec:chrome-extension#Notification about a waiting task#Obsidian is not running]]
+  it("shows a notification that opens the panel, until the task is sent", async () => {
+    let flushed: FlushResult = { waiting: 1, stopped: "unreachable" };
+    createWorker(outbox({ flush: async () => flushed, waiting: async () => (flushed.waiting ? [{ key: "1", text: "A page", refused: false }] : []) }));
+    fake.chrome.commands.onCommand.fire("capture", tab);
+    await vi.waitFor(() => expect(fake.notices.size).toBe(1));
+    expect([...fake.notices.values()][0].message).toContain('"A page" is waiting');
+    const [id] = fake.notices.keys();
+
+    // A second task replaces it, and trying again shows nothing new
+    fake.chrome.commands.onCommand.fire("capture", tab);
+    await vi.waitFor(() => expect(fake.chrome.notifications.create).toHaveBeenCalledTimes(2));
+    await send({ type: "flush" });
+    expect(fake.chrome.notifications.create).toHaveBeenCalledTimes(2);
+    expect(fake.notices.size).toBe(1);
+
+    flushed = { waiting: 0 };
+    await send({ type: "flush" });
+    expect(fake.notices.size).toBe(0);
+
+    fake.chrome.notifications.onClicked.fire(id);
+    expect(fake.chrome.sidePanel.open).toHaveBeenCalledWith({ windowId: 7 });
+    fake.chrome.sidePanel.open.mockRejectedValueOnce(new Error("No window"));
+    fake.chrome.notifications.onClicked.fire(id);
+    await vi.waitFor(() => expect(fake.chrome.tabs.create).toHaveBeenCalledWith({ url: "chrome-extension://extension/panel.html" }));
+  });
+
+  // @tg: verifies:: [[openspec:chrome-extension#Notification about a waiting task#Not connected yet]]
+  it("shows a notification that opens the settings if the extension is not connected", async () => {
+    createWorker(outbox({ flush: async () => ({ waiting: 1, stopped: "unpaired" }), waiting: async () => [{ key: "1", text: "A page", refused: false }] }));
+    fake.chrome.commands.onCommand.fire("capture", tab);
+    await vi.waitFor(() => expect(fake.notices.size).toBe(1));
+    fake.chrome.notifications.onClicked.fire([...fake.notices.keys()][0]);
+    expect(fake.chrome.runtime.openOptionsPage).toHaveBeenCalled();
+  });
+
+  it("shows no notification while Obsidian is only busy", async () => {
+    createWorker(outbox({ flush: async () => ({ waiting: 1, stopped: "busy" }) }));
+    fake.chrome.tabs.query.mockResolvedValue([tab]);
+    expect(await send({ type: "capture", windowId: 7 })).toBe("waiting");
+    expect(fake.chrome.notifications.create).not.toHaveBeenCalled();
   });
 
   // @tg: verifies:: [[openspec:chrome-extension#Tasks wait for Obsidian#Obsidian stays in the background]]

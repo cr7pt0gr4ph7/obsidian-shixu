@@ -138,3 +138,12 @@ msgstr "圆形"
 
 msgid "Calendar"
 msgstr "日历"
+
+msgid "Not connected to Obsidian"
+msgstr "未连接到 Obsidian"
+
+msgid "“%s” will be sent once Obsidian is open."
+msgstr "“%s”将在 Obsidian 打开后发送。"
+
+msgid "“%s” is waiting. Click to connect."
+msgstr "“%s”正在等待。点击以连接。"

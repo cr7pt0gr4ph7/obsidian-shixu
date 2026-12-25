@@ -2,6 +2,7 @@ import { wakeWhileWaiting } from "@quiet-tasks/webextension-client/alarm";
 import type { FlushResult, NewTask, Outbox } from "./backend/backend";
 import { captureTab } from "./capture/captureTab";
 import { tr } from "./i18n";
+import { clearNotice, noticeClicked, tellWaiting } from "./notice";
 import { WAITING_CHANGED, type Answers, type CaptureAnswer, type Request } from "./messages";
 
 const ALARM = "send-waiting";
@@ -17,7 +18,9 @@ export function createWorker(outbox: Outbox) {
     await chrome.action.setBadgeBackgroundColor({ color: BLUE });
     await chrome.action.setBadgeText({ text: count ? String(count) : "" });
     await chrome.action.setTitle({ title: count ? tr("badgeWaiting", { count }) : tr("extName") });
-    await wakeWhileWaiting(chrome.alarms, ALARM, all.some((t) => !t.refused));
+    const sendable = all.some((t) => !t.refused);
+    await wakeWhileWaiting(chrome.alarms, ALARM, sendable);
+    if (!sendable) await clearNotice();
     // Fails if no panel is open
     await chrome.runtime.sendMessage(WAITING_CHANGED).catch(() => undefined);
   };
@@ -37,7 +40,7 @@ export function createWorker(outbox: Outbox) {
   };
 
   // @tg: implements:: [[openspec:chrome-extension#Tasks wait for Obsidian]]
-  const create = async (task: NewTask, tabId: number | undefined): Promise<CaptureAnswer> => {
+  const create = async (task: NewTask, tab: chrome.tabs.Tab): Promise<CaptureAnswer> => {
     // Chrome tells nothing about its own pages
     if (!task.text) {
       await showFailure(tr("badgeNothing"));
@@ -49,13 +52,15 @@ export function createWorker(outbox: Outbox) {
       await showFailure(tr("badgeFailed"));
       return "failed";
     }
-    const { waiting, openUrl } = await flush();
+    const { waiting, openUrl, stopped } = await flush();
+    // The task is saved, so its answer does not depend on the notification
+    if (stopped === "unpaired" || stopped === "unreachable") await tellWaiting(task.text, stopped, tab.windowId).catch(() => undefined);
     // Going to an address of another app leaves the tab on its page and opens no new one
-    if (openUrl?.startsWith("obsidian:") && tabId !== undefined) await chrome.tabs.update(tabId, { url: openUrl });
+    if (openUrl?.startsWith("obsidian:") && tab.id !== undefined) await chrome.tabs.update(tab.id, { url: openUrl });
     return waiting ? "waiting" : "sent";
   };
 
-  const capture = async (tab: chrome.tabs.Tab, menu?: chrome.contextMenus.OnClickData) => create(await captureTab(tab, menu), tab.id);
+  const capture = async (tab: chrome.tabs.Tab, menu?: chrome.contextMenus.OnClickData) => create(await captureTab(tab, menu), tab);
 
   const answer = async (request: Request): Promise<Answers[Request["type"]]> => {
     switch (request.type) {
@@ -91,6 +96,8 @@ export function createWorker(outbox: Outbox) {
   });
   // Opened here and not by Chrome itself (`openPanelOnActionClick`), which would not give access to the page
   chrome.action.onClicked.addListener((tab) => void chrome.sidePanel.open({ windowId: tab.windowId }));
+
+  chrome.notifications.onClicked.addListener(noticeClicked);
 
   // Scripts in web pages, which the storage is open to by default, must not see the tasks or the token.
   // Needs Chrome 140, the minimum in the manifest

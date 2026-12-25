@@ -54,6 +54,14 @@ A new task is stored before it is sent, also while Obsidian is running, and remo
 
 A lost answer leads to a second attempt, so each task has an id by which the server recognizes it, and the day it was typed, from which "tomorrow" counts. A refused task stays in the menu, so that its text is not lost, and does not hold up the others.
 
+## Notification about a waiting task
+
+The model tells once that a new task has to wait, and `extension.js` shows it as a notification that opens the menu, or the settings while the extension is not connected.
+
+- defines:: [[openspec:gnome-extension#Notification about a waiting task]]
+
+[[packages/integrations/gnome-extension/src/core/model.js#TaskModel]] knows whether Obsidian can be reached only after an attempt. A task added while it still connects is therefore told about when the attempt fails, and a task that was sent or that a busy Obsidian will take is not.
+
 ## The server proves itself before the token is sent
 
 Another program can take the port of a closed Obsidian. The extension therefore sends its token only after the server has proved that it knows it, and asks for a new proof after a failed request or 30 seconds without an answer.

@@ -76,6 +76,24 @@ Obsidian names, up to 10 minutes, or else after 30 seconds.
 - **WHEN** Obsidian refuses the task "Bad" and accepts "Good" typed after it
 - **THEN** "Good" is added, "Bad" stays in the menu with a warning icon, and a notification says so
 
+### Requirement: Notification about a waiting task
+
+When a new task has to wait because Obsidian can't be reached or the extension is not connected, a
+notification SHALL name the task and the reason. A click on it SHALL open the menu
+while Obsidian can't be reached, and the settings while the extension is not connected. Later attempts
+to send a task SHALL show no further notification, and the notification SHALL go away once no task waits.
+
+#### Scenario: Obsidian is not running
+- **GIVEN** the extension is connected and Obsidian is not running
+- **WHEN** the user adds a task
+- **THEN** a notification says that the task will be sent once Obsidian is open
+- **AND** a click on it opens the menu with the waiting tasks
+
+#### Scenario: Not connected yet
+- **GIVEN** the extension is not connected
+- **WHEN** the user adds a task
+- **THEN** a notification says so, and a click on it opens the settings
+
 ### Requirement: Quick-add shortcut
 
 A keyboard shortcut, Super+Alt+N by default, SHALL open the menu with the cursor in the field from any

@@ -24,6 +24,9 @@ export function button(key: string, label: string, onClick: () => unknown, props
   return node;
 }
 
+/** What the user has to do to connect the add-on */
+export const connectSteps = (): HTMLElement => el("ol", { className: "steps" }, el("li", {}, t("stepOpen")), el("li", {}, t("stepAllow")), el("li", {}, t("stepConnect")));
+
 /** Replace what a page shows and keep the focus where it was */
 export function draw(root: HTMLElement, ...children: Child[]): void {
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.key : undefined;

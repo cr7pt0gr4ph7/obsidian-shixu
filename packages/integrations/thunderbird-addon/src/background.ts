@@ -1,9 +1,11 @@
 // The add-on's background page: adds the open mail to Quiet Tasks from the message button, the context menu and the
 // shortcut. Thunderbird ends this page when it is idle and starts it for the next event, so it keeps no state, and
 // every listener is added while the script loads.
-import { startUrl } from "./client";
+import { savedConnection, startUrl } from "./client";
 import { taskFromMail } from "./mail";
+import { noticeClicked, remindToConnect, tellWaiting } from "./notices";
 import { FLUSH_ALARM, flushQueue, handleRequest, sendTask, type QueueRequest } from "./queue";
+import { answerUnsent, askToConnect, dropUnsent, type UnsentRequest } from "./unsent";
 
 const MENU_ID = "add-task";
 
@@ -33,20 +35,42 @@ async function addTask(tab: browser.tabs.Tab | undefined): Promise<void> {
   const [{ subject, headerMessageId, external }] = messages;
   const task = taskFromMail({ subject, headerMessageId, external }, await selectedText(tab.id), browser.i18n.getMessage("mailWithoutSubject"));
   const answer = await sendTask(task);
-  if (!answer) {
-    // The popup says why the task was not sent and what to do. A window without the button only shows the number
-    await browser.action.openPopup({ windowId: tab.windowId }).catch(() => {});
-  } else if (!answer.focused) await showObsidian(answer.openUrl);
+  if (answer === "not-connected") await askToConnect(task, tab.windowId!);
+  else if (answer === "waiting") await tellWaiting(task.title ?? "");
+  // The popup says why the task was not sent and what to do
+  else if (answer === "stuck") await showPopup(tab.windowId!);
+  else if (!answer.focused) await showObsidian(answer.openUrl);
+}
+
+/**
+ * Open the popup with the tasks. The button has none of its own, because Thunderbird would draw an arrow beside its icon:
+ * it gets one for this moment only. A window without the button shows nothing
+ */
+// @tg: implements:: [[thunderbird#Icon only in the toolbar]]
+async function showPopup(windowId?: number): Promise<void> {
+  // Not awaited one by one: Thunderbird handles them in this order, so the arrow is gone again at once
+  const opened = [browser.action.setPopup({ popup: "popup.html" }), browser.action.openPopup({ windowId }), browser.action.setPopup({ popup: "" })];
+  await Promise.allSettled(opened);
+}
+
+async function begin(): Promise<void> {
+  if (!(await savedConnection().read())) await remindToConnect();
+  await flushQueue();
 }
 
 const run = (work: Promise<unknown>) => void work.catch((e) => console.error("Quiet Tasks:", e));
 
 browser.runtime.onInstalled.addListener(() => {
   browser.menus.create({ id: MENU_ID, title: browser.i18n.getMessage("addToQuietTasks"), contexts: ["page", "selection", "link", "image"] });
-  run(flushQueue());
+  run(begin());
 });
-browser.runtime.onStartup.addListener(() => run(flushQueue()));
-browser.runtime.onMessage.addListener((request: QueueRequest) => handleRequest(request));
+browser.runtime.onStartup.addListener(() => run(begin()));
+browser.runtime.onMessage.addListener((request: QueueRequest | UnsentRequest, sender: browser.runtime.MessageSender) =>
+  request.type === "unsent" ? answerUnsent(sender.tab!.windowId!, request) : handleRequest(request)
+);
+browser.windows.onRemoved.addListener((id) => run(dropUnsent(id)));
+browser.notifications.onClicked.addListener((id) => run(noticeClicked(id, showPopup)));
+browser.action.onClicked.addListener((tab) => run(showPopup(tab.windowId)));
 browser.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === FLUSH_ALARM) run(flushQueue());
 });

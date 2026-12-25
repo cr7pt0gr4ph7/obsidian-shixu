@@ -99,6 +99,12 @@ input[type="checkbox"] {
   text-decoration: line-through;
 }
 
+.steps {
+  margin: 0 0 12px;
+  padding-inline-start: 24px;
+  text-align: start;
+}
+
 .empty .hint {
   margin: 12px 0 0;
   font-size: 0.9em;
@@ -112,7 +118,7 @@ input[type="checkbox"] {
   margin: 0 0 4px;
 }
 
-.refused {
+.queued {
   display: flex;
   gap: 4px;
   align-items: center;

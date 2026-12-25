@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Adds tasks from your mails to the Quiet Tasks plugin for Obsidian, and shows and completes your tasks."
   },
-  "showTasks": {
-    "message": "Show tasks"
-  },
   "addToQuietTasks": {
     "message": "Add to Quiet Tasks"
   },
@@ -150,5 +147,56 @@
   },
   "disconnectedHere": {
     "message": "Disconnected here, but Obsidian couldn't be reached. Remove Thunderbird there too, in the settings of Quiet Tasks under “External apps”."
+  },
+  "connectNotice": {
+    "message": "Quiet Tasks isn't connected to Obsidian. Click to connect."
+  },
+  "waitingNoticeTitle": {
+    "message": "Obsidian can't be reached"
+  },
+  "waitingNotice": {
+    "message": "“$TITLE$” is waiting and will be sent once Obsidian is open. Click to see what is waiting.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "askTitle": {
+    "message": "Connect to Obsidian to add this task"
+  },
+  "askText": {
+    "message": "Thunderbird isn't connected to Quiet Tasks. The task can wait until it is."
+  },
+  "discardTask": {
+    "message": "Discard task"
+  },
+  "connectLater": {
+    "message": "Connect later"
+  },
+  "askAgain": {
+    "message": "Ask again on next task"
+  },
+  "askAgainHint": {
+    "message": "If this is off, new tasks wait without asking until Thunderbird is closed."
+  },
+  "unconnectedNoticeTitle": {
+    "message": "Not connected to Obsidian"
+  },
+  "unconnectedNotice": {
+    "message": "“$TITLE$” is waiting. Click to connect.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "deleteTask": {
+    "message": "Delete “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
   }
 }
