@@ -12,6 +12,7 @@ import { ExternalApps } from "#obsidian-plugin/features/external-apps/externalAp
 import { DEFAULT_TASK_STATUSES } from "#obsidian-plugin/statuses";
 import { settle, setup, teardown, text, type Harness } from "./harness";
 import { WORK } from "./helpers";
+import { openSettings, settingRow } from "./settings-page";
 
 // Ports of its own: test files run at the same time, and Obsidian may be open on the developer's computer
 vi.mock("@quiet-tasks/app-client", async (original) => ({ ...(await original<object>()), PORTS: Array.from({ length: 10 }, (_, i) => 28184 + i) }));
@@ -22,18 +23,15 @@ const NO_APPS = "No apps are connected. Start connecting in the app.";
 const PORTS_TAKEN = "External apps can't connect: the ports 27184 to 27193 are in use.";
 
 function tab(h: Harness) {
-  const t = h.app.__settingTabs[0];
-  document.body.appendChild(t.containerEl);
-  t.hide();
-  t.display();
+  const el = openSettings(h, "External apps");
   return {
-    row: (name: string) => [...t.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name),
+    row: (name: string) => [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name),
     toggle(on: boolean) {
       const box = this.row(TOGGLE)!.querySelector("input[type=checkbox]") as HTMLInputElement;
       box.checked = on;
       box.dispatchEvent(new Event("change"));
     },
-    text: () => text(t.containerEl),
+    text: () => text(el),
   };
 }
 
@@ -331,6 +329,15 @@ describe("connected apps", () => {
 });
 
 describe("settings", () => {
+  // @tg: verifies:: [[openspec:settings#External apps settings]]
+  it("say on the link whether external apps are allowed", async () => {
+    const h = await setup({ open: false });
+    const value = () => text(settingRow(openSettings(h), "External apps").querySelector(".qx-settings-page-value"));
+    expect(value()).toBe("Off");
+    await h.plugin.externalApps!.setEnabled(true);
+    expect(value()).toBe("On");
+  });
+
   it("are read again by Obsidian 1.13 after each change, also while they are closed", async () => {
     apiVersion.current = "1.13.0";
     const h = await setup({ open: false });
@@ -349,11 +356,11 @@ describe("settings", () => {
   });
 
   // @tg: verifies:: [[openspec:settings#External apps settings#Phone]]
-  it("have no such group on phones", async () => {
+  it("have no such page on phones", async () => {
     Platform.isMobile = true;
     const h = await setup({ open: false });
     expect(h.plugin.externalApps).toBeNull();
-    expect(tab(h).row(TOGGLE)).toBeUndefined();
+    expect(text(openSettings(h))).not.toContain("External apps");
   });
 });
 

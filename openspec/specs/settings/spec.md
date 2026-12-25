@@ -67,6 +67,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
+- "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
@@ -1486,26 +1487,26 @@ language or of "Template folder" SHALL NOT change the saved subfolder names.
 
 ### Requirement: External apps settings
 
-On computers the settings tab SHALL have a group "External apps". Its toggle "Allow
+On computers the settings SHALL have the page "External apps", whose link shows "On" or "Off". Its toggle "Allow
 external apps", off by default, SHALL be described with "Lets programs on this computer that you allow
 read, complete and add tasks while Obsidian is running. Applies to this device only." and SHALL start and
 stop the server at once (see external-apps "Local server for apps"). The toggle SHALL be kept on the device, not in the synced
 settings.
 
-While it is on, the group SHALL show the server's address, `127.0.0.1:27184`, or why it does not run, and
+While it is on, the page SHALL show the server's address, `127.0.0.1:27184`, or why it does not run, and
 the connected apps, each with its name, when it was connected and last used, and the button "Disconnect". Without
-connected apps it SHALL say "No apps are connected. Start connecting in the app." The group SHALL NOT be
-shown on phones and tablets.
+connected apps it SHALL say "No apps are connected. Start connecting in the app." The page SHALL NOT be
+offered on phones and tablets.
 
 #### Scenario: Turn on
 - **GIVEN** a new installation on a computer
 - **WHEN** the user turns "Allow external apps" on
-- **THEN** the group shows `127.0.0.1:27184` and "No apps are connected. Start connecting in the app."
+- **THEN** the page shows `127.0.0.1:27184` and "No apps are connected. Start connecting in the app."
 
 #### Scenario: Disconnect in the settings
 - **GIVEN** the app `Chrome` is connected
 - **WHEN** the user clicks "Disconnect" next to it
-- **THEN** `Chrome` leaves the group and its token is no longer valid
+- **THEN** `Chrome` leaves the page and its token is no longer valid
 
 #### Scenario: Another device
 - **GIVEN** the settings are synced between two computers
@@ -1514,7 +1515,7 @@ shown on phones and tablets.
 
 #### Scenario: Phone
 - **WHEN** the user opens the settings tab on a phone
-- **THEN** it has no group "External apps"
+- **THEN** it has no link "External apps"
 
 ### Requirement: Layout property names
 
