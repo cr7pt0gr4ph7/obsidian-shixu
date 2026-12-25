@@ -250,6 +250,19 @@ describe("task statuses", () => {
       expect(page.button("waiting", "Delete status")).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:task-statuses#Task statuses page#Symbols like in the task lists]]
+    it("fills the symbols of Completed and Failed only", async () => {
+      const h = await boot({ Home: "" });
+      const page = statusesPage(h);
+      const withClass = (cls: string) =>
+        page
+          .rows()
+          .filter((r) => r.querySelector(".qx-status-symbol")!.classList.contains(cls))
+          .map((r) => r.dataset.statusId);
+      expect(withClass("is-done")).toEqual(["completed", "failed"]);
+      expect(withClass("is-fail")).toEqual(["failed"]);
+    });
+
     // @tg: verifies:: [[openspec:task-statuses#Task statuses page#Reorder]]
     it("moves Waiting above In progress in the page and the status menu", async () => {
       const h = await boot({ Home: "- [ ] a" });

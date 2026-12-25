@@ -1,4 +1,4 @@
-import { App, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
+import { App, ButtonComponent, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { quickAddLanguageDesc } from "./quickAddHelp";
@@ -721,9 +721,15 @@ export class QxSettingTab extends PluginSettingTab {
         const fixed = FIXED_STATUS_IDS.includes(st.id);
         const mark = setting.nameEl.createSpan({ cls: "qx-status-symbol qx-circle" });
         statusMark(st.boxes[0])(mark);
+        // Filled like the circle of a task that is done
+        mark.toggleClass("is-done", st.type === "completed" || st.type === "failed");
+        mark.toggleClass("is-fail", st.type === "failed");
         setting.nameEl.prepend(mark);
         const used = st.boxes.reduce((sum, b) => sum + (counts().get(b) ?? 0), 0);
         setting.setDesc(tr("settings.statusUsed", { count: used }));
+        // The buttons stand beside the name, which leaves the line below it to the inputs
+        const buttons = setting.settingEl.createDiv({ cls: "qx-status-buttons" });
+        setting.infoEl.after(buttons);
         setting.addText((text) => {
           text.inputEl.addClass("qx-status-label");
           text.inputEl.setAttr("aria-label", tr("settings.statusLabel"));
@@ -764,34 +770,28 @@ export class QxSettingTab extends PluginSettingTab {
             void this.commitStatus(i, { symbol: isSvgSymbol(v) ? sanitizeSvg(v) : v });
           });
         });
-        setting.addButton((b) =>
-          b
-            .setIcon("upload")
-            .setTooltip(tr("settings.statusLoadSvg"))
-            .onClick(() => this.loadSvgSymbol(i))
-        );
-        setting.addButton((b) =>
-          b
-            .setIcon("arrow-up")
-            .setTooltip(tr("settings.statusMoveUp"))
-            .setDisabled(i === 0)
-            .onClick(() => void this.moveStatus(i, -1))
-        );
-        setting.addButton((b) =>
-          b
-            .setIcon("arrow-down")
-            .setTooltip(tr("settings.statusMoveDown"))
-            .setDisabled(i === statuses().length - 1)
-            .onClick(() => void this.moveStatus(i, 1))
-        );
+        new ButtonComponent(buttons)
+          .setIcon("upload")
+          .setTooltip(tr("settings.statusLoadSvg"))
+          .onClick(() => this.loadSvgSymbol(i));
+        new ButtonComponent(buttons)
+          .setIcon("arrow-up")
+          .setTooltip(tr("settings.statusMoveUp"))
+          .setDisabled(i === 0)
+          .onClick(() => void this.moveStatus(i, -1));
+        new ButtonComponent(buttons)
+          .setIcon("arrow-down")
+          .setTooltip(tr("settings.statusMoveDown"))
+          .setDisabled(i === statuses().length - 1)
+          .onClick(() => void this.moveStatus(i, 1));
         if (!fixed) {
-          setting.addButton((b) =>
-            b
-              .setIcon("trash-2")
-              .setTooltip(tr("settings.statusDelete"))
-              .onClick(() => void this.saveStatuses(statuses().filter((_, k) => k !== i)))
-          );
+          new ButtonComponent(buttons)
+            .setIcon("trash-2")
+            .setTooltip(tr("settings.statusDelete"))
+            .onClick(() => void this.saveStatuses(statuses().filter((_, k) => k !== i)));
         }
+        // Rendering again reuses the row, which only empties the elements of Obsidian's own
+        return () => buttons.remove();
       },
     });
     return {

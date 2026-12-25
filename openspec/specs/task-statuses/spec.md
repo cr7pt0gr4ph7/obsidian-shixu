@@ -131,6 +131,12 @@ boxes and type, and SHALL let the user add, change, reorder and delete statuses.
 empty or already used, an empty list of boxes, a box that is not exactly one character and a box
 that another status has SHALL be rejected with a notice, and the previous value SHALL be kept.
 Changing or deleting a status SHALL NOT change any list file.
+The symbol SHALL be drawn like the circle of a task row: filled for the types Completed and Failed, an
+outline otherwise. The inputs and buttons SHALL have the same places and sizes in every row, whatever
+the values.
+
+#### Scenario: Symbols like in the task lists
+- **THEN** the page shows the symbols of "Completed" and "Failed" on a filled circle and those of the other default statuses in an outlined one
 
 #### Scenario: Open the page
 - **WHEN** the user clicks "Task statuses" below "Field names" in the settings
