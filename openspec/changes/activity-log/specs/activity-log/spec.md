@@ -316,14 +316,14 @@ plugin, or while the log was off or since cleared from it, SHALL NOT be followed
 ### Requirement: Reverting automatic postponing
 
 "Revert" on an entry of automatic postponing SHALL first ask whether to turn off the setting
-"Auto-postpone overdue tasks", because the plugin would otherwise postpone the tasks again the next
+"Move overdue tasks to today", because the plugin would otherwise postpone the tasks again the next
 time the view opens. After confirming, the plugin SHALL turn the setting off and revert the entry;
 after cancelling, nothing SHALL change.
 
 #### Scenario: Confirm
 - **GIVEN** the entry `Auto-postponed 4 tasks to today` of 2026-12-20, whose tasks were dated 2026-12-18
 - **WHEN** the user clicks "Revert" and confirms the dialog
-- **THEN** "Auto-postpone overdue tasks" is off, the four tasks are dated 2026-12-18 with their previous postponed counts, and they are shown as overdue
+- **THEN** "Move overdue tasks to today" is off, the four tasks are dated 2026-12-18 with their previous postponed counts, and they are shown as overdue
 
 #### Scenario: Cancel
 - **WHEN** the user clicks "Revert" on an entry of automatic postponing and cancels the dialog

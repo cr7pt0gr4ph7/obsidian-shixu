@@ -276,7 +276,7 @@ whenever the new date is not later than the old one or the task had no date.
 
 ### Requirement: Automatic postponing of overdue tasks
 
-With the setting "Auto-postpone overdue tasks" on (the default), when Quiet Tasks first loads the task
+With the setting "Move overdue tasks to today" on (the default), when Quiet Tasks first loads the task
 lists after Obsidian starts and when the date changes while Obsidian is running, whether or not the
 Quiet Tasks view is open, every open task (including subtasks) whose date is before today, except shelved,
 blocked and waiting tasks (see the capabilities `task-dependencies` and `waiting-for`) and day-off
@@ -404,7 +404,7 @@ that got a time, and a notice SHALL state that number.
 - **THEN** both list files have their previous content and the notice reads "Undone: fit my day (5 tasks)"
 
 #### Scenario: Overdue task keeps its date
-- **GIVEN** today is 2026-12-21, "Auto-postpone overdue tasks" is off, and a preview proposes 09:00 for `- [ ] a 📅 2026-12-18`
+- **GIVEN** today is 2026-12-21, "Move overdue tasks to today" is off, and a preview proposes 09:00 for `- [ ] a 📅 2026-12-18`
 - **WHEN** the user clicks "Apply"
 - **THEN** the line becomes `- [ ] a 📅 2026-12-18 ⏰ 09:00 [proposed::yes]`
 
@@ -567,7 +567,7 @@ whose number changed SHALL be rewritten, and the sort mode SHALL switch to "Manu
 On every board, a dragged subtask dropped onto another subtask SHALL be placed before it (on the upper
 half of its line) or after it (on the lower half), under that subtask's parent, and a subtask dropped onto
 a top-level task row's line SHALL become the last subtask of that task: on the right half of the line
-where "Drop on the right half of a task to make it a subtask" applies (the left half then makes it a
+where "Drop on the right half to make a subtask" applies (the left half then makes it a
 top-level task, see "Making a task a subtask by drag and drop"), else on the whole line. Dropped elsewhere
 among a task's shown subtasks, it SHALL be placed between two of them (see task-rows "Drop indicators").
 The parent can be the same task, another task or a task in another list; the subtask keeps its own
@@ -623,8 +623,8 @@ it becomes a top-level task there (see "Drops that set what a card stands for").
 
 ### Requirement: Making a task a subtask by drag and drop
 
-On every board, where "Drop on the right half of a task to make it a subtask" applies (see settings
-"Customizations"), the row of a top-level task SHALL be split in two halves while another task is dragged
+On every board, where "Drop on the right half to make a subtask" applies (see settings
+"Working with tasks"), the row of a top-level task SHALL be split in two halves while another task is dragged
 over it (see task-rows "Drop area hints"). A task (a top-level task or a subtask) dropped anywhere on the
 right half of the row SHALL become a subtask of that task, with its own subtasks, note and attributes,
 also when that task is in another list: on the row's own line its last subtask, and among the row's shown
@@ -676,7 +676,7 @@ step. Where the setting does not apply, the row is not split and the whole line 
 - **THEN** q and r become the last subtasks of p, in that order, and batch mode stays on
 
 #### Scenario: Setting off
-- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
+- **GIVEN** "Drop on the right half to make a subtask" is "Off"
 - **WHEN** the user drags q onto the right half of p's line in a list
 - **THEN** q is placed before p and stays a top-level task
 - **WHEN** the user drags a subtask onto the left half of p's line

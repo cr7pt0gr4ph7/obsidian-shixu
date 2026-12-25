@@ -14,15 +14,15 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Folders", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Customizations", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
+The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
 
-"Customizations" ends with "Date chips": those of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
+"Working with tasks" ends with "Date chips": those of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
 "Week starts on" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
 
-"Swipe actions on task rows", first on "Customizations" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
+"Swipe actions", first on "Working with tasks" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 
 "Folders" holds the task, memo, goal and template folder. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
 
@@ -32,7 +32,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Folder settings]]
 - defines:: [[openspec:settings#Markdown format settings]]
 - defines:: [[openspec:settings#Quick add settings and help]]
-- defines:: [[openspec:settings#Customizations]]
+- defines:: [[openspec:settings#Working with tasks]]
 - defines:: [[openspec:settings#Date chip settings]]
 - defines:: [[openspec:settings#Markdown field settings]]
 - defines:: [[openspec:settings#Quirks and workarounds]]
@@ -43,16 +43,16 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 - defines:: [[openspec:settings#Daily goal setting]]
 - defines:: [[openspec:settings#Day planning settings]]
 
-"General" ends with "Show usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[packages/plugin/src/features/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
+"General" ends with "Usage hints" ([[view#Usage hints]]): a toggle, on by default, and next to it a "Reset hints" button that asks for confirmation and then makes every hint new again without changing the toggle. Both are kept in the `hints` setting with what is saved about each hint ([[packages/plugin/src/features/hints/state.ts#normalizeHintSettings]] cleans it on load). See [[decisions#Setting row with a toggle and a reset button]].
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Show usage hints", "Dialogs" opens a page of the one-time dialogs, showing "None answered" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding tasks", "Capture", after "Quick add parsing", holds "Add tasks from links without asking" and "Replace selection with link", both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding tasks", "From links and notes", after "Quick add keywords", holds "Add tasks from links without asking" and "Replace selection with link", both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
-- defines:: [[openspec:settings#Dialogs page]]
+- defines:: [[openspec:settings#One-time questions page]]
 
-"Warn before a deadline", after "Auto-postpone overdue tasks", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is reset with a notice ([[packages/plugin/src/settings/index.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
+"Warn before a deadline", after "Move overdue tasks to today", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is reset with a notice ([[packages/plugin/src/settings/index.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
 
 The description of "Date emoji" says that the date is the day a task is planned for, that the deadline is always `🗓️`, and that with `📅` the Tasks plugin reads both as its due date, so `⏳` is the choice for vaults that also use it (the exception under [[constraints#Tasks plugin task format]]).
 
@@ -71,16 +71,16 @@ The symbol before a status's name looks like the circle of a task row in the acc
 
 "Subtask indentation" ("Like Obsidian", "2 spaces", "4 spaces" or "1 tab") defaults to "Like Obsidian": a tab or four spaces, whichever Obsidian's editor uses (see [[decisions#Subtask indentation follows the editor]]). Installs without a saved value get it as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
 
-Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`, which only settings descriptions may contain, and the tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
+Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`; only settings descriptions may contain it, and `<b>` and `<br>` for descriptions with several parts. The tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
-The page "Customizations" holds how the view reacts to input, in the groups "Task rows", "Drag and drop" and "Batch mode", and the date chips:
+The page "Working with tasks" holds how the view reacts to input, in the groups "Task rows", "Drag and drop" and "Batch mode", and the date chips:
 
-- "Double-click a task's title to edit it" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
-- "Animate checking a task" ("On" by default) turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once.
-- "Drop on the right half of a task to make it a subtask" ("On" by default) chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]). It is read during the drag. "Ask before dragged subtasks become top-level tasks" is a toggle next to it.
-- "Click selects only one task in batch mode" turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]).
+- "Edit titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
+- "Animate completing a task" ("On" by default) turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once.
+- "Drop on the right half to make a subtask" ("On" by default) chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]). It is read during the drag. "Ask before subtasks become top-level tasks" is a toggle next to it.
+- "Click selects a single task" turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]).
 - "Batch selection" ("Per view" by default, or "All views") chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view.
-- "Fill checked batch checkboxes in the list color" ("On" by default) chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Quiet Tasks view#Task row]]); a change redraws the open view.
+- "Fill checkboxes in the list color" ("On" by default) chooses where a checked batch checkbox is filled with its task's list color rather than the theme's accent color (see [[view#The Quiet Tasks view#Task row]]); a change redraws the open view.
 
 Except for the toggles and "Batch selection" they are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only. The batch click, the checking animation and the title click are read at click time, so they apply without reopening the view.
 
@@ -204,13 +204,13 @@ The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `na
 
 ### Today panel and status bar
 
-The group "Today panel and status bar" holds `statusBarProgress` (show the status bar item, on by default) and `statusBarClick` (open the Today panel, the default, or "My day").
+The group "Status bar" holds `statusBarProgress` (show the status bar item, on by default) and `statusBarClick` (open the Today panel, the default, or "My day").
 
 On phones both are disabled with a note. The panel's day span is saved as `todayPanelDaySpan`, apart from the span of "My day".
 
 Saving any setting redraws the status bar item and the Today panel ([[packages/plugin/src/main.ts#QxPlugin#saveSettings]]); invalid saved values fall back to the defaults on load.
 
-- defines:: [[openspec:settings#Today panel and status bar settings]]
+- defines:: [[openspec:settings#Status bar settings]]
 
 ### Section names
 

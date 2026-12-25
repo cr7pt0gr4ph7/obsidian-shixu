@@ -123,7 +123,7 @@ dialog instead (see "Adding from a link").
 
 ### Requirement: First link that adds a task
 
-While the dialog "Adding from links" has not been answered (see settings "Dialogs page"), a link with
+While the dialog "Adding from links" has not been answered (see settings "One-time questions page"), a link with
 `add` SHALL first show a confirmation titled "Add tasks from links without asking?" with the message
 "A link asks to add "<text>". Links can come from any app or web page. Add tasks from links right
 away from now on, or always show the "New task" dialog first?", where `<text>` is the cleaned `add`

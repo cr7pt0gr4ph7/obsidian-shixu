@@ -705,7 +705,7 @@ export class QxViewContext extends TaskHost {
     return this.section === "day" || this.section === "week" || !!this.whatNow;
   }
 
-  /** Swipes on task rows: on touch devices with "Swipe actions on task rows" on, not in batch mode */
+  /** Swipes on task rows: on touch devices with "Swipe actions" on, not in batch mode */
   // @tg: implements:: [[openspec:mobile#Where swipes apply]] {confidence: partial}
   // @tg: implements:: [[decisions#Swipes follow the pointer, not the width]]
   swipesOn(): boolean {
@@ -733,7 +733,7 @@ export class QxViewContext extends TaskHost {
   // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:3fd30a8ba6b0"}
   rowClick(id: string, rowEl: HTMLElement, ev: MouseEvent) {
     // In batch mode a click in the square area around the checkbox counts as a click on the checkbox: it always
-    // toggles, even with the "Click selects only one task in batch mode" setting
+    // toggles, even with the "Click selects a single task" setting
     if (this.batchMode) {
       const lineEl = rowEl.querySelector<HTMLElement>(":scope > .qx-task-line");
       const box = lineEl?.querySelector<HTMLElement>(":scope > .qx-batch-chk");

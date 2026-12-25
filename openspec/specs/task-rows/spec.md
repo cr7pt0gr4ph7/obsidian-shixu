@@ -189,8 +189,8 @@ opening the task's details, in the detail drawer of the Quiet Tasks view and in 
 single click on the title SHALL therefore open the details only after a short wait (300 ms) without a second click, or
 as soon as the pointer is pressed elsewhere. Clicks on the rest of the row SHALL open them at once, and so SHALL a tap
 on a touchscreen, also on the title: touch never edits a title in place, while a mouse connected to a phone does.
-Shift+click and clicks in batch mode SHALL act at once and never edit. On devices where the setting "Double-click a
-task's title to edit it" is off (see settings, "Customizations"), a click on the title SHALL open the details at once
+Shift+click and clicks in batch mode SHALL act at once and never edit. On devices where the setting
+"Edit titles by double-click" is off (see settings, "Working with tasks"), a click on the title SHALL open the details at once
 and a double-click SHALL NOT edit the title.
 
 #### Scenario: Double-click edits without opening the details
@@ -210,7 +210,7 @@ and a double-click SHALL NOT edit the title.
 - **THEN** the details of `a` open at once, and a second tap does not edit the title
 
 #### Scenario: Double-click editing off
-- **GIVEN** "Double-click a task's title to edit it" is off on this device
+- **GIVEN** "Edit titles by double-click" is off on this device
 - **WHEN** the user double-clicks the title of `a`
 - **THEN** the details of `a` open at the first click and the title is not edited
 
@@ -225,7 +225,7 @@ at the click, but the view SHALL show it as open until these steps are done, so 
 open tasks when completed stay in place until the animation has played. Clicks on the circle while it
 plays SHALL be ignored, and completing the task in another way while it plays SHALL leave it completed.
 Reopening a task SHALL happen at once, and so SHALL checking when the system asks for reduced motion or
-the setting "Animate checking a task" is off on this device (see settings, "Customizations"). If the
+the setting "Animate completing a task" is off on this device (see settings, "Working with tasks"). If the
 completion can't be saved, the task SHALL show as open again (see "Failed saves" in task-lists).
 
 #### Scenario: Pop before completing
@@ -694,7 +694,7 @@ drag is cancelled.
 - **THEN** both hints are shown, "Insert as top-level task" highlighted on the left half in a list
 
 #### Scenario: No hints where the setting is off
-- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Off"
+- **GIVEN** "Drop on the right half to make a subtask" is "Off"
 - **WHEN** the user drags a task over another task's line
 - **THEN** no hints are shown
 
@@ -716,7 +716,7 @@ drag is cancelled.
 
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection or, where the setting
-"Click selects only one task in batch mode" is on for the device, select only that row (see "Batch range selection"), the detail
+"Click selects a single task" is on for the device, select only that row (see "Batch range selection"), the detail
 drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit details in batch mode"), and a bar SHALL show "n selected" with the batch actions (see
 task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). Views without rows to select ("Memos", "Goals", "Statistics", the
@@ -725,7 +725,7 @@ other views SHALL be kept. A checkbox SHALL take exactly the place of the circle
 have a border in its task's list color, as the circle it replaces has.
 
 #### Scenario: Select by clicking rows
-- **GIVEN** batch mode is on, and "Click selects only one task in batch mode" is off
+- **GIVEN** batch mode is on, and "Click selects a single task" is off
 - **WHEN** the user clicks two rows
 - **THEN** both are checked and the bar shows "2 selected"
 
@@ -735,7 +735,7 @@ have a border in its task's list color, as the circle it replaces has.
 - **THEN** the drawer closes and the rows show checkboxes instead of circles
 
 #### Scenario: Deselect a row
-- **GIVEN** batch mode is on with two rows selected, and "Click selects only one task in batch mode" is off
+- **GIVEN** batch mode is on with two rows selected, and "Click selects a single task" is off
 - **WHEN** the user clicks one of them again
 - **THEN** it is unchecked and the bar shows "1 selected"
 
@@ -760,7 +760,7 @@ have a border in its task's list color, as the circle it replaces has.
 - **WHEN** the user turns batch mode on
 - **THEN** the task's row shows an unchecked checkbox with a teal border
 - **WHEN** the user checks it
-- **THEN** the checkbox is filled teal (unless "Fill checked batch checkboxes in the list color" is off on this device, see settings, "Customizations")
+- **THEN** the checkbox is filled teal (unless "Fill checkboxes in the list color" is off on this device, see settings, "Working with tasks")
 
 #### Scenario: Rows keep their layout
 - **WHEN** the user turns batch mode on, on a desktop or a phone
@@ -819,7 +819,7 @@ selection, not because their task is open in the drawer.
 
 In batch mode a subtask's row SHALL be selected like a top-level row: Ctrl+clicking it or
 clicking its checkbox SHALL toggle it and make it the anchor, and a plain click SHALL toggle it or select only it, depending
-on the setting "Click selects only one task in batch mode", all as described in "Batch range selection" and
+on the setting "Click selects a single task", all as described in "Batch range selection" and
 without toggling its parent. Which rows a Shift+click or Ctrl+Shift+click range takes in SHALL depend on
 its ends (the anchor and the clicked row): only the top-level rows between them when both are top-level
 rows, only the shown subtasks between them when both are subtasks, and every shown row between them, top-level
@@ -859,7 +859,7 @@ card") SHALL leave subtasks alone. Selected subtasks SHALL count in the bar's "n
 
 ### Requirement: Batch selection per view
 
-With the setting "Batch selection" on "Per view" (the default; see settings, "Customizations"), in batch mode each
+With the setting "Batch selection" on "Per view" (the default; see settings, "Working with tasks"), in batch mode each
 view SHALL have a selection of its own: each section ("All", "My day", "My week", "My month",
 "Schedule", "Matrix", "Unscheduled", "Recurring", "Waiting for") and each list opened on its own. Selecting a task in one view SHALL
 NOT select it in another view that shows it too. Switching to another view and back while batch mode stays on SHALL
@@ -1054,8 +1054,8 @@ top-level tasks, and list them, each with the title of its task. Up to 7 subtask
 more, the first 5 SHALL be listed and then "and N more", which shows the full list when clicked. The dialog SHALL
 offer "Turn subtasks into top-level tasks" (focused, so Enter chooses it) and "Cancel", and a checkbox "Do not ask
 in the future". "Cancel", Escape or closing the dialog SHALL change nothing and leave batch mode and the selection
-as they are. Going ahead with the checkbox checked SHALL turn off the setting "Ask before dragged subtasks become
-top-level tasks" (see settings, "Customizations"); while it is off the dialog SHALL NOT be shown. The same
+as they are. Going ahead with the checkbox checked SHALL turn off the setting
+"Ask before subtasks become top-level tasks" (see settings, "Working with tasks"); while it is off the dialog SHALL NOT be shown. The same
 dialog SHALL ask before a selection dropped on the left half of a top-level task's line turns subtasks into
 top-level tasks (see task-operations "Making a task a subtask by drag and drop"). On a task row that takes
 subtasks (see "Dragging tasks"), a selection of nothing but subtasks SHALL be dropped as subtasks, as a single
@@ -1105,7 +1105,7 @@ too (see task-operations "Dropping a task among subtasks").
 #### Scenario: Do not ask in the future
 - **GIVEN** the dialog is open
 - **WHEN** the user checks "Do not ask in the future" and clicks "Turn subtasks into top-level tasks"
-- **THEN** the subtasks are moved, the setting "Ask before dragged subtasks become top-level tasks" is off, and the next such drag moves them without asking
+- **THEN** the subtasks are moved, the setting "Ask before subtasks become top-level tasks" is off, and the next such drag moves them without asking
 
 #### Scenario: Selection of subtasks dropped on a task
 - **GIVEN** batch mode with the subtasks `s1` and `s2` of `p` selected
@@ -1116,7 +1116,7 @@ too (see task-operations "Dropping a task among subtasks").
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
 its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same
-where the setting "Click selects only one task in batch mode" (see settings) is off for the device; where it is on, the
+where the setting "Click selects a single task" (see settings) is off for the device; where it is on, the
 default on desktop, it SHALL instead select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
 every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
 a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the
@@ -1174,12 +1174,12 @@ as a click on the checkbox, so it toggles the row even where a plain click selec
 - **THEN** only c is checked
 
 #### Scenario: Click selects only one task
-- **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a and b selected
+- **GIVEN** "Click selects a single task" is on and batch mode is on with rows a to e and a and b selected
 - **WHEN** the user clicks d
 - **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b
 
 #### Scenario: Click beside the checkbox
-- **GIVEN** "Click selects only one task in batch mode" is on and batch mode is on with rows a to e and a selected
+- **GIVEN** "Click selects a single task" is on and batch mode is on with rows a to e and a selected
 - **WHEN** the user clicks between the checkbox of c and its title, or on the first 20 px of the title
 - **THEN** a and c are checked
 

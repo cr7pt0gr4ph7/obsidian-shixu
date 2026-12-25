@@ -105,11 +105,11 @@ describe("settings", () => {
         "Language",
         "Default view",
         "Default sort order",
-        "Auto-postpone overdue tasks",
+        "Move overdue tasks to today",
         "Warn before a deadline",
         "Week starts on",
-        "Dialogs",
-        "Show usage hints",
+        "One-time questions",
+        "Usage hints",
       ]);
       expect(section(t.el, "Folders")).toEqual(["Task folder", "Memo folder", "Goal folder", "Template folder"]);
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
@@ -119,28 +119,28 @@ describe("settings", () => {
     it("has Auto-postpone and swipe actions on in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h);
-      expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
-      expect(settingsTab(h, "Customizations").toggle("Swipe actions on task rows").checked).toBe(true);
+      expect(t.toggle("Move overdue tasks to today").checked).toBe(true);
+      expect(settingsTab(h, "Working with tasks").toggle("Swipe actions").checked).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Swipe setting from an earlier version]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Swipe setting from an earlier version]]
     it("has swipe actions on with settings saved before the setting existed", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos", autoPostpone: false } });
-      const t = settingsTab(h, "Customizations");
-      expect(t.toggle("Swipe actions on task rows").checked).toBe(true);
+      const t = settingsTab(h, "Working with tasks");
+      expect(t.toggle("Swipe actions").checked).toBe(true);
       expect(h.settings.swipeActions).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Swipe setting updates the open view]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Swipe setting updates the open view]]
     it("stops row swipes in the open view when swipe actions are turned off", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, coarse: true });
       const swipe = (title: string) => h.swipe(h.row(title).querySelector(":scope > .qx-task-line")!, [{ x: 200, y: 100 }, { x: 300, y: 100 }]);
-      await h.toggle(settingsTab(h, "Customizations").toggle("Swipe actions on task rows"));
+      await h.toggle(settingsTab(h, "Working with tasks").toggle("Swipe actions"));
       expect(h.saved.swipeActions).toBe(false);
       await swipe("a");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [ ] b 📅 2026-12-05"]);
       // and back on
-      await h.toggle(settingsTab(h, "Customizations").toggle("Swipe actions on task rows"));
+      await h.toggle(settingsTab(h, "Working with tasks").toggle("Swipe actions"));
       await swipe("b");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [x] b 📅 2026-12-05 ✅ 2026-12-05"]);
     });
@@ -163,10 +163,10 @@ describe("settings", () => {
     it("keeps Auto-postpone off after an immediate restart", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      t.toggle("Auto-postpone overdue tasks").click(); // no waiting before the restart
+      t.toggle("Move overdue tasks to today").click(); // no waiting before the restart
       await h.restart();
       expect(h.settings.autoPostpone).toBe(false);
-      expect(settingsTab(h).toggle("Auto-postpone overdue tasks").checked).toBe(false);
+      expect(settingsTab(h).toggle("Move overdue tasks to today").checked).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings]]
@@ -177,12 +177,12 @@ describe("settings", () => {
       expect(t.input("Task folder").value).toBe("Projects/Tasks");
       expect(t.input("Memo folder").value).toBe("Projects/Memos");
       expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
-      expect(t.toggle("Auto-postpone overdue tasks").checked).toBe(true);
+      expect(t.toggle("Move overdue tasks to today").checked).toBe(true);
 
       await h.change(t.select("Default sort order"), "manual");
       expect(h.saved.sortMode).toBe("manual");
       expect(text(h.$(".qx-sort"))).toBe("Manual");
-      await h.toggle(t.toggle("Auto-postpone overdue tasks"));
+      await h.toggle(t.toggle("Move overdue tasks to today"));
       expect(h.saved.autoPostpone).toBe(false);
     });
   });
@@ -197,7 +197,7 @@ describe("settings", () => {
       const select = t.select(WEEK);
       expect([...select.options].map((o) => o.text)).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
       expect(select.value).toBe("monday");
-      expect(text(t.setting(WEEK).querySelector(".setting-item-description"))).toContain("Boards and statistics always show weeks from Monday to Sunday");
+      expect(text(t.setting(WEEK).querySelector(".setting-item-description"))).toContain("Boards and statistics always start the week on Monday");
     });
 
     // @tg: verifies:: [[openspec:settings#Week start setting#Week starts on Sunday]]
@@ -284,7 +284,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "undated" } });
       expect(text(h.$(".qx-title"))).toContain("Unscheduled");
       const t = settingsTab(h);
-      await h.toggle(t.toggle("Auto-postpone overdue tasks"));
+      await h.toggle(t.toggle("Move overdue tasks to today"));
       expect(h.saved.defaultSection).toBe("unscheduled");
       expect(h.saved.autoPostpone).toBe(false);
     });
@@ -1050,7 +1050,7 @@ describe("settings", () => {
     it("has a toggle for Chinese, English and German under Quick add parsing, each describing its keywords", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Adding tasks");
-      expect(section(t.el, "Quick add parsing")).toEqual(["Chinese (中文)", "English", "German (Deutsch)"]);
+      expect(section(t.el, "Quick add keywords")).toEqual(["Chinese (中文)", "English", "German (Deutsch)"]);
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       expect(desc("Chinese (中文)")).toContain("明天");
       expect(desc("English")).toContain("tomorrow");
@@ -1098,7 +1098,7 @@ describe("settings", () => {
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Quirks & workarounds")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
       expect(section(t.el, "Quirks & workarounds")).toEqual([NAME]);
-      expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("suggestions");
+      expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Suggestions");
       const select = t.select(NAME);
       expect([...select.options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
       expect(select.value).toBe("on");
@@ -1149,21 +1149,21 @@ describe("settings", () => {
     });
   });
 
-  describe("customizations", () => {
-    const NAME = "Click selects only one task in batch mode";
+  describe("working with tasks", () => {
+    const NAME = "Click selects a single task";
     const SCOPE = "Batch selection";
-    const ANIMATION = "Animate checking a task";
-    const FILL = "Fill checked batch checkboxes in the list color";
-    const ASK = "Ask before dragged subtasks become top-level tasks";
-    const NEST = "Drop on the right half of a task to make it a subtask";
-    const EDIT = "Double-click a task's title to edit it";
+    const ANIMATION = "Animate completing a task";
+    const FILL = "Fill checkboxes in the list color";
+    const ASK = "Ask before subtasks become top-level tasks";
+    const NEST = "Drop on the right half to make a subtask";
+    const EDIT = "Edit titles by double-click";
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
-    it("groups how the view reacts to input on the page Customizations, with the batch click on the desktop only by default", async () => {
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Page Working with tasks]]
+    it("groups how the view reacts to input on the page 'Working with tasks', with the batch click on the desktop only by default", async () => {
       const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
-      const t = settingsTab(h, "Customizations");
-      expect(section(t.el, "Task rows")).toEqual(["Swipe actions on task rows", EDIT, ANIMATION]);
+      const t = settingsTab(h, "Working with tasks");
+      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", EDIT, ANIMATION]);
       expect(section(t.el, "Drag and drop")).toEqual([NEST, ASK]);
       expect(section(t.el, "Batch mode")).toEqual([NAME, SCOPE, FILL]);
       expect(section(t.el, "Date chips")).toEqual(['Date chips in "New task"', "Date chips in the task details"]);
@@ -1181,7 +1181,7 @@ describe("settings", () => {
       expect([...t.select(EDIT).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
       expect(text(t.setting(EDIT).querySelector(".setting-item-description"))).not.toBe("");
       expect(text(t.setting(ASK).querySelector(".setting-item-description"))).not.toBe("");
-      expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl+Click");
+      expect(text(t.setting(NAME).querySelector(".setting-item-description"))).toContain("Ctrl/Cmd+click");
       const select = t.select(NAME);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
         ["on", "On"],
@@ -1200,23 +1200,23 @@ describe("settings", () => {
       await h.click(h.button("Batch"));
       await h.click(line("a"));
       expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
-      await h.change(settingsTab(h, "Customizations").select(SCOPE), "global");
+      await h.change(settingsTab(h, "Working with tasks").select(SCOPE), "global");
       expect(h.saved.batchSelectionScope).toBe("global");
       expect(h.ctx.batchMode).toBe(true);
       expect(text(h.$(".qx-batch-count"))).toBe("0 selected");
       await h.click(line("b"));
       expect(text(h.$(".qx-header-batch-chip"))).toBe("1 task selected");
-      await h.change(settingsTab(h, "Customizations").select(SCOPE), "view");
+      await h.change(settingsTab(h, "Working with tasks").select(SCOPE), "view");
       expect(text(h.$(".qx-batch-count"))).toBe("0 selected");
       expect((h.$(".qx-batch-chk", h.row("b")) as HTMLInputElement).checked).toBe(false);
       expect(h.$(".qx-header-batch-chip")).toBeNull();
-      await h.change(settingsTab(h, "Customizations").select(SCOPE), "global");
+      await h.change(settingsTab(h, "Working with tasks").select(SCOPE), "global");
       await h.restart();
-      expect(settingsTab(h, "Customizations").select(SCOPE).value).toBe("global");
+      expect(settingsTab(h, "Working with tasks").select(SCOPE).value).toBe("global");
       expect(h.ctx.globalBatchSelection).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Nesting by drop on some devices]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Nesting by drop on some devices]]
     it.each([
       ["mobile", false, false],
       ["mobile", true, true],
@@ -1227,25 +1227,25 @@ describe("settings", () => {
       Platform.isMobile = mobile;
       try {
         const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "all" } });
-        await h.change(settingsTab(h, "Customizations").select(NEST), choice);
+        await h.change(settingsTab(h, "Working with tasks").select(NEST), choice);
         expect(h.saved.dropRightHalfNests).toBe(choice);
         await h.drag(h.row("q"), h.row("p").querySelector(":scope > .qx-task-line")!, { x: 100 });
         expect(h.lines("Home")).toEqual(nests ? ["- [ ] p", "  - [ ] q"] : ["- [ ] q", "- [ ] p"]);
         await h.restart();
-        expect(settingsTab(h, "Customizations").select(NEST).value).toBe(choice);
+        expect(settingsTab(h, "Working with tasks").select(NEST).value).toBe(choice);
       } finally {
         Platform.isMobile = was;
       }
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Title editing on some devices]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Title editing on some devices]]
     it("edits titles by double-click only on the chosen devices, also after a restart", async () => {
       const was = Platform.isMobile;
       try {
         const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
-        await h.change(settingsTab(h, "Customizations").select(EDIT), "mobile");
+        await h.change(settingsTab(h, "Working with tasks").select(EDIT), "mobile");
         await h.restart();
-        expect(settingsTab(h, "Customizations").select(EDIT).value).toBe("mobile");
+        expect(settingsTab(h, "Working with tasks").select(EDIT).value).toBe("mobile");
         await h.pointerDblclick(h.$(".qx-title-text", h.row("a"))!);
         expect(h.detail).not.toBeNull();
         expect(h.$(".qx-inline-edit")).toBeNull();
@@ -1257,7 +1257,7 @@ describe("settings", () => {
       }
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Turning on single selection by click]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Turning on single selection by click]]
     it("makes a click select only one task in the open view and keeps the setting after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" } });
       const line = (x: string) => h.row(x).querySelector<HTMLElement>(":scope > .qx-task-line")!;
@@ -1265,17 +1265,17 @@ describe("settings", () => {
       await h.click(line("a"));
       await h.click(line("b"));
       expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
-      const t = settingsTab(h, "Customizations");
+      const t = settingsTab(h, "Working with tasks");
       await h.change(t.select(NAME), "on");
       await h.click(line("c"));
       expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
       expect((h.$(".qx-batch-chk", h.row("c")) as HTMLInputElement).checked).toBe(true);
       await h.restart();
       expect(h.settings.batchClickSelectsOnly).toBe("on");
-      expect(settingsTab(h, "Customizations").select(NAME).value).toBe("on");
+      expect(settingsTab(h, "Working with tasks").select(NAME).value).toBe("on");
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Single selection by click on some devices]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Single selection by click on some devices]]
     it.each([
       ["desktop", false, true],
       ["desktop", true, false],
@@ -1298,20 +1298,20 @@ describe("settings", () => {
       }
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Saved value of the former toggle]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Saved value of the former toggle]]
     it.each([
       [true, "on"],
       [false, "off"],
     ] as const)("reads the former toggle's saved %s as %s", async (saved, choice) => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved } });
       expect(h.settings.batchClickSelectsOnly).toBe(choice);
-      expect(settingsTab(h, "Customizations").select(NAME).value).toBe(choice);
+      expect(settingsTab(h, "Working with tasks").select(NAME).value).toBe(choice);
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Checking animation on by default]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Checking animation on by default]]
     it("has the described checking animation selector set to On in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
-      const t = settingsTab(h, "Customizations");
+      const t = settingsTab(h, "Working with tasks");
       const select = t.select(ANIMATION);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
         ["on", "On"],
@@ -1324,7 +1324,7 @@ describe("settings", () => {
       expect(h.settings.checkingAnimation).toBe("on");
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Turning off the checking animation]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Turning off the checking animation]]
     it("completes a checked task at once in the open view after setting the animation to Off, also after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all" }, motion: true });
       const circle = (x: string) => h.$(".qx-circle", h.row(x))!;
@@ -1334,19 +1334,19 @@ describe("settings", () => {
       await h.advance(1000);
       expect(h.titles()).toEqual(["b", "c"]);
 
-      await h.change(settingsTab(h, "Customizations").select(ANIMATION), "off");
+      await h.change(settingsTab(h, "Working with tasks").select(ANIMATION), "off");
       expect(h.settings.checkingAnimation).toBe("off");
       await h.click(circle("b"));
       expect(h.lines("Home")[1]).toBe("- [x] b ✅ 2026-12-05");
       expect(h.titles()).toEqual(["c"]); // hidden at once, without the animation
 
       await h.restart();
-      expect(settingsTab(h, "Customizations").select(ANIMATION).value).toBe("off");
+      expect(settingsTab(h, "Working with tasks").select(ANIMATION).value).toBe("off");
       await h.click(h.$(".qx-circle", h.row("c"))!);
       expect(h.lines("Home")[2]).toBe("- [x] c ✅ 2026-12-05");
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Checking animation on some devices]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Checking animation on some devices]]
     it.each([
       ["desktop", false, true],
       ["desktop", true, false],
@@ -1371,13 +1371,13 @@ describe("settings", () => {
   });
 
   describe("batch checkbox fill", () => {
-    const FILL = "Fill checked batch checkboxes in the list color";
+    const FILL = "Fill checkboxes in the list color";
     const filled = (h: Harness, x: string) => h.$(".qx-batch-chk", h.row(x))!.classList.contains("qx-list-fill");
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Checkbox fill on by default]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Checkbox fill on by default]]
     it("has the described checkbox fill selector set to On in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
-      const t = settingsTab(h, "Customizations");
+      const t = settingsTab(h, "Working with tasks");
       const select = t.select(FILL);
       expect([...select.options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
       expect(select.value).toBe("on");
@@ -1385,21 +1385,21 @@ describe("settings", () => {
       expect(h.settings.batchCheckboxListColor).toBe("on");
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Turning off the checkbox fill]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Turning off the checkbox fill]]
     it("fills checked checkboxes with the accent color in the open view after setting it to Off, also after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       expect(filled(h, "a")).toBe(true);
-      await h.change(settingsTab(h, "Customizations").select(FILL), "off");
+      await h.change(settingsTab(h, "Working with tasks").select(FILL), "off");
       expect(h.settings.batchCheckboxListColor).toBe("off");
       expect(filled(h, "a")).toBe(false);
       await h.restart();
-      expect(settingsTab(h, "Customizations").select(FILL).value).toBe("off");
+      expect(settingsTab(h, "Working with tasks").select(FILL).value).toBe("off");
       await h.click(h.button("Batch"));
       expect(filled(h, "b")).toBe(false);
     });
 
-    // @tg: verifies:: [[openspec:settings#Customizations#Checkbox fill on some devices]]
+    // @tg: verifies:: [[openspec:settings#Working with tasks#Checkbox fill on some devices]]
     it.each([
       ["desktop", false, true],
       ["desktop", true, false],
@@ -1896,7 +1896,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Customizations", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1936,7 +1936,7 @@ describe("settings", () => {
         "group:General",
         "group:Folders",
         "group:More settings",
-        "group:Today panel and status bar",
+        "group:Status bar",
         "group:Quirks & workarounds",
         "group:Help & quick syntax",
       ]);
@@ -1952,7 +1952,7 @@ describe("settings", () => {
       check(defs);
       expect(list(h).items).toHaveLength(2);
       const adding = page(h, "adding-tasks");
-      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add parsing", "Capture"]);
+      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add keywords", "From links and notes"]);
       expect(adding.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
 
@@ -2379,14 +2379,14 @@ describe("settings", () => {
       expect(t.input("List goal property").value).toBe("goal");
     });
   });
-  describe("today panel and status bar", () => {
-    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Group in the settings tab]]
+  describe("status bar", () => {
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Group in the settings tab]]
     it("offers the status bar toggle, on, and the click action, Today panel or My day", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos" } });
       const t = settingsTab(h);
-      expect(section(t.el, "Today panel and status bar")).toEqual(["Show today's progress in the status bar", "Click on the status bar item"]);
-      expect(t.toggle("Show today's progress in the status bar").checked).toBe(true);
-      const select = t.select("Click on the status bar item");
+      expect(section(t.el, "Status bar")).toEqual(["Show today's progress", "Clicking the status bar item opens"]);
+      expect(t.toggle("Show today's progress").checked).toBe(true);
+      const select = t.select("Clicking the status bar item opens");
       expect(select.value).toBe("panel");
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
         ["panel", "Today panel"],
@@ -2403,15 +2403,15 @@ describe("settings", () => {
       expect(h.settings.statusBarProgress).toBe(true);
     });
 
-    // @tg: verifies:: [[openspec:settings#Today panel and status bar settings#Phones]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Phones]]
     it("disables both settings on phones and says that phones have no status bar", async () => {
       Platform.isMobile = true;
       try {
         const h = await setup({ files: { Home: "" } });
         const t = settingsTab(h);
-        expect(t.el.textContent).toContain("Phones have no status bar");
-        expect(t.toggle("Show today's progress in the status bar").disabled).toBe(true);
-        expect(t.select("Click on the status bar item").disabled).toBe(true);
+        expect(t.el.textContent).toContain("Phones and tablets have no status bar");
+        expect(t.toggle("Show today's progress").disabled).toBe(true);
+        expect(t.select("Clicking the status bar item opens").disabled).toBe(true);
       } finally {
         Platform.isMobile = false;
       }
@@ -2745,7 +2745,7 @@ describe("capture settings", () => {
   it("offers both capture settings under Capture, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding tasks");
-    expect(section(t.el, "Capture")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);
+    expect(section(t.el, "From links and notes")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);
     expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
   });
@@ -2764,34 +2764,34 @@ describe("capture settings", () => {
   });
 });
 
-describe("dialogs page", () => {
-  const value = (t: ReturnType<typeof settingsTab>) => text(t.setting("Dialogs").querySelector(".qx-settings-page-value"));
+describe("one-time questions page", () => {
+  const value = (t: ReturnType<typeof settingsTab>) => text(t.setting("One-time questions").querySelector(".qx-settings-page-value"));
   const ANSWERED = { dialogs: { addingFromLinks: "add" as const }, addFromLinksWithoutAsking: true };
 
-  // @tg: verifies:: [[openspec:settings#Dialogs page#Dialogs entry]]
-  it("lists Dialogs right before Show usage hints, with None answered", async () => {
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Dialogs entry]]
+  it("lists One-time questions right before Usage hints, with None yet", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h);
     const general = section(t.el, "General");
-    expect(general.slice(-2)).toEqual(["Dialogs", "Show usage hints"]);
-    expect(value(t)).toBe("None answered");
+    expect(general.slice(-2)).toEqual(["One-time questions", "Usage hints"]);
+    expect(value(t)).toBe("None yet");
   });
 
-  // @tg: verifies:: [[openspec:settings#Dialogs page#Answered dialog listed]]
-  it("lists an answered dialog with its answer and Show again off", async () => {
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Answered dialog listed]]
+  it("lists an answered dialog with its answer and Ask again off", async () => {
     const h = await setup({ files: {}, settings: ANSWERED });
     expect(value(settingsTab(h))).toBe("1 answered");
-    const t = settingsTab(h, "Dialogs");
+    const t = settingsTab(h, "One-time questions");
     expect(t.headings()).toContain("Adding from links");
-    expect(text(t.setting("Show again").querySelector(".setting-item-description"))).toContain("Answer: Add without asking.");
-    expect(t.toggle("Show again").checked).toBe(false);
+    expect(text(t.setting("Ask again").querySelector(".setting-item-description"))).toContain("Answer: Add without asking.");
+    expect(t.toggle("Ask again").checked).toBe(false);
   });
 
-  // @tg: verifies:: [[openspec:settings#Dialogs page#Show again]]
-  it("asks again after Show again, keeping the setting until answered", async () => {
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Ask again]]
+  it("asks again after turning Ask again on, keeping the setting until answered", async () => {
     const h = await setup({ open: false, files: { Inbox: "" }, settings: { ...ANSWERED, defaultList: "Inbox" } });
-    const t = settingsTab(h, "Dialogs");
-    await h.click(t.toggle("Show again"));
+    const t = settingsTab(h, "One-time questions");
+    await h.click(t.toggle("Ask again"));
     await h.advance(30);
     expect(h.plugin.settings.dialogs.addingFromLinks).toBeUndefined();
     expect(h.plugin.settings.addFromLinksWithoutAsking).toBe(true);
@@ -2800,16 +2800,16 @@ describe("dialogs page", () => {
     expect(h.plugin.settings.addFromLinksWithoutAsking).toBe(true);
   });
 
-  // @tg: verifies:: [[openspec:settings#Dialogs page#Reset all]]
-  it("shows every dialog as not shown yet after Reset all", async () => {
+  // @tg: verifies:: [[openspec:settings#One-time questions page#Reset all]]
+  it("shows every dialog as not asked yet after Reset all", async () => {
     const h = await setup({ files: {}, settings: ANSWERED });
-    await h.click(settingsTab(h, "Dialogs").button("Reset all dialogs"));
+    await h.click(settingsTab(h, "One-time questions").button("Ask everything again"));
     await h.click(h.button("Reset all", h.modal.contentEl));
     await h.advance(30);
-    const t = settingsTab(h, "Dialogs");
-    expect(text(t.setting("Show again").querySelector(".setting-item-description"))).toContain("Answer: Not shown yet.");
-    expect(t.toggle("Show again").checked).toBe(true);
-    expect(t.toggle("Show again").disabled).toBe(true);
+    const t = settingsTab(h, "One-time questions");
+    expect(text(t.setting("Ask again").querySelector(".setting-item-description"))).toContain("Answer: Not asked yet.");
+    expect(t.toggle("Ask again").checked).toBe(true);
+    expect(t.toggle("Ask again").disabled).toBe(true);
   });
 });
 

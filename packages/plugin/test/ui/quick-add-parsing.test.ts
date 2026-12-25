@@ -503,7 +503,7 @@ describe("quick add parsing", () => {
   });
 
   describe("keyword help in the settings", () => {
-    /** Description of a language toggle under "Quick add parsing", split into words */
+    /** Description of a language toggle under "Quick add keywords", split into words */
     function desc(h: Harness, name: string) {
       return text(settingRow(openSettings(h, "Adding tasks"), name).querySelector(".setting-item-description"));
     }

@@ -12,8 +12,8 @@ interface language.
 
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
 "Default view" (the section shown when the view opens), "Default sort order" ("Priority first", "Date first", "Manual"),
-"Auto-postpone overdue tasks" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
-on" (see "Week start setting"), "Dialogs" (see "Dialogs page") and "Show usage hints" (see "Usage hint settings"). The
+"Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
+on" (see "Week start setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). The
 group "Folders" after it SHALL offer "Task folder", "Memo folder", "Goal folder" (see "Goal folder setting") and
 "Template folder" (see "Template folder setting"). Changes SHALL be saved immediately; a changed sort order SHALL update
 an open view.
@@ -24,11 +24,11 @@ an open view.
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks", "Warn before a deadline", "Week starts on", "Dialogs" and "Show usage hints", and "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
+- **THEN** "General" offers "Language", "Default view", "Default sort order" with "Priority first", "Date first" and "Manual", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints", and "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
-- **THEN** "Auto-postpone overdue tasks" is on, as is "Swipe actions on task rows" on the page "Customizations"
+- **THEN** "Move overdue tasks to today" is on, as is "Swipe actions" on the page "Working with tasks"
 
 #### Scenario: Sort order updates the open view
 - **GIVEN** the Quiet Tasks view is open on "All" with the sort mode "Priority first"
@@ -36,12 +36,12 @@ an open view.
 - **THEN** the open view is sorted "Date first" without reopening it
 
 #### Scenario: Saved immediately
-- **WHEN** the user turns "Auto-postpone overdue tasks" off and restarts Obsidian right away
+- **WHEN** the user turns "Move overdue tasks to today" off and restarts Obsidian right away
 - **THEN** the setting is still off
 
 ### Requirement: Settings pages
 
-The settings tab SHALL show "General", "Folders", "Today panel and status bar" and "Quirks & workarounds" itself and hold the
+The settings tab SHALL show "General", "Folders", "Status bar" and "Quirks & workarounds" itself and hold the
 settings of each other area on a page of its own, linked from the group "More settings" after "Folders". A link SHALL show the name of the page and one line on
 what it holds. A page SHALL open in place of the tab and offer a way back, one page at a time where a page is linked from
 another page. A page with one group SHALL NOT repeat its name as the group's heading. Adding, moving or deleting an entry of a list, and any other change that
@@ -49,7 +49,7 @@ shows the settings anew, SHALL leave the page open. Obsidian's settings search (
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Adding tasks" (see "Quick add settings and help" and "Capture settings")
-- "Customizations" (see "Customizations" and "Date chip settings")
+- "Working with tasks" (see "Working with tasks" and "Date chip settings")
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
 - "Motivation" (see "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
@@ -76,7 +76,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 ### Requirement: Week start setting
 
-"General" SHALL offer, before "Dialogs", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
+"General" SHALL offer, before "One-time questions", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
 "Monday" is the default. The chosen day SHALL be the first day of the week for `startofweek` and `endofweek` in template
 expressions (see template-expressions "Start and end functions"). The description SHALL say that boards and statistics
 always show weeks from Monday to Sunday, which the setting does not change. A saved value that is no weekday SHALL be read
@@ -179,7 +179,8 @@ these settings SHALL NOT change any list file.
 
 The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
 input is left, Enter is pressed or a suggestion is picked, so that no half-typed folder is used. An
-empty input SHALL mean the default folder; `/` SHALL mean the vault root. After a change, the lists
+empty input SHALL mean the default folder; `/` SHALL mean the vault root. A description at the start of "Folders" SHALL say what `/` means and that
+changing a folder does not move its files. After a change, the lists
 SHALL be re-read from the new folder. Folders SHALL only be created when content is written there.
 
 #### Scenario: Move the task folder
@@ -375,7 +376,7 @@ task-file-format "Created date").
 
 ### Requirement: Quick add settings and help
 
-The page "Adding tasks" SHALL start with the group "Quick add parsing" with one toggle per language (Chinese,
+The page "Adding tasks" SHALL start with the group "Quick add keywords" with one toggle per language (Chinese,
 English, German) as described in quick-add-parsing. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
@@ -385,7 +386,7 @@ search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Language toggles
 - **WHEN** the user opens "Adding tasks"
-- **THEN** "Quick add parsing" has one toggle each for Chinese, English and German, each describing the keywords of its language
+- **THEN** "Quick add keywords" has one toggle each for Chinese, English and German, each describing the keywords of its language
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab
@@ -397,7 +398,7 @@ Before "Help & quick syntax", the settings tab SHALL have a "Quirks & workaround
 section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
 suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
 "Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
-"Click selects only one task in batch mode", taking effect for the next popup without reopening the view.
+"Click selects a single task", taking effect for the next popup without reopening the view.
 
 #### Scenario: Quirks section
 - **WHEN** the user opens the settings tab
@@ -444,125 +445,125 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 - **WHEN** Obsidian is restarted
 - **THEN** the planning boards still hide calendar events
 
-### Requirement: Customizations
+### Requirement: Working with tasks
 
-The settings SHALL have the page "Customizations", described on its link (see "Settings pages"), for how the view
+The settings SHALL have the page "Working with tasks", described on its link (see "Settings pages"), for how the view
 responds to touch, mouse and keyboard input and for the date chips of the task dialogs. It SHALL have these groups, each
 setting with a description:
 
-- "Task rows": "Swipe actions on task rows", "Double-click a task's title to edit it" and "Animate checking a task"
-- "Drag and drop": "Drop on the right half of a task to make it a subtask" and "Ask before dragged subtasks become top-level tasks"
-- "Batch mode": "Click selects only one task in batch mode", "Batch selection" and "Fill checked batch checkboxes in the list color"
+- "Task rows": "Swipe actions", "Edit titles by double-click" and "Animate completing a task"
+- "Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
+- "Batch mode": "Click selects a single task", "Batch selection" and "Fill checkboxes in the list color"
 - "Date chips": the two rows of "Date chip settings"
 
-"Swipe actions on task rows" SHALL be a toggle (on by default), described as "On touch devices: swipe a task to the right
-to complete it, to the left for its menu" (see mobile "Where swipes apply").
+"Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
+right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
 
-"Double-click a task's title to edit it", "Animate checking a task", "Drop on the right half of a task to make it a
-subtask", "Click selects only one task in batch mode" and "Fill checked batch checkboxes in the list color" SHALL be
+"Edit titles by double-click", "Animate completing a task",
+"Drop on the right half to make a subtask", "Click selects a single task" and "Fill checkboxes in the list color" SHALL be
 selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
-every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only". "Click selects only one
-task in batch mode" SHALL be "Desktop only" by default, the others "On".
+every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only".
+"Click selects a single task" SHALL be "Desktop only" by default, the others "On".
 
-Where "Double-click a task's title to edit it" is on, a double-click on a task's title edits it in place; elsewhere a click
-on the title opens the task's details at once (see task-rows, "Editing a title by double-click"). Where "Animate checking a
-task" is off, a task checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
+Where "Edit titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
+on the title opens the task's details at once (see task-rows, "Editing a title by double-click"). Where
+"Animate completing a task" is off, a task checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
 animation").
 
-Where "Drop on the right half of a task to make it a subtask" is on, the row of a top-level task is split while a task is
+Where "Drop on the right half to make a subtask" is on, the row of a top-level task is split while a task is
 dragged over it: a task dropped on its right half becomes its subtask, and a subtask dropped on the left half of its line
 becomes a top-level task (see task-operations, "Making a task a subtask by drag and drop", and task-rows, "Drop area
-hints"); elsewhere the whole line reorders or moves a top-level task and nests a subtask. "Ask before dragged subtasks
-become top-level tasks" SHALL be a toggle (on by default). Where it is on, dropping a batch selection where its subtasks
+hints"); elsewhere the whole line reorders or moves a top-level task and nests a subtask.
+"Ask before subtasks become top-level tasks" SHALL be a toggle (on by default). Where it is on, dropping a batch selection where its subtasks
 would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do not ask in the
 future" turns it off.
 
-Where "Click selects only one task in batch mode" is on, a plain click on a task in batch mode selects only that task, as
+Where "Click selects a single task" is on, a plain click on a task in batch mode selects only that task, as
 in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or removes the task like Ctrl+Click. A
 saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`). "Batch selection" SHALL be
 a selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether each
 view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and "Global batch
-selection"). Where "Fill checked batch checkboxes in the list color" is on, a checked batch checkbox is filled with its
+selection"). Where "Fill checkboxes in the list color" is on, a checked batch checkbox is filled with its
 task's list color (gray for a failed task); elsewhere it is filled with the theme's accent color.
 
 Changes SHALL be saved immediately and apply to an open view.
 
-#### Scenario: Customizations section
-- **WHEN** the user opens "Customizations" in the plugin's settings
-- **THEN** "Task rows" offers "Swipe actions on task rows", which is on, "Double-click a task's title to edit it" and "Animate checking a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen
-- **AND** "Drag and drop" offers "Drop on the right half of a task to make it a subtask" with the same choices and "On" chosen, and "Ask before dragged subtasks become top-level tasks", which is on
-- **AND** "Batch mode" offers "Click selects only one task in batch mode" with the same choices and "Desktop only" chosen, "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, and "Fill checked batch checkboxes in the list color" with "On" chosen
+#### Scenario: Page Working with tasks
+- **WHEN** the user opens "Working with tasks" in the plugin's settings
+- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen
+- **AND** "Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
+- **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, and "Fill checkboxes in the list color" with "On" chosen
 - **AND** "Date chips" offers "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
-- **WHEN** the user sets "Click selects only one task in batch mode" to "On" and clicks a third task
+- **WHEN** the user sets "Click selects a single task" to "On" and clicks a third task
 - **THEN** only the third task is selected, and the setting is still "On" after a restart
 
 #### Scenario: Single selection by click on some devices
-- **GIVEN** "Click selects only one task in batch mode" is "Desktop only"
+- **GIVEN** "Click selects a single task" is "Desktop only"
 - **WHEN** the user clicks two tasks in batch mode in the desktop app
 - **THEN** only the second task is selected
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** both tasks are selected
 
 #### Scenario: Checking animation on by default
-- **WHEN** the user opens "Customizations" on a new installation
-- **THEN** "Animate checking a task" has a description and "On" is chosen
+- **WHEN** the user opens "Working with tasks" on a new installation
+- **THEN** "Animate completing a task" has a description and "On" is chosen
 
 #### Scenario: Turning off the checking animation
 - **GIVEN** the Quiet Tasks view is open
-- **WHEN** the user sets "Animate checking a task" to "Off" and checks a task with its circle
+- **WHEN** the user sets "Animate completing a task" to "Off" and checks a task with its circle
 - **THEN** the task is completed at once, and the setting is still "Off" after a restart
 
 #### Scenario: Checking animation on some devices
-- **GIVEN** "Animate checking a task" is "Desktop only"
+- **GIVEN** "Animate completing a task" is "Desktop only"
 - **WHEN** the user checks a task with its circle in the desktop app
 - **THEN** the animation plays before the task is completed
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** the task is completed at once
 
 #### Scenario: Checkbox fill on by default
-- **WHEN** the user opens "Customizations" on a new installation
-- **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
+- **WHEN** the user opens "Working with tasks" on a new installation
+- **THEN** "Fill checkboxes in the list color" has a description and "On" is chosen
 
 #### Scenario: Turning off the checkbox fill
 - **GIVEN** the Quiet Tasks view is open in batch mode
-- **WHEN** the user sets "Fill checked batch checkboxes in the list color" to "Off" and checks a task
+- **WHEN** the user sets "Fill checkboxes in the list color" to "Off" and checks a task
 - **THEN** the checkbox is filled with the theme's accent color, and the setting is still "Off" after a restart
 
 #### Scenario: Checkbox fill on some devices
-- **GIVEN** "Fill checked batch checkboxes in the list color" is "Desktop only"
+- **GIVEN** "Fill checkboxes in the list color" is "Desktop only"
 - **WHEN** the user checks a task in batch mode in the desktop app
 - **THEN** its checkbox is filled with the list color
 - **WHEN** the user does the same in Obsidian's mobile app
 - **THEN** its checkbox is filled with the theme's accent color
 
 #### Scenario: Nesting by drop on some devices
-- **GIVEN** "Drop on the right half of a task to make it a subtask" is "Mobile only"
+- **GIVEN** "Drop on the right half to make a subtask" is "Mobile only"
 - **WHEN** the user drags a task onto the right half of another task's line in the desktop app
 - **THEN** it is placed before that task and stays a top-level task, and the setting is still "Mobile only" after a restart
 
 #### Scenario: Title editing on some devices
-- **GIVEN** "Double-click a task's title to edit it" is "Mobile only"
+- **GIVEN** "Edit titles by double-click" is "Mobile only"
 - **WHEN** the user double-clicks a task's title in the desktop app
 - **THEN** the task's details open at the first click and the title is not edited, and the setting is still "Mobile only" after a restart
 - **WHEN** the user does the same with a mouse in Obsidian's mobile app
 - **THEN** the title is edited in place
 
 #### Scenario: Saved value of the former toggle
-- **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`
+- **GIVEN** the settings file saves "Click selects a single task" as `true` or `false`
 - **WHEN** the plugin starts
 - **THEN** the setting is "On" or "Off"
 
 #### Scenario: Swipe setting from an earlier version
-- **GIVEN** settings saved by a version without "Swipe actions on task rows"
-- **WHEN** the user opens "Customizations" in the settings
-- **THEN** "Swipe actions on task rows" is on
+- **GIVEN** settings saved by a version without "Swipe actions"
+- **WHEN** the user opens "Working with tasks" in the settings
+- **THEN** "Swipe actions" is on
 
 #### Scenario: Swipe setting updates the open view
 - **GIVEN** a touch device with the Quiet Tasks view open
-- **WHEN** the user turns "Swipe actions on task rows" off and returns to the view
+- **WHEN** the user turns "Swipe actions" off and returns to the view
 - **THEN** swiping a row no longer completes the task, without reopening the view
 
 ### Requirement: Initial values of unsaved settings
@@ -935,20 +936,20 @@ be replaced by a backup.
 - **WHEN** the plugin starts
 - **THEN** the settings of the backup are restored, not those of the former plugin
 
-### Requirement: Today panel and status bar settings
+### Requirement: Status bar settings
 
-The settings tab SHALL offer a group "Today panel and status bar" with "Show today's progress in the
-status bar" (a toggle, on by default) and "Click on the status bar item" (a dropdown with "Today
+The settings tab SHALL offer a group "Status bar" with
+"Show today's progress" (a toggle, on by default) and "Clicking the status bar item opens" (a dropdown with "Today
 panel", the default, and "My day"). Both SHALL be saved immediately and take effect without a
 restart. On phones, which have no status bar, the group SHALL say so and both settings SHALL be
 disabled. The day span chosen in the Today panel SHALL be saved as a view preference of its own.
 
 #### Scenario: Group in the settings tab
 - **WHEN** the user opens the plugin's settings tab on the desktop
-- **THEN** "Today panel and status bar" offers the toggle "Show today's progress in the status bar", turned on, and the dropdown "Click on the status bar item" with "Today panel" selected and "My day" as the other choice
+- **THEN** "Status bar" offers the toggle "Show today's progress", turned on, and the dropdown "Clicking the status bar item opens" with "Today panel" selected and "My day" as the other choice
 
 #### Scenario: Click action saved
-- **WHEN** the user sets "Click on the status bar item" to "My day" and restarts Obsidian
+- **WHEN** the user sets "Clicking the status bar item opens" to "My day" and restarts Obsidian
 - **THEN** a click on the status bar item opens "My day"
 
 #### Scenario: Panel day span survives a restart
@@ -962,7 +963,7 @@ disabled. The day span chosen in the Today panel SHALL be saved as a view prefer
 
 ### Requirement: Usage hint settings
 
-The settings tab SHALL end "General" with "Show usage hints", with a description, as a toggle (on by
+The settings tab SHALL end "General" with "Usage hints", with a description, as a toggle (on by
 default) and, in the same row, a "Reset hints" button. Turning the toggle off SHALL close a shown hint
 and show no more hints until it is turned on again. "Reset hints" SHALL open a confirmation dialog
 "Reset hints?" with the message "Hints you dismissed or turned off will be shown again when they
@@ -972,11 +973,11 @@ Changes SHALL be saved immediately.
 
 #### Scenario: Hint settings row
 - **WHEN** the user opens the plugin's settings tab of a new installation
-- **THEN** the last row of "General" is "Show usage hints", with a description, turned on, and a "Reset hints" button next to the toggle
+- **THEN** the last row of "General" is "Usage hints", with a description, turned on, and a "Reset hints" button next to the toggle
 
 #### Scenario: Turning hints off
 - **GIVEN** a hint is shown in the view
-- **WHEN** the user turns "Show usage hints" off
+- **WHEN** the user turns "Usage hints" off
 - **THEN** the card closes, no hint is shown afterwards, and the toggle is still off after a restart
 
 #### Scenario: Reset after confirmation
@@ -990,9 +991,9 @@ Changes SHALL be saved immediately.
 - **THEN** the batch actions hint stays off
 
 #### Scenario: Reset keeps the toggle
-- **GIVEN** "Show usage hints" is off
+- **GIVEN** "Usage hints" is off
 - **WHEN** the user resets the hints
-- **THEN** "Show usage hints" is still off
+- **THEN** "Usage hints" is still off
 
 ### Requirement: Goal folder setting
 
@@ -1228,7 +1229,7 @@ and apply to an open view.
 
 ### Requirement: Date chip settings
 
-The page "Customizations" SHALL end with the group "Date chips", which offers "Date chips in "New task"" and "Date chips
+The page "Working with tasks" SHALL end with the group "Date chips", which offers "Date chips in "New task"" and "Date chips
 in the task details", each with a description and one toggle per date chip, in the order in which the
 chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
@@ -1238,7 +1239,7 @@ and `detailDateChips`) and apply to open details at once and to the "New task" d
 opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL be ignored.
 
 #### Scenario: Defaults of the date chips
-- **WHEN** the user opens "Customizations" on a new installation
+- **WHEN** the user opens "Working with tasks" on a new installation
 - **THEN** both rows have the eight toggles, and those of the chips each dialog shows by default are on
 
 #### Scenario: Chips chosen for each dialog
@@ -1330,7 +1331,7 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 
 ### Requirement: Deadline warning setting
 
-"General" SHALL offer, after "Auto-postpone overdue tasks", the number setting "Warn before a
+"General" SHALL offer, after "Move overdue tasks to today", the number setting "Warn before a
 deadline" with the description "Highlight a task's deadline this many days before it. 0 turns the
 warning off." It SHALL accept whole numbers from 0 to 30, default 2; other input SHALL be reset to the previous
 value with the notice "Enter a whole number of days from 0 to 30".
@@ -1396,30 +1397,30 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding tasks" SHALL have a group "Capture" after "Quick add parsing" with two toggles: "Add tasks
+The page "Adding tasks" SHALL have a group "From links and notes" after "Quick add keywords" with two toggles: "Add tasks
 from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
-description says that links can come from any app or web page, and "Replace selection with link" (off
+description says that any app or web page can open such links, and "Replace selection with link" (off
 by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
 name changes too. Changes SHALL be saved immediately.
 
 #### Scenario: Capture group
 - **GIVEN** a new installation
 - **WHEN** the user opens "Adding tasks" in the plugin's settings
-- **THEN** "Capture" offers "Add tasks from links without asking" and "Replace selection with link", both off
+- **THEN** "From links and notes" offers "Add tasks from links without asking" and "Replace selection with link", both off
 
 #### Scenario: Dialog toggle changes the setting
 - **GIVEN** "Replace selection with link" is off
 - **WHEN** the user turns "Replace selection with link" on in the "New task from selection" dialog and creates the task
 - **THEN** "Replace selection with link" is on in the settings
 
-### Requirement: Dialogs page
+### Requirement: One-time questions page
 
-"General" SHALL have the entry "Dialogs" before "Show usage hints", which opens a page of its own in
+"General" SHALL have the entry "One-time questions" before "Usage hints", which opens a page of its own in
 place of the other settings, like "Field names" (see "Markdown field settings"), with a way back. The
-entry SHALL show "None answered" or how many dialogs were answered. The page SHALL list each dialog the
+entry SHALL show "None yet" or how many dialogs were answered. The page SHALL list each dialog the
 plugin shows only once, at first "Adding from links" (see obsidian-links "First link that adds a
-task"): its name, what it asks, the answer given ("Not shown yet", "Always ask" or "Add without
-asking") and a toggle "Show again". Turning "Show again" on SHALL make the dialog unanswered, so that
+task"): its name, what it asks, the answer given ("Not asked yet", "Always ask" or "Add without
+asking") and a toggle "Ask again". Turning "Ask again" on SHALL make the dialog unanswered, so that
 it is shown the next time it applies, without changing the setting its answer set. "Reset all" SHALL
 do so for every dialog after a confirmation. Which dialogs were answered and how SHALL be kept in the
 plugin's settings.
@@ -1427,21 +1428,21 @@ plugin's settings.
 #### Scenario: Dialogs entry
 - **GIVEN** a new installation
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" has the entry "Dialogs", which shows "None answered", right before "Show usage hints"
+- **THEN** "General" has the entry "One-time questions", which shows "None yet", right before "Usage hints"
 
 #### Scenario: Answered dialog listed
 - **GIVEN** the user answered "Add without asking" to the first adding link
-- **WHEN** the user opens "Dialogs"
-- **THEN** the page lists "Adding from links" with the answer "Add without asking" and "Show again" off, and the entry showed "1 answered"
+- **WHEN** the user opens "One-time questions"
+- **THEN** the page lists "Adding from links" with the answer "Add without asking" and "Ask again" off, and the entry showed "1 answered"
 
-#### Scenario: Show again
+#### Scenario: Ask again
 - **GIVEN** "Adding from links" was answered with "Add without asking"
-- **WHEN** the user turns "Show again" on and then opens a link that adds a task
+- **WHEN** the user turns "Ask again" on and then opens a link that adds a task
 - **THEN** the confirmation is shown again, and until it is answered "Add tasks from links without asking" stays on
 
 #### Scenario: Reset all
 - **WHEN** the user clicks "Reset all" on the page and confirms
-- **THEN** every dialog on the page shows "Not shown yet"
+- **THEN** every dialog on the page shows "Not asked yet"
 
 ### Requirement: Template folder setting
 

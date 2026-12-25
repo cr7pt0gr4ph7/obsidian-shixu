@@ -27,7 +27,7 @@ describe("i18next resources", () => {
     expect([...new Set(flatKeys(zh))].sort()).toEqual([...new Set(flatKeys(en))].sort());
   });
 
-  it("uses markup only as <code> in settings descriptions, in the same keys of both locales", () => {
+  it("uses only <code>, <b> and <br> as markup, only in settings descriptions, in the same keys of both locales", () => {
     const strings = (o: object, pre = ""): [string, string][] =>
       Object.entries(o).flatMap(([k, v]): [string, string][] =>
         typeof v === "string" ? [[`${pre}${k}`, v]] : v && typeof v === "object" ? strings(v, `${pre}${k}.`) : []
@@ -35,7 +35,7 @@ describe("i18next resources", () => {
     const marked = (o: object) => strings(o).filter(([, v]) => /[<>]/.test(v));
     for (const [key, value] of [...marked(en), ...marked(zh)]) {
       expect(key).toMatch(/^settings\./);
-      expect(value.replace(/<\/?code>/g, "")).not.toMatch(/[<>]/);
+      expect(value.replace(/<\/?(?:code|b)>|<br>/g, "")).not.toMatch(/[<>]/);
     }
     expect(marked(zh).map(([k]) => k)).toEqual(marked(en).map(([k]) => k));
   });

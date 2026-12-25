@@ -429,8 +429,8 @@ back or away without animation.
 
 ### Requirement: Where swipes apply
 
-Swipes on task rows SHALL apply only while the primary pointer is coarse, "Swipe actions on task
-rows" is on (see settings "Customizations") and the row is a task row or subtask row in the
+Swipes on task rows SHALL apply only while the primary pointer is coarse,
+"Swipe actions" is on (see settings "Working with tasks") and the row is a task row or subtask row in the
 Quiet Tasks view. They SHALL NOT apply in batch mode, while a title is edited in place, to rows inside a
 board that scrolls sideways, to calendar entries of "My month", to tasks placed on a timeline, or
 in the today panel. Where swipes do not apply, a horizontal movement SHALL do what it did before.
@@ -457,7 +457,7 @@ The long press SHALL keep opening the task menu everywhere.
 - **THEN** the task is not completed and no strip is shown
 
 #### Scenario: Setting turned off
-- **GIVEN** a touch device and "Swipe actions on task rows" is off
+- **GIVEN** a touch device and "Swipe actions" is off
 - **WHEN** the user swipes a row 100 pixels to the right or to the left
 - **THEN** the task is not completed and no tray opens
 
@@ -467,6 +467,6 @@ The long press SHALL keep opening the task menu everywhere.
 - **THEN** the task is not completed and no tray opens
 
 #### Scenario: Long press still opens the menu
-- **GIVEN** a touch device and "Swipe actions on task rows" is on
+- **GIVEN** a touch device and "Swipe actions" is on
 - **WHEN** the user holds a task row for 500 ms without moving
 - **THEN** the task menu opens

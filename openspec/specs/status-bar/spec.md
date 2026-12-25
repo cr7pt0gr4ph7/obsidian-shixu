@@ -18,7 +18,7 @@ closed and at least one is completed, the item SHALL read `done/total ✓`. Whil
 the count SHALL be left out and the item SHALL show only the next timed task and the overdue tasks; with neither
 it SHALL be hidden. The item SHALL be shown whether or not the Quiet Tasks view or the Today panel
 is open, from the moment the lists are loaded after Obsidian starts. Its tooltip SHALL be the
-tooltip of the progress bar. The setting "Show today's progress in the status bar" (on by default)
+tooltip of the progress bar. The setting "Show today's progress" (on by default)
 SHALL remove the item at once when turned off. Phones have no status bar and get no item.
 
 #### Scenario: Count
@@ -51,7 +51,7 @@ SHALL remove the item at once when turned off. Phones have no status bar and get
 - **THEN** the item reads `2/5 today`
 
 #### Scenario: Turned off
-- **WHEN** the user turns "Show today's progress in the status bar" off
+- **WHEN** the user turns "Show today's progress" off
 - **THEN** the item disappears without a restart
 
 ### Requirement: Next timed task in the status bar
@@ -115,7 +115,7 @@ a minute (main-view "Day rollover").
 
 ### Requirement: Clicking the status bar item
 
-A click on the item SHALL do what the setting "Click on the status bar item" chooses: "Today panel"
+A click on the item SHALL do what the setting "Clicking the status bar item opens" chooses: "Today panel"
 (the default) opens or reveals the Today panel as the command "Open Today panel" does; "My day"
 opens the Quiet Tasks view on "My day" as the command "Open My day" does. The item SHALL be reachable with
 the keyboard and act on Enter and Space.
@@ -126,6 +126,6 @@ the keyboard and act on Enter and Space.
 - **THEN** the Today panel opens in the right sidebar
 
 #### Scenario: Click opens My day
-- **GIVEN** "Click on the status bar item" is set to "My day"
+- **GIVEN** "Clicking the status bar item opens" is set to "My day"
 - **WHEN** the user clicks the status bar item
 - **THEN** the Quiet Tasks view comes to the front on "My day" and no Today panel is opened

@@ -20,7 +20,7 @@ common changes be reverted after a restart, and also answers "what did I do toda
 - "Revert" on entries that changed a date, a status or a list sets the tasks back to their previous
   value, also after a restart. It only touches tasks that still have the value the change gave
   them and reports the rest. Reverting is itself an undo step and a log entry.
-- Reverting an auto-postpone entry first asks to turn off "Auto-postpone overdue tasks"; otherwise
+- Reverting an auto-postpone entry first asks to turn off "Move overdue tasks to today"; otherwise
   the tasks would be postponed again when the view opens next.
 - The log is a readable Markdown file with a heading per day and a line per change. By default it
   is `activity-log.md` in the plugin's own folder; the new setting "Activity log file" moves it.

@@ -11,7 +11,7 @@ task. The same parser drives the live preview in the "New task" dialog.
 ### Requirement: Recognized languages
 
 The plugin SHALL recognize the keywords of the languages enabled under Settings → "Adding
-tasks" → "Quick add parsing" (any combination of English, Chinese and German; English and Chinese by default). `#tags`, times such as `15:30` and dates such
+tasks" → "Quick add keywords" (any combination of English, Chinese and German; English and Chinese by default). `#tags`, times such as `15:30` and dates such
 as `12/9` and `2026-12-09` SHALL always be recognized, even with no language enabled. Keywords SHALL
 be matched case-insensitively.
 
@@ -31,7 +31,7 @@ be matched case-insensitively.
 - **THEN** the date is December 9 and the time 15:30, and `tomorrow` stays in the title
 
 #### Scenario: Both languages by default
-- **GIVEN** the setting "Quick add parsing" was never changed and today is Saturday 2026-12-05
+- **GIVEN** the setting "Quick add keywords" was never changed and today is Saturday 2026-12-05
 - **WHEN** the user enters `Report tomorrow 下午3点`
 - **THEN** the task is titled `Report`, dated 2026-12-06 and timed 15:00
 
@@ -56,7 +56,7 @@ be matched case-insensitively.
 - **THEN** the title is `Call` and the date 2026-12-06
 
 #### Scenario: German off by default
-- **GIVEN** the setting "Quick add parsing" was never changed
+- **GIVEN** the setting "Quick add keywords" was never changed
 - **WHEN** the user enters `Bericht morgen`
 - **THEN** the title is `Bericht morgen` and no date is set
 
@@ -352,7 +352,7 @@ tags, estimate, people waited for, blockers and links. The preview SHALL be hidd
 
 ### Requirement: Keyword help in the settings
 
-Each language's toggle under "Quick add parsing" SHALL list the dates, weekdays, repeat and
+Each language's toggle under "Quick add keywords" SHALL list the dates, weekdays, repeat and
 priority keywords that language recognizes and examples of combined forms and times, generated from
 the same keyword table the parser uses.
 
@@ -399,7 +399,7 @@ weekday (today if it is that weekday).
 - **THEN** the live preview shows the chips `📅 In 2 days` and `🔁 Weekly`
 
 #### Scenario: Listed in the keyword help
-- **THEN** the description of the Chinese toggle under "Quick add parsing" lists `每周一` and that of the English toggle lists `every monday`
+- **THEN** the description of the Chinese toggle under "Quick add keywords" lists `每周一` and that of the English toggle lists `every monday`
 
 ### Requirement: German keywords and formats
 

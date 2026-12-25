@@ -10,9 +10,9 @@ const NEW_TASK = 'Date chips in "New task"';
 const DETAILS = "Date chips in the task details";
 const ALL = { defaultSection: "all" };
 
-/** The toggles of a chip row on the settings page "Customizations", by the chip's name */
+/** The toggles of a chip row on the settings page "Working with tasks", by the chip's name */
 function toggles(h: Harness, row: string) {
-  const setting = settingRow(openSettings(h, "Customizations"), row);
+  const setting = settingRow(openSettings(h, "Working with tasks"), row);
   return [...setting.querySelectorAll<HTMLElement>(".qx-toggle-pair")].map((p) => ({ name: text(p.querySelector(".qx-toggle-pair-label")), box: p.querySelector<HTMLInputElement>("input")! }));
 }
 const flip = (h: Harness, row: string, name: string) => h.toggle(toggles(h, row).find((x) => x.name === name)!.box);

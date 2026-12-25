@@ -88,7 +88,7 @@
   // In batch mode every row, subtasks included, shows a checkbox
   const batchRow = $derived(ctx.isBatchMode());
   // Whether a checked batch checkbox is filled with the list color ("batchCheckboxListColor" on this device)
-  // @tg: implements:: [[openspec:settings#Customizations]] {confidence: partial, reviewed: "fp:60624bb9ea8c"}
+  // @tg: implements:: [[openspec:settings#Working with tasks]] {confidence: partial, reviewed: "fp:60624bb9ea8c"}
   const batchFill = $derived.by(() => {
     void ctx.rev;
     return platformChoiceApplies(ctx.store.getSettings().batchCheckboxListColor, Platform.isMobile);
@@ -271,7 +271,7 @@
   // A click on the title opens the details once no second click can follow, which would edit the title. Clicks that
   // select rows, and clicks made by code (`detail` 0), act at once like clicks on the rest of the line.
   // @tg: implements:: [[openspec:task-rows#Editing a title by double-click]]
-  // @tg: implements:: [[openspec:settings#Customizations]] {confidence: partial}
+  // @tg: implements:: [[openspec:settings#Working with tasks]] {confidence: partial}
   function onTitleClick(ev: MouseEvent) {
     if (ev.detail === 0 || ev.shiftKey || !doubleClickEdits()) return;
     ev.stopPropagation();
