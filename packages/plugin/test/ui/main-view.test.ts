@@ -577,15 +577,17 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Sort mode#Shared by all boards]]
-    it("uses the sort mode chosen in All on the matrix too, and saves it as Default sort order", async () => {
+    it("uses the sort mode chosen in All on the matrix too, also after a restart", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { sortMode: "smart", defaultSection: "all" } });
       await h.click(h.$(".qx-sort")!);
       expect(text(h.$(".qx-sort"))).toBe("Date first");
       await h.click(h.railItem("Matrix"));
       expect(text(h.$(".qx-sort"))).toBe("Date first");
       expect(h.ctx.sortMode()).toBe("time");
-      expect(h.settings.sortMode).toBe("time");
       expect(h.saved.sortMode).toBe("time");
+      await h.restart();
+      await h.click(h.railItem("Matrix"));
+      expect(text(h.$(".qx-sort"))).toBe("Date first");
     });
   });
 

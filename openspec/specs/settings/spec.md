@@ -11,12 +11,12 @@ interface language.
 ### Requirement: General settings
 
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
-"Default view" (the section shown when the view opens), "Default sort order" ("Priority first", "Date first", "Manual"),
+"Default view" (the section shown when the view opens),
 "Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
 on" (see "Week start setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). The
 group "Folders" after it SHALL offer "Task folder", "Memo folder", "Goal folder" (see "Goal folder setting") and
-"Template folder" (see "Template folder setting"). Changes SHALL be saved immediately; a changed sort order SHALL update
-an open view.
+"Template folder" (see "Template folder setting"). Changes SHALL be saved immediately. The
+sort order SHALL NOT be offered here, since the view's header offers it (see main-view, "Sort mode").
 
 #### Scenario: Change the default view
 - **WHEN** the user sets "Default view" to "My week" and reopens the view
@@ -24,16 +24,11 @@ an open view.
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Default sort order" with "Priority first", "Date first" and "Manual", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints", and "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
+- **THEN** "General" offers "Language", "Default view", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints", and "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
 - **THEN** "Move overdue tasks to today" is on, as is "Swipe actions" on the page "Working with tasks"
-
-#### Scenario: Sort order updates the open view
-- **GIVEN** the Quiet Tasks view is open on "All" with the sort mode "Priority first"
-- **WHEN** the user sets "Default sort order" to "Date first"
-- **THEN** the open view is sorted "Date first" without reopening it
 
 #### Scenario: Saved immediately
 - **WHEN** the user turns "Move overdue tasks to today" off and restarts Obsidian right away

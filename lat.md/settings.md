@@ -10,7 +10,7 @@ Settings live in the plugin's `data.json`; besides them, the plugin's folder hol
 
 ## Settings
 
-The plugin's options in Obsidian's settings tab: general behavior (language, default view, sort order, auto-postpone, folders), Markdown format and field names, quick-add languages, input customizations and workarounds of Obsidian quirks.
+The plugin's options in Obsidian's settings tab: general behavior (language, default view, auto-postpone, folders), Markdown format and field names, quick-add languages, input customizations and workarounds of Obsidian quirks.
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 

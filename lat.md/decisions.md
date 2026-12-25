@@ -6057,6 +6057,7 @@ A setting that hardly anybody needs to change goes, and the plugin then behaves 
 A value saved for a removed setting stays in `data.json` and is ignored: it causes no error, and an older version of the plugin on another device still finds it.
 
 - "Fill checkboxes in the list color": a checked batch checkbox always has its list's color, as the completion circle does, so the colors mean the same in and out of batch mode (see [[view#The Quiet Tasks view#Task row]]).
+- "Default sort order": only the row went, since the header's sort button (the `⋯` menu on phones) changes and saves the same value for all boards (see [[view#Sort mode]]). No choice was lost or reset.
 
 <option outcome="rejected">
 

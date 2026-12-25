@@ -276,8 +276,8 @@ The sort button SHALL cycle through "Priority first" (open tasks first, then imp
 important, urgent, normal, then by date, earliest first with undated last, then by time, earliest
 first with untimed last), "Date first" (open first, then by date, earliest first with undated last,
 then by priority, highest first, then by time, earliest first with untimed last) and "Manual" (open first, otherwise file order; in "My day",
-"My week", the all-day area of "Schedule" and the Today panel by `[order::n]`). The mode SHALL be shared by all boards and saved as the setting
-"Default sort order".
+"My week", the all-day area of "Schedule" and the Today panel by `[order::n]`). The mode SHALL be shared by all boards and saved
+with the settings, so it is kept after a restart. The settings tab SHALL NOT offer it.
 
 #### Scenario: Cycle the sort mode
 - **GIVEN** the sort mode is "Priority first"
@@ -307,7 +307,7 @@ then by priority, highest first, then by time, earliest first with untimed last)
 #### Scenario: Shared by all boards
 - **GIVEN** the user switched the sort mode to "Date first" in "All"
 - **WHEN** the user opens "Matrix"
-- **THEN** the matrix is sorted "Date first" and the setting "Default sort order" is "Date first"
+- **THEN** the matrix is sorted "Date first" and stays so after a restart
 
 ### Requirement: Hide completed tasks
 

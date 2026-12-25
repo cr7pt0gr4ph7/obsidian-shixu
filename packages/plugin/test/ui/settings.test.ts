@@ -104,7 +104,6 @@ describe("settings", () => {
       expect(section(t.el, "General")).toEqual([
         "Language",
         "Default view",
-        "Default sort order",
         "Move overdue tasks to today",
         "Warn before a deadline",
         "Week starts on",
@@ -112,7 +111,6 @@ describe("settings", () => {
         "Usage hints",
       ]);
       expect(section(t.el, "Folders")).toEqual(["Task folder", "Memo folder", "Goal folder", "Template folder"]);
-      expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Toggle defaults]]
@@ -145,20 +143,6 @@ describe("settings", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "- [x] b 📅 2026-12-05 ✅ 2026-12-05"]);
     });
 
-    // @tg: verifies:: [[openspec:settings#General settings#Sort order updates the open view]]
-    it("sorts the open All board by date after choosing Date first, without reopening it", async () => {
-      const h = await setup({
-        files: { Home: "- [ ] late 📅 2026-12-09 [important::yes]\n- [ ] soon 📅 2026-12-06" },
-        settings: { defaultSection: "all", sortMode: "smart" },
-      });
-      expect(text(h.$(".qx-sort"))).toBe("Priority first");
-      expect(h.titles()).toEqual(["late", "soon"]);
-      const t = settingsTab(h);
-      await h.change(t.select("Default sort order"), "time");
-      expect(text(h.$(".qx-sort"))).toBe("Date first");
-      expect(h.titles()).toEqual(["soon", "late"]);
-    });
-
     // @tg: verifies:: [[openspec:settings#General settings#Saved immediately]]
     it("keeps Auto-postpone off after an immediate restart", async () => {
       const h = await setup({ files: { Home: "" } });
@@ -170,18 +154,13 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings]]
-    it("offers folders, sort order (updating the open view) and auto-postpone on by default", async () => {
+    it("offers folders and auto-postpone on by default, and leaves the sort order to the header", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
       expect(t.input("Task folder").value).toBe("Projects/Tasks");
       expect(t.input("Memo folder").value).toBe("Projects/Memos");
-      expect([...t.select("Default sort order").options].map((o) => o.text)).toEqual(["Priority first", "Date first", "Manual"]);
       expect(t.toggle("Move overdue tasks to today").checked).toBe(true);
-
-      await h.change(t.select("Default sort order"), "manual");
-      expect(h.saved.sortMode).toBe("manual");
-      expect(text(h.$(".qx-sort"))).toBe("Manual");
       await h.toggle(t.toggle("Move overdue tasks to today"));
       expect(h.saved.autoPostpone).toBe(false);
     });
@@ -1913,8 +1892,8 @@ describe("settings", () => {
       await tab.setControlValue("quickAddLang.zh", false);
       expect(h.saved.quickAddLanguages).toEqual(["en"]);
       expect(tab.getControlValue("quickAddLang.zh")).toBe(false);
-      await tab.setControlValue("sortMode", "time");
-      expect(h.saved.sortMode).toBe("time");
+      await tab.setControlValue("defaultSection", "week");
+      expect(h.saved.defaultSection).toBe("week");
     });
 
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Reorder, disable and delete rules]]
