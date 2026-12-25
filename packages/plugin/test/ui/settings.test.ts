@@ -578,7 +578,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Markdown settings");
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
-      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Since field", "Estimate field", "Spent time field", "Link field", "Source field", "Value for yes"]);
+      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
       expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
@@ -597,7 +597,7 @@ describe("settings", () => {
         ["Proposed time field", "proposed", "建议"],
         ["Postponed days field", "postponed", "顺延"],
         ["Order field", "order", "排序"],
-        ["Value for yes", "yes", "是"],
+        ["Word for yes", "yes", "是"],
       ];
       for (const [name, en, zh] of fields) {
         expect(t.input(name).value).toBe(en);
@@ -635,7 +635,7 @@ describe("settings", () => {
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("urgent");
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("紧急");
       expect(t.input("Order field").value).toBe("order");
-      expect(t.input("Value for yes").value).toBe("yes");
+      expect(t.input("Word for yes").value).toBe("yes");
     });
   });
 
@@ -757,15 +757,14 @@ describe("settings", () => {
     it("says in the toggle's description that a list's color, icon, layout and grouping are kept in its file", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(text(t.setting(TOGGLE).querySelector(".setting-item-description"))).toContain("Keep a list's color, icon, layout and grouping in the list file's frontmatter");
+      expect(text(t.setting(TOGGLE).querySelector(".setting-item-description"))).toContain("Color, icon, layout and grouping stay with a list's file");
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance#Defaults are not covered]]
-    it("reads default-date: today from Work.md while the toggle is off, and says so in its description", async () => {
+    it("reads default-date: today from Work.md while the toggle is off", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\ndefault-date: today\n---\n# Work\n" }, settings: { defaultSection: "list" } });
       const t = settingsTab(h, "Markdown settings");
       expect(t.toggle(TOGGLE).checked).toBe(false);
-      expect(text(t.setting(TOGGLE).querySelector(".setting-item-description"))).toContain("defaults for new tasks (default-date, default-tags) are always kept in the list file");
       await h.click(h.$(".qx-list-section[data-list='Work'] .qx-sec-add-btn")!);
       expect(h.modal.contentEl.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-05");
     });
@@ -797,8 +796,8 @@ describe("settings", () => {
       const t = settingsTab(h, "Markdown settings");
       expect(section(t.el, "List files")).toEqual([TOGGLE, "Write list figures to frontmatter", "List figures in all lists"]);
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
-      expect(desc).toContain("frontmatter");
-      expect(desc).toContain("settings only");
+      expect(desc).toContain("list's file");
+      expect(desc).toContain("When off, they are kept in the plugin's settings");
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
@@ -871,7 +870,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Markdown settings");
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("tasks-…");
-      expect(desc).toContain("not when you edit its file by hand");
+      expect(desc).toContain("values you change by hand are overwritten");
       const page = settingsTab(h, "Markdown settings", "Field names");
       await h.click(page.button("Reset field names to defaults"));
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
@@ -969,18 +968,18 @@ describe("settings", () => {
     it("offers the format settings under Markdown settings", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Use emoji shorthands", "Space after date emojis", "Subtask indentation", "Set creation date on new tasks"]);
+      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Emoji shorthands", "Space after date emojis", "Subtask indentation", "Add creation date to new tasks"]);
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
       expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting off by default]]
-    it("ends Task lines with Set creation date on new tasks, off in a new installation", async () => {
+    it("ends Task lines with Add creation date to new tasks, off in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
       const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Task lines").at(-1)).toBe("Set creation date on new tasks");
-      expect(t.toggle("Set creation date on new tasks").checked).toBe(false);
-      await h.toggle(t.toggle("Set creation date on new tasks"));
+      expect(section(t.el, "Task lines").at(-1)).toBe("Add creation date to new tasks");
+      expect(t.toggle("Add creation date to new tasks").checked).toBe(false);
+      await h.toggle(t.toggle("Add creation date to new tasks"));
       expect(h.saved.setCreatedDate).toBe(true);
     });
 
@@ -989,7 +988,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
       const t = settingsTab(h, "Markdown settings");
       const writes = h.vault.writes.length;
-      await h.toggle(t.toggle("Use emoji shorthands"));
+      await h.toggle(t.toggle("Emoji shorthands"));
       expect(h.saved.emojiShorthands).toBe(true);
       expect(h.vault.writes.length).toBe(writes);
       expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
@@ -1027,7 +1026,7 @@ describe("settings", () => {
     it("offers emoji shorthands, the space after date emojis and both date emojis", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings");
-      expect(t.toggle("Use emoji shorthands")).not.toBeNull();
+      expect(t.toggle("Emoji shorthands")).not.toBeNull();
       expect(t.toggle("Space after date emojis")).not.toBeNull();
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
     });
@@ -1078,8 +1077,9 @@ describe("settings", () => {
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
       expect([...t.el.querySelectorAll(".qx-help-box .qx-help-title")].map(text)).toEqual([
         "1. New tasks and quick syntax",
-        "2. Tag filters and full-history search",
-        "3. Mouse, touch and shortcuts",
+        "2. Tag filters and search",
+        "3. Mouse and touch",
+        "4. Keyboard shortcuts",
       ]);
     });
   });
@@ -2188,7 +2188,7 @@ describe("settings", () => {
     it("offers the goal field, the property names and the state words, with their defaults", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Markdown settings", "Field names");
-      expect(section(t.el, "Task fields").slice(-6)).toEqual(["Since field", "Estimate field", "Spent time field", "Link field", "Source field", "Value for yes"]);
+      expect(section(t.el, "Task fields").slice(-6)).toEqual(["Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
       expect(section(t.el, "Goals")).toEqual([
         "Goal field",
         "Period property",
@@ -2621,8 +2621,7 @@ describe("history settings", () => {
     expect(section(t.el, "History")).toEqual(["Keep deleted tasks", "Deleted tasks file", "Keep activity log", "Activity log file"]);
     expect([...t.select("Keep deleted tasks").options].map((o) => o.text)).toEqual(RETENTION);
     expect([...t.select("Keep activity log").options].map((o) => o.text)).toEqual(RETENTION);
-    expect(text(t.setting("Deleted tasks file").querySelector(".setting-item-description"))).toMatch(/not part of the vault's notes.*removed when the plugin is uninstalled.*not synced by every sync tool/);
-    expect(text(t.setting("Activity log file").querySelector(".setting-item-description"))).toMatch(/not part of the vault's notes.*removed when the plugin is uninstalled.*not synced by every sync tool/);
+    expect(text(t.el)).toMatch(/by default in the plugin's folder\. Uninstalling the plugin deletes that folder and not every sync tool syncs it/);
   });
 
   // @tg: verifies:: [[openspec:settings#History settings#Defaults]]
@@ -2736,13 +2735,13 @@ describe("deadline settings", () => {
     const t = settingsTab(h, "Markdown settings");
     const desc = text(t.setting("Date emoji").querySelector(".setting-item-description"));
     expect(desc).toContain("🗓️");
-    expect(desc).toContain("⏳ Scheduled date if your vault also uses the Tasks plugin");
+    expect(desc).toContain("⏳ Scheduled date if you also use the Tasks plugin");
   });
 });
 
 describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Capture group]]
-  it("offers both capture settings under Capture, off in a new installation", async () => {
+  it("offers both capture settings under From links and notes, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding tasks");
     expect(section(t.el, "From links and notes")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);

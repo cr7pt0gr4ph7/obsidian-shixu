@@ -159,7 +159,7 @@ does (see task-file-format "Created date"). Every other attribute, the note and 
 their nesting SHALL be taken from the template. Using a template SHALL NOT change the template file.
 
 #### Scenario: Completed line in a template
-- **GIVEN** today is 2026-12-21, "Set creation date on new tasks" is on and the task template `- [x] Pack ✅ 2026-01-05 ^pack #trip`
+- **GIVEN** today is 2026-12-21, "Add creation date to new tasks" is on and the task template `- [x] Pack ✅ 2026-01-05 ^pack #trip`
 - **WHEN** it is used
 - **THEN** `- [ ] Pack #trip ➕ 2026-12-21` is added
 

@@ -965,12 +965,12 @@ its own.
 - **THEN** the line of `Ship` appears twice, and both copies are blocked by `QA`, wait for Alice and count for the goal `Launch`
 
 #### Scenario: Duplicate gets a created date
-- **GIVEN** today is 2026-12-21 and the setting "Set creation date on new tasks" is on
+- **GIVEN** today is 2026-12-21 and the setting "Add creation date to new tasks" is on
 - **WHEN** the user duplicates `- [ ] a ➕ 2026-12-01` with the subtask `  - [ ] b ➕ 2026-12-01`
 - **THEN** `- [ ] a ➕ 2026-12-21` with the subtask `  - [ ] b ➕ 2026-12-21` is inserted after them
 
 #### Scenario: Duplicate without created dates
-- **GIVEN** the setting "Set creation date on new tasks" is off
+- **GIVEN** the setting "Add creation date to new tasks" is off
 - **WHEN** the user duplicates `- [ ] a ➕ 2026-12-01`
 - **THEN** `- [ ] a` is inserted after it
 

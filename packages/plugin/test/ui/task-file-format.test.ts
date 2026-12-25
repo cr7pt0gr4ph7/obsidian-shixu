@@ -938,7 +938,7 @@ describe("task file format", () => {
     // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Switching the form]]
     it("writes a field as its emoji the next time the list is saved after emoji shorthands are turned on", async () => {
       const h = await boot(`- [ ] a [important::yes]\n- [ ] ${FILLER}`);
-      await h.toggle(setting(h, "Use emoji shorthands").querySelector("input[type=checkbox]") as HTMLInputElement);
+      await h.toggle(setting(h, "Emoji shorthands").querySelector("input[type=checkbox]") as HTMLInputElement);
       expect(await save(h)).toEqual(["- [ ] a ⏫"]);
     });
   });
