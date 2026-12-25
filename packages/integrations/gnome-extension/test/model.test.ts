@@ -18,10 +18,12 @@ const task = (title: string, more: Partial<Task> = {}): Task => ({
 let model: TaskModel;
 let stored: string;
 let rejected: string[];
+let told: string[];
 
 function start(adapter: FakeAdapter, queue = "[]") {
   stored = queue;
   rejected = [];
+  told = [];
   let id = 0;
   model = new TaskModel({
     adapter,
@@ -30,6 +32,7 @@ function start(adapter: FakeAdapter, queue = "[]") {
     newId: () => `id${++id}`,
     onChange: () => {},
     onRejected: (action) => rejected.push(action),
+    onWaiting: (text, connection) => told.push(`${connection}: ${text}`),
   });
   model.start();
   return settle();
@@ -262,5 +265,56 @@ describe("connection", () => {
     await toggled;
     expect(rejected).toEqual([]);
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("notification about a waiting task", () => {
+  // @tg: verifies:: [[openspec:gnome-extension#Notification about a waiting task#Obsidian is not running]]
+  it("is shown once for each new task while Obsidian is closed", async () => {
+    const adapter = new FakeAdapter({ tasks: [], online: false });
+    await start(adapter, JSON.stringify([{ id: "old", text: "Old", typedOn: "2026-12-23" }]));
+    expect(told).toEqual([]);
+    model.add("One");
+    model.add("Two");
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+    expect(told).toEqual(["offline: One", "offline: Two"]);
+    expect(model.hasWaiting).toBe(true);
+    adapter.setOnline(true);
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    expect(model.hasWaiting).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:gnome-extension#Notification about a waiting task#Not connected yet]]
+  it("tells apart that the extension is not connected", async () => {
+    const adapter = new FakeAdapter({ tasks: [] });
+    adapter.paired = false;
+    await start(adapter);
+    model.add("One");
+    expect(told).toEqual(["unpaired: One"]);
+  });
+
+  it("waits until it is known whether Obsidian can be reached", async () => {
+    const adapter = new FakeAdapter({ tasks: [], online: false });
+    const started = start(adapter);
+    model.add("One");
+    expect(told).toEqual([]);
+    await started;
+    expect(told).toEqual(["offline: One"]);
+  });
+
+  it("is shown if the connection breaks while the task is sent, but not after it was sent", async () => {
+    const adapter = new FakeAdapter({ tasks: [] });
+    await start(adapter);
+    model.add("One");
+    await settle();
+    adapter.setOnline(false);
+    await settle();
+    expect(told).toEqual([]);
+    adapter.setOnline(true);
+    await vi.advanceTimersByTimeAsync(60 * 1000);
+    vi.spyOn(adapter, "create").mockRejectedValueOnce(new Error("broken"));
+    model.add("Two");
+    await settle();
+    expect(told).toEqual(["offline: Two"]);
   });
 });

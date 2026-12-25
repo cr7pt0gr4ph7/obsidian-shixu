@@ -259,15 +259,28 @@ async function main() {
     await press('Return');
     check('a task is kept', rows(), ['Obsidian is not running', 'Waiting to be sent', 'later today']);
     check('and stored', JSON.parse(shell("qt.extension.stateObj._settings.get_string('queue')")).map(t => t.text), ['later today']);
+    // @tg: verifies:: [[openspec:gnome-extension#Notification about a waiting task#Obsidian is not running]]
+    const notice = 'qt.extension.stateObj._waitingNotice';
+    check('a notification says so', shell(`[${notice}.title, ${notice}.body]`),
+        ['Obsidian is not running', '“later today” will be sent once Obsidian is open.']);
     picture('offline');
+    await press('Escape');
+    await sleep(500);
+    picture('notification');
+    await click('Main.messageTray._banner');
+    check('a click on it opens the menu', [isOpen(), rows()], [true, ['Obsidian is not running', 'Waiting to be sent', 'later today']]);
     await click(row('later today'));
     check('a click on it gives the text back', [entryText(), rows()], ['later today', ['Obsidian is not running']]);
     await press('Return');
     await click('qt.button._startRow');
     // @tg: verifies:: [[openspec:gnome-extension#Starting Obsidian#Start from the menu]]
     check('Obsidian is started', [isOpen(), await startedWith()], [false, LINK]);
+    shell("qt.extension.stateObj._tellWaiting('<b>soon</b>', 'offline'); 0");
+    await sleep(500);
+    check('the notification shows markup as typed', shell('Main.messageTray._banner._bodyLabel.clutter_text.text').includes('<b>soon</b>'), true);
     await mock('s');
     await until(() => shell('qt.model.queue.length') === 0);
+    check('the notification goes once the tasks are sent', shell(`${notice} === null`), true);
     await click('qt.button');
     check('it is sent once Obsidian is back', [rows().includes('later'), shell('qt.model.queue.length')], [true, 0]);
 

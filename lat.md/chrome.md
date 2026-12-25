@@ -84,6 +84,16 @@ The button of a task completed in the panel first asks Obsidian to undo the comp
 
 Obsidian only undoes the last change. After any later one, or for a task completed elsewhere, the task is just reopened.
 
+## Notification about a waiting task
+
+A notification says when a new task has to wait. [[packages/integrations/chrome-extension/src/notice.ts#tellWaiting]] shows it only for the task just added, not when an alarm tries again.
+
+- motivated_by:: [[chrome#Chrome stops the background worker]]
+
+Chrome opens the side panel only for a window, and only while it handles the click. The worker may have been stopped since, so the id of the notification holds the window's id. If that window is closed, the panel opens in a tab.
+
+See [[openspec:chrome-extension#Notification about a waiting task]].
+
 ## Undo for a completed task
 
 After completing a task, the panel names it and offers "Undo", since a completed task leaves the panel's list of open tasks at once.

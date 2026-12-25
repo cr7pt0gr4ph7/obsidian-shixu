@@ -61,7 +61,8 @@ Needs Thunderbird 153 or later.
 **Install:** [build it](#build-the-apps), open **Add-ons and Themes** in Thunderbird, choose **Install Add-on From File…** in
 the gear menu and select `packages/integrations/thunderbird-addon/dist/quiet-tasks-thunderbird-<version>.xpi`.
 
-**Connect:** click **Quiet Tasks** in Thunderbird's toolbar, then **Connect**.
+**Connect:** click the Quiet Tasks icon in Thunderbird's toolbar, then **Connect**. Until then a notification reminds you when
+Thunderbird starts; click it to open the add-on's settings.
 
 **Add a task:** open a mail and choose **Add to Quiet Tasks** above it or in its context menu, or press
 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. The "New task" dialog opens in Obsidian:
@@ -70,7 +71,8 @@ the gear menu and select `packages/integrations/thunderbird-addon/dist/quiet-tas
 - If nothing is selected, the subject is the title.
 - The task links to the mail, unless Thunderbird could not find it again, such as a mail opened from a file.
 
-Nothing is saved until you confirm the dialog.
+Nothing is saved until you confirm the dialog. If the add-on isn't connected yet, a window asks what to do with the task:
+**Connect** keeps it and sends it once the add-on is connected, **Discard task** drops it.
 
 **Open the mail from the task:** click the link in Obsidian. Thunderbird opens the mail, also if it was closed.
 
@@ -82,7 +84,7 @@ Nothing is saved until you confirm the dialog.
 - Tested on Linux with Thunderbird from thunderbird.net only, not with the packages of Linux distributions, Flatpak or Snap,
   and not on Windows and macOS. On macOS the links may not reach Thunderbird.
 
-**View and complete:** the popup of **Quiet Tasks** in the toolbar shows today's tasks, overdue ones included, or **All** open
+**View and complete:** the popup of the Quiet Tasks icon in the toolbar shows today's tasks, overdue ones included, or **All** open
 ones. Check a task to complete it; until you close the popup, clearing the checkbox takes that back.
 
 ## GNOME
@@ -117,8 +119,9 @@ Obsidian.
 
 ## When Obsidian is closed
 
-- **New tasks wait in the app**, also when you restart it or the computer. The app shows them or how many there are, and sends
-  them within about a minute once Obsidian runs with your vault. You can keep working in the meantime.
+- **New tasks wait in the app**, also when you restart it or the computer. A notification tells you so; click it
+  to see the waiting tasks. The app sends them within about a minute once Obsidian runs with your vault. You can keep working
+  in the meantime.
 - From Chrome and Thunderbird, Obsidian then shows the "New task" dialog for each waiting task, one after the other. From GNOME
   they are added without a dialog, and "tomorrow" counts from the day you typed it.
 - **Tasks can't be shown or completed** until Obsidian runs. The app offers **Start Obsidian**, which opens your vault.

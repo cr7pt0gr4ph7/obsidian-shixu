@@ -8,7 +8,7 @@ import { stubBrowser } from "./browser-stub";
 import { connectTo, startMock } from "./mock-obsidian";
 
 const root = () => document.body;
-const items = () => [...document.querySelectorAll("li:not(.refused)")];
+const items = () => [...document.querySelectorAll("li:not(.queued, .steps li)")];
 const title = (li: Element) => li.querySelector(".title")!.textContent!;
 const rows = () => items().map((li) => ({ title: title(li), done: li.querySelector("input")!.checked }));
 const titles = () => items().map(title);
@@ -166,6 +166,9 @@ it("offers to start Obsidian and names the waiting tasks", async () => {
   open();
   await vi.waitFor(() => expect(document.querySelector("a")?.getAttribute("href")).toBe(mock.openUrl));
   expect(root().textContent).toContain("1 new task is waiting for Obsidian.");
+  expect(document.querySelector(".queued .title")!.textContent).toBe("Send the contract");
+  button("Delete").click();
+  expect(browser.runtime.sendMessage).toHaveBeenCalledWith({ type: "remove", key: "a" });
   expect(root().textContent).toContain("Open the vault “Mock vault” in Obsidian.");
   expect(rows()).toEqual([]);
 });
@@ -187,6 +190,7 @@ it("offers to connect", async () => {
   delete browser.data[CONNECTION_KEY];
   open();
   await vi.waitFor(() => expect(root().textContent).toContain("Thunderbird isn't connected to Quiet Tasks."));
+  expect(document.querySelectorAll(".steps li")).toHaveLength(3);
   button("Connect").click();
   expect(browser.tabs.create).toHaveBeenCalledWith({ url: "moz-extension://test/settings.html#connect" });
   await browser.storage.local.set({ [CONNECTION_KEY]: await connectTo(mock) });

@@ -2,7 +2,7 @@
 // do when the add-on is not connected or Obsidian can't be reached.
 import { ApiError, watch, type Connection, type QueueItem, type QuietTasksClient, type StatusType, type Task, type TaskChanged, type Watch, type WatchState } from "@quiet-tasks/app-client";
 import { addonStorage, lostAccess, MAX_WAITING, QUEUE_KEY, savedConnection, startUrl, waitingTasks } from "./client";
-import { button, draw, el, t, type Child, type MessageKey } from "./dom";
+import { button, connectSteps, draw, el, t, type Child, type MessageKey } from "./dom";
 import type { QueueRequest } from "./queue";
 import { keepCompleted, loadTasks, type GroupName, type TaskView } from "./tasks";
 
@@ -10,6 +10,8 @@ const GROUPS: Record<GroupName, MessageKey> = { overdue: "overdue", today: "toda
 /** The kinds of status of an open task that the popup names */
 const STATUSES: Partial<Record<StatusType, MessageKey>> = { "in-progress": "inProgress", waiting: "waiting" };
 const names = Object.keys(GROUPS) as GroupName[];
+
+const titleOf = ({ body }: QueueItem): string => ("title" in body && body.title) || "";
 
 const send = (request: QueueRequest): void => void browser.runtime.sendMessage(request).catch((e: unknown) => console.error("Quiet Tasks:", e));
 
@@ -164,22 +166,31 @@ export class TaskPopup {
   // @tg: implements:: [[openspec:thunderbird-extension#New tasks that Obsidian refuses]]
   private waitingTasks(): Child[] {
     const refused = this.waiting.filter((i) => i.error);
-    const waiting = this.waiting.length - refused.length;
+    const waiting = this.waiting.filter((i) => !i.error);
     return [
-      waiting > 0 && el("p", { className: "notice" }, waiting === 1 ? t("queuedOne") : t("queuedMany", String(waiting))),
+      waiting.length > 0 &&
+        el("section", { className: "notice" }, el("p", {}, waiting.length === 1 ? t("queuedOne") : t("queuedMany", String(waiting.length))), el("ul", {}, ...waiting.map((i) => this.waitingTask(i)))),
       this.waiting.length >= MAX_WAITING && el("p", { className: "notice error" }, t("queueFull")),
       refused.length > 0 && el("section", { className: "notice" }, el("p", { className: "error" }, t("refused")), el("ul", {}, ...refused.map((i) => this.refusedTask(i)))),
     ];
   }
 
-  private refusedTask({ key, body, error }: QueueItem): HTMLElement {
+  private waitingTask(item: QueueItem): HTMLElement {
+    return el("li", { className: "queued" }, el("span", { className: "text title", dir: "auto" }, titleOf(item)), this.deleteButton(item));
+  }
+
+  private refusedTask(item: QueueItem): HTMLElement {
     return el(
       "li",
-      { className: "refused" },
-      el("span", { className: "text" }, el("span", { className: "title", dir: "auto" }, ("title" in body && body.title) || ""), el("span", { className: "details" }, error!.message)),
-      button(`retry-${key}`, t("retry"), () => send({ type: "retry", key })),
-      button(`remove-${key}`, t("delete"), () => send({ type: "remove", key }))
+      { className: "queued refused" },
+      el("span", { className: "text" }, el("span", { className: "title", dir: "auto" }, titleOf(item)), el("span", { className: "details" }, item.error!.message)),
+      button(`retry-${item.key}`, t("retry"), () => send({ type: "retry", key: item.key })),
+      this.deleteButton(item)
     );
+  }
+
+  private deleteButton(item: QueueItem): HTMLElement {
+    return button(`remove-${item.key}`, t("delete"), () => send({ type: "remove", key: item.key }), { ariaLabel: t("deleteTask", titleOf(item)) });
   }
 
   // @tg: implements:: [[openspec:thunderbird-extension#Obsidian is not running]] {confidence: partial, note: "the button"}
@@ -191,7 +202,7 @@ export class TaskPopup {
 
   // @tg: implements:: [[openspec:thunderbird-extension#Connecting to Quiet Tasks]] {confidence: partial, note: "the button"}
   private notConnected(): HTMLElement {
-    return el("section", { className: "empty" }, el("p", {}, t("notConnected")), button("connect", t("connect"), () => openSettings("#connect"), { className: "primary" }));
+    return el("section", { className: "empty" }, el("p", {}, t("notConnected")), connectSteps(), button("connect", t("connect"), () => openSettings("#connect"), { className: "primary" }));
   }
 
   private taskList({ groups }: TaskView): HTMLElement {

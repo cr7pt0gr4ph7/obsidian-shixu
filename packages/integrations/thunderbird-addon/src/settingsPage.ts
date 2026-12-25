@@ -2,7 +2,7 @@
 // Obsidian to allow the add-on, and an attempt lives only as long as the page that began it.
 import { pair, spacedCode, UnreachableError, type Connection, type DiscoveryOptions, type PairingAttempt, type PairingResult } from "@quiet-tasks/app-client";
 import { lostAccess, savedConnection } from "./client";
-import { button, draw, el, t, type MessageKey } from "./dom";
+import { button, connectSteps, draw, el, t, type MessageKey } from "./dom";
 import type { QueueRequest } from "./queue";
 
 const FAILED: Record<Exclude<PairingResult["state"], "approved" | "cancelled">, MessageKey> = {
@@ -99,7 +99,7 @@ export class SettingsPage {
       "section",
       {},
       el("p", {}, t("notConnected")),
-      el("ol", {}, el("li", {}, t("stepOpen")), el("li", {}, t("stepAllow")), el("li", {}, t("stepConnect"))),
+      connectSteps(),
       button("connect", t("connect"), () => this.connect(), { className: "primary" })
     );
   }

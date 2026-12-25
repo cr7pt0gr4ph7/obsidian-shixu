@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "Adds tasks from your mails to the Quiet Tasks plugin for Obsidian, and shows and completes your tasks."
   },
-  "showTasks": {
-    "message": "Show tasks"
-  },
   "addToQuietTasks": {
     "message": "Add to Quiet Tasks"
   },
@@ -150,5 +147,36 @@
   },
   "disconnectedHere": {
     "message": "Disconnected here, but Obsidian couldn't be reached. Remove Thunderbird there too, in the settings of Quiet Tasks under “External apps”."
+  },
+  "connectNotice": {
+    "message": "Quiet Tasks isn't connected to Obsidian. Click to connect."
+  },
+  "waitingNoticeTitle": {
+    "message": "Obsidian can't be reached"
+  },
+  "waitingNotice": {
+    "message": "“$TITLE$” is waiting and will be sent once Obsidian is open. Click to see what is waiting.",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "askTitle": {
+    "message": "Connect to Obsidian to add this task"
+  },
+  "askText": {
+    "message": "Thunderbird isn't connected to Quiet Tasks. If you connect it now, the task is sent afterwards."
+  },
+  "discardTask": {
+    "message": "Discard task"
+  },
+  "deleteTask": {
+    "message": "Delete “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
   }
 }

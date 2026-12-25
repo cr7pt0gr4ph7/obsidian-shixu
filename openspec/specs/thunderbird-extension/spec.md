@@ -84,26 +84,29 @@ link.
 
 ### Requirement: Obsidian is not running
 
-While Obsidian can't be reached, new tasks SHALL wait in the add-on, also across restarts of
-Thunderbird. The number of waiting tasks SHALL be shown on the add-on's buttons and in the popup,
-which opens when a task has to wait. The add-on SHALL try again at least once a minute while tasks
-wait, and send them once Obsidian can be reached. At most 100 tasks SHALL wait. The popup SHALL say
-that Quiet Tasks can't be reached, what to check, and offer "Start Obsidian".
+While Obsidian can't be reached, new tasks of a connected add-on SHALL wait in it, also across
+restarts of Thunderbird. When a task has to wait, a notification SHALL name it, and a click on the
+notification SHALL open the popup. The notification SHALL go away once no task waits. The number of
+waiting tasks SHALL be shown on the add-on's buttons, and the popup SHALL list them, each with
+"Delete". The add-on SHALL try again at least once a minute while tasks wait, and send them once
+Obsidian can be reached. At most 100 tasks SHALL wait. The popup SHALL say that Quiet Tasks can't be
+reached, what to check, and offer "Start Obsidian".
 
 #### Scenario: New task while Obsidian is closed
 - **GIVEN** Obsidian is not running
 - **WHEN** a task is added from a mail
-- **THEN** the popup opens, and the buttons show "1"
+- **THEN** a notification says that the task waits, and the buttons show "1"
+- **AND** a click on the notification opens the popup
 
 #### Scenario: Obsidian is started later
 - **GIVEN** one waiting task
 - **WHEN** Obsidian is started
-- **THEN** within about a minute the task is sent, and the number on the buttons disappears
+- **THEN** within about a minute the task is sent, and the number on the buttons and the notification disappear
 
 #### Scenario: Popup while Obsidian is closed
 - **GIVEN** Obsidian is not running and one task waits
 - **WHEN** the popup is opened
-- **THEN** it shows "1 new task is waiting for Obsidian.", "Quiet Tasks can't be reached." and "Start Obsidian", and no tasks
+- **THEN** it shows "1 new task is waiting for Obsidian." with the title of the task and "Delete", "Quiet Tasks can't be reached." and "Start Obsidian", and no other tasks
 
 #### Scenario: Obsidian is closed and started again
 - **GIVEN** the popup is open and shows tasks
@@ -132,12 +135,18 @@ popup SHALL show its title and the reason, with "Try again" and "Delete".
 
 ### Requirement: Task popup
 
-The button "Quiet Tasks" in Thunderbird's toolbar SHALL open a popup with the open tasks that are
+The add-on's button in Thunderbird's toolbar SHALL show only its icon and the number of waiting tasks,
+without a text or an arrow, and SHALL open a popup with the open tasks that are
 overdue or due today, and with "All" every open task, under "Overdue", "Today", "Later" and "No
 date". Which tasks belong to today, and their order, SHALL be as in Obsidian. Each task SHALL show its
 title, its list, its time, a date that is not today, whether it is in progress, waiting or important, and its
 open subtasks.
 When a context chosen in Obsidian leaves out tasks, the popup SHALL name it. The popup SHALL follow changes in Obsidian while it is open.
+
+#### Scenario: Button in the toolbar
+- **GIVEN** the toolbar shows icons beside text, as Thunderbird does at first
+- **THEN** the button shows its icon without a text or an arrow
+- **AND** a click on it opens the popup
 
 #### Scenario: Today's tasks
 - **GIVEN** an overdue task, two tasks due today, one due in three days and one without a date
@@ -202,16 +211,16 @@ the change fails, the popup SHALL say so and show the task as it was.
 
 ### Requirement: Connecting to Quiet Tasks
 
-Until the add-on is connected to the plugin, the popup SHALL say so and offer "Connect", which opens
-the add-on's settings and starts connecting. The settings SHALL show the code that Obsidian shows, and
+Until the add-on is connected to the plugin, its settings and the popup SHALL say so, list the steps
+to connect it, and offer "Connect". In the popup this opens the settings and starts connecting. The settings SHALL show the code that Obsidian shows, and
 the vault once the user has allowed the add-on there. The add-on SHALL be connected to one vault. When
-Obsidian no longer accepts it, the add-on SHALL forget the connection. New tasks SHALL be kept
-throughout.
+Obsidian no longer accepts it, the add-on SHALL forget the connection, but keep the
+tasks that wait already.
 
 #### Scenario: Not connected yet
 - **GIVEN** the add-on was just installed
 - **WHEN** the popup is opened
-- **THEN** it shows "Thunderbird isn't connected to Quiet Tasks." and "Connect"
+- **THEN** it shows "Thunderbird isn't connected to Quiet Tasks.", the steps to connect it and "Connect"
 
 #### Scenario: Connect to a vault
 - **GIVEN** the vault "Home" is open in Obsidian and allows external apps
@@ -227,15 +236,43 @@ throughout.
 - **WHEN** "Cancel" is chosen in the settings
 - **THEN** the question in Obsidian goes away, and the add-on is not connected
 
-#### Scenario: New task before connecting
+### Requirement: Reminder to connect
+
+When Thunderbird starts or the add-on is installed or updated while it is not connected, one
+notification SHALL say so. A click on it SHALL open the add-on's settings.
+
+#### Scenario: Not connected at the start
 - **GIVEN** the add-on is not connected
-- **WHEN** a task is added from a mail
-- **THEN** it waits, the popup opens and offers "Connect", and the task is sent once the add-on is connected
+- **WHEN** Thunderbird starts
+- **THEN** a notification says "Quiet Tasks isn't connected to Obsidian. Click to connect.", and a click on it opens the settings
+
+#### Scenario: Connected
+- **GIVEN** the add-on is connected
+- **WHEN** Thunderbird starts
+- **THEN** no notification is shown
+
+### Requirement: New task while not connected
+
+When a task is added while the add-on is not connected, a window SHALL name the task and offer
+"Connect" and "Discard task". Until "Connect" is chosen, the task SHALL NOT be among the waiting
+tasks. "Connect" SHALL keep the task and start connecting in the settings, and the task SHALL be sent
+once the add-on is connected. Closing the window in any other way SHALL discard the task.
+
+#### Scenario: Connect
+- **GIVEN** the add-on is not connected
+- **WHEN** a task is added from a mail and "Connect" is chosen
+- **THEN** the settings open and connecting starts
+- **AND** the task is sent once the add-on is connected
+
+#### Scenario: Discard
+- **GIVEN** the window about a new task is open
+- **WHEN** "Discard task" is chosen, Escape is pressed or the window is closed
+- **THEN** the task is gone, and no task waits
 
 #### Scenario: Disconnected in Obsidian
-- **GIVEN** the add-on was removed in the plugin's settings
-- **WHEN** a task is added from a mail
-- **THEN** the task waits, and the popup offers "Connect"
+- **GIVEN** the add-on was removed in the plugin's settings, and one task waits
+- **WHEN** another task is added from a mail
+- **THEN** the window asks about the new task, and the older one still waits
 
 ### Requirement: Disconnecting
 
@@ -263,7 +300,7 @@ Thunderbird's light and dark themes.
 ### Requirement: Permissions
 
 The add-on SHALL ask only for access to read mails, to run in the shown mail, to its own storage,
-menus and alarms, and to servers on `127.0.0.1`. It SHALL send mail text only to the plugin, and only
+menus, alarms and notifications, and to servers on `127.0.0.1`. It SHALL send mail text only to the plugin, and only
 when a task is added.
 
 #### Scenario: Access asked for

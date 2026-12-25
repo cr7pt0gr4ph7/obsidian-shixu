@@ -5,9 +5,6 @@
   "extensionDescription": {
     "message": "将邮件中的内容添加为 Obsidian 插件 Quiet Tasks 的事项，并查看和完成事项。"
   },
-  "showTasks": {
-    "message": "显示事项"
-  },
   "addToQuietTasks": {
     "message": "添加到 Quiet Tasks"
   },
@@ -150,5 +147,36 @@
   },
   "disconnectedHere": {
     "message": "此处已断开连接，但无法连接到 Obsidian。请同时在 Quiet Tasks 设置的「外部应用」中移除 Thunderbird。"
+  },
+  "connectNotice": {
+    "message": "Quiet Tasks 尚未连接到 Obsidian。点击以连接。"
+  },
+  "waitingNoticeTitle": {
+    "message": "无法连接到 Obsidian"
+  },
+  "waitingNotice": {
+    "message": "「$TITLE$」正在等待，Obsidian 打开后会发送。点击查看等待中的事项。",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "askTitle": {
+    "message": "连接到 Obsidian 以添加此事项"
+  },
+  "askText": {
+    "message": "Thunderbird 尚未连接到 Quiet Tasks。现在连接，之后就会发送此事项。"
+  },
+  "discardTask": {
+    "message": "丢弃事项"
+  },
+  "deleteTask": {
+    "message": "删除「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
   }
 }

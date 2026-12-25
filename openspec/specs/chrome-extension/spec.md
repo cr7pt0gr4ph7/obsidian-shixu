@@ -114,6 +114,24 @@ New tasks SHALL be saved in the extension before they are sent, and SHALL stay t
 - **THEN** the extension opens Obsidian through its link, and the tab stays on its page
 - **BUT** not for tasks sent later without an action of the user
 
+### Requirement: Notification about a waiting task
+
+When a new task has to wait because Obsidian can't be reached or the extension is not connected, a
+notification SHALL name the task and the reason. A click on it SHALL open the side panel
+while Obsidian can't be reached, and the settings while the extension is not connected. Later attempts
+to send a task SHALL show no further notification, and the notification SHALL go away once no task waits.
+
+#### Scenario: Obsidian is not running
+- **GIVEN** the extension is connected and Obsidian is not running
+- **WHEN** the user adds a task
+- **THEN** a notification says that the task will be sent once Obsidian is open
+- **AND** a click on it opens the side panel with the waiting tasks
+
+#### Scenario: Not connected yet
+- **GIVEN** the extension is not connected
+- **WHEN** the user adds a task
+- **THEN** a notification says so, and a click on it opens the settings
+
 ### Requirement: Tasks in the side panel
 
 The side panel SHALL show the open and completed tasks of today or of one list, as Quiet Tasks groups and sorts them, with date, list, tags and marks. A task in progress, a waiting one and a failed one SHALL be named so. For today it SHALL show the progress. If a context is chosen in Obsidian, which hides tasks, the panel SHALL name it. It SHALL remember the chosen view.

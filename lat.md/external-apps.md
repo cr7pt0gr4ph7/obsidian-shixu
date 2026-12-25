@@ -64,7 +64,7 @@ See [[decisions#Captures from apps open the dialog]] and [[decisions#Window focu
 
 New tasks made while Obsidian is not running wait in the app and are sent later, each with a key by which the plugin recognizes one it has already.
 
-[[packages/app-client/src/queue.ts#OfflineQueue]] keeps them for browser extensions. Reading and completing tasks need Obsidian.
+[[packages/app-client/src/queue.ts#OfflineQueue]] keeps them for browser extensions. Reading and completing tasks need Obsidian. A notification says when a new task has to wait: [[thunderbird#Asking before a task is kept]], [[chrome#Notification about a waiting task]], [[gnome#GNOME extension#Notification about a waiting task]].
 
 See [[decisions#New tasks sent with a key]].
 

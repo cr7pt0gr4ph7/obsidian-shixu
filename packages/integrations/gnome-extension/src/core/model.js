@@ -18,6 +18,7 @@ import {localDate} from './tasks.js';
  * @property {() => string} newId
  * @property {() => void} onChange
  * @property {(action: Action) => void} onRejected Obsidian refused what the user asked for
+ * @property {(text: string, connection: 'offline' | 'unpaired') => void} onWaiting A new task can't be sent for now
  */
 
 const FIRST_RETRY_MS = 2000;
@@ -32,6 +33,7 @@ const LONGEST_BUSY_RETRY_MS = 10 * 60 * 1000;
 // @tg: implements:: [[openspec:gnome-extension#Completing tasks]]
 // @tg: implements:: [[openspec:gnome-extension#Adding tasks]]
 // @tg: implements:: [[openspec:gnome-extension#Connection to Obsidian]]
+// @tg: implements:: [[openspec:gnome-extension#Notification about a waiting task]] {confidence: partial, note: "when it is shown"}
 // @tg: implements:: [[openspec:gnome-extension#Opening a task in Obsidian]]
 // @tg: implements:: [[gnome#GNOME extension#Every new task goes through the queue]]
 // @tg: implements:: [[gnome#GNOME extension#Completed rows stay until the menu closes]]
@@ -63,6 +65,8 @@ export class TaskModel {
         this._pending = new Set();
         /** Id of the queued task that is being sent @type {string | null} */
         this._sending = null;
+        /** Id of the latest new task until it is known whether it has to wait @type {string | null} */
+        this._justAdded = null;
         this._startingUntil = 0;
         this._retryDelay = FIRST_RETRY_MS;
         this._running = false;
@@ -206,8 +210,25 @@ export class TaskModel {
         text = text.trim();
         if (!text)
             return;
-        this._setQueue([...this.queue, {id: this._options.newId(), text, typedOn: localDate(new Date())}]);
+        this._justAdded = this._options.newId();
+        this._setQueue([...this.queue, {id: this._justAdded, text, typedOn: localDate(new Date())}]);
         this._send();
+        this._tellWaiting();
+    }
+
+    /** Whether tasks wait that are sent once Obsidian can be reached */
+    get hasWaiting() {
+        return this.queue.some(e => !e.rejected);
+    }
+
+    /** Say once that the new task has to wait. While connecting it is not known yet */
+    _tellWaiting() {
+        if (this.connection !== 'offline' && this.connection !== 'unpaired')
+            return;
+        const entry = this.queue.find(e => e.id === this._justAdded && !e.rejected);
+        this._justAdded = null;
+        if (entry)
+            this._options.onWaiting(entry.text, this.connection);
     }
 
     /**
@@ -303,6 +324,7 @@ export class TaskModel {
                 this._retryDelay = Math.min(this._retryDelay * 2, LAST_RETRY_MS);
         }
         this._changed();
+        this._tellWaiting();
     }
 
     /**
@@ -381,6 +403,8 @@ export class TaskModel {
     _sendLater(delay) {
         if (!this._running || this._busyTimer !== null)
             return;
+        // Obsidian is there, so a connection lost later is no news about the new task
+        this._justAdded = null;
         this._busyTimer = setTimeout(() => {
             this._busyTimer = null;
             this._send();
