@@ -1066,10 +1066,11 @@ describe("settings", () => {
       expect(desc("German (Deutsch)")).toContain("morgen");
     });
 
-    // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help page]]
-    it("has the page Help & quick syntax explaining quick syntax, tag filters, search, mouse, touch and shortcuts", async () => {
+    // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help section]]
+    it("ends with Help & quick syntax explaining quick syntax, tag filters, search, mouse, touch and shortcuts", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Help & quick syntax");
+      const t = settingsTab(h);
+      expect(t.headings().at(-1)).toBe("Help & quick syntax");
       const help = text(t.el.querySelector(".qx-help-box"));
       for (const topic of ["New tasks and quick syntax", "Tag filters", "search", "Right-click", "long-press", "N new task", "Space complete"]) {
         expect(help).toContain(topic);
@@ -1077,12 +1078,13 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help]]
-    it("has one toggle per language and a help page", async () => {
+    it("has one toggle per language and a help section", async () => {
       const h = await setup({ files: { Home: "" } });
       const page = settingsTab(h, "Adding tasks");
       expect(page.toggle("Chinese (中文)").checked).toBe(true);
       expect(page.toggle("English").checked).toBe(true);
-      const t = settingsTab(h, "Help & quick syntax");
+      const t = settingsTab(h);
+      expect(t.headings().at(-1)).toBe("Help & quick syntax");
       expect([...t.el.querySelectorAll(".qx-help-box .qx-help-title")].map(text)).toEqual([
         "1. New tasks and quick syntax",
         "2. Tag filters and full-history search",
@@ -1095,12 +1097,13 @@ describe("settings", () => {
     const NAME = "Keep suggestion popups in place";
 
     // @tg: verifies:: [[openspec:settings#Quirks and workarounds#Quirks section]]
-    it("has a described Quirks & workarounds section at the end of the tab, with stable popups on everywhere", async () => {
+    it("has a described Quirks & workarounds section before the help, with stable popups on everywhere", async () => {
       const { stableSuggestPopups: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h);
       const headings = t.headings();
-      expect(headings.at(-1)).toBe("Quirks & workarounds");
+      expect(headings).toContain("Quirks & workarounds");
+      expect(headings.at(-1)).toBe("Help & quick syntax");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Quirks & workarounds")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
       expect(section(t.el, "Quirks & workarounds")).toEqual([NAME]);
@@ -1898,7 +1901,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "History & backups", "Help & quick syntax"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1940,6 +1943,7 @@ describe("settings", () => {
         "group:More settings",
         "group:Today panel and status bar",
         "group:Quirks & workarounds",
+        "group:Help & quick syntax",
       ]);
       const check = (groups: Item[]) => {
         for (const group of groups) {

@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "External apps", "History & backups" and "Help & quick syntax".
+The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -85,7 +85,7 @@ It is a `PlatformChoice` ([[packages/ui-obsidian/src/platform.ts#PlatformChoice]
 
 The page "Motivation" holds optional encouragement in the view: 'Show "Day complete"' (on), "Daily goal" (off, or 1 to 10 tasks a day), "Rest days" (one toggle per weekday, Monday to Sunday), "Allow one missed day a week" (off), "Day-off tag" (empty) and "Remind me in the evening when a streak is at risk" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[packages/plugin/src/settings/index.ts#toDailyGoal]]).
 
-"Quirks & workarounds", at the end of the tab, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[packages/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
+"Quirks & workarounds", before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[packages/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 
 ### Day planning
 

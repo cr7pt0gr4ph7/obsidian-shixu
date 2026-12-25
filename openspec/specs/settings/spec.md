@@ -69,7 +69,6 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
 - "History & backups" (see "History settings" and "Settings backups")
-- "Help & quick syntax" (see "Quick add settings and help")
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
@@ -388,7 +387,7 @@ task-file-format "Created date").
 ### Requirement: Quick add settings and help
 
 The page "Adding tasks" SHALL start with the group "Quick add parsing" with one toggle per language (Chinese,
-English, German) as described in quick-add-parsing. The last page, "Help & quick syntax", SHALL be about quick syntax, tag filters,
+English, German) as described in quick-add-parsing. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Turn off Chinese
@@ -399,13 +398,13 @@ search, mouse/touch actions and keyboard shortcuts.
 - **WHEN** the user opens "Adding tasks"
 - **THEN** "Quick add parsing" has one toggle each for Chinese, English and German, each describing the keywords of its language
 
-#### Scenario: Help page
-- **WHEN** the user opens "Help & quick syntax" in the plugin's settings
-- **THEN** the page explains quick syntax, tag filters, search, mouse and touch actions and keyboard shortcuts
+#### Scenario: Help section
+- **WHEN** the user scrolls to the end of the settings tab
+- **THEN** a "Help & quick syntax" section explains quick syntax, tag filters, search, mouse and touch actions and keyboard shortcuts
 
 ### Requirement: Quirks and workarounds
 
-The settings tab SHALL end with a "Quirks & workarounds"
+Before "Help & quick syntax", the settings tab SHALL have a "Quirks & workarounds"
 section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
 suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
 "Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
@@ -413,7 +412,7 @@ suggestion popups in place" SHALL choose on which devices suggestion popups keep
 
 #### Scenario: Quirks section
 - **WHEN** the user opens the settings tab
-- **THEN** a described "Quirks & workarounds" section is at the end of the tab, with "Keep suggestion popups in place" set to "On"
+- **THEN** a described "Quirks & workarounds" section comes before "Help & quick syntax", with "Keep suggestion popups in place" set to "On"
 
 #### Scenario: Turning off stable suggestion popups
 - **WHEN** the user sets "Keep suggestion popups in place" to "Off"
