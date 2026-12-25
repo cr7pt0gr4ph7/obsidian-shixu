@@ -110,6 +110,20 @@
   }
 }
 
+// A list of rows that belongs to the row above it (the duration tags, the grouping rules, the calendars) continues that
+// row's box instead of standing apart as a box of its own.
+.setting-group:has(+ .setting-group.qx-attached-list) > .setting-items {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.setting-group.qx-attached-list {
+  margin-top: 0;
+  > .setting-items {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+}
+
 // Before Obsidian 1.13, a settings page (the field names) is drawn by the plugin: a row that links to it, showing its
 // current value and a chevron, and on the page a header with a "Back" button before its name.
 .qx-settings {

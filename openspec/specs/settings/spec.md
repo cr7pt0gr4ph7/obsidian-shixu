@@ -10,15 +10,13 @@ interface language.
 
 ### Requirement: General settings
 
-The settings tab SHALL offer under "General": "Language" (the interface language, see localization),
-"Default view" (the section shown when the view opens), "Week starts on" (see "Week start setting"), "Task
-folder", "Memo folder", "Goal folder" (see "Goal folder setting"), "Mark goals as neglected after" (see
-"Neglected goals setting"), "Template folder" (see "Template folder setting"), "Default sort order" ("Priority first", "Date first", "Manual"), "Auto-postpone overdue tasks" (on by default), "Warn
-before a deadline" (see "Deadline warning setting"), "Swipe actions on task rows" (on by default; described
-as "On touch devices: swipe a task to the right to complete it, to the left for its menu"; see mobile "Where
-swipes apply"), "Dialogs" (see "Dialogs page") and "Show usage hints" (see "Usage hint settings").
-Changes SHALL be saved immediately; a changed sort order SHALL update an open view, and turning
-"Swipe actions on task rows" on or off SHALL apply to an open view at once.
+The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
+"Default view" (the section shown when the view opens), "Default sort order" ("Priority first", "Date first", "Manual"),
+"Auto-postpone overdue tasks" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
+on" (see "Week start setting"), "Dialogs" (see "Dialogs page") and "Show usage hints" (see "Usage hint settings"). The
+group "Folders" after it SHALL offer "Task folder", "Memo folder", "Goal folder" (see "Goal folder setting") and
+"Template folder" (see "Template folder setting"). Changes SHALL be saved immediately; a changed sort order SHALL update
+an open view.
 
 #### Scenario: Change the default view
 - **WHEN** the user sets "Default view" to "My week" and reopens the view
@@ -26,11 +24,11 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Week starts on", "Task folder", "Memo folder", "Goal folder", "Mark goals as neglected after", "Template folder", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks", "Warn before a deadline", "Swipe actions on task rows", "Dialogs" and "Show usage hints"
+- **THEN** "General" offers "Language", "Default view", "Default sort order" with "Priority first", "Date first" and "Manual", "Auto-postpone overdue tasks", "Warn before a deadline", "Week starts on", "Dialogs" and "Show usage hints", and "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
-- **THEN** "Auto-postpone overdue tasks" and "Swipe actions on task rows" are on
+- **THEN** "Auto-postpone overdue tasks" is on, as is "Swipe actions on task rows" on the page "Customizations"
 
 #### Scenario: Sort order updates the open view
 - **GIVEN** the Quiet Tasks view is open on "All" with the sort mode "Priority first"
@@ -41,38 +39,28 @@ Changes SHALL be saved immediately; a changed sort order SHALL update an open vi
 - **WHEN** the user turns "Auto-postpone overdue tasks" off and restarts Obsidian right away
 - **THEN** the setting is still off
 
-#### Scenario: Swipe setting from an earlier version
-- **GIVEN** settings saved by a version without "Swipe actions on task rows"
-- **WHEN** the user opens the settings tab
-- **THEN** "Swipe actions on task rows" is on
-
-#### Scenario: Swipe setting updates the open view
-- **GIVEN** a touch device with the Quiet Tasks view open
-- **WHEN** the user turns "Swipe actions on task rows" off and returns to the view
-- **THEN** swiping a row no longer completes the task, without reopening the view
-
 ### Requirement: Settings pages
 
-The settings tab SHALL show "General", "Today panel and status bar" and "Quirks & workarounds" itself and hold the
-settings of each other area on a page of its own, linked from the group "More settings" after "General". A link SHALL show the name of the page and one line on
+The settings tab SHALL show "General", "Folders", "Today panel and status bar" and "Quirks & workarounds" itself and hold the
+settings of each other area on a page of its own, linked from the group "More settings" after "Folders". A link SHALL show the name of the page and one line on
 what it holds. A page SHALL open in place of the tab and offer a way back, one page at a time where a page is linked from
 another page. A page with one group SHALL NOT repeat its name as the group's heading. Adding, moving or deleting an entry of a list, and any other change that
 shows the settings anew, SHALL leave the page open. Obsidian's settings search (Obsidian 1.13 and later) SHALL find the
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Adding tasks" (see "Quick add settings and help" and "Capture settings")
+- "Customizations" (see "Customizations" and "Date chip settings")
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
-- "Motivation" (see "Motivation settings", "Streak settings" and "Daily goal setting")
+- "Motivation" (see "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
 - "Calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
-- "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
 - "History & backups" (see "History settings" and "Settings backups")
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "More settings" after "General" links to the pages in this order, each link with a description
+- **THEN** "More settings" after "Folders" links to the pages in this order, each link with a description
 
 #### Scenario: Back through nested pages
 - **GIVEN** the user opened "Task statuses" from "Markdown settings"
@@ -88,7 +76,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 ### Requirement: Week start setting
 
-"General" SHALL offer, after "Default view", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
+"General" SHALL offer, before "Dialogs", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
 "Monday" is the default. The chosen day SHALL be the first day of the week for `startofweek` and `endofweek` in template
 expressions (see template-expressions "Start and end functions"). The description SHALL say that boards and statistics
 always show weeks from Monday to Sunday, which the setting does not change. A saved value that is no weekday SHALL be read
@@ -230,9 +218,9 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 The settings SHALL have the page "Task groups" that edits the grouping
 rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
 the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and controls to move
-and delete the rule, and a control to add one: in Obsidian 1.13 and later the list's drag handle (or
-Alt+Up/Down), delete button and "+" button labelled "Add group"; in older versions "Move up", "Move
-down" and "Delete" buttons and an "Add group" button below the rules. Without rules, the list SHALL say
+and delete the rule: in Obsidian 1.13 and later the list's drag handle (or Alt+Up/Down) and delete button; in
+older versions "Move up", "Move down" and "Delete" buttons. The description above the rules SHALL have a button "Add
+group", which adds a rule at the end and focuses its "Header"; the rules SHALL follow it in the same box. Without rules, the list SHALL say
 what a rule does. While the user types in
 "Match", the tags of the tasks and their parent tags SHALL be suggested as in the task drawer (see
 task-detail "Tag suggestions"); picking one SHALL fill in `#tag`. Each row SHALL show a hint that names
@@ -264,7 +252,8 @@ open view.
 
 ### Requirement: Markdown field settings
 
-The page "Markdown settings" SHALL start with the entry "Field names", which opens a page of its own (see
+The page "Markdown settings" SHALL start with the entries "Task statuses" (see task-statuses "Task statuses
+page") and "Field names". "Field names" opens a page of its own (see
 "Settings pages"), the way Obsidian's "Excluded files" does. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
@@ -277,7 +266,7 @@ with a "Reset to defaults" button that restores the defaults after confirmation.
 
 #### Scenario: Field names link
 - **WHEN** the user opens "Markdown settings" on a new installation
-- **THEN** "Markdown settings" starts with "Field names", which shows "Default", and has no inputs for field names
+- **THEN** "Markdown settings" starts with "Task statuses" and "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
 - **GIVEN** the important field name is `prio` and the list color property is `qx-color`
@@ -350,10 +339,10 @@ task-file-format "Configurable field names").
 
 ### Requirement: Markdown format settings
 
-The page SHALL also have "Use emoji shorthands", "Space after date emojis", the
-"Date emoji" ("📅 Date" or "⏳ Scheduled date") and "Subtask indentation" ("Like Obsidian",
-"2 spaces", "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
-first three SHALL re-read the lists. The page SHALL end with "Set creation date on new tasks" (off by default; see
+After the links, the page SHALL have the group "Task lines" with the "Date emoji" ("📅 Date" or "⏳ Scheduled
+date"), "Use emoji shorthands", "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
+"4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
+first three SHALL re-read the lists. The group SHALL end with "Set creation date on new tasks" (off by default; see
 task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
@@ -362,12 +351,12 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown settings"
-- **THEN** it offers "Use emoji shorthands", "Space after date emojis", "Date emoji" with "📅 Date" and "⏳ Scheduled date", and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
+- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Use emoji shorthands", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
-#### Scenario: Creation date setting last
+#### Scenario: Creation date setting off by default
 - **GIVEN** a new installation
 - **WHEN** the user opens "Markdown settings"
-- **THEN** its last setting is "Set creation date on new tasks", which is off
+- **THEN** "Task lines" ends with "Set creation date on new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
 - **GIVEN** a list file contains `- [ ] a [important::yes]`
@@ -457,40 +446,53 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 
 ### Requirement: Customizations
 
-The settings SHALL have the page "Customizations", described on its link (see "Settings pages"), for optional changes to how the view responds to mouse and keyboard input and to the date chips of the
-task dialogs. It SHALL offer "Click selects only one task in batch mode",
-with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
-`on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
-desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
-selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
-removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
-(`true`) or "Off" (`false`). After it, the page SHALL offer "Batch selection", with a description, as a
-selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether
-each view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and
-"Global batch selection"). After it, the page SHALL offer "Animate checking a task", with a description,
-as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
-checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
-animation"). After it, the page SHALL offer "Fill checked batch checkboxes in the list color", with a
-description, as a selector with the same four choices, saved the same way ("On" by default). Where it is on, a
-checked batch checkbox is filled with its task's list color (gray for a failed task); elsewhere it is filled
-with the theme's accent color. After it, the page SHALL offer "Ask before dragged subtasks become top-level
-tasks", with a description, as a toggle (on by default). Where it is on, dropping a batch selection where its
-subtasks would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do
-not ask in the future" turns it off. After it, the page SHALL offer "Drop on the right half of a task to
-make it a subtask", with a description, as a selector with the same four choices, saved the same way ("On" by
-default). Where it is on, the row of a top-level task is split while a task is dragged over it: a task dropped
-on its right half becomes its subtask, and a subtask dropped on the left half of its line becomes a top-level
-task (see task-operations, "Making a task a subtask by drag and drop", and task-rows, "Drop area hints");
-elsewhere the whole line reorders or moves a top-level task and nests a subtask. After it, the page SHALL offer
-"Double-click a task's title to edit it", with a description, as a selector with the same four choices, saved the
-same way ("On" by default). Where it is on, a double-click on a task's title edits it in place; elsewhere a click on
-the title opens the task's details at once (see task-rows, "Editing a title by double-click"). The page SHALL end with the two
-rows of "Date chip settings". Changes SHALL be saved immediately and
-apply to an open view.
+The settings SHALL have the page "Customizations", described on its link (see "Settings pages"), for how the view
+responds to touch, mouse and keyboard input and for the date chips of the task dialogs. It SHALL have these groups, each
+setting with a description:
+
+- "Task rows": "Swipe actions on task rows", "Double-click a task's title to edit it" and "Animate checking a task"
+- "Drag and drop": "Drop on the right half of a task to make it a subtask" and "Ask before dragged subtasks become top-level tasks"
+- "Batch mode": "Click selects only one task in batch mode", "Batch selection" and "Fill checked batch checkboxes in the list color"
+- "Date chips": the two rows of "Date chip settings"
+
+"Swipe actions on task rows" SHALL be a toggle (on by default), described as "On touch devices: swipe a task to the right
+to complete it, to the left for its menu" (see mobile "Where swipes apply").
+
+"Double-click a task's title to edit it", "Animate checking a task", "Drop on the right half of a task to make it a
+subtask", "Click selects only one task in batch mode" and "Fill checked batch checkboxes in the list color" SHALL be
+selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
+every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only". "Click selects only one
+task in batch mode" SHALL be "Desktop only" by default, the others "On".
+
+Where "Double-click a task's title to edit it" is on, a double-click on a task's title edits it in place; elsewhere a click
+on the title opens the task's details at once (see task-rows, "Editing a title by double-click"). Where "Animate checking a
+task" is off, a task checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
+animation").
+
+Where "Drop on the right half of a task to make it a subtask" is on, the row of a top-level task is split while a task is
+dragged over it: a task dropped on its right half becomes its subtask, and a subtask dropped on the left half of its line
+becomes a top-level task (see task-operations, "Making a task a subtask by drag and drop", and task-rows, "Drop area
+hints"); elsewhere the whole line reorders or moves a top-level task and nests a subtask. "Ask before dragged subtasks
+become top-level tasks" SHALL be a toggle (on by default). Where it is on, dropping a batch selection where its subtasks
+would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do not ask in the
+future" turns it off.
+
+Where "Click selects only one task in batch mode" is on, a plain click on a task in batch mode selects only that task, as
+in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or removes the task like Ctrl+Click. A
+saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`). "Batch selection" SHALL be
+a selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether each
+view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and "Global batch
+selection"). Where "Fill checked batch checkboxes in the list color" is on, a checked batch checkbox is filled with its
+task's list color (gray for a failed task); elsewhere it is filled with the theme's accent color.
+
+Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Customizations section
 - **WHEN** the user opens "Customizations" in the plugin's settings
-- **THEN** the page offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" and "Double-click a task's title to edit it" with the same four choices and "On" chosen, "Date chips in "New task"" and "Date chips in the task details"
+- **THEN** "Task rows" offers "Swipe actions on task rows", which is on, "Double-click a task's title to edit it" and "Animate checking a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen
+- **AND** "Drag and drop" offers "Drop on the right half of a task to make it a subtask" with the same choices and "On" chosen, and "Ask before dragged subtasks become top-level tasks", which is on
+- **AND** "Batch mode" offers "Click selects only one task in batch mode" with the same choices and "Desktop only" chosen, "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, and "Fill checked batch checkboxes in the list color" with "On" chosen
+- **AND** "Date chips" offers "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
@@ -552,6 +554,16 @@ apply to an open view.
 - **GIVEN** the settings file saves "Click selects only one task in batch mode" as `true` or `false`
 - **WHEN** the plugin starts
 - **THEN** the setting is "On" or "Off"
+
+#### Scenario: Swipe setting from an earlier version
+- **GIVEN** settings saved by a version without "Swipe actions on task rows"
+- **WHEN** the user opens "Customizations" in the settings
+- **THEN** "Swipe actions on task rows" is on
+
+#### Scenario: Swipe setting updates the open view
+- **GIVEN** a touch device with the Quiet Tasks view open
+- **WHEN** the user turns "Swipe actions on task rows" off and returns to the view
+- **THEN** swiping a row no longer completes the task, without reopening the view
 
 ### Requirement: Initial values of unsaved settings
 
@@ -723,8 +735,8 @@ rejected with a notice and the previous value restored.
 
 ### Requirement: Storing the list appearance
 
-"Markdown settings" SHALL have the toggle "Store list appearance in frontmatter", off by default, right
-before "Write list figures to frontmatter".
+"Markdown settings" SHALL end with the group "List files", whose first setting is the toggle "Store list appearance in
+frontmatter", off by default, right before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List details" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). It SHALL also read and write the layout and the columns of a list there (see task-lists "Layout and
@@ -759,11 +771,11 @@ the frontmatter"); its description SHALL say so.
 
 ### Requirement: List figures setting
 
-"Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
+"List files" on the page "Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
 after "Store list appearance in frontmatter", with the description "Keeps the number of open and
 completed tasks, the progress, the next date and the last completion date as `tasks-…`
 properties in each list file, for Bases and Dataview. They are updated when you change a list in
-Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it, and before "Set creation date on new tasks", the row
+Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it the row
 "List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
 both disabled while the toggle is off, and "Remove from all lists" (see list-figures "Figures in all
 lists" and "List dashboard"). The toggle SHALL be independent of "Store list appearance in
@@ -984,7 +996,7 @@ Changes SHALL be saved immediately.
 
 ### Requirement: Goal folder setting
 
-"General" SHALL offer "Goal folder" after "Memo folder". It SHALL behave like the other folder inputs
+"Folders" SHALL offer "Goal folder" after "Memo folder". It SHALL behave like the other folder inputs
 (see "Folder settings"): it suggests vault folders, saves when the input is left, Enter is pressed or
 a suggestion is picked, an empty input means the default folder and `/` the vault root, and the folder
 is only created when a goal is created. A folder equal to the task folder or the memo folder SHALL be
@@ -1103,7 +1115,7 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 
 ### Requirement: Neglected goals setting
 
-"General" SHALL offer "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
+The page "Motivation" SHALL offer, after 'Show "Day complete"', "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
 default; 0 turns the mark off. A change SHALL be saved when the input is left and update an open
 view; a value that is not such a number SHALL be rejected with a notice and the previous value
 restored.
@@ -1216,7 +1228,7 @@ and apply to an open view.
 
 ### Requirement: Date chip settings
 
-At its end, the page "Customizations" SHALL offer "Date chips in "New task"" and "Date chips
+The page "Customizations" SHALL end with the group "Date chips", which offers "Date chips in "New task"" and "Date chips
 in the task details", each with a description and one toggle per date chip, in the order in which the
 chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
@@ -1244,10 +1256,9 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 ### Requirement: Streak settings
 
-The page "Motivation" SHALL offer, each with a description: "Rest days", one
-toggle per weekday from Monday to Sunday (none chosen by default); "Allow one missed day a week"
-(off by default); "Day-off tag", a text field (empty by default) with tag suggestions as for a
-grouping rule's "Match"; and "Remind me in the evening when a streak is at risk" (on by default).
+The page "Motivation" SHALL end with the group "Streak", which offers, each with a description: "Rest days", one
+toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
+with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Remind me in the evening when a streak is at risk" (on by default).
 The description of "Rest days" SHALL say that the streak, also of past days, follows the current
 choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
 that is not a tag by Obsidian's rules SHALL be rejected with a notice and the old value restored;
@@ -1256,7 +1267,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
 - **WHEN** the user opens "Motivation" in the settings of a new installation
-- **THEN** it offers "Rest days" with seven toggles from Monday to Sunday, all off, "Allow one missed day a week", off, an empty "Day-off tag" and "Remind me in the evening when a streak is at risk", on
+- **THEN** "Streak" offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Remind me in the evening when a streak is at risk", on
 
 #### Scenario: Choose the weekend
 - **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
@@ -1288,7 +1299,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 ### Requirement: Daily goal setting
 
-The page "Motivation" SHALL offer "Daily goal", with a description, as a
+The page "Motivation" SHALL offer first "Daily goal", with a description, as a
 selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
 day". The description SHALL say that top-level tasks count on the day they are completed and that
 past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
@@ -1357,8 +1368,8 @@ of both (see what-now "Suggested task"); and "Duration tags", an ordered list of
 field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
 `30min` 30 and `1h` 60. A leading `#` in a tag SHALL be ignored, tags SHALL be compared without
 case, and a row whose tag is not a valid tag or is repeated, or whose minutes are outside the
-range, SHALL be marked and ignored. Rows SHALL be added, moved and deleted like the grouping rules
-(see "Grouping rule settings"). Changes SHALL be saved at once, SHALL apply to an open "What now?"
+range, SHALL be marked and ignored. Rows SHALL be moved and deleted like the grouping rules (see "Grouping rule
+settings") and added with the button "Add duration tag" beside "Duration tags"; the rows SHALL follow it in the same box. Changes SHALL be saved at once, SHALL apply to an open "What now?"
 screen and SHALL rewrite no list file. The skips of "Not now" and "Later today" SHALL be saved in
 the settings file but SHALL NOT be shown in the settings tab.
 
@@ -1434,7 +1445,7 @@ plugin's settings.
 
 ### Requirement: Template folder setting
 
-"General" SHALL offer "Template folder" after "Mark goals as neglected after" (see "General settings"). It SHALL behave like the other folder
+"Folders" SHALL offer "Template folder" after "Goal folder" (see "General settings"). It SHALL behave like the other folder
 inputs (see "Folder settings"): it suggests vault folders, saves when the input is left, Enter is
 pressed or a suggestion is picked, an empty input means the default folder and `/` the vault root,
 and the folder and its subfolders are only created when a template is saved. A folder equal to the

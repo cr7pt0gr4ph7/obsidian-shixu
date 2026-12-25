@@ -430,7 +430,7 @@ back or away without animation.
 ### Requirement: Where swipes apply
 
 Swipes on task rows SHALL apply only while the primary pointer is coarse, "Swipe actions on task
-rows" is on (see settings "General settings") and the row is a task row or subtask row in the
+rows" is on (see settings "Customizations") and the row is a task row or subtask row in the
 Quiet Tasks view. They SHALL NOT apply in batch mode, while a title is edited in place, to rows inside a
 board that scrolls sideways, to calendar entries of "My month", to tasks placed on a timeline, or
 in the today panel. Where swipes do not apply, a horizontal movement SHALL do what it did before.

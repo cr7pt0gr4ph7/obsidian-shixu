@@ -195,10 +195,10 @@ describe("task statuses", () => {
     });
 
     // @tg: verifies:: [[openspec:task-statuses#Task statuses page#Open the page]]
-    it("is linked below Field names and lists the default statuses", async () => {
+    it("is linked above Field names and lists the default statuses", async () => {
       const h = await boot({ Home: "" });
       const links = [...openSettings(h, "Markdown settings").querySelectorAll<HTMLElement>(".qx-settings-page-link")].map((x) => text(x.querySelector(".setting-item-name")));
-      expect(links[links.indexOf("Field names") + 1]).toBe("Task statuses");
+      expect(links).toEqual(["Task statuses", "Field names"]);
       const page = statusesPage(h);
       expect(page.names()).toEqual(["To do", "In progress", "Waiting", "Scheduled", "Unclear", "Completed", "Failed"]);
     });
