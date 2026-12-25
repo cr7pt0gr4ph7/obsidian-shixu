@@ -60,6 +60,7 @@ another page. A page with one group SHALL NOT repeat its name as the group's hea
 shows the settings anew, SHALL leave the page open. Obsidian's settings search (Obsidian 1.13 and later) SHALL find the
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
+- "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 
 #### Scenario: Links to the pages
@@ -219,7 +220,7 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 
 ### Requirement: Grouping rule settings
 
-The settings tab SHALL have a "Task groups" section after "Customizations" that edits the grouping
+The settings tab SHALL have a "Task groups" section that edits the grouping
 rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
 the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and controls to move
 and delete the rule, and a control to add one: in Obsidian 1.13 and later the list's drag handle (or
@@ -449,41 +450,40 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 
 ### Requirement: Customizations
 
-The settings tab SHALL have a "Customizations" section, with a description, before "Motivation",
-for optional changes to how the view responds to mouse and keyboard input and to the date chips of the
+The settings SHALL have the page "Customizations", described on its link (see "Settings pages"), for optional changes to how the view responds to mouse and keyboard input and to the date chips of the
 task dialogs. It SHALL offer "Click selects only one task in batch mode",
 with a description, as a selector with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as
 `on`, `desktop`, `mobile` and `off`; "Desktop only" by default). Where it is on (every device for "On", the
 desktop app for "Desktop only", Obsidian's mobile app for "Mobile only"), a plain click on a task in batch mode
 selects only that task, as in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or
 removes the task like Ctrl+Click. A saved value from when the setting was a toggle SHALL be read as "On"
-(`true`) or "Off" (`false`). After it, the section SHALL offer "Batch selection", with a description, as a
+(`true`) or "Off" (`false`). After it, the page SHALL offer "Batch selection", with a description, as a
 selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether
 each view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and
-"Global batch selection"). After it, the section SHALL offer "Animate checking a task", with a description,
+"Global batch selection"). After it, the page SHALL offer "Animate checking a task", with a description,
 as a selector with the same four choices, saved the same way ("On" by default). Where it is off, a task
 checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
-animation"). After it, the section SHALL offer "Fill checked batch checkboxes in the list color", with a
+animation"). After it, the page SHALL offer "Fill checked batch checkboxes in the list color", with a
 description, as a selector with the same four choices, saved the same way ("On" by default). Where it is on, a
 checked batch checkbox is filled with its task's list color (gray for a failed task); elsewhere it is filled
-with the theme's accent color. After it, the section SHALL offer "Ask before dragged subtasks become top-level
+with the theme's accent color. After it, the page SHALL offer "Ask before dragged subtasks become top-level
 tasks", with a description, as a toggle (on by default). Where it is on, dropping a batch selection where its
 subtasks would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do
-not ask in the future" turns it off. After it, the section SHALL offer "Drop on the right half of a task to
+not ask in the future" turns it off. After it, the page SHALL offer "Drop on the right half of a task to
 make it a subtask", with a description, as a selector with the same four choices, saved the same way ("On" by
 default). Where it is on, the row of a top-level task is split while a task is dragged over it: a task dropped
 on its right half becomes its subtask, and a subtask dropped on the left half of its line becomes a top-level
 task (see task-operations, "Making a task a subtask by drag and drop", and task-rows, "Drop area hints");
-elsewhere the whole line reorders or moves a top-level task and nests a subtask. After it, the section SHALL offer
+elsewhere the whole line reorders or moves a top-level task and nests a subtask. After it, the page SHALL offer
 "Double-click a task's title to edit it", with a description, as a selector with the same four choices, saved the
 same way ("On" by default). Where it is on, a double-click on a task's title edits it in place; elsewhere a click on
-the title opens the task's details at once (see task-rows, "Editing a title by double-click"). It SHALL end with the two
+the title opens the task's details at once (see task-rows, "Editing a title by double-click"). The page SHALL end with the two
 rows of "Date chip settings". Changes SHALL be saved immediately and
 apply to an open view.
 
 #### Scenario: Customizations section
-- **WHEN** the user opens the plugin's settings tab
-- **THEN** a "Customizations" heading with a description offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" and "Double-click a task's title to edit it" with the same four choices and "On" chosen, "Date chips in "New task"" and "Date chips in the task details"
+- **WHEN** the user opens "Customizations" in the plugin's settings
+- **THEN** the page offers "Click selects only one task in batch mode", which has a description and the choices "On", "Desktop only", "Mobile only" and "Off", with "Desktop only" chosen, then "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen, followed by "Animate checking a task" and "Fill checked batch checkboxes in the list color" with the same choices, the toggle "Ask before dragged subtasks become top-level tasks", which is on, and "Drop on the right half of a task to make it a subtask" and "Double-click a task's title to edit it" with the same four choices and "On" chosen, "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
@@ -498,7 +498,7 @@ apply to an open view.
 - **THEN** both tasks are selected
 
 #### Scenario: Checking animation on by default
-- **WHEN** the user opens the settings tab of a new installation
+- **WHEN** the user opens "Customizations" on a new installation
 - **THEN** "Animate checking a task" has a description and "On" is chosen
 
 #### Scenario: Turning off the checking animation
@@ -514,7 +514,7 @@ apply to an open view.
 - **THEN** the task is completed at once
 
 #### Scenario: Checkbox fill on by default
-- **WHEN** the user opens the settings tab of a new installation
+- **WHEN** the user opens "Customizations" on a new installation
 - **THEN** "Fill checked batch checkboxes in the list color" has a description and "On" is chosen
 
 #### Scenario: Turning off the checkbox fill
@@ -1189,7 +1189,7 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The settings tab SHALL have a "Motivation" section, with a description, after "Customizations",
+The settings tab SHALL have a "Motivation" section, with a description,
 for optional encouragement in the view. It SHALL offer the toggle
 'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
@@ -1197,7 +1197,7 @@ and apply to an open view.
 
 #### Scenario: Motivation section
 - **WHEN** the user opens the settings tab of a new installation
-- **THEN** a "Motivation" heading with a description, after "Customizations", offers 'Show "Day complete"', which has a description and is on
+- **THEN** a "Motivation" heading with a description offers 'Show "Day complete"', which has a description and is on
 
 #### Scenario: Turning the line off
 - **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
@@ -1210,7 +1210,7 @@ and apply to an open view.
 
 ### Requirement: Date chip settings
 
-At the end of "Customizations" the settings tab SHALL offer "Date chips in "New task"" and "Date chips
+At its end, the page "Customizations" SHALL offer "Date chips in "New task"" and "Date chips
 in the task details", each with a description and one toggle per date chip, in the order in which the
 chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
@@ -1220,7 +1220,7 @@ and `detailDateChips`) and apply to open details at once and to the "New task" d
 opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL be ignored.
 
 #### Scenario: Defaults of the date chips
-- **WHEN** the user opens the settings tab of a new installation
+- **WHEN** the user opens "Customizations" on a new installation
 - **THEN** both rows have the eight toggles, and those of the chips each dialog shows by default are on
 
 #### Scenario: Chips chosen for each dialog

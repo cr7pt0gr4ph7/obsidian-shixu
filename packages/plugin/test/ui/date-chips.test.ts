@@ -3,19 +3,16 @@
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { BASE_SETTINGS, setup, text } from "./harness";
+import { openSettings, settingRow } from "./settings-page";
 import { dateChipDate, type DateChip } from "#obsidian-plugin/dateChips";
 
 const NEW_TASK = 'Date chips in "New task"';
 const DETAILS = "Date chips in the task details";
 const ALL = { defaultSection: "all" };
 
-/** The toggles of a chip row in the settings tab, by the chip's name */
+/** The toggles of a chip row on the settings page "Customizations", by the chip's name */
 function toggles(h: Harness, row: string) {
-  const tab = h.app.__settingTabs[0];
-  document.body.appendChild(tab.containerEl);
-  tab.hide();
-  tab.display();
-  const setting = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === row)!;
+  const setting = settingRow(openSettings(h, "Customizations"), row);
   return [...setting.querySelectorAll<HTMLElement>(".qx-toggle-pair")].map((p) => ({ name: text(p.querySelector(".qx-toggle-pair-label")), box: p.querySelector<HTMLInputElement>("input")! }));
 }
 const flip = (h: Harness, row: string, name: string) => h.toggle(toggles(h, row).find((x) => x.name === name)!.box);

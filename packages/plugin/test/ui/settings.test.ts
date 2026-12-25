@@ -1168,13 +1168,10 @@ describe("settings", () => {
     const EDIT = "Double-click a task's title to edit it";
 
     // @tg: verifies:: [[openspec:settings#Customizations#Customizations section]]
-    it("has a described Customizations section with the batch click setting, desktop only by default", async () => {
+    it("has the Customizations page start with the batch click setting, desktop only by default", async () => {
       const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
-      const t = settingsTab(h);
-      expect(t.headings()).toContain("Customizations");
-      const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Customizations")!;
-      expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
+      const t = settingsTab(h, "Customizations");
       expect(section(t.el, "Customizations")).toEqual([NAME, SCOPE, ANIMATION, FILL, ASK, NEST, EDIT, 'Date chips in "New task"', "Date chips in the task details"]);
       expect([...t.select(SCOPE).options].map((o) => [o.value, o.text])).toEqual([
         ["view", "Per view"],
@@ -1209,19 +1206,19 @@ describe("settings", () => {
       await h.click(h.button("Batch"));
       await h.click(line("a"));
       expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
-      await h.change(settingsTab(h).select(SCOPE), "global");
+      await h.change(settingsTab(h, "Customizations").select(SCOPE), "global");
       expect(h.saved.batchSelectionScope).toBe("global");
       expect(h.ctx.batchMode).toBe(true);
       expect(text(h.$(".qx-batch-count"))).toBe("0 selected");
       await h.click(line("b"));
       expect(text(h.$(".qx-header-batch-chip"))).toBe("1 task selected");
-      await h.change(settingsTab(h).select(SCOPE), "view");
+      await h.change(settingsTab(h, "Customizations").select(SCOPE), "view");
       expect(text(h.$(".qx-batch-count"))).toBe("0 selected");
       expect((h.$(".qx-batch-chk", h.row("b")) as HTMLInputElement).checked).toBe(false);
       expect(h.$(".qx-header-batch-chip")).toBeNull();
-      await h.change(settingsTab(h).select(SCOPE), "global");
+      await h.change(settingsTab(h, "Customizations").select(SCOPE), "global");
       await h.restart();
-      expect(settingsTab(h).select(SCOPE).value).toBe("global");
+      expect(settingsTab(h, "Customizations").select(SCOPE).value).toBe("global");
       expect(h.ctx.globalBatchSelection).toBe(true);
     });
 
@@ -1236,12 +1233,12 @@ describe("settings", () => {
       Platform.isMobile = mobile;
       try {
         const h = await setup({ files: { Home: "- [ ] p\n- [ ] q" }, settings: { defaultSection: "all" } });
-        await h.change(settingsTab(h).select(NEST), choice);
+        await h.change(settingsTab(h, "Customizations").select(NEST), choice);
         expect(h.saved.dropRightHalfNests).toBe(choice);
         await h.drag(h.row("q"), h.row("p").querySelector(":scope > .qx-task-line")!, { x: 100 });
         expect(h.lines("Home")).toEqual(nests ? ["- [ ] p", "  - [ ] q"] : ["- [ ] q", "- [ ] p"]);
         await h.restart();
-        expect(settingsTab(h).select(NEST).value).toBe(choice);
+        expect(settingsTab(h, "Customizations").select(NEST).value).toBe(choice);
       } finally {
         Platform.isMobile = was;
       }
@@ -1252,9 +1249,9 @@ describe("settings", () => {
       const was = Platform.isMobile;
       try {
         const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
-        await h.change(settingsTab(h).select(EDIT), "mobile");
+        await h.change(settingsTab(h, "Customizations").select(EDIT), "mobile");
         await h.restart();
-        expect(settingsTab(h).select(EDIT).value).toBe("mobile");
+        expect(settingsTab(h, "Customizations").select(EDIT).value).toBe("mobile");
         await h.pointerDblclick(h.$(".qx-title-text", h.row("a"))!);
         expect(h.detail).not.toBeNull();
         expect(h.$(".qx-inline-edit")).toBeNull();
@@ -1274,14 +1271,14 @@ describe("settings", () => {
       await h.click(line("a"));
       await h.click(line("b"));
       expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Customizations");
       await h.change(t.select(NAME), "on");
       await h.click(line("c"));
       expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
       expect((h.$(".qx-batch-chk", h.row("c")) as HTMLInputElement).checked).toBe(true);
       await h.restart();
       expect(h.settings.batchClickSelectsOnly).toBe("on");
-      expect(settingsTab(h).select(NAME).value).toBe("on");
+      expect(settingsTab(h, "Customizations").select(NAME).value).toBe("on");
     });
 
     // @tg: verifies:: [[openspec:settings#Customizations#Single selection by click on some devices]]
@@ -1314,13 +1311,13 @@ describe("settings", () => {
     ] as const)("reads the former toggle's saved %s as %s", async (saved, choice) => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved } });
       expect(h.settings.batchClickSelectsOnly).toBe(choice);
-      expect(settingsTab(h).select(NAME).value).toBe(choice);
+      expect(settingsTab(h, "Customizations").select(NAME).value).toBe(choice);
     });
 
     // @tg: verifies:: [[openspec:settings#Customizations#Checking animation on by default]]
     it("has the described checking animation selector set to On in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Customizations");
       const select = t.select(ANIMATION);
       expect([...select.options].map((o) => [o.value, o.text])).toEqual([
         ["on", "On"],
@@ -1343,14 +1340,14 @@ describe("settings", () => {
       await h.advance(1000);
       expect(h.titles()).toEqual(["b", "c"]);
 
-      await h.change(settingsTab(h).select(ANIMATION), "off");
+      await h.change(settingsTab(h, "Customizations").select(ANIMATION), "off");
       expect(h.settings.checkingAnimation).toBe("off");
       await h.click(circle("b"));
       expect(h.lines("Home")[1]).toBe("- [x] b ✅ 2026-12-05");
       expect(h.titles()).toEqual(["c"]); // hidden at once, without the animation
 
       await h.restart();
-      expect(settingsTab(h).select(ANIMATION).value).toBe("off");
+      expect(settingsTab(h, "Customizations").select(ANIMATION).value).toBe("off");
       await h.click(h.$(".qx-circle", h.row("c"))!);
       expect(h.lines("Home")[2]).toBe("- [x] c ✅ 2026-12-05");
     });
@@ -1386,7 +1383,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Customizations#Checkbox fill on by default]]
     it("has the described checkbox fill selector set to On in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Customizations");
       const select = t.select(FILL);
       expect([...select.options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
       expect(select.value).toBe("on");
@@ -1399,11 +1396,11 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "all" } });
       await h.click(h.button("Batch"));
       expect(filled(h, "a")).toBe(true);
-      await h.change(settingsTab(h).select(FILL), "off");
+      await h.change(settingsTab(h, "Customizations").select(FILL), "off");
       expect(h.settings.batchCheckboxListColor).toBe("off");
       expect(filled(h, "a")).toBe(false);
       await h.restart();
-      expect(settingsTab(h).select(FILL).value).toBe("off");
+      expect(settingsTab(h, "Customizations").select(FILL).value).toBe("off");
       await h.click(h.button("Batch"));
       expect(filled(h, "b")).toBe(false);
     });
@@ -1885,7 +1882,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Markdown settings"]);
+      expect(section(t.el, "More settings")).toEqual(["Customizations", "Markdown settings"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1925,7 +1922,6 @@ describe("settings", () => {
         "group:General",
         "group:More settings",
         "group:Day planning",
-        "group:Customizations",
         "group:Motivation",
         "group:Task groups",
         "list:",
@@ -2425,11 +2421,9 @@ describe("settings: motivation", () => {
 
   describe("motivation settings", () => {
     // @tg: verifies:: [[openspec:settings#Motivation settings#Motivation section]]
-    it("has a described Motivation section after Customizations, with the toggle on", async () => {
+    it("has a described Motivation section, with the toggle on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h);
-      const heads = t.headings();
-      expect(heads.indexOf("Motivation")).toBe(heads.indexOf("Customizations") + 1);
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Motivation")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
       expect(section(t.el, "Motivation")).toEqual([SHOW, GOAL, REST, MISSED, TAG, REMIND]);
