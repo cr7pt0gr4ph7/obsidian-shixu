@@ -1,9 +1,10 @@
-// The settings: connecting the add-on to a vault and disconnecting it. This is a tab of its own because the user goes to
+// The settings: connecting the add-on to a vault, disconnecting it and choosing the icon of its buttons. This is a tab of its own because the user goes to
 // Obsidian to allow the add-on, and an attempt lives only as long as the page that began it.
 import { pair, spacedCode, UnreachableError, type Connection, type DiscoveryOptions, type PairingAttempt, type PairingResult } from "@quiet-tasks/app-client";
 import { lostAccess, savedConnection } from "./client";
 import { button, draw, el, t, type MessageKey } from "./dom";
 import type { QueueRequest } from "./queue";
+import { chooseIcon, chosenIcon, iconNames, ICONS, type IconName } from "./toolbarIcon";
 
 const FAILED: Record<Exclude<PairingResult["state"], "approved" | "cancelled">, MessageKey> = {
   denied: "pairingDenied",
@@ -19,6 +20,7 @@ export class SettingsPage {
   private attempt: PairingAttempt | null = null;
   /** What came of the last thing the user did */
   private message: MessageKey | null = null;
+  private icon: IconName = "circle";
 
   constructor(
     private readonly root: HTMLElement,
@@ -27,6 +29,7 @@ export class SettingsPage {
 
   /** Returns a function that stops following changes */
   async start(connectNow = false): Promise<() => void> {
+    this.icon = await chosenIcon();
     const stop = this.saved.watch(() => void this.load());
     await this.load();
     if (connectNow && !this.connection) void this.connect();
@@ -90,8 +93,22 @@ export class SettingsPage {
       this.root,
       el("h1", {}, t("extensionName")),
       message && el("p", { className: "notice error", role: "alert" }, t(message)),
-      attempt ? this.pairing(attempt) : connection ? this.connected(connection) : this.notConnected()
+      attempt ? this.pairing(attempt) : connection ? this.connected(connection) : this.notConnected(),
+      el("section", { className: "settings" }, el("h2", {}, t("settings")), this.icons())
     );
+  }
+
+  private icons(): HTMLElement {
+    const choice = (name: IconName) => {
+      const radio = el("input", { type: "radio", name: "icon", value: name, checked: name === this.icon });
+      radio.dataset.key = `icon-${name}`;
+      radio.addEventListener("change", () => {
+        this.icon = name;
+        void chooseIcon(name);
+      });
+      return el("label", {}, radio, el("img", { src: ICONS[name].path, alt: "" }), t(ICONS[name].label));
+    };
+    return el("fieldset", {}, el("legend", {}, t("icon")), ...iconNames.map(choice));
   }
 
   private notConnected(): HTMLElement {

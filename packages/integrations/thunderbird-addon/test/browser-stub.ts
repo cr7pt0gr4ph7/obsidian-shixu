@@ -28,8 +28,8 @@ export function stubBrowser({ messages = [], selection = "" }: StubOptions = {})
   const onMessage = event();
   const stub = {
     data,
-    action: { setBadgeText: fn(async (_: { text: string | null }) => {}), openPopup: fn(async () => {}) },
-    messageDisplayAction: { setBadgeText: fn(async (_: { text: string | null }) => {}), onClicked: event() },
+    action: { setBadgeText: fn(async (_: { text: string | null }) => {}), openPopup: fn(async () => {}), setIcon: fn(async (_: { path: string }) => {}) },
+    messageDisplayAction: { setBadgeText: fn(async (_: { text: string | null }) => {}), setIcon: fn(async (_: { path: string }) => {}), onClicked: event() },
     messageDisplay: { getDisplayedMessages: fn(async () => ({ id: null, messages })) },
     scripting: { executeScript: fn(async () => [{ frameId: 0, result: selection }]) },
     alarms: {
@@ -38,13 +38,14 @@ export function stubBrowser({ messages = [], selection = "" }: StubOptions = {})
       clear: fn(async (name: string) => alarms.delete(name)),
       onAlarm: event(),
     },
-    menus: { create: fn((_: unknown) => {}), onClicked: event() },
+    menus: { create: fn((_: { id: string; title: string; contexts: string[] }) => {}), onClicked: event() },
     commands: { onCommand: event() },
     tabs: { create: fn(async (_: { url: string; active?: boolean }) => ({ id: 99 })), remove: fn(async (_: number) => {}) },
     runtime: {
       onInstalled: event(),
       onStartup: event(),
       onMessage,
+      openOptionsPage: fn(async () => {}),
       getURL: (path: string) => `moz-extension://test/${path}`,
       // Answered by the background page if a test has loaded it
       sendMessage: fn(async (message: unknown) => void (await Promise.all([...onMessage.listeners].map((l) => l(message))))),

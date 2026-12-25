@@ -14,6 +14,21 @@
   "addToQuietTasksHint": {
     "message": "将所选文字或此邮件添加到 Quiet Tasks"
   },
+  "settingsOfQuietTasks": {
+    "message": "Quiet Tasks 设置…"
+  },
+  "icon": {
+    "message": "图标"
+  },
+  "iconSquare": {
+    "message": "方形"
+  },
+  "iconCircle": {
+    "message": "圆形"
+  },
+  "iconCalendar": {
+    "message": "日历"
+  },
   "mailWithoutSubject": {
     "message": "无主题邮件"
   },

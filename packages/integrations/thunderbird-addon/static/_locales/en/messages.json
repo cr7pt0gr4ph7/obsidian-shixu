@@ -14,6 +14,21 @@
   "addToQuietTasksHint": {
     "message": "Add the selected text or this mail to Quiet Tasks"
   },
+  "settingsOfQuietTasks": {
+    "message": "Settings for Quiet Tasks…"
+  },
+  "icon": {
+    "message": "Icon"
+  },
+  "iconSquare": {
+    "message": "Square"
+  },
+  "iconCircle": {
+    "message": "Circle"
+  },
+  "iconCalendar": {
+    "message": "Calendar"
+  },
   "mailWithoutSubject": {
     "message": "Mail without subject"
   },

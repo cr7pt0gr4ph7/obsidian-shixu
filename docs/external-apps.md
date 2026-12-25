@@ -85,6 +85,9 @@ Nothing is saved until you confirm the dialog.
 **View and complete:** the popup of **Quiet Tasks** in the toolbar shows today's tasks, overdue ones included, or **All** open
 ones. Check a task to complete it; until you close the popup, clearing the checkbox takes that back.
 
+**Change the icon:** right-click **Quiet Tasks** in the toolbar, choose **Settings for Quiet Tasks…** and pick a square, a circle or a calendar
+under **Icon**.
+
 ## GNOME
 
 Needs GNOME Shell 46 to 51.
