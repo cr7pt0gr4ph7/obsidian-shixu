@@ -132,12 +132,16 @@ popup SHALL show its title and the reason, with "Try again" and "Delete".
 
 ### Requirement: Task popup
 
-The button "Quiet Tasks" in Thunderbird's toolbar SHALL open a popup with the open tasks that are
+The button "Quiet Tasks" in Thunderbird's toolbar SHALL be there on every tab, not only in the mail space, and SHALL open a popup with the open tasks that are
 overdue or due today, and with "All" every open task, under "Overdue", "Today", "Later" and "No
 date". Which tasks belong to today, and their order, SHALL be as in Obsidian. Each task SHALL show its
 title, its list, its time, a date that is not today, whether it is in progress, waiting or important, and its
 open subtasks.
 When a context chosen in Obsidian leaves out tasks, the popup SHALL name it. The popup SHALL follow changes in Obsidian while it is open.
+
+#### Scenario: Every tab
+- **WHEN** the user switches to the calendar, the address book or the add-on's settings
+- **THEN** the button is still in the toolbar
 
 #### Scenario: Today's tasks
 - **GIVEN** an overdue task, two tasks due today, one due in three days and one without a date
@@ -250,6 +254,26 @@ there too.
 #### Scenario: Disconnect while Obsidian is closed
 - **WHEN** "Disconnect" is chosen while Obsidian is closed
 - **THEN** the settings offer "Connect" and say that Thunderbird must be removed in Obsidian too
+
+### Requirement: Choice of the toolbar icon
+
+The add-on's settings SHALL offer three icons for its buttons, in the toolbar and above a mail, under "Icon":
+"Square", "Circle" and "Calendar", the icon of the plugin's tab in Obsidian. The circle SHALL be the default. A
+choice SHALL apply at once and SHALL be kept when Thunderbird is closed. The context menu of both buttons SHALL
+offer "Settings for Quiet Tasks…", which opens the settings.
+
+#### Scenario: Default icon
+- **GIVEN** the user never chose an icon
+- **THEN** the buttons show the circle, and it is chosen in the settings
+
+#### Scenario: Choose an icon
+- **WHEN** the user chooses "Calendar" in the settings
+- **THEN** both buttons show the calendar at once
+- **AND** after a restart they still show it, and it is chosen in the settings
+
+#### Scenario: Settings from the menu
+- **WHEN** the user right-clicks a button of the add-on and chooses "Settings for Quiet Tasks…"
+- **THEN** the add-on's settings open and no task is created
 
 ### Requirement: Language and look
 

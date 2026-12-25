@@ -26,3 +26,8 @@ it("asks for no more access than it needs", () => {
   expect(manifest.permissions).toEqual(["alarms", "menus", "messagesRead", "scripting", "storage"]);
   expect(manifest.host_permissions).toEqual(["http://127.0.0.1/*"]);
 });
+
+// @tg: verifies:: [[openspec:thunderbird-extension#Task popup#Every tab]]
+it("shows its button in every space of Thunderbird", () => {
+  expect(JSON.parse(read("static/manifest.json")).action.allowed_spaces).toEqual([]);
+});

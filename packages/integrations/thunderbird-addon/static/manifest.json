@@ -15,6 +15,7 @@
     "default_title": "__MSG_showTasks__",
     "default_label": "__MSG_extensionName__",
     "default_popup": "popup.html",
+    "allowed_spaces": [],
     "default_icon": "icons/toolbar.svg"
   },
   "message_display_action": {

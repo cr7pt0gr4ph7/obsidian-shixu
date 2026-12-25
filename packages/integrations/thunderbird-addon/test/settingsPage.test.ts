@@ -4,6 +4,7 @@ import type { Connection } from "@quiet-tasks/app-client";
 import { afterEach, expect, it, vi } from "vitest";
 import { CONNECTION_KEY } from "@quiet-tasks/webextension-client/connection";
 import { SettingsPage } from "#thunderbird/settingsPage";
+import { ICON_KEY } from "#thunderbird/toolbarIcon";
 import { stubBrowser } from "./browser-stub";
 import { connectTo, startMock } from "./mock-obsidian";
 
@@ -93,4 +94,30 @@ it("says that Obsidian still knows the add-on if it could not be told", async ()
   button("Disconnect").click();
   await vi.waitFor(() => expect(text()).toContain("Remove Thunderbird there too"));
   expect(button("Connect")).toBeDefined();
+});
+
+const icons = () => [...document.querySelectorAll<HTMLInputElement>("input[type=radio]")].map((r) => [r.parentElement!.textContent, r.checked]);
+
+// @tg: verifies:: [[openspec:thunderbird-extension#Choice of the toolbar icon#Default icon]]
+it("offers three icons, with the circle chosen", async () => {
+  await open();
+  expect(icons()).toEqual([["Square", false], ["Circle", true], ["Calendar", false]]);
+});
+
+// @tg: verifies:: [[openspec:thunderbird-extension#Choice of the toolbar icon#Choose an icon]]
+it("shows the chosen icon on both buttons and keeps it", async () => {
+  await open();
+  document.querySelector<HTMLInputElement>("input[value=calendar]")!.click();
+  const calendar = { path: "/icons/toolbar-calendar.svg" };
+  await vi.waitFor(() => expect(browser.action.setIcon).toHaveBeenLastCalledWith(calendar));
+  expect(browser.messageDisplayAction.setIcon).toHaveBeenLastCalledWith(calendar);
+  expect(browser.data[ICON_KEY]).toBe("calendar");
+
+  const chosen = [["Square", false], ["Circle", false], ["Calendar", true]];
+  button("Connect").click(); // draws the page again
+  expect(icons()).toEqual(chosen);
+  stop?.();
+  document.body.replaceChildren();
+  stop = await new SettingsPage(document.body, { ports: [mock.port] }).start();
+  expect(icons()).toEqual(chosen);
 });

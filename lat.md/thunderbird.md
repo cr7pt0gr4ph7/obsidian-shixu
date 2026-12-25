@@ -58,6 +58,8 @@ Tasks are shown in the popup of a button in Thunderbird's toolbar, not in a spac
 
 The popup opens next to the mail, needs no experiment API, and the change stream is needed only while it is open.
 
+The button is there on every tab, not only in the mail space, which is Thunderbird's default. Asked for by the user on 2026-12-25. The empty `allowed_spaces` in the manifest means all spaces; an update adds the button to them (Thunderbird 162).
+
 <option id="space" outcome="rejected">
 
 A space in the spaces toolbar: more room, but it covers the mail, and Obsidian already shows the full view.
@@ -69,6 +71,21 @@ A space in the spaces toolbar: more room, but it covers the mail, and Obsidian a
 A pane beside the message, as calendars have: possible only with an experiment API, which can break with every Thunderbird release and is reviewed more strictly.
 
 </option>
+
+## Choice of icon
+
+The add-on's settings offer a square, a circle and a calendar for its two buttons. The circle stays the default. Asked for by the user on 2026-12-25.
+
+- constrains:: [[openspec:thunderbird-extension#Choice of the toolbar icon]]
+- motivated_by:: [[decisions#Bundled Lucide icons]] {weight: secondary, note: "the plugin draws the tab icon from the same set"}
+
+The calendar is Lucide's `calendar-check`, the icon of the Quiet Tasks tab in Obsidian; the other two are the project's own drawings. [[packages/integrations/thunderbird-addon/src/toolbarIcon.ts#showIcon]] sets the icon whenever the background page starts, as Thunderbird forgets it. The add-on list shows the icon of the manifest.
+
+The choice was a submenu of the buttons' context menu at first; the user moved it to the settings the same day. The context menu has "Settings for Quiet Tasks…" instead, as Thunderbird's own entries there only lead to the add-on list.
+
+The settings page sets the icon itself and does not wait for it: `messageDisplayAction.setIcon` sets it but never resolves while no mail is shown (Thunderbird 162).
+
+Lucide's ISC License allows this if its notice comes with every copy: `LUCIDE-LICENSE.txt`, the `LICENSE` file of the `lucide` package, lies next to the icons and is packed with the add-on.
 
 ## One action for new tasks
 
