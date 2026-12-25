@@ -1,16 +1,18 @@
 import { wakeWhileWaiting } from "@quiet-tasks/webextension-client/alarm";
+import type { Storage } from "@quiet-tasks/webextension-client/storage";
 import type { FlushResult, NewTask, Outbox } from "./backend/backend";
 import { captureTab } from "./capture/captureTab";
 import { tr } from "./i18n";
 import { clearNotice, noticeClicked, tellWaiting } from "./notice";
 import { WAITING_CHANGED, type Answers, type CaptureAnswer, type Request } from "./messages";
+import { showIcon } from "./toolbarIcon";
 
 const ALARM = "send-waiting";
 const RED = "#ef4444";
 const BLUE = "#0071e3";
 
 /** Registers all listeners at once: Chrome only wakes the worker for those that exist after its first run */
-export function createWorker(outbox: Outbox) {
+export function createWorker(outbox: Outbox, storage: Storage) {
   /** Show how many tasks wait, and try again every minute while some do */
   const showWaiting = async () => {
     const all = await outbox.waiting();
@@ -104,6 +106,7 @@ export function createWorker(outbox: Outbox) {
   void chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
   // Chrome may drop alarms when it is restarted or updated
   void showWaiting();
+  void showIcon(storage);
 
   chrome.runtime.onStartup.addListener(() => void flush());
   chrome.alarms.onAlarm.addListener((alarm) => {

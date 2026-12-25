@@ -270,6 +270,30 @@ describe("connection", () => {
   });
 });
 
+describe("toolbar icon", () => {
+  const chosen = () => screen.getAllByRole<HTMLInputElement>("radio").find((r) => r.checked)?.labels![0].textContent!.trim();
+
+  // @tg: verifies:: [[openspec:chrome-extension#Choice of the toolbar icon#Default icon]]
+  // @tg: verifies:: [[openspec:chrome-extension#Choice of the toolbar icon#Choose an icon]]
+  it("is chosen in the settings, applies at once and is kept", async () => {
+    const { unmount } = open({ showSettings: true });
+    const icons = await screen.findByRole("radiogroup", { name: "Icon" });
+    await vi.waitFor(() => expect(chosen()).toBe("Square"));
+    await fireEvent.click(within(icons).getByRole("radio", { name: "Calendar" }));
+    await vi.waitFor(() => expect(fake.chrome.action.setIcon.mock.lastCall?.[0].path[16]).toBe("/icons/calendar-16.png"));
+    unmount();
+    open({ showSettings: true });
+    await vi.waitFor(() => expect(chosen()).toBe("Calendar"));
+  });
+
+  it("can be chosen while the extension is not connected", async () => {
+    await backend.disconnect();
+    open({ showSettings: true });
+    await button("Connect");
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
+  });
+});
+
 describe("new tasks", () => {
   it("lists waiting tasks and discards them", async () => {
     await backend.change((s) => void (s.running = false));

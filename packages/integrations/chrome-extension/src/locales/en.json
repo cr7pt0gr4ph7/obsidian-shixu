@@ -62,6 +62,10 @@
   "shortcutText": "New task from the selected text or page",
   "shortcutNone": "Not set",
   "changeShortcut": "Change…",
+  "icon": "Icon",
+  "iconSquare": "Square",
+  "iconCircle": "Circle",
+  "iconCalendar": "Calendar",
   "context": "Context: {{name}}",
   "truncated": "Only the first {{count}} tasks are shown"
 }

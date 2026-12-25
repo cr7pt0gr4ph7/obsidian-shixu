@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FlushResult, NewTask, Outbox } from "#chrome-extension/backend/backend";
-import { memoryStorage } from "@quiet-tasks/webextension-client/storage";
+import { memoryStorage, type Storage } from "@quiet-tasks/webextension-client/storage";
 import { WAITING_CHANGED } from "#chrome-extension/messages";
+import { chooseIcon } from "#chrome-extension/toolbarIcon";
 import { createWorker } from "#chrome-extension/worker";
 import { fakeChrome } from "./chrome";
 import { FakeBackend } from "./fake";
@@ -10,18 +11,20 @@ const tab = { id: 1, windowId: 7, url: "https://example.com/", title: "A page" }
 
 let fake: ReturnType<typeof fakeChrome>;
 let backend: FakeBackend;
+let storage: Storage;
 const running = (value: boolean) => backend.change((s) => void (s.running = value));
 const send = (request: unknown) => new Promise((respond) => void fake.chrome.runtime.onMessage.fire(request, { id: "extension" }, respond));
 const waiting = async () => (await backend.waiting()).map((t) => t.text);
 
 beforeEach(async () => {
   fake = fakeChrome();
+  storage = memoryStorage();
   backend = new FakeBackend(memoryStorage());
   await running(true);
 });
 
 describe("ways to capture", () => {
-  beforeEach(() => createWorker(backend));
+  beforeEach(() => createWorker(backend, storage));
 
   // @tg: verifies:: [[openspec:chrome-extension#Ways to capture#Shortcut]]
   it("creates a task with the shortcut", async () => {
@@ -65,7 +68,7 @@ describe("ways to capture", () => {
 describe("tasks that wait for Obsidian", () => {
   // @tg: verifies:: [[openspec:chrome-extension#Tasks wait for Obsidian#Obsidian is not running]]
   it("keeps the task, shows the number and sends it later", async () => {
-    createWorker(backend);
+    createWorker(backend, storage);
     await running(false);
     fake.chrome.tabs.query.mockResolvedValue([tab]);
     expect(await send({ type: "capture", windowId: 7 })).toBe("waiting");
@@ -81,7 +84,7 @@ describe("tasks that wait for Obsidian", () => {
   // @tg: verifies:: [[openspec:chrome-extension#Tasks wait for Obsidian#Chrome was restarted]]
   it("sets the alarm again when the worker starts", async () => {
     await backend.add({ text: "Left over" });
-    createWorker(backend);
+    createWorker(backend, storage);
     await vi.waitFor(() => expect(fake.alarms.size).toBe(1));
   });
 
@@ -90,7 +93,7 @@ describe("tasks that wait for Obsidian", () => {
     await running(false);
     await backend.add({ text: "One" });
     await backend.add({ text: "Two" });
-    createWorker(backend);
+    createWorker(backend, storage);
     const [{ key }] = await backend.waiting();
     await send({ type: "discard", key });
     expect([await waiting(), fake.badge()]).toEqual([["Two"], "1"]);
@@ -107,7 +110,7 @@ describe("tasks that wait for Obsidian", () => {
   // @tg: verifies:: [[openspec:chrome-extension#Notification about a waiting task#Obsidian is not running]]
   it("shows a notification that opens the panel, until the task is sent", async () => {
     let flushed: FlushResult = { waiting: 1, stopped: "unreachable" };
-    createWorker(outbox({ flush: async () => flushed, waiting: async () => (flushed.waiting ? [{ key: "1", text: "A page", refused: false }] : []) }));
+    createWorker(outbox({ flush: async () => flushed, waiting: async () => (flushed.waiting ? [{ key: "1", text: "A page", refused: false }] : []) }), storage);
     fake.chrome.commands.onCommand.fire("capture", tab);
     await vi.waitFor(() => expect(fake.notices.size).toBe(1));
     expect([...fake.notices.values()][0].message).toContain('"A page" is waiting');
@@ -133,7 +136,7 @@ describe("tasks that wait for Obsidian", () => {
 
   // @tg: verifies:: [[openspec:chrome-extension#Notification about a waiting task#Not connected yet]]
   it("shows a notification that opens the settings if the extension is not connected", async () => {
-    createWorker(outbox({ flush: async () => ({ waiting: 1, stopped: "unpaired" }), waiting: async () => [{ key: "1", text: "A page", refused: false }] }));
+    createWorker(outbox({ flush: async () => ({ waiting: 1, stopped: "unpaired" }), waiting: async () => [{ key: "1", text: "A page", refused: false }] }), storage);
     fake.chrome.commands.onCommand.fire("capture", tab);
     await vi.waitFor(() => expect(fake.notices.size).toBe(1));
     fake.chrome.notifications.onClicked.fire([...fake.notices.keys()][0]);
@@ -141,7 +144,7 @@ describe("tasks that wait for Obsidian", () => {
   });
 
   it("shows no notification while Obsidian is only busy", async () => {
-    createWorker(outbox({ flush: async () => ({ waiting: 1, stopped: "busy" }) }));
+    createWorker(outbox({ flush: async () => ({ waiting: 1, stopped: "busy" }) }), storage);
     fake.chrome.tabs.query.mockResolvedValue([tab]);
     expect(await send({ type: "capture", windowId: 7 })).toBe("waiting");
     expect(fake.chrome.notifications.create).not.toHaveBeenCalled();
@@ -150,7 +153,7 @@ describe("tasks that wait for Obsidian", () => {
   // @tg: verifies:: [[openspec:chrome-extension#Tasks wait for Obsidian#Obsidian stays in the background]]
   it("brings Obsidian to the front from the same tab, but only after an action of the user", async () => {
     let openUrl = "obsidian://quiet-tasks";
-    createWorker(outbox({ flush: async () => ({ waiting: 0, openUrl }) }));
+    createWorker(outbox({ flush: async () => ({ waiting: 0, openUrl }) }), storage);
     fake.chrome.tabs.query.mockResolvedValue([tab]);
     await send({ type: "flush" });
     expect(fake.chrome.tabs.update).not.toHaveBeenCalled();
@@ -162,11 +165,29 @@ describe("tasks that wait for Obsidian", () => {
   });
 
   it("does not try a refused task again, and reports one that can't be saved", async () => {
-    createWorker(outbox({ waiting: async () => [{ key: "1", text: "Bad", refused: true }], add: () => Promise.reject(new Error("full")) }));
+    createWorker(outbox({ waiting: async () => [{ key: "1", text: "Bad", refused: true }], add: () => Promise.reject(new Error("full")) }), storage);
     await vi.waitFor(() => expect(fake.badge()).toBe("1"));
     expect(fake.alarms.size).toBe(0);
     fake.chrome.tabs.query.mockResolvedValue([tab]);
     expect(await send({ type: "capture", windowId: 7 })).toBe("failed");
     expect(fake.badge()).toBe("!");
+  });
+});
+
+describe("toolbar icon", () => {
+  const shown = () => fake.chrome.action.setIcon.mock.lastCall?.[0].path[16];
+
+  // @tg: verifies:: [[openspec:chrome-extension#Choice of the toolbar icon#Default icon]]
+  it("is the square until the user chooses another one", async () => {
+    createWorker(backend, storage);
+    await vi.waitFor(() => expect(shown()).toBe("/icons/16.png"));
+  });
+
+  // @tg: verifies:: [[openspec:chrome-extension#Choice of the toolbar icon#Choose an icon]]
+  it("is the chosen one again after Chrome was restarted", async () => {
+    await chooseIcon(storage, "calendar");
+    fake = fakeChrome();
+    createWorker(backend, storage);
+    await vi.waitFor(() => expect(shown()).toBe("/icons/calendar-16.png"));
   });
 });

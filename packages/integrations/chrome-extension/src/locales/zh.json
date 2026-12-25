@@ -60,6 +60,10 @@
   "shortcutText": "用所选文字或当前页面新建事项",
   "shortcutNone": "未设置",
   "changeShortcut": "更改…",
+  "icon": "图标",
+  "iconSquare": "方形",
+  "iconCircle": "圆形",
+  "iconCalendar": "日历",
   "context": "情境：{{name}}",
   "truncated": "仅显示前 {{count}} 个事项"
 }
