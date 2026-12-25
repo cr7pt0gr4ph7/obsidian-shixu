@@ -418,6 +418,26 @@ export class QxSettingTab extends PluginSettingTab {
       this.pageLinks(),
       this.todayDefinitions(),
       this.quirkDefinitions(),
+      {
+        type: "group",
+        heading: tr("settings.helpQuickSyntax"),
+        items: [
+          {
+            name: tr("settings.helpQuickSyntax"),
+            render: (setting) => {
+              // The help is one box spanning the row, in place of the row's name and controls
+              setting.settingEl.empty();
+              setting.settingEl.addClass("qx-help-item");
+              const help = setting.settingEl.createDiv("qx-help-box");
+              for (const sec of tr("help.sections", { returnObjects: true })) {
+                help.createDiv("qx-help-title").setText(sec.title);
+                const ul = help.createEl("ul");
+                for (const it of sec.items) ul.createEl("li", { text: it });
+              }
+            },
+          },
+        ],
+      },
     ];
   }
 
@@ -504,13 +524,6 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.historyPage"),
           desc: tr("settings.historyPageDesc"),
           items: [this.historyDefinitions(), this.backupDefinitions()],
-        },
-        {
-          type: "page",
-          id: "help",
-          name: tr("settings.helpQuickSyntax"),
-          desc: tr("settings.helpPageDesc"),
-          items: [this.helpDefinitions()],
         },
       ],
     };
@@ -2152,30 +2165,6 @@ export class QxSettingTab extends PluginSettingTab {
             key: "settingsBackups",
             defaultValue: String(DEFAULT_SETTINGS.settingsBackups),
             options: { "0": tr("settings.retentionOff"), ...Object.fromEntries(counts.map((n) => [n, n])) },
-          },
-        },
-      ],
-    };
-  }
-
-  /** The page "Help & quick syntax": one box that explains quick add, search, mouse and touch actions and shortcuts */
-  // @tg: implements:: [[openspec:settings#Quick add settings and help]]
-  private helpDefinitions(): SettingDefinitionGroup {
-    return {
-      type: "group",
-      items: [
-        {
-          name: tr("settings.helpQuickSyntax"),
-          render: (setting) => {
-            // The help is one box spanning the row, in place of the row's name and controls
-            setting.settingEl.empty();
-            setting.settingEl.addClass("qx-help-item");
-            const help = setting.settingEl.createDiv("qx-help-box");
-            for (const sec of tr("help.sections", { returnObjects: true })) {
-              help.createDiv("qx-help-title").setText(sec.title);
-              const ul = help.createEl("ul");
-              for (const it of sec.items) ul.createEl("li", { text: it });
-            }
           },
         },
       ],
