@@ -62,6 +62,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 - "Adding tasks" (see "Quick add settings and help" and "Capture settings")
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
+- "Motivation" (see "Motivation settings", "Streak settings" and "Daily goal setting")
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 
@@ -1191,15 +1192,14 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The settings tab SHALL have a "Motivation" section, with a description,
-for optional encouragement in the view. It SHALL offer the toggle
+The settings SHALL have the page "Motivation", with a description, for optional encouragement in the view. It SHALL offer the toggle
 'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
 and apply to an open view.
 
 #### Scenario: Motivation section
-- **WHEN** the user opens the settings tab of a new installation
-- **THEN** a "Motivation" heading with a description offers 'Show "Day complete"', which has a description and is on
+- **WHEN** the user opens "Motivation" in the settings of a new installation
+- **THEN** the page has a description and offers 'Show "Day complete"', which has a description and is on
 
 #### Scenario: Turning the line off
 - **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
@@ -1208,7 +1208,7 @@ and apply to an open view.
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the section is named "激励" and the toggle "显示“今日已完成”"
+- **THEN** the page is named "激励" and the toggle "显示“今日已完成”"
 
 ### Requirement: Date chip settings
 
@@ -1240,7 +1240,7 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 ### Requirement: Streak settings
 
-The "Motivation" section of the settings tab SHALL offer, each with a description: "Rest days", one
+The page "Motivation" SHALL offer, each with a description: "Rest days", one
 toggle per weekday from Monday to Sunday (none chosen by default); "Allow one missed day a week"
 (off by default); "Day-off tag", a text field (empty by default) with tag suggestions as for a
 grouping rule's "Match"; and "Remind me in the evening when a streak is at risk" (on by default).
@@ -1251,8 +1251,8 @@ an empty value SHALL mean that no task is a day-off task. Changes SHALL be saved
 to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
-- **WHEN** the user opens the settings tab of a new installation
-- **THEN** "Motivation" offers "Rest days" with seven toggles from Monday to Sunday, all off, "Allow one missed day a week", off, an empty "Day-off tag" and "Remind me in the evening when a streak is at risk", on
+- **WHEN** the user opens "Motivation" in the settings of a new installation
+- **THEN** it offers "Rest days" with seven toggles from Monday to Sunday, all off, "Allow one missed day a week", off, an empty "Day-off tag" and "Remind me in the evening when a streak is at risk", on
 
 #### Scenario: Choose the weekend
 - **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
@@ -1284,15 +1284,15 @@ to an open view and SHALL NOT rewrite any list file.
 
 ### Requirement: Daily goal setting
 
-The "Motivation" section of the settings tab SHALL offer "Daily goal", with a description, as a
+The page "Motivation" SHALL offer "Daily goal", with a description, as a
 selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
 day". The description SHALL say that top-level tasks count on the day they are completed and that
 past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
 open view; a saved value that is not a whole number from 1 to 10 SHALL be read as "Off".
 
 #### Scenario: Off by default
-- **WHEN** the user opens the settings tab of a new installation
-- **THEN** "Daily goal" under "Motivation" has a description and "Off" is chosen
+- **WHEN** the user opens "Motivation" in the settings of a new installation
+- **THEN** "Daily goal" has a description and "Off" is chosen
 
 #### Scenario: Set a goal
 - **GIVEN** the Quiet Tasks view is open on "My day" and 1 task was completed today
