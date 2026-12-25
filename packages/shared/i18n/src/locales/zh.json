@@ -881,8 +881,6 @@
     "focusLogFileDesc": "每次专注都会在此添加一行，例如 <code>- 2026-12-19 09:30 25m [[工作]] 写报告</code>。统计只读取此文件；更改后不会移动旧文件。",
     "focusRangeInvalid": "请输入 {{min}} 到 {{max}} 之间的整数",
     "motivationDesc": "可选的激励提示，根据你的事项清单计算。",
-    "showDayComplete": "显示「今日已完成」一行",
-    "showDayCompleteDesc": "今天的事项全部完成后，在「我的一天」中显示一行字，例如「今日已完成 · 共 7 项」。",
     "restDays": "休息日",
     "restDaysDesc": "这些日子没有完成事项也不会中断连续记录；完成的事项照样计入。也适用于过去的日子。",
     "weekdays": [

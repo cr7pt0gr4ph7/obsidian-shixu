@@ -2584,7 +2584,6 @@ describe("settings", () => {
 });
 
 describe("settings: motivation", () => {
-  const SHOW = 'Show "Day complete" line';
   const REST = "Rest days";
   const MISSED = "Allow one missed day a week";
   const TAG = "Day-off tag";
@@ -2598,7 +2597,7 @@ describe("settings: motivation", () => {
 
   describe("motivation settings", () => {
     // @tg: verifies:: [[openspec:settings#Motivation settings#Goals group]]
-    it("has a described Goals group, with the toggle on", async () => {
+    it("has a described Goals group, without a setting for \"Day complete\"", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Planning, focus & motivation");
       for (const [heading, desc] of [
@@ -2610,31 +2609,16 @@ describe("settings: motivation", () => {
         const row = [...t.el.querySelectorAll(".setting-item-heading")].find((el) => text(el.querySelector(".setting-item-name")) === heading);
         expect(text(row!.querySelector(".setting-item-description"))).toContain(desc);
       }
-      expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after N days"]);
+      expect(section(t.el, "Goals")).toEqual([GOAL, "Mark goals as neglected after N days"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
-      expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
-      expect(t.toggle(SHOW).checked).toBe(true);
-    });
-
-    // @tg: verifies:: [[openspec:settings#Motivation settings#Turning the line off]]
-    it("hides the line in an open view and keeps the toggle off after a restart", async () => {
-      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21" }, now: MON });
-      expect(text(h.$(".qx-day-complete"))).toBe("Day complete · 2 done");
-      const t = settingsTab(h, "Planning, focus & motivation");
-      await h.toggle(t.toggle(SHOW));
-      expect(h.$(".qx-day-complete")).toBeNull();
-      expect(h.saved.showDayComplete).toBe(false);
-      await h.restart();
-      expect(settingsTab(h, "Planning, focus & motivation").toggle(SHOW).checked).toBe(false);
-      expect(h.$(".qx-day-complete")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
-    it("names the page 规划、专注与激励 and the toggle 显示「今日已完成」一行 in Chinese", async () => {
+    it("names the page 规划、专注与激励 and the daily goal 显示每日目标 in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
         const t = settingsTab(h, "规划、专注与激励");
         expect(t.headings()).toContain("规划、专注与激励");
-        expect(t.toggle("显示「今日已完成」一行")).not.toBeNull();
+        expect(t.select("显示每日目标")).not.toBeNull();
       });
     });
   });

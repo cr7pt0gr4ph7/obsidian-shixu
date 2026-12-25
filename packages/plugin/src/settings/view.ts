@@ -185,7 +185,6 @@ export class QxSettingTab extends PluginSettingTab {
     // Open views clear their batch selection when they see the new scope (see `QxViewContext.refresh`)
     batchSelectionScope: () => this.plugin.store.trigger("update"),
     focusStatusBar: () => this.plugin.refreshFocusStatusBar(),
-    showDayComplete: () => this.plugin.store.trigger("update"),
     allowMissedDay: () => this.plugin.store.trigger("update"),
     streakReminder: () => this.plugin.store.trigger("update"),
     dailyGoal: () => this.plugin.store.trigger("update"),
@@ -1753,8 +1752,8 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Goals" and "Streak": optional encouragement in the view (the daily goal, "Day complete" and the mark of neglected goals,
-   * then the streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
+   * "Goals" and "Streak": optional encouragement in the view (the daily goal and the mark of neglected goals, then the
+   * streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
    */
   // @tg: implements:: [[openspec:settings#Motivation settings]]
   // @tg: implements:: [[openspec:settings#Streak settings]]
@@ -1778,11 +1777,6 @@ export class QxSettingTab extends PluginSettingTab {
                 ...Object.fromEntries(Array.from({ length: MAX_DAILY_GOAL }, (_, i) => [String(i + 1), tr("settings.dailyGoalCount", { count: i + 1 })])),
               },
             },
-          },
-          {
-            name: tr("settings.showDayComplete"),
-            desc: tr("settings.showDayCompleteDesc"),
-            control: { type: "toggle", key: "showDayComplete" },
           },
           {
             id: "goalNeglectDays",
