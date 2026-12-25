@@ -63,6 +63,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Adding tasks" (see "Quick add settings and help" and "Capture settings")
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
 - "Motivation" (see "Motivation settings", "Streak settings" and "Daily goal setting")
+- "Task groups" (see "Grouping rule settings")
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 
@@ -223,7 +224,7 @@ SHALL be re-read from the new folder. Folders SHALL only be created when content
 
 ### Requirement: Grouping rule settings
 
-The settings tab SHALL have a "Task groups" section that edits the grouping
+The settings SHALL have the page "Task groups" that edits the grouping
 rules (see list-boards "Grouping rules"): one row per rule, in order, without a visible name and with
 the "Header" and "Match" fields starting at the left edge, then an "Enabled" toggle and controls to move
 and delete the rule, and a control to add one: in Obsidian 1.13 and later the list's drag handle (or

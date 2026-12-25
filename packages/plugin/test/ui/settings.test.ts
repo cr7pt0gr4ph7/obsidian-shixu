@@ -1799,9 +1799,9 @@ describe("settings", () => {
 
     it("says what a rule does while there are none", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
-      // Without rules, the list says what a rule does above "Add group"
-      expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
+      const t = settingsTab(h, "Task groups");
+      // The page starts with a description. Without rules, the list says what a rule does above "Add group"
+      expect(section(t.el, "Task groups")).toEqual(["", "", "Add group"]);
       expect(t.el.textContent).toContain("Add a header with the tasks it groups.");
     });
 
@@ -1809,11 +1809,11 @@ describe("settings", () => {
     it("adds a rule that an open view with groups on uses right away", async () => {
       const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "all", groupTasks: true } });
       expect(h.$(".qx-task-group-head")).toBeNull();
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Task groups");
       await h.click(t.button("Add group"));
       const [r] = ruleRows(t.el);
       // Rules have no visible name, only an accessible one
-      expect(section(t.el, "Task groups")).toEqual(["", "Add group"]);
+      expect(section(t.el, "Task groups")).toEqual(["", "", "Add group"]);
       expect(r.row.getAttribute("aria-label")).toBe("Group 1");
       await h.type(r.header, "Work");
       await h.type(r.match, "#Work");
@@ -1832,7 +1832,7 @@ describe("settings", () => {
           ],
         },
       });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Task groups");
       let rows = ruleRows(t.el);
       expect(rows.map((r) => r.header.value)).toEqual(["A", "B"]);
       expect(rows[0].button("Move up").disabled).toBe(true);
@@ -1852,7 +1852,7 @@ describe("settings", () => {
         files: { Home: "- [ ] a #work\n- [ ] b #Projects/External" },
         settings: { groupingRules: [{ enabled: true, header: "P", match: "" }] },
       });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Task groups");
       const [r] = ruleRows(t.el);
       const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map((e) => text(e));
       await h.type(r.match, "#");
@@ -1868,7 +1868,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Unsupported match]]
     it("marks a match that is not a tag", async () => {
       const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "W", match: "#Work" }] } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Task groups");
       const [r] = ruleRows(t.el);
       const hint = "Match a tag, such as #Work or #Projects/External.";
       const hintEl = r.row.querySelector(".qx-group-hint")!;
@@ -1901,7 +1901,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Customizations", "Markdown settings"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Planning & focus", "Motivation", "Task groups", "Customizations", "Markdown settings"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1924,7 +1924,8 @@ describe("settings", () => {
   describe("setting definitions", () => {
     type Item = { type?: string; heading?: string; id?: string; name?: string; render?: unknown; control?: { key: string }; action?: unknown; items?: Item[] };
     const definitions = (h: Harness) => h.app.__settingTabs[0].getSettingDefinitions() as Item[];
-    const list = (h: Harness) => definitions(h).find((d) => d.type === "list" && (d as { id?: string }).id === "grouping-rules") as Item & {
+    const page = (h: Harness, id: string) => definitions(h)[1].items!.find((d) => d.id === id)!;
+    const list = (h: Harness) => page(h, "task-groups").items!.find((d) => d.type === "list" && (d as { id?: string }).id === "grouping-rules") as Item & {
       onReorder(from: number, to: number): void;
       onDelete(i: number): void;
       addItem: { name: string; action(el: HTMLElement): void };
@@ -1940,8 +1941,6 @@ describe("settings", () => {
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
         "group:More settings",
-        "group:Task groups",
-        "list:",
         "group:Calendars",
         "list:",
         "group:Today panel and status bar",
@@ -1961,7 +1960,7 @@ describe("settings", () => {
       };
       check(defs);
       expect(list(h).items).toHaveLength(2);
-      const adding = defs[1].items!.find((d) => d.id === "adding-tasks")!;
+      const adding = page(h, "adding-tasks");
       expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add parsing", "Capture"]);
       expect(adding.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
@@ -2006,6 +2005,18 @@ describe("settings", () => {
       ]);
       expect(update).toHaveBeenCalledTimes(3);
       expect(display).not.toHaveBeenCalled();
+    });
+
+    // The rows of an open page are not in the tab's `containerEl`
+    // @tg: verifies:: [[openspec:settings#Settings pages#Page stays open]]
+    it("adds a rule on the open page and focuses its header", async () => {
+      apiVersion.current = "1.13.0";
+      const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ enabled: true, header: "A", match: "#a" }] } });
+      const el = openNativePage(h, "task-groups");
+      await h.click(settingRow(el, "Add group").querySelector("button")!);
+      const inputs = [...el.querySelectorAll<HTMLInputElement>(".qx-group-header-input")];
+      expect(inputs.map((x) => x.value)).toEqual(["A", ""]);
+      expect(document.activeElement).toBe(inputs[1]);
     });
   });
   describe("settings changed outside the plugin", () => {

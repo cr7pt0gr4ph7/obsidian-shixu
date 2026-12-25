@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Customizations" and "Markdown settings".
+The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Customizations" and "Markdown settings".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -140,7 +140,7 @@ The first two buttons, and the commands "Update list figures" and "Create list d
 
 ### Grouping rules
 
-The "Task groups" section of the settings tab: an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
+The settings page "Task groups": an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
 
 The match field suggests the tasks' tags and their parent tags while typing. Rules can be added, moved and deleted there (in Obsidian 1.13 and later with the list's "+", drag handle and delete button, before that with buttons; see [[decisions#Settings tab from setting definitions]]); a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
 
@@ -148,7 +148,7 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 ### Calendars
 
-The "Calendars" section after "Task groups": the "Store feed URLs as secrets" toggle, "Refresh", and a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled".
+The "Calendars" section: the "Store feed URLs as secrets" toggle, "Refresh", and a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled".
 
 "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 
