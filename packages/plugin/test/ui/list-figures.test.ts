@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import type { Harness } from "./harness";
+import { openSettings, settingRow } from "./settings-page";
 import { TASKS, settle, setup, text } from "./harness";
 
 /** The All view with overdue dates kept as written and the list figures on */
@@ -25,16 +26,11 @@ async function answer(h: Harness, label: string) {
   await settle();
 }
 
-/** The plugin's settings tab, attached to the document */
+/** The list figure settings under "Markdown settings" */
 function settingsTab(h: Harness) {
-  const tab = h.app.__settingTabs[0];
-  document.body.appendChild(tab.containerEl);
-  tab.hide();
-  tab.display();
-  const el = tab.containerEl as HTMLElement;
-  const setting = (name: string) => [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name)!;
+  const el = openSettings(h, "Markdown settings");
   return {
-    toggle: () => setting("Write list figures to frontmatter").querySelector("input[type=checkbox]") as HTMLInputElement,
+    toggle: () => settingRow(el, "Write list figures to frontmatter").querySelector("input[type=checkbox]") as HTMLInputElement,
     button: (label: string) => [...el.querySelectorAll<HTMLButtonElement>("button")].find((b) => text(b) === label)!,
   };
 }

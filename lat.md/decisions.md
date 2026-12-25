@@ -878,7 +878,7 @@ Key caps drawn next to each button's text: they would take width in narrow dialo
 
 The settings tab describes its rows once, as Obsidian setting definitions, and both Obsidian's own renderer (1.13 and later) and a small compatibility renderer for older versions draw them.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings/compat.ts#groupDescription]]), because Obsidian's groups have none.
+[[packages/plugin/src/settings/view.ts#QxSettingTab#getSettingDefinitions]] returns groups of rows. Plain toggles and dropdowns are `control` definitions that read and write through the tab's `getControlValue` and `setControlValue`, which also run a setting's side effects (re-sorting the view, rewriting the field format, the quick-add languages). Rows with their own commit rules, such as the folder and field name inputs, are `render` definitions. The field names are a `page`: a link row that opens them in place of the other settings; so are most areas of the tab, see [[decisions#One page per settings area]]. The grouping rules are a `list`, so Obsidian moves them by drag and drop or Alt+Arrow keys, deletes them with its delete button and adds one with its "+" button. A group's description is a row of its own ([[packages/plugin/src/settings/compat.ts#groupDescription]]), because Obsidian's groups have none.
 
 [[packages/plugin/src/settings/view.ts#QxSettingTab#display]] passes the same definitions to [[packages/plugin/src/settings/compat.ts#renderSettingDefinitions]], which draws them with `new Setting(...)` as before: descriptions under the headings, and "Move up", "Move down", "Delete" buttons and an "Add group" row for the list. [[packages/plugin/src/settings/compat.ts#renderSettingPages]] draws a page as a link row with its value and, once opened, as a header with a "Back" button above the page's items.
 
@@ -907,6 +907,26 @@ The two Obsidian lines show the grouping rules differently (drag handle and "+" 
 </consequence>
 
 - motivated_by:: [[constraints#Settings tab rendering by Obsidian version]] {weight: primary}
+
+## One page per settings area
+
+The settings tab keeps the general settings and links to a page for each other area under "More settings", because one tab with every setting took many screens to scroll through.
+
+[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; a page holds the same groups of definitions as before. "General", "Today panel and status bar" and "Quirks & workarounds" stay on the tab. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
+
+<option outcome="rejected">
+
+Several settings tabs of the plugin: Obsidian lists each plugin once in its settings, and the names would crowd its sidebar.
+
+</option>
+
+<consequence kind="bad">
+
+A setting on a page takes one more click. Obsidian's settings search, from 1.13, leads straight to it.
+
+</consequence>
+
+- motivated_by:: [[decisions#Settings tab from setting definitions]] {weight: primary}
 
 ## Shelved tasks stay in Schedule
 

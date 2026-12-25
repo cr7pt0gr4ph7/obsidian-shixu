@@ -5,6 +5,7 @@ import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
 import { FILLER } from "./helpers";
+import { openSettings, settingRow } from "./settings-page";
 
 /** The All view, showing completed tasks; overdue dates are kept as they are written */
 const ALL = { defaultSection: "all" as const, autoPostpone: false, hideDone: false, hideDoneByView: { tasks: false, plan: false, month: false } };
@@ -90,20 +91,11 @@ async function create(h: Harness, title: string) {
   expect(h.modals).toHaveLength(0);
 }
 
-/** A setting of the plugin's settings tab, on its first page or on `page` */
-function setting(h: Harness, name: string, page?: string) {
-  const tab = h.app.__settingTabs[0];
-  document.body.appendChild(tab.containerEl);
-  tab.hide();
-  tab.display();
-  if (page) tab.containerEl.querySelector<HTMLElement>(`.qx-settings-page-link[data-page="${page}"]`)!.click();
-  const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
-  if (!s) throw new Error(`No setting "${name}"`);
-  return s;
-}
+/** A setting under "Markdown settings", or on the page `page` linked there */
+const setting = (h: Harness, name: string, ...page: string[]) => settingRow(openSettings(h, "Markdown settings", ...page), name);
 
 /** The input of a setting on the "Field names" page */
-const settingInput = (h: Harness, name: string) => setting(h, name, "field-names").querySelector("input:not([type=checkbox])") as HTMLInputElement;
+const settingInput = (h: Harness, name: string) => setting(h, name, "Field names").querySelector("input:not([type=checkbox])") as HTMLInputElement;
 
 describe("task file format", () => {
   describe("list file layout", () => {

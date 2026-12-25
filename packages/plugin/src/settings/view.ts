@@ -209,27 +209,33 @@ export class QxSettingTab extends PluginSettingTab {
     else this.display();
   }
 
-  /** Show settings that were changed outside the tab (e.g. a synced data.json), if the tab is open */
+  /**
+   * Show a change made outside the tab (a synced data.json, the connected applications). Obsidian 1.13 and later gets it
+   * also while the tab is closed or one of its pages is open: it keeps the definitions it read last, and `containerEl` is
+   * not in the document while a page is shown. Older versions draw the tab when it opens
+   */
   // @tg: implements:: [[openspec:settings#Settings changed outside the plugin]]
+  // @tg: [[constraints#Settings tab rendering by Obsidian version]]
   refreshIfShown() {
-    if (this.containerEl.isConnected) this.refresh();
+    if (requireApiVersion("1.13.0")) this.update();
+    else if (this.containerEl.isConnected) this.display();
   }
 
   /**
-   * Show a change of the connected applications or the local server. Also while the tab is closed: Obsidian 1.13 and
-   * later keeps the definitions it read last and shows those when the tab opens.
+   * Focus the last input matching `selector`, for a row that was just added with `button`. Looks in the whole window:
+   * in Obsidian 1.13 and later, the rows of an open page are not in `containerEl`
    */
   // @tg: [[constraints#Settings tab rendering by Obsidian version]]
-  refreshExternalApps() {
-    if (requireApiVersion("1.13.0")) this.update();
-    else this.refreshIfShown();
+  private focusLast(button: HTMLElement, selector: string) {
+    const inputs = button.ownerDocument.querySelectorAll<HTMLInputElement>(selector);
+    inputs[inputs.length - 1]?.focus();
   }
 
   // @tg: implements:: [[decisions#Settings tab from setting definitions]]
   /**
    * Compatibility rendering for Obsidian before 1.13, which calls `display()` instead of rendering
-   * `getSettingDefinitions()` itself: the same definitions, rendered as `new Setting(...)` rows. A page (the field
-   * names) is a link row that replaces the tab's content with the page and a "Back" button.
+   * `getSettingDefinitions()` itself: the same definitions, rendered as `new Setting(...)` rows. A page (such as
+   * the field names) is a link row that replaces the tab's content with the page and a "Back" button.
    */
   display(): void {
     const { containerEl } = this;
@@ -409,13 +415,13 @@ export class QxSettingTab extends PluginSettingTab {
           this.hintDefinition(),
         ],
       },
+      this.pageLinks(),
       this.dayPlanningDefinitions(),
       this.customizationDefinitions(),
       this.motivationDefinitions(),
       ...this.groupingDefinitions(),
       ...this.calendarDefinitions(),
       this.todayDefinitions(),
-      this.fieldDefinitions(),
       this.focusDefinitions(),
       ...this.whatNowDefinitions(),
       this.keywordDefinitions(),
@@ -447,11 +453,32 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Markdown settings": a link to the page with the field names, followed by the format options and "Set creation date on new tasks" */
+  /**
+   * The links to the pages that each hold the settings of one area. The heading of a page's only group would repeat the
+   * page's name, so it has none
+   */
+  // @tg: implements:: [[openspec:settings#Settings pages]]
+  // @tg: implements:: [[decisions#One page per settings area]]
+  private pageLinks(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.morePages"),
+      items: [
+        {
+          type: "page",
+          id: "markdown",
+          name: tr("settings.fieldsHeading"),
+          desc: tr("settings.markdownPageDesc"),
+          items: [this.fieldDefinitions()],
+        },
+      ],
+    };
+  }
+
+  /** "Markdown settings": links to the pages with the field names and the statuses, then the format options and "Set creation date on new tasks" */
   private fieldDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
-      heading: tr("settings.fieldsHeading"),
       items: [
         this.fieldNamesPage(),
         this.taskStatusesPage(),
@@ -816,7 +843,7 @@ export class QxSettingTab extends PluginSettingTab {
                   b
                     .setButtonText(tr("settings.statusAdd"))
                     .setIcon("plus")
-                    .onClick(() => void this.addStatus())
+                    .onClick(() => void this.addStatus(b.buttonEl))
                 ),
             },
           ],
@@ -863,15 +890,14 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /** "Add status": a status of the type Open with a free ID and a free box, at the end */
-  private async addStatus() {
+  private async addStatus(button: HTMLElement) {
     const list = this.plugin.settings.taskStatuses;
     const taken = new Set(list.flatMap((s) => s.boxes));
     const box = [..."abcdefghijklmnopqrstuvwyz0123456789"].find((c) => !taken.has(c)) ?? "?";
     let n = list.length + 1;
     while (list.some((s) => s.id === `status-${n}`)) n++;
     await this.saveStatuses([...list, { id: `status-${n}`, boxes: [box], symbol: "", label: tr("settings.statusNew"), type: "open" }]);
-    const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".qx-status-label");
-    inputs[inputs.length - 1]?.focus();
+    this.focusLast(button, ".qx-status-label");
   }
 
   /** Load an SVG file as the symbol of the status at `i`, without scripts, event handlers and outside references */

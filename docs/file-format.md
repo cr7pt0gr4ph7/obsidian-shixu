@@ -34,7 +34,7 @@ Text above the first task describes the list.
 - **Tasks:** `- [ ]` is open, `- [x]` completed and `- [-]` failed. A plain `- text` is an open task too.
   `- [/]` is in progress, `- [&]` waiting, `- [<]` scheduled and `- [?]` unclear. Any other single character
   in the box, such as `- [!]`, is kept as written and shown with that character in the circle.
-  **Settings → Task statuses** defines which boxes each status uses (the first one is written), its symbol and its
+  **Settings → Markdown settings → Task statuses** defines which boxes each status uses (the first one is written), its symbol and its
   type. Lines whose box belongs to a status of the type *Non-task* are kept in the file but not shown: at the top
   level as text, below a task as part of that task's note.
 - **Subtasks** are indented below their task and take the same fields.

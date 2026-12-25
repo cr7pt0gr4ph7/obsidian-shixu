@@ -7,6 +7,7 @@ import { Platform } from "obsidian";
 import { buildMonthlyMarkdownReport } from "@quiet-tasks/task-views/stats";
 import { css, Harness, SetupOptions, setup, text } from "./harness";
 import { ALL, FILLER, boot, task } from "./helpers";
+import { openSettings, settingRow } from "./settings-page";
 
 const LOG = "Projects/Focus log.md";
 const MIN = 60_000;
@@ -32,18 +33,9 @@ async function openDrawer(h: Harness, title: string) {
   return h.detail!;
 }
 
-function settingsTab(h: Harness, page?: string) {
-  const tab = h.app.__settingTabs[0];
-  document.body.appendChild(tab.containerEl);
-  tab.hide();
-  tab.display();
-  const el = tab.containerEl;
-  if (page) [...el.querySelectorAll<HTMLElement>(".qx-settings-page-link")].find((x) => text(x.querySelector(".setting-item-name")) === page)!.click();
-  const setting = (name: string) => {
-    const s = [...el.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
-    if (!s) throw new Error(`No setting "${name}"`);
-    return s;
-  };
+function settingsTab(h: Harness, ...path: string[]) {
+  const el = openSettings(h, ...path);
+  const setting = (name: string) => settingRow(el, name);
   const names = (heading: string) => {
     const out: string[] = [];
     let item = [...el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === heading)?.nextElementSibling;
@@ -722,7 +714,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename the spent field]]
   it("writes spent time with a renamed spent field", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Field names");
+    const t = settingsTab(h, "Markdown settings", "Field names");
     await h.change(t.input("Spent time field"), "used");
     const d = await openDrawer(h, "a");
     await h.change(d.querySelector<HTMLInputElement>(".qx-field-spent")!, "25m");
@@ -732,7 +724,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
   it("describes the English and Chinese defaults of the time fields", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Field names");
+    const t = settingsTab(h, "Markdown settings", "Field names");
     expect(text(t.setting("Estimate field").querySelector(".setting-item-description"))).toContain("Default: estimate (English), 预计 (Chinese).");
     expect(text(t.setting("Spent time field").querySelector(".setting-item-description"))).toContain("Default: spent (English), 耗时 (Chinese).");
   });
