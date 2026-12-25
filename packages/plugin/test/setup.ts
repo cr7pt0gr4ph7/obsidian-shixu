@@ -5,7 +5,7 @@ import { setIcon } from "obsidian";
 import { setIconRenderer } from "@quiet-tasks/ui-controls/attach";
 import { setLang } from "@quiet-tasks/i18n";
 import { LEGACY_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { setDayEmoji, setEditorUsesTabs, setEmojiFields, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
+import { setDayEmoji, setEditorUsesTabs, setEmojiFields, setFieldNames, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { HOST_FEATURES, setHostFeatures } from "#obsidian-plugin/hostFeatures";
 import { defaultTaskStatuses, setTaskStatuses } from "#obsidian-plugin/statuses";
@@ -19,7 +19,6 @@ beforeEach(() => {
   setTaskStatuses(defaultTaskStatuses());
   setEmojiFields(FIELDS);
   setDayEmoji("📅");
-  setInsertSpaceAfterDateEmoji(true);
   // The expected Markdown indents subtasks by two spaces
   setSubtaskIndent("2-spaces");
   setEditorUsesTabs(() => true);

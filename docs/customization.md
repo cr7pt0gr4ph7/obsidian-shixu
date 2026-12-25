@@ -16,7 +16,7 @@ These settings are under **Settings → Quiet Tasks → Folders & files**. The [
 | **Emoji or name, for each field** | `[important::yes]` instead of `⏫` | The switches under **Field names** |
 | **The emoji for the date** | `⏳ 2026-12-10` instead of `📅 2026-12-10` | **Date emoji** |
 | **Task statuses** | A status "In review" for `[r]` | **Task statuses** |
-| **Spacing** | Subtasks indented by two spaces instead of a tab | **Subtask indentation**, **Space after date emojis** |
+| **Spacing** | Subtasks indented by two spaces instead of a tab | **Subtask indentation** |
 | **What is kept in list files** | The icon and color of a list, or its number of open tasks | **Store list appearance in frontmatter**, **Write list figures to frontmatter** |
 
 [Learn more about the settings for files](settings.md#folders--files)
