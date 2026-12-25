@@ -1046,7 +1046,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Turn off Chinese]]
     it("stops recognizing Chinese keywords after turning Chinese off", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Adding tasks");
       await h.toggle(t.toggle("Chinese (中文)"));
       expect(h.saved.quickAddLanguages).toEqual(["en"]);
       await h.click(h.$(".qx-header-add")!);
@@ -1058,7 +1058,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Language toggles]]
     it("has a toggle for Chinese, English and German under Quick add parsing, each describing its keywords", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Adding tasks");
       expect(section(t.el, "Quick add parsing")).toEqual(["Chinese (中文)", "English", "German (Deutsch)"]);
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       expect(desc("Chinese (中文)")).toContain("明天");
@@ -1080,9 +1080,10 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help]]
     it("has one toggle per language and a help section", async () => {
       const h = await setup({ files: { Home: "" } });
+      const page = settingsTab(h, "Adding tasks");
+      expect(page.toggle("Chinese (中文)").checked).toBe(true);
+      expect(page.toggle("English").checked).toBe(true);
       const t = settingsTab(h);
-      expect(t.toggle("Chinese (中文)").checked).toBe(true);
-      expect(t.toggle("English").checked).toBe(true);
       expect(t.headings().at(-1)).toBe("Help & quick syntax");
       expect([...t.el.querySelectorAll(".qx-help-box .qx-help-title")].map(text)).toEqual([
         "1. New tasks and quick syntax",
@@ -1096,13 +1097,12 @@ describe("settings", () => {
     const NAME = "Keep suggestion popups in place";
 
     // @tg: verifies:: [[openspec:settings#Quirks and workarounds#Quirks section]]
-    it("has a described Quirks & workarounds section after Quick add parsing, with stable popups on everywhere", async () => {
+    it("has a described Quirks & workarounds section before the help, with stable popups on everywhere", async () => {
       const { stableSuggestPopups: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h);
       const headings = t.headings();
-      const i = headings.indexOf("Quick add parsing");
-      expect(headings.slice(i, i + 3)).toEqual(["Quick add parsing", "Capture", "Quirks & workarounds"]);
+      expect(headings).toContain("Quirks & workarounds");
       expect(headings.at(-1)).toBe("Help & quick syntax");
       const heading = [...t.el.querySelectorAll(".setting-item-heading")].find((x) => text(x.querySelector(".setting-item-name")) === "Quirks & workarounds")!;
       expect(text(heading.querySelector(".setting-item-description"))).not.toBe("");
@@ -1706,13 +1706,13 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#All languages turned off]]
     it("keeps both languages off after a restart", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Adding tasks");
       await h.toggle(t.toggle("Chinese (中文)"));
       await h.toggle(t.toggle("English"));
       expect(h.saved.quickAddLanguages).toEqual([]);
       await h.restart();
       expect(h.saved.quickAddLanguages).toEqual([]);
-      expect(settingsTab(h).toggle("Chinese (中文)").checked).toBe(false);
+      expect(settingsTab(h, "Adding tasks").toggle("Chinese (中文)").checked).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#Unsupported value dropped]]
@@ -1730,7 +1730,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages]]
     it("starts with German turned off and saves it when turned on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: {} });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Adding tasks");
       expect(t.toggle("German (Deutsch)").checked).toBe(false);
       await h.toggle(t.toggle("German (Deutsch)"));
       expect(h.saved.quickAddLanguages).toEqual(["zh", "en", "de"]);
@@ -1882,7 +1882,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Customizations", "Markdown settings"]);
+      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Customizations", "Markdown settings"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -1931,8 +1931,6 @@ describe("settings", () => {
         "group:Focus",
         "group:What now?",
         "list:",
-        "group:Quick add parsing",
-        "group:Capture",
         "group:Quirks & workarounds",
         "group:History",
         "group:Backups",
@@ -1949,7 +1947,9 @@ describe("settings", () => {
       };
       check(defs);
       expect(list(h).items).toHaveLength(2);
-      expect(defs.find((d) => d.heading === "Quick add parsing")!.items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
+      const adding = defs[1].items!.find((d) => d.id === "adding-tasks")!;
+      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add parsing", "Capture"]);
+      expect(adding.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
 
     it("reads and saves control values through the tab, with the side effects of each setting", async () => {
@@ -2736,7 +2736,7 @@ describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Capture group]]
   it("offers both capture settings under Capture, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "Adding tasks");
     expect(section(t.el, "Capture")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);
     expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
@@ -2752,7 +2752,7 @@ describe("capture settings", () => {
     await h.click(m.querySelector<HTMLInputElement>(".qx-add-replace-inp")!);
     await h.click(h.button("Create task", m));
     expect(h.plugin.settings.replaceSelectionWithLink).toBe(true);
-    expect(settingsTab(h).toggle("Replace selection with link").checked).toBe(true);
+    expect(settingsTab(h, "Adding tasks").toggle("Replace selection with link").checked).toBe(true);
   });
 });
 

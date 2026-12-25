@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { BASE_SETTINGS, setup, text } from "./harness";
+import { openSettings, settingRow } from "./settings-page";
 
 const ALL = { defaultSection: "all" as const };
 const m = (h: Harness) => h.modal.contentEl;
@@ -504,12 +505,7 @@ describe("quick add parsing", () => {
   describe("keyword help in the settings", () => {
     /** Description of a language toggle under "Quick add parsing", split into words */
     function desc(h: Harness, name: string) {
-      const tab = h.app.__settingTabs[0];
-      document.body.appendChild(tab.containerEl);
-      tab.display();
-      const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name);
-      if (!s) throw new Error(`No setting "${name}"`);
-      return text(s.querySelector(".setting-item-description"));
+      return text(settingRow(openSettings(h, "Adding tasks"), name).querySelector(".setting-item-description"));
     }
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#Chinese description]]
@@ -597,11 +593,7 @@ describe("quick add parsing", () => {
     // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#German description]]
     it("lists German keywords and examples in the German toggle's description", async () => {
       const h = await boot();
-      const tab = h.app.__settingTabs[0];
-      document.body.appendChild(tab.containerEl);
-      tab.display();
-      const s = [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "German (Deutsch)")!;
-      const d = text(s.querySelector(".setting-item-description"));
+      const d = text(settingRow(openSettings(h, "Adding tasks"), "German (Deutsch)").querySelector(".setting-item-description"));
       for (const k of ["morgen", "nächsten freitag", "diesen freitag", "kommenden freitag", "alle 3 wochen", "wichtig", "15 uhr"]) expect(d, k).toContain(k);
       expect(d).not.toContain("nächster freitag");
     });
@@ -631,11 +623,8 @@ describe("deadlines in quick add", () => {
   // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Keyword help]]
   it("lists the deadline keywords in each language's keyword help", async () => {
     const h = await boot(["zh", "en", "de"]);
-    const tab = h.app.__settingTabs[0];
-    document.body.appendChild(tab.containerEl);
-    tab.display();
-    const desc = (name: string) =>
-      text([...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === name)!.querySelector(".setting-item-description"));
+    const el = openSettings(h, "Adding tasks");
+    const desc = (name: string) => text(settingRow(el, name).querySelector(".setting-item-description"));
     expect(desc("English")).toContain("due friday");
     expect(desc("English")).toContain("by friday");
     expect(desc("Chinese (中文)")).toContain("截止周五");

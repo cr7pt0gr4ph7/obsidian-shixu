@@ -423,8 +423,6 @@ export class QxSettingTab extends PluginSettingTab {
       this.todayDefinitions(),
       this.focusDefinitions(),
       ...this.whatNowDefinitions(),
-      this.keywordDefinitions(),
-      this.captureDefinitions(),
       ...this.externalAppsDefinitions(),
       this.quirkDefinitions(),
       this.historyDefinitions(),
@@ -463,6 +461,13 @@ export class QxSettingTab extends PluginSettingTab {
       type: "group",
       heading: tr("settings.morePages"),
       items: [
+        {
+          type: "page",
+          id: "adding-tasks",
+          name: tr("settings.addingTasksPage"),
+          desc: tr("settings.addingTasksPageDesc"),
+          items: [this.keywordDefinitions(), this.captureDefinitions()],
+        },
         {
           type: "page",
           id: "interaction",
