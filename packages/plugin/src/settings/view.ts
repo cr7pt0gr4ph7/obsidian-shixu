@@ -416,7 +416,6 @@ export class QxSettingTab extends PluginSettingTab {
         ],
       },
       this.pageLinks(),
-      ...this.groupingDefinitions(),
       ...this.calendarDefinitions(),
       this.todayDefinitions(),
       ...this.externalAppsDefinitions(),
@@ -477,6 +476,13 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.motivation"),
           desc: tr("settings.motivationPageDesc"),
           items: [this.motivationDefinitions()],
+        },
+        {
+          type: "page",
+          id: "task-groups",
+          name: tr("settings.groupsHeading"),
+          desc: tr("settings.groupsPageDesc"),
+          items: this.groupingDefinitions(),
         },
         {
           type: "page",
@@ -1596,7 +1602,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * Grouping rules: the "Task groups" heading with its description, then a list with one row per rule (its header,
+   * Grouping rules on the page "Task groups": a description, then a list with one row per rule (its header,
    * match expression and an "Enabled" toggle). Obsidian 1.13 and later move and delete rules with the list's drag
    * handle and delete button and add one with its "+" button; older versions get "Move up", "Move down" and "Delete"
    * buttons and an "Add group" row (see `renderSettingDefinitions`). Texts are saved as they are typed; rows are
@@ -1667,7 +1673,7 @@ export class QxSettingTab extends PluginSettingTab {
     });
 
     return [
-      { type: "group", heading: tr("settings.groupsHeading"), items: [groupDescription(tr("settings.groupsDesc"))] },
+      { type: "group", items: [groupDescription(tr("settings.groupsDesc"))] },
       {
         type: "list",
         id: "grouping-rules",
@@ -1676,11 +1682,10 @@ export class QxSettingTab extends PluginSettingTab {
         emptyState: tr("settings.groupAddDesc"),
         addItem: {
           name: tr("settings.groupAdd"),
-          action: () => {
+          action: (button) => {
             rules.push({ enabled: true, header: "", match: "" });
             changed();
-            const inputs = this.containerEl.querySelectorAll<HTMLInputElement>(".qx-group-header-input");
-            inputs[inputs.length - 1]?.focus();
+            this.focusLast(button, ".qx-group-header-input");
           },
         },
       },

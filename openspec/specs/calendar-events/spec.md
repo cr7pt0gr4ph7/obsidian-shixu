@@ -8,7 +8,7 @@ Defines the calendar feeds a user adds in the settings (iCalendar addresses or `
 
 ### Requirement: Calendar feeds
 
-The settings tab SHALL have a "Calendars" section, with a description, after "Task groups". It SHALL
+The settings tab SHALL have a "Calendars" section, with a description. It SHALL
 list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
 and a control to delete the feed, and a control "Add calendar". A feed's color SHALL be chosen with
 the same color picker as a list's color; a new feed SHALL get a color no other feed uses. Without
