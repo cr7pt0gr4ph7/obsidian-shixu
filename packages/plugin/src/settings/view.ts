@@ -416,7 +416,6 @@ export class QxSettingTab extends PluginSettingTab {
         ],
       },
       this.pageLinks(),
-      this.motivationDefinitions(),
       ...this.groupingDefinitions(),
       ...this.calendarDefinitions(),
       this.todayDefinitions(),
@@ -471,6 +470,13 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
           items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions()],
+        },
+        {
+          type: "page",
+          id: "motivation",
+          name: tr("settings.motivation"),
+          desc: tr("settings.motivationPageDesc"),
+          items: [this.motivationDefinitions()],
         },
         {
           type: "page",
@@ -1463,7 +1469,6 @@ export class QxSettingTab extends PluginSettingTab {
     const short = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
     return {
       type: "group",
-      heading: tr("settings.motivation"),
       items: [
         groupDescription(tr("settings.motivationDesc")),
         {
