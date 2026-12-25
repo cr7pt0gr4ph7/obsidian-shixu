@@ -1099,7 +1099,7 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 
 ### Requirement: Neglected goals setting
 
-The page "Motivation" SHALL offer, after 'Show "Day complete"', "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
+The page "Motivation" SHALL offer, after "Daily goal", "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
 default; 0 turns the mark off. A change SHALL be saved when the input is left and update an open
 view; a value that is not such a number SHALL be rejected with a notice and the previous value
 restored.
@@ -1192,23 +1192,18 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The settings SHALL have the page "Motivation", with a description, for optional encouragement in the view. It SHALL offer the toggle
-'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
-finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
-and apply to an open view.
+The settings SHALL have the page "Motivation", with a description, for optional encouragement in the view (see "Daily
+goal setting", "Neglected goals setting" and "Streak settings"). The line that marks a finished day in "My day" SHALL NOT
+have a setting: it is always shown (see planning-boards, "Day complete"). Changes SHALL be saved immediately and apply to
+an open view.
 
 #### Scenario: Motivation section
 - **WHEN** the user opens "Motivation" in the settings of a new installation
-- **THEN** the page has a description and offers 'Show "Day complete"', which has a description and is on
-
-#### Scenario: Turning the line off
-- **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
-- **WHEN** the user turns 'Show "Day complete"' off
-- **THEN** the line is no longer shown, and the toggle is still off after a restart
+- **THEN** the page has a description and offers "Daily goal" and "Mark goals as neglected after", then the group "Streak"
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the page is named "激励" and the toggle "显示「今日已完成」"
+- **THEN** the page is named "激励" and "Daily goal" is named "每日目标"
 
 ### Requirement: Date chip settings
 

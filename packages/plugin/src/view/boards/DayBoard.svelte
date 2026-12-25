@@ -43,7 +43,7 @@
     const doneToday = completions.get(d) || 0;
     return {
       d,
-      complete: settings.showDayComplete !== false ? dayCompleteCount(ctx, d) : 0,
+      complete: dayCompleteCount(ctx, d),
       streakAtRisk: settings.streakReminder !== false && !doneToday ? streakAtRisk(d, completions) : 0,
       goal: settings.dailyGoal || 0,
       doneToday,

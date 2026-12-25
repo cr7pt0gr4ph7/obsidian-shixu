@@ -2085,10 +2085,10 @@ describe("planning boards: motivation", () => {
       expect(text(h.$(".qx-day-complete-text"))).toBe("今日已完成 · 共 7 项");
     });
 
-    // @tg: verifies:: [[openspec:planning-boards#Day complete#Setting off]]
-    it("is not shown with the setting off", async () => {
-      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, settings: { showDayComplete: false } });
-      expect(line(today(h))).toBeNull();
+    // @tg: verifies:: [[openspec:planning-boards#Day complete#Turned off in an earlier version]]
+    it("is shown although an earlier version saved it as turned off", async () => {
+      const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21" }, now: MON, settings: { showDayComplete: false } as never });
+      expect(text(line(today(h)))).toBe("Day complete · 1 done");
     });
   });
 
