@@ -967,7 +967,7 @@ the day progress or in "Day complete". Without a tag set, no task SHALL be a day
 
 ### Requirement: Streak at risk
 
-With the setting "Remind me in the evening when a streak is at risk" on, the card of today in "My
+With the setting "Evening streak reminder" on, the card of today in "My
 day" SHALL show the line "N-day streak · complete a task today to keep it" at the top of its body
 while all of these hold: the local time is 18:00 or later; the streak (see statistics-and-reports,
 "Streak and open tasks cards") is N days with N at least 3; no top-level task was completed today;
@@ -1020,7 +1020,7 @@ the view is open and SHALL go when a task is completed. No notice SHALL be shown
 - **THEN** the line reads "已连续 3 天 · 今天完成一项即可延续"
 
 #### Scenario: Reminder off
-- **GIVEN** "Remind me in the evening when a streak is at risk" is off, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
+- **GIVEN** "Evening streak reminder" is off, it is Thursday 2026-12-17 at 19:00, tasks were completed on December 14, 15 and 16 and none today
 - **THEN** today's card does not show the line
 
 ### Requirement: Daily goal ring
@@ -1159,8 +1159,8 @@ place, and while a preview is open.
 
 ### Requirement: Timetable placement rule
 
-The plugin SHALL propose times by this rule, using the settings "Working hours", "Default task
-length" and "Break between tasks" (see settings "Day planning settings"):
+The plugin SHALL propose times by this rule, using the settings "Working hours",
+"Task length" and "Break between tasks" (see settings "Day planning settings"):
 
 - Tasks to place: the open top-level tasks listed for the shown day that have no time or a
   proposed time, except shelved tasks, blocked and waiting tasks (see the capabilities

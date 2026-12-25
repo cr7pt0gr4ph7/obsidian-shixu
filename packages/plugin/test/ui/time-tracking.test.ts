@@ -617,7 +617,7 @@ describe("focus settings", () => {
     const h = await boot({ Home: "- [ ] a" });
     const t = settingsTab(h, "Planning & focus");
     expect(t.names("Focus")).toEqual([
-      "Default mode",
+      "Timer mode",
       "Focus length",
       "Short break",
       "Long break",

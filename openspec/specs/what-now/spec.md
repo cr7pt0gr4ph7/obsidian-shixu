@@ -115,7 +115,7 @@ The plugin SHALL suggest the first candidate in this order, where each rule deci
 tasks the rules before it leave equal:
 
 1. the task of the running or paused focus session;
-2. with the setting "Day's manual order" set to "Always first" (see settings "What now settings"):
+2. with the setting "Manual order" set to "Always first" (see settings "What now settings"):
    tasks with `[order::N]` before those without, lowest number first;
 3. while a time hint is chosen: tasks whose length is known before tasks of unknown length;
 4. tasks with a time (`⏰`) that is at most 30 minutes ahead or has passed, earliest first;
@@ -123,7 +123,7 @@ tasks the rules before it leave equal:
 6. priority: important and urgent, then important, then urgent, then neither;
 7. the higher postponed count;
 8. a multi-day task on its last day before one that has days left;
-9. with "Day's manual order" set to "Only as a tie-breaker": tasks with `[order::N]` before those
+9. with "Manual order" set to "Only as a tie-breaker": tasks with `[order::N]` before those
    without, lowest number first;
 10. the earlier time, tasks without a time last;
 11. the order of the lists in the sidebar, then the position in the list file.
@@ -158,11 +158,11 @@ shown SHALL stay until the user acts on it or it stops being a candidate.
 - **THEN** `Taxes` is suggested, then `Tidy desk`, then `Trip`
 
 #### Scenario: Manual order as a tie-breaker
-- **GIVEN** today is 2026-12-22, "Day's manual order" is "Only as a tie-breaker", and the open tasks `- [ ] a 📅 2026-12-22 [order::1]`, `- [ ] b 📅 2026-12-22 [order::2]` and `- [ ] c 📅 2026-12-22 [important::yes] [order::3]`
+- **GIVEN** today is 2026-12-22, "Manual order" is "Only as a tie-breaker", and the open tasks `- [ ] a 📅 2026-12-22 [order::1]`, `- [ ] b 📅 2026-12-22 [order::2]` and `- [ ] c 📅 2026-12-22 [important::yes] [order::3]`
 - **THEN** `c` is suggested, then `a`, then `b`
 
 #### Scenario: Manual order always first
-- **GIVEN** the same tasks and "Day's manual order" is "Always first"
+- **GIVEN** the same tasks and "Manual order" is "Always first"
 - **THEN** `a` is suggested, then `b`, then `c`
 
 #### Scenario: The focused task first

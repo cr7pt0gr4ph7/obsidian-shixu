@@ -136,8 +136,8 @@ does not know SHALL be treated like an unset "Default view".
 ### Requirement: Day planning settings
 
 The page "Planning & focus" SHALL start with the group "Day planning": "Working hours" (one or
-more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`), "Default task
-length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
+more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
+"Task length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
 or whose periods end before they start or overlap, and numbers outside their range, SHALL be
 rejected with a notice and the previous value restored; empty SHALL mean the default. Changing
@@ -145,7 +145,7 @@ these settings SHALL NOT change any list file.
 
 #### Scenario: Day planning section
 - **WHEN** the user opens "Planning & focus" in the plugin's settings on a new installation
-- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length" with 30 and "Break between tasks" with 10
+- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Task length" with 30 and "Break between tasks" with 10
 
 #### Scenario: Change the working hours
 - **WHEN** the user sets "Working hours" to `8:00-16:00` and leaves the input
@@ -161,7 +161,7 @@ these settings SHALL NOT change any list file.
 - **THEN** the setting is `09:00-12:30, 14:00-18:00`
 
 #### Scenario: Length out of range
-- **GIVEN** "Default task length" is 30
+- **GIVEN** "Task length" is 30
 - **WHEN** the user enters `0` and leaves the input
 - **THEN** a notice names the range and the setting stays 30
 
@@ -895,7 +895,7 @@ backups SHALL be replaced by one of the settings without the addresses.
 
 #### Scenario: Addresses moved to secret storage
 - **GIVEN** the backups contain the address of a calendar feed
-- **WHEN** the user turns on "Store feed URLs as secrets"
+- **WHEN** the user turns on "Keep addresses out of the settings file"
 - **THEN** no backup contains the address
 
 ### Requirement: Restoring the settings from a backup
@@ -1158,7 +1158,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The page "Planning & focus" SHALL end with a group "Focus" with: "Default mode" ("Countdown" or "Stopwatch",
+The page "Planning & focus" SHALL end with a group "Focus" with: "Timer mode" ("Countdown" or "Stopwatch",
 initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
@@ -1225,7 +1225,7 @@ and apply to an open view.
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the page is named "激励" and the toggle "显示“今日已完成”"
+- **THEN** the page is named "激励" and the toggle "显示「今日已完成」"
 
 ### Requirement: Date chip settings
 
@@ -1259,7 +1259,7 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 The page "Motivation" SHALL end with the group "Streak", which offers, each with a description: "Rest days", one
 toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
-with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Remind me in the evening when a streak is at risk" (on by default).
+with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Evening streak reminder" (on by default).
 The description of "Rest days" SHALL say that the streak, also of past days, follows the current
 choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
 that is not a tag by Obsidian's rules SHALL be rejected with a notice and the old value restored;
@@ -1268,7 +1268,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
 - **WHEN** the user opens "Motivation" in the settings of a new installation
-- **THEN** "Streak" offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Remind me in the evening when a streak is at risk", on
+- **THEN** "Streak" offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
 
 #### Scenario: Choose the weekend
 - **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
@@ -1296,7 +1296,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the settings are named "休息日", "每周允许中断一天", "休息日标签" and "傍晚提醒连续记录即将中断"
+- **THEN** the settings are named "休息日", "每周允许中断一天", "休息日标签" and "傍晚提醒延续连续记录"
 
 ### Requirement: Daily goal setting
 
@@ -1363,7 +1363,7 @@ also use the Tasks plugin.
 
 ### Requirement: What now settings
 
-The page "Planning & focus" SHALL have a group "What now?", after "Day planning", with: "Day's manual order", a
+The page "Planning & focus" SHALL have a group "What now?", after "Day planning", with: "Manual order", a
 choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
 of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
 field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
@@ -1377,7 +1377,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 #### Scenario: Initial values
 - **GIVEN** a new installation
 - **WHEN** the user opens "Planning & focus" in the settings
-- **THEN** the group "What now?" shows "Day's manual order" set to "Only as a tie-breaker" and the duration tags `5min` (5), `15min` (15), `30min` (30) and `1h` (60)
+- **THEN** the group "What now?" shows "Manual order" set to "Only as a tie-breaker" and the duration tags `5min` (5), `15min` (15), `30min` (30) and `1h` (60)
 
 #### Scenario: Add a duration tag
 - **WHEN** the user adds the row `#quick` with 10 minutes
@@ -1389,7 +1389,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 #### Scenario: Change the manual order setting
 - **GIVEN** the "What now?" screen would suggest `c` before the ordered tasks `a` and `b`
-- **WHEN** the user sets "Day's manual order" to "Always first"
+- **WHEN** the user sets "Manual order" to "Always first"
 - **THEN** the screen suggests `a` first
 
 - **WHEN** the user opens "Markdown settings"

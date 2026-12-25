@@ -11,7 +11,7 @@ import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { priorityOf } from "./order";
 import { isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 
-/** Where "Day's manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
+/** Where "Manual order" puts the day's manual order among the rules: before all of them, or only to break ties */
 export type ManualOrderChoice = "tie" | "first";
 
 export const MANUAL_ORDER_CHOICES: readonly ManualOrderChoice[] = ["tie", "first"];
@@ -425,7 +425,7 @@ export function toDurationTags(raw: unknown): DurationTag[] {
     .map((r) => ({ tag: r.tag, minutes: r.minutes }));
 }
 
-/** A saved "Day's manual order" */
+/** A saved "Manual order" */
 export function toManualOrder(raw: unknown): ManualOrderChoice {
   return raw === "first" ? "first" : "tie";
 }

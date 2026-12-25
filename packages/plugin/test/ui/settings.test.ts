@@ -431,9 +431,9 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning & focus");
       expect(t.headings()).toEqual(["Planning & focus", "Day planning", "What now?", "Focus"]);
-      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length", "Break between tasks"]);
+      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Task length", "Break between tasks"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
-      expect(t.input("Default task length").value).toBe("30");
+      expect(t.input("Task length").value).toBe("30");
       expect(t.input("Break between tasks").value).toBe("10");
     });
 
@@ -469,11 +469,11 @@ describe("settings", () => {
     it("rejects a task length out of range with a notice naming the range", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning & focus");
-      await h.change(t.input("Default task length"), "0");
+      await h.change(t.input("Task length"), "0");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 5 to 240");
-      expect(t.input("Default task length").value).toBe("30");
+      expect(t.input("Task length").value).toBe("30");
       expect(h.settings.defaultTaskMinutes).toBe(30);
-      await h.change(t.input("Default task length"), "45");
+      await h.change(t.input("Task length"), "45");
       expect(h.saved.defaultTaskMinutes).toBe(45);
       await h.change(t.input("Break between tasks"), "61");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 0 to 60");
@@ -487,7 +487,7 @@ describe("settings", () => {
       const before = h.file("Home");
       const t = settingsTab(h, "Planning & focus");
       await h.change(t.input("Working hours"), "13:00-17:00");
-      await h.change(t.input("Default task length"), "60");
+      await h.change(t.input("Task length"), "60");
       expect(h.saved.workingHours).toBe("13:00-17:00");
       expect(h.file("Home")).toBe(before);
     });
@@ -1742,7 +1742,7 @@ describe("settings", () => {
     it("shows the manual order choice and the initial duration tags", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning & focus");
-      const order = t.select("Day's manual order");
+      const order = t.select("Manual order");
       expect(order.value).toBe("tie");
       expect(text(order.selectedOptions[0])).toBe("Only as a tie-breaker");
       expect([...order.options].map(text)).toEqual(["Only as a tie-breaker", "Always first"]);
@@ -2424,7 +2424,7 @@ describe("settings: motivation", () => {
   const REST = "Rest days";
   const MISSED = "Allow one missed day a week";
   const TAG = "Day-off tag";
-  const REMIND = "Remind me in the evening when a streak is at risk";
+  const REMIND = "Evening streak reminder";
   const GOAL = "Daily goal";
   const MON = "2026-12-21T10:00";
   const restToggles = (t: ReturnType<typeof settingsTab>) => [...t.setting(REST).querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
@@ -2435,7 +2435,7 @@ describe("settings: motivation", () => {
     it("has a described Motivation page, with the toggle on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Motivation");
-      expect(t.el.textContent).toContain("Optional encouragement in the view.");
+      expect(t.el.textContent).toContain("Optional encouragement, worked out from your task lists.");
       expect(section(t.el, "Motivation")).toEqual(["", GOAL, SHOW, "Mark goals as neglected after"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
       expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
@@ -2456,11 +2456,11 @@ describe("settings: motivation", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
-    it("names the page 激励 and the toggle 显示“今日已完成” in Chinese", async () => {
+    it("names the page 激励 and the toggle 显示「今日已完成」 in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
         const t = settingsTab(h, "激励");
         expect(t.headings()).toContain("激励");
-        expect(t.toggle("显示“今日已完成”")).not.toBeNull();
+        expect(t.toggle("显示「今日已完成」")).not.toBeNull();
       });
     });
   });
@@ -2477,7 +2477,7 @@ describe("settings: motivation", () => {
       expect(t.input(TAG).value).toBe("");
       expect(t.toggle(REMIND).checked).toBe(true);
       for (const name of [REST, MISSED, TAG, REMIND]) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
-      expect(text(t.setting(REST).querySelector(".setting-item-description"))).toContain("also of past days");
+      expect(text(t.setting(REST).querySelector(".setting-item-description"))).toContain("applies to past days");
       expect(h.settings).toMatchObject({ restDays: [], allowMissedDay: false, dayOffTag: "", streakReminder: true });
     });
 
@@ -2541,7 +2541,7 @@ describe("settings: motivation", () => {
     it("names the streak settings in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
         const t = settingsTab(h, "激励");
-        for (const name of ["休息日", "每周允许中断一天", "休息日标签", "傍晚提醒连续记录即将中断"]) expect(t.setting(name)).not.toBeNull();
+        for (const name of ["休息日", "每周允许中断一天", "休息日标签", "傍晚提醒延续连续记录"]) expect(t.setting(name)).not.toBeNull();
       });
     });
   });
@@ -2554,7 +2554,7 @@ describe("settings: motivation", () => {
       const select = t.select(GOAL);
       expect(select.value).toBe("0");
       expect([...select.options].map((o) => o.text)).toEqual(["Off", "1 task a day", ...Array.from({ length: 9 }, (_, i) => `${i + 2} tasks a day`)]);
-      expect(text(t.setting(GOAL).querySelector(".setting-item-description"))).toContain("past days follow the goal");
+      expect(text(t.setting(GOAL).querySelector(".setting-item-description"))).toContain("past days follow the current goal");
       expect(h.settings.dailyGoal).toBe(0);
     });
 

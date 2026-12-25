@@ -4760,7 +4760,7 @@ A fourth order exists next to the three sort modes. The first task of today's ca
 
 ## Manual order as a setting
 
-Whether the day's manual order (`[order::N]`) comes before every other rule or only breaks ties is the setting "Day's manual order", initially "Only as a tie-breaker".
+Whether the day's manual order (`[order::N]`) comes before every other rule or only breaks ties is the setting "Manual order", initially "Only as a tie-breaker".
 
 The user asked for a global setting between these two. The tie-breaker is the initial value because order numbers stay on tasks after the sort mode leaves "Manual", so "Always first" could follow an order the user no longer sees.
 
@@ -4855,7 +4855,7 @@ The estimate is the plugin's field for a planned length and is already entered i
 
 <option outcome="rejected">
 
-"Default task length" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
+"Task length" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
 
 </option>
 
@@ -5049,7 +5049,7 @@ A hand-written parser: reading single events is easy, but recurrence rules with 
 
 ## Feed addresses where the user chooses
 
-The toggle "Store feed URLs as secrets" (off by default) moves feed addresses into Obsidian's secret storage, leaving only each secret's name in `data.json`; vault paths stay in the settings.
+The toggle "Keep addresses out of the settings file" (off by default) moves feed addresses into Obsidian's secret storage, leaving only each secret's name in `data.json`; vault paths stay in the settings.
 
 - motivated_by:: [[constraints#Secret storage per device and version]] {weight: primary}
 - motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: secondary}

@@ -1456,7 +1456,7 @@ export class QxSettingTab extends PluginSettingTab {
         items: [
           {
             name: tr("settings.whatNowManualOrder"),
-            desc: tr("settings.whatNowManualOrderDesc"),
+            desc: trHtml("settings.whatNowManualOrderDesc"),
             control: {
               type: "dropdown",
               key: "whatNowManualOrder",
@@ -1764,7 +1764,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * Give a feed a new source: an address goes to secret storage while "Store feed URLs as secrets" is on, a vault path
+   * Give a feed a new source: an address goes to secret storage while "Keep addresses out of the settings file" is on, a vault path
    * always stays in the settings
    */
   // @tg: implements:: [[openspec:calendar-events#Feed URLs as secrets]]
@@ -1822,7 +1822,7 @@ export class QxSettingTab extends PluginSettingTab {
 
   /**
    * The page "Calendars": its description, a list with one row per feed (name, source, color, "Enabled" and its status),
-   * built like the grouping rules, then "Refresh" and "Store feed URLs as secrets". Rows are rendered again when
+   * built like the grouping rules, then "Refresh" and "Keep addresses out of the settings file". Rows are rendered again when
    * feeds are added, deleted or get a new source.
    */
   // @tg: implements:: [[openspec:calendar-events#Calendar feeds]]

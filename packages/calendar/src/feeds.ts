@@ -9,7 +9,7 @@ export interface CalendarFeed {
   source: string;
   color: string;
   enabled: boolean;
-  /** The name of the secret that holds the address, while "Store feed URLs as secrets" is on */
+  /** The name of the secret that holds the address, while "Keep addresses out of the settings file" is on */
   secret?: string;
 }
 
