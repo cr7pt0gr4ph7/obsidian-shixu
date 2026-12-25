@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings" and "External apps".
+The tab itself holds "General", "Today panel and status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Customizations", "Markdown settings", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -97,7 +97,7 @@ Each is a text input committed when it is left. [[packages/plugin/src/features/p
 
 ### History
 
-"History", after "Quirks & workarounds", holds "Keep deleted tasks" and "Keep activity log" ("7 days", "30 days" by default, "90 days", "∞" — "永久" in Chinese — and "Off") and the paths "Deleted tasks file" and "Activity log file".
+"History", on the page "History & backups", holds "Keep deleted tasks" and "Keep activity log" ("7 days", "30 days" by default, "90 days", "∞" — "永久" in Chinese — and "Off") and the paths "Deleted tasks file" and "Activity log file".
 
 A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/task-store/src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
 
@@ -105,7 +105,7 @@ A path is saved when its input is left or Enter is pressed; empty means the defa
 
 ### Backups
 
-`data.json.backup1` to `data.json.backup9` in the plugin's folder are copies of `data.json`, the newest first. "Backups of the settings file" under "Backups", after "History", sets how many are kept (2 by default, or "Off").
+`data.json.backup1` to `data.json.backup9` in the plugin's folder are copies of `data.json`, the newest first. "Backups of the settings file" under "Backups", on the same page after "History", sets how many are kept (2 by default, or "Off").
 
 [[packages/plugin/src/main.ts#QxPlugin#saveSettings]] calls [[packages/plugin/src/settings/backups.ts#SettingsBackups#update]] after every save, which deletes backups above the chosen number and adds one if the newest is at least 3 hours old. Turning on "Store feed URLs as secrets" replaces all backups by a new one ([[packages/plugin/src/settings/backups.ts#SettingsBackups#replaceAll]]), or the addresses would stay in them. On start, before [[settings#Settings and language#Initial settings#Data of the former plugin]], [[packages/plugin/src/settings/backups.ts#SettingsBackups#restore]] brings the newest readable backup back if `data.json` is missing or holds no settings. A change by another program while Obsidian runs restores nothing: the settings in memory are newer than any backup, see [[settings#Settings and language#Settings#Settings changed outside the plugin]]. To start over with the defaults, delete the backups together with `data.json`.
 

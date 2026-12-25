@@ -2,7 +2,7 @@
 
 ### Requirement: History settings
 
-The settings tab SHALL offer under "History": "Keep deleted tasks", a dropdown with "7 days",
+The settings page "History & backups" SHALL offer under "History": "Keep deleted tasks", a dropdown with "7 days",
 "30 days" (the default), "90 days", "∞" and "Off" (see recently-deleted "Retention period"), and
 "Deleted tasks file", a path input whose placeholder shows the default path (see recently-deleted
 "Deleted tasks file"), "Keep activity log", a dropdown with the same choices and the same default
@@ -14,7 +14,7 @@ inputs SHALL say that the default file is not part of the vault's notes, is remo
 plugin is uninstalled, and is not synced by every sync tool.
 
 #### Scenario: History section
-- **WHEN** the user opens the plugin's settings tab with an English interface
+- **WHEN** the user opens "History & backups" in the plugin's settings with an English interface
 - **THEN** "History" offers "Keep deleted tasks" and "Keep activity log", each with "7 days", "30 days", "90 days", "∞" and "Off", "Deleted tasks file" and "Activity log file"
 
 #### Scenario: Defaults

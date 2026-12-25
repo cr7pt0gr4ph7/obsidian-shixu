@@ -2,7 +2,8 @@
 // UI tests for the backups of the settings file (openspec/specs/settings/spec.md)
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { toBackupCount } from "#obsidian-plugin/settings/backups";
-import { BASE_SETTINGS, setup, settle, text, type Harness } from "./harness";
+import { BASE_SETTINGS, setup, settle, type Harness } from "./harness";
+import { openSettings, settingRow } from "./settings-page";
 
 const FOLDER = ".obsidian/plugins/quiet-tasks";
 const DATA = `${FOLDER}/data.json`;
@@ -27,10 +28,7 @@ async function save(h: Harness, dailyGoal: number) {
 const pass = (ms: number) => vi.setSystemTime(Date.now() + ms);
 
 function countSetting(h: Harness) {
-  const tab = h.app.__settingTabs[0];
-  document.body.appendChild(tab.containerEl);
-  tab.display();
-  return [...tab.containerEl.querySelectorAll<HTMLElement>(".setting-item")].find((x) => text(x.querySelector(".setting-item-name")) === "Backups of the settings file")!.querySelector("select")!;
+  return settingRow(openSettings(h, "History & backups"), "Backups of the settings file").querySelector("select")!;
 }
 
 /** Start the plugin again with this result of reading data.json and these backups */

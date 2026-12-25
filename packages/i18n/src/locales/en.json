@@ -497,6 +497,8 @@
     "groupsPageDesc": "Headers that show tasks with the same tag together.",
     "calendarsPageDesc": "Show events from your calendars next to your tasks.",
     "externalAppsPageDesc": "Show and add tasks in your browser, mail app and other programs.",
+    "historyPage": "History & backups",
+    "historyPageDesc": "How long deleted tasks and the activity log are kept, and copies of your settings.",
     "batchClickSelectsOnly": "Click selects only one task in batch mode",
     "batchClickSelectsOnlyDesc": "Where it is on, clicking a task in batch mode selects only that task, as in file managers; Ctrl+Click (Cmd+Click on macOS) and the task's checkbox add or remove single tasks. Elsewhere a click adds or removes the task like Ctrl+Click. Shift+Click and Ctrl+Shift+Click select ranges either way.",
     "batchSelectionScope": "Batch selection",

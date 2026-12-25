@@ -68,6 +68,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Customizations" (see "Customizations" and "Date chip settings")
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
+- "History & backups" (see "History settings" and "Settings backups")
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
@@ -849,7 +850,7 @@ The plugin SHALL keep numbered backups of the settings file (`data.json`) next t
 `data.json.backup1` is the newest, higher numbers are older. When settings are saved and there is no
 `data.json.backup1` or it is at least 3 hours old, the plugin SHALL back up the saved settings as
 `data.json.backup1` after giving each older backup the next number. "Backups of the settings file"
-under "Backups" in the settings tab SHALL set how many are kept, from 1 to 9 (2 by default), or
+under "Backups" on the settings page "History & backups" SHALL set how many are kept, from 1 to 9 (2 by default), or
 "Off". When settings are saved, backups above that number SHALL be deleted. A backup that fails
 SHALL NOT keep the settings from being saved. When feed addresses move to secret storage, all
 backups SHALL be replaced by one of the settings without the addresses.
