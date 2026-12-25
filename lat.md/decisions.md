@@ -2860,7 +2860,7 @@ Lines get longer, and a task counts once for every goal it names.
 
 ## Goal emoji shorthand 🎯
 
-With "Use emoji shorthands" on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
+With "Emoji shorthands" on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
 
 <option outcome="rejected">
 
@@ -3497,7 +3497,7 @@ The Tasks plugin does not see these dependencies; its own `⛔ abc123` stays in 
 
 ## Two written forms of blockers
 
-Both `[blockedBy::[[a]], [[b]]]` and `⛔[[a]] ⛔[[b]]` are read; "Use emoji shorthands" decides which one is written, as for important, urgent and shelved.
+Both `[blockedBy::[[a]], [[b]]]` and `⛔[[a]] ⛔[[b]]` are read; "Emoji shorthands" decides which one is written, as for important, urgent and shelved.
 
 The field form is one field with all links; the emoji form repeats `⛔` per link, without a space. A `⛔` without a link stays in the title, so a line written for the Tasks plugin is not half read. Links are kept as written, path and alias included; only links the plugin creates get the shortest link text Obsidian resolves.
 

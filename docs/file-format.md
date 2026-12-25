@@ -83,8 +83,8 @@ the form shown.
 For several goals, blockers or links, repeat the emoji or separate the links with commas in the long form:
 `[goal::[[Ship v2]], [[Learn Rust]]]`.
 
-Quiet Tasks reads both the emoji and the long form, and writes the long form unless **Use emoji
-shorthands** is on. The settings also let you choose between `📅` and `⏳`, change the subtask
+Quiet Tasks reads both the emoji and the long form, and writes the long form unless
+**Emoji shorthands** is on. The settings also let you choose between `📅` and `⏳`, change the subtask
 indentation (a tab by default) and rename the fields under **Field names**. The built-in English and
 Chinese names (`important`, `重要`) are still read after renaming, unless you gave the name to another
 field.

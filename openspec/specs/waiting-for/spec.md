@@ -15,8 +15,8 @@ and days accepted). An open task with at least one person SHALL be waiting. The 
 both fields after the blockers and before the completion date, `waiting` first, the people
 separated by `, ` and each as it was written. A `since` field on a line without a waiting field
 that names a person, and a waiting field without a value, SHALL stay part of the title, so a field
-of the user's own with that name is not lost. Both are always written as fields, whatever "Use
-emoji shorthands" says.
+of the user's own with that name is not lost. Both are always written as fields, whatever
+"Emoji shorthands" says.
 
 #### Scenario: One person as a link
 - **WHEN** the plugin reads `- [ ] Budget figures [waiting::[[Alice]]] [since::2026-12-10]`

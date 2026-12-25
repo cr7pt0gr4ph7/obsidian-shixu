@@ -44,7 +44,7 @@ the title, the links SHALL stay in the title instead. Source links SHALL be read
 `[source::…]` fields and from `↪️` (also without the variation selector, `↪`) followed by a link.
 
 The plugin SHALL write the links after the waiting fields and before the completion date, the source
-links first, each type as one field or, with "Use emoji shorthands" on, as one `↪️` or `🔗` per link.
+links first, each type as one field or, with "Emoji shorthands" on, as one `↪️` or `🔗` per link.
 The field names SHALL be configurable like the others ("Link field", "Source field"); the built-in
 names `link` and `链接`, and `source` and `来源`, SHALL always be read, unless another field has that
 name.
@@ -58,12 +58,12 @@ name.
 - **THEN** its title is `a` and it has the links `[[Plan]]` and `https://example.com`
 
 #### Scenario: Written as a field
-- **GIVEN** "Use emoji shorthands" is off
+- **GIVEN** "Emoji shorthands" is off
 - **WHEN** a list with the task `- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]] 📅 2026-12-07` is saved
 - **THEN** the task is written as `- [ ] a 📅 2026-12-07 [link::[[Plan]], [[Plan#Budget|Budget]]]`
 
 #### Scenario: Written as emojis
-- **GIVEN** "Use emoji shorthands" is on
+- **GIVEN** "Emoji shorthands" is on
 - **WHEN** a list with the task `- [ ] a [link::[[Plan]], [[Plan#Budget|Budget]]]` is saved
 - **THEN** the task is written as `- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]]`
 
@@ -85,7 +85,7 @@ name.
 - **THEN** their titles are `a`, `b` and `c`, and each has the source link `[[Meeting notes]]`
 
 #### Scenario: Source links first
-- **GIVEN** "Use emoji shorthands" is off
+- **GIVEN** "Emoji shorthands" is off
 - **WHEN** a list with the task `- [ ] a 🔗https://example.com ↪️[[Meeting notes]] 📅 2026-12-07` is saved
 - **THEN** the task is written as `- [ ] a 📅 2026-12-07 [source::[[Meeting notes]]] [link::https://example.com]`
 

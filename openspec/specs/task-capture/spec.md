@@ -58,7 +58,7 @@ title and the other lines the note.
 - **WHEN** the user captures the line `- [x] Called the bank ✅ 2026-12-21`
 - **THEN** the dialog shows the title `Called the bank` and "Create as done" as its main button
 - **WHEN** the user presses Enter
-- **THEN** a completed task is added with the date and completion date 2026-12-21: with "Use emoji shorthands" on, `- [x] Called the bank 📅 2026-12-21 ↪️[[<note>]] ✅ 2026-12-21`
+- **THEN** a completed task is added with the date and completion date 2026-12-21: with "Emoji shorthands" on, `- [x] Called the bank 📅 2026-12-21 ↪️[[<note>]] ✅ 2026-12-21`
 
 #### Scenario: Block id dropped
 - **WHEN** the user captures the line `- [ ] Review the plan ^review`
@@ -120,7 +120,7 @@ SHALL NOT write anything into the note for the source link.
 
 #### Scenario: Nearest heading
 - **GIVEN** the note `Meeting notes` has the heading `## Agenda` above the selected line `Send the slides`
-- **WHEN** the user creates the task from the dialog with "Use emoji shorthands" on
+- **WHEN** the user creates the task from the dialog with "Emoji shorthands" on
 - **THEN** the task line is `- [ ] Send the slides ↪️[[Meeting notes#Agenda]]`
 - **AND** the note `Meeting notes` is unchanged
 

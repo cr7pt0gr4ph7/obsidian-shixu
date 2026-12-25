@@ -263,7 +263,11 @@ the names of the goal field, the goal properties and the state words under "Goal
 property name settings"), and the names of the list icon, list color, list goal, list default date and
 list default tags frontmatter properties under "List properties" (see "List property names" and "List
 goal property name"),
-with a "Reset to defaults" button that restores the defaults after confirmation.
+with a "Reset to defaults" button that restores the defaults after confirmation. The description at the
+start of the page SHALL say once for all names that renaming rewrites no file, that a replaced custom
+name is no longer read, and that the English and Chinese defaults are always read except for list
+properties. "List properties" SHALL say which of its names are used only while "Store list appearance in
+frontmatter" is on.
 
 #### Scenario: Field names link
 - **WHEN** the user opens "Markdown settings" on a new installation
@@ -341,9 +345,10 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 After the links, the page SHALL have the group "Task lines" with the "Date emoji" ("📅 Date" or "⏳ Scheduled
-date"), "Use emoji shorthands", "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
-"4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files; changing the
-first three SHALL re-read the lists. The group SHALL end with "Set creation date on new tasks" (off by default; see
+date"), "Emoji shorthands", "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
+"4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files, which the
+description at the start of the group SHALL say once for all of them; changing the
+first three SHALL re-read the lists. The group SHALL end with "Add creation date to new tasks" (off by default; see
 task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
@@ -352,16 +357,16 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Markdown settings"
-- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Use emoji shorthands", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
+- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Emoji shorthands", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting off by default
 - **GIVEN** a new installation
 - **WHEN** the user opens "Markdown settings"
-- **THEN** "Task lines" ends with "Set creation date on new tasks", which is off
+- **THEN** "Task lines" ends with "Add creation date to new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
 - **GIVEN** a list file contains `- [ ] a [important::yes]`
-- **WHEN** the user turns "Use emoji shorthands" on
+- **WHEN** the user turns "Emoji shorthands" on
 - **THEN** the file is unchanged until the list is saved again
 
 #### Scenario: Indentation setting does not rewrite files
@@ -746,7 +751,7 @@ icon in the settings only, list files SHALL NOT be changed for them, and the ico
 properties in list files SHALL be ignored. Switching the toggle SHALL NOT rewrite files or move
 values between the files and the settings. The toggle SHALL NOT affect a list's defaults for new
 tasks, which are always read from and written to the list file (see task-lists "List defaults in
-the frontmatter"); its description SHALL say so.
+the frontmatter").
 
 #### Scenario: Off by default
 - **GIVEN** a new installation
@@ -773,10 +778,10 @@ the frontmatter"); its description SHALL say so.
 ### Requirement: List figures setting
 
 "List files" on the page "Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
-after "Store list appearance in frontmatter", with the description "Keeps the number of open and
-completed tasks, the progress, the next date and the last completion date as `tasks-…`
-properties in each list file, for Bases and Dataview. They are updated when you change a list in
-Quiet Tasks, not when you edit its file by hand; values you change by hand are overwritten." Right under it the row
+after "Store list appearance in frontmatter", with the description "Open and
+completed tasks, progress, next date and last completion as `tasks-…` properties, for Bases and
+Dataview. Updated when a list changes in Quiet Tasks; values you change by hand are overwritten."
+Right under it the row
 "List figures in all lists" SHALL have the buttons "Update all lists" and "Create list dashboard",
 both disabled while the toggle is off, and "Remove from all lists" (see list-figures "Figures in all
 lists" and "List dashboard"). The toggle SHALL be independent of "Store list appearance in
@@ -1043,7 +1048,7 @@ with the new names the next time the plugin saves that line or property.
 #### Scenario: Inputs
 - **GIVEN** the interface is English
 - **WHEN** the user opens "Field names"
-- **THEN** after the task fields, which end with the value for yes, there are inputs for the goal field, the period, start, end and state properties, the words for active, reached and dropped, and the target and unit properties, the goal field described with "Default: goal (English), 目标 (Chinese)."
+- **THEN** after the task fields, which end with the word for yes, there are inputs for the goal field, the period, start, end and state properties, the words for active, reached and dropped, and the target and unit properties, the goal field described with "Default: goal (English), 目标 (Chinese)."
 
 #### Scenario: State words under the state property
 - **WHEN** the user opens "Field names"
@@ -1501,8 +1506,9 @@ language or of "Template folder" SHALL NOT change the saved subfolder names.
 ### Requirement: External apps settings
 
 On computers the settings SHALL have the page "External apps", whose link shows "On" or "Off". Its toggle "Allow
-external apps", off by default, SHALL be described with "Lets programs on this computer that you allow
-read, complete and add tasks while Obsidian is running. Applies to this device only." and SHALL start and
+external apps", off by default, SHALL be described with "Programs on this computer can
+read, complete and add tasks while Obsidian is running, after you approve each one. Web pages and other
+computers have no access. Applies to this device only." and SHALL start and
 stop the server at once (see external-apps "Local server for apps"). The toggle SHALL be kept on the device, not in the synced
 settings.
 

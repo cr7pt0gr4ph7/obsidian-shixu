@@ -7,9 +7,9 @@ The settings page "History & backups" SHALL offer under "History": "Keep deleted
 "Deleted tasks file", a path input whose placeholder shows the default path (see recently-deleted
 "Deleted tasks file"). In a Chinese interface the choice "∞" SHALL be shown as "永久". The path
 input SHALL save only when it is left or Enter is pressed; an empty input SHALL mean the default
-path, and `.md` SHALL be appended to a path without that extension. The description of "Deleted
-tasks file" SHALL say that the default file is not part of the vault's notes, is removed when the
-plugin is uninstalled, and is not synced by every sync tool.
+path, and `.md` SHALL be appended to a path without that extension. A description at the
+start of "History" SHALL say that the default is the plugin's folder, which is deleted when the plugin is
+uninstalled and not synced by every sync tool.
 
 #### Scenario: History section
 - **WHEN** the user opens "History & backups" in the plugin's settings with an English interface

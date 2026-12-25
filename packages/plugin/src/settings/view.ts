@@ -533,6 +533,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.taskFormatHeading"),
         items: [
+          groupDescription(tr("settings.taskFormatDesc")),
           {
             name: tr("settings.dayEmoji"),
             desc: trHtml("settings.dayEmojiDesc"),
@@ -574,7 +575,7 @@ export class QxSettingTab extends PluginSettingTab {
         items: [
           {
             name: tr("settings.storeListAppearanceInFrontmatter"),
-            desc: tr("settings.storeListAppearanceInFrontmatterDesc", { defaultDate: DEFAULT_SETTINGS.listDefaultDateField, defaultTags: DEFAULT_SETTINGS.listDefaultTagsField }),
+            desc: tr("settings.storeListAppearanceInFrontmatterDesc"),
             control: { type: "toggle", key: "storeListAppearanceInFrontmatter" },
           },
           this.listFiguresToggle(),
@@ -686,7 +687,7 @@ export class QxSettingTab extends PluginSettingTab {
             groupDescription(trHtml("settings.fieldsDesc")),
             {
               name: tr("settings.fieldsReset"),
-              desc: tr("settings.fieldsResetDesc", { names: defaultList }),
+              desc: tr("settings.fieldsResetDesc"),
               render: (setting) =>
                 void setting.addButton((button) =>
                   button
@@ -761,6 +762,7 @@ export class QxSettingTab extends PluginSettingTab {
           type: "group",
           heading: tr("settings.fieldNamesList"),
           items: [
+            groupDescription(tr("settings.fieldNamesListDesc")),
             ...props.map(
               (row): SettingDefinition => ({
                 id: row.key,
@@ -2182,6 +2184,7 @@ export class QxSettingTab extends PluginSettingTab {
       type: "group",
       heading: tr("settings.history"),
       items: [
+        groupDescription(tr("settings.historyDesc")),
         retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc")),
         path("deletedTasksFile", tr("settings.deletedTasksFile"), tr("settings.deletedTasksFileDesc"), () => this.plugin.store.deleted.defaultPath),
         retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),

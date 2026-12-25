@@ -44,7 +44,7 @@ not followed by a link, such as the Tasks plugin's `⛔ abc123`, SHALL stay part
 ### Requirement: Writing blocked-by links
 
 The plugin SHALL write a task's blockers after `[order::N]` and the goal fields and before the waiting fields and the
-completion date: with the setting "Use emoji shorthands" on as one `⛔[[…]]` per blocker, separated
+completion date: with the setting "Emoji shorthands" on as one `⛔[[…]]` per blocker, separated
 by spaces, and with it off (the default) as one `[blockedBy::…]` field with the links separated by
 `, `, using the configured field name. A task without blockers SHALL get neither.
 

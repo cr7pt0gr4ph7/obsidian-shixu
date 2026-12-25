@@ -717,7 +717,7 @@ saved.
 
 ### Requirement: Emoji shorthands for priority
 
-With the setting "Use emoji shorthands" on, the plugin SHALL write important as `⏫` and urgent as
+With the setting "Emoji shorthands" on, the plugin SHALL write important as `⏫` and urgent as
 `🔺`; with it off (the default) it SHALL write the `[important::yes]` / `[urgent::yes]` fields. Both
 forms SHALL always be recognized when reading (the emojis with or without the variation selector
 U+FE0F). The postponed count SHALL always be written as a field.
@@ -743,7 +743,7 @@ U+FE0F). The postponed count SHALL always be written as a field.
 
 ### Requirement: Shelved marker
 
-A shelved task SHALL be written as `📑` with the setting "Use emoji shorthands" on, and as the
+A shelved task SHALL be written as `📑` with the setting "Emoji shorthands" on, and as the
 `[shelved::yes]` field (with the configured field name) with it off. Both forms SHALL always be
 recognized when reading (the emoji with or without U+FE0F). It is written after urgent.
 
@@ -761,7 +761,7 @@ recognized when reading (the emoji with or without U+FE0F). It is written after 
 
 A task whose time was proposed by "Fit my day" SHALL be written with the field `[proposed::yes]`
 (with the configured field name and word for "yes") after shelved and before the postponed count.
-The marker has no emoji form: it SHALL be written as a field also with "Use emoji shorthands" on.
+The marker has no emoji form: it SHALL be written as a field also with "Emoji shorthands" on.
 On a task without a time the marker SHALL be ignored when reading and SHALL NOT be written.
 
 #### Scenario: Round trip of a proposed time
@@ -883,7 +883,7 @@ assume "2 spaces".
 
 ### Requirement: Created date
 
-With the setting "Set creation date on new tasks" on, the plugin SHALL give every newly created task (including
+With the setting "Add creation date to new tasks" on, the plugin SHALL give every newly created task (including
 the next occurrence of a repeating task and its subtasks) today's date as `➕` created date.
 Existing tasks SHALL NOT be changed.
 
@@ -997,7 +997,7 @@ A goal link MAY also be written as the emoji `🎯` followed by a wikilink, `�
 goal. The plugin SHALL always read this form, with or without a space after the emoji and with or
 without the variation selector U+FE0F, and remove it from the title; it SHALL read it before tags
 and before a custom repeat rule takes in the rest of the line. A `🎯` that is not followed by a
-wikilink SHALL stay part of the title. With the setting "Use emoji shorthands" on, the plugin SHALL
+wikilink SHALL stay part of the title. With the setting "Emoji shorthands" on, the plugin SHALL
 write every goal link as `🎯[[link]]` without a space, in the place and order of the goal fields; with
 it off (the default) it SHALL write the goal fields. The two forms MAY be mixed in one line when
 reading.
@@ -1050,7 +1050,7 @@ reading.
 
 #### Scenario: Setting does not rewrite files
 - **GIVEN** a list file contains `- [ ] a [goal::[[Ship v2]]]`
-- **WHEN** the user turns "Use emoji shorthands" on
+- **WHEN** the user turns "Emoji shorthands" on
 - **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 🎯[[Ship v2]]`
 
 ### Requirement: Time fields
