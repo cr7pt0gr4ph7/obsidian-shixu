@@ -126,3 +126,15 @@ msgstr "连接…"
 
 msgid "Disconnect"
 msgstr "断开连接"
+
+msgid "Icon"
+msgstr "图标"
+
+msgid "Square"
+msgstr "方形"
+
+msgid "Circle"
+msgstr "圆形"
+
+msgid "Calendar"
+msgstr "日历"

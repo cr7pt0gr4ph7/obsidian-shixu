@@ -9,6 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {parseConnection} from './core/api.js';
 import {HttpAdapter} from './core/http-adapter.js';
 import {TaskModel} from './core/model.js';
+import {iconOf} from './icons.js';
 import {startObsidian} from './obsidian.js';
 import {createPlatform} from './soup.js';
 import {Indicator} from './ui/indicator.js';
@@ -38,7 +39,7 @@ export default class QuietTasksExtension extends Extension {
         this._indicator = new Indicator({
             model: this._model,
             settings: this._settings,
-            icon: Gio.icon_new_for_string(this.dir.resolve_relative_path('icons/quiet-tasks-symbolic.svg').get_path()),
+            iconOf: name => iconOf(this.dir, name),
             openPreferences: () => this.openPreferences(),
             startObsidian: () => {
                 startObsidian(this._connection);

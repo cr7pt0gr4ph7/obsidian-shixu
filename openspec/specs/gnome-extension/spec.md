@@ -167,6 +167,21 @@ The extension SHALL show titles as plain text on one line: links by their text, 
 - **GIVEN** the tasks "Ask [[People/Alice|Alice]]" and "Fix <b>bold</b>"
 - **THEN** the menu shows "Ask Alice" and "Fix <b>bold</b>"
 
+### Requirement: Choice of the icon
+
+The extension's settings SHALL offer three icons for the top bar under "Icon", each with its picture, and mark the chosen
+one: "Square", "Circle" and "Calendar", the icon of the plugin's tab in Obsidian. The circle SHALL be the default. A
+choice SHALL apply at once and SHALL be kept when the extension is turned off or the user logs out.
+
+#### Scenario: Default icon
+- **GIVEN** the user never chose an icon
+- **THEN** the top bar shows the circle, and the settings mark it
+
+#### Scenario: Choose an icon
+- **WHEN** the user chooses "Calendar" in the settings
+- **THEN** the icon in the top bar changes at once
+- **AND** after a restart the same icon is shown and marked
+
 ### Requirement: Language of the extension
 
 The extension SHALL be in Chinese when GNOME runs in Chinese and in English otherwise.

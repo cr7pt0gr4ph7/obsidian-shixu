@@ -5,6 +5,15 @@
       <default>true</default>
       <summary>Show the number of open tasks next to the icon</summary>
     </key>
+    <key name="icon" type="s">
+      <choices>
+        <choice value="square"/>
+        <choice value="circle"/>
+        <choice value="calendar"/>
+      </choices>
+      <default>'circle'</default>
+      <summary>Icon in the top bar</summary>
+    </key>
     <key name="quick-add-shortcut" type="as">
       <default>['&lt;Super&gt;&lt;Alt&gt;n']</default>
       <summary>Keyboard shortcut that opens the menu with the cursor in the new task's field</summary>

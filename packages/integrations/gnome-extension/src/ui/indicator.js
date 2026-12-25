@@ -32,12 +32,12 @@ class QuietTasksIndicator extends PanelMenu.Button {
      * @param {object} options
      * @param {import('../core/model.js').TaskModel} options.model
      * @param {Gio.Settings} options.settings
-     * @param {Gio.Icon} options.icon
+     * @param {(name: string) => Gio.Icon} options.iconOf
      * @param {() => void} options.openPreferences
      * @param {() => void} options.startObsidian
      * @param {(ref: string) => void} options.openTask
      */
-    _init({model, settings, icon, openPreferences, startObsidian, openTask}) {
+    _init({model, settings, iconOf, openPreferences, startObsidian, openTask}) {
         super._init(0.5, _('Quiet Tasks'));
         this._model = model;
         this._openTask = openTask;
@@ -46,11 +46,17 @@ class QuietTasksIndicator extends PanelMenu.Button {
         this._rows = new Map();
 
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
-        box.add_child(new St.Icon({gicon: icon, style_class: 'system-status-icon'}));
+        this._icon = new St.Icon({style_class: 'system-status-icon'});
+        box.add_child(this._icon);
         this._count = new St.Label({style_class: 'quiet-tasks-count', y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._count);
         this.add_child(box);
-        settings.connectObject('changed::show-count', () => this._syncCount(), this);
+        // @tg: implements:: [[openspec:gnome-extension#Choice of the icon]]
+        const syncIcon = () => {
+            this._icon.gicon = iconOf(settings.get_string('icon'));
+        };
+        syncIcon();
+        settings.connectObject('changed::show-count', () => this._syncCount(), 'changed::icon', syncIcon, this);
         this._settings = settings;
 
         this._addEntry();

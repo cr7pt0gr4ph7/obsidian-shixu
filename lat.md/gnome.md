@@ -92,6 +92,21 @@ The window is found by its class and by the vault's name at the end of its title
 
 - constrains:: [[openspec:gnome-extension#Opening a task in Obsidian]]
 
+## Choice of icon
+
+The extension's settings window offers a square, a circle and a calendar for the top bar. The circle stays the default. Asked for by the user on 2026-12-25.
+
+- constrains:: [[openspec:gnome-extension#Choice of the icon]]
+- motivated_by:: [[decisions#Bundled Lucide icons]] {weight: secondary, note: "the plugin draws the tab icon from the same set"}
+
+The calendar is Lucide's `calendar-check`, the icon of the Quiet Tasks tab in Obsidian; the other two are the project's own drawings. The choice is the key `icon` in the extension's settings.
+
+It was first a submenu of the menu in the top bar; the user asked for the settings window instead, which leaves the menu to the tasks. The rows show all icons at once, so none has to be opened to compare them.
+
+GNOME recolors only the fill of a symbolic icon, so the files have the strokes as filled shapes.
+
+Lucide's ISC License allows this if its notice comes with every copy: `LUCIDE-LICENSE.txt`, the `LICENSE` file of the `lucide` package, lies next to the icons and is packed with the extension.
+
 ## Extensions run inside the shell
 
 GNOME loads an extension into the process of the desktop itself. It must not block, and everything it created must be gone after `disable()`. Source: GNOME Shell extensions review guidelines.
