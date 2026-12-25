@@ -254,9 +254,15 @@ notification SHALL say so. A click on it SHALL open the add-on's settings.
 ### Requirement: New task while not connected
 
 When a task is added while the add-on is not connected, a window SHALL name the task and offer
-"Connect" and "Discard task". Until "Connect" is chosen, the task SHALL NOT be among the waiting
-tasks. "Connect" SHALL keep the task and start connecting in the settings, and the task SHALL be sent
-once the add-on is connected. Closing the window in any other way SHALL discard the task.
+"Discard task", "Connect later" and "Connect". Until one of the last two is chosen, the task SHALL
+NOT be among the waiting tasks. "Connect later" SHALL only keep the task, and "Connect" SHALL also
+start connecting in the settings. A kept task SHALL be sent once the add-on is connected. Closing the
+window in any other way SHALL discard the task.
+
+The window SHALL offer "Ask again on next task", which is on. If it is off when one of the three is
+chosen, later tasks SHALL be kept without asking until Thunderbird is closed. A notification SHALL
+name each of them, and a click on it SHALL open the settings. If no more tasks can wait, the popup
+SHALL open instead of the window.
 
 #### Scenario: Connect
 - **GIVEN** the add-on is not connected
@@ -268,6 +274,18 @@ once the add-on is connected. Closing the window in any other way SHALL discard 
 - **GIVEN** the window about a new task is open
 - **WHEN** "Discard task" is chosen, Escape is pressed or the window is closed
 - **THEN** the task is gone, and no task waits
+
+#### Scenario: Connect later
+- **GIVEN** the window about a new task is open
+- **WHEN** "Connect later" is chosen
+- **THEN** the task waits, the buttons show "1", and the settings do not open
+- **AND** the window asks again about the next task
+
+#### Scenario: Not asked again
+- **GIVEN** "Ask again on next task" was turned off and "Discard task" or "Connect later" was chosen
+- **WHEN** another task is added from a mail
+- **THEN** it waits without a question, and a notification says so
+- **AND** after a restart of Thunderbird, the window asks about the next task again
 
 #### Scenario: Disconnected in Obsidian
 - **GIVEN** the add-on was removed in the plugin's settings, and one task waits

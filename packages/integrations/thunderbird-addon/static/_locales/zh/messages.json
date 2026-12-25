@@ -166,10 +166,30 @@
     "message": "连接到 Obsidian 以添加此事项"
   },
   "askText": {
-    "message": "Thunderbird 尚未连接到 Quiet Tasks。现在连接，之后就会发送此事项。"
+    "message": "Thunderbird 尚未连接到 Quiet Tasks。此事项可以等到连接后再发送。"
   },
   "discardTask": {
     "message": "丢弃事项"
+  },
+  "connectLater": {
+    "message": "稍后连接"
+  },
+  "askAgain": {
+    "message": "下次添加事项时再次询问"
+  },
+  "askAgainHint": {
+    "message": "关闭后，在退出 Thunderbird 之前，新事项会直接等待，不再询问。"
+  },
+  "unconnectedNoticeTitle": {
+    "message": "未连接到 Obsidian"
+  },
+  "unconnectedNotice": {
+    "message": "「$TITLE$」正在等待。点击以连接。",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
   },
   "deleteTask": {
     "message": "删除「$TITLE$」",

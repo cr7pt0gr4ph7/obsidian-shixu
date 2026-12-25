@@ -5,7 +5,7 @@ import { savedConnection, startUrl } from "./client";
 import { taskFromMail } from "./mail";
 import { noticeClicked, remindToConnect, tellWaiting } from "./notices";
 import { FLUSH_ALARM, flushQueue, handleRequest, sendTask, type QueueRequest } from "./queue";
-import { askToConnect, dropUnsent, keepAndConnect, type UnsentRequest } from "./unsent";
+import { answerUnsent, askToConnect, dropUnsent, type UnsentRequest } from "./unsent";
 
 const MENU_ID = "add-task";
 
@@ -66,7 +66,7 @@ browser.runtime.onInstalled.addListener(() => {
 });
 browser.runtime.onStartup.addListener(() => run(begin()));
 browser.runtime.onMessage.addListener((request: QueueRequest | UnsentRequest, sender: browser.runtime.MessageSender) =>
-  request.type === "keep" ? keepAndConnect(sender.tab!.windowId!) : handleRequest(request)
+  request.type === "unsent" ? answerUnsent(sender.tab!.windowId!, request) : handleRequest(request)
 );
 browser.windows.onRemoved.addListener((id) => run(dropUnsent(id)));
 browser.notifications.onClicked.addListener((id) => run(noticeClicked(id, showPopup)));

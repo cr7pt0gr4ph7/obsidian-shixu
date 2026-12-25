@@ -19,13 +19,21 @@ it("names the task and offers to connect", () => {
   expect(document.querySelector(".task")!.textContent).toBe("<b>Send</b> the contract");
   expect(document.activeElement).toBe(button("Connect"));
   button("Connect").click();
-  expect(browser.runtime.sendMessage).toHaveBeenCalledWith({ type: "keep" });
+  expect(browser.runtime.sendMessage).toHaveBeenCalledWith({ type: "unsent", choice: "connect", askAgain: true });
 });
 
-it("only closes to discard the task", () => {
+it("offers to discard, to connect later and to connect, in this order", () => {
+  expect([...document.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Discard task", "Connect later", "Connect"]);
+  button("Connect later").click();
+  expect(browser.runtime.sendMessage).toHaveBeenLastCalledWith({ type: "unsent", choice: "later", askAgain: true });
+  const again = document.querySelector("input")!;
+  expect(again.closest("label")!.textContent).toBe("Ask again on next task");
+  again.click();
   button("Discard task").click();
-  expect(close).toHaveBeenCalledOnce();
-  close.mockClear();
+  expect(browser.runtime.sendMessage).toHaveBeenLastCalledWith({ type: "unsent", choice: "discard", askAgain: false });
+});
+
+it("only closes with Escape", () => {
   document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
   expect(close).toHaveBeenCalled();
   expect(browser.runtime.sendMessage).not.toHaveBeenCalled();

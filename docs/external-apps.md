@@ -72,7 +72,9 @@ Thunderbird starts; click it to open the add-on's settings.
 - The task links to the mail, unless Thunderbird could not find it again, such as a mail opened from a file.
 
 Nothing is saved until you confirm the dialog. If the add-on isn't connected yet, a window asks what to do with the task:
-**Connect** keeps it and sends it once the add-on is connected, **Discard task** drops it.
+**Connect** keeps it and starts connecting, **Connect later** only keeps it, and **Discard task** drops it. Kept tasks are sent
+once the add-on is connected. If you turn off **Ask again on next task**, later tasks are kept without asking until you close
+Thunderbird; a notification tells you about each.
 
 **Open the mail from the task:** click the link in Obsidian. Thunderbird opens the mail, also if it was closed.
 

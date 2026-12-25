@@ -32,12 +32,14 @@ The user has to go to Obsidian to allow the add-on. That closes the popup, and t
 
 ## Asking before a task is kept
 
-Without a connection, a new task is not put into the queue: a window asks whether to connect or to discard it. Asked for by the user.
+Without a connection, a new task is not put into the queue: a window asks whether to connect now, to connect later or to discard it. Asked for by the user.
 
 - defines:: [[openspec:thunderbird-extension#New task while not connected]]
 - defines:: [[openspec:thunderbird-extension#Reminder to connect]]
 
-[[packages/integrations/thunderbird-addon/src/unsent.ts#askToConnect]] holds the task in the session storage under the id of the window, because the background page may end while the window is open. Every way of closing the window other than "Connect" drops the task.
+[[packages/integrations/thunderbird-addon/src/unsent.ts#askToConnect]] holds the task in the session storage under the id of the window, because the background page may end while the window is open. Closing the window without "Connect later" or "Connect" drops the task.
+
+"Ask again on next task" is kept in the session storage too, so that the window appears at least once after every start of Thunderbird. Without the question, new tasks are always kept, even if the last one was discarded: dropping them unseen would lose tasks, while a waiting one can still be deleted. A notification names each of them.
 
 After "Connect" the task is an ordinary waiting task. It stays when connecting is cancelled or fails, and can be deleted in the popup. A connection that Obsidian has ended is noticed only while sending; the new task then leaves the queue again and the window asks.
 

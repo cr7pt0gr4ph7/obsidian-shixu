@@ -25,7 +25,7 @@ Themes" and choose "Install Add-on From File…". For development, load `dist/ad
 3. Obsidian asks whether Thunderbird may connect. Compare the code and allow it.
 
 While Obsidian is closed, new tasks wait in Thunderbird and are sent once it runs again. While Thunderbird is not
-connected, a window asks whether to connect or to discard the task. To disconnect, open the
+connected, a window asks whether to connect now or later, or to discard the task. To disconnect, open the
 add-on's settings with the gear in the popup.
 
 The link in a task opens the mail in Thunderbird, also when Thunderbird is closed. Obsidian asks before it opens such a

@@ -61,7 +61,7 @@ export type SendResult = CaptureAccepted | "waiting" | "stuck" | "not-connected"
 
 /** Send a new task after those that wait already */
 export async function sendTask(task: CaptureRequest): Promise<SendResult> {
-  if (!(await saved.read())) return "not-connected";
+  if (!(await saved.read())) return (await queue.items()).length < MAX_WAITING ? "not-connected" : "stuck";
   const key = await enqueue(task);
   if (key === null) return "stuck";
   let result = await flushQueue();

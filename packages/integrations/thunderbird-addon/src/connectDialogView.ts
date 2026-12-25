@@ -5,9 +5,13 @@ import type { UnsentRequest } from "./unsent";
 
 // @tg: implements:: [[openspec:thunderbird-extension#New task while not connected]] {confidence: partial, note: "the window"}
 export function showConnectDialog(root: HTMLElement, title: string): void {
-  const connect = button("connect", t("connect"), () => browser.runtime.sendMessage({ type: "keep" } satisfies UnsentRequest), { className: "primary" });
-  const discard = button("discard", t("discardTask"), () => window.close());
-  draw(root, el("h1", {}, t("askTitle")), el("p", { className: "notice task", dir: "auto" }, title), el("p", {}, t("askText")), el("div", { className: "buttons" }, discard, connect));
+  const askAgain = el("input", { type: "checkbox", checked: true });
+  const choose = (choice: UnsentRequest["choice"]) => () => browser.runtime.sendMessage({ type: "unsent", choice, askAgain: askAgain.checked } satisfies UnsentRequest);
+  const discard = button("discard", t("discardTask"), choose("discard"));
+  const later = button("later", t("connectLater"), choose("later"));
+  const connect = button("connect", t("connect"), choose("connect"), { className: "primary" });
+  const again = el("label", { className: "again", title: t("askAgainHint") }, askAgain, t("askAgain"));
+  draw(root, el("h1", {}, t("askTitle")), el("p", { className: "notice task", dir: "auto" }, title), el("p", {}, t("askText")), again, el("div", { className: "buttons" }, discard, later, connect));
   connect.focus();
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") window.close();

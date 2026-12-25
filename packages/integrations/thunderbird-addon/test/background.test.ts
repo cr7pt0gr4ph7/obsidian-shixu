@@ -7,6 +7,8 @@ import { connectTo, startMock } from "./mock-obsidian";
 
 const FLUSH_ALARM = "send-queued-tasks";
 const mail = { subject: "Contract", headerMessageId: "html.1@example.com", external: false };
+const dialog = { tab: { windowId: 42 } };
+const answer = (choice: string, askAgain = true) => ({ type: "unsent", choice, askAgain });
 const tab = { id: 7, windowId: 1 };
 let mock: MockServer;
 
@@ -115,11 +117,11 @@ it("asks before it keeps a new task without a connection, and sends the task onc
   expect(waiting()).toEqual([]);
   expect(browser.action.setBadgeText).not.toHaveBeenCalled();
 
-  await browser.runtime.sendMessage({ type: "keep" }, { tab: { windowId: 42 } });
+  await browser.runtime.sendMessage(answer("connect"), dialog);
   expect(waiting()).toHaveLength(1);
   expect(browser.tabs.create).toHaveBeenCalledExactlyOnceWith({ url: "moz-extension://test/settings.html#connect", windowId: 1 });
   expect(browser.windows.remove).toHaveBeenCalledWith(42);
-  await browser.runtime.sendMessage({ type: "keep" }, { tab: { windowId: 42 } });
+  await browser.runtime.sendMessage(answer("connect"), dialog);
   expect(waiting()).toHaveLength(1);
   expect(browser.notices.size).toBe(0);
 
@@ -137,6 +139,52 @@ it("keeps nothing of a new task when the window is closed", async () => {
   await browser.windows.remove(42);
   await vi.waitFor(() => expect(browser.session).toEqual({}));
   expect(waiting()).toEqual([]);
+});
+
+// @tg: verifies:: [[openspec:thunderbird-extension#New task while not connected#Connect later]]
+it("keeps a new task to connect later, and asks again about the next one", async () => {
+  const { browser, waiting } = await load({ connected: false });
+  browser.commands.onCommand.emit("add-task", tab);
+  await vi.waitFor(() => expect(Object.keys(browser.session)).toHaveLength(1));
+  await browser.runtime.sendMessage(answer("later"), dialog);
+  expect(waiting()).toHaveLength(1);
+  expect(browser.tabs.create).not.toHaveBeenCalled();
+  expect(browser.windows.remove).toHaveBeenCalledWith(42);
+  expect(browser.action.setBadgeText).toHaveBeenLastCalledWith({ text: "1" });
+  browser.commands.onCommand.emit("add-task", tab);
+  await vi.waitFor(() => expect(browser.windows.create).toHaveBeenCalledTimes(2));
+  expect(browser.notices.size).toBe(0);
+});
+
+// @tg: verifies:: [[openspec:thunderbird-extension#New task while not connected#Not asked again]]
+it.each(["discard", "later"])("keeps later tasks with a notification if it shall not ask again (%s)", async (choice) => {
+  const { browser, waiting } = await load({ connected: false });
+  browser.commands.onCommand.emit("add-task", tab);
+  await vi.waitFor(() => expect(Object.keys(browser.session)).toHaveLength(1));
+  await browser.runtime.sendMessage(answer(choice, false), dialog);
+  const kept = choice === "later" ? 1 : 0;
+  expect(waiting()).toHaveLength(kept);
+
+  browser.commands.onCommand.emit("add-task", tab);
+  await vi.waitFor(() => expect(browser.notices.get("unconnected")?.message).toBe("“Send the contract” is waiting. Click to connect."));
+  expect(waiting()).toHaveLength(kept + 1);
+  expect(browser.windows.create).toHaveBeenCalledOnce();
+  browser.notifications.onClicked.emit("unconnected");
+  await vi.waitFor(() => expect(browser.runtime.openOptionsPage).toHaveBeenCalled());
+
+  // Thunderbird empties the session storage when it is closed
+  Object.keys(browser.session).forEach((key) => delete browser.session[key]);
+  browser.commands.onCommand.emit("add-task", tab);
+  await vi.waitFor(() => expect(browser.windows.create).toHaveBeenCalledTimes(2));
+});
+
+it("does not ask about a task that has no room to wait", async () => {
+  const { browser, waiting } = await load({ connected: false });
+  browser.data[QUEUE_KEY] = Array.from({ length: MAX_WAITING }, (_, i) => ({ key: String(i), addedAt: 0, kind: "capture", body: { title: "a" } }));
+  browser.commands.onCommand.emit("add-task", tab);
+  await vi.waitFor(() => expect(browser.action.openPopup).toHaveBeenCalled());
+  expect(browser.windows.create).not.toHaveBeenCalled();
+  expect(waiting()).toHaveLength(MAX_WAITING);
 });
 
 // @tg: verifies:: [[openspec:thunderbird-extension#New task while not connected#Disconnected in Obsidian]]
