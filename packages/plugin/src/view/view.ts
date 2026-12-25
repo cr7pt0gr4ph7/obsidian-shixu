@@ -6,7 +6,7 @@ import QxApp from "./QxApp.svelte";
 import { tr } from "@quiet-tasks/i18n";
 import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
 import type { TaskStore } from "#obsidian-plugin/store";
-import { Section, SECTIONS } from "./sections";
+import { sectionTraits, type Section } from "./sections";
 import { QxViewContext } from "./context.svelte";
 import { onAltArrowKey, onGlobalKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
@@ -163,7 +163,7 @@ export class QxView extends ItemView {
     this.registerDomEvent(win, "keyup", trackNegate);
     this.registerDomEvent(win, "blur", () => (this.ctx.negateHeld = false));
     const defSec = this.ctx.store.getSettings().defaultSection as Section | undefined;
-    if (defSec && SECTIONS.some((x) => x.key === defSec)) {
+    if (defSec && sectionTraits(defSec).main) {
       this.ctx.section = defSec;
     } else {
       this.ctx.section = "day";

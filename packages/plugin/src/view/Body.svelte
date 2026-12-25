@@ -3,23 +3,8 @@
   // floating detail drawer of the selected task
   import { untrack } from "svelte";
   import type { QxViewContext } from "./context.svelte";
-  import MemoBoard from "#obsidian-plugin/view/boards/MemoBoard.svelte";
-  import DayBoard from "#obsidian-plugin/view/boards/DayBoard.svelte";
-  import KanbanBoard from "#obsidian-plugin/view/boards/KanbanBoard.svelte";
-  import ColumnBoard from "#obsidian-plugin/view/boards/ColumnBoard.svelte";
-  import ListBoard from "#obsidian-plugin/view/boards/ListBoard.svelte";
-  import MonthBoard from "#obsidian-plugin/view/boards/MonthBoard.svelte";
-  import QuadrantBoard from "#obsidian-plugin/view/boards/QuadrantBoard.svelte";
-  import RepeatBoard from "#obsidian-plugin/view/boards/RepeatBoard.svelte";
-  import ScheduleBoard from "#obsidian-plugin/view/boards/ScheduleBoard.svelte";
-  import SingleListBoard from "#obsidian-plugin/view/boards/SingleListBoard.svelte";
-  import StatsBoard from "#obsidian-plugin/view/boards/StatsBoard.svelte";
-  import GoalBoard from "#obsidian-plugin/view/goals/GoalBoard.svelte";
-  import UndatedBoard from "#obsidian-plugin/view/boards/UndatedBoard.svelte";
-  import WeekBoard from "#obsidian-plugin/view/boards/WeekBoard.svelte";
-  import WaitingBoard from "#obsidian-plugin/view/boards/WaitingBoard.svelte";
-  import DeletedBoard from "#obsidian-plugin/features/history/boards/DeletedBoard.svelte";
-  import ActivityBoard from "#obsidian-plugin/features/history/boards/ActivityBoard.svelte";
+  import ExtensionContent from "#obsidian-plugin/extensions/ExtensionContent.svelte";
+  import { sectionExtension } from "#obsidian-plugin/view/sections";
   import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
   import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
@@ -35,41 +20,21 @@
   /** The layout of "All" or the shown list (List, Board or Matrix) and how its List or Board layout groups tasks */
   const mode = $derived.by(() => {
     void ctx.rev;
-    return { layout: ctx.boardLayout(), grouping: ctx.grouping(), list: ctx.shownList() };
+    return { layout: ctx.boardLayout(), grouping: ctx.grouping() };
   });
-
 
   const timeline = $derived.by(() => {
     void ctx.rev;
     return ctx.planBoard();
   });
 
-  const boardClass = $derived.by(() => {
-    if (timeline) return "qx-timeline-board";
-    switch (ctx.section) {
-      case "all":
-      case "single-list":
-        if (mode.layout !== "list") return "";
-      // falls through
-      case "unscheduled":
-      case "waiting":
-      case "schedule":
-      case "day":
-      case "week":
-        return "qx-single-col-board";
-      case "month":
-        return "qx-month-board";
-      case "stats":
-        return "qx-stats-board";
-      case "goals":
-        return "qx-single-col-board qx-goals-board";
-      case "deleted":
-      case "activity":
-        return "qx-single-col-board qx-history-board";
-      default:
-        return "";
-    }
+  const section = $derived.by(() => {
+    void ctx.rev;
+    return sectionExtension(ctx.section);
   });
+
+  // The Board and Matrix layouts of "All" and of a list fill the width
+  const boardClass = $derived(timeline ? "qx-timeline-board" : mode.layout !== "list" ? "" : (section?.boardClass ?? ""));
 
   // Swipes on task rows (touch devices, the setting on, not in batch mode): not in "My month" or on a timeline. Turning
   // them off detaches the recognizer, which moves a swiped row back and closes its tray
@@ -90,7 +55,7 @@
   // @tg: implements:: [[openspec:task-rows#Edit details in batch mode]]
   // @tg: implements:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
   // While the "What now?" screen is shown, the drawer opens above it, from the screen (see whatnow/WhatNow.svelte)
-  const drawerShown = $derived(!!ctx.selectedId && !ctx.whatNow && ctx.section !== "memos" && ctx.section !== "deleted");
+  const drawerShown = $derived(!!ctx.selectedId && !ctx.whatNow && !!section?.traits.detail);
   const hit = $derived.by(() => {
     void ctx.rev;
     return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;
@@ -182,46 +147,9 @@
 <div class="qx-body" class:has-other-matches={belowBoard}>
   <div class="qx-filterbar-overlay" {@attach filterBarOverlay(() => board)}><FilterBar {ctx} /></div>
   <div class="qx-board {boardClass}" bind:this={board} class:qx-row-swipes={swipes} {@attach swipes && rowSwipes(ctx)}>
-    {#if ctx.section === "all" || ctx.section === "single-list"}
-      <!-- @tg: implements:: [[openspec:list-boards#Grouping choice]] -->
-      {#if mode.layout === "matrix"}
-        <QuadrantBoard {ctx} />
-      {:else if mode.grouping === "status"}
-        <ColumnBoard {ctx} stacked={mode.layout === "list"} />
-      {:else if mode.layout === "kanban"}
-        <KanbanBoard {ctx} list={mode.list} />
-      {:else if ctx.section === "all"}
-        <ListBoard {ctx} />
-      {:else}
-        <SingleListBoard {ctx} />
-      {/if}
-    {:else if ctx.section === "unscheduled"}
-      <UndatedBoard {ctx} />
-    {:else if ctx.section === "recurring"}
-      <RepeatBoard {ctx} />
-    {:else if ctx.section === "waiting"}
-      <WaitingBoard {ctx} />
-    {:else if ctx.section === "matrix"}
-      <QuadrantBoard {ctx} />
-    {:else if ctx.section === "schedule"}
-      <ScheduleBoard {ctx} />
-    {:else if ctx.section === "month"}
-      <MonthBoard {ctx} />
-    {:else if ctx.section === "day"}
-      <DayBoard {ctx} />
-    {:else if ctx.section === "week"}
-      <WeekBoard {ctx} />
-    {:else if ctx.section === "memos"}
-      <MemoBoard {ctx} />
-    {:else if ctx.section === "stats"}
-      <StatsBoard {ctx} />
-    {:else if ctx.section === "goals"}
-      <GoalBoard {ctx} />
-    {:else if ctx.section === "deleted"}
-      <DeletedBoard {ctx} />
-    {:else if ctx.section === "activity"}
-      <ActivityBoard {ctx} />
-    {/if}
+    {#key section?.id}
+      {#if section}<ExtensionContent {ctx} extension={section} content={section.board} />{/if}
+    {/key}
   </div>
   {#if belowBoard}<OtherMatches {ctx} />{/if}
   {#if hit}

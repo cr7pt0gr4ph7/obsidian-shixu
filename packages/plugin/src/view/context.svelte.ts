@@ -14,7 +14,7 @@ import { type UndoStep } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
 import { TaskNode, type ListInfo } from "@quiet-tasks/task-parser/model";
 import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
-import { isHistorySection, type Section } from "./sections";
+import { isHistorySection, sectionTraits, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
@@ -302,8 +302,8 @@ export class QxViewContext extends TaskHost {
     // @tg: implements:: [[openspec:what-now#Leaving the screen]]
     this.whatNow = null;
     this.deferRowsUntilPainted();
-    // Memos and statistics have no detail drawer: close it as its close button would, so it doesn't come back later
-    if ((sec === "memos" || sec === "stats") && this.selectedId) this.closeDetail();
+    // Memos and statistics don't keep the detail drawer of another section open as its close button would, so it doesn't come back later
+    if (sectionTraits(sec).closesDetail && this.selectedId) this.closeDetail();
     if (sec !== this.section) this.historyQuery = "";
     this.section = sec;
     this.timetable = null;

@@ -10,7 +10,7 @@
   import Body from "./Body.svelte";
   import HintHost from "./hints/HintHost.svelte";
   import RailHandle from "./rail/RailHandle.svelte";
-  import { isHistorySection } from "./sections";
+  import { sectionTraits } from "./sections";
   import WhatNow from "./whatnow/WhatNow.svelte";
   import EventDetails from "./calendar/EventDetails.svelte";
 
@@ -26,7 +26,7 @@
   // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:50d2b50238ee"}
   const noBatch = $derived.by(() => {
     void ctx.rev;
-    return ctx.section === "memos" || ctx.section === "stats" || ctx.section === "goals" || isHistorySection(ctx.section) || ctx.planBoard();
+    return !sectionTraits(ctx.section).tasks || ctx.planBoard();
   });
 
   $effect(() => {

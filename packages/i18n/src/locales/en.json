@@ -213,6 +213,9 @@
     "recentlyDeleted": "Recently deleted",
     "activity": "Activity"
   },
+  "extensions": {
+    "failed": "\"{{name}}\" could not be started. See the developer console for details."
+  },
   "dashboard": {
     "cardsView": "Active",
     "create": "Create",

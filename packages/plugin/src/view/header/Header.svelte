@@ -6,7 +6,8 @@
   import { withShortcut, type CommandShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { fullCommandId, type HeaderCommand } from "#obsidian-plugin/view/headerCommands";
   import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
-  import { HISTORY_VIEWS, isHistorySection, sectionEntry } from "#obsidian-plugin/view/sections";
+  import { HISTORY_VIEWS, isHistorySection, sectionEntry, sectionTraits } from "#obsidian-plugin/view/sections";
+  import { guarded } from "#obsidian-plugin/extensions/guard";
   import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
   import { clearLog, historyViewTooltip, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -97,9 +98,14 @@
   const title = $derived.by(() => {
     if (ctx.section === "month") return fmtMonth(ctx.monthCursor.getFullYear(), ctx.monthCursor.getMonth());
     if (ctx.section === "single-list") return info.list ? info.list.name : tr("view.listTitle");
-    return sectionEntry(ctx.section)?.label ?? tr("common.pluginName");
+    void ctx.rev;
+    const section = sectionEntry(ctx.section);
+    return section ? guarded(section, () => section.label(), section.id) : tr("common.pluginName");
   });
-  const isTaskView = $derived(ctx.section !== "memos" && ctx.section !== "stats" && ctx.section !== "goals" && !isHistorySection(ctx.section));
+  const isTaskView = $derived.by(() => {
+    void ctx.rev;
+    return sectionTraits(ctx.section).tasks;
+  });
 
   // @tg: implements:: [[openspec:main-view#Header search and toggles]]
   function setHistoryQuery(v: string) {

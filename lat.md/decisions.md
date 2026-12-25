@@ -6049,3 +6049,32 @@ Grouped by status, the "Done" group always lists completed and failed tasks, and
 - motivated_by:: [[decisions#Columns per status type]]
 
 Hiding them would leave the "Done" column empty and useless as a drop target's feedback. The column shows the newest completions first, 20 at a time, so it stays short. The saved "Hide completed" choice is left as it is and applies again when grouped by list. Code: [[packages/plugin/src/view/context.svelte.ts#QxViewContext#hideDone]].
+
+## Extensions are collected and published at once
+
+Sub-plugins declare their extensions in `setup()`, and the host publishes those of all sub-plugins in one step. Readers get them sorted by `order` and then by id, so the load order never shows.
+
+- motivated_by:: [[architecture#Extension system]] {weight: primary, note: "features are loaded in any order"}
+
+During `setup()` a sub-plugin does not see the extensions loaded together with it; it starts timers and restores state in `onReady`. Two sub-plugins of one load that use the same id at a point are both left out, since no winner would be independent of the order.
+
+<option outcome="rejected">
+
+Publish each extension when it is registered: code would come to depend on the load order without anyone noticing.
+
+</option>
+
+<option outcome="rejected">
+
+Declared dependencies between sub-plugins: a lookup that may find nothing is enough, and it also covers a feature that is off.
+
+</option>
+
+## Sections describe themselves with traits
+
+A section states what applies to it, such as batch mode, pasting or the detail drawer, in its traits. The header, the keys, the clipboard and the commands ask for a trait instead of comparing section names.
+
+- motivated_by:: [[decisions#One view with sections]] {weight: primary}
+- motivated_by:: [[architecture#Extension system]] {note: "a feature can add or remove a section"}
+
+A new section then works without a change to the code that asks. Comparisons about one board of the core stay, such as the day that "My day" shows or the second layout of "All". A section that is not registered has no traits, so nothing applies to it.
