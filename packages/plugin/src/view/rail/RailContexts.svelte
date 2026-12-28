@@ -1,12 +1,11 @@
 <script lang="ts">
   // Sidebar "My contexts": named sets of tags, then "Unassigned"; clicking one chooses it, which narrows every board to its tasks
   import { tr } from "@quiet-tasks/i18n";
-  import { CONTEXT_SORTS, contextTagsLabel, inNoContext } from "@quiet-tasks/task-views/contexts";
-  import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
+  import { contextTagsLabel, inNoContext } from "@quiet-tasks/task-views/contexts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
-  import { openContextDialog } from "./menus";
-  import { isRailGroupCollapsed } from "./rail";
+  import { openContextDialog, openRailGroupMenu } from "./menus";
+  import { isRailGroupCollapsed, RAIL_SORTS, railSort, setRailSort } from "./rail";
   import RailContextItem from "./RailContextItem.svelte";
   import RailGroupHead from "./RailGroupHead.svelte";
   import RailSortButton from "./RailSortButton.svelte";
@@ -24,7 +23,7 @@
     const choice = ctx.activeChoice();
     return {
       items,
-      sort: st.contextSort ?? "manual",
+      sort: railSort(ctx, "contexts"),
       unassigned: ctx.countOpen((t) => inNoContext(t, contexts)),
       active: choice?.kind === "context" ? choice.name : null,
       unassignedActive: choice?.kind === "unassigned",
@@ -33,13 +32,6 @@
     };
   });
 
-  // @tg: implements:: [[openspec:contexts#Context sort order]]
-  async function setSort(sort: RailSort) {
-    ctx.store.getSettings().contextSort = sort;
-    await ctx.saveSettings();
-    ctx.refresh();
-  }
-
   // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:b5d12695e2e3"}
   function clear() {
     ctx.mobileNavOpen = false;
@@ -47,10 +39,10 @@
   }
 </script>
 
-<RailGroupHead {ctx} key="contexts" label={tr("view.myContexts")}>
+<RailGroupHead {ctx} key="contexts" label={tr("view.myContexts")} onMenu={(at) => openRailGroupMenu(ctx, at, "contexts")}>
   <div class="qx-rail-group-actions">
     {#if info.items.length}
-      <RailSortButton sort={info.sort} sorts={CONTEXT_SORTS} cls="qx-rail-context-sort" onchange={setSort} />
+      <RailSortButton sort={info.sort} sorts={RAIL_SORTS.contexts.sorts} cls="qx-rail-context-sort" onchange={(s) => setRailSort(ctx, "contexts", s)} />
     {/if}
     <IconButton class="qx-rail-plus" icon="plus" tip={tr("view.newContext")} placement="top" onclick={() => openContextDialog(ctx, null)} />
   </div>

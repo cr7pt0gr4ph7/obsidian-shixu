@@ -5,9 +5,10 @@
   import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import CollapseToggle from "@quiet-tasks/ui-controls/CollapseToggle.svelte";
+  import { longPress } from "@quiet-tasks/ui-controls/attach";
   import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
 
-  let { ctx, key, label, children }: { ctx: QxViewContext; key: RailGroupKey; label: string; children?: Snippet } = $props();
+  let { ctx, key, label, onMenu, children }: { ctx: QxViewContext; key: RailGroupKey; label: string; /** Opens the heading's context menu, for headings that have one */ onMenu?: (at: MouseEvent | { x: number; y: number }) => void; children?: Snippet } = $props();
 
   const collapsed = $derived.by(() => {
     void ctx.rev;
@@ -19,9 +20,19 @@
     await setRailGroupCollapsed(ctx, key, !collapsed);
     ctx.render();
   }
+
+  // @tg: implements:: [[openspec:sidebar#Group heading menus]]
+  function oncontextmenu(ev: MouseEvent) {
+    if (!onMenu) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    onMenu(ev);
+  }
 </script>
 
-<div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed}>
+<!-- No ⋯ button: every entry of the menu is also a button of the heading -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed} {oncontextmenu} {@attach onMenu && longPress(onMenu)}>
   <CollapseToggle
     class="qx-rail-group-toggle"
     chevronClass="qx-rail-group-chevron"

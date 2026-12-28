@@ -1211,7 +1211,8 @@ Everything in the view that opens a menu on right-click (or long-press) SHALL al
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
 entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
-button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`).
+button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`),
+and on the headings of the sidebar groups (see sidebar "Group heading menus").
 The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
 since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
