@@ -1,6 +1,6 @@
 <script lang="ts">
   import { openStatusMenu, statusMark } from "./statusMenu";
-  import { boxLabel, isOpenStatus } from "#obsidian-plugin/statuses";
+  import { boxLabel, isCompletedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
   import { reportChange, reportMove, reportReschedule, reportToggle } from "#obsidian-plugin/view/hints/report";
   import { Menu, Notice } from "obsidian";
@@ -321,6 +321,13 @@
   // @tg: implements:: [[openspec:task-detail#Deadline input]]
   const deadlineSave = saveOnLeave((inp) => {
     if ((inp.value || null) !== (task.deadline || null)) void ctx.store.update(task.id, { deadline: inp.value || null });
+  });
+  // A closed task keeps a completion date, as the figures count it on that day, and none is after today: other values are taken back
+  // @tg: implements:: [[openspec:task-detail#Completion date in the drawer]]
+  const completedSave = saveOnLeave((inp) => {
+    if (inp.value && inp.value <= today()) return void ctx.store.setCompletionDate(task.id, inp.value);
+    if (inp.value) new Notice(tr("view.completionDateNotFuture"));
+    inp.value = task.completedAt || "";
   });
   const timeSave = saveOnLeave((inp) => {
     if ((inp.value || null) !== (task.time || null)) void ctx.store.update(task.id, { time: inp.value || null });
@@ -821,6 +828,21 @@
             {@attach deadlineSave}
           />
         </div>
+        {#if !isOpenStatus(t.status)}
+          {@const label = isCompletedStatus(t.status) ? tr("view.completedOnTitle") : tr("view.failedOnTitle")}
+          <div class="qx-add-field-col">
+            <span class="qx-add-field-cap">{label}</span>
+            <input
+              class="qx-field-date"
+              type="date"
+              max={today()}
+              value={t.completedAt || ""}
+              {@attach tooltip(label, { placement: "top" })}
+              data-focus-key="completed"
+              {@attach completedSave}
+            />
+          </div>
+        {/if}
       </div>
       <div class="qx-detail-row qx-detail-pair">
         <div class="qx-add-field-col">

@@ -1739,3 +1739,73 @@ describe("deadline input", () => {
     expect(h.lines("Home")).toEqual(["- [ ] Tax return 📅 2026-12-06 🗓️ 2026-12-31"]);
   });
 });
+
+describe("completion date input", () => {
+  const boot = async (content: string) => {
+    const h = await setup({ files: { Home: content }, settings: { ...ALL, autoPostpone: false } });
+    h.ctx.selectedId = h.store.lists[0].tasks[0].id;
+    await settle();
+    return h;
+  };
+  const input = (h: Harness) => field<HTMLInputElement | null>(h, "completed");
+  const label = (h: Harness) => input(h)!.previousElementSibling!.textContent;
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Completed task]]
+  it("shows the completion date of a completed task", async () => {
+    const h = await boot("- [x] Report ✅ 2026-12-01");
+    expect([label(h), input(h)!.value]).toEqual(["Completed on", "2026-12-01"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Failed task]]
+  it("edits the day a task failed on", async () => {
+    const h = await boot("- [-] Report ❌ 2026-12-01");
+    expect(label(h)).toBe("Failed on");
+    await h.change(input(h)!, "2026-12-03");
+    expect(h.lines("Home")).toEqual(["- [-] Report ❌ 2026-12-03"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Change the completion date]]
+  it("saves a changed completion date, which can be undone", async () => {
+    const h = await boot("- [x] Report 📅 2026-12-01 ✅ 2026-12-04");
+    await h.change(input(h)!, "2026-12-02");
+    expect(h.lines("Home")).toEqual(["- [x] Report 📅 2026-12-01 ✅ 2026-12-02"]);
+    await h.store.undo();
+    await settle();
+    expect(h.lines("Home")).toEqual(["- [x] Report 📅 2026-12-01 ✅ 2026-12-04"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Completing and reopening]]
+  it("appears once the task is completed, until it is reopened", async () => {
+    const h = await boot("- [ ] a");
+    expect(input(h)).toBeNull();
+    await h.click(h.button("Complete", d(h)));
+    expect(input(h)!.value).toBe("2026-12-05");
+    await h.click(h.button("Reopen", d(h)));
+    expect(input(h)).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Task without a completion date]]
+  it("gives a completed task without a completion date one", async () => {
+    const h = await boot("- [x] Report");
+    expect(input(h)!.value).toBe("");
+    await h.change(input(h)!, "2026-12-02");
+    expect(h.lines("Home")).toEqual(["- [x] Report ✅ 2026-12-02"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Date after today]]
+  it("refuses a date after today with a notice", async () => {
+    const h = await boot("- [x] Report ✅ 2026-12-04");
+    await h.change(input(h)!, "2026-12-06");
+    expect(h.notices).toContain("The completion date can't be after today");
+    expect(input(h)!.value).toBe("2026-12-04");
+    expect(h.lines("Home")).toEqual(["- [x] Report ✅ 2026-12-04"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Completion date in the drawer#Emptied input]]
+  it("brings the date back when the input is emptied", async () => {
+    const h = await boot("- [x] Report ✅ 2026-12-04");
+    await h.change(input(h)!, "");
+    expect(input(h)!.value).toBe("2026-12-04");
+    expect(h.lines("Home")).toEqual(["- [x] Report ✅ 2026-12-04"]);
+  });
+});

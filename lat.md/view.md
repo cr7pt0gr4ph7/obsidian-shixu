@@ -504,7 +504,10 @@ Right-clicking "Complete" of an open task opens a menu with "Completed yesterday
 
 Below the start date and date, a "Deadline" input sets or removes the deadline and changes nothing else. "Clear" removes the start date and date and keeps the deadline.
 
+For a completed or failed task, "Completed on" or "Failed on" beside "Deadline" edits its completion date, see [[decisions#Completion date input for closed tasks]].
+
 - defines:: [[openspec:task-detail#Deadline input]]
+- defines:: [[openspec:task-detail#Completion date in the drawer]]
 
 The "Time" row holds "Estimate" and "Spent", saved when their input is left, the total with subtasks beside its heading, and the focus controls: "Start focus" for an open task, or the running time with "Pause" or "Resume" and "Stop" while the shown task is the focused one.
 

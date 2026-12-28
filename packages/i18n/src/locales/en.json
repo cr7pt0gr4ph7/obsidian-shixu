@@ -1151,6 +1151,7 @@
     "completeWithNote": "Complete with note",
     "completionNote": "Completion note",
     "completionNoteHint": "Shift+Enter for a new line",
+    "completionDateNotFuture": "The completion date can't be after today",
     "completionDateSet": "Completion date set to {{date}}",
     "pickDate": "Date…",
     "completedTasks_one": "Completed {{count}} task",

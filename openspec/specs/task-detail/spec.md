@@ -1017,3 +1017,51 @@ button SHALL give the task that day as its date.
 - **GIVEN** today is 2026-12-05 and the task `- [ ] Tax return 🗓️ 2026-12-31`
 - **WHEN** the user clicks "Tomorrow"
 - **THEN** the task is saved as `- [ ] Tax return 📅 2026-12-06 🗓️ 2026-12-31`
+
+### Requirement: Completion date in the drawer
+
+For a completed or failed task the drawer SHALL have a date input with its completion date beside
+"Deadline", labelled "Completed on" for a completed task and "Failed on" for a failed one; it SHALL be
+empty for a task without a completion date and missing for open tasks. It SHALL be saved like the other
+date inputs (see "Saving date and time inputs") and change nothing else about the task. A date after
+today SHALL not be saved: a notice SHALL say so and the former date SHALL come back. Emptying the input
+SHALL bring the former date back too.
+
+#### Scenario: Completed task
+- **GIVEN** the task `- [x] Report ✅ 2026-12-01`
+- **WHEN** it is opened in the drawer
+- **THEN** "Completed on" shows 2026-12-01
+
+#### Scenario: Failed task
+- **GIVEN** the task `- [-] Report ❌ 2026-12-01`
+- **WHEN** the user enters 2026-12-03 in "Failed on" and leaves the input
+- **THEN** the task is saved as `- [-] Report ❌ 2026-12-03`
+
+#### Scenario: Change the completion date
+- **GIVEN** the task `- [x] Report 📅 2026-12-01 ✅ 2026-12-04`
+- **WHEN** the user enters 2026-12-02 in "Completed on" and leaves the input
+- **THEN** the task is saved as `- [x] Report 📅 2026-12-01 ✅ 2026-12-02`
+- **WHEN** the user undoes the change
+- **THEN** the completion date is 2026-12-04 again
+
+#### Scenario: Completing and reopening
+- **GIVEN** an open task is shown in the drawer, without a completion date input
+- **WHEN** the user clicks "Complete"
+- **THEN** "Completed on" shows today's date
+- **WHEN** the user clicks "Reopen"
+- **THEN** "Completed on" is gone
+
+#### Scenario: Task without a completion date
+- **GIVEN** the task `- [x] Report`
+- **WHEN** the user enters 2026-12-02 in the empty "Completed on" and leaves the input
+- **THEN** the task is saved as `- [x] Report ✅ 2026-12-02`
+
+#### Scenario: Date after today
+- **GIVEN** today is 2026-12-05 and the task `- [x] Report ✅ 2026-12-04`
+- **WHEN** the user enters 2026-12-06 in "Completed on" and leaves the input
+- **THEN** a notice says that the completion date can't be after today, and the input shows 2026-12-04
+
+#### Scenario: Emptied input
+- **GIVEN** the task `- [x] Report ✅ 2026-12-04`
+- **WHEN** the user empties "Completed on" and leaves the input
+- **THEN** the input shows 2026-12-04 again and the file is unchanged
