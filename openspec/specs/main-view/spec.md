@@ -190,8 +190,8 @@ completed tasks are shown and an empty box (`square`) while they are hidden; the
 lists button (`folder`, like the icon before a row's list name, crossed out as `folder-off` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
 "Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); and the events button (`calendar`, only in "My day",
 "My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events
-"Events button"). Each button's icon is blue while what it controls is
-shown (completed tasks, tags, deadline-only tasks, list names or calendar events) and gray otherwise; the border stays the same, and
+"Events button"). The icons of the tags and lists buttons are always gray. Each other button's icon is blue while what it controls is
+shown (completed tasks, deadline-only tasks or calendar events) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
 "Show lists", "Hide events" / "Show events". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is

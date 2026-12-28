@@ -168,8 +168,8 @@ describe("task rows", () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(h.$$(".qx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
       expect(tagsBtn(h).getAttribute("aria-label")).toBe("Hide tags");
-      // blue icon while tags are shown
-      expect(tagsBtn(h).classList).toContain("is-on");
+      // never blue: the icon shows the state
+      expect(tagsBtn(h).classList).not.toContain("is-on");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("true");
       expect(tagsBtn(h).getAttribute("data-icon")).toBe("tag");
       await h.click(tagsBtn(h));
@@ -192,7 +192,7 @@ describe("task rows", () => {
     it("hides the list names in the planning boards from the lists button", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(listsBtn(h).getAttribute("aria-label")).toBe("Hide lists");
-      expect(listsBtn(h).classList).toContain("is-on");
+      expect(listsBtn(h).classList).not.toContain("is-on");
       await h.click(listsBtn(h));
       expect(listsBtn(h).classList).not.toContain("is-on");
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();

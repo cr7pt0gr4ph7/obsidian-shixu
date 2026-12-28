@@ -439,7 +439,7 @@
         />
       {/if}
       <IconButton
-        class={["qx-btn qx-row-tags-btn", { "is-on": info.showTags }]}
+        class="qx-btn qx-row-tags-btn"
         icon={info.showTags ? "tag" : "tag-off"}
         tip={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
@@ -456,7 +456,7 @@
       {/if}
       {#if ctx.rowsNameLists()}
         <IconButton
-          class={["qx-btn qx-row-lists-btn", { "is-on": info.showLists }]}
+          class="qx-btn qx-row-lists-btn"
           icon={info.showLists ? "folder" : "folder-off"}
           tip={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
