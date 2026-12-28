@@ -1198,9 +1198,9 @@ Fixed breakpoints in CSS: the header's width depends on the section, the list's 
 
 ## Row visibility toggles as icon buttons
 
-"Hide completed" is an icon button next to two more, for tags and lists, instead of a labelled switch; the tags and lists buttons are one setting each for all boards, not remembered per section group like "Hide completed".
+"Hide completed" is an icon button next to three more, for tags, lists and dates, instead of a labelled switch; these three are one setting each for all boards, not remembered per section group like "Hide completed".
 
-Three labelled switches would take more of the header than all its other controls, so the compact icon form that used to be a collapse step is now the only form, and that step is gone. Tags and lists are about how dense rows look, not which tasks a board shows, so a single choice fits every board.
+Four labelled switches would take more of the header than all its other controls, so the compact icon form that used to be a collapse step is now the only form, and that step is gone. Tags, lists and dates are about how dense rows look, not which tasks a board shows, so a single choice fits every board.
 
 <option outcome="rejected">
 
@@ -1210,7 +1210,7 @@ Switches with labels that collapse to icons: one more collapse step, and the hea
 
 <option outcome="rejected">
 
-Remembering tags and lists per section group, as "Hide completed" is: the user would have to hide them again on each kind of board.
+Remembering tags, lists and dates per section group, as "Hide completed" is: the user would have to hide them again on each kind of board.
 
 </option>
 
@@ -1467,7 +1467,7 @@ Moving the focus during keydown and letting the browser deliver the character to
 
 Every icon the plugin draws is bundled from the `lucide` package; on load, the plugin adds the ones Obsidian doesn't know with `addIcon()` and removes exactly those again on unload.
 
-Icons are looked up by the name the code uses (`check-circle-2`, `edit-3`, ...) with `getIcon()`; only a name that returns nothing is added, so Obsidian's own icon wins wherever it has one and the plugin's icons match the rest of the app. Only the icons in `packages/plugin/src/icons.ts` are imported, so the bundle grows by about 17 KB instead of the whole Lucide set. An added icon nests Lucide's 24×24 drawing in an `<svg>` that fills Obsidian's 100×100 box and leaves out the stroke width, so it inherits `--icon-stroke` and looks like a built-in icon. The one icon Lucide lacks, `arrow-down-m` ("manual order" next to `arrow-down-a-z` and `arrow-down-1-0`), is drawn in `packages/plugin/src/icons.ts` in Lucide's style and always added. A test scans `packages/plugin/src/` for icon names and fails when one is not bundled, or when a bundled one is no longer used. List icons from the frontmatter are limited to the curated set, which is bundled too.
+Icons are looked up by the name the code uses (`check-circle-2`, `edit-3`, ...) with `getIcon()`; only a name that returns nothing is added, so Obsidian's own icon wins wherever it has one and the plugin's icons match the rest of the app. Only the icons in `packages/plugin/src/icons.ts` are imported, so the bundle grows by about 17 KB instead of the whole Lucide set. An added icon nests Lucide's 24×24 drawing in an `<svg>` that fills Obsidian's 100×100 box and leaves out the stroke width, so it inherits `--icon-stroke` and looks like a built-in icon. One icon Lucide lacks, `arrow-down-m` ("manual order" next to `arrow-down-a-z` and `arrow-down-1-0`), is drawn in `packages/plugin/src/icons.ts` in Lucide's style and always added. `folder-off` and `tag-off` (a crossed-out `folder` and `tag`) come from the maintainer's fork of Lucide, are copied into the same file and always added too. A test scans `packages/plugin/src/` for icon names and fails when one is not bundled, or when a bundled one is no longer used. List icons from the frontmatter are limited to the curated set, which is bundled too.
 
 <option id="register-missing" outcome="chosen">
 

@@ -80,7 +80,10 @@
   });
   const meta = $derived.by(() => {
     void ctx.rev;
-    return taskMeta(t, contextDate, ctx.store.getSettings().deadlineWarnDays ?? 2);
+    const m = taskMeta(t, contextDate, ctx.store.getSettings().deadlineWarnDays ?? 2);
+    // The header's dates button hides everything about when an open task is planned or due
+    // @tg: implements:: [[openspec:task-rows#Date visibility]]
+    return ctx.showRowDates() ? m : { ...m, date: null, deadline: null, postponed: 0 };
   });
   const open = $derived(isOpenStatus(t.status));
   const popping = $derived(isPopping(t.id));

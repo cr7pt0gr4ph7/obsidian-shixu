@@ -54,6 +54,7 @@
     toggleRowTags,
     toggleDeadlineOnly,
     toggleRowLists,
+    toggleRowDates,
   } from "./actions";
   import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
   import { eventsButtonTooltip, hasEventsButton, toggleEvents } from "#obsidian-plugin/view/calendar/events";
@@ -86,6 +87,7 @@
       showTags: ctx.showRowTags(),
       showDeadlineOnly: ctx.store.getSettings().showDeadlineOnly === true,
       showLists: ctx.showRowLists(),
+      showDates: ctx.showRowDates(),
       canUndo: ctx.store.canUndo,
       eventsButton: hasEventsButton(ctx),
       showEvents: ctx.store.getSettings().showEvents !== false,
@@ -439,8 +441,8 @@
         />
       {/if}
       <IconButton
-        class={["qx-btn qx-row-tags-btn", { "is-on": info.showTags }]}
-        icon="tag"
+        class="qx-btn qx-row-tags-btn"
+        icon={info.showTags ? "tag" : "tag-off"}
         tip={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
@@ -456,13 +458,20 @@
       {/if}
       {#if ctx.rowsNameLists()}
         <IconButton
-          class={["qx-btn qx-row-lists-btn", { "is-on": info.showLists }]}
-          icon="folder"
+          class="qx-btn qx-row-lists-btn"
+          icon={info.showLists ? "folder" : "folder-off"}
           tip={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
         />
       {/if}
+      <IconButton
+        class="qx-btn qx-row-dates-btn"
+        icon={info.showDates ? "calendar" : "calendar-off"}
+        tip={info.showDates ? tr("view.hideDates") : tr("view.showDates")}
+        aria-pressed={info.showDates}
+        onclick={() => void toggleRowDates(ctx)}
+      />
       <!-- Calendar events on the planning boards, while a feed exists; a dot while a feed's last refresh failed -->
       {#if info.eventsButton}
         <IconButton

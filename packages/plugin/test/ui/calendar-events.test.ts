@@ -848,11 +848,11 @@ describe("calendar events", () => {
       expect(h.$(".qx-event-line")).toBeNull();
     });
 
-    it("sits after the lists button", async () => {
+    it("sits after the dates button", async () => {
       const h = await withFeed();
       await show(h, "My week");
       const btns = [...h.$(".qx-view-toggles")!.querySelectorAll("button")];
-      expect(btns.indexOf(h.$(".qx-row-lists-btn") as HTMLButtonElement) + 1).toBe(btns.indexOf(eventsButton(h) as HTMLButtonElement));
+      expect(btns.indexOf(h.$(".qx-row-dates-btn") as HTMLButtonElement) + 1).toBe(btns.indexOf(eventsButton(h) as HTMLButtonElement));
     });
 
     // @tg: verifies:: [[openspec:calendar-events#Events button#No feeds]]

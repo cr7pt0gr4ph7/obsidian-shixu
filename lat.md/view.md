@@ -359,14 +359,15 @@ The section's own buttons come first, then sort, "Groups", "Undo" and last "Batc
 
 ### View toggles
 
-Three icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags and lists (only on the boards whose rows name their list; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#rowsNameLists]]).
+Four icon buttons next to the search box, in `.qx-view-toggles`: "Hide completed" (not in "My month"), tags, lists and dates (lists only on the boards whose rows name their list; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#rowsNameLists]]).
 
-"Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. Each icon is blue (`.is-on`) while what the button controls is shown, so blue always means "shown". Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same three. See [[decisions#Row visibility toggles as icon buttons]].
+"Hide completed" shows a checked box (`square-check-big`) while completed tasks are shown and an empty box (`square`) while they are hidden. The tags, lists and dates buttons show `tag`, `folder` and `calendar`, crossed out (`tag-off`, `folder-off`, `calendar-off`) while hidden, here and in the `⋯` menu, and stay gray: the icon alone shows the state. The icons of the other buttons are blue (`.is-on`) while what the button controls is shown. Unlike "Groups" and "Batch" (`.is-active-btn`), the border and background don't change, and hovering changes only the background, never the icon's color, so the state stays readable under the pointer. Each tooltip names the action a click takes, and the `⋯` menu offers the same four. See [[decisions#Row visibility toggles as icon buttons]].
 
 - defines:: [[openspec:main-view#Header search and toggles]]
 - defines:: [[openspec:task-rows#Tag and list visibility]]
+- defines:: [[openspec:task-rows#Date visibility]]
 
-A fourth button, events (`calendar`), follows the lists button in "My day", "My week", "My month" and "Schedule" while a calendar feed exists; it shows or hides all events at once (`showEvents`) and carries a warning dot while a feed could not be refreshed ([[packages/plugin/src/view/calendar/events.ts#hasEventsButton]]).
+A fifth button, events (`calendar`), follows the dates button in "My day", "My week", "My month" and "Schedule" while a calendar feed exists; it shows or hides all events at once (`showEvents`) and carries a warning dot while a feed could not be refreshed ([[packages/plugin/src/view/calendar/events.ts#hasEventsButton]]).
 
 - defines:: [[openspec:calendar-events#Events button]]
 - defines:: [[openspec:calendar-events#Feed errors]]
@@ -387,7 +388,7 @@ The deadline mark follows the date, see [[data-model#Task dates#Deadline]].
 
 On the boards that mix the tasks of all lists (the planning boards, "Matrix", "Recurring" and "Waiting for") the list name follows a small folder icon, drawn as a CSS mask so rows need no `setIcon()` call ([[decisions#Cheap setup per task row]]).
 
-The header's tags and lists buttons hide the tag chips and the list names of all rows ([[settings#Settings#View preferences]]).
+The header's tags, lists and dates buttons hide the tag chips, the list names, and the dates, deadlines and postponed days of open tasks in all rows ([[settings#Settings#View preferences]]).
 
 Rows take a row host rather than the whole view context, so the Today panel and the details dialog show the same rows; see [[decisions#Row host instead of the view context]] and [[packages/plugin/src/view/host.svelte.ts#TaskHost]].
 

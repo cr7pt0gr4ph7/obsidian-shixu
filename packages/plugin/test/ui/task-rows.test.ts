@@ -168,13 +168,15 @@ describe("task rows", () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(h.$$(".qx-task-tag", h.row("a")).map((c) => c.textContent)).toEqual(["#work"]);
       expect(tagsBtn(h).getAttribute("aria-label")).toBe("Hide tags");
-      // blue icon while tags are shown
-      expect(tagsBtn(h).classList).toContain("is-on");
+      // never blue: the icon shows the state
+      expect(tagsBtn(h).classList).not.toContain("is-on");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("true");
+      expect(tagsBtn(h).getAttribute("data-icon")).toBe("tag");
       await h.click(tagsBtn(h));
       expect(h.$(".qx-task-tag", h.row("a"))).toBeNull();
       expect(tagsBtn(h).getAttribute("aria-label")).toBe("Show tags");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("false");
+      expect(tagsBtn(h).getAttribute("data-icon")).toBe("tag-off");
       expect(tagsBtn(h).classList).not.toContain("is-on");
       expect(h.saved.showRowTags).toBe(false);
       await h.click(h.railItem("All"));
@@ -190,12 +192,13 @@ describe("task rows", () => {
     it("hides the list names in the planning boards from the lists button", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });
       expect(listsBtn(h).getAttribute("aria-label")).toBe("Hide lists");
-      expect(listsBtn(h).classList).toContain("is-on");
+      expect(listsBtn(h).classList).not.toContain("is-on");
       await h.click(listsBtn(h));
       expect(listsBtn(h).classList).not.toContain("is-on");
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
       expect(h.$(".qx-task-tag", h.row("a"))).not.toBeNull();
       expect(listsBtn(h).getAttribute("aria-label")).toBe("Show lists");
+      expect(listsBtn(h).getAttribute("data-icon")).toBe("folder-off");
       expect(h.saved.showRowLists).toBe(false);
       await h.click(h.railItem("My week"));
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
@@ -230,12 +233,78 @@ describe("task rows", () => {
       await h.chooseMenu("Hide tags");
       expect(h.$(".qx-task-tag", h.row("a"))).toBeNull();
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menu.titles()).toContain("Show tags");
+      expect(h.menuItem("Show tags").icon).toBe("tag-off");
       // The icon of the header button
       expect(listsBtn(h).getAttribute("data-icon")).toBe("folder");
       expect(h.menuItem("Hide lists").icon).toBe("folder");
       await h.chooseMenu("Hide lists");
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      expect(h.menuItem("Show lists").icon).toBe("folder-off");
+    });
+  });
+
+  describe("date visibility", () => {
+    const datesBtn = (h: Harness) => h.$(".qx-header .qx-row-dates-btn") as HTMLButtonElement;
+    const files = { Home: "- [ ] a #work 📅 2026-12-05 ⏰ 09:30 🗓️ 2026-12-06 🔁 every week [postponed::3]\n- [ ] late 📅 2026-12-03" };
+
+    // @tg: verifies:: [[openspec:task-rows#Date visibility#Hide dates]]
+    it("hides the date, time, deadline and postponed days of every board from the dates button", async () => {
+      const h = await setup({ files, settings: { autoPostpone: false } });
+      const parts = (title: string) => [".qx-meta-due", ".qx-meta-deadline", ".qx-meta-od"].map((sel) => !!h.$(sel, h.row(title)));
+      expect(parts("a")).toEqual([true, true, true]);
+      expect(parts("late")).toEqual([true, false, true]);
+      expect(datesBtn(h).getAttribute("aria-label")).toBe("Hide dates");
+      expect(datesBtn(h).getAttribute("data-icon")).toBe("calendar");
+      expect(datesBtn(h).classList).not.toContain("is-on");
+      await h.click(datesBtn(h));
+      expect(meta(h.row("a"))).toBe("#workHome↻ Weekly");
+      expect(meta(h.row("late"))).toBe("Home");
+      expect(datesBtn(h).getAttribute("aria-label")).toBe("Show dates");
+      expect(datesBtn(h).getAttribute("aria-pressed")).toBe("false");
+      expect(datesBtn(h).getAttribute("data-icon")).toBe("calendar-off");
+      expect(h.saved.showRowDates).toBe(false);
+      await h.click(h.railItem("All"));
+      expect(parts("a")).toEqual([false, false, false]);
+      // nothing else to show: no empty meta
+      expect(h.$(".qx-task-meta", h.row("late"))).toBeNull();
+      await h.click(datesBtn(h));
+      expect(parts("a")).toEqual([true, true, true]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Date visibility#Place of the dates button]]
+    it("has its button right after the lists button", async () => {
+      const h = await setup({ files });
+      expect(datesBtn(h).previousElementSibling).toBe(h.$(".qx-header .qx-row-lists-btn"));
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Date visibility#Completed tasks keep their date]]
+    it("keeps the completion date of completed tasks", async () => {
+      const h = await setup({
+        files: { Home: "- [x] done 📅 2026-12-01 ✅ 2026-12-05" },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false }, showRowDates: false },
+      });
+      await h.click(h.$(".qx-done-head")!);
+      expect(meta(h.row("done"))).toBe("Completed 2026-12-05 Sat");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Date visibility#Dates stay hidden after a restart]]
+    it("keeps dates hidden after a restart", async () => {
+      const h = await setup({ files });
+      await h.click(datesBtn(h));
+      await h.restart();
+      expect(h.$(".qx-meta-due", h.row("a"))).toBeNull();
+      expect(datesBtn(h).getAttribute("aria-label")).toBe("Show dates");
+    });
+
+    it("offers Hide dates in the ⋯ menu", async () => {
+      const h = await setup({ files, coarse: true });
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      expect(h.menuItem("Hide dates").icon).toBe("calendar");
+      await h.chooseMenu("Hide dates");
+      expect(h.$(".qx-meta-due", h.row("a"))).toBeNull();
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      expect(h.menuItem("Show dates").icon).toBe("calendar-off");
     });
   });
 

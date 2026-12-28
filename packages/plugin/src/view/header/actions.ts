@@ -155,6 +155,14 @@ export async function toggleRowLists(ctx: QxViewContext) {
   ctx.render();
 }
 
+/** Shows or hides the dates, deadlines and postponed days of all task rows, saved like the other view preferences */
+// @tg: implements:: [[openspec:task-rows#Date visibility]]
+export async function toggleRowDates(ctx: QxViewContext) {
+  ctx.store.getSettings().showRowDates = !ctx.showRowDates();
+  await ctx.saveSettings();
+  ctx.render();
+}
+
 /** The layouts of "All" and of a list, in the order the layout button cycles through them */
 export const BOARD_LAYOUTS: BoardLayout[] = ["list", "kanban", "matrix"];
 const LAYOUT_ICONS: Record<BoardLayout, string> = { list: "list", kanban: "columns", matrix: "layout-grid" };
@@ -511,17 +519,23 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     menu.addItem((m) =>
       m
         .setTitle(ctx.showRowTags() ? tr("view.hideTags") : tr("view.showTags"))
-        .setIcon("tag")
+        .setIcon(ctx.showRowTags() ? "tag" : "tag-off")
         .onClick(() => void toggleRowTags(ctx))
     );
     if (ctx.rowsNameLists()) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
-          .setIcon("folder")
+          .setIcon(ctx.showRowLists() ? "folder" : "folder-off")
           .onClick(() => void toggleRowLists(ctx))
       );
     }
+    menu.addItem((m) =>
+      m
+        .setTitle(ctx.showRowDates() ? tr("view.hideDates") : tr("view.showDates"))
+        .setIcon(ctx.showRowDates() ? "calendar" : "calendar-off")
+        .onClick(() => void toggleRowDates(ctx))
+    );
   }
   if (ctx.section === "unscheduled") {
     const on = ctx.store.getSettings().showDeadlineOnly === true;

@@ -174,7 +174,7 @@ It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[pack
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
-It also answers whether task rows show tags and list names (the header's tags and lists buttons), which the task row component (`packages/plugin/src/view/task/TaskRow.svelte`) reads.
+It also answers whether task rows show tags, list names and dates (the header's tags, lists and dates buttons), which the task row component (`packages/plugin/src/view/task/TaskRow.svelte`) reads.
 
 Every way of closing the detail drawer (the backdrop, the phone's "‹ Back" button, the swipe gesture, and actions that hide it: turning batch mode on, switching to memos or statistics) goes through [[packages/plugin/src/view/host.svelte.ts#TaskHost#closeDetail]], which saves the drawer's pending edits first and clears the selection, so a hidden drawer doesn't come back when batch mode ends or the board is shown again.
 

@@ -139,6 +139,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   showRowTags: boolean;
   /** Show the list name in the task rows of the planning boards (header button "Hide lists" / "Show lists") */
   showRowLists: boolean;
+  /** Show the date, deadline and postponed days of open tasks in task rows (header button "Hide dates" / "Show dates") */
+  showRowDates: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
   /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
@@ -346,6 +348,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   groupTasks: false,
   showRowTags: true,
   showRowLists: true,
+  showRowDates: true,
   groupingRules: [],
   contexts: [],
   contextSort: "manual",
