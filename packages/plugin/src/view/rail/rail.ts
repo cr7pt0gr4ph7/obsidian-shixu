@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import { RailGroupKey } from "@quiet-tasks/task-store/settings";
 import { isUnscheduled } from "@quiet-tasks/task-parser/taskDates";
 import { dayOpenCount, rowsOnDay } from "@quiet-tasks/task-views/today";
+import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import type { Section } from "#obsidian-plugin/view/sections";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { waitingCount } from "#obsidian-plugin/view/task/waiting";
@@ -40,6 +41,52 @@ export async function setRailGroupCollapsed(ctx: QxViewContext, key: RailGroupKe
   const st = ctx.store.getSettings();
   st.collapsedRailGroups = { ...DEFAULT_SETTINGS.collapsedRailGroups, ...st.collapsedRailGroups, [key]: collapsed };
   await ctx.saveSettings();
+}
+
+/** The sidebar groups with a sort order, each with the setting that keeps it, its orders and the one it starts with */
+export const RAIL_SORTS = {
+  contexts: { setting: "contextSort", sorts: MANUAL_SORTS, initial: "manual" },
+  lists: { setting: "listSort", sorts: MANUAL_SORTS, initial: "manual" },
+  tags: { setting: "tagSort", sorts: TAG_SORTS, initial: "count" },
+} as const satisfies Partial<Record<RailGroupKey, { setting: string; sorts: readonly RailSort[]; initial: RailSort }>>;
+export type SortedRailGroup = keyof typeof RAIL_SORTS;
+
+/** The current order of a sidebar group */
+export function railSort(ctx: QxViewContext, key: SortedRailGroup): RailSort {
+  return ctx.store.getSettings()[RAIL_SORTS[key].setting] ?? RAIL_SORTS[key].initial;
+}
+
+/** Change the order of a sidebar group; it is saved in the settings */
+// @tg: implements:: [[openspec:sidebar#List and tag sort order]]
+// @tg: implements:: [[openspec:contexts#Context sort order]]
+export async function setRailSort(ctx: QxViewContext, key: SortedRailGroup, sort: RailSort) {
+  ctx.store.getSettings()[RAIL_SORTS[key].setting] = sort;
+  await ctx.saveSettings();
+  ctx.refresh();
+}
+
+// As `icon: "…"`, which the test of the bundled icons looks for
+const RAIL_SORT_ICONS: Record<RailSort, { icon: string }> = { manual: { icon: "arrow-down-m" }, name: { icon: "arrow-down-a-z" }, count: { icon: "arrow-down-1-0" } };
+
+/** Icon of a sort order, in the sort button and in the menu of the heading */
+export function railSortIcon(sort: RailSort): string {
+  return RAIL_SORT_ICONS[sort].icon;
+}
+
+const TREE_SETTINGS = { lists: "listTreeView", tags: "tagTreeView" } as const;
+
+/** Whether "My lists" or "Tags" is shown as a tree */
+export function isRailTree(ctx: QxViewContext, key: "lists" | "tags"): boolean {
+  return ctx.store.getSettings()[TREE_SETTINGS[key]] === true;
+}
+
+/** Switch "My lists" or "Tags" between the tree and the flat display; saved in the settings */
+// @tg: implements:: [[openspec:sidebar#List tree display]]
+// @tg: implements:: [[openspec:sidebar#Tag tree display]] {confidence: partial}
+export async function toggleRailTree(ctx: QxViewContext, key: "lists" | "tags") {
+  ctx.store.getSettings()[TREE_SETTINGS[key]] = !isRailTree(ctx, key);
+  await ctx.saveSettings();
+  ctx.refresh();
 }
 
 /**

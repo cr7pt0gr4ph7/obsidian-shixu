@@ -286,6 +286,8 @@ Lists in the sidebar are drop targets for tasks and, in the manual order, can be
 
 "My lists" and "Tags" each have a sort button after the tree display button (`packages/plugin/src/view/rail/RailSortButton.svelte`, shared with "My contexts"). "My lists" cycles manual, by name and by open task count, like the contexts; "Tags" has no manual order and switches between by name and by count. All three go through [[packages/task-views/src/sidebarSort.ts#sortItems]]: ties keep the manual order, or go by name for tags. In tree display lists stay before folders and tags before groups, and each part is sorted: folders and groups by their own name, or by the open tasks below them. A folder simply adds up its lists, since a task is in one list only; a tag group counts the distinct tasks with any tag below it ([[packages/task-store/src/store.ts#TaskStore#openTasksByTag]]), so a task tagged `#area/x #area/y` counts once for `area`.
 
+A right-click or long press on the heading of "My contexts", "My lists" or "Tags" opens a menu ([[packages/plugin/src/view/rail/menus.ts#openRailGroupMenu]]) with "New context" or "New list", all sort orders below the header "Sort mode", and "View as tree". Buttons and menu share [[packages/plugin/src/view/rail/rail.ts#setRailSort]] and [[packages/plugin/src/view/rail/rail.ts#toggleRailTree]]. See [[decisions#Heading menus beside the heading buttons]].
+
 In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
 
 Every entry takes the keyboard focus. One listener on the sidebar ([[packages/plugin/src/view/rail/keys.ts#railKeys]]) moves the focus with `↑` and `↓`, opens with Enter and expands with Space by clicking the row or its arrow; the rows only carry `tabindex`, `role` and `aria-expanded`. See [[decisions#Sidebar entries are focusable rows]].
@@ -301,6 +303,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#List tree display]]
 - defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#List and tag sort order]]
+- defines:: [[openspec:sidebar#Group heading menus]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
 - defines:: [[openspec:sidebar#Hiding the sidebar]]
 - defines:: [[openspec:sidebar#Sidebar by keyboard]]

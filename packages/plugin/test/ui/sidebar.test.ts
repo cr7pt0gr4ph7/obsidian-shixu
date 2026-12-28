@@ -671,6 +671,72 @@ describe("sidebar", () => {
     });
   });
 
+  describe("group heading menus", () => {
+    const head = (h: Harness, group: string) => h.byText(".qx-rail-group-row", group);
+    /** The open menu: "-" for a separator, "[…]" for a header and "✓" after a ticked entry */
+    const entries = (h: Harness) => h.menu.items.map((i) => (i.isSeparator ? "-" : i.isLabel ? `[${i.title}]` : i.title + (i.checked ? " ✓" : "")));
+
+    // @tg: verifies:: [[openspec:sidebar#Group heading menus#Menu of My lists]]
+    it("offers New list, the sort orders and the tree display on My lists", async () => {
+      const h = await setup({ files: { Work: "- [ ] a" } });
+      await h.contextmenu(head(h, "My lists"));
+      expect(entries(h)).toEqual(["New list", "-", "[Sort mode]", "Manual ✓", "Alphabetically", "Task count", "-", "View as tree"]);
+      await h.chooseMenu("New list");
+      expect(h.modal.titleEl.textContent).toBe("New list");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Group heading menus#Choose an order]]
+    it("sorts the lists by the chosen order and shows it on the sort button", async () => {
+      const h = await setup({ files: { Work: "- [ ] a", errands: "", Home: "- [ ] b\n- [ ] c" }, settings: { listOrder: ["Work", "errands", "Home"] } });
+      await h.contextmenu(head(h, "My lists"));
+      await h.chooseMenu("Task count");
+      expect(h.saved.listSort).toBe("count");
+      expect(lists(h)).toEqual(["Home", "Work", "errands"]);
+      expect(h.$(".qx-rail-list-sort")!.dataset.sort).toBe("count");
+      await h.contextmenu(head(h, "My lists"));
+      expect(entries(h)).toContain("Task count ✓");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Group heading menus#Menu of Tags]]
+    it("offers the two tag orders and switches the tree display on Tags", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #x/y" } });
+      await h.contextmenu(head(h, "Tags"));
+      expect(entries(h)).toEqual(["[Sort mode]", "Alphabetically", "Task count ✓", "-", "View as tree"]);
+      await h.chooseMenu("View as tree");
+      expect(h.saved.tagTreeView).toBe(true);
+      expect(tags(h)).toEqual(["x", "y"]);
+      await h.contextmenu(head(h, "Tags"));
+      expect(entries(h)).toContain("View as tree ✓");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Group heading menus#Menu of My contexts]]
+    it("offers New context and the sort orders on My contexts", async () => {
+      const contexts = ["Work", "Home"].map((name) => ({ name, tags: [], color: "blue", icon: "layers" }));
+      const h = await setup({ files: { Home: "" }, settings: { contexts } });
+      await h.contextmenu(head(h, "My contexts"));
+      expect(entries(h)).toEqual(["New context", "-", "[Sort mode]", "Manual ✓", "Alphabetically", "Task count"]);
+      await h.chooseMenu("Alphabetically");
+      expect(h.saved.contextSort).toBe("name");
+      expect(h.$$(".qx-rail-contexts .qx-rail-item").map(label)).toEqual(["Home", "Work", "Unassigned"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Group heading menus#Menu without contexts]]
+    it("offers only New context while there are no contexts", async () => {
+      const h = await setup({ files: { Home: "" } });
+      await h.contextmenu(head(h, "My contexts"));
+      expect(entries(h)).toEqual(["New context"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Group heading menus#Long press on a heading]]
+    it("opens on a long press without collapsing the group", async () => {
+      const h = await setup({ files: { Work: "" }, coarse: true });
+      const el = head(h, "My lists").querySelector(".qx-rail-group-toggle")!;
+      await h.touch(el, { x: 20, y: 20 }, undefined, 600);
+      expect(entries(h)[0]).toBe("New list");
+      expect(lists(h)).toEqual(["Work"]);
+    });
+  });
+
   describe("my favorites", () => {
     // @tg: verifies:: [[openspec:sidebar#My favorites#Pinned tag no longer in use]]
     it("hides a pinned tag no task uses, but keeps it pinned", async () => {

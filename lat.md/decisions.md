@@ -6086,3 +6086,18 @@ Who had changed one of these settings gets the default's behavior after the upda
 </consequence>
 
 - motivated_by:: [[decisions#One page per settings area]] {weight: secondary, note: "the settings are long even when spread over pages"}
+
+## Heading menus beside the heading buttons
+
+The headings of "My contexts", "My lists" and "Tags" have a context menu and keep all their buttons, without a `⋯`. The menu lists every sort order below the header "Sort mode".
+
+- motivated_by:: [[decisions#Menu button for every context menu]]
+- motivated_by:: [[decisions#Hold a mode button for its menu]]
+
+The sort button still goes to the next order on a click; the menu reaches any order at once. Every entry is also a button of the heading, so the rule for `⋯` buttons doesn't ask for one, and a fifth button would take width from the group's name. Decided by the user on 2026-12-28.
+
+<option outcome="rejected">
+
+A `⋯` in place of the sort button, or of the sort and tree display buttons: the current order would no longer be visible in the heading.
+
+</option>

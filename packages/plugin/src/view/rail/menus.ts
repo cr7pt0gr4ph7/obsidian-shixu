@@ -9,10 +9,11 @@ import { findContext } from "@quiet-tasks/task-store/contexts";
 import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { anchorRailRow, railRowOf } from "./rail";
+import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
+import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, railSortIcon, setRailSort, toggleRailTree, type SortedRailGroup } from "./rail";
 import { followListInFilters } from "#obsidian-plugin/view/filters";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
-import { menuShortcut } from "@quiet-tasks/ui-obsidian/menu";
+import { menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 
 // @tg: implements:: [[openspec:task-lists#List menu]]
@@ -108,6 +109,30 @@ export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {
   const pinned = ctx.store.isTagPinned(tag);
   addPinItem(ctx, menu, railRow, pinned, () => ctx.store.setTagPinned(tag, !pinned));
   menu.showAtMouseEvent(ev);
+}
+
+const railSortLabel = (sort: RailSort) => (sort === "manual" ? tr("common.manual") : sort === "name" ? tr("view.sortAlphabetically") : tr("view.sortByTaskCount"));
+
+/** The menu of the heading of "My contexts", "My lists" or "Tags": the heading's buttons as entries, with every sort order at once */
+// @tg: implements:: [[openspec:sidebar#Group heading menus]]
+export function openRailGroupMenu(ctx: QxViewContext, at: MouseEvent | { x: number; y: number }, key: SortedRailGroup) {
+  const menu = new Menu();
+  if (key === "contexts") menu.addItem((m) => m.setTitle(tr("view.newContext")).setIcon("plus").onClick(() => openContextDialog(ctx, null)));
+  if (key === "lists") menu.addItem((m) => m.setTitle(tr("common.newList")).setIcon("plus").onClick(() => promptNewList(ctx)));
+  // Without contexts there is nothing to sort, and the heading has no sort button either
+  if (key !== "contexts" || ctx.store.getSettings().contexts?.length) {
+    if (key !== "tags") menu.addSeparator();
+    menu.addItem((m) => m.setTitle(tr("view.sortMode")).setIsLabel(true));
+    const current = railSort(ctx, key);
+    for (const sort of RAIL_SORTS[key].sorts) {
+      menu.addItem((m) => m.setTitle(railSortLabel(sort)).setIcon(railSortIcon(sort)).setChecked(sort === current).onClick(() => void setRailSort(ctx, key, sort)));
+    }
+  }
+  if (key !== "contexts") {
+    menu.addSeparator();
+    menu.addItem((m) => m.setTitle(tr("view.showListsAsTree")).setIcon("folder-tree").setChecked(isRailTree(ctx, key)).onClick(() => void toggleRailTree(ctx, key)));
+  }
+  showMenu(menu, at);
 }
 
 /** Open the "New context" dialog (`name` null) or the "Edit context" dialog of the context named `name` */

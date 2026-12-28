@@ -296,6 +296,47 @@ tasks at or below them. A task with several tags below one group SHALL count onc
 - **GIVEN** tree display is on, "Tags" is sorted by task count, and the open tasks `t1 #area/x #area/y`, `t2 #area/x`, `t3 #project/a`, `t4 #project/b` and `t5 #project/a`
 - **THEN** the group `project` (3 tasks) is shown before the group `area` (2 tasks)
 
+### Requirement: Group heading menus
+
+Right-clicking the heading of "My contexts", "My lists" or "Tags", or long-pressing it on a touch
+device, SHALL open a menu and SHALL NOT collapse or expand the group. It SHALL offer, in this order:
+"New context" ("My contexts") or "New list" ("My lists"); below the header "Sort mode" the orders of
+the group (see "List and tag sort order" and contexts "Context sort order"), the current one
+ticked; and, for "My lists" and "Tags", "View as tree", ticked while the tree display is on. Choosing
+an order SHALL apply and save it like the sort button does. While no context exists, the menu of "My
+contexts" SHALL offer only "New context". The headings SHALL keep their buttons and, as these cover
+every entry, have no `⋯` button.
+
+#### Scenario: Menu of My lists
+- **GIVEN** "My lists" is in the manual order and shown flat
+- **WHEN** the user right-clicks its heading
+- **THEN** the menu offers "New list", then below the header "Sort mode" the entries "Manual" (ticked), "Alphabetically" and "Task count", then "View as tree" (not ticked)
+
+#### Scenario: Choose an order
+- **WHEN** the user right-clicks the heading of "My lists" and chooses "Task count"
+- **THEN** the lists are sorted by task count, the order is saved and the sort button shows it
+
+#### Scenario: Menu of Tags
+- **WHEN** the user right-clicks the heading "Tags"
+- **THEN** the menu starts with the header "Sort mode", followed by "Alphabetically", "Task count" (ticked) and "View as tree"
+- **WHEN** the user chooses "View as tree"
+- **THEN** the tags are shown as a tree, and the entry is ticked when the menu is opened again
+
+#### Scenario: Menu of My contexts
+- **GIVEN** at least one context exists
+- **WHEN** the user right-clicks the heading of "My contexts"
+- **THEN** the menu offers "New context" and, below the header "Sort mode", "Manual", "Alphabetically" and "Task count"
+
+#### Scenario: Menu without contexts
+- **GIVEN** no context is defined
+- **WHEN** the user right-clicks the heading of "My contexts"
+- **THEN** the menu offers only "New context"
+
+#### Scenario: Long press on a heading
+- **GIVEN** a touch device
+- **WHEN** the user holds the heading of "My lists" for 500 ms
+- **THEN** its menu opens and the group stays expanded
+
 ### Requirement: My favorites
 
 "My favorites" SHALL show the pinned lists that still exist, then the pinned tags that are still in

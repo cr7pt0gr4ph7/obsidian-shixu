@@ -7,11 +7,10 @@
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, swipeClose } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
-  import { applyRailAnchor, isRailGroupCollapsed, sectionCount } from "./rail";
+  import { applyRailAnchor, isRailGroupCollapsed, isRailTree, RAIL_SORTS, railSort, sectionCount, setRailSort, toggleRailTree } from "./rail";
   import { railKeys } from "./keys";
-  import { promptNewList } from "./menus";
+  import { openRailGroupMenu, promptNewList } from "./menus";
   import { myDayDrop } from "./railDrag";
-  import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "@quiet-tasks/task-views/sidebarSort";
   import RailContexts from "./RailContexts.svelte";
   import RailFavorites from "./RailFavorites.svelte";
   import RailGroupHead from "./RailGroupHead.svelte";
@@ -39,13 +38,12 @@
 
   const info = $derived.by(() => {
     void ctx.rev;
-    const st = ctx.store.getSettings();
     return {
       counts: new Map(SECTIONS.map((s) => [s.key, sectionCount(ctx, s.key)])),
-      listTree: st.listTreeView === true,
-      tagTree: st.tagTreeView === true,
-      listSort: st.listSort ?? "manual",
-      tagSort: st.tagSort ?? "count",
+      listTree: isRailTree(ctx, "lists"),
+      tagTree: isRailTree(ctx, "tags"),
+      listSort: railSort(ctx, "lists"),
+      tagSort: railSort(ctx, "tags"),
       listsCollapsed: isRailGroupCollapsed(ctx, "lists"),
       tagsCollapsed: isRailGroupCollapsed(ctx, "tags"),
     };
@@ -77,20 +75,6 @@
     await openSection(key);
     // The drawer of narrow views closed with the focus in it
     if (wasDrawer) ctx.contentEl.focus({ preventScroll: true });
-  }
-
-  async function toggleTree(kind: "listTreeView" | "tagTreeView") {
-    const st = ctx.store.getSettings();
-    st[kind] = !st[kind];
-    await ctx.saveSettings();
-    ctx.refresh();
-  }
-
-  // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
-  async function setSort(kind: "listSort" | "tagSort", sort: RailSort) {
-    ctx.store.getSettings()[kind] = sort;
-    await ctx.saveSettings();
-    ctx.refresh();
   }
 
   function clearTag() {
@@ -139,7 +123,7 @@
   <RailFavorites {ctx} />
 
   <!-- My lists (reorderable by dragging up and down in the manual order) -->
-  <RailGroupHead {ctx} key="lists" label={tr("view.myLists")}>
+  <RailGroupHead {ctx} key="lists" label={tr("view.myLists")} onMenu={(at) => openRailGroupMenu(ctx, at, "lists")}>
     <div class="qx-rail-group-actions">
       <RailSearchToggle {ctx} key="lists" />
       <IconButton
@@ -148,9 +132,9 @@
         tip={info.listTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
         placement="top"
         aria-pressed={info.listTree}
-        onclick={() => toggleTree("listTreeView")}
+        onclick={() => toggleRailTree(ctx, "lists")}
       />
-      <RailSortButton sort={info.listSort} sorts={MANUAL_SORTS} cls="qx-rail-list-sort" onchange={(s) => setSort("listSort", s)} />
+      <RailSortButton sort={info.listSort} sorts={RAIL_SORTS.lists.sorts} cls="qx-rail-list-sort" onchange={(s) => setRailSort(ctx, "lists", s)} />
       <IconButton class="qx-rail-plus" icon="plus" tip={tr("common.newList")} placement="top" onclick={() => promptNewList(ctx)} />
     </div>
   </RailGroupHead>
@@ -160,7 +144,7 @@
   {/if}
 
   <!-- Tags: filter all tasks by #tag in one click -->
-  <RailGroupHead {ctx} key="tags" label={tr("common.tags")}>
+  <RailGroupHead {ctx} key="tags" label={tr("common.tags")} onMenu={(at) => openRailGroupMenu(ctx, at, "tags")}>
     <div class="qx-rail-group-actions">
       <RailSearchToggle {ctx} key="tags" />
       <IconButton
@@ -169,9 +153,9 @@
         tip={info.tagTree ? tr("view.showListsFlat") : tr("view.showListsAsTree")}
         placement="top"
         aria-pressed={info.tagTree}
-        onclick={() => toggleTree("tagTreeView")}
+        onclick={() => toggleRailTree(ctx, "tags")}
       />
-      <RailSortButton sort={info.tagSort} sorts={TAG_SORTS} cls="qx-rail-tag-sort" onchange={(s) => setSort("tagSort", s)} />
+      <RailSortButton sort={info.tagSort} sorts={RAIL_SORTS.tags.sorts} cls="qx-rail-tag-sort" onchange={(s) => setRailSort(ctx, "tags", s)} />
     </div>
     {#if ctx.filters.some((f) => f.kind === "tag")}
       <IconButton class="qx-rail-tag-clear" icon="x" tip={tr("view.clearTagFilter")} placement="top" onclick={clearTag} />
