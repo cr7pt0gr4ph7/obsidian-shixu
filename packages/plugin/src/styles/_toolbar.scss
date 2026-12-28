@@ -622,7 +622,7 @@
     width: max-content !important;
     max-width: none !important;
   }
-  // "Hide completed", tags and lists: icon buttons next to the search box
+  // "Hide completed", tags, lists and dates: icon buttons next to the search box
   .qx-view-toggles {
     display: inline-flex;
     align-items: center;
@@ -642,8 +642,8 @@
           color: #7d8597;
         }
       }
-      // While what the button controls is shown, only the icon is blue (no border or background). The tags and lists
-      // buttons never get `is-on`: their crossed-out icon shows the state
+      // While what the button controls is shown, only the icon is blue (no border or background). The tags, lists and
+      // dates buttons never get `is-on`: their crossed-out icon shows the state
       &.is-on,
       &.is-on:hover {
         color: var(--qx-primary);

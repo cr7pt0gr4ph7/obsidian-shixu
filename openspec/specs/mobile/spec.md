@@ -107,7 +107,7 @@ followed by the section's secondary actions: date navigation (previous /
 back to today, this week or this month / next), the day span and daily report ("My day"), the weekly report ("My week"), "Board
 layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "My week"; see planning-boards "Planning board layouts"), "Completed
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
-tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week", "My month", "Matrix", "Recurring" and "Waiting for"), "Hide events" / "Show events"
+tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week", "My month", "Matrix", "Recurring" and "Waiting for"), "Hide dates" / "Show dates", "Hide events" / "Show events"
 ("My day", "My week", "My month" and "Schedule", while a calendar feed exists), "Show
 deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
@@ -124,7 +124,7 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My day
 - **WHEN** the user opens `⋯` in "My day" on a phone
-- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Board layout", "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Hide tags" or "Show tags", "Hide lists" or "Show lists", "Show groups" or "Hide groups" and, while undo is possible, "Undo: …"
+- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Board layout", "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Hide tags" or "Show tags", "Hide lists" or "Show lists", "Hide dates" or "Show dates", "Show groups" or "Hide groups" and, while undo is possible, "Undo: …"
 
 #### Scenario: Menu in My week
 - **WHEN** the user opens `⋯` in "My week" on a phone

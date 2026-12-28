@@ -127,7 +127,7 @@ describe("mobile", () => {
       // desktop controls: search box and "Hide completed"; no phone buttons
       expect(shown(h.$(".qx-search-wrap", h.header))).toBe(true);
       expect(shown(h.$(".qx-view-toggles", h.header))).toBe(true);
-      expect(h.$$("button", h.$(".qx-view-toggles", h.header)!).map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags", "Hide lists"]);
+      expect(h.$$("button", h.$(".qx-view-toggles", h.header)!).map((b) => b.getAttribute("aria-label"))).toEqual(["Show completed", "Hide tags", "Hide lists", "Hide dates"]);
       for (const sel of [".qx-mobile-menu-btn", ".qx-mobile-search-btn", ".qx-mobile-more-btn"]) expect(shown(h.$(sel))).toBe(false);
     });
 
@@ -269,6 +269,7 @@ describe("mobile", () => {
         "Batch edit",
         "Hide tags",
         "Hide lists",
+        "Hide dates",
         "Show groups",
         "Paste",
       ]);
@@ -461,6 +462,7 @@ describe("mobile", () => {
         "Batch edit",
         "Hide tags",
         "Hide lists",
+        "Hide dates",
         "Show groups",
         "Paste",
       ]);

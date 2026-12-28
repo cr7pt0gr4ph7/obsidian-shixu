@@ -127,7 +127,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of My day
 - **WHEN** "My day" is shown
-- **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags and lists buttons and `+`
+- **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch, "Report" (daily report), the sort button, "Groups", "Batch", the search box, the "Hide completed", tags, lists and dates buttons and `+`
 
 #### Scenario: Names of the date buttons
 - **WHEN** "My day", "My week", "My month" or "Schedule" is shown
@@ -146,7 +146,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
 - **WHEN** "My month" is shown for December 2026
-- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only", the tags and lists buttons and `+`, but no "Batch" button
+- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only", the tags, lists and dates buttons and `+`, but no "Batch" button
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown
@@ -162,7 +162,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of My day in the board layout
 - **WHEN** "My day" is shown in the board layout
-- **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch reading "List", "Report", the sort button, the search box, the "Hide completed", tags and lists buttons and `+`, but no "Batch" and no "Groups"
+- **THEN** the header has ‹, "Today", ›, the day span buttons, the layout switch reading "List", "Report", the sort button, the search box, the "Hide completed", tags, lists and dates buttons and `+`, but no "Batch" and no "Groups"
 
 #### Scenario: Header of My week
 - **WHEN** "My week" is shown in the list layout
@@ -182,19 +182,20 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 ### Requirement: Header search and toggles
 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
-up to five icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
+up to six icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`, crossed out as
 `tag-off` while tags are hidden);
 "Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
 lists button (`folder`, like the icon before a row's list name, crossed out as `folder-off` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
-"Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); and the events button (`calendar`, only in "My day",
+"Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); the dates button (`calendar`, crossed out as
+`calendar-off` while dates are hidden; see task-rows "Date visibility"); and the events button (`calendar`, only in "My day",
 "My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events
-"Events button"). The icons of the tags and lists buttons are always gray. Each other button's icon is blue while what it controls is
+"Events button"). The icons of the tags, lists and dates buttons are always gray. Each other button's icon is blue while what it controls is
 shown (completed tasks, deadline-only tasks or calendar events) and gray otherwise; the border stays the same, and
 hovering changes only the background, not the icon's color. Each button's tooltip names what a click does: "Hide completed" / "Show
 completed", "Hide tags" / "Show tags", "Hide deadline-only tasks" / "Show deadline-only tasks", "Hide lists" /
-"Show lists", "Hide events" / "Show events". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
+"Show lists", "Hide dates" / "Show dates", "Hide events" / "Show events". "Memos" SHALL only show its own search box, "Goals" its search box, "Undo" while undo is
 possible and "New goal" (see goals "Goals section"), and "Statistics" none of these controls. The "What now?" button
 (see "Header") is shown in every section, also in "Memos", "Goals" and "Statistics". What opens below
 the search box SHALL lie over the board.
@@ -219,16 +220,16 @@ the search box SHALL lie over the board.
 
 #### Scenario: No lists button where rows name no list
 - **WHEN** "All" is shown
-- **THEN** the header shows the "Hide completed" and tags buttons, but no lists button
+- **THEN** the header shows the "Hide completed", tags and dates buttons, but no lists button
 
 #### Scenario: Memos header
 - **WHEN** "Memos" is shown
-- **THEN** the header shows the memos' own search box, but no "Hide completed", tags or lists button and no `+` button for tasks
+- **THEN** the header shows the memos' own search box, but no "Hide completed", tags, lists or dates button and no `+` button for tasks
 
 #### Scenario: Events button with a feed
 - **GIVEN** one calendar feed exists
 - **WHEN** "My week" is shown
-- **THEN** the header shows the events button after the lists button, blue with the tooltip "Hide events"
+- **THEN** the header shows the events button after the dates button, blue with the tooltip "Hide events"
 
 ### Requirement: Header stays on one line
 
@@ -236,7 +237,7 @@ Outside the phone layout the header SHALL stay on one line by collapsing control
 as far as needed: first the "Report", sort, "Groups", "Undo", "Batch" and "What now?" buttons show only their icon, then
 the day span buttons read "1", "3" and "7", then the `⋯` button appears with the full menu of
 mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags,
-lists and events buttons, "Completed only" and "Undo" leave the header and only the
+lists, dates and events buttons, "Completed only" and "Undo" leave the header and only the
 search box, the date navigation, the day span buttons, the layout switch, the icon-only "What now?"
 button and `+` stay, and last the
 header becomes the phone header (see mobile "Phone layout"). Each step keeps the earlier ones, and
@@ -253,7 +254,7 @@ their tooltip.
 
 #### Scenario: Menu button before the phone header
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with the first two steps, but wide enough for its search box, date navigation and day spans
-- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯`, the "What now?" icon and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists, events or "Undo"
+- **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯`, the "What now?" icon and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists, dates, events or "Undo"
 - **WHEN** the user opens `⋯`
 - **THEN** it offers the same entries as on a phone, including the date navigation and the day spans
 

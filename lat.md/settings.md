@@ -195,7 +195,7 @@ The settings also keep automatic list colors, and colors and icons saved by earl
 
 The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or board), each on its own and independent of the "All" layout.
 
-The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists and events buttons (`showRowTags`, `showRowLists`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
+The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists, dates and events buttons (`showRowTags`, `showRowLists`, `showRowDates`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
 The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/task-views/src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
 

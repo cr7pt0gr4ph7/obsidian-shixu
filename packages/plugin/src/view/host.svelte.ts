@@ -368,6 +368,10 @@ export class TaskHost {
     return this.store.getSettings().showRowLists !== false;
   }
 
+  showRowDates(): boolean {
+    return this.store.getSettings().showRowDates !== false;
+  }
+
   /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
   groupingRules(): ActiveGroupingRule[] {
     return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];

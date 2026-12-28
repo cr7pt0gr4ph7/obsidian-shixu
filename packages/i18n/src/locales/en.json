@@ -1404,6 +1404,8 @@
     "showTags": "Show tags",
     "hideLists": "Hide lists",
     "showLists": "Show lists",
+    "hideDates": "Hide dates",
+    "showDates": "Show dates",
     "myContexts": "My contexts",
     "newContext": "New context",
     "editContext": "Edit context",

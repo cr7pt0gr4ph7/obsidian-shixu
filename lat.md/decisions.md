@@ -1198,9 +1198,9 @@ Fixed breakpoints in CSS: the header's width depends on the section, the list's 
 
 ## Row visibility toggles as icon buttons
 
-"Hide completed" is an icon button next to two more, for tags and lists, instead of a labelled switch; the tags and lists buttons are one setting each for all boards, not remembered per section group like "Hide completed".
+"Hide completed" is an icon button next to three more, for tags, lists and dates, instead of a labelled switch; these three are one setting each for all boards, not remembered per section group like "Hide completed".
 
-Three labelled switches would take more of the header than all its other controls, so the compact icon form that used to be a collapse step is now the only form, and that step is gone. Tags and lists are about how dense rows look, not which tasks a board shows, so a single choice fits every board.
+Four labelled switches would take more of the header than all its other controls, so the compact icon form that used to be a collapse step is now the only form, and that step is gone. Tags, lists and dates are about how dense rows look, not which tasks a board shows, so a single choice fits every board.
 
 <option outcome="rejected">
 
@@ -1210,7 +1210,7 @@ Switches with labels that collapse to icons: one more collapse step, and the hea
 
 <option outcome="rejected">
 
-Remembering tags and lists per section group, as "Hide completed" is: the user would have to hide them again on each kind of board.
+Remembering tags, lists and dates per section group, as "Hide completed" is: the user would have to hide them again on each kind of board.
 
 </option>
 

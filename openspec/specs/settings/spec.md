@@ -418,7 +418,7 @@ suggestion popups in place" SHALL choose on which devices suggestion popups keep
 Layout choices made in the view SHALL be saved as settings: sort mode, "Hide completed" per section
 group, the "All" layout, the layouts of "My day" and "My week", the day span of "My day", list and tag tree display, collapsed sidebar
 groups, sidebar width, list order, automatically assigned list colors and colors and icons saved by
-earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows show tags and lists, and whether calendar events are shown.
+earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows show tags, lists and dates, and whether calendar events are shown.
 
 #### Scenario: Preferences survive a restart
 - **GIVEN** the user collapsed "Tags" and chose "7 days" in "My day"

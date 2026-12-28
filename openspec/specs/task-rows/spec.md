@@ -120,6 +120,32 @@ or search.
 - **WHEN** Obsidian restarts
 - **THEN** task rows still show no tags and no list names
 
+### Requirement: Date visibility
+
+The header's dates button SHALL hide or show what the rows of open tasks say about when a task is planned or due: its
+date with its time, range or start date, its deadline and "Postponed N days". Dates are shown by default. The choice
+applies to every board and is remembered as a setting. Hiding dates changes only the rows, not sorting, grouping,
+filtering or search. The repeat rule and the meta of completed and failed tasks SHALL stay.
+
+#### Scenario: Hide dates
+- **GIVEN** the task `- [ ] a 📅 2026-12-05 [postponed::3]` is shown in "My day" on 2026-12-05
+- **WHEN** the user clicks the dates button ("Hide dates")
+- **THEN** its row shows neither "Today" nor "Postponed 3 days", the button's icon is the crossed-out `calendar-off` and gray as before, its tooltip is "Show dates", and every other board shows no dates either
+
+#### Scenario: Place of the dates button
+- **WHEN** "My day" is shown
+- **THEN** the dates button is right after the lists button
+
+#### Scenario: Completed tasks keep their date
+- **GIVEN** dates are hidden
+- **WHEN** a task completed on Saturday 2026-12-05 is shown
+- **THEN** its meta reads "Completed 2026-12-05 Sat"
+
+#### Scenario: Dates stay hidden after a restart
+- **GIVEN** the user hid dates
+- **WHEN** Obsidian restarts
+- **THEN** task rows still show no dates
+
 ### Requirement: Meta of completed tasks
 
 For a completed or failed task the meta SHALL be
