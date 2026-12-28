@@ -184,9 +184,10 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 The right side of the header SHALL show the search box, the "Completed only" toggle in "My month",
 up to five icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
-completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`);
+completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`, crossed out as
+`tag-off` while tags are hidden);
 "Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
-lists button (`folder`, like the icon before a row's list name; only in "My day", "My week", "My month", "Matrix", "Recurring" and
+lists button (`folder`, like the icon before a row's list name, crossed out as `folder-off` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
 "Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); and the events button (`calendar`, only in "My day",
 "My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events
 "Events button"). Each button's icon is blue while what it controls is

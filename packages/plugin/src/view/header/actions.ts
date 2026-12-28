@@ -511,14 +511,14 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     menu.addItem((m) =>
       m
         .setTitle(ctx.showRowTags() ? tr("view.hideTags") : tr("view.showTags"))
-        .setIcon("tag")
+        .setIcon(ctx.showRowTags() ? "tag" : "tag-off")
         .onClick(() => void toggleRowTags(ctx))
     );
     if (ctx.rowsNameLists()) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
-          .setIcon("folder")
+          .setIcon(ctx.showRowLists() ? "folder" : "folder-off")
           .onClick(() => void toggleRowLists(ctx))
       );
     }

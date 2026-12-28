@@ -82,9 +82,6 @@ function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, s
   return found;
 }
 
-/** Icons bundled ahead of the code that will draw them; take a name out once `src/` uses it */
-const NOT_USED_YET = ["folder-off", "tag-off"];
-
 describe("bundled icon set", () => {
   it("contains every icon name used in src/", () => {
     const names = iconNamesInSources();
@@ -100,9 +97,9 @@ describe("bundled icon set", () => {
     expect(ids.filter((id) => !(id in BUNDLED_ICONS))).toEqual([]);
   });
 
-  it("bundles no icon that src/ doesn't use, except those listed as not used yet", () => {
+  it("bundles no icon that src/ doesn't use", () => {
     const names = iconNamesInSources();
     const used = new Set([...names.keys(), ...LIST_ICONS.map((ic) => ic.id), ...DEFAULT_TASK_STATUSES.map((s) => s.symbol), ...Object.values(AREA_ICONS)]);
-    expect(Object.keys(BUNDLED_ICONS).filter((id) => !used.has(id))).toEqual(NOT_USED_YET);
+    expect(Object.keys(BUNDLED_ICONS).filter((id) => !used.has(id))).toEqual([]);
   });
 });
