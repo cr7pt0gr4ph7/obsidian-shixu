@@ -321,7 +321,7 @@ describe("time fields when tasks are copied or moved", () => {
   it("keeps the time fields when a task moves to another list", async () => {
     const h = await boot({ Inbox: "- [ ] a [estimate::1h] [spent::20m]", Work: "" });
     await h.contextmenu(line(h, "a"));
-    await h.chooseMenu("Move to list", "Work");
+    await h.chooseMoveToList("Work");
     expect(h.lines("Work")).toEqual(["- [ ] a [estimate::1h] [spent::20m]"]);
   });
 });

@@ -399,10 +399,11 @@ export abstract class FuzzySuggestModal<T> extends Modal {
     this.modalEl.prepend(this.inputEl, this.resultContainerEl);
     this.inputEl.addEventListener("input", () => this.renderResults());
     this.inputEl.addEventListener("keydown", (ev) => {
+      if (this.scope.handle(ev)) return;
       if (ev.key === "Escape") {
         ev.preventDefault();
         this.close();
-      } else if (ev.key === "Enter") {
+      } else if (ev.key === "Enter" && !ev.shiftKey) {
         ev.preventDefault();
         const first = this.matches()[0];
         if (first !== undefined) this.choose(first, ev);

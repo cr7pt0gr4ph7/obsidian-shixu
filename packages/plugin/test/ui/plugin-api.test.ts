@@ -637,7 +637,7 @@ describe("plugin API", () => {
     it("follows a pinned task to another list", async () => {
       const { h, api } = await start({ files: { Inbox: "- [ ] Call Anna ^qx-k3m9q2", Work: "" } });
       await h.contextmenu(line(h.row("Call Anna")));
-      await h.chooseMenu("Move to list", "Work");
+      await h.chooseMoveToList("Work");
       expect((await api.get("Work#^qx-k3m9q2"))!.ref).toBe("Work#^qx-k3m9q2");
       expect(await api.get("Inbox#^qx-k3m9q2")).toBeNull();
     });

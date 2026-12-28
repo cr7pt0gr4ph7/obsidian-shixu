@@ -658,7 +658,7 @@ describe("focus timer", () => {
       const h = await boot({ Inbox: "- [ ] a", Work: "" });
       await startFocus(h, "a");
       await h.contextmenu(line(h, "a"));
-      await h.chooseMenu("Move to list", "Work");
+      await h.chooseMoveToList("Work");
       await h.advance(5 * MIN);
       await h.runCommand("Stop focus");
       expect(h.lines("Work")).toEqual(["- [ ] a [spent::5m]"]);

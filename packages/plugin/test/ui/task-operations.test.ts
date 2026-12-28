@@ -697,7 +697,7 @@ describe("task operations", () => {
     it("moves tasks from the task menu, the drawer's list selector, list sections and kanban columns", async () => {
       const h = await setup({ files: { A: "- [ ] t1\n- [ ] t2\n- [ ] t3\n- [ ] t4", B: "- [ ] b" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("t1")));
-      await h.chooseMenu("Move to list", "B");
+      await h.chooseMoveToList("B");
       const drawer = await openDrawer(h, "t2");
       await h.change(drawer.querySelector(".qx-detail-list-input") as HTMLInputElement, "B");
       await h.drag(h.row("t3"), h.$(".qx-list-section[data-list='B']")!);
@@ -711,7 +711,7 @@ describe("task operations", () => {
     it("moves a task with its note and subtasks to the end of the list chosen in the task menu", async () => {
       const h = await setup({ files: { Work: "- [ ] report\n  > note\n  - [ ] draft\n- [ ] other", Home: "- [ ] dishes\n  - [ ] rinse" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("report")));
-      await h.chooseMenu("Move to list", "Home");
+      await h.chooseMoveToList("Home");
       expect(h.lines("Work")).toEqual(["- [ ] other"]);
       expect(h.lines("Home")).toEqual(["- [ ] dishes", "  - [ ] rinse", "- [ ] report", "  > note", "  - [ ] draft"]);
     });
@@ -1909,7 +1909,7 @@ describe("task operations", () => {
       const home = "# Home\n\n- [ ] dishes\n\n\n";
       const h = await setup({ files: { [`${TASKS}/Work.md`]: work, [`${TASKS}/Home.md`]: home }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("report")));
-      await h.chooseMenu("Move to list", "Home");
+      await h.chooseMoveToList("Home");
       expect(h.lines("Home")).toContain("- [ ] report");
       await h.click(h.$(".qx-undo-btn")!);
       expect({ Work: h.file("Work"), Home: h.file("Home") }).toEqual({ Work: work, Home: home });
@@ -1950,7 +1950,7 @@ describe("task operations", () => {
       const h = await setup({ files: { Work: "- [ ] report\n  > note\n- [ ] other", Home: "- [ ] dishes" }, settings: { defaultSection: "all" } });
       const before = { Work: h.file("Work"), Home: h.file("Home") };
       await h.contextmenu(line(h.row("report")));
-      await h.chooseMenu("Move to list", "Home");
+      await h.chooseMoveToList("Home");
       expect(h.lines("Work")).toEqual(["- [ ] other"]);
       await h.click(h.$(".qx-undo-btn")!);
       expect({ Work: h.file("Work"), Home: h.file("Home") }).toEqual(before);
@@ -2178,7 +2178,7 @@ describe("task operations", () => {
       it("keeps Call Anna #family as it is when moved into Errands", async () => {
         const h = await setup({ files: { ...errands(DEFAULTS), Home: "- [ ] Call Anna #family" }, settings: ALL, now: NOW });
         await h.contextmenu(line(h.row("Call Anna")));
-        await h.chooseMenu("Move to list", "Errands");
+        await h.chooseMoveToList("Errands");
         expect(tasksOf(h, "Errands")).toEqual(["- [ ] Call Anna #family"]);
       });
 
@@ -2747,7 +2747,8 @@ describe("task operations: undo notice on touch devices", () => {
     take();
     await menu("b", "Move to tomorrow");
     take();
-    await menu("c", "Move to list", "Work");
+    await h.touch(line(h.row("c")), { x: X, y: 100 }, { x: X, y: 100 }, 500);
+    await h.chooseMoveToList("Work");
     take();
     expect(labels).toEqual(['Mark "a" as failed', 'Reschedule "b"', 'Move "c" to "Work"']);
   });

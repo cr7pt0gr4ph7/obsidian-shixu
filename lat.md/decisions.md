@@ -5288,6 +5288,20 @@ Append the copy to the end of the list, as "Move to list" does: it would be out 
 
 The block id goes because `[[List#^id]]` links must point at one task. "Duplicate" has no second place in the task menu, so it fits [[decisions#Task menu without a second way to do things]]. Paste would place every copy after one anchor, so [[packages/task-store/src/store.ts#TaskStore#duplicateTasks]] places each copy after its own original.
 
+## List picker instead of a submenu
+
+"Move to list…" in the task menu opens the list picker of the command "Move selected task to list…", where typing narrows the lists. The user asked for a dialog with autocomplete.
+
+- motivated_by:: [[view#Commands]] {weight: secondary, note: "the menu and the command pick a list the same way"}
+
+The menu of a batch selection does the same. The picker is [[packages/plugin/src/view/modals/listPicker.ts#MoveToListModal]], built on Obsidian's own fuzzy picker. The user asked for the line that names the task and for Shift+Enter to create a list. The picker for captured list items ([[packages/plugin/src/view/modals/listPicker.ts#ListPickerModal]]) has neither.
+
+<option outcome="rejected">
+
+Keep a submenu with one entry per list: it can't be searched and gets long with many lists.
+
+</option>
+
 ## Task menu without a second way to do things
 
 The menu of a single task has no "Cut", "Copy", "Paste", "Move up", "Move down", "Goals", "Blocked by…" or "Waiting for…". The user decided this on 2026-12-23, to make the menu shorter.

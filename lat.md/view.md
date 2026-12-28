@@ -430,6 +430,14 @@ The menu starts with the heading "Task status": Obsidian's own label item (`Menu
 - defines:: [[openspec:task-statuses#Status menu]]
 - defines:: [[openspec:task-statuses#Status symbols]]
 
+### Move to list
+
+"Move to list…" in the task menu opens the list picker ([[packages/plugin/src/view/modals/listPicker.ts#MoveToListModal]]) with the other lists, or for a batch selection with the lists that don't hold every selected task; without such a list the entry is missing.
+
+A line below the lists, in the markup of Obsidian's own instructions, names the task or tells how many are moved. Shift+Enter creates a list named like the typed text and moves there; with nothing typed it asks for the name. See [[decisions#List picker instead of a submenu]].
+
+- defines:: [[openspec:commands#New list from the list picker]]
+
 ### Move to new task
 
 The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
@@ -867,7 +875,7 @@ The plugin's entries in Obsidian's command palette, to which users bind hotkeys.
 
 Commands that open the view, "Quick add task", "Search tasks" and the report commands work anywhere. `view-*` commands work only while the Quiet Tasks view is the active tab, and only where the shown section has the control they repeat ("Toggle batch mode" not in "My month"); `task-*` commands also need a selected task, the one in the detail drawer, or in batch mode at least one ticked task. An unavailable command is missing from the palette and its hotkey does nothing in the plugin. See [[decisions#Commands are available only where they act]].
 
-The task commands do what the task menu's entries of the same name do, through the shared actions in [[packages/plugin/src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[packages/plugin/src/view/modals/listPicker.ts#ListPickerModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[packages/plugin/src/view/task/keyMove.ts#moveSelection]], [[packages/plugin/src/view/task/clipboard.ts#copyToClipboard]] and [[packages/plugin/src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[packages/plugin/src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
+The task commands do what the task menu's entries of the same name do, through the shared actions in [[packages/plugin/src/view/task/actions.ts]], after saving the drawer's pending edits; in batch mode those with a batch form act on all ticked tasks like the batch bar ([[decisions#Task commands act on the batch selection]]). "Move selected task to list…" opens a fuzzy list picker ([[packages/plugin/src/view/modals/listPicker.ts#MoveToListModal]]). "Move selected task up/down", "Cut selected tasks", "Copy selected tasks" and "Paste tasks" call the keyboard moves and the clipboard actions of [[packages/plugin/src/view/task/keyMove.ts#moveSelection]], [[packages/plugin/src/view/task/clipboard.ts#copyToClipboard]] and [[packages/plugin/src/view/task/clipboard.ts#pasteFromClipboard]]: the moves are available where Alt+↑/↓ move the task ([[packages/plugin/src/view/task/keyMove.ts#keyMoveApplies]]), "Paste tasks" wherever tasks can be pasted, also with nothing selected. They read and write the clipboard like the menu entries, since a command runs outside a clipboard event. None has a default hotkey, and ids never change; see [[decisions#Stable command ids with prefixes]] and [[constraints#Hotkeys are stored per command id]].
 
 The focus timer's commands follow the same rules: "Start focus on selected task" (`task-start-focus`) is a task command for an open task that is not the focused one, while "Pause or resume focus", "Stop focus" and "Start focus on last task" (`focus-*`) work anywhere, the view closed included, but only while there is something for them to act on.
 

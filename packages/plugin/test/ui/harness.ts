@@ -411,7 +411,7 @@ export class Harness {
     if (!hit) throw new Error(`No menu item ${title} (have: ${items.map((i) => i.title).join(", ")})`);
     return hit;
   }
-  /** Click a menu item of the open menu; a path like ["Move to list", "Home"] opens submenus */
+  /** Click a menu item of the open menu; a path like ["Status", "Done"] opens submenus */
   async chooseMenu(...path: (string | RegExp)[]) {
     let menu = this.menu;
     let item: MenuItem | undefined;
@@ -422,6 +422,17 @@ export class Harness {
     Menu.last = null;
     await item!.callback?.(new MouseEvent("click"));
     await settle();
+  }
+
+  /** The open fuzzy picker, e.g. the list picker */
+  get picker() {
+    return this.modal as unknown as { inputEl: HTMLInputElement; shownTexts: string[] };
+  }
+  /** Choose "Move to list…" in the open menu and pick a list in the picker by typing its name and Enter */
+  async chooseMoveToList(name: string) {
+    await this.chooseMenu("Move to list…");
+    await this.type(this.picker.inputEl, name);
+    await this.press("Enter", {}, this.picker.inputEl);
   }
 
   // ---------- Input ----------
