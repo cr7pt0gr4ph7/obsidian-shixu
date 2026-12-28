@@ -1,4 +1,4 @@
-// "Move selected task to list…": Obsidian's fuzzy picker over the task lists
+// "Move to list…" in the task menu and "Move selected task to list…": Obsidian's fuzzy picker over the task lists
 import { App, FuzzySuggestModal } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 

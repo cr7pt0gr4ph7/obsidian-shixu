@@ -659,14 +659,13 @@ describe("task rows", () => {
         "Move to today",
         "Move to tomorrow",
         "Postpone one week",
-        "Move to list",
+        "Move to list…",
         "Duplicate",
         "Save as template…",
         "Edit details",
         "Open file",
         "Delete",
       ]);
-      expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Other", "Work"]);
       await h.chooseMenu("Move to tomorrow");
       expect(h.lines("Home")[0]).toBe("- [ ] a 📅 2026-12-06");
 
@@ -708,7 +707,7 @@ describe("task rows", () => {
       const h = await setup({ files: { Inbox: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
       expect(h.menu.titles()).toContain("Duplicate");
-      expect(h.menu.titles()).not.toContain("Move to list");
+      expect(h.menu.titles()).not.toContain("Move to list…");
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#Save as template in the menu]]
@@ -724,14 +723,32 @@ describe("task rows", () => {
       expect(h.file("Projects/Templates/Tasks/child.md")).toBe("# child\n\n- [ ] child\n");
     });
 
-    // @tg: verifies:: [[openspec:task-rows#Task menu#Move to list submenu]]
-    it("offers the other lists under Move to list", async () => {
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Move to list with the list picker]]
+    it("moves the task to the list picked by typing, with the other lists on offer", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a", Work: "", Home: "" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
-      expect(h.menuItem("Move to list").submenu!.titles().sort()).toEqual(["Home", "Work"]);
-      await h.chooseMenu("Move to list", "Work");
+      expect(h.menuItem("Move to list…").submenu).toBeFalsy();
+      await h.chooseMenu("Move to list…");
+      expect([...h.picker.shownTexts].sort()).toEqual(["Home", "Work"]);
+      expect(h.picker.inputEl.placeholder).toBe("Move to list…");
+      await h.type(h.picker.inputEl, "wo");
+      expect(h.picker.shownTexts).toEqual(["Work"]);
+      await h.press("Enter", {}, h.picker.inputEl);
+      expect(h.modals).toHaveLength(0);
       expect(h.lines("Work")).toEqual(["- [ ] a"]);
       expect(h.lines("Inbox")).toEqual([]);
+      expect(h.detail).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu#Cancel the list picker]]
+    it("moves nothing when the list picker is closed with Escape", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a", Work: "" }, settings: { defaultSection: "all" } });
+      await h.contextmenu(line(h.row("a")));
+      await h.chooseMenu("Move to list…");
+      await h.press("Escape", {}, h.picker.inputEl);
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Inbox")).toEqual(["- [ ] a"]);
+      expect(h.lines("Work")).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu#Move to today and tomorrow]]
@@ -1827,10 +1844,19 @@ describe("task rows", () => {
       await h.click(h.$(".qx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list…", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Move the selection to a picked list]]
+    it("moves every selected task to the picked list", async () => {
+      const h = await setup(opts({ Home: "- [ ] a\n- [x] b ✅ 2026-12-01", Work: "- [ ] c" }));
+      await h.click(h.$(".qx-done-head")!);
+      await select(h, "a", "b");
+      await h.contextmenu(line(h.row("b")));
+      await h.chooseMenu("Move to list…");
       // Home holds every selected task, so it is left out
-      expect(h.menuItem("Move to list").submenu!.titles()).toEqual(["Work"]);
-      await h.chooseMenu("Move to list", "Work");
+      expect(h.picker.shownTexts).toEqual(["Work"]);
+      await h.press("Enter", {}, h.picker.inputEl);
       expect(h.lines("Home")).toEqual([]);
       expect(h.lines("Work")).toEqual(["- [ ] c", "- [ ] a", "- [x] b ✅ 2026-12-01"]);
       expect(h.notices).toContain('Moved 2 tasks to "Work"');

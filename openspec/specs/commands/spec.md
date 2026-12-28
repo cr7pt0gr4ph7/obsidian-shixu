@@ -420,8 +420,10 @@ no task is ticked.
 
 ### Requirement: List picker
 
-"Move selected task to list…" SHALL open a picker with a search field that lists the lists in the
-sidebar's order, without the list of the selected task (in batch mode: all lists). Typing SHALL
+"Move selected task to list…" and "Move to list…" in the task menu (see task-rows "Task menu") SHALL
+open a picker with a search field that lists the lists in the sidebar's order, without the list of
+the selected task (in batch mode: all lists; from the menu of a batch selection only those that do
+not already hold every selected task). Typing SHALL
 narrow the lists by name; choosing one SHALL move the task or the ticked tasks to the end of that
 list (see task-operations "Moving tasks between lists"); Escape SHALL close the picker without
 moving anything.

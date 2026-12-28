@@ -459,7 +459,7 @@ and reopening a task SHALL keep its time and marker.
 ### Requirement: Moving tasks between lists
 
 The user SHALL be able to move a task (with its subtasks and note) to another list from the task
-menu ("Move to list"), the detail drawer's list selector, by dropping it on a list in the sidebar,
+menu ("Move to list…"), the detail drawer's list selector, by dropping it on a list in the sidebar,
 a list section or a kanban column, or with the batch action "Move to". A moved task SHALL be appended
 at the end of the target list's top-level tasks unless it is dropped onto a task row or between two
 rows of a list (see "Manual order within lists" and task-rows "Drop indicators").
@@ -469,7 +469,7 @@ rows of a list (see "Manual order within lists" and task-rows "Drop indicators")
 - **THEN** the task is removed from its list file, appended to `Home.md` and a notice confirms the move
 
 #### Scenario: Move with the task menu
-- **WHEN** the user chooses "Move to list" → `Home` in the menu of a task with a note and subtasks
+- **WHEN** the user chooses "Move to list…" in the menu of a task with a note and subtasks and picks `Home`
 - **THEN** the task, its note and subtasks are removed from their list file and appended to the top-level tasks of `Home.md`
 
 #### Scenario: Move with the drawer's list selector

@@ -1,5 +1,5 @@
 // Task row helpers: the secondary info (meta) shown on the right of a row, and the row's context menu
-import { Menu, Notice } from "obsidian";
+import { Menu, Notice, type App } from "obsidian";
 import { diffDays, overdueDays, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { humanDate, humanRepeat, weekdayShort } from "@quiet-tasks/task-views/dateLabels";
 import { tr } from "@quiet-tasks/i18n";
@@ -40,6 +40,7 @@ import {
 import { isWaiting } from "@quiet-tasks/task-store/blockers/waiting";
 import { samePerson } from "./waiting";
 import { copyToClipboard } from "./clipboard";
+import { ListPickerModal } from "#obsidian-plugin/view/modals/listPicker";
 import { promptSaveTaskTemplate } from "#obsidian-plugin/view/templates";
 import { menuShortcut, addSubmenu, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
@@ -213,7 +214,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
 
   menu.addSeparator();
   const others = ctx.store.lists.filter((l) => l.name !== list.name);
-  addMoveToList(menu, others, (name) => void moveToList(ctx, t.id, name, "menu"));
+  addMoveToList(ctx.app, menu, others, (name) => void moveToList(ctx, t.id, name, "menu"));
   // @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void duplicateTask(ctx, t, "menu")));
 
@@ -233,12 +234,12 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   return menu;
 }
 
-/** The "Move to list" submenu, with an entry per list; nothing without a list to move to */
-function addMoveToList(menu: Menu, lists: ListInfo[], move: (name: string) => void) {
+/** "Move to list…", which opens the list picker with `lists`; nothing without a list to move to */
+// @tg: implements:: [[decisions#List picker instead of a submenu]]
+function addMoveToList(app: App, menu: Menu, lists: ListInfo[], move: (name: string) => void) {
   if (!lists.length) return;
-  addSubmenu(menu, (m) => m.setTitle(tr("view.moveToList")).setIcon("folder-input"), (sub) => {
-    for (const l of lists) sub.addItem((s) => s.setTitle(l.name).onClick(() => move(l.name)));
-  });
+  const names = lists.map((l) => l.name);
+  menu.addItem((m) => m.setTitle(tr("view.moveToList")).setIcon("folder-input").onClick(() => new ListPickerModal(app, names, move).open()));
 }
 
 /** "Status" with the status menu as its submenu; `current` is checked, `pick` gets the chosen box */
@@ -287,7 +288,7 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
   // Lists that hold every selected task are left out: moving there would change nothing
   const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));
   menu.addSeparator();
-  addMoveToList(menu, targets, (name) => void batchMoveToList(ctx, name));
+  addMoveToList(ctx.app, menu, targets, (name) => void batchMoveToList(ctx, name));
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void batchDuplicate(ctx)));
 
   menu.addSeparator();

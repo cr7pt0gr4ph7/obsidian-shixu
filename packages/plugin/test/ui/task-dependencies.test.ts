@@ -441,7 +441,7 @@ describe("task dependencies", () => {
     it("rewrites the links when the blocker moves to another list", async () => {
       const h = await boot({ Work: "- [ ] a ^a1\n- [ ] b [blockedBy::[[Work#^a1]]]", Home: "" });
       await h.contextmenu(line(h.row("a")));
-      await h.chooseMenu("Move to list", "Home");
+      await h.chooseMoveToList("Home");
       expect(h.lines("Work")).toEqual(["- [ ] b [blockedBy::[[Home#^a1]]]"]);
       expect(h.lines("Home")).toEqual(["- [ ] a ^a1"]);
       expect(blocked(h, "b")).toBe(true);

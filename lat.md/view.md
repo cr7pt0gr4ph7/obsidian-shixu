@@ -429,6 +429,12 @@ The menu starts with the heading "Task status": Obsidian's own label item (`Menu
 - defines:: [[openspec:task-statuses#Status menu]]
 - defines:: [[openspec:task-statuses#Status symbols]]
 
+### Move to list
+
+"Move to list…" in the task menu opens the list picker ([[packages/plugin/src/view/modals/listPicker.ts#ListPickerModal]]) with the other lists, or for a batch selection with the lists that don't hold every selected task; without such a list the entry is missing.
+
+See [[decisions#List picker instead of a submenu]].
+
 ### Move to new task
 
 The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.

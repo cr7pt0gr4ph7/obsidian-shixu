@@ -99,9 +99,10 @@ describe("usage hints", () => {
     // @tg: verifies:: [[openspec:usage-hints#Batch actions hint#Different changes don't count]]
     it("doesn't count different changes", async () => {
       const h = await setup({ files: { ...THREE, Work: "", Errands: "" }, settings: ALL });
-      await menu(h, "a", "Move to list", "Work");
-      await menu(h, "b", "Move to list", "Errands");
-      await menu(h, "c", "Move to list", "Work");
+      for (const [title, list] of [["a", "Work"], ["b", "Errands"], ["c", "Work"]]) {
+        await h.contextmenu(line(h.row(title)));
+        await h.chooseMoveToList(list);
+      }
       expect(card(h)).toBeNull();
     });
 

@@ -641,7 +641,7 @@ describe("task file format", () => {
     it("keeps the text in the list a task is moved away from", async () => {
       const h = await boot("- [ ] a\n---\n- [ ] b", { files: { Work: "- [ ] w" } });
       await h.contextmenu(line(h, "a"));
-      await h.chooseMenu("Move to list", "Work");
+      await h.chooseMoveToList("Work");
       expect(h.lines("Home")).toEqual(["- [ ] b", "---"]);
       expect(h.lines("Work")).toEqual(["- [ ] w", "- [ ] a"]);
     });
@@ -765,7 +765,7 @@ describe("task file format", () => {
       await h.press("Enter", {}, input);
       await h.click(h.$(".qx-circle", h.row("b"))!);
       await h.contextmenu(h.row("a renamed").querySelector(":scope > .qx-task-line")!);
-      await h.chooseMenu("Move to list", "Work");
+      await h.chooseMoveToList("Work");
       await h.store.reorderSibling(h.store.list("Work")!.tasks[1].id, h.store.list("Work")!.tasks[0].id, false);
       await h.store.whenSaved();
       const lines = [...h.lines("Home"), ...h.lines("Work")];
