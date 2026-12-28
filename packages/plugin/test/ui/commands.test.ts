@@ -772,7 +772,51 @@ describe("commands", () => {
       await select(h, "Call Anna");
       await h.runCommand("Move selected task to list…");
       expect(picker().shownTexts).toEqual(["Work", "Home"]);
-      expect(picker().inputEl.placeholder).toBe("Move to list…");
+      expect(picker().inputEl.placeholder).toBe("Enter list name");
+    });
+
+    const instructions = (h: Harness) => h.modal.modalEl.querySelector(".prompt-instructions")!.textContent;
+
+    // @tg: verifies:: [[openspec:commands#New list from the list picker#Move to a new list]]
+    it("creates the typed list with Shift+Enter, although another list matches, and moves the task there", async () => {
+      const h = await setup({ files, settings });
+      await select(h, "Call Anna");
+      await h.runCommand("Move selected task to list…");
+      expect(instructions(h)).toBe("Moving task Call Anna · shift ↵to create a new list");
+      await h.type(picker().inputEl, " Ho ");
+      await h.press("Enter", { shift: true }, picker().inputEl);
+      expect(h.modals).toHaveLength(0);
+      expect(h.lines("Ho")).toEqual(["- [ ] Call Anna"]);
+      expect(h.lines("Inbox")).toEqual([]);
+      expect(h.notices).toContain('Created "Ho"');
+    });
+
+    // @tg: verifies:: [[openspec:commands#New list from the list picker#Nothing typed]]
+    it("asks for the new list's name when nothing is typed", async () => {
+      const h = await setup({ files, settings });
+      await select(h, "Call Anna");
+      await h.runCommand("Move selected task to list…");
+      await h.press("Enter", { shift: true }, picker().inputEl);
+      expect(h.modal.titleEl.textContent).toBe("New list");
+      expect(h.lines("Inbox")).toEqual(["- [ ] Call Anna"]);
+      await h.type(h.modal.contentEl.querySelector("input")!, "Calls");
+      await h.click(h.button("OK", h.modal.contentEl));
+      expect(h.lines("Calls")).toEqual(["- [ ] Call Anna"]);
+    });
+
+    // @tg: verifies:: [[openspec:commands#New list from the list picker#Name of an existing list]]
+    it("uses an offered list of that name, and refuses the task's own list", async () => {
+      const h = await setup({ files, settings });
+      await select(h, "Call Anna");
+      await h.runCommand("Move selected task to list…");
+      await h.type(picker().inputEl, "inbox");
+      await h.press("Enter", { shift: true }, picker().inputEl);
+      expect(h.lines("Inbox")).toEqual(["- [ ] Call Anna"]);
+      expect(h.notices.at(-1)).toContain("Inbox");
+      await h.runCommand("Move selected task to list…");
+      await h.type(picker().inputEl, "home");
+      await h.press("Enter", { shift: true }, picker().inputEl);
+      expect(h.lines("Home")).toEqual(["- [ ] dishes", "- [ ] Call Anna"]);
     });
 
     // @tg: verifies:: [[openspec:commands#List picker#Cancel]]

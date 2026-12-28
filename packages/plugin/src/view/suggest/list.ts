@@ -12,6 +12,21 @@ export type ListChoice = { name: string; isNew: boolean };
 /** At most this many lists are suggested; the "New list" entry comes after them */
 const MAX_LISTS = 50;
 
+/** The existing list named like the typed text (ignoring case and surrounding spaces) */
+export function listNamed(store: TaskStore, text: string): string | null {
+  const q = text.trim().toLowerCase();
+  if (!q) return null;
+  return store.lists.find((l) => l.name.toLowerCase() === q)?.name ?? null;
+}
+
+/** Creates a list named like the typed text and says so in a notice; returns its name, or null if that failed */
+// @tg: implements:: [[openspec:task-lists#Creating lists]]
+export async function createList(store: TaskStore, raw: string): Promise<string | null> {
+  const name = await store.addList(raw.trim());
+  new Notice(name ? tr("view.createdList", { name }) : tr("common.aListNamedAlreadyExists", { name: raw.trim() }));
+  return name || null;
+}
+
 /**
  * List input of the "New task" dialog and the detail drawer: a text input showing the chosen list's name.
  * While it has focus, existing lists are suggested (all of them until the user types, then the ones matching the
@@ -40,11 +55,8 @@ export class ListSuggest extends PickerSuggest<ListChoice> {
     this.onKeysWhileClosed(() => this.commitText());
   }
 
-  /** The existing list named like the typed text (ignoring case and surrounding spaces) */
   private findList(text: string): string | null {
-    const q = text.trim().toLowerCase();
-    if (!q) return null;
-    return this.store.lists.find((l) => l.name.toLowerCase() === q)?.name ?? null;
+    return listNamed(this.store, text);
   }
 
   /** Takes the typed text as the choice if it names a list (or is empty, if `optional`), otherwise shows the current list again */
@@ -104,19 +116,13 @@ export class ListSuggest extends PickerSuggest<ListChoice> {
     }
   }
 
-  // @tg: implements:: [[openspec:task-lists#Creating lists]]
   private async createList(raw: string) {
     const existing = this.findList(raw);
     if (existing) {
       if (existing !== this.opts.current()) this.opts.onPick(existing);
       return;
     }
-    const name = await this.store.addList(raw.trim());
-    if (!name) {
-      new Notice(tr("common.aListNamedAlreadyExists", { name: raw.trim() }));
-      return;
-    }
-    new Notice(tr("view.createdList", { name }));
-    this.opts.onPick(name);
+    const name = await createList(this.store, raw);
+    if (name) this.opts.onPick(name);
   }
 }

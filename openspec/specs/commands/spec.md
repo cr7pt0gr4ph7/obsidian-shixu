@@ -423,7 +423,7 @@ no task is ticked.
 "Move selected task to list…" and "Move to list…" in the task menu (see task-rows "Task menu") SHALL
 open a picker with a search field that lists the lists in the sidebar's order, without the list of
 the selected task (in batch mode: all lists; from the menu of a batch selection only those that do
-not already hold every selected task). Typing SHALL
+not already hold every selected task). The empty search field SHALL show "Enter list name". Typing SHALL
 narrow the lists by name; choosing one SHALL move the task or the ticked tasks to the end of that
 list (see task-operations "Moving tasks between lists"); Escape SHALL close the picker without
 moving anything.
@@ -441,6 +441,31 @@ moving anything.
 #### Scenario: Cancel
 - **WHEN** the user opens the picker and presses Escape
 - **THEN** the task stays in its list
+
+### Requirement: New list from the list picker
+
+When it moves tasks, the list picker SHALL show a line below the lists that names the task being moved
+("Moving task Call Anna"), or for a batch selection tells the number of tasks ("Moving 2 tasks"),
+followed by "shift ↵ to create a new list". Shift+Enter SHALL close the picker, create a list named
+like the typed text and move the tasks there, also when existing lists match the text; with nothing typed it
+SHALL ask for the name first. If a list of that name exists (ignoring case), the tasks SHALL move there
+when the picker offers it; otherwise nothing SHALL be moved and a notice SHALL say that the list exists.
+
+#### Scenario: Move to a new list
+- **GIVEN** the lists `Inbox`, `Work` and `Home`, and the task `Call Anna` in `Inbox` is selected
+- **WHEN** the user runs "Move selected task to list…", types `Ho` and presses Shift+Enter
+- **THEN** the list `Ho` is created with `Call Anna` in it, and a notice reads `Created "Ho"`
+
+#### Scenario: Nothing typed
+- **WHEN** the user presses Shift+Enter in the picker with nothing typed, and enters `Calls` in the "New list" dialog
+- **THEN** the list `Calls` is created and the task is moved there
+
+#### Scenario: Name of an existing list
+- **GIVEN** the lists `Inbox` and `Home`, and a task in `Inbox`
+- **WHEN** the user types `inbox` in the picker and presses Shift+Enter
+- **THEN** the task stays where it is and a notice says that the list exists
+- **WHEN** the user types `home` instead
+- **THEN** the task moves to `Home` and no list is created
 
 ### Requirement: Clipboard and keyboard move commands
 

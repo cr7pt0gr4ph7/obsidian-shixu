@@ -11,7 +11,7 @@ import type { TaskStore } from "./store";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./view/context.svelte";
 import { copyMonthlyReport, copyWeeklyReport, focusSearch, hasBatchButton, hasHideCompletedToggle, setHideDone, toggleBatchMode, toggleBoardLayout } from "./view/header/actions";
-import { ListPickerModal } from "./view/modals/listPicker";
+import { MoveToListModal } from "./view/modals/listPicker";
 import { adjacentSection, isHistorySection, type Section } from "./view/sections";
 import {
   batchCanShelve,
@@ -20,8 +20,8 @@ import {
   batchDuplicate,
   batchHasOpen,
   batchMoveToList,
-  batchPostponeOneWeek,
   batchTasks,
+  batchPostponeOneWeek,
   batchToggleShelved,
   batchToToday,
   batchToTomorrow,
@@ -127,9 +127,9 @@ const openSection = (id: string, name: () => string, section: Section): Anywhere
 });
 
 /** The picker of "Move selected task to list…": every list but `except`, in the order of the sidebar */
-function pickList(ctx: QxViewContext, except: string | null, onPick: (name: string) => unknown) {
-  const names = ctx.store.lists.map((l) => l.name).filter((n) => n !== except);
-  new ListPickerModal(ctx.app, names, (name) => void onPick(name)).open();
+function pickList(ctx: QxViewContext, tasks: TaskNode[], except: ListInfo | null, onPick: (name: string) => unknown) {
+  const lists = ctx.store.lists.filter((l) => l.name !== except?.name);
+  new MoveToListModal(ctx.app, ctx.store, lists, tasks, (name) => void onPick(name)).open();
 }
 
 // @tg: implements:: [[openspec:commands#Commands and their ids]]
@@ -304,11 +304,11 @@ export const COMMANDS: readonly CommandDef[] = [
     // @tg: implements:: [[openspec:commands#List picker]]
     single: {
       available: (ctx) => ctx.store.lists.length > 1,
-      run: (ctx, t, list) => pickList(ctx, list.name, (name) => moveToList(ctx, t.id, name, "key")),
+      run: (ctx, t, list) => pickList(ctx, [t], list, (name) => moveToList(ctx, t.id, name, "key")),
     },
     batch: {
       available: (ctx) => ctx.store.lists.length > 1,
-      run: (ctx) => pickList(ctx, null, (name) => batchMoveToList(ctx, name)),
+      run: (ctx) => pickList(ctx, batchTasks(ctx).map((h) => h.task), null, (name) => batchMoveToList(ctx, name)),
     },
   },
   {

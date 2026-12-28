@@ -5294,7 +5294,7 @@ The block id goes because `[[List#^id]]` links must point at one task. "Duplicat
 
 - motivated_by:: [[view#Commands]] {weight: secondary, note: "the menu and the command pick a list the same way"}
 
-The menu of a batch selection does the same. The picker is [[packages/plugin/src/view/modals/listPicker.ts#ListPickerModal]], built on Obsidian's own fuzzy picker.
+The menu of a batch selection does the same. The picker is [[packages/plugin/src/view/modals/listPicker.ts#MoveToListModal]], built on Obsidian's own fuzzy picker. The user asked for the line that names the task and for Shift+Enter to create a list. The picker for captured list items ([[packages/plugin/src/view/modals/listPicker.ts#ListPickerModal]]) has neither.
 
 <option outcome="rejected">
 

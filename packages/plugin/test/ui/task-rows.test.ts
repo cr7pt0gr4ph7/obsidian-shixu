@@ -730,7 +730,8 @@ describe("task rows", () => {
       expect(h.menuItem("Move to list…").submenu).toBeFalsy();
       await h.chooseMenu("Move to list…");
       expect([...h.picker.shownTexts].sort()).toEqual(["Home", "Work"]);
-      expect(h.picker.inputEl.placeholder).toBe("Move to list…");
+      expect(h.picker.inputEl.placeholder).toBe("Enter list name");
+      expect(h.modal.modalEl.querySelector(".prompt-instructions")!.textContent).toBe("Moving task a · shift ↵to create a new list");
       await h.type(h.picker.inputEl, "wo");
       expect(h.picker.shownTexts).toEqual(["Work"]);
       await h.press("Enter", {}, h.picker.inputEl);
@@ -1856,6 +1857,7 @@ describe("task rows", () => {
       await h.chooseMenu("Move to list…");
       // Home holds every selected task, so it is left out
       expect(h.picker.shownTexts).toEqual(["Work"]);
+      expect(h.modal.modalEl.querySelector(".prompt-instructions")!.textContent).toBe("Moving 2 tasks · shift ↵to create a new list");
       await h.press("Enter", {}, h.picker.inputEl);
       expect(h.lines("Home")).toEqual([]);
       expect(h.lines("Work")).toEqual(["- [ ] c", "- [ ] a", "- [x] b ✅ 2026-12-01"]);
