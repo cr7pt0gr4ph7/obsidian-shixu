@@ -57,7 +57,7 @@ function strings(cx: FieldContext, field: string, v: unknown): string[] {
 }
 
 /** The people of `waitingFor`, each a plain name or one wikilink, the same person once */
-function people(cx: FieldContext, v: unknown, list: ListInfo): string[] {
+function people(cx: FieldContext, v: unknown, list: Pick<ListInfo, "path">): string[] {
   const seen = new Set<string>();
   return strings(cx, "waitingFor", v).filter((entry) => {
     if (wikilinkInner(entry) === null && /[[\],\n\r]/.test(entry)) return cx.fail(`Not a person: ${JSON.stringify(entry)}`);
@@ -92,7 +92,7 @@ const goalNamed = (cx: FieldContext, name: string): Goal => cx.store.goalByName(
 
 /** The extra fields of `addTask` as the store's defaults of a new task in `list` */
 // @tg: implements:: [[openspec:plugin-api#Deadline, times and links from a script]]
-export function extraDefaults(cx: FieldContext, f: Record<string, unknown>, list: ListInfo): AddTaskDefaults {
+export function extraDefaults(cx: FieldContext, f: Record<string, unknown>, list: Pick<ListInfo, "path">): AddTaskDefaults {
   const d: AddTaskDefaults = {};
   const extra: NonNullable<AddTaskDefaults["extra"]> = {};
   if (f.estimate !== undefined) extra.estimate = minutes(cx, "estimate", f.estimate);

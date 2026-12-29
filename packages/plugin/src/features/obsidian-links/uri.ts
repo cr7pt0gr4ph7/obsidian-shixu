@@ -5,7 +5,7 @@
 import { Notice, type App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { linkFromText } from "@quiet-tasks/task-parser/text/links";
-import { defaultListName, resolveTaskRef } from "#obsidian-plugin/entry";
+import { ensureIncomingList, outsideList, rememberOutsideList, resolveTaskRef } from "#obsidian-plugin/entry";
 import type { QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
@@ -130,22 +130,23 @@ function add(host: LinkHost, params: Record<string, string | undefined>, text: s
   const { store } = host;
   const note = cleanLinkNote(params.note);
   const link = cleanLinkTarget(params.link);
-  const named = params.list !== undefined ? store.list(params.list) : null;
-  const unknownList = params.list !== undefined && !named;
-  const list = named?.name ?? defaultListName(store);
-  if (host.settings.addFromLinksWithoutAsking === true && !unknownList && text && list) {
+  const target = outsideList(store, params.list);
+  if (host.settings.addFromLinksWithoutAsking === true && target.name !== null && text) {
     void (async () => {
+      const list = target.incoming ? await ensureIncomingList(store) : target.name;
+      if (!list) return;
       const id = await store.addTask(list, text, undefined, { note: note.length ? note : undefined, links: link ? [{ type: "link", target: link }] : undefined });
       if (!id) return;
-      store.lastAddList = list;
+      rememberOutsideList(store, list);
       new Notice(tr("modal.addedTo", { listName: list }));
     })();
     return;
   }
-  if (unknownList) new Notice(tr("links.uri.noList", { name: params.list }));
+  if (target.name === null) new Notice(tr("links.uri.noList", { name: params.list }));
   new AddTaskModal(host.app, store, {
-    defaultList: list,
-    onDone: (l) => (store.lastAddList = l),
+    defaultList: target.name ?? store.incomingList,
+    createDefaultList: true,
+    onDone: (l) => rememberOutsideList(store, l),
     title: text,
     note,
     links: link ? [{ type: "link", target: link }] : undefined,

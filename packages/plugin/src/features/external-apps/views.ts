@@ -1,7 +1,6 @@
 // The lists of tasks apps can ask for, as the plugin shows them
 import { LIMITS, type Lists, type Task, type View, type ViewName } from "@quiet-tasks/app-client";
 import { Refusal } from "@quiet-tasks/app-client/refusal";
-import { defaultListName } from "#obsidian-plugin/entry";
 import { validChoice } from "@quiet-tasks/task-views/contexts";
 import { contextFilter, dayProgress, rowsOnDay, sortForDay, sortModeOf, type DayRow } from "@quiet-tasks/task-views/today";
 import { tr } from "@quiet-tasks/i18n";
@@ -71,6 +70,6 @@ export function listsOf(store: TaskStore): Lists {
   const lists = sortItems(store.lists, settings.listSort ?? "manual", (l) => l.name, (l) => l.tasks.filter((t) => isOpenStatus(t.status) && inContext(t)).length);
   return {
     lists: lists.map((l) => ({ name: l.name, title: listTitle(l.name), open: l.tasks.filter((t) => isOpenStatus(t.status)).length })),
-    defaultList: defaultListName(store),
+    defaultList: store.incomingList,
   };
 }

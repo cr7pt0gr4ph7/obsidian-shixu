@@ -47,7 +47,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding tasks", "From links and notes", after "Quick add keywords", holds "Add tasks from links without asking" and "Replace selection with link", both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding tasks", "From links and notes", after "Quick add keywords", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]
@@ -173,7 +173,7 @@ The page "External apps", on desktop only, whose link shows "On" or "Off": the s
 
 - defines:: [[openspec:settings#External apps settings]]
 
-The switch is off at first and applies to this vault on this device; it is not part of the plugin settings (see [[decisions#Access of other applications kept on the device]]). Each app shows the days it was connected and last used. "Disconnect" revokes its token and ends its change streams at once, without asking, because the app can be connected again.
+The switch is off at first and applies to this vault on this device; it is not part of the plugin settings (see [[decisions#Access of other applications kept on the device]]). While it is on, a line names the list for new tasks from apps and where to change it. Each app shows the days it was connected and last used. "Disconnect" revokes its token and ends its change streams at once, without asking, because the app can be connected again.
 
 Apps are connected from the app, see [[external-apps#App connection]].
 

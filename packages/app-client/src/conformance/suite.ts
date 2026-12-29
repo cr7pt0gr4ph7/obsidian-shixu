@@ -256,7 +256,10 @@ export const conformanceTests: ConformanceTest[] = [
       assert.match(info.today, /^\d{4}-\d\d-\d\d$/);
       assert.match(info.openUrl, /^obsidian:\/\//);
       const { lists, defaultList } = (await a.get<Lists>("/lists")).body;
-      assert.ok(lists.some((l) => l.name === defaultList));
+      assert.ok(Array.isArray(lists));
+      // It need not be in `lists` yet, but a task without a list goes there
+      assert.equal(typeof defaultList, "string");
+      assert.equal((await addTask(t, { title: title("Without a list") })).list, defaultList);
     },
   },
   {

@@ -14,6 +14,7 @@ import { GroupingRule, parseGroupMatch } from "@quiet-tasks/task-views/grouping"
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "@quiet-tasks/task-views/whatNow";
 import { FolderSuggest } from "@quiet-tasks/ui-obsidian/suggest/folder";
 import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
+import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import {
   FIXED_STATUS_IDS,
@@ -118,6 +119,28 @@ export class QxSettingTab extends PluginSettingTab {
     search.setPlaceholder(DEFAULT_SETTINGS[key]).setValue(this.plugin.settings[key]);
     new FolderSuggest(this.app, search.inputEl, save);
     search.inputEl.addEventListener("change", save);
+  }
+
+  /** The list input of "List for tasks from outside": empty means the default, a list that does not exist yet stays shown */
+  // @tg: implements:: [[openspec:settings#Capture settings]]
+  private bindIncomingTaskList(text: TextComponent) {
+    const { store } = this.plugin;
+    // The suggestions need the lists, which are read only once something shows tasks. Not `ensureTasksLoaded`: opening the
+    // settings must not postpone overdue tasks
+    if (!store.lists.length)
+      void store.load().then(() => {
+        if (text.inputEl.ownerDocument.activeElement !== text.inputEl) text.setValue(store.incomingList);
+      });
+    text.setPlaceholder(DEFAULT_SETTINGS.incomingTaskList).setValue(store.incomingList);
+    new ListSuggest(this.app, text.inputEl, store, {
+      current: () => store.incomingList,
+      optional: true,
+      onPick: (name) => {
+        this.plugin.settings.incomingTaskList = name || DEFAULT_SETTINGS.incomingTaskList;
+        text.setValue(store.incomingList);
+        void this.plugin.saveSettings();
+      },
+    });
   }
 
   /** Control keys that do more than save the setting when they change; run after saving */
@@ -1981,13 +2004,22 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "From links and notes": adding tasks from `obsidian://quiet-tasks` links without the dialog, and "Replace selection with link" */
+  /**
+   * "From links and notes": the list for tasks from outside, adding tasks from `obsidian://quiet-tasks` links without the
+   * dialog, and "Replace selection with link"
+   */
   // @tg: implements:: [[openspec:settings#Capture settings]]
   private captureDefinitions(): SettingDefinitionGroup {
     return {
       type: "group",
       heading: tr("settings.captureHeading"),
       items: [
+        {
+          id: "incomingTaskList",
+          name: tr("settings.incomingTaskList"),
+          desc: trHtml("settings.incomingTaskListDesc"),
+          render: (setting) => void setting.addText((text) => this.bindIncomingTaskList(text)),
+        },
         {
           name: tr("settings.addFromLinksWithoutAsking"),
           desc: trHtml("settings.addFromLinksWithoutAskingDesc"),
@@ -2025,6 +2057,9 @@ export class QxSettingTab extends PluginSettingTab {
             desc: `${tr("externalApps.enableDesc")} ${status}`.trim(),
             render: (setting) => void setting.addToggle((toggle) => toggle.setValue(enabled).onChange((on) => void external.setEnabled(on))),
           },
+          ...(enabled
+            ? [{ id: "external-apps-list", name: "", desc: tr("externalApps.listHint", { list: this.plugin.store.incomingList, setting: tr("settings.incomingTaskList"), page: tr("settings.addingTasksPage") }), render: () => {} }]
+            : []),
           ...list.map((app) => ({
             id: `connected-app-${app.id}`,
             name: app.name,

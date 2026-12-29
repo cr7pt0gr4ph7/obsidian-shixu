@@ -80,8 +80,8 @@ dropped into list files".
 A link with `add` SHALL open the "New task" dialog prefilled with `add` as the title, parsed with quick
 add as the user types, unless adding without asking is on (see "Adding without asking"). `list` SHALL
 select that list; `note` SHALL fill the note; `link` SHALL add a web address or wikilink as a link of
-the type `link` (see task-links "Links in a task line"). A `list` that does not exist SHALL select the
-list the previous new task went to and show the notice "No list "<name>"". The dialog SHALL open
+the type `link` (see task-links "Links in a task line"). Without `list` the dialog SHALL select the list for tasks
+from outside (see task-lists "List for tasks from outside"). A `list` that does not exist SHALL select it too and show the notice "No list "<name>"". The dialog SHALL open
 whether or not the Quiet Tasks view is open, and SHALL NOT open the view.
 
 #### Scenario: Prefilled dialog
@@ -94,7 +94,7 @@ whether or not the Quiet Tasks view is open, and SHALL NOT open the view.
 - **THEN** the task `Read this` is added with the link `https://example.com/post`
 
 #### Scenario: Unknown list
-- **GIVEN** the previous new task went to `Inbox`
+- **GIVEN** "List for tasks from outside" is `Inbox` and the previous new task went to `Work`
 - **WHEN** the link `obsidian://quiet-tasks?add=x&list=Wrok` is opened
 - **THEN** the dialog opens with `Inbox` selected and the notice "No list "Wrok"" is shown
 
@@ -107,7 +107,7 @@ undo step. A link whose `list` does not exist, or whose `add` is empty after cle
 dialog instead (see "Adding from a link").
 
 #### Scenario: Silent add
-- **GIVEN** "Add tasks from links without asking" is on and the previous new task went to `Inbox`
+- **GIVEN** "Add tasks from links without asking" is on, "List for tasks from outside" is `Inbox` and the previous new task went to `Work`
 - **WHEN** a phone shortcut opens `obsidian://quiet-tasks?add=Call%20Anna%20%23phone`
 - **THEN** `- [ ] Call Anna #phone` is added to the end of `Inbox.md`, the notice "Added to "Inbox"" is shown and no dialog opens
 

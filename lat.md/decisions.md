@@ -3272,7 +3272,7 @@ Obsidian loads plugins in no fixed order and reads the lists asynchronously, so 
 
 The view, the commands and the API work on the plugin's one task store and settings object, also after the plugin was disabled and enabled with the view open.
 
-A view made by an earlier instance of the plugin would keep that instance's store, so changes through the API would not show and settings would differ. When the plugin loads, it rebuilds open Quiet Tasks views whose store is not its own ([[packages/plugin/src/main.ts#QxPlugin#adoptOpenViews]]). The list the previous new task went to is kept by the store, so the API's default list follows the view's.
+A view made by an earlier instance of the plugin would keep that instance's store, so changes through the API would not show and settings would differ. When the plugin loads, it rebuilds open Quiet Tasks views whose store is not its own ([[packages/plugin/src/main.ts#QxPlugin#adoptOpenViews]]). The API's default list is a setting, read from that object ([[decisions#One fixed list for tasks from outside]]).
 
 - motivated_by:: [[decisions#API as a facade of plain copies]]
 
@@ -6160,6 +6160,29 @@ The sort button still goes to the next order on a click; the menu reaches any or
 A `⋯` in place of the sort button, or of the sort and tree display buttons: the current order would no longer be visible in the heading.
 
 </option>
+
+## One fixed list for tasks from outside
+
+New tasks from external apps, `obsidian://quiet-tasks` links and the plugin API that name no list go to one list from the synced settings, "Inbox" by default, not to the list of the previous new task.
+
+Whoever adds a task from a browser or a phone shortcut doesn't see which list was used last in Obsidian, so tasks ended up in changing lists. Decided by the user on 2026-12-29: one setting for all apps, links and scripts; the list is created when it is needed; clearing the setting means "Inbox" again.
+
+The setting is on "Adding tasks" and not on "External apps", because that page exists on computers only and links work on phones too. Tasks that land there leave the previous list alone, so that a capture in the background doesn't redirect the user's next task in the view.
+
+<option id="list-per-app" outcome="rejected">
+
+A list for each connected app: more to set up, and links and scripts have no identity to attach it to.
+
+</option>
+
+<option id="same-as-previous" outcome="rejected">
+
+A choice "Same as the previous new task" that keeps the old behavior: the setting would no longer always name one list.
+
+</option>
+
+- motivated_by:: [[decisions#Captures from apps open the dialog]] {weight: secondary}
+- motivated_by:: [[decisions#Links ask before adding]] {weight: secondary}
 
 ## Ctrl+F focuses the view's search
 

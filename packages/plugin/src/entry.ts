@@ -71,9 +71,43 @@ function byTitle(list: ListInfo, title: string): ResolvedRef {
   return { hit: { list, task: matches[0] }, ambiguous: true };
 }
 
-/** The list a new task goes to when none is given: the list of the previous new task, otherwise the first list */
+/** The list a new task in the view or captured from a note goes to when none is given: the list of the previous new task, otherwise the first list */
 // @tg: implements:: [[openspec:main-view#Context defaults for new tasks]]
 export function defaultListName(store: TaskStore): string | null {
   if (store.lastAddList && store.list(store.lastAddList)) return store.lastAddList;
   return store.lists[0]?.name ?? null;
+}
+
+/** The list a new task from outside goes to: the one it names, otherwise the one chosen in the settings */
+export interface OutsideList {
+  /** Null if the task names a list that does not exist */
+  name: string | null;
+  /** `name` comes from the settings, so the file is created if it does not exist */
+  incoming: boolean;
+}
+
+/**
+ * The list for a new task from an app, a link or the plugin API. Naming the list of the settings counts as naming none:
+ * apps are told its name as the default, also before its file exists
+ */
+// @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+export function outsideList(store: TaskStore, named?: string | null): OutsideList {
+  const incoming = store.incomingList;
+  if (named === undefined || named === null || named === incoming) return { name: incoming, incoming: true };
+  return { name: store.list(named)?.name ?? null, incoming: false };
+}
+
+/** The list of the settings, created if it does not exist; if that fails, the list a new task in the view goes to */
+// @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+export async function ensureIncomingList(store: TaskStore): Promise<string | null> {
+  return (await store.ensureList(store.incomingList)) ?? defaultListName(store);
+}
+
+/**
+ * Remember the list of a task added from outside as the previous one. The list of the settings is left out: nobody chose
+ * it for this task, so new tasks in the view keep going to the list the user added to last
+ */
+// @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+export function rememberOutsideList(store: TaskStore, name: string) {
+  if (name !== store.incomingList) store.lastAddList = name;
 }

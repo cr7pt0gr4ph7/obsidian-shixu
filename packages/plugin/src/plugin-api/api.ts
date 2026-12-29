@@ -4,7 +4,7 @@
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { addDays, fmtDate, parseDate, today } from "@quiet-tasks/utilities/dates";
-import { defaultListName, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
+import { ensureIncomingList, rememberOutsideList, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
 import type { AddTaskDefaults } from "@quiet-tasks/task-store/store";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isUnscheduled, planDate } from "@quiet-tasks/task-parser/taskDates";
@@ -401,7 +401,8 @@ export function createApi(host: ApiHost): ApiHandle {
         parentRef = o.parent;
       }
       if (!title.trim()) return fail("invalid", "The title is empty");
-      let list: ListInfo;
+      let list: Pick<ListInfo, "name" | "path">;
+      let incoming = false;
       let parentId: string | undefined;
       if (parentRef !== undefined) {
         const parent = target(parentRef);
@@ -411,13 +412,17 @@ export function createApi(host: ApiHost): ApiHandle {
       } else if (listName !== undefined) {
         list = listOrFail(listName);
       } else {
-        const name = defaultListName(store());
-        list = name ? listOrFail(name) : fail("unknown-list", "There is no list");
+        const name = store().incomingList;
+        list = store().list(name) ?? { name, path: `${store().folder}/${name}.md` };
+        incoming = true;
       }
       Object.assign(defaults, extraDefaults(fields, given, list));
-      const id = await store().addTask(list.name, title, parentId, defaults, literal);
+      // Only now that all fields are valid: a refused task creates no list
+      const into = incoming ? await ensureIncomingList(store()) : list.name;
+      if (!into) return fail("unknown-list", "There is no list");
+      const id = await store().addTask(into, title, parentId, defaults, literal);
       if (!id) return fail("invalid", "The task could not be added");
-      store().lastAddList = list.name;
+      rememberOutsideList(store(), into);
       return snapshot(id);
     });
 

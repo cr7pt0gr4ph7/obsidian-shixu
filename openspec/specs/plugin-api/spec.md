@@ -140,9 +140,9 @@ gives none; values parsed from the text win, tags are combined; see task-operati
 task"). `addTask(fields)` SHALL add a task from the fields `title` (required, taken literally),
 `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`,
 `note`, `estimate`, `spent`, `goals`, `blockedBy`, `waitingFor`, `waitingSince`, `links` (see "Deadline,
-times and links from a script") and `subtasks` (an array of titles). Without `list` and `parent` the task SHALL go to the list the
-previous new task went to, otherwise to the first list. The task SHALL be appended to the end of the
-list, as one undo step. Both forms SHALL return a promise of the new task's object. A list that does
+times and links from a script") and `subtasks` (an array of titles). Without `list` and `parent` the task SHALL go to the list for
+tasks from outside (see task-lists "List for tasks from outside"). The task SHALL be appended to the end of the
+list, as one undo step. Both forms SHALL return a promise of the new task's object. A `list` that does
 not exist SHALL be an error (`unknown-list`) and SHALL NOT be created; an empty title SHALL be an
 error (`invalid`).
 
@@ -171,9 +171,14 @@ error (`invalid`).
 - **THEN** `Book flight` is the last subtask of `Trip` and the result has `list: "Home"`
 
 #### Scenario: Default list
-- **GIVEN** the lists `Inbox` and `Work`, and the user's previous new task went to `Work`
+- **GIVEN** the lists `Inbox` and `Work`, "List for tasks from outside" is `Inbox`, and the user's previous new task went to `Work`
 - **WHEN** a script awaits `api.addTask("Call Anna")`
-- **THEN** the task is added to `Work`
+- **THEN** the task is added to `Inbox`
+
+#### Scenario: Invalid task creates no list
+- **GIVEN** "List for tasks from outside" is `Errands`, which does not exist yet
+- **WHEN** a script awaits `api.addTask({ title: "Call Anna", goals: ["No such goal"] })`
+- **THEN** the promise is rejected and `Errands.md` is not created
 
 #### Scenario: Unknown list
 - **GIVEN** the lists `Inbox` and `Work`

@@ -228,7 +228,7 @@ describe("plugin API", () => {
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Adding tasks#Default list]]
-    it("adds to the list of the previous new task", async () => {
+    it("adds to the list for tasks from outside, whatever list the user added to last", async () => {
       const { h, api } = await start({ files: { Inbox: "", Work: "" }, settings: { listOrder: ["Inbox", "Work"], defaultSection: "all" } });
       expect((await api.addTask("First")).list).toBe("Inbox");
       // The user adds a task to Work in the view
@@ -238,7 +238,23 @@ describe("plugin API", () => {
       await h.type(m.querySelector(".qx-add-title-inp") as HTMLInputElement, "Report");
       await h.click(h.button("Create task", m));
       expect(h.lines("Work")).toEqual(["- [ ] Report"]);
-      expect((await api.addTask("Call Anna")).list).toBe("Work");
+      expect((await api.addTask("Call Anna")).list).toBe("Inbox");
+      expect(h.store.lastAddList).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#Two tasks at once]]
+    it("creates the list for tasks from outside once for two tasks at the same time", async () => {
+      const { h, api } = await start({ files: { Work: "" } });
+      const added = await Promise.all([api.addTask("a"), api.addTask("b")]);
+      expect(added.map((t) => t.list)).toEqual(["Inbox", "Inbox"]);
+      expect(h.lines("Inbox").sort()).toEqual(["- [ ] a", "- [ ] b"]);
+    });
+
+    // @tg: verifies:: [[openspec:plugin-api#Adding tasks#Invalid task creates no list]]
+    it("creates no list for an invalid task", async () => {
+      const { h, api } = await start({ files: { Work: "" }, settings: { incomingTaskList: "Errands" } });
+      expect(await codeOf(api.addTask({ title: "Call Anna", goals: ["No such goal"] }))).not.toBeUndefined();
+      expect(h.file("Errands")).toBeUndefined();
     });
 
     // @tg: verifies:: [[openspec:plugin-api#Adding tasks#Unknown list]]

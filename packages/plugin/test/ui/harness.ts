@@ -66,6 +66,7 @@ export const BASE_SETTINGS: Partial<QxSettings> = {
   // The expected list files indent subtasks by two spaces, the default before this setting existed
   subtaskIndent: "2-spaces",
   focusLogFile: "Projects/Focus log.md",
+  incomingTaskList: "Inbox",
 };
 
 /** Wait until pending promises (store writes, async click handlers) have run */

@@ -361,6 +361,9 @@ export const DEFAULT_SETTINGS: QxSettings = {
   get hints() {
     return { enabled: DEFAULT_HINT_SETTINGS.enabled, state: {} };
   },
+  get incomingTaskList() {
+    return DEFAULT_STORE_SETTINGS.incomingTaskList;
+  },
   addFromLinksWithoutAsking: false,
   replaceSelectionWithLink: false,
   get dialogs() {
@@ -439,7 +442,7 @@ export const CHINESE_FOCUS_LOG_FILE = "时序/专注记录.md";
 
 type InitialSettings = Pick<
   QxSettings,
-  "folder" | "memoFolder" | "goalFolder" | "templateFolder" | "templateTaskFolderName" | "templateListFolderName" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile"
+  "folder" | "memoFolder" | "goalFolder" | "templateFolder" | "templateTaskFolderName" | "templateListFolderName" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile" | "incomingTaskList"
 >;
 
 /**
@@ -536,5 +539,7 @@ export async function resolveInitialSettings(
     const folder = out.folder ?? saved.folder;
     out.focusLogFile = folder === LEGACY_DEFAULT_FOLDERS.folder ? CHINESE_FOCUS_LOG_FILE : DEFAULT_SETTINGS.focusLogFile;
   }
+  // "Inbox" in the interface language; a later switch of the language does not choose another list
+  if (typeof saved.incomingTaskList !== "string" || !saved.incomingTaskList.trim()) out.incomingTaskList = DEFAULT_SETTINGS.incomingTaskList;
   return out;
 }

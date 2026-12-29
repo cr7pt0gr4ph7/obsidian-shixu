@@ -110,6 +110,11 @@ export interface TaskStoreSettings {
   /** Keep the list figures (`tasks-open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
   listFiguresInFrontmatter: boolean;
   setCreatedDate: boolean;
+  /**
+   * The list for new tasks from outside Obsidian's own views (external apps, `obsidian://` links, the plugin API) that
+   * name no list; the file may not exist yet. Follows when the list is renamed
+   */
+  incomingTaskList: string;
   collapsedRailGroups: Record<RailGroupKey, boolean>;
   pinnedLists: string[];
   pinnedTags: string[];
@@ -145,6 +150,9 @@ export const DEFAULT_STORE_SETTINGS = {
   },
   get templateFolder() {
     return tr("defaults.templateFolder");
+  },
+  get incomingTaskList() {
+    return tr("common.inbox");
   },
   get templateTaskFolderName() {
     return tr("defaults.templateTaskFolderName");

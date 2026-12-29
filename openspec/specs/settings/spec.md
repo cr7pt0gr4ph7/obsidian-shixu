@@ -552,8 +552,8 @@ Changes SHALL be saved immediately and apply to an open view.
 ### Requirement: Initial values of unsaved settings
 
 A setting has no saved value when the settings file does not exist, cannot be read, or does not
-contain that setting. When the plugin starts and "Task folder", "Memo folder", a Markdown field name
-or the quick-add languages have no saved value, the plugin SHALL choose an initial value as the
+contain that setting. When the plugin starts and "Task folder", "Memo folder", "List for tasks from outside"
+(`Inbox`, in Chinese `收件箱`), a Markdown field name or the quick-add languages have no saved value, the plugin SHALL choose an initial value as the
 following requirements describe and save it right away. Saved values SHALL NOT be changed, and later changes of Obsidian's language SHALL
 NOT change them.
 
@@ -1380,7 +1380,10 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding tasks" SHALL have a group "From links and notes" after "Quick add keywords" with two toggles: "Add tasks
+The page "Adding tasks" SHALL have a group "From links and notes" after "Quick add keywords". Its first
+setting, "List for tasks from outside", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
+also while that list does not exist; clearing it SHALL choose the default again (see task-lists "List for tasks from
+outside"). It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
 from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
 description says that any app or web page can open such links, and "Replace selection with link" (off
 by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
@@ -1389,7 +1392,17 @@ name changes too. Changes SHALL be saved immediately.
 #### Scenario: Capture group
 - **GIVEN** a new installation
 - **WHEN** the user opens "Adding tasks" in the plugin's settings
-- **THEN** "From links and notes" offers "Add tasks from links without asking" and "Replace selection with link", both off
+- **THEN** "From links and notes" offers "List for tasks from outside" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
+
+#### Scenario: Choose the list for tasks from outside
+- **GIVEN** the lists `Inbox` and `Work`
+- **WHEN** the user enters `Work` in "List for tasks from outside"
+- **THEN** `Work` is saved, and new tasks from apps, links and scripts that name no list go to `Work`
+
+#### Scenario: Clear the list for tasks from outside
+- **GIVEN** "List for tasks from outside" is `Work`
+- **WHEN** the user empties the input
+- **THEN** it shows `Inbox`, and `Inbox` is saved
 
 #### Scenario: Dialog toggle changes the setting
 - **GIVEN** "Replace selection with link" is off
@@ -1492,7 +1505,8 @@ settings.
 
 While it is on, the page SHALL show the server's address, `127.0.0.1:27184`, or why it does not run, and
 the connected apps, each with its name, when it was connected and last used, and the button "Disconnect". Without
-connected apps it SHALL say "No apps are connected. Start connecting in the app." The page SHALL NOT be
+connected apps it SHALL say "No apps are connected. Start connecting in the app." It SHALL also name the list for new tasks from
+apps and say where to change it (see "Capture settings"). The page SHALL NOT be
 offered on phones and tablets.
 
 #### Scenario: Turn on

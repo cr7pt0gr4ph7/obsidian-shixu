@@ -111,12 +111,25 @@ describe("obsidian://quiet-tasks links", () => {
     });
 
     // @tg: verifies:: [[openspec:obsidian-links#Adding from a link#Unknown list]]
-    it("selects the previous list and says so for an unknown list", async () => {
+    it("selects the list for tasks from outside and says so for an unknown list", async () => {
       const h = await boot({ settings: ASKS });
       h.store.lastAddList = "Work";
       await h.openLink("obsidian://quiet-tasks?add=x&list=Wrok");
-      expect(list(h).value).toBe("Work");
+      expect(list(h).value).toBe("Inbox");
       expect(h.notices).toContain('No list "Wrok"');
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#Dialog cancelled]]
+    it("selects a list that does not exist yet and creates it only with the task", async () => {
+      const h = await boot({ settings: { ...ASKS, incomingTaskList: "Errands" } });
+      await h.openLink("obsidian://quiet-tasks?add=x");
+      expect(list(h).value).toBe("Errands");
+      expect(h.notices).toEqual([]);
+      h.modal.close();
+      expect(h.file("Errands")).toBeUndefined();
+      await h.openLink("obsidian://quiet-tasks?add=x");
+      await create(h);
+      expect(h.lines("Errands")).toEqual(["- [ ] x"]);
     });
 
     it("fills the note from the note parameter", async () => {
@@ -128,14 +141,26 @@ describe("obsidian://quiet-tasks links", () => {
 
   describe("adding without asking", () => {
     // @tg: verifies:: [[openspec:obsidian-links#Adding without asking#Silent add]]
-    it("adds the task right away to the previous list", async () => {
+    it("adds the task right away to the list for tasks from outside", async () => {
       const h = await boot({ settings: SILENT });
-      h.store.lastAddList = "Inbox";
+      h.store.lastAddList = "Work";
       await h.openLink("obsidian://quiet-tasks?add=Call%20Anna%20%23phone");
       expect(h.lines("Inbox")).toEqual(["- [ ] Call Anna #phone"]);
       expect(h.notices).toContain('Added to "Inbox"');
       expect(h.modals).toHaveLength(0);
       expect(h.leaf).toBeNull();
+      expect(h.store.lastAddList).toBe("Work");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#Created with the first task]]
+    it("creates the list for tasks from outside with its first task, also when the link names it", async () => {
+      const h = await boot({ files: { Work: "" }, settings: SILENT });
+      await h.openLink("obsidian://quiet-tasks?add=Call%20Anna");
+      expect(h.lines("Inbox")).toEqual(["- [ ] Call Anna"]);
+      h.plugin.settings.incomingTaskList = "Errands";
+      await h.openLink("obsidian://quiet-tasks?add=Buy%20milk&list=Errands");
+      expect(h.lines("Errands")).toEqual(["- [ ] Buy milk"]);
+      expect(h.modals).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:obsidian-links#Adding without asking#Unknown list opens the dialog]]
