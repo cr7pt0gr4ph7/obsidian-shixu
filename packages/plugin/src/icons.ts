@@ -147,15 +147,37 @@ const TAG_OFF: IconNode = [
   ["path", { d: "M7.656 2h3.516a2 2 0 0 1 1.414.586l8.704 8.704a2.426 2.426 0 0 1 0 3.42l-.462.462" }],
 ];
 
-/**
- * "No tag", alternative drawing: a `tag` crossed out from the top right to the bottom left, which keeps the tag's hole.
- * Not in Lucide, so always added. No view draws it yet
+/*
+ * Alternative drawings of "no date", "no folder" and "no tag": crossed out from the top right to the bottom left, not
+ * from the top left to the bottom right like Lucide's `-off` icons. Not in Lucide, so always added. No view draws them yet
  */
-const TAG_OFF_ALT: IconNode = [
-  ["path", { d: "m14.172 4.172-1.586-1.586A2 2 0 0011.172 2H4a2 2 0 00-2 2v7.172a2 2 0 00.586 1.414l1.586 1.586" }],
+const CALENDAR_OFF_ALT: IconNode = [
+  ["path", { d: "M15.344 3H5a2 2 0 0 0-2 2v10.344" }],
+  ["path", { d: "M20.414 3.586A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-1.414-.586" }],
+  ["path", { d: "M21 9h-6" }],
   ["path", { d: "M22 2 2 22" }],
-  ["path", { d: "m7 17 4.29 4.29a2.426 2.426 0 003.42 0l6.58-6.58a2.426 2.426 0 000-3.42L17 7" }],
-  ["circle", { cx: "7.5", cy: "7.5", r: "0.5", fill: "currentColor" }],
+  ["path", { d: "M3 9h5.5" }],
+  ["path", { d: "M8 2v3" }],
+];
+
+const FOLDER_OFF_ALT: IconNode = [
+  ["path", { d: "M18 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4" }],
+  ["path", { d: "M2 16.343V5a2 2 0 0 1 2-2h3.93a2 2 0 0 1 1.67.9l.81 1.2a2 2 0 0 0 1.69.9h.243" }],
+  ["path", { d: "M22 2 2 22" }],
+];
+
+const FOLDER_OPEN_OFF_ALT: IconNode = [
+  ["path", { d: "M14 10h6a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4" }],
+  ["path", { d: "M18 6a2 2 0 0 1 2 2v2" }],
+  ["path", { d: "M2 16.343V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9h.273" }],
+  ["path", { d: "M22 2 2 22" }],
+];
+
+const TAG_OFF_ALT: IconNode = [
+  ["path", { d: "m14.172 4.172-1.586-1.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l1.586 1.586" }],
+  ["path", { d: "m17 7 4.29 4.29a2.426 2.426 0 0 1 0 3.42l-6.58 6.58a2.426 2.426 0 0 1-3.42 0L7 17" }],
+  ["path", { d: "M22 2 2 22" }],
+  ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor" }],
 ];
 
 /**
@@ -192,6 +214,7 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   "calendar-clock": CalendarClock,
   "calendar-days": CalendarDays,
   "calendar-off": CalendarOff,
+  "calendar-off-alt": CALENDAR_OFF_ALT,
   "calendar-plus": CalendarPlus,
   "calendar-range": CalendarRange,
   "calendar-x": CalendarX,
@@ -224,6 +247,8 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   history: History,
   "folder-input": FolderInput,
   "folder-off": FOLDER_OFF,
+  "folder-off-alt": FOLDER_OFF_ALT,
+  "folder-open-off-alt": FOLDER_OPEN_OFF_ALT,
   "folder-tree": FolderTree,
   globe: Globe,
   "grip-vertical": GripVertical,
