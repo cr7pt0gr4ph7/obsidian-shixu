@@ -53,7 +53,7 @@ The **Fit my day** button in the Schedule's **All day / no time** area proposes 
 
 The proposal is a preview of dashed blocks; nothing is written until you click **Apply**, and **Discard** drops it. Drag a block to another hour, remove it with `✕`, or use its menu (**Earlier**, **Later**, **Morning**, **Afternoon**, **Not today**; on phones, tap the block). Tasks that do not fit are listed under **Did not fit** with a **Move to tomorrow** button. **Apply** writes each time as `⏰ 10:10 [proposed::yes]` in one undo step and never changes dates.
 
-A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Planning & focus → Day planning**.
+A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Planning, focus & motivation → Day planning**.
 
 ### 🎯 What Now?
 
@@ -61,9 +61,9 @@ Too many rows to choose from? Press **What now?** in the header (the ✨ button,
 
 * **Done** completes the task and pauses on "Done. Another?" with **Next**, **That's enough** and **Undo**.
 * **Not now** sets the task aside until tomorrow, **Later today** for two hours. Neither changes the task or its postponed count; **Start over** brings skipped tasks back.
-* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate or its duration tags (`#5min`, `#15min`, `#30min`, `#1h`, editable in **Settings → Planning & focus → What now?**). The context chips choose the same context as the sidebar.
+* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate or its duration tags (`#5min`, `#15min`, `#30min`, `#1h`, editable in **Settings → Planning, focus & motivation → What now?**). The context chips choose the same context as the sidebar.
 * **Start focus** runs the focus timer on the shown task. When nothing is left, the screen says why and offers to **Pull something from Unscheduled**.
-* Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → What now? → Day's manual order**: only as a tie-breaker, or always first), then the time and the file order.
+* Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → Planning, focus & motivation → What now? → Manual order**: only as a tie-breaker, or always first), then the time and the file order.
 
 ### 📅 Multi-Day Continuous Tasks
 
@@ -75,7 +75,7 @@ The date (`📅`) is the day you plan to work on a task; it moves when you resch
 
 ### 🌱 Gentle Motivation (no points, no badges)
 
-Optional encouragement under **Settings → Motivation**, worked out from your task lists alone:
+Optional encouragement under **Settings → Planning, focus & motivation**, worked out from your task lists alone:
 
 * **Day complete**: when no task that ends today is open and at least one is done, today's card in **My Day** shows one quiet line, e.g. `Day complete · 7 done`, with a check mark drawn once. It looks at the whole day, whatever filter or context is chosen. The day progress bar leaves out failed tasks and multi-day tasks that continue after today, so it reaches 100% on a finished day.
 * **A streak that allows rest**: weekdays chosen under **Rest days** neither break the streak nor are needed for it, and **Allow one missed day a week** forgives one slip per week (Monday to Sunday). The streak card says "Resting today" or "1 day bridged this week", and **Statistics** shows `Longest streak: 21 days · Best day: 9`. From 18:00, today's card reminds you of a streak of 3 days or more that a completion today would keep (with its own toggle).
@@ -506,13 +506,13 @@ Notes:
 
   * **待排期 / 重复 / 备忘录 / 统计复盘**：未排期任务集中整理、重复任务自动防重并生成下一次实例、子文件夹分类备忘录（`Ctrl/Cmd + E` 瞬切预览）、2×2 KPI 与趋势复盘图表。
 
-* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长或 **设置 → 现在做什么？** 中的时长标签，如 `#5min`、`#1h`）；情境标签与侧边栏的选择相同；也可直接开始专注。
+* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长或 **设置 → 规划、专注与激励 → 现在做什么？** 中的时长标签，如 `#5min`、`#1h`）；情境标签与侧边栏的选择相同；也可直接开始专注。
 
 * **多天持续任务**：同时设置开始日期（`🛫`）与日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
 
 * **日期与截止日期**：日期（`📅`）是计划处理事项的那一天，改期或自动顺延时会变化；截止日期（`🗓️`）是事项必须完成的那一天，只有你能修改，临近时会高亮显示。
 
-* **温和的激励（没有积分和徽章）**：在 **设置 → 激励** 中开启，一切都根据事项清单计算：
+* **温和的激励（没有积分和徽章）**：在 **设置 → 规划、专注与激励** 中开启，一切都根据事项清单计算：
 
   * **今日已完成**：今天没有未完成的事项且至少完成一项时，“我的一天”中今天的卡片显示一行“今日已完成 · 共 7 项”，勾号只绘制一次；不受筛选和情境影响。进度条不再计入失败的事项和今天之后才结束的多天事项，完成的一天会显示 100%。
 

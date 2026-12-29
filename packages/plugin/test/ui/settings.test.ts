@@ -406,10 +406,10 @@ describe("settings", () => {
 
   describe("day planning", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Day planning section]]
-    it("starts Planning & focus with the working hours, the task length and the break", async () => {
+    it("starts Planning, focus & motivation with the working hours, the task length and the break", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Planning & focus");
-      expect(t.headings()).toEqual(["Planning & focus", "Day planning", "What now?", "Focus"]);
+      const t = settingsTab(h, "Planning, focus & motivation");
+      expect(t.headings()).toEqual(["Planning, focus & motivation", "Day planning", "What now?", "Focus", "Goals", "Streak"]);
       expect(section(t.el, "Day planning")).toEqual(["Working hours", "Task length", "Break between tasks"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
       expect(t.input("Task length").value).toBe("30");
@@ -419,7 +419,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
     it("saves working hours in the normal form when the input is left", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Planning & focus");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Working hours"), "8:00-16:00");
       expect(h.saved.workingHours).toBe("08:00-16:00");
       expect(t.input("Working hours").value).toBe("08:00-16:00");
@@ -428,7 +428,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Invalid working hours]]
     it.each(["9-25", "14:00-12:00", "09:00-13:00, 12:00-18:00"])("rejects %j with a notice and keeps the previous value", async (value) => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Planning & focus");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Working hours"), value);
       expect(h.notices.at(-1)).toMatch(/^Working hours are periods like 09:00-12:30/);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
@@ -438,7 +438,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Empty means default]]
     it("restores the default working hours when the input is cleared", async () => {
       const h = await setup({ files: { Home: "" }, settings: { workingHours: "08:00-16:00" } });
-      const t = settingsTab(h, "Planning & focus");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Working hours"), "");
       expect(h.saved.workingHours).toBe("09:00-12:30, 14:00-18:00");
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
@@ -447,7 +447,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Day planning settings#Length out of range]]
     it("rejects a task length out of range with a notice naming the range", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Planning & focus");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Task length"), "0");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 5 to 240");
       expect(t.input("Task length").value).toBe("30");
@@ -464,7 +464,7 @@ describe("settings", () => {
     it("does not change list files", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-21 ⏰ 10:10 [proposed::yes]" }, settings: { autoPostpone: false } });
       const before = h.file("Home");
-      const t = settingsTab(h, "Planning & focus");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Working hours"), "13:00-17:00");
       await h.change(t.input("Task length"), "60");
       expect(h.saved.workingHours).toBe("13:00-17:00");
@@ -1697,7 +1697,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#What now settings#Initial values]]
     it("shows the manual order choice and the initial duration tags", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Planning & focus");
+      const t = settingsTab(h, "Planning, focus & motivation");
       const order = t.select("Manual order");
       expect(order.value).toBe("tie");
       expect(text(order.selectedOptions[0])).toBe("Only as a tie-breaker");
@@ -1720,7 +1720,7 @@ describe("settings", () => {
       apiVersion.current = version;
       try {
         const h = await setup({ files: { Home: "" } });
-        const el = version === "1.13.0" ? openNativePage(h, "planning") : openSettings(h, "Planning & focus");
+        const el = version === "1.13.0" ? openNativePage(h, "planning") : openSettings(h, "Planning, focus & motivation");
         await h.click(settingButton(el, "Add duration tag"));
         const inputs = [...el.querySelectorAll<HTMLInputElement>(".qx-duration-tag-input")];
         expect(inputs).toHaveLength(5);
@@ -1852,7 +1852,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Adding & editing tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
+      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
@@ -2278,7 +2278,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Neglected goals setting#Default]]
     it("is 14 in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined, open: false });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       expect(t.input("Mark goals as neglected after").value).toBe("14");
     });
 
@@ -2287,7 +2287,7 @@ describe("settings", () => {
       const h = await setup({ now: "2026-12-15T10:00", files: { Home: "- [x] a [goal::[[G]]] ✅ 2026-12-05\n- [ ] b [goal::[[G]]]", "Projects/Goals/G.md": "" } });
       await h.click(h.railItem("Goals"));
       expect(neglected(h)).toBeNull();
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Mark goals as neglected after"), "7");
       expect(h.saved.goalNeglectDays).toBe(7);
       expect(text(neglected(h))).toBe("Nothing completed for 10 days");
@@ -2298,7 +2298,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "", "Projects/Goals/G.md": "" } });
       await h.click(h.railItem("Goals"));
       expect(text(neglected(h))).toBe("No open task");
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Mark goals as neglected after"), "0");
       expect(neglected(h)).toBeNull();
     });
@@ -2306,7 +2306,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Neglected goals setting#Invalid value]]
     it("rejects a value that is not a whole number of days", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Mark goals as neglected after"), "-3");
       expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 365");
       expect(t.input("Mark goals as neglected after").value).toBe("14");
@@ -2387,12 +2387,12 @@ describe("settings: motivation", () => {
   const streakVal = (h: Harness) => text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-val"));
 
   describe("motivation settings", () => {
-    // @tg: verifies:: [[openspec:settings#Motivation settings#Motivation section]]
-    it("has a described Motivation page, with the toggle on", async () => {
+    // @tg: verifies:: [[openspec:settings#Motivation settings#Goals group]]
+    it("has a described Goals group, with the toggle on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       expect(t.el.textContent).toContain("Optional encouragement, worked out from your task lists.");
-      expect(section(t.el, "Motivation")).toEqual(["", GOAL, SHOW, "Mark goals as neglected after"]);
+      expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
       expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
       expect(t.toggle(SHOW).checked).toBe(true);
@@ -2402,20 +2402,20 @@ describe("settings: motivation", () => {
     it("hides the line in an open view and keeps the toggle off after a restart", async () => {
       const h = await setup({ files: { Home: "- [x] a 📅 2026-12-21 ✅ 2026-12-21\n- [x] b 📅 2026-12-21 ✅ 2026-12-21" }, now: MON });
       expect(text(h.$(".qx-day-complete"))).toBe("Day complete · 2 done");
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.toggle(t.toggle(SHOW));
       expect(h.$(".qx-day-complete")).toBeNull();
       expect(h.saved.showDayComplete).toBe(false);
       await h.restart();
-      expect(settingsTab(h, "Motivation").toggle(SHOW).checked).toBe(false);
+      expect(settingsTab(h, "Planning, focus & motivation").toggle(SHOW).checked).toBe(false);
       expect(h.$(".qx-day-complete")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
-    it("names the page 激励 and the toggle 显示「今日已完成」 in Chinese", async () => {
+    it("names the page 规划、专注与激励 and the toggle 显示「今日已完成」 in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
-        const t = settingsTab(h, "激励");
-        expect(t.headings()).toContain("激励");
+        const t = settingsTab(h, "规划、专注与激励");
+        expect(t.headings()).toContain("规划、专注与激励");
         expect(t.toggle("显示「今日已完成」")).not.toBeNull();
       });
     });
@@ -2425,7 +2425,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Streak settings#Defaults]]
     it("offers the streak settings with their defaults", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       const days = restToggles(t);
       expect(days.map((d) => d.getAttribute("aria-label"))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
       expect(days.map((d) => d.checked)).toEqual([false, false, false, false, false, false, false]);
@@ -2442,20 +2442,20 @@ describe("settings: motivation", () => {
       const md = ["17", "18", "21"].map((d) => `- [x] t${d} ✅ 2026-12-${d}`).join("\n");
       const h = await setup({ files: { Home: md }, now: MON, settings: { defaultSection: "stats" } });
       expect(streakVal(h)).toBe("1 day");
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.toggle(restToggles(t)[5]);
       await h.toggle(restToggles(t)[6]);
       expect(streakVal(h)).toBe("3 days");
       expect(h.saved.restDays).toEqual([0, 6]);
       await h.restart();
-      expect(restToggles(settingsTab(h, "Motivation")).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
+      expect(restToggles(settingsTab(h, "Planning, focus & motivation")).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
       expect(streakVal(h)).toBe("3 days");
     });
 
     // @tg: verifies:: [[openspec:settings#Streak settings#Set the day-off tag]]
     it("saves #off as off and makes the tagged task's day a day off", async () => {
       const h = await setup({ files: { Home: "- [ ] Sick #off 📅 2026-12-16" } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input(TAG), "#off");
       expect(h.saved.dayOffTag).toBe("off");
       expect(t.input(TAG).value).toBe("off");
@@ -2465,7 +2465,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Streak settings#Invalid tag]]
     it("refuses a value that is not a tag", async () => {
       const h = await setup({ files: { Home: "" }, settings: { dayOffTag: "off" } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input(TAG), "day off!");
       expect(h.notices.at(-1)).toBe("This is not a tag: use letters, digits, _, - or /, without spaces");
       expect(t.input(TAG).value).toBe("off");
@@ -2477,7 +2477,7 @@ describe("settings: motivation", () => {
       const h = await setup({ files: { Home: "- [ ] Sick #off 📅 2026-12-16" }, settings: { dayOffTag: "off" } });
       const before = h.file("Home");
       expect([...h.store.dayOffDates()]).toEqual(["2026-12-16"]);
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input(TAG), "");
       expect(h.saved.dayOffTag).toBe("");
       expect([...h.store.dayOffDates()]).toEqual([]);
@@ -2487,7 +2487,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Streak settings#Tag suggestions]]
     it("suggests the tags of the tasks", async () => {
       const h = await setup({ files: { Home: "- [ ] a #off\n- [ ] b #work" } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.type(t.input(TAG), "o");
       const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")].map(text);
       expect(items[0]).toBe("#off");
@@ -2496,7 +2496,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Streak settings#Chinese interface]]
     it("names the streak settings in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
-        const t = settingsTab(h, "激励");
+        const t = settingsTab(h, "规划、专注与激励");
         for (const name of ["休息日", "每周允许中断一天", "休息日标签", "傍晚提醒延续连续记录"]) expect(t.setting(name)).not.toBeNull();
       });
     });
@@ -2506,7 +2506,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Daily goal setting#Off by default]]
     it("is off by default, with a description", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       const select = t.select(GOAL);
       expect(select.value).toBe("0");
       expect([...select.options].map((o) => o.text)).toEqual(["Off", "1 task a day", ...Array.from({ length: 9 }, (_, i) => `${i + 2} tasks a day`)]);
@@ -2518,12 +2518,12 @@ describe("settings: motivation", () => {
     it("shows the ring in an open view and keeps the goal after a restart", async () => {
       const h = await setup({ files: { Home: "- [x] a ✅ 2026-12-21" }, now: MON });
       expect(h.$(".qx-goal-ring")).toBeNull();
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.select(GOAL), "3");
       expect(h.$(".qx-goal-ring")!.getAttribute("aria-label")).toBe("Daily goal: 1 of 3 done");
       expect(h.saved.dailyGoal).toBe(3);
       await h.restart();
-      expect(settingsTab(h, "Motivation").select(GOAL).value).toBe("3");
+      expect(settingsTab(h, "Planning, focus & motivation").select(GOAL).value).toBe("3");
       expect(h.$(".qx-goal-ring")).not.toBeNull();
     });
 
@@ -2532,7 +2532,7 @@ describe("settings: motivation", () => {
       const md = Array.from({ length: 3 }, (_, i) => `- [x] t${i} ✅ 2026-12-21`).join("\n");
       const h = await setup({ files: { Home: md }, now: MON, settings: { dailyGoal: 3 } });
       expect(h.$(".qx-goal-ring")).not.toBeNull();
-      const t = settingsTab(h, "Motivation");
+      const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.select(GOAL), "0");
       expect(h.settings.dailyGoal).toBe(0);
       expect(h.$(".qx-goal-ring")).toBeNull();
@@ -2546,13 +2546,13 @@ describe("settings: motivation", () => {
     it.each([50, "many", 2.5])("reads the saved value %s as Off", async (value) => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, dailyGoal: value } });
       expect(h.settings.dailyGoal).toBe(0);
-      expect(settingsTab(h, "Motivation").select(GOAL).value).toBe("0");
+      expect(settingsTab(h, "Planning, focus & motivation").select(GOAL).value).toBe("0");
     });
 
     // @tg: verifies:: [[openspec:settings#Daily goal setting#Chinese interface]]
     it("names the setting and its choices in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
-        const options = [...settingsTab(h, "激励").select("每日目标").options].map((o) => o.text);
+        const options = [...settingsTab(h, "规划、专注与激励").select("每日目标").options].map((o) => o.text);
         expect(options[0]).toBe("关闭");
         expect(options[1]).toBe("每天完成 1 项");
         expect(options.at(-1)).toBe("每天完成 10 项");

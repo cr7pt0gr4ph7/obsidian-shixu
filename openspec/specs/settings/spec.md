@@ -45,8 +45,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 - "Accessibility" (see "Accessibility page")
 - "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
-- "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
-- "Motivation" (see "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
+- "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
 - "Calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
@@ -130,7 +129,7 @@ does not know SHALL be treated like an unset "Default view".
 
 ### Requirement: Day planning settings
 
-The page "Planning & focus" SHALL start with the group "Day planning": "Working hours" (one or
+The page "Planning, focus & motivation" SHALL start with the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
 "Task length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
@@ -139,7 +138,7 @@ rejected with a notice and the previous value restored; empty SHALL mean the def
 these settings SHALL NOT change any list file.
 
 #### Scenario: Day planning section
-- **WHEN** the user opens "Planning & focus" in the plugin's settings on a new installation
+- **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on a new installation
 - **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Task length" with 30 and "Break between tasks" with 10
 
 #### Scenario: Change the working hours
@@ -1117,7 +1116,7 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 
 ### Requirement: Neglected goals setting
 
-The page "Motivation" SHALL offer, after 'Show "Day complete"', "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
+The group "Goals" (see "Motivation settings") SHALL offer, after 'Show "Day complete"', "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
 default; 0 turns the mark off. A change SHALL be saved when the input is left and update an open
 view; a value that is not such a number SHALL be rejected with a notice and the previous value
 restored.
@@ -1159,7 +1158,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The page "Planning & focus" SHALL end with a group "Focus" with: "Timer mode" ("Countdown" or "Stopwatch",
+The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with: "Timer mode" ("Countdown" or "Stopwatch",
 initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
@@ -1183,7 +1182,7 @@ SHALL rewrite no file.
 - **THEN** the file is unchanged and the estimate is still 1h15m
 
 #### Scenario: Desktop-only settings
-- **WHEN** the user opens "Planning & focus" in the settings on a phone
+- **WHEN** the user opens "Planning, focus & motivation" in the settings on a phone
 - **THEN** "Focus" has no "System notification" and no "Show timer in status bar"
 
 ### Requirement: Focus log file setting
@@ -1210,14 +1209,14 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The settings SHALL have the page "Motivation", with a description, for optional encouragement in the view. It SHALL offer the toggle
+The page "Planning, focus & motivation" SHALL have the group "Goals", with a description, after "Focus", for optional encouragement in the view. It SHALL offer the toggle
 'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
 and apply to an open view.
 
-#### Scenario: Motivation section
-- **WHEN** the user opens "Motivation" in the settings of a new installation
-- **THEN** the page has a description and offers 'Show "Day complete"', which has a description and is on
+#### Scenario: Goals group
+- **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
+- **THEN** "Goals" has a description and offers 'Show "Day complete"', which has a description and is on
 
 #### Scenario: Turning the line off
 - **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
@@ -1226,7 +1225,7 @@ and apply to an open view.
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the page is named "激励" and the toggle "显示「今日已完成」"
+- **THEN** the page is named "规划、专注与激励" and the toggle "显示「今日已完成」"
 
 ### Requirement: Date chip settings
 
@@ -1258,7 +1257,7 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 ### Requirement: Streak settings
 
-The page "Motivation" SHALL end with the group "Streak", which offers, each with a description: "Rest days", one
+The page "Planning, focus & motivation" SHALL end with the group "Streak", which offers, each with a description: "Rest days", one
 toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
 with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Evening streak reminder" (on by default).
 The description of "Rest days" SHALL say that the streak, also of past days, follows the current
@@ -1268,7 +1267,7 @@ an empty value SHALL mean that no task is a day-off task. Changes SHALL be saved
 to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
-- **WHEN** the user opens "Motivation" in the settings of a new installation
+- **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
 - **THEN** "Streak" offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
 
 #### Scenario: Choose the weekend
@@ -1301,14 +1300,14 @@ to an open view and SHALL NOT rewrite any list file.
 
 ### Requirement: Daily goal setting
 
-The page "Motivation" SHALL offer first "Daily goal", with a description, as a
+The group "Goals" (see "Motivation settings") SHALL offer first "Daily goal", with a description, as a
 selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
 day". The description SHALL say that top-level tasks count on the day they are completed and that
 past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
 open view; a saved value that is not a whole number from 1 to 10 SHALL be read as "Off".
 
 #### Scenario: Off by default
-- **WHEN** the user opens "Motivation" in the settings of a new installation
+- **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
 - **THEN** "Daily goal" has a description and "Off" is chosen
 
 #### Scenario: Set a goal
@@ -1364,7 +1363,7 @@ also use the Tasks plugin.
 
 ### Requirement: What now settings
 
-The page "Planning & focus" SHALL have a group "What now?", after "Day planning", with: "Manual order", a
+The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with: "Manual order", a
 choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
 of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
 field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
@@ -1377,7 +1376,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 #### Scenario: Initial values
 - **GIVEN** a new installation
-- **WHEN** the user opens "Planning & focus" in the settings
+- **WHEN** the user opens "Planning, focus & motivation" in the settings
 - **THEN** the group "What now?" shows "Manual order" set to "Only as a tie-breaker" and the duration tags `5min` (5), `15min` (15), `30min` (30) and `1h` (60)
 
 #### Scenario: Add a duration tag

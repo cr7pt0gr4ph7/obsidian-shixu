@@ -478,14 +478,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
-          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions()],
-        },
-        {
-          type: "page",
-          id: "motivation",
-          name: tr("settings.motivation"),
-          desc: tr("settings.motivationPageDesc"),
-          items: this.motivationDefinitions(),
+          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions()],
         },
         {
           type: "page",
@@ -1536,8 +1529,8 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Motivation": optional encouragement in the view (the daily goal, "Day complete" and the mark of neglected goals, then
-   * the streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
+   * "Goals" and "Streak": optional encouragement in the view (the daily goal, "Day complete" and the mark of neglected goals,
+   * then the streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
    */
   // @tg: implements:: [[openspec:settings#Motivation settings]]
   // @tg: implements:: [[openspec:settings#Streak settings]]
@@ -1548,6 +1541,7 @@ export class QxSettingTab extends PluginSettingTab {
     return [
       {
         type: "group",
+        heading: tr("goals.goals"),
         items: [
           groupDescription(tr("settings.motivationDesc")),
           {
