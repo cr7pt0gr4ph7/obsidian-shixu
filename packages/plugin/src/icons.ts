@@ -18,7 +18,6 @@ import {
   CalendarClock,
   CalendarCheck,
   CalendarDays,
-  CalendarOff,
   CalendarPlus,
   CalendarRange,
   CalendarX,
@@ -127,29 +126,9 @@ const ARROW_DOWN_M: IconNode = [
   ["path", { d: "M14.5 10V4l3 4 3-4v6" }],
 ];
 
-/**
- * "No folder": a crossed-out `folder`, from a fork of Lucide. Not in Lucide, so always added. Source:
- * https://github.com/cr7pt0gr4ph7/lucide/blob/db077a0df842821b1f01c7acb2dda87db943cc75/icons/folder-off.svg
- */
-const FOLDER_OFF: IconNode = [
-  ["path", { d: "m2 2 20 20" }],
-  ["path", { d: "M2 7.656V18a2 2 0 0 0 2 2h10.344" }],
-  ["path", { d: "M3.177 3.177A2 2 0 0 1 4 3h3.93a2 2 0 0 1 1.67.9l.81 1.2a2 2 0 0 0 1.69.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2" }],
-];
-
-/**
- * "No tag": a crossed-out `tag`, from a fork of Lucide. Not in Lucide, so always added. Source:
- * https://github.com/cr7pt0gr4ph7/lucide/blob/3c39e6e6fa642603e0388b53e19123dfc9d4839a/icons/tag-off.svg
- */
-const TAG_OFF: IconNode = [
-  ["path", { d: "m18 18-3.29 3.29a2.426 2.426 0 0 1-3.42 0l-8.704-8.704A2 2 0 0 1 2 11.172V4a2 2 0 0 1 .586-1.414" }],
-  ["path", { d: "m2 2 20 20" }],
-  ["path", { d: "M7.656 2h3.516a2 2 0 0 1 1.414.586l8.704 8.704a2.426 2.426 0 0 1 0 3.42l-.462.462" }],
-];
-
 /*
- * Alternative drawings of "no date", "no folder" and "no tag": crossed out from the top right to the bottom left, not
- * from the top left to the bottom right like Lucide's `-off` icons. Not in Lucide, so always added. No view draws them yet
+ * "No date", "no folder" and "no tag": crossed out from the top right to the bottom left, not from the top left to the
+ * bottom right like Lucide's `-off` icons. Not in Lucide, so always added. No view draws `folder-open-off-alt` yet
  */
 const CALENDAR_OFF_ALT: IconNode = [
   ["path", { d: "M15.344 3H5a2 2 0 0 0-2 2v10.344" }],
@@ -213,7 +192,6 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   "calendar-check": CalendarCheck,
   "calendar-clock": CalendarClock,
   "calendar-days": CalendarDays,
-  "calendar-off": CalendarOff,
   "calendar-off-alt": CALENDAR_OFF_ALT,
   "calendar-plus": CalendarPlus,
   "calendar-range": CalendarRange,
@@ -246,7 +224,6 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   folder: Folder,
   history: History,
   "folder-input": FolderInput,
-  "folder-off": FOLDER_OFF,
   "folder-off-alt": FOLDER_OFF_ALT,
   "folder-open-off-alt": FOLDER_OPEN_OFF_ALT,
   "folder-tree": FolderTree,
@@ -302,7 +279,6 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   sunrise: Sunrise,
   sunset: Sunset,
   tag: Tag,
-  "tag-off": TAG_OFF,
   "tag-off-alt": TAG_OFF_ALT,
   target: Target,
   timer: Timer,

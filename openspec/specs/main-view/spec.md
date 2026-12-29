@@ -185,11 +185,11 @@ The right side of the header SHALL show the search box, the "Completed only" tog
 up to six icon buttons and the `+` button that opens the "New task" dialog. The icon buttons are
 "Hide completed" (not in "My month"), which shows a checked box (`square-check-big`) while
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`, crossed out as
-`tag-off` while tags are hidden);
+`tag-off-alt` while tags are hidden);
 "Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
-lists button (`folder`, like the icon before a row's list name, crossed out as `folder-off` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
+lists button (`folder`, like the icon before a row's list name, crossed out as `folder-off-alt` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
 "Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); the dates button (`calendar`, crossed out as
-`calendar-off` while dates are hidden; see task-rows "Date visibility"); and the events button (`calendar`, only in "My day",
+`calendar-off-alt` while dates are hidden; see task-rows "Date visibility"); and the events button (`calendar`, only in "My day",
 "My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events
 "Events button"). The icons of the tags, lists and dates buttons are always gray. Each other button's icon is blue while what it controls is
 shown (completed tasks, deadline-only tasks or calendar events) and gray otherwise; the border stays the same, and

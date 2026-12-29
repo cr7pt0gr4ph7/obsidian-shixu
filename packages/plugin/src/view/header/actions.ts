@@ -519,21 +519,21 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     menu.addItem((m) =>
       m
         .setTitle(ctx.showRowTags() ? tr("view.hideTags") : tr("view.showTags"))
-        .setIcon(ctx.showRowTags() ? "tag" : "tag-off")
+        .setIcon(ctx.showRowTags() ? "tag" : "tag-off-alt")
         .onClick(() => void toggleRowTags(ctx))
     );
     if (ctx.rowsNameLists()) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
-          .setIcon(ctx.showRowLists() ? "folder" : "folder-off")
+          .setIcon(ctx.showRowLists() ? "folder" : "folder-off-alt")
           .onClick(() => void toggleRowLists(ctx))
       );
     }
     menu.addItem((m) =>
       m
         .setTitle(ctx.showRowDates() ? tr("view.hideDates") : tr("view.showDates"))
-        .setIcon(ctx.showRowDates() ? "calendar" : "calendar-off")
+        .setIcon(ctx.showRowDates() ? "calendar" : "calendar-off-alt")
         .onClick(() => void toggleRowDates(ctx))
     );
   }

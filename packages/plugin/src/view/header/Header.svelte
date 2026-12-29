@@ -442,7 +442,7 @@
       {/if}
       <IconButton
         class="qx-btn qx-row-tags-btn"
-        icon={info.showTags ? "tag" : "tag-off"}
+        icon={info.showTags ? "tag" : "tag-off-alt"}
         tip={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
@@ -459,7 +459,7 @@
       {#if ctx.rowsNameLists()}
         <IconButton
           class="qx-btn qx-row-lists-btn"
-          icon={info.showLists ? "folder" : "folder-off"}
+          icon={info.showLists ? "folder" : "folder-off-alt"}
           tip={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
@@ -467,7 +467,7 @@
       {/if}
       <IconButton
         class="qx-btn qx-row-dates-btn"
-        icon={info.showDates ? "calendar" : "calendar-off"}
+        icon={info.showDates ? "calendar" : "calendar-off-alt"}
         tip={info.showDates ? tr("view.hideDates") : tr("view.showDates")}
         aria-pressed={info.showDates}
         onclick={() => void toggleRowDates(ctx)}

@@ -83,7 +83,7 @@ function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, s
 }
 
 /** Alternative drawings that are bundled on purpose although src/ doesn't use them yet */
-const ALTERNATIVE_ICONS = ["calendar-off-alt", "folder-off-alt", "folder-open-off-alt", "tag-off-alt"];
+const ALTERNATIVE_ICONS = ["folder-open-off-alt"];
 
 describe("bundled icon set", () => {
   it("contains every icon name used in src/", () => {

@@ -176,7 +176,7 @@ describe("task rows", () => {
       expect(h.$(".qx-task-tag", h.row("a"))).toBeNull();
       expect(tagsBtn(h).getAttribute("aria-label")).toBe("Show tags");
       expect(tagsBtn(h).getAttribute("aria-pressed")).toBe("false");
-      expect(tagsBtn(h).getAttribute("data-icon")).toBe("tag-off");
+      expect(tagsBtn(h).getAttribute("data-icon")).toBe("tag-off-alt");
       expect(tagsBtn(h).classList).not.toContain("is-on");
       expect(h.saved.showRowTags).toBe(false);
       await h.click(h.railItem("All"));
@@ -198,7 +198,7 @@ describe("task rows", () => {
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
       expect(h.$(".qx-task-tag", h.row("a"))).not.toBeNull();
       expect(listsBtn(h).getAttribute("aria-label")).toBe("Show lists");
-      expect(listsBtn(h).getAttribute("data-icon")).toBe("folder-off");
+      expect(listsBtn(h).getAttribute("data-icon")).toBe("folder-off-alt");
       expect(h.saved.showRowLists).toBe(false);
       await h.click(h.railItem("My week"));
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
@@ -233,14 +233,14 @@ describe("task rows", () => {
       await h.chooseMenu("Hide tags");
       expect(h.$(".qx-task-tag", h.row("a"))).toBeNull();
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menuItem("Show tags").icon).toBe("tag-off");
+      expect(h.menuItem("Show tags").icon).toBe("tag-off-alt");
       // The icon of the header button
       expect(listsBtn(h).getAttribute("data-icon")).toBe("folder");
       expect(h.menuItem("Hide lists").icon).toBe("folder");
       await h.chooseMenu("Hide lists");
       expect(h.$(".qx-task-list", h.row("a"))).toBeNull();
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menuItem("Show lists").icon).toBe("folder-off");
+      expect(h.menuItem("Show lists").icon).toBe("folder-off-alt");
     });
   });
 
@@ -262,7 +262,7 @@ describe("task rows", () => {
       expect(meta(h.row("late"))).toBe("Home");
       expect(datesBtn(h).getAttribute("aria-label")).toBe("Show dates");
       expect(datesBtn(h).getAttribute("aria-pressed")).toBe("false");
-      expect(datesBtn(h).getAttribute("data-icon")).toBe("calendar-off");
+      expect(datesBtn(h).getAttribute("data-icon")).toBe("calendar-off-alt");
       expect(h.saved.showRowDates).toBe(false);
       await h.click(h.railItem("All"));
       expect(parts("a")).toEqual([false, false, false]);
@@ -304,7 +304,7 @@ describe("task rows", () => {
       await h.chooseMenu("Hide dates");
       expect(h.$(".qx-meta-due", h.row("a"))).toBeNull();
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menuItem("Show dates").icon).toBe("calendar-off");
+      expect(h.menuItem("Show dates").icon).toBe("calendar-off-alt");
     });
   });
 
