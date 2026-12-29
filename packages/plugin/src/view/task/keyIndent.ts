@@ -32,12 +32,12 @@ export function canUnindent(ctx: QxViewContext, t: TaskNode): boolean {
 /**
  * Make the selected open top-level task, or those of the batch selection together, the last subtasks of the open
  * top-level task shown above it in its card. As with a drop only a top-level task takes subtasks, so subtasks stay where
- * they are. Batch mode and the selection are kept
+ * they are. Batch mode and the selection are kept. `id`: this task instead, as for `unindentSelection`
  */
 // @tg: implements:: [[openspec:task-operations#Indenting tasks with the keyboard]]
 // @tg: implements:: [[decisions#Alt with the arrow keys indents]]
-export async function indentSelection(ctx: QxViewContext): Promise<void> {
-  const open = keyTargets(ctx).filter((h) => isOpenStatus(h.task.status));
+export async function indentSelection(ctx: QxViewContext, id?: string): Promise<void> {
+  const open = keyTargets(ctx, id).filter((h) => isOpenStatus(h.task.status));
   if (!open.length) return;
   const top = open.filter((h) => !ctx.store.parentOf(h.task.id));
   if (!top.length) {
@@ -70,9 +70,9 @@ export async function indentSelection(ctx: QxViewContext): Promise<void> {
  * its order, as with a drop there. Batch mode and the selection are kept
  */
 // @tg: implements:: [[openspec:task-operations#Unindenting subtasks with the keyboard]]
-export async function unindentSelection(ctx: QxViewContext): Promise<void> {
+export async function unindentSelection(ctx: QxViewContext, id?: string): Promise<void> {
   const store = ctx.store;
-  const subs = keyTargets(ctx).filter((h) => canUnindent(ctx, h.task));
+  const subs = keyTargets(ctx, id).filter((h) => canUnindent(ctx, h.task));
   if (!subs.length) return;
   const outer = new Set(store.outermostIds(subs.map((h) => h.task.id)));
   const parents = new Set([...outer].map((id) => store.parentOf(id)!));

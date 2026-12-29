@@ -21,7 +21,8 @@ function setup(defs: HintDefinition[], saved: unknown = {}) {
   let time = 1_000_000;
   const settings: { hints: HintSettings } = { hints: normalizeHintSettings(saved) };
   let saves = 0;
-  const m = new HintManager(defs, () => settings.hints, () => void saves++, () => time);
+  const actions: string[] = [];
+  const m = new HintManager(defs, () => settings.hints, () => void saves++, (action) => actions.push(action), () => time);
   const host = (can = true) => {
     const h = { card: null as HintCardData | null, can, env: {} } satisfies Record<string, unknown>;
     const api: HintHost = { canShow: () => h.can, env: () => h.env, show: (c) => (h.card = c), hide: () => (h.card = null) };
@@ -30,6 +31,7 @@ function setup(defs: HintDefinition[], saved: unknown = {}) {
   return {
     m,
     settings,
+    actions,
     host,
     get saves() {
       return saves;
@@ -53,6 +55,19 @@ describe("hint manager", () => {
     expect(t.settings.hints.state.a).toMatchObject({ shownCount: 1 });
     expect(typeof t.settings.hints.state.a.lastShown).toBe("string");
     expect(t.saves).toBeGreaterThan(0);
+  });
+
+  // @tg: verifies:: [[openspec:usage-hints#Hint card]]
+  it("hands a hint's own buttons to the card and runs them only while it is shown", () => {
+    const t = setup([{ ...hint("a"), actions: [{ action: "enable-tab-indents", label: () => "Turn on" }] }]);
+    const { h, api } = t.host();
+    t.m.registerHost("view", api);
+    t.m.act("a", "enable-tab-indents");
+    t.trigger();
+    expect(h.card?.actions).toEqual([{ action: "enable-tab-indents", label: "Turn on" }]);
+    t.m.act("a", "enable-tab-indents");
+    expect(t.actions).toEqual(["enable-tab-indents"]);
+    expect(h.card).not.toBeNull();
   });
 
   it("reads a hint shown before as shown in a past session", () => {

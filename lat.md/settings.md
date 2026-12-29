@@ -14,9 +14,13 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
+The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
+
+"Accessibility" repeats the settings of "Working with tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages ([[decisions#Accessibility settings are shown twice]]).
+
+- defines:: [[openspec:settings#Accessibility page]]
 
 "Working with tasks" ends with "Date chips": those of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
@@ -73,10 +77,12 @@ The symbol before a status's name looks like the circle of a task row in the acc
 
 Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`; only settings descriptions may contain it, and `<b>` and `<br>` for descriptions with several parts. The tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
-The page "Working with tasks" holds how the view reacts to input, in the groups "Task rows", "Drag and drop" and "Batch mode", and the date chips:
+The page "Working with tasks" holds how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode", and the date chips:
 
+- "Open details by double-click" ("Off" by default) chooses where a click on a task row only selects the task (see [[decisions#Selecting without opening the details]]).
 - "Edit titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
 - "Animate completing a task" ("On" by default) turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once.
+- "Tab and Shift+Tab indent tasks" (`tabIndents`, off by default) makes them act as Alt+→ and Alt+← (see [[decisions#Tab indents only when turned on]]).
 - "Drop on the right half to make a subtask" ("On" by default) chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]). It is read during the drag. "Ask before subtasks become top-level tasks" is a toggle next to it.
 - "Click selects a single task" turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]).
 - "Batch selection" ("Per view" by default, or "All views") chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view.

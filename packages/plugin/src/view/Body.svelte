@@ -91,12 +91,13 @@
   // @tg: implements:: [[openspec:statistics-and-reports#Opening a task from the completed log]]
   // While the "What now?" screen is shown, the drawer opens above it, from the screen (see whatnow/WhatNow.svelte)
   const drawerShown = $derived(!!ctx.selectedId && !ctx.whatNow && ctx.section !== "memos" && ctx.section !== "deleted");
-  const hit = $derived.by(() => {
+  const selectedHit = $derived.by(() => {
     void ctx.rev;
     return drawerShown && ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;
   });
+  const hit = $derived(ctx.detailId ? selectedHit : null);
   $effect(() => {
-    if (drawerShown && !hit) ctx.selectedId = null;
+    if (drawerShown && !selectedHit) ctx.selectedId = null;
   });
 
   /**

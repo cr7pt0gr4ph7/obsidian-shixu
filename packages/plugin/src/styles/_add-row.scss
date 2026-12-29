@@ -81,6 +81,33 @@
   outline: none;
 }
 
+.qx-addrow-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+// The placeholder with the field's keys, over the native one, which can't show them in bold
+.qx-addrow-hint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  line-height: 26px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  b {
+    color: var(--qx-meta-ink);
+    font-weight: 600;
+  }
+}
+.qx-root .qx-addrow-field.has-hint input.qx-addrow-input::placeholder {
+  color: transparent;
+}
+
 // List chip of day cards: the list the task goes to, in its color; opens the list suggestions
 .qx-root .qx-addrow-box input.qx-addrow-list {
   flex: 0 1 auto;
@@ -114,7 +141,7 @@
   }
 }
 
-// The send button is for phones, which have no Shift+Enter or Alt+Enter to rely on
+// The send button is for phones, which have no Enter or Alt+Enter to rely on
 .qx-root button.qx-addrow-send {
   display: none;
   color: var(--qx-primary);
@@ -128,6 +155,48 @@
 
 .qx-addrow .qx-smart-preview {
   padding: 4px 2px 0;
+}
+
+// A new task the board doesn't show, while its subtasks are entered
+.qx-new-task {
+  margin-top: 2px;
+  // Kanban columns: the foot must leave room for the column's tasks
+  .qx-col-foot & {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+}
+
+// "Add subtask" line below the open subtasks of an expanded task: indented and with the guide line of the subtask rows
+// (see `.qx-is-subtask` in `_tasks.scss`), its plus icon below their circles
+.qx-sub-addrow {
+  margin-top: 1px;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  border-left: 1.5px solid rgba(15, 23, 42, 0.09);
+  border-radius: 8px;
+  .qx-root & button.qx-addrow {
+    justify-content: flex-start;
+  }
+  &:last-child {
+    margin-bottom: 0;
+  }
+  .theme-dark & {
+    border-left-color: rgba(255, 255, 255, 0.11);
+  }
+  @each $depth, $indent in (1: 24px, 2: 42px, 3: 58px, 4: 72px) {
+    &.qx-depth-#{$depth} {
+      margin-left: $indent;
+    }
+  }
+  @include phone {
+    padding: 0 6px;
+    @each $depth, $indent in (1: 20px, 2: 34px, 3: 46px, 4: 56px) {
+      &.qx-depth-#{$depth} {
+        margin-left: $indent;
+      }
+    }
+  }
 }
 
 // Kanban list columns: the line is pinned below the scrolling tasks

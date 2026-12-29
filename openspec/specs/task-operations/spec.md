@@ -1535,7 +1535,9 @@ while the checkbox of a row has the focus. Without a task above, nothing SHALL h
 only top-level tasks take subtasks: with only subtasks selected nothing SHALL change and a notice
 SHALL say so. When the selection spans several cards, or the board shows no rows, a notice SHALL say
 so. Each key press SHALL be one undo step; a held key SHALL NOT repeat it. In a text field the keys
-SHALL do what they do there, and Tab SHALL keep moving the focus.
+SHALL do what they do there, except in the title field of a row (see "Moving a task while its title is edited")
+and in the "Add task" and "Add subtask" fields (see inline-add-row "Moving the field with the keyboard"); Tab SHALL
+keep moving the focus unless the user turned it into an indent key (see "Tab as an indent key").
 
 #### Scenario: Indent a task
 - **GIVEN** the list `Home` contains a with the subtask s, then b and c, and b is selected
@@ -1580,6 +1582,70 @@ SHALL do what they do there, and Tab SHALL keep moving the focus.
 - **GIVEN** a task is selected
 - **WHEN** the user presses Tab, or presses Alt+→ in the search box
 - **THEN** no task is moved
+
+### Requirement: Tab as an indent key
+
+While the setting "Tab and Shift+Tab indent tasks" is on (off by default, see settings "Working with tasks"), Tab SHALL
+act as Alt+→ and Shift+Tab as Alt+← wherever these keys act in the Quiet Tasks view and the Today panel: on the selected task or
+batch selection of a board that shows it as a row, on a task whose title is edited in its row, and in the "Add task" and "Add
+subtask" fields (see inline-add-row "Moving the field with the keyboard"). While the detail drawer is open, Tab SHALL
+move the focus into it and through it, also from the selected row (see task-detail "Tab stays in the details"): a selected task is
+indented only while its details are closed (see task-rows "Opening details by double-click"). In every other text field, in
+dialogs, on the "What now?" screen and without a selected task, Tab SHALL move the focus. While the setting is off, Tab SHALL move the focus everywhere.
+
+#### Scenario: Selected task
+- **GIVEN** the setting is on, the list `Home` contains a, b, c and b is selected with its details closed
+- **WHEN** the user presses Tab
+- **THEN** b is a subtask of a
+- **WHEN** the user presses Shift+Tab
+- **THEN** b is a top-level task after a again
+
+#### Scenario: While typing
+- **GIVEN** the setting is on and `Pack` is typed in the "Add task" field below the last task `c`
+- **WHEN** the user presses Tab
+- **THEN** `Pack` is in the "Add subtask" field of `c`
+- **WHEN** the user presses Shift+Tab
+- **THEN** `Pack` is in the "Add task" field again
+
+#### Scenario: Off by default
+- **GIVEN** a new installation with a task selected
+- **WHEN** the user presses Tab, on the board or in an "Add task" field
+- **THEN** the focus moves on and no task and no field is moved
+
+#### Scenario: Where Tab keeps moving the focus
+- **GIVEN** the setting is on
+- **WHEN** the user clicks a row, which opens its details, and presses Tab
+- **THEN** the focus moves into the detail drawer and no task is moved
+- **WHEN** the user presses Tab on a button of the detail drawer, in the search box or without a selected task
+- **THEN** the focus moves on and no task is moved
+
+### Requirement: Moving a task while its title is edited
+
+While the title of a task is edited in its row in the Quiet Tasks view (see task-rows "Row actions"), Alt+↑, Alt+↓,
+Alt+→ and Alt+← SHALL move that task as they move a selected task, whichever task is selected, and in batch mode only
+that task. The title SHALL stay in edit mode where the task is shown then, with the typed text, the preview chips
+switched off, the text selection and the focus; the move itself SHALL NOT save the title. When the board doesn't show
+the task after the move, the typed title SHALL be saved. In the Today panel, whose tasks are not moved with the
+keyboard, the keys SHALL do what they do in a text field.
+
+#### Scenario: Move and go on typing
+- **GIVEN** the list `Home` contains a, b, c and the title of a is changed to `alpha` in its row, not saved yet
+- **WHEN** the user presses Alt+↓
+- **THEN** `Home.md` lists b, a, c, and the title field of a shows `alpha` with the focus and the same text selected
+- **WHEN** the user presses Alt+↑ and Enter
+- **THEN** `Home.md` lists alpha, b, c
+
+#### Scenario: Indent and unindent while editing
+- **GIVEN** the list `Home` contains a, b, c, c is selected and the title of b is edited
+- **WHEN** the user presses Alt+→
+- **THEN** b is a subtask of a and its title is still edited
+- **WHEN** the user presses Alt+← and Escape
+- **THEN** b is a top-level task after a again, with its old title
+
+#### Scenario: To another card
+- **GIVEN** the title of the only task of today's card in "My day" is edited
+- **WHEN** the user presses Alt+↓
+- **THEN** the task has tomorrow's date and its title is still edited, in tomorrow's card
 
 ### Requirement: Unindenting subtasks with the keyboard
 

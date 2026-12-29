@@ -34,6 +34,10 @@ export interface HintEventMap {
   "newTask.closed": { created: number };
   /** "Keep open" was turned on or off in the "New task" dialog */
   "newTask.keepOpenToggled": { on: boolean };
+  /** A subtask was added in an "Add subtask" field on the board; `tabIndents`: Tab changes its level there */
+  "addRow.subtaskAdded": { tabIndents: boolean };
+  /** The settings were loaded, or the setting "Tab and Shift+Tab indent tasks" was changed */
+  "keys.tabIndents": { on: boolean };
   /** A list or tag was chosen; `available` is the number of lists and tags the sidebar offers */
   "nav.selected": { kind: "list" | "tag"; name: string; pinned: boolean; via: NavVia; available: number };
   /** A list or tag was pinned to or unpinned from "My favorites" */

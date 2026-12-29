@@ -1,6 +1,7 @@
 <script lang="ts">
-  // A usage hint: lightbulb, text and the buttons "Show me", "Don't show again" and "Got it"; never blocks what is around it
+  // A usage hint: lightbulb, text and the buttons "Show me", the hint's own, "Don't show again" and "Got it"; never blocks what is around it
   import { tr } from "@quiet-tasks/i18n";
+  import type { HintAction } from "#obsidian-plugin/features/hints/definitions";
   import type { HintCardData } from "#obsidian-plugin/features/hints/manager";
   import { icon } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
@@ -11,7 +12,8 @@
     onGotIt,
     onNever,
     onShowMe,
-  }: { card: HintCardData; onGotIt: () => void; onNever: () => void; onShowMe: () => void } = $props();
+    onAction,
+  }: { card: HintCardData; onGotIt: () => void; onNever: () => void; onShowMe: () => void; onAction: (action: HintAction) => void } = $props();
 
   // "Tip: {{text}}": the part around the hint text comes from the locale, so the prefix can be bold without markup in it
   const MARK = "\u0000";
@@ -26,6 +28,10 @@
       {#if card.target}
         <button class="qx-btn qx-btn-xs qx-hint-show" onclick={onShowMe}>{tr("hints.showMe")}</button>
       {/if}
+      {#each card.actions ?? [] as { action, label } (action)}
+        <!-- The focus stays in the field the user is typing in -->
+        <button class="qx-btn qx-btn-xs qx-hint-action" onmousedown={(ev) => ev.preventDefault()} onclick={() => onAction(action)}>{label}</button>
+      {/each}
       <button class="qx-btn qx-btn-xs qx-hint-never" onclick={onNever}>{tr("hints.dontShowAgain")}</button>
       <button class="qx-btn-primary qx-btn-xs qx-hint-ok" onclick={onGotIt}>{tr("hints.gotIt")}</button>
     </div>

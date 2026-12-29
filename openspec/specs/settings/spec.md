@@ -43,6 +43,7 @@ another page. A page with one group SHALL NOT repeat its name as the group's hea
 shows the settings anew, SHALL leave the page open. Obsidian's settings search (Obsidian 1.13 and later) SHALL find the
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
+- "Accessibility" (see "Accessibility page")
 - "Adding tasks" (see "Quick add settings and help" and "Capture settings")
 - "Working with tasks" (see "Working with tasks" and "Date chip settings")
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
@@ -445,13 +446,29 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 - **WHEN** Obsidian is restarted
 - **THEN** the planning boards still hide calendar events
 
+### Requirement: Accessibility page
+
+The settings SHALL have the page "Accessibility", the first of the linked pages, with the settings that can get in
+the way of screen readers or of using the keyboard alone. Each of them SHALL also stay on the page of its area, with the same
+value and description on both pages, and its description SHALL end with a paragraph of its own on that effect. The
+page SHALL have these groups:
+
+- "Keyboard": "Tab and Shift+Tab indent tasks"
+- "Motion": "Animate completing a task"
+- "Touch and mouse": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Click selects a single task"
+
+#### Scenario: Same settings on both pages
+- **WHEN** the user turns on "Tab and Shift+Tab indent tasks" on the page "Accessibility"
+- **THEN** it is also on on the page "Working with tasks", where its description has the same second paragraph
+
 ### Requirement: Working with tasks
 
 The settings SHALL have the page "Working with tasks", described on its link (see "Settings pages"), for how the view
 responds to touch, mouse and keyboard input and for the date chips of the task dialogs. It SHALL have these groups, each
 setting with a description:
 
-- "Task rows": "Swipe actions", "Edit titles by double-click" and "Animate completing a task"
+- "Task rows": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Animate completing a task"
+- "Keyboard": "Tab and Shift+Tab indent tasks"
 - "Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
 - "Batch mode": "Click selects a single task" and "Batch selection"
 - "Date chips": the two rows of "Date chip settings"
@@ -459,13 +476,17 @@ setting with a description:
 "Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
 right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
 
-"Edit titles by double-click", "Animate completing a task",
+"Tab and Shift+Tab indent tasks" SHALL be a toggle (off by default). Where it is on, Tab and Shift+Tab act as Alt+→ and
+Alt+← on tasks (see task-operations, "Tab as an indent key").
+
+"Open details by double-click", "Edit titles by double-click", "Animate completing a task",
 "Drop on the right half to make a subtask" and "Click selects a single task" SHALL be
 selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
 every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only".
-"Click selects a single task" SHALL be "Desktop only" by default, the others "On".
+"Click selects a single task" SHALL be "Desktop only" by default, "Open details by double-click" "Off", the others "On".
 
-Where "Edit titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
+Where "Open details by double-click" is on, a click on a task row only selects the task and a double-click opens its
+details (see task-rows, "Opening details by double-click"). Where "Edit titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
 on the title opens the task's details at once (see task-rows, "Editing a title by double-click"). Where
 "Animate completing a task" is off, a task checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
 animation").
@@ -489,7 +510,8 @@ Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Page Working with tasks
 - **WHEN** the user opens "Working with tasks" in the plugin's settings
-- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen
+- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open details by double-click" with the same choices and "Off" chosen
+- **AND** "Keyboard" offers "Tab and Shift+Tab indent tasks", which is off
 - **AND** "Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
 - **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
 - **AND** "Date chips" offers "Date chips in "New task"" and "Date chips in the task details"

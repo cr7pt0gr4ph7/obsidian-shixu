@@ -102,7 +102,7 @@ The search box understands a query language modeled after Obsidian's search: `"p
 
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
-* Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly.
+* Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly. Expand a task and click **Add subtask** below them to add more without opening the details.
 
 * The always-visible **Tags (`标签`)** sidebar section lists every tag with live counts and filters across views (recursively matching subtask tags as well).
 
@@ -197,10 +197,14 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | ----- | ----- |
 | `N` | New task (inherits current list, date, or quadrant) |
 | `Shift + N` | Open the **Add task** field of a card |
+| `Shift + Enter` or `Ctrl/Cmd + Enter` | In an **Add task** field: add the task and go on to its subtasks; a task the board doesn't show stays there until they are entered. In an **Add subtask** field: add the subtask and go back to adding tasks |
 | `/` or `Ctrl/Cmd + F` | Focus full-history instant search |
 | `↑` / `↓` | Navigate through visible tasks; in the sidebar (reached with `Tab`): move between its entries, `Enter` opens, `Space` expands or collapses |
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
 | `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
+| `Alt + ↑` / `↓` / `→` / `←` | While a title is edited in its row: move that task and go on typing. In an **Add task** or **Add subtask** field: take the text to the previous or next task or card, one level down or one level up |
+| `Tab` / `Shift + Tab` | The same as `Alt + →` / `Alt + ←`, if you turn on **Settings → Accessibility → Tab and Shift+Tab indent tasks** (off by default: `Tab` moves the focus). While the details of a task are open, `Tab` moves into them |
+| `Enter` | Open the details of the selected task, if you turn on **Settings → Working with tasks → Open details by double-click**: a click and `↑` / `↓` then only select a task |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
@@ -530,7 +534,7 @@ Notes:
 
 * **最近删除与活动记录**：在插件中删除的事项会保留在「最近删除」中（默认 30 天，可在 **设置 → 历史与备份** 中调整），可连同子事项与备注一起恢复；点击侧边栏底部齿轮旁的图标打开「活动记录」，可在其标题栏切换「更改」与「最近删除」；「活动记录」按天列出插件做过的每项更改（包括自动顺延），日期、状态与清单的更改可在重启后「还原」。两者都是可读的 Markdown 文件，默认位于插件文件夹中，也可移入库中。
 
-* **子任务层级与 `#标签` 体系**：子任务带缩进与 `1.5px` 竖向引导线，未完成置顶、已完成折叠；侧边栏常驻「标签」总览与计数，点击即可跨视图筛选（自动递归匹配子任务标签）。
+* **子任务层级与 `#标签` 体系**：子任务带缩进与 `1.5px` 竖向引导线，未完成置顶、已完成折叠；展开后点击下方的「添加子任务」即可直接添加；侧边栏常驻「标签」总览与计数，点击即可跨视图筛选（自动递归匹配子任务标签）。
 
 * **PC 与移动端双端深度打磨**：桌面端支持快捷键与拖拽；移动端配备 48px 单行顶栏、侧滑 `☰` 抽屉、40×40px 大触控圆圈、500ms 长按快捷菜单、手势滑闭与底部安全区避让。
 
@@ -538,7 +542,7 @@ Notes:
 
 ### ⌨️ 快捷键与命令
 
-在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 或 `Ctrl/Cmd + F` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Quiet Tasks`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项（输入框中按 `Ctrl/Cmd + Enter` 添加后可接着输入子任务，再按一次回到添加事项）、`/` 或 `Ctrl/Cmd + F` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Quiet Tasks`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
 
 * **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、现在做什么？、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
 * **Quiet Tasks 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。

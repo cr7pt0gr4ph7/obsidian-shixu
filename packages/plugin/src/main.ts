@@ -52,7 +52,7 @@ import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type QxQueryApi } from "@quiet-tasks/task-query";
 import { queryFacts } from "./queryFacts";
 import { HintManager } from "#obsidian-plugin/features/hints/manager";
-import { HINTS } from "#obsidian-plugin/features/hints/definitions";
+import { type HintAction, HINTS } from "#obsidian-plugin/features/hints/definitions";
 import { activeHints, setActiveHints } from "#obsidian-plugin/features/hints/index";
 import { normalizeHintSettings } from "#obsidian-plugin/features/hints/state";
 import { createApi, type ApiHandle, type QxApi } from "#obsidian-plugin/plugin-api/api";
@@ -118,9 +118,10 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     if (await this.loadSettings()) await this.saveSettings();
     // Stays until it is clicked: changes made since the backup are lost
     if (restored) new Notice(tr("settings.backupRestored", { date: fmtDate(restored), time: fmtTime(restored) }), 0);
-    this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
+    this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings(), (action) => this.runHintAction(action));
     setActiveHints(this.hints);
     this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
+    this.hints.events.trigger("keys.tabIndents", { on: this.settings.tabIndents });
 
     this.store = new TaskStore(this.app, () => this.settings, pluginFolder(this.app, this.manifest));
     this.store.saveSettings = () => this.saveSettings();
@@ -169,13 +170,18 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       (leaf) => {
         const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
         view.ctx.calendar = this.calendar;
+        view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
         return view;
       }
     );
 
     this.registerView(
       VIEW_TYPE_TODAY,
-      (leaf) => new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus)
+      (leaf) => {
+        const view = new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus);
+        view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
+        return view;
+      }
     );
 
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
@@ -574,6 +580,20 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.updateStatusBar();
   }
 
+  /** A button of a usage hint that does what the hint is about */
+  // @tg: implements:: [[openspec:usage-hints#Keys while typing hint]]
+  private runHintAction(action: HintAction) {
+    switch (action) {
+      case "enable-tab-indents":
+        this.settings.tabIndents = true;
+        // Closes the card: its feature is known now
+        this.hints.events.trigger("keys.tabIndents", { on: true });
+        void this.saveSettings();
+        this.settingTab?.refreshIfShown();
+        new Notice(tr("hints.tabIndentsOn"));
+    }
+  }
+
   /**
    * Read data.json into `this.settings`, fill in defaults and initial values, and hand the settings that live in module
    * state (interface language, field names, emoji, quick-add languages) to their modules. A missing or unreadable file
@@ -619,7 +639,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
+    settings.tabIndents = loaded.tabIndents === true;
     settings.doubleClickEditsTitle = toPlatformChoice(loaded.doubleClickEditsTitle, DEFAULT_SETTINGS.doubleClickEditsTitle);
+    settings.doubleClickOpensDetails = toPlatformChoice(loaded.doubleClickOpensDetails, DEFAULT_SETTINGS.doubleClickOpensDetails);
     settings.newTaskDateChips = toDateChips(loaded.newTaskDateChips, DEFAULT_NEW_TASK_DATE_CHIPS);
     settings.detailDateChips = toDateChips(loaded.detailDateChips, DEFAULT_DETAIL_DATE_CHIPS);
 
@@ -843,6 +865,13 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     if (target.taskId !== undefined) view.ctx.showTask(target.taskId);
     if (target.tag !== undefined) view.ctx.activeTag = target.tag;
     view.ctx.render();
+  }
+
+  /** Open the view (see `activate`) at a task's row in its list and highlight it for a moment */
+  // @tg: implements:: [[openspec:inline-add-row#Notice for a task the board does not show]]
+  private async showTaskInList(id: string) {
+    const view = this.store.find(id) && (await this.activate());
+    if (view) await view.ctx.revealInList(id);
   }
 
   /** Open the Quiet Tasks view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */

@@ -399,6 +399,8 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 A click on a row opens the task's details, a double-click on its title edits the title in the row. With a mouse or pen a click on the title therefore waits 300 ms before it opens the details; see [[decisions#Title clicks wait for a double-click]].
 
+With "Open details by double-click" a click only selects the task, and a double-click beside the title or Enter opens the details; see [[decisions#Selecting without opening the details]].
+
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
 In the menu of a completed or failed task "Move to today" and "Move to yesterday" set the completion date and "Postpone one week" is disabled; see [[decisions#Date moves of completed tasks change the completion date]].
@@ -418,6 +420,7 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Editing a title by double-click]]
+- defines:: [[openspec:task-rows#Opening details by double-click]]
 - defines:: [[openspec:task-rows#Quick add in a row's title field]]
 - defines:: [[openspec:task-rows#Task menu]]
 - defines:: [[openspec:task-rows#Completion date from the task menu]]
@@ -462,7 +465,7 @@ In batch mode a checkbox takes the circle's exact place, so rows don't move when
 
 A muted "Add task" line after the open tasks of list sections, the single list, kanban list columns (pinned below the tasks) and the day cards of "My day" and "My week"; a click or Shift+`N` turns it into a field.
 
-Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `packages/plugin/src/view/AddRow.svelte`; opening it goes through [[packages/plugin/src/view/host.svelte.ts#TaskHost#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
+Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter or Ctrl/Cmd+Enter goes on to the task's subtasks, Ctrl/Cmd+Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `packages/plugin/src/view/AddRow.svelte`; opening it goes through [[packages/plugin/src/view/host.svelte.ts#TaskHost#openAddRow]], which keeps one field open at a time. While empty and focused, the field names its keys ([[decisions#Keys named in the add field]]). See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
 
 In a card without tasks the line takes the place of "No tasks"; `TaskGroup` and `DayRows` show "No tasks" only when no line is passed to them (or, in kanban columns, pinned below them). See [[decisions#Add task line instead of No tasks]].
 
@@ -472,6 +475,7 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 - defines:: [[openspec:inline-add-row#Opening the field]]
 - defines:: [[openspec:inline-add-row#Adding a task]]
 - defines:: [[openspec:inline-add-row#Adding a task as done]]
+- defines:: [[openspec:inline-add-row#Keys in the placeholder]]
 - defines:: [[openspec:inline-add-row#Defaults from the card]]
 - defines:: [[openspec:inline-add-row#List chip]]
 - defines:: [[openspec:inline-add-row#Live preview in the field]]
@@ -480,6 +484,21 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 - defines:: [[openspec:inline-add-row#Focus and scroll after adding]]
 - defines:: [[openspec:inline-add-row#Input method editors in the field]]
 - defines:: [[openspec:inline-add-row#Add task line on phones]]
+
+### Add subtask line
+
+A task's expanded subtasks end, before the completed ones, with a muted "Add subtask" line; it turns into a field that adds to the end of the task's subtasks.
+
+It is the same `AddRow.svelte`, given the parent's id by `packages/plugin/src/view/task/TaskRow.svelte`. Its key in `ctx.addRowKey` also holds a component id, because a task can be shown in several cards at once; the draft is kept per task. Shift+`N` skips these lines ([[packages/plugin/src/view/keyboard.ts#openAddRowForSelection]]). See [[decisions#Add subtask line works like the drawer's input]].
+
+Ctrl/Cmd+Enter switches between the levels: [[packages/plugin/src/view/host.svelte.ts#TaskHost#openSubtaskRow]] goes from a new task to its subtasks, [[packages/plugin/src/view/host.svelte.ts#TaskHost#openTaskRow]] goes back. A new task has no subtasks yet, so its row shows the line only while `ctx.addRowKey` is one of its own or a draft exists. See [[decisions#Ctrl+Enter switches between tasks and subtasks]].
+
+A new task the board doesn't show is kept in `ctx.newTasks`: `AddRow.svelte` shows it above its line through `packages/plugin/src/view/NewTaskRow.svelte`, which ends it. [[packages/plugin/src/view/newTaskNotice.ts#showNewTaskNotice]] then leads to [[packages/plugin/src/view/context.svelte.ts#QxViewContext#revealInList]]. See [[decisions#A new task stays until its subtasks are entered]].
+
+- defines:: [[openspec:inline-add-row#Add subtask line]]
+- defines:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+- defines:: [[openspec:inline-add-row#New task the board does not show]]
+- defines:: [[openspec:inline-add-row#Notice for a task the board does not show]]
 
 ## Menu button
 
@@ -688,7 +707,7 @@ A task shown on several cards is one step for `↑`/`↓`, and Space is left to 
 
 When no element has the focus (after opening the view by a command, or when the focused checkbox of a task that completing it hid goes away), keys reach only the document; while the view is the active tab, a document listener hands them to the same shortcuts.
 
-Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
+Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps, except the title field of a row and the "Add task" fields ([[task-lifecycle#Moving and reordering#Moving while typing]]).
 
 It also claims Ctrl/Cmd+F ("Search current file" in Obsidian) for the search box of the header, from a text field too ([[packages/plugin/src/view/keyboard.ts#onSearchKey]]). While a field's suggestion list is open, its own Scope is active instead and hands the key on as an event ([[packages/ui-obsidian/src/suggest/picker.ts#SEARCH_KEY_EVENT]]); see [[decisions#Ctrl+F focuses the view's search]].
 
@@ -756,15 +775,19 @@ The task store counts its writes in a [[packages/task-store/src/writeActivity.ts
 
 ## Usage hints
 
-Small cards that point to a faster way of doing what the user just did the slow way: batch mode, "Keep open" in the "New task" dialog, pinning to "My favorites", row swipes. Each shows only when its pattern happens, most never to those who know it.
+Small cards that point to a faster way of doing what the user just did the slow way. Each shows only when its pattern happens, most never to those who know it.
 
-Feature code only reports what happened: `plugin.hints.events.trigger(name, data)`, or [[packages/plugin/src/features/hints/index.ts#hintEvents]] where there is no reference to the plugin. The events and their data are typed in [[packages/plugin/src/features/hints/events.ts#HintEventMap]]: `task.changed` (one task changed from its menu, the drawer, a drag, a key, its circle or a swipe, with the change and its target; reported by [[packages/plugin/src/view/hints/report.ts#reportChange]] and its siblings right before the change), `undo.done` (the store's undo, which ends a series of changes since the task it restores can get a new id, see [[decisions#Task identity from content]]), `batch.entered` and `batch.action` ([[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]], [[packages/plugin/src/view/task/batchSelect.ts#runBatchOn]]; also for a dragged selection dropped on a list or a day), `newTask.opened`, `newTask.created`, `newTask.closed` and `newTask.keepOpenToggled` ([[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]] and `AddTask.svelte`), `nav.selected` for lists and tags chosen in the sidebar, its search, "My favorites" or the filter bar of "All" ([[packages/plugin/src/view/hints/report.ts#reportNav]]), `favorites.pinned` and `favorites.loaded` (the store's pin methods and the plugin on load), and `row.circleCompleted` and `row.swiped` (a row's circle with whether swipes apply to the row, and [[packages/plugin/src/view/task/swipe.ts#rowSwipes]]). See [[decisions#Features report events, hints interpret them]].
+They are about batch mode, "Keep open" in the "New task" dialog, pinning to "My favorites", row swipes and the keys that move a task being typed.
+
+Feature code only reports what happened: `plugin.hints.events.trigger(name, data)`, or [[packages/plugin/src/features/hints/index.ts#hintEvents]] where there is no reference to the plugin. The events and their data are typed in [[packages/plugin/src/features/hints/events.ts#HintEventMap]]: `task.changed` (one task changed from its menu, the drawer, a drag, a key, its circle or a swipe, with the change and its target; reported by [[packages/plugin/src/view/hints/report.ts#reportChange]] and its siblings right before the change), `undo.done` (the store's undo, which ends a series of changes since the task it restores can get a new id, see [[decisions#Task identity from content]]), `batch.entered` and `batch.action` ([[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]], [[packages/plugin/src/view/task/batchSelect.ts#runBatchOn]]; also for a dragged selection dropped on a list or a day), `newTask.opened`, `newTask.created`, `newTask.closed` and `newTask.keepOpenToggled` ([[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]] and `AddTask.svelte`), `nav.selected` for lists and tags chosen in the sidebar, its search, "My favorites" or the filter bar of "All" ([[packages/plugin/src/view/hints/report.ts#reportNav]]), `favorites.pinned` and `favorites.loaded` (the store's pin methods and the plugin on load), and `row.circleCompleted` and `row.swiped` (a row's circle with whether swipes apply to the row, and [[packages/plugin/src/view/task/swipe.ts#rowSwipes]]), `addRow.subtaskAdded` (an "Add subtask" field) and `keys.tabIndents` (its setting, on load and when changed). See [[decisions#Features report events, hints interpret them]].
 
 A hint ([[packages/plugin/src/features/hints/definitions.ts#HintDefinition]]) names a detector for its trigger and, except for the batch actions hint (see [[decisions#The batch hint doesn't retire when batch mode is used]]), one for "known", built from [[packages/plugin/src/features/hints/detectors.ts#once]], [[packages/plugin/src/features/hints/detectors.ts#streak]], [[packages/plugin/src/features/hints/detectors.ts#sequence]], [[packages/plugin/src/features/hints/detectors.ts#frequentSet]] and [[packages/plugin/src/features/hints/detectors.ts#countWithin]]; the hints are in [[packages/plugin/src/features/hints/definitions.ts#HINTS]]. The swipe hint is available only on touch devices and has no "Show me" ([[decisions#The hint follows taps on circles]]). The [[packages/plugin/src/features/hints/manager.ts#HintManager]] feeds every event to them, keeps the statuses and decides when a triggered hint shows: one card at a time, each hint once per session, three minutes after the last card closed, not while "Usage hints" is off, and only in an open place of its kind (a host). See [[decisions#The manager decides when a match becomes a card]] and [[decisions#Hint statuses from two saved facts and one session fact]].
 
 The hosts are `HintHost.svelte`, mounted at the bottom of the view's main column (above the batch bar) and at the top of the "New task" dialog, above the title; they render `HintCard.svelte` and highlight the elements with the hint's `data-hint-target` for "Show me": the "Batch" button and the `⋯` button, or the "Keep open" toggle. A card in the view floats over the board from a host row of zero height, so it takes no space. The view's host shows nothing while a dialog covers the view. The batch hint names "Batch edit" in the `⋯` menu when the header has collapsed far enough to move "Batch" there.
 
 The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "提示：{{text}}") and shows the part before the text in bold; the hint texts themselves stay plain, since locale strings outside settings carry no markup.
+
+A hint can bring buttons of its own (`actions`): the manager hands a click to the plugin, whose `runHintAction` in `main.ts` turns the setting on; the event of that change retires the hint, which closes the card.
 
 - defines:: [[openspec:usage-hints#Hint card]]
 - defines:: [[openspec:usage-hints#Hint statuses]]
@@ -774,6 +797,7 @@ The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "�
 - defines:: [[openspec:usage-hints#Keep open hint]]
 - defines:: [[openspec:usage-hints#Pin to favorites hint]]
 - defines:: [[openspec:usage-hints#Swipe hint]]
+- defines:: [[openspec:usage-hints#Keys while typing hint]]
 
 ## Phone layout
 

@@ -4,7 +4,8 @@
 
 Defines the "Add task" line in cards and columns: where it is shown, the field it turns into, its
 keys, the defaults it takes from its card, the live preview, the list chip of day cards, handing
-over to the "New task" dialog, focus and scroll after adding, input method editors and phones.
+over to the "New task" dialog, switching between tasks and subtasks, focus and scroll after adding, input method editors and phones. Also
+defines the "Add subtask" line of a task's expanded subtasks.
 
 ## Requirements
 
@@ -73,7 +74,7 @@ panel" for the panel's line).
 Clicking the "Add task" line SHALL turn it into a text field in place, with the focus in it. Only
 one field SHALL be open at a time: opening another one closes the first. Shift+`N` (see main-view
 "Keyboard shortcuts") SHALL open the field of the card that holds the selected task, otherwise of
-the first card that shows the line, and scroll it into view.
+the first card that shows the line, and scroll it into view. It SHALL NOT open an "Add subtask" line.
 
 #### Scenario: Click opens the field
 - **WHEN** the user clicks "Add task" in the `Home` section
@@ -89,6 +90,11 @@ the first card that shows the line, and scroll it into view.
 - **WHEN** the user presses Shift+`N`
 - **THEN** the field of the `Work` section opens with the focus in it
 
+#### Scenario: Shift+N with expanded subtasks
+- **GIVEN** the subtasks of a task in `Home` are expanded in "All"
+- **WHEN** the user presses Shift+`N`
+- **THEN** the field "Add task" of the `Home` section opens, not the task's "Add subtask" line
+
 #### Scenario: Shift+N without a selection
 - **GIVEN** "My day" is shown and no task is selected
 - **WHEN** the user presses Shift+`N`
@@ -96,8 +102,9 @@ the first card that shows the line, and scroll it into view.
 
 ### Requirement: Adding a task
 
-Enter or Ctrl/Cmd+Enter in the field SHALL add the task to the end of its list, with the text read
-by quick-add parsing, show the notice "Added to <list>", clear the field and keep it open. When the
+Enter, Shift+Enter or Ctrl/Cmd+Enter in the field SHALL add the task to the end of its list, with the text read
+by quick-add parsing, show the notice "Added to <list>" and clear the field. Enter SHALL keep it
+open; Shift+Enter and Ctrl/Cmd+Enter SHALL go on to the task's subtasks (see "Switching between tasks and subtasks"). When the
 task is not shown in the card it was typed in because of a recognized date, the notice SHALL also
 name the date. An empty field SHALL add nothing. A second submission while one is in progress SHALL
 be ignored. Each added task SHALL be one undo step.
@@ -114,7 +121,7 @@ be ignored. Each added task SHALL be one undo step.
 
 #### Scenario: Ctrl+Enter adds
 - **WHEN** the user types `Buy bread` and presses Ctrl+Enter (Cmd+Enter on macOS)
-- **THEN** the open task `Buy bread` is added and the field stays open
+- **THEN** the open task `Buy bread` is added, once
 
 #### Scenario: Quick-add parsing
 - **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
@@ -137,18 +144,14 @@ be ignored. Each added task SHALL be one undo step.
 
 ### Requirement: Adding a task as done
 
-Shift+Enter or Ctrl/Cmd+Shift+Enter in the field SHALL add the task as done, as "Create as done" of
+Ctrl/Cmd+Shift+Enter in the field SHALL add the task as done, as "Create as done" of
 the "New task" dialog does: completed on its date, or on today when it has none, with the notice
 "Added completed task to <list>". The field SHALL be cleared and stay open.
 
-#### Scenario: Shift+Enter adds as done
-- **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
-- **WHEN** the user types `Call mum` and presses Shift+Enter
-- **THEN** `Call mum` is added to `Home` as a completed task with the date 2026-12-18, the notice "Added completed task to "Home"" is shown and the field is empty and open
-
 #### Scenario: Ctrl+Shift+Enter adds as done
+- **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
 - **WHEN** the user types `Call mum` and presses Ctrl+Shift+Enter (Cmd+Shift+Enter on macOS)
-- **THEN** `Call mum` is added as a completed task
+- **THEN** `Call mum` is added to `Home` as a completed task with the date 2026-12-18, the notice "Added completed task to "Home"" is shown and the field is empty and open
 
 ### Requirement: Defaults from the card
 
@@ -368,3 +371,283 @@ The notice SHALL read "Added to <list>", and the field SHALL be cleared and stay
 - **GIVEN** the field holds `/tr` and the suggestions are shown
 - **WHEN** the user presses Escape
 - **THEN** the suggestions close, the field stays open and still holds `/tr`
+
+### Requirement: Add subtask line
+
+A task whose subtasks are expanded in its row SHALL show a muted "Add subtask" line with a plus icon
+after its open subtasks and above "Completed subtasks (n)", indented like the subtasks, on every
+board with task rows and in the Today panel. This SHALL also apply to a subtask that has expanded
+subtasks of its own. The line SHALL NOT be shown in batch mode.
+
+It SHALL open, keep its draft and be left like the "Add task" line (see "Opening the field" and
+"Leaving the field"), with the live preview and the phones' send button. If the task is shown in
+several cards, only the clicked line SHALL open. Enter SHALL add the text, read by quick-add parsing,
+as the last subtask, and Ctrl/Cmd+Shift+Enter as a completed one; the field SHALL be
+cleared, stay open and keep the focus, and no notice SHALL be shown. Shift+Enter and Ctrl/Cmd+Enter SHALL add the
+subtask too and go back to adding tasks (see "Switching between tasks and subtasks"). Each added
+subtask SHALL be one undo step.
+
+The subtask SHALL get no date from the day card, no active tag and none of the list's defaults for
+new tasks. The field SHALL have no list chip, no template suggestions and no expand button, and
+Alt+Enter SHALL do nothing in it.
+
+#### Scenario: Line below the open subtasks
+- **GIVEN** a task with the open subtasks `A` and `B` and the completed subtask `C`
+- **WHEN** the user expands its subtasks
+- **THEN** its row shows `A`, `B`, "Add subtask" and "Completed subtasks (1)", in this order
+
+#### Scenario: No line while collapsed
+- **GIVEN** the subtasks of a task are collapsed
+- **THEN** no "Add subtask" line is shown
+
+#### Scenario: No line in batch mode
+- **GIVEN** the subtasks of a task are expanded
+- **WHEN** the user turns batch mode on
+- **THEN** no "Add subtask" line is shown
+
+#### Scenario: Add several subtasks
+- **GIVEN** the user clicked "Add subtask" of a task with the subtask `A`
+- **WHEN** the user types `B`, presses Enter, types `C` and presses Enter
+- **THEN** the task's subtasks are `A`, `B` and `C`, the field is empty and has the focus, and no drawer is open
+
+#### Scenario: Add a completed subtask
+- **WHEN** the user types `Done` in the field and presses Ctrl+Shift+Enter
+- **THEN** `Done` is added as a completed subtask and the count of "Completed subtasks" goes up by one
+
+#### Scenario: No defaults for subtasks
+- **GIVEN** the tag filter `#home` is active in "My day" and a task of today's card has expanded subtasks
+- **WHEN** the user adds `Buy paint` from its "Add subtask" line
+- **THEN** the subtask `Buy paint` has no date and no tag
+
+#### Scenario: Date typed in a subtask
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user adds `Call shop tomorrow` from an "Add subtask" line
+- **THEN** the subtask `Call shop` is added with the date 2026-12-06
+
+#### Scenario: Subtask of a subtask
+- **GIVEN** the subtask `A` has a subtask of its own and both levels are expanded
+- **WHEN** the user adds `Deep` from the "Add subtask" line of `A`
+- **THEN** `Deep` is the last subtask of `A`
+
+#### Scenario: Task shown in several cards
+- **GIVEN** a task from 2026-12-05 to 2026-12-06 with expanded subtasks is shown in two cards of "My day"
+- **WHEN** the user clicks "Add subtask" in the second card
+- **THEN** the field opens in the second card and the first card shows the line
+
+#### Scenario: Select text with the mouse
+- **GIVEN** an "Add subtask" field holds `Buy paint`
+- **WHEN** the user drags the mouse over the text
+- **THEN** the text is selected and the task row is not dragged
+
+#### Scenario: Escape discards the subtask
+- **WHEN** the user types `Bu` in the field and presses Escape
+- **THEN** no subtask is added and the line "Add subtask" is shown
+
+#### Scenario: Chip switched off
+- **GIVEN** the "Add subtask" field holds `Read #a` and the chip "#a" is off
+- **WHEN** the user presses Enter
+- **THEN** the subtask `Read a` is added without the tag, and the chips of the next subtask are on
+
+### Requirement: Switching between tasks and subtasks
+
+After adding the task of an "Add task" field, Shift+Enter or Ctrl/Cmd+Enter SHALL expand the new task and open its
+"Add subtask" field with the focus, although the task has no subtasks yet, also when the board does
+not show the new task (see "New task the board does not show"). In the empty "Add task" field,
+both SHALL do nothing.
+
+In an "Add subtask" field, Shift+Enter or Ctrl/Cmd+Enter SHALL add the typed subtask, if any, and open an "Add task"
+field with the focus: the one the task was added from, otherwise that of the card the task is shown
+in, otherwise the first one on the board. On boards without "Add task" lines the subtask SHALL be
+added and the field SHALL stay open.
+
+A task without subtasks SHALL show its "Add subtask" line only while the field is open or holds a
+draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
+
+#### Scenario: On to the subtasks
+- **GIVEN** the "Add task" field of the `Home` section is open
+- **WHEN** the user types `Plan trip` and presses Ctrl+Enter (Cmd+Enter on macOS)
+- **THEN** `Plan trip` is added to `Home`, and the "Add subtask" field below it is open and has the focus
+
+#### Scenario: Shift+Enter switches too
+- **GIVEN** the "Add task" field of the `Home` section is open
+- **WHEN** the user types `Plan trip`, presses Shift+Enter, types `Pack` and presses Shift+Enter
+- **THEN** the open task `Plan trip` has the open subtask `Pack`, and the "Add task" field of `Home` has the focus
+
+#### Scenario: Back to tasks with a last subtask
+- **GIVEN** the user added `Plan trip` with Ctrl+Enter and then the subtask `Book train` with Enter
+- **WHEN** the user types `Pack` and presses Ctrl+Enter
+- **THEN** `Plan trip` has the subtasks `Book train` and `Pack`, and the "Add task" field of `Home` is open and has the focus
+
+#### Scenario: Back to tasks from the empty field
+- **GIVEN** the user added `Plan trip` with Ctrl+Enter
+- **WHEN** the user presses Ctrl+Enter in the empty "Add subtask" field
+- **THEN** no subtask is added, the "Add task" field has the focus and `Plan trip` shows no "Add subtask" line
+
+#### Scenario: Leaving without a subtask
+- **GIVEN** the user added `Plan trip` with Ctrl+Enter
+- **WHEN** the user presses Escape in the "Add subtask" field
+- **THEN** `Plan trip` stays, without an "Add subtask" line
+
+#### Scenario: From a clicked subtask line
+- **GIVEN** the user clicked "Add subtask" of a task in the `Work` section
+- **WHEN** the user types `Call` and presses Ctrl+Enter
+- **THEN** the subtask is added and the "Add task" field of `Work` has the focus
+
+#### Scenario: Task shown in another day card
+- **GIVEN** today is 2026-12-18 and the "Add task" field of today's card in "My day" is open
+- **WHEN** the user types `Dentist tomorrow` and presses Ctrl+Enter, and then Ctrl+Enter again
+- **THEN** the "Add subtask" field opens in tomorrow's card, and then the "Add task" field of today's card has the focus
+
+#### Scenario: Board without Add task lines
+- **GIVEN** the user clicked "Add subtask" of a task in "Matrix"
+- **WHEN** the user types `Call` and presses Ctrl+Enter
+- **THEN** the subtask is added and the "Add subtask" field stays open with the focus
+
+### Requirement: Moving the field with the keyboard
+
+In an "Add task" or "Add subtask" field, Alt with the arrow keys SHALL move the place where the typed task is added,
+in the Quiet Tasks view and in the Today panel, without changing an existing task:
+
+- Alt+→ SHALL go one level down, to the "Add subtask" field of the last open task shown above the field on its level.
+- Alt+← SHALL go one level up: from the subtasks of a subtask to those of the task it belongs to, and from the subtasks of a
+  top-level task to the "Add task" field the task was added from, or else that of its card.
+- Alt+↑ and Alt+↓ SHALL go from an "Add subtask" field to that of the previous or next open task on the same level in
+  the card, and from an "Add task" field to that of the previous or next card.
+
+Where there is no such place, nothing SHALL happen. The typed text, the preview chips switched off and the text selection
+SHALL come along. A text that waited in the other field SHALL be shown there again once the carried one has gone on, is
+added or is discarded. A task the field goes into SHALL be expanded; when the field leaves it without a subtask added, it SHALL
+be collapsed again if it was collapsed before, except when the field goes further down inside it. A held Alt+→ or Alt+←
+SHALL NOT repeat. While "Tab and Shift+Tab indent tasks" is on, Tab and Shift+Tab SHALL act as Alt+→ and Alt+← (see
+task-operations "Tab as an indent key").
+
+#### Scenario: One level up and down
+- **GIVEN** `Home` contains `trip` with the subtask `train`, then `call`, and `Pack bags` is typed in the "Add subtask" field of `trip`
+- **WHEN** the user presses Alt+→
+- **THEN** the text is in the "Add subtask" field of `train`
+- **WHEN** the user presses Alt+← twice
+- **THEN** the text is in the "Add task" field of `Home`, with the focus and the cursor where it was in the text
+- **WHEN** the user presses Alt+→ and Enter
+- **THEN** `Pack bags` is a subtask of `call`
+
+#### Scenario: To the next task
+- **GIVEN** `Home` contains `x`, collapsed with a subtask, and `trip`, whose "Add subtask" field holds `Pack`
+- **WHEN** the user presses Alt+↑
+- **THEN** `x` is expanded and `Pack` is in its "Add subtask" field
+- **WHEN** the user presses Alt+↓
+- **THEN** `Pack` is in the field of `trip` again and `x` is collapsed
+
+#### Scenario: To the next card
+- **GIVEN** `Buy milk` is typed in the "Add task" field of `Home`, followed by the section `Work`
+- **WHEN** the user presses Alt+↓ and Enter
+- **THEN** `Buy milk` is added to `Work`
+
+#### Scenario: Text waiting in the other field
+- **GIVEN** the "Add task" field of `Home` holds the draft `Later` and `Pack` is typed in an "Add subtask" field
+- **WHEN** the user presses Alt+← and Enter
+- **THEN** `Pack` is added as a task and the field shows `Later`
+
+#### Scenario: In the Today panel
+- **GIVEN** `sub` is typed in the "Add task" field of a card of the Today panel whose last open task is `b`
+- **WHEN** the user presses Alt+→
+- **THEN** `sub` is in the "Add subtask" field of `b`
+
+### Requirement: Keys in the placeholder
+
+While it has the focus, the empty "Add task" field SHALL name its keys after its placeholder, with the keys in bold: "Add task ·
+**↵** to create task · **shift ↵** or **ctrl ↵** to create & add subtasks". The empty "Add subtask" field
+SHALL show "Add subtask · **↵** to create subtask · **shift ↵** or **ctrl ↵** to create & go back to tasks",
+and on boards without "Add task" lines only "Add subtask · **↵** to create subtask". On macOS "ctrl"
+SHALL be "cmd". A field too narrow for the text SHALL cut it off with "…"; the field's tooltip SHALL hold
+the whole text. On touch devices the placeholder and the tooltip SHALL be "Add task" or "Add subtask"
+alone. The lines at rest and a field without the focus SHALL NOT name the keys.
+
+#### Scenario: Keys of the Add task field
+- **WHEN** the user opens an "Add task" field
+- **THEN** it shows "Add task · ↵ to create task · shift ↵ or ctrl ↵ to create & add subtasks" until something is typed
+
+#### Scenario: Focus in the list chip
+- **GIVEN** the empty "Add task" field of a day card is open
+- **WHEN** the focus moves to its list chip
+- **THEN** the field shows only "Add task", and the keys again once the focus is back in it
+
+#### Scenario: Keys of the Add subtask field
+- **WHEN** the user opens an "Add subtask" field in a list section
+- **THEN** it shows "Add subtask · ↵ to create subtask · shift ↵ or ctrl ↵ to create & go back to tasks"
+
+#### Scenario: Subtask keys on a board without Add task lines
+- **WHEN** the user opens an "Add subtask" field in "Matrix"
+- **THEN** it shows "Add subtask · ↵ to create subtask"
+
+#### Scenario: Keys on macOS
+- **GIVEN** Obsidian runs on macOS
+- **THEN** the fields show "cmd ↵" in place of "ctrl ↵"
+
+#### Scenario: Touch device
+- **GIVEN** the device has a touch screen as its main pointer
+- **WHEN** the user opens an "Add task" field
+- **THEN** its placeholder is "Add task"
+
+### Requirement: New task the board does not show
+
+A task added with Shift+Enter or Ctrl/Cmd+Enter that the board does not show, because of its date, a filter, the
+search or the chosen context, SHALL be shown as a row above the "Add task" line it was added with
+while its subtasks are entered. It SHALL leave the board once no "Add subtask" field of the task or
+of its subtasks is open or holds a draft: after going back to tasks, after Escape, and when
+the empty field is left. A press inside the row SHALL keep it until the next press or key outside of
+it. Opening another board or collapsing the card SHALL end it too.
+
+If the board itself shows the task meanwhile, only that row SHALL stay, with the open field and the
+focus.
+
+#### Scenario: Subtasks of a task for a later day
+- **GIVEN** today is 2026-12-18 and the "Add task" field of today's card in "My day" is open
+- **WHEN** the user types `Dentist 2027-03-18`, presses Ctrl+Enter, types `Call`, presses Enter, types `Bring card` and presses Ctrl+Enter
+- **THEN** today's card shows `Dentist` with its subtasks until the last Ctrl+Enter, and then the "Add task" field has the focus and the card shows `Dentist` no more
+
+#### Scenario: Leaving the empty field
+- **GIVEN** today's card shows such a task with its empty "Add subtask" field open
+- **WHEN** the user presses Escape or clicks elsewhere
+- **THEN** the card shows the task no more
+
+#### Scenario: Draft of a subtask
+- **GIVEN** today's card shows such a task and `Ca` is typed in its "Add subtask" field
+- **WHEN** the user clicks elsewhere
+- **THEN** the card still shows the task, with the draft
+
+#### Scenario: A subtask makes the board show it
+- **GIVEN** "All" is searched for `milk` and the user added `Shopping` with Ctrl+Enter
+- **WHEN** the user adds the subtask `Oat milk`
+- **THEN** the board shows `Shopping` once, among the matches, with the "Add subtask" field open and focused, and no notice is shown later
+
+#### Scenario: Another board
+- **GIVEN** today's card shows such a task
+- **WHEN** the user opens "Unscheduled"
+- **THEN** the notice for the task is shown
+
+### Requirement: Notice for a task the board does not show
+
+When such a task leaves the board, and the board shown then does not show it either, a notice SHALL
+name the task and its list for 8 seconds, with the link "Show in list". A task that was deleted
+meanwhile SHALL get none.
+
+A click anywhere on the notice SHALL open the Quiet Tasks view, also from the Today panel, at the
+task's list, expand the task, scroll its row into view, give it the focus and highlight it for
+about 2 seconds. The detail drawer SHALL stay closed. The search, the filters and the chosen context
+SHALL be removed only if they hide the task. With reduced motion the highlight SHALL not fade. If the
+list still has no row for the task, its details SHALL open.
+
+#### Scenario: Click on the notice
+- **GIVEN** `Dentist` of the list `Home` left today's card, with the notice ""Dentist" is in "Home" and not shown here. Show in list"
+- **WHEN** the user clicks the notice
+- **THEN** the list `Home` is shown, and the row of `Dentist` has the focus and is highlighted for a moment
+
+#### Scenario: Search that hides the task
+- **GIVEN** the notice for `Dentist` is shown and the search is `milk`
+- **WHEN** the user clicks the notice
+- **THEN** the search is empty and the row of `Dentist` has the focus
+
+#### Scenario: From the Today panel
+- **GIVEN** the notice comes from the Today panel and the Quiet Tasks view is closed
+- **WHEN** the user clicks the notice
+- **THEN** the Quiet Tasks view opens at the list `Home` with the row of `Dentist` highlighted

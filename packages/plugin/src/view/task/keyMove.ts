@@ -63,7 +63,7 @@ export function dayIdsOf(ctx: QxViewContext, date: string): string[] {
 
 /** The tasks the keys act on: the task `id`, in batch mode the selected tasks, otherwise the selected task */
 export function keyTargets(ctx: QxViewContext, id?: string): TaskHit[] {
-  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
+  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : [ctx.targetId()].filter((x) => x !== null);
   return ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
 }
 

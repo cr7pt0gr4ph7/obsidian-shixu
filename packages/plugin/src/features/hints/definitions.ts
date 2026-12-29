@@ -15,6 +15,9 @@ export interface HintEnv {
   moreMenu?: boolean;
 }
 
+/** What a button of a hint can do; the plugin runs it (`runHintAction` in main.ts) */
+export type HintAction = "enable-tab-indents";
+
 export interface HintDefinition {
   /** Saved in the settings: never rename one */
   id: string;
@@ -23,6 +26,8 @@ export interface HintDefinition {
   placement: HintPlacement;
   /** `data-hint-target` of the elements "Show me" highlights; none: no "Show me" */
   target?: string;
+  /** Buttons of its own, before "Don't show again" */
+  actions?: { action: HintAction; label: () => string }[];
   /** False where the hint doesn't apply now (disabled by the system, not saved) */
   available?: () => boolean;
   /** A fresh detector for the pattern that triggers the hint */
@@ -177,5 +182,16 @@ const swipeRows: HintDefinition = {
   known: () => once((ev) => ev.name === "row.swiped"),
 };
 
+// @tg: implements:: [[openspec:usage-hints#Keys while typing hint]]
+const typingKeys: HintDefinition = {
+  id: "typing-keys",
+  placement: "view",
+  text: () => tr("hints.typingKeys"),
+  actions: [{ action: "enable-tab-indents", label: () => tr("hints.enableTabIndents") }],
+  available: () => !isCoarsePointer(),
+  trigger: () => once((ev) => eventOf(ev, "addRow.subtaskAdded")?.data.tabIndents === false),
+  known: () => once((ev) => eventOf(ev, "keys.tabIndents")?.data.on === true),
+};
+
 /** Every hint, in the order they are considered when several are due at once */
-export const HINTS: HintDefinition[] = [batchActions, keepOpen, pinFavorites, swipeRows];
+export const HINTS: HintDefinition[] = [batchActions, keepOpen, pinFavorites, swipeRows, typingKeys];

@@ -821,7 +821,7 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
 inline-add-row "Opening the field"); `/` focuses the search (so does Ctrl/Cmd+F, see "Focusing the search with Ctrl+F"); `↑`/`↓`, pressed without Alt, select the
-previous/next visible task (wrapping around; in the sidebar they move the focus, see sidebar "Sidebar by keyboard") and open it in the detail drawer, except in batch mode, and
+previous/next visible task (wrapping around; in the sidebar they move the focus, see sidebar "Sidebar by keyboard") and open it in the detail drawer, except in batch mode and where a click only selects (see task-rows "Opening details by double-click"), and
 stop once at a task that is shown in several places, at the first of them; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Alt+`→`/`←` make it a subtask of
 the task above and a top-level task again (see task-operations "Indenting tasks with the keyboard"); Space completes or reopens the
@@ -938,7 +938,7 @@ theme. A control focused by a click SHALL NOT be marked.
 Escape SHALL, in this order of precedence: leave a focused text
 field, close the detail drawer opened from the "What now?" screen, close the "What now?" screen (see
 what-now "Leaving the screen"), leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
-close the detail drawer (saving pending edits), leave batch mode, or clear the search and tag filter.
+close the detail drawer (saving pending edits), clear the selection of a task whose details are closed, leave batch mode, or clear the search and tag filter.
 In "Goals", "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
 menu is open, Escape SHALL close the menu and do nothing else. While a dialog is open, keys SHALL act only in the
 dialog, also when nothing in it has the focus. While the view is the active tab,

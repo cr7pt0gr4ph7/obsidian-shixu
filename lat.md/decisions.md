@@ -930,6 +930,14 @@ A setting on a page takes one more click. Obsidian's settings search, from 1.13,
 
 - motivated_by:: [[decisions#Settings tab from setting definitions]] {weight: primary}
 
+## Accessibility settings are shown twice
+
+The page "Accessibility" comes first under "More settings" and repeats settings of other pages that can disturb screen readers or keyboard use; each also stays on the page of its area. Asked for by the user.
+
+Someone who relies on a screen reader finds all of them in one place, others where they expect them. Both pages are built from the same definition, so name, description and value can't differ. A new setting with such an effect belongs on this page too, with a paragraph on the effect.
+
+- motivated_by:: [[decisions#One page per settings area]] {weight: primary}
+
 ## Shelved tasks stay in Schedule
 
 "Schedule" lists the shelved tasks of the shown day among the others, marked with the shelf icon; the day cards leave them out.
@@ -1072,6 +1080,21 @@ Keep both: "No tasks" and the line in every empty card, as first shipped.
 
 It narrows [[decisions#Add task line always shown, muted]] for empty cards; the line itself stays as decided there.
 
+## Add subtask line works like the drawer's input
+
+The "Add subtask" line of an expanded task looks and opens like "Add task", but adds what the subtask input of the detail drawer adds: no day, active tag or list defaults, no templates, no hand-over to the dialog and no notice.
+
+Both places then give the same subtask for the same text. The dialog cannot create a subtask of an existing task, so there is nothing to hand over to. The new row appears directly above the field, and one added as done raises the count below it, so a notice per subtask would only repeat what is seen.
+
+<option outcome="rejected">
+
+Show the line under tasks without subtasks too: they have no chevron and cannot be expanded, and a chevron on every row would make the boards busier. Their first subtask is added in the detail drawer.
+
+</option>
+
+- motivated_by:: [[decisions#Add task line always shown, muted]] {weight: primary}
+- motivated_by:: [[decisions#Inline add row after the open tasks]] {weight: secondary, note: "the same place: after the open rows, above the completed ones"}
+
 ## Plus buttons and N keep opening the dialog
 
 The `+` buttons of cards, columns, the header and the sidebar and the key `N` open the "New task" dialog as before. The field is opened by clicking the line or with Shift+`N`.
@@ -1095,9 +1118,9 @@ The dialog stays one key away for tasks that need its other fields, existing hab
 
 ## Keys of the add field
 
-Enter and Ctrl/Cmd+Enter add the task; Shift+Enter and Ctrl/Cmd+Shift+Enter add it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
+Enter adds the task, Shift+Enter and Ctrl/Cmd+Enter add it and go on to its subtasks; Ctrl/Cmd+Shift+Enter adds it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
 
-Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter mean the same as in the dialog and the detail drawer, so a user who learned them there is not surprised. The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
+Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter submit as in the dialog and the detail drawer, so a user who learned them there is not surprised; the first also switches the level ([[decisions#Ctrl+Enter switches between tasks and subtasks]]). The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter does the same as Ctrl/Cmd+Enter, asked for by the user: it needs no claim from Obsidian's keymap and works when the claim fails. It added as done before.
 
 <consequence kind="bad">
 
@@ -1113,6 +1136,40 @@ No "add as done" in the field, dialog only: simpler, but logging finished work i
 
 - motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
 - motivated_by:: [[constraints#Input method editors]] {weight: primary}
+
+## Ctrl+Enter switches between tasks and subtasks
+
+In an "Add task" field, Ctrl/Cmd+Enter (or Shift+Enter) adds the task and opens its "Add subtask" field; there it adds the subtask, if one is typed, and goes back to adding top-level tasks. Asked for by the user.
+
+A task with its subtasks can then be typed without the mouse. Before, the key did the same as Enter, so nothing is lost. It goes back to the field the task was added from, also when the task landed in another day's card, so the next task gets the same defaults. The empty subtask field switches too, for a user who added the last subtask with Enter. As done (Ctrl/Cmd+Shift+Enter) doesn't switch: a finished task rarely gets new subtasks.
+
+- motivated_by:: [[decisions#Keys of the add field]] {weight: primary}
+
+## Keys named in the add field
+
+The empty "Add task" and "Add subtask" fields name their keys after the placeholder while they have the focus, the keys in bold. Asked for by the user.
+
+A native placeholder has one style, so a layer above the field shows the text and the native one is transparent. Only the focused field names keys, since they work only there: the lines at rest stand in every card and below every expanded task, and would be noise. Touch devices get the plain placeholder, as they have the send button and no modifier keys. A narrow card cuts the text off, so the tooltip repeats it.
+
+- motivated_by:: [[decisions#Keys of the add field]] {weight: primary}
+- motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]]
+
+## A new task stays until its subtasks are entered
+
+A task added with Ctrl/Cmd+Enter that the board doesn't show stays in its card until its subtasks are entered. Then it goes, and a notice that can be clicked leads to its row in its list. Asked for by the user.
+
+It stays above the "Add task" line and not at its place in the order, because it has none on this board. "Entered" means that no subtask field is open or holds a draft, so typed text never disappears. A press inside the row keeps it, or its menu and title could not be used.
+
+The notice leads to the row and not to the details: the drawer would cover the list, on phones all of it. The highlight fades by itself, since a selected row stands for an open drawer. The whole notice can be clicked because Obsidian closes it on any click, so a click beside a link would lose the way to the task. Filters go only if they hide the task.
+
+- motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]] {weight: primary}
+- motivated_by:: [[constraints#Obsidian notices are short-lived]]
+
+<option outcome="rejected">
+
+Staying in the "Add task" field when the board doesn't show the task: its subtasks could only be added after looking for it.
+
+</option>
 
 ## Text is never added without a key
 
@@ -2552,7 +2609,7 @@ The keys act whether or not a drop on the right half of a row nests: that settin
 
 <option outcome="rejected">
 
-Tab and Shift+Tab, as in Obsidian's editor and in outliners: Tab moves the focus through the view, its sidebar and the open details, and a user of the keyboard alone would lose the way out of a row.
+Tab and Shift+Tab by default, as in Obsidian's editor and in outliners: Tab moves the focus through the view, its sidebar and the open details, and a user of the keyboard alone would lose the way out of a row. Users who want them turn them on ([[decisions#Tab indents only when turned on]]).
 
 </option>
 
@@ -2561,6 +2618,45 @@ Tab and Shift+Tab, as in Obsidian's editor and in outliners: Tab moves the focus
 Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on keyboard layouts where the brackets need a modifier.
 
 </option>
+
+- motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: primary}
+
+## Tab indents only when turned on
+
+Tab and Shift+Tab act as Alt+→ and Alt+← only while "Tab and Shift+Tab indent tasks" is on; it is off by default. The user decided this on 2026-12-29.
+
+People who use the keyboard alone or a screen reader need Tab to move the focus, so nobody loses it unasked. A usage hint after the first inline subtask names the Alt keys and offers to turn Tab on. While the details are open, Tab leads into them and through them, also from the selected row: their fields can't be reached otherwise. A click usually opens the details, so a selected task is indented with Tab mostly where [[decisions#Selecting without opening the details]] applies. Escape leaves a field or the selected task, after which Tab moves the focus again.
+
+- motivated_by:: [[decisions#Alt with the arrow keys indents]] {weight: primary}
+
+## Carrying the add field
+
+In an "Add task" or "Add subtask" field, Alt with the arrow keys carries the typed task to another level or parent, as an outliner does; existing tasks don't change. Asked for by the user.
+
+The text moves from field to field instead of an unsaved row, so every place adds with its own defaults and Enter needs no new rule. A text already waiting in the target field is set aside and comes back, so nothing typed is lost. Tasks expanded only on the way are collapsed again.
+
+Unlike a move of an existing task, the field also goes into a subtask, as its "Add subtask" line takes tasks there anyway.
+
+<option outcome="rejected">
+
+The keys move the task whose subtasks are entered: in the field the user thinks of the task being typed.
+
+</option>
+
+<consequence kind="bad">
+
+On macOS, Option with the arrow keys no longer jumps by words or paragraphs in these fields and in a title edited in its row.
+
+</consequence>
+
+- motivated_by:: [[decisions#Alt with the arrow keys indents]] {weight: primary}
+- motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]]
+
+## The edited title belongs to the host
+
+Which title is edited, and what is typed, is kept in `ctx.titleEdit`, not in the row: a move to another card or level renders the row anew, and the field has to open again with the text.
+
+Removing the old row blurs its field, which would save the title; while the task is being moved, that is ignored. The row element is kept too, since a task may be shown in several cards and only one of them shows the field.
 
 - motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: primary}
 
@@ -3158,6 +3254,22 @@ A mouse click on a task's title opens the details only after 300 ms without a se
 <option outcome="rejected">
 
 Opening the details at the first click and closing them at the second: they flash up, and in the Today panel the second click lands on the dialog's backdrop, not on the title.
+
+</option>
+
+## Selecting without opening the details
+
+A setting, off by default, makes a click on a task row only select the task; a double-click or Enter opens its details. The user asked for it on 2026-12-29.
+
+The open drawer covers the board, so keys that act on the selected task, such as Tab, could hardly be used with it. A double-click on a title still edits it where that is on, the user's choice; elsewhere the title is like the rest of the row. The host keeps one selected task and whether its details show, so everything that opens a task by setting `selectedId` still does.
+
+A selection without details is visible only as a row, so [[packages/plugin/src/view/context.svelte.ts#QxViewContext#targetId]] gives keys and commands no task that the board doesn't show.
+
+- motivated_by:: [[decisions#Tab indents only when turned on]]
+
+<option outcome="rejected">
+
+The setting in the Today panel too: nothing there acts on a selected task, so a click would do nothing useful.
 
 </option>
 

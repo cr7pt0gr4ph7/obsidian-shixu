@@ -76,7 +76,8 @@ export function taskTarget(ctx: QxViewContext): TaskTarget {
     const ids = batchSelection(ctx);
     return ids.length ? { kind: "batch", ids } : null;
   }
-  const hit = ctx.selectedId ? ctx.store.find(ctx.selectedId) : null;
+  const id = ctx.targetId();
+  const hit = id ? ctx.store.find(id) : null;
   return hit ? { kind: "task", task: hit.task, list: hit.list } : null;
 }
 

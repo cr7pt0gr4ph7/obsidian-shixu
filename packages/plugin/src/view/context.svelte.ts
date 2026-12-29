@@ -4,7 +4,10 @@
 // not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
 // store data or settings read `rev` to recompute.
 import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
-import { App, Menu } from "obsidian";
+import { App, Menu, Platform } from "obsidian";
+import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
+import { DOUBLE_CLICK_MS } from "#obsidian-plugin/view/task/titleClick";
+import { flushSync } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
@@ -20,9 +23,12 @@ import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
-import { clickFilter, negateKey } from "./filters";
+import { clearAllFilters, clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
 import { dropHints } from "#obsidian-plugin/view/task/splitRow";
+import { moveSelection } from "#obsidian-plugin/view/task/keyMove";
+import { indentSelection, unindentSelection } from "#obsidian-plugin/view/task/keyIndent";
+import type { InlineMove } from "./inlineKeys";
 import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
@@ -39,6 +45,9 @@ import type { DayEvent } from "@quiet-tasks/calendar/days";
 import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { undoLatest, undoThrough } from "./undoNotice";
 import { isOpenStatus, type TaskStatus } from "#obsidian-plugin/statuses";
+
+/** How long the row a notice led to is highlighted (ms), as long as its animation (`qx-task-highlight`) */
+const HIGHLIGHT_MS = 2400;
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -310,11 +319,18 @@ export class QxViewContext extends TaskHost {
     this.timetable = null;
     this.addRowKey = null;
     this.addRowDrafts.clear();
+    this.addRowParked = null;
     for (const off of this.addRowPartsOff.values()) off.clear();
     if (sec === "month") this.needScrollMonthToSelected = true;
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
     this.refresh();
+    if (this.newTasks.length) {
+      // Whether the new board shows them: with all its rows
+      this.firstPaint = false;
+      flushSync();
+      for (const n of this.newTasks) this.finishNewTask(n.id);
+    }
     void this.loadHistory();
   }
 
@@ -345,6 +361,36 @@ export class QxViewContext extends TaskHost {
     for (let p = this.store.parentOf(id); p; p = this.store.parentOf(p.id)) this.expanded.add(p.id);
     this.selectedId = id;
   }
+
+  /**
+   * Show a task's row in its list: scrolled into view, with the focus, expanded and highlighted for a moment. Filters and
+   * the chosen context are removed only if they hide it. A row that still isn't there opens in the detail drawer
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Notice for a task the board does not show]]
+  async revealInList(id: string) {
+    const hit = this.store.find(id);
+    if (!hit) return;
+    const row = () => {
+      // Not only the rows of the first screen
+      this.firstPaint = false;
+      this.render();
+      return this.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(id)}"]`);
+    };
+    for (let p = this.store.parentOf(id); p; p = this.store.parentOf(p.id)) this.expanded.add(p.id);
+    this.expanded.add(id);
+    this.showList(hit.list.name);
+    if (!row()) clearAllFilters(this);
+    if (!row() && this.activeChoice()) await this.setActiveContext(null);
+    const el = row();
+    if (!el) return this.showTask(id);
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "center" });
+    this.highlightedId = id;
+    window.clearTimeout(this.highlightTimer);
+    this.highlightTimer = window.setTimeout(() => (this.highlightedId = null), HIGHLIGHT_MS);
+  }
+  private highlightTimer = 0;
 
   /** Save the pending edits of the detail drawer and the memo editor, which stay open and keep saving later edits */
   async savePendingEdits() {
@@ -545,6 +591,16 @@ export class QxViewContext extends TaskHost {
   /** Whether "All" or a list groups its tasks by status type (in the List or the Board layout) */
   statusGrouped(): boolean {
     return this.grouping() === "status";
+  }
+
+  movesRows(): boolean {
+    return true;
+  }
+
+  async moveRow(id: string, move: InlineMove, repeat: boolean): Promise<void> {
+    if (move === "in") await indentSelection(this, id);
+    else if (move === "out") await unindentSelection(this, id);
+    else await moveSelection(this, move === "down" ? 1 : -1, { id, repeat });
   }
 
   /** Whether the matrix is shown: the section "Matrix", or "All" or a list in the Matrix layout */
@@ -748,7 +804,44 @@ export class QxViewContext extends TaskHost {
       enterBatchWith(this, id, rowEl, batchMods(ev));
       return;
     }
-    this.selectedId = id;
+    const last = this.lastRowClick;
+    this.lastRowClick = { id, at: ev.timeStamp };
+    // Not every touchscreen counts taps in `detail`
+    const second = last?.id === id && (ev.detail >= 2 || ev.timeStamp - last.at <= DOUBLE_CLICK_MS);
+    if (second) this.selectedId = id;
+    else this.selectOnBoard(id);
+  }
+  private lastRowClick: { id: string; at: number } | null = null;
+
+  /** On the board of a device where a double-click opens the details; clicks in "What now?" and batch mode have meanings of their own */
+  // @tg: implements:: [[openspec:task-rows#Opening details by double-click]]
+  // @tg: implements:: [[openspec:settings#Working with tasks]] {confidence: partial}
+  clickSelectsOnly(): boolean {
+    return !this.batchMode && !this.whatNow && platformChoiceApplies(this.store.getSettings().doubleClickOpensDetails, Platform.isMobile);
+  }
+
+  /** Select a task on the board (a click, ↑ and ↓, pasting): its details show too, unless clicks only select and none are open */
+  selectOnBoard(id: string) {
+    if (this.clickSelectsOnly() && !this.detailId) this.selectOnly(id);
+    else this.selectedId = id;
+  }
+
+  /** Where clicks only select, the task stays selected when its details close */
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  hideDetail() {
+    if (this.selectedId && this.clickSelectsOnly()) this.selectOnly(this.selectedId);
+    else super.hideDetail();
+  }
+
+  /**
+   * The selected task as the target of keys and commands: none if only its row would show that it is selected, and the
+   * board has no such row (another section, a filter, a collapsed card)
+   */
+  targetId(): string | null {
+    const id = this.selectedId;
+    if (!id || this.detailId) return id;
+    const at = `[data-id="${CSS.escape(id)}"]`;
+    return this.contentEl.querySelector(`.qx-task${at}, .qx-tl-event${at}, .qx-tlb-item${at}`) ? id : null;
   }
 
   // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]
