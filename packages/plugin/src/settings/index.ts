@@ -131,6 +131,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   tabIndents: boolean;
   /** On which devices a double-click on a task's title edits it in place (elsewhere: every click opens the details at once) */
   doubleClickEditsTitle: PlatformChoice;
+  /** On which devices a click on a task row only selects the task, and a double-click opens its details (elsewhere: a click opens them) */
+  doubleClickOpensDetails: PlatformChoice;
   /** The date chips of the "New task" dialog */
   newTaskDateChips: DateChip[];
   /** The date chips of the task details */
@@ -339,6 +341,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   confirmSubtasksToTopLevel: true,
   dropRightHalfNests: "on",
   doubleClickEditsTitle: "on",
+  doubleClickOpensDetails: "off",
   tabIndents: false,
   get newTaskDateChips() {
     return [...DEFAULT_NEW_TASK_DATE_CHIPS];

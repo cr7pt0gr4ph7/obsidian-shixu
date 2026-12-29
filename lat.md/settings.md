@@ -79,6 +79,7 @@ Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-0
 
 The page "Working with tasks" holds how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode", and the date chips:
 
+- "Open details by double-click" ("Off" by default) chooses where a click on a task row only selects the task (see [[decisions#Selecting without opening the details]]).
 - "Edit titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
 - "Animate completing a task" ("On" by default) turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once.
 - "Tab and Shift+Tab indent tasks" (`tabIndents`, off by default) makes them act as Alt+→ and Alt+← (see [[decisions#Tab indents only when turned on]]).

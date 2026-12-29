@@ -1248,7 +1248,7 @@ export class QxSettingTab extends PluginSettingTab {
    * screen readers and the use of the keyboard alone
    */
   // @tg: implements:: [[openspec:settings#Accessibility page]]
-  private interactionSetting(key: "tabIndents" | "swipeActions" | "doubleClickEditsTitle" | "checkingAnimation" | "batchClickSelectsOnly"): SettingDefinition {
+  private interactionSetting(key: "tabIndents" | "swipeActions" | "doubleClickOpensDetails" | "doubleClickEditsTitle" | "checkingAnimation" | "batchClickSelectsOnly"): SettingDefinition {
     return {
       name: tr(`settings.${key}`),
       desc: html`${tr(`settings.${key}Desc`)} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>`,
@@ -1269,7 +1269,12 @@ export class QxSettingTab extends PluginSettingTab {
       {
         type: "group",
         heading: tr("settings.pointerHeading"),
-        items: [this.interactionSetting("swipeActions"), this.interactionSetting("doubleClickEditsTitle"), this.interactionSetting("batchClickSelectsOnly")],
+        items: [
+          this.interactionSetting("swipeActions"),
+          this.interactionSetting("doubleClickOpensDetails"),
+          this.interactionSetting("doubleClickEditsTitle"),
+          this.interactionSetting("batchClickSelectsOnly"),
+        ],
       },
     ];
   }
@@ -1283,6 +1288,7 @@ export class QxSettingTab extends PluginSettingTab {
         heading: tr("settings.taskRowsHeading"),
         items: [
           this.interactionSetting("swipeActions"),
+          this.interactionSetting("doubleClickOpensDetails"),
           this.interactionSetting("doubleClickEditsTitle"),
           this.interactionSetting("checkingAnimation"),
         ],

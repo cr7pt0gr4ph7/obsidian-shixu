@@ -71,8 +71,8 @@ export class TaskHost {
   readonly expanded = new SvelteSet<string>();
   /** Tasks (and detail drawers, `detail:<id>`) whose completed subtasks are shown */
   readonly expandedDoneSubs = new SvelteSet<string>();
-  /** The task whose details are shown (the drawer, or the task of a details dialog) */
-  selectedId: string | null = $state(null);
+  private selection: string | null = $state(null);
+  private detailsShown = $state(true);
   detailQuickIndex = $state(0);
   pendingDetailFlush: (() => Promise<void>) | null = null;
   /** "Save and close" of the current detail drawer (markDone: also mark as completed) */
@@ -259,6 +259,44 @@ export class TaskHost {
     return null;
   }
 
+  // ---------- Selected task ----------
+
+  /** The selected task. Setting it shows the task's details (the drawer, or a details dialog), see `selectOnly` */
+  get selectedId(): string | null {
+    return this.selection;
+  }
+  set selectedId(id: string | null) {
+    this.selection = id;
+    this.detailsShown = true;
+  }
+
+  /** The task whose details are shown: the selected one, unless it is only selected */
+  get detailId(): string | null {
+    return this.detailsShown ? this.selection : null;
+  }
+
+  /** Select a task without showing its details */
+  // @tg: implements:: [[openspec:task-rows#Opening details by double-click]]
+  selectOnly(id: string) {
+    this.selection = id;
+    this.detailsShown = false;
+  }
+
+  /** The selected task got another id: its details stay shown or closed */
+  renameSelection(id: string) {
+    this.selection = id;
+  }
+
+  /** Whether a click on a row only selects its task, and a double-click opens its details */
+  clickSelectsOnly(): boolean {
+    return false;
+  }
+
+  /** The details close: nothing is selected then */
+  hideDetail() {
+    this.selectedId = null;
+  }
+
   /** A click on a row: show the task's details */
   rowClick(id: string, _rowEl: HTMLElement, _ev: MouseEvent) {
     this.selectTask(id);
@@ -310,9 +348,7 @@ export class TaskHost {
   // @tg: implements:: [[openspec:task-detail#Opening and closing]]
   // @tg: implements:: [[openspec:mobile#Detail drawer on phones]]
   closeDetail() {
-    void this.flushPendingEdits().then(() => {
-      this.selectedId = null;
-    });
+    void this.flushPendingEdits().then(() => this.hideDetail());
   }
 
   // @tg: implements:: [[openspec:main-view#Saving pending edits when leaving]]

@@ -116,7 +116,7 @@
         reportToggle(ctx.store, task.id, "drawer");
         await ctx.store.toggle(task.id);
       }
-      if (ctx.selectedId === task.id) ctx.selectedId = null;
+      if (ctx.selectedId === task.id) ctx.hideDetail();
     });
   }
 
@@ -704,7 +704,7 @@
       onclick={(ev) => openStatusMenu(ctx, ev, [task.id], "drawer")}
       ><span class="qx-detail-status-ic" {@attach statusMark(t.status)}></span><span class="qx-detail-status-label">{boxLabel(t.status)}</span></button
     >
-    <IconButton class="qx-icon-btn" icon="x" tip={tips.close} data-focus-key="close" onclick={() => (ctx.selectedId = null)} />
+    <IconButton class="qx-icon-btn" icon="x" tip={tips.close} data-focus-key="close" onclick={() => ctx.hideDetail()} />
   </div>
 
   <div class="qx-detail-body">

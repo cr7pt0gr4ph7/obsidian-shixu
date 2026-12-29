@@ -1588,13 +1588,13 @@ keep moving the focus unless the user turned it into an indent key (see "Tab as 
 While the setting "Tab and Shift+Tab indent tasks" is on (off by default, see settings "Working with tasks"), Tab SHALL
 act as Alt+→ and Shift+Tab as Alt+← wherever these keys act in the Quiet Tasks view and the Today panel: on the selected task or
 batch selection of a board that shows it as a row, on a task whose title is edited in its row, and in the "Add task" and "Add
-subtask" fields (see inline-add-row "Moving the field with the keyboard"). In the detail drawer, in every other text
-field, in dialogs, on the "What now?" screen and without a selected task, Tab SHALL move the focus. As a selected
-task takes Tab, it SHALL NOT lead from the board into the details of that task then (see task-detail "Tab stays in the details").
-While the setting is off, Tab SHALL move the focus everywhere.
+subtask" fields (see inline-add-row "Moving the field with the keyboard"). While the detail drawer is open, Tab SHALL
+move the focus into it and through it, also from the selected row (see task-detail "Tab stays in the details"): a selected task is
+indented only while its details are closed (see task-rows "Opening details by double-click"). In every other text field, in
+dialogs, on the "What now?" screen and without a selected task, Tab SHALL move the focus. While the setting is off, Tab SHALL move the focus everywhere.
 
 #### Scenario: Selected task
-- **GIVEN** the setting is on, the list `Home` contains a, b, c and b is selected
+- **GIVEN** the setting is on, the list `Home` contains a, b, c and b is selected with its details closed
 - **WHEN** the user presses Tab
 - **THEN** b is a subtask of a
 - **WHEN** the user presses Shift+Tab
@@ -1614,6 +1614,8 @@ While the setting is off, Tab SHALL move the focus everywhere.
 
 #### Scenario: Where Tab keeps moving the focus
 - **GIVEN** the setting is on
+- **WHEN** the user clicks a row, which opens its details, and presses Tab
+- **THEN** the focus moves into the detail drawer and no task is moved
 - **WHEN** the user presses Tab on a button of the detail drawer, in the search box or without a selected task
 - **THEN** the focus moves on and no task is moved
 

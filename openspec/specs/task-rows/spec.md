@@ -241,6 +241,57 @@ and a double-click SHALL NOT edit the title.
 - **WHEN** the user double-clicks the title of `a`
 - **THEN** the details of `a` open at the first click and the title is not edited
 
+### Requirement: Opening details by double-click
+
+On devices where the setting "Open details by double-click" is on (off by default, see settings "Working with tasks"), a
+click or tap on a task row of the Quiet Tasks view SHALL only select the task, at once, and a double-click or double tap
+SHALL open its details. A double-click on the title SHALL edit the title where "Edit titles by double-click" does so, and
+otherwise open the details like one on the rest of the row. `↑`, `↓` and pasting SHALL also only select a
+task, unless details are open: then those of the newly selected task are shown. Enter SHALL open the details of the selected
+task, except on a focused button or link. The task SHALL stay selected when its details close; Escape then clears the selection.
+
+The keys and commands for the selected task SHALL act on a task that is only selected as long as the board shows it, and
+otherwise do nothing. Batch mode, "What now?", the Today panel, the entries of "Schedule" and of the timeline, and lists of completed
+tasks and other matches SHALL keep their clicks. "Edit details" SHALL always open the details.
+
+#### Scenario: Click and double-click
+- **GIVEN** the setting is on
+- **WHEN** the user clicks the row of a, then the row of b
+- **THEN** b is selected and the detail drawer stays closed
+- **WHEN** the user double-clicks the row of c
+- **THEN** the details of c open
+
+#### Scenario: Double-click on the title
+- **GIVEN** the setting is on
+- **WHEN** the user double-clicks the title of b
+- **THEN** the title is edited in its row and the details stay closed
+- **WHEN** "Edit titles by double-click" is off and the user double-clicks the title of b
+- **THEN** the details of b open
+
+#### Scenario: Double tap
+- **GIVEN** the setting is on
+- **WHEN** the user taps the title of b twice with a finger
+- **THEN** the first tap selects b and the second opens its details
+
+#### Scenario: With the keyboard
+- **GIVEN** the setting is on and no task is selected
+- **WHEN** the user presses `↓` twice
+- **THEN** the second task is selected and the details are closed
+- **WHEN** the user presses Enter, then `↓`
+- **THEN** the details show the third task
+- **WHEN** the user presses Escape twice
+- **THEN** first the details close and the task stays selected, then no task is selected
+
+#### Scenario: Selected task out of sight
+- **GIVEN** the setting is on and a task of `Home` is selected
+- **WHEN** the user shows the list `Work` and presses Space
+- **THEN** no task is completed
+
+#### Scenario: Off by default
+- **GIVEN** a new installation
+- **WHEN** the user clicks a row once
+- **THEN** its details open
+
 ### Requirement: Quick add in a row's title field
 
 The field that edits a task row's title and the field of "Move to new task" SHALL understand the quick-add syntax. In

@@ -2625,13 +2625,7 @@ Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on k
 
 Tab and Shift+Tab act as Alt+→ and Alt+← only while "Tab and Shift+Tab indent tasks" is on; it is off by default. The user decided this on 2026-12-29.
 
-People who use the keyboard alone or a screen reader need Tab to move the focus, so nobody loses it unasked. A usage hint after the first inline subtask names the Alt keys and offers to turn Tab on. The detail drawer keeps Tab in any case: its fields can't be reached otherwise. Escape leaves a field or the selected task, after which Tab moves the focus again.
-
-<consequence kind="bad">
-
-While the setting is on, Tab no longer leads from the board into the details of the selected task; they are reached with the mouse.
-
-</consequence>
+People who use the keyboard alone or a screen reader need Tab to move the focus, so nobody loses it unasked. A usage hint after the first inline subtask names the Alt keys and offers to turn Tab on. While the details are open, Tab leads into them and through them, also from the selected row: their fields can't be reached otherwise. A click usually opens the details, so a selected task is indented with Tab mostly where [[decisions#Selecting without opening the details]] applies. Escape leaves a field or the selected task, after which Tab moves the focus again.
 
 - motivated_by:: [[decisions#Alt with the arrow keys indents]] {weight: primary}
 
@@ -3260,6 +3254,22 @@ A mouse click on a task's title opens the details only after 300 ms without a se
 <option outcome="rejected">
 
 Opening the details at the first click and closing them at the second: they flash up, and in the Today panel the second click lands on the dialog's backdrop, not on the title.
+
+</option>
+
+## Selecting without opening the details
+
+A setting, off by default, makes a click on a task row only select the task; a double-click or Enter opens its details. The user asked for it on 2026-12-29.
+
+The open drawer covers the board, so keys that act on the selected task, such as Tab, could hardly be used with it. A double-click on a title still edits it where that is on, the user's choice; elsewhere the title is like the rest of the row. The host keeps one selected task and whether its details show, so everything that opens a task by setting `selectedId` still does.
+
+A selection without details is visible only as a row, so [[packages/plugin/src/view/context.svelte.ts#QxViewContext#targetId]] gives keys and commands no task that the board doesn't show.
+
+- motivated_by:: [[decisions#Tab indents only when turned on]]
+
+<option outcome="rejected">
+
+The setting in the Today panel too: nothing there acts on a selected task, so a click would do nothing useful.
 
 </option>
 

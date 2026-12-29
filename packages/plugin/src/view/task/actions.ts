@@ -95,7 +95,7 @@ export async function moveToList(ctx: TaskHost, id: string, listName: string, vi
   reportMove(ctx.store, id, listName, via);
   let moved: string | null = null;
   await noticed(ctx, via, async () => (moved = await ctx.store.moveTask(id, listName)));
-  if (moved && moved !== id && ctx.selectedId === id) ctx.selectedId = moved;
+  if (moved && moved !== id && ctx.selectedId === id) ctx.renameSelection(moved);
   return moved;
 }
 

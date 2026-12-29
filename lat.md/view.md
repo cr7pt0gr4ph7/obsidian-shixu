@@ -399,6 +399,8 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 A click on a row opens the task's details, a double-click on its title edits the title in the row. With a mouse or pen a click on the title therefore waits 300 ms before it opens the details; see [[decisions#Title clicks wait for a double-click]].
 
+With "Open details by double-click" a click only selects the task, and a double-click beside the title or Enter opens the details; see [[decisions#Selecting without opening the details]].
+
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 
 In the menu of a completed or failed task "Move to today" and "Move to yesterday" set the completion date and "Postpone one week" is disabled; see [[decisions#Date moves of completed tasks change the completion date]].
@@ -418,6 +420,7 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Editing a title by double-click]]
+- defines:: [[openspec:task-rows#Opening details by double-click]]
 - defines:: [[openspec:task-rows#Quick add in a row's title field]]
 - defines:: [[openspec:task-rows#Task menu]]
 - defines:: [[openspec:task-rows#Completion date from the task menu]]

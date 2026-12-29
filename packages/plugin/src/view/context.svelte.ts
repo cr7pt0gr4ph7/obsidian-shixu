@@ -4,7 +4,9 @@
 // not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
 // store data or settings read `rev` to recompute.
 import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
-import { App, Menu } from "obsidian";
+import { App, Menu, Platform } from "obsidian";
+import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
+import { DOUBLE_CLICK_MS } from "#obsidian-plugin/view/task/titleClick";
 import { flushSync } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "@quiet-tasks/utilities/dates";
@@ -802,7 +804,44 @@ export class QxViewContext extends TaskHost {
       enterBatchWith(this, id, rowEl, batchMods(ev));
       return;
     }
-    this.selectedId = id;
+    const last = this.lastRowClick;
+    this.lastRowClick = { id, at: ev.timeStamp };
+    // Not every touchscreen counts taps in `detail`
+    const second = last?.id === id && (ev.detail >= 2 || ev.timeStamp - last.at <= DOUBLE_CLICK_MS);
+    if (second) this.selectedId = id;
+    else this.selectOnBoard(id);
+  }
+  private lastRowClick: { id: string; at: number } | null = null;
+
+  /** On the board of a device where a double-click opens the details; clicks in "What now?" and batch mode have meanings of their own */
+  // @tg: implements:: [[openspec:task-rows#Opening details by double-click]]
+  // @tg: implements:: [[openspec:settings#Working with tasks]] {confidence: partial}
+  clickSelectsOnly(): boolean {
+    return !this.batchMode && !this.whatNow && platformChoiceApplies(this.store.getSettings().doubleClickOpensDetails, Platform.isMobile);
+  }
+
+  /** Select a task on the board (a click, ↑ and ↓, pasting): its details show too, unless clicks only select and none are open */
+  selectOnBoard(id: string) {
+    if (this.clickSelectsOnly() && !this.detailId) this.selectOnly(id);
+    else this.selectedId = id;
+  }
+
+  /** Where clicks only select, the task stays selected when its details close */
+  // @tg: implements:: [[openspec:task-detail#Opening and closing]]
+  hideDetail() {
+    if (this.selectedId && this.clickSelectsOnly()) this.selectOnly(this.selectedId);
+    else super.hideDetail();
+  }
+
+  /**
+   * The selected task as the target of keys and commands: none if only its row would show that it is selected, and the
+   * board has no such row (another section, a filter, a collapsed card)
+   */
+  targetId(): string | null {
+    const id = this.selectedId;
+    if (!id || this.detailId) return id;
+    const at = `[data-id="${CSS.escape(id)}"]`;
+    return this.contentEl.querySelector(`.qx-task${at}, .qx-tl-event${at}, .qx-tlb-item${at}`) ? id : null;
   }
 
   // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]]

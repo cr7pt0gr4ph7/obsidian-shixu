@@ -1136,6 +1136,7 @@ describe("settings", () => {
     const NEST = "Drop on the right half to make a subtask";
     const EDIT = "Edit titles by double-click";
     const TAB = "Tab and Shift+Tab indent tasks";
+    const OPEN = "Open details by double-click";
 
     // @tg: verifies:: [[openspec:settings#Accessibility page#Same settings on both pages]]
     it("shows the settings that affect accessibility on a page of their own too, with a note each", async () => {
@@ -1143,10 +1144,10 @@ describe("settings", () => {
       const t = settingsTab(h, "Accessibility");
       expect(section(t.el, "Keyboard")).toEqual([TAB]);
       expect(section(t.el, "Motion")).toEqual([ANIMATION]);
-      expect(section(t.el, "Touch and mouse")).toEqual(["Swipe actions", EDIT, NAME]);
+      expect(section(t.el, "Touch and mouse")).toEqual(["Swipe actions", OPEN, EDIT, NAME]);
       const note = (page: ReturnType<typeof settingsTab>, name: string) => text(page.setting(name).querySelector(".qx-setting-note"));
       expect(note(t, ANIMATION)).toBe("Motion; the row slides away after completing.");
-      const notes = [TAB, ANIMATION, "Swipe actions", EDIT, NAME].map((name) => [name, note(t, name)] as const);
+      const notes = [TAB, ANIMATION, "Swipe actions", OPEN, EDIT, NAME].map((name) => [name, note(t, name)] as const);
       await h.toggle(t.toggle(TAB));
       expect(h.saved.tabIndents).toBe(true);
       await h.change(t.select(ANIMATION), "off");
@@ -1164,7 +1165,8 @@ describe("settings", () => {
       const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h, "Working with tasks");
-      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", EDIT, ANIMATION]);
+      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", OPEN, EDIT, ANIMATION]);
+      expect(t.select(OPEN).value).toBe("off");
       expect(section(t.el, "Keyboard")).toEqual([TAB]);
       expect(t.toggle(TAB).checked).toBe(false);
       expect(section(t.el, "Drag and drop")).toEqual([NEST, ASK]);

@@ -51,12 +51,15 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
       ctx.render();
     } else if (ctx.cut) {
       endCut(ctx);
-    } else if (ctx.selectedId) {
+    } else if (ctx.detailId) {
       // The detail drawer, also when "Edit details" opened it in batch mode, closes before batch mode ends
       void ctx.flushPendingEdits().then(() => {
-        ctx.selectedId = null;
+        ctx.hideDetail();
         ctx.render();
       });
+    } else if (ctx.targetId()) {
+      ctx.selectedId = null;
+      ctx.render();
     } else if (ctx.batchMode) {
       setBatchMode(ctx, false);
       ctx.render();
@@ -131,24 +134,35 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     return;
   }
 
-  // Arrow keys open the next task's details, which batch mode leaves closed unless "Edit details" opens them
+  // Arrow keys open the next task's details (or only select it, see `selectOnBoard`), which batch mode leaves closed unless "Edit details" opens them
   if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ev.altKey && !ctx.batchMode) {
     const taskEls = navigableTasks(ctx.contentEl);
     if (!taskEls.length) return;
     ev.preventDefault();
     const idx = ctx.selectedId ? taskEls.findIndex((el) => el.dataset.id === ctx.selectedId) : -1;
     const nextIdx = ev.key === "ArrowDown" ? (idx + 1) % taskEls.length : (idx <= 0 ? taskEls.length - 1 : idx - 1);
-    ctx.selectedId = taskEls[nextIdx].dataset.id || null;
+    ctx.selectOnBoard(taskEls[nextIdx].dataset.id!);
     ctx.render();
     const activeEl = taskEls.find((el) => el.dataset.id === ctx.selectedId);
     activeEl?.scrollIntoView({ block: "nearest" });
     return;
   }
 
+  // The selected task as the user sees it: in its details or its row
+  const selected = ctx.targetId();
+
+  // Enter: the details of a task that is only selected
+  // @tg: implements:: [[openspec:task-rows#Opening details by double-click]]
+  if (ev.key === "Enter" && plain(ev) && selected && !ctx.detailId && !ctx.batchMode && !ev.defaultPrevented && !target?.closest('a, button, [role="button"]')) {
+    ev.preventDefault();
+    ctx.selectedId = selected;
+    return;
+  }
+
   // F: start focus on the selected open task, or pause and resume its session if it is the focused one
   // @tg: implements:: [[openspec:focus-timer#Starting focus]] {confidence: partial}
-  if (ev.key.toLowerCase() === "f" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey && ctx.selectedId && ctx.focus) {
-    const hit = ctx.store.find(ctx.selectedId);
+  if (ev.key.toLowerCase() === "f" && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey && selected && ctx.focus) {
+    const hit = ctx.store.find(selected);
     if (!hit) return;
     ev.preventDefault();
     if (ctx.focus.taskId === hit.task.id || isOpenStatus(hit.task.status)) void ctx.focusTask(hit.task.id);
@@ -156,10 +170,10 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
   }
 
   // Space on a focused control (a button, or an element with a button's role such as the day's progress bar) is its own
-  if (ev.key === " " && ctx.selectedId && !ev.defaultPrevented && !target?.closest('button, [role="button"]')) {
+  if (ev.key === " " && selected && !ev.defaultPrevented && !target?.closest('button, [role="button"]')) {
     ev.preventDefault();
-    reportToggle(ctx.store, ctx.selectedId, "key");
-    void ctx.store.toggle(ctx.selectedId);
+    reportToggle(ctx.store, selected, "key");
+    void ctx.store.toggle(selected);
   }
 }
 
@@ -183,13 +197,13 @@ export function onAltArrowKey(ctx: QxViewContext, ev: KeyboardEvent) {
 
 /**
  * Tab and Shift+Tab on the selected tasks, as Alt+→ and Alt+←, while the setting is on. False: Tab moves the focus, as it
- * does without a selected task on the board and in the details, whose fields and buttons are reached with it
+ * does without a selected task on the board and while details are open: it leads into them, and through their fields
  */
 // @tg: implements:: [[openspec:task-operations#Tab as an indent key]]
 // @tg: implements:: [[decisions#Tab indents only when turned on]]
 export function onTabKey(ctx: QxViewContext, ev: KeyboardEvent): boolean {
   const move = tabMoveOf(ctx, ev);
-  if (!move || ctx.whatNow || ctx.contentEl.ownerDocument.activeElement?.closest(".qx-detail")) return false;
+  if (!move || ctx.whatNow || ctx.detailId) return false;
   if (!keyTargets(ctx).some((h) => rowOf(ctx, h.task.id))) return false;
   if (!ev.repeat) void (move === "in" ? indentSelection(ctx) : unindentSelection(ctx));
   return true;

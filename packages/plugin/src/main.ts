@@ -641,6 +641,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
     settings.tabIndents = loaded.tabIndents === true;
     settings.doubleClickEditsTitle = toPlatformChoice(loaded.doubleClickEditsTitle, DEFAULT_SETTINGS.doubleClickEditsTitle);
+    settings.doubleClickOpensDetails = toPlatformChoice(loaded.doubleClickOpensDetails, DEFAULT_SETTINGS.doubleClickOpensDetails);
     settings.newTaskDateChips = toDateChips(loaded.newTaskDateChips, DEFAULT_NEW_TASK_DATE_CHIPS);
     settings.detailDateChips = toDateChips(loaded.detailDateChips, DEFAULT_DETAIL_DATE_CHIPS);
 

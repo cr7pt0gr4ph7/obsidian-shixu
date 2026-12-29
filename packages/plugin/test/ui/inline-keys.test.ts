@@ -171,7 +171,7 @@ describe("moving the add field", () => {
 });
 
 describe("Tab as an indent key", () => {
-  const ON = { ...ALL, tabIndents: true } as const;
+  const ON = { ...ALL, tabIndents: true, doubleClickOpensDetails: "on" } as const;
   const FILES = { Home: "- [ ] a\n- [ ] b\n- [ ] c" };
   const select = (h: Harness, task: string) => h.click(h.$(":scope > .qx-task-line", h.row(task))!);
   const tab = (h: Harness, shift = false) => h.press("Tab", { shift });
@@ -219,11 +219,13 @@ describe("Tab as an indent key", () => {
   });
 
   // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#Where Tab keeps moving the focus]]
-  it("leaves Tab to the focus in other fields, in the details and without a selected task", async () => {
-    const h = await setup({ files: FILES, settings: ON });
+  it("leads into open details, and leaves Tab to the focus in other fields and without a selected task", async () => {
+    const h = await setup({ files: FILES, settings: { ...ON, doubleClickOpensDetails: "off" } });
     await tab(h);
     await tab(h, true);
     await select(h, "b");
+    await tab(h);
+    expect(h.detail!.contains(document.activeElement)).toBe(true);
     for (const el of h.$$("button, input, textarea", h.detail!)) {
       el.focus();
       await tab(h);

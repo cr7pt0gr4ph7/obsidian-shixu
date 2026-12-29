@@ -42,7 +42,7 @@ export interface ClipboardSelection {
  * shown; a selected subtask of a selected task goes with it. Null when there is nothing to take.
  */
 export function clipboardSelection(ctx: QxViewContext, id?: string): ClipboardSelection | null {
-  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : ctx.selectedId ? [ctx.selectedId] : [];
+  const ids = id ? [id] : ctx.batchMode ? batchSelection(ctx) : [ctx.targetId()].filter((x) => x !== null);
   let hits = ids.map((x) => ctx.store.find(x)).filter((h) => !!h);
   hits = hits.filter((h, i) => hits.findIndex((o) => o.task === h.task) === i && !hits.some((o) => o !== h && findTask(o.task.children, h.task.id)));
   if (!hits.length) return null;
@@ -239,7 +239,7 @@ export async function pasteText(ctx: QxViewContext, text: string, opts: { afterI
   const sourceLists = ctx.lastCopy?.text === norm ? ctx.lastCopy.lists : undefined;
   const ids = await ctx.store.pasteTasks({ ...target, newTasks: tasks, sourceLists });
   if (!ids.length) return;
-  if (!ctx.batchMode) ctx.selectedId = ids[ids.length - 1];
+  if (!ctx.batchMode) ctx.selectOnBoard(ids[ids.length - 1]);
   ctx.render();
   if (!ctx.batchMode) {
     flushSync();

@@ -282,7 +282,10 @@
   function onTitleClick(ev: MouseEvent) {
     if (ev.detail === 0 || ev.shiftKey || !doubleClickEdits()) return;
     ev.stopPropagation();
-    if (ev.detail === 1) openUnlessDoubleClick(ev.currentTarget as HTMLElement, () => ctx.rowClick(t.id, rowEl, ev));
+    // Selecting the task covers nothing: no need to wait
+    if (ctx.clickSelectsOnly()) {
+      if (ev.detail === 1) ctx.rowClick(t.id, rowEl, ev);
+    } else if (ev.detail === 1) openUnlessDoubleClick(ev.currentTarget as HTMLElement, () => ctx.rowClick(t.id, rowEl, ev));
   }
 
   // Inline title editing (double-click the title)
