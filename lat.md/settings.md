@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "Markdown settings", "External apps" and "History & backups".
+The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Folders & files", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -28,7 +28,7 @@ The tab itself holds "General", "Folders", "Status bar" and "Quirks & workaround
 
 "Swipe actions", first under "Task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 
-"Folders" holds the task, memo, goal and template folder. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
+"Folders", first on the page "Folders & files", holds the task, memo, goal and template folder; the link to the page shows all four, one per line. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
 
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 
@@ -63,7 +63,7 @@ The description of "Date emoji" says that the date is the day a task is planned 
 - defines:: [[openspec:settings#Deadline warning setting]]
 - defines:: [[openspec:settings#Date emoji hint for deadlines]]
 
-The page "Markdown settings" starts with the links "Task statuses" and "Field names". The latter opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. "Markdown settings" itself holds two groups: "Task lines" with how a line is written (the date emoji, emoji shorthands, the space after date emojis, "Subtask indentation" and "Add creation date to new tasks") and "List files" with what is kept in frontmatter ("Store list appearance in frontmatter" and "Write list figures to frontmatter" with its buttons).
+On the page "Folders & files", the group "Markdown format" after "Folders" holds the links "Task statuses" and "Field names". The latter opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. Two more groups follow on "Folders & files" itself: "Task lines" with how a line is written (the date emoji, emoji shorthands, the space after date emojis, "Subtask indentation" and "Add creation date to new tasks") and "List files" with what is kept in frontmatter ("Store list appearance in frontmatter" and "Write list figures to frontmatter" with its buttons).
 
 Above "Field names", the link "Task statuses" opens a page with one row per status, in their order: its symbol and label, how many tasks use it, and inputs for the label, the ID, the boxes (a space shown as `␣`), the type and the symbol (an icon name, pasted SVG, or an SVG file loaded with the upload button), with buttons to move it up or down and to delete it. To do, Completed and Failed keep their ID and type and cannot be deleted. An empty or repeated ID, no boxes, a box of more than one character and a box of another status are refused with a notice, and the input gets its old value back ([[packages/task-parser/src/statuses.ts#statusProblem]]). SVG is sanitized before it is saved and again before it is shown ([[packages/plugin/src/statuses.ts#sanitizeSvg]]). Labels left empty follow the interface language.
 
@@ -138,7 +138,7 @@ A name must not contain `:` or a line break, start with `#` or `-`, or equal ano
 
 ### Storing the list appearance
 
-The toggle "Store list appearance in frontmatter", first under "List files" on the page "Markdown settings", off by default. It decides whether list appearance lives in the list files or in the settings only.
+The toggle "Store list appearance in frontmatter", first under "List files" on the page "Folders & files", off by default. It decides whether list appearance lives in the list files or in the settings only.
 
 That covers colors, icons, layouts and groupings; the setting's description names all four. Switching it rewrites no file and moves no value. It does not cover the list defaults for new tasks, which always live in the list file; its description says so. See [[decisions#List appearance in the frontmatter]] and [[decisions#List defaults in the frontmatter]].
 

@@ -714,7 +714,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename the spent field]]
   it("writes spent time with a renamed spent field", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Markdown settings", "Field names");
+    const t = settingsTab(h, "Folders & files", "Field names");
     await h.change(t.input("Spent time field"), "used");
     const d = await openDrawer(h, "a");
     await h.change(d.querySelector<HTMLInputElement>(".qx-field-spent")!, "25m");
@@ -724,7 +724,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
   it("describes the English and Chinese defaults of the time fields", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Markdown settings", "Field names");
+    const t = settingsTab(h, "Folders & files", "Field names");
     expect(text(t.setting("Estimate field").querySelector(".setting-item-description"))).toContain("Default: estimate (English), 预计 (Chinese).");
     expect(text(t.setting("Spent time field").querySelector(".setting-item-description"))).toContain("Default: spent (English), 耗时 (Chinese).");
   });

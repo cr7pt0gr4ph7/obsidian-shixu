@@ -17,7 +17,7 @@ const ZH_TIME = { estimate: "预计", spent: "耗时" };
 const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
 const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", proposed: "建议", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, ...ZH_TIME, yes: "是" };
 
-/** Open the plugin's settings tab, attached to the document; with `path`, on that page of it (e.g. "Markdown settings", "Field names") */
+/** Open the plugin's settings tab, attached to the document; with `path`, on that page of it (e.g. "Folders & files", "Field names") */
 function settingsTab(h: Harness, ...path: string[]) {
   const el = openSettings(h, ...path);
   const setting = (name: string) => settingRow(el, name);
@@ -97,7 +97,7 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#General section]]
-    it("offers the general settings under General and the folders under Folders", async () => {
+    it("offers the general settings under General", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
@@ -110,7 +110,6 @@ describe("settings", () => {
         "One-time questions",
         "Usage hints",
       ]);
-      expect(section(t.el, "Folders")).toEqual(["Task folder", "Memo folder", "Goal folder", "Template folder"]);
     });
 
     // @tg: verifies:: [[openspec:settings#General settings#Toggle defaults]]
@@ -154,12 +153,10 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#General settings]]
-    it("offers folders and auto-postpone on by default, and leaves the sort order to the header", async () => {
+    it("has auto-postpone on by default and leaves the sort order to the header", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos" } });
       const t = settingsTab(h);
       expect(t.headings()[0]).toBe("General");
-      expect(t.input("Task folder").value).toBe("Projects/Tasks");
-      expect(t.input("Memo folder").value).toBe("Projects/Memos");
       expect(t.toggle("Move overdue tasks to today").checked).toBe(true);
       await h.toggle(t.toggle("Move overdue tasks to today"));
       expect(h.saved.autoPostpone).toBe(false);
@@ -294,10 +291,31 @@ describe("settings", () => {
   });
 
   describe("folders", () => {
+    // @tg: verifies:: [[openspec:settings#Folder settings#Folders on their page]]
+    it("offers the folders first on the page Folders & files", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Folders & files");
+      expect(t.headings().slice(0, 2)).toEqual(["Folders & files", "Folders"]);
+      expect(section(t.el, "Folders")).toEqual(["Task folder", "Memo folder", "Goal folder", "Template folder"]);
+      expect(t.input("Task folder").value).toBe("Projects/Tasks");
+      expect(t.input("Memo folder").value).toBe("Projects/Memos");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Folder settings#Folders on the link]]
+    it("shows the four folders on the link, also after one was changed on the page", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const value = (t: ReturnType<typeof settingsTab>) => t.setting("Folders & files").querySelector(".qx-settings-page-value")!.textContent;
+      expect(value(settingsTab(h))).toBe("Projects/Tasks\nProjects/Memos\nProjects/Goals\nProjects/Templates");
+      const t = settingsTab(h, "Folders & files");
+      await h.change(t.input("Memo folder"), "Notes");
+      await h.click(t.el.querySelector("button[aria-label='Back']")!);
+      expect(value(t)).toBe("Projects/Tasks\nNotes\nProjects/Goals\nProjects/Templates");
+    });
+
     // @tg: verifies:: [[openspec:settings#Folder settings#Move the task folder]]
     it("reads the lists from Areas/Tasks after leaving the field, without creating it", async () => {
       const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       const inp = t.input("Task folder");
       inp.focus();
       for (const partial of ["A", "Are", "Areas/", "Areas/Tasks"]) await h.type(inp, partial);
@@ -313,7 +331,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Folder suggestions]]
     it("suggests Areas and Areas/Tasks for Area and saves a picked suggestion", async () => {
       const h = await setup({ files: { Home: "", "Areas/Tasks/Work.md": "# Work\n\n- [ ] w\n" }, folders: ["Areas"] });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.type(t.input("Task folder"), "Area");
       const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
       expect(items.map(text)).toEqual(["Areas", "Areas/Tasks"]);
@@ -325,7 +343,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Half-typed folder is not used]]
     it("keeps reading the previous folder while Proj is being typed", async () => {
       const h = await setup({ files: { Home: "- [ ] old" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.type(t.input("Task folder"), "Area");
       expect(h.saved.folder).toBe(TASKS);
       expect(h.store.lists.map((l) => l.name)).toEqual(["Home"]);
@@ -336,7 +354,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Save with Enter]]
     it("reads the lists from Areas/Tasks after pressing Enter", async () => {
       const h = await setup({ files: { Home: "- [ ] old", "Areas/Tasks/Work.md": "# Work\n\n- [ ] w\n" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       const inp = t.input("Task folder");
       await h.type(inp, "Areas/Tasks");
       await h.press("Escape", {}, inp); // close the suggestions, so Enter doesn't pick one
@@ -349,7 +367,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Empty means the default]]
     it("reads the memos from Projects/Memos after clearing Memo folder", async () => {
       const h = await setup({ files: { Home: "", "Notes/n.md": "", "Projects/Memos/idea.md": "" }, settings: { memoFolder: "Notes" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       const inp = t.input("Memo folder");
       expect(inp.value).toBe("Notes");
       await h.type(inp, "");
@@ -364,7 +382,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Vault root]]
     it("uses the Markdown files of the whole vault as memos after entering /", async () => {
       const h = await setup({ files: { Home: "- [ ] a", "Root.md": "", "Sub/note.md": "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.change(t.input("Memo folder"), "/");
       expect(h.saved.memoFolder).toBe("/");
       await h.click(h.railItem("Memos"));
@@ -374,7 +392,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings#Folder created on write]]
     it("creates Areas/Tasks with the new list file when a list is created", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.change(t.input("Task folder"), "Areas/Tasks");
       expect(h.vault.has("Areas/Tasks")).toBe(false);
       await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
@@ -387,7 +405,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Folder settings]]
     it("suggests existing folders, saves a picked suggestion or Enter, and uses the default for an empty input and / for the root", async () => {
       const h = await setup({ files: { Home: "", "Areas/Work/Plan.md": "# Plan\n\n- [ ] p\n", "Root.md": "# Root\n\n- [ ] r\n" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       const inp = t.input("Task folder");
       await h.type(inp, "wor");
       const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
@@ -472,11 +490,11 @@ describe("settings", () => {
     });
   });
 
-  describe("Markdown settings", () => {
+  describe("Folders & files", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Reset field names]]
     it("restores the field names of the interface language after confirmation", async () => {
       const h = await setup({ files: { Home: "- [ ] a [prio::ja]" }, settings: { fieldNames: { important: "prio", urgent: "eilig", shelved: "beiseite", proposed: "vorschlag", postponed: "verschoben", order: "reihe", yes: "ja" } } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain(
         "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags, layout, list-group-by, board-group-by)"
@@ -490,7 +508,7 @@ describe("settings", () => {
     it("also restores the list property names icon, color, default-date and default-tags", async () => {
       const settings = { listIconField: "qx-icon", listColorField: "qx-color", listDefaultDateField: "d", listDefaultTagsField: "t" };
       const h = await setup({ files: { Home: "" }, settings });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain("icon");
       expect(h.modal.contentEl.textContent).toContain("default-tags");
@@ -505,7 +523,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#List property inputs]]
     it("has inputs for the list icon, color, default date and default tags properties, each describing its default", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       expect(section(t.el, "List properties")).toEqual([
         "List icon property",
         "List color property",
@@ -529,45 +547,45 @@ describe("settings", () => {
 
     it("shows field syntax and defaults in the descriptions as code", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       const codes = (name: string) => [...t.setting(name).querySelectorAll(".setting-item-description code")].map((c) => c.textContent);
       expect(codes("Important field")).toEqual(["[name::yes]", "important", "重要"]);
       expect(codes("List icon property")).toEqual(["icon: star", "icon"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Field names link]]
-    it("links to the field names from Markdown settings instead of listing them, showing Default", async () => {
+    it("links to the field names from Folders & files instead of listing them, showing Default", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
-      expect(section(t.el, "Markdown settings")).toEqual(["Task statuses", "Field names"]);
+      const t = settingsTab(h, "Folders & files");
+      expect(section(t.el, "Markdown format")).toEqual(["Task statuses", "Field names"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("Default");
-      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Custom names on the link]]
     it("counts the custom field and property names on the link", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" }, listColorField: "qx-color" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("2 custom names");
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Open and leave the field names]]
     it("shows only the field names after opening them, and the other settings again after Back", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
       expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
-      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("1 custom name");
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
     it("has an input per field and for yes, each describing its English and Chinese default", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       const fields: [string, string, string][] = [
         ["Important field", "important", "重要"],
@@ -587,7 +605,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename a field]]
     it("writes [prio::yes] the next time the list is saved after renaming the important field", async () => {
       const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Important field"), "prio");
       expect(h.saved.fieldNames.important).toBe("prio");
       expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
@@ -598,7 +616,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Cancel the reset]]
     it("keeps prio when the reset is cancelled", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.click(t.button("Reset field names to defaults"));
       await h.click(h.button("Cancel", h.modal.contentEl));
       expect(h.modals).toHaveLength(0);
@@ -609,7 +627,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown field settings]]
     it("lists the English and Chinese defaults in each description", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("urgent");
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("紧急");
@@ -628,7 +646,7 @@ describe("settings", () => {
       const ic = () => h.$('.qx-rail-lists [data-rail-key="lists:list:Work"] .qx-list-ic')!;
       expect(ic().classList).toContain("c-teal");
       const writes = h.vault.writes.length;
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List color property"), "qx-color");
       expect(h.saved.listColorField).toBe("qx-color");
       expect(ic().classList).not.toContain("c-teal");
@@ -639,7 +657,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List property names#Name used by the other property]]
     it("rejects Icon as the color property name with a notice and keeps color", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List color property"), "Icon");
       expect(h.notices.at(-1)).toBe(INVALID);
       expect(t.input("List color property").value).toBe("color");
@@ -652,7 +670,7 @@ describe("settings", () => {
       const h = await setup({ files: { [`${TASKS}/Errands.md`]: content }, settings: { defaultSection: "list" } });
       expect(h.store.listDefaults("Errands").tags).toEqual(["out"]);
       const writes = h.vault.writes.length;
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List default tags property"), "task-tags");
       expect(h.saved.listDefaultTagsField).toBe("task-tags");
       await h.click(h.$(".qx-list-section[data-list='Errands'] .qx-sec-add-btn")!);
@@ -664,7 +682,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List property names#Default date name used by another property]]
     it("rejects color as the default date property name with a notice and keeps default-date", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List default date property"), "color");
       expect(h.notices.at(-1)).toBe(INVALID);
       expect(t.input("List default date property").value).toBe("default-date");
@@ -677,7 +695,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List property names]]
     it.each(["a:b", "#icon", "-icon"])("rejects the icon property name %s with a notice and restores the previous value", async (bad) => {
       const h = await setup({ files: { Home: "" }, settings: { listIconField: "qx-icon" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List icon property"), bad);
       expect(h.notices.at(-1)).toBe(INVALID);
       expect(t.input("List icon property").value).toBe("qx-icon");
@@ -688,7 +706,7 @@ describe("settings", () => {
     it("reads the renamed property, uses the default for an empty name and commits only when the input is left", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: star\nsymbol: rocket\n---\n# Work\n" }, settings: { defaultSection: "all", storeListAppearanceInFrontmatter: true } });
       const ic = () => h.$('.qx-rail-lists [data-rail-key="lists:list:Work"] .qx-list-ic')!;
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.type(t.input("List icon property"), "symbol");
       expect(h.settings.listIconField).toBe("icon");
       await h.change(t.input("List icon property"), "symbol");
@@ -722,7 +740,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Storing the list appearance#Off by default]]
     it("keeps teal and the star icon applied to Home in the settings on a new installation and leaves Home.md unchanged", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, rawData: undefined });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(t.toggle(TOGGLE).checked).toBe(false);
       const before = h.file("Home");
       await apply(h, "Home");
@@ -735,14 +753,14 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Storing the list appearance#Description names the layout]]
     it("says in the toggle's description that a list's color, icon, layout and grouping are kept in its file", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(text(t.setting(TOGGLE).querySelector(".setting-item-description"))).toContain("Color, icon, layout and grouping stay with a list's file");
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance#Defaults are not covered]]
     it("reads default-date: today from Work.md while the toggle is off", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\ndefault-date: today\n---\n# Work\n" }, settings: { defaultSection: "list" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(t.toggle(TOGGLE).checked).toBe(false);
       await h.click(h.$(".qx-list-section[data-list='Work'] .qx-sec-add-btn")!);
       expect(h.modal.contentEl.querySelectorAll<HTMLInputElement>("input[type=date]")[1].value).toBe("2026-12-05");
@@ -760,7 +778,7 @@ describe("settings", () => {
       const content = "---\ncolor: teal\n---\n# Work\n";
       const h = await setup({ files: { [`${TASKS}/Work.md`]: content }, settings: { listColors: { Work: "green" } } });
       const writes = h.vault.writes.length;
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       await h.toggle(t.toggle(TOGGLE));
       expect(h.saved.storeListAppearanceInFrontmatter).toBe(true);
       expect(ic(h, "Work").classList).toContain("c-teal");
@@ -770,9 +788,9 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Storing the list appearance]]
-    it("comes right before the list figures under Markdown settings and describes both modes", async () => {
+    it("comes right before the list figures under Folders & files and describes both modes", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(section(t.el, "List files")).toEqual([TOGGLE, "Write list figures to frontmatter", "List figures in all lists"]);
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("list's file");
@@ -785,7 +803,7 @@ describe("settings", () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: content, Home: "" }, settings: { storeListAppearanceInFrontmatter: true, listColors: { Home: "rose" } } });
       await apply(h, "Home");
       expect(h.file("Home")!.startsWith("---\nicon: star\ncolor: teal\n---\n")).toBe(true);
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       await h.toggle(t.toggle(TOGGLE));
       expect(h.saved.storeListAppearanceInFrontmatter).toBe(false);
       expect(h.file("Work")).toBe(content);
@@ -804,7 +822,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List figures setting#Off by default]]
     it("is off in a new installation, so adding a task writes no tasks- property", async () => {
       const h = await setup({ files: { Home: "" }, rawData: undefined });
-      expect(settingsTab(h, "Markdown settings").toggle(TOGGLE).checked).toBe(false);
+      expect(settingsTab(h, "Folders & files").toggle(TOGGLE).checked).toBe(false);
       await h.store.addTask("Home", "a");
       await h.store.whenSaved();
       expect(h.file("Home")).toContain("- [ ] a");
@@ -814,11 +832,11 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List figures setting#Buttons while off]]
     it("disables Update all lists and Create list dashboard while off, but not Remove from all lists", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(buttons(t)).toEqual({ "Update all lists": true, "Create list dashboard": true, "Remove from all lists": false });
       await h.toggle(t.toggle(TOGGLE));
       await h.click(h.button("Later", h.modal.contentEl));
-      expect(buttons(settingsTab(h, "Markdown settings"))).toEqual({ "Update all lists": false, "Create list dashboard": false, "Remove from all lists": false });
+      expect(buttons(settingsTab(h, "Folders & files"))).toEqual({ "Update all lists": false, "Create list dashboard": false, "Remove from all lists": false });
     });
 
     // @tg: verifies:: [[openspec:settings#List figures setting#Independent of the appearance toggle]]
@@ -835,7 +853,7 @@ describe("settings", () => {
     it("asks Write figures to all N lists now? and changes no file before the answer", async () => {
       const h = await setup({ files: { Home: "- [ ] a", Work: "" } });
       const writes = h.vault.writes.length;
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       await h.toggle(t.toggle(TOGGLE));
       expect(h.modal.titleEl.textContent).toBe("Update list figures");
       expect(text(h.modal.contentEl.querySelector(".qx-modal-msg"))).toBe("Write figures to all 2 lists now?");
@@ -846,11 +864,11 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List figures setting]]
     it("comes right after the list appearance with its description, and Reset to defaults leaves it on", async () => {
       const h = await setup({ files: { Home: "" }, settings: { listFiguresInFrontmatter: true } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       const desc = text(t.setting(TOGGLE).querySelector(".setting-item-description"));
       expect(desc).toContain("tasks-…");
       expect(desc).toContain("values you change by hand are overwritten");
-      const page = settingsTab(h, "Markdown settings", "Field names");
+      const page = settingsTab(h, "Folders & files", "Field names");
       await h.click(page.button("Reset field names to defaults"));
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
       await settle();
@@ -862,7 +880,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Duplicate field name]]
     it("rejects a duplicate name with a notice and restores the previous value", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Urgent field"), "Important");
       expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
       expect(t.input("Urgent field").value).toBe("urgent");
@@ -872,7 +890,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Another field's built-in name]]
     it("accepts 重要, the important field's built-in Chinese name, as the urgent field name", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       expect(h.saved.fieldNames.important).toBe("important");
       const notices = h.notices.length;
       await h.change(t.input("Urgent field"), "重要");
@@ -884,7 +902,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Empty means the default name]]
     it("uses important after clearing the important field name", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, important: "prio" } } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Important field"), "");
       expect(h.saved.fieldNames.important).toBe("important");
       expect(t.input("Important field").value).toBe("important");
@@ -895,7 +913,7 @@ describe("settings", () => {
     // check itself is covered by isValidFieldName in test/settings/index.test.ts.
     it.each(["pos]", "a::b", "[pos"])("rejects the order field name %s with a notice and restores order", async (bad) => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Order field"), bad);
       expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
       expect(t.input("Order field").value).toBe("order");
@@ -905,7 +923,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names#Committed when leaving the input]]
     it("leaves the important field name unchanged while prio is being typed", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.type(t.input("Important field"), "prio");
       expect(h.saved.fieldNames.important).toBe("important");
       expect(h.settings.fieldNames.important).toBe("important");
@@ -914,7 +932,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Validating field names]]
     it("commits a valid name when the input is left, uses the default for an empty one and rejects brackets and ::", async () => {
       const h = await setup({ files: { Home: "- [ ] a [important::yes]" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       const inp = t.input("Important field");
       inp.focus();
       await h.type(inp, "prio");
@@ -934,7 +952,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Switch the date emoji]]
     it("shows tasks unchanged and writes ⏳ the next time a list is saved", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       const writes = h.vault.writes.length;
       await h.change(t.select("Date emoji"), "⏳");
       expect(h.vault.writes.length).toBe(writes);
@@ -944,9 +962,9 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Format settings offered]]
-    it("offers the format settings under Markdown settings", async () => {
+    it("offers the format settings under Folders & files", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Emoji shorthands", "Space after date emojis", "Subtask indentation", "Add creation date to new tasks"]);
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
       expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
@@ -955,7 +973,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Creation date setting off by default]]
     it("ends Task lines with Add creation date to new tasks, off in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(section(t.el, "Task lines").at(-1)).toBe("Add creation date to new tasks");
       expect(t.toggle("Add creation date to new tasks").checked).toBe(false);
       await h.toggle(t.toggle("Add creation date to new tasks"));
@@ -965,7 +983,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Emoji shorthands do not rewrite files]]
     it("leaves the file unchanged after turning on emoji shorthands until the list is saved again", async () => {
       const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       const writes = h.vault.writes.length;
       await h.toggle(t.toggle("Emoji shorthands"));
       expect(h.saved.emojiShorthands).toBe(true);
@@ -978,7 +996,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Indentation setting does not rewrite files]]
     it("leaves the file unchanged after changing the subtask indentation until the list is saved again", async () => {
       const h = await setup({ files: { Home: "- [ ] p\n  - [ ] c\n- [ ] b" }, settings: { defaultSection: "list", subtaskIndent: "2-spaces" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       const writes = h.vault.writes.length;
       await h.change(t.select("Subtask indentation"), "4-spaces");
       expect(h.saved.subtaskIndent).toBe("4-spaces");
@@ -991,7 +1009,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Space setting does not rewrite files]]
     it("leaves the file unchanged after turning off the space after date emojis until the list is saved again", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       const writes = h.vault.writes.length;
       await h.toggle(t.toggle("Space after date emojis"));
       expect(h.saved.insertSpaceAfterDateEmoji).toBe(false);
@@ -1004,7 +1022,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Markdown format settings]]
     it("offers emoji shorthands, the space after date emojis and both date emojis", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       expect(t.toggle("Emoji shorthands")).not.toBeNull();
       expect(t.toggle("Space after date emojis")).not.toBeNull();
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
@@ -1852,30 +1870,30 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "Markdown settings", "History & backups"]);
+      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Folders & files", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
     // @tg: verifies:: [[openspec:settings#Settings pages#Back through nested pages]]
     it("leads from a page within a page back one page at a time, to the link of the page left", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Task statuses");
+      const t = settingsTab(h, "Folders & files", "Task statuses");
       const back = () => t.el.querySelector<HTMLElement>("button[aria-label='Back']")!;
       expect(t.headings()[0]).toBe("Task statuses");
       expect(document.activeElement).toBe(back());
       await h.click(back());
-      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
       expect(document.activeElement).toBe(t.button("Task statuses"));
       await h.click(back());
       expect(t.headings()[0]).toBe("General");
-      expect(document.activeElement).toBe(t.button("Markdown settings"));
+      expect(document.activeElement).toBe(t.button("Folders & files"));
     });
   });
 
   describe("setting definitions", () => {
     type Item = { type?: string; heading?: string; id?: string; name?: string; render?: unknown; control?: { key: string }; action?: unknown; items?: Item[] };
     const definitions = (h: Harness) => h.app.__settingTabs[0].getSettingDefinitions() as Item[];
-    const page = (h: Harness, id: string) => definitions(h)[2].items!.find((d) => d.id === id)!;
+    const page = (h: Harness, id: string) => definitions(h)[1].items!.find((d) => d.id === id)!;
     const list = (h: Harness) => page(h, "task-groups").items!.find((d) => d.type === "list" && (d as { id?: string }).id === "grouping-rules") as Item & {
       onReorder(from: number, to: number): void;
       onDelete(i: number): void;
@@ -1890,7 +1908,6 @@ describe("settings", () => {
       const defs = definitions(h);
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
-        "group:Folders",
         "group:More settings",
         "group:Status bar",
         "group:Quirks & workarounds",
@@ -2027,14 +2044,14 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Settings changed outside the plugin#Open settings page]]
-    it("shows a synced setting on the open page Markdown settings, before and since Obsidian 1.13", async () => {
+    it("shows a synced setting on the open page Folders & files, before and since Obsidian 1.13", async () => {
       const h = await setup({ files: { Home: "" }, settings: { subtaskIndent: "tab" } });
-      const t = settingsTab(h, "Markdown settings");
+      const t = settingsTab(h, "Folders & files");
       await changeExternally(h, { subtaskIndent: "2-spaces" });
-      expect(t.headings()).toEqual(["Markdown settings", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
       expect(t.select("Subtask indentation").value).toBe("2-spaces");
       apiVersion.current = "1.13.0";
-      const el = openNativePage(h, "markdown");
+      const el = openNativePage(h, "files");
       await changeExternally(h, { subtaskIndent: "4-spaces" });
       expect(settingRow(el, "Subtask indentation").querySelector("select")!.value).toBe("4-spaces");
     });
@@ -2102,7 +2119,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal folder setting#Move the goal folder]]
     it("reads the goals from a new goal folder without creating it", async () => {
       const h = await setup({ files: { Home: "", "Projects/Goals/Old.md": "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.change(t.input("Goal folder"), "Planning/Goals");
       expect(h.saved.goalFolder).toBe("Planning/Goals");
       expect(goalNames(h)).toEqual([]);
@@ -2113,7 +2130,7 @@ describe("settings", () => {
     it("reads the goals from Projects/Goals after clearing the goal folder", async () => {
       const h = await setup({ files: { Home: "", "Projects/Goals/Ship v2.md": "", "Planning/Other.md": "" }, settings: { goalFolder: "Planning" } });
       expect(goalNames(h)).toEqual(["Other"]);
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.change(t.input("Goal folder"), "");
       expect(h.saved.goalFolder).toBe("Projects/Goals");
       expect(goalNames(h)).toEqual(["Ship v2"]);
@@ -2122,7 +2139,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal folder setting#Same folder as the tasks]]
     it("rejects the task folder as the goal folder", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.change(t.input("Goal folder"), TASKS);
       expect(h.notices.at(-1)).toBe("The goal folder must differ from the task and memo folders");
       expect(h.saved.goalFolder).toBe("Projects/Goals");
@@ -2133,7 +2150,7 @@ describe("settings", () => {
     it("keeps the list file and shows the link as an unknown goal after moving the folder", async () => {
       const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]", "Projects/Goals/Ship v2.md": "" }, settings: { defaultSection: "list" } });
       const before = h.file("Home");
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Folders & files");
       await h.change(t.input("Goal folder"), "Planning/Goals");
       expect(h.file("Home")).toBe(before);
       expect(h.$(".qx-task-goal", h.row("a"))!.getAttribute("aria-label")).toBe("No goal note 'Ship v2'");
@@ -2143,7 +2160,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal field and property name settings#State words under the state property]]
     it("offers the goal field, the property names and the state words, with their defaults", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       expect(section(t.el, "Task fields").slice(-6)).toEqual(["Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
       expect(section(t.el, "Goals")).toEqual([
         "Goal field",
@@ -2165,7 +2182,7 @@ describe("settings", () => {
     it("renames the goal field without rewriting files", async () => {
       const h = await setup({ files: { Home: "- [ ] a [goal::[[Ship v2]]]\n- [ ] zz", "Projects/Goals/Ship v2.md": "" }, settings: { defaultSection: "list" } });
       const before = h.file("Home");
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Goal field"), "aim");
       expect(h.file("Home")).toBe(before);
       const list = h.store.list("Home")!;
@@ -2177,7 +2194,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Goal field name taken]]
     it("rejects a goal field name used by another field", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Goal field"), "Important");
       expect(h.notices.at(-1)).toBe("Field names must not be empty, must differ from each other and must not contain [, ] or ::");
       expect(t.input("Goal field").value).toBe("goal");
@@ -2187,7 +2204,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Duplicate property name]]
     it("rejects a property name used by another goal property", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("End date property"), "Start");
       expect(h.notices.at(-1)).toMatch(/^Goal property names must not be empty/);
       expect(t.input("End date property").value).toBe("end");
@@ -2198,7 +2215,7 @@ describe("settings", () => {
     it("reads the period under a renamed property without changing the note", async () => {
       const note = "---\nowner-period: 2027-Q1\nperiod: 2027-Q2\n---\n";
       const h = await setup({ files: { Home: "", "Projects/Goals/G.md": note } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Period property"), "owner-period");
       expect(h.store.goals[0].period?.key).toBe("2027-Q1");
       expect(h.vault.text("Projects/Goals/G.md")).toBe(note);
@@ -2207,7 +2224,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Duplicate state word]]
     it("rejects a state word used for another state", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("Word for dropped"), "Reached");
       expect(h.notices.at(-1)).toMatch(/^The words for active, reached and dropped/);
       expect(t.input("Word for dropped").value).toBe("dropped");
@@ -2216,7 +2233,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Goal field and property name settings#Reset]]
     it("restores the goal field and the state words with Reset to defaults", async () => {
       const h = await setup({ files: { Home: "" }, settings: { fieldNames: { ...EN_FIELDS, goal: "aim" }, goalNames: { ...GOAL_EN, reached: "done" } } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.click(t.button("Reset field names to defaults"));
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
       expect(h.saved.fieldNames.goal).toBe("goal");
@@ -2319,7 +2336,7 @@ describe("settings", () => {
       const content = '---\ngoal: "[[Ship v2]]"\n---\n# Website\n\n- [ ] a\n';
       const h = await setup({ files: { [`${TASKS}/Website.md`]: content, "Projects/Goals/Ship v2.md": "" } });
       expect(h.store.listGoals("Website").map((g) => g.name)).toEqual(["Ship v2"]);
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List goal property"), "qx-goal");
       expect(h.saved.listGoalField).toBe("qx-goal");
       expect(h.store.listGoals("Website")).toEqual([]);
@@ -2329,7 +2346,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#List goal property name#Name used by another property]]
     it("rejects the name of the color property", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Markdown settings", "Field names");
+      const t = settingsTab(h, "Folders & files", "Field names");
       await h.change(t.input("List goal property"), "Color");
       expect(h.notices.at(-1)).toMatch(/^Property names must not be empty/);
       expect(t.input("List goal property").value).toBe("goal");
@@ -2688,7 +2705,7 @@ describe("deadline settings", () => {
   // @tg: verifies:: [[openspec:settings#Date emoji hint for deadlines#Hint shown]]
   it("names 🗓️ and recommends ⏳ for the Tasks plugin in the Date emoji description", async () => {
     const h = await setup({ files: { Home: "" } });
-    const t = settingsTab(h, "Markdown settings");
+    const t = settingsTab(h, "Folders & files");
     const desc = text(t.setting("Date emoji").querySelector(".setting-item-description"));
     expect(desc).toContain("🗓️");
     expect(desc).toContain("⏳ Scheduled date if you also use the Tasks plugin");
@@ -2806,7 +2823,7 @@ describe("template folder", () => {
   // @tg: verifies:: [[openspec:settings#Template folder setting#Move the template folder]]
   it("reads the templates from the subfolders of a new template folder without creating it", async () => {
     const h = await setup({ files: { Home: "", "Projects/Templates/Tasks/Old.md": "- [ ] old\n", "Meta/Templates/Tasks/Tasks/New.md": "- [ ] new\n" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "Folders & files");
     expect(t.input("Template folder")).toBeDefined();
     await h.change(t.input("Template folder"), "Meta/Templates/Tasks");
     expect(h.saved.templateFolder).toBe("Meta/Templates/Tasks");
@@ -2818,7 +2835,7 @@ describe("template folder", () => {
   it("reads the templates from Projects/Templates after clearing the template folder", async () => {
     const h = await setup({ files: { Home: "", "Projects/Templates/Tasks/Trip.md": "- [ ] trip\n" }, settings: { templateFolder: "Other" } });
     expect(await templateNames(h)).toEqual([]);
-    const t = settingsTab(h);
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Template folder"), "");
     expect(h.saved.templateFolder).toBe("Projects/Templates");
     expect(await templateNames(h)).toEqual(["Trip"]);
@@ -2827,7 +2844,7 @@ describe("template folder", () => {
   // @tg: verifies:: [[openspec:settings#Template folder setting#Same folder as the tasks is rejected]]
   it("rejects the task folder as the template folder", async () => {
     const h = await setup({ files: { Home: "" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Template folder"), TASKS);
     expect(h.notices.at(-1)).toBe("The template folder must differ from the task, memo and goal folders");
     expect(h.saved.templateFolder).toBe("Projects/Templates");
@@ -2869,10 +2886,10 @@ describe("template folder", () => {
     });
   });
 
-  // @tg: verifies:: [[openspec:settings#General settings#General section]]
+  // @tg: verifies:: [[openspec:settings#Folder settings#Folders on their page]]
   it("offers Template folder after Goal folder", async () => {
     const h = await setup({ files: { Home: "" } });
-    const names = section(settingsTab(h).el, "Folders");
+    const names = section(settingsTab(h, "Folders & files").el, "Folders");
     expect(names[names.indexOf("Goal folder") + 1]).toBe("Template folder");
   });
 });

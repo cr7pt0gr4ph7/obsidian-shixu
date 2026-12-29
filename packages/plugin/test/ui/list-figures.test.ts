@@ -26,9 +26,9 @@ async function answer(h: Harness, label: string) {
   await settle();
 }
 
-/** The list figure settings under "Markdown settings" */
+/** The list figure settings under "Folders & files" */
 function settingsTab(h: Harness) {
-  const el = openSettings(h, "Markdown settings");
+  const el = openSettings(h, "Folders & files");
   return {
     toggle: () => settingRow(el, "Write list figures to frontmatter").querySelector("input[type=checkbox]") as HTMLInputElement,
     button: (label: string) => [...el.querySelectorAll<HTMLButtonElement>("button")].find((b) => text(b) === label)!,

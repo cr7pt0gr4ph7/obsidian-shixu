@@ -13,9 +13,7 @@ interface language.
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
 "Default view" (the section shown when the view opens),
 "Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
-on" (see "Week start setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). The
-group "Folders" after it SHALL offer "Task folder", "Memo folder", "Goal folder" (see "Goal folder setting") and
-"Template folder" (see "Template folder setting"). Changes SHALL be saved immediately. The
+on" (see "Week start setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
 sort order SHALL NOT be offered here, since the view's header offers it (see main-view, "Sort mode").
 
 #### Scenario: Change the default view
@@ -24,7 +22,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints", and "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
+- **THEN** "General" offers "Language", "Default view", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
@@ -36,32 +34,32 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 ### Requirement: Settings pages
 
-The settings tab SHALL show "General", "Folders", "Status bar" and "Quirks & workarounds" itself and hold the
-settings of each other area on a page of its own, linked from the group "More settings" after "Folders". A link SHALL show the name of the page and one line on
+The settings tab SHALL show "General", "Status bar" and "Quirks & workarounds" itself and hold the
+settings of each other area on a page of its own, linked from the group "More settings" after "General". A link SHALL show the name of the page and one line on
 what it holds. A page SHALL open in place of the tab and offer a way back, one page at a time where a page is linked from
 another page. A page with one group SHALL NOT repeat its name as the group's heading. Adding, moving or deleting an entry of a list, and any other change that
 shows the settings anew, SHALL leave the page open. Obsidian's settings search (Obsidian 1.13 and later) SHALL find the
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Accessibility" (see "Accessibility page")
+- "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
 - "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
-- "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
 - "History & backups" (see "History settings" and "Settings backups")
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "More settings" after "Folders" links to the pages in this order, each link with a description
+- **THEN** "More settings" after "General" links to the pages in this order, each link with a description
 
 #### Scenario: Back through nested pages
-- **GIVEN** the user opened "Task statuses" from "Markdown settings"
+- **GIVEN** the user opened "Task statuses" from "Folders & files"
 - **WHEN** the user goes back
-- **THEN** "Markdown settings" is shown, with the focus on the link "Task statuses"
+- **THEN** "Folders & files" is shown, with the focus on the link "Task statuses"
 - **WHEN** the user goes back again
-- **THEN** the settings tab is shown, with the focus on the link "Markdown settings"
+- **THEN** the settings tab is shown, with the focus on the link "Folders & files"
 
 #### Scenario: Page stays open
 - **GIVEN** the user opened "Task statuses"
@@ -171,11 +169,23 @@ these settings SHALL NOT change any list file.
 
 ### Requirement: Folder settings
 
-The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
+The page "Folders & files" SHALL start with the group "Folders", which SHALL offer "Task folder", "Memo folder", "Goal folder"
+(see "Goal folder setting") and "Template folder" (see "Template folder setting"). The link to the page SHALL show these
+four folders in this order, one per line, so that they can be read without opening it, and SHALL follow a change. The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
 input is left, Enter is pressed or a suggestion is picked, so that no half-typed folder is used. An
 empty input SHALL mean the default folder; `/` SHALL mean the vault root. A description at the start of "Folders" SHALL say what `/` means and that
 changing a folder does not move its files. After a change, the lists
 SHALL be re-read from the new folder. Folders SHALL only be created when content is written there.
+
+#### Scenario: Folders on their page
+- **WHEN** the user opens "Folders & files"
+- **THEN** its first group "Folders" offers "Task folder", "Memo folder", "Goal folder" and "Template folder"
+
+#### Scenario: Folders on the link
+- **GIVEN** a new English installation
+- **THEN** the link "Folders & files" shows `Projects/Tasks`, `Projects/Memos`, `Projects/Goals` and `Projects/Templates`, one per line
+- **WHEN** the user changes "Memo folder" to `Notes` and goes back
+- **THEN** the link shows `Notes` in place of `Projects/Memos`
 
 #### Scenario: Move the task folder
 - **WHEN** the user types `Areas/Tasks` and leaves the field
@@ -247,7 +257,7 @@ open view.
 
 ### Requirement: Markdown field settings
 
-The page "Markdown settings" SHALL start with the entries "Task statuses" (see task-statuses "Task statuses
+The page "Folders & files" SHALL have, after "Folders", the group "Markdown format" with the entries "Task statuses" (see task-statuses "Task statuses
 page") and "Field names". "Field names" opens a page of its own (see
 "Settings pages"), the way Obsidian's "Excluded files" does. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
@@ -264,19 +274,19 @@ properties. "List properties" SHALL say which of its names are used only while "
 frontmatter" is on.
 
 #### Scenario: Field names link
-- **WHEN** the user opens "Markdown settings" on a new installation
-- **THEN** "Markdown settings" starts with "Task statuses" and "Field names", which shows "Default", and has no inputs for field names
+- **WHEN** the user opens "Folders & files" on a new installation
+- **THEN** "Markdown format" offers "Task statuses" and "Field names", which shows "Default", and has no inputs for field names
 
 #### Scenario: Custom names on the link
 - **GIVEN** the important field name is `prio` and the list color property is `qx-color`
-- **WHEN** the user opens "Markdown settings"
+- **WHEN** the user opens "Folders & files"
 - **THEN** "Field names" shows "2 custom names"
 
 #### Scenario: Open and leave the field names
 - **WHEN** the user clicks "Field names"
 - **THEN** only the page "Field names" is shown, with "Task fields", "Goals" and "List properties"
 - **WHEN** the user goes back
-- **THEN** "Markdown settings" is shown again
+- **THEN** "Folders & files" is shown again
 
 #### Scenario: Reset field names
 - **WHEN** the user clicks "Reset to defaults" and confirms
@@ -350,12 +360,12 @@ task-file-format "Created date").
 - **THEN** tasks are shown unchanged and a list is written with `⏳` the next time it is saved
 
 #### Scenario: Format settings offered
-- **WHEN** the user opens "Markdown settings"
+- **WHEN** the user opens "Folders & files"
 - **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Emoji shorthands", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting off by default
 - **GIVEN** a new installation
-- **WHEN** the user opens "Markdown settings"
+- **WHEN** the user opens "Folders & files"
 - **THEN** "Task lines" ends with "Add creation date to new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
@@ -736,7 +746,7 @@ rejected with a notice and the previous value restored.
 
 ### Requirement: Storing the list appearance
 
-"Markdown settings" SHALL end with the group "List files", whose first setting is the toggle "Store list appearance in
+"Folders & files" SHALL end with the group "List files", whose first setting is the toggle "Store list appearance in
 frontmatter", off by default, right before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
 write the ones applied in "List details" there (see task-lists "List appearance in the
@@ -772,7 +782,7 @@ the frontmatter").
 
 ### Requirement: List figures setting
 
-"List files" on the page "Markdown settings" SHALL have the toggle "Write list figures to frontmatter", off by default, right
+"List files" on the page "Folders & files" SHALL have the toggle "Write list figures to frontmatter", off by default, right
 after "Store list appearance in frontmatter", with the description "Open and
 completed tasks, progress, next date and last completion as `tasks-…` properties, for Bases and
 Dataview. Updated when a list changes in Quiet Tasks; values you change by hand are overwritten."
@@ -838,7 +848,7 @@ settings missing from the changed file SHALL NOT be saved.
 - **THEN** the tab shows the new default view
 
 #### Scenario: Open settings page
-- **GIVEN** the settings page "Markdown settings" is open
+- **GIVEN** the settings page "Folders & files" is open
 - **WHEN** the setting "Subtask indentation" is changed outside the plugin
 - **THEN** the page stays open and shows the new value
 
@@ -1358,7 +1368,7 @@ and the deadline of a task as its due date, so "⏳ Scheduled date" is the choic
 also use the Tasks plugin.
 
 #### Scenario: Hint shown
-- **WHEN** the user opens "Markdown settings" in the plugin's settings
+- **WHEN** the user opens "Folders & files" in the plugin's settings
 - **THEN** the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
 
 ### Requirement: What now settings
@@ -1392,7 +1402,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 - **WHEN** the user sets "Manual order" to "Always first"
 - **THEN** the screen suggests `a` first
 
-- **WHEN** the user opens "Markdown settings"
+- **WHEN** the user opens "Folders & files"
 - **THEN** the description of "Date emoji" names `🗓️` as the deadline emoji and recommends "⏳ Scheduled date" for use with the Tasks plugin
 
 ### Requirement: Capture settings

@@ -40,7 +40,7 @@ const checked = (m: Menu) => m.items.filter((i) => i.checked).map((i) => i.title
 
 /** The settings tab on the page "Task statuses", attached to the document */
 function statusesPage(h: Harness) {
-  const el = openSettings(h, "Markdown settings");
+  const el = openSettings(h, "Folders & files");
   const link = settingRow(el, "Task statuses");
   link.click();
   const rows = () => [...el.querySelectorAll<HTMLElement>(".qx-status-row")];
@@ -197,7 +197,7 @@ describe("task statuses", () => {
     // @tg: verifies:: [[openspec:task-statuses#Task statuses page#Open the page]]
     it("is linked above Field names and lists the default statuses", async () => {
       const h = await boot({ Home: "" });
-      const links = [...openSettings(h, "Markdown settings").querySelectorAll<HTMLElement>(".qx-settings-page-link")].map((x) => text(x.querySelector(".setting-item-name")));
+      const links = [...openSettings(h, "Folders & files").querySelectorAll<HTMLElement>(".qx-settings-page-link")].map((x) => text(x.querySelector(".setting-item-name")));
       expect(links).toEqual(["Task statuses", "Field names"]);
       const page = statusesPage(h);
       expect(page.names()).toEqual(["To do", "In progress", "Waiting", "Scheduled", "Unclear", "Completed", "Failed"]);
@@ -226,7 +226,7 @@ describe("task statuses", () => {
     it("focuses the label of an added status on a page outside the tab's element, as in Obsidian 1.13", async () => {
       const h = await boot({ Home: "" });
       apiVersion.current = "1.13.0";
-      const el = openNativePage(h, "markdown", "task-statuses");
+      const el = openNativePage(h, "files", "task-statuses");
       await h.click([...el.querySelectorAll<HTMLButtonElement>("button")].find((b) => text(b) === "Add status")!);
       await settle();
       const labels = [...el.querySelectorAll<HTMLInputElement>(".qx-status-label")];

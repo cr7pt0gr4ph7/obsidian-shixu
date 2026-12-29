@@ -129,7 +129,7 @@ color: "#2563eb"
 | Token | Meaning |
 | ----- | ----- |
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled |
-| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Markdown settings → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
+| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Folders & files → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants), with **Emoji shorthands** on |
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[shelved::yes]` / `📑` | Set aside on the **Shelved tasks** card of **My Day** and **My Week** |
@@ -137,7 +137,7 @@ color: "#2563eb"
 | `[proposed::yes]` | The task's `⏰` time was proposed by **Fit my day** (written only by **Apply**; older plugin versions show it as part of the title) |
 | `➕ YYYY-MM-DD` | Day the task was created |
 | `🛫 YYYY-MM-DD` | Start date (pair with `📅` for multi-day tasks) |
-| `📅 YYYY-MM-DD` | Date the task is planned for (choose `⏳` instead under **Settings → Markdown settings → Date emoji**; both are always recognized) |
+| `📅 YYYY-MM-DD` | Date the task is planned for (choose `⏳` instead under **Settings → Folders & files → Date emoji**; both are always recognized) |
 | `🗓️ YYYY-MM-DD` | Deadline: the day the task must be done by |
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
@@ -147,23 +147,23 @@ color: "#2563eb"
 | `[waiting::[[Alice]], Bob]` `[since::YYYY-MM-DD]` | People the task waits for, and since when |
 | `[estimate::1h30m]` / `[spent::45m]` | Estimated time, and the time spent, which the focus timer adds to |
 | `[link::[[Note]], https://…]` / `🔗[[Note]]` | Links to notes and web pages. Links that stand after a subtask are written among the subtasks, as `- [link::[[Note]]]` |
-| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown settings → Field names**) |
-| indented `- [ ] ...` | Subtask. Written with a tab or 4 spaces per level like Obsidian's editor, or always with a tab, 2 or 4 spaces (**Settings → Markdown settings → Subtask indentation**); every one of them is read |
+| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Folders & files → Field names**) |
+| indented `- [ ] ...` | Subtask. Written with a tab or 4 spaces per level like Obsidian's editor, or always with a tab, 2 or 4 spaces (**Settings → Folders & files → Subtask indentation**); every one of them is read |
 | `  > text` | Task note, one `>` line per note line |
 
 Nothing you write between your tasks is lost. A task's note is whatever Markdown puts into the task's list item: lines indented under the task (by two spaces for `- [ ] task`), a line of text directly below the task line, and nested bullets that are not tasks (`* idea`). They show up in the task's note in the detail drawer, and the next save writes them as `  > text` note lines. Everything else, such as a paragraph after an empty line, a heading, a quote, a code block, a horizontal rule (`---`) or the empty lines between tasks, belongs to no task and stays exactly as you wrote it. When you reorder, move or delete tasks, this text keeps its place in the file. The only change the plugin makes is to collapse several empty lines in a row into one (except inside code blocks). Task lines inside a fenced code block are not tasks.
 
-The field names are configurable under **Settings → Markdown settings → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
+The field names are configurable under **Settings → Folders & files → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
 
-With **Settings → Markdown settings → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes the line of each value you changed and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The same setting keeps the list's layout and kanban columns as `layout: board` (or `list`) and `columns: status` (or `quadrant`), written as soon as you switch them in the header. The property names can be changed under **Settings → Markdown settings → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
+With **Settings → Folders & files → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes the line of each value you changed and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The same setting keeps the list's layout and kanban columns as `layout: board` (or `list`) and `columns: status` (or `quadrant`), written as soon as you switch them in the header. The property names can be changed under **Settings → Folders & files → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
 
 Two more properties say what a new task in the list starts with: `default-date` is `today`, `tomorrow`, `in N days` (e.g. `in 3 days`), a weekday such as `monday` (the coming Monday) or a date such as `2027-01-31` (used until it has passed), and `default-tags` lists tags with or without `#`, e.g. `default-tags: [out, errand]`. Set them with **Edit defaults** in the list menu (the section **New tasks** of the list's dialog), or write them by hand (Obsidian's Properties editor works too). They are always kept in the list file, whatever **Store list appearance in frontmatter** says. The **New task** dialog fills them into its date and tags fields, where you can change or remove them; tasks added from an **Add task** line get them too. A date you type in the title, or the day of the card you add the task on, wins over the default date. Moved tasks, subtasks and repeating copies are left alone. Their names can be changed under **Field names** as well.
 
-Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown settings → Emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
+Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Folders & files → Emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
 
 ### 📊 List figures for Bases and Dataview
 
-With **Settings → Markdown settings → Write list figures to frontmatter** turned on (it is off by default), every time Quiet Tasks saves a list it also keeps five figures in the list file's frontmatter:
+With **Settings → Folders & files → Write list figures to frontmatter** turned on (it is off by default), every time Quiet Tasks saves a list it also keeps five figures in the list file's frontmatter:
 
 ```yaml
 tasks-open: 5              # open top-level tasks
@@ -244,7 +244,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
 | `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
-| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Markdown settings → Task statuses**. |
+| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Folders & files → Task statuses**. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags`, `note` and the [times and links](#deadline-times-and-links) below. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
 | `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |
@@ -403,9 +403,9 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 * **Default View**: Choose which view opens first (default: `My Day`).
 
-* **Tasks Folder**: Vault folder storing your list `.md` files (default: `Projects/Tasks`; `项目/事项` with a Chinese interface).
+* **Tasks Folder** (**Settings → Folders & files → Task folder**): Vault folder storing your list `.md` files (default: `Projects/Tasks`; `项目/事项` with a Chinese interface).
 
-* **Memos Folder**: Vault folder storing categorized memo notes (default: `Projects/Memos`; `项目/备忘录` with a Chinese interface).
+* **Memos Folder** (**Settings → Folders & files → Memo folder**): Vault folder storing categorized memo notes (default: `Projects/Memos`; `项目/备忘录` with a Chinese interface).
 
   The default folders are chosen from Obsidian's language on the plugin's first start and saved, so changing the language later does not move your data. Vaults that already contain `时序/事项` or `时序/备忘录` keep using them.
 
@@ -580,7 +580,7 @@ const today = await api.tasks({ date: "today" });
 | `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（状态 ID、`"unknown"` 或 `"any"`；不给 `status` 和 `statusType` 时为所有算作未完成的任务）、`statusType`（状态类型）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |
 | `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
-| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → Markdown 设置 → 事项状态”中添加的状态。 |
+| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → 文件夹与文件 → 事项状态”中添加的状态。 |
 | `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note` 及下述时长与关联字段；`null` 删除日期、截止日期、时间、重复规则、预计或实际用时。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
 | `pin(ref)` | 为任务写入块 ID（`^qx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |

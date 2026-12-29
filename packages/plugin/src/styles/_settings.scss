@@ -129,6 +129,11 @@
   }
 }
 
+// The link "Folders & files" shows one folder per line, each shortened on its own when it is too long.
+.setting-group.qx-page-links .setting-item-value {
+  white-space: pre;
+}
+
 // Before Obsidian 1.13, a settings page (the field names) is drawn by the plugin: a row that links to it, showing its
 // current value and a chevron, and on the page a header with a "Back" button before its name.
 .qx-settings {
@@ -149,7 +154,8 @@
   .qx-settings-page-value {
     color: var(--text-muted);
     font-size: var(--font-ui-small);
-    white-space: nowrap;
+    text-align: end;
+    white-space: pre;
   }
   .qx-settings-page-header {
     justify-content: flex-start;

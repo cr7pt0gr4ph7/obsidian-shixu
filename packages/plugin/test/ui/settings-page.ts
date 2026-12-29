@@ -5,7 +5,7 @@ import { text } from "./harness";
 
 /**
  * Open the plugin's settings tab, attached to the document, as Obsidian before 1.13 shows it, and follow the links named
- * `path` to one of its pages (e.g. "Markdown settings", "Field names"). Returns the element of the tab.
+ * `path` to one of its pages (e.g. "Folders & files", "Field names"). Returns the element of the tab.
  */
 export function openSettings(h: Harness, ...path: string[]): HTMLElement {
   const tab = h.app.__settingTabs[0];
@@ -28,7 +28,7 @@ export function settingRow(el: HTMLElement, name: string): HTMLElement {
 }
 
 /**
- * Show the settings page at `path` (ids, e.g. "markdown", "task-statuses") like Obsidian 1.13 and later: from the
+ * Show the settings page at `path` (ids, e.g. "files", "task-statuses") like Obsidian 1.13 and later: from the
  * definitions, in an element of its own outside the tab's `containerEl`, and rendered again on `update()`. The test sets
  * `apiVersion.current` to "1.13.0".
  */

@@ -388,40 +388,6 @@ export class QxSettingTab extends PluginSettingTab {
           this.hintDefinition(),
         ],
       },
-      {
-        type: "group",
-        heading: tr("settings.foldersHeading"),
-        items: [
-          groupDescription(trHtml("settings.foldersDesc")),
-          {
-            id: "folder",
-            name: tr("settings.taskFolder"),
-            desc: trHtml("settings.taskFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
-          },
-          {
-            id: "memoFolder",
-            name: tr("settings.memoFolder"),
-            desc: trHtml("settings.memoFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
-          },
-          {
-            id: "goalFolder",
-            name: tr("settings.goalFolder"),
-            desc: trHtml("settings.goalFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
-          },
-          {
-            id: "templateFolder",
-            name: tr("settings.templateFolder"),
-            desc: trHtml("settings.templateFolderDesc", {
-              tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
-              lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
-            }),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
-          },
-        ],
-      },
       this.pageLinks(),
       this.todayDefinitions(),
       this.quirkDefinitions(),
@@ -458,6 +424,7 @@ export class QxSettingTab extends PluginSettingTab {
     return {
       type: "group",
       heading: tr("settings.morePages"),
+      cls: "qx-page-links",
       items: [
         {
           type: "page",
@@ -465,6 +432,14 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.accessibilityPage"),
           desc: tr("settings.accessibilityPageDesc"),
           items: this.accessibilityDefinitions(),
+        },
+        {
+          type: "page",
+          id: "files",
+          name: tr("settings.filesPage"),
+          desc: tr("settings.filesPageDesc"),
+          displayValue: () => this.folderSummary(),
+          items: [this.folderDefinitions(), ...this.fieldDefinitions()],
         },
         {
           type: "page",
@@ -498,13 +473,6 @@ export class QxSettingTab extends PluginSettingTab {
           },
           items: this.calendarDefinitions(),
         },
-        {
-          type: "page",
-          id: "markdown",
-          name: tr("settings.fieldsHeading"),
-          desc: tr("settings.markdownPageDesc"),
-          items: this.fieldDefinitions(),
-        },
         // On computers only
         ...(this.plugin.externalApps
           ? [
@@ -529,10 +497,59 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /** "Markdown settings": links to the pages with the statuses and the field names, then how task lines are written and what is kept in list files */
+  /** The group "Folders", first on the page "Folders & files" */
+  // @tg: implements:: [[openspec:settings#Folder settings]]
+  private folderDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.foldersHeading"),
+      items: [
+        groupDescription(trHtml("settings.foldersDesc")),
+        {
+          id: "folder",
+          name: tr("settings.taskFolder"),
+          desc: trHtml("settings.taskFolderDesc"),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
+        },
+        {
+          id: "memoFolder",
+          name: tr("settings.memoFolder"),
+          desc: trHtml("settings.memoFolderDesc"),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
+        },
+        {
+          id: "goalFolder",
+          name: tr("settings.goalFolder"),
+          desc: trHtml("settings.goalFolderDesc"),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
+        },
+        {
+          id: "templateFolder",
+          name: tr("settings.templateFolder"),
+          desc: trHtml("settings.templateFolderDesc", {
+            tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
+            lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
+          }),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
+        },
+      ],
+    };
+  }
+
+  /** The task, memo, goal and template folder, one per line, for the link to "Folders & files" */
+  // @tg: implements:: [[openspec:settings#Folder settings]]
+  private folderSummary(): string {
+    const s = this.plugin.settings;
+    return (["folder", "memoFolder", "goalFolder", "templateFolder"] as const).map((key) => s[key] || DEFAULT_SETTINGS[key]).join("\n");
+  }
+
+  /**
+   * The groups after "Folders" on the page "Folders & files": links to the pages with the statuses and the field names,
+   * then how task lines are written and what is kept in list files
+   */
   private fieldDefinitions(): SettingDefinitionGroup[] {
     return [
-      { type: "group", items: [this.taskStatusesPage(), this.fieldNamesPage()] },
+      { type: "group", heading: tr("settings.markdownFormatHeading"), items: [this.taskStatusesPage(), this.fieldNamesPage()] },
       {
         type: "group",
         heading: tr("settings.taskFormatHeading"),
@@ -626,7 +643,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
+   * The page with the Markdown inline field names and the list property names, linked from "Folders & files". The link
    * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
    */
   // @tg: implements:: [[openspec:settings#Markdown field settings]] {reviewed: "fp:422772dee762"}
