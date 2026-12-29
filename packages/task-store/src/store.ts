@@ -1487,6 +1487,32 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return this.lists.find((l) => l.name === name);
   }
 
+  /**
+   * The name of the list for new tasks from outside that name no list, as chosen in the settings: an existing list,
+   * also if only its case differs, otherwise the name of one that `ensureList` creates
+   */
+  // @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+  get incomingList(): string {
+    const name = cleanListName(this.getSettings().incomingTaskList || "") ?? DEFAULT_STORE_SETTINGS.incomingTaskList;
+    const same = (l: ListInfo) => l.name.toLowerCase() === name.toLowerCase();
+    return (this.list(name) ?? this.lists.find(same))?.name ?? name;
+  }
+
+  /** Lists being created by `ensureList`, by name */
+  private creatingLists = new Map<string, Promise<string | null>>();
+
+  /** The name of the list `name`, created if there is none; null if that failed. Calls at the same time create it once */
+  // @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+  async ensureList(name: string): Promise<string | null> {
+    if (this.list(name)) return name;
+    let creating = this.creatingLists.get(name);
+    if (!creating) {
+      creating = this.addList(name).finally(() => this.creatingLists.delete(name));
+      this.creatingLists.set(name, creating);
+    }
+    return creating;
+  }
+
   find(id: string): TaskHit | null {
     for (const l of this.lists) {
       const t = findTask(l.tasks, id);
@@ -1848,6 +1874,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
     s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
     this.followDefaultListOfContexts(oldName, safe);
+    if (this.incomingList === oldName) s.incomingTaskList = safe;
     if (this.lastAddList === oldName) this.lastAddList = safe;
     await this.writes.track(async () => {
       await this.saveSettings();

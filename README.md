@@ -235,7 +235,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `version` | `2`. Raised only when a documented call changes its behavior. Version 2 names statuses by their ID (`"completed"` instead of version 1's `"done"`). |
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
-| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list`, `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
+| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding tasks → List for tasks from outside**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
 | `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles) and the [deadline, times and links](#deadline-times-and-links) below. |
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
@@ -571,7 +571,7 @@ const today = await api.tasks({ date: "today" });
 | `version` | `2`；只有已记载的调用行为改变时才会提高。版本 2 用状态 ID 表示状态（版本 1 的 `"done"` 现为 `"completed"`）。 |
 | `ready()` | 清单读取完成后 resolve。 |
 | `lists()` | 清单名称，按侧边栏顺序。 |
-| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
+| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`（未指定时使用 **设置 → 新建事项 → 外部事项的清单** 中所选的清单）、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
 | `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
 | `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（状态 ID、`"unknown"` 或 `"any"`；不给 `status` 和 `statusType` 时为所有算作未完成的任务）、`statusType`（状态类型）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |

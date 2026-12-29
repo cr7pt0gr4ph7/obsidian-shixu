@@ -160,6 +160,8 @@ The app gives up its token (204). The user can do the same in the plugin's setti
 ```
 
 The lists in the order of the plugin's sidebar. `name` identifies a list everywhere; show `title`.
+`defaultList` is where tasks without a `list` go, as the user chose in the settings. It can be missing from `lists`: the
+plugin creates it with its first task, also if you send its name.
 
 ### `GET /v1/views/today`, `/v1/views/overdue`, `/v1/views/list?list=<name>`
 
@@ -244,7 +246,7 @@ $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 0b9f…' -H 'Conte
 | `text` | The title; the dialog reads it like quick add. For what the user typed as a task |
 | `title` | Instead of `text`: a title taken as it is, so that "tomorrow" or "#1234" in a mail stays text. One of the two is needed; it may be empty if there is a link |
 | `note` | Further lines |
-| `list` | Chosen in the dialog; the usual list if there is none with this name |
+| `list` | Chosen in the dialog; `defaultList` if you leave it out or there is no list with this name |
 | `links` | Up to 20 of `{url, title?}` with `http`, `https` or `mid`, each address up to 8,192 characters. The plugin makes titles safe for Markdown and keeps addresses as they are, with the exceptions below |
 
 The plugin percent-encodes an address that a Markdown link cannot hold, so the `url` of a task's link can differ from the
@@ -274,7 +276,7 @@ $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 7d1e…' -H 'Conte
 {"task":{"id":"eyJzIjoi…","title":"Buy milk","date":"2026-12-25","tags":["errand"], …},"replayed":false}
 ```
 
-The other fields are optional: `list`, `date`, `startDate`, `deadline`, `time`, `repeat` (a rule as in a list file),
+The other fields are optional: `list` (otherwise `defaultList`), `date`, `startDate`, `deadline`, `time`, `repeat` (a rule as in a list file),
 `important`, `urgent`, `tags`, `note` and `links`. With `text` they count where the text says nothing, and tags are
 combined. `typedOn` is the day the text was typed, so that "tomorrow" stays right for a task that had to wait.
 

@@ -11,6 +11,8 @@
     important?: boolean;
     urgent?: boolean;
     defaultList?: string | null;
+    /** `defaultList` may not exist yet: it is chosen all the same, and created with the task */
+    createDefaultList?: boolean;
     defaultTag?: string | null;
     /** Goals chosen at first */
     goals?: Goal[];
@@ -185,7 +187,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   // svelte-ignore state_referenced_locally
   const datePresets = store.getSettings().newTaskDateChips.map((c) => ({ label: dateChipLabel(c), val: dateChipDate(c, nowDate) ?? "" }));
   // svelte-ignore state_referenced_locally
-  let listName = $state(initial.defaultList && store.list(initial.defaultList) ? initial.defaultList : store.lists[0]?.name || "");
+  let listName = $state(initial.defaultList && (initial.createDefaultList || store.list(initial.defaultList)) ? initial.defaultList : store.lists[0]?.name || "");
 
   // ---------- Defaults of the list ----------
 
@@ -419,7 +421,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       titleEl?.focus();
       return;
     }
-    const list = listName || store.lists[0]?.name;
+    let list = listName || store.lists[0]?.name;
     if (!list) return;
 
     const extraTags = (tagEl?.value ?? "")
@@ -444,6 +446,15 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
     ];
 
     submitting = true;
+    if (initial.createDefaultList && list === initial.defaultList) {
+      const created = await store.ensureList(list);
+      if (!created) {
+        new Notice(tr("links.uri.noList", { name: list }));
+        submitting = false;
+        return;
+      }
+      list = created;
+    }
     const replace = !!initial.replaceSelection && replaceSelection;
     if (initial.replaceSelection) await initial.replaceSelection.remember(replaceSelection);
     const id = await store.addTask(list, v, undefined, {

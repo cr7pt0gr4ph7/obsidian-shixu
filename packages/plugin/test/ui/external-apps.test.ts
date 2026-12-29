@@ -371,7 +371,7 @@ describe("lists and views", () => {
   // @tg: verifies:: [[openspec:external-apps#Vault and lists for apps#Lists]]
   it("gives the lists in the order of the sidebar", async () => {
     const { h, app } = await withApp({ files: { Inbox: "- [ ] a\n  - [ ] sub\n- [x] b ✅ 2026-12-01\n", "Home/Work": "" }, settings: { listOrder: ["Home/Work", "Inbox"] } });
-    h.store.lastAddList = "Inbox";
+    h.store.lastAddList = "Home/Work";
     expect((await app.get("/lists")).body).toEqual({
       lists: [{ name: "Home/Work", title: "Work", open: 0 }, { name: "Inbox", title: "Inbox", open: 1 }],
       defaultList: "Inbox",
@@ -653,6 +653,17 @@ describe("adding tasks", () => {
   it("takes a title literally", async () => {
     const { app } = await withApp({ files });
     expect((await app.post("/tasks", { title: 'Watch "Tomorrow"', date: "2026-12-31" })).body.task).toMatchObject({ title: 'Watch "Tomorrow"', date: "2026-12-31" });
+  });
+
+  // @tg: verifies:: [[openspec:external-apps#Adding a task from an app#No list named]]
+  it("creates the list for tasks from outside and leaves the previous list alone", async () => {
+    const { h, app } = await withApp({ files: { Work: "" }, settings: { incomingTaskList: "Errands" } });
+    h.store.lastAddList = "Work";
+    expect((await app.get("/lists")).body.defaultList).toBe("Errands");
+    expect((await app.post("/tasks", { title: "Buy milk" })).body.task.list).toBe("Errands");
+    expect((await app.post("/tasks", { title: "Buy bread", list: "Errands" })).status).toBe(201);
+    expect(h.lines("Errands")).toEqual(["- [ ] Buy milk", "- [ ] Buy bread"]);
+    expect(h.store.lastAddList).toBe("Work");
   });
 
   // @tg: verifies:: [[openspec:external-apps#Adding a task from an app#Unknown list refused]]

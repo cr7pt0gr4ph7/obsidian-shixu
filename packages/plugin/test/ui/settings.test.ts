@@ -1476,6 +1476,7 @@ describe("settings", () => {
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
         focusLogFile: "Work/Focus.md",
+        incomingTaskList: "Work/In",
       };
       const h = await setup({ files: {}, folders: ["时序/事项"], rawData: saved, open: false });
       expect(h.data.saves).toBe(0);
@@ -2672,9 +2673,34 @@ describe("capture settings", () => {
   it("offers both capture settings under From links and notes, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding tasks");
-    expect(section(t.el, "From links and notes")).toEqual(["Add tasks from links without asking", "Replace selection with link"]);
+    expect(section(t.el, "From links and notes")).toEqual(["List for tasks from outside", "Add tasks from links without asking", "Replace selection with link"]);
+    expect(t.input("List for tasks from outside").value).toBe("Inbox");
     expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Capture settings#Choose the list for tasks from outside]]
+  // @tg: verifies:: [[openspec:settings#Capture settings#Clear the list for tasks from outside]]
+  it("saves the list for tasks from outside, and Inbox when it is cleared", async () => {
+    const h = await setup({ open: false, files: { Work: "" } });
+    const input = settingsTab(h, "Adding tasks").input("List for tasks from outside");
+    await h.advance(30);
+    await h.change(input, "work");
+    expect([input.value, h.saved.incomingTaskList]).toEqual(["Work", "Work"]);
+    await h.change(input, "Nowhere");
+    expect([input.value, h.saved.incomingTaskList]).toEqual(["Work", "Work"]);
+    await h.change(input, "");
+    expect([input.value, h.saved.incomingTaskList]).toEqual(["Inbox", "Inbox"]);
+    expect(h.file("Inbox")).toBeUndefined();
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#List renamed]]
+  it("keeps the list for tasks from outside when it is renamed", async () => {
+    const h = await setup({ files: { Inbox: "", Work: "" } });
+    await h.store.renameList("Work", "Job");
+    expect(h.saved.incomingTaskList).toBe("Inbox");
+    await h.store.renameList("Inbox", "Unsorted");
+    expect(h.saved.incomingTaskList).toBe("Unsorted");
   });
 
   // @tg: verifies:: [[openspec:settings#Capture settings#Dialog toggle changes the setting]]

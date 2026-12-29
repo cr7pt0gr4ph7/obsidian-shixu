@@ -150,7 +150,10 @@ export interface ListEntry {
 /** `GET /v1/lists`, in the order of the plugin's sidebar */
 export interface Lists {
   lists: ListEntry[];
-  /** The list a new task goes to if none is given; null if there is no list */
+  /**
+   * The list a new task goes to if none is given, as chosen in the plugin's settings. It can be missing from `lists`: the
+   * plugin creates it with its first task, also when an app names it. Null if there is no such list
+   */
   defaultList: string | null;
 }
 

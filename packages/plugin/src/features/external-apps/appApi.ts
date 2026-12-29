@@ -7,7 +7,7 @@ import type { ConnectedApp, ConnectedApps } from "@quiet-tasks/app-server/connec
 import type { Pairings } from "@quiet-tasks/app-server/pairing";
 import type { RequestKeys } from "@quiet-tasks/app-server/requestKeys";
 import type { AppReply, AppRequest } from "@quiet-tasks/app-server/server";
-import { defaultListName } from "#obsidian-plugin/entry";
+import { ensureIncomingList, outsideList, rememberOutsideList } from "#obsidian-plugin/entry";
 import { today } from "@quiet-tasks/utilities/dates";
 import { completedBox, isOpenStatus, openBox } from "#obsidian-plugin/statuses";
 import type { TaskStore } from "#obsidian-plugin/store";
@@ -184,14 +184,16 @@ export class AppApi {
     const { tasks } = this.parts;
     const { result, replayed } = await this.once(app, req, body, async () => {
       const t = readNewTask(body);
-      const list = t.list ?? defaultListName(store);
-      if (list === null || !store.list(list)) throw new Refusal("unknown-list", list === null ? "There is no list" : `No list "${list}"`);
+      const target = outsideList(store, t.list);
+      if (target.name === null) throw new Refusal("unknown-list", `No list "${t.list}"`);
+      const list = target.incoming ? await ensureIncomingList(store) : target.name;
+      if (list === null) throw new Refusal("unknown-list", "There is no list");
       const id = await store.addTask(list, t.text, undefined, t.defaults, t.literal ? "title" : false);
       // The app forgets the task once it has the answer, so it must be in the file
       await store.whenSaved();
       const hit = id && store.find(id);
       if (!hit) throw new Refusal("internal", "The task could not be saved");
-      store.lastAddList = list;
+      rememberOutsideList(store, list);
       return tasks.idOf(hit.list, hit.task);
     });
     let task: TaskAdded["task"] = null;

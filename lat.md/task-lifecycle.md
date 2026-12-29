@@ -66,6 +66,14 @@ Dragging does the same in both directions. Text from a note dropped on the view 
 - defines:: [[openspec:obsidian-links#First link that adds a task]]
 - defines:: [[openspec:obsidian-links#Text from links]]
 
+### List for tasks from outside
+
+Tasks from external apps, links and the plugin API that name no list go to the one list chosen in the settings (`incomingTaskList`), "Inbox" at first. Its file is created with the first such task.
+
+[[packages/task-store/src/store.ts#TaskStore#incomingList]] reads the setting, [[packages/task-store/src/store.ts#TaskStore#ensureList]] creates the list once even for tasks arriving together, and [[packages/plugin/src/entry.ts#outsideList]] decides between it and a named list. The "New task" dialog shows a list that does not exist yet and creates it on "Create task" only. Reasons: [[decisions#One fixed list for tasks from outside]].
+
+- defines:: [[openspec:task-lists#List for tasks from outside]]
+
 ### Quick add
 
 Natural-language parsing of a new task's text: tags, dates, weekdays, times, repeat rules and priority words are recognized, removed from the title and applied to the task.
@@ -101,6 +109,8 @@ An estimate (`est 2h`, `预计2小时`), people (`waiting for Alice`), blockers 
 ### Context defaults
 
 The values a new task starts with, taken from where it was created: the shown day, list, quadrant, hour slot, repeat column or active tag, otherwise the list used for the previous new task.
+
+Tasks from outside the plugin's own views start with [[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]] instead.
 
 In the timeline, an empty hour gives its day and hour, the empty part of a day's "All day" strip its day without a time.
 

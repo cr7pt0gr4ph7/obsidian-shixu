@@ -34,6 +34,7 @@ describe("resolveInitialSettings: defaults on first launch", () => {
       goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
       quickAddLanguages: [],
       focusLogFile: "Focus.md",
+      incomingTaskList: "In",
     };
     expect(await resolveInitialSettings(saved, async () => true)).toEqual({});
   });

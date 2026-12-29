@@ -4,7 +4,7 @@ import { Notice, type App } from "obsidian";
 import { LIMITS, type CaptureState } from "@quiet-tasks/app-client";
 import { Refusal } from "@quiet-tasks/app-client/refusal";
 import type { DeviceStorage } from "@quiet-tasks/app-server/deviceStorage";
-import { defaultListName } from "#obsidian-plugin/entry";
+import { outsideList, rememberOutsideList } from "#obsidian-plugin/entry";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
@@ -80,11 +80,12 @@ export class CaptureQueue {
   }
 
   private open(c: QueuedCapture) {
-    const known = c.list !== null && !!this.store.list(c.list);
-    if (c.list !== null && !known) new Notice(tr("links.uri.noList", { name: c.list }));
+    const { name } = outsideList(this.store, c.list);
+    if (name === null) new Notice(tr("links.uri.noList", { name: c.list }));
     const modal = new AddTaskModal(this.app, this.store, {
-      defaultList: known ? c.list : defaultListName(this.store),
-      onDone: (l) => (this.store.lastAddList = l),
+      defaultList: name ?? this.store.incomingList,
+      createDefaultList: true,
+      onDone: (l) => rememberOutsideList(this.store, l),
       title: c.text,
       literalTitle: c.literal,
       note: c.note,
