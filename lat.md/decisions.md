@@ -1139,9 +1139,9 @@ A task with its subtasks can then be typed without the mouse. Before, the key di
 
 ## Keys named in the add field
 
-The empty "Add task" and "Add subtask" fields name their keys after the placeholder, the keys in bold. Asked for by the user.
+The empty "Add task" and "Add subtask" fields name their keys after the placeholder while they have the focus, the keys in bold. Asked for by the user.
 
-A native placeholder has one style, so a layer above the field shows the text and the native one is transparent. Only the open field names keys: the lines at rest stand in every card and below every expanded task, and would be noise. Touch devices get the plain placeholder, as they have the send button and no modifier keys. A narrow card cuts the text off, so the tooltip repeats it.
+A native placeholder has one style, so a layer above the field shows the text and the native one is transparent. Only the focused field names keys, since they work only there: the lines at rest stand in every card and below every expanded task, and would be noise. Touch devices get the plain placeholder, as they have the send button and no modifier keys. A narrow card cuts the text off, so the tooltip repeats it.
 
 - motivated_by:: [[decisions#Keys of the add field]] {weight: primary}
 - motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]]

@@ -1069,6 +1069,21 @@ describe("keys in the placeholder", () => {
     expect(text(hint(h))).toBe(TASK);
   });
 
+  // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Focus in the list chip]]
+  it("names the keys only while the field has the focus", async () => {
+    const h = await setup({ files: { Home: "" } });
+    const input = await openField(h, cardFor(h, "Today"));
+    expect(text(hint(h))).toBe(TASK);
+    chip(h)!.focus();
+    await settle();
+    expect(field(h)).toBe(input);
+    expect(hint(h)).toBeNull();
+    expect(input.placeholder).toBe("Add task");
+    input.focus();
+    await settle();
+    expect(text(hint(h))).toBe(TASK);
+  });
+
   // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Keys of the Add subtask field]]
   // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Subtask keys on a board without Add task lines]]
   it.each([

@@ -505,17 +505,22 @@ draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
 
 ### Requirement: Keys in the placeholder
 
-The empty "Add task" field SHALL name its keys after its placeholder, with the keys in bold: "Add task ·
+While it has the focus, the empty "Add task" field SHALL name its keys after its placeholder, with the keys in bold: "Add task ·
 **↵** to create task · **shift ↵** or **ctrl ↵** to create & add subtasks". The empty "Add subtask" field
 SHALL show "Add subtask · **↵** to create subtask · **shift ↵** or **ctrl ↵** to create & go back to tasks",
 and on boards without "Add task" lines only "Add subtask · **↵** to create subtask". On macOS "ctrl"
 SHALL be "cmd". A field too narrow for the text SHALL cut it off with "…"; the field's tooltip SHALL hold
 the whole text. On touch devices the placeholder and the tooltip SHALL be "Add task" or "Add subtask"
-alone. The lines at rest SHALL NOT name the keys.
+alone. The lines at rest and a field without the focus SHALL NOT name the keys.
 
 #### Scenario: Keys of the Add task field
 - **WHEN** the user opens an "Add task" field
 - **THEN** it shows "Add task · ↵ to create task · shift ↵ or ctrl ↵ to create & add subtasks" until something is typed
+
+#### Scenario: Focus in the list chip
+- **GIVEN** the empty "Add task" field of a day card is open
+- **WHEN** the focus moves to its list chip
+- **THEN** the field shows only "Add task", and the keys again once the focus is back in it
 
 #### Scenario: Keys of the Add subtask field
 - **WHEN** the user opens an "Add subtask" field in a list section

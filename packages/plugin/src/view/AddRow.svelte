@@ -8,7 +8,7 @@
    * With `parentId` it is the "Add subtask" line of a task's expanded subtasks: like the subtask input of the detail
    * drawer it takes no defaults, offers no templates and has no hand-over to the "New task" dialog.
    * Shift+Enter and Ctrl/Cmd+Enter add too, then switch: from a new task to its subtasks, and from subtasks back to tasks.
-   * The empty field names these keys after its placeholder.
+   * The empty field names these keys after its placeholder while it has the focus.
    */
   import { Notice } from "obsidian";
   import { flushSync } from "svelte";
@@ -63,6 +63,8 @@
   let inputEl: HTMLInputElement | undefined = $state();
   let rowEl: HTMLElement | undefined = $state();
   let submitting = false;
+  /** Whether the text field itself has the focus, not its chip or buttons */
+  let focused = $state(false);
   /** Whether the "Add subtask" field can go back to tasks: not on boards without "Add task" lines */
   let canSwitch = $state(true);
 
@@ -233,6 +235,7 @@
   // Ctrl/Cmd(+Shift)+Enter reaches the field through the view's Scope while the field has the focus
   // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:ce9ed52ac16e"}
   function onFocus() {
+    focused = true;
     canSwitch = !parentId || ctx.taskRowKey(parentId, rowEl) !== null;
     ctx.addRowSubmit = (done) => void submit(done, !done);
     ctx.addRowHandOver = parentId ? null : handOver;
@@ -278,7 +281,7 @@
   }
 
   /**
-   * The keys of the empty field, shown after its placeholder: the parts at odd places are keys (`**` in the translation).
+   * The keys of the empty, focused field, shown after its placeholder: the parts at odd places are keys (`**` in the translation).
    * A native placeholder can't show them in bold. Touch devices have the send button instead.
    */
   // @tg: implements:: [[openspec:inline-add-row#Keys in the placeholder]]
@@ -288,6 +291,8 @@
     const text = parentId ? (canSwitch ? tr("view.addSubtaskKeys", keys) : tr("view.addSubtaskKeysOnly", keys)) : tr("view.addTaskKeys", keys);
     return text.split("**");
   });
+
+  const showHint = $derived(!!hint && focused && !text);
 
   const tips = $derived({
     // The whole hint, for narrow cards that cut it off
@@ -309,7 +314,7 @@
   <div class="qx-addrow is-open" class:qx-addrow-sub={!!parentId} data-card={rowKey} bind:this={rowEl} onfocusout={onFocusOut}>
     <div class="qx-addrow-box">
       <span class="qx-quickadd-ic" {@attach icon("plus")}></span>
-      <div class="qx-addrow-field" class:has-hint={!!hint}>
+      <div class="qx-addrow-field" class:has-hint={showHint}>
         <input
           class="qx-addrow-input"
           type="text"
@@ -319,12 +324,13 @@
           oninput={(ev) => setText(ev.currentTarget.value)}
           onkeydown={onKey}
           onfocus={onFocus}
+          onblur={() => (focused = false)}
           draggable={parentId ? true : undefined}
           ondragstart={cancelDrag}
           bind:this={inputEl}
           {@attach !parentId && titleInput}
         />
-        {#if hint && !text}
+        {#if hint && showHint}
           <span class="qx-addrow-hint" aria-hidden="true">{label} · {#each hint as part, i}{#if i % 2}<b>{part}</b>{:else}{part}{/if}{/each}</span>
         {/if}
       </div>
