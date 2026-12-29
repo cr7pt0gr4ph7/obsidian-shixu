@@ -2,7 +2,7 @@
 // triggered hint becomes a card in one of the places (hosts) that can show it.
 
 import type { Detector, HintParams } from "./detectors";
-import type { HintDefinition, HintEnv, HintPlacement } from "./definitions";
+import type { HintAction, HintDefinition, HintEnv, HintPlacement } from "./definitions";
 import { HintEvents, type HintEvent } from "./events";
 import type { HintSettings, SavedHintState } from "./state";
 
@@ -18,6 +18,8 @@ export interface HintCardData {
   text: string;
   /** `data-hint-target` of the elements "Show me" highlights; none: no "Show me" */
   target?: string;
+  /** Buttons of the hint's own; none: only the usual ones */
+  actions?: { action: HintAction; label: string }[];
 }
 
 /** A place that shows cards: the Quiet Tasks view, or an open "New task" dialog */
@@ -67,6 +69,8 @@ export class HintManager {
     private defs: HintDefinition[],
     private settings: () => HintSettings,
     private save: () => void | Promise<void>,
+    /** Does what a button of a hint offers */
+    private runAction: (action: HintAction) => void = () => {},
     private now: () => number = () => Date.now()
   ) {
     this.events = new HintEvents((ev) => this.handle(ev), now);
@@ -98,6 +102,11 @@ export class HintManager {
       if (i >= 0) list.splice(i, 1);
       if (this.current?.host === host) this.close(this.current.def.id, "host");
     };
+  }
+
+  /** A click on a button of the shown card of hint `id`. The card closes once the feature it turned on is reported */
+  act(id: string, action: HintAction) {
+    if (this.current?.def.id === id) this.runAction(action);
   }
 
   /** Close the card of hint `id`; "never" turns the hint off for good ("Don't show again") */
@@ -188,7 +197,7 @@ export class HintManager {
       state.lastShown = new Date(this.now()).toISOString();
       void this.save();
       this.current = { def, host };
-      host.show({ id: def.id, text: def.text(params, host.env()), target: def.target });
+      host.show({ id: def.id, text: def.text(params, host.env()), target: def.target, ...(def.actions && { actions: def.actions.map((a) => ({ action: a.action, label: a.label() })) }) });
       return;
     }
   }

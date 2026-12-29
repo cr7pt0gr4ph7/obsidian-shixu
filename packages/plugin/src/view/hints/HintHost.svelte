@@ -59,6 +59,6 @@
 
 {#if card}
   <div class="qx-hint-host qx-hint-in-{placement}">
-    <HintCard {card} onGotIt={() => close("got-it")} onNever={() => close("never")} onShowMe={showMe} />
+    <HintCard {card} onGotIt={() => close("got-it")} onNever={() => close("never")} onShowMe={showMe} onAction={(action) => card && activeHints()?.act(card.id, action)} />
   </div>
 {/if}

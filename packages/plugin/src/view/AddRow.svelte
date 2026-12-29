@@ -27,6 +27,7 @@
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "@quiet-tasks/task-templates/templates";
+  import { hintEvents } from "#obsidian-plugin/features/hints/index";
   import { onInlineFieldKey } from "./inlineKeys";
   import NewTaskRow from "./NewTaskRow.svelte";
   import { placeholderProblems } from "./templates";
@@ -131,6 +132,7 @@
       if (parentId) {
         added = await ctx.store.addTask(target, v, parentId, { status: done ? completedBox() : openBox(), partsOff: off });
         if (!added) return;
+        hintEvents.trigger("addRow.subtaskAdded", { tabIndents: ctx.store.getSettings().tabIndents });
       } else {
         const parsedDue = parseSmartInput(v, undefined, off).due;
         // The store merges these with what the text says: a typed date or tag takes precedence or is added

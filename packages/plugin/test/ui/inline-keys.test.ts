@@ -169,3 +169,68 @@ describe("moving the add field", () => {
     expect(h.lines("Home").map((l) => l.slice(6, 7))).toEqual(["a", "b"]);
   });
 });
+
+describe("Tab as an indent key", () => {
+  const ON = { ...ALL, tabIndents: true } as const;
+  const FILES = { Home: "- [ ] a\n- [ ] b\n- [ ] c" };
+  const select = (h: Harness, task: string) => h.click(h.$(":scope > .qx-task-line", h.row(task))!);
+  const tab = (h: Harness, shift = false) => h.press("Tab", { shift });
+
+  // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#Selected task]]
+  it("indents and unindents the selected task", async () => {
+    const h = await setup({ files: FILES, settings: ON });
+    await select(h, "b");
+    await tab(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] b", "- [ ] c"]);
+    await tab(h, true);
+    expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#While typing]]
+  it("works in a title being edited and in the add fields", async () => {
+    const h = await setup({ files: FILES, settings: ON });
+    await edit(h, "b", "beta");
+    await tab(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] b", "- [ ] c"]);
+    expect(document.activeElement).toBe(title(h));
+    await h.press("Escape");
+    await h.click(lineIn(h, h.root, false));
+    await h.type(field(h)!, "Pack");
+    await tab(h);
+    expect(owner(h)).toBe("c");
+    await tab(h, true);
+    expect(owner(h)).toBeNull();
+    expect(field(h)!.value).toBe("Pack");
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#Off by default]]
+  it("leaves Tab to the focus while the setting is off", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await select(h, "b");
+    await tab(h);
+    // Into the details, which cover the board
+    expect(h.detail!.contains(document.activeElement)).toBe(true);
+    await h.press("Escape");
+    await h.click(lineIn(h, h.root, false));
+    await h.type(field(h)!, "Pack");
+    await tab(h);
+    expect(owner(h)).toBeNull();
+    expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#Where Tab keeps moving the focus]]
+  it("leaves Tab to the focus in other fields, in the details and without a selected task", async () => {
+    const h = await setup({ files: FILES, settings: ON });
+    await tab(h);
+    await tab(h, true);
+    await select(h, "b");
+    for (const el of h.$$("button, input, textarea", h.detail!)) {
+      el.focus();
+      await tab(h);
+      expect(h.detail!.contains(document.activeElement)).toBe(true);
+    }
+    h.$<HTMLElement>(".qx-header .qx-search")!.focus();
+    await tab(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+  });
+});

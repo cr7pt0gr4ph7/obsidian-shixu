@@ -203,6 +203,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
 | `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
 | `Alt + ↑` / `↓` / `→` / `←` | While a title is edited in its row: move that task and go on typing. In an **Add task** or **Add subtask** field: take the text to the previous or next task or card, one level down or one level up |
+| `Tab` / `Shift + Tab` | The same as `Alt + →` / `Alt + ←`, if you turn on **Settings → Accessibility → Tab and Shift+Tab indent tasks** (off by default: `Tab` moves the focus) |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |

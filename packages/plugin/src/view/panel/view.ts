@@ -46,6 +46,10 @@ export class TodayPanelView extends ItemView {
     for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
       this.scope.register(["Alt"], key, (ev: KeyboardEvent) => (onInlineMoveKey(this.ctx, ev) ? false : undefined));
     }
+    // Tab and Shift+Tab as well, while the setting "Tab and Shift+Tab indent tasks" is on
+    for (const mods of [[], ["Shift"]] as const) {
+      this.scope.register([...mods], "Tab", (ev: KeyboardEvent) => (onInlineMoveKey(this.ctx, ev) ? false : undefined));
+    }
     this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
       if (isImeEvent(ev) || !this.ctx.addRowHandOver || !inAddRow()) return;
       this.ctx.addRowHandOver();

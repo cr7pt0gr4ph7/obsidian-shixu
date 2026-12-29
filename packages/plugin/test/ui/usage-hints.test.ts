@@ -676,4 +676,46 @@ describe("usage hints", () => {
       expect(card(h)).toBeNull();
     });
   });
+
+  describe("keys while typing hint", () => {
+    async function addSubtask(h: Harness, title: string) {
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
+      await h.click(h.$("button.qx-addrow-sub", h.row("a"))!);
+      const field = h.$(".qx-addrow-input") as HTMLInputElement;
+      await h.type(field, title);
+      await h.press("Enter", {}, field);
+      return field;
+    }
+    const FILES = { Home: "- [ ] a\n  - [ ] s" };
+
+    // @tg: verifies:: [[openspec:usage-hints#Keys while typing hint#Turning Tab on from the hint]]
+    it("names the keys after the first subtask and turns Tab on with its button", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      const field = await addSubtask(h, "t");
+      expect(card(h)?.dataset.hintId).toBe("typing-keys");
+      expect(text(card(h))).toContain("Alt+→ and Alt+←");
+      expect([...card(h)!.querySelectorAll("button")].map(text)).toEqual(["Use Tab and Shift+Tab", "Don't show again", "Got it", ""]);
+      await h.click(h.button("Use Tab and Shift+Tab", card(h)!));
+      expect(card(h)).toBeNull();
+      expect(h.saved.tabIndents).toBe(true);
+      expect(document.activeElement).toBe(field);
+      expect(h.notices.at(-1)).toContain("Accessibility");
+      await h.restart();
+      await addSubtask(h, "u");
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Keys while typing hint#Tab turned on already]]
+    it("is not shown while Tab is on", async () => {
+      const on = await setup({ files: FILES, settings: { ...ALL, tabIndents: true } });
+      await addSubtask(on, "t");
+      expect(card(on)).toBeNull();
+    });
+
+    it("is not shown on touch devices", async () => {
+      const h = await setup({ files: FILES, settings: ALL, coarse: true });
+      await addSubtask(h, "t");
+      expect(card(h)).toBeNull();
+    });
+  });
 });

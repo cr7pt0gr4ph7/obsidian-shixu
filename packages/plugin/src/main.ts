@@ -52,7 +52,7 @@ import { toSectionName, type Section } from "./view/sections";
 import { createQueryApi, type QxQueryApi } from "@quiet-tasks/task-query";
 import { queryFacts } from "./queryFacts";
 import { HintManager } from "#obsidian-plugin/features/hints/manager";
-import { HINTS } from "#obsidian-plugin/features/hints/definitions";
+import { type HintAction, HINTS } from "#obsidian-plugin/features/hints/definitions";
 import { activeHints, setActiveHints } from "#obsidian-plugin/features/hints/index";
 import { normalizeHintSettings } from "#obsidian-plugin/features/hints/state";
 import { createApi, type ApiHandle, type QxApi } from "#obsidian-plugin/plugin-api/api";
@@ -118,9 +118,10 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     if (await this.loadSettings()) await this.saveSettings();
     // Stays until it is clicked: changes made since the backup are lost
     if (restored) new Notice(tr("settings.backupRestored", { date: fmtDate(restored), time: fmtTime(restored) }), 0);
-    this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings());
+    this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings(), (action) => this.runHintAction(action));
     setActiveHints(this.hints);
     this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
+    this.hints.events.trigger("keys.tabIndents", { on: this.settings.tabIndents });
 
     this.store = new TaskStore(this.app, () => this.settings, pluginFolder(this.app, this.manifest));
     this.store.saveSettings = () => this.saveSettings();
@@ -579,6 +580,20 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.updateStatusBar();
   }
 
+  /** A button of a usage hint that does what the hint is about */
+  // @tg: implements:: [[openspec:usage-hints#Keys while typing hint]]
+  private runHintAction(action: HintAction) {
+    switch (action) {
+      case "enable-tab-indents":
+        this.settings.tabIndents = true;
+        // Closes the card: its feature is known now
+        this.hints.events.trigger("keys.tabIndents", { on: true });
+        void this.saveSettings();
+        this.settingTab?.refreshIfShown();
+        new Notice(tr("hints.tabIndentsOn"));
+    }
+  }
+
   /**
    * Read data.json into `this.settings`, fill in defaults and initial values, and hand the settings that live in module
    * state (interface language, field names, emoji, quick-add languages) to their modules. A missing or unreadable file
@@ -624,6 +639,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
+    settings.tabIndents = loaded.tabIndents === true;
     settings.doubleClickEditsTitle = toPlatformChoice(loaded.doubleClickEditsTitle, DEFAULT_SETTINGS.doubleClickEditsTitle);
     settings.newTaskDateChips = toDateChips(loaded.newTaskDateChips, DEFAULT_NEW_TASK_DATE_CHIPS);
     settings.detailDateChips = toDateChips(loaded.detailDateChips, DEFAULT_DETAIL_DATE_CHIPS);

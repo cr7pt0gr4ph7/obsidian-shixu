@@ -6,7 +6,8 @@ import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
 import { focusSearch } from "#obsidian-plugin/view/header/actions";
 import { isHistorySection } from "./sections";
 import { endCut } from "#obsidian-plugin/view/task/clipboard";
-import { moveSelection } from "#obsidian-plugin/view/task/keyMove";
+import { keyTargets, moveSelection, rowOf } from "#obsidian-plugin/view/task/keyMove";
+import { tabMoveOf } from "./inlineKeys";
 import { indentSelection, unindentSelection } from "#obsidian-plugin/view/task/keyIndent";
 import { closeWhatNow, openWhatNow, whatNowDone, whatNowDoToday, whatNowFocus, whatNowNext, whatNowOpen, whatNowSkip, whatNowUndo, whatNowView } from "#obsidian-plugin/view/whatnow/screen";
 import { isOpenStatus } from "#obsidian-plugin/statuses";
@@ -125,6 +126,11 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     return;
   }
 
+  if (ev.key === "Tab") {
+    if (!ev.defaultPrevented && onTabKey(ctx, ev)) ev.preventDefault();
+    return;
+  }
+
   // Arrow keys open the next task's details, which batch mode leaves closed unless "Edit details" opens them
   if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && !ev.altKey && !ctx.batchMode) {
     const taskEls = navigableTasks(ctx.contentEl);
@@ -173,6 +179,20 @@ export function onAltArrowKey(ctx: QxViewContext, ev: KeyboardEvent) {
   if (ev.key === "ArrowUp" || ev.key === "ArrowDown") void moveSelection(ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
   // Held down, the key would go on with the next level or the next task above
   else if (!ev.repeat) void (ev.key === "ArrowRight" ? indentSelection(ctx) : unindentSelection(ctx));
+}
+
+/**
+ * Tab and Shift+Tab on the selected tasks, as Alt+→ and Alt+←, while the setting is on. False: Tab moves the focus, as it
+ * does without a selected task on the board and in the details, whose fields and buttons are reached with it
+ */
+// @tg: implements:: [[openspec:task-operations#Tab as an indent key]]
+// @tg: implements:: [[decisions#Tab indents only when turned on]]
+export function onTabKey(ctx: QxViewContext, ev: KeyboardEvent): boolean {
+  const move = tabMoveOf(ctx, ev);
+  if (!move || ctx.whatNow || ctx.contentEl.ownerDocument.activeElement?.closest(".qx-detail")) return false;
+  if (!keyTargets(ctx).some((h) => rowOf(ctx, h.task.id))) return false;
+  if (!ev.repeat) void (move === "in" ? indentSelection(ctx) : unindentSelection(ctx));
+  return true;
 }
 
 /**

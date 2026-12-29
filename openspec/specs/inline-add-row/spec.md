@@ -518,7 +518,8 @@ Where there is no such place, nothing SHALL happen. The typed text, the preview 
 SHALL come along. A text that waited in the other field SHALL be shown there again once the carried one has gone on, is
 added or is discarded. A task the field goes into SHALL be expanded; when the field leaves it without a subtask added, it SHALL
 be collapsed again if it was collapsed before, except when the field goes further down inside it. A held Alt+→ or Alt+←
-SHALL NOT repeat.
+SHALL NOT repeat. While "Tab and Shift+Tab indent tasks" is on, Tab and Shift+Tab SHALL act as Alt+→ and Alt+← (see
+task-operations "Tab as an indent key").
 
 #### Scenario: One level up and down
 - **GIVEN** `Home` contains `trip` with the subtask `train`, then `call`, and `Pack bags` is typed in the "Add subtask" field of `trip`

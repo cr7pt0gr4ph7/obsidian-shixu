@@ -930,6 +930,14 @@ A setting on a page takes one more click. Obsidian's settings search, from 1.13,
 
 - motivated_by:: [[decisions#Settings tab from setting definitions]] {weight: primary}
 
+## Accessibility settings are shown twice
+
+The page "Accessibility" comes first under "More settings" and repeats settings of other pages that can disturb screen readers or keyboard use; each also stays on the page of its area. Asked for by the user.
+
+Someone who relies on a screen reader finds all of them in one place, others where they expect them. Both pages are built from the same definition, so name, description and value can't differ. A new setting with such an effect belongs on this page too, with a paragraph on the effect.
+
+- motivated_by:: [[decisions#One page per settings area]] {weight: primary}
+
 ## Shelved tasks stay in Schedule
 
 "Schedule" lists the shelved tasks of the shown day among the others, marked with the shelf icon; the day cards leave them out.
@@ -2601,7 +2609,7 @@ The keys act whether or not a drop on the right half of a row nests: that settin
 
 <option outcome="rejected">
 
-Tab and Shift+Tab, as in Obsidian's editor and in outliners: Tab moves the focus through the view, its sidebar and the open details, and a user of the keyboard alone would lose the way out of a row.
+Tab and Shift+Tab by default, as in Obsidian's editor and in outliners: Tab moves the focus through the view, its sidebar and the open details, and a user of the keyboard alone would lose the way out of a row. Users who want them turn them on ([[decisions#Tab indents only when turned on]]).
 
 </option>
 
@@ -2612,6 +2620,20 @@ Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on k
 </option>
 
 - motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: primary}
+
+## Tab indents only when turned on
+
+Tab and Shift+Tab act as Alt+→ and Alt+← only while "Tab and Shift+Tab indent tasks" is on; it is off by default. The user decided this on 2026-12-29.
+
+People who use the keyboard alone or a screen reader need Tab to move the focus, so nobody loses it unasked. A usage hint after the first inline subtask names the Alt keys and offers to turn Tab on. The detail drawer keeps Tab in any case: its fields can't be reached otherwise. Escape leaves a field or the selected task, after which Tab moves the focus again.
+
+<consequence kind="bad">
+
+While the setting is on, Tab no longer leads from the board into the details of the selected task; they are reached with the mouse.
+
+</consequence>
+
+- motivated_by:: [[decisions#Alt with the arrow keys indents]] {weight: primary}
 
 ## Carrying the add field
 

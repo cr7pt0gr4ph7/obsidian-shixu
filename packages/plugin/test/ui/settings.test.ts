@@ -1135,6 +1135,29 @@ describe("settings", () => {
     const ASK = "Ask before subtasks become top-level tasks";
     const NEST = "Drop on the right half to make a subtask";
     const EDIT = "Edit titles by double-click";
+    const TAB = "Tab and Shift+Tab indent tasks";
+
+    // @tg: verifies:: [[openspec:settings#Accessibility page#Same settings on both pages]]
+    it("shows the settings that affect accessibility on a page of their own too, with a note each", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Accessibility");
+      expect(section(t.el, "Keyboard")).toEqual([TAB]);
+      expect(section(t.el, "Motion")).toEqual([ANIMATION]);
+      expect(section(t.el, "Touch and mouse")).toEqual(["Swipe actions", EDIT, NAME]);
+      const note = (page: ReturnType<typeof settingsTab>, name: string) => text(page.setting(name).querySelector(".qx-setting-note"));
+      expect(note(t, ANIMATION)).toBe("Motion; the row slides away after completing.");
+      const notes = [TAB, ANIMATION, "Swipe actions", EDIT, NAME].map((name) => [name, note(t, name)] as const);
+      await h.toggle(t.toggle(TAB));
+      expect(h.saved.tabIndents).toBe(true);
+      await h.change(t.select(ANIMATION), "off");
+      const tasks = settingsTab(h, "Working with tasks");
+      expect(tasks.toggle(TAB).checked).toBe(true);
+      expect(tasks.select(ANIMATION).value).toBe("off");
+      for (const [name, value] of notes) {
+        expect(value).not.toBe("");
+        expect(note(tasks, name)).toBe(value);
+      }
+    });
 
     // @tg: verifies:: [[openspec:settings#Working with tasks#Page Working with tasks]]
     it("groups how the view reacts to input on the page 'Working with tasks', with the batch click on the desktop only by default", async () => {
@@ -1142,6 +1165,8 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h, "Working with tasks");
       expect(section(t.el, "Task rows")).toEqual(["Swipe actions", EDIT, ANIMATION]);
+      expect(section(t.el, "Keyboard")).toEqual([TAB]);
+      expect(t.toggle(TAB).checked).toBe(false);
       expect(section(t.el, "Drag and drop")).toEqual([NEST, ASK]);
       expect(section(t.el, "Batch mode")).toEqual([NAME, SCOPE]);
       expect(section(t.el, "Date chips")).toEqual(['Date chips in "New task"', "Date chips in the task details"]);
@@ -1825,7 +1850,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
+      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "History & backups"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 

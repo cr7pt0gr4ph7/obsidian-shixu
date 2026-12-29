@@ -167,6 +167,8 @@ export class QxSettingTab extends PluginSettingTab {
     whatNowManualOrder: () => this.plugin.store.trigger("update"),
     // Open views attach or drop their row swipes when they see the change (see `Body.svelte`)
     swipeActions: () => this.plugin.store.trigger("update"),
+    // The usage hint about it is not needed any more
+    tabIndents: (on) => this.plugin.hints.events.trigger("keys.tabIndents", { on: on as boolean }),
   };
 
   getControlValue(key: string): unknown {
@@ -457,6 +459,13 @@ export class QxSettingTab extends PluginSettingTab {
       type: "group",
       heading: tr("settings.morePages"),
       items: [
+        {
+          type: "page",
+          id: "accessibility",
+          name: tr("settings.accessibilityPage"),
+          desc: tr("settings.accessibilityPageDesc"),
+          items: this.accessibilityDefinitions(),
+        },
         {
           type: "page",
           id: "adding-tasks",
@@ -1234,6 +1243,37 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
+  /**
+   * A setting shown on "Working with tasks" and on "Accessibility": the same on both, with a paragraph on how it affects
+   * screen readers and the use of the keyboard alone
+   */
+  // @tg: implements:: [[openspec:settings#Accessibility page]]
+  private interactionSetting(key: "tabIndents" | "swipeActions" | "doubleClickEditsTitle" | "checkingAnimation" | "batchClickSelectsOnly"): SettingDefinition {
+    return {
+      name: tr(`settings.${key}`),
+      desc: html`${tr(`settings.${key}Desc`)} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>`,
+      control:
+        key === "tabIndents" || key === "swipeActions"
+          ? { type: "toggle", key }
+          : { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: platformChoiceOptions() },
+    };
+  }
+
+  /** "Accessibility": the settings of other pages that can get in the way of screen readers or of the keyboard */
+  // @tg: implements:: [[openspec:settings#Accessibility page]]
+  // @tg: implements:: [[decisions#Accessibility settings are shown twice]]
+  private accessibilityDefinitions(): SettingDefinitionGroup[] {
+    return [
+      { type: "group", heading: tr("settings.keyboardHeading"), items: [this.interactionSetting("tabIndents")] },
+      { type: "group", heading: tr("settings.motionHeading"), items: [this.interactionSetting("checkingAnimation")] },
+      {
+        type: "group",
+        heading: tr("settings.pointerHeading"),
+        items: [this.interactionSetting("swipeActions"), this.interactionSetting("doubleClickEditsTitle"), this.interactionSetting("batchClickSelectsOnly")],
+      },
+    ];
+  }
+
   /** "Working with tasks": how the view reacts to swipes, clicks, drags and batch mode, and the date chips of the dialogs */
   // @tg: implements:: [[openspec:settings#Working with tasks]] {reviewed: "fp:be5d80d24e70"}
   private customizationDefinitions(): SettingDefinitionGroup[] {
@@ -1242,32 +1282,15 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.taskRowsHeading"),
         items: [
-          {
-            name: tr("settings.swipeActions"),
-            desc: tr("settings.swipeActionsDesc"),
-            control: { type: "toggle", key: "swipeActions" },
-          },
-          {
-            name: tr("settings.doubleClickEditsTitle"),
-            desc: tr("settings.doubleClickEditsTitleDesc"),
-            control: {
-              type: "dropdown",
-              key: "doubleClickEditsTitle",
-              defaultValue: DEFAULT_SETTINGS.doubleClickEditsTitle,
-              options: platformChoiceOptions(),
-            },
-          },
-          {
-            name: tr("settings.checkingAnimation"),
-            desc: tr("settings.checkingAnimationDesc"),
-            control: {
-              type: "dropdown",
-              key: "checkingAnimation",
-              defaultValue: DEFAULT_SETTINGS.checkingAnimation,
-              options: platformChoiceOptions(),
-            },
-          },
+          this.interactionSetting("swipeActions"),
+          this.interactionSetting("doubleClickEditsTitle"),
+          this.interactionSetting("checkingAnimation"),
         ],
+      },
+      {
+        type: "group",
+        heading: tr("settings.keyboardHeading"),
+        items: [this.interactionSetting("tabIndents")],
       },
       {
         type: "group",
@@ -1294,16 +1317,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.batchModeHeading"),
         items: [
-          {
-            name: tr("settings.batchClickSelectsOnly"),
-            desc: tr("settings.batchClickSelectsOnlyDesc"),
-            control: {
-              type: "dropdown",
-              key: "batchClickSelectsOnly",
-              defaultValue: DEFAULT_SETTINGS.batchClickSelectsOnly,
-              options: platformChoiceOptions(),
-            },
-          },
+          this.interactionSetting("batchClickSelectsOnly"),
           {
             name: tr("settings.batchSelectionScope"),
             desc: trHtml("settings.batchSelectionScopeDesc"),

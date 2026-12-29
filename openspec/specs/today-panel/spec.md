@@ -140,7 +140,7 @@ the task's details (see "Task details from the panel").
 The panel SHALL NOT offer batch mode, dragging of tasks, or filtering by a click on a tag or list
 name: Shift+click selects nothing and tags and list names in its rows are not clickable. The
 keyboard shortcuts of the Quiet Tasks view (`N`, `/`, `↑`/`↓`, Space, Escape) SHALL NOT act in the panel;
-Alt with the arrow keys acts only in its "Add task" and "Add subtask" fields (see inline-add-row "Moving the field with the keyboard").
+Alt with the arrow keys, and Tab while it is set to indent tasks, act only in its "Add task" and "Add subtask" fields (see inline-add-row "Moving the field with the keyboard").
 
 #### Scenario: Complete in the panel
 - **GIVEN** today's card in the panel shows `a`

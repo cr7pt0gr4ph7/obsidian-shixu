@@ -10,7 +10,8 @@ Short, dismissible tips that point users to faster ways of doing what they alrea
 
 The plugin SHALL show a usage hint as a card that doesn't block the view or dialog it is in: a
 lightbulb icon, the hint text after a bold "Tip:", a close button and the buttons "Got it" and "Don't show again", and
-"Show me" when the hint is about a button. "Got it" and the close button SHALL close the card.
+"Show me" when the hint is about a button. A hint MAY add a button that turns on what it is about; a click on it SHALL
+leave the focus where it is and close the card, as the feature is known then. "Got it" and the close button SHALL close the card.
 "Don't show again" SHALL close it and keep the hint from ever showing again (until "Reset hints").
 "Show me" SHALL briefly highlight the button the hint is about, each time it is clicked, and keep the card open. A card SHALL
 stay until it is closed, until its view or dialog closes, or until the user uses the feature it is
@@ -335,3 +336,22 @@ devices with a fine pointer the hint SHALL never be shown.
 - **GIVEN** a touch device and "Swipe actions" is off
 - **WHEN** the user completes three tasks by tapping their circles within two minutes
 - **THEN** no swipe hint is shown
+
+### Requirement: Keys while typing hint
+
+When the user adds a subtask in an "Add subtask" field (see inline-add-row) while "Tab and Shift+Tab indent tasks" is
+off, the plugin SHALL show a hint in the Quiet Tasks view that names Alt+→ and Alt+← (one level down or up) and Alt+↑ and Alt+↓ (to
+the previous or next task) and says that Tab and Shift+Tab can change the level too, but then no longer move the focus. Its
+button "Use Tab and Shift+Tab" SHALL turn the setting on, with a notice that says where to change it. Turning the
+setting on, here or in the settings, SHALL count as knowing the feature. On touch devices the hint SHALL never be shown.
+
+#### Scenario: Turning Tab on from the hint
+- **GIVEN** the user added a subtask in an "Add subtask" field and the hint is shown
+- **WHEN** the user clicks "Use Tab and Shift+Tab"
+- **THEN** the card closes, the field keeps the focus, the setting is on and a notice names the page "Accessibility"
+- **AND** the hint is not shown again, also after a restart
+
+#### Scenario: Tab turned on already
+- **GIVEN** "Tab and Shift+Tab indent tasks" is on
+- **WHEN** the user adds a subtask in an "Add subtask" field
+- **THEN** the hint is not shown

@@ -1537,7 +1537,7 @@ SHALL say so. When the selection spans several cards, or the board shows no rows
 so. Each key press SHALL be one undo step; a held key SHALL NOT repeat it. In a text field the keys
 SHALL do what they do there, except in the title field of a row (see "Moving a task while its title is edited")
 and in the "Add task" and "Add subtask" fields (see inline-add-row "Moving the field with the keyboard"); Tab SHALL
-keep moving the focus.
+keep moving the focus unless the user turned it into an indent key (see "Tab as an indent key").
 
 #### Scenario: Indent a task
 - **GIVEN** the list `Home` contains a with the subtask s, then b and c, and b is selected
@@ -1582,6 +1582,40 @@ keep moving the focus.
 - **GIVEN** a task is selected
 - **WHEN** the user presses Tab, or presses Alt+→ in the search box
 - **THEN** no task is moved
+
+### Requirement: Tab as an indent key
+
+While the setting "Tab and Shift+Tab indent tasks" is on (off by default, see settings "Working with tasks"), Tab SHALL
+act as Alt+→ and Shift+Tab as Alt+← wherever these keys act in the Quiet Tasks view and the Today panel: on the selected task or
+batch selection of a board that shows it as a row, on a task whose title is edited in its row, and in the "Add task" and "Add
+subtask" fields (see inline-add-row "Moving the field with the keyboard"). In the detail drawer, in every other text
+field, in dialogs, on the "What now?" screen and without a selected task, Tab SHALL move the focus. As a selected
+task takes Tab, it SHALL NOT lead from the board into the details of that task then (see task-detail "Tab stays in the details").
+While the setting is off, Tab SHALL move the focus everywhere.
+
+#### Scenario: Selected task
+- **GIVEN** the setting is on, the list `Home` contains a, b, c and b is selected
+- **WHEN** the user presses Tab
+- **THEN** b is a subtask of a
+- **WHEN** the user presses Shift+Tab
+- **THEN** b is a top-level task after a again
+
+#### Scenario: While typing
+- **GIVEN** the setting is on and `Pack` is typed in the "Add task" field below the last task `c`
+- **WHEN** the user presses Tab
+- **THEN** `Pack` is in the "Add subtask" field of `c`
+- **WHEN** the user presses Shift+Tab
+- **THEN** `Pack` is in the "Add task" field again
+
+#### Scenario: Off by default
+- **GIVEN** a new installation with a task selected
+- **WHEN** the user presses Tab, on the board or in an "Add task" field
+- **THEN** the focus moves on and no task and no field is moved
+
+#### Scenario: Where Tab keeps moving the focus
+- **GIVEN** the setting is on
+- **WHEN** the user presses Tab on a button of the detail drawer, in the search box or without a selected task
+- **THEN** the focus moves on and no task is moved
 
 ### Requirement: Moving a task while its title is edited
 
