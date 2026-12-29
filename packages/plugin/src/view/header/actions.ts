@@ -526,7 +526,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
       menu.addItem((m) =>
         m
           .setTitle(ctx.showRowLists() ? tr("view.hideLists") : tr("view.showLists"))
-          .setIcon(ctx.showRowLists() ? "folder" : "folder-off-alt")
+          .setIcon(ctx.showRowLists() ? "folder" : "folder-open-off-alt")
           .onClick(() => void toggleRowLists(ctx))
       );
     }

@@ -187,7 +187,7 @@ up to six icon buttons and the `+` button that opens the "New task" dialog. The 
 completed tasks are shown and an empty box (`square`) while they are hidden; the tags button (`tag`, crossed out as
 `tag-off-alt` while tags are hidden);
 "Show deadline-only tasks" (`calendar-clock`, only in "Unscheduled"; see unscheduled-board); and the
-lists button (`folder`, like the icon before a row's list name, crossed out as `folder-off-alt` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
+lists button (`folder`, like the icon before a row's list name, crossed out as `folder-open-off-alt` while list names are hidden; only in "My day", "My week", "My month", "Matrix", "Recurring" and
 "Waiting for", whose rows name their list; see task-rows "Tag and list visibility"); the dates button (`calendar`, crossed out as
 `calendar-off-alt` while dates are hidden; see task-rows "Date visibility"); and the events button (`calendar`, only in "My day",
 "My week", "My month" and "Schedule" and only while a calendar feed exists; see calendar-events

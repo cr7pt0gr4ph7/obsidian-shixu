@@ -108,7 +108,7 @@ or search.
 #### Scenario: Hide lists
 - **GIVEN** the task `a` of the list `Home` is shown in "My day"
 - **WHEN** the user clicks the lists button ("Hide lists")
-- **THEN** its row no longer names `Home`, the button's icon is the crossed-out `folder-off-alt` and gray as before, and its tooltip is "Show lists"
+- **THEN** its row no longer names `Home`, the button's icon is the crossed-out `folder-open-off-alt` and gray as before, and its tooltip is "Show lists"
 
 #### Scenario: Hide lists in Matrix, Recurring and Waiting for
 - **GIVEN** "Matrix", "Recurring" or "Waiting for" shows the task `a` of the list `Home`

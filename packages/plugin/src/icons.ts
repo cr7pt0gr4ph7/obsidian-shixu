@@ -128,7 +128,7 @@ const ARROW_DOWN_M: IconNode = [
 
 /*
  * "No date", "no folder" and "no tag": crossed out from the top right to the bottom left, not from the top left to the
- * bottom right like Lucide's `-off` icons. Not in Lucide, so always added. No view draws `folder-open-off-alt` yet
+ * bottom right like Lucide's `-off` icons. Not in Lucide, so always added. No view draws `folder-off-alt` yet
  */
 const CALENDAR_OFF_ALT: IconNode = [
   ["path", { d: "M15.344 3H5a2 2 0 0 0-2 2v10.344" }],

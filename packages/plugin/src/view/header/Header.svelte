@@ -459,7 +459,7 @@
       {#if ctx.rowsNameLists()}
         <IconButton
           class="qx-btn qx-row-lists-btn"
-          icon={info.showLists ? "folder" : "folder-off-alt"}
+          icon={info.showLists ? "folder" : "folder-open-off-alt"}
           tip={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
