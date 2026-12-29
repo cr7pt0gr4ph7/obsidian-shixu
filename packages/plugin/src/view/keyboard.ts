@@ -93,10 +93,7 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
   }
 
   if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey) {
-    if (ctx.contentEl.querySelector(".qx-header .qx-search")) {
-      ev.preventDefault();
-      focusSearch(ctx);
-    }
+    if (onSearchKey(ctx, ev)) ev.preventDefault();
     return;
   }
 
@@ -158,6 +155,14 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     reportToggle(ctx.store, ctx.selectedId, "key");
     void ctx.store.toggle(ctx.selectedId);
   }
+}
+
+/** `/` or Ctrl/Cmd+F: focus the header's search box. False if there is none to focus, or "What now?" covers it */
+// @tg: implements:: [[openspec:main-view#Focusing the search with Ctrl+F]]
+export function onSearchKey(ctx: QxViewContext, ev: KeyboardEvent): boolean {
+  if (isImeEvent(ev) || ctx.whatNow || !ctx.contentEl.querySelector(".qx-header .qx-search")) return false;
+  focusSearch(ctx);
+  return true;
 }
 
 /** Alt with an arrow key on the selected task or the batch selection: ↑/↓ move it, →/← make it a subtask or a top-level task */

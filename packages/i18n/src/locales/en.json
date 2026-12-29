@@ -353,7 +353,7 @@
       {
         "title": "4. Keyboard shortcuts",
         "items": [
-          "N new task | Shift + N add a task in a card | / search",
+          "N new task | Shift + N add a task in a card | / or Ctrl/Cmd + F search",
           "↑/↓ select task | Alt + ↑/↓ move task | Space complete/reopen | F start or pause focus",
           "Ctrl/Cmd + X/C/V cut, copy, paste tasks | Ctrl/Cmd + Z undo",
           "Esc cancel a cut, close the drawer or clear the search"

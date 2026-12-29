@@ -6183,3 +6183,20 @@ A choice "Same as the previous new task" that keeps the old behavior: the settin
 
 - motivated_by:: [[decisions#Captures from apps open the dialog]] {weight: secondary}
 - motivated_by:: [[decisions#Links ask before adding]] {weight: secondary}
+
+## Ctrl+F focuses the view's search
+
+Ctrl/Cmd+F focuses the search box of the shown section, next to `/`, and also from a text field. It is a fixed key of the view, not a default hotkey of the "Search tasks" command.
+
+- motivated_by:: [[constraints#Obsidian keymap runs first]] {weight: primary}
+- motivated_by:: [[decisions#Fixed keys stay next to commands]]
+
+The user asked for the key people know from browsers and Obsidian's own editor. Obsidian's "Search current file" has nothing to search in this view, so the view's Scope takes the key there and nowhere else. `/` has to stay a character in text fields; Ctrl+F types nothing, so it works from them as well.
+
+The Scope comes before the user's hotkeys: a command bound to Ctrl/Cmd+F does not run while the view is active, except where the view leaves the key alone ("Statistics", "What now?").
+
+<option outcome="rejected">
+
+A default hotkey on "Search tasks": it would act everywhere in Obsidian, clash with "Search current file" in notes, and leave "Memos" and "Goals" for "All" instead of using their own search.
+
+</option>

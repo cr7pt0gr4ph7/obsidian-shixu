@@ -300,7 +300,7 @@ task being tested. Without parentheses `is:` and `has:` work as listed above (`i
 - If a term cannot be read, the box turns red and a line below it names the problem, e.g. "Unknown
   date: `date:tomorow`". The board is filtered by the rest of the query until the term is fixed.
 - An `OR` that still waits for its second term is ignored until you type it.
-- `/` focuses the box. Escape closes the operator list, then leaves the box, then clears the search.
+- `/` or Ctrl/Cmd+F focuses the box. Escape closes the operator list, then leaves the box, then clears the search.
 - Operator names are English. Curly quotes `“ ”` and the full-width colon `：` are read like `"` and
   `:`, so a phone keyboard or a Chinese input method does not get in the way.
 

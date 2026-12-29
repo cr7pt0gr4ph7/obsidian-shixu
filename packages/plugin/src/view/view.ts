@@ -5,10 +5,11 @@ import { mount, unmount } from "svelte";
 import QxApp from "./QxApp.svelte";
 import { tr } from "@quiet-tasks/i18n";
 import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+import { SEARCH_KEY_EVENT } from "@quiet-tasks/ui-obsidian/suggest/picker";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { Section, SECTIONS } from "./sections";
 import { QxViewContext } from "./context.svelte";
-import { onAltArrowKey, onGlobalKey } from "./keyboard";
+import { onAltArrowKey, onGlobalKey, onSearchKey } from "./keyboard";
 import { watchMenus } from "./menuWatch";
 import { onPointerTypeChange } from "@quiet-tasks/ui-controls/touch";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
@@ -28,6 +29,10 @@ export class QxView extends ItemView {
   private app_: ReturnType<typeof mount> | null = null;
 
   private keyHandler = (ev: KeyboardEvent) => onGlobalKey(this.ctx, ev);
+  // Ctrl/Cmd+F while a field's suggestion list is open: the list's Scope has the key then, not the view's
+  private searchKeyHandler = (ev: Event) => {
+    if (onSearchKey(this.ctx, (ev as CustomEvent<KeyboardEvent>).detail)) ev.preventDefault();
+  };
   private endTextDrops: (() => void) | null = null;
   private clipboardHandler = (ev: ClipboardEvent) => onClipboardEvent(this.ctx, ev);
 
@@ -89,6 +94,14 @@ export class QxView extends ItemView {
       if (!active.classList.contains("qx-addrow-input") || !this.contentEl.contains(active)) return;
       this.ctx.addRowHandOver();
       return false;
+    });
+    // @tg: implements:: [[openspec:main-view#Focusing the search with Ctrl+F]]
+    // Ctrl/Cmd+F is Obsidian's "Search current file", which has nothing to search here: it focuses the header's search
+    // box, also from a text field. A focused element outside the view keeps the key
+    this.scope.register(["Mod"], "F", (ev: KeyboardEvent) => {
+      const active = document.activeElement;
+      if (active && active !== document.body && !this.contentEl.contains(active)) return;
+      if (onSearchKey(this.ctx, ev)) return false;
     });
   }
 
@@ -217,6 +230,7 @@ export class QxView extends ItemView {
     // Svelte handles component events with listeners on this same element (event delegation): add the view's
     // shortcuts after mounting, so that component handlers run first and can stop them (see onGlobalKey)
     this.contentEl.addEventListener("keydown", this.keyHandler);
+    this.contentEl.addEventListener(SEARCH_KEY_EVENT, this.searchKeyHandler);
     for (const type of CLIPBOARD_EVENTS) this.contentEl.addEventListener(type, this.clipboardHandler);
     this.endTextDrops = takeTextDrops(this.ctx);
   }
@@ -224,6 +238,7 @@ export class QxView extends ItemView {
   /** Stop listening, save unsaved edits of the detail drawer and memo editor, then unmount the Svelte app */
   private async unmountApp() {
     this.contentEl.removeEventListener("keydown", this.keyHandler);
+    this.contentEl.removeEventListener(SEARCH_KEY_EVENT, this.searchKeyHandler);
     for (const type of CLIPBOARD_EVENTS) this.contentEl.removeEventListener(type, this.clipboardHandler);
     this.endTextDrops?.();
     await this.ctx.flushPendingEdits();

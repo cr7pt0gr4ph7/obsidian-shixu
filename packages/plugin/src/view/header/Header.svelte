@@ -207,6 +207,9 @@
     return { app: ctx.app, command: fullCommandId(command) };
   }
 
+  /** The fixed keys that focus the search box */
+  const SEARCH_KEYS = ["/", "Mod+F"];
+
   const undoTitle = $derived(withShortcut(tr("view.undo"), "Mod+Z", cmd("view-undo")));
 
   // Hotkeys change only in Obsidian's settings: look them up again before the user reads a tooltip of the header
@@ -423,10 +426,10 @@
       <IconButton
         class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.query }]}
         icon="search"
-        tip={withShortcut(tr("view.search"), "/", cmd("search-tasks"))}
+        tip={withShortcut(tr("view.search"), SEARCH_KEYS, cmd("search-tasks"))}
         onclick={toggleMobileSearch}
       />
-      <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/", cmd("search-tasks"))} query operators />
+      <SearchBox placeholder={tr("view.search")} value={ctx.query} onChange={setQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), SEARCH_KEYS, cmd("search-tasks"))} query operators />
       {#if ctx.section === "month"}
         <Checkbox class="qx-toggle qx-month-done-toggle" label={tr("view.completedOnly")} checked={ctx.monthOnlyDone} onChange={setMonthOnlyDone} />
       {/if}
@@ -496,20 +499,20 @@
       <IconButton
         class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.memoQuery }]}
         icon="search"
-        tip={withShortcut(tr("view.search"), "/")}
+        tip={withShortcut(tr("view.search"), SEARCH_KEYS)}
         onclick={toggleMobileSearch}
       />
-      <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} query note={memoNote} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.memoQuery} onChange={setMemoQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), SEARCH_KEYS)} query note={memoNote} />
       {@render whatNowBtn()}
     {:else if ctx.section === "goals"}
       <!-- Goals: search by name, undo of goal changes and "New goal" -->
       <IconButton
         class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.goalQuery }]}
         icon="search"
-        tip={withShortcut(tr("view.search"), "/")}
+        tip={withShortcut(tr("view.search"), SEARCH_KEYS)}
         onclick={toggleMobileSearch}
       />
-      <SearchBox placeholder={tr("view.search")} value={ctx.goalQuery} onChange={setGoalQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.goalQuery} onChange={setGoalQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), SEARCH_KEYS)} />
       {#if info.canUndo}
         <UndoButton {ctx} title={undoTitle} />
       {/if}
@@ -519,10 +522,10 @@
       <IconButton
         class={["qx-mobile-search-btn", { "is-on": ctx.mobileSearchOpen || !!ctx.historyQuery }]}
         icon="search"
-        tip={withShortcut(tr("view.search"), "/")}
+        tip={withShortcut(tr("view.search"), SEARCH_KEYS)}
         onclick={toggleMobileSearch}
       />
-      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), "/")} />
+      <SearchBox placeholder={tr("view.search")} value={ctx.historyQuery} onChange={setHistoryQuery} mobileOpen={ctx.mobileSearchOpen} title={withShortcut(tr("view.search"), SEARCH_KEYS)} />
       <IconButton class="qx-mobile-more-btn" icon="ellipsis" tip={tr("view.moreOptions")} onclick={(ev) => openMobileMoreMenu(ctx, ev)} />
       {@render whatNowBtn()}
     {:else}

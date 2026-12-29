@@ -90,6 +90,7 @@ describe("withShortcut", () => {
   it("names the fixed key", () => {
     expect(withShortcut("Create task", "Mod+Enter")).toBe("Create task (Ctrl+Enter)");
     expect(withShortcut("Batch", null)).toBe("Batch");
+    expect(withShortcut("Search", ["/", "Mod+F"])).toBe("Search (/, Ctrl+F)");
   });
 
   it("names the user's hotkey after the fixed key, or alone", () => {

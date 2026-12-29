@@ -197,7 +197,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | ----- | ----- |
 | `N` | New task (inherits current list, date, or quadrant) |
 | `Shift + N` | Open the **Add task** field of a card |
-| `/` | Focus full-history instant search |
+| `/` or `Ctrl/Cmd + F` | Focus full-history instant search |
 | `↑` / `↓` | Navigate through visible tasks; in the sidebar (reached with `Tab`): move between its entries, `Enter` opens, `Space` expands or collapses |
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |
 | `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
@@ -538,7 +538,7 @@ Notes:
 
 ### ⌨️ 快捷键与命令
 
-在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Quiet Tasks`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
+在视图获得焦点时：`N` 新建事项、`Shift + N` 在卡片中添加事项、`/` 或 `Ctrl/Cmd + F` 搜索、`↑` / `↓` 选择事项、`Alt + ↑` / `↓` 移动事项、空格完成、`F` 开始或暂停专注、`W` 打开「现在做什么？」、`Ctrl/Cmd + X` / `C` / `V` 剪切、复制、粘贴事项、`Ctrl/Cmd + Z` 撤销、`Esc` 取消剪切、关闭详情或退出批量模式。其他按键可在 **设置 → 快捷键** 中为插件的命令绑定（搜索 `Quiet Tasks`）；所有命令默认不带快捷键，命令 ID 在后续版本中保持不变：
 
 * **任何位置可用**：打开任务面板、今日面板或各视图（含待排期、重复、备忘录）、现在做什么？、快速新建事项、搜索事项、复制日报 / 周报 / 本月月报、暂停或继续专注、停止专注、对上一个事项开始专注；开启「将清单统计写入 frontmatter」时，还有更新清单统计与创建清单仪表盘。
 * **Quiet Tasks 视图为当前标签页时**：在当前视图新建事项、下一个 / 上一个视图、切换侧边栏（桌面端隐藏侧边栏，左侧边缘的细条可将其恢复）、切换隐藏已完成、切换批量模式、切换列表 / 看板布局（全部、我的一天、我的一周）、粘贴事项、撤销上一步操作。
