@@ -4,7 +4,8 @@
 
 Defines the "Add task" line in cards and columns: where it is shown, the field it turns into, its
 keys, the defaults it takes from its card, the live preview, the list chip of day cards, handing
-over to the "New task" dialog, focus and scroll after adding, input method editors and phones.
+over to the "New task" dialog, focus and scroll after adding, input method editors and phones. Also
+defines the "Add subtask" line of a task's expanded subtasks.
 
 ## Requirements
 
@@ -73,7 +74,7 @@ panel" for the panel's line).
 Clicking the "Add task" line SHALL turn it into a text field in place, with the focus in it. Only
 one field SHALL be open at a time: opening another one closes the first. Shift+`N` (see main-view
 "Keyboard shortcuts") SHALL open the field of the card that holds the selected task, otherwise of
-the first card that shows the line, and scroll it into view.
+the first card that shows the line, and scroll it into view. It SHALL NOT open an "Add subtask" line.
 
 #### Scenario: Click opens the field
 - **WHEN** the user clicks "Add task" in the `Home` section
@@ -88,6 +89,11 @@ the first card that shows the line, and scroll it into view.
 - **GIVEN** a task of the list `Work` is selected in "All"
 - **WHEN** the user presses Shift+`N`
 - **THEN** the field of the `Work` section opens with the focus in it
+
+#### Scenario: Shift+N with expanded subtasks
+- **GIVEN** the subtasks of a task in `Home` are expanded in "All"
+- **WHEN** the user presses Shift+`N`
+- **THEN** the field "Add task" of the `Home` section opens, not the task's "Add subtask" line
 
 #### Scenario: Shift+N without a selection
 - **GIVEN** "My day" is shown and no task is selected
@@ -368,3 +374,73 @@ The notice SHALL read "Added to <list>", and the field SHALL be cleared and stay
 - **GIVEN** the field holds `/tr` and the suggestions are shown
 - **WHEN** the user presses Escape
 - **THEN** the suggestions close, the field stays open and still holds `/tr`
+
+### Requirement: Add subtask line
+
+A task whose subtasks are expanded in its row SHALL show a muted "Add subtask" line with a plus icon
+after its open subtasks and above "Completed subtasks (n)", indented like the subtasks, on every
+board with task rows and in the Today panel. This SHALL also apply to a subtask that has expanded
+subtasks of its own. The line SHALL NOT be shown in batch mode.
+
+It SHALL open, keep its draft and be left like the "Add task" line (see "Opening the field" and
+"Leaving the field"), with the live preview and the phones' send button. If the task is shown in
+several cards, only the clicked line SHALL open. Enter or Ctrl/Cmd+Enter SHALL add the text, read by
+quick-add parsing, as the last subtask, and Shift+Enter or Ctrl/Cmd+Shift+Enter as a completed one;
+the field SHALL be cleared, stay open and keep the focus, and no notice SHALL be shown. Each added
+subtask SHALL be one undo step.
+
+The subtask SHALL get no date from the day card, no active tag and none of the list's defaults for
+new tasks. The field SHALL have no list chip, no template suggestions and no expand button, and
+Alt+Enter SHALL do nothing in it.
+
+#### Scenario: Line below the open subtasks
+- **GIVEN** a task with the open subtasks `A` and `B` and the completed subtask `C`
+- **WHEN** the user expands its subtasks
+- **THEN** its row shows `A`, `B`, "Add subtask" and "Completed subtasks (1)", in this order
+
+#### Scenario: No line while collapsed
+- **GIVEN** the subtasks of a task are collapsed
+- **THEN** no "Add subtask" line is shown
+
+#### Scenario: No line in batch mode
+- **GIVEN** the subtasks of a task are expanded
+- **WHEN** the user turns batch mode on
+- **THEN** no "Add subtask" line is shown
+
+#### Scenario: Add several subtasks
+- **GIVEN** the user clicked "Add subtask" of a task with the subtask `A`
+- **WHEN** the user types `B`, presses Enter, types `C` and presses Enter
+- **THEN** the task's subtasks are `A`, `B` and `C`, the field is empty and has the focus, and no drawer is open
+
+#### Scenario: Add a completed subtask
+- **WHEN** the user types `Done` in the field and presses Shift+Enter
+- **THEN** `Done` is added as a completed subtask and the count of "Completed subtasks" goes up by one
+
+#### Scenario: No defaults for subtasks
+- **GIVEN** the tag filter `#home` is active in "My day" and a task of today's card has expanded subtasks
+- **WHEN** the user adds `Buy paint` from its "Add subtask" line
+- **THEN** the subtask `Buy paint` has no date and no tag
+
+#### Scenario: Date typed in a subtask
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user adds `Call shop tomorrow` from an "Add subtask" line
+- **THEN** the subtask `Call shop` is added with the date 2026-12-06
+
+#### Scenario: Subtask of a subtask
+- **GIVEN** the subtask `A` has a subtask of its own and both levels are expanded
+- **WHEN** the user adds `Deep` from the "Add subtask" line of `A`
+- **THEN** `Deep` is the last subtask of `A`
+
+#### Scenario: Task shown in several cards
+- **GIVEN** a task from 2026-12-05 to 2026-12-06 with expanded subtasks is shown in two cards of "My day"
+- **WHEN** the user clicks "Add subtask" in the second card
+- **THEN** the field opens in the second card and the first card shows the line
+
+#### Scenario: Select text with the mouse
+- **GIVEN** an "Add subtask" field holds `Buy paint`
+- **WHEN** the user drags the mouse over the text
+- **THEN** the text is selected and the task row is not dragged
+
+#### Scenario: Escape discards the subtask
+- **WHEN** the user types `Bu` in the field and presses Escape
+- **THEN** no subtask is added and the line "Add subtask" is shown

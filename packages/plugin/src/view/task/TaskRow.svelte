@@ -26,6 +26,7 @@
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
+  import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import { isWaiting } from "@quiet-tasks/task-store/blockers/waiting";
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
@@ -536,6 +537,10 @@
     {#each openChildren as c (c.id)}
       <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} />
     {/each}
+    <!-- Not in batch mode, like the "Add task" lines -->
+    {#if t.children.length && !batchRow}
+      <div class="qx-sub-addrow qx-depth-{Math.min(depth + 1, 4)}"><AddRow {ctx} cardKey="sub:{t.id}" list={list.name} parentId={t.id} /></div>
+    {/if}
     {#if doneChildren.length}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="qx-sub-done-toggle qx-depth-{Math.min(depth + 1, 4)}" onclick={toggleDoneSubs}>

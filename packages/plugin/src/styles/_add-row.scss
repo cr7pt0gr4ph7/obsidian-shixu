@@ -130,6 +130,38 @@
   padding: 4px 2px 0;
 }
 
+// "Add subtask" line below the open subtasks of an expanded task: indented and with the guide line of the subtask rows
+// (see `.qx-is-subtask` in `_tasks.scss`), its plus icon below their circles
+.qx-sub-addrow {
+  margin-top: 1px;
+  margin-bottom: 6px;
+  padding: 0 8px;
+  border-left: 1.5px solid rgba(15, 23, 42, 0.09);
+  border-radius: 8px;
+  .qx-root & button.qx-addrow {
+    justify-content: flex-start;
+  }
+  &:last-child {
+    margin-bottom: 0;
+  }
+  .theme-dark & {
+    border-left-color: rgba(255, 255, 255, 0.11);
+  }
+  @each $depth, $indent in (1: 24px, 2: 42px, 3: 58px, 4: 72px) {
+    &.qx-depth-#{$depth} {
+      margin-left: $indent;
+    }
+  }
+  @include phone {
+    padding: 0 6px;
+    @each $depth, $indent in (1: 20px, 2: 34px, 3: 46px, 4: 56px) {
+      &.qx-depth-#{$depth} {
+        margin-left: $indent;
+      }
+    }
+  }
+}
+
 // Kanban list columns: the line is pinned below the scrolling tasks
 .qx-col-foot {
   flex: 0 0 auto;

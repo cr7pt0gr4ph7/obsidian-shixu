@@ -1072,6 +1072,21 @@ Keep both: "No tasks" and the line in every empty card, as first shipped.
 
 It narrows [[decisions#Add task line always shown, muted]] for empty cards; the line itself stays as decided there.
 
+## Add subtask line works like the drawer's input
+
+The "Add subtask" line of an expanded task looks and opens like "Add task", but adds what the subtask input of the detail drawer adds: no day, active tag or list defaults, no templates, no hand-over to the dialog and no notice.
+
+Both places then give the same subtask for the same text. The dialog cannot create a subtask of an existing task, so there is nothing to hand over to. The new row appears directly above the field, and one added as done raises the count below it, so a notice per subtask would only repeat what is seen.
+
+<option outcome="rejected">
+
+Show the line under tasks without subtasks too: they have no chevron and cannot be expanded, and a chevron on every row would make the boards busier. Their first subtask is added in the detail drawer.
+
+</option>
+
+- motivated_by:: [[decisions#Add task line always shown, muted]] {weight: primary}
+- motivated_by:: [[decisions#Inline add row after the open tasks]] {weight: secondary, note: "the same place: after the open rows, above the completed ones"}
+
 ## Plus buttons and N keep opening the dialog
 
 The `+` buttons of cards, columns, the header and the sidebar and the key `N` open the "New task" dialog as before. The field is opened by clicking the line or with Shift+`N`.

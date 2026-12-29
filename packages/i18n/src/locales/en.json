@@ -1121,6 +1121,7 @@
     "activeDays_one": "{{count}} active day",
     "activeDays_other": "{{count}} active days",
     "addANote": "Add a note",
+    "addSubtask": "Add subtask",
     "addTag": "+ tag",
     "addTask": "Add task",
     "allDayNoTime": "All day / no time",

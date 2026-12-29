@@ -687,6 +687,142 @@ describe("inline add row", () => {
   });
 });
 
+describe("add subtask line", () => {
+  const subLine = (h: Harness, root: ParentNode = h.root) => h.$("button.qx-addrow-sub", root);
+  const subField = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow-sub .qx-addrow-input", root) as HTMLInputElement | null;
+  const row = (h: Harness, title: string, root: ParentNode = h.root) => h.$$(".qx-task", root).find((r) => text(r.querySelector(".qx-title-text")) === title)!;
+  const expand = (h: Harness, title: string, root: ParentNode = h.root) => h.click(h.$(".qx-chevron", row(h, title, root))!);
+  const task = (h: Harness) => h.store.lists[0].tasks[0];
+  const FILES = { Home: "- [ ] P\n  - [ ] A\n  - [ ] B\n  - [x] C" };
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Line below the open subtasks]]
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#No line while collapsed]]
+  it("shows the line between the open and the completed subtasks once expanded", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    expect(subLine(h)).toBeNull();
+    await expand(h, "P");
+    const items = [...row(h, "P").children].slice(1).map((el) => text(el.classList.contains("qx-task") ? el.querySelector(".qx-title-text") : el));
+    expect(items).toEqual(["A", "B", "Add subtask", "Completed subtasks (1)"]);
+    expect(subLine(h)!.getAttribute("aria-label")).toBe("Add subtask");
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#No line in batch mode]]
+  it("shows no line in batch mode", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await expand(h, "P");
+    await h.click(h.button("Batch"));
+    expect(row(h, "A")).toBeTruthy();
+    expect(subLine(h)).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Add several subtasks]]
+  it("adds several subtasks in a row and keeps the focus, with no notice, chip, expand button or drawer", async () => {
+    const h = await setup({ files: { Home: "- [ ] P\n  - [ ] A" }, settings: ALL });
+    await expand(h, "P");
+    await h.click(subLine(h)!);
+    const input = subField(h)!;
+    expect(document.activeElement).toBe(input);
+    expect(chip(h)).toBeNull();
+    expect(h.$(".qx-addrow-expand")).toBeNull();
+    await add(h, input, "B");
+    await add(h, input, "C", { ctrl: true });
+    expect(task(h).children.map((c) => c.title)).toEqual(["A", "B", "C"]);
+    expect(h.store.lists[0].tasks).toHaveLength(1);
+    expect(input.value).toBe("");
+    expect(document.activeElement).toBe(input);
+    expect(h.notices).toEqual([]);
+    expect(h.$(".qx-detail")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Add a completed subtask]]
+  it("adds a completed subtask with Shift+Enter", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await expand(h, "P");
+    await h.click(subLine(h)!);
+    await add(h, subField(h)!, "Done", { shift: true });
+    expect(task(h).children.at(-1)).toMatchObject({ title: "Done", status: "x", due: null });
+    expect(text(h.$(".qx-sub-done-toggle"))).toBe("Completed subtasks (2)");
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#No defaults for subtasks]]
+  it("gives a subtask neither the card's day nor the active tag", async () => {
+    const h = await setup({ files: { Home: "- [ ] P #home 📅 2026-12-05\n  - [ ] A" } });
+    h.ctx.filters = [{ kind: "tag", value: "home" }];
+    await settle();
+    await expand(h, "P");
+    await h.click(subLine(h)!);
+    await add(h, subField(h)!, "Buy paint");
+    expect(task(h).children.at(-1)).toMatchObject({ title: "Buy paint", due: null, tags: [] });
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Date typed in a subtask]]
+  it("reads the text with quick-add parsing", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await expand(h, "P");
+    await h.click(subLine(h)!);
+    await add(h, subField(h)!, "Call shop tomorrow");
+    expect(task(h).children.at(-1)).toMatchObject({ title: "Call shop", due: "2026-12-06" });
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Subtask of a subtask]]
+  it("adds to a subtask with expanded subtasks of its own", async () => {
+    const h = await setup({ files: { Home: "- [ ] P\n  - [ ] A\n    - [ ] A1" }, settings: ALL });
+    await expand(h, "P");
+    await expand(h, "A");
+    await h.click(subLine(h, row(h, "A"))!);
+    await add(h, subField(h)!, "Deep");
+    expect(task(h).children[0].children.map((c) => c.title)).toEqual(["A1", "Deep"]);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Task shown in several cards]]
+  it("opens only the clicked line of a task shown in two day cards", async () => {
+    const h = await setup({ files: { Home: "- [ ] P 🛫 2026-12-05 📅 2026-12-06\n  - [ ] A" } });
+    await expand(h, "P");
+    const shown = cards(h).filter((c) => subLine(h, c));
+    expect(shown).toHaveLength(2);
+    await h.click(subLine(h, shown[1])!);
+    expect(document.activeElement).toBe(subField(h, shown[1]));
+    expect(subLine(h, shown[0])).not.toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Escape discards the subtask]]
+  it("discards the text on Escape and does nothing on Alt+Enter", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await expand(h, "P");
+    await h.click(subLine(h)!);
+    await add(h, subField(h)!, "Bu", { alt: true });
+    expect(h.modals).toHaveLength(0);
+    expect(subField(h)!.value).toBe("Bu");
+    await h.press("Escape", {}, subField(h)!);
+    expect(subLine(h)).not.toBeNull();
+    expect(task(h).children).toHaveLength(3);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Select text with the mouse]]
+  it("leaves a drag in the field to the text selection instead of dragging the row", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await expand(h, "P");
+    await h.click(subLine(h)!);
+    const input = subField(h)!;
+    expect(input.draggable).toBe(true);
+    const ev = new Event("dragstart", { bubbles: true, cancelable: true });
+    input.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+    expect(h.ctx.draggingTaskId).toBeNull();
+    expect(h.$(".is-dragging")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Opening the field#Shift+N with expanded subtasks]]
+  it("is skipped by Shift+N", async () => {
+    const h = await setup({ files: FILES, settings: ALL });
+    await expand(h, "P");
+    h.root.focus();
+    await h.press("N", { shift: true }, h.root);
+    expect(subField(h)).toBeNull();
+    expect(document.activeElement).toBe(field(h, section(h, "Home")));
+  });
+});
+
 describe("templates in the field", () => {
   const TT = "Projects/Templates/Tasks";
   const tpl = (name: string, body: string) => ({ [`${TT}/${name}.md`]: `# ${name}\n\n${body}\n` });

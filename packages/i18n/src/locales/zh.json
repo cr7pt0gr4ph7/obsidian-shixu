@@ -1075,6 +1075,7 @@
   "view": {
     "activeDays_other": "活跃 {{count}} 天",
     "addANote": "输入备注",
+    "addSubtask": "添加子任务",
     "addTag": "+ 标签",
     "addTask": "添加事项",
     "allDayNoTime": "全天 / 未定时间",

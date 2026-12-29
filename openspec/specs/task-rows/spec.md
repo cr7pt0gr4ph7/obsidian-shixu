@@ -336,7 +336,8 @@ A task with subtasks SHALL show its `done/total` subtask count and a chevron rig
 one button (`0/2 ›`) that is highlighted as a whole on hover and expands or collapses its subtasks for
 the session.
 Expanded subtasks SHALL be indented with open subtasks first and the completed ones behind a
-"Completed subtasks (n)" toggle. Entering or changing a search SHALL open the toggle; the user can close
+"Completed subtasks (n)" toggle, with an "Add subtask" line between them (see inline-add-row "Add
+subtask line"). Entering or changing a search SHALL open the toggle; the user can close
 and reopen it during the search, which SHALL NOT change whether it is open without a search.
 
 #### Scenario: Expand subtasks

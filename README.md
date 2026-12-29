@@ -102,7 +102,7 @@ The search box understands a query language modeled after Obsidian's search: `"p
 
 ### 🌿 Hierarchical Subtasks & `#Tag` Navigation
 
-* Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly.
+* Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly. Expand a task and click **Add subtask** below them to add more without opening the details.
 
 * The always-visible **Tags (`标签`)** sidebar section lists every tag with live counts and filters across views (recursively matching subtask tags as well).
 
@@ -530,7 +530,7 @@ Notes:
 
 * **最近删除与活动记录**：在插件中删除的事项会保留在「最近删除」中（默认 30 天，可在 **设置 → 历史与备份** 中调整），可连同子事项与备注一起恢复；点击侧边栏底部齿轮旁的图标打开「活动记录」，可在其标题栏切换「更改」与「最近删除」；「活动记录」按天列出插件做过的每项更改（包括自动顺延），日期、状态与清单的更改可在重启后「还原」。两者都是可读的 Markdown 文件，默认位于插件文件夹中，也可移入库中。
 
-* **子任务层级与 `#标签` 体系**：子任务带缩进与 `1.5px` 竖向引导线，未完成置顶、已完成折叠；侧边栏常驻「标签」总览与计数，点击即可跨视图筛选（自动递归匹配子任务标签）。
+* **子任务层级与 `#标签` 体系**：子任务带缩进与 `1.5px` 竖向引导线，未完成置顶、已完成折叠；展开后点击下方的「添加子任务」即可直接添加；侧边栏常驻「标签」总览与计数，点击即可跨视图筛选（自动递归匹配子任务标签）。
 
 * **PC 与移动端双端深度打磨**：桌面端支持快捷键与拖拽；移动端配备 48px 单行顶栏、侧滑 `☰` 抽屉、40×40px 大触控圆圈、500ms 长按快捷菜单、手势滑闭与底部安全区避让。
 

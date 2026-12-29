@@ -5,6 +5,8 @@
    * of its own besides the click), a text field in place while used. Enter adds a task with the card's defaults and
    * keeps the field open for the next one. Only one field is open at a time (`ctx.addRowKey`); text left in a field
    * stays there as a draft (`ctx.addRowDrafts`) until the board is left.
+   * With `parentId` it is the "Add subtask" line of a task's expanded subtasks: like the subtask input of the detail
+   * drawer it takes no defaults, offers no templates and has no hand-over to the "New task" dialog.
    */
   import { Notice } from "obsidian";
   import { flushSync } from "svelte";
@@ -32,17 +34,24 @@
     cardKey,
     list,
     date,
+    parentId,
   }: {
     ctx: TaskHost;
-    /** Identifies the card, e.g. `list:Home` or `day:2026-12-18` (see `ctx.addRowKey`) */
+    /** Identifies the card, e.g. `list:Home`, `day:2026-12-18` or, for the subtasks of a task, `sub:qx_1` */
     cardKey: string;
     /** The list of a list section, the single list or a kanban column: tasks go there and no list chip is shown */
     list?: string;
     /** The day of a day card: tasks get this date unless the text names another one */
     date?: string;
+    /** The task whose subtasks the line belongs to: what is added becomes its last subtask */
+    parentId?: string;
   } = $props();
 
-  const open = $derived(ctx.addRowKey === cardKey);
+  const uid = $props.id();
+  // A task can be shown in several cards at once (a multi-day task), and only one of its lines opens; they share the draft
+  const rowKey = $derived(parentId ? `${cardKey}:${uid}` : cardKey);
+  const label = $derived(tr(parentId ? "view.addSubtask" : "view.addTask"));
+  const open = $derived(ctx.addRowKey === rowKey);
   // The text is shown with the live preview of quick-add parsing below the field (`SmartPreview`)
   // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]] {reviewed: "fp:ce9ed52ac16e"}
   const text = $derived(ctx.addRowDrafts.get(cardKey) ?? "");
@@ -97,6 +106,7 @@
   // @tg: implements:: [[openspec:inline-add-row#Adding a task]] {reviewed: "fp:ce9ed52ac16e"}
   // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]] {reviewed: "fp:ce9ed52ac16e"}
   // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]] {reviewed: "fp:ce9ed52ac16e"}
+  // @tg: implements:: [[openspec:inline-add-row#Add subtask line]]
   async function submit(done: boolean) {
     if (submitting) return;
     const v = text.trim();
@@ -104,28 +114,33 @@
     if (!v || !target) return;
     submitting = true;
     try {
-      const parsedDue = parseSmartInput(v, undefined, off).due;
-      // The store merges these with what the text says: a typed date or tag takes precedence or is added
-      const tag = ctx.defaultTag();
-      const id = await ctx.store.addTask(target, v, undefined, {
-        due: date ?? (done ? today() : null),
-        tags: tag ? [tag] : undefined,
-        status: done ? completedBox() : openBox(),
-        partsOff: off,
-      });
-      if (!id) return;
-      let msg = done ? tr("modal.addedCompletedTaskTo", { listName: target }) : tr("modal.addedTo", { listName: target });
-      // The task is not shown in this day card: say where it went
-      if (date && parsedDue && parsedDue !== date) msg = tr("view.noticeWithDate", { notice: msg, date: humanDate(parsedDue) });
-      new Notice(msg);
-      ctx.lastAddList = target;
+      // The new row above the field and the count tell enough: no notice, as in the detail drawer
+      if (parentId) {
+        if (!(await ctx.store.addTask(target, v, parentId, { status: done ? completedBox() : openBox(), partsOff: off }))) return;
+      } else {
+        const parsedDue = parseSmartInput(v, undefined, off).due;
+        // The store merges these with what the text says: a typed date or tag takes precedence or is added
+        const tag = ctx.defaultTag();
+        const id = await ctx.store.addTask(target, v, undefined, {
+          due: date ?? (done ? today() : null),
+          tags: tag ? [tag] : undefined,
+          status: done ? completedBox() : openBox(),
+          partsOff: off,
+        });
+        if (!id) return;
+        let msg = done ? tr("modal.addedCompletedTaskTo", { listName: target }) : tr("modal.addedTo", { listName: target });
+        // The task is not shown in this day card: say where it went
+        if (date && parsedDue && parsedDue !== date) msg = tr("view.noticeWithDate", { notice: msg, date: humanDate(parsedDue) });
+        new Notice(msg);
+        ctx.lastAddList = target;
+      }
       discardText();
     } finally {
       submitting = false;
     }
     // The row of the new task may have pushed the field out of view
     flushSync();
-    if (ctx.addRowKey === cardKey && inputEl) {
+    if (ctx.addRowKey === rowKey && inputEl) {
       if (document.activeElement !== inputEl) inputEl.focus();
       inputEl.scrollIntoView({ block: "nearest" });
     }
@@ -156,7 +171,7 @@
       submitting = false;
     }
     flushSync();
-    if (ctx.addRowKey === cardKey && inputEl && document.activeElement !== inputEl) inputEl.focus();
+    if (ctx.addRowKey === rowKey && inputEl && document.activeElement !== inputEl) inputEl.focus();
   }
 
   // @tg: implements:: [[openspec:inline-add-row#Handing over to the dialog]] {reviewed: "fp:ce9ed52ac16e"}
@@ -171,7 +186,7 @@
   /** Close the field (discard: also drop its text) and give the focus back to the view, so its shortcuts keep working */
   function close(discard: boolean) {
     if (discard) discardText();
-    if (ctx.addRowKey === cardKey) ctx.addRowKey = null;
+    if (ctx.addRowKey === rowKey) ctx.addRowKey = null;
     flushSync();
     ctx.contentEl.focus({ preventScroll: true });
   }
@@ -196,7 +211,9 @@
     if (withMod && ev.defaultPrevented) return;
     ev.preventDefault();
     ev.stopPropagation();
-    if (ev.altKey && !withMod && !ev.shiftKey) handOver();
+    if (ev.altKey && !withMod && !ev.shiftKey) {
+      if (!parentId) handOver();
+    }
     else if (!ev.altKey) void submit(ev.shiftKey);
   }
 
@@ -204,7 +221,7 @@
   // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:ce9ed52ac16e"}
   function onFocus() {
     ctx.addRowSubmit = (done) => void submit(done);
-    ctx.addRowHandOver = handOver;
+    ctx.addRowHandOver = parentId ? null : handOver;
     // On phones the on-screen keyboard slides in over the lower half of the view
     if (isCoarsePointer()) window.setTimeout(() => inputEl?.scrollIntoView({ block: "center" }), 300);
   }
@@ -218,7 +235,7 @@
         ctx.addRowSubmit = null;
         ctx.addRowHandOver = null;
       }
-      if (!text.trim() && ctx.addRowKey === cardKey) ctx.addRowKey = null;
+      if (!text.trim() && ctx.addRowKey === rowKey) ctx.addRowKey = null;
     });
   }
 
@@ -236,30 +253,42 @@
     ev.preventDefault();
   }
 
+  /**
+   * Inside a draggable task row, selecting text with the mouse would drag the row: the input takes the drag instead and
+   * cancels it, which leaves the selection to the browser
+   */
+  function cancelDrag(ev: DragEvent) {
+    if (!parentId) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+
   const tips = $derived({
-    // The Today panel has no Shift+N
-    line: withShortcut(tr("view.addTask"), ctx.hasAddRowKey() ? "Shift+N" : null),
+    // The Today panel has no Shift+N, which opens no "Add subtask" line either
+    line: withShortcut(label, !parentId && ctx.hasAddRowKey() ? "Shift+N" : null),
     expand: withShortcut(tr("view.openInNewTask"), "Alt+Enter"),
-    send: withShortcut(tr("view.addTask"), "Enter"),
+    send: withShortcut(label, "Enter"),
   });
 </script>
 
 {#if open}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="qx-addrow is-open" data-card={cardKey} bind:this={rowEl} onfocusout={onFocusOut}>
+  <div class="qx-addrow is-open" class:qx-addrow-sub={!!parentId} data-card={rowKey} bind:this={rowEl} onfocusout={onFocusOut}>
     <div class="qx-addrow-box">
       <span class="qx-quickadd-ic" {@attach icon("plus")}></span>
       <input
         class="qx-addrow-input"
         type="text"
-        placeholder={tr("view.addTask")}
-        {@attach tooltip(tr("view.addTask"), { placement: "top" })}
+        placeholder={label}
+        {@attach tooltip(label, { placement: "top" })}
         value={text}
         oninput={(ev) => setText(ev.currentTarget.value)}
         onkeydown={onKey}
         onfocus={onFocus}
+        draggable={parentId ? true : undefined}
+        ondragstart={cancelDrag}
         bind:this={inputEl}
-        {@attach titleInput}
+        {@attach !parentId && titleInput}
       />
       {#if !list && targetList}
         <input
@@ -274,12 +303,14 @@
         />
       {/if}
       <IconButton class="qx-addrow-btn qx-addrow-send clickable-icon" icon="send-horizontal" tip={tips.send} placement="top" onmousedown={keepFocus} onclick={() => void submit(false)} />
-      <IconButton class="qx-addrow-btn qx-addrow-expand clickable-icon" icon="maximize-2" tip={tips.expand} placement="top" onmousedown={keepFocus} onclick={handOver} />
+      {#if !parentId}
+        <IconButton class="qx-addrow-btn qx-addrow-expand clickable-icon" icon="maximize-2" tip={tips.expand} placement="top" onmousedown={keepFocus} onclick={handOver} />
+      {/if}
     </div>
     <SmartPreview {text} store={ctx.store} list={targetList} {off} />
   </div>
 {:else}
-  <button class="qx-addrow" data-card={cardKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(cardKey)}>
-    <span class="qx-addrow-ic" {@attach icon("plus")}></span><span class="qx-addrow-label">{tr("view.addTask")}</span>
+  <button class="qx-addrow" class:qx-addrow-sub={!!parentId} data-card={rowKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(rowKey)}>
+    <span class="qx-addrow-ic" {@attach icon("plus")}></span><span class="qx-addrow-label">{label}</span>
   </button>
 {/if}

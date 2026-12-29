@@ -481,6 +481,14 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 - defines:: [[openspec:inline-add-row#Input method editors in the field]]
 - defines:: [[openspec:inline-add-row#Add task line on phones]]
 
+### Add subtask line
+
+A task's expanded subtasks end, before the completed ones, with a muted "Add subtask" line; it turns into a field that adds to the end of the task's subtasks.
+
+It is the same `AddRow.svelte`, given the parent's id by `packages/plugin/src/view/task/TaskRow.svelte`. Its key in `ctx.addRowKey` also holds a component id, because a task can be shown in several cards at once; the draft is kept per task. Shift+`N` skips these lines ([[packages/plugin/src/view/keyboard.ts#openAddRowForSelection]]). See [[decisions#Add subtask line works like the drawer's input]].
+
+- defines:: [[openspec:inline-add-row#Add subtask line]]
+
 ## Menu button
 
 The `⋯` button that opens an item's context menu: on sidebar entries, task rows and memos it appears on hover or focus, on list section, column, day card, "My month" day and quadrant headers it is always shown.

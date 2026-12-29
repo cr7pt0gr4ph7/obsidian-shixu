@@ -66,7 +66,7 @@ export class TaskHost {
    */
   newTaskDraft: { id: string; placeholder: string; text: string; off: SvelteSet<QuickAddPart> } | null = $state(null);
 
-  /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`; null while none is */
+  /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`, or the "Add subtask" field of a task; null while none is */
   addRowKey: string | null = $state(null);
   /** Text typed into the "Add task" fields, by card; kept when the focus leaves a field, dropped when the board is left */
   readonly addRowDrafts = new SvelteMap<string, string>();
