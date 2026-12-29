@@ -169,7 +169,7 @@
 
 <main>
   {#if settings}
-    <Settings {backend} {connection} vault={vault?.name ?? null} onBack={() => (settings = false)} />
+    <Settings {backend} {storage} {connection} vault={vault?.name ?? null} onBack={() => (settings = false)} />
   {:else}
     <header>
       {#if connection === "connected"}
