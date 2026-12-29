@@ -418,6 +418,7 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#Editing a title by double-click]]
+- defines:: [[openspec:task-rows#Quick add in a row's title field]]
 - defines:: [[openspec:task-rows#Task menu]]
 - defines:: [[openspec:task-rows#Completion date from the task menu]]
 - defines:: [[openspec:task-rows#Row frame]]
@@ -445,7 +446,7 @@ A line below the lists, in the markup of Obsidian's own instructions, names the 
 
 The menu of a subtask offers "Move to new task" below "Postpone one week": the subtask moves into a new task right below its task, whose title then becomes an empty field with the parent's title as placeholder.
 
-Enter or leaving the field keeps the new task, with the typed title or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[packages/plugin/src/view/host.svelte.ts#TaskHost#moveToNewTask]] and [[packages/plugin/src/view/host.svelte.ts#TaskHost#finishNewTaskDraft]]; the field is in `packages/plugin/src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
+Enter or leaving the field keeps the new task, with the typed title (read with quick add, previewed below the field) or else the parent's; Escape cancels the whole move. The view holds the field's state in `ctx.newTaskDraft` and runs it through [[packages/plugin/src/view/host.svelte.ts#TaskHost#moveToNewTask]] and [[packages/plugin/src/view/host.svelte.ts#TaskHost#finishNewTaskDraft]]; the field is in `packages/plugin/src/view/task/TaskRow.svelte`. See [[decisions#Move to new task writes at once]].
 
 - defines:: [[openspec:task-rows#Moving a subtask to a new task]]
 

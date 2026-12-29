@@ -87,6 +87,35 @@ An empty title SHALL be ignored and the old title kept.
 - **WHEN** the user enters the note `bring receipt` for the task `a`
 - **THEN** the list file contains `  > bring receipt` below `a`
 
+### Requirement: Quick add in an edited title
+
+What quick add reads in a title edited in a task row (see quick-add-parsing "Editing a title") SHALL change the task
+together with its title, as one undo step. A date, deadline, time, repeat rule or estimate SHALL replace the task's own;
+important and urgent SHALL be switched on; tags, people waited for, blockers and links SHALL be added to those the task
+has. Everything else SHALL stay. A date SHALL count as postponing like any other new date and take a shelved task off
+the shelf, and a person added SHALL set the waiting status (see waiting-for "Waiting status from the waiting actions"). A
+blocker named by its title SHALL be looked up as for a new task, leaving out the task itself, the tasks it is in and
+tasks that wait for it.
+
+#### Scenario: Values replaced and added
+- **GIVEN** today is 2026-12-05 and the task `- [ ] Report #work 📅 2026-12-05 ⏰ 09:00`
+- **WHEN** the user changes its title to `Report tomorrow important #home`
+- **THEN** the task is titled `Report`, dated 2026-12-06, still timed 09:00, important, and tagged `work` and `home`
+
+#### Scenario: One undo step
+- **GIVEN** the title `Report` was changed to `Report draft #home blocked by [[Plan slides]]`
+- **WHEN** the user presses Ctrl+Z
+- **THEN** the title, the tags and the blockers are as before, and `Plan slides` has no new block id
+
+#### Scenario: Shelved task gets a date
+- **WHEN** the user adds `tomorrow` at the end of the title of a shelved task
+- **THEN** the task is dated tomorrow and no longer shelved
+
+#### Scenario: No circular blocker
+- **GIVEN** the task `Plan slides` is blocked by `Report`
+- **WHEN** the user changes the title `Report` to `Report blocked by [[Plan slides]]`
+- **THEN** `Plan slides` is not found, as in the "New task" dialog for a title no task has
+
 ### Requirement: Completing, failing and reopening
 
 Clicking the circle of a task that counts as open (see task-statuses "Status types") SHALL complete

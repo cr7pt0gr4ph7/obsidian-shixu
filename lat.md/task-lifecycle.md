@@ -124,7 +124,11 @@ Changing any attribute in the detail drawer, by renaming a row in place or from 
 
 Date and time inputs save only when they are left, so a half-typed date is never written.
 
+A title edited in its row understands quick add: tags anywhere, the rest in the text added at the end. [[packages/task-parser/src/quickAdd/titleEdit.ts#parseTitleEdit]] reads it and [[packages/task-store/src/store.ts#TaskStore#editTitle]] applies it as one undo step. The title in the details stays plain text. See [[decisions#Quick add in an edited title reads its end]].
+
 - defines:: [[openspec:task-operations#Editing a task]]
+- defines:: [[openspec:task-operations#Quick add in an edited title]]
+- defines:: [[openspec:quick-add-parsing#Editing a title]]
 - defines:: [[openspec:task-detail#Saving date and time inputs]]
 
 ## Closing and reopening

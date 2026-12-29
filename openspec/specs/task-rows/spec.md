@@ -174,7 +174,8 @@ Clicking the circle SHALL complete or reopen the task. Clicking the row SHALL op
 drawer, except on the subtask count and chevron, which toggle the subtasks instead (see
 "Subtasks in rows"). Clicking a wikilink SHALL open the linked note. Clicking a tag chip or list name SHALL filter
 by it, as in "Filtering from a task row" of the main view. Double-clicking the title SHALL edit it in place (see "Editing a title by
-double-click"): Enter or leaving the field saves a changed, non-empty title, Escape cancels.
+double-click"): Enter or leaving the field saves a changed, non-empty title (read with quick add, see "Quick add in a row's
+title field"), Escape cancels.
 
 #### Scenario: Rename in place
 - **WHEN** the user double-clicks a title, types `New title` and presses Enter
@@ -239,6 +240,34 @@ and a double-click SHALL NOT edit the title.
 - **GIVEN** "Edit titles by double-click" is off on this device
 - **WHEN** the user double-clicks the title of `a`
 - **THEN** the details of `a` open at the first click and the title is not edited
+
+### Requirement: Quick add in a row's title field
+
+The field that edits a task row's title and the field of "Move to new task" SHALL understand the quick-add syntax. In
+an edited title, tags SHALL be read anywhere and everything else only in the text added at the end (see quick-add-parsing
+"Editing a title"); the text typed for a new task SHALL be read as a whole. What was read SHALL be given to the task when
+the field is saved (see task-operations "Quick add in an edited title"). While the user types, chips below the field
+SHALL show what will be read, as in the "New task" dialog (see quick-add-parsing "Live preview"); they SHALL be hidden
+while nothing is recognized or the title is unchanged. Escape SHALL change nothing.
+
+#### Scenario: Tag typed in a title
+- **GIVEN** the task `- [ ] Call Anna #work`
+- **WHEN** the user double-clicks the title, changes it to `Call #phone Anna` and presses Enter
+- **THEN** the task is titled `Call Anna` and tagged `work` and `phone`
+
+#### Scenario: Date and time added at the end
+- **GIVEN** today is 2026-12-05
+- **WHEN** the user double-clicks the title `Call Anna`, changes it to `Call Anna tomorrow 3pm` and presses Enter
+- **THEN** the task is titled `Call Anna`, dated 2026-12-06 and timed 15:00
+
+#### Scenario: Preview below the field
+- **WHEN** the user types `Call Anna tomorrow #phone` in the title field of `Call Anna`
+- **THEN** chips for tomorrow's date and `#phone` are shown below the field, and Escape leaves the task as it was
+
+#### Scenario: Title of a new task
+- **GIVEN** the task `Plan trip` with the subtask `Book hotel`
+- **WHEN** the user chooses "Move to new task" on `Book hotel`, types `Hotel tomorrow #travel` and presses Enter
+- **THEN** the new task is titled `Hotel`, dated tomorrow and tagged `travel`
 
 ### Requirement: Checking animation
 
@@ -509,7 +538,8 @@ Each SHALL be one undo step.
 "Move to new task" in a subtask's menu SHALL move it to a new task right below its task (see
 task-operations "Moving a subtask to a new task"), expand the new task's row and show its title as
 an empty, focused field whose placeholder is the parent's title, like the "Add task" field. Enter or
-moving the focus out of the field SHALL keep the new task, titled with the typed text, or with the
+moving the focus out of the field SHALL keep the new task, titled with the typed text (read with quick
+add, see "Quick add in a row's title field"), or with the
 parent's title if nothing was typed, and turn the field back into the title. Escape SHALL cancel the
 operation and return to the state before "Move to new task". The menu of a top-level task SHALL NOT
 offer it.

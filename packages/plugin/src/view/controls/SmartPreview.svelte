@@ -5,6 +5,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import { humanDate, humanRepeat } from "@quiet-tasks/task-views/dateLabels";
   import { parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
+  import { parseTitleEdit } from "@quiet-tasks/task-parser/quickAdd/titleEdit";
   import { formatDuration } from "@quiet-tasks/utilities/duration";
   import { describeLink } from "@quiet-tasks/task-parser/text/links";
   import { parseLink } from "@quiet-tasks/task-store/blockers/dependencies";
@@ -15,19 +16,32 @@
   // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]
   // @tg: implements:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
   // @tg: implements:: [[openspec:quick-add-parsing#Blockers by title]]
-  let { text, store, list }: { text: string; store: TaskStore; /** The list the task will go to */ list: string | null } = $props();
+  // @tg: implements:: [[openspec:quick-add-parsing#Editing a title]]
+  let {
+    text,
+    store,
+    list,
+    edited,
+  }: {
+    text: string;
+    store: TaskStore;
+    /** The list the task will go to */
+    list: string | null;
+    /** The task whose title is edited, with the title the field started with */
+    edited?: { id: string; from: string };
+  } = $props();
 
   /** The title of the task a blocker names, or the link with "Not found" */
   function blockerText(link: string): string {
     const { block, alias, text: target } = parseLink(link);
     if (block) return alias ?? target;
-    return store.blockerByTitle(link, list)?.task.title ?? `${target} (${tr("view.notFound")})`;
+    return store.blockerByTitle(link, list, edited?.id, edited && store.find(edited.id)?.task)?.task.title ?? `${target} (${tr("view.notFound")})`;
   }
 
   const chips = $derived.by(() => {
     const v = text.trim();
-    if (!v) return [];
-    const p = parseSmartInput(v);
+    if (!v || v === edited?.from) return [];
+    const p = edited ? parseTitleEdit(edited.from, v) : parseSmartInput(v);
     const out: { text: string; cls: string }[] = [];
     if (p.due) out.push({ text: `${getDayEmoji()} ${humanDate(p.due)}`, cls: "qx-chip-date" });
     if (p.deadline) out.push({ text: `${EMOJI_DEADLINE} ${humanDate(p.deadline)}`, cls: "qx-chip-deadline" });

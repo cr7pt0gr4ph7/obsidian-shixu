@@ -327,6 +327,35 @@ If nothing but keywords was entered, the whole input SHALL be used as the title.
 - **WHEN** the user enters `waiting for Alice`
 - **THEN** the task is titled `waiting for Alice` and waits for Alice
 
+### Requirement: Editing a title
+
+When an existing title is edited with quick add, `#tags` SHALL be read anywhere in the new title, and everything else
+(dates, deadlines, times, repeat rules, priority, estimate, people, blockers and links) only in the text after the last
+word kept from the old title. Words SHALL be compared without regard to case and to
+punctuation at their end; a link, an inline field, a placeholder and
+a Chinese character SHALL each count as one word, and text written directly after a kept word belongs to it. When no
+word of the old title is kept, the new title SHALL be read as a whole, like a new task's.
+
+#### Scenario: Typo next to a keyword
+- **WHEN** the title `Pln today panel` is changed to `Plan today panel`
+- **THEN** the title is `Plan today panel` and no date is recognized
+
+#### Scenario: Keyword added at the end
+- **WHEN** the title `Pln today panel` is changed to `Plan today panel tomorrow !!`
+- **THEN** the title is `Plan today panel`, and tomorrow's date, important and urgent are recognized
+
+#### Scenario: Keyword added elsewhere
+- **WHEN** the title `Call Anna` is changed to `Call tomorrow Anna`
+- **THEN** the title is `Call tomorrow Anna` and no date is recognized
+
+#### Scenario: Tag anywhere
+- **WHEN** the title `Call Anna` is changed to `#phone Call Anna`
+- **THEN** the title is `Call Anna` and the tag `phone` is recognized
+
+#### Scenario: Title replaced
+- **WHEN** the title `Call Anna` is changed to `Tomorrow buy milk`
+- **THEN** the title is `buy milk` and tomorrow's date is recognized
+
 ### Requirement: Live preview
 
 While the user types a title in the "New task" dialog, the plugin SHALL show chips for the

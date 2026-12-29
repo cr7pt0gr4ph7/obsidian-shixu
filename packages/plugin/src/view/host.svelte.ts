@@ -61,7 +61,7 @@ export class TaskHost {
    * The task "Move to new task" just created, while its row shows the title field in its placeholder state (see
    * `moveToNewTask`): `placeholder` is the parent's title, which the task keeps unless another one is typed
    */
-  newTaskDraft: { id: string; placeholder: string } | null = $state(null);
+  newTaskDraft: { id: string; placeholder: string; text: string } | null = $state(null);
 
   /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`; null while none is */
   addRowKey: string | null = $state(null);
@@ -300,7 +300,7 @@ export class TaskHost {
     const id = await this.store.moveToNewTask(subId);
     if (!id) return;
     this.expanded.add(id);
-    this.newTaskDraft = { id, placeholder };
+    this.newTaskDraft = { id, placeholder, text: "" };
     flushSync();
     const input = this.contentEl.querySelector<HTMLInputElement>(`.qx-task[data-id="${CSS.escape(id)}"] .qx-newtask-input`);
     if (input) {
@@ -313,7 +313,7 @@ export class TaskHost {
     }
   }
 
-  /** Leave the placeholder state of "Move to new task": keep the task (titled `title`, if not empty) or cancel the move */
+  /** Leave the placeholder state of "Move to new task": keep the task (with the typed `title`, read with quick add, if not empty) or cancel the move */
   async finishNewTaskDraft(keep: boolean, title: string): Promise<void> {
     const draft = this.newTaskDraft;
     if (!draft) return;
@@ -323,8 +323,7 @@ export class TaskHost {
       return;
     }
     this.store.endMoveToNewTask(draft.id);
-    const v = title.trim();
-    if (v && v !== draft.placeholder) await this.store.update(draft.id, { title: v });
+    await this.store.editTitle(draft.id, title, "");
   }
 
   // ---------- "Add task" line ----------
