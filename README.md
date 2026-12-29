@@ -197,7 +197,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | ----- | ----- |
 | `N` | New task (inherits current list, date, or quadrant) |
 | `Shift + N` | Open the **Add task** field of a card |
-| `Ctrl/Cmd + Enter` | In an **Add task** field: add the task and go on to its subtasks; a task the board doesn't show stays there until they are entered. In an **Add subtask** field: add the subtask and go back to adding tasks |
+| `Shift + Enter` or `Ctrl/Cmd + Enter` | In an **Add task** field: add the task and go on to its subtasks; a task the board doesn't show stays there until they are entered. In an **Add subtask** field: add the subtask and go back to adding tasks |
 | `/` or `Ctrl/Cmd + F` | Focus full-history instant search |
 | `↑` / `↓` | Navigate through visible tasks; in the sidebar (reached with `Tab`): move between its entries, `Enter` opens, `Space` expands or collapses |
 | `Alt + ↑` / `Alt + ↓` | Move the selected task up or down (in **Matrix**: to the previous or next quadrant) |

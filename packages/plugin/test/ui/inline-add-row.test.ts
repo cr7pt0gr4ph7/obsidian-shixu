@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/inline-add-row/spec.md
+import { Platform } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
 import { Notice } from "../obsidian-stub";
 import type { Harness } from "./harness";
@@ -295,23 +296,15 @@ describe("inline add row", () => {
   });
 
   describe("adding a task as done", () => {
-    // @tg: verifies:: [[openspec:inline-add-row#Adding a task as done#Shift+Enter adds as done]]
-    it("adds a completed task with Shift+Enter", async () => {
+    // @tg: verifies:: [[openspec:inline-add-row#Adding a task as done#Ctrl+Shift+Enter adds as done]]
+    it("adds a completed task with Ctrl+Shift+Enter", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL, now: "2026-12-18T10:00" });
       const input = await openField(h, section(h, "Home"));
-      await add(h, input, "Call mum", { shift: true });
+      await add(h, input, "Call mum", { ctrl: true, shift: true });
       const t = h.store.lists[0].tasks[0];
       expect(t).toMatchObject({ title: "Call mum", status: "x", due: "2026-12-18", completedAt: "2026-12-18" });
       expect(h.notices.at(-1)).toBe('Added completed task to "Home"');
       expect(field(h, section(h, "Home"))!.value).toBe("");
-    });
-
-    // @tg: verifies:: [[openspec:inline-add-row#Adding a task as done#Ctrl+Shift+Enter adds as done]]
-    it("adds a completed task with Ctrl+Shift+Enter", async () => {
-      const h = await setup({ files: { Home: "" }, settings: ALL });
-      const input = await openField(h, section(h, "Home"));
-      await add(h, input, "Call mum", { ctrl: true, shift: true });
-      expect(h.store.lists[0].tasks.map((t) => [t.title, t.status])).toEqual([["Call mum", "x"]]);
     });
   });
 
@@ -735,11 +728,11 @@ describe("add subtask line", () => {
   });
 
   // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Add a completed subtask]]
-  it("adds a completed subtask with Shift+Enter", async () => {
+  it("adds a completed subtask with Ctrl+Shift+Enter", async () => {
     const h = await setup({ files: FILES, settings: ALL });
     await expand(h, "P");
     await h.click(subLine(h)!);
-    await add(h, subField(h)!, "Done", { shift: true });
+    await add(h, subField(h)!, "Done", { ctrl: true, shift: true });
     expect(task(h).children.at(-1)).toMatchObject({ title: "Done", status: "x", due: null });
     expect(text(h.$(".qx-sub-done-toggle"))).toBe("Completed subtasks (2)");
   });
@@ -1040,11 +1033,74 @@ describe("switching between tasks and subtasks", () => {
     expect(document.activeElement).toBe(subField(h));
   });
 
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Shift+Enter switches too]]
+  it("switches with Shift+Enter too", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await add(h, await openField(h, section(h, "Home")), "Plan trip", { shift: true });
+    expect(document.activeElement).toBe(subField(h));
+    await add(h, subField(h)!, "Pack", { shift: true });
+    expect(h.lines("Home")).toEqual(["- [ ] Plan trip", "  - [ ] Pack"]);
+    expect(document.activeElement).toBe(taskField(h));
+  });
+
   it("adds as done with Ctrl+Shift+Enter without switching", async () => {
     const h = await setup({ files: { Home: "" }, settings: ALL });
     await add(h, await openField(h, section(h, "Home")), "Call mum", { ctrl: true, shift: true });
     expect(document.activeElement).toBe(taskField(h));
     expect(h.$(".qx-addrow-sub")).toBeNull();
+  });
+});
+
+describe("keys in the placeholder", () => {
+  const hint = (h: Harness) => h.$(".qx-addrow-hint");
+  const TASK = "Add task · ↵ to create task · shift ↵ or ctrl ↵ to create & add subtasks";
+
+  // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Keys of the Add task field]]
+  it("names the keys of the empty Add task field, in bold", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    expect(hint(h)).toBeNull();
+    const input = await openField(h, section(h, "Home"));
+    expect(text(hint(h))).toBe(TASK);
+    expect([...hint(h)!.querySelectorAll("b")].map((b) => text(b))).toEqual(["↵", "shift ↵", "ctrl ↵"]);
+    expect(input.getAttribute("aria-label")).toBe(TASK);
+    await h.type(input, "C");
+    expect(hint(h)).toBeNull();
+    await h.type(input, "");
+    expect(text(hint(h))).toBe(TASK);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Keys of the Add subtask field]]
+  // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Subtask keys on a board without Add task lines]]
+  it.each([
+    ["all", "Add subtask · ↵ to create subtask · shift ↵ or ctrl ↵ to create & go back to tasks"],
+    ["matrix", "Add subtask · ↵ to create subtask"],
+  ] as const)("names the keys of the empty Add subtask field in %s", async (defaultSection, keys) => {
+    const h = await setup({ files: { Home: "- [ ] P\n  - [ ] A" }, settings: { defaultSection } });
+    await h.click(h.$(".qx-chevron", h.row("P"))!);
+    await h.click(h.$("button.qx-addrow-sub")!);
+    expect(text(hint(h))).toBe(keys);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Keys on macOS]]
+  it("names Cmd on macOS", async () => {
+    const platform = Platform as { isMacOS?: boolean };
+    platform.isMacOS = true;
+    try {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await openField(h, section(h, "Home"));
+      expect(text(hint(h))).toBe(TASK.replace("ctrl", "cmd"));
+    } finally {
+      platform.isMacOS = false;
+    }
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Keys in the placeholder#Touch device]]
+  it("names no keys on touch devices", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL, coarse: true });
+    const input = await openField(h, section(h, "Home"));
+    expect(hint(h)).toBeNull();
+    expect(input.placeholder).toBe("Add task");
+    expect(input.getAttribute("aria-label")).toBe("Add task");
   });
 });
 

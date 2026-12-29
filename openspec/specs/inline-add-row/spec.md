@@ -102,9 +102,9 @@ the first card that shows the line, and scroll it into view. It SHALL NOT open a
 
 ### Requirement: Adding a task
 
-Enter or Ctrl/Cmd+Enter in the field SHALL add the task to the end of its list, with the text read
+Enter, Shift+Enter or Ctrl/Cmd+Enter in the field SHALL add the task to the end of its list, with the text read
 by quick-add parsing, show the notice "Added to <list>" and clear the field. Enter SHALL keep it
-open; Ctrl/Cmd+Enter SHALL go on to the task's subtasks (see "Switching between tasks and subtasks"). When the
+open; Shift+Enter and Ctrl/Cmd+Enter SHALL go on to the task's subtasks (see "Switching between tasks and subtasks"). When the
 task is not shown in the card it was typed in because of a recognized date, the notice SHALL also
 name the date. An empty field SHALL add nothing. A second submission while one is in progress SHALL
 be ignored. Each added task SHALL be one undo step.
@@ -144,18 +144,14 @@ be ignored. Each added task SHALL be one undo step.
 
 ### Requirement: Adding a task as done
 
-Shift+Enter or Ctrl/Cmd+Shift+Enter in the field SHALL add the task as done, as "Create as done" of
+Ctrl/Cmd+Shift+Enter in the field SHALL add the task as done, as "Create as done" of
 the "New task" dialog does: completed on its date, or on today when it has none, with the notice
 "Added completed task to <list>". The field SHALL be cleared and stay open.
 
-#### Scenario: Shift+Enter adds as done
-- **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
-- **WHEN** the user types `Call mum` and presses Shift+Enter
-- **THEN** `Call mum` is added to `Home` as a completed task with the date 2026-12-18, the notice "Added completed task to "Home"" is shown and the field is empty and open
-
 #### Scenario: Ctrl+Shift+Enter adds as done
+- **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
 - **WHEN** the user types `Call mum` and presses Ctrl+Shift+Enter (Cmd+Shift+Enter on macOS)
-- **THEN** `Call mum` is added as a completed task
+- **THEN** `Call mum` is added to `Home` as a completed task with the date 2026-12-18, the notice "Added completed task to "Home"" is shown and the field is empty and open
 
 ### Requirement: Defaults from the card
 
@@ -386,8 +382,8 @@ subtasks of its own. The line SHALL NOT be shown in batch mode.
 It SHALL open, keep its draft and be left like the "Add task" line (see "Opening the field" and
 "Leaving the field"), with the live preview and the phones' send button. If the task is shown in
 several cards, only the clicked line SHALL open. Enter SHALL add the text, read by quick-add parsing,
-as the last subtask, and Shift+Enter or Ctrl/Cmd+Shift+Enter as a completed one; the field SHALL be
-cleared, stay open and keep the focus, and no notice SHALL be shown. Ctrl/Cmd+Enter SHALL add the
+as the last subtask, and Ctrl/Cmd+Shift+Enter as a completed one; the field SHALL be
+cleared, stay open and keep the focus, and no notice SHALL be shown. Shift+Enter and Ctrl/Cmd+Enter SHALL add the
 subtask too and go back to adding tasks (see "Switching between tasks and subtasks"). Each added
 subtask SHALL be one undo step.
 
@@ -415,7 +411,7 @@ Alt+Enter SHALL do nothing in it.
 - **THEN** the task's subtasks are `A`, `B` and `C`, the field is empty and has the focus, and no drawer is open
 
 #### Scenario: Add a completed subtask
-- **WHEN** the user types `Done` in the field and presses Shift+Enter
+- **WHEN** the user types `Done` in the field and presses Ctrl+Shift+Enter
 - **THEN** `Done` is added as a completed subtask and the count of "Completed subtasks" goes up by one
 
 #### Scenario: No defaults for subtasks
@@ -454,12 +450,12 @@ Alt+Enter SHALL do nothing in it.
 
 ### Requirement: Switching between tasks and subtasks
 
-After adding the task of an "Add task" field, Ctrl/Cmd+Enter SHALL expand the new task and open its
+After adding the task of an "Add task" field, Shift+Enter or Ctrl/Cmd+Enter SHALL expand the new task and open its
 "Add subtask" field with the focus, although the task has no subtasks yet, also when the board does
 not show the new task (see "New task the board does not show"). In the empty "Add task" field,
-Ctrl/Cmd+Enter SHALL do nothing.
+both SHALL do nothing.
 
-In an "Add subtask" field, Ctrl/Cmd+Enter SHALL add the typed subtask, if any, and open an "Add task"
+In an "Add subtask" field, Shift+Enter or Ctrl/Cmd+Enter SHALL add the typed subtask, if any, and open an "Add task"
 field with the focus: the one the task was added from, otherwise that of the card the task is shown
 in, otherwise the first one on the board. On boards without "Add task" lines the subtask SHALL be
 added and the field SHALL stay open.
@@ -471,6 +467,11 @@ draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
 - **GIVEN** the "Add task" field of the `Home` section is open
 - **WHEN** the user types `Plan trip` and presses Ctrl+Enter (Cmd+Enter on macOS)
 - **THEN** `Plan trip` is added to `Home`, and the "Add subtask" field below it is open and has the focus
+
+#### Scenario: Shift+Enter switches too
+- **GIVEN** the "Add task" field of the `Home` section is open
+- **WHEN** the user types `Plan trip`, presses Shift+Enter, types `Pack` and presses Shift+Enter
+- **THEN** the open task `Plan trip` has the open subtask `Pack`, and the "Add task" field of `Home` has the focus
 
 #### Scenario: Back to tasks with a last subtask
 - **GIVEN** the user added `Plan trip` with Ctrl+Enter and then the subtask `Book train` with Enter
@@ -502,12 +503,43 @@ draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
 - **WHEN** the user types `Call` and presses Ctrl+Enter
 - **THEN** the subtask is added and the "Add subtask" field stays open with the focus
 
+### Requirement: Keys in the placeholder
+
+The empty "Add task" field SHALL name its keys after its placeholder, with the keys in bold: "Add task ·
+**↵** to create task · **shift ↵** or **ctrl ↵** to create & add subtasks". The empty "Add subtask" field
+SHALL show "Add subtask · **↵** to create subtask · **shift ↵** or **ctrl ↵** to create & go back to tasks",
+and on boards without "Add task" lines only "Add subtask · **↵** to create subtask". On macOS "ctrl"
+SHALL be "cmd". A field too narrow for the text SHALL cut it off with "…"; the field's tooltip SHALL hold
+the whole text. On touch devices the placeholder and the tooltip SHALL be "Add task" or "Add subtask"
+alone. The lines at rest SHALL NOT name the keys.
+
+#### Scenario: Keys of the Add task field
+- **WHEN** the user opens an "Add task" field
+- **THEN** it shows "Add task · ↵ to create task · shift ↵ or ctrl ↵ to create & add subtasks" until something is typed
+
+#### Scenario: Keys of the Add subtask field
+- **WHEN** the user opens an "Add subtask" field in a list section
+- **THEN** it shows "Add subtask · ↵ to create subtask · shift ↵ or ctrl ↵ to create & go back to tasks"
+
+#### Scenario: Subtask keys on a board without Add task lines
+- **WHEN** the user opens an "Add subtask" field in "Matrix"
+- **THEN** it shows "Add subtask · ↵ to create subtask"
+
+#### Scenario: Keys on macOS
+- **GIVEN** Obsidian runs on macOS
+- **THEN** the fields show "cmd ↵" in place of "ctrl ↵"
+
+#### Scenario: Touch device
+- **GIVEN** the device has a touch screen as its main pointer
+- **WHEN** the user opens an "Add task" field
+- **THEN** its placeholder is "Add task"
+
 ### Requirement: New task the board does not show
 
-A task added with Ctrl/Cmd+Enter that the board does not show, because of its date, a filter, the
+A task added with Shift+Enter or Ctrl/Cmd+Enter that the board does not show, because of its date, a filter, the
 search or the chosen context, SHALL be shown as a row above the "Add task" line it was added with
 while its subtasks are entered. It SHALL leave the board once no "Add subtask" field of the task or
-of its subtasks is open or holds a draft: after Ctrl/Cmd+Enter back to tasks, after Escape, and when
+of its subtasks is open or holds a draft: after going back to tasks, after Escape, and when
 the empty field is left. A press inside the row SHALL keep it until the next press or key outside of
 it. Opening another board or collapsing the card SHALL end it too.
 

@@ -76,7 +76,7 @@ export class TaskHost {
   readonly addRowDrafts = new SvelteMap<string, string>();
   /** The preview chips switched off in the "Add task" fields, kept like their text */
   protected readonly addRowPartsOff = new Map<string, SvelteSet<QuickAddPart>>();
-  /** The "Add task" field from which Ctrl/Cmd+Enter went on to the subtasks of the task it added: the same key goes back there */
+  /** The "Add task" field from which Shift+Enter or Ctrl/Cmd+Enter went on to the subtasks of the task it added: the same key goes back there */
   private addRowOrigin: { taskId: string; key: string } | null = null;
   /** New tasks the board doesn't show, kept above the "Add task" line of the card `key` while their subtasks are entered (see `NewTaskRow.svelte`) */
   newTasks: { id: string; key: string }[] = $state.raw([]);
@@ -414,12 +414,17 @@ export class TaskHost {
    */
   // @tg: implements:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
   openTaskRow(taskId: string, from: Element | undefined): boolean {
-    const origin = this.addRowOrigin?.taskId === taskId ? this.addRowOrigin.key : null;
-    const lines = [...this.contentEl.querySelectorAll<HTMLElement>(".qx-addrow")];
-    const key = origin && lines.some((el) => el.dataset.card === origin) ? origin : this.addTaskLineNear(from)?.dataset.card;
+    const key = this.taskRowKey(taskId, from);
     if (!key) return false;
     this.addRowOrigin = null;
     return this.openAddRow(key);
+  }
+
+  /** The "Add task" field `openTaskRow` goes back to; null on boards without one */
+  taskRowKey(taskId: string, from: Element | undefined): string | null {
+    const origin = this.addRowOrigin?.taskId === taskId ? this.addRowOrigin.key : null;
+    const lines = [...this.contentEl.querySelectorAll<HTMLElement>(".qx-addrow")];
+    return origin && lines.some((el) => el.dataset.card === origin) ? origin : (this.addTaskLineNear(from)?.dataset.card ?? null);
   }
 
   // ---------- New tasks the board doesn't show ----------

@@ -462,7 +462,7 @@ In batch mode a checkbox takes the circle's exact place, so rows don't move when
 
 A muted "Add task" line after the open tasks of list sections, the single list, kanban list columns (pinned below the tasks) and the day cards of "My day" and "My week"; a click or Shift+`N` turns it into a field.
 
-Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `packages/plugin/src/view/AddRow.svelte`; opening it goes through [[packages/plugin/src/view/host.svelte.ts#TaskHost#openAddRow]], which keeps one field open at a time. See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
+Enter adds a task with the card's defaults and keeps the field open for the next one; Shift+Enter or Ctrl/Cmd+Enter goes on to the task's subtasks, Ctrl/Cmd+Shift+Enter adds it as done, Alt+Enter or the expand button hands the text to the "New task" dialog, Escape discards it. On day cards a chip shows the list the task goes to. The line is `packages/plugin/src/view/AddRow.svelte`; opening it goes through [[packages/plugin/src/view/host.svelte.ts#TaskHost#openAddRow]], which keeps one field open at a time. While empty, the field names its keys ([[decisions#Keys named in the add field]]). See [[decisions#Inline add row after the open tasks]], [[decisions#Add task line always shown, muted]] and [[decisions#Keys of the add field]].
 
 In a card without tasks the line takes the place of "No tasks"; `TaskGroup` and `DayRows` show "No tasks" only when no line is passed to them (or, in kanban columns, pinned below them). See [[decisions#Add task line instead of No tasks]].
 
@@ -472,6 +472,7 @@ It is not shown in collapsed cards, in batch mode, in the kanban "All" column or
 - defines:: [[openspec:inline-add-row#Opening the field]]
 - defines:: [[openspec:inline-add-row#Adding a task]]
 - defines:: [[openspec:inline-add-row#Adding a task as done]]
+- defines:: [[openspec:inline-add-row#Keys in the placeholder]]
 - defines:: [[openspec:inline-add-row#Defaults from the card]]
 - defines:: [[openspec:inline-add-row#List chip]]
 - defines:: [[openspec:inline-add-row#Live preview in the field]]

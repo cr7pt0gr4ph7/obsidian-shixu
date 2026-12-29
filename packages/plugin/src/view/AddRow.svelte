@@ -7,7 +7,8 @@
    * stays there as a draft (`ctx.addRowDrafts`) until the board is left.
    * With `parentId` it is the "Add subtask" line of a task's expanded subtasks: like the subtask input of the detail
    * drawer it takes no defaults, offers no templates and has no hand-over to the "New task" dialog.
-   * Ctrl/Cmd+Enter adds too, then switches: from a new task to its subtasks, and from subtasks back to tasks.
+   * Shift+Enter and Ctrl/Cmd+Enter add too, then switch: from a new task to its subtasks, and from subtasks back to tasks.
+   * The empty field names these keys after its placeholder.
    */
   import { Notice } from "obsidian";
   import { flushSync } from "svelte";
@@ -22,7 +23,7 @@
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
-  import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
+  import { shortcutKeys, withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "@quiet-tasks/task-templates/templates";
@@ -62,6 +63,8 @@
   let inputEl: HTMLInputElement | undefined = $state();
   let rowEl: HTMLElement | undefined = $state();
   let submitting = false;
+  /** Whether the "Add subtask" field can go back to tasks: not on boards without "Add task" lines */
+  let canSwitch = $state(true);
 
   function setText(v: string) {
     if (v) ctx.addRowDrafts.set(cardKey, v);
@@ -223,12 +226,14 @@
     if (ev.altKey && !withMod && !ev.shiftKey) {
       if (!parentId) handOver();
     }
-    else if (!ev.altKey) void submit(ev.shiftKey, withMod && !ev.shiftKey);
+    // Shift+Enter or Ctrl/Cmd+Enter switches, both together add as done
+    else if (!ev.altKey) void submit(withMod && ev.shiftKey, withMod !== ev.shiftKey);
   }
 
   // Ctrl/Cmd(+Shift)+Enter reaches the field through the view's Scope while the field has the focus
   // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:ce9ed52ac16e"}
   function onFocus() {
+    canSwitch = !parentId || ctx.taskRowKey(parentId, rowEl) !== null;
     ctx.addRowSubmit = (done) => void submit(done, !done);
     ctx.addRowHandOver = parentId ? null : handOver;
     // On phones the on-screen keyboard slides in over the lower half of the view
@@ -272,7 +277,21 @@
     ev.stopPropagation();
   }
 
+  /**
+   * The keys of the empty field, shown after its placeholder: the parts at odd places are keys (`**` in the translation).
+   * A native placeholder can't show them in bold. Touch devices have the send button instead.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Keys in the placeholder]]
+  const hint = $derived.by(() => {
+    if (isCoarsePointer()) return null;
+    const keys = { enter: "↵", shift: "shift ↵", mod: `${shortcutKeys("Mod").toLowerCase()} ↵` };
+    const text = parentId ? (canSwitch ? tr("view.addSubtaskKeys", keys) : tr("view.addSubtaskKeysOnly", keys)) : tr("view.addTaskKeys", keys);
+    return text.split("**");
+  });
+
   const tips = $derived({
+    // The whole hint, for narrow cards that cut it off
+    field: hint ? `${label} · ${hint.join("")}` : label,
     // The Today panel has no Shift+N, which opens no "Add subtask" line either
     line: withShortcut(label, !parentId && ctx.hasAddRowKey() ? "Shift+N" : null),
     expand: withShortcut(tr("view.openInNewTask"), "Alt+Enter"),
@@ -290,20 +309,25 @@
   <div class="qx-addrow is-open" class:qx-addrow-sub={!!parentId} data-card={rowKey} bind:this={rowEl} onfocusout={onFocusOut}>
     <div class="qx-addrow-box">
       <span class="qx-quickadd-ic" {@attach icon("plus")}></span>
-      <input
-        class="qx-addrow-input"
-        type="text"
-        placeholder={label}
-        {@attach tooltip(label, { placement: "top" })}
-        value={text}
-        oninput={(ev) => setText(ev.currentTarget.value)}
-        onkeydown={onKey}
-        onfocus={onFocus}
-        draggable={parentId ? true : undefined}
-        ondragstart={cancelDrag}
-        bind:this={inputEl}
-        {@attach !parentId && titleInput}
-      />
+      <div class="qx-addrow-field" class:has-hint={!!hint}>
+        <input
+          class="qx-addrow-input"
+          type="text"
+          placeholder={label}
+          {@attach tooltip(tips.field, { placement: "top" })}
+          value={text}
+          oninput={(ev) => setText(ev.currentTarget.value)}
+          onkeydown={onKey}
+          onfocus={onFocus}
+          draggable={parentId ? true : undefined}
+          ondragstart={cancelDrag}
+          bind:this={inputEl}
+          {@attach !parentId && titleInput}
+        />
+        {#if hint && !text}
+          <span class="qx-addrow-hint" aria-hidden="true">{label} · {#each hint as part, i}{#if i % 2}<b>{part}</b>{:else}{part}{/if}{/each}</span>
+        {/if}
+      </div>
       {#if !list && targetList}
         <input
           class="qx-addrow-list {listColorClass(chipColor)}"

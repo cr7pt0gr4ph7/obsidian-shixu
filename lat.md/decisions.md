@@ -1110,9 +1110,9 @@ The dialog stays one key away for tasks that need its other fields, existing hab
 
 ## Keys of the add field
 
-Enter adds the task, Ctrl/Cmd+Enter adds it and goes on to its subtasks; Shift+Enter and Ctrl/Cmd+Shift+Enter add it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
+Enter adds the task, Shift+Enter and Ctrl/Cmd+Enter add it and go on to its subtasks; Ctrl/Cmd+Shift+Enter adds it as done; Alt+Enter opens the dialog with the text; Escape discards the text and closes the field.
 
-Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter submit as in the dialog and the detail drawer, so a user who learned them there is not surprised; the first also switches the level ([[decisions#Ctrl+Enter switches between tasks and subtasks]]). The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter gives "as done" a key that needs no claim from Obsidian's keymap and works when the claim fails.
+Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter submit as in the dialog and the detail drawer, so a user who learned them there is not surprised; the first also switches the level ([[decisions#Ctrl+Enter switches between tasks and subtasks]]). The view's Scope claims them while an "Add task" field has the focus and calls `ctx.addRowSubmit`, as it does for the drawer. It claims Alt+Enter too, which Obsidian binds to "Follow link" and would otherwise take before the field sees it. Shift+Enter does the same as Ctrl/Cmd+Enter, asked for by the user: it needs no claim from Obsidian's keymap and works when the claim fails. It added as done before.
 
 <consequence kind="bad">
 
@@ -1131,11 +1131,20 @@ No "add as done" in the field, dialog only: simpler, but logging finished work i
 
 ## Ctrl+Enter switches between tasks and subtasks
 
-In an "Add task" field, Ctrl/Cmd+Enter adds the task and opens its "Add subtask" field; there it adds the subtask, if one is typed, and goes back to adding top-level tasks. Asked for by the user.
+In an "Add task" field, Ctrl/Cmd+Enter (or Shift+Enter) adds the task and opens its "Add subtask" field; there it adds the subtask, if one is typed, and goes back to adding top-level tasks. Asked for by the user.
 
-A task with its subtasks can then be typed without the mouse. Before, the key did the same as Enter, so nothing is lost. It goes back to the field the task was added from, also when the task landed in another day's card, so the next task gets the same defaults. The empty subtask field switches too, for a user who added the last subtask with Enter. As done (with Shift) doesn't switch: a finished task rarely gets new subtasks.
+A task with its subtasks can then be typed without the mouse. Before, the key did the same as Enter, so nothing is lost. It goes back to the field the task was added from, also when the task landed in another day's card, so the next task gets the same defaults. The empty subtask field switches too, for a user who added the last subtask with Enter. As done (Ctrl/Cmd+Shift+Enter) doesn't switch: a finished task rarely gets new subtasks.
 
 - motivated_by:: [[decisions#Keys of the add field]] {weight: primary}
+
+## Keys named in the add field
+
+The empty "Add task" and "Add subtask" fields name their keys after the placeholder, the keys in bold. Asked for by the user.
+
+A native placeholder has one style, so a layer above the field shows the text and the native one is transparent. Only the open field names keys: the lines at rest stand in every card and below every expanded task, and would be noise. Touch devices get the plain placeholder, as they have the send button and no modifier keys. A narrow card cuts the text off, so the tooltip repeats it.
+
+- motivated_by:: [[decisions#Keys of the add field]] {weight: primary}
+- motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]]
 
 ## A new task stays until its subtasks are entered
 
