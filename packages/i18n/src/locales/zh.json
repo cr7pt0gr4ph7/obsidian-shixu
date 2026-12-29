@@ -1105,6 +1105,7 @@
     "completeWithNote": "完成并备注",
     "completionNote": "完成备注",
     "completionNoteHint": "Shift+Enter 换行",
+    "completionDateNotFuture": "完成日期不能晚于今天",
     "completionDateSet": "完成日期已设为 {{date}}",
     "pickDate": "日期…",
     "completedTasks_other": "已完成 {{count}} 条事项",

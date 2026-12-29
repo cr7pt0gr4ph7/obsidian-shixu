@@ -1508,7 +1508,7 @@ A "Shelve" button in the details, as every other way to change a task has one: i
 
 A task done on an earlier day is completed with that date from the right-click menu of the drawer's "Complete" button: "Completed yesterday" and "Completed on planned date" at once, "Completed on…" through a date popover.
 
-Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The day the task was planned for has an entry too, since a task done on time but ticked off late is the usual reason to backdate; "Completed on planned date" is left out for a task without a date or with a later one, as no task is completed in the future. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date takes the Markdown file. The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
+Completing late is the common case of forgetting to tick a task off, and yesterday the most common date, so it gets an entry of its own; any other date takes one more step. The day the task was planned for has an entry too, since a task done on time but ticked off late is the usual reason to backdate; "Completed on planned date" is left out for a task without a date or with a later one, as no task is completed in the future. Once a task is completed, its menu sets the date to today or yesterday ([[decisions#Date moves of completed tasks change the completion date]]); any other date is entered in the drawer ([[decisions#Completion date input for closed tasks]]). The popover defaults to yesterday and accepts no date after today. Repeating tasks get their next occurrence from their date, as when completed today.
 
 The menu has no `⋯` button, unlike [[decisions#Menu button for every context menu]]: the footer has no room for one on phones, where its four buttons share one row, and a split button would make "Complete" a smaller target.
 
@@ -1520,7 +1520,7 @@ Right-click menu on "Complete", with a popover for any date.
 
 <option outcome="rejected">
 
-A completion date field in the drawer body: it would take a row from every open task for something rarely needed.
+A completion date field in the drawer body: it would take a row from every open task for something rarely needed. Closed tasks have one, see [[decisions#Completion date input for closed tasks]].
 
 </option>
 
@@ -1555,6 +1555,21 @@ Leaving "Postpone one week" out of the menu: disabled, it stays where users expe
 
 - motivated_by:: [[data-model#Task dates]] {weight: primary, note: "statistics count a task on its completion date"}
 - motivated_by:: [[decisions#Completion date from the Complete button's menu]] {weight: secondary}
+
+## Completion date input for closed tasks
+
+The drawer of a completed or failed task has a date input for its completion date beside "Deadline", labelled "Completed on" or "Failed on". The maintainer asked for this on 2026-12-29.
+
+It stands in a cell that is empty for open tasks, so it takes no row from anyone. A date after today is refused with a notice, as no task is completed in the future. Emptying the input brings the former date back: the figures count a task on its completion date, and an emptied date is more likely a slip than a wish.
+
+<option outcome="rejected">
+
+The date as text only: correcting it to any day but today or yesterday would take the Markdown file.
+
+</option>
+
+- motivated_by:: [[decisions#One completion day for every figure]] {weight: primary}
+- motivated_by:: [[decisions#Date moves of completed tasks change the completion date]] {weight: secondary, note: "the menu covers only today and yesterday"}
 
 ## Failed has the menu of Complete
 
