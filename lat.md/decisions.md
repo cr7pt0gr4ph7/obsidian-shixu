@@ -4621,6 +4621,50 @@ More fields in the "New task" dialog: it stays small, and the details have input
 
 </option>
 
+## Quick add in an edited title reads its end
+
+A title edited in its row is read with quick add, but only `#tags` count anywhere: dates, priority and the other keywords count after the last word kept from the old title. Decided by the user on 2026-12-29.
+
+- motivated_by:: [[decisions#Quick-add fields by keyword or written form]] {weight: secondary}
+
+An old title can hold a keyword on purpose (`Plan today panel`), and fixing a typo next to it must not date the task. A tag has a `#`, so it is never typed by accident. The kept words are the longest common subsequence of both titles ([[packages/task-parser/src/quickAdd/titleEdit.ts#parseTitleEdit]]); a title that keeps no word is a new one and is read as a whole. The preview below the field shows what counts before it is saved.
+
+A corrected last word counts as new text, so `Review mondy` changed to `Review monday` dates the task.
+
+<option outcome="rejected">
+
+Read the whole title as for a new task: every edit of a title with a keyword in it would change the task's date or priority.
+
+</option>
+
+<option outcome="rejected">
+
+Read all new words wherever they are: one rule for tags and keywords, but a word put into the middle of a sentence is rarely meant as a keyword.
+
+</option>
+
+## Preview chips switched off keep their words
+
+A click on a chip of the quick-add preview switches it off, and the words it was read from stay in the title. Decided by the user on 2026-12-29.
+
+- motivated_by:: [[decisions#Quick add in an edited title reads its end]] {weight: secondary}
+
+A chip is switched off mostly because a word was read that was meant as text. What is off is remembered by kind (any date) or, for tags, blockers and links, by value, until the task is saved ([[packages/task-parser/src/quickAdd/parts.ts#withoutParts]]). The text is still read as if nothing was off, and [[packages/task-parser/src/quickAdd/parts.ts#Cuts]] puts the words back, so that switching one chip never changes the others.
+
+A `#tag` or `[estimate::2h]` left in a title would be read as an attribute again with the next load of the file, so only the word or value stays (`phone`, `2h`).
+
+<option outcome="rejected">
+
+Drop the words with the chip: the typed text would vanish without any effect.
+
+</option>
+
+<option outcome="rejected">
+
+Remember the exact value only: changing `tomorrow` to `friday` would switch the date on again.
+
+</option>
+
 ## Links are opaque to quick add and tags
 
 Quick add parses only the text around wikilinks, Markdown links and addresses. A keyword inside a link is part of the note's name or of the link's text, and taking it out would point the link at another note.

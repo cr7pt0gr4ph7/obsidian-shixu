@@ -18,6 +18,9 @@
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
   import type { ViewFilter } from "#obsidian-plugin/view/filters";
   import { isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
+  import { SvelteSet } from "svelte/reactivity";
+  import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
+  import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { openStatusMenu, statusMark } from "./statusMenu";
   import { openTaskMenu, taskMeta } from "./row";
   import { goalChips } from "#obsidian-plugin/view/goalChips";
@@ -156,7 +159,10 @@
   /** The row gives dropped top-level tasks their place itself: a list row, or an open task of a day card */
   const placesTopLevel = $derived(depth === 0 && (!!inlineDropList || !!(contextDate && dayIds?.includes(t.id))));
 
-  let editing = $state(false);
+  /** The text of the title field while the title is edited */
+  let editing = $state<string | null>(null);
+  /** The preview chips switched off while the title is edited */
+  const editOff = new SvelteSet<QuickAddPart>();
   /** The row of the task "Move to new task" just created: its title is an empty field with the parent's title as placeholder */
   const draft = $derived(ctx.newTaskDraft?.id === t.id ? ctx.newTaskDraft : null);
 
@@ -278,10 +284,12 @@
   // Inline title editing (double-click the title)
   // @tg: implements:: [[openspec:task-rows#Row actions]]
   // @tg: implements:: [[openspec:task-rows#Editing a title by double-click]]
+  // @tg: implements:: [[openspec:task-rows#Quick add in a row's title field]]
   function startEdit(ev: MouseEvent) {
     if (!doubleClickEdits()) return;
     ev.stopPropagation();
-    editing = true;
+    editOff.clear();
+    editing = t.title;
   }
 
   let committed = false;
@@ -289,8 +297,8 @@
     if (committed) return;
     committed = true;
     const v = input.value.trim();
-    editing = false;
-    if (save && v && v !== task.title) await ctx.store.update(t.id, { title: v });
+    editing = null;
+    if (save && v && v !== task.title) await ctx.store.editTitle(t.id, v, undefined, editOff);
   }
 
   function editInput(el: HTMLInputElement) {
@@ -432,16 +440,18 @@
             type="text"
             value=""
             placeholder={draft.placeholder}
+            oninput={(ev) => (draft.text = ev.currentTarget.value)}
             {@attach tooltip(tr("view.newTaskTitle"))}
             onclick={(ev) => ev.stopPropagation()}
             onkeydown={onDraftKey}
             onblur={onDraftBlur}
           />
-        {:else if editing}
+        {:else if editing !== null}
           <input
             class="qx-inline-edit"
             type="text"
             value={t.title}
+            oninput={(ev) => (editing = ev.currentTarget.value)}
             onclick={(ev) => ev.stopPropagation()}
             onkeydown={onEditKey}
             onblur={(ev) => void commitEdit(ev.currentTarget, true)}
@@ -466,6 +476,11 @@
             ></span></button
           >
           <BatchChip {ctx} tasks={t.children} />
+        {/if}
+        {#if draft}
+          <SmartPreview text={draft.text} store={ctx.store} list={list.name} edited={{ id: t.id, from: "" }} off={draft.off} />
+        {:else if editing !== null}
+          <SmartPreview text={editing} store={ctx.store} list={list.name} edited={{ id: t.id, from: t.title }} off={editOff} />
         {/if}
       </div>
     </div>
@@ -511,7 +526,7 @@
 
     <!-- Shown on hover or focus as an overlay at the right end, so the row's layout does not change. Its icon is a
          CSS mask rather than setIcon(), to keep the setup per row cheap -->
-    {#if !editing && !draft}
+    {#if editing === null && !draft}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="qx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu}></button>
     {/if}

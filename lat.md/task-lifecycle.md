@@ -72,6 +72,8 @@ Natural-language parsing of a new task's text: tags, dates, weekdays, times, rep
 
 Keywords exist in English, Chinese and German (German is opt-in) and only count as whole words; numeric dates, `HH:MM` times and `#tags` work in every language setting, while `3pm`, `下午3点`, `15 Uhr` and `9.12.` need their language. The "New task" dialog previews what was recognized as chips while the user types. If only keywords were typed, the whole input is the title.
 
+A click on a chip switches it off, so that its words stay in the title, or on again ([[decisions#Preview chips switched off keep their words]]). The field holds what is off and passes it on when the task is saved.
+
 Weekday names take a prefix: `this friday` / `本周五` / `diesen Freitag` is the coming Friday, today included; `coming friday` / `kommenden Freitag` the next one after today; `next friday` / `下周五` / `nächsten Freitag` the Friday of the next Monday-to-Sunday week.
 
 `每周一` or `every monday` makes a weekly task on that weekday: it sets the rule `every week` and the date to the next such weekday, today included.
@@ -88,6 +90,8 @@ An estimate (`est 2h`, `预计2小时`), people (`waiting for Alice`), blockers 
 - defines:: [[openspec:quick-add-parsing#Estimate, people, blockers and links]]
 - defines:: [[openspec:quick-add-parsing#Blockers by title]]
 - defines:: [[openspec:quick-add-parsing#Live preview]]
+- defines:: [[openspec:quick-add-parsing#Switching chips off]]
+- defines:: [[openspec:quick-add-parsing#Parts switched off]]
 - defines:: [[openspec:quick-add-parsing#Weekly repeat on a weekday]]
 - defines:: [[openspec:quick-add-parsing#German keywords and formats]]
 - defines:: [[openspec:quick-add-parsing#Links in the text]]
@@ -124,7 +128,11 @@ Changing any attribute in the detail drawer, by renaming a row in place or from 
 
 Date and time inputs save only when they are left, so a half-typed date is never written.
 
+A title edited in its row understands quick add: tags anywhere, the rest in the text added at the end. [[packages/task-parser/src/quickAdd/titleEdit.ts#parseTitleEdit]] reads it and [[packages/task-store/src/store.ts#TaskStore#editTitle]] applies it as one undo step. The title in the details stays plain text. See [[decisions#Quick add in an edited title reads its end]].
+
 - defines:: [[openspec:task-operations#Editing a task]]
+- defines:: [[openspec:task-operations#Quick add in an edited title]]
+- defines:: [[openspec:quick-add-parsing#Editing a title]]
 - defines:: [[openspec:task-detail#Saving date and time inputs]]
 
 ## Closing and reopening

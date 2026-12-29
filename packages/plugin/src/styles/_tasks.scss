@@ -662,6 +662,13 @@ $task-two-rows-max: 480px;
   outline: none;
 }
 
+// What quick add reads in the title field, on a line of its own below it
+.qx-task-title > .qx-smart-preview {
+  flex: 1 0 100%;
+  margin-top: 0;
+  padding: 4px 2px 2px;
+}
+
 .qx-task-drop-end {
   // Drop zone at the end of a list: dropping after the last task puts it at the end
   position: relative;

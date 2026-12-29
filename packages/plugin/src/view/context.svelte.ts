@@ -3,6 +3,7 @@
 // The fields are Svelte state: components that read them update when they change. The task store is
 // not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
 // store data or settings read `rev` to recompute.
+import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
 import { App, Menu } from "obsidian";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "@quiet-tasks/utilities/dates";
@@ -309,6 +310,7 @@ export class QxViewContext extends TaskHost {
     this.timetable = null;
     this.addRowKey = null;
     this.addRowDrafts.clear();
+    for (const off of this.addRowPartsOff.values()) off.clear();
     if (sec === "month") this.needScrollMonthToSelected = true;
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
@@ -376,6 +378,7 @@ export class QxViewContext extends TaskHost {
     urgent?: boolean;
     defaultList?: string | null;
     title?: string;
+    partsOff?: QuickAddPart[];
     /** The context the task is created for (the context menu's "New task"): it gets one of its tags */
     context?: TaskContext;
     /** Goals chosen at first (the goal card's `+`) */
@@ -417,6 +420,7 @@ export class QxViewContext extends TaskHost {
       defaultTag: this.activeTag,
       tags: contextTag ? [contextTag] : undefined,
       title: overrides?.title,
+      partsOff: overrides?.partsOff,
       status: overrides?.status,
       done: overrides?.done,
       goals: overrides?.goals ?? this.filteredGoals(),

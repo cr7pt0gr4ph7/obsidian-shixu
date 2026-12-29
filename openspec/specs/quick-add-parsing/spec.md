@@ -327,6 +327,60 @@ If nothing but keywords was entered, the whole input SHALL be used as the title.
 - **WHEN** the user enters `waiting for Alice`
 - **THEN** the task is titled `waiting for Alice` and waits for Alice
 
+### Requirement: Editing a title
+
+When an existing title is edited with quick add, `#tags` SHALL be read anywhere in the new title, and everything else
+(dates, deadlines, times, repeat rules, priority, estimate, people, blockers and links) only in the text after the last
+word kept from the old title. Words SHALL be compared without regard to case and to
+punctuation at their end; a link, an inline field, a placeholder and
+a Chinese character SHALL each count as one word, and text written directly after a kept word belongs to it. When no
+word of the old title is kept, the new title SHALL be read as a whole, like a new task's.
+
+#### Scenario: Typo next to a keyword
+- **WHEN** the title `Pln today panel` is changed to `Plan today panel`
+- **THEN** the title is `Plan today panel` and no date is recognized
+
+#### Scenario: Keyword added at the end
+- **WHEN** the title `Pln today panel` is changed to `Plan today panel tomorrow !!`
+- **THEN** the title is `Plan today panel`, and tomorrow's date, important and urgent are recognized
+
+#### Scenario: Keyword added elsewhere
+- **WHEN** the title `Call Anna` is changed to `Call tomorrow Anna`
+- **THEN** the title is `Call tomorrow Anna` and no date is recognized
+
+#### Scenario: Tag anywhere
+- **WHEN** the title `Call Anna` is changed to `#phone Call Anna`
+- **THEN** the title is `Call Anna` and the tag `phone` is recognized
+
+#### Scenario: Title replaced
+- **WHEN** the title `Call Anna` is changed to `Tomorrow buy milk`
+- **THEN** the title is `buy milk` and tomorrow's date is recognized
+
+### Requirement: Parts switched off
+
+A text SHALL be readable with some of its parts switched off: the date, deadline, time, repeat rule, priority, estimate
+or the people waited for, each as a whole, and each single tag, blocker and link. A part that is off SHALL NOT be used,
+and its words SHALL stay in the title where they were typed; the other parts SHALL be read as if nothing was off. Words
+that several parts are read from SHALL stay when one of them is off. What would make the words an attribute again when
+the task's line is read SHALL be left out: the `#` of a tag, the emoji in front of a value, and the name and brackets of
+an inline field, whose value then stands at the end of the title.
+
+#### Scenario: Date switched off
+- **WHEN** `Call Anna tomorrow 3pm` is read with the date off
+- **THEN** the title is `Call Anna tomorrow`, the time is 15:00 and there is no date
+
+#### Scenario: One of several tags
+- **WHEN** `Fix #Sharp bug #work` is read with the tag `Sharp` off
+- **THEN** the title is `Fix Sharp bug` and the only tag is `work`
+
+#### Scenario: Words read as two parts
+- **WHEN** `Water plants every monday` is read with the repeat rule off
+- **THEN** the title is `Water plants every monday`, the date is the next Monday and the task does not repeat
+
+#### Scenario: Written form switched off
+- **WHEN** `Report [estimate::2h]` is read with the estimate off
+- **THEN** the title is `Report 2h` and there is no estimate
+
 ### Requirement: Live preview
 
 While the user types a title in the "New task" dialog, the plugin SHALL show chips for the
@@ -349,6 +403,33 @@ tags, estimate, people waited for, blockers and links. The preview SHALL be hidd
 #### Scenario: Nothing recognized
 - **WHEN** the user types `Buy bread`
 - **THEN** no preview is shown
+
+### Requirement: Switching chips off
+
+Each chip of the live preview SHALL have an "x", and a click anywhere on the chip SHALL switch it off: it stays in its
+place with its text struck through, and what it stands for is not used (see "Parts switched off"). When the pointer comes
+back to a chip that is off, its "x" SHALL turn into a checkmark, and a click SHALL switch it on again; without a pointer
+that hovers, a chip that is off SHALL always show the checkmark. A tooltip SHALL say what a click does ("Keep as text",
+"Use again"). Clicks on chips SHALL leave the focus in the field.
+
+What is off SHALL be remembered while the text changes, also while the chip is gone from it, until the task is saved or
+the text is discarded: by kind for the date, deadline, time, repeat rule, priority, estimate and people, and by value for
+tags, blockers and links. This SHALL apply wherever the preview is shown.
+
+#### Scenario: Chip switched off and on again
+- **GIVEN** the field holds `Call Anna tomorrow #phone`
+- **WHEN** the user clicks the chip "Tomorrow", moves the pointer away and back, and clicks it again
+- **THEN** the chip is struck through after the first click, shows a checkmark when the pointer is back, and is on again after the second click
+
+#### Scenario: Saved without the chip
+- **GIVEN** the title `Call Anna` was changed to `Call Anna tomorrow #phone` and the chip "Tomorrow" is off
+- **WHEN** the user presses Enter
+- **THEN** the task is titled `Call Anna tomorrow`, tagged `phone` and has no date
+
+#### Scenario: Remembered while typing
+- **GIVEN** the chips "Tomorrow" and `#phone` were switched off
+- **WHEN** the user changes `tomorrow` to `today`, and removes and types `#phone` again
+- **THEN** the chips "Today" and `#phone` are off
 
 ### Requirement: Keyword help in the settings
 

@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import { completedBox, isOpenStatus, openBox, type TaskStatus } from "#obsidian-plugin/statuses";
+  import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
   export interface AddTaskOptions {
     /** The dialog's heading in place of "New task", e.g. "New task from selection" */
     heading?: string;
@@ -17,6 +18,8 @@
     title?: string;
     /** `title` was not written as a task (e.g. the subject of a mail): it is taken literally until the user edits it */
     literalTitle?: boolean;
+    /** What the title says that is switched off at first, from an "Add task" field handed over to the dialog */
+    partsOff?: Iterable<QuickAddPart>;
     /** Opened where tasks have no date ("Unscheduled"): the list's default date is not filled in */
     noDate?: boolean;
     onDone?: (listName: string) => void;
@@ -49,6 +52,7 @@
 <script lang="ts">
   // Content of the "New task" modal: title with smart-parse preview, note, subtasks, dates, priority, list, repeat and tags
   import { Notice, type App } from "obsidian";
+  import { SvelteSet } from "svelte/reactivity";
   import { tr } from "@quiet-tasks/i18n";
   import { diffDays, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
   import { humanRepeat } from "@quiet-tasks/task-views/dateLabels";
@@ -112,6 +116,8 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
   const initial = opts;
 
   let title = $state(initial.title ?? "");
+  /** The chips of the title that are switched off, until a task is created */
+  const partsOff = new SvelteSet<QuickAddPart>(initial.partsOff);
   // @tg: implements:: [[openspec:external-apps#Capturing from an app]]
   const literal = $derived(!!initial.literalTitle && title === initial.title);
   let note = $state((initial.note ?? []).join("\n"));
@@ -459,6 +465,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       links: links.length ? links.map((l) => ({ type: l.type, target: l.target })) : undefined,
       extra: picked ? { ...picked.extra, ...initial.extra } : initial.extra,
       withBlockId: replace || undefined,
+      partsOff,
       fill,
     }, literal ? "title" : false);
     if (id) await initial.onTaskCreated?.({ list, id, replace });
@@ -470,6 +477,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
     if (keepOpen) {
       // Ready for the next task: clear the text and subtasks, keep the other fields
       title = "";
+      partsOff.clear();
       note = "";
       subs = [];
       picked = null;
@@ -547,7 +555,7 @@ import { dateChipDate, dateChipLabel } from "#obsidian-plugin/dateChips";
       ></button>
     {/if}
   </div>
-  <SmartPreview text={literal ? "" : title} {store} list={listName} />
+  <SmartPreview text={literal ? "" : title} {store} list={listName} off={partsOff} />
   {#if links.length}
     <div class="qx-add-links">
       {#each links as l (l.target)}

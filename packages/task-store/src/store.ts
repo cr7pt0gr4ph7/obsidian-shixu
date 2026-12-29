@@ -7,6 +7,8 @@ import { nextOccurrence } from "@quiet-tasks/task-parser/text/repeat";
 import { copyPlaceholders, dropPlaceholders, settlePlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
 import { literalInput, parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { noFields } from "@quiet-tasks/task-parser/quickAdd/quickFields";
+import type { PartsOff } from "@quiet-tasks/task-parser/quickAdd/parts";
+import { parseTitleEdit } from "@quiet-tasks/task-parser/quickAdd/titleEdit";
 import { findBlockerByTitle } from "./blockers/blockerByTitle";
 import { tr } from "@quiet-tasks/i18n";
 import { DEFAULT_STORE_SETTINGS, GOAL_PROPERTY_KEYS, type GoalNames, type ListLayoutChoice, type TaskStoreSettings } from "./settings";
@@ -110,6 +112,8 @@ export interface AddTaskDefaults {
   listDefaultsApplied?: boolean;
   /** The day from which words such as "tomorrow" in the title are read (default: today) */
   typedOn?: string;
+  /** What the title says but the user switched off in the preview: its words stay in the title */
+  partsOff?: PartsOff;
   /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
   noDate?: boolean;
   /** Links of the new task, in this order before its subtasks (e.g. the source link of a captured task) */
@@ -1876,7 +1880,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (!list || !input.trim()) return null;
     // literal: the title as given, without quick-add parsing (the plugin API's `addTask(fields)`); "title": only the title,
     // while the subtasks are parsed
-    const p = literal ? { ...literalInput(input) } : parseSmartInput(input, defaults?.typedOn);
+    const p = literal ? { ...literalInput(input) } : parseSmartInput(input, defaults?.typedOn, defaults?.partsOff);
     let mergedTags = mergeTags(defaults?.tags || [], p.tags);
     let dueVal = p.due ?? defaults?.due ?? null;
     if (!parentId && !defaults?.listDefaultsApplied) {
@@ -2000,6 +2004,43 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     this.log({ kind: "edit", title: patch.title?.trim() || t.title, count: null, fields: { list: hit.list.name }, tasks: [] }, undo);
     applyPatch(t, patch);
     await this.persist(hit.list, emit);
+  }
+
+  /**
+   * Give a task the title typed in its row, read with quick add (see `parseTitleEdit`), as one undo step: a date, time,
+   * deadline, repeat rule or estimate replaces the task's own, a priority is switched on, and tags, people, blockers and
+   * links are added. `from` is the title the field started with; the parts in `off` are not used. Nothing is written when nothing changes.
+   */
+  // @tg: implements:: [[openspec:task-operations#Quick add in an edited title]]
+  async editTitle(id: string, input: string, from?: string, off?: PartsOff): Promise<boolean> {
+    this.releaseHolds();
+    const hit = this.find(id);
+    if (!hit || !input.trim()) return false;
+    const { task: t, list } = hit;
+    const p = parseTitleEdit(from ?? t.title, input, undefined, off);
+    // The new values are put together on a copy, as the undo step must hold the task as it was
+    const next: TaskNode = { ...t, title: p.title, tags: mergeTags(t.tags, p.tags), links: [...t.links], children: [] };
+    if (p.due) Object.assign(next, { due: p.due, shelved: false });
+    if (p.deadline) next.deadline = p.deadline;
+    if (p.time) next.time = p.time;
+    if (p.repeat) next.repeat = p.repeat;
+    if (p.important) next.important = true;
+    if (p.urgent) next.urgent = true;
+    applyQuickFields(next, p);
+    // @tg: implements:: [[openspec:waiting-for#Waiting status from the waiting actions]]
+    if ((next.waiting?.length ?? 0) > (t.waiting?.length ?? 0)) next.status = waitingStatusChange(t.status, true) ?? t.status;
+
+    const keys = ["title", "tags", "due", "shelved", "deadline", "time", "repeat", "important", "urgent", "estimate", "waiting", "since", "status", "blockedBy", "links"] as const;
+    const typed = this.typedBlockers([{ task: next, list }], id, t.blockedBy, t);
+    const changed = keys.filter((k) => JSON.stringify(next[k]) !== JSON.stringify(t[k]) || (k === "time" && !!p.time && !!t.proposed));
+    if (!changed.length) return false;
+    const affected = [...new Set([...typed.lists, list])];
+    const undo = this.pushUndo(tr("undo.edit", { title: t.title }), affected);
+    this.log({ kind: "edit", title: p.title, count: null, fields: { list: list.name }, tasks: [] }, undo);
+    typed.apply();
+    applyPatch(t, Object.fromEntries(changed.map((k) => [k, next[k]])) as Partial<TaskNode>);
+    await this.saveAll(affected);
+    return true;
   }
 
   /**
@@ -3073,25 +3114,28 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return `${this.deps.linkText(blocker.list.path, from.path)}#^${blocker.task.blockId}`;
   }
 
-  /** The task that a blocker typed in quick add names by its title, for a task in the list `listName`; null for none */
+  /**
+   * The task that a blocker typed in quick add names by its title, for a task in the list `listName`; null for none.
+   * Left out are the task `insideId` with the tasks it is in, and those that already wait for `waitsFor`
+   */
   // @tg: implements:: [[openspec:quick-add-parsing#Blockers by title]]
-  blockerByTitle(link: string, listName: string | null, parentId?: string): TaskHit | null {
+  blockerByTitle(link: string, listName: string | null, insideId?: string, waitsFor?: TaskNode): TaskHit | null {
     const own = listName ? this.list(listName) : undefined;
     const lists = own ? [own, ...this.lists.filter((l) => l !== own)] : this.lists;
-    return findBlockerByTitle(lists, link, (t) => !!parentId && !!findTask([t], parentId));
+    return findBlockerByTitle(lists, link, (t) => (!!insideId && !!findTask([t], insideId)) || (!!waitsFor && this.deps.dependsOn(t, waitsFor)));
   }
 
   /**
    * The blockers of new tasks (and their subtasks) that name a task by its title: `lists` are the lists of those tasks,
    * and `apply` replaces each such link with one to the task, which gets a block id if it has none. The links `given` by
-   * a script stay as they are.
+   * a script, or that an edited task has, stay as they are. `insideId` and `waitsFor` are those of `blockerByTitle`.
    */
-  private typedBlockers(added: { task: TaskNode; list: ListInfo }[], parentId?: string, given: readonly string[] = []): { lists: ListInfo[]; apply: () => void } {
+  private typedBlockers(added: { task: TaskNode; list: ListInfo }[], insideId?: string, given: readonly string[] = [], waitsFor?: TaskNode): { lists: ListInfo[]; apply: () => void } {
     const found: { task: TaskNode; list: ListInfo; link: string; blocker: TaskHit }[] = [];
     for (const { task: top, list } of added) {
       walkTasks([top], (task) => {
         for (const link of task.blockedBy ?? []) {
-          const blocker = given.includes(link) ? null : this.blockerByTitle(link, list.name, parentId);
+          const blocker = given.includes(link) ? null : this.blockerByTitle(link, list.name, insideId, waitsFor);
           if (blocker) found.push({ task, list, link, blocker });
         }
       });
