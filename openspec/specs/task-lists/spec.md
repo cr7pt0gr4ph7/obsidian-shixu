@@ -61,7 +61,9 @@ creating a file. The file and its folder SHALL be created when the first task is
 
 ### Requirement: List order
 
-Lists SHALL be ordered by the saved list order; lists not in it SHALL follow, sorted by name. The
+Lists SHALL be ordered by the saved list order; lists not in it, such as list files added to the vault
+outside the plugin, SHALL follow, sorted by name. A list created in the plugin SHALL be put on top (see
+"Duplicate and new list files"). The
 user SHALL be able to reorder lists by dragging them in the sidebar or by dragging kanban column
 headers onto another list, and with the list menu items "Move up / left" and "Move down / right". A
 dropped list SHALL take the place of the one it is dropped on: before it when moved up, after it when
@@ -81,6 +83,11 @@ The new order SHALL be saved in the settings.
 #### Scenario: Lists not in the saved order
 - **GIVEN** the saved list order is `Work`, `Home` and the lists `Zoo` and `Errands` are not in it
 - **THEN** the lists are ordered `Work`, `Home`, `Errands`, `Zoo`
+
+#### Scenario: List file added outside the plugin
+- **GIVEN** the user created the list `Zebra`, so the saved list order is `Zebra`, `B`
+- **WHEN** `Aardvark.md` is added to the task folder outside the plugin
+- **THEN** the lists are ordered `Zebra`, `B`, `Aardvark`
 
 #### Scenario: Drag a kanban column header
 - **GIVEN** the lists are ordered A, B, C
@@ -159,7 +166,9 @@ ignoring case and comparing numbers by value.
 If a list with that name already exists, the plugin SHALL show a notice
 and create nothing. A new list file SHALL contain only its heading, unless it is created from a list template (see
 templates "New list from a template"); the list SHALL get a color and
-SHALL be appended to the list order.
+SHALL be put at the top of the list order. If one of the folders in its name already holds lists, it SHALL
+instead be put directly before the first list of the innermost such folder, so it is on top within that
+folder and the folder keeps its place among the others.
 
 #### Scenario: Duplicate name
 - **GIVEN** a list `Home` exists
@@ -169,12 +178,17 @@ SHALL be appended to the list order.
 #### Scenario: New list file
 - **GIVEN** the lists `Inbox` and `Work`
 - **WHEN** the user creates the list `Garden`
-- **THEN** `Garden.md` contains only `# Garden`, the list gets a color and is shown after `Work`
+- **THEN** `Garden.md` contains only `# Garden`, the list gets a color and is shown before `Inbox`
+
+#### Scenario: New list in an existing folder
+- **GIVEN** the lists are ordered `Inbox`, `Home/x`, `Work/a`
+- **WHEN** the user creates the list `Work/z`
+- **THEN** the order becomes `Inbox`, `Home/x`, `Work/z`, `Work/a`, and in the tree display the folder `Work` stays below the folder `Home`
 
 #### Scenario: New list file from a template
 - **GIVEN** the list template `Project` holds the task `- [ ] Design`
 - **WHEN** the user creates the list `Shop` with the template `Project`
-- **THEN** `Shop.md` contains `# Shop` and `- [ ] Design`, the list gets a color and is appended to the list order
+- **THEN** `Shop.md` contains `# Shop` and `- [ ] Design`, the list gets a color and is put at the top of the list order
 
 ### Requirement: Undoing a list deletion
 

@@ -12,7 +12,7 @@ All of it is plain Markdown in the user's vault; see [[decisions#Plain Markdown 
 
 A named collection of tasks, stored as one Markdown file in the task folder. Its name is the file path relative to that folder without `.md`, so `Work/Projects` is a list in a subfolder.
 
-A list also has a color (one of 12 theme colors or a custom hex color), an icon (one of 48), a position in the list order and possibly a favorite pin. Color and icon come from the list file's frontmatter if the user turned that on (see [[data-model#List#List appearance]]), otherwise from the plugin settings; order and pin are kept in the settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a color or icon from either source gets one automatically.
+A list also has a color (one of 12 theme colors or a custom hex color), an icon (one of 48), a position in the list order and possibly a favorite pin. Color and icon come from the list file's frontmatter if the user turned that on (see [[data-model#List#List appearance]]), otherwise from the plugin settings; order and pin are kept in the settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a color or icon from either source gets one automatically. A list created in the plugin goes to the top of the order, or of its folder ([[decisions#New lists on top]]); lists only found in the vault follow the ordered ones by name.
 
 When the vault has no list file at all, the plugin offers a placeholder "Inbox" whose file is only created with its first task.
 

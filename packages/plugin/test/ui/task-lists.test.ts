@@ -246,11 +246,11 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files#New list file]]
-    it("shows a new list after the others, also when their order was never saved", async () => {
+    it("shows a new list before the others, also when their order was never saved", async () => {
       const h = await setup({ files: { Inbox: "", Work: "" }, settings: ALL });
       await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       await prompt(h, "Garden");
-      expect(listLabels(h)).toEqual(["Inbox", "Work", "Garden"]);
+      expect(listLabels(h)).toEqual(["Garden", "Inbox", "Work"]);
       expect(h.file("Garden")).toMatch(/^# Garden\n*$/);
       expect(h.saved.listColors.Garden).toBeTruthy();
     });
@@ -263,18 +263,37 @@ describe("task lists", () => {
       await h.change(h.modal.contentEl.querySelector(".qx-newlist-select") as HTMLSelectElement, "0");
       await h.click(h.button("OK", h.modal.contentEl));
       expect(h.file("Shop")).toBe("# Shop\n\n- [ ] Design\n");
-      expect(listLabels(h)).toEqual(["Inbox", "Work", "Shop"]);
+      expect(listLabels(h)).toEqual(["Shop", "Inbox", "Work"]);
       expect(h.saved.listColors.Shop).toBeTruthy();
     });
 
     // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files]]
-    it("gives a new list a color and appends it to the list order", async () => {
+    it("gives a new list a color and puts it on top of the list order", async () => {
       const h = await setup({ files: { B: "", A: "" }, settings: { ...ALL, listOrder: ["B", "A"] } });
       await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
-      await prompt(h, "Aardvark");
-      expect(listLabels(h)).toEqual(["B", "A", "Aardvark"]);
-      expect(h.saved.listOrder).toEqual(["B", "A", "Aardvark"]);
-      expect(h.saved.listColors.Aardvark).toBeTruthy();
+      await prompt(h, "Zebra");
+      expect(listLabels(h)).toEqual(["Zebra", "B", "A"]);
+      expect(h.saved.listOrder).toEqual(["Zebra", "B", "A"]);
+      expect(h.saved.listColors.Zebra).toBeTruthy();
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Duplicate and new list files#New list in an existing folder]]
+    it("puts a new list on top of its folder and leaves the folder in its place", async () => {
+      const h = await setup({ files: { "Home/x": "", "Work/a": "", Inbox: "" }, settings: { ...ALL, listOrder: ["Inbox", "Home/x"], listTreeView: true } });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "Work/z");
+      expect(h.saved.listOrder).toEqual(["Inbox", "Home/x", "Work/z", "Work/a"]);
+      expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["Inbox", "Home", "x", "Work", "z", "a"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#List order#List file added outside the plugin]]
+    it("shows a list file added to the vault after the ordered lists", async () => {
+      const h = await setup({ files: { B: "" }, settings: { ...ALL, listOrder: ["B"] } });
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
+      await prompt(h, "Zebra");
+      await h.vault.create(`${TASKS}/Aardvark.md`, "# Aardvark\n");
+      await h.restart();
+      expect(listLabels(h)).toEqual(["Zebra", "B", "Aardvark"]);
     });
   });
 
