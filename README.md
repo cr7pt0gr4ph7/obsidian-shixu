@@ -204,7 +204,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
 | `Alt + ↑` / `↓` / `→` / `←` | While a title is edited in its row: move that task and go on typing. In an **Add task** or **Add subtask** field: take the text to the previous or next task or card, one level down or one level up |
 | `Tab` / `Shift + Tab` | The same as `Alt + →` / `Alt + ←`, if you turn on **Settings → Accessibility → Tab and Shift+Tab indent tasks** (off by default: `Tab` moves the focus). While the details of a task are open, `Tab` moves into them |
-| `Enter` | Open the details of the selected task, if you turn on **Settings → Working with tasks → Open details by double-click**: a click and `↑` / `↓` then only select a task |
+| `Enter` | Open the details of the selected task, if you turn on **Settings → Adding & editing tasks → Open details by double-click**: a click and `↑` / `↓` then only select a task |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
@@ -239,7 +239,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `version` | `2`. Raised only when a documented call changes its behavior. Version 2 names statuses by their ID (`"completed"` instead of version 1's `"done"`). |
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
-| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding tasks → List for tasks from outside**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
+| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding & editing tasks → List for tasks from outside**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
 | `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles) and the [deadline, times and links](#deadline-times-and-links) below. |
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
@@ -425,7 +425,7 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 ### 🌐 Interface Language
 
-Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Adding tasks → Quick add keywords** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
+Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Adding & editing tasks → Quick add keywords** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
 
 Translations are managed with [i18next](https://www.i18next.com/) and live in `packages/i18n/src/locales/en.json` and `packages/i18n/src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
 
@@ -575,7 +575,7 @@ const today = await api.tasks({ date: "today" });
 | `version` | `2`；只有已记载的调用行为改变时才会提高。版本 2 用状态 ID 表示状态（版本 1 的 `"done"` 现为 `"completed"`）。 |
 | `ready()` | 清单读取完成后 resolve。 |
 | `lists()` | 清单名称，按侧边栏顺序。 |
-| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`（未指定时使用 **设置 → 新建事项 → 外部事项的清单** 中所选的清单）、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
+| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`（未指定时使用 **设置 → 新建与编辑事项 → 外部事项的清单** 中所选的清单）、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
 | `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
 | `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（状态 ID、`"unknown"` 或 `"any"`；不给 `status` 和 `statusType` 时为所有算作未完成的任务）、`statusType`（状态类型）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |

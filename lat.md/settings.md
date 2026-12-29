@@ -14,19 +14,19 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
+The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding & editing tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
 
-"Accessibility" repeats the settings of "Working with tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages ([[decisions#Accessibility settings are shown twice]]).
+"Accessibility" repeats the settings of "Adding & editing tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages ([[decisions#Accessibility settings are shown twice]]).
 
 - defines:: [[openspec:settings#Accessibility page]]
 
-"Working with tasks" ends with "Date chips": those of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
+"Date chips", on the page "Adding & editing tasks" after "From links and notes", holds the chips of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
 "Week starts on" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
 
-"Swipe actions", first on "Working with tasks" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
+"Swipe actions", first under "Task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 
 "Folders" holds the task, memo, goal and template folder. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
 
@@ -51,7 +51,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding tasks", "From links and notes", after "Quick add keywords", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding & editing tasks", "From links and notes", after "Quick add keywords", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]
@@ -77,7 +77,7 @@ The symbol before a status's name looks like the circle of a task row in the acc
 
 Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`; only settings descriptions may contain it, and `<b>` and `<br>` for descriptions with several parts. The tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
-The page "Working with tasks" holds how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode", and the date chips:
+The page "Adding & editing tasks" ends with how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode":
 
 - "Open details by double-click" ("Off" by default) chooses where a click on a task row only selects the task (see [[decisions#Selecting without opening the details]]).
 - "Edit titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).

@@ -28,7 +28,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
-- **THEN** "Move overdue tasks to today" is on, as is "Swipe actions" on the page "Working with tasks"
+- **THEN** "Move overdue tasks to today" is on, as is "Swipe actions" on the page "Adding & editing tasks"
 
 #### Scenario: Saved immediately
 - **WHEN** the user turns "Move overdue tasks to today" off and restarts Obsidian right away
@@ -44,8 +44,7 @@ shows the settings anew, SHALL leave the page open. Obsidian's settings search (
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Accessibility" (see "Accessibility page")
-- "Adding tasks" (see "Quick add settings and help" and "Capture settings")
-- "Working with tasks" (see "Working with tasks" and "Date chip settings")
+- "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning & focus" (see "Day planning settings", "What now settings", "Focus settings" and "Focus log file setting")
 - "Motivation" (see "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
@@ -377,7 +376,7 @@ task-file-format "Created date").
 
 ### Requirement: Quick add settings and help
 
-The page "Adding tasks" SHALL start with the group "Quick add keywords" with one toggle per language (Chinese,
+The page "Adding & editing tasks" SHALL start with the group "Quick add keywords" with one toggle per language (Chinese,
 English, German) as described in quick-add-parsing. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
@@ -386,7 +385,7 @@ search, mouse/touch actions and keyboard shortcuts.
 - **THEN** new tasks no longer recognize Chinese keywords
 
 #### Scenario: Language toggles
-- **WHEN** the user opens "Adding tasks"
+- **WHEN** the user opens "Adding & editing tasks"
 - **THEN** "Quick add keywords" has one toggle each for Chinese, English and German, each describing the keywords of its language
 
 #### Scenario: Help section
@@ -459,19 +458,17 @@ page SHALL have these groups:
 
 #### Scenario: Same settings on both pages
 - **WHEN** the user turns on "Tab and Shift+Tab indent tasks" on the page "Accessibility"
-- **THEN** it is also on on the page "Working with tasks", where its description has the same second paragraph
+- **THEN** it is also on on the page "Adding & editing tasks", where its description has the same second paragraph
 
 ### Requirement: Working with tasks
 
-The settings SHALL have the page "Working with tasks", described on its link (see "Settings pages"), for how the view
-responds to touch, mouse and keyboard input and for the date chips of the task dialogs. It SHALL have these groups, each
-setting with a description:
+The page "Adding & editing tasks" SHALL end with the settings for how the view responds to touch, mouse and keyboard input. They
+SHALL have these groups, in this order, each setting with a description:
 
 - "Task rows": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Animate completing a task"
 - "Keyboard": "Tab and Shift+Tab indent tasks"
 - "Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
 - "Batch mode": "Click selects a single task" and "Batch selection"
-- "Date chips": the two rows of "Date chip settings"
 
 "Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
 right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
@@ -508,13 +505,12 @@ selection").
 
 Changes SHALL be saved immediately and apply to an open view.
 
-#### Scenario: Page Working with tasks
-- **WHEN** the user opens "Working with tasks" in the plugin's settings
+#### Scenario: Groups for working with tasks
+- **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
 - **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open details by double-click" with the same choices and "Off" chosen
 - **AND** "Keyboard" offers "Tab and Shift+Tab indent tasks", which is off
 - **AND** "Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
 - **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
-- **AND** "Date chips" offers "Date chips in "New task"" and "Date chips in the task details"
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
@@ -529,7 +525,7 @@ Changes SHALL be saved immediately and apply to an open view.
 - **THEN** both tasks are selected
 
 #### Scenario: Checking animation on by default
-- **WHEN** the user opens "Working with tasks" on a new installation
+- **WHEN** the user opens "Adding & editing tasks" on a new installation
 - **THEN** "Animate completing a task" has a description and "On" is chosen
 
 #### Scenario: Turning off the checking animation
@@ -563,7 +559,7 @@ Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Swipe setting from an earlier version
 - **GIVEN** settings saved by a version without "Swipe actions"
-- **WHEN** the user opens "Working with tasks" in the settings
+- **WHEN** the user opens "Adding & editing tasks" in the settings
 - **THEN** "Swipe actions" is on
 
 #### Scenario: Swipe setting updates the open view
@@ -1234,7 +1230,7 @@ and apply to an open view.
 
 ### Requirement: Date chip settings
 
-The page "Working with tasks" SHALL end with the group "Date chips", which offers "Date chips in "New task"" and "Date chips
+The page "Adding & editing tasks" SHALL have the group "Date chips" after "From links and notes", which offers "Date chips in "New task"" and "Date chips
 in the task details", each with a description and one toggle per date chip, in the order in which the
 chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
@@ -1244,7 +1240,7 @@ and `detailDateChips`) and apply to open details at once and to the "New task" d
 opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL be ignored.
 
 #### Scenario: Defaults of the date chips
-- **WHEN** the user opens "Working with tasks" on a new installation
+- **WHEN** the user opens "Adding & editing tasks" on a new installation
 - **THEN** both rows have the eight toggles, and those of the chips each dialog shows by default are on
 
 #### Scenario: Chips chosen for each dialog
@@ -1402,7 +1398,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding tasks" SHALL have a group "From links and notes" after "Quick add keywords". Its first
+The page "Adding & editing tasks" SHALL have a group "From links and notes" after "Quick add keywords". Its first
 setting, "List for tasks from outside", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
 also while that list does not exist; clearing it SHALL choose the default again (see task-lists "List for tasks from
 outside"). It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
@@ -1413,7 +1409,7 @@ name changes too. Changes SHALL be saved immediately.
 
 #### Scenario: Capture group
 - **GIVEN** a new installation
-- **WHEN** the user opens "Adding tasks" in the plugin's settings
+- **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
 - **THEN** "From links and notes" offers "List for tasks from outside" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
 
 #### Scenario: Choose the list for tasks from outside

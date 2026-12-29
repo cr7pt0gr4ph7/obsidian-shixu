@@ -468,17 +468,10 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
-          id: "adding-tasks",
-          name: tr("settings.addingTasksPage"),
-          desc: tr("settings.addingTasksPageDesc"),
-          items: [this.keywordDefinitions(), this.captureDefinitions()],
-        },
-        {
-          type: "page",
-          id: "interaction",
-          name: tr("settings.customizations"),
-          desc: tr("settings.customizationsDesc"),
-          items: this.customizationDefinitions(),
+          id: "tasks",
+          name: tr("settings.tasksPage"),
+          desc: tr("settings.tasksPageDesc"),
+          items: [this.keywordDefinitions(), this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
         },
         {
           type: "page",
@@ -1244,7 +1237,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * A setting shown on "Working with tasks" and on "Accessibility": the same on both, with a paragraph on how it affects
+   * A setting shown on "Adding & editing tasks" and on "Accessibility": the same on both, with a paragraph on how it affects
    * screen readers and the use of the keyboard alone
    */
   // @tg: implements:: [[openspec:settings#Accessibility page]]
@@ -1279,9 +1272,15 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Working with tasks": how the view reacts to swipes, clicks, drags and batch mode, and the date chips of the dialogs */
+  /** "Date chips": the date chips of "New task" and of the task details */
+  // @tg: implements:: [[openspec:settings#Date chip settings]]
+  private dateChipDefinitions(): SettingDefinitionGroup {
+    return { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) };
+  }
+
+  /** "Task rows", "Keyboard", "Drag and drop" and "Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */
   // @tg: implements:: [[openspec:settings#Working with tasks]] {reviewed: "fp:be5d80d24e70"}
-  private customizationDefinitions(): SettingDefinitionGroup[] {
+  private interactionDefinitions(): SettingDefinitionGroup[] {
     return [
       {
         type: "group",
@@ -1336,7 +1335,6 @@ export class QxSettingTab extends PluginSettingTab {
           },
         ],
       },
-      { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) },
     ];
   }
 
@@ -2078,7 +2076,7 @@ export class QxSettingTab extends PluginSettingTab {
             render: (setting) => void setting.addToggle((toggle) => toggle.setValue(enabled).onChange((on) => void external.setEnabled(on))),
           },
           ...(enabled
-            ? [{ id: "external-apps-list", name: "", desc: tr("externalApps.listHint", { list: this.plugin.store.incomingList, setting: tr("settings.incomingTaskList"), page: tr("settings.addingTasksPage") }), render: () => {} }]
+            ? [{ id: "external-apps-list", name: "", desc: tr("externalApps.listHint", { list: this.plugin.store.incomingList, setting: tr("settings.incomingTaskList"), page: tr("settings.tasksPage") }), render: () => {} }]
             : []),
           ...list.map((app) => ({
             id: `connected-app-${app.id}`,

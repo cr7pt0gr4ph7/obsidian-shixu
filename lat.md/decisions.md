@@ -6279,7 +6279,7 @@ New tasks from external apps, `obsidian://quiet-tasks` links and the plugin API 
 
 Whoever adds a task from a browser or a phone shortcut doesn't see which list was used last in Obsidian, so tasks ended up in changing lists. Decided by the user on 2026-12-29: one setting for all apps, links and scripts; the list is created when it is needed; clearing the setting means "Inbox" again.
 
-The setting is on "Adding tasks" and not on "External apps", because that page exists on computers only and links work on phones too. Tasks that land there leave the previous list alone, so that a capture in the background doesn't redirect the user's next task in the view.
+The setting is on "Adding & editing tasks" and not on "External apps", because that page exists on computers only and links work on phones too. Tasks that land there leave the previous list alone, so that a capture in the background doesn't redirect the user's next task in the view.
 
 <option id="list-per-app" outcome="rejected">
 

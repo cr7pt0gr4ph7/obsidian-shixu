@@ -505,7 +505,7 @@ describe("quick add parsing", () => {
   describe("keyword help in the settings", () => {
     /** Description of a language toggle under "Quick add keywords", split into words */
     function desc(h: Harness, name: string) {
-      return text(settingRow(openSettings(h, "Adding tasks"), name).querySelector(".setting-item-description"));
+      return text(settingRow(openSettings(h, "Adding & editing tasks"), name).querySelector(".setting-item-description"));
     }
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#Chinese description]]
@@ -593,7 +593,7 @@ describe("quick add parsing", () => {
     // @tg: verifies:: [[openspec:quick-add-parsing#Keyword help in the settings#German description]]
     it("lists German keywords and examples in the German toggle's description", async () => {
       const h = await boot();
-      const d = text(settingRow(openSettings(h, "Adding tasks"), "German (Deutsch)").querySelector(".setting-item-description"));
+      const d = text(settingRow(openSettings(h, "Adding & editing tasks"), "German (Deutsch)").querySelector(".setting-item-description"));
       for (const k of ["morgen", "nächsten freitag", "diesen freitag", "kommenden freitag", "alle 3 wochen", "wichtig", "15 uhr"]) expect(d, k).toContain(k);
       expect(d).not.toContain("nächster freitag");
     });
@@ -623,7 +623,7 @@ describe("deadlines in quick add", () => {
   // @tg: verifies:: [[openspec:quick-add-parsing#Deadlines#Keyword help]]
   it("lists the deadline keywords in each language's keyword help", async () => {
     const h = await boot(["zh", "en", "de"]);
-    const el = openSettings(h, "Adding tasks");
+    const el = openSettings(h, "Adding & editing tasks");
     const desc = (name: string) => text(settingRow(el, name).querySelector(".setting-item-description"));
     expect(desc("English")).toContain("due friday");
     expect(desc("English")).toContain("by friday");
