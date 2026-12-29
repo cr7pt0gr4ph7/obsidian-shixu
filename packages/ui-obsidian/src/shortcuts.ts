@@ -84,13 +84,14 @@ export interface CommandShortcut {
 /**
  * Tooltip of an element with a shortcut: `withShortcut("Create task", "Mod+Enter")` is "Create task (Ctrl+Enter)".
  * With a command, the first hotkey the user bound to it follows the fixed key: "New task (N, Alt+N)", or stands
- * alone when there is no fixed key: "Batch (Alt+B)".
+ * alone when there is no fixed key: "Batch (Alt+B)". Several fixed keys are all named, "Search (/, Ctrl+F)"; a hotkey
+ * that is also a fixed key is named once.
  */
 // @tg: implements:: [[openspec:main-view#Shortcuts in tooltips]]
-export function withShortcut(label: string, keys: string | null | undefined, command?: CommandShortcut): string {
-  const names: string[] = [];
-  if (keys) names.push(shortcutKeys(keys));
+export function withShortcut(label: string, keys: string | readonly string[] | null | undefined, command?: CommandShortcut): string {
+  const names = (typeof keys === "string" ? [keys] : (keys ?? [])).filter(Boolean).map(shortcutKeys);
   const hotkey = command ? commandHotkey(command.app, command.command) : null;
-  if (hotkey) names.push(hotkeyText(hotkey));
+  const hotkeyName = hotkey && hotkeyText(hotkey);
+  if (hotkeyName && !names.includes(hotkeyName)) names.push(hotkeyName);
   return names.length ? `${label} (${names.join(", ")})` : label;
 }

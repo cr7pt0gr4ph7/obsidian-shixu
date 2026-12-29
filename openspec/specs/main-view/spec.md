@@ -382,7 +382,7 @@ completed tasks; failed tasks SHALL be left out.
 Typing in the header's search box SHALL filter the tasks of the current board to those whose title,
 note, `#tags` or list name contains the text (case-insensitive), or that have such a subtask. All task
 boards SHALL look at the same places. The search SHALL cover the full history, including completed tasks. The `×` button SHALL clear it, and `/`
-SHALL focus the search box. On boards without their own filter bar a removable pill SHALL show the
+or Ctrl/Cmd+F SHALL focus the search box. On boards without their own filter bar a removable pill SHALL show the
 active query.
 
 #### Scenario: Search finds a completed task
@@ -820,7 +820,7 @@ screen SHALL stay where they are. Scrolled content SHALL pass under the transluc
 
 While the view has focus and no text field is focused, the plugin SHALL handle: `N` opens "New task"
 with defaults from the current section; Shift+`N` opens the "Add task" field of a card (see
-inline-add-row "Opening the field"); `/` focuses the search; `↑`/`↓`, pressed without Alt, select the
+inline-add-row "Opening the field"); `/` focuses the search (so does Ctrl/Cmd+F, see "Focusing the search with Ctrl+F"); `↑`/`↓`, pressed without Alt, select the
 previous/next visible task (wrapping around; in the sidebar they move the focus, see sidebar "Sidebar by keyboard") and open it in the detail drawer, except in batch mode, and
 stop once at a task that is shown in several places, at the first of them; Alt+`↑`/`↓` move the
 selected task (see task-operations "Moving tasks with the keyboard"); Alt+`→`/`←` make it a subtask of
@@ -1236,6 +1236,36 @@ timeline show theirs on hover or focus. On phones, where long-press is the gestu
 - **WHEN** the user clicks the `⋯` button of quadrant Ⅱ
 - **THEN** the menu offers "New task" and "Paste"
 
+### Requirement: Focusing the search with Ctrl+F
+
+While the view is the active tab, Ctrl+F (Cmd+F on macOS) SHALL focus the header's search box and
+select its text, in every section that has one, "Memos", "Goals", "Recently deleted" and "Activity"
+included. Unlike `/` it SHALL also work while a text field of the view has the focus. In the phone
+header, where the box is hidden until it is used, it SHALL be shown. In sections without a search box,
+while "What now?" is shown, while a dialog is open and while an input method editor is composing
+text, the plugin SHALL leave the key alone.
+
+#### Scenario: Focus with Ctrl+F
+- **GIVEN** the search box of "All" holds `abc` and does not have the focus
+- **WHEN** the user presses Ctrl+F (Cmd+F on macOS)
+- **THEN** the search box gets focus with `abc` selected
+- **AND** the same happens in the other sections with a search box
+
+#### Scenario: From a text field
+- **GIVEN** a text field of the detail drawer has the focus
+- **WHEN** the user presses Ctrl+F
+- **THEN** the search box gets focus
+
+#### Scenario: From a field with open suggestions
+- **GIVEN** the list field of the detail drawer has the focus and its suggestions are open
+- **WHEN** the user presses Ctrl+F
+- **THEN** the search box gets focus and the suggestions are closed
+
+#### Scenario: No search box
+- **GIVEN** "Statistics" or the "What now?" screen is shown
+- **WHEN** the user presses Ctrl+F
+- **THEN** the plugin does not handle the key
+
 ### Requirement: Shortcuts in tooltips
 
 Every button or other control in the plugin's interface that has a keyboard shortcut SHALL name the
@@ -1250,18 +1280,19 @@ box and the phone layout's search button ("Search tasks"), the "Undo" button ("U
 the "Batch" button ("Toggle batch mode"), the "Hide completed" toggle ("Toggle hide completed"), the
 layout switch of "All", lists, "My day" and "My week" ("Switch to the next layout"), the "Report" button of "My day" ("Copy
 daily report") and the "What now?" button ("What now?"). The "Undo" button of the sections without tasks SHALL name its hotkey as well. In
-"Memos", "Goals", "Recently deleted" and "Activity" the search box SHALL name only `/`, since "Search
+"Memos", "Goals", "Recently deleted" and "Activity" the search box SHALL name only its fixed keys, `/` and Ctrl+F, since "Search
 tasks" leaves these sections for "All". The hotkey SHALL be written with the modifiers Ctrl, Alt and Shift in this order
 before the key, joined by "+". A hotkey changed in the settings SHALL be named the next time the
 user returns to the view, or moves the pointer or the focus into the header. If Obsidian does not
-make the user's hotkeys available, only the fixed keys SHALL be named.
+make the user's hotkeys available, only the fixed keys SHALL be named. A hotkey that is also a fixed
+key of the control SHALL be named once.
 
 #### Scenario: Header plus names N
 - **THEN** the tooltip of the header's `+` button is "New task (N)"
 
 #### Scenario: Header and board controls
 - **GIVEN** the user just completed the task `a`
-- **THEN** the "Undo" button's tooltip is "Undo (Ctrl+Z)" and the search box and the phone layout's search button have the tooltip "Search (/)"
+- **THEN** the "Undo" button's tooltip is "Undo (Ctrl+Z)" and the search box and the phone layout's search button have the tooltip "Search (/, Ctrl+F)"
 - **AND** in batch mode the "Exit batch" button has the tooltip "Exit batch (Esc)"
 - **AND** in a zoomed matrix quadrant the zoom button has the tooltip "Back to 2×2 (Esc)"
 - **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
@@ -1276,11 +1307,15 @@ make the user's hotkeys available, only the fixed keys SHALL be named.
 
 #### Scenario: User hotkey after the fixed key
 - **GIVEN** the user bound Alt+N to "Quiet Tasks: New task in current section" and Ctrl+Shift+F to "Quiet Tasks: Search tasks"
-- **THEN** the tooltip of the header's `+` button is "New task (N, Alt+N)" and the search box has the tooltip "Search (/, Ctrl+Shift+F)"
+- **THEN** the tooltip of the header's `+` button is "New task (N, Alt+N)" and the search box has the tooltip "Search (/, Ctrl+F, Ctrl+Shift+F)"
+
+#### Scenario: Hotkey equal to a fixed key
+- **GIVEN** the user bound Ctrl+F to "Quiet Tasks: Search tasks"
+- **THEN** the search box has the tooltip "Search (/, Ctrl+F)"
 
 #### Scenario: Search box in the other sections
 - **GIVEN** the user bound Ctrl+Shift+F to "Quiet Tasks: Search tasks"
-- **THEN** the search box has the tooltip "Search (/)" in "Memos", "Goals", "Recently deleted" and "Activity"
+- **THEN** the search box has the tooltip "Search (/, Ctrl+F)" in "Memos", "Goals", "Recently deleted" and "Activity"
 
 #### Scenario: User hotkey on a control without a fixed key
 - **GIVEN** the user bound Alt+B to "Quiet Tasks: Toggle batch mode"

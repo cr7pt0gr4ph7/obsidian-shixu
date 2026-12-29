@@ -8,6 +8,12 @@ import { StableInputSuggest } from "./placement";
 export const MAX_SUGGESTIONS = 50;
 
 /**
+ * Sent by an input whose suggestion list is open when Ctrl/Cmd+F is pressed; bubbles, `detail` is the key event. Obsidian
+ * gives the key to the list's Scope instead of the view's, so the view listens for this. `preventDefault()` claims the key
+ */
+export const SEARCH_KEY_EVENT = "qx-search-key";
+
+/**
  * An input that picks something from its suggestions. Enter and Escape belong to the open suggestion list, which
  * `consumes` tells; the input has the class `is-suggesting` while it is open
  */
@@ -23,6 +29,10 @@ export abstract class PickerSuggest<T> extends StableInputSuggest<T> {
   ) {
     super(app, inputEl);
     this.limit = limit;
+    this.scope.register(["Mod"], "F", (ev: KeyboardEvent) => {
+      if (inputEl.dispatchEvent(new CustomEvent(SEARCH_KEY_EVENT, { bubbles: true, cancelable: true, detail: ev }))) return;
+      return false;
+    });
   }
 
   /**

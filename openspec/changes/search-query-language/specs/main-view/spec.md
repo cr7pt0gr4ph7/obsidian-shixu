@@ -9,7 +9,7 @@ several words SHALL all match. All task boards SHALL look at the same places. Th
 filters and the matrix filters: a task SHALL be shown only if it passes all of them, and neither
 SHALL change the other. A search for text SHALL cover the full history, including completed tasks
 (see "Hide completed tasks"). The `×` button SHALL clear it, and `/`
-SHALL focus the search box. On boards without their own filter bar a removable pill SHALL show the
+or Ctrl/Cmd+F SHALL focus the search box. On boards without their own filter bar a removable pill SHALL show the
 active query as it was typed.
 
 #### Scenario: Search finds a completed task
