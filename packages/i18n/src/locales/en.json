@@ -1913,7 +1913,7 @@
     "pull": "Pull something from Unscheduled"
   },
   "calendar": {
-    "heading": "Calendars",
+    "heading": "External calendars",
     "headingDesc": "Shows events of .ics calendars on \"My day\", \"My week\", \"My month\" and \"Schedule\", from an address (Google, Outlook, iCloud and others can share one) or a file in the vault. Events are read-only and never counted as tasks.",
     "secrets": "Keep addresses out of the settings file",
     "secretsDesc": "Anyone with its address can usually read a calendar, and the settings file may be synced or committed with the vault. When on, addresses are kept in Obsidian's secret storage and have to be entered once on each device.",

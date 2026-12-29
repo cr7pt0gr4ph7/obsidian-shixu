@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
+The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "Markdown settings", "External apps" and "History & backups".
 
 - defines:: [[openspec:settings#Settings pages]]
 
@@ -160,9 +160,9 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
-### Calendars
+### External calendars
 
-The settings page "Calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled", then "Refresh calendars" and the "Keep addresses out of the settings file" toggle.
+The settings page "External calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled", then "Refresh calendars" and the "Keep addresses out of the settings file" toggle.
 
 "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 

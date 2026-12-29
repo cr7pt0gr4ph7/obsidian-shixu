@@ -1,5 +1,5 @@
 // Calendar events on the planning boards: event rows and chips, the event line of day cards, the details panel, the
-// events button's warning mark and the "Calendars" settings rows. An event takes its feed's color from `--qx-ev`.
+// events button's warning mark and the "External calendars" settings rows. An event takes its feed's color from `--qx-ev`.
 @use "breakpoints" as *;
 
 .qx-event {
@@ -250,7 +250,7 @@
   }
 }
 
-// "Calendars" settings: one row per feed with its status below. Not scoped to `.qx-settings`: Obsidian 1.13 and
+// "External calendars" settings: one row per feed with its status below. Not scoped to `.qx-settings`: Obsidian 1.13 and
 // later render the definitions themselves, without the class (as for `.qx-group-rule`).
 .qx-feed-row {
   flex-wrap: wrap;

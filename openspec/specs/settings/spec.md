@@ -47,7 +47,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
-- "Calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
+- "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 - "Markdown settings" (see "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
 - "History & backups" (see "History settings" and "Settings backups")

@@ -1834,7 +1834,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page "Calendars": its description, a list with one row per feed (name, source, color, "Enabled" and its status),
+   * The page "External calendars": its description, a list with one row per feed (name, source, color, "Enabled" and its status),
    * built like the grouping rules, then "Refresh" and "Keep addresses out of the settings file". Rows are rendered again when
    * feeds are added, deleted or get a new source.
    */

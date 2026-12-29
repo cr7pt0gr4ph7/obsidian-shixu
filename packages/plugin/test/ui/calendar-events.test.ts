@@ -56,8 +56,8 @@ async function show(h: Harness, label: string) {
   await h.click(h.railItem(label));
 }
 
-/** Open the settings page "Calendars", attached to the document */
-function settingsTab(h: Harness, el = openSettings(h, "Calendars")) {
+/** Open the settings page "External calendars", attached to the document */
+function settingsTab(h: Harness, el = openSettings(h, "External calendars")) {
   return {
     el,
     setting: (name: string) => settingRow(el, name),
@@ -153,10 +153,10 @@ describe("calendar events", () => {
 
   describe("calendar feeds", () => {
     // @tg: verifies:: [[openspec:calendar-events#Calendar feeds#No feeds]]
-    it("has a Calendars section that explains feeds while there are none", async () => {
+    it("has an External calendars page that explains feeds while there are none", async () => {
       const h = await setup({ now: NOW });
       const t = settingsTab(h);
-      expect([...t.el.querySelectorAll(".setting-item-heading .setting-item-name")].map(text)).toContain("Calendars");
+      expect([...t.el.querySelectorAll(".setting-item-heading .setting-item-name")].map(text)).toContain("External calendars");
       expect(t.rows()).toHaveLength(0);
       expect(t.el.textContent).toContain("No calendars yet.");
     });
@@ -387,7 +387,7 @@ describe("calendar events", () => {
   describe("settings page", () => {
     // @tg: verifies:: [[openspec:calendar-events#Calendar feeds#Number of calendars on the link]]
     it("says on the link how many calendars there are", async () => {
-      const value = (h: Harness) => text(settingRow(openSettings(h), "Calendars").querySelector(".qx-settings-page-value"));
+      const value = (h: Harness) => text(settingRow(openSettings(h), "External calendars").querySelector(".qx-settings-page-value"));
       const h = await withFeed({ feeds: [FEED, { ...FEED, id: "feed-2", name: "Home" }] });
       expect(value(h)).toBe("2 calendars");
       const t = settingsTab(h);
