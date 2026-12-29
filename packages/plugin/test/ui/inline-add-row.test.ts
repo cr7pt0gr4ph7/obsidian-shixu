@@ -242,7 +242,6 @@ describe("inline add row", () => {
       const input = await openField(h, section(h, "Home"));
       await add(h, input, "Buy bread", { ctrl: true });
       expect(h.lines("Home")).toEqual(["- [ ] Buy bread"]);
-      expect(field(h, section(h, "Home"))).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:inline-add-row#Adding a task#Quick-add parsing]]
@@ -725,7 +724,7 @@ describe("add subtask line", () => {
     expect(chip(h)).toBeNull();
     expect(h.$(".qx-addrow-expand")).toBeNull();
     await add(h, input, "B");
-    await add(h, input, "C", { ctrl: true });
+    await add(h, input, "C");
     expect(task(h).children.map((c) => c.title)).toEqual(["A", "B", "C"]);
     expect(h.store.lists[0].tasks).toHaveLength(1);
     expect(input.value).toBe("");
@@ -820,6 +819,102 @@ describe("add subtask line", () => {
     await h.press("N", { shift: true }, h.root);
     expect(subField(h)).toBeNull();
     expect(document.activeElement).toBe(field(h, section(h, "Home")));
+  });
+});
+
+describe("switching between tasks and subtasks", () => {
+  const subField = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow-sub .qx-addrow-input", root) as HTMLInputElement | null;
+  const taskField = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow:not(.qx-addrow-sub) .qx-addrow-input", root) as HTMLInputElement | null;
+  const row = (h: Harness, title: string, root: ParentNode = h.root) => h.$$(".qx-task", root).find((r) => text(r.querySelector(".qx-title-text")) === title)!;
+  const ctrl = { ctrl: true };
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#On to the subtasks]]
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Back to tasks with a last subtask]]
+  it.each([["sections", ALL], ["kanban", KANBAN]])("adds a task, its subtasks and the next task without the mouse (%s)", async (_, settings) => {
+    const h = await setup({ files: { Work: "- [ ] w", Home: "- [ ] x" }, settings });
+    const card = () => (settings === KANBAN ? column(h, "Home") : section(h, "Home"));
+    await add(h, await openField(h, card()), "Plan trip", ctrl);
+    expect(document.activeElement).toBe(subField(h, row(h, "Plan trip", card())));
+    expect(taskField(h)).toBeNull();
+    await add(h, subField(h)!, "Book train");
+    expect(document.activeElement).toBe(subField(h));
+    await add(h, subField(h)!, "Pack", ctrl);
+    expect(document.activeElement).toBe(taskField(h, card()));
+    expect(subField(h)).toBeNull();
+    await add(h, taskField(h)!, "Next");
+    expect(h.lines("Home")).toEqual(["- [ ] x", "- [ ] Plan trip", "  - [ ] Book train", "  - [ ] Pack", "- [ ] Next"]);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Back to tasks from the empty field]]
+  it("goes back from the empty subtask field, and the task shows no line", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await add(h, await openField(h, section(h, "Home")), "Plan trip", ctrl);
+    await h.press("Enter", ctrl, subField(h)!);
+    expect(document.activeElement).toBe(taskField(h));
+    expect(h.$(".qx-addrow-sub")).toBeNull();
+    // The empty "Add task" field has nothing to go on to
+    await h.press("Enter", ctrl, taskField(h)!);
+    expect(document.activeElement).toBe(taskField(h));
+    expect(h.lines("Home")).toEqual(["- [ ] Plan trip"]);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Leaving without a subtask]]
+  it("hides the line of a task without subtasks on Escape, but keeps a draft", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await add(h, await openField(h, section(h, "Home")), "Plan trip", ctrl);
+    await h.type(subField(h)!, "Pa");
+    await h.click(line(h, section(h, "Home"))!);
+    expect(h.$("button.qx-addrow-sub")).not.toBeNull();
+    await h.click(h.$("button.qx-addrow-sub")!);
+    expect(subField(h)!.value).toBe("Pa");
+    await h.press("Escape", {}, subField(h)!);
+    expect(h.$(".qx-addrow-sub")).toBeNull();
+    expect(h.lines("Home")).toEqual(["- [ ] Plan trip"]);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#From a clicked subtask line]]
+  it("goes from a clicked subtask line to the Add task field of its section", async () => {
+    const h = await setup({ files: { Home: "- [ ] x", Work: "- [ ] P\n  - [ ] A" }, settings: ALL });
+    await h.click(h.$(".qx-chevron", row(h, "P"))!);
+    await h.click(h.$("button.qx-addrow-sub")!);
+    await add(h, subField(h)!, "Call", ctrl);
+    expect(h.lines("Work")).toEqual(["- [ ] P", "  - [ ] A", "  - [ ] Call"]);
+    expect(document.activeElement).toBe(taskField(h, section(h, "Work")));
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Task shown in another day card]]
+  it("follows a task to another day card and comes back to the first one", async () => {
+    const h = await setup({ files: { Home: "" }, now: "2026-12-18T10:00" });
+    await add(h, await openField(h, cardFor(h, "Today")), "Dentist tomorrow", ctrl);
+    expect(document.activeElement).toBe(subField(h, cardFor(h, "Tomorrow")));
+    await h.press("Enter", ctrl, subField(h)!);
+    expect(document.activeElement).toBe(taskField(h, cardFor(h, "Today")));
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#New task not shown]]
+  it("stays in the Add task field when the board does not show the new task", async () => {
+    const h = await setup({ files: { Home: "" }, now: "2026-12-18T10:00" });
+    await add(h, await openField(h, cardFor(h, "Today")), "Dentist 2027-03-18", ctrl);
+    expect(h.store.lists[0].tasks[0].due).toBe("2027-03-18");
+    expect(document.activeElement).toBe(taskField(h, cardFor(h, "Today")));
+    expect(taskField(h)!.value).toBe("");
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Board without Add task lines]]
+  it("keeps the subtask field on a board without Add task lines", async () => {
+    const h = await setup({ files: { Home: "- [ ] P\n  - [ ] A" }, settings: { defaultSection: "matrix" as const } });
+    await h.click(h.$(".qx-chevron", row(h, "P"))!);
+    await h.click(h.$("button.qx-addrow-sub")!);
+    await add(h, subField(h)!, "Call", ctrl);
+    expect(h.lines("Home")).toEqual(["- [ ] P", "  - [ ] A", "  - [ ] Call"]);
+    expect(document.activeElement).toBe(subField(h));
+  });
+
+  it("adds as done with Ctrl+Shift+Enter without switching", async () => {
+    const h = await setup({ files: { Home: "" }, settings: ALL });
+    await add(h, await openField(h, section(h, "Home")), "Call mum", { ctrl: true, shift: true });
+    expect(document.activeElement).toBe(taskField(h));
+    expect(h.$(".qx-addrow-sub")).toBeNull();
   });
 });
 

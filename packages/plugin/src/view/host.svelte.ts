@@ -18,6 +18,9 @@ import { AddTaskModal } from "./modals/addTask";
 import type { ViewFilter } from "./filters";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 
+/** The cards and columns that can have an "Add task" line */
+const CARD = ".qx-list-section, .qx-col, .qx-day-card";
+
 /** Options of the "New task" dialog opened from a host (the "Add task" line's hand-over) */
 export interface AddModalOptions {
   dateStr?: string;
@@ -72,7 +75,9 @@ export class TaskHost {
   readonly addRowDrafts = new SvelteMap<string, string>();
   /** The preview chips switched off in the "Add task" fields, kept like their text */
   protected readonly addRowPartsOff = new Map<string, SvelteSet<QuickAddPart>>();
-  /** Add the task of the focused "Add task" field (done: as completed), for Ctrl/Cmd(+Shift)+Enter claimed by the view's Scope */
+  /** The "Add task" field from which Ctrl/Cmd+Enter went on to the subtasks of the task it added: the same key goes back there */
+  private addRowOrigin: { taskId: string; key: string } | null = null;
+  /** Ctrl/Cmd+Enter in the focused "Add task" or "Add subtask" field (done: with Shift), claimed by the view's Scope */
   addRowSubmit: ((done: boolean) => void) | null = null;
   /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
   addRowHandOver: (() => void) | null = null;
@@ -358,6 +363,51 @@ export class TaskHost {
     input.focus();
     input.scrollIntoView({ block: "nearest" });
     return true;
+  }
+
+  /** The "Add task" line or field of the card that holds the element, otherwise the first one shown; null on boards without one */
+  addTaskLineNear(el: Element | null | undefined): HTMLElement | null {
+    // Not the "Add subtask" lines of expanded tasks, which stand before the card's own line
+    const line = ".qx-addrow:not(.qx-addrow-sub)";
+    return el?.closest(CARD)?.querySelector<HTMLElement>(line) ?? this.contentEl.querySelector<HTMLElement>(line);
+  }
+
+  /**
+   * Go on from the "Add task" field `key` (in the element `from`) to the subtasks of the task it just added: expand the
+   * task and open its "Add subtask" field. False, with nothing changed, if the board doesn't show the task.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+  openSubtaskRow(taskId: string, key: string, from: Element | undefined): boolean {
+    flushSync();
+    // The row in the same card first: a task over several days is shown in several
+    const sel = `.qx-task[data-id="${CSS.escape(taskId)}"]`;
+    const row = from?.closest(CARD)?.querySelector(sel) ?? this.contentEl.querySelector(sel);
+    if (!row) return false;
+    this.expanded.add(taskId);
+    // A task without subtasks shows its line only while the open field is one of its own (see `TaskRow.svelte`)
+    this.addRowKey = `sub:${taskId}:`;
+    flushSync();
+    const line = row.querySelector<HTMLElement>(":scope > .qx-sub-addrow > .qx-addrow")?.dataset.card;
+    if (!line || !this.openAddRow(line)) {
+      this.openAddRow(key);
+      return false;
+    }
+    this.addRowOrigin = { taskId, key };
+    return true;
+  }
+
+  /**
+   * Go back from the "Add subtask" field of a task (in the element `from`) to adding top-level tasks: in the field the
+   * task was added from, otherwise in that of the card. False, with nothing changed, on boards without "Add task" lines.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+  openTaskRow(taskId: string, from: Element | undefined): boolean {
+    const origin = this.addRowOrigin?.taskId === taskId ? this.addRowOrigin.key : null;
+    const lines = [...this.contentEl.querySelectorAll<HTMLElement>(".qx-addrow")];
+    const key = origin && lines.some((el) => el.dataset.card === origin) ? origin : this.addTaskLineNear(from)?.dataset.card;
+    if (!key) return false;
+    this.addRowOrigin = null;
+    return this.openAddRow(key);
   }
 
   // ---------- Reading view preferences ----------

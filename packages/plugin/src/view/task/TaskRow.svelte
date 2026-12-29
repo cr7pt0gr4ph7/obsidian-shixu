@@ -102,6 +102,10 @@
   const doneChildren = $derived(t.children.filter((c) => !isOpenStatus(c.status)));
   const openChildren = $derived(t.children.filter((c) => isOpenStatus(c.status)));
   const expanded = $derived(ctx.expanded.has(t.id));
+  // Ctrl/Cmd+Enter in an "Add task" field goes on to the new task's subtasks: it shows the "Add subtask" line, while its
+  // field is open or holds a draft, although it has none yet
+  // @tg: implements:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+  const enteringSubtasks = $derived(expanded && (!!ctx.addRowKey?.startsWith(`sub:${t.id}:`) || ctx.addRowDrafts.has(`sub:${t.id}`)));
   // A search opens the completed subtasks. Closing them then lasts until the search changes, and leaves the state the
   // row has without a search as it is
   let showDoneSubs = $derived(!!ctx.rowQuery() || ctx.expandedDoneSubs.has(t.id));
@@ -538,7 +542,7 @@
       <TaskRow {ctx} {list} task={c} depth={depth + 1} {contextDate} />
     {/each}
     <!-- Not in batch mode, like the "Add task" lines -->
-    {#if t.children.length && !batchRow}
+    {#if (t.children.length || enteringSubtasks) && !batchRow}
       <div class="qx-sub-addrow qx-depth-{Math.min(depth + 1, 4)}"><AddRow {ctx} cardKey="sub:{t.id}" list={list.name} parentId={t.id} /></div>
     {/if}
     {#if doneChildren.length}

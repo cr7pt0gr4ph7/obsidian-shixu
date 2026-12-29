@@ -7,6 +7,7 @@
    * stays there as a draft (`ctx.addRowDrafts`) until the board is left.
    * With `parentId` it is the "Add subtask" line of a task's expanded subtasks: like the subtask input of the detail
    * drawer it takes no defaults, offers no templates and has no hand-over to the "New task" dialog.
+   * Ctrl/Cmd+Enter adds too, then switches: from a new task to its subtasks, and from subtasks back to tasks.
    */
   import { Notice } from "obsidian";
   import { flushSync } from "svelte";
@@ -107,27 +108,32 @@
   // @tg: implements:: [[openspec:inline-add-row#Adding a task as done]] {reviewed: "fp:ce9ed52ac16e"}
   // @tg: implements:: [[openspec:inline-add-row#Focus and scroll after adding]] {reviewed: "fp:ce9ed52ac16e"}
   // @tg: implements:: [[openspec:inline-add-row#Add subtask line]]
-  async function submit(done: boolean) {
+  // @tg: implements:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+  async function submit(done: boolean, switchLevel = false) {
     if (submitting) return;
     const v = text.trim();
     const target = targetList;
+    // All subtasks are added: the empty field goes back to tasks as well
+    if (!v && parentId && switchLevel) ctx.openTaskRow(parentId, rowEl);
     if (!v || !target) return;
     submitting = true;
+    let added: string | null = null;
     try {
       // The new row above the field and the count tell enough: no notice, as in the detail drawer
       if (parentId) {
-        if (!(await ctx.store.addTask(target, v, parentId, { status: done ? completedBox() : openBox(), partsOff: off }))) return;
+        added = await ctx.store.addTask(target, v, parentId, { status: done ? completedBox() : openBox(), partsOff: off });
+        if (!added) return;
       } else {
         const parsedDue = parseSmartInput(v, undefined, off).due;
         // The store merges these with what the text says: a typed date or tag takes precedence or is added
         const tag = ctx.defaultTag();
-        const id = await ctx.store.addTask(target, v, undefined, {
+        added = await ctx.store.addTask(target, v, undefined, {
           due: date ?? (done ? today() : null),
           tags: tag ? [tag] : undefined,
           status: done ? completedBox() : openBox(),
           partsOff: off,
         });
-        if (!id) return;
+        if (!added) return;
         let msg = done ? tr("modal.addedCompletedTaskTo", { listName: target }) : tr("modal.addedTo", { listName: target });
         // The task is not shown in this day card: say where it went
         if (date && parsedDue && parsedDue !== date) msg = tr("view.noticeWithDate", { notice: msg, date: humanDate(parsedDue) });
@@ -138,6 +144,8 @@
     } finally {
       submitting = false;
     }
+    // Not if the user went elsewhere in the meantime
+    if (switchLevel && ctx.addRowKey === rowKey && (parentId ? ctx.openTaskRow(parentId, rowEl) : ctx.openSubtaskRow(added, rowKey, rowEl))) return;
     // The row of the new task may have pushed the field out of view
     flushSync();
     if (ctx.addRowKey === rowKey && inputEl) {
@@ -214,13 +222,13 @@
     if (ev.altKey && !withMod && !ev.shiftKey) {
       if (!parentId) handOver();
     }
-    else if (!ev.altKey) void submit(ev.shiftKey);
+    else if (!ev.altKey) void submit(ev.shiftKey, withMod && !ev.shiftKey);
   }
 
   // Ctrl/Cmd(+Shift)+Enter reaches the field through the view's Scope while the field has the focus
   // @tg: implements:: [[openspec:inline-add-row#Add task line on phones]] {reviewed: "fp:ce9ed52ac16e"}
   function onFocus() {
-    ctx.addRowSubmit = (done) => void submit(done);
+    ctx.addRowSubmit = (done) => void submit(done, !done);
     ctx.addRowHandOver = parentId ? null : handOver;
     // On phones the on-screen keyboard slides in over the lower half of the view
     if (isCoarsePointer()) window.setTimeout(() => inputEl?.scrollIntoView({ block: "center" }), 300);

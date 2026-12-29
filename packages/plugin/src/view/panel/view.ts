@@ -28,7 +28,7 @@ export class TodayPanelView extends ItemView {
     super(leaf);
     this.ctx = new TodayPanelContext(this.app, this.contentEl, store, saveSettings, openMyDay, focus);
     // The "Add task" line's keys, which Obsidian's keymap would take otherwise (as in the Quiet Tasks view): Ctrl/Cmd+Enter adds
-    // the task (with Shift as completed), Alt+Enter hands it over to the "New task" dialog. No other shortcut of the
+    // the task and goes on to its subtasks (with Shift adds it as completed), Alt+Enter hands it over to the "New task" dialog. No other shortcut of the
     // Quiet Tasks view acts here.
     this.scope = new Scope(this.app.scope);
     const inAddRow = () => {

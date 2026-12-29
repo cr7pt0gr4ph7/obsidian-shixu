@@ -487,7 +487,10 @@ A task's expanded subtasks end, before the completed ones, with a muted "Add sub
 
 It is the same `AddRow.svelte`, given the parent's id by `packages/plugin/src/view/task/TaskRow.svelte`. Its key in `ctx.addRowKey` also holds a component id, because a task can be shown in several cards at once; the draft is kept per task. Shift+`N` skips these lines ([[packages/plugin/src/view/keyboard.ts#openAddRowForSelection]]). See [[decisions#Add subtask line works like the drawer's input]].
 
+Ctrl/Cmd+Enter switches between the levels: [[packages/plugin/src/view/host.svelte.ts#TaskHost#openSubtaskRow]] goes from a new task to its subtasks, [[packages/plugin/src/view/host.svelte.ts#TaskHost#openTaskRow]] goes back. A new task has no subtasks yet, so its row shows the line only while `ctx.addRowKey` is one of its own or a draft exists. See [[decisions#Ctrl+Enter switches between tasks and subtasks]].
+
 - defines:: [[openspec:inline-add-row#Add subtask line]]
+- defines:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
 
 ## Menu button
 

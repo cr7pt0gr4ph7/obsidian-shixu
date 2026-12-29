@@ -53,7 +53,7 @@ export class QxView extends ItemView {
     const onModEnter = (ev: KeyboardEvent) => {
       const ctx = this.ctx;
       if (isImeEvent(ev)) return;
-      // An "Add task" field: Ctrl/Cmd+Enter adds the task, with Shift as completed
+      // An "Add task" field: Ctrl/Cmd+Enter adds the task and goes on to its subtasks (or back), with Shift adds it as completed
       const active = document.activeElement;
       if (ctx.addRowSubmit && active instanceof HTMLElement && active.classList.contains("qx-addrow-input") && this.contentEl.contains(active)) {
         ctx.addRowSubmit(ev.shiftKey);

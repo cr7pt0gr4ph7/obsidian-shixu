@@ -4,7 +4,7 @@
 
 Defines the "Add task" line in cards and columns: where it is shown, the field it turns into, its
 keys, the defaults it takes from its card, the live preview, the list chip of day cards, handing
-over to the "New task" dialog, focus and scroll after adding, input method editors and phones. Also
+over to the "New task" dialog, switching between tasks and subtasks, focus and scroll after adding, input method editors and phones. Also
 defines the "Add subtask" line of a task's expanded subtasks.
 
 ## Requirements
@@ -103,7 +103,8 @@ the first card that shows the line, and scroll it into view. It SHALL NOT open a
 ### Requirement: Adding a task
 
 Enter or Ctrl/Cmd+Enter in the field SHALL add the task to the end of its list, with the text read
-by quick-add parsing, show the notice "Added to <list>", clear the field and keep it open. When the
+by quick-add parsing, show the notice "Added to <list>" and clear the field. Enter SHALL keep it
+open; Ctrl/Cmd+Enter SHALL go on to the task's subtasks (see "Switching between tasks and subtasks"). When the
 task is not shown in the card it was typed in because of a recognized date, the notice SHALL also
 name the date. An empty field SHALL add nothing. A second submission while one is in progress SHALL
 be ignored. Each added task SHALL be one undo step.
@@ -120,7 +121,7 @@ be ignored. Each added task SHALL be one undo step.
 
 #### Scenario: Ctrl+Enter adds
 - **WHEN** the user types `Buy bread` and presses Ctrl+Enter (Cmd+Enter on macOS)
-- **THEN** the open task `Buy bread` is added and the field stays open
+- **THEN** the open task `Buy bread` is added, once
 
 #### Scenario: Quick-add parsing
 - **GIVEN** today is 2026-12-18 and the field of the `Home` section is open
@@ -384,9 +385,10 @@ subtasks of its own. The line SHALL NOT be shown in batch mode.
 
 It SHALL open, keep its draft and be left like the "Add task" line (see "Opening the field" and
 "Leaving the field"), with the live preview and the phones' send button. If the task is shown in
-several cards, only the clicked line SHALL open. Enter or Ctrl/Cmd+Enter SHALL add the text, read by
-quick-add parsing, as the last subtask, and Shift+Enter or Ctrl/Cmd+Shift+Enter as a completed one;
-the field SHALL be cleared, stay open and keep the focus, and no notice SHALL be shown. Each added
+several cards, only the clicked line SHALL open. Enter SHALL add the text, read by quick-add parsing,
+as the last subtask, and Shift+Enter or Ctrl/Cmd+Shift+Enter as a completed one; the field SHALL be
+cleared, stay open and keep the focus, and no notice SHALL be shown. Ctrl/Cmd+Enter SHALL add the
+subtask too and go back to adding tasks (see "Switching between tasks and subtasks"). Each added
 subtask SHALL be one undo step.
 
 The subtask SHALL get no date from the day card, no active tag and none of the list's defaults for
@@ -444,3 +446,58 @@ Alt+Enter SHALL do nothing in it.
 #### Scenario: Escape discards the subtask
 - **WHEN** the user types `Bu` in the field and presses Escape
 - **THEN** no subtask is added and the line "Add subtask" is shown
+
+### Requirement: Switching between tasks and subtasks
+
+After adding the task of an "Add task" field, Ctrl/Cmd+Enter SHALL expand the new task and open its
+"Add subtask" field with the focus, although the task has no subtasks yet. If the board does not show
+the new task, the "Add task" field SHALL stay open with the focus. In the empty "Add task" field,
+Ctrl/Cmd+Enter SHALL do nothing.
+
+In an "Add subtask" field, Ctrl/Cmd+Enter SHALL add the typed subtask, if any, and open an "Add task"
+field with the focus: the one the task was added from, otherwise that of the card the task is shown
+in, otherwise the first one on the board. On boards without "Add task" lines the subtask SHALL be
+added and the field SHALL stay open.
+
+A task without subtasks SHALL show its "Add subtask" line only while the field is open or holds a
+draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
+
+#### Scenario: On to the subtasks
+- **GIVEN** the "Add task" field of the `Home` section is open
+- **WHEN** the user types `Plan trip` and presses Ctrl+Enter (Cmd+Enter on macOS)
+- **THEN** `Plan trip` is added to `Home`, and the "Add subtask" field below it is open and has the focus
+
+#### Scenario: Back to tasks with a last subtask
+- **GIVEN** the user added `Plan trip` with Ctrl+Enter and then the subtask `Book train` with Enter
+- **WHEN** the user types `Pack` and presses Ctrl+Enter
+- **THEN** `Plan trip` has the subtasks `Book train` and `Pack`, and the "Add task" field of `Home` is open and has the focus
+
+#### Scenario: Back to tasks from the empty field
+- **GIVEN** the user added `Plan trip` with Ctrl+Enter
+- **WHEN** the user presses Ctrl+Enter in the empty "Add subtask" field
+- **THEN** no subtask is added, the "Add task" field has the focus and `Plan trip` shows no "Add subtask" line
+
+#### Scenario: Leaving without a subtask
+- **GIVEN** the user added `Plan trip` with Ctrl+Enter
+- **WHEN** the user presses Escape in the "Add subtask" field
+- **THEN** `Plan trip` stays, without an "Add subtask" line
+
+#### Scenario: From a clicked subtask line
+- **GIVEN** the user clicked "Add subtask" of a task in the `Work` section
+- **WHEN** the user types `Call` and presses Ctrl+Enter
+- **THEN** the subtask is added and the "Add task" field of `Work` has the focus
+
+#### Scenario: Task shown in another day card
+- **GIVEN** today is 2026-12-18 and the "Add task" field of today's card in "My day" is open
+- **WHEN** the user types `Dentist tomorrow` and presses Ctrl+Enter, and then Ctrl+Enter again
+- **THEN** the "Add subtask" field opens in tomorrow's card, and then the "Add task" field of today's card has the focus
+
+#### Scenario: New task not shown
+- **GIVEN** the "Add task" field of today's card in "My day" is open
+- **WHEN** the user adds a task dated three months ahead with Ctrl+Enter
+- **THEN** the task is added and the "Add task" field stays open with the focus
+
+#### Scenario: Board without Add task lines
+- **GIVEN** the user clicked "Add subtask" of a task in "Matrix"
+- **WHEN** the user types `Call` and presses Ctrl+Enter
+- **THEN** the subtask is added and the "Add subtask" field stays open with the focus

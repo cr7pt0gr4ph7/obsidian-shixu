@@ -184,11 +184,7 @@ export function onAltArrowKey(ctx: QxViewContext, ev: KeyboardEvent) {
 export function openAddRowForSelection(ctx: QxViewContext): boolean {
   const root = ctx.contentEl;
   const selected = ctx.selectedId ? root.querySelector(`.qx-task[data-id="${CSS.escape(ctx.selectedId)}"]`) : null;
-  const card = selected?.closest(".qx-list-section, .qx-col, .qx-day-card");
-  // Not the "Add subtask" lines of expanded tasks, which stand before the card's own line
-  const line = ".qx-addrow:not(.qx-addrow-sub)";
-  const row = card?.querySelector<HTMLElement>(line) ?? root.querySelector<HTMLElement>(line);
-  const key = row?.dataset.card;
+  const key = ctx.addTaskLineNear(selected)?.dataset.card;
   return key ? ctx.openAddRow(key) : false;
 }
 
