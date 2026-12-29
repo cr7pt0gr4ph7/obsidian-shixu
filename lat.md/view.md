@@ -674,7 +674,7 @@ The "What now?" screen has an order of its own, which the sort mode does not cha
 
 ## Keyboard
 
-The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` search, `↑`/`↓` select, Alt+`↑`/`↓` move, Space complete, `F` focus, Ctrl/Cmd+X, C and V cut, copy and paste, Ctrl/Cmd+Z undo, and a layered Escape.
+The view handles its own keys while it has focus: `N` new task, Shift+`N` the "Add task" field, `/` or Ctrl+F search, `↑`/`↓` select, with Alt move, Space complete, `F` focus, Ctrl/Cmd+X, C and V clipboard, Ctrl/Cmd+Z undo, and a layered Escape.
 
 `W` opens the [[view#What now]] screen. `F` starts focus on the selected open task, or pauses and resumes the session if that task is the focused one; the focus buttons name it in their tooltips.
 
@@ -690,6 +690,8 @@ When no element has the focus (after opening the view by a command, or when the 
 
 Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
 
+It also claims Ctrl/Cmd+F ("Search current file" in Obsidian) for the search box of the header, from a text field too ([[packages/plugin/src/view/keyboard.ts#onSearchKey]]). While a field's suggestion list is open, its own Scope is active instead and hands the key on as an event ([[packages/ui-obsidian/src/suggest/picker.ts#SEARCH_KEY_EVENT]]); see [[decisions#Ctrl+F focuses the view's search]].
+
 The control with the keyboard focus has a 2px outline in the accent color, from one `:focus-visible` rule in `_utilities.scss` for all views and dialogs: Obsidian marks focus with a box shadow, which most of the plugin's controls replace. Fields and the details have a focus glow instead.
 
 Keys an input method editor sends while it composes text are left to it and trigger no shortcut; see [[constraints#Input method editors]].
@@ -697,6 +699,7 @@ Keys an input method editor sends while it composes text are left to it and trig
 These fixed keys stay next to the [[view#Commands]], to which users bind their own hotkeys: a bound hotkey reaches Obsidian's keymap first and runs the command instead, so no action runs twice. See [[decisions#Fixed keys stay next to commands]].
 
 - defines:: [[openspec:main-view#Keyboard shortcuts]]
+- defines:: [[openspec:main-view#Focusing the search with Ctrl+F]]
 - defines:: [[openspec:main-view#Escape key]]
 - defines:: [[openspec:main-view#Visible keyboard focus]]
 
@@ -713,7 +716,7 @@ Header controls whose action is also one of the [[view#Commands]] name the first
 | Control | Fixed key | Command |
 | --- | --- | --- |
 | `+` button | `N` | `view-new-task` |
-| search box, phone search button | `/` | `search-tasks`; not in "Memos", "Goals", "Recently deleted" and "Activity", which the command leaves for "All" |
+| search box, phone search button | `/`, Ctrl+F | `search-tasks`; not in "Memos", "Goals", "Recently deleted" and "Activity", which the command leaves for "All" |
 | "Undo" | Ctrl+Z | `view-undo` |
 | "Batch" / "Exit batch" | – / Esc | `view-toggle-batch-mode` |
 | "Hide completed" toggle | – | `view-toggle-hide-completed` |

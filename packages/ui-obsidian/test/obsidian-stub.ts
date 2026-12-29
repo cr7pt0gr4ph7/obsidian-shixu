@@ -21,6 +21,7 @@ export class Modal {
 
 /** Opens and closes; the suggestions themselves are Obsidian's */
 export class AbstractInputSuggest<T> {
+  scope = { register: () => ({}) };
   limit = 100;
   constructor(
     public app: unknown,

@@ -461,7 +461,7 @@ same task with its changes.
 While the screen is shown and no text field or drawer has the focus, the plugin SHALL handle: Space
 "Done"; `→` "Not now"; `L` "Later today"; Enter "Open"; `F` "Start focus", or pause and resume for
 the suggested task's session; Ctrl/Cmd+Z undo; and on "Done. Another?": Enter or `→` "Next". The
-view's other keys (`N`, `/`, `↑`/`↓`, the clipboard keys) SHALL do nothing while the screen is
+view's other keys (`N`, `/`, Ctrl/Cmd+F, `↑`/`↓`, the clipboard keys) SHALL do nothing while the screen is
 shown. Every button of the screen SHALL name its key in its tooltip (see main-view "Shortcuts in
 tooltips"). Keys typed with an input method editor SHALL be ignored.
 

@@ -836,6 +836,67 @@ describe("main view", () => {
       expect(document.activeElement).toBe(h.$(".qx-search"));
     });
 
+    describe("Ctrl+F", () => {
+      /** Press Ctrl+F the way Obsidian's keymap hands it to the view's Scope; whether the view claimed the key */
+      const ctrlF = async (h: Harness, init: KeyboardEventInit = {}) => {
+        const ev = new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true, ...init });
+        const claimed = (h.view.scope as unknown as { handle(ev: KeyboardEvent): boolean }).handle(ev);
+        await settle();
+        return claimed;
+      };
+      const box = (h: Harness) => h.$(".qx-header .qx-search") as HTMLInputElement;
+
+      // @tg: verifies:: [[openspec:main-view#Focusing the search with Ctrl+F#Focus with Ctrl+F]]
+      it.each(["all", "matrix", "memos", "goals", "deleted", "activity"] as const)("focuses the search box in %s and selects its text", async (section) => {
+        const h = await setup({ files: { Home: "- [ ] a" } });
+        h.ctx.setSection(section);
+        await settle();
+        await h.type(box(h), "abc");
+        h.root.focus();
+        expect(await ctrlF(h)).toBe(true);
+        expect(document.activeElement).toBe(box(h));
+        expect([box(h).selectionStart, box(h).selectionEnd]).toEqual([0, 3]);
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Focusing the search with Ctrl+F#From a text field]]
+      it("moves the focus from a text field of the details to the search box", async () => {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+        await h.click(h.row("a"));
+        const title = h.$(".qx-detail textarea, .qx-detail input")!;
+        title.focus();
+        expect(document.activeElement).toBe(title);
+        expect(await ctrlF(h)).toBe(true);
+        expect(document.activeElement).toBe(box(h));
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Focusing the search with Ctrl+F#From a field with open suggestions]]
+      it("works from a field whose open suggestion list keeps the key from the view's Scope", async () => {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+        await h.click(h.row("a"));
+        const list = h.$(".qx-detail-list-input")!;
+        list.focus();
+        await settle();
+        expect(list.classList).toContain("is-suggesting");
+        await h.press("f", { ctrl: true }, list);
+        expect(document.activeElement).toBe(box(h));
+        expect(list.classList).not.toContain("is-suggesting");
+      });
+
+      // @tg: verifies:: [[openspec:main-view#Focusing the search with Ctrl+F#No search box]]
+      it("leaves the key to Obsidian in Statistics, under What now? and while composing text", async () => {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+        h.root.focus();
+        expect(await ctrlF(h, { isComposing: true })).toBe(false);
+        await h.press("w", {}, h.root);
+        expect(h.ctx.whatNow).toBeTruthy();
+        expect(await ctrlF(h)).toBe(false);
+        await h.press("Escape", {}, h.root);
+        h.ctx.setSection("stats");
+        await settle();
+        expect(await ctrlF(h)).toBe(false);
+      });
+    });
+
     // Fails on the current implementation: typing in the header's search box only redraws the board, so the
     // filter banner with the query pill appears only after the next full redraw (e.g. switching sections).
     // @tg: verifies:: [[openspec:main-view#Search#Query pill]]
@@ -2217,8 +2278,8 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b !!" }, settings: { defaultSection: "all" } });
       await h.click(h.$(".qx-circle", h.row("a"))!);
       expect((h.$(".qx-undo-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
-      expect((h.$(".qx-header .qx-search") as HTMLInputElement).getAttribute("aria-label")).toBe("Search (/)");
-      expect((h.$(".qx-mobile-search-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Search (/)");
+      expect((h.$(".qx-header .qx-search") as HTMLInputElement).getAttribute("aria-label")).toBe("Search (/, Ctrl+F)");
+      expect((h.$(".qx-mobile-search-btn") as HTMLButtonElement).getAttribute("aria-label")).toBe("Search (/, Ctrl+F)");
       expect(h.$$(".qx-header button").map((b) => b.getAttribute("aria-label"))).toContain("New task (N)");
 
       await h.click(h.button("Batch"));
@@ -2280,19 +2341,25 @@ describe("main view", () => {
     it("names the user's hotkey after the fixed key of the plus button and the search box", async () => {
       const h = await setup({ files: { Home: "" }, hotkeys: { "view-new-task": ["Alt+N"], "search-tasks": ["Mod+Shift+F"] } });
       expect(h.$(".qx-header-add")!.getAttribute("aria-label")).toBe("New task (N, Alt+N)");
-      expect(h.$(".qx-header .qx-search")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
-      expect(h.$(".qx-mobile-search-btn")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+Shift+F)");
+      expect(h.$(".qx-header .qx-search")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+F, Ctrl+Shift+F)");
+      expect(h.$(".qx-mobile-search-btn")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+F, Ctrl+Shift+F)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Hotkey equal to a fixed key]]
+    it("names Ctrl+F once when the user also bound it to Search tasks", async () => {
+      const h = await setup({ files: { Home: "" }, hotkeys: { "search-tasks": ["Mod+F"] } });
+      expect(h.$(".qx-header .qx-search")!.getAttribute("aria-label")).toBe("Search (/, Ctrl+F)");
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Search box in the other sections]]
-    it("names only / on the search of the sections that Search tasks leaves for All", async () => {
+    it("names only the fixed keys on the search of the sections that Search tasks leaves for All", async () => {
       const h = await setup({ files: { Home: "" }, hotkeys: { "search-tasks": ["Mod+Shift+F"] } });
       const tips: Record<string, string | null> = {};
       for (const label of ["Recently deleted", "Activity", "Memos", "Goals"]) {
         await openSection(h, label);
         tips[label] = h.$(".qx-header .qx-search")!.getAttribute("aria-label");
       }
-      expect(tips).toEqual({ "Recently deleted": "Search (/)", Activity: "Search (/)", Memos: "Search (/)", Goals: "Search (/)" });
+      expect(tips).toEqual({ "Recently deleted": "Search (/, Ctrl+F)", Activity: "Search (/, Ctrl+F)", Memos: "Search (/, Ctrl+F)", Goals: "Search (/, Ctrl+F)" });
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#User hotkey on a control without a fixed key]]

@@ -67,6 +67,7 @@ Obsidian handles hotkeys on the window before a view sees them: Escape switches 
 
 - constrains:: [[openspec:main-view#Escape key]] {strength: must, source: "Obsidian keymap"}
 - constrains:: [[openspec:main-view#Keyboard shortcuts]] {strength: must}
+- constrains:: [[openspec:main-view#Focusing the search with Ctrl+F]] {strength: must, note: "Ctrl/Cmd+F is Search current file in Obsidian"}
 - constrains:: [[openspec:task-detail#Keyboard saving]] {strength: must}
 - constrains:: [[openspec:inline-add-row#Adding a task]] {strength: must, note: "Ctrl/Cmd+Enter is claimed through the view's Scope"}
 - constrains:: [[openspec:inline-add-row#Adding a task as done]] {strength: must}
