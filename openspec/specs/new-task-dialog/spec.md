@@ -357,6 +357,11 @@ values and the title SHALL get the focus. The toggle SHALL be off whenever the d
 - **WHEN** the user opens "New task" again
 - **THEN** "Keep open" is off
 
+#### Scenario: Chips are on for the next task
+- **GIVEN** "Keep open" is on and the chip "Today" of the title `Read today` is off
+- **WHEN** the user creates the task and types `Write today`
+- **THEN** the chip "Today" is on
+
 ### Requirement: Keyboard submission
 
 Enter in a single-line input (without Shift or Alt) or Ctrl/Cmd+Enter anywhere in the dialog SHALL

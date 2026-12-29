@@ -16,14 +16,67 @@
   padding: 0 2px;
 }
 
-.qx-smart-chip {
+button.qx-smart-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: auto;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
   font-size: 11px;
   line-height: 16px;
-  padding: 1px 7px;
+  padding: 1px 5px 1px 7px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--qx-primary) 12%, transparent);
   color: var(--qx-primary);
   font-weight: 500;
+  &:hover {
+    background: color-mix(in srgb, var(--qx-primary) 20%, transparent);
+  }
+  &.is-off {
+    background: color-mix(in srgb, var(--qx-muted) 12%, transparent);
+    color: var(--qx-muted);
+    &:hover {
+      background: color-mix(in srgb, var(--qx-muted) 20%, transparent);
+    }
+    .qx-smart-chip-text {
+      text-decoration: line-through;
+    }
+  }
+}
+
+.qx-smart-chip-ic {
+  display: inline-flex;
+  opacity: 0.6;
+  svg {
+    width: 11px;
+    height: 11px;
+  }
+  .qx-smart-chip:hover & {
+    opacity: 1;
+  }
+  &.is-check {
+    display: none;
+  }
+}
+
+// A chip that is off offers to be switched on again: when the pointer comes back to it, and always without a pointer
+@mixin offers-on {
+  .is-x {
+    display: none;
+  }
+  .is-check {
+    display: inline-flex;
+  }
+}
+.qx-smart-chip.is-off:hover:not(.is-fresh) {
+  @include offers-on;
+}
+@media (hover: none) {
+  .qx-smart-chip.is-off {
+    @include offers-on;
+  }
 }
 
 .qx-add-editor-card {

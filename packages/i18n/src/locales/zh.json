@@ -1397,6 +1397,8 @@
     "waitingDaysShort_other": "{{count}} 天",
     "followUp": "跟进",
     "answerReceived": "已收到回复",
+    "chipOff": "保留为文字",
+    "chipOn": "重新启用",
     "previewEstimate": "预计 {{time}}",
     "previewWaiting": "等待 {{names}}",
     "plainName": "名字",

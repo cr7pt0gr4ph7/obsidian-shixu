@@ -7,6 +7,7 @@ import { nextOccurrence } from "@quiet-tasks/task-parser/text/repeat";
 import { copyPlaceholders, dropPlaceholders, settlePlaceholders } from "@quiet-tasks/task-parser/text/placeholders";
 import { literalInput, parseSmartInput } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { noFields } from "@quiet-tasks/task-parser/quickAdd/quickFields";
+import type { PartsOff } from "@quiet-tasks/task-parser/quickAdd/parts";
 import { parseTitleEdit } from "@quiet-tasks/task-parser/quickAdd/titleEdit";
 import { findBlockerByTitle } from "./blockers/blockerByTitle";
 import { tr } from "@quiet-tasks/i18n";
@@ -111,6 +112,8 @@ export interface AddTaskDefaults {
   listDefaultsApplied?: boolean;
   /** The day from which words such as "tomorrow" in the title are read (default: today) */
   typedOn?: string;
+  /** What the title says but the user switched off in the preview: its words stay in the title */
+  partsOff?: PartsOff;
   /** The task is added where tasks have no date ("Unscheduled"): the list's default date does not apply */
   noDate?: boolean;
   /** Links of the new task, in this order before its subtasks (e.g. the source link of a captured task) */
@@ -1877,7 +1880,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (!list || !input.trim()) return null;
     // literal: the title as given, without quick-add parsing (the plugin API's `addTask(fields)`); "title": only the title,
     // while the subtasks are parsed
-    const p = literal ? { ...literalInput(input) } : parseSmartInput(input, defaults?.typedOn);
+    const p = literal ? { ...literalInput(input) } : parseSmartInput(input, defaults?.typedOn, defaults?.partsOff);
     let mergedTags = mergeTags(defaults?.tags || [], p.tags);
     let dueVal = p.due ?? defaults?.due ?? null;
     if (!parentId && !defaults?.listDefaultsApplied) {
@@ -2006,15 +2009,15 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   /**
    * Give a task the title typed in its row, read with quick add (see `parseTitleEdit`), as one undo step: a date, time,
    * deadline, repeat rule or estimate replaces the task's own, a priority is switched on, and tags, people, blockers and
-   * links are added. `from` is the title the field started with. Nothing is written when nothing changes.
+   * links are added. `from` is the title the field started with; the parts in `off` are not used. Nothing is written when nothing changes.
    */
   // @tg: implements:: [[openspec:task-operations#Quick add in an edited title]]
-  async editTitle(id: string, input: string, from?: string): Promise<boolean> {
+  async editTitle(id: string, input: string, from?: string, off?: PartsOff): Promise<boolean> {
     this.releaseHolds();
     const hit = this.find(id);
     if (!hit || !input.trim()) return false;
     const { task: t, list } = hit;
-    const p = parseTitleEdit(from ?? t.title, input);
+    const p = parseTitleEdit(from ?? t.title, input, undefined, off);
     // The new values are put together on a copy, as the undo step must hold the task as it was
     const next: TaskNode = { ...t, title: p.title, tags: mergeTags(t.tags, p.tags), links: [...t.links], children: [] };
     if (p.due) Object.assign(next, { due: p.due, shelved: false });

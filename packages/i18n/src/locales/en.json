@@ -1477,6 +1477,8 @@
     "waitingDaysShort_other": "{{count}} d",
     "followUp": "Follow up",
     "answerReceived": "Answer received",
+    "chipOff": "Keep as text",
+    "chipOn": "Use again",
     "previewEstimate": "Estimate {{time}}",
     "previewWaiting": "Waiting for {{names}}",
     "plainName": "Name",

@@ -7,6 +7,7 @@ import { flushSync } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import type { Attachment } from "svelte/attachments";
 import type { SortMode } from "@quiet-tasks/task-views/order";
+import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
 import { TaskStore } from "#obsidian-plugin/store";
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { smartSort } from "@quiet-tasks/task-views/order";
@@ -22,6 +23,8 @@ export interface AddModalOptions {
   dateStr?: string;
   defaultList?: string | null;
   title?: string;
+  /** What the title says that is switched off */
+  partsOff?: QuickAddPart[];
 }
 
 /** What a task dropped on a row does (the row's task is `beforeId`), in place of moving it before the row in a list */
@@ -61,12 +64,14 @@ export class TaskHost {
    * The task "Move to new task" just created, while its row shows the title field in its placeholder state (see
    * `moveToNewTask`): `placeholder` is the parent's title, which the task keeps unless another one is typed
    */
-  newTaskDraft: { id: string; placeholder: string; text: string } | null = $state(null);
+  newTaskDraft: { id: string; placeholder: string; text: string; off: SvelteSet<QuickAddPart> } | null = $state(null);
 
   /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`; null while none is */
   addRowKey: string | null = $state(null);
   /** Text typed into the "Add task" fields, by card; kept when the focus leaves a field, dropped when the board is left */
   readonly addRowDrafts = new SvelteMap<string, string>();
+  /** The preview chips switched off in the "Add task" fields, kept like their text */
+  protected readonly addRowPartsOff = new Map<string, SvelteSet<QuickAddPart>>();
   /** Add the task of the focused "Add task" field (done: as completed), for Ctrl/Cmd(+Shift)+Enter claimed by the view's Scope */
   addRowSubmit: ((done: boolean) => void) | null = null;
   /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
@@ -257,6 +262,7 @@ export class TaskHost {
       dateStr: opts.dateStr,
       defaultList: opts.defaultList ?? this.defaultList(),
       title: opts.title,
+      partsOff: opts.partsOff,
       onDone: (l) => (this.lastAddList = l),
     }).open();
   }
@@ -300,7 +306,7 @@ export class TaskHost {
     const id = await this.store.moveToNewTask(subId);
     if (!id) return;
     this.expanded.add(id);
-    this.newTaskDraft = { id, placeholder, text: "" };
+    this.newTaskDraft = { id, placeholder, text: "", off: new SvelteSet() };
     flushSync();
     const input = this.contentEl.querySelector<HTMLInputElement>(`.qx-task[data-id="${CSS.escape(id)}"] .qx-newtask-input`);
     if (input) {
@@ -323,10 +329,17 @@ export class TaskHost {
       return;
     }
     this.store.endMoveToNewTask(draft.id);
-    await this.store.editTitle(draft.id, title, "");
+    await this.store.editTitle(draft.id, title, "", draft.off);
   }
 
   // ---------- "Add task" line ----------
+
+  /** The preview chips switched off in the "Add task" field of the card `key` */
+  addRowOff(key: string): SvelteSet<QuickAddPart> {
+    let off = this.addRowPartsOff.get(key);
+    if (!off) this.addRowPartsOff.set(key, (off = new SvelteSet()));
+    return off;
+  }
 
   /**
    * Open the "Add task" field of the card `key` (closing any other one), put the focus in it and scroll it into view.

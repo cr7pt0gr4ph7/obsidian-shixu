@@ -1,6 +1,6 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English/German keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
 import { maskLinks } from "#task-parser/text/links";
-import { extractTags } from "#task-parser/text/tags";
+import { extractTags, isValidTag, TAG_IN_TEXT_RE } from "#task-parser/text/tags";
 import { fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";
 import { maskFields } from "#task-parser/text/fields";
@@ -9,6 +9,8 @@ import { QUICK_ADD_LANGS, type QuickAddLang } from "./quickAddLangs";
 import { noFields, quickFieldExamples, takeEstimate, takeLinkedFields, type QuickFields } from "./quickFields";
 import { takeWrittenFields } from "#task-parser/format/taskLine";
 import { escapeRe } from "@quiet-tasks/utilities/text";
+import { formatDuration } from "@quiet-tasks/utilities/duration";
+import { blockerPart, Cuts, linkPart, tagPart, withoutParts, type OnCut, type PartsOff, type QuickAddPart } from "./parts";
 
 export { QUICK_ADD_LANGS, type QuickAddLang };
 
@@ -187,6 +189,7 @@ const alt = (words: string[]) =>
  * - Estimate, people, blockers, links: est 2h / waiting for Alice / blocked by [[…]] / link: [[…]] (see `quickFields.ts`)
  * Other links (`[[Note]]`, `[text](target)`, `https://…`), other inline fields (`[name::value]`) and template placeholders (`{{…}}`) stay in the title as they are; only the text around them is parsed.
  * Keywords must be separated by whitespace; a keyword ending in a Chinese character at the start may be directly followed by further text (e.g. "明天下午3点评审").
+ * The parts in `off` are recognized, but not used: their words stay in the title.
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Whole-word keywords]] {reviewed: "fp:07884dbab813"}
 // @tg: implements:: [[openspec:quick-add-parsing#Dates]] {reviewed: "fp:07884dbab813"}
@@ -202,7 +205,8 @@ const alt = (words: string[]) =>
 // @tg: implements:: [[openspec:quick-add-parsing#Links in the text]]
 // @tg: implements:: [[openspec:quick-add-parsing#Inline fields in the text]]
 // @tg: implements:: [[openspec:quick-add-parsing#Template placeholders in the text]]
-export function parseSmartInput(raw: string, now: string = today()): ParsedInput {
+// @tg: implements:: [[openspec:quick-add-parsing#Parts switched off]]
+export function parseSmartInput(raw: string, now: string = today(), off?: PartsOff): ParsedInput {
   // Placeholders first, as they may hold anything
   const templates = maskPlaceholders(raw.trim());
   // Fields written as in a task line; a text of nothing else keeps them, so that it has a title
@@ -215,18 +219,34 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
   const { masked: linkless, links, unmask: unmaskLinks } = maskLinks(text);
   const { masked, unmask: unmaskFields } = maskFields(linkless);
   const unmask = (s: string) => templates.unmask(unmaskLinks(unmaskFields(s)));
-  const est = takeEstimate(masked, quickAddLangs);
+  const aside = off?.size ? writtenValues(fields, off) : [];
+  const allLinks = [...links];
+  const cuts = off?.size ? new Cuts(masked) : null;
+  const est = takeEstimate(masked, quickAddLangs, cuts?.cut);
   fields.estimate ||= est.minutes;
-  const found = takeDeadline(est.rest, now);
-  const p = parseInput(found ? found.title : est.rest, now);
+  const found = takeDeadline(est.rest, now, cuts?.cut);
+  const p = parseInput(found ? found.title : est.rest, now, cuts?.cut);
   // Last, so that a name can be followed by a date or a tag: `Report waiting for Alice tomorrow`
-  const rest = takeLinkedFields(p.rest, links, quickAddLangs, fields, unmaskFields);
+  const rest = takeLinkedFields(p.rest, links, quickAddLangs, fields, unmaskFields, cuts?.cut);
   const own = est.rest !== masked || rest !== p.rest;
   const title = own ? (rest ? unmask(rest) : templates.unmask(text)) : unmask(found && !p.rest ? found.title || masked : p.parsed.title);
   fields.waiting = fields.waiting.map(templates.unmask);
   fields.blockedBy = fields.blockedBy.map(templates.unmask);
   fields.links = fields.links.map((l) => ({ ...l, target: templates.unmask(l.target) }));
-  return { ...p.parsed, ...fields, title, deadline: found?.deadline ?? null };
+  const all = { ...p.parsed, ...fields, title, deadline: found?.deadline ?? null };
+  if (!off || !cuts) return all;
+  const kept = aside.length || cuts.touches(off) ? [cuts.restore(off, allLinks, unmaskFields), ...aside].filter(Boolean).join(" ") : "";
+  return withoutParts({ ...all, title: kept ? templates.unmask(kept) : title }, off);
+}
+
+/** The values of fields written as in a task line that are off, without what would make them a field again */
+function writtenValues(f: QuickFields, off: PartsOff): string[] {
+  return [
+    ...(f.estimate && off.has("estimate") ? [formatDuration(f.estimate)] : []),
+    ...(f.waiting.length && off.has("waiting") ? [f.waiting.join(", ")] : []),
+    ...f.blockedBy.filter((b) => off.has(blockerPart(b))).map((b) => `[[${b}]]`),
+    ...f.links.filter((l) => off.has(linkPart(l.target))).map((l) => l.target),
+  ];
 }
 
 /**
@@ -235,7 +255,7 @@ export function parseSmartInput(raw: string, now: string = today()): ParsedInput
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Deadlines]]
 // @tg: implements:: [[decisions#Quick-add deadline keywords only next to a date]]
-function takeDeadline(title: string, now: string): { deadline: string; title: string } | null {
+function takeDeadline(title: string, now: string, onCut?: OnCut): { deadline: string; title: string } | null {
   const before = [...new Set(quickAddLangs.flatMap((l) => DEADLINE_KEYWORDS[l].before))];
   const after = [...new Set(quickAddLangs.flatMap((l) => DEADLINE_KEYWORDS[l].after))];
   const dateOnly = (text: string): string | null => {
@@ -255,7 +275,10 @@ function takeDeadline(title: string, now: string): { deadline: string; title: st
       const ends = [...rest.matchAll(/\s|$/g)].map((x) => x.index!).reverse();
       for (const e of ends) {
         const d = dateOnly(rest.slice(0, e));
-        if (d) return { deadline: d, title: join(title.slice(0, m.index), title.slice(offset + e)) };
+        if (d) {
+          onCut?.(title, m.index, offset + e - m.index, ["deadline"]);
+          return { deadline: d, title: join(title.slice(0, m.index), title.slice(offset + e)) };
+        }
       }
     }
   }
@@ -265,7 +288,10 @@ function takeDeadline(title: string, now: string): { deadline: string; title: st
       const starts = [0, ...[...head.matchAll(/\s/g)].map((x) => x.index! + 1)];
       for (const st of starts) {
         const d = dateOnly(head.slice(st));
-        if (d) return { deadline: d, title: join(head.slice(0, st), title.slice(m.index! + m[0].length)) };
+        if (d) {
+          onCut?.(title, st, m.index + m[0].length - st, ["deadline"]);
+          return { deadline: d, title: join(head.slice(0, st), title.slice(m.index! + m[0].length)) };
+        }
       }
     }
   }
@@ -273,7 +299,7 @@ function takeDeadline(title: string, now: string): { deadline: string; title: st
 }
 
 /** Quick-add parsing without deadlines; `rest` is what is left of the text (empty when everything was recognized) */
-function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadline">; rest: string } {
+function parseInput(raw: string, now: string, onCut?: OnCut): { parsed: Omit<ParsedText, "deadline">; rest: string } {
   let title = raw.trim();
   let due: string | null = null;
   let time: string | null = null;
@@ -287,15 +313,16 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
   const deSyntax = quickAddLangs.includes("de");
 
   const t = parseDate(now) || new Date();
-  const remove = (index: number, length: number) => {
+  const remove = (index: number, length: number, parts: QuickAddPart[]) => {
+    onCut?.(title, index, length, parts);
     title = (title.slice(0, index) + " " + title.slice(index + length)).replace(/\s+/g, " ").trim();
   };
-  const take = (re: RegExp, fn: (m: RegExpMatchArray) => boolean | void) => {
+  const take = (part: QuickAddPart, re: RegExp, fn: (m: RegExpMatchArray) => boolean | void) => {
     const m = re.exec(title);
     if (m) {
       const ok = fn(m);
       if (ok === false) return;
-      remove(m.index ?? 0, m[0].length);
+      remove(m.index ?? 0, m[0].length, [part]);
     }
   };
 
@@ -314,11 +341,11 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
    * body is a regex fragment (may contain capture groups); fn returning false abandons this match.
    */
   type PatternOpts = { concat?: boolean; noDigitAfter?: boolean; concatBody?: string };
-  const takePattern = (body: string, fn: (m: RegExpMatchArray) => boolean | void, opts: PatternOpts = {}) => {
+  const takePattern = (parts: QuickAddPart[], body: string, fn: (m: RegExpMatchArray) => boolean | void, opts: PatternOpts = {}) => {
     if (!body) return;
     const accept = (m: RegExpMatchArray) => {
       if (fn(m) === false) return false;
-      remove(m.index ?? 0, m[0].length);
+      remove(m.index ?? 0, m[0].length, parts);
       return true;
     };
     if (opts.concat !== false) {
@@ -339,14 +366,14 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
     const m = new RegExp(`(?:^|\\s)(?:${body})(?=\\s|$)`, "i").exec(title);
     if (m) accept(m);
   };
-  const takeWords = (words: string[], fn: () => void, opts?: PatternOpts) => {
-    if (words.length) takePattern(alt(words), fn, opts);
+  const takeWords = (part: QuickAddPart, words: string[], fn: () => void, opts?: PatternOpts) => {
+    if (words.length) takePattern([part], alt(words), fn, opts);
   };
   /** Repeat keywords may only be concatenated in forms starting with a "每"-type prefix (e.g. "每天", "每个工作日"), so "工作日志" is not split */
   const everyWords = kw.every.map((w) => w.toLowerCase());
   const takeRepeat = (words: string[], fn: () => void, opts: PatternOpts = {}) => {
     const concatWords = words.filter((w) => everyWords.some((e) => w.toLowerCase().startsWith(e)));
-    takeWords(words, fn, { ...opts, concatBody: concatWords.length ? alt(concatWords) : "" });
+    takeWords("repeat", words, fn, { ...opts, concatBody: concatWords.length ? alt(concatWords) : "" });
   };
 
   const weekdayOf = (word: string): number => {
@@ -362,6 +389,14 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
   const allUnits = alt(UNIT_KEYS.flatMap(([k]) => kw[k]));
 
   // 1. Extract #tags (same rules as Obsidian, letters of any language are supported, e.g. Chinese, ä ö ü)
+  if (onCut) {
+    // From the last one, so that the others keep their places. The `#` never goes back: it would make a tag again
+    for (const m of [...title.matchAll(TAG_IN_TEXT_RE)].filter((x) => isValidTag(x[2])).reverse()) {
+      const at = m.index + m[1].length;
+      onCut(title, at + 1, m[2].length, [tagPart(m[2])]);
+      onCut(title.slice(0, at + 1), at, 1, []);
+    }
+  }
   title = extractTags(title, tags)
     .replace(/\s+/g, " ")
     .trim();
@@ -370,7 +405,7 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
   // "每" / "every" + a weekday ("每周一", "每星期天", "every monday"): repeat every week, starting on the next such weekday (today included).
   // Runs before the plain repeat and weekday patterns, which would otherwise leave "每周一" untouched or take only "monday" from "every monday".
   if (kw.every.length && allWeekdays) {
-    takePattern(`(?:${alt(kw.every)})\\s*(${allWeekdays})`, (m) => {
+    takePattern(["repeat", "due"], `(?:${alt(kw.every)})\\s*(${allWeekdays})`, (m) => {
       const target = weekdayOf(m[1]);
       if (target < 0) return false;
       repeat = "every week";
@@ -381,7 +416,7 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
     repeat = "every weekday";
   });
   if (kw.every.length && allUnits) {
-    takePattern(`(?:${alt(kw.every)})\\s*(\\d+)\\s*(${allUnits})`, (m) => {
+    takePattern(["repeat"], `(?:${alt(kw.every)})\\s*(\\d+)\\s*(${allUnits})`, (m) => {
       const num = Number(m[1]);
       const unit = unitOf(m[2]);
       if (num <= 0 || !unit) return false;
@@ -402,37 +437,37 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
   });
 
   // 3. Date detection (standalone words and Chinese prefix concatenation)
-  takeWords(kw.inThreeDays, () => {
+  takeWords("due", kw.inThreeDays, () => {
     due = fmtDate(resolveDayWord("inThreeDays", t));
   });
-  takeWords(kw.dayAfterTomorrow, () => {
+  takeWords("due", kw.dayAfterTomorrow, () => {
     due = fmtDate(resolveDayWord("dayAfterTomorrow", t));
   });
-  takeWords(kw.tomorrow, () => {
+  takeWords("due", kw.tomorrow, () => {
     due = fmtDate(resolveDayWord("tomorrow", t));
   });
-  takeWords(kw.today, () => {
+  takeWords("due", kw.today, () => {
     due = now;
   });
   // "this weekend", "next weekend" and "coming weekend" contain "weekend", so they are matched first
-  takeWords(kw.thisWeekend, () => {
+  takeWords("due", kw.thisWeekend, () => {
     due = fmtDate(resolveDayWord("thisWeekend", t));
   });
-  takeWords(kw.nextWeekend, () => {
+  takeWords("due", kw.nextWeekend, () => {
     due = fmtDate(resolveDayWord("nextWeekend", t));
   });
-  takeWords(kw.comingWeekend, () => {
+  takeWords("due", kw.comingWeekend, () => {
     due = fmtDate(resolveDayWord("comingWeekend", t));
   });
-  takeWords(kw.weekend, () => {
+  takeWords("due", kw.weekend, () => {
     due = fmtDate(resolveDayWord("weekend", t));
   });
-  takeWords(kw.endOfMonth, () => {
+  takeWords("due", kw.endOfMonth, () => {
     due = fmtDate(resolveDayWord("endOfMonth", t));
   });
   if (allWeekdays) {
     if (kw.next.length) {
-      takePattern(`(?:${alt(kw.next)})\\s*(${allWeekdays})`, (m) => {
+      takePattern(["due"], `(?:${alt(kw.next)})\\s*(${allWeekdays})`, (m) => {
         const target = weekdayOf(m[1]);
         if (target < 0) return false;
         due = fmtDate(resolveWeekday(target, t, "next"));
@@ -440,36 +475,36 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
     }
     // "coming friday": the next such weekday after today, 1–7 days ahead (like "coming weekend")
     if (kw.coming.length) {
-      takePattern(`(?:${alt(kw.coming)})\\s*(${allWeekdays})`, (m) => {
+      takePattern(["due"], `(?:${alt(kw.coming)})\\s*(${allWeekdays})`, (m) => {
         const target = weekdayOf(m[1]);
         if (target < 0) return false;
         due = fmtDate(resolveWeekday(target, t, "coming"));
       });
     }
     const thisPrefix = kw.this.length ? `(?:(?:${alt(kw.this)})\\s*)?` : "";
-    takePattern(`${thisPrefix}(${allWeekdays})`, (m) => {
+    takePattern(["due"], `${thisPrefix}(${allWeekdays})`, (m) => {
       const target = weekdayOf(m[1]);
       if (target < 0) return false;
       due = fmtDate(resolveWeekday(target, t));
     });
   }
-  take(/(?:^|\s)(\d{4})-(\d{1,2})-(\d{1,2})(?=\s|$)/, (m) => {
+  take("due", /(?:^|\s)(\d{4})-(\d{1,2})-(\d{1,2})(?=\s|$)/, (m) => {
     const candidate = `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}`;
     if (!parseDate(candidate)) return false;
     due = candidate;
   });
-  take(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$)/, (m) => {
+  take("due", /(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$)/, (m) => {
     const d = monthDayDate(Number(m[1]), Number(m[2]), t, true);
     if (!d) return false;
     due = fmtDate(d);
   });
-  if (zhSyntax) take(/(?:^(\d{1,2})月(\d{1,2})[日号]|(?:\s)(\d{1,2})月(\d{1,2})[日号](?=\s|$))/, (m) => {
+  if (zhSyntax) take("due", /(?:^(\d{1,2})月(\d{1,2})[日号]|(?:\s)(\d{1,2})月(\d{1,2})[日号](?=\s|$))/, (m) => {
     const d = monthDayDate(Number(m[1] || m[3]), Number(m[2] || m[4]), t, true);
     if (!d) return false;
     due = fmtDate(d);
   });
   // German D.M. and D.M.YYYY (the trailing dot of D.M. keeps version numbers like 1.2.3 and decimals out)
-  if (deSyntax) take(/(?:^|\s)(\d{1,2})\.(\d{1,2})\.(\d{4})?(?=\s|$)/, (m) => {
+  if (deSyntax) take("due", /(?:^|\s)(\d{1,2})\.(\d{1,2})\.(\d{4})?(?=\s|$)/, (m) => {
     const mo = Number(m[2]);
     const da = Number(m[1]);
     if (m[3]) {
@@ -485,13 +520,13 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
 
   // 4. Time detection: 9:30 is always recognized; 3pm / 3:30 pm need English enabled; "下午3点半开会" etc. need Chinese enabled; "um 15 Uhr" needs German enabled
   // German and English first, so that "9:30 Uhr" and "3:30 pm" are not taken as 24-hour times with "Uhr" or "pm" left in the title
-  if (deSyntax) take(/(?:^|\s)(?:um\s+)?(\d{1,2})(?:[:.](\d{2}))?\s?uhr(?=\s|$)/i, (m) => {
+  if (deSyntax) take("time", /(?:^|\s)(?:um\s+)?(\d{1,2})(?:[:.](\d{2}))?\s?uhr(?=\s|$)/i, (m) => {
     const h = Number(m[1]);
     const mi = Number(m[2] || 0);
     if (h < 0 || h > 23 || mi < 0 || mi > 59) return false;
     time = `${pad(h)}:${pad(mi)}`;
   });
-  if (enSyntax) take(/(?:^|\s)(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\.?(?=\s|$)/i, (m) => {
+  if (enSyntax) take("time", /(?:^|\s)(\d{1,2})(?::(\d{2}))?\s?([ap])\.?m\.?(?=\s|$)/i, (m) => {
     let h = Number(m[1]);
     const mi = Number(m[2] || 0);
     if (h < 1 || h > 12 || mi < 0 || mi > 59) return false;
@@ -499,13 +534,13 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
     if (m[3].toLowerCase() === "a" && h === 12) h = 0;
     time = `${pad(h)}:${pad(mi)}`;
   });
-  take(/(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
+  take("time", /(?:^|\s)(\d{1,2}):(\d{2})(?=\s|$)/, (m) => {
     const h = Number(m[1]);
     const mi = Number(m[2]);
     if (h < 0 || h > 23 || mi < 0 || mi > 59) return false;
     time = `${pad(h)}:${pad(mi)}`;
   });
-  if (zhSyntax) take(/(?:^(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(半|(\d{1,2})分?)?|(?:\s)(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(半|(\d{1,2})分?)?(?=\s|$))/, (m) => {
+  if (zhSyntax) take("time", /(?:^(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(半|(\d{1,2})分?)?|(?:\s)(凌晨|早上|上午|中午|下午|傍晚|晚上)?(\d{1,2})点(半|(\d{1,2})分?)?(?=\s|$))/, (m) => {
     const period = m[1] || m[5] || "";
     let h = Number(m[2] || m[6]);
     const minToken = m[3] || m[7] || "";
@@ -522,14 +557,14 @@ function parseInput(raw: string, now: string): { parsed: Omit<ParsedText, "deadl
   });
 
   // 5. Important / urgent detection (must be standalone words)
-  takeWords(kw.importantAndUrgent, () => {
+  takeWords("priority", kw.importantAndUrgent, () => {
     important = true;
     urgent = true;
   }, { concat: false });
-  takeWords(kw.important, () => {
+  takeWords("priority", kw.important, () => {
     important = true;
   }, { concat: false });
-  takeWords(kw.urgent, () => {
+  takeWords("priority", kw.urgent, () => {
     urgent = true;
   }, { concat: false });
 

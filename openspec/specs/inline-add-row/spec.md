@@ -231,11 +231,16 @@ preview" below it. The preview SHALL take no room while nothing is recognized.
 - **WHEN** the user presses Enter
 - **THEN** the field is empty and no preview is shown
 
+#### Scenario: Chip switched off for one task
+- **GIVEN** the field holds `Read today` and the chip "Today" is off
+- **WHEN** the user presses Enter and types `Write today`
+- **THEN** `Read today` is added without the date from the text, and the chip "Today" of the next task is on
+
 ### Requirement: Handing over to the dialog
 
 Alt+Enter in the field, or its expand button with the tooltip "Open in "New task" (Alt+Enter)",
 SHALL open the "New task" dialog with the field's text as the title and the card's defaults (list,
-date, active tag) preset, and close the field. Nothing SHALL be added until the dialog is confirmed.
+date, active tag) preset, the chips that were switched off still off, and close the field. Nothing SHALL be added until the dialog is confirmed.
 
 #### Scenario: Alt+Enter opens the dialog
 - **GIVEN** the field of the `Home` section holds `Plan trip`
@@ -250,6 +255,11 @@ date, active tag) preset, and close the field. Nothing SHALL be added until the 
 #### Scenario: Empty field
 - **WHEN** the user presses Alt+Enter in the empty field of the `Home` section
 - **THEN** "New task" opens with an empty title and the list `Home`
+
+#### Scenario: Chips switched off
+- **GIVEN** the field holds `Read today #a` and the chip "Today" is off
+- **WHEN** the user presses Alt+Enter
+- **THEN** "New task" opens with the title `Read today #a`, and its chip "Today" is off
 
 ### Requirement: Leaving the field
 

@@ -46,6 +46,8 @@
   // The text is shown with the live preview of quick-add parsing below the field (`SmartPreview`)
   // @tg: implements:: [[openspec:inline-add-row#Live preview in the field]] {reviewed: "fp:ce9ed52ac16e"}
   const text = $derived(ctx.addRowDrafts.get(cardKey) ?? "");
+  /** The chips switched off, kept like the text */
+  const off = $derived(ctx.addRowOff(cardKey));
   let inputEl: HTMLInputElement | undefined = $state();
   let rowEl: HTMLElement | undefined = $state();
   let submitting = false;
@@ -53,6 +55,12 @@
   function setText(v: string) {
     if (v) ctx.addRowDrafts.set(cardKey, v);
     else ctx.addRowDrafts.delete(cardKey);
+  }
+
+  /** The text was used or is not wanted: forget it and the chips switched off */
+  function discardText() {
+    setText("");
+    off.clear();
   }
 
   // ---------- List chip (day cards) ----------
@@ -96,13 +104,14 @@
     if (!v || !target) return;
     submitting = true;
     try {
-      const parsedDue = parseSmartInput(v).due;
+      const parsedDue = parseSmartInput(v, undefined, off).due;
       // The store merges these with what the text says: a typed date or tag takes precedence or is added
       const tag = ctx.defaultTag();
       const id = await ctx.store.addTask(target, v, undefined, {
         due: date ?? (done ? today() : null),
         tags: tag ? [tag] : undefined,
         status: done ? completedBox() : openBox(),
+        partsOff: off,
       });
       if (!id) return;
       let msg = done ? tr("modal.addedCompletedTaskTo", { listName: target }) : tr("modal.addedTo", { listName: target });
@@ -110,7 +119,7 @@
       if (date && parsedDue && parsedDue !== date) msg = tr("view.noticeWithDate", { notice: msg, date: humanDate(parsedDue) });
       new Notice(msg);
       ctx.lastAddList = target;
-      setText("");
+      discardText();
     } finally {
       submitting = false;
     }
@@ -141,7 +150,7 @@
       new Notice(tr("modal.addedTo", { listName: target }));
       problems.show();
       ctx.lastAddList = target;
-      setText("");
+      discardText();
       if (inputEl) inputEl.value = "";
     } finally {
       submitting = false;
@@ -154,13 +163,14 @@
   function handOver() {
     const title = text.trim();
     const defaultList = targetList;
+    const partsOff = [...off];
     close(true);
-    ctx.openAddModal({ dateStr: date, defaultList, title });
+    ctx.openAddModal({ dateStr: date, defaultList, title, partsOff });
   }
 
   /** Close the field (discard: also drop its text) and give the focus back to the view, so its shortcuts keep working */
   function close(discard: boolean) {
-    if (discard) setText("");
+    if (discard) discardText();
     if (ctx.addRowKey === cardKey) ctx.addRowKey = null;
     flushSync();
     ctx.contentEl.focus({ preventScroll: true });
@@ -266,7 +276,7 @@
       <IconButton class="qx-addrow-btn qx-addrow-send clickable-icon" icon="send-horizontal" tip={tips.send} placement="top" onmousedown={keepFocus} onclick={() => void submit(false)} />
       <IconButton class="qx-addrow-btn qx-addrow-expand clickable-icon" icon="maximize-2" tip={tips.expand} placement="top" onmousedown={keepFocus} onclick={handOver} />
     </div>
-    <SmartPreview {text} store={ctx.store} list={targetList} />
+    <SmartPreview {text} store={ctx.store} list={targetList} {off} />
   </div>
 {:else}
   <button class="qx-addrow" data-card={cardKey} {@attach tooltip(tips.line)} onclick={() => ctx.openAddRow(cardKey)}>

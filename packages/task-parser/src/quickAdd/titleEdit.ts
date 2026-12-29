@@ -4,6 +4,7 @@ import { hideInLinks } from "#task-parser/text/links";
 import { maskPlaceholders } from "#task-parser/text/placeholders";
 import { extractTags } from "#task-parser/text/tags";
 import { today } from "@quiet-tasks/utilities/dates";
+import { tagPart, withoutParts, type PartsOff } from "./parts";
 import { parseSmartInput, type ParsedInput } from "./quickAdd";
 
 /** Stands for the kept part of the title while the text after it is parsed: a character no keyword or tag has */
@@ -42,11 +43,11 @@ function keptWords(a: string[], b: string[]): number {
 /**
  * Quick add for the title `text` that replaces the title `from`: tags are read anywhere, everything else only in the
  * text after the last word kept from `from`. So a word like "today" in an old title stays when a typo next to it is
- * fixed. A text that keeps no word is read as a whole.
+ * fixed. A text that keeps no word is read as a whole. The words of the parts in `off` stay in the title.
  */
 // @tg: implements:: [[openspec:quick-add-parsing#Editing a title]]
 // @tg: implements:: [[decisions#Quick add in an edited title reads its end]]
-export function parseTitleEdit(from: string, text: string, now: string = today()): ParsedInput {
+export function parseTitleEdit(from: string, text: string, now: string = today(), off?: PartsOff): ParsedInput {
   const old = maskWhole(from);
   const { masked, unmask } = maskWhole(text.trim());
   const words = [...masked.matchAll(WORD_RE)];
@@ -54,16 +55,17 @@ export function parseTitleEdit(from: string, text: string, now: string = today()
     [...old.masked.matchAll(WORD_RE)].map((m) => plainWord(old.unmask(m[0]))),
     words.map((m) => plainWord(unmask(m[0])))
   );
-  if (!kept) return parseSmartInput(text, now);
+  if (!kept) return parseSmartInput(text, now, off);
 
   const last = words[kept - 1];
   let end = last.index + last[0].length;
   // Text written directly after a kept word belongs to it
   end += /^\S*/.exec(masked.slice(end))![0].length;
   const tags: string[] = [];
-  const untagged = extractTags(masked.slice(0, end), tags);
+  const untagged = extractTags(masked.slice(0, end), tags, (tag) => !!off?.has(tagPart(tag)));
   const head = unmask(tags.length ? untagged.replace(/\s+/g, " ").trim() : untagged);
   const tail = unmask(masked.slice(end)).trim();
-  const p = parseSmartInput(head ? `${KEPT} ${tail}` : tail || text, now);
-  return { ...p, title: head ? p.title.replace(KEPT, () => head) : p.title, tags: [...new Set([...tags, ...p.tags])] };
+  const p = parseSmartInput(head ? `${KEPT} ${tail}` : tail || text, now, off);
+  const all = { ...p, title: head ? p.title.replace(KEPT, () => head) : p.title, tags: [...new Set([...tags, ...p.tags])] };
+  return off ? withoutParts(all, off) : all;
 }

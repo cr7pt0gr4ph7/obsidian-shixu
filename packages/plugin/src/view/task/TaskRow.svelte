@@ -18,6 +18,8 @@
   import LinkedText from "#obsidian-plugin/view/LinkedText.svelte";
   import type { ViewFilter } from "#obsidian-plugin/view/filters";
   import { isFailedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
+  import { SvelteSet } from "svelte/reactivity";
+  import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { openStatusMenu, statusMark } from "./statusMenu";
   import { openTaskMenu, taskMeta } from "./row";
@@ -159,6 +161,8 @@
 
   /** The text of the title field while the title is edited */
   let editing = $state<string | null>(null);
+  /** The preview chips switched off while the title is edited */
+  const editOff = new SvelteSet<QuickAddPart>();
   /** The row of the task "Move to new task" just created: its title is an empty field with the parent's title as placeholder */
   const draft = $derived(ctx.newTaskDraft?.id === t.id ? ctx.newTaskDraft : null);
 
@@ -284,6 +288,7 @@
   function startEdit(ev: MouseEvent) {
     if (!doubleClickEdits()) return;
     ev.stopPropagation();
+    editOff.clear();
     editing = t.title;
   }
 
@@ -293,7 +298,7 @@
     committed = true;
     const v = input.value.trim();
     editing = null;
-    if (save && v && v !== task.title) await ctx.store.editTitle(t.id, v);
+    if (save && v && v !== task.title) await ctx.store.editTitle(t.id, v, undefined, editOff);
   }
 
   function editInput(el: HTMLInputElement) {
@@ -473,9 +478,9 @@
           <BatchChip {ctx} tasks={t.children} />
         {/if}
         {#if draft}
-          <SmartPreview text={draft.text} store={ctx.store} list={list.name} edited={{ id: t.id, from: "" }} />
+          <SmartPreview text={draft.text} store={ctx.store} list={list.name} edited={{ id: t.id, from: "" }} off={draft.off} />
         {:else if editing !== null}
-          <SmartPreview text={editing} store={ctx.store} list={list.name} edited={{ id: t.id, from: t.title }} />
+          <SmartPreview text={editing} store={ctx.store} list={list.name} edited={{ id: t.id, from: t.title }} off={editOff} />
         {/if}
       </div>
     </div>
