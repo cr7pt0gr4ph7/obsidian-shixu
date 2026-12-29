@@ -82,6 +82,9 @@ function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, s
   return found;
 }
 
+/** Alternative drawings that are bundled on purpose although src/ doesn't use them yet */
+const ALTERNATIVE_ICONS = ["tag-off-alt"];
+
 describe("bundled icon set", () => {
   it("contains every icon name used in src/", () => {
     const names = iconNamesInSources();
@@ -97,9 +100,9 @@ describe("bundled icon set", () => {
     expect(ids.filter((id) => !(id in BUNDLED_ICONS))).toEqual([]);
   });
 
-  it("bundles no icon that src/ doesn't use", () => {
+  it("bundles no icon that src/ doesn't use, except the alternative drawings", () => {
     const names = iconNamesInSources();
-    const used = new Set([...names.keys(), ...LIST_ICONS.map((ic) => ic.id), ...DEFAULT_TASK_STATUSES.map((s) => s.symbol), ...Object.values(AREA_ICONS)]);
+    const used = new Set([...names.keys(), ...LIST_ICONS.map((ic) => ic.id), ...DEFAULT_TASK_STATUSES.map((s) => s.symbol), ...Object.values(AREA_ICONS), ...ALTERNATIVE_ICONS]);
     expect(Object.keys(BUNDLED_ICONS).filter((id) => !used.has(id))).toEqual([]);
   });
 });

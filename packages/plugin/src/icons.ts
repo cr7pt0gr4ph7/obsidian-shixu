@@ -148,6 +148,17 @@ const TAG_OFF: IconNode = [
 ];
 
 /**
+ * "No tag", alternative drawing: a `tag` crossed out from the top right to the bottom left, which keeps the tag's hole.
+ * Not in Lucide, so always added. No view draws it yet
+ */
+const TAG_OFF_ALT: IconNode = [
+  ["path", { d: "m14.172 4.172-1.586-1.586A2 2 0 0011.172 2H4a2 2 0 00-2 2v7.172a2 2 0 00.586 1.414l1.586 1.586" }],
+  ["path", { d: "M22 2 2 22" }],
+  ["path", { d: "m7 17 4.29 4.29a2.426 2.426 0 003.42 0l6.58-6.58a2.426 2.426 0 000-3.42L17 7" }],
+  ["circle", { cx: "7.5", cy: "7.5", r: "0.5", fill: "currentColor" }],
+];
+
+/**
  * The icon of source links: Lucide's `redo-2` flipped vertically, an arrow that bends back down like `↪`. Not in
  * Lucide, so always added
  */
@@ -267,6 +278,7 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   sunset: Sunset,
   tag: Tag,
   "tag-off": TAG_OFF,
+  "tag-off-alt": TAG_OFF_ALT,
   target: Target,
   timer: Timer,
   "trash-2": Trash2,
