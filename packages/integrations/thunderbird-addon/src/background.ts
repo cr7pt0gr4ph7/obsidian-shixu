@@ -5,9 +5,11 @@ import { savedConnection, startUrl } from "./client";
 import { taskFromMail } from "./mail";
 import { noticeClicked, remindToConnect, tellWaiting } from "./notices";
 import { FLUSH_ALARM, flushQueue, handleRequest, sendTask, type QueueRequest } from "./queue";
+import { showIcon } from "./toolbarIcon";
 import { answerUnsent, askToConnect, dropUnsent, type UnsentRequest } from "./unsent";
 
 const MENU_ID = "add-task";
+const SETTINGS_MENU_ID = "settings";
 
 /** The text selected in the mail a tab shows, as the user sees it */
 async function selectedText(tabId: number): Promise<string> {
@@ -62,6 +64,7 @@ const run = (work: Promise<unknown>) => void work.catch((e) => console.error("Qu
 
 browser.runtime.onInstalled.addListener(() => {
   browser.menus.create({ id: MENU_ID, title: browser.i18n.getMessage("addToQuietTasks"), contexts: ["page", "selection", "link", "image"] });
+  browser.menus.create({ id: SETTINGS_MENU_ID, title: browser.i18n.getMessage("settingsOfQuietTasks"), contexts: ["action", "message_display_action"] });
   run(begin());
 });
 browser.runtime.onStartup.addListener(() => run(begin()));
@@ -76,8 +79,10 @@ browser.alarms.onAlarm.addListener((alarm) => {
 });
 browser.menus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU_ID) run(addTask(tab));
+  else if (info.menuItemId === SETTINGS_MENU_ID) run(browser.runtime.openOptionsPage());
 });
 browser.messageDisplayAction.onClicked.addListener((tab) => run(addTask(tab)));
 browser.commands.onCommand.addListener((command, tab) => {
   if (command === "add-task") run(addTask(tab));
 });
+run(showIcon());

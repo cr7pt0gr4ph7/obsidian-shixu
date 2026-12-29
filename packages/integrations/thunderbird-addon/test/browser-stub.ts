@@ -34,11 +34,12 @@ export function stubBrowser({ messages = [], selection = "" }: StubOptions = {})
     notices,
     action: {
       setBadgeText: fn(async (_: { text: string | null }) => {}),
+      setIcon: fn(async (_: { path: string }) => {}),
       setPopup: fn(async (_: { popup: string }) => {}),
       openPopup: fn(async (_: { windowId?: number }) => {}),
       onClicked: event(),
     },
-    messageDisplayAction: { setBadgeText: fn(async (_: { text: string | null }) => {}), onClicked: event() },
+    messageDisplayAction: { setBadgeText: fn(async (_: { text: string | null }) => {}), setIcon: fn(async (_: { path: string }) => {}), onClicked: event() },
     messageDisplay: { getDisplayedMessages: fn(async () => ({ id: null, messages })) },
     scripting: { executeScript: fn(async () => [{ frameId: 0, result: selection }]) },
     alarms: {
@@ -47,7 +48,7 @@ export function stubBrowser({ messages = [], selection = "" }: StubOptions = {})
       clear: fn(async (name: string) => alarms.delete(name)),
       onAlarm: event(),
     },
-    menus: { create: fn((_: unknown) => {}), onClicked: event() },
+    menus: { create: fn((_: { id: string; title: string; contexts: string[] }) => {}), onClicked: event() },
     commands: { onCommand: event() },
     tabs: { create: fn(async (_: { url: string; active?: boolean; windowId?: number }) => ({ id: 99 })), remove: fn(async (_: number) => {}) },
     windows: {
