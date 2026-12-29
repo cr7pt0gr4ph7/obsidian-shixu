@@ -130,6 +130,16 @@
   padding: 4px 2px 0;
 }
 
+// A new task the board doesn't show, while its subtasks are entered
+.qx-new-task {
+  margin-top: 2px;
+  // Kanban columns: the foot must leave room for the column's tasks
+  .qx-col-foot & {
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+}
+
 // "Add subtask" line below the open subtasks of an expanded task: indented and with the guide line of the subtask rows
 // (see `.qx-is-subtask` in `_tasks.scss`), its plus icon below their circles
 .qx-sub-addrow {

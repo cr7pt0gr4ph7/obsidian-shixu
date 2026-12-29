@@ -84,6 +84,7 @@ export class TodayPanelView extends ItemView {
   }
 
   private async unmountApp() {
+    this.ctx.newTasks = [];
     await this.ctx.flushPendingEdits();
     if (this.app_) {
       void unmount(this.app_);

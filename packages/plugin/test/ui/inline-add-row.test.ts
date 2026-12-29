@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/inline-add-row/spec.md
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { Notice } from "../obsidian-stub";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";
 import { suggestions } from "./helpers";
@@ -827,6 +828,18 @@ describe("switching between tasks and subtasks", () => {
   const taskField = (h: Harness, root: ParentNode = h.root) => h.$(".qx-addrow:not(.qx-addrow-sub) .qx-addrow-input", root) as HTMLInputElement | null;
   const row = (h: Harness, title: string, root: ParentNode = h.root) => h.$$(".qx-task", root).find((r) => text(r.querySelector(".qx-title-text")) === title)!;
   const ctrl = { ctrl: true };
+  const titles = (h: Harness) => h.$$(".qx-task .qx-title-text").map(text);
+  const GONE = '"Dentist" is in "Home" and not shown here. Show in list';
+  /** A task three months ahead, added in today's card with Ctrl+Enter: its "Add subtask" field is open */
+  async function dentist() {
+    const h = await setup({ files: { Home: "" }, now: "2026-12-18T10:00" });
+    await add(h, await openField(h, cardFor(h, "Today")), "Dentist 2027-03-18", ctrl);
+    return h;
+  }
+  async function clickNotice(h: Harness) {
+    await h.click(Notice.instances.at(-1)!.messageEl!.querySelector("a")!);
+    await settle();
+  }
 
   // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#On to the subtasks]]
   // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Back to tasks with a last subtask]]
@@ -891,13 +904,130 @@ describe("switching between tasks and subtasks", () => {
     expect(document.activeElement).toBe(taskField(h, cardFor(h, "Today")));
   });
 
-  // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#New task not shown]]
-  it("stays in the Add task field when the board does not show the new task", async () => {
-    const h = await setup({ files: { Home: "" }, now: "2026-12-18T10:00" });
-    await add(h, await openField(h, cardFor(h, "Today")), "Dentist 2027-03-18", ctrl);
-    expect(h.store.lists[0].tasks[0].due).toBe("2027-03-18");
-    expect(document.activeElement).toBe(taskField(h, cardFor(h, "Today")));
-    expect(taskField(h)!.value).toBe("");
+  // @tg: verifies:: [[openspec:inline-add-row#New task the board does not show#Subtasks of a task for a later day]]
+  it("keeps a task the board does not show in the card until its subtasks are entered", async () => {
+    const h = await dentist();
+    const today = () => cardFor(h, "Today");
+    expect(document.activeElement).toBe(subField(h, row(h, "Dentist", today())));
+    await add(h, subField(h)!, "Call");
+    expect(document.activeElement).toBe(subField(h));
+    expect(titles(h)).toEqual(["Dentist", "Call"]);
+    expect(h.notices).not.toContain(GONE);
+    await add(h, subField(h)!, "Bring card", ctrl);
+    expect(document.activeElement).toBe(taskField(h, today()));
+    expect(titles(h)).toEqual([]);
+    expect(h.notices.at(-1)).toBe(GONE);
+    expect(h.lines("Home")).toEqual(["- [ ] Dentist 📅 2027-03-18", "  - [ ] Call", "  - [ ] Bring card"]);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#New task the board does not show#Leaving the empty field]]
+  it.each([
+    ["Escape", (h: Harness) => h.press("Escape", {}, subField(h)!)],
+    ["a click elsewhere", (h: Harness) => h.click(cardFor(h, "Tomorrow"))],
+  ])("lets the task go on %s", async (_, leave) => {
+    const h = await dentist();
+    // Clicking into the field first changes nothing
+    await h.click(subField(h)!);
+    await leave(h);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(titles(h)).toEqual([]);
+    expect(h.notices.at(-1)).toBe(GONE);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#New task the board does not show#Draft of a subtask]]
+  it("keeps the task while its field holds a draft or the row itself is clicked", async () => {
+    const h = await dentist();
+    await h.type(subField(h)!, "Ca");
+    await h.click(cardFor(h, "Tomorrow"));
+    expect(titles(h)).toEqual(["Dentist"]);
+    await h.click(subField(h)!);
+    await h.type(subField(h)!, "");
+    await h.click(h.$(".qx-title-text", row(h, "Dentist"))!);
+    await settle();
+    expect(titles(h)).toEqual(["Dentist"]);
+    await h.click(cardFor(h, "Tomorrow"));
+    expect(titles(h)).toEqual([]);
+    expect(h.notices.filter((n) => n === GONE)).toHaveLength(1);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#New task the board does not show#A subtask makes the board show it]]
+  it.each([["sections", ALL], ["kanban", KANBAN]])("moves on to the board's own row once a subtask matches the search (%s)", async (_, settings) => {
+    const h = await setup({ files: { Home: "- [ ] milk" }, settings });
+    const card = () => (settings === KANBAN ? column(h, "Home") : section(h, "Home"));
+    h.ctx.query = "milk";
+    await settle();
+    await add(h, await openField(h, card()), "Shopping", ctrl);
+    expect(h.$(".qx-new-task .qx-task")).not.toBeNull();
+    await add(h, subField(h)!, "Oat milk");
+    expect(h.$(".qx-new-task")).toBeNull();
+    expect(document.activeElement).toBe(subField(h, row(h, "Shopping", card())));
+    await h.press("Escape", {}, subField(h)!);
+    expect(h.notices.some((n) => n.includes("not shown here"))).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#New task the board does not show#Another board]]
+  it("gives the notice when another board is opened", async () => {
+    const h = await dentist();
+    await h.click(h.railItem("Unscheduled"));
+    await settle();
+    expect(h.notices.at(-1)).toBe(GONE);
+    expect(h.ctx.newTasks).toEqual([]);
+  });
+
+  it("gives no notice when the board opened next shows the task", async () => {
+    const h = await dentist();
+    h.ctx.showList("Home");
+    await settle();
+    expect(titles(h)).toEqual(["Dentist"]);
+    expect(h.notices).not.toContain(GONE);
+  });
+
+  it("gives no notice for a task that was undone meanwhile", async () => {
+    const h = await dentist();
+    await h.store.undo();
+    await settle();
+    expect(titles(h)).toEqual([]);
+    expect(h.ctx.newTasks).toEqual([]);
+    expect(h.notices).not.toContain(GONE);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Notice for a task the board does not show#Click on the notice]]
+  it("shows the task in its list, focused and highlighted for a moment, on a click on the notice", async () => {
+    const h = await dentist();
+    await h.press("Escape", {}, subField(h)!);
+    await clickNotice(h);
+    expect(h.ctx.section).toBe("single-list");
+    expect(h.ctx.activeListName).toBe("Home");
+    const r = row(h, "Dentist");
+    expect(document.activeElement).toBe(r);
+    expect(r.classList.contains("is-highlighted")).toBe(true);
+    // The details stay closed, so that they don't cover the list
+    expect(h.ctx.selectedId).toBeNull();
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(row(h, "Dentist").classList.contains("is-highlighted")).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Notice for a task the board does not show#Search that hides the task]]
+  it.each([["dent", "dent"], ["milk", ""]])("keeps the search %s only if it doesn't hide the task", async (query, after) => {
+    const h = await dentist();
+    await h.press("Escape", {}, subField(h)!);
+    h.ctx.query = query;
+    await clickNotice(h);
+    expect(h.ctx.query).toBe(after);
+    expect(document.activeElement).toBe(row(h, "Dentist"));
+  });
+
+  // @tg: verifies:: [[openspec:inline-add-row#Notice for a task the board does not show#From the Today panel]]
+  it("opens the Quiet Tasks view from the Today panel's notice", async () => {
+    const h = await setup({ files: { Home: "" }, now: "2026-12-18T10:00", open: false });
+    await h.openPanel();
+    await add(h, await openField(h, h.panelRoot), "Dentist 2027-03-18", ctrl);
+    expect(document.activeElement).toBe(subField(h, h.panelRoot));
+    await h.press("Escape", {}, subField(h, h.panelRoot)!);
+    expect(h.notices.at(-1)).toBe(GONE);
+    await clickNotice(h);
+    expect(h.ctx.activeListName).toBe("Home");
+    expect(row(h, "Dentist").classList.contains("is-highlighted")).toBe(true);
   });
 
   // @tg: verifies:: [[openspec:inline-add-row#Switching between tasks and subtasks#Board without Add task lines]]

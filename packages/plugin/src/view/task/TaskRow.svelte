@@ -392,6 +392,7 @@
   class:is-fail={isFailedStatus(t.status)}
   class:is-selected={selected}
   class:is-cut={ctx.isCut(t.id)}
+  class:is-highlighted={ctx.highlightedId === t.id}
   data-id={t.id}
   bind:this={rowEl}
   onclick={onFrameClick}

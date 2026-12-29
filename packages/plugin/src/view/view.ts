@@ -241,6 +241,8 @@ export class QxView extends ItemView {
     this.contentEl.removeEventListener(SEARCH_KEY_EVENT, this.searchKeyHandler);
     for (const type of CLIPBOARD_EVENTS) this.contentEl.removeEventListener(type, this.clipboardHandler);
     this.endTextDrops?.();
+    // No notice for them: the user didn't finish anything, the view goes
+    this.ctx.newTasks = [];
     await this.ctx.flushPendingEdits();
     if (this.app_) {
       void unmount(this.app_);

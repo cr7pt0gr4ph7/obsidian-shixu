@@ -489,8 +489,12 @@ It is the same `AddRow.svelte`, given the parent's id by `packages/plugin/src/vi
 
 Ctrl/Cmd+Enter switches between the levels: [[packages/plugin/src/view/host.svelte.ts#TaskHost#openSubtaskRow]] goes from a new task to its subtasks, [[packages/plugin/src/view/host.svelte.ts#TaskHost#openTaskRow]] goes back. A new task has no subtasks yet, so its row shows the line only while `ctx.addRowKey` is one of its own or a draft exists. See [[decisions#Ctrl+Enter switches between tasks and subtasks]].
 
+A new task the board doesn't show is kept in `ctx.newTasks`: `AddRow.svelte` shows it above its line through `packages/plugin/src/view/NewTaskRow.svelte`, which ends it. [[packages/plugin/src/view/newTaskNotice.ts#showNewTaskNotice]] then leads to [[packages/plugin/src/view/context.svelte.ts#QxViewContext#revealInList]]. See [[decisions#A new task stays until its subtasks are entered]].
+
 - defines:: [[openspec:inline-add-row#Add subtask line]]
 - defines:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+- defines:: [[openspec:inline-add-row#New task the board does not show]]
+- defines:: [[openspec:inline-add-row#Notice for a task the board does not show]]
 
 ## Menu button
 

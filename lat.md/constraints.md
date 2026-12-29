@@ -258,6 +258,7 @@ A hint is placed in the view or in the dialog it is about, and stays open while 
 
 - constrains:: [[openspec:usage-hints#Hint card]] {strength: must, source: "Obsidian API Notice"}
 - constrains:: [[openspec:task-operations#Undo notice on touch devices]] {strength: must, note: "the button is added to the message; the notice disappears after 6 seconds"}
+- constrains:: [[openspec:inline-add-row#Notice for a task the board does not show]] {strength: must, note: "a click beside the link closes it too, so the whole notice leads to the task"}
 
 ## Obsidian's workspace owns view placement
 

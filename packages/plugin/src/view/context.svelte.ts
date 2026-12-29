@@ -5,6 +5,7 @@
 // store data or settings read `rev` to recompute.
 import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
 import { App, Menu } from "obsidian";
+import { flushSync } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
@@ -20,7 +21,7 @@ import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
-import { clickFilter, negateKey } from "./filters";
+import { clearAllFilters, clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
 import { dropHints } from "#obsidian-plugin/view/task/splitRow";
 import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
@@ -39,6 +40,9 @@ import type { DayEvent } from "@quiet-tasks/calendar/days";
 import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { undoLatest, undoThrough } from "./undoNotice";
 import { isOpenStatus, type TaskStatus } from "#obsidian-plugin/statuses";
+
+/** How long the row a notice led to is highlighted (ms), as long as its animation (`qx-task-highlight`) */
+const HIGHLIGHT_MS = 2400;
 
 /**
  * An open "Fit my day" preview of the Schedule board: the day, the earliest start, and what the user changed. The
@@ -315,6 +319,12 @@ export class QxViewContext extends TaskHost {
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
     if (sec === "schedule") this.needScrollScheduleToNow = true;
     this.refresh();
+    if (this.newTasks.length) {
+      // Whether the new board shows them: with all its rows
+      this.firstPaint = false;
+      flushSync();
+      for (const n of this.newTasks) this.finishNewTask(n.id);
+    }
     void this.loadHistory();
   }
 
@@ -345,6 +355,36 @@ export class QxViewContext extends TaskHost {
     for (let p = this.store.parentOf(id); p; p = this.store.parentOf(p.id)) this.expanded.add(p.id);
     this.selectedId = id;
   }
+
+  /**
+   * Show a task's row in its list: scrolled into view, with the focus, expanded and highlighted for a moment. Filters and
+   * the chosen context are removed only if they hide it. A row that still isn't there opens in the detail drawer
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Notice for a task the board does not show]]
+  async revealInList(id: string) {
+    const hit = this.store.find(id);
+    if (!hit) return;
+    const row = () => {
+      // Not only the rows of the first screen
+      this.firstPaint = false;
+      this.render();
+      return this.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(id)}"]`);
+    };
+    for (let p = this.store.parentOf(id); p; p = this.store.parentOf(p.id)) this.expanded.add(p.id);
+    this.expanded.add(id);
+    this.showList(hit.list.name);
+    if (!row()) clearAllFilters(this);
+    if (!row() && this.activeChoice()) await this.setActiveContext(null);
+    const el = row();
+    if (!el) return this.showTask(id);
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "center" });
+    this.highlightedId = id;
+    window.clearTimeout(this.highlightTimer);
+    this.highlightTimer = window.setTimeout(() => (this.highlightedId = null), HIGHLIGHT_MS);
+  }
+  private highlightTimer = 0;
 
   /** Save the pending edits of the detail drawer and the memo editor, which stay open and keep saving later edits */
   async savePendingEdits() {

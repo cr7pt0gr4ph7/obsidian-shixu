@@ -169,13 +169,18 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       (leaf) => {
         const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
         view.ctx.calendar = this.calendar;
+        view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
         return view;
       }
     );
 
     this.registerView(
       VIEW_TYPE_TODAY,
-      (leaf) => new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus)
+      (leaf) => {
+        const view = new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus);
+        view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
+        return view;
+      }
     );
 
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
@@ -843,6 +848,13 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     if (target.taskId !== undefined) view.ctx.showTask(target.taskId);
     if (target.tag !== undefined) view.ctx.activeTag = target.tag;
     view.ctx.render();
+  }
+
+  /** Open the view (see `activate`) at a task's row in its list and highlight it for a moment */
+  // @tg: implements:: [[openspec:inline-add-row#Notice for a task the board does not show]]
+  private async showTaskInList(id: string) {
+    const view = this.store.find(id) && (await this.activate());
+    if (view) await view.ctx.revealInList(id);
   }
 
   /** Open the Quiet Tasks view, or reveal the open one, make it the active, focused tab and show `section`; resolves to the view */

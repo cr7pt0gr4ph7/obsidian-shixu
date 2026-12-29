@@ -15,6 +15,7 @@ import { activeGroupingRules, type ActiveGroupingRule } from "@quiet-tasks/task-
 import { matchesChoice, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
 import { AddTaskModal } from "./modals/addTask";
+import { showNewTaskNotice } from "./newTaskNotice";
 import type { ViewFilter } from "./filters";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 
@@ -77,6 +78,12 @@ export class TaskHost {
   protected readonly addRowPartsOff = new Map<string, SvelteSet<QuickAddPart>>();
   /** The "Add task" field from which Ctrl/Cmd+Enter went on to the subtasks of the task it added: the same key goes back there */
   private addRowOrigin: { taskId: string; key: string } | null = null;
+  /** New tasks the board doesn't show, kept above the "Add task" line of the card `key` while their subtasks are entered (see `NewTaskRow.svelte`) */
+  newTasks: { id: string; key: string }[] = $state.raw([]);
+  /** The task whose row is highlighted for a moment, after `showTaskInList` */
+  highlightedId: string | null = $state(null);
+  /** Go to a task's row in its list, in the Quiet Tasks view; set by the plugin, which opens the view */
+  showTaskInList: (id: string) => void = () => {};
   /** Ctrl/Cmd+Enter in the focused "Add task" or "Add subtask" field (done: with Shift), claimed by the view's Scope */
   addRowSubmit: ((done: boolean) => void) | null = null;
   /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
@@ -374,21 +381,26 @@ export class TaskHost {
 
   /**
    * Go on from the "Add task" field `key` (in the element `from`) to the subtasks of the task it just added: expand the
-   * task and open its "Add subtask" field. False, with nothing changed, if the board doesn't show the task.
+   * task and open its "Add subtask" field. A task the board doesn't show is shown above the field until its subtasks are
+   * entered. False, with nothing changed, if there is no field to open.
    */
   // @tg: implements:: [[openspec:inline-add-row#Switching between tasks and subtasks]]
+  // @tg: implements:: [[openspec:inline-add-row#New task the board does not show]]
   openSubtaskRow(taskId: string, key: string, from: Element | undefined): boolean {
+    // Looked up before any update: the element may leave the document
+    const card = from?.closest(CARD);
     flushSync();
     // The row in the same card first: a task over several days is shown in several
     const sel = `.qx-task[data-id="${CSS.escape(taskId)}"]`;
-    const row = from?.closest(CARD)?.querySelector(sel) ?? this.contentEl.querySelector(sel);
-    if (!row) return false;
+    const find = () => card?.querySelector(sel) ?? this.contentEl.querySelector(sel);
+    if (!find()) this.newTasks = [...this.newTasks, { id: taskId, key }];
     this.expanded.add(taskId);
     // A task without subtasks shows its line only while the open field is one of its own (see `TaskRow.svelte`)
     this.addRowKey = `sub:${taskId}:`;
     flushSync();
-    const line = row.querySelector<HTMLElement>(":scope > .qx-sub-addrow > .qx-addrow")?.dataset.card;
+    const line = find()?.querySelector<HTMLElement>(":scope > .qx-sub-addrow > .qx-addrow")?.dataset.card;
     if (!line || !this.openAddRow(line)) {
+      this.newTasks = this.newTasks.filter((n) => n.id !== taskId);
       this.openAddRow(key);
       return false;
     }
@@ -408,6 +420,31 @@ export class TaskHost {
     if (!key) return false;
     this.addRowOrigin = null;
     return this.openAddRow(key);
+  }
+
+  // ---------- New tasks the board doesn't show ----------
+
+  /** Whether the board itself shows a row of the task, besides the one kept while its subtasks are entered */
+  boardShows(id: string): boolean {
+    return [...this.contentEl.querySelectorAll(`.qx-task[data-id="${CSS.escape(id)}"]`)].some((row) => !row.closest(".qx-new-task"));
+  }
+
+  /** The subtasks of a new task are entered: it leaves the board, and a notice that leads to it says where it is */
+  // @tg: implements:: [[openspec:inline-add-row#Notice for a task the board does not show]]
+  finishNewTask(id: string) {
+    if (!this.newTasks.some((n) => n.id === id)) return;
+    this.newTasks = this.newTasks.filter((n) => n.id !== id);
+    if (!this.boardShows(id)) showNewTaskNotice(this, id);
+  }
+
+  /** The new task was deleted, or the board shows it now (a subtask matches the search): an open field moves to that row */
+  // @tg: implements:: [[openspec:inline-add-row#New task the board does not show]]
+  releaseNewTask(id: string, el: Element) {
+    const kept = this.newTasks.find((n) => n.id === id);
+    if (!kept) return;
+    const adding = !!this.addRowKey?.startsWith(`sub:${id}:`);
+    this.newTasks = this.newTasks.filter((n) => n !== kept);
+    if (adding && this.boardShows(id)) this.openSubtaskRow(id, kept.key, el);
   }
 
   // ---------- Reading view preferences ----------

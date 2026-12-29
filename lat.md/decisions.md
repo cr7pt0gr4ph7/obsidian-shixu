@@ -1137,6 +1137,23 @@ A task with its subtasks can then be typed without the mouse. Before, the key di
 
 - motivated_by:: [[decisions#Keys of the add field]] {weight: primary}
 
+## A new task stays until its subtasks are entered
+
+A task added with Ctrl/Cmd+Enter that the board doesn't show stays in its card until its subtasks are entered. Then it goes, and a notice that can be clicked leads to its row in its list. Asked for by the user.
+
+It stays above the "Add task" line and not at its place in the order, because it has none on this board. "Entered" means that no subtask field is open or holds a draft, so typed text never disappears. A press inside the row keeps it, or its menu and title could not be used.
+
+The notice leads to the row and not to the details: the drawer would cover the list, on phones all of it. The highlight fades by itself, since a selected row stands for an open drawer. The whole notice can be clicked because Obsidian closes it on any click, so a click beside a link would lose the way to the task. Filters go only if they hide the task.
+
+- motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]] {weight: primary}
+- motivated_by:: [[constraints#Obsidian notices are short-lived]]
+
+<option outcome="rejected">
+
+Staying in the "Add task" field when the board doesn't show the task: its subtasks could only be added after looking for it.
+
+</option>
+
 ## Text is never added without a key
 
 When the focus leaves a field with text, the text stays in the field as a draft; it is dropped when the board is left.

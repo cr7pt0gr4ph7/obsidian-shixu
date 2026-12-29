@@ -1340,6 +1340,8 @@
     "dropHintWait": "Wait for {{name}}",
     "dropHintWaitInstead": "Wait for {{name}} instead of {{old}}",
     "completedNotLater": "A completed task can't move to a later day",
+    "newTaskNotShown": "\"{{title}}\" is in \"{{listName}}\" and not shown here.",
+    "showInList": "Show in list",
     "hiddenTask": "\"{{title}}\" is hidden now: {{reason}}",
     "hiddenTasks_one": "{{count}} task is hidden now: {{reason}}",
     "hiddenTasks_other": "{{count}} tasks are hidden now: {{reason}}",

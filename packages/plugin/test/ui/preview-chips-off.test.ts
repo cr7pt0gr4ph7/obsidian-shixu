@@ -73,6 +73,22 @@ describe("switching preview chips off", () => {
     expect(h.store.lists[0].tasks[1]).toMatchObject({ title: "Hotel travel", due: "2026-12-06", tags: [] });
   });
 
+  // @tg: verifies:: [[openspec:inline-add-row#Add subtask line#Chip switched off]]
+  it("works in the Add subtask field for one subtask", async () => {
+    const h = await boot({ Home: "- [ ] P\n  - [ ] A" });
+    await h.click(h.$(".qx-chevron", h.row("P"))!);
+    await h.click(h.$("button.qx-addrow-sub")!);
+    const input = h.$(".qx-addrow-sub .qx-addrow-input") as HTMLInputElement;
+    await h.type(input, "Read #a");
+    await click(h, "#a");
+    expect(chips(h)).toEqual(["-#a"]);
+    await h.press("Enter", {}, input);
+    expect(h.lines("Home").at(-1)).toBe("  - [ ] Read a");
+    expect(h.store.lists[0].tasks[0].children[1].tags).toEqual([]);
+    await h.type(input, "Write #a");
+    expect(chips(h)).toEqual(["#a"]);
+  });
+
   // @tg: verifies:: [[openspec:inline-add-row#Live preview in the field#Chip switched off for one task]]
   it("works in the add field for one task", async () => {
     const h = await boot({ Home: "" });

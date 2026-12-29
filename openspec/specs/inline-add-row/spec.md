@@ -447,11 +447,16 @@ Alt+Enter SHALL do nothing in it.
 - **WHEN** the user types `Bu` in the field and presses Escape
 - **THEN** no subtask is added and the line "Add subtask" is shown
 
+#### Scenario: Chip switched off
+- **GIVEN** the "Add subtask" field holds `Read #a` and the chip "#a" is off
+- **WHEN** the user presses Enter
+- **THEN** the subtask `Read a` is added without the tag, and the chips of the next subtask are on
+
 ### Requirement: Switching between tasks and subtasks
 
 After adding the task of an "Add task" field, Ctrl/Cmd+Enter SHALL expand the new task and open its
-"Add subtask" field with the focus, although the task has no subtasks yet. If the board does not show
-the new task, the "Add task" field SHALL stay open with the focus. In the empty "Add task" field,
+"Add subtask" field with the focus, although the task has no subtasks yet, also when the board does
+not show the new task (see "New task the board does not show"). In the empty "Add task" field,
 Ctrl/Cmd+Enter SHALL do nothing.
 
 In an "Add subtask" field, Ctrl/Cmd+Enter SHALL add the typed subtask, if any, and open an "Add task"
@@ -492,12 +497,71 @@ draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
 - **WHEN** the user types `Dentist tomorrow` and presses Ctrl+Enter, and then Ctrl+Enter again
 - **THEN** the "Add subtask" field opens in tomorrow's card, and then the "Add task" field of today's card has the focus
 
-#### Scenario: New task not shown
-- **GIVEN** the "Add task" field of today's card in "My day" is open
-- **WHEN** the user adds a task dated three months ahead with Ctrl+Enter
-- **THEN** the task is added and the "Add task" field stays open with the focus
-
 #### Scenario: Board without Add task lines
 - **GIVEN** the user clicked "Add subtask" of a task in "Matrix"
 - **WHEN** the user types `Call` and presses Ctrl+Enter
 - **THEN** the subtask is added and the "Add subtask" field stays open with the focus
+
+### Requirement: New task the board does not show
+
+A task added with Ctrl/Cmd+Enter that the board does not show, because of its date, a filter, the
+search or the chosen context, SHALL be shown as a row above the "Add task" line it was added with
+while its subtasks are entered. It SHALL leave the board once no "Add subtask" field of the task or
+of its subtasks is open or holds a draft: after Ctrl/Cmd+Enter back to tasks, after Escape, and when
+the empty field is left. A press inside the row SHALL keep it until the next press or key outside of
+it. Opening another board or collapsing the card SHALL end it too.
+
+If the board itself shows the task meanwhile, only that row SHALL stay, with the open field and the
+focus.
+
+#### Scenario: Subtasks of a task for a later day
+- **GIVEN** today is 2026-12-18 and the "Add task" field of today's card in "My day" is open
+- **WHEN** the user types `Dentist 2027-03-18`, presses Ctrl+Enter, types `Call`, presses Enter, types `Bring card` and presses Ctrl+Enter
+- **THEN** today's card shows `Dentist` with its subtasks until the last Ctrl+Enter, and then the "Add task" field has the focus and the card shows `Dentist` no more
+
+#### Scenario: Leaving the empty field
+- **GIVEN** today's card shows such a task with its empty "Add subtask" field open
+- **WHEN** the user presses Escape or clicks elsewhere
+- **THEN** the card shows the task no more
+
+#### Scenario: Draft of a subtask
+- **GIVEN** today's card shows such a task and `Ca` is typed in its "Add subtask" field
+- **WHEN** the user clicks elsewhere
+- **THEN** the card still shows the task, with the draft
+
+#### Scenario: A subtask makes the board show it
+- **GIVEN** "All" is searched for `milk` and the user added `Shopping` with Ctrl+Enter
+- **WHEN** the user adds the subtask `Oat milk`
+- **THEN** the board shows `Shopping` once, among the matches, with the "Add subtask" field open and focused, and no notice is shown later
+
+#### Scenario: Another board
+- **GIVEN** today's card shows such a task
+- **WHEN** the user opens "Unscheduled"
+- **THEN** the notice for the task is shown
+
+### Requirement: Notice for a task the board does not show
+
+When such a task leaves the board, and the board shown then does not show it either, a notice SHALL
+name the task and its list for 8 seconds, with the link "Show in list". A task that was deleted
+meanwhile SHALL get none.
+
+A click anywhere on the notice SHALL open the Quiet Tasks view, also from the Today panel, at the
+task's list, expand the task, scroll its row into view, give it the focus and highlight it for
+about 2 seconds. The detail drawer SHALL stay closed. The search, the filters and the chosen context
+SHALL be removed only if they hide the task. With reduced motion the highlight SHALL not fade. If the
+list still has no row for the task, its details SHALL open.
+
+#### Scenario: Click on the notice
+- **GIVEN** `Dentist` of the list `Home` left today's card, with the notice ""Dentist" is in "Home" and not shown here. Show in list"
+- **WHEN** the user clicks the notice
+- **THEN** the list `Home` is shown, and the row of `Dentist` has the focus and is highlighted for a moment
+
+#### Scenario: Search that hides the task
+- **GIVEN** the notice for `Dentist` is shown and the search is `milk`
+- **WHEN** the user clicks the notice
+- **THEN** the search is empty and the row of `Dentist` has the focus
+
+#### Scenario: From the Today panel
+- **GIVEN** the notice comes from the Today panel and the Quiet Tasks view is closed
+- **WHEN** the user clicks the notice
+- **THEN** the Quiet Tasks view opens at the list `Home` with the row of `Dentist` highlighted

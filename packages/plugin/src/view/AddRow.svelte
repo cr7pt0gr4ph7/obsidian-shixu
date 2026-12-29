@@ -26,6 +26,7 @@
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "@quiet-tasks/task-templates/templates";
+  import NewTaskRow from "./NewTaskRow.svelte";
   import { placeholderProblems } from "./templates";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
@@ -279,6 +280,11 @@
   });
 </script>
 
+{#if !parentId}
+  {#each ctx.newTasks.filter((n) => n.key === cardKey) as n (n.id)}
+    <NewTaskRow {ctx} id={n.id} />
+  {/each}
+{/if}
 {#if open}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="qx-addrow is-open" class:qx-addrow-sub={!!parentId} data-card={rowKey} bind:this={rowEl} onfocusout={onFocusOut}>

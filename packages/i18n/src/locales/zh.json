@@ -1275,6 +1275,8 @@
     "dropHintWait": "等待 {{name}}",
     "dropHintWaitInstead": "改为等待 {{name}}（原为 {{old}}）",
     "completedNotLater": "已完成的事项不能移到以后的日期",
+    "newTaskNotShown": "「{{title}}」在「{{listName}}」中，此处不显示",
+    "showInList": "在清单中显示",
     "hiddenTask": "「{{title}}」现已隐藏：{{reason}}",
     "hiddenTasks_other": "{{count}} 条事项现已隐藏：{{reason}}",
     "hiddenBySearch": "与搜索不匹配",
