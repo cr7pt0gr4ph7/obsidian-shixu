@@ -503,6 +503,54 @@ draft. Ctrl/Cmd+Shift+Enter SHALL add as done without switching.
 - **WHEN** the user types `Call` and presses Ctrl+Enter
 - **THEN** the subtask is added and the "Add subtask" field stays open with the focus
 
+### Requirement: Moving the field with the keyboard
+
+In an "Add task" or "Add subtask" field, Alt with the arrow keys SHALL move the place where the typed task is added,
+in the Quiet Tasks view and in the Today panel, without changing an existing task:
+
+- Alt+→ SHALL go one level down, to the "Add subtask" field of the last open task shown above the field on its level.
+- Alt+← SHALL go one level up: from the subtasks of a subtask to those of the task it belongs to, and from the subtasks of a
+  top-level task to the "Add task" field the task was added from, or else that of its card.
+- Alt+↑ and Alt+↓ SHALL go from an "Add subtask" field to that of the previous or next open task on the same level in
+  the card, and from an "Add task" field to that of the previous or next card.
+
+Where there is no such place, nothing SHALL happen. The typed text, the preview chips switched off and the text selection
+SHALL come along. A text that waited in the other field SHALL be shown there again once the carried one has gone on, is
+added or is discarded. A task the field goes into SHALL be expanded; when the field leaves it without a subtask added, it SHALL
+be collapsed again if it was collapsed before, except when the field goes further down inside it. A held Alt+→ or Alt+←
+SHALL NOT repeat.
+
+#### Scenario: One level up and down
+- **GIVEN** `Home` contains `trip` with the subtask `train`, then `call`, and `Pack bags` is typed in the "Add subtask" field of `trip`
+- **WHEN** the user presses Alt+→
+- **THEN** the text is in the "Add subtask" field of `train`
+- **WHEN** the user presses Alt+← twice
+- **THEN** the text is in the "Add task" field of `Home`, with the focus and the cursor where it was in the text
+- **WHEN** the user presses Alt+→ and Enter
+- **THEN** `Pack bags` is a subtask of `call`
+
+#### Scenario: To the next task
+- **GIVEN** `Home` contains `x`, collapsed with a subtask, and `trip`, whose "Add subtask" field holds `Pack`
+- **WHEN** the user presses Alt+↑
+- **THEN** `x` is expanded and `Pack` is in its "Add subtask" field
+- **WHEN** the user presses Alt+↓
+- **THEN** `Pack` is in the field of `trip` again and `x` is collapsed
+
+#### Scenario: To the next card
+- **GIVEN** `Buy milk` is typed in the "Add task" field of `Home`, followed by the section `Work`
+- **WHEN** the user presses Alt+↓ and Enter
+- **THEN** `Buy milk` is added to `Work`
+
+#### Scenario: Text waiting in the other field
+- **GIVEN** the "Add task" field of `Home` holds the draft `Later` and `Pack` is typed in an "Add subtask" field
+- **WHEN** the user presses Alt+← and Enter
+- **THEN** `Pack` is added as a task and the field shows `Later`
+
+#### Scenario: In the Today panel
+- **GIVEN** `sub` is typed in the "Add task" field of a card of the Today panel whose last open task is `b`
+- **WHEN** the user presses Alt+→
+- **THEN** `sub` is in the "Add subtask" field of `b`
+
 ### Requirement: Keys in the placeholder
 
 While it has the focus, the empty "Add task" field SHALL name its keys after its placeholder, with the keys in bold: "Add task ·

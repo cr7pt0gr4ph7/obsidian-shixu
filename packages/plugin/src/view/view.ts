@@ -10,6 +10,7 @@ import type { TaskStore } from "#obsidian-plugin/store";
 import { Section, SECTIONS } from "./sections";
 import { QxViewContext } from "./context.svelte";
 import { onAltArrowKey, onGlobalKey, onSearchKey } from "./keyboard";
+import { onInlineMoveKey } from "./inlineKeys";
 import { watchMenus } from "./menuWatch";
 import { onPointerTypeChange } from "@quiet-tasks/ui-controls/touch";
 import { checkCut, endCut, onClipboardEvent } from "./task/clipboard";
@@ -70,10 +71,12 @@ export class QxView extends ItemView {
     // @tg: implements:: [[openspec:task-operations#Moving tasks with the keyboard]]
     // @tg: implements:: [[openspec:task-operations#Indenting tasks with the keyboard]]
     // Alt+↑/↓ move the selected task. Obsidian has no default hotkey on them, but they are often bound to "Move line
-    // up/down", and Obsidian's keymap would run that command before the view sees the key; a focused text field keeps them
+    // up/down", and Obsidian's keymap would run that command before the view sees the key; a focused text field keeps them, except
+    // for the title field of a row and the "Add task" fields (see `inlineKeys.ts`)
     const onAltArrow = (ev: KeyboardEvent) => {
       const active = document.activeElement;
       if (isImeEvent(ev) || !(active instanceof HTMLElement) || !this.contentEl.contains(active)) return;
+      if (onInlineMoveKey(this.ctx, ev)) return false;
       // Ticking a row in batch mode leaves the focus on its checkbox, which has no use for these keys
       const field = active.tagName === "INPUT" && !active.matches(".qx-batch-chk");
       if (field || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable) return;

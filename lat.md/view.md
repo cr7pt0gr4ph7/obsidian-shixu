@@ -704,7 +704,7 @@ A task shown on several cards is one step for `↑`/`↓`, and Space is left to 
 
 When no element has the focus (after opening the view by a command, or when the focused checkbox of a task that completing it hid goes away), keys reach only the document; while the view is the active tab, a document listener hands them to the same shortcuts.
 
-Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps.
+Obsidian handles some keys before the plugin sees them; see [[constraints#Obsidian keymap runs first]]. The view's Scope claims Ctrl/Cmd+Enter and Ctrl/Cmd+Shift+Enter for the detail drawer and the "Add task" field, Alt+Enter ("Follow link" in Obsidian) for the field, and Alt+↑/↓ (often bound to "Move line up/down") for keyboard moves, which a focused text field keeps, except the title field of a row and the "Add task" fields ([[task-lifecycle#Moving and reordering#Moving while typing]]).
 
 It also claims Ctrl/Cmd+F ("Search current file" in Obsidian) for the search box of the header, from a text field too ([[packages/plugin/src/view/keyboard.ts#onSearchKey]]). While a field's suggestion list is open, its own Scope is active instead and hands the key on as an event ([[packages/ui-obsidian/src/suggest/picker.ts#SEARCH_KEY_EVENT]]); see [[decisions#Ctrl+F focuses the view's search]].
 

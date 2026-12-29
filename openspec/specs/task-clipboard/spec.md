@@ -396,7 +396,8 @@ that take no paste SHALL be left alone, and so SHALL files and links that are dr
 
 The plugin SHALL leave Ctrl/Cmd+X, C and V to the browser while a text field has focus and while
 text is selected in the view, so that text can be cut, copied and pasted as usual. Keys typed with
-an input method editor SHALL be ignored. Alt+↑ and Alt+↓ SHALL be left to a focused text field.
+an input method editor SHALL be ignored. Alt+↑ and Alt+↓ SHALL be left to a focused text field,
+except a title edited in its row and the "Add task" and "Add subtask" fields (see task-operations and inline-add-row).
 
 #### Scenario: Copy selected text
 - **GIVEN** a task is selected and the user selected the word `invoice` in the drawer's note preview with the mouse

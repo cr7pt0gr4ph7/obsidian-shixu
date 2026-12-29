@@ -31,6 +31,7 @@
   import { waitingLabel } from "./waiting";
   import BatchChip from "./BatchChip.svelte";
   import { rowSwipeable } from "./swipe";
+  import { onInlineFieldKey } from "#obsidian-plugin/view/inlineKeys";
   import { openUnlessDoubleClick } from "./titleClick";
   import { hintEvents } from "#obsidian-plugin/features/hints/index";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
@@ -164,14 +165,12 @@
   /** The row gives dropped top-level tasks their place itself: a list row, or an open task of a day card */
   const placesTopLevel = $derived(depth === 0 && (!!inlineDropList || !!(contextDate && dayIds?.includes(t.id))));
 
-  /** The text of the title field while the title is edited */
-  let editing = $state<string | null>(null);
-  /** The preview chips switched off while the title is edited */
-  const editOff = new SvelteSet<QuickAddPart>();
+  let rowEl: HTMLElement;
+  /** The title field while the title is edited in this row (a task over several days has several) */
+  const edit = $derived(ctx.titleEdit?.id === t.id && ctx.titleEdit.row === rowEl ? ctx.titleEdit : null);
   /** The row of the task "Move to new task" just created: its title is an empty field with the parent's title as placeholder */
   const draft = $derived(ctx.newTaskDraft?.id === t.id ? ctx.newTaskDraft : null);
 
-  let rowEl: HTMLElement;
   let lineEl: HTMLElement;
 
   // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:60624bb9ea8c"}
@@ -293,30 +292,24 @@
   function startEdit(ev: MouseEvent) {
     if (!doubleClickEdits()) return;
     ev.stopPropagation();
-    editOff.clear();
-    editing = t.title;
+    ctx.titleEdit = { id: t.id, row: rowEl, text: t.title, off: new SvelteSet<QuickAddPart>(), moving: false };
   }
 
-  let committed = false;
-  async function commitEdit(input: HTMLInputElement, save: boolean) {
-    if (committed) return;
-    committed = true;
-    const v = input.value.trim();
-    editing = null;
-    if (save && v && v !== task.title) await ctx.store.editTitle(t.id, v, undefined, editOff);
+  /** Not if the field is gone already: removing it blurs it */
+  function commitEdit(input: HTMLInputElement, save: boolean) {
+    if (ctx.titleEdit?.row.contains(input)) void ctx.finishTitleEdit(save ? input.value : null);
   }
 
   function editInput(el: HTMLInputElement) {
-    committed = false;
     el.focus();
     el.select();
   }
 
   function onEditKey(ev: KeyboardEvent) {
-    if (isImeEvent(ev)) return;
+    if (isImeEvent(ev) || onInlineFieldKey(ctx, ev)) return;
     const input = ev.currentTarget as HTMLInputElement;
-    if (ev.key === "Enter") void commitEdit(input, true);
-    else if (ev.key === "Escape") void commitEdit(input, false);
+    if (ev.key === "Enter") commitEdit(input, true);
+    else if (ev.key === "Escape") commitEdit(input, false);
   }
 
   // "Move to new task": Enter or leaving the field keeps the new task, Escape cancels the move
@@ -452,15 +445,15 @@
             onkeydown={onDraftKey}
             onblur={onDraftBlur}
           />
-        {:else if editing !== null}
+        {:else if edit}
           <input
             class="qx-inline-edit"
             type="text"
-            value={t.title}
-            oninput={(ev) => (editing = ev.currentTarget.value)}
+            value={edit.text}
+            oninput={(ev) => edit && (edit.text = ev.currentTarget.value)}
             onclick={(ev) => ev.stopPropagation()}
             onkeydown={onEditKey}
-            onblur={(ev) => void commitEdit(ev.currentTarget, true)}
+            onblur={(ev) => commitEdit(ev.currentTarget, true)}
             {@attach editInput}
           />
         {:else}
@@ -485,8 +478,8 @@
         {/if}
         {#if draft}
           <SmartPreview text={draft.text} store={ctx.store} list={list.name} edited={{ id: t.id, from: "" }} off={draft.off} />
-        {:else if editing !== null}
-          <SmartPreview text={editing} store={ctx.store} list={list.name} edited={{ id: t.id, from: t.title }} off={editOff} />
+        {:else if edit}
+          <SmartPreview text={edit.text} store={ctx.store} list={list.name} edited={{ id: t.id, from: t.title }} off={edit.off} />
         {/if}
       </div>
     </div>
@@ -532,7 +525,7 @@
 
     <!-- Shown on hover or focus as an overlay at the right end, so the row's layout does not change. Its icon is a
          CSS mask rather than setIcon(), to keep the setup per row cheap -->
-    {#if editing === null && !draft}
+    {#if !edit && !draft}
       <!-- svelte-ignore a11y_consider_explicit_label -->
       <button class="qx-task-more" {@attach tooltip(tr("view.moreOptions"))} onclick={openMenu}></button>
     {/if}

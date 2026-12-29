@@ -27,6 +27,7 @@
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { TemplateSuggest } from "#obsidian-plugin/view/suggest/template";
   import { taskFromTemplate, type TaskTemplate } from "@quiet-tasks/task-templates/templates";
+  import { onInlineFieldKey } from "./inlineKeys";
   import NewTaskRow from "./NewTaskRow.svelte";
   import { placeholderProblems } from "./templates";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
@@ -77,6 +78,7 @@
   function discardText() {
     setText("");
     off.clear();
+    ctx.unparkAddRow(cardKey);
   }
 
   // ---------- List chip (day cards) ----------
@@ -210,7 +212,7 @@
   // @tg: implements:: [[openspec:inline-add-row#Input method editors in the field]] {reviewed: "fp:ce9ed52ac16e"}
   // @tg: implements:: [[openspec:inline-add-row#Leaving the field]] {reviewed: "fp:ce9ed52ac16e"}
   function onKey(ev: KeyboardEvent) {
-    if (isImeEvent(ev)) return;
+    if (isImeEvent(ev) || onInlineFieldKey(ctx, ev)) return;
     // Enter and Escape belong to the template suggestions while they are open
     if ((ev.key === "Enter" || ev.key === "Escape") && (templateSuggest?.consumes(ev) || ev.defaultPrevented) && !ev.ctrlKey && !ev.metaKey) return;
     if (ev.key === "Escape") {
@@ -239,6 +241,7 @@
     canSwitch = !parentId || ctx.taskRowKey(parentId, rowEl) !== null;
     ctx.addRowSubmit = (done) => void submit(done, !done);
     ctx.addRowHandOver = parentId ? null : handOver;
+    ctx.addRowMove = (move) => rowEl && inputEl && !submitting && ctx.carryAddRow(move, rowEl, inputEl);
     // On phones the on-screen keyboard slides in over the lower half of the view
     if (isCoarsePointer()) window.setTimeout(() => inputEl?.scrollIntoView({ block: "center" }), 300);
   }
@@ -251,6 +254,7 @@
       if (document.activeElement !== inputEl) {
         ctx.addRowSubmit = null;
         ctx.addRowHandOver = null;
+        ctx.addRowMove = null;
       }
       if (!text.trim() && ctx.addRowKey === rowKey) ctx.addRowKey = null;
     });

@@ -17,10 +17,23 @@ import { findContext } from "@quiet-tasks/task-store/contexts";
 import { AddTaskModal } from "./modals/addTask";
 import { showNewTaskNotice } from "./newTaskNotice";
 import type { ViewFilter } from "./filters";
+import type { InlineMove } from "./inlineKeys";
+import { isOpenStatus } from "#obsidian-plugin/statuses";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 
 /** The cards and columns that can have an "Add task" line */
 const CARD = ".qx-list-section, .qx-col, .qx-day-card";
+
+/** The row a title field is edited in, with what is typed: kept here, as the row is another element after some moves */
+export interface TitleEdit {
+  id: string;
+  row: HTMLElement;
+  text: string;
+  /** The preview chips switched off */
+  off: SvelteSet<QuickAddPart>;
+  /** The task is being moved: the field losing the focus with its row does not end the editing */
+  moving: boolean;
+}
 
 /** Options of the "New task" dialog opened from a host (the "Add task" line's hand-over) */
 export interface AddModalOptions {
@@ -70,6 +83,9 @@ export class TaskHost {
    */
   newTaskDraft: { id: string; placeholder: string; text: string; off: SvelteSet<QuickAddPart> } | null = $state(null);
 
+  /** The task whose title is edited in its row */
+  titleEdit: TitleEdit | null = $state(null);
+
   /** Card whose "Add task" field is open (see `AddRow.svelte`), e.g. `list:Home` or `day:2026-12-18`, or the "Add subtask" field of a task; null while none is */
   addRowKey: string | null = $state(null);
   /** Text typed into the "Add task" fields, by card; kept when the focus leaves a field, dropped when the board is left */
@@ -78,6 +94,10 @@ export class TaskHost {
   protected readonly addRowPartsOff = new Map<string, SvelteSet<QuickAddPart>>();
   /** The "Add task" field from which Shift+Enter or Ctrl/Cmd+Enter went on to the subtasks of the task it added: the same key goes back there */
   private addRowOrigin: { taskId: string; key: string } | null = null;
+  /** The own text of a field that shows another one's, carried there with the keys: it comes back when that is added, dropped or carried on */
+  protected addRowParked: { key: string; text: string; off: QuickAddPart[] } | null = null;
+  /** The task that carrying the field to its subtasks expanded, and how many it had */
+  private addRowExpanded: { id: string; count: number } | null = null;
   /** New tasks the board doesn't show, kept above the "Add task" line of the card `key` while their subtasks are entered (see `NewTaskRow.svelte`) */
   newTasks: { id: string; key: string }[] = $state.raw([]);
   /** The task whose row is highlighted for a moment, after `showTaskInList` */
@@ -86,6 +106,8 @@ export class TaskHost {
   showTaskInList: (id: string) => void = () => {};
   /** Ctrl/Cmd+Enter in the focused "Add task" or "Add subtask" field (done: with Shift), claimed by the view's Scope */
   addRowSubmit: ((done: boolean) => void) | null = null;
+  /** Carry the focused "Add task" or "Add subtask" field to another level or place (see `inlineKeys.ts`) */
+  addRowMove: ((move: InlineMove) => void) | null = null;
   /** Hand the focused "Add task" field over to the "New task" dialog, for Alt+Enter (Obsidian binds it to "Follow link") */
   addRowHandOver: (() => void) | null = null;
 
@@ -344,6 +366,55 @@ export class TaskHost {
     await this.store.editTitle(draft.id, title, "", draft.off);
   }
 
+  // ---------- Moving the task whose title is edited ----------
+
+  /** Whether the keys move the rows of this host */
+  movesRows(): boolean {
+    return false;
+  }
+
+  /** Move a task as its key does while it is selected */
+  async moveRow(_id: string, _move: InlineMove, _repeat: boolean): Promise<void> {}
+
+  /** Move the task whose title is edited and go on editing: with the typed text, the chips switched off, the selection and the focus */
+  // @tg: implements:: [[openspec:task-operations#Moving a task while its title is edited]]
+  // @tg: implements:: [[decisions#The edited title belongs to the host]]
+  async moveTitleEdit(move: InlineMove, repeat: boolean): Promise<void> {
+    const edit = this.titleEdit;
+    const field = () => edit?.row.querySelector<HTMLInputElement>(":scope > .qx-task-line .qx-inline-edit");
+    const before = field();
+    if (!edit || edit.moving || !before) return;
+    const { selectionStart, selectionEnd } = before;
+    edit.text = before.value;
+    edit.moving = true;
+    try {
+      await this.moveRow(edit.id, move, repeat);
+    } finally {
+      flushSync();
+      edit.moving = false;
+      const row = edit.row.isConnected ? edit.row : this.contentEl.querySelector<HTMLElement>(`.qx-task[data-id="${CSS.escape(edit.id)}"]`);
+      if (row) edit.row = row;
+      // The board doesn't show the task any more: keep what was typed
+      else await this.finishTitleEdit(edit.text);
+      flushSync();
+      const input = row && field();
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(selectionStart, selectionEnd);
+        input.scrollIntoView({ block: "nearest" });
+      }
+    }
+  }
+
+  /** End editing the title; `title`: save it */
+  async finishTitleEdit(title: string | null): Promise<void> {
+    const edit = this.titleEdit;
+    if (!edit || edit.moving) return;
+    this.titleEdit = null;
+    const v = title?.trim();
+    if (v && v !== this.store.find(edit.id)?.task.title) await this.store.editTitle(edit.id, v, undefined, edit.off);
+  }
+
   // ---------- "Add task" line ----------
 
   /** The preview chips switched off in the "Add task" field of the card `key` */
@@ -394,18 +465,109 @@ export class TaskHost {
     const sel = `.qx-task[data-id="${CSS.escape(taskId)}"]`;
     const find = () => card?.querySelector(sel) ?? this.contentEl.querySelector(sel);
     if (!find()) this.newTasks = [...this.newTasks, { id: taskId, key }];
-    this.expanded.add(taskId);
-    // A task without subtasks shows its line only while the open field is one of its own (see `TaskRow.svelte`)
-    this.addRowKey = `sub:${taskId}:`;
-    flushSync();
-    const line = find()?.querySelector<HTMLElement>(":scope > .qx-sub-addrow > .qx-addrow")?.dataset.card;
-    if (!line || !this.openAddRow(line)) {
+    if (!this.openSubtaskLine(taskId, find)) {
       this.newTasks = this.newTasks.filter((n) => n.id !== taskId);
       this.openAddRow(key);
       return false;
     }
     this.addRowOrigin = { taskId, key };
     return true;
+  }
+
+  /** Expand a task and open its "Add subtask" field in the row `find` gives */
+  private openSubtaskLine(taskId: string, find: () => Element | null): boolean {
+    this.expanded.add(taskId);
+    // A task without subtasks shows its line only while the open field is one of its own (see `TaskRow.svelte`)
+    this.addRowKey = `sub:${taskId}:`;
+    flushSync();
+    const line = find()?.querySelector<HTMLElement>(":scope > .qx-sub-addrow > .qx-addrow")?.dataset.card;
+    return !!line && this.openAddRow(line);
+  }
+
+  /**
+   * Carry the open field `from` with its text to another place: one level down, to the subtasks of the open task above it;
+   * one level up, to those of the task around its own or to the card's "Add task" field; or to the task (for the "Add task"
+   * field: the card) before or after its own. Nothing happens where there is no such place.
+   */
+  // @tg: implements:: [[openspec:inline-add-row#Moving the field with the keyboard]]
+  // @tg: implements:: [[decisions#Carrying the add field]]
+  carryAddRow(move: InlineMove, from: HTMLElement, input: HTMLInputElement) {
+    const rowKey = from.dataset.card!;
+    const own = from.classList.contains("qx-addrow-sub") ? from.closest<HTMLElement>(".qx-task") : null;
+    const card = from.closest<HTMLElement>(`${CARD}, .qx-quad-card`) ?? this.contentEl;
+    const outerRow = (row: Element) => row.parentElement?.closest<HTMLElement>(".qx-task") ?? null;
+    /** The rows of the open tasks right below `outer` (null: the top-level ones) in the card */
+    const rows = (outer: HTMLElement | null) =>
+      [...(outer ?? card).querySelectorAll<HTMLElement>(".qx-task[data-id]")].filter(
+        (row) => outerRow(row) === outer && isOpenStatus(this.store.find(row.dataset.id!)?.task.status)
+      );
+
+    let task: HTMLElement | null | undefined;
+    let line: string | null | undefined;
+    if (move === "in") task = rows(own).at(-1);
+    else if (own) {
+      const outer = outerRow(own);
+      if (move === "out") {
+        if (outer) task = outer;
+        else line = this.taskRowKey(own.dataset.id!, from);
+      } else {
+        const level = rows(outer);
+        const at = level.indexOf(own);
+        task = at < 0 ? null : level[at + (move === "down" ? 1 : -1)];
+      }
+    } else if (move !== "out") {
+      const lines = [...this.contentEl.querySelectorAll<HTMLElement>(".qx-addrow:not(.qx-addrow-sub)")];
+      line = lines[lines.indexOf(from) + (move === "down" ? 1 : -1)]?.dataset.card;
+    }
+    const taskId = task?.dataset.id;
+    if (!taskId && !line) return;
+
+    const { selectionStart, selectionEnd } = input;
+    const source = own ? `sub:${own.dataset.id}` : rowKey;
+    const wasExpanded = !!taskId && this.expanded.has(taskId);
+    this.carryAddRowText(source, taskId ? `sub:${taskId}` : line!);
+    const find = () => card.querySelector(`.qx-task[data-id="${CSS.escape(taskId!)}"]`);
+    if (!(taskId ? this.openSubtaskLine(taskId, find) : this.openAddRow(line!))) {
+      this.carryAddRowText(taskId ? `sub:${taskId}` : line!, source);
+      this.openAddRow(rowKey);
+      return;
+    }
+    // A task only passed on the way is collapsed again
+    const passed = this.addRowExpanded;
+    if (own && move !== "in" && passed?.id === own.dataset.id && this.store.find(passed!.id)?.task.children.length === passed!.count) this.expanded.delete(passed!.id);
+    if (taskId && !wasExpanded) this.addRowExpanded = { id: taskId, count: this.store.find(taskId)?.task.children.length ?? 0 };
+    else if (passed?.id !== taskId) this.addRowExpanded = null;
+    const active = this.contentEl.ownerDocument.activeElement;
+    if (active instanceof HTMLInputElement && selectionStart !== null) active.setSelectionRange(selectionStart, selectionEnd);
+  }
+
+  /** Move the text and the chips switched off from one field to another, whose own text waits until they leave it */
+  private carryAddRowText(source: string, target: string) {
+    const text = this.addRowDrafts.get(source);
+    if (text) {
+      const off = [...this.addRowOff(source)];
+      this.addRowDrafts.delete(source);
+      this.addRowOff(source).clear();
+      this.unparkAddRow(source);
+      const own = this.addRowDrafts.get(target);
+      if (own) this.addRowParked = { key: target, text: own, off: [...this.addRowOff(target)] };
+      this.setAddRowText(target, text, off);
+    }
+  }
+
+  private setAddRowText(key: string, text: string, off: QuickAddPart[]) {
+    this.addRowDrafts.set(key, text);
+    const parts = this.addRowOff(key);
+    parts.clear();
+    for (const part of off) parts.add(part);
+  }
+
+  /** The text carried to the field `key` is gone: show the field's own again */
+  unparkAddRow(key: string) {
+    const own = this.addRowParked;
+    if (own?.key !== key) return;
+    this.addRowParked = null;
+    this.setAddRowText(key, own.text, own.off);
   }
 
   /**
@@ -422,7 +584,9 @@ export class TaskHost {
 
   /** The "Add task" field `openTaskRow` goes back to; null on boards without one */
   taskRowKey(taskId: string, from: Element | undefined): string | null {
-    const origin = this.addRowOrigin?.taskId === taskId ? this.addRowOrigin.key : null;
+    const hit = this.store.find(taskId);
+    const top = hit ? this.store.topLevelOf(hit.list, hit.task).id : taskId;
+    const origin = this.addRowOrigin?.taskId === top ? this.addRowOrigin.key : null;
     const lines = [...this.contentEl.querySelectorAll<HTMLElement>(".qx-addrow")];
     return origin && lines.some((el) => el.dataset.card === origin) ? origin : (this.addTaskLineNear(from)?.dataset.card ?? null);
   }

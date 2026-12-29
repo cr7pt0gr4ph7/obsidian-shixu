@@ -24,6 +24,9 @@ import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch,
 import { clearAllFilters, clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
 import { dropHints } from "#obsidian-plugin/view/task/splitRow";
+import { moveSelection } from "#obsidian-plugin/view/task/keyMove";
+import { indentSelection, unindentSelection } from "#obsidian-plugin/view/task/keyIndent";
+import type { InlineMove } from "./inlineKeys";
 import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
@@ -314,6 +317,7 @@ export class QxViewContext extends TaskHost {
     this.timetable = null;
     this.addRowKey = null;
     this.addRowDrafts.clear();
+    this.addRowParked = null;
     for (const off of this.addRowPartsOff.values()) off.clear();
     if (sec === "month") this.needScrollMonthToSelected = true;
     if (sec === "day" || sec === "week") this.needScrollToToday = true;
@@ -585,6 +589,16 @@ export class QxViewContext extends TaskHost {
   /** Whether "All" or a list groups its tasks by status type (in the List or the Board layout) */
   statusGrouped(): boolean {
     return this.grouping() === "status";
+  }
+
+  movesRows(): boolean {
+    return true;
+  }
+
+  async moveRow(id: string, move: InlineMove, repeat: boolean): Promise<void> {
+    if (move === "in") await indentSelection(this, id);
+    else if (move === "out") await unindentSelection(this, id);
+    else await moveSelection(this, move === "down" ? 1 : -1, { id, repeat });
   }
 
   /** Whether the matrix is shown: the section "Matrix", or "All" or a list in the Matrix layout */

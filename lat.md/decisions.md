@@ -2613,6 +2613,37 @@ Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on k
 
 - motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: primary}
 
+## Carrying the add field
+
+In an "Add task" or "Add subtask" field, Alt with the arrow keys carries the typed task to another level or parent, as an outliner does; existing tasks don't change. Asked for by the user.
+
+The text moves from field to field instead of an unsaved row, so every place adds with its own defaults and Enter needs no new rule. A text already waiting in the target field is set aside and comes back, so nothing typed is lost. Tasks expanded only on the way are collapsed again.
+
+Unlike a move of an existing task, the field also goes into a subtask, as its "Add subtask" line takes tasks there anyway.
+
+<option outcome="rejected">
+
+The keys move the task whose subtasks are entered: in the field the user thinks of the task being typed.
+
+</option>
+
+<consequence kind="bad">
+
+On macOS, Option with the arrow keys no longer jumps by words or paragraphs in these fields and in a title edited in its row.
+
+</consequence>
+
+- motivated_by:: [[decisions#Alt with the arrow keys indents]] {weight: primary}
+- motivated_by:: [[decisions#Ctrl+Enter switches between tasks and subtasks]]
+
+## The edited title belongs to the host
+
+Which title is edited, and what is typed, is kept in `ctx.titleEdit`, not in the row: a move to another card or level renders the row anew, and the field has to open again with the text.
+
+Removing the old row blurs its field, which would save the title; while the task is being moved, that is ignored. The row element is kept too, since a task may be shown in several cards and only one of them shows the field.
+
+- motivated_by:: [[decisions#Keyboard moves do what a drop does]] {weight: primary}
+
 ## Alt+↑/↓ change the quadrant in the matrix
 
 In "Matrix" Alt+↓ moves the selected task to the next quadrant in the order Ⅰ, Ⅱ, Ⅲ, Ⅳ and Alt+↑ to

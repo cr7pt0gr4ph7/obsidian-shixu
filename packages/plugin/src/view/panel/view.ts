@@ -4,6 +4,7 @@ import { mount, unmount } from "svelte";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+import { onInlineMoveKey } from "#obsidian-plugin/view/inlineKeys";
 import { updateViewTitles } from "#obsidian-plugin/view/widgets";
 import { TodayPanelContext } from "./context.svelte";
 import TodayPanel from "./TodayPanel.svelte";
@@ -28,8 +29,8 @@ export class TodayPanelView extends ItemView {
     super(leaf);
     this.ctx = new TodayPanelContext(this.app, this.contentEl, store, saveSettings, openMyDay, focus);
     // The "Add task" line's keys, which Obsidian's keymap would take otherwise (as in the Quiet Tasks view): Ctrl/Cmd+Enter adds
-    // the task and goes on to its subtasks (with Shift adds it as completed), Alt+Enter hands it over to the "New task" dialog. No other shortcut of the
-    // Quiet Tasks view acts here.
+    // the task and goes on to its subtasks (with Shift adds it as completed), Alt+Enter hands it over to the "New task" dialog,
+    // Alt with the arrow keys carries it to another place. No other shortcut of the Quiet Tasks view acts here.
     this.scope = new Scope(this.app.scope);
     const inAddRow = () => {
       const active = document.activeElement;
@@ -42,6 +43,9 @@ export class TodayPanelView extends ItemView {
     };
     this.scope.register(["Mod"], "Enter", onModEnter);
     this.scope.register(["Mod", "Shift"], "Enter", onModEnter);
+    for (const key of ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+      this.scope.register(["Alt"], key, (ev: KeyboardEvent) => (onInlineMoveKey(this.ctx, ev) ? false : undefined));
+    }
     this.scope.register(["Alt"], "Enter", (ev: KeyboardEvent) => {
       if (isImeEvent(ev) || !this.ctx.addRowHandOver || !inAddRow()) return;
       this.ctx.addRowHandOver();
