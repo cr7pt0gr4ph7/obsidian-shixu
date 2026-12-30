@@ -737,7 +737,7 @@
   margin: 2px 0;
 }
 
-:is(.qx-detail, .qx-tags-modal) .qx-detail-tags.qx-field-tag-box .qx-tag-input {
+:is(.qx-detail, .qx-tags-modal, .qx-context-modal) .qx-detail-tags.qx-field-tag-box .qx-tag-input {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -1146,9 +1146,9 @@
   }
 }
 
-// Shared with the "Modify tags" dialog
+// Shared with the "Modify tags" and context dialogs
 .qx-detail.qx-batch-detail,
-.modal .qx-tags-modal {
+.modal :is(.qx-tags-modal, .qx-context-modal) {
   .qx-batch-names {
     overflow: hidden;
     font-size: 12px;

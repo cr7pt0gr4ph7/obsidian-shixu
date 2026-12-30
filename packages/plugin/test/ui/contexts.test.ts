@@ -17,19 +17,21 @@ const heading = (h: Harness) => h.byText(".qx-rail-group-row", "My contexts");
 const plusButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".qx-rail-plus:not(.qx-rail-context-sort)");
 const sortButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".qx-rail-context-sort");
 const clearButton = (h: Harness) => heading(h).querySelector<HTMLElement>(".qx-rail-tag-clear");
-/** Tag rows of the open context dialog */
-const tagRows = (h: Harness) => [...h.modal.contentEl.querySelectorAll<HTMLElement>(".qx-context-tag-row")];
+/** Tag badges of the open context dialog, and the input that adds one */
+const tagBadges = (h: Harness) => h.$$(".qx-batch-pill", h.modal.contentEl);
+const tagLabels = (h: Harness) => tagBadges(h).map((b) => text(b.querySelector(".qx-batch-pill-label")));
+const tagInput = (h: Harness) => h.$(".qx-tag-input", h.modal.contentEl) as HTMLInputElement;
+const badgeButton = (h: Harness, i: number, tip: string) => h.$$("button", tagBadges(h)[i]).find((b) => b.getAttribute("aria-label") === tip)!;
+const subtagsOn = (h: Harness, i: number) => badgeButton(h, i, "Include sub-tags").getAttribute("aria-pressed") === "true";
 const nameField = (h: Harness) => h.modal.contentEl.querySelector(".qx-context-name") as HTMLInputElement;
 
-/** Fill in the open context dialog: the name, then one tag row per entry (the first row exists already) */
+/** Fill in the open context dialog without tags: the name, then the tags, each entered with Enter */
 async function fillDialog(h: Harness, name: string, tags: [string, boolean][]) {
   await h.type(nameField(h), name);
-  for (let i = 0; i < tags.length; i++) {
-    if (i >= tagRows(h).length) await h.click(h.button("Add tag", h.modal.contentEl));
-    const row = tagRows(h)[i];
-    await h.type(row.querySelector(".qx-context-tag") as HTMLInputElement, tags[i][0]);
-    const box = row.querySelector("input[type=checkbox]") as HTMLInputElement;
-    if (box.checked !== tags[i][1]) await h.toggle(box);
+  for (const [i, [tag, subtags]] of tags.entries()) {
+    await h.type(tagInput(h), tag);
+    await h.press("Enter", {}, tagInput(h));
+    if (subtagsOn(h, i) !== subtags) await h.click(badgeButton(h, i, "Include sub-tags"));
   }
 }
 
@@ -80,12 +82,8 @@ describe("contexts", () => {
       const h = await setup();
       await h.click(plusButton(h)!);
       expect(h.modal.titleEl.textContent).toBe("New context");
-      expect(tagRows(h)).toHaveLength(1);
-      const sw = tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement;
-      expect(sw.checked).toBe(true);
-      // A switch, styled like the other toggles of the plugin
-      expect(sw.getAttribute("role")).toBe("switch");
-      expect(sw.closest("label")!.classList).toContain("qx-toggle");
+      expect(tagBadges(h)).toHaveLength(0);
+      expect(nameField(h).value).toBe("");
     });
 
     // @tg: verifies:: [[openspec:contexts#My contexts group#Collapse the group]]
@@ -125,17 +123,74 @@ describe("contexts", () => {
     });
 
     // @tg: verifies:: [[openspec:contexts#Context dialog#Pick a suggestion for the typed tag]]
-    it("keeps a picked suggestion that equals the typed text", async () => {
-      const h = await setup({ files: { Inbox: "- [ ] laundry #home" } });
+    it("adds a picked suggestion as a badge and does not suggest it again", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] laundry #home/laundry" } });
       await h.click(plusButton(h)!);
       await h.type(nameField(h), "Home");
-      const field = tagRows(h)[0].querySelector(".qx-context-tag") as HTMLInputElement;
-      await h.type(field, "#home");
-      await h.press("Enter", {}, field);
-      expect(field.value).toBe("#home");
+      await h.type(tagInput(h), "#home");
+      const suggestions = () => [...document.querySelectorAll(".suggestion-container .suggestion-item")].map(text);
+      expect(suggestions()).toEqual(["#home", "#home/laundry"]);
+      await h.press("Enter", {}, tagInput(h));
+      expect(tagLabels(h)).toEqual(["#home"]);
+      expect(tagInput(h).value).toBe("");
       expect(h.modals).toHaveLength(1);
+      await h.type(tagInput(h), "#home");
+      expect(suggestions()).toEqual(["#home/laundry"]);
+      await h.type(tagInput(h), "");
       await h.click(h.button("Save", h.modal.contentEl));
       expect(h.saved.contexts[0].tags).toEqual([{ tag: "home", includeSubtags: true }]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Include sub-tags of a badge]]
+    it("switches Include sub-tags in the badge", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await contextMenu(h, "Work", "Edit context");
+      expect(text(tagBadges(h)[0])).toBe("#work/…");
+      expect(subtagsOn(h, 0)).toBe(true);
+      await h.click(badgeButton(h, 0, "Include sub-tags"));
+      expect(text(tagBadges(h)[0])).toBe("#work");
+      expect(subtagsOn(h, 0)).toBe(false);
+      // Nothing is saved before "Save"
+      expect(h.ctx.store.getSettings().contexts).toEqual([WORK]);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts[0].tags).toEqual([{ tag: "work", includeSubtags: false }]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Remove a tag]]
+    it("removes a tag with the x of its badge", async () => {
+      const tags = ["work", "office"].map((tag) => ({ tag, includeSubtags: true }));
+      const h = await setup({ settings: { contexts: [{ ...WORK, tags }] } });
+      await contextMenu(h, "Work", "Edit context");
+      await h.click(badgeButton(h, 0, 'Remove "#work"'));
+      expect(tagLabels(h)).toEqual(["#office"]);
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      expect(h.ctx.store.getSettings().contexts[0].tags).toEqual(tags);
+      await contextMenu(h, "Work", "Edit context");
+      await h.click(badgeButton(h, 0, 'Remove "#work"'));
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(h.saved.contexts[0].tags).toEqual([tags[1]]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Save with a typed tag]]
+    it("takes over a tag still in the input when saving", async () => {
+      const h = await setup();
+      await h.click(plusButton(h)!);
+      await h.type(nameField(h), "Work");
+      await h.type(tagInput(h), "#work");
+      await h.press("Enter", {}, nameField(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.saved.contexts[0].tags).toEqual([{ tag: "work", includeSubtags: true }]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Enter in the tag input]]
+    it("adds the typed tag with Enter and saves with the next one", async () => {
+      const h = await setup();
+      await h.click(plusButton(h)!);
+      await fillDialog(h, "Work", [["work", true]]);
+      expect(h.modals).toHaveLength(1);
+      await h.press("Enter", {}, tagInput(h));
+      expect(h.modals).toHaveLength(0);
+      expect(h.saved.contexts).toHaveLength(1);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context dialog#Edit a context]]
@@ -184,25 +239,28 @@ describe("contexts", () => {
     it("refuses a tag that is not a valid tag", async () => {
       const h = await setup();
       await h.click(plusButton(h)!);
-      await fillDialog(h, "Work", [["#123", true]]);
+      await h.type(nameField(h), "Work");
+      await h.type(tagInput(h), "#123");
+      await h.press("Enter", {}, tagInput(h));
+      expect(h.notices).toEqual(['"123" is not a valid tag']);
+      expect(tagBadges(h)).toHaveLength(0);
+      expect(tagInput(h).value).toBe("#123");
       await h.click(h.button("Save", h.modal.contentEl));
-      expect(h.notices.at(-1)).toBe('"123" is not a valid tag');
+      expect(h.notices).toEqual(['"123" is not a valid tag', '"123" is not a valid tag']);
       expect(h.modals).toHaveLength(1);
     });
 
-    // @tg: verifies:: [[openspec:contexts#Context dialog#Empty and repeated rows]]
-    it("drops empty rows and repeated tags", async () => {
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Repeated tag]]
+    it("keeps a repeated tag once, as it was", async () => {
       const h = await setup();
       await h.click(plusButton(h)!);
-      await fillDialog(h, "Work", [
-        ["work", true],
-        ["", true],
-        ["#Work", false],
-      ]);
-      await h.click(tagRows(h)[1].querySelector(".qx-context-tag-remove")!);
-      expect(tagRows(h)).toHaveLength(2);
+      await fillDialog(h, "Work", [["work", false]]);
+      await h.type(tagInput(h), "#Work");
+      await h.press("Enter", {}, tagInput(h));
+      expect(tagLabels(h)).toEqual(["#work"]);
+      expect(tagInput(h).value).toBe("");
       await h.click(h.button("Save", h.modal.contentEl));
-      expect(h.saved.contexts).toEqual([{ name: "Work", tags: [{ tag: "work", includeSubtags: true }], color: "blue", icon: "layers" }]);
+      expect(h.saved.contexts).toEqual([{ name: "Work", tags: [{ tag: "work", includeSubtags: false }], color: "blue", icon: "layers" }]);
     });
   });
 
@@ -930,8 +988,8 @@ describe("contexts", () => {
       await h.chooseMenu("Edit context");
       expect(h.modal.titleEl.textContent).toBe("Edit context");
       expect(nameField(h).value).toBe("Work");
-      expect((tagRows(h)[0].querySelector(".qx-context-tag") as HTMLInputElement).value).toBe("#work");
-      expect((tagRows(h)[0].querySelector("input[type=checkbox]") as HTMLInputElement).checked).toBe(false);
+      expect(tagLabels(h)).toEqual(["#work"]);
+      expect(subtagsOn(h, 0)).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context menu#Delete the chosen context]]

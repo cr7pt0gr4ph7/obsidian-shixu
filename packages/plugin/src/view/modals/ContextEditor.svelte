@@ -1,7 +1,6 @@
 <script lang="ts">
-  // Content of the context dialog: the name, the color and icon, tag rows with "Include sub-tags" and a remove button, and the default list
+  // Content of the context dialog: the name, the color and icon, the tags as badges, and the default list
   import { Notice, type App } from "obsidian";
-  import type { Attachment } from "svelte/attachments";
   import { tr } from "@quiet-tasks/i18n";
   import { contextProblem, DEFAULT_CONTEXT_ICON, nextContextColor, saveContext, type ContextTag, type TaskContext } from "@quiet-tasks/task-views/contexts";
   import { findContext } from "@quiet-tasks/task-store/contexts";
@@ -10,11 +9,10 @@
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
-  import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
-  import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import AppearancePicker from "./AppearancePicker.svelte";
+  import ContextTags from "./ContextTags.svelte";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:contexts#Context dialog]] {reviewed: "fp:8d9ca1663658"}
@@ -33,36 +31,13 @@
   let color = $state(existing?.color ?? nextContextColor(store.getSettings().contexts || []));
   // svelte-ignore state_referenced_locally
   let iconId = $state(existing?.icon ?? DEFAULT_CONTEXT_ICON);
-  let rows: ContextTag[] = $state(existing ? existing.tags.map((t) => ({ tag: `#${t.tag}`, includeSubtags: t.includeSubtags })) : [{ tag: "", includeSubtags: true }]);
+  let tags: ContextTag[] = $state(existing ? existing.tags.map((t) => ({ ...t })) : []);
+  let tagField: ReturnType<typeof ContextTags>;
   let nameEl: HTMLInputElement | undefined = $state();
-  const suggests = new Set<TagSuggest>();
 
   $effect(() => {
     nameEl?.focus();
   });
-
-  function tagInput(i: number): Attachment<HTMLInputElement> {
-    return (el) => {
-      // Parents of nested tags are suggested too, since a tag with "Include sub-tags" covers them
-      const s = new TagSuggest(app, el, store, {
-        multi: false,
-        parents: true,
-        // Tags of the other rows are not suggested again
-        exclude: () => rows.filter((_, j) => j !== i).map((r) => r.tag.trim().replace(/^#+/, "")),
-        // The suggester empties the field before calling this; when the typed text already was `#tag`, the state doesn't
-        // change and Svelte wouldn't write it back, so the field is set directly too
-        onPick: (tag) => {
-          rows[i].tag = `#${tag}`;
-          el.value = `#${tag}`;
-        },
-      });
-      suggests.add(s);
-      return () => {
-        s.close();
-        suggests.delete(s);
-      };
-    };
-  }
 
   // ---------- Default list ----------
 
@@ -79,19 +54,13 @@
     return taken.length ? tr("modal.usedBy", { takenNames: taken.join(tr("common.listSeparator")) }) : "";
   }
 
-  function addRow() {
-    rows.push({ tag: "", includeSubtags: true });
-  }
-
-  function removeRow(i: number) {
-    rows.splice(i, 1);
-  }
-
   async function save() {
+    // A tag typed but not entered yet counts too
+    if (!tagField.commitText()) return;
     // Text typed in the list input counts if it names a list
     listSuggest?.commitText();
     const st = store.getSettings();
-    const draft: TaskContext = { name, tags: rows.filter((r) => r.tag.trim().replace(/^#+/, "")), color, icon: iconId, defaultList: defaultList || undefined };
+    const draft: TaskContext = { name, tags, color, icon: iconId, defaultList: defaultList || undefined };
     const problem = contextProblem(st.contexts || [], draft, existing ? existing.name : null);
     if (problem) {
       if (problem.kind === "noName") new Notice(tr("view.contextNeedsName"));
@@ -107,7 +76,7 @@
 
   function onkeydown(ev: KeyboardEvent) {
     if (isImeEvent(ev) || ev.key !== "Enter") return;
-    if ([...suggests].some((s) => s.consumes(ev)) || listSuggest?.consumes(ev)) return;
+    if (listSuggest?.consumes(ev)) return;
     ev.preventDefault();
     void save();
   }
@@ -118,16 +87,7 @@
 <AppearancePicker bind:color bind:iconId {usedBy} />
 
 <div class="qx-appear-sec-title">{tr("common.tags")}</div>
-<div class="qx-context-tags">
-  {#each rows as row, i (i)}
-    <div class="qx-context-tag-row">
-      <input class="qx-modal-input qx-context-tag" type="text" placeholder="#tag" {@attach tooltip(tr("view.contextTag"), { placement: "top" })} bind:value={row.tag} {onkeydown} {@attach tagInput(i)} />
-      <Checkbox class="qx-toggle qx-context-subtags" isSwitch label={tr("view.includeSubtags")} bind:checked={row.includeSubtags} />
-      <IconButton class="qx-context-tag-remove clickable-icon" icon="x" tip={tr("view.removeContextTag")} placement="top" onclick={() => removeRow(i)} />
-    </div>
-  {/each}
-  <button class="qx-btn qx-context-add-tag" onclick={addRow}>{tr("view.addContextTag")}</button>
-</div>
+<ContextTags bind:this={tagField} bind:tags {app} {store} {onkeydown} />
 
 <div class="qx-appear-sec-title">{tr("view.contextDefaultList")}</div>
 <div class="qx-context-list-row">

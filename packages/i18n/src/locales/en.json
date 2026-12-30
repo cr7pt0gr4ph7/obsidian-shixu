@@ -1492,7 +1492,6 @@
     "clearContext": "Show all tasks (clear context)",
     "noContextsYet": "No contexts yet (click + to group tasks by tags, e.g. Work or Home)",
     "contextName": "Name",
-    "contextTag": "Tag",
     "includeSubtags": "Include sub-tags",
     "removeContextTag": "Remove tag",
     "addContextTag": "Add tag",
