@@ -8,6 +8,7 @@
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds, type GroupRow } from "#obsidian-plugin/view/task/group";
   import { openListDialog, openListMenu } from "#obsidian-plugin/view/rail/menus";
@@ -54,7 +55,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="qx-list-sec-head" onclick={toggle} oncontextmenu={onMenu}>
+<div class="qx-list-sec-head" onclick={toggle} oncontextmenu={onMenu} {@attach batchHead(ctx, () => rowIds)}>
   <SelectAll {ctx} ids={rowIds} />
   <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
   <span class="qx-list-ic {listColorClass(look.color)}" style:--qx-c={listColorVar(look.color)} onclick={openEdit} {@attach icon(look.icon)}></span>

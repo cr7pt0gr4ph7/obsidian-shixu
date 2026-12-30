@@ -138,7 +138,7 @@ menu SHALL have the entries it has in "My day", including "Move to shelf"; "Edit
 the task's details (see "Task details from the panel").
 
 The panel SHALL NOT offer batch mode, dragging of tasks, or filtering by a click on a tag or list
-name: Shift+click selects nothing and tags and list names in its rows are not clickable. The
+name: Shift+click and Ctrl+click select nothing and tags and list names in its rows are not clickable. The
 keyboard shortcuts of the Quiet Tasks view (`N`, `/`, `↑`/`↓`, Space, Escape) SHALL NOT act in the panel;
 Alt with the arrow keys, and Tab while it is set to indent tasks, act only in its "Add task" and "Add subtask" fields (see inline-add-row "Moving the field with the keyboard").
 
@@ -166,7 +166,7 @@ Alt with the arrow keys, and Tab while it is set to indent tasks, act only in it
 - **THEN** no filter is set in the Quiet Tasks view and the panel shows the same tasks
 
 #### Scenario: No batch mode
-- **WHEN** the user Shift+clicks a row in the panel
+- **WHEN** the user Shift+clicks or Ctrl+clicks a row in the panel
 - **THEN** no batch mode starts and no checkbox is shown
 
 #### Scenario: Narrow rows

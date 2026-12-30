@@ -376,9 +376,12 @@ Batch selection follows the Nautilus file manager: Ctrl+Click toggles a row and 
 
 - defines:: [[openspec:task-rows#Batch range selection]]
 
-Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[packages/plugin/src/view/task/batchSelect.ts#enterBatchWith]]).
+Outside batch mode, Shift+Click or Ctrl+Click on a row, top-level task or subtask, turns batch mode on and selects that row as a plain Click would, making it the anchor, so a second Shift+Click already selects a range ([[packages/plugin/src/view/task/batchSelect.ts#enterBatchWith]]).
 
-- defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
+- defines:: [[openspec:task-rows#Enter batch mode with Shift+click or Ctrl+click]]
+- defines:: [[openspec:task-rows#Enter batch mode from a card header]]
+
+The same clicks on a card's header turn batch mode on and select the rows of its "select all" checkbox. The attachment [[packages/plugin/src/view/task/batchSelect.ts#batchHead]] listens on the header element itself, so it runs before Svelte's delegated handlers and can keep the card from collapsing; clicks on controls in the header, and on cards without rows, pass through. It sets no anchor.
 
 Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. A plain Click toggles like Ctrl+Click (the default on phones), so single rows can be picked without a modifier key; the setting "Click selects a single task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle, and so do clicks in the area around it (from the row's left edge to 20 px past the left edge of the title text, [[packages/plugin/src/view/task/batchSelect.ts#inCheckboxArea]]), so a click that just misses the small checkbox doesn't select only that row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[packages/plugin/src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
 

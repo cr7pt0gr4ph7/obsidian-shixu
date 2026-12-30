@@ -2247,8 +2247,8 @@ describe("task rows", () => {
       expect(checked(h)).toEqual(["d"]);
     });
 
-    describe("entering batch mode with Shift+click", () => {
-      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click starts batch mode]]
+    describe("entering batch mode with Shift+click or Ctrl+click", () => {
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click or Ctrl+click#Shift+click starts batch mode]]
       it("turns batch mode on, closes the drawer and selects only the clicked row", async () => {
         const h = await setup(FIVE);
         await h.click(line(h.row("a")));
@@ -2263,7 +2263,7 @@ describe("task rows", () => {
         expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
       });
 
-      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#The row becomes the anchor]]
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click or Ctrl+click#The row becomes the anchor]]
       it("makes the clicked row the anchor of later ranges", async () => {
         const h = await setup(FIVE);
         await h.click(h.row("b"), SHIFT); // the frame
@@ -2271,7 +2271,7 @@ describe("task rows", () => {
         expect(checked(h)).toEqual(["b", "c", "d"]);
       });
 
-      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click#Shift+click on a subtask]]
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click or Ctrl+click#Shift+click on a subtask]]
       it("turns batch mode on with a Shift+click on a subtask and makes it the anchor", async () => {
         const h = await setup({ files: { Home: "- [ ] parent\n  - [ ] child\n  - [ ] other\n  - [ ] last" }, settings: { defaultSection: "all" } });
         await h.click(h.$(".qx-chevron", h.row("parent"))!);
@@ -2285,6 +2285,26 @@ describe("task rows", () => {
         expect(["parent", "child", "other", "last"].filter(isChecked)).toEqual(["child"]);
         await h.click(line(h.row("last")), SHIFT);
         expect(["parent", "child", "other", "last"].filter(isChecked)).toEqual(["child", "other", "last"]);
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode with Shift+click or Ctrl+click#Ctrl+click starts batch mode]]
+      it.each([["Ctrl", CTRL], ["Cmd", { metaKey: true }]])("turns batch mode on with %s+click, on the title too", async (_, mods) => {
+        const h = await setup(FIVE);
+        await h.click(line(h.row("a")));
+        // a real click (`detail` 1), which without the key would wait for a double-click
+        await h.click(h.$(".qx-title-text", h.row("b"))!, { ...mods, detail: 1 });
+        expect(h.ctx.batchMode).toBe(true);
+        expect(h.detail).toBeNull();
+        expect(checked(h)).toEqual(["b"]);
+        await h.click(line(h.row("d")), mods);
+        expect(checked(h)).toEqual(["b", "d"]);
+      });
+
+      it("still filters by a Ctrl+clicked tag", async () => {
+        const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b" }, settings: { defaultSection: "all" } });
+        await h.click(h.$(".qx-task-tag", h.row("a"))!, CTRL);
+        expect(h.ctx.batchMode).toBe(false);
+        expect(h.ctx.filters.length).toBe(1);
       });
     });
 
@@ -2604,6 +2624,84 @@ describe("task rows", () => {
       await h.toggle(all(listHead(h, "Home"))!);
       expect(h.$(".qx-list-section[data-list='Home'] > .qx-list-sec-body")).toBeNull();
       expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+    });
+
+    describe("entering batch mode from a card header", () => {
+      const TOMORROW = { files: { Home: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "day" as const, daySpan: 3 as const, autoPostpone: false } };
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header#Ctrl+click on a list section's header]]
+      it.each([["Ctrl", { ctrlKey: true }], ["Cmd", { metaKey: true }], ["Shift", { shiftKey: true }]])("selects the rows of a list section with %s+click", async (_, mods) => {
+        const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
+        await h.click(line(h.row("w")));
+        const name = h.$(".qx-col-name", listHead(h, "Home"))!;
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, ...mods });
+        name.dispatchEvent(down);
+        expect(down.defaultPrevented).toBe("shiftKey" in mods); // no text selection
+        await h.click(name, mods);
+        expect(h.ctx.batchMode).toBe(true);
+        expect(h.detail).toBeNull();
+        expect(checked(h, h.root)).toEqual(["a", "b"]);
+        expect(all(listHead(h, "Home"))!.checked).toBe(true);
+        expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+        // in batch mode the header collapses its section again, whatever key is held
+        await h.click(name, mods);
+        expect(h.$(".qx-list-section[data-list='Home'] > .qx-list-sec-body")).toBeNull();
+        expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header#Shift+click on a collapsed card]]
+      it("selects the rows of a collapsed card and keeps it collapsed", async () => {
+        const h = await setup(TOMORROW);
+        const title = () => h.$(".qx-day-card-title", dayCard(h, /^Tomorrow/))!;
+        await h.click(title());
+        await h.click(title(), { shiftKey: true });
+        expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
+        expect(h.$(".qx-day-card-body", dayCard(h, /^Tomorrow/))).toBeNull();
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header#Controls in the header]]
+      it("leaves clicks on the header's buttons and list icon alone", async () => {
+        const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
+        await h.click(h.$(".qx-list-ic", listHead(h, "Home"))!, { ctrlKey: true });
+        expect(h.ctx.batchMode).toBe(false);
+        const add = vi.spyOn(h.ctx, "openContextAddModal").mockImplementation(() => {});
+        await h.click(h.$(".qx-sec-add-btn", listHead(h, "Home"))!, { ctrlKey: true });
+        expect(add).toHaveBeenCalledOnce();
+        expect(h.ctx.batchMode).toBe(false);
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header#Card without tasks]]
+      it("only collapses a card without tasks", async () => {
+        const h = await setup({ ...TOMORROW, files: { Home: "- [ ] a 📅 2026-12-05" } });
+        await h.click(h.$(".qx-day-card-title", dayCard(h, /^Tomorrow/))!, { shiftKey: true });
+        expect(h.ctx.batchMode).toBe(false);
+        expect(h.$(".qx-day-card-body", dayCard(h, /^Tomorrow/))).toBeNull();
+      });
+
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header]]
+      it.each([
+        ["day cards", { defaultSection: "day" }, ".qx-day-card-head"],
+        ["week cards", { defaultSection: "week" }, ".qx-day-card-head"],
+        ["month cards", { defaultSection: "month" }, ".qx-day-card-head"],
+        ["the shelf", { defaultSection: "day" }, ".qx-shelf-card .qx-day-card-head"],
+        ["kanban columns", { defaultSection: "all", boardLayout: "kanban" }, ".qx-col-all .qx-col-head"],
+        ["the kanban column of a list", { defaultSection: "all", boardLayout: "kanban" }, ".qx-col[data-list] .qx-col-head"],
+        ["recurring columns", { defaultSection: "recurring" }, ".qx-col-head"],
+        ["matrix quadrants", { defaultSection: "matrix" }, ".qx-quad-head"],
+        ["people", { defaultSection: "waiting" }, ".qx-waiting-card-head"],
+        ["the schedule's all-day section", { defaultSection: "schedule" }, ".qx-timeline-allday-head"],
+      ] as const)("works in %s", async (_, settings, headSel) => {
+        const h = await setup({
+          files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] r 📅 2026-12-05 🔁 every day\n- [ ] w 📅 2026-12-05 [waiting::Alice]\n- [ ] s 📑" },
+          settings: { ...settings, autoPostpone: false },
+        });
+        const card = h.$$(headSel).map((x) => x.parentElement!).find((c) => h.$(".qx-task", c))!;
+        await h.click(h.$(headSel.split(" ").pop()!, card)!, { ctrlKey: true });
+        const titles = h.titles(card);
+        expect(titles.length).toBeGreaterThan(0);
+        expect(checked(h, card)).toEqual(titles);
+        expect(text(h.$(".qx-batch-count"))).toBe(`${titles.length} selected`);
+      });
     });
 
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card]]

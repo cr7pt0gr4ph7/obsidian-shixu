@@ -6,6 +6,7 @@ import { hintEvents } from "#obsidian-plugin/features/hints/index";
 import { overdueTasks, reportOverdueToToday } from "#obsidian-plugin/view/hints/report";
 import type { TaskChange } from "#obsidian-plugin/features/hints/events";
 import { Notice, Platform } from "obsidian";
+import type { Attachment } from "svelte/attachments";
 import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -195,14 +196,56 @@ export function batchSelection(ctx: QxViewContext): string[] {
 }
 
 /**
- * Shift+Click on a row (a top-level task or a subtask) outside batch mode: turn batch mode on and select the row as a Click would, so it
- * becomes the anchor of later Shift+Clicks
+ * Whether a click outside batch mode turns it on: with Shift or Ctrl (Cmd on macOS) held, on a row or a card's header
  */
-// @tg: implements:: [[openspec:task-rows#Enter batch mode with Shift+click]]
+export function entersBatch(ev: MouseEvent): boolean {
+  return ev.shiftKey || ev.ctrlKey || ev.metaKey;
+}
+
+/**
+ * Shift+Click or Ctrl+Click on a row (a top-level task or a subtask) outside batch mode: turn batch mode on and select
+ * the row as a Click would, so it becomes the anchor of later Shift+Clicks
+ */
+// @tg: implements:: [[openspec:task-rows#Enter batch mode with Shift+click or Ctrl+click]]
 export function enterBatchWith(ctx: QxViewContext, id: string, rowEl: HTMLElement, mods: BatchClickMods) {
   setBatchMode(ctx, true);
   batchClick(ctx, id, rowEl, { ...mods, shift: false });
   ctx.render();
+}
+
+/** Parts of a card's header whose clicks have a meaning of their own; the list icon opens the list's appearance */
+const HEAD_CONTROLS = "button, a, input, .clickable-icon, .qx-list-ic";
+
+/**
+ * Shift+Click or Ctrl+Click on a card's header outside batch mode: turn batch mode on and select the rows `ids`, those
+ * of the header's "select all" checkbox. The header's own click (collapsing the card) doesn't run then. A card without
+ * rows, and any other click, is left alone.
+ */
+// @tg: implements:: [[openspec:task-rows#Enter batch mode from a card header]]
+export function batchHead(ctx: QxViewContext, ids: () => string[]): Attachment<HTMLElement> {
+  return (head) => {
+    const applies = (ev: MouseEvent) => !ctx.batchMode && entersBatch(ev) && !(ev.target as Element).closest(HEAD_CONTROLS);
+    // Shift+click selects tasks, not text
+    const onMouseDown = (ev: MouseEvent) => {
+      if (ev.shiftKey && applies(ev)) ev.preventDefault();
+    };
+    // Svelte's delegated click handlers run after this listener on the element itself, so they can be stopped here
+    const onClick = (ev: MouseEvent) => {
+      if (!applies(ev)) return;
+      const rows = ids();
+      if (!rows.length) return;
+      ev.stopPropagation();
+      setBatchMode(ctx, true);
+      setSelection(ctx, new Set(rows));
+      ctx.render();
+    };
+    head.addEventListener("mousedown", onMouseDown);
+    head.addEventListener("click", onClick);
+    return () => {
+      head.removeEventListener("mousedown", onMouseDown);
+      head.removeEventListener("click", onClick);
+    };
+  };
 }
 
 /** What a batch action does, as reported to the usage hints */
