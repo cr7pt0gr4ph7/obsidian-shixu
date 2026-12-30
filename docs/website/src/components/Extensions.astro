@@ -1,0 +1,50 @@
+---
+import type { Texts } from "../i18n";
+import { LINKS } from "../links";
+import Point from "./Point.astro";
+
+interface Props {
+  t: Texts;
+}
+const { extensions } = Astro.props.t;
+---
+
+<section class="pad section" id="extensions">
+  <div class="wrap stack">
+    <div class="cols head">
+      <h2 class="h2">{extensions.title}</h2>
+      <p class="text text-large">{extensions.text}</p>
+    </div>
+    <div class="cols apps">
+      {
+        extensions.apps.map(({ icon, title, text, link, button }) => (
+          <Point icon={icon} title={title} text={text}>
+            <a class="button button-outline" href={LINKS[link]}>
+              {button}
+            </a>
+          </Point>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--pale);
+  }
+  .head {
+    align-items: end;
+  }
+  .apps {
+    --min: 300px;
+    --gap: 32px 48px;
+  }
+  /* The buttons stand on one line, however long the texts above them are */
+  .button {
+    margin-top: auto;
+  }
+  .apps :global(.text) {
+    margin-bottom: 14px;
+  }
+</style>

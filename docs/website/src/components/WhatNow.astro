@@ -1,0 +1,72 @@
+---
+import { Image } from "astro:assets";
+import picture from "../assets/what-now.png";
+import type { Texts } from "../i18n";
+import Item from "./Item.astro";
+
+interface Props {
+  t: Texts;
+}
+const { whatNow } = Astro.props.t;
+---
+
+<section class="on-dusk pad section">
+  <div class="wrap">
+    <div class="cols main">
+      <Image src={picture} alt={whatNow.picture} widths={[480, 800, 1340]} sizes="(min-width: 1290px) 544px, (min-width: 980px) 43vw, 90vw" />
+      <div class="words">
+        <div>
+          <p class="showcase">{whatNow.label}</p>
+          <h2 class="h2">{whatNow.title}</h2>
+        </div>
+        <p class="text text-large">{whatNow.text}</p>
+      </div>
+    </div>
+    <div class="cols points">
+      {whatNow.points.map((item) => <Item {...item} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    position: relative;
+    overflow: hidden;
+  }
+  section::before {
+    content: "";
+    position: absolute;
+    top: -12%;
+    left: -14vw;
+    width: min(820px, 90vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--dusk-circle);
+  }
+  .wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(44px, 5vw, 72px);
+  }
+  .main {
+    --gap: 40px 72px;
+    align-items: center;
+  }
+  img {
+    width: 100%;
+    border-radius: 16px;
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .showcase {
+    margin-bottom: 14px;
+  }
+  .points {
+    --min: 300px;
+    --gap: 32px 48px;
+  }
+</style>

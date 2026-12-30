@@ -1,0 +1,210 @@
+/* Colors, type and the few classes that several sections share. Everything else is in the components */
+
+:root {
+  --ink: #1f3352;
+  --ink-hover: #3f5a86;
+  --soft: #44546e;
+  --pale: #eaf0f8;
+  --band: #d8e5f8;
+  --panel: #f4f4f6;
+  --dusk: #1f3352;
+  --dusk-circle: #2c4670;
+  --on-dusk: #d5deec;
+  --accent: #ffc39b;
+  --accent-hover: #ffd4b6;
+  --line: #c9d4e4;
+  --line-dusk: #8fa3c4;
+  --sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+  --section: clamp(64px, 8vw, 112px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 16px;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 400 17px/1.55 var(--sans);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--ink));
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.on-dusk {
+  --focus: var(--accent);
+  background: var(--dusk);
+  color: #fff;
+}
+
+.pad {
+  padding-inline: max(5vw, 20px);
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.wrap {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 4vw, 56px);
+}
+
+/* As many columns as fit, at least --min wide */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--min, 420px), 100%), 1fr));
+  gap: var(--gap, 24px 64px);
+}
+
+.h2 {
+  max-width: 13em;
+  font: 600 clamp(36px, 4.8vw, 60px) / 1.06 var(--sans);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.h3-big {
+  font: 600 clamp(30px, 3.2vw, 40px) / 1.15 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.h3 {
+  font: 600 26px/1.25 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.h3-small {
+  font: 600 22px/1.25 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.text {
+  max-width: 34em;
+  color: var(--soft);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
+.text-large {
+  font-size: 19px;
+}
+
+.on-dusk .text {
+  color: var(--on-dusk);
+}
+
+.showcase {
+  color: #7a89a4;
+  font: 400 13px/25px var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.on-dusk .showcase {
+  color: #8c9dbb;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  font: 500 17px/1.2 var(--sans);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 52px;
+  padding: 12px 26px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: #fff;
+  font: 600 17px/1.2 var(--sans);
+  text-decoration: none;
+}
+
+.button-accent {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.button-outline {
+  min-height: 48px;
+  padding: 12px 22px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.button:focus-visible {
+  border-radius: 28px;
+}
+
+@media (hover: hover) {
+  a:not(.button):hover {
+    color: var(--ink-hover);
+  }
+
+  .on-dusk a:not(.button):hover {
+    color: var(--accent);
+  }
+
+  .button:hover {
+    background: var(--ink-hover);
+  }
+
+  .button-accent:hover {
+    background: var(--accent-hover);
+  }
+
+  .button-outline:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+}

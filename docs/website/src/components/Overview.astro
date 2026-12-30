@@ -1,0 +1,40 @@
+---
+import type { Texts } from "../i18n";
+import { LINKS } from "../links";
+import Point from "./Point.astro";
+
+interface Props {
+  t: Texts;
+}
+const { overview } = Astro.props.t;
+---
+
+<section class="pad section">
+  <div class="wrap stack">
+    <div class="cols head">
+      <h2 class="h2">{overview.title}</h2>
+      <div class="intro">
+        <p class="text text-large">{overview.text}</p>
+        <a class="link" href={LINKS.repository}>{overview.link}</a>
+      </div>
+    </div>
+    <div class="cols points">
+      {overview.points.map((point) => <Point {...point} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    align-items: end;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .points {
+    --min: 300px;
+    --gap: 36px 48px;
+  }
+</style>

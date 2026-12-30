@@ -1,0 +1,53 @@
+---
+import { TEXTS, type Lang } from "../i18n";
+import Page from "../layouts/Page.astro";
+import Extensions from "./Extensions.astro";
+import Files from "./Files.astro";
+import Footer from "./Footer.astro";
+import Hero from "./Hero.astro";
+import Overview from "./Overview.astro";
+import QuickAdd from "./QuickAdd.astro";
+import Start from "./Start.astro";
+import Views from "./Views.astro";
+import WhatNow from "./WhatNow.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = TEXTS[lang];
+---
+
+<Page lang={lang} title={t.meta.title} description={t.meta.description}>
+  <a class="skip" href="#content">{t.skip}</a>
+  <Hero t={t} />
+  <main id="content" tabindex="-1">
+    <Overview t={t} />
+    <Extensions t={t} />
+    <Files t={t} />
+    <Views t={t} />
+    <QuickAdd t={t} lang={lang} />
+    <WhatNow t={t} />
+    <Start t={t} />
+  </main>
+  <Footer t={t} />
+</Page>
+
+<style>
+  main {
+    outline: none;
+  }
+  .skip {
+    position: absolute;
+    z-index: 3;
+    top: -80px;
+    left: 12px;
+    padding: 14px 20px;
+    border-radius: 0 0 14px 14px;
+    background: var(--accent);
+    font-weight: 600;
+  }
+  .skip:focus {
+    top: 0;
+  }
+</style>

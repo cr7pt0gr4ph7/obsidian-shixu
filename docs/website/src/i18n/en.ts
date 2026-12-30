@@ -1,0 +1,111 @@
+// Every text of the page in English
+
+export const en = {
+  meta: {
+    title: "Quiet Tasks: plan your day without leaving your notes",
+    description: "A task manager and day planner for Obsidian. Day view, schedule, matrix and month calendar, while your tasks stay in plain Markdown files.",
+  },
+  skip: "Skip to content",
+  nav: { label: "Main", views: "Views", extensions: "Extensions", github: "GitHub" },
+  install: { obsidian: "Install in Obsidian", manually: "Install manually" },
+  hero: {
+    title: "Plan your day without leaving your notes",
+    text: "Quiet Tasks adds a day view, an hourly schedule, a priority matrix and a month calendar to Obsidian. Your tasks stay in plain Markdown files.",
+    picture: "My day in Quiet Tasks: six open tasks for today and a progress bar at three of nine",
+  },
+  overview: {
+    title: "Free and open source",
+    text: "Quiet Tasks costs nothing and is under the MIT License. You can read, change and share all of its code.",
+    link: "See the source on GitHub",
+    points: [
+      { icon: "file", title: "Plain Markdown", text: "Every task is a line in a note you own." },
+      { icon: "day", title: "Plan any day", text: "See today, the week or the month, or sort tasks by what matters." },
+      { icon: "repeat", title: "Repeats and subtasks", text: "Tasks can repeat, have steps, or run over several days." },
+      { icon: "calendar", title: "Your calendars too", text: "Events from your calendar feeds appear next to your tasks." },
+      { icon: "devices", title: "Computer and phone", text: "Drag and drop on a computer, and a layout of its own on phones." },
+      { icon: "found", title: "Nothing gets lost", text: "Finished tasks stay in their list, so search still finds them." },
+    ],
+  },
+  extensions: {
+    title: "Add tasks where they come up",
+    text: "Three extensions connect to Obsidian on the same computer. If Obsidian is closed, new tasks wait until you open it.",
+    apps: [
+      { icon: "browser", link: "chrome", title: "Chrome", text: "Turn a web page or selected text into a task with a link back to it. Your tasks are in the side panel.", button: "Install in Chrome" },
+      { icon: "mail", link: "thunderbird", title: "Thunderbird", text: "Turn a mail into a task that links back to it. Check off tasks from the toolbar.", button: "Install in Thunderbird" },
+      { icon: "desktop", link: "gnome", title: "GNOME", text: "See the tasks of today in the top bar, complete them and add new ones.", button: "Install in GNOME" },
+    ],
+  },
+  files: {
+    title: "Your tasks are just text.",
+    text: "Every list is a Markdown file in your own vault, readable without the plugin. There is no database, no account and no cloud. Edit a list by hand and Quiet Tasks picks it up.",
+    link: "Read about the file format",
+    source: "Projects/Tasks/Work.md",
+    result: "The same list in Quiet Tasks",
+    rows: [
+      { box: "- [ ]", line: "Reply to Jonas", fields: ["📅 2026-12-30", "⏰ 11:30", "#email"], details: ["Today 11:30", "#email"] },
+      { box: "- [ ]", line: "Water the plants", fields: ["🔁 every 3 days", "📅 2026-12-30"], details: ["Every 3 days", "Today"] },
+      { box: "- [ ]", line: "Budget review", fields: ["🛫 2026-12-31", "📅 2027-01-02"], details: ["Dec 31 – Jan 2, 3 days"] },
+      { box: "- [x]", line: "Publish release notes", fields: ["✅ 2026-12-30"], details: ["Done today"] },
+    ],
+  },
+  views: {
+    title: "See the same tasks the way you need them",
+    list: {
+      title: "My day and my week",
+      text: "Every day has its own card, which lists its tasks and adds up the time you have planned.",
+      picture: "My week as a list: a card for today with six tasks, and the card for tomorrow below it",
+    },
+    board: {
+      title: "Plan your schedule",
+      text: "The board view shows your days side by side, with tasks on their hours. Drag a task to another day or hour to move it. In Schedule, Fit my day proposes times for tasks that have none.",
+      picture: "My week as a board: seven days side by side, with tasks on their hours",
+    },
+    matrix: {
+      title: "Matrix",
+      text: "What is important, what is urgent. Drag a task to another quadrant to change it.",
+      picture: "Matrix view with four quadrants of tasks",
+    },
+    month: { title: "Month", text: "Every finished task makes its day greener.", picture: "December calendar with days in shades of green" },
+    more: [
+      { title: "Waiting for", text: "What others owe you, by person, with the longest wait first." },
+      { title: "Goals", text: "One note per goal, with its progress and the next tasks." },
+    ],
+  },
+  quickAdd: {
+    label: "Feature showcase · Quick add syntax",
+    title: "Type it the way you would say it",
+    text: "Dates, times, repeats and tags are picked out of your words when creating a task. This box runs the plugin's own parser, so it reads your text as the plugin would.",
+    try: "Try one of these",
+    examples: ["Submit tax form due friday est 2h", "Water plants every 3 days", "Review poster waiting for Mara important"],
+    input: "New task",
+    start: "Call Anna tomorrow 3pm #phone",
+    task: "In Quiet Tasks",
+    file: "In your file",
+    /** What the demo shows under the task. `{}` stands for the value */
+    chips: { untitled: "Your task", deadline: "Due {}", repeat: "Repeats {}", important: "Important", urgent: "Urgent", estimate: "Takes {}", waiting: "Waiting for {}" },
+  },
+  whatNow: {
+    label: "Feature showcase · What now?",
+    title: "One thing at a time",
+    text: "Too many rows to choose from? What now? shows one task to do next and says why it was picked. Not now sets it aside until tomorrow, and nothing about the task changes.",
+    picture: "What now shows one task, Draft the workshop outline, with the buttons Done, Not now, Later today and Open",
+    points: [
+      { title: "Rest days count", text: "A streak can skip the weekdays you rest and the days you are off." },
+      { title: "No points, no badges", text: "When the day is done, one quiet line says so." },
+      { title: "Unfinished is fine", text: "What you did not get to today is on the list tomorrow." },
+    ],
+  },
+  start: {
+    title: "Start with the vault you have",
+    // Backticks mark file names
+    obsidian: ["Open the plugin page in Obsidian with the button below.", "Choose Install, then Enable.", "Open Quiet Tasks and add your first task."],
+    manually: [
+      "Download `main.js`, `manifest.json` and `styles.css` from the latest release on GitHub.",
+      "Copy them into `.obsidian/plugins/quiet-tasks/` in your vault.",
+      "Reload Obsidian and enable Quiet Tasks under Settings, Community plugins.",
+    ],
+    releases: "Latest release on GitHub",
+  },
+  footer: { label: "More", source: "Source on GitHub", fileFormat: "File format", searchSyntax: "Search syntax", issues: "Report a problem", license: "MIT License" },
+  notFound: { title: "This page does not exist", text: "The link may be old, or the address has a typo.", link: "Go to the start page" },
+} as const;

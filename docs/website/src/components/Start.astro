@@ -1,0 +1,65 @@
+---
+import type { Texts } from "../i18n";
+import { LINKS } from "../links";
+
+interface Props {
+  t: Texts;
+}
+const { install, start } = Astro.props.t;
+
+/** A sentence split at the file names in backticks: every second part is one */
+const parts = (text: string) => text.split("`");
+---
+
+<section class="pad section" id="install">
+  <div class="wrap stack">
+    <h2 class="h2">{start.title}</h2>
+    <div class="cols ways">
+      <div class="way">
+        <h3 class="h3">{install.obsidian}</h3>
+        <ol>
+          {start.obsidian.map((step) => <li>{step}</li>)}
+        </ol>
+        <a class="button" href={LINKS.obsidian}>{install.obsidian}</a>
+      </div>
+      <div class="way" id="manual">
+        <h3 class="h3">{install.manually}</h3>
+        <ol>
+          {start.manually.map((step) => <li>{parts(step).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</li>)}
+        </ol>
+        <a class="link" href={LINKS.releases}>{start.releases}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--band);
+  }
+  .ways {
+    --gap: 44px 72px;
+  }
+  .way {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 1.3em;
+    font-size: 18px;
+  }
+  li {
+    padding-left: 6px;
+  }
+  code {
+    font: 500 0.88em/1.4 var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .link {
+    min-height: 52px;
+  }
+</style>

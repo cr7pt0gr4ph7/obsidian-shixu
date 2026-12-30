@@ -1,0 +1,145 @@
+---
+import type { Texts } from "../i18n";
+import { LINKS } from "../links";
+import Ring from "./Ring.astro";
+
+interface Props {
+  t: Texts;
+}
+const { files } = Astro.props.t;
+---
+
+<section>
+  <div class="pad title">
+    <div class="wrap cols head">
+      <h2>{files.title}</h2>
+      <div class="intro">
+        <p class="text">{files.text}</p>
+        <a class="link" href={LINKS.fileFormat}>{files.link}</a>
+      </div>
+    </div>
+  </div>
+  <div class="pad band">
+    <div class="wrap compare">
+      <h3>{files.source}</h3>
+      {
+        files.rows.map(({ box, line, fields }) => (
+          <div class="line">
+            {box} {line}{" "}
+            {fields.map((field) => (
+              <>
+                <span class="field">{field}</span>{" "}
+              </>
+            ))}
+          </div>
+        ))
+      }
+      <h3 class="second">{files.result}</h3>
+      {
+        files.rows.map(({ box, line, details }) => (
+          <div class:list={["task", { done: box === "- [x]" }]}>
+            <Ring done={box === "- [x]"} />
+            <span class="name">{line}</span>
+            <span class="details">
+              {details.map((detail) => (
+                <span>{detail}</span>
+              ))}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .title {
+    padding-top: var(--section);
+    padding-bottom: clamp(44px, 5vw, 72px);
+  }
+  .head {
+    --gap: 28px 64px;
+    align-items: end;
+  }
+  h2 {
+    font: 600 clamp(44px, 6.6vw, 84px) / 1 var(--sans);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .intro .text {
+    font-size: 20px;
+  }
+  .band {
+    padding-block: 40px 60px;
+    background: var(--band);
+  }
+  .compare {
+    display: grid;
+    gap: 10px;
+  }
+  h3 {
+    padding-bottom: 2px;
+    font: 500 16px/1.4 var(--sans);
+  }
+  .second {
+    padding-top: 28px;
+  }
+  .line {
+    padding: 12px 0;
+    font: 500 16px/1.9 var(--mono);
+  }
+  .line + .line {
+    border-top: 1px solid rgb(31 51 82 / 20%);
+  }
+  .field {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #fff;
+    white-space: nowrap;
+  }
+  .task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #fff;
+  }
+  .name {
+    font: 500 18px/1.4 var(--sans);
+  }
+  .done .name {
+    color: #5f6c86;
+    text-decoration: line-through;
+  }
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-left: auto;
+    color: var(--soft);
+    font: 400 16px/1.4 var(--sans);
+  }
+  /* Side by side, each task next to its line. On narrow screens the file comes first, then the list */
+  @media (min-width: 980px) {
+    .compare {
+      grid-auto-flow: column;
+      grid-template-rows: repeat(5, auto);
+      grid-template-columns: 1fr 1fr;
+      column-gap: 48px;
+      align-items: center;
+    }
+    .second {
+      padding-top: 0;
+    }
+    .line {
+      padding: 16px 0;
+    }
+  }
+</style>

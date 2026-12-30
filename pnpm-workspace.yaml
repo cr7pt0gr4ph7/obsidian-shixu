@@ -1,11 +1,13 @@
 packages:
   - packages/*
   - packages/integrations/*
+  - docs/website
 
-# Neither needs its install script: both get a prebuilt binary as an optional dependency
+# None needs its install script: they get a prebuilt binary as an optional dependency
 allowBuilds:
   '@parcel/watcher': false
   esbuild: false
+  sharp: false
 
 # `pnpm build` and `pnpm check`: scripts with these names, in every package that has them
 pipelines:
