@@ -1,13 +1,13 @@
 <script lang="ts">
   /**
-   * The header's "Undo" button. A click undoes the last action; resting the pointer on it, a long press or ↓ opens a list
+   * The header's "Undo" button. A click undoes the last action; resting the pointer on it, holding it, a right-click or ↓ opens a list
    * of the last actions. Choosing one undoes it and every newer one, since a step can only be undone after the steps
    * made on top of it. A link leads to "Activity" for everything else.
    */
   import { tick } from "svelte";
   import type { UndoStep } from "@quiet-tasks/task-store/store";
   import { tr } from "@quiet-tasks/i18n";
-  import { icon, longPress } from "@quiet-tasks/ui-controls/attach";
+  import { holdMenu, icon } from "@quiet-tasks/ui-controls/attach";
   import LabelButton from "@quiet-tasks/ui-controls/LabelButton.svelte";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { sentence } from "#obsidian-plugin/view/undoNotice";
@@ -97,7 +97,7 @@
   onclick={() => void ctx.doUndo()}
   onkeydown={onButtonKey}
   {@attach hover.follow(true)}
-  {@attach longPress(show)}
+  {@attach holdMenu(show)}
 />
 {#if open && button}
   <div

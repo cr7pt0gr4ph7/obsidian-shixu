@@ -6314,6 +6314,21 @@ The header buttons that cycle modes (layout, grouping, sort) go to the next mode
 
 A click stays a single step for the common case of two modes, and with three or more the menu reaches any mode at once. The click that ends a hold does not cycle. The user asked for this on 2026-12-24. Code: [[packages/ui-controls/src/attach.ts#holdMenu]], [[packages/plugin/src/view/header/actions.ts#openModeMenu]].
 
+## Menus on the other header buttons
+
+The show/hide buttons, "Groups", "Report", "Batch", "What now?" and "Undo" in the header open a menu when held, long-pressed or right-clicked, like the mode buttons. Each menu is only about its own button.
+
+- motivated_by:: [[decisions#Hold a mode button for its menu]] {weight: primary}
+- motivated_by:: [[constraints#Touch devices and small screens]]
+
+A show/hide button offers its two states with the current one ticked, as the mode buttons do; the others offer what belongs to their action, such as the other reports or a time hint for "What now?". There is no `⋯`: the header has no width for one per button, and a click already does the common thing. "Empty" and "Clear log" have no menu, since it would only repeat their one action. The user chose this on 2026-12-30.
+
+<option outcome="rejected">
+
+One menu with ticks for all show/hide buttons: several could be changed from one place, but each button would open a menu that is mostly about the others.
+
+</option>
+
 ## Columns per status type
 
 Grouped by status, a board has one group (column or section) per status type, not per status: "To do" (Open and Unknown), "In progress", "Waiting", "Other" while it holds tasks, and "Done" (Completed and Failed).

@@ -20,6 +20,7 @@ import { addListEntries } from "#obsidian-plugin/view/rail/menus";
 import { listPageRowIds } from "#obsidian-plugin/view/boards/listPage";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
 import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
+import { hintLabel, TIME_HINTS } from "@quiet-tasks/task-views/whatNow";
 
 const SORT_MODES: SortMode[] = ["smart", "time", "manual"];
 
@@ -268,8 +269,96 @@ export function addGroupingItems(menu: Menu, ctx: QxViewContext) {
   for (const g of GROUPINGS) menu.addItem((m) => m.setTitle(groupingLabel(g)).setIcon(groupingIcon(g)).setChecked(g === cur).onClick(() => void setGrouping(ctx, g)));
 }
 
-/** Show the menu of a header button's modes below the button (its long press) */
+/** One state of a button that shows or hides something, as an entry of its menu */
+interface ToggleState {
+  title: string;
+  icon: string;
+}
+
+/** The two states of a button that shows or hides something, ticked at the current one; choosing the other one calls `toggle` */
+function addToggleItems(menu: Menu, on: boolean, shown: ToggleState, hidden: ToggleState, toggle: () => unknown) {
+  for (const state of [shown, hidden]) {
+    const current = (state === shown) === on;
+    menu.addItem((m) =>
+      m
+        .setTitle(state.title)
+        .setIcon(state.icon)
+        .setChecked(current)
+        .onClick(() => {
+          if (!current) void toggle();
+        })
+    );
+  }
+}
+
+/** The menus of the header's buttons that show or hide something, by button */
+// @tg: implements:: [[openspec:main-view#Header button menus]]
+// @tg: implements:: [[decisions#Menus on the other header buttons]]
+export const TOGGLE_MENUS = {
+  completed: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(menu, !ctx.hideDone(), { title: tr("view.showCompleted"), icon: "square-check-big" }, { title: tr("common.hideCompleted"), icon: "square" }, () =>
+      setHideDone(ctx, !ctx.hideDone())
+    ),
+  tags: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(menu, ctx.showRowTags(), { title: tr("view.showTags"), icon: "tag" }, { title: tr("view.hideTags"), icon: "tag-off-alt" }, () => toggleRowTags(ctx)),
+  deadlineOnly: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(
+      menu,
+      ctx.store.getSettings().showDeadlineOnly === true,
+      { title: tr("view.showDeadlineOnly"), icon: "calendar-clock" },
+      { title: tr("view.hideDeadlineOnly"), icon: "calendar-off-alt" },
+      () => toggleDeadlineOnly(ctx)
+    ),
+  lists: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(menu, ctx.showRowLists(), { title: tr("view.showLists"), icon: "folder" }, { title: tr("view.hideLists"), icon: "folder-open-off-alt" }, () =>
+      toggleRowLists(ctx)
+    ),
+  dates: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(menu, ctx.showRowDates(), { title: tr("view.showDates"), icon: "calendar" }, { title: tr("view.hideDates"), icon: "calendar-off-alt" }, () =>
+      toggleRowDates(ctx)
+    ),
+  events: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(
+      menu,
+      ctx.store.getSettings().showEvents !== false,
+      { title: tr("calendar.showEvents"), icon: "calendar" },
+      { title: tr("calendar.hideEvents"), icon: "calendar-off-alt" },
+      () => toggleEvents(ctx)
+    ),
+  groups: (menu: Menu, ctx: QxViewContext) =>
+    addToggleItems(menu, ctx.groupTasks(), { title: tr("view.showGroups"), icon: "group" }, { title: tr("view.hideGroups"), icon: "ungroup" }, () => toggleGroupTasks(ctx)),
+};
+
+/** The menu of the "Report" button: all three reports. The one of the shown board covers the period it shows, the others the current one */
+// @tg: implements:: [[openspec:main-view#Header button menus]]
+export function addReportItems(menu: Menu, ctx: QxViewContext) {
+  const now = new Date();
+  const week = () => (ctx.section === "week" ? copyShownWeekReport(ctx) : copyWeeklyReport(ctx.store));
+  const month = () => (ctx.section === "month" ? copyShownMonthReport(ctx) : copyMonthlyReport(ctx.store, now.getFullYear(), now.getMonth()));
+  menu.addItem((m) => m.setTitle(tr("common.copyDailyReport")).setIcon("copy").onClick(() => void copyDailyReport(ctx.store)));
+  menu.addItem((m) => m.setTitle(tr("stats.copyWeeklyReport")).setIcon("copy").onClick(() => void week()));
+  menu.addItem((m) => m.setTitle(tr("view.copyMonthlyReport")).setIcon("copy").onClick(() => void month()));
+}
+
+/** The menu of the "Batch" button: batch mode on or off, and "Select all" for every task the board shows */
+// @tg: implements:: [[openspec:main-view#Header button menus]]
+export function addBatchItems(menu: Menu, ctx: QxViewContext) {
+  addBatchItem(menu, ctx);
+  menu.addSeparator();
+  addSelectAllItem(ctx, menu, [...(ctx.boardTaskIds ?? [])], true);
+}
+
+/** The menu of the "What now?" button: the screen as a click opens it, or with one of its time hints chosen */
+// @tg: implements:: [[openspec:main-view#Header button menus]]
+export function addWhatNowItems(menu: Menu, ctx: QxViewContext) {
+  menu.addItem((m) => m.setTitle(tr("whatNow.title")).setIcon("sparkles").onClick(() => void openWhatNow(ctx)));
+  menu.addSeparator();
+  for (const minutes of TIME_HINTS) menu.addItem((m) => m.setTitle(hintLabel(minutes)).setIcon("clock").onClick(() => void openWhatNow(ctx, minutes)));
+}
+
+/** Show the menu of a header button below the button (its long press) */
 // @tg: implements:: [[openspec:main-view#Header mode menus]]
+// @tg: implements:: [[openspec:main-view#Header button menus]]
 export function openModeMenu(button: HTMLElement, add: (menu: Menu) => void): Menu {
   const menu = new Menu();
   add(menu);

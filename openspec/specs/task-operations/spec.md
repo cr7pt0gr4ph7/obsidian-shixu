@@ -1289,8 +1289,8 @@ list-figures "Figures in all lists") SHALL NOT be undoable.
 
 ### Requirement: List of recent actions at the Undo button
 
-Resting a mouse or pen on the header's "Undo" button, long-pressing it on a touch device or pressing ↓ while it has the
-focus SHALL open a list below it with the last actions that can be undone, newest first and at most five, each named
+Resting a mouse or pen on the header's "Undo" button, holding the mouse button on it, right-clicking it, long-pressing it
+on a touch device or pressing ↓ while it has the focus SHALL open a list below it with the last actions that can be undone, newest first and at most five, each named
 like the "Undone: …" notice names it. Choosing an action SHALL undo it and every action above it in the list, newest first,
 because an action can only be undone after the ones made after it; the actions that would be undone SHALL be highlighted
 and the list's heading SHALL state their number. One notice SHALL name the undone action, or the number of actions if
@@ -1298,8 +1298,8 @@ there were several. If one of them cannot be undone, the notice of "Undo" SHALL 
 to be undone. Below the actions, "Undo other actions in Activity" SHALL open the section "Activity"
 (see activity-log "Reverting a logged change"); in "Activity" itself it SHALL be left out.
 
-A click on the button SHALL undo the last action as before, and the open list SHALL follow what can still be undone. A long
-press SHALL NOT undo anything by itself. The list SHALL close after a choice, on Escape (which then does nothing else), on a
+A click on the button SHALL undo the last action as before, and the open list SHALL follow what can still be undone. A hold,
+long press or right-click SHALL NOT undo anything by itself. The list SHALL close after a choice, on Escape (which then does nothing else), on a
 click or tap elsewhere, when nothing is left to undo and, unless it has the focus, shortly after the pointer left it and the
 button. In the list, ↑ and ↓ SHALL move between its entries and Enter SHALL choose one.
 

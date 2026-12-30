@@ -125,14 +125,14 @@ export function keepShown(ctx: QxViewContext, row: WhatNowRow | null) {
 
 /**
  * Show the "What now?" screen: the drawer's pending edits are saved and it closes; the section, the filters, the
- * selection and batch mode stay as they are
+ * selection and batch mode stay as they are. `hint`: a time hint in minutes that is chosen from the start
  */
 // @tg: implements:: [[openspec:what-now#Opening What now]]
-export async function openWhatNow(ctx: QxViewContext) {
+export async function openWhatNow(ctx: QxViewContext, hint: number | null = null) {
   await ctx.flushPendingEdits();
   ctx.selectedId = null;
   ctx.mobileNavOpen = false;
-  if (!ctx.whatNow) ctx.whatNow = { shown: null, hint: null, done: null, pulling: false, showCompletedSubtasks: false };
+  if (!ctx.whatNow) ctx.whatNow = { shown: null, hint, done: null, pulling: false, showCompletedSubtasks: false };
   ctx.render();
 }
 

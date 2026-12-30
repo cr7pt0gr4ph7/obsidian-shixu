@@ -358,7 +358,7 @@ The search box is `packages/plugin/src/view/header/SearchBox.svelte`; its proble
 
 "Recently deleted" and "Activity" show only the switch between them, "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same, the two views as entries with a check mark under the heading "View mode".
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch" ([[decisions#Batch button wherever rows have checkboxes]]). The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", single lists, "My day" and "My week" have the layout switch, and the List and Board layouts of "All" and of a list add the grouping button ([[decisions#One layout control for every section]]). The layout, grouping and sort buttons show their current mode, cycle on a click and offer their modes in a menu when held, long-pressed or right-clicked ([[packages/ui-controls/src/attach.ts#holdMenu]]; [[decisions#Hold a mode button for its menu]], [[openspec:main-view#Header mode menus]]); in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch" ([[decisions#Batch button wherever rows have checkboxes]]). The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", single lists, "My day" and "My week" have the layout switch, and the List and Board layouts of "All" and of a list add the grouping button ([[decisions#One layout control for every section]]). The layout, grouping and sort buttons show their current mode, cycle on a click and offer their modes in a menu when held, long-pressed or right-clicked ([[packages/ui-controls/src/attach.ts#holdMenu]]; [[decisions#Hold a mode button for its menu]], [[openspec:main-view#Header mode menus]]). The other icon buttons open a menu on the same gestures ([[view#Header#Button menus]]); in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
 ### View toggles
 
@@ -374,6 +374,14 @@ A fifth button, events (`calendar`), follows the dates button in "My day", "My w
 
 - defines:: [[openspec:calendar-events#Events button]]
 - defines:: [[openspec:calendar-events#Feed errors]]
+
+### Button menus
+
+Every icon button of the header that isn't a plain step (date navigation, `+`) or a menu itself opens a menu when held, long-pressed or right-clicked: its two states, or related actions. A click does what it did before.
+
+- defines:: [[openspec:main-view#Header button menus]]
+
+The show/hide buttons and "Groups" share [[packages/plugin/src/view/header/actions.ts#TOGGLE_MENUS]]; "Report", "Batch" and "What now?" have [[packages/plugin/src/view/header/actions.ts#addReportItems]], [[packages/plugin/src/view/header/actions.ts#addBatchItems]] and [[packages/plugin/src/view/header/actions.ts#addWhatNowItems]]. "Undo" opens its list of recent actions. See [[decisions#Menus on the other header buttons]].
 
 ### Collapsing to one line
 
