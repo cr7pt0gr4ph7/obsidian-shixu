@@ -17,5 +17,7 @@ export default defineConfig({
     include: ["test/**/*.test.ts"],
     environment: "node",
     setupFiles: ["test/setup.ts"],
+    // The stylesheet that test/ui/dom.ts imports; Vitest leaves other styles empty
+    css: { include: [/main\.scss/] },
   },
 });

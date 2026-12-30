@@ -152,7 +152,7 @@ describe("history files", () => {
 
     // @tg: verifies:: [[openspec:activity-log#Logging changes#Every undoable change]]
     it("has no store operation that adds an undo step without logging its change", () => {
-      const source = readFileSync("src/store.ts", "utf8");
+      const source = readFileSync(`${import.meta.dirname}/../src/store.ts`, "utf8");
       const methods = source.split(/\n {2}}\n/).filter((m) => m.includes("this.pushUndo("));
       expect(methods.length).toBeGreaterThan(30);
       const silent = methods

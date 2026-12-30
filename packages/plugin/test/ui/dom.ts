@@ -1,7 +1,8 @@
 // Obsidian's DOM extensions (createDiv, setText, toggleClass, ...) and browser APIs that jsdom lacks
 // (matchMedia, clipboard, scrollIntoView, CSS.escape, requestAnimationFrame). Installed once per UI test file.
 
-import { compile } from "sass";
+// Compiled by Vite once per run, not in every test file: Sass takes about a second
+import compiledCss from "../../src/styles/main.scss?inline";
 
 type DomElementInfo = {
   cls?: string | string[];
@@ -199,11 +200,8 @@ export function installDom() {
   w.activeWindow = window;
 }
 
-let compiledCss: string | null = null;
-
 /** The plugin's stylesheet with each `@media (max-width: Npx)` block kept (unwrapped) when `width` ≤ N, else dropped */
 function cssForWidth(width: number): string {
-  compiledCss ??= compile("src/styles/main.scss").css;
   const css = compiledCss;
   let out = "";
   let pos = 0;

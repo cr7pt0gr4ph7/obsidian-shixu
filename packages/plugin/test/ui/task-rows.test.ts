@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/task-rows/spec.md
 import { describe, expect, it, vi } from "vitest";
 import { Menu, Platform } from "obsidian";
-import { compile } from "sass";
+import styles from "../../src/styles/main.scss?inline";
 import { css, Harness, settle, setup, text } from "./harness";
 import { line } from "./helpers";
 import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
@@ -1665,7 +1665,6 @@ describe("task rows", () => {
       await h.click(h.button("Batch"));
       const box = h.$(".qx-batch-chk", h.row("a")) as HTMLInputElement;
       expect(box.style.getPropertyValue("--qx-c")).toBe("#14b8a6");
-      const styles = compile("src/styles/main.scss").css;
       const own = styles.match(/\n\.qx-root input\.qx-batch-chk \{([^}]*)\}/)?.[1];
       expect(own).toContain("--qx-chk-ink: var(--qx-c, ");
       expect(own).toContain("--checkbox-color: var(--qx-chk-ink);");
