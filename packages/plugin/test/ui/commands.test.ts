@@ -655,6 +655,25 @@ describe("commands", () => {
       expect(h.available("Delete selected task")).toBe(true);
     });
 
+    // @tg: verifies:: [[openspec:commands#Task commands in batch mode#Batch details open]]
+    it("offers no command that changes tasks while the batch details are open", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
+      await tick(h, "a", "b");
+      await h.runCommand("Duplicate selected task");
+      const before = h.palette;
+      const file = h.file("Home");
+      const changing = (names: string[]) => names.filter((n) => /selected task|^Undo last change$|^Paste tasks$/.test(n));
+      expect(changing(before)).toEqual(expect.arrayContaining(["Delete selected task", "Undo last change", "Paste tasks"]));
+      await h.click(h.$(".qx-batch-details")!);
+      expect(changing(h.palette)).toEqual([]);
+      expect(h.palette).toEqual(before.filter((n) => !changing([n]).length));
+      for (const name of ["Delete selected task", "Complete or reopen selected task", "Undo last change"]) expect(await h.pressHotkey(name)).toBe(false);
+      expect(h.file("Home")).toBe(file);
+      expect(h.ctx.batchDetail).not.toBeNull();
+      await h.click(h.button("Cancel", h.$(".qx-batch-detail")!));
+      expect(h.palette).toEqual(before);
+    });
+
     // @tg: verifies:: [[openspec:commands#Task commands in batch mode#Nothing ticked]]
     it("offers no task command while nothing is ticked, even with a task in the drawer", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });

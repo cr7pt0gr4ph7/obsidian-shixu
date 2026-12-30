@@ -1232,6 +1232,8 @@
     "batchDetailsTitle_one": "Edit {{count}} task",
     "batchDetailsTitle_other": "Edit {{count}} tasks",
     "batchMixed": "Mixed",
+    "batchDiscarded": "Changes discarded.",
+    "batchReturn": "Click to return to dialog",
     "batchNone": "None",
     "batchKeep": "Leave \"{{field}}\" as it is",
     "batchClear": "Remove \"{{field}}\" from every task",

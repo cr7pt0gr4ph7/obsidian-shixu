@@ -64,5 +64,5 @@
 </script>
 
 <BatchSet {label} {entries} total={hits.length} {changes}>
-  <input class="qx-tag-input" type="text" placeholder={tr("view.addTag")} aria-label={tr("view.addTag")} bind:this={inputEl} {onkeydown} {@attach tagInput} />
+  <input class="qx-tag-input" data-field="tags" type="text" placeholder={tr("view.addTag")} aria-label={tr("view.addTag")} bind:this={inputEl} {onkeydown} {@attach tagInput} />
 </BatchSet>

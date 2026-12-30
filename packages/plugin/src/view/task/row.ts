@@ -300,7 +300,7 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void batchDuplicate(ctx)));
 
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => batchEditDetails(ctx)));
+  menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => void batchEditDetails(ctx)));
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.cut"), "Mod+X")).setIcon("scissors").onClick(() => void copyToClipboard(ctx, true)));
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.copy"), "Mod+C")).setIcon("copy").onClick(() => void copyToClipboard(ctx, false)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => void batchDelete(ctx)));

@@ -131,6 +131,7 @@ export function keepShown(ctx: QxViewContext, row: WhatNowRow | null) {
 export async function openWhatNow(ctx: QxViewContext) {
   await ctx.flushPendingEdits();
   ctx.selectedId = null;
+  ctx.batchDetail = null;
   ctx.mobileNavOpen = false;
   if (!ctx.whatNow) ctx.whatNow = { shown: null, hint: null, done: null, pulling: false, showCompletedSubtasks: false };
   ctx.render();

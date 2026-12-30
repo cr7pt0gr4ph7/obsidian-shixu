@@ -159,6 +159,7 @@ export function setBatchMode(ctx: QxViewContext, on: boolean) {
   if (on && !ctx.batchMode) hintEvents.trigger("batch.entered", {});
   if (on && ctx.selectedId) ctx.closeDetail();
   ctx.batchMode = on;
+  ctx.batchDetail = null;
   for (const set of ctx.batchSelections.values()) set.clear();
   ctx.batchSelections.clear();
   ctx.batchRanges.clear();

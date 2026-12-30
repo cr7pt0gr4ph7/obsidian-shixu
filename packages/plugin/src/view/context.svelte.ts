@@ -4,7 +4,7 @@
 // not reactive (it mutates tasks in place), so every store update bumps `rev`; components that show
 // store data or settings read `rev` to recompute.
 import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
-import { App, Menu, Platform } from "obsidian";
+import { App, Menu, Platform, type Notice } from "obsidian";
 import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
 import { DOUBLE_CLICK_MS } from "#obsidian-plugin/view/task/titleClick";
 import { flushSync } from "svelte";
@@ -25,6 +25,7 @@ import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
+import type { BatchDetails } from "#obsidian-plugin/view/task/batchDraft";
 import { batchClick, batchMods, enterBatchWith, entersBatch, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
 import { clearAllFilters, clickFilter, hasFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
@@ -176,6 +177,16 @@ export class QxViewContext extends TaskHost {
   readonly batchSelections = new SvelteMap<string, SvelteSet<string>>();
   /** Anchor of Shift+click ranges of each view (see `task/batchSelect.ts`) */
   readonly batchRanges = new Map<string, BatchRange>();
+
+  /**
+   * The open batch details. Setting it to null closes them; changes that were not applied are then offered in
+   * `discardNotice`
+   */
+  batchDetail: BatchDetails | null = $state.raw(null);
+  /** The notice that leads back to discarded batch details (see `task/batchDraft.ts`) */
+  discardNotice: Notice | null = null;
+  /** Bring the view's tab to the front and make it the active one; set by the view */
+  reveal: () => Promise<void> = async () => {};
 
   /** Batch selection scope the view last saw in the settings; a change clears the selection (see `refresh`) */
   batchScope: BatchSelectionScope = $state("view");
@@ -848,6 +859,15 @@ export class QxViewContext extends TaskHost {
   selectOnBoard(id: string) {
     if (this.clickSelectsOnly() && !this.detailId) this.selectOnly(id);
     else this.selectedId = id;
+  }
+
+  /** The details of one task and of the batch selection share one place: opening those of a task closes the others */
+  get selectedId(): string | null {
+    return super.selectedId;
+  }
+  set selectedId(id: string | null) {
+    super.selectedId = id;
+    if (id) this.batchDetail = null;
   }
 
   /** Where clicks only select, the task stays selected when its details close */

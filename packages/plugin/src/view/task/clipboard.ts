@@ -266,9 +266,9 @@ function leftToBrowser(ev: ClipboardEvent): boolean {
 // @tg: implements:: [[openspec:task-clipboard#Browser clipboard keys kept]]
 export function onClipboardEvent(ctx: QxViewContext, ev: ClipboardEvent) {
   if (ev.defaultPrevented || leftToBrowser(ev)) return;
-  // The board's clipboard keys do nothing on the "What now?" screen
+  // The board's clipboard keys do nothing on the "What now?" screen, nor while the batch details are open
   // @tg: implements:: [[openspec:what-now#Keys on the screen]]
-  if (ctx.whatNow) return;
+  if (ctx.whatNow || ctx.batchDetail) return;
   if (ev.type === "paste") {
     ev.preventDefault();
     void pasteText(ctx, ev.clipboardData?.getData("text/plain") ?? "");

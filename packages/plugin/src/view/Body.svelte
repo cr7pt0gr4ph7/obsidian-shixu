@@ -1,6 +1,6 @@
 <script lang="ts">
   // Body of the main view: the filter bar over the top of the board, the board of the current section and the
-  // floating detail drawer of the selected task
+  // floating detail drawer of the selected task, or of the batch selection
   import { untrack } from "svelte";
   import type { QxViewContext } from "./context.svelte";
   import MemoBoard from "#obsidian-plugin/view/boards/MemoBoard.svelte";
@@ -20,6 +20,7 @@
   import WaitingBoard from "#obsidian-plugin/view/boards/WaitingBoard.svelte";
   import DeletedBoard from "#obsidian-plugin/features/history/boards/DeletedBoard.svelte";
   import ActivityBoard from "#obsidian-plugin/features/history/boards/ActivityBoard.svelte";
+  import BatchDetail from "#obsidian-plugin/view/task/BatchDetail.svelte";
   import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
   import OtherMatches from "./OtherMatches.svelte";
   import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
@@ -230,6 +231,12 @@
     <div class="qx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>
     {#key hit.task.id}
       <TaskDetail {ctx} list={hit.list} task={hit.task} />
+    {/key}
+  {:else if ctx.batchDetail}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="qx-drawer-backdrop" onclick={() => (ctx.batchDetail = null)}></div>
+    {#key ctx.batchDetail}
+      <BatchDetail {ctx} details={ctx.batchDetail} close={() => (ctx.batchDetail = null)} />
     {/key}
   {/if}
 </div>

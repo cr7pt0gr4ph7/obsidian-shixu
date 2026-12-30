@@ -57,6 +57,9 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
         ctx.hideDetail();
         ctx.render();
       });
+    } else if (ctx.batchDetail) {
+      ctx.batchDetail = null;
+      ctx.render();
     } else if (ctx.targetId()) {
       ctx.selectedId = null;
       ctx.render();
@@ -87,6 +90,10 @@ export function onGlobalKey(ctx: QxViewContext, ev: KeyboardEvent) {
     onWhatNowKey(ctx, ev, target);
     return;
   }
+
+  // The batch details hold unsaved changes: a stray key must not act on the board behind them, or lose them
+  // @tg: implements:: [[openspec:task-detail#Batch details panel]]
+  if (ctx.batchDetail) return;
 
   // W: the "What now?" screen
   // @tg: implements:: [[openspec:what-now#Opening What now]]
@@ -188,8 +195,8 @@ export function onSearchKey(ctx: QxViewContext, ev: KeyboardEvent): boolean {
 /** Alt with an arrow key on the selected task or the batch selection: ↑/↓ move it, →/← make it a subtask or a top-level task */
 // @tg: implements:: [[openspec:task-operations#Indenting tasks with the keyboard]]
 export function onAltArrowKey(ctx: QxViewContext, ev: KeyboardEvent) {
-  // The board's keys do nothing while "What now?" is shown
-  if (ctx.whatNow) return;
+  // The board's keys do nothing while "What now?" is shown or the batch details are open
+  if (ctx.whatNow || ctx.batchDetail) return;
   if (ev.key === "ArrowUp" || ev.key === "ArrowDown") void moveSelection(ctx, ev.key === "ArrowDown" ? 1 : -1, { repeat: ev.repeat });
   // Held down, the key would go on with the next level or the next task above
   else if (!ev.repeat) void (ev.key === "ArrowRight" ? indentSelection(ctx) : unindentSelection(ctx));
@@ -203,7 +210,7 @@ export function onAltArrowKey(ctx: QxViewContext, ev: KeyboardEvent) {
 // @tg: implements:: [[decisions#Tab indents only when turned on]]
 export function onTabKey(ctx: QxViewContext, ev: KeyboardEvent): boolean {
   const move = tabMoveOf(ctx, ev);
-  if (!move || ctx.whatNow || ctx.detailId) return false;
+  if (!move || ctx.whatNow || ctx.detailId || ctx.batchDetail) return false;
   if (!keyTargets(ctx).some((h) => rowOf(ctx, h.task.id))) return false;
   if (!ev.repeat) void (move === "in" ? indentSelection(ctx) : unindentSelection(ctx));
   return true;

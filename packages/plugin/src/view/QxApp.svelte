@@ -29,6 +29,12 @@
     return ctx.section === "memos" || ctx.section === "stats" || ctx.section === "goals" || isHistorySection(ctx.section) || ctx.planBoard();
   });
 
+  // The batch details belong to the selection of the view they were opened in: they close with it
+  // @tg: implements:: [[openspec:task-detail#One details panel at a time]]
+  $effect(() => {
+    if (ctx.batchDetail && (noBatch || ctx.batchDetail.view !== ctx.batchViewKey())) ctx.batchDetail = null;
+  });
+
   $effect(() => {
     void ctx.rev;
     void sidebarShown;

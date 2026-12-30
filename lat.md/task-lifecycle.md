@@ -349,12 +349,18 @@ Turning batch mode on closes the drawer ([[packages/plugin/src/view/task/batchSe
 
 ### Details of a selection
 
-"Edit details" in the batch bar and the batch menu opens a dialog with the fields of the task details for all selected tasks; "Apply" changes them in one undo step. See [[decisions#Batch details apply at once]].
+"Edit details" in the batch bar and the batch menu opens a panel, in the place of the detail drawer, with the fields of the task details for all selected tasks; "Apply" changes them in one undo step. See [[decisions#Batch details apply at once]].
 
-The dialog ([[packages/plugin/src/view/modals/batchDetail.ts#BatchDetailModal]], `BatchDetail.svelte`) collects only the fields the user changed into a [[packages/task-store/src/batchEdit.ts#BatchEdit]]. [[packages/task-store/src/store.ts#TaskStore#batchEdit]] computes each task's new fields on a copy with [[packages/task-store/src/batchEdit.ts#editedCopy]], which uses the same `applyPatch` and `rescheduleTask` as single edits, then records one step for the tasks that differ.
+[[packages/plugin/src/view/task/actions.ts#batchEditDetails]] puts the ids into `ctx.batchDetail`, for which `Body.svelte` shows `BatchDetail.svelte`. The panel collects only the fields the user changed into a [[packages/task-store/src/batchEdit.ts#BatchEdit]]. [[packages/task-store/src/store.ts#TaskStore#batchEdit]] computes each task's new fields on a copy with [[packages/task-store/src/batchEdit.ts#editedCopy]], which uses the same `applyPatch` and `rescheduleTask` as single edits, then records one step for the tasks that differ.
 
+Setting `ctx.selectedId` clears `ctx.batchDetail`, so the drawer and the panel are never open together; `QxApp.svelte` clears it when the view's batch selection is another one. `keyboard.ts` and `clipboard.ts` keep the board's keys away while it is set, and [[packages/plugin/src/commands.ts#taskTarget]] leaves the task commands without a target: a dialog did that by itself. See [[decisions#Batch details in the place of the drawer]].
+
+However the panel closes, `BatchDetail.svelte` hands what was entered to [[packages/plugin/src/view/task/batchDraft.ts#showDiscardNotice]] as it is torn down, unless it was applied. A click on that notice sets `ctx.batchDetail` again with the draft, from which the new panel starts.
+
+- defines:: [[openspec:task-detail#One details panel at a time]]
+- defines:: [[openspec:task-detail#Returning to discarded batch changes]]
 - defines:: [[openspec:task-operations#Editing several tasks at once]]
-- defines:: [[openspec:task-detail#Batch details dialog]]
+- defines:: [[openspec:task-detail#Batch details panel]]
 - defines:: [[openspec:task-detail#Mixed fields in the batch details]]
 - defines:: [[openspec:task-detail#Tags, goals, blockers and people of several tasks]]
 - defines:: [[openspec:task-detail#Applying the batch details]]

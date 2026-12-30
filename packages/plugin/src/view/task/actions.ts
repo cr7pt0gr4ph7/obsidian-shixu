@@ -10,7 +10,6 @@ import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import type { ChangeVia } from "#obsidian-plugin/features/hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { batchSelection, runBatch, runBatchOn } from "./batchSelect";
-import { BatchDetailModal } from "#obsidian-plugin/view/modals/batchDetail";
 import { ModifyTagsModal } from "#obsidian-plugin/view/modals/modifyTags";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 import type { TaskStatus } from "#obsidian-plugin/statuses";
@@ -226,14 +225,26 @@ export function batchDelete(ctx: QxViewContext): Promise<void> {
   return runBatch(ctx, (ids) => ctx.store.batchDelete(ids), (n) => tr("view.deletedTasks", { count: n }), { action: "delete" });
 }
 
-/** Open the details of all selected tasks in one dialog; its "Apply" is the batch action */
+/**
+ * Open the details of all selected tasks in one panel, in the place of the detail drawer (see `Body.svelte`). An open
+ * drawer closes as its close button would; batch details that are open already stay, with what was changed in them
+ */
 // @tg: implements:: [[openspec:task-operations#Editing several tasks at once]]
-export function batchEditDetails(ctx: QxViewContext) {
+// @tg: implements:: [[openspec:task-detail#One details panel at a time]]
+export async function batchEditDetails(ctx: QxViewContext) {
+  if (ctx.batchDetail) return;
+  if (ctx.selectedId) {
+    await ctx.flushPendingEdits();
+    ctx.hideDetail();
+  }
   const ids = batchSelection(ctx);
-  if (!ids.length) return;
-  const apply = (edit: BatchEdit) =>
-    void runBatchOn(ctx, ids, (sel) => ctx.store.batchEdit(sel, edit), (n) => tr("view.editedTasks", { count: n }), { action: { action: "edit" } });
-  new BatchDetailModal(ctx.app, ctx.store, ids, apply).open();
+  if (ids.length) ctx.batchDetail = { ids, view: ctx.batchViewKey(), section: ctx.section, listName: ctx.activeListName };
+}
+
+/** "Apply" in the batch details: the changed fields of the tasks they were opened for, as one batch action */
+// @tg: implements:: [[openspec:task-operations#Editing several tasks at once]]
+export function batchApplyDetails(ctx: QxViewContext, ids: string[], edit: BatchEdit): Promise<void> {
+  return runBatchOn(ctx, ids, (sel) => ctx.store.batchEdit(sel, edit), (n) => tr("view.editedTasks", { count: n }), { action: { action: "edit" } });
 }
 
 /** "Modify tags…" of the selection: the tags of all selected tasks in one dialog; its "Apply" is the batch action */
