@@ -483,6 +483,15 @@
   border-top: 1px solid var(--qx-primary);
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
   flex-wrap: wrap;
+  // While the batch details are open. On phones they need the room
+  &[inert] {
+    > * {
+      opacity: 0.45;
+    }
+    @include view-phone {
+      display: none;
+    }
+  }
 }
 
 .qx-batch-count {

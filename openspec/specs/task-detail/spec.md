@@ -793,12 +793,11 @@ board. They SHALL be titled "Edit 3 tasks" (with the number of selected tasks), 
 date, date, deadline, time, repeat, the date buttons chosen for the task details (see settings "Date
 chip settings"; "Clear" is always offered when chosen), estimate, spent, priority, tags, goals and, when
 an open task is selected, blockers, people waited for and, when someone is, since when. Title, note,
-subtasks and links SHALL be left out. On phones they SHALL be shown full screen with a "‹ Back" button, as the drawer is. The batch bar SHALL be hidden while they are open, and return with the same selection
-when they close.
+subtasks and links SHALL be left out. On phones they SHALL be shown full screen with a "‹ Back" button, as the drawer is. The batch bar
+SHALL stay visible but dimmed while they are open, and neither clicks nor the keyboard SHALL reach its controls; on phones
+it SHALL be hidden. When they close it SHALL be as before, with the same selection.
 
-Only one of the drawer and the batch details SHALL be open: opening one closes the other. The batch details SHALL also
-close when none of the tasks exists any more, when batch mode ends, when "What now?" opens, and when the user switches to
-a view with another batch selection or without batch mode. While they are open, the keys that act on the board SHALL do
+While they are open, the keys that act on the board SHALL do
 nothing, also when nothing in the panel has the focus, so a stray key neither changes tasks nor loses what was entered.
 
 #### Scenario: Open from the batch bar
@@ -808,9 +807,9 @@ nothing, also when nothing in the panel has the focus, so a stray key neither ch
 
 #### Scenario: Batch bar while the panel is open
 - **GIVEN** the batch details of a and b are open
-- **THEN** the batch bar is hidden
+- **THEN** the batch bar is shown dimmed, and its buttons can't be clicked or reached with Tab
 - **WHEN** the user clicks "Cancel"
-- **THEN** the batch bar is shown again and a and b are still selected
+- **THEN** its buttons work again and a and b are still selected
 
 #### Scenario: Open from the menu of the selection
 - **GIVEN** batch mode with a and b selected
@@ -827,6 +826,18 @@ nothing, also when nothing in the panel has the focus, so a stray key neither ch
 - **WHEN** the task is deleted elsewhere
 - **THEN** the panel closes
 
+#### Scenario: Keys don't reach the board
+- **GIVEN** the batch details are open and nothing in them has the focus
+- **WHEN** the user presses Ctrl+X, W or Alt+↓
+- **THEN** no task is cut or moved, "What now?" does not open and the batch details stay open
+
+### Requirement: One details panel at a time
+
+At most one of the detail drawer and the batch details SHALL be open. Opening a task SHALL close the batch details, and
+opening the batch details SHALL save the pending edits of an open drawer and close it. The batch details SHALL also
+close when none of their tasks exists any more, when batch mode ends, when "What now?" opens, and when the user switches to
+a view with another batch selection or without batch mode; switching back SHALL not open them again.
+
 #### Scenario: Open while the drawer is open
 - **GIVEN** batch mode with a and b selected, and c open in the detail drawer with a note being typed
 - **WHEN** the user clicks "Edit details" in the batch bar
@@ -842,10 +853,15 @@ nothing, also when nothing in the panel has the focus, so a stray key neither ch
 - **WHEN** the user switches to another section and back
 - **THEN** the batch details are closed, and batch mode is on with the same tasks selected
 
-#### Scenario: Keys don't reach the board
-- **GIVEN** the batch details are open and nothing in them has the focus
-- **WHEN** the user presses Ctrl+X, W or Alt+↓
-- **THEN** no task is cut or moved, "What now?" does not open and the batch details stay open
+#### Scenario: Batch mode ends
+- **GIVEN** the batch details are open
+- **WHEN** the user clicks "Exit batch"
+- **THEN** the batch details are closed
+
+#### Scenario: What now? opens
+- **GIVEN** the batch details are open
+- **WHEN** the user clicks "What now?"
+- **THEN** the screen opens and the batch details are closed, also after the screen closes
 
 ### Requirement: Mixed fields in the batch details
 
@@ -925,7 +941,7 @@ Unlike the details of one task, the batch details SHALL save nothing until "Appl
 disabled while nothing is changed. Ctrl/Cmd+Enter, and Enter in a date, time or length input, SHALL
 apply; a tag or name typed but not entered yet SHALL count, and a length that cannot be read SHALL be
 rejected with a notice. "Cancel", the close button, a click on the backdrop, the mobile "Back" button, a swipe
-to the right on touch devices and Escape (in a field it first leaves the field) SHALL close them without a change. Batch mode and the selection SHALL be kept, also after "Apply".
+to the right on touch devices and Escape (in a field it first leaves the field) SHALL close them without a change (see "Returning to discarded batch changes"). Batch mode and the selection SHALL be kept, also after "Apply".
 
 #### Scenario: Apply
 - **GIVEN** the user changed the date, a tag and the priority of three tasks
@@ -951,6 +967,43 @@ to the right on touch devices and Escape (in a field it first leaves the field) 
 - **GIVEN** both tasks have the estimate 1 hour
 - **WHEN** the user types `soon` in "Estimate"
 - **THEN** a notice is shown, the input shows 1 hour again and "Apply" is disabled
+
+### Requirement: Returning to discarded batch changes
+
+When the batch details close with changes that were not applied, whichever way they close, a notice SHALL read "Changes
+discarded. Click to return to dialog" for 8 seconds. Text typed but not entered yet SHALL count as a change. Without
+changes, after "Apply" and when none of the tasks exists any more there SHALL be no notice.
+
+A click anywhere on the notice SHALL open the batch details again for the same tasks, with everything that was entered
+still in place and not applied. It SHALL first return to the view they were opened in, close "What now?" and an open
+drawer (saving its edits), and turn batch mode on with these tasks selected if it had ended. The notice SHALL go away
+when batch details open or the view is closed.
+
+#### Scenario: Return to the changes
+- **GIVEN** the user set the date and priority of two tasks, added a tag and closed the batch details with "Cancel"
+- **WHEN** the user clicks the notice "Changes discarded. Click to return to dialog"
+- **THEN** the batch details of the two tasks are open with that date, priority and tag, and no task is changed yet
+- **WHEN** the user clicks "Apply"
+- **THEN** both tasks have the date, priority and tag, and no notice about discarded changes is shown
+
+#### Scenario: Nothing entered
+- **WHEN** the user opens the batch details and closes them without a change
+- **THEN** no notice is shown
+
+#### Scenario: Typed text comes back
+- **GIVEN** the user typed `wor` in the tag input without entering it, and closed the batch details
+- **WHEN** the user clicks the notice
+- **THEN** the tag input contains `wor`
+
+#### Scenario: Return after batch mode ended in another view
+- **GIVEN** the user entered a date for two tasks of "All", clicked "Exit batch" and went to "My week"
+- **WHEN** the user clicks the notice
+- **THEN** "All" is shown in batch mode with the two tasks selected, and the batch details are open with the date
+
+#### Scenario: Other batch details open
+- **GIVEN** the notice is shown
+- **WHEN** the user opens batch details again with "Edit details"
+- **THEN** they open without the discarded changes and the notice goes away
 
 ### Requirement: Modify tags dialog
 

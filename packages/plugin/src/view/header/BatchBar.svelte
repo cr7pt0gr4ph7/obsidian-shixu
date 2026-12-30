@@ -86,7 +86,8 @@
   }
 </script>
 
-<div class="qx-batchbar">
+<!-- Its actions would change the tasks under what is entered in the batch details -->
+<div class="qx-batchbar" inert={!!ctx.batchDetail}>
   <span class="qx-batch-count">{tr("view.selectedCount", { n: selection.length })}</span>
   <div class="qx-batch-acts">
     <button class="qx-btn-primary qx-btn-xs" disabled={!selection.length} onclick={() => run((ids) => ctx.store.batchComplete(ids), (n) => tr("view.completedTasks", { count: n }), { action: "complete" })}>

@@ -47,6 +47,10 @@ export class QxView extends ItemView {
   ) {
     super(leaf);
     this.ctx = new QxViewContext(this.app, this.contentEl, store, saveSettings, openSettings, focus);
+    this.ctx.reveal = async () => {
+      await this.app.workspace.revealLeaf(leaf);
+      this.app.workspace.setActiveLeaf(leaf, { focus: true });
+    };
     // Ctrl/Cmd+Enter is a default Obsidian hotkey (open link in new tab); the global keymap handles and intercepts it before element listeners;
     // register it in the view's own Scope so that, when focus is inside the detail drawer, the drawer saves and closes,
     // and in an "Add task" field the task is added
@@ -211,6 +215,7 @@ export class QxView extends ItemView {
   async onClose() {
     // A pending cut lives in the view: closing it ends the cut
     endCut(this.ctx);
+    this.ctx.discardNotice?.hide();
     if (this.minuteTimer !== null) {
       window.clearInterval(this.minuteTimer);
       this.minuteTimer = null;

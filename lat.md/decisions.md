@@ -3235,7 +3235,7 @@ Showing the values of the first task: the user could not see that the others dif
 
 The details of several tasks open where the details of one task do, as a panel over the right of the board, not as a dialog in the middle. The user asked for it on 2026-12-30.
 
-The same fields should be in the same place however many tasks are edited. Everything about saving stays: "Apply" makes the changes, closing the panel any other way drops them, the backdrop included. Because a stray key could lose them, the board's keys do nothing while the panel is open, unlike with the drawer.
+The same fields should be in the same place however many tasks are edited. "Apply" makes the changes, closing the panel any other way drops them, the backdrop included; since a stray click is enough, a notice then leads back to them. Because a stray key could lose them, the board's keys do nothing while the panel is open, unlike with the drawer.
 
 <option outcome="rejected">
 
@@ -3245,7 +3245,13 @@ Leaving the board usable beside the panel, so the selection could change under i
 
 <option outcome="rejected">
 
-Keeping the batch bar below the panel: its actions, "Delete" among them, would change the tasks under entered changes, and on phones the bar takes a sixth of the screen from the fields.
+Asking before the panel closes with changes: a question on every "Cancel", where a notice costs nothing when the changes are not wanted.
+
+</option>
+
+<option outcome="rejected">
+
+A batch bar that works below the panel: its actions, "Delete" among them, would change the tasks under entered changes. The bar stays visible so the board doesn't jump, but dimmed and without effect; phones hide it, where it would take a sixth of the screen from the fields.
 
 </option>
 

@@ -1179,6 +1179,8 @@
     "editDetails": "编辑详情",
     "batchDetailsTitle_other": "编辑 {{count}} 条事项",
     "batchMixed": "不一致",
+    "batchDiscarded": "更改已放弃。",
+    "batchReturn": "点击返回对话框",
     "batchNone": "无",
     "batchKeep": "保持“{{field}}”不变",
     "batchClear": "清除所有事项的“{{field}}”",

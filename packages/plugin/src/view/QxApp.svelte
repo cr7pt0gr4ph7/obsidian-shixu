@@ -30,7 +30,7 @@
   });
 
   // The batch details belong to the selection of the view they were opened in: they close with it
-  // @tg: implements:: [[openspec:task-detail#Batch details panel]]
+  // @tg: implements:: [[openspec:task-detail#One details panel at a time]]
   $effect(() => {
     if (ctx.batchDetail && (noBatch || ctx.batchDetail.view !== ctx.batchViewKey())) ctx.batchDetail = null;
   });
@@ -64,7 +64,7 @@
   <!-- Above the batch bar, so a card never covers it -->
   <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
   <EventDetails {ctx} />
-  {#if ctx.batchMode && !noBatch && !ctx.batchDetail}
+  {#if ctx.batchMode && !noBatch}
     <BatchBar {ctx} />
   {/if}
 </div>

@@ -2,7 +2,7 @@
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   // The batch details: the fields of the task details for several tasks, in the place of the detail drawer. A field the
   // tasks differ in reads "Mixed". Unlike the details of one task they save nothing while they are open: "Apply" makes all
-  // changes together, closing them any other way makes none
+  // changes together, closing them any other way makes none and leaves a notice that leads back to them
   import { Notice, type Scope } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
@@ -24,6 +24,7 @@
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
   import { batchApplyDetails } from "#obsidian-plugin/view/task/actions";
+  import { showDiscardNotice, type BatchDetails, type BatchFieldName } from "#obsidian-plugin/view/task/batchDraft";
   import BatchField from "#obsidian-plugin/view/task/BatchField.svelte";
   import BatchSet, { type SetChange } from "#obsidian-plugin/view/task/BatchSet.svelte";
   import BatchTags from "#obsidian-plugin/view/task/BatchTags.svelte";
@@ -37,16 +38,19 @@
   // @tg: implements:: [[decisions#Batch details apply at once]]
   let {
     ctx,
-    ids,
+    details,
     close,
   }: {
     ctx: QxViewContext;
-    ids: string[];
+    /** Fixed: other details are another instance */
+    details: BatchDetails;
     close: () => void;
   } = $props();
 
   // The context keeps both for good
   const { app, store } = untrack(() => ctx);
+  const opened = untrack(() => details);
+  const { ids, draft: initial } = opened;
 
   let root: HTMLElement;
   let heading: HTMLElement;
@@ -69,7 +73,7 @@
 
   // ---------- Fields with one value ----------
 
-  type Field = "list" | "startDate" | "due" | "deadline" | "time" | "repeat" | "estimate" | "spent" | "priority" | "since";
+  type Field = BatchFieldName;
   const FLAGS = priorityOptions();
   const flagsOf = (t: { important: boolean; urgent: boolean }) => FLAGS.findIndex((o) => o.imp === t.important && o.urg === t.urgent);
 
@@ -88,9 +92,9 @@
   });
 
   /** The fields the user changed, with the value every task gets */
-  const draft = new SvelteMap<Field, string | number | null>();
+  const draft = new SvelteMap<Field, string | number | null>(initial?.fields);
   /** Whether the date in `draft` comes from a quick date button */
-  let quickDate = $state(false);
+  let quickDate = $state(initial?.quickDate ?? false);
 
   /** Change a field; the value all tasks have already is no change */
   function set(field: Field, value: string | number | null) {
@@ -125,7 +129,7 @@
     return quickDateOptions(store.getSettings().detailDateChips);
   });
   /** "Clear" took the start date away: choosing another button, also on the way with the arrow keys, brings it back */
-  let startCleared = false;
+  let startCleared = initial?.startCleared ?? false;
   function pickDate(date: string | null) {
     if (date === null) {
       set("due", null);
@@ -163,12 +167,12 @@
 
   // ---------- Tags, goals, blockers and people ----------
 
-  const tags = new SvelteMap<string, SetChange>();
-  const goals = new SvelteMap<string, SetChange>();
-  const blockers = new SvelteMap<string, SetChange>();
-  const people = new SvelteMap<string, SetChange>();
+  const tags = new SvelteMap<string, SetChange>(initial?.tags);
+  const goals = new SvelteMap<string, SetChange>(initial?.goals);
+  const blockers = new SvelteMap<string, SetChange>(initial?.blockers);
+  const people = new SvelteMap<string, SetChange>(initial?.people);
   /** The people chosen in the input, by key */
-  const chosen = new Map<string, NamedPerson>();
+  const chosen = new Map<string, NamedPerson>(initial?.chosen);
 
   const goalEntries = $derived(sharedEntries(hits, (h) => store.goalLinks(h.task, h.list).map((g) => ({ key: goalKey(g), label: `◎ ${g.name}` }))).map((e) => ({ ...e, canAdd: !e.key.startsWith("?") })));
   const candidates = $derived(open.length ? sharedBlockerCandidates(store, open) : []);
@@ -246,12 +250,37 @@
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.contains(active) && active.matches("input")) active.blur();
     if (invalid || !changed) return;
-    // Closing takes the props away
-    const tasks = ids;
     const edit = collect();
+    applied = true;
     close();
-    void batchApplyDetails(ctx, tasks, edit);
+    void batchApplyDetails(ctx, ids, edit);
   }
+
+  // ---------- Closing without applying ----------
+
+  let applied = false;
+  // However the panel closes: by its buttons, a key, or because something else takes its place
+  // @tg: implements:: [[openspec:task-detail#Returning to discarded batch changes]]
+  $effect(() => {
+    const context = untrack(() => ctx);
+    const panel = root;
+    const adders = () => [...panel.querySelectorAll<HTMLInputElement>("input.qx-tag-input")];
+    for (const [field, value] of initial?.typed ?? []) {
+      const el = adders().find((x) => x.dataset.field === field);
+      if (el) el.value = value;
+    }
+    context.discardNotice?.hide();
+    return () => {
+      const typed = adders().filter((el) => el.value.trim()).map((el): [string, string] => [el.dataset.field!, el.value]);
+      if (applied || !(changed || typed.length) || !ids.some((id) => store.find(id))) return;
+      opened.draft = { fields: [...draft], quickDate, startCleared, tags: [...tags], goals: [...goals], blockers: [...blockers], people: [...people], chosen: [...chosen], typed };
+      // Not now: while an effect is torn down, Svelte reads state as it was before. Still set: the view itself is built
+      // anew, and the panel with it, or closes
+      queueMicrotask(() => {
+        if (context.batchDetail !== opened) showDiscardNotice(context, opened);
+      });
+    };
+  });
 
   // Obsidian's keymap handles keys before element listeners: the view's Scope hands Ctrl/Cmd+Enter on to the open details,
   // and an open suggestion list has a scope of its own
@@ -376,14 +405,14 @@
 
     <BatchTags bind:this={tagField} label={tr("common.tags")} {app} {store} {hits} changes={tags} attach={adds} />
     <BatchSet label={tr("goals.goals")} entries={goalEntries} total={hits.length} changes={goals}>
-      <input class="qx-tag-input qx-goal-input" type="text" placeholder={tr("goals.addGoal")} {@attach goalInput} />
+      <input class="qx-tag-input qx-goal-input" data-field="goals" type="text" placeholder={tr("goals.addGoal")} {@attach goalInput} />
     </BatchSet>
     {#if open.length}
       <BatchSet label={tr("view.blockedBy")} entries={blockerEntries} total={open.length} changes={blockers}>
-        <input class="qx-tag-input qx-blocker-input" type="text" placeholder={tr("view.addBlocker")} {@attach blockerInput} />
+        <input class="qx-tag-input qx-blocker-input" data-field="blockers" type="text" placeholder={tr("view.addBlocker")} {@attach blockerInput} />
       </BatchSet>
       <BatchSet label={tr("view.waitingFor")} entries={personPills} total={open.length} changes={people}>
-        <input class="qx-tag-input qx-person-input" type="text" placeholder={tr("view.addPerson")} {@attach personInput} />
+        <input class="qx-tag-input qx-person-input" data-field="people" type="text" placeholder={tr("view.addPerson")} {@attach personInput} />
       </BatchSet>
       {#if personPills.length}
         <div class="qx-detail-row qx-detail-pair">{@render dateField("since", tr("view.since"), "date")}</div>

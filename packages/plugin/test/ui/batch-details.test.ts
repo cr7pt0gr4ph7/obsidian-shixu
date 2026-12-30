@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for the details of several tasks (openspec/specs/task-detail/spec.md "Batch details panel" and the
 // requirements after it, task-operations "Editing several tasks at once")
+import { Notice } from "obsidian";
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { GOALS, settle, setup, text } from "./harness";
@@ -49,14 +50,29 @@ describe("batch details panel", () => {
   });
 
   // @tg: verifies:: [[openspec:task-detail#Batch details panel#Batch bar while the panel is open]]
-  it("hides the batch bar until it is closed", async () => {
+  it("keeps the batch bar out of reach until it is closed", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
     await select(h, "a", "b");
-    expect(h.$(".qx-batchbar")).not.toBeNull();
+    const bar = () => h.$(".qx-batchbar")!;
+    expect(bar().inert).toBe(false);
     await h.click(h.$(".qx-batch-details")!);
-    expect(h.$(".qx-batchbar")).toBeNull();
+    expect(bar().inert).toBe(true);
     await h.click(h.button("Cancel", panel(h)));
-    expect(text(h.$(".qx-batchbar"))).toContain("2 selected");
+    expect(bar().inert).toBe(false);
+    expect(text(bar())).toContain("2 selected");
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#One details panel at a time#What now? opens]]
+  it("closes when What now? opens, and stays closed after it", async () => {
+    const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
+    await open(h, "a", "b");
+    await h.click(h.button("What now?"));
+    await settle();
+    expect(h.ctx.whatNow).toBeTruthy();
+    expect(isOpen(h)).toBe(false);
+    await h.press("Escape", {}, h.root);
+    expect(h.ctx.whatNow).toBeFalsy();
+    expect(isOpen(h)).toBe(false);
   });
 
   // @tg: verifies:: [[openspec:task-detail#Batch details panel#Open from the menu of the selection]]
@@ -84,7 +100,7 @@ describe("batch details panel", () => {
     expect(isOpen(h)).toBe(false);
   });
 
-  // @tg: verifies:: [[openspec:task-detail#Batch details panel#Open while the drawer is open]]
+  // @tg: verifies:: [[openspec:task-detail#One details panel at a time#Open while the drawer is open]]
   it("takes the place of an open drawer, whose edits are saved", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
     await select(h, "a", "b");
@@ -97,7 +113,7 @@ describe("batch details panel", () => {
     expect(h.file("Home")).toContain("typed");
   });
 
-  // @tg: verifies:: [[openspec:task-detail#Batch details panel#Another task opened]]
+  // @tg: verifies:: [[openspec:task-detail#One details panel at a time#Another task opened]]
   it("gives its place to the drawer when a task is opened", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL });
     await open(h, "a", "b");
@@ -108,7 +124,7 @@ describe("batch details panel", () => {
     expect(h.ctx.batchIds.size).toBe(2);
   });
 
-  // @tg: verifies:: [[openspec:task-detail#Batch details panel#Switch the view]]
+  // @tg: verifies:: [[openspec:task-detail#One details panel at a time#Switch the view]]
   it("closes when the view is switched, and stays closed", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
     await open(h, "a", "b");
@@ -122,6 +138,7 @@ describe("batch details panel", () => {
     expect(h.ctx.batchIds.size).toBe(2);
   });
 
+  // @tg: verifies:: [[openspec:task-detail#One details panel at a time#Batch mode ends]]
   it("closes when batch mode ends", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
     await open(h, "a", "b");
@@ -416,5 +433,112 @@ describe("rules of single edits", () => {
     await apply(h);
     expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-06", "- [ ] b 📅 2026-12-06"]);
     expect(h.$(".qx-undo-btn")).toBeNull();
+  });
+});
+
+describe("returning to discarded changes", () => {
+  const AB = { files: { Home: "- [ ] a\n- [ ] b\n- [ ] c" }, settings: ALL };
+  const DISCARDED = "Changes discarded. Click to return to dialog";
+  /** The notice about discarded changes that is still shown */
+  const discarded = () => Notice.instances.filter((n) => !n.hidden && n.message === DISCARDED);
+  const goBack = async (h: Harness) => {
+    await h.click(discarded()[0].messageEl!.querySelector("a")!);
+    await settle();
+  };
+  const cancel = (h: Harness) => h.click(h.button("Cancel", panel(h)));
+
+  // @tg: verifies:: [[openspec:task-detail#Returning to discarded batch changes#Return to the changes]]
+  it("opens again with everything that was entered, which can then be applied", async () => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await h.change(input(h, "due"), "2026-12-20");
+    await h.click(h.$$(".qx-detail-pri-pills button", panel(h))[0]);
+    await h.type(input(h, "tags"), "trip");
+    await h.press("Enter", {}, input(h, "tags"));
+    await cancel(h);
+    expect(discarded()).toHaveLength(1);
+    await goBack(h);
+    expect(discarded()).toHaveLength(0);
+    expect(text(h.$(".qx-batch-names", panel(h)))).toBe("a, b");
+    expect(input(h, "due").value).toBe("2026-12-20");
+    expect(pill(h, "#trip")).toBeTruthy();
+    expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+    await apply(h);
+    await settle();
+    for (const l of h.lines("Home").slice(0, 2)) {
+      expect(l).toContain("2026-12-20");
+      expect(l).toContain("#trip");
+      expect(l).toContain("[important::yes]");
+    }
+    expect(h.lines("Home")[2]).toBe("- [ ] c");
+    expect(discarded()).toHaveLength(0);
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Returning to discarded batch changes#Nothing entered]]
+  it("shows no notice when nothing was entered", async () => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await cancel(h);
+    expect(discarded()).toHaveLength(0);
+  });
+
+  it("keeps what was entered when the view is built anew", async () => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await h.change(input(h, "due"), "2026-12-20");
+    await h.view.remount();
+    await settle();
+    expect(discarded()).toHaveLength(0);
+    expect(input(h, "due").value).toBe("2026-12-20");
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Returning to discarded batch changes#Typed text comes back]]
+  it("brings back text that was typed but not entered", async () => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await h.type(input(h, "tags"), "wor");
+    await h.click(h.$(".qx-drawer-backdrop")!);
+    await goBack(h);
+    expect(input(h, "tags").value).toBe("wor");
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Returning to discarded batch changes#Return after batch mode ended in another view]]
+  it("returns to the view and the batch mode it was closed in", async () => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await h.change(input(h, "due"), "2026-12-20");
+    await h.click(h.button("Exit batch"));
+    h.ctx.setSection("week");
+    await settle();
+    await goBack(h);
+    expect(h.ctx.section).toBe("all");
+    expect(h.ctx.batchMode).toBe(true);
+    expect(h.ctx.batchIds.size).toBe(2);
+    expect(input(h, "due").value).toBe("2026-12-20");
+  });
+
+  it.each(["drawer", "What now?"])("takes the place back from the %s", async (what) => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await h.change(input(h, "due"), "2026-12-20");
+    if (what === "drawer") h.ctx.selectTask(h.store.lists[0].tasks[2].id);
+    else await h.click(h.button("What now?"));
+    await settle();
+    expect(isOpen(h)).toBe(false);
+    await goBack(h);
+    expect(h.ctx.whatNow).toBeFalsy();
+    expect(h.$$(".qx-detail")).toHaveLength(1);
+    expect(input(h, "due").value).toBe("2026-12-20");
+  });
+
+  // @tg: verifies:: [[openspec:task-detail#Returning to discarded batch changes#Other batch details open]]
+  it("forgets the changes when batch details are opened anew", async () => {
+    const h = await setup(AB);
+    await open(h, "a", "b");
+    await h.change(input(h, "due"), "2026-12-20");
+    await cancel(h);
+    await h.click(h.$(".qx-batch-details")!);
+    expect(discarded()).toHaveLength(0);
+    expect(input(h, "due").value).toBe("");
   });
 });

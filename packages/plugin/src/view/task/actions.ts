@@ -230,6 +230,7 @@ export function batchDelete(ctx: QxViewContext): Promise<void> {
  * drawer closes as its close button would; batch details that are open already stay, with what was changed in them
  */
 // @tg: implements:: [[openspec:task-operations#Editing several tasks at once]]
+// @tg: implements:: [[openspec:task-detail#One details panel at a time]]
 export async function batchEditDetails(ctx: QxViewContext) {
   if (ctx.batchDetail) return;
   if (ctx.selectedId) {
@@ -237,7 +238,7 @@ export async function batchEditDetails(ctx: QxViewContext) {
     ctx.hideDetail();
   }
   const ids = batchSelection(ctx);
-  if (ids.length) ctx.batchDetail = { ids, view: ctx.batchViewKey() };
+  if (ids.length) ctx.batchDetail = { ids, view: ctx.batchViewKey(), section: ctx.section, listName: ctx.activeListName };
 }
 
 /** "Apply" in the batch details: the changed fields of the tasks they were opened for, as one batch action */

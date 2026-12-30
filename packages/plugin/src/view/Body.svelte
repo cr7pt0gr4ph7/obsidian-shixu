@@ -235,6 +235,8 @@
   {:else if ctx.batchDetail}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="qx-drawer-backdrop" onclick={() => (ctx.batchDetail = null)}></div>
-    <BatchDetail {ctx} ids={ctx.batchDetail.ids} close={() => (ctx.batchDetail = null)} />
+    {#key ctx.batchDetail}
+      <BatchDetail {ctx} details={ctx.batchDetail} close={() => (ctx.batchDetail = null)} />
+    {/key}
   {/if}
 </div>

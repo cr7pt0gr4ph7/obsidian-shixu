@@ -355,6 +355,10 @@ Turning batch mode on closes the drawer ([[packages/plugin/src/view/task/batchSe
 
 Setting `ctx.selectedId` clears `ctx.batchDetail`, so the drawer and the panel are never open together; `QxApp.svelte` clears it when the view's batch selection is another one. `keyboard.ts` and `clipboard.ts` keep the board's keys away while it is set: a dialog did that by itself. See [[decisions#Batch details in the place of the drawer]].
 
+However the panel closes, `BatchDetail.svelte` hands what was entered to [[packages/plugin/src/view/task/batchDraft.ts#showDiscardNotice]] as it is torn down, unless it was applied. A click on that notice sets `ctx.batchDetail` again with the draft, from which the new panel starts.
+
+- defines:: [[openspec:task-detail#One details panel at a time]]
+- defines:: [[openspec:task-detail#Returning to discarded batch changes]]
 - defines:: [[openspec:task-operations#Editing several tasks at once]]
 - defines:: [[openspec:task-detail#Batch details panel]]
 - defines:: [[openspec:task-detail#Mixed fields in the batch details]]
