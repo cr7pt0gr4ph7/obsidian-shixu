@@ -44,7 +44,7 @@ be saved like the other sidebar groups.
 
 ### Requirement: Context dialog
 
-The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
+The "New context" and "Edit context" dialogs SHALL have a name field, a live preview, the color and icon picker
 (see "Context color and icon"), the tags and the default list (see "Default list of a context").
 The tags SHALL be shown as badges like in "Modify tags" (see task-detail), followed by an input with
 tag suggestions (parent paths of nested tags included, the context's own tags left out). Picking a
@@ -119,7 +119,8 @@ Each context SHALL have a color and an icon, chosen from the same theme colors, 
 icons as a list's in "Edit list", with the same pages, swipes and keys (see task-lists "Pages of icons",
 "Swipes on the icons" and "Keyboard in the color and icon palettes") and the same "Randomize colors"
 button (see task-lists "Random color in the list appearance dialog"). The context dialog SHALL show the color and icon picker
-between the name and the tags. A new context SHALL start with the first theme color no other
+between the name and the tags, and above the picker the same live preview as "Edit list" (see task-lists
+"List appearance dialog"): the icon in its color, the name and the color's name. A new context SHALL start with the first theme color no other
 context has and the `layers` icon. The sidebar entry SHALL show the icon in the context's color;
 clicking the icon SHALL open "Edit context" without choosing the context.
 
@@ -135,6 +136,10 @@ clicking the icon SHALL open "Edit context" without choosing the context.
 #### Scenario: Change color and icon
 - **WHEN** the user picks rose and the rocket icon in "Edit context" of `Work` and saves
 - **THEN** the entry of `Work` shows a rocket icon in rose
+
+#### Scenario: Live preview of a context
+- **WHEN** the user changes the name, color or icon in "Edit context"
+- **THEN** the preview shows the new name, color and icon before "Save" is clicked
 
 #### Scenario: Random context color
 - **GIVEN** the context `Work` is blue

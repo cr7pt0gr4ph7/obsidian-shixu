@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Content of the context dialog: the name, the color and icon, the tags as badges, and the default list
+  // Content of the context dialog: the name, live preview, the color and icon, the tags as badges, and the default list
   import { Notice, type App } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { contextProblem, DEFAULT_CONTEXT_ICON, nextContextColor, saveContext, type ContextTag, type TaskContext } from "@quiet-tasks/task-views/contexts";
@@ -12,6 +12,7 @@
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import AppearancePicker from "./AppearancePicker.svelte";
+  import AppearancePreview from "./AppearancePreview.svelte";
   import ContextTags from "./ContextTags.svelte";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
@@ -83,6 +84,8 @@
 </script>
 
 <input class="qx-modal-input qx-context-name" type="text" placeholder={tr("view.contextName")} {@attach tooltip(tr("view.contextName"))} bind:value={name} bind:this={nameEl} {onkeydown} />
+
+<AppearancePreview {name} {color} {iconId} />
 
 <AppearancePicker bind:color bind:iconId {usedBy} />
 
