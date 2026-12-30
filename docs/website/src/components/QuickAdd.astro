@@ -1,6 +1,6 @@
 ---
 import type { Lang, Texts } from "../i18n";
-import { readQuickAdd } from "../quickAdd";
+import { LANGUAGES, readQuickAdd } from "../quickAdd";
 import Ring from "./Ring.astro";
 
 interface Props {
@@ -9,8 +9,9 @@ interface Props {
 }
 const { t, lang } = Astro.props;
 const { quickAdd } = t;
+const { start, examples } = LANGUAGES.find(({ id }) => id === lang)!;
 // Drawn once by the build, so nothing jumps when the script takes over. It replaces the dates by those of the visitor
-const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
+const first = readQuickAdd(start, lang, quickAdd.chips, { input: lang });
 ---
 
 <section class="pad section">
@@ -24,8 +25,8 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
       <div class="examples">
         <span>{quickAdd.try}</span>
         {
-          quickAdd.examples.map((example) => (
-            <button type="button" data-example>
+          examples.map((example) => (
+            <button type="button" lang={lang} data-example>
               {example}
             </button>
           ))
@@ -34,8 +35,22 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
     </div>
     <div class="demo" id="quick-add" data-lang={lang}>
       <div class="part">
-        <label for="quick-add-text">{quickAdd.input}</label>
-        <input id="quick-add-text" type="text" value={quickAdd.start} maxlength="200" autocomplete="off" />
+        <div class="top">
+          <label for="quick-add-text">{quickAdd.input}</label>
+          <span class="language">
+            <select aria-label={quickAdd.language} autocomplete="off" data-language>
+              {
+                LANGUAGES.map(({ id, name }) => (
+                  <option value={id} lang={id} selected={id === lang}>
+                    {name}
+                  </option>
+                ))
+              }
+            </select>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"></path></svg>
+          </span>
+        </div>
+        <input id="quick-add-text" type="text" lang={lang} value={start} maxlength="200" autocomplete="off" />
       </div>
       <div class="part">
         <span class="caption">{quickAdd.task}</span>
@@ -63,21 +78,25 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
 
 <script>
   import { TEXTS, type Lang } from "../i18n";
-  import { readQuickAdd } from "../quickAdd";
+  import { LANGUAGES, readQuickAdd } from "../quickAdd";
 
   const demo = document.getElementById("quick-add")!;
   const lang = demo.dataset.lang as Lang;
   const input = demo.querySelector<HTMLInputElement>("#quick-add-text")!;
+  const language = demo.querySelector<HTMLSelectElement>("[data-language]")!;
+  const examples = document.querySelectorAll<HTMLButtonElement>("[data-example]");
   const emoji = demo.querySelector<HTMLInputElement>("[data-emoji]")!;
   const title = demo.querySelector<HTMLElement>("[data-title]")!;
   const checkbox = demo.querySelector('[role="checkbox"]')!;
   const chips = demo.querySelector("[data-chips]")!;
   const line = demo.querySelector("[data-line]")!;
 
+  const texts = () => LANGUAGES.find(({ id }) => id === language.value)!;
+  let current = texts();
   let done = false;
 
   function show() {
-    const result = readQuickAdd(input.value, lang, TEXTS[lang].quickAdd.chips, { done, emoji: emoji.checked });
+    const result = readQuickAdd(input.value, lang, TEXTS[lang].quickAdd.chips, { input: current.id, done, emoji: emoji.checked });
     checkbox.setAttribute("aria-checked", String(done));
     checkbox.setAttribute("aria-label", result.title);
     checkbox.querySelector("svg")!.classList.toggle("done", done);
@@ -101,13 +120,27 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
 
   input.addEventListener("input", showNew);
   emoji.addEventListener("change", show);
+  language.addEventListener("change", () => {
+    const before = [current.start, ...current.examples];
+    current = texts();
+    // A text of ours changes with the language, and one that the visitor typed stays
+    const ours = before.indexOf(input.value);
+    input.lang = current.id;
+    examples.forEach((button, i) => {
+      button.lang = current.id;
+      button.textContent = current.examples[i];
+    });
+    if (ours < 0) return show();
+    input.value = [current.start, ...current.examples][ours];
+    showNew();
+  });
   for (const el of [checkbox, title]) {
     el.addEventListener("click", () => {
       done = !done;
       show();
     });
   }
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-example]")) {
+  for (const button of examples) {
     button.addEventListener("click", () => {
       input.value = button.textContent!.trim();
       showNew();
@@ -189,6 +222,48 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
   }
   input[type="text"]:focus-visible {
     border-radius: 12px;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 24px;
+  }
+  .language {
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    color: var(--soft);
+  }
+  /* Higher than its line, so that it is easy to hit */
+  select {
+    height: 36px;
+    margin: -6px -6px -6px 0;
+    padding: 0 26px 0 6px;
+    border: 0;
+    border-radius: 8px;
+    appearance: none;
+    background: none;
+    color: inherit;
+    font: 500 16px/1.4 var(--sans);
+    text-align: right;
+    text-align-last: right;
+    cursor: pointer;
+  }
+  select:focus-visible {
+    border-radius: 8px;
+    outline-offset: -2px;
+  }
+  .language svg {
+    position: absolute;
+    right: 2px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
   }
   .emoji {
     display: inline-flex;
