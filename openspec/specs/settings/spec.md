@@ -46,7 +46,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
 - "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Deadline warning setting", "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting", "Streak settings" and "Status bar settings")
-- "Task groups" (see "Grouping rule settings")
+- "Task groups" (see "Grouping rule settings"), whose link shows how many task groups there are, disabled ones included
 - "Hidden tags" (see "Hidden tag settings"), whose link shows how many tags are hidden
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off" and below it how many apps are connected
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
@@ -250,6 +250,15 @@ open view.
 - **THEN** the rules are "B", "A"
 - **WHEN** the user turns "Enabled" off for "B" and deletes "A"
 - **THEN** the only rule is "B", disabled
+
+#### Scenario: Number of task groups on the link
+- **GIVEN** two grouping rules, one of them disabled
+- **WHEN** the user opens the plugin's settings tab
+- **THEN** the link "Task groups" shows "2 task groups"
+- **WHEN** the user deletes one and goes back
+- **THEN** the link shows "1 task group"
+- **WHEN** the user deletes the other and goes back
+- **THEN** the link shows "0 task groups"
 
 #### Scenario: Tag suggestions for the match
 - **GIVEN** tasks are tagged `#work` and `#Projects/External`

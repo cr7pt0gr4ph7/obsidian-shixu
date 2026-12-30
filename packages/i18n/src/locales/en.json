@@ -661,6 +661,8 @@
     "groupMoveDown": "Move down",
     "groupMoveUp": "Move up",
     "groupRuleName": "Group {{n}}",
+    "groupsCount_one": "{{count}} task group",
+    "groupsCount_other": "{{count}} task groups",
     "groupsDesc": "With \"Groups\" in the header set to \"Group by grouping rules\", each run of tasks that match the same rule gets a header. The first matching rule counts; the order of the tasks doesn't change.",
     "groupsHeading": "Task groups",
     "helpQuickSyntax": "Help & quick syntax",

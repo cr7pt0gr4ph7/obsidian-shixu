@@ -477,6 +477,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: TASK_GROUPS_PAGE,
           name: tr("settings.groupsHeading"),
           desc: tr("settings.groupsPageDesc"),
+          displayValue: () => tr("settings.groupsCount", { count: this.plugin.settings.groupingRules.length }),
           items: this.groupingDefinitions(),
         },
         {

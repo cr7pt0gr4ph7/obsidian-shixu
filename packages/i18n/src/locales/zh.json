@@ -642,6 +642,7 @@
     "groupMoveDown": "下移",
     "groupMoveUp": "上移",
     "groupRuleName": "分组 {{n}}",
+    "groupsCount_other": "{{count}} 个事项分组",
     "groupsDesc": "在顶栏将「分组」设为「按分组规则分组」后，每段匹配同一规则的连续事项上方会显示标题。以第一条匹配的规则为准；事项的顺序不变。",
     "groupsHeading": "事项分组",
     "helpQuickSyntax": "使用帮助与快捷语法",
