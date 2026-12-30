@@ -21,6 +21,9 @@ export type { Grouping, ListLayoutChoice };
 import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
 import { DEFAULT_SETTINGS_BACKUPS } from "./backups";
 
+/** Id of the settings page "Task groups", which edits the grouping rules */
+export const TASK_GROUPS_PAGE = "task-groups";
+
 /** Batch mode: whether each view keeps a selection of its own or all views share one */
 export type BatchSelectionScope = "view" | "global";
 

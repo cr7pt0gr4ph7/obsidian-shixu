@@ -42,7 +42,7 @@ export class QxView extends ItemView {
     store: TaskStore,
     private loadTasks: () => Promise<void>,
     saveSettings: () => Promise<void>,
-    openSettings: () => void,
+    openSettings: (page?: string) => void,
     focus: FocusTimer | null = null
   ) {
     super(leaf);

@@ -171,7 +171,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.registerView(
       VIEW_TYPE_QX,
       (leaf) => {
-        const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
+        const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), (page) => this.openSettings(page), this.focus);
         view.ctx.calendar = this.calendar;
         view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
         return view;
@@ -865,12 +865,21 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     }, 250);
   }
 
-  /** Open Obsidian's settings window on this plugin's tab. `app.setting` is not part of the public API. */
-  openSettings() {
-    const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): unknown } }).setting;
+  /**
+   * Open Obsidian's settings window on this plugin's tab, or on the page of the tab with the id `page`. `app.setting` is
+   * not part of the public API; an Obsidian with settings pages but without `openPagePath` shows the tab's main page
+   */
+  // @tg: implements:: [[openspec:main-view#Header mode menus]]
+  openSettings(page?: string) {
+    const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): unknown; openPagePath?(id: string, path: string[]): unknown } }).setting;
     if (!setting) return;
     setting.open();
+    if (page && setting.openPagePath) {
+      setting.openPagePath(this.manifest.id, [page]);
+      return;
+    }
     setting.openTabById(this.manifest.id);
+    if (page) this.settingTab?.showCompatPage(page);
   }
 
   /**

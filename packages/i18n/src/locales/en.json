@@ -1269,6 +1269,7 @@
     "groupRowsByContext": "Group by context",
     "groupRowsByList": "Group by list",
     "groupRowsByRules": "Group by grouping rules",
+    "editRules": "Edit rules",
     "heatmapLess": "Less",
     "heatmapMore": "More",
     "heatmapTooltip": "{{ds}}: {{doneN}} done, {{openN}} open",

@@ -4,7 +4,7 @@ import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-task
 import { quickAddLanguageDesc } from "./quickAddHelp";
 import { LANG_NAMES, LANGS, obsidianLang, resources, toLanguageChoice, tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
-import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers } from ".";
+import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers, TASK_GROUPS_PAGE } from ".";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/task-store/settings";
 import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
@@ -284,6 +284,13 @@ export class QxSettingTab extends PluginSettingTab {
     });
   }
 
+  /** Before Obsidian 1.13: show the page with this id, after the tab was opened. Later versions open their pages themselves */
+  showCompatPage(id: string) {
+    if (requireApiVersion("1.13.0")) return;
+    this.compatPath = [id];
+    this.display();
+  }
+
   hide(): void {
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     // The tab opens on its main page the next time
@@ -465,7 +472,7 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
-          id: "task-groups",
+          id: TASK_GROUPS_PAGE,
           name: tr("settings.groupsHeading"),
           desc: tr("settings.groupsPageDesc"),
           items: this.groupingDefinitions(),

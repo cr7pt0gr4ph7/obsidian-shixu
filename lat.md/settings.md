@@ -165,7 +165,7 @@ The first two buttons, and the commands "Update list figures" and "Create list d
 
 The settings page "Task groups": an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
 
-The match field suggests the tasks' tags and their parent tags while typing. Rules can be added with "Add group" above them, and moved and deleted (in Obsidian 1.13 and later with the list's drag handle and delete button, before that with buttons; see [[decisions#Settings tab from setting definitions]]); a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" in its header is set to "Group by grouping rules". See [[view#Section#List boards#Group headers]].
+The match field suggests the tasks' tags and their parent tags while typing. Rules can be added with "Add group" above them, and moved and deleted (in Obsidian 1.13 and later with the list's drag handle and delete button, before that with buttons; see [[decisions#Settings tab from setting definitions]]); a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" in its header is set to "Group by grouping rules"; "Edit rules" in that button's menu opens this page. See [[view#Section#List boards#Group headers]].
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 

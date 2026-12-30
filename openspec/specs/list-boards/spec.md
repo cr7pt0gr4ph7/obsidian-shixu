@@ -460,7 +460,8 @@ in the planning boards "My day", "My week" and "My month" (see the planning-boar
 Lucide's `group` icon in every mode. A click SHALL go to the next of the modes "No grouping", "Group by context", "Group
 by list" and "Group by grouping rules", and from the last back to the first. The button SHALL be shown as active unless
 "No grouping" is chosen, and its tooltip SHALL name the mode. Its menu (see main-view "Header mode menus") and the mobile
-"⋯" menu SHALL offer the four modes, each with an icon of its own and the current one ticked. The choice SHALL apply to all
+"⋯" menu SHALL offer the four modes, each with an icon of its own and the current one ticked; the button's menu also has
+"Edit rules". The choice SHALL apply to all
 boards and be saved (`groupTasks`: `none`, `context`, `list` or `rules`); "No grouping" is the default. The on/off choice
 saved by earlier versions SHALL be read as "Group by grouping rules" (on) or "No grouping" (off).
 

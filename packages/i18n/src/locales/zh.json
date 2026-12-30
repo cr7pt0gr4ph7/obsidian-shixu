@@ -1213,6 +1213,7 @@
     "groupRowsByContext": "按情境分组",
     "groupRowsByList": "按清单分组",
     "groupRowsByRules": "按分组规则分组",
+    "editRules": "编辑规则",
     "heatmapLess": "少",
     "heatmapMore": "多",
     "heatmapTooltip": "{{ds}}：已完成 {{doneN}} 项，待办 {{openN}} 项",

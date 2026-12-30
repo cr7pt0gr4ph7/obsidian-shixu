@@ -56,7 +56,7 @@
     hasTaskGroups,
     cycleTaskGrouping,
     taskGroupingLabel,
-    addTaskGroupingItems,
+    fillGroupsMenu,
     toggleRowTags,
     toggleDeadlineOnly,
     toggleRowLists,
@@ -408,7 +408,7 @@
           () => void cycleTaskGrouping(ctx),
           tr("view.groupsTip", { mode: taskGroupingLabel(info.taskGrouping) }),
           undefined,
-          (menu) => addTaskGroupingItems(menu, ctx)
+          (menu) => fillGroupsMenu(menu, ctx)
         )}
       {/if}
       {#if info.canUndo}

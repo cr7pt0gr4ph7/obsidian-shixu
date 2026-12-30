@@ -170,7 +170,7 @@ export class QxViewContext extends TaskHost {
   /** The "What now?" screen while it is shown, a layer above the sidebar, the header and the board (see `whatnow/`) */
   whatNow: WhatNowScreen | null = $state(null);
   readonly saveSettings: () => Promise<void>;
-  readonly openSettings: () => void;
+  readonly openSettings: (page?: string) => void;
 
   // Batch management state
   batchMode = $state(false);
@@ -291,7 +291,7 @@ export class QxViewContext extends TaskHost {
     contentEl: HTMLElement,
     store: TaskStore,
     saveSettings: () => Promise<void>,
-    openSettings: () => void,
+    openSettings: (page?: string) => void,
     focus: FocusTimer | null = null
   ) {
     super(app, contentEl, store, focus);

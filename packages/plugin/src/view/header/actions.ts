@@ -8,7 +8,7 @@ import type { TaskStore } from "#obsidian-plugin/store";
 import { buildDailyMarkdownReport, buildMonthlyMarkdownReport, buildWeeklyMarkdownReport, buildYearReviewMarkdown } from "@quiet-tasks/task-views/stats";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
-import type { BoardLayout, Grouping, PlanLayout } from "#obsidian-plugin/settings/index";
+import { TASK_GROUPS_PAGE, type BoardLayout, type Grouping, type PlanLayout } from "#obsidian-plugin/settings/index";
 import type { SortMode } from "@quiet-tasks/task-views/order";
 import { TASK_GROUPINGS, type TaskGrouping } from "@quiet-tasks/task-views/grouping";
 import { isPhoneWindow } from "./fit";
@@ -155,13 +155,21 @@ export async function cycleTaskGrouping(ctx: QxViewContext) {
   await setTaskGrouping(ctx, TASK_GROUPINGS[(TASK_GROUPINGS.indexOf(ctx.taskGrouping()) + 1) % TASK_GROUPINGS.length]);
 }
 
-/** The groupings of the task rows, ticked at the current one: the menu of the "Groups" button, and in the phone's `⋯` menu */
+/** The groupings of the task rows, ticked at the current one: in the menu of the "Groups" button and in the phone's `⋯` menu */
 // @tg: implements:: [[openspec:main-view#Header mode menus]]
 export function addTaskGroupingItems(menu: Menu, ctx: QxViewContext) {
   const cur = ctx.taskGrouping();
   for (const g of TASK_GROUPINGS) {
     menu.addItem((m) => m.setTitle(taskGroupingLabel(g)).setIcon(TASK_GROUPING_MODES[g].icon).setChecked(g === cur).onClick(() => void setTaskGrouping(ctx, g)));
   }
+}
+
+/** The menu of the "Groups" button: the groupings, then "Edit rules", which opens the settings page of the grouping rules */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function fillGroupsMenu(menu: Menu, ctx: QxViewContext) {
+  addTaskGroupingItems(menu, ctx);
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("view.editRules")).setIcon("pencil").onClick(() => ctx.openSettings(TASK_GROUPS_PAGE)));
 }
 
 // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]

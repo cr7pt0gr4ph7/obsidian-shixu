@@ -6401,7 +6401,9 @@ The header button "Groups" goes through "No grouping", "Group by context", "Grou
 - motivated_by:: [[decisions#Hold a mode button for its menu]]
 - motivated_by:: [[decisions#Group headers follow the row order]]
 
-Headers by context and by list follow the row order too, so a header can repeat. The button keeps its icon and label; the modes have icons of their own in the menus, different from those of "By status" and "By list" beside them in the phone's `⋯` menu. The setting keeps its key `groupTasks`, so an earlier version reads the new values as off. The user asked for the four modes on 2026-12-30. Code: [[packages/plugin/src/view/header/actions.ts#cycleTaskGrouping]], [[packages/task-views/src/grouping.ts#groupByContext]].
+Headers by context and by list follow the row order too, so a header can repeat. The button keeps its icon and label; the modes have icons of their own in the menus, different from those of "By status" and "By list" beside them in the phone's `⋯` menu. The setting keeps its key `groupTasks`, so an earlier version reads the new values as off. The user asked for the four modes on 2026-12-30.
+
+The button's menu ends with "Edit rules", also asked for by the user, which opens the settings page "Task groups" through Obsidian's undocumented `openPagePath`; without it, the plugin's settings tab opens. The phone's `⋯` menu leaves it out, where "Edit rules" would not say which rules. Code: [[packages/plugin/src/main.ts#QxPlugin#openSettings]], [[packages/plugin/src/view/header/actions.ts#fillGroupsMenu]], [[packages/plugin/src/view/header/actions.ts#cycleTaskGrouping]], [[packages/task-views/src/grouping.ts#groupByContext]].
 
 ## Menus on the other header buttons
 
