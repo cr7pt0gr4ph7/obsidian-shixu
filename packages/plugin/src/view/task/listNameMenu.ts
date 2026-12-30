@@ -1,4 +1,4 @@
-// The menu of the list name in a task row: a new task beside the row's, the list filter, and the list itself
+// The menu of the list name in a task row and of a list's pill in the filter bar: a new task, the list filter, and the list itself
 import { Menu } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
@@ -6,17 +6,18 @@ import { makeLabel, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { addFilterItems } from "./filterItems";
 
-/** `contextDate`: the day of the card the row is in, if any */
+/** `row`: the task row the name is in, with the day of its card, if any; without it "Add task" presets what "New task" does on the board */
 // @tg: implements:: [[openspec:task-rows#List name menu]]
+// @tg: implements:: [[openspec:main-view#List pill menu]]
 // @tg: implements:: [[decisions#A menu of its own for the list name]]
-export function openListNameMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo, contextDate?: string) {
+export function openListNameMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: number }, list: ListInfo, row?: { task: TaskNode; contextDate?: string }) {
   const menu = new Menu();
   menu.addItem((m) => makeLabel(m, list.name));
   menu.addItem((m) =>
     m
       .setTitle(tr("view.addTask"))
       .setIcon("plus")
-      .onClick(() => ctx.openAddModal({ ...ctx.newTaskPreset(t), ...(contextDate && { dateStr: contextDate }), defaultList: list.name }))
+      .onClick(() => ctx.openAddModal({ ...(row && ctx.newTaskPreset(row.task)), ...(row?.contextDate && { dateStr: row.contextDate }), defaultList: list.name }))
   );
   addFilterItems(ctx, menu, "list", list.name);
   menu.addSeparator();

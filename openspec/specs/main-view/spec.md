@@ -703,6 +703,37 @@ for the other active filters SHALL follow the matrix filters. On hover, a pill t
 - **WHEN** "All" is shown
 - **THEN** a pill `Work ×` follows the tag pills
 
+### Requirement: List pill menu
+
+A right-click on the pill of a list filter in the filter bar, or a long-press on a touch device, SHALL open the menu of
+that list with the same entries as on a list name in a task row (see task-rows "List name menu"), also when the filter is
+negated, and SHALL keep the filter. Its "Add task" SHALL open the "New task" dialog with the list of the pill and otherwise what
+"New task" presets on the board (see "Context defaults for new tasks"). A pill whose list no longer exists SHALL open no menu.
+
+#### Scenario: Entries of the list pill menu
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the user right-clicks the pill `Work ×`
+- **THEN** the menu of the list name `Work` opens, with "Show tasks from this list" checked, and the filter stays active
+
+#### Scenario: Turn a list filter around
+- **GIVEN** "My day" is filtered to `#x` and `-Work`
+- **WHEN** the user chooses "Show tasks from this list" in the menu of the pill `-Work ×`
+- **THEN** the filters `#x` and `Work` are active
+
+#### Scenario: Add task from a list pill
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the user chooses "Add task" in the menu of the pill `Work ×`
+- **THEN** the "New task" dialog opens with the list `Work` and today's date
+
+#### Scenario: Long-press on a list pill
+- **WHEN** the user holds a finger on the pill `Work ×` for 500 ms on a touch device
+- **THEN** the menu of the list opens, and the filter stays active
+
+#### Scenario: Pill of a missing list
+- **GIVEN** "My day" is filtered to the list `Work`, whose file was removed outside the view
+- **WHEN** the user right-clicks the pill `Work ×`
+- **THEN** no menu opens
+
 ### Requirement: Nothing matches the search or filters
 
 While a search, a tag, list, goal or quick filter, a filter of the matrix or a chosen context narrows
@@ -1290,7 +1321,8 @@ that opens the same menu, so the menu can be found without guessing and reached 
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
 entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the headings of the sidebar groups (see sidebar "Group heading menus"). The list name and the tags in a task
-row MAY go without one too (see task-rows "List name menu" and "Tag menu"): the row's `⋯` opens the task menu.
+row MAY go without one too (see task-rows "List name menu" and "Tag menu"): the row's `⋯` opens the task menu. So MAY the pills of
+list filters in the filter bar (see "List pill menu").
 The buttons of the header SHALL go without one (see "Header mode menus" and "Header button menus").
 The headers of all cards with a menu (see "Card menus") SHALL show a `⋯` button; the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.

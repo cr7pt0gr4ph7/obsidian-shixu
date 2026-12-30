@@ -679,6 +679,8 @@ Goal filters (`◎ Goal`, `-◎ Goal`) come from clicks on goal chips and work l
 
 List filters follow the list: renaming or deleting it in the view renames or drops them ([[packages/plugin/src/view/filters.ts#followListInFilters]]), and a filter on a list the store doesn't hold is ignored. The matrix's own list selector does the same; its bar adds pills for the filters its selectors don't show.
 
+A right-click or long press on a list's pill opens the menu of the list name in task rows ([[packages/plugin/src/view/task/listNameMenu.ts#openListNameMenu]]); without a row, "Add task" presets what "New task" does on the board. See [[decisions#A menu of its own for the list name]].
+
 A board, column, quadrant or card left without tasks by any of these says "No matches" rather than its usual empty text ([[packages/plugin/src/view/filters.ts#emptyState]]); "My month" does so only for days that have tasks which are filtered out.
 
 The filter bar lies over the top of the board, which pads its content by the bar's height, so a filter clicked in a scrolled board doesn't move the rows under the pointer; [[packages/plugin/src/view/header/overlay.ts#applyFilterBarHeight]] scrolls the board along when the bar changes height.
@@ -693,6 +695,7 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]
 - defines:: [[openspec:main-view#Filter pills]]
+- defines:: [[openspec:main-view#List pill menu]]
 - defines:: [[openspec:main-view#Goal filter]]
 - defines:: [[openspec:main-view#Goal filter presets new tasks]]
 - defines:: [[openspec:main-view#Removing all filters]]
