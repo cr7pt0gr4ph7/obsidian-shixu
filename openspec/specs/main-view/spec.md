@@ -1272,7 +1272,8 @@ button and "Groups") SHALL go to the next mode on a click and SHALL offer all th
 current one ticked, when the mouse button is held on them for half a second, on a long press on a
 touch device and on a right-click. Choosing a mode in the menu SHALL switch to it directly; the
 click that ends a long press SHALL NOT cycle. The tooltip of the layout button, the grouping button and
-"Groups" SHALL name the current mode and say so. The menu of "Groups" SHALL end with a separator and "Edit rules", which
+"Groups" SHALL name the current mode and say so. The menu of "Groups" SHALL have a
+separator after "No grouping" and SHALL end with a separator and "Edit rules", which
 opens the page "Task groups" of the plugin's settings (see settings "Grouping rule settings"); an Obsidian that can't open
 a settings page directly SHALL show the plugin's settings tab.
 
@@ -1290,7 +1291,7 @@ a settings page directly SHALL show the plugin's settings tab.
 #### Scenario: Hold the Groups button
 - **GIVEN** "All" is shown with "No grouping"
 - **WHEN** the user holds the mouse button on "Groups"
-- **THEN** a menu offers "No grouping", "Group by context", "Group by list" and "Group by grouping rules", each with its own icon, with "No grouping" ticked, then a separator and "Edit rules"
+- **THEN** a menu offers "No grouping", "Group by context", "Group by list" and "Group by grouping rules", each with its own icon, with "No grouping" ticked and followed by a separator, then a separator and "Edit rules"
 - **WHEN** the user chooses "Group by list"
 - **THEN** "Group by list" is chosen
 

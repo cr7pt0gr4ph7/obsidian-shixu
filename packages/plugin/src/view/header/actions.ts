@@ -155,19 +155,20 @@ export async function cycleTaskGrouping(ctx: QxViewContext) {
   await setTaskGrouping(ctx, TASK_GROUPINGS[(TASK_GROUPINGS.indexOf(ctx.taskGrouping()) + 1) % TASK_GROUPINGS.length]);
 }
 
-/** The groupings of the task rows, ticked at the current one: in the menu of the "Groups" button and in the phone's `⋯` menu */
+/** The groupings of the task rows, ticked at the current one, with `separateNone` a separator after "No grouping": in the menu of the "Groups" button and in the phone's `⋯` menu */
 // @tg: implements:: [[openspec:main-view#Header mode menus]]
-export function addTaskGroupingItems(menu: Menu, ctx: QxViewContext) {
+export function addTaskGroupingItems(menu: Menu, ctx: QxViewContext, separateNone = false) {
   const cur = ctx.taskGrouping();
   for (const g of TASK_GROUPINGS) {
     menu.addItem((m) => m.setTitle(taskGroupingLabel(g)).setIcon(TASK_GROUPING_MODES[g].icon).setChecked(g === cur).onClick(() => void setTaskGrouping(ctx, g)));
+    if (separateNone && g === "none") menu.addSeparator();
   }
 }
 
 /** The menu of the "Groups" button: the groupings, then "Edit rules", which opens the settings page of the grouping rules */
 // @tg: implements:: [[openspec:main-view#Header mode menus]]
 export function fillGroupsMenu(menu: Menu, ctx: QxViewContext) {
-  addTaskGroupingItems(menu, ctx);
+  addTaskGroupingItems(menu, ctx, true);
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editRules")).setIcon("pencil").onClick(() => ctx.openSettings(TASK_GROUPS_PAGE)));
 }

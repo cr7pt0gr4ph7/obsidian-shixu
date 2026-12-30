@@ -61,8 +61,8 @@ describe("menus of the header buttons", () => {
     const h = await setup(ALL);
     await h.contextmenu(btn(h, ".qx-groups-btn"));
     expect(menuChoices(h)).toEqual({ titles: ["No grouping", "Group by context", "Group by list", "Group by grouping rules", "Edit rules"], checked: ["No grouping"] });
-    expect(new Set(h.menu.items.slice(0, 4).map((i) => i.icon)).size).toBe(4);
-    expect(h.menu.items[4].isSeparator).toBe(true);
+    expect(h.menu.layout()).toEqual(["No grouping", "---", "Group by context", "Group by list", "Group by grouping rules", "---", "Edit rules"]);
+    expect(new Set(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.icon)).size).toBe(5);
     await h.chooseMenu("Group by list");
     expect(h.saved.groupTasks).toBe("list");
     await h.contextmenu(btn(h, ".qx-groups-btn"));
