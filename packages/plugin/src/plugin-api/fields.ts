@@ -21,7 +21,7 @@ export interface LinkedFields {
   links: string[];
 }
 
-/** Names of the fields this module converts, in the order the README lists them */
+/** Names of the fields this module converts, in the order docs/plugin-api.md lists them */
 export const EXTRA_FIELDS = ["estimate", "spent", "goals", "blockedBy", "waitingFor", "waitingSince", "links"] as const;
 
 /** What the conversion needs from the API: failing with its error, and resolving a task reference (failing if it can't) */

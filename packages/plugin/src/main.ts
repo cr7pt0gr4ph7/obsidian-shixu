@@ -77,7 +77,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   store!: TaskStore;
   /** Calendar feeds and their events, shown read-only on the planning boards */
   calendar!: CalendarStore;
-  /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what the README documents is promised */
+  /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what docs/plugin-api.md documents is promised */
   api!: QxApi;
   private apiHandle: ApiHandle | null = null;
   /** The local server for other applications; null on phones */
