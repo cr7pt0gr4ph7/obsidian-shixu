@@ -12,8 +12,9 @@
     "#thunderbird/*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc --noEmit",
-    "build": "npm run check && node build.mjs",
+    "check": "tsc -b",
+    "build": "npm run check && npm run bundle",
+    "bundle": "node build.mjs",
     "test": "vitest run"
   },
   "dependencies": {
@@ -26,7 +27,7 @@
     "esbuild": "^0.28.2",
     "fflate": "^0.8.2",
     "jsdom": "^31.3.0",
-    "typescript": "^5",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

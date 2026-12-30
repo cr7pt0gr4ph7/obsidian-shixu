@@ -16,7 +16,7 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc -b",
     "build": "npm run check",
     "test": "vitest run"
   },
@@ -28,7 +28,7 @@
   "devDependencies": {
     "@types/node": "^22",
     "obsidian": "latest",
-    "typescript": "^5",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

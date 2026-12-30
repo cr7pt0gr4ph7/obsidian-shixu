@@ -83,6 +83,7 @@ export async function send(platform, port, method, path, {token, key, body, time
     const {status, text, retryAfter} = await platform.request({
         method, port, path: `/v${VERSION}${path}`, headers, timeoutMs, ...body && {body: JSON.stringify(body)},
     });
+    /** @type {any} */
     let answer = null;
     try {
         answer = JSON.parse(text);

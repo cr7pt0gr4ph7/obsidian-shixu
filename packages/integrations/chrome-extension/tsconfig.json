@@ -10,5 +10,6 @@
     "types": ["chrome", "svelte"],
     "outDir": "dist"
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "src/**/*.json"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "src/**/*.json"],
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
 }

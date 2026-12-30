@@ -5,7 +5,12 @@
     "composite": true,
     "strict": true,
     "types": ["node", "thunderbird-webext-browser"],
+    "emitDeclarationOnly": true,
     "outDir": "dist/types"
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "static/_locales/*/messages.json"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "static/_locales/*/messages.json"],
+  "references": [
+    { "path": "../../app-client" },
+    { "path": "../../webextension-client" }
+  ]
 }

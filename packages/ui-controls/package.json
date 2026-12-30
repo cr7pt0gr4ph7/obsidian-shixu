@@ -23,13 +23,14 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^22",
     "jsdom": "^31.3.0",
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
-    "typescript": "^5",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
