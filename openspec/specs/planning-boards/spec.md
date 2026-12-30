@@ -1160,7 +1160,7 @@ place, and while a preview is open.
 ### Requirement: Timetable placement rule
 
 The plugin SHALL propose times by this rule, using the settings "Working hours",
-"Task length" and "Break between tasks" (see settings "Day planning settings"):
+"Default task length in minutes" and "Break duration between tasks in minutes" (see settings "Day planning settings"):
 
 - Tasks to place: the open top-level tasks listed for the shown day that have no time or a
   proposed time, except shelved tasks, blocked and waiting tasks (see the capabilities

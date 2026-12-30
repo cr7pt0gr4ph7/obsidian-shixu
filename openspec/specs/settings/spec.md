@@ -135,7 +135,7 @@ does not know SHALL be treated like an unset "Default view".
 
 The page "Planning, focus & motivation" SHALL start with the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
-"Task length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
+"Default task length in minutes" (5 to 240, default 30) and "Break duration between tasks in minutes" (0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
 or whose periods end before they start or overlap, and numbers outside their range, SHALL be
 rejected with a notice and the previous value restored; empty SHALL mean the default. Changing
@@ -143,7 +143,7 @@ these settings SHALL NOT change any list file.
 
 #### Scenario: Day planning section
 - **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on a new installation
-- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Task length" with 30 and "Break between tasks" with 10
+- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length in minutes" with 30 and "Break duration between tasks in minutes" with 10
 
 #### Scenario: Change the working hours
 - **WHEN** the user sets "Working hours" to `8:00-16:00` and leaves the input
@@ -159,12 +159,12 @@ these settings SHALL NOT change any list file.
 - **THEN** the setting is `09:00-12:30, 14:00-18:00`
 
 #### Scenario: Length out of range
-- **GIVEN** "Task length" is 30
+- **GIVEN** "Default task length in minutes" is 30
 - **WHEN** the user enters `0` and leaves the input
 - **THEN** a notice names the range and the setting stays 30
 
 #### Scenario: No break
-- **GIVEN** "Break between tasks" is 0 and a free working day from 09:00
+- **GIVEN** "Break duration between tasks in minutes" is 0 and a free working day from 09:00
 - **WHEN** two 30-minute tasks are proposed
 - **THEN** they are proposed for 09:00–09:30 and 09:30–10:00
 
@@ -266,7 +266,7 @@ open view.
 The page "Folders & files" SHALL have, after "Folders", the group "Special files" with the paths of the files that the
 plugin writes itself: "Focus log file" (see "Focus log file setting"), "Activity log file" and "Deleted tasks file" (see
 "History settings"), in this order: first the file kept among the notes, then the two in the plugin's folder by default. Each SHALL
-also be offered with the settings of its area, "Focus log file" under "Focus" and the other two under "History"; both places SHALL show and change the same setting. A description at
+also be offered with the settings of its area, "Focus log file" under "Focus timer" and the other two under "History"; both places SHALL show and change the same setting. A description at
 its start SHALL say that these files are never shown as lists, that changing a path does not move the old file, and that the
 plugin's folder is deleted when the plugin is uninstalled and not synced by every sync tool. The tooltip of each input SHALL show the whole path in it, or its default path
 while it is empty, since a path can be wider than the input; the input's accessible name SHALL stay the name of the setting.
@@ -278,7 +278,7 @@ while it is empty, since a path can be wider than the input; the input's accessi
 #### Scenario: Same setting in both places
 - **WHEN** the user sets "Activity log file" under "Special files" to `Projects/Log`
 - **THEN** "Activity log file" under "History" shows `Projects/Log.md`
-- **WHEN** the user sets "Focus log file" under "Focus" to `Journal/Focus`
+- **WHEN** the user sets "Focus log file" under "Focus timer" to `Journal/Focus`
 - **THEN** "Focus log file" under "Special files" shows `Journal/Focus.md`
 
 #### Scenario: Path of the focus log in the tooltip
@@ -1209,9 +1209,9 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with a description of the focus timer and: "Focus timer mode" ("Countdown" or "Stopwatch",
-initially "Countdown"); "Focus timer length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
-initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
+The page "Planning, focus & motivation" SHALL have a group "Focus timer", after "What now?", with a description of the focus timer and: "Focus timer mode" ("Countdown" or "Stopwatch",
+initially "Countdown"); "Focus timer length in minutes" (1 to 180, initially 25); "Short break duration in minutes" (1 to 60,
+initially 5); "Long break duration in minutes" (1 to 120, initially 15); "Long break after N countdowns" (2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
 (initially on; shown on desktop only); "Show timer in status bar" (initially on; shown on desktop
 only); and "Focus log file" (see "Focus log file setting"). A number outside its range SHALL be rejected with a notice and the
@@ -1220,25 +1220,25 @@ SHALL rewrite no file.
 
 #### Scenario: Change the focus length
 - **GIVEN** a countdown of 25 minutes is running
-- **WHEN** the user sets "Focus timer length" to 50
+- **WHEN** the user sets "Focus timer length in minutes" to 50
 - **THEN** the running countdown is unchanged and the next one starts at 50:00
 
 #### Scenario: Value out of range
-- **WHEN** the user sets "Focus timer length" to 0 and leaves the input
+- **WHEN** the user sets "Focus timer length in minutes" to 0 and leaves the input
 - **THEN** a notice names the range and the value is 25 again
 
 #### Scenario: Estimates keep their meaning
 - **GIVEN** a list file contains `- [ ] a [estimate::1h15m]`, entered as `3 pomodoros`
-- **WHEN** the user sets "Focus timer length" to 50
+- **WHEN** the user sets "Focus timer length in minutes" to 50
 - **THEN** the file is unchanged and the estimate is still 1h15m
 
 #### Scenario: Desktop-only settings
 - **WHEN** the user opens "Planning, focus & motivation" in the settings on a phone
-- **THEN** "Focus" has no "System notification" and no "Show timer in status bar"
+- **THEN** "Focus timer" has no "System notification" and no "Show timer in status bar"
 
 ### Requirement: Focus log file setting
 
-"Focus log file", under "Special files" and under "Focus", SHALL be the vault path of the focus log, committed when the input is left or Enter is pressed. Its
+"Focus log file", under "Special files" and under "Focus timer", SHALL be the vault path of the focus log, committed when the input is left or Enter is pressed. Its
 initial value SHALL be chosen and saved on first launch like the folders: `时序/专注记录.md` where
 the older Chinese folder `时序/事项` is used, otherwise the default of the interface language
 (`Projects/Focus log.md` in English, `项目/专注记录.md` in Chinese). A path SHALL be cleaned like a list
@@ -1260,7 +1260,7 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The page "Planning, focus & motivation" SHALL have the group "Goals", with a description, after "Focus", for optional encouragement in the view. It SHALL offer the toggle
+The page "Planning, focus & motivation" SHALL have the group "Goals", with a description, after "Focus timer", for optional encouragement in the view. It SHALL offer the toggle
 'Show "Day complete" line' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
 and apply to an open view.

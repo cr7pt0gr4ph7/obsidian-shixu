@@ -1445,7 +1445,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Focus": the mode and lengths of focus sessions and breaks, the sound and notification, the status bar item and the
+   * "Focus timer": the mode and lengths of focus sessions and breaks, the sound and notification, the status bar item and the
    * focus log file. Numbers are checked against their ranges when the input is left. Changes apply to the next session.
    */
   // @tg: implements:: [[openspec:settings#Focus settings]]

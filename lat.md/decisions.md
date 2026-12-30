@@ -942,7 +942,7 @@ Someone who relies on a screen reader finds all of them in one place, others whe
 
 The paths of the focus log, the activity log and the deleted tasks file are under "Special files" on "Folders & files" and also with the settings of their area. Asked for by the user.
 
-"Special files" answers where the plugin writes, "Focus" and "History" belong to the feature. Both places build their row from the same definition ([[packages/plugin/src/settings/view.ts#QxSettingTab]]), so they always show and change the same setting.
+"Special files" answers where the plugin writes, "Focus timer" and "History" belong to the feature. Both places build their row from the same definition ([[packages/plugin/src/settings/view.ts#QxSettingTab]]), so they always show and change the same setting.
 
 - motivated_by:: [[decisions#One page per settings area]]
 
@@ -5036,7 +5036,7 @@ The estimate is the plugin's field for a planned length and is already entered i
 
 <option outcome="rejected">
 
-"Task length" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
+"Default task length in minutes" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
 
 </option>
 

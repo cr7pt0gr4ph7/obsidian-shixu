@@ -613,25 +613,25 @@ describe("focused time in statistics and reports", () => {
 
 describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Focus settings]]
-  it("has a Focus group with the mode, lengths, breaks, sound, notification, status bar and log file", async () => {
+  it("has a Focus timer group with the mode, lengths, breaks, sound, notification, status bar and log file", async () => {
     const h = await boot({ Home: "- [ ] a" });
     const t = settingsTab(h, "Planning, focus & motivation");
-    expect(t.names("Focus")).toEqual([
+    expect(t.names("Focus timer")).toEqual([
       "Focus timer mode",
-      "Focus timer length",
-      "Short break",
-      "Long break",
-      "Long break after",
+      "Focus timer length in minutes",
+      "Short break duration in minutes",
+      "Long break duration in minutes",
+      "Long break after N countdowns",
       "Start breaks automatically",
       "Sound",
       "System notification",
       "Show timer in status bar",
       "Focus log file",
     ]);
-    expect(t.input("Focus timer length").value).toBe("25");
-    expect(t.input("Short break").value).toBe("5");
-    expect(t.input("Long break").value).toBe("15");
-    expect(t.input("Long break after").value).toBe("4");
+    expect(t.input("Focus timer length in minutes").value).toBe("25");
+    expect(t.input("Short break duration in minutes").value).toBe("5");
+    expect(t.input("Long break duration in minutes").value).toBe("15");
+    expect(t.input("Long break after N countdowns").value).toBe("4");
   });
 
   // @tg: verifies:: [[openspec:settings#Focus settings#Change the focus length]]
@@ -639,7 +639,7 @@ describe("focus settings", () => {
     const h = await boot({ Home: "- [ ] a" });
     await startFocus(h, "a");
     const t = settingsTab(h, "Planning, focus & motivation");
-    await h.change(t.input("Focus timer length"), "50");
+    await h.change(t.input("Focus timer length in minutes"), "50");
     expect(h.saved.focusLength).toBe(50);
     expect(chip(h)).toContain("25:00 · a");
     await h.runCommand("Stop focus");
@@ -651,9 +651,9 @@ describe("focus settings", () => {
   it("rejects a value out of range with a notice naming the range", async () => {
     const h = await boot({ Home: "- [ ] a" });
     const t = settingsTab(h, "Planning, focus & motivation");
-    await h.change(t.input("Focus timer length"), "0");
+    await h.change(t.input("Focus timer length in minutes"), "0");
     expect(h.notices.at(-1)).toBe("Enter a whole number from 1 to 180");
-    expect(t.input("Focus timer length").value).toBe("25");
+    expect(t.input("Focus timer length in minutes").value).toBe("25");
     expect(h.settings.focusLength).toBe(25);
   });
 
@@ -662,7 +662,7 @@ describe("focus settings", () => {
     const h = await boot({ Home: "- [ ] a [estimate::1h15m]" });
     const before = h.file("Home");
     const t = settingsTab(h, "Planning, focus & motivation");
-    await h.change(t.input("Focus timer length"), "50");
+    await h.change(t.input("Focus timer length in minutes"), "50");
     expect(h.file("Home")).toBe(before);
     expect(task(h, "a").estimate).toBe(75);
   });
@@ -673,7 +673,7 @@ describe("focus settings", () => {
     Platform.isMobile = true;
     try {
       const h = await boot({ Home: "- [ ] a" });
-      const names = settingsTab(h, "Planning, focus & motivation").names("Focus");
+      const names = settingsTab(h, "Planning, focus & motivation").names("Focus timer");
       expect(names).not.toContain("System notification");
       expect(names).not.toContain("Show timer in status bar");
       expect(names).toContain("Sound");

@@ -232,7 +232,7 @@ export const STATUS_BAR_CLICKS: readonly StatusBarClick[] = ["panel", "day"];
 /** How a focus session runs: down from the focus length, or up until it is stopped */
 export type FocusMode = "countdown" | "stopwatch";
 
-/** The settings of the "Focus" group, with their ranges (minutes or sessions) */
+/** The settings of the "Focus timer" group, with their ranges (minutes or sessions) */
 export const FOCUS_RANGES = {
   focusLength: [1, 180],
   shortBreak: [1, 60],

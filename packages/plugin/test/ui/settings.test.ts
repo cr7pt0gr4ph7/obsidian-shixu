@@ -428,11 +428,11 @@ describe("settings", () => {
     it("starts Planning, focus & motivation with the working hours, the task length and the break", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.headings()).toEqual(["Planning, focus & motivation", "Day planning", "What now?", "Focus", "Goals", "Streak"]);
-      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Task length", "Break between tasks"]);
+      expect(t.headings()).toEqual(["Planning, focus & motivation", "Day planning", "What now?", "Focus timer", "Goals", "Streak"]);
+      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length in minutes", "Break duration between tasks in minutes"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
-      expect(t.input("Task length").value).toBe("30");
-      expect(t.input("Break between tasks").value).toBe("10");
+      expect(t.input("Default task length in minutes").value).toBe("30");
+      expect(t.input("Break duration between tasks in minutes").value).toBe("10");
     });
 
     // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
@@ -467,15 +467,15 @@ describe("settings", () => {
     it("rejects a task length out of range with a notice naming the range", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Task length"), "0");
+      await h.change(t.input("Default task length in minutes"), "0");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 5 to 240");
-      expect(t.input("Task length").value).toBe("30");
+      expect(t.input("Default task length in minutes").value).toBe("30");
       expect(h.settings.defaultTaskMinutes).toBe(30);
-      await h.change(t.input("Task length"), "45");
+      await h.change(t.input("Default task length in minutes"), "45");
       expect(h.saved.defaultTaskMinutes).toBe(45);
-      await h.change(t.input("Break between tasks"), "61");
+      await h.change(t.input("Break duration between tasks in minutes"), "61");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 0 to 60");
-      await h.change(t.input("Break between tasks"), "0");
+      await h.change(t.input("Break duration between tasks in minutes"), "0");
       expect(h.saved.breakMinutes).toBe(0);
     });
 
@@ -485,7 +485,7 @@ describe("settings", () => {
       const before = h.file("Home");
       const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Working hours"), "13:00-17:00");
-      await h.change(t.input("Task length"), "60");
+      await h.change(t.input("Default task length in minutes"), "60");
       expect(h.saved.workingHours).toBe("13:00-17:00");
       expect(h.file("Home")).toBe(before);
     });
@@ -2457,7 +2457,7 @@ describe("settings: motivation", () => {
       const t = settingsTab(h, "Planning, focus & motivation");
       for (const [heading, desc] of [
         ["What now?", "Suggests one task to do now"],
-        ["Focus", "Work on one task at a time with a timer"],
+        ["Focus timer", "Work on one task at a time with a timer"],
         ["Goals", "Optional encouragement, worked out from your task lists."],
         ["Streak", "How many days in a row you completed a task"],
       ]) {
@@ -2666,7 +2666,7 @@ describe("history settings", () => {
   });
 
   // @tg: verifies:: [[openspec:settings#Special files#Same setting in both places]]
-  it("shows the paths of Special files also under Focus and History", async () => {
+  it("shows the paths of Special files also under Focus timer and History", async () => {
     const h = await setup();
     await h.change(settingsTab(h, "Folders & files").input("Activity log file"), "Projects/Log");
     expect(settingsTab(h, "History & backups").input("Activity log file").value).toBe("Projects/Log.md");
