@@ -18,7 +18,7 @@ import { AddTaskModal } from "./modals/addTask";
 import { showNewTaskNotice } from "./newTaskNotice";
 import type { ViewFilter } from "./filters";
 import type { InlineMove } from "./inlineKeys";
-import { isOpenStatus } from "#obsidian-plugin/statuses";
+import { isOpenStatus, type TaskStatus } from "#obsidian-plugin/statuses";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 
 /** The cards and columns that can have an "Add task" line */
@@ -42,6 +42,10 @@ export interface AddModalOptions {
   title?: string;
   /** What the title says that is switched off */
   partsOff?: QuickAddPart[];
+  important?: boolean;
+  urgent?: boolean;
+  repeat?: string;
+  status?: TaskStatus;
 }
 
 /** What a task dropped on a row does (the row's task is `beforeId`), in place of moving it before the row in a list */
@@ -226,6 +230,25 @@ export class TaskHost {
   /** A click on a tag or list name of a row (only while `tagsClickable()`) */
   filterBy(_ev: MouseEvent, _kind: ViewFilter["kind"], _value: string) {}
 
+  /** Whether a filter is active */
+  hasFilter(_f: ViewFilter): boolean {
+    return false;
+  }
+
+  /** Add a filter to the active ones, or remove it if it is active (only while `tagsClickable()`) */
+  toggleFilter(_f: ViewFilter) {}
+
+  /** Go to the section of a list in the Quiet Tasks view */
+  showList(_name: string) {}
+
+  /** Open the "Edit list" dialog of a list */
+  editList(_name: string) {}
+
+  /** What a new task gets to stand on the board beside the task `t`, besides its list and day */
+  newTaskPreset(_t: TaskNode): AddModalOptions {
+    return {};
+  }
+
   /** Track Ctrl/Cmd from a pointer event over a tag or list name */
   trackNegate(_ev: MouseEvent) {}
 
@@ -335,6 +358,10 @@ export class TaskHost {
       defaultList: opts.defaultList ?? this.defaultList(),
       title: opts.title,
       partsOff: opts.partsOff,
+      important: opts.important,
+      urgent: opts.urgent,
+      repeat: opts.repeat,
+      status: opts.status,
       onDone: (l) => (this.lastAddList = l),
     }).open();
   }

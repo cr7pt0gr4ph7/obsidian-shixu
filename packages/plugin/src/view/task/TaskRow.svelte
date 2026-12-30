@@ -23,6 +23,7 @@
   import SmartPreview from "#obsidian-plugin/view/controls/SmartPreview.svelte";
   import { openStatusMenu, statusMark } from "./statusMenu";
   import { openTaskMenu, taskMeta } from "./row";
+  import { openListNameMenu } from "./listNameMenu";
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
@@ -214,6 +215,13 @@
     ev.preventDefault();
     ev.stopPropagation();
     openTaskMenu(ctx, ev, task, list);
+  }
+
+  // @tg: implements:: [[openspec:task-rows#List name menu]]
+  function openListMenu(ev: MouseEvent) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openListNameMenu(ctx, ev, task, list, contextDate);
   }
 
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:60624bb9ea8c"}
@@ -513,7 +521,9 @@
               {@attach filters && tooltip(tr(ctx.negating() ? "view.filterByNotListTip" : "view.filterByListTip", { list: list.name }))}
               onmouseenter={filters ? trackNegate : undefined}
               onmousedown={filters ? onFilterMouseDown : undefined}
-              onclick={filters ? (ev) => filterBy(ev, "list", list.name) : undefined}>{list.name}</span
+              onclick={filters ? (ev) => filterBy(ev, "list", list.name) : undefined}
+              oncontextmenu={openListMenu}
+              {@attach longPress((pos) => openListNameMenu(ctx, pos, task, list, contextDate))}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="qx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
             >{/if}{#if meta.deadline}<span

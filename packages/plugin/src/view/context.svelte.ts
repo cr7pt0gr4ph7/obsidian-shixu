@@ -10,6 +10,9 @@ import { DOUBLE_CLICK_MS } from "#obsidian-plugin/view/task/titleClick";
 import { flushSync } from "svelte";
 import { SvelteMap, SvelteSet } from "svelte/reactivity";
 import { today } from "@quiet-tasks/utilities/dates";
+import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
+import { statusPreset } from "#obsidian-plugin/view/boards/columns";
+import { openListDialog } from "#obsidian-plugin/view/rail/menus";
 import { tr } from "@quiet-tasks/i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
@@ -23,7 +26,7 @@ import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
 import { batchClick, batchMods, enterBatchWith, entersBatch, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
-import { clearAllFilters, clickFilter, negateKey } from "./filters";
+import { clearAllFilters, clickFilter, hasFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
 import { dropHints } from "#obsidian-plugin/view/task/splitRow";
 import { moveSelection } from "#obsidian-plugin/view/task/keyMove";
@@ -725,6 +728,27 @@ export class QxViewContext extends TaskHost {
   // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
   filterBy(ev: MouseEvent, kind: ViewFilter["kind"], value: string) {
     clickFilter(this, { kind, value, negated: negateKey(ev) }, ev.shiftKey);
+  }
+
+  hasFilter(f: ViewFilter): boolean {
+    return hasFilter(this, f);
+  }
+
+  toggleFilter(f: ViewFilter) {
+    clickFilter(this, f, true);
+  }
+
+  editList(name: string) {
+    openListDialog(this, name);
+  }
+
+  /** As the `+` of the row's quadrant, status group or repeat column presets it; days come with the row */
+  // @tg: implements:: [[openspec:task-rows#List name menu]]
+  newTaskPreset(t: TaskNode): AddModalOptions {
+    if (this.matrixShown()) return { important: t.important, urgent: t.urgent };
+    if (this.section === "recurring") return { dateStr: today(), repeat: canonicalRepeat(t.repeat) ?? t.repeat ?? undefined };
+    if (this.section === "all" && this.statusGrouped()) return { status: statusPreset(t) };
+    return {};
   }
 
   // Ctrl may have been pressed while another window had the focus: take it from the pointer

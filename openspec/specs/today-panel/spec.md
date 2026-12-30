@@ -135,7 +135,9 @@ the user SHALL be able to: complete or reopen the task with its circle; rename i
 double-click on the title; expand its subtasks and complete them; open the links in its title; and
 open the task menu with a right-click, the `⋯` button or, on touch devices, a long-press. The task
 menu SHALL have the entries it has in "My day", including "Move to shelf"; "Edit details" SHALL open
-the task's details (see "Task details from the panel").
+the task's details (see "Task details from the panel"). The list name SHALL have its menu (task-rows "List name menu")
+without the filter entries. "Open list" SHALL open the list in the Quiet Tasks view, and an open Quiet Tasks view SHALL
+follow a list renamed with "Edit list".
 
 The panel SHALL NOT offer batch mode, dragging of tasks, or filtering by a click on a tag or list
 name: Shift+click and Ctrl+click select nothing and tags and list names in its rows are not clickable. The
@@ -154,6 +156,17 @@ Alt with the arrow keys, and Tab while it is set to indent tasks, act only in it
 #### Scenario: Task menu
 - **WHEN** the user right-clicks the row of an open task in the panel
 - **THEN** the menu offers the entries of the task menu in "My day", including "Move to tomorrow" and "Move to shelf"
+
+#### Scenario: List name menu in the panel
+- **WHEN** the user right-clicks the list name `Work` in a row of the panel
+- **THEN** the menu offers "Add task", "Edit list", "Open list" and "Open file", but no filter entries
+- **WHEN** the user chooses "Open list"
+- **THEN** the Quiet Tasks view shows the list `Work`
+
+#### Scenario: Rename a list from the panel
+- **GIVEN** the Quiet Tasks view shows the page of the list `Work`
+- **WHEN** the user chooses "Edit list" in the menu of the list name `Work` in the panel and renames the list to `Job`
+- **THEN** the Quiet Tasks view shows the page of `Job`
 
 #### Scenario: Move to tomorrow
 - **GIVEN** the panel shows "Today only" and today's card shows `a`

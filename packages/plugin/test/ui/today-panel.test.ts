@@ -331,6 +331,32 @@ describe("today panel", () => {
       expect(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.title)).toEqual(titles);
     });
 
+    // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#List name menu in the panel]]
+    it("opens the menu of the list name without filters, and the list in the Quiet Tasks view", async () => {
+      const h = await panel({ files: { Home: "", Work: "- [ ] a 📅 2026-12-21" } });
+      const name = h.row("a", h.panelRoot).querySelector(".qx-task-list")!;
+      await h.contextmenu(name);
+      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Edit list", "Open list", "Open file"]);
+      await h.chooseMenu("Open list");
+      await settle();
+      expect(mainViewOpen(h)).toBe(true);
+      expect([h.ctx.section, h.ctx.activeListName]).toEqual(["single-list", "Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Rename a list from the panel]]
+    it("lets the open Quiet Tasks view follow a list renamed from the panel", async () => {
+      const h = await panel({ files: { Home: "", Work: "- [ ] a 📅 2026-12-21" } });
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-list")!);
+      await h.chooseMenu("Open list");
+      await settle();
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-list")!);
+      await h.chooseMenu("Edit list");
+      expect(await (h.modal as unknown as { rename: (to: string) => Promise<string | null> }).rename("Job")).toBe("Job");
+      await settle();
+      expect(h.ctx.activeListName).toBe("Job");
+      expect(text(h.row("a", h.panelRoot).querySelector(".qx-task-list"))).toBe("Job");
+    });
+
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Move to tomorrow]]
     it("drops a task moved to tomorrow from Today only", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });

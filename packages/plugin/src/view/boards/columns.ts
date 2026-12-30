@@ -84,6 +84,12 @@ export function statusColumnRowIds(ctx: QxViewContext, c: ValueColumn, colKey: s
   return c.key === "done" ? doneColumnRows(ctx, c, colKey).shown.map((r) => r.task.id) : groupRowIds(ctx, c.rows, colKey);
 }
 
+/** The status a new task gets in the column of `t`; none for a completed or failed one, whose neighbor starts open */
+export function statusPreset(t: TaskNode): TaskStatus | undefined {
+  const def = STATUS_COLUMNS.find((d) => d.types.includes(statusTypeOf(t.status)));
+  return def && def.key !== "done" ? def.box() : undefined;
+}
+
 /** The status columns of `rows`: "Other" only while it holds tasks */
 // @tg: implements:: [[openspec:list-boards#Status groups]]
 export function statusColumns(ctx: QxViewContext, rows: TaskHit[]): ValueColumn[] {

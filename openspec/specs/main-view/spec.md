@@ -1213,7 +1213,8 @@ Everything in the view that opens a menu on right-click (or long-press) SHALL al
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
 entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
-button next to it, as on the headings of the sidebar groups (see sidebar "Group heading menus").
+button next to it, as on the headings of the sidebar groups (see sidebar "Group heading menus"). The list name in a task
+row MAY go without one too (see task-rows "List name menu"): the row's `⋯` opens the task menu.
 The headers of all cards with a menu (see "Card menus") SHALL show a `⋯` button; the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 

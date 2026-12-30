@@ -182,6 +182,8 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       (leaf) => {
         const view = new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus);
         view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
+        view.ctx.openList = (name) => void this.showInView({ list: name });
+        view.ctx.openViews = () => this.app.workspace.getLeavesOfType(VIEW_TYPE_QX).flatMap((l) => (l.view instanceof QxView ? [l.view.ctx] : []));
         return view;
       }
     );
