@@ -114,6 +114,7 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   fieldNames: FieldNames;
   /** The task statuses of the "Task statuses" page, in their order (see `statuses.ts`) */
   taskStatuses: TaskStatusDef[];
+  /** Write ⏫, 🔺, 📑, 🎯, ⛔, 🔗 and ↪️ instead of fields such as `[important::yes]` (read: always both) */
   emojiShorthands: boolean;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
@@ -310,7 +311,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   listBoardGroupingField: DEFAULT_STORE_SETTINGS.listBoardGroupingField,
   storeListAppearanceInFrontmatter: false,
   listFiguresInFrontmatter: false,
-  emojiShorthands: false,
+  emojiShorthands: true,
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],

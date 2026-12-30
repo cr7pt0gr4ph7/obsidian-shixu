@@ -292,6 +292,7 @@ describe("localization", () => {
       const h = await harness.setup({ rawData: undefined });
       expect(h.saved).toMatchObject({ folder: "Projects/Tasks", memoFolder: "Projects/Memos" });
       expect(h.store.lists.map((l) => l.name)).toEqual(["Inbox"]);
+      await h.store.applyFieldFormat({ emoji: false });
       await addTask(h, "a", "Create task", "Important");
       expect(h.vault.text("Projects/Tasks/Inbox.md")).toMatch(/^- \[ \] a .*\[important::yes\]$/m);
       await h.closeView();
@@ -303,6 +304,7 @@ describe("localization", () => {
       const h = await harness.setup({ rawData: undefined, lang: "zh" });
       expect(h.saved).toMatchObject({ folder: "项目/事项", memoFolder: "项目/备忘录" });
       expect(h.store.lists.map((l) => l.name)).toEqual(["收件箱"]);
+      await h.store.applyFieldFormat({ emoji: false });
       await addTask(h, "a", "创建事项", "重要");
       expect(h.vault.text("项目/事项/收件箱.md")).toMatch(/^- \[ \] a .*\[重要::是\]$/m);
       await h.closeView();

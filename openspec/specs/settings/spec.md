@@ -422,7 +422,7 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 After the links, the page SHALL have the group "Task lines" with the "Date emoji" ("📅 Date" or "⏳ Scheduled
-date"), "Emoji shorthands", "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
+date"), "Emoji shorthands" (on by default), "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
 "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files, which the
 description at the start of the group SHALL say once for all of them; changing the
 first three SHALL re-read the lists. The group SHALL end with "Add creation date to new tasks" (off by default; see
@@ -442,7 +442,7 @@ task-file-format "Created date").
 - **THEN** "Task lines" ends with "Add creation date to new tasks", which is off
 
 #### Scenario: Emoji shorthands do not rewrite files
-- **GIVEN** a list file contains `- [ ] a [important::yes]`
+- **GIVEN** "Emoji shorthands" is off and a list file contains `- [ ] a [important::yes]`
 - **WHEN** the user turns "Emoji shorthands" on
 - **THEN** the file is unchanged until the list is saved again
 

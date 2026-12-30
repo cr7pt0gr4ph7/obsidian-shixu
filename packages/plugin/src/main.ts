@@ -672,7 +672,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.goalNeglectDays = validNeglectDays(loaded.goalNeglectDays);
     settings.deadlineWarnDays = validDeadlineWarnDays(loaded.deadlineWarnDays);
     settings.showDeadlineOnly = loaded.showDeadlineOnly === true;
-    settings.emojiShorthands = loaded.emojiShorthands === true;
+    settings.emojiShorthands = loaded.emojiShorthands !== false;
     settings.sidebarHidden = loaded.sidebarHidden === true;
     settings.groupTasks = toTaskGrouping(loaded.groupTasks);
     settings.groupingRules = Array.isArray(loaded.groupingRules)

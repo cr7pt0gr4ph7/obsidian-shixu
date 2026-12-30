@@ -911,15 +911,22 @@ describe("task file format", () => {
   });
 
   describe("emoji shorthands for priority", () => {
-    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Off by default]]
+    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#On by default]]
     it.each([
       { ...LANGUAGES[0], line: "- [ ] a [important::yes] [urgent::yes]" },
       { ...LANGUAGES[1], line: "- [ ] a [重要::是] [紧急::是]" },
-    ])("writes important and urgent as fields in a new installation of $obsidian Obsidian", async ({ language, line }) => {
-      await newInstall(language, "- [ ] a ⏫ 🔺", async (h, save) => {
-        expect(h.settings.emojiShorthands).toBe(false);
-        expect(await save()).toEqual([line]);
+    ])("writes important and urgent as emojis in a new installation of $obsidian Obsidian", async ({ language, line }) => {
+      await newInstall(language, line, async (h, save) => {
+        expect(h.settings.emojiShorthands).toBe(true);
+        expect(await save()).toEqual(["- [ ] a ⏫ 🔺"]);
       });
+    });
+
+    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Saved choice is kept]]
+    it("keeps writing fields when the saved settings have emoji shorthands off", async () => {
+      const h = await boot(`- [ ] a ⏫\n- [ ] ${FILLER}`, { settings: { emojiShorthands: false } });
+      expect(h.settings.emojiShorthands).toBe(false);
+      expect(await save(h)).toEqual(["- [ ] a [important::yes]"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Variation selector]]

@@ -237,6 +237,7 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
     fieldNames: { ...ENGLISH_FIELD_NAMES },
     setCreatedDate: false,
     subtaskIndent: "2-spaces",
+    emojiShorthands: false,
     ...fx.settings,
   };
   // The Markdown format is module state, set from the settings as the plugin does when it loads
