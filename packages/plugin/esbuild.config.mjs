@@ -7,7 +7,7 @@ import sveltePlugin from "esbuild-svelte";
 
 const prod = process.argv[2] === "production";
 
-// npm runs this script in packages/plugin, so all paths are relative to it. manifest.json stays at the root of the
+// pnpm runs this script in packages/plugin, so all paths are relative to it. manifest.json stays at the root of the
 // repository, where Obsidian looks for it; the copy next to main.js makes this folder a complete plugin folder.
 fs.copyFileSync("../../manifest.json", "manifest.json");
 
@@ -16,7 +16,7 @@ const STYLES_DIR = "src/styles";
 function buildStyles() {
   try {
     const { css } = sass.compile(`${STYLES_DIR}/main.scss`, { style: "expanded" });
-    fs.writeFileSync("styles.css", `/* Generated from ${STYLES_DIR}/*.scss by \`npm run build\`. Do not edit. */\n${css}\n`);
+    fs.writeFileSync("styles.css", `/* Generated from ${STYLES_DIR}/*.scss by \`pnpm build\`. Do not edit. */\n${css}\n`);
     console.log("[styles] styles.css built");
   } catch (e) {
     console.error("[styles] " + e.message);

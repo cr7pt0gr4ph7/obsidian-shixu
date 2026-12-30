@@ -11,7 +11,7 @@ library and a mock server.
 - It listens on `127.0.0.1` only, on the first free port from **27184 to 27193**. Every open vault has a server of its
   own.
 - Requests and answers are JSON in UTF-8. Dates are `YYYY-MM-DD`, times are `HH:mm`, both local.
-- To try it without Obsidian: `npm run mock -w packages/app-client`.
+- To try it without Obsidian: `pnpm -C packages/app-client mock`.
 
 ## Rules for every request
 

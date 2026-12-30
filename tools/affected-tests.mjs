@@ -1,11 +1,11 @@
-// Runs only the tests that the changes of this branch are likely to break: `npm run test:affected`.
-// The full suite still runs on every push (.github/workflows/build.yml) and with `npm test`.
+// Runs only the tests that the changes of this branch are likely to break: `pnpm test:affected`.
+// The full suite still runs on every push (.github/workflows/build.yml) and with `pnpm test`.
 //
-//   npm run test:affected                       changes since the merge base with origin/v2, uncommitted ones included
-//   npm run test:affected -- --since HEAD       only uncommitted changes
-//   npm run test:affected -- --list             print the selection and don't run it
-//   npm run test:affected -- <file>...          as if these files had changed
-//   npm run test:affected -- ... -- -t "name"   everything after a second `--` goes to Vitest
+//   pnpm test:affected                    changes since the merge base with origin/v2, uncommitted ones included
+//   pnpm test:affected --since HEAD       only uncommitted changes
+//   pnpm test:affected --list             print the selection and don't run it
+//   pnpm test:affected <file>...          as if these files had changed
+//   pnpm test:affected ... -- -t "name"   everything after `--` goes to Vitest
 //
 // Every UI test boots the whole plugin, so Vitest's own `--changed` selects nearly all of them for any change. This uses
 // the `@tg:` comments instead: a changed source file implements requirements, and the UI tests that verify one of them
@@ -133,7 +133,7 @@ let everything = false;
 
 for (const file of changedFiles()) {
   const dir = packageOf(file);
-  if (/^(package(-lock)?\.json|vitest\.config\.mts|tsconfig[^/]*\.json)$/.test(file) || (dir && /^[^/]+$/.test(file.slice(dir.length + 1)) && /\.(json|mts|mjs)$/.test(file))) {
+  if (/^(package\.json|pnpm-(lock|workspace)\.yaml|vitest\.config\.mts|(packages\/)?tsconfig[^/]*\.json)$/.test(file) || (dir && /^[^/]+$/.test(file.slice(dir.length + 1)) && /\.(json|mts|mjs)$/.test(file))) {
     reasons.push(`${file}: configuration, everything runs`);
     everything = true;
     continue;

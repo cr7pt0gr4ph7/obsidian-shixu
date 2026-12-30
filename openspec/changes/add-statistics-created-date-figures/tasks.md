@@ -33,5 +33,5 @@ is implemented.
       `lat.md/decisions.md`, and add a `constrains` edge from
       `constraints#Vault files change outside the plugin` to "Time to completion".
 - [ ] 3.4 Update `lat.md/view.md` ("Statistics") and `lat.md/data-model.md` ("Task dates").
-- [ ] 3.5 Run `npx vitest run`, `npm run build`, `tg check`, `tg ontology check` and
+- [ ] 3.5 Run `pnpm test`, `pnpm build`, `tg check`, `tg ontology check` and
       `tg trace statistics-and-reports --gaps`, and close every gap they report.

@@ -1,4 +1,4 @@
-// `npm run mock -w packages/app-client`: the mock server in a terminal, with keys for what the user would do in Obsidian
+// `pnpm -C packages/app-client mock`: the mock server in a terminal, with keys for what the user would do in Obsidian
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
 import { MockServer } from "#app-client/mock/server";

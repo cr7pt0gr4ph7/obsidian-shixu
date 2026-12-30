@@ -154,9 +154,9 @@ status: deferred
 
 The full suite takes minutes. Run the smallest set that answers your question:
 
-1. **While you work on something**, run only its test file: `npm test -w packages/plugin -- test/ui/sidebar.test.ts`, with `-t "<name>"` for one test.
-2. **Before you commit**, run `npm run test:affected` once. It picks the tests by the files changed since the merge base with `origin/v2`; `-- --since HEAD` looks only at uncommitted changes, `-- --list` only prints the selection.
-3. **The full suite** (`npm test`) runs in the Build workflow on every push, so don't run it locally as a routine. Do run it when the selection can't be trusted: a refactoring across packages, new dependencies, a change to the test harness, or when the user asks.
+1. **While you work on something**, run only its test file: `pnpm -C packages/plugin test test/ui/sidebar.test.ts`, with `-t "<name>"` for one test.
+2. **Before you commit**, run `pnpm test:affected` once. It picks the tests by the files changed since the merge base with `origin/v2`; `--since HEAD` looks only at uncommitted changes, `--list` only prints the selection.
+3. **The full suite** (`pnpm test`) runs in the Build workflow on every push, so don't run it locally as a routine. Do run it when the selection can't be trusted: a refactoring across packages, new dependencies, a change to the test harness, or when the user asks.
 
 - After a push, check the Build workflow's result before you call the work done. If it failed in a test that `test:affected` left out, run that test locally, and add the missing `@tg: implements::` or `@tg: verifies::` comment if that is why it was left out.
 - When you report test results, say which tests ran: "affected tests pass" is not "all tests pass".

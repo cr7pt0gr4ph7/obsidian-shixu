@@ -12,14 +12,14 @@
     "#thunderbird/*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check && npm run bundle",
+    "check:types": "tsc -b",
+    "build": "pnpm run \"/^(check:types|bundle)$/\"",
     "bundle": "node build.mjs",
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/app-client": "*",
-    "@quiet-tasks/webextension-client": "*"
+    "@quiet-tasks/app-client": "workspace:*",
+    "@quiet-tasks/webextension-client": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

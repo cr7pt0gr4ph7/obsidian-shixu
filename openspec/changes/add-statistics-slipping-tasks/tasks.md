@@ -23,5 +23,5 @@ is implemented.
       `motivated_by` edges to `decisions#Auto-postpone overdue tasks` and
       `decisions#Shelving keeps the date`.
 - [ ] 2.4 Update `lat.md/view.md` ("Statistics") and `lat.md/data-model.md` ("Postponed counter").
-- [ ] 2.5 Run `npx vitest run`, `npm run build`, `tg check`, `tg ontology check` and
+- [ ] 2.5 Run `pnpm test`, `pnpm build`, `tg check`, `tg ontology check` and
       `tg trace statistics-and-reports --gaps`, and close every gap they report.

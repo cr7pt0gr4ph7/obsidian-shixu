@@ -16,13 +16,13 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check",
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/i18n": "*",
-    "@quiet-tasks/utilities": "*",
+    "@quiet-tasks/i18n": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*",
     "ical.js": "^2.2.1"
   },
   "devDependencies": {

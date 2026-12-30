@@ -17,14 +17,14 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check",
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/query-parser": "*",
-    "@quiet-tasks/task-parser": "*",
-    "@quiet-tasks/utilities": "*"
+    "@quiet-tasks/query-parser": "workspace:*",
+    "@quiet-tasks/task-parser": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

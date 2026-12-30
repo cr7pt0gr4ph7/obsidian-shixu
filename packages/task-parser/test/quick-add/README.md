@@ -5,7 +5,7 @@ recognize in them for a given set of quick-add languages and a given "today". [`
 runs every input through `parseSmartInput` as its own test, named `<file>: <description> > <group> > "<input>"`.
 
 ```bash
-npm test -w packages/task-parser -- test/quick-add
+pnpm -C packages/task-parser test test/quick-add
 ```
 
 ## Example

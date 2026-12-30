@@ -21,7 +21,7 @@
 
 - [ ] 3.1 Record the decisions of `design.md` in `lat.md/decisions.md` as `Decision` sections, with
       `- supersedes::` to the decision "The target counts completed tasks", and update the goal sections.
-- [ ] 3.2 Run `npx vitest run` and `npm run build`. Both pass.
+- [ ] 3.2 Run `pnpm test` and `pnpm build`. Both pass.
 - [ ] 3.3 In Obsidian: create a goal counted by hand, click `+` three times, type a value, undo.
       Verify the card and the note's frontmatter, also at a phone width.
 - [ ] 3.4 Run `tg check`, `tg ontology check` and `tg trace goals --gaps`, and close every gap.

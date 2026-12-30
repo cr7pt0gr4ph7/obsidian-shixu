@@ -1,19 +1,18 @@
 {
   "name": "quiet-tasks",
   "private": true,
-  "workspaces": [
-    "packages/*",
-    "packages/integrations/*"
-  ],
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "check": "node tools/build.mjs --check",
-    "build": "node tools/build.mjs",
-    "dev": "npm run dev --workspace packages/plugin --",
+    "check": "pnpm pipeline check --full",
+    "build": "pnpm pipeline build --full",
+    "build:offline": "pnpm -r run \"/^(check:.*|bundle)$/\"",
+    "dev": "pnpm --filter ./packages/plugin dev",
     "test": "vitest run",
     "test:affected": "node tools/affected-tests.mjs",
-    "test:watch": "npm run test:watch --workspace packages/plugin --"
+    "test:watch": "pnpm --filter ./packages/plugin test:watch"
   },
   "devDependencies": {
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

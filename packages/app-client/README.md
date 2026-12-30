@@ -53,8 +53,8 @@ const w = watch(client, { onChange: () => reload(), onState: (s) => show(s) });
 ## Mock server
 
 ```bash
-npm run mock -w packages/app-client              # allows every app after a second
-npm run mock -w packages/app-client -- --ask     # waits for "a" (allow) or "d" (refuse)
+pnpm -C packages/app-client mock           # allows every app after a second
+pnpm -C packages/app-client mock --ask     # waits for "a" (allow) or "d" (refuse)
 ```
 
 It listens where the plugin would and has made-up lists. Keys play the user in Obsidian: close the "New task" dialog,

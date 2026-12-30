@@ -3,7 +3,7 @@
 # mock server of packages/app-client.
 # Usage: test/shell/run.sh <new or empty folder for logs and pictures> [zip]
 # Needs gnome-shell 46 or later, gjs, dbus-run-session, dconf and Node 22.18, and the ports 27184 to 27193 free of a
-# running Obsidian. Not part of `npm test`.
+# running Obsidian. Not part of `pnpm test`.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 OUT=$(mkdir -p "$1" && cd "$1" && pwd)

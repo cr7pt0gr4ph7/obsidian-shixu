@@ -313,7 +313,7 @@ Realizes: [[import]].
 
 ## Packages
 
-The repository is an npm workspace with its packages in `packages/` and `packages/integrations/`. The paths in these files start at the repository root.
+The repository is a pnpm workspace with its packages in `packages/` and `packages/integrations/`. The paths in these files start at the repository root.
 
 The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
@@ -335,13 +335,13 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 
 A package only imports packages listed in its `package.json`, and none imports the plugin. The apps for programs outside Obsidian are in `packages/integrations/`, each a package that is built on its own: [[chrome]] in `packages/integrations/chrome-extension/`, [[thunderbird]] in `packages/integrations/thunderbird-addon/` and [[gnome]] in `packages/integrations/gnome-extension/`.
 
-The root `package.json` lists the workspaces and forwards `dev` and `test:watch` to them; `test` is explained in [[testing#Testing#One test run for all packages]]. `check` and `build` run `tools/build.mjs`, see [[decisions#Build steps at the same time, with TypeScript 7]]; one lockfile and one `node_modules` serve all packages. Each package extends the compiler options of `tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. A package that `tsc -b` checks also lists the packages it imports as `references`; keep them equal to its `package.json`. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, for which `tsc -b` keeps declarations in `dist/types/`, and the packages that use them bundle their TypeScript source.
+`pnpm-workspace.yaml` lists the folders of the packages; the root `package.json` forwards `dev` and `test:watch` to the plugin; `test` is explained in [[testing#Testing#One test run for all packages]]. `check` and `build` run the scripts `check:types`, `check:svelte` and `bundle` of the packages as a pipeline of pnpm, see [[decisions#Build steps at the same time, with TypeScript 7]]. One lockfile serves all packages, and each package can only import what its `package.json` lists. Each package extends the compiler options of `packages/tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. A package that `tsc -b` checks also lists the packages it imports as `references`; keep them equal to its `package.json`. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, for which `tsc -b` keeps declarations in `dist/types/`, and the packages that use them bundle their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
 Within the plugin, `#obsidian-plugin/view/sections` stands for `src/view/sections.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
-Realizes: [[decisions#One npm workspace for all packages]], [[decisions#Build steps at the same time, with TypeScript 7]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
+Realizes: [[decisions#One pnpm workspace for all packages]], [[decisions#Build steps at the same time, with TypeScript 7]], [[decisions#Unchanged build steps from a cache]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
 
 ### Interface packages
 
@@ -359,7 +359,7 @@ Realizes: [[decisions#Controls in a package without dependencies]], [[decisions#
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
 
-The other packages have their own unit tests in their `test/` folder. `npm test` runs all of them at once, `npm run test:affected` those a change is likely to break: [[testing#Affected tests]].
+The other packages have their own unit tests in their `test/` folder. `pnpm test` runs all of them at once, `pnpm test:affected` those a change is likely to break: [[testing#Affected tests]].
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 

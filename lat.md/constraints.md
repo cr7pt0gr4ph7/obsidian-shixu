@@ -306,7 +306,7 @@ Obsidian removes a plugin's folder when the plugin is uninstalled, and Obsidian 
 
 Obsidian's community plugin directory reads `manifest.json` and `versions.json` from the root of the plugin's repository, and `main.js`, `manifest.json` and `styles.css` from the GitHub release. Source: Obsidian plugin submission and release rules.
 
-- constrains:: [[decisions#One npm workspace for all packages]] {strength: must}
+- constrains:: [[decisions#One pnpm workspace for all packages]] {strength: must}
 
 ## Fixed overlays are not placed against the window
 

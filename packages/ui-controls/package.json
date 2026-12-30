@@ -18,8 +18,8 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
-    "build": "npm run check",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
+    "build": "pnpm check:svelte",
     "test": "vitest run"
   },
   "devDependencies": {

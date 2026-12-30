@@ -14,8 +14,8 @@
     "#chrome-extension/*": "./src/*.ts"
   },
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
-    "build": "npm run check && npm run bundle",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
+    "build": "pnpm run \"/^(check:svelte|bundle)$/\"",
     "bundle": "node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
     "test": "vitest run"
@@ -35,8 +35,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@quiet-tasks/app-client": "*",
-    "@quiet-tasks/webextension-client": "*",
+    "@quiet-tasks/app-client": "workspace:*",
+    "@quiet-tasks/webextension-client": "workspace:*",
     "lucide": "^1.94.0"
   }
 }

@@ -16,8 +16,8 @@
     "#obsidian-plugin/*": "./src/*.ts"
   },
   "scripts": {
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
-    "build": "npm run check && npm run bundle",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
+    "build": "pnpm run \"/^(check:svelte|bundle)$/\"",
     "bundle": "node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
     "test": "vitest run",
@@ -31,6 +31,7 @@
     "esbuild": "^0.28.2",
     "esbuild-svelte": "^0.9.5",
     "jsdom": "^31.3.0",
+    "moment": "^2.31.0",
     "obsidian": "latest",
     "sass": "^1.109.0",
     "svelte": "^5.61.1",
@@ -41,19 +42,19 @@
     "yaml": "^2.9.1"
   },
   "dependencies": {
-    "@quiet-tasks/app-client": "*",
-    "@quiet-tasks/app-server": "*",
-    "@quiet-tasks/calendar": "*",
-    "@quiet-tasks/expression-parser": "*",
-    "@quiet-tasks/i18n": "*",
-    "@quiet-tasks/task-parser": "*",
-    "@quiet-tasks/task-query": "*",
-    "@quiet-tasks/task-store": "*",
-    "@quiet-tasks/task-templates": "*",
-    "@quiet-tasks/task-views": "*",
-    "@quiet-tasks/ui-controls": "*",
-    "@quiet-tasks/ui-obsidian": "*",
-    "@quiet-tasks/utilities": "*",
+    "@quiet-tasks/app-client": "workspace:*",
+    "@quiet-tasks/app-server": "workspace:*",
+    "@quiet-tasks/calendar": "workspace:*",
+    "@quiet-tasks/expression-parser": "workspace:*",
+    "@quiet-tasks/i18n": "workspace:*",
+    "@quiet-tasks/task-parser": "workspace:*",
+    "@quiet-tasks/task-query": "workspace:*",
+    "@quiet-tasks/task-store": "workspace:*",
+    "@quiet-tasks/task-templates": "workspace:*",
+    "@quiet-tasks/task-views": "workspace:*",
+    "@quiet-tasks/ui-controls": "workspace:*",
+    "@quiet-tasks/ui-obsidian": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*",
     "lucide": "^1.94.0"
   }
 }

@@ -61,7 +61,7 @@ const isOpen = () => shell('qt.button.menu.isOpen');
 const entryText = () => shell('qt.button._entry.text');
 const entryFocused = () => shell('qt.button._entry.clutter_text.has_key_focus()');
 
-/** Give a command to the mock server, see `npm run mock -w packages/app-client` */
+/** Give a command to the mock server, see `pnpm -C packages/app-client mock` */
 async function mock(command) {
     const pipe = Gio.File.new_for_path(`${out}/mock`).append_to(Gio.FileCreateFlags.NONE, null);
     pipe.write_all(new TextEncoder().encode(`${command}\n`), null);

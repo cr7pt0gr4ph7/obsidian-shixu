@@ -156,4 +156,4 @@ The system has to know Thunderbird as the program for `mid:`. On Linux that is `
 
 ## Building the add-on
 
-`npm run build` in the package writes `dist/addon/` and the installable `dist/quiet-tasks-thunderbird-<version>.xpi`. The code is bundled but not minified, because reviewers of Thunderbird add-ons read it.
+`pnpm build` in the package writes `dist/addon/` and the installable `dist/quiet-tasks-thunderbird-<version>.xpi`. The code is bundled but not minified, because reviewers of Thunderbird add-ons read it.
