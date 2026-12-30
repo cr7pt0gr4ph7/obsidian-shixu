@@ -212,9 +212,9 @@ title field"), Escape cancels.
 ### Requirement: List name menu
 
 A right-click on the list name of a task row, or a long-press on a touch device, SHALL open a menu about that list in
-place of the task menu. It SHALL hold, in this order: the name of the list with a folder icon, as a label; "Add task"; a
+place of the task menu. It SHALL hold, in this order: the name of the list, as a label; "Add task"; a
 separator; the label "Modify filter" with "Show tasks from this list" and "Hide tasks from this list"; a separator; "Edit
-list", "Open list" and "Open file". The rest of the row SHALL keep opening the task menu.
+list", "Open file" and "Open list". The rest of the row SHALL keep opening the task menu.
 
 "Add task" SHALL open the "New task" dialog with what is known from the row: its list, the day of the card it is in, and
 what the board's `+` presets there: importance and urgency in "Matrix", today and the repeat rule in "Recurring", the status in
@@ -226,7 +226,7 @@ remove the filter. "Edit list" SHALL open the "Edit list" dialog (see task-lists
 
 #### Scenario: Entries of the list name menu
 - **WHEN** the user right-clicks the list name `Work` in a row of "My day"
-- **THEN** a menu opens with the label `Work`, "Add task", the label "Modify filter", "Show tasks from this list", "Hide tasks from this list", "Edit list", "Open list" and "Open file", and the task menu does not open
+- **THEN** a menu opens with the label `Work`, "Add task", the label "Modify filter", "Show tasks from this list", "Hide tasks from this list", "Edit list", "Open file" and "Open list", and the task menu does not open
 
 #### Scenario: Add task beside the row's
 - **GIVEN** the card of tomorrow in "My week" shows a task of the list `Work`

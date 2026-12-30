@@ -159,7 +159,7 @@ Alt with the arrow keys, and Tab while it is set to indent tasks, act only in it
 
 #### Scenario: List name menu in the panel
 - **WHEN** the user right-clicks the list name `Work` in a row of the panel
-- **THEN** the menu offers "Add task", "Edit list", "Open list" and "Open file", but no filter entries
+- **THEN** the menu offers "Add task", "Edit list", "Open file" and "Open list", but no filter entries
 - **WHEN** the user chooses "Open list"
 - **THEN** the Quiet Tasks view shows the list `Work`
 

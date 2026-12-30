@@ -899,10 +899,10 @@ describe("task rows", () => {
     it("opens a menu about the list on a right-click on its name, and the task menu elsewhere", async () => {
       const h = await setup({ files: { Work: "- [ ] a 📅 2026-12-05" } });
       await h.contextmenu(name(h, "a"));
-      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Modify filter", "Show tasks from this list", "Hide tasks from this list", "---", "Edit list", "Open list", "Open file"]);
+      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Modify filter", "Show tasks from this list", "Hide tasks from this list", "---", "Edit list", "Open file", "Open list"]);
       const items = h.menu.items.filter((i) => !i.isSeparator);
       expect(items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["Work", "Modify filter"]);
-      expect(items[0].icon).toBe("folder");
+      expect(items[0].icon).toBeNull();
       expect(h.menuItem("Show tasks from this list").icon).toBe("funnel-plus");
       expect(h.menuItem("Hide tasks from this list").icon).toBe("funnel-minus");
       await h.contextmenu(line(h.row("a")));
