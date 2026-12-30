@@ -9,13 +9,13 @@
     "directory": "packages/integrations/gnome-extension"
   },
   "scripts": {
-    "check": "tsc -b && node scripts/check.mjs",
-    "build": "npm run check && npm run bundle",
+    "check:types": "tsc -b && node scripts/check.mjs",
+    "build": "pnpm run \"/^(check:types|bundle)$/\"",
     "bundle": "node scripts/build.mjs",
     "test": "vitest run"
   },
   "devDependencies": {
-    "@quiet-tasks/app-client": "*",
+    "@quiet-tasks/app-client": "workspace:*",
     "@types/node": "^22",
     "fflate": "^0.8.2",
     "typescript": "^7.1.2",

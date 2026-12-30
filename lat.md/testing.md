@@ -21,9 +21,9 @@ The [[import]] tool is a Node script rather than a view, so `packages/plugin/tes
 
 ## One test run for all packages
 
-`npm test` in the root runs the tests of all packages in one Vitest (`projects` in `vitest.config.mts`), so the small packages share the cores instead of running one after the other.
+`pnpm test` in the root runs the tests of all packages in one Vitest (`projects` in `vitest.config.mts`), so the small packages share the cores instead of running one after the other.
 
-Each package keeps its own config and `test` script, so `npm test -w packages/<name>` still works. The working directory is the root in one run and the package in the other: a test that reads a file starts from `import.meta.dirname`.
+Each package keeps its own config and `test` script, so `pnpm -C packages/<name> test` still works. The working directory is the root in one run and the package in the other: a test that reads a file starts from `import.meta.dirname`.
 
 The UI tests take most of the time, about 80 ms each, because every test boots the plugin and mounts the whole view. The stylesheet is imported through Vite, which compiles it once per run; Sass took about a second in every file that needed it.
 
@@ -41,7 +41,7 @@ Svelte's production build in tests: about 6% faster, but it drops the errors Sve
 
 ## Affected tests
 
-`npm run test:affected` runs only the tests a branch's changes are likely to break. Coding agents use it before a commit; the full suite runs in the Build workflow on every push.
+`pnpm test:affected` runs only the tests a branch's changes are likely to break. Coding agents use it before a commit; the full suite runs in the Build workflow on every push.
 
 - motivated_by:: [[testing#UI tests against a fake Obsidian]]
 

@@ -6,10 +6,10 @@ Installing, connecting and using it with Obsidian is described in [`docs/externa
 
 ## Try it without Obsidian
 
-1. Run `npm ci` in the root of the repository, then `npm run build -w packages/integrations/chrome-extension`.
+1. Run `pnpm install` in the root of the repository, then `pnpm -C packages/integrations/chrome-extension build`.
 2. Open `chrome://extensions` in Chrome 140 or later and turn on "Developer mode".
 3. Choose "Load unpacked" and the folder `packages/integrations/chrome-extension/dist`.
-4. Close Obsidian, run `npm run mock -w packages/app-client`, click the toolbar button of the extension and press "Connect".
+4. Close Obsidian, run `pnpm -C packages/app-client mock`, click the toolbar button of the extension and press "Connect".
 
 Then select text on a page and choose "New task from selection" in the context menu, or press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>. The mock prints what Obsidian would show, and has keys for what the user would do there (`h` lists them). Chrome does not assign the shortcut if another extension has it; the settings in the panel show the current one.
 
@@ -17,6 +17,6 @@ In a PDF, or in a frame from another website, use the context menu: Chrome does 
 
 ## Development
 
-`npm run dev -w packages/integrations/chrome-extension` rebuilds on every change; reload the extension in `chrome://extensions` afterwards. `npm test -w packages/integrations/chrome-extension` runs the tests.
+`pnpm -C packages/integrations/chrome-extension dev` rebuilds on every change; reload the extension in `chrome://extensions` afterwards. `pnpm -C packages/integrations/chrome-extension test` runs the tests.
 
 `src/backend/backend.ts` has the interfaces between the extension and Quiet Tasks, and `src/backend/obsidian.ts` implements them with the shared client. What it shares with the Thunderbird add-on is in [`packages/webextension-client/`](../../webextension-client/README.md). How the parts work together is described in `lat.md/chrome.md`.

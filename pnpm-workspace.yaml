@@ -1,0 +1,43 @@
+packages:
+  - packages/*
+  - packages/integrations/*
+
+# Neither needs its install script: both get a prebuilt binary as an optional dependency
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+
+# `pnpm build` and `pnpm check`: scripts with these names, in every package that has them
+pipelines:
+  build: ['check:types', 'check:svelte', bundle]
+  check: ['check:types', 'check:svelte']
+
+# A task whose inputs are unchanged is restored from the cache, so `inputs` must cover every file it reads. `**` stands
+# for the files of the package, `+` adds files outside of it: those of the other packages, whose source is imported as it
+# is, and the manifest. The paths start in the package: `../` is `packages/` for most, `../../` for those in integrations/.
+tasks:
+  check:types:
+    # `tsc -b` also builds the packages it references: one after the other, so that no two write the same declarations.
+    # That also makes a change in one of them a reason to run again
+    dependsOn: [^check:types]
+    inputs: ['**', '+../tsconfig.base.json', '+../../tsconfig.base.json']
+    outputs: [dist/types/**]
+  check:svelte:
+    dependsOn: []
+    # The plugin's check and bundle take longest, so they start first
+    priority: 2
+    inputs: &inputs
+      - '**'
+      - '+../../manifest.json'
+      - '+../tsconfig.base.json'
+      - '+../../tsconfig.base.json'
+      - '+../*/*.json'
+      - '+../../*/*.json'
+      - '+../*/src/**'
+      - '+../../*/src/**'
+    outputs: []
+  bundle:
+    dependsOn: []
+    priority: 1
+    inputs: *inputs
+    outputs: [main.js, styles.css, manifest.json, dist/**, '!dist/types/**']

@@ -44,7 +44,7 @@ None. What the plugin offers to other apps is a change of its own.
   [[openspec:thunderbird-extension#Language and look]],
   [[openspec:thunderbird-extension#Permissions]].
 - lat.md sections: new file `lat.md/thunderbird.md`; [[architecture#Packages]] names the package.
-- Decisions that bind the area: [[decisions#One npm workspace for all packages]],
+- Decisions that bind the area: [[decisions#One pnpm workspace for all packages]],
   [[decisions#Imports start at the package's source folder]].
 - Uses the client package `packages/app-client/`, see [[external-apps#Client package]], and needs the
   plugin's server for other apps, which is a change of its own.

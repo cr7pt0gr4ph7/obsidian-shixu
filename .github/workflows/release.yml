@@ -16,15 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The version of pnpm is in package.json (packageManager)
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+          cache: 'pnpm'
 
       - name: Install dependencies & build
         run: |
-          npm ci
-          npm run build
+          pnpm install --frozen-lockfile
+          pnpm build --no-cache
 
       - name: Generate artifact attestations
         uses: actions/attest-build-provenance@v2

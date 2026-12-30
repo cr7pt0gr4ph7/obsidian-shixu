@@ -102,8 +102,8 @@ Needs GNOME Shell 46 to 51.
 **Install:** run in the folder of the repository:
 
 ```bash
-npm ci
-npm run build -w packages/integrations/gnome-extension
+pnpm install
+pnpm -C packages/integrations/gnome-extension build
 gnome-extensions install --force packages/integrations/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
 ```
 
@@ -162,13 +162,13 @@ Windows or macOS. If Obsidian stays in the background, switch to it yourself: th
 
 ## Build the apps
 
-You need [Node.js](https://nodejs.org) with npm. Download this repository as "Build from Source" in the
+You need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation). Download this repository as "Build from Source" in the
 [README](../README.md) describes, and run in its folder:
 
 ```bash
-npm ci
-npm run build -w packages/integrations/chrome-extension
-npm run build -w packages/integrations/thunderbird-addon
+pnpm install
+pnpm -C packages/integrations/chrome-extension build
+pnpm -C packages/integrations/thunderbird-addon build
 ```
 
 For GNOME, see [its section](#gnome). If the settings of Quiet Tasks have no **External apps**, your version of the plugin is

@@ -15,8 +15,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check",
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {

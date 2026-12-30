@@ -16,12 +16,12 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check",
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/app-client": "*"
+    "@quiet-tasks/app-client": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",

@@ -16,16 +16,16 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check",
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/i18n": "*",
-    "@quiet-tasks/task-parser": "*",
-    "@quiet-tasks/task-query": "*",
-    "@quiet-tasks/task-store": "*",
-    "@quiet-tasks/utilities": "*"
+    "@quiet-tasks/i18n": "workspace:*",
+    "@quiet-tasks/task-parser": "workspace:*",
+    "@quiet-tasks/task-query": "workspace:*",
+    "@quiet-tasks/task-store": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

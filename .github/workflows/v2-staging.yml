@@ -3,7 +3,7 @@
 # pull request; conflict resolutions are reused through git rerere (cache on the v2-staging-rerere branch), and a
 # pull request that does not merge automatically is left out. A manual run can let Claude Code resolve new
 # conflicts (when the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN secret of the `claude` environment is set). A
-# merge whose conflicts were resolved is built with `npm run build`; if the build fails, the pull request is left
+# merge whose conflicts were resolved is built with `pnpm build`; if the build fails, the pull request is left
 # out, unless the build already failed before the merge or a manual run lets Claude Code fix it, this time allowed
 # to run the build. Repairs beyond the lines that conflicted
 # are kept per pull request on v2-staging-rerere and amended into its merge commit until they no longer apply.
@@ -158,10 +158,13 @@ jobs:
         run: cp .github/scripts/v2-staging.sh "$RUNNER_TEMP/v2-staging.sh"
 
       # For the build of merges whose conflicts were resolved.
+      # The version of pnpm is in package.json (packageManager)
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+          cache: 'pnpm'
 
       - name: Install Claude Code
         if: env.HAS_CLAUDE == 'true' && (env.CLAUDE_RESOLVE == '1' || env.CLAUDE_FIX == '1')

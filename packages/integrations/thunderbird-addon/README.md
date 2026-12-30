@@ -11,8 +11,8 @@ Turns mails into tasks in [Quiet Tasks](../../../README.md) and shows and comple
 ## Build and try out
 
 ```
-npm run build -w packages/integrations/thunderbird-addon
-npm test -w packages/integrations/thunderbird-addon
+pnpm -C packages/integrations/thunderbird-addon build
+pnpm -C packages/integrations/thunderbird-addon test
 ```
 
 The build writes `dist/addon/` and `dist/quiet-tasks-thunderbird-<version>.xpi`. To install the `.xpi`, open "Add-ons and
@@ -45,7 +45,7 @@ The file of the Flatpak from Flathub is `org.mozilla.Thunderbird.desktop`. `xdg-
 shows which program is set. Both commands are in the package `xdg-utils`, which Obsidian needs to open the links too.
 
 To try the add-on without Obsidian, start the [mock server](../../app-client/README.md) with
-`npm run mock -w packages/app-client`.
+`pnpm -C packages/app-client mock`.
 
 | File | Content |
 | --- | --- |

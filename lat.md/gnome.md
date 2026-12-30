@@ -20,11 +20,11 @@ It uses the plugin's local server, see [[external-apps#External apps#App interfa
 - [[packages/integrations/gnome-extension/src/soup.js#createPlatform]]: requests, change stream and hashes with GNOME's libraries.
 - `packages/integrations/gnome-extension/scripts/build.mjs`: writes the folder and the zip file in `packages/integrations/gnome-extension/dist/`, translations included.
 
-Realizes: [[decisions#One npm workspace for all packages]].
+Realizes: [[decisions#One pnpm workspace for all packages]].
 
 ## Testing the extension
 
-`npm test` covers the logic in Node, the protocol against the mock server. `packages/integrations/gnome-extension/test/shell/run.sh` drives the built zip in a real GNOME Shell without a screen; it needs GNOME, so it is run by hand.
+`pnpm test` covers the logic in Node, the protocol against the mock server. `packages/integrations/gnome-extension/test/shell/run.sh` drives the built zip in a real GNOME Shell without a screen; it needs GNOME, so it is run by hand.
 
 It connects through the settings window to the mock server of `packages/app-client/`, see [[external-apps#External apps#Client package]]. Two shells at once need a network namespace each, because pairing asks every server on the ports. `soup.js` and the user interface are tested only there.
 

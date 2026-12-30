@@ -32,6 +32,6 @@ None.
   [[openspec:gnome-extension#Connection to Obsidian]], [[openspec:gnome-extension#Starting Obsidian]],
   [[openspec:gnome-extension#Task text is plain text]] and [[openspec:gnome-extension#Language of the extension]].
 - Docs: [[gnome#GNOME extension]]. The plugin's code does not change.
-- Bound by [[decisions#One npm workspace for all packages]].
+- Bound by [[decisions#One pnpm workspace for all packages]].
 - Uses the server of [[openspec:external-apps#Local server for apps]].
 - New development dependencies: `fflate`, which writes the zip file, and `@quiet-tasks/app-client` for its mock server.

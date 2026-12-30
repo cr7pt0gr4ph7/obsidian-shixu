@@ -1401,7 +1401,7 @@ The `v2-staging` branch is `v2` with every open, non-draft pull request against 
 
 The branch is rebuilt from scratch every time instead of merging new commits into the old branch, so rebased pull requests and a moved `v2` leave no stale merges behind. Pull requests are merged in ascending number order, which keeps the conflicts the same from one build to the next. Their resolutions are recorded with git rerere and kept on the `v2-staging-rerere` branch, so a conflict is resolved once; new conflicts go to Claude Code when a run allows it, and a pull request whose conflicts stay unresolved is left out and named in the run's summary. Pull requests from forks are left out, because the resolver reads their code with a token that can push. The workflow is `.github/workflows/v2-staging.yml`, the logic `.github/scripts/v2-staging.sh`. A manual run can skip the one-minute wait with its `skip_wait` input, and rebuild an unchanged branch with `force`. Claude Code is used only when a manual run turns it on, because its calls cost money and time that an automatic rebuild after every push should not spend: without `claude_resolve`, a pull request that does not merge automatically (with the recorded resolutions) is left out; without `claude_fix`, so is one whose merge does not build. Turning off `build_conflicts` skips the build of merges whose conflicts were resolved, so `claude_fix` then never applies. With `build_all`, every merge is built, also those without conflicts, and a pull request whose merge breaks the build is left out. The options are part of the manifest, so changing them rebuilds an unchanged branch. The line after each pull request's log group names the turns, tokens, time and cost its Claude Code calls used, and with `agent_transcripts` (on by default, not part of the manifest) each call's transcript is a log group of its own. The run's summary lists the merged pull requests and those left out, with the reason, as `#<number> (<title>)` links to the pull requests on GitHub. The run's log starts with the workflow parameters: the event, the inputs as given and the values the rebuild uses. It then lists every open pull request the API returned with why it was taken or skipped, then the pull requests it will try to merge, in order; each merge's output is a collapsible group, followed by a line saying whether the pull request was merged or left out. The recorded resolutions and per-PR files are pushed to `v2-staging-rerere` after each pull request, so a cancelled or timed-out run keeps the work Claude Code has done; the manifest is updated only when the whole build finishes, so the next run does not mistake a cancelled build for an up-to-date one.
 
-A merge whose conflicts were resolved, by Claude Code or by replaying its recorded resolutions, is built with `npm run build`, because a resolution without conflict markers can still break the type check. If the build fails although it passed before the merge, Claude Code is asked again, this time with the build output and allowed to run the build and to edit files without conflicts. When that fixes the build, its notes on what the resolution has to take into account are saved as `prs/<number>/instructions.md` on the `v2-staging-rerere` branch and given to the first resolver the next time that pull request conflicts; when it does not, the pull request is left out. Replayed resolutions are built too.
+A merge whose conflicts were resolved, by Claude Code or by replaying its recorded resolutions, is built with `pnpm build`, because a resolution without conflict markers can still break the type check. If the build fails although it passed before the merge, Claude Code is asked again, this time with the build output and allowed to run the build and to edit files without conflicts. When that fixes the build, its notes on what the resolution has to take into account are saved as `prs/<number>/instructions.md` on the `v2-staging-rerere` branch and given to the first resolver the next time that pull request conflicts; when it does not, the pull request is left out. Replayed resolutions are built too.
 
 Git can only replay a fix for lines that actually conflicted. When a key lands in the wrong place without a conflict, or a test needs updating because of another pull request, the repair is saved as `prs/<number>/additional-fixups.patch`. The rebuild applies it on top of that pull request's merge by amending the merge commit, whose message says so, and drops it once it no longer applies; the merge is then built again, so a dropped patch leads to a new fix. The merge is committed before the fix-ups are amended in, so rerere records only the conflict resolution and the patch holds everything after it. A build that already failed before the merge keeps the pull request in. The builds run the pull requests' code, so they and the commands Claude Code runs get no credentials in their environment. Each Claude Code call is limited in time, turns and cost (by default 1 minute, 30 turns and 1 USD to resolve conflicts; 2 minutes, 60 turns and 3 USD to fix a build); a manual run can set all six limits with its inputs, which the script checks before it starts, and the limits are part of the manifest. A call that hits a limit has not finished, so the pull request is left out, with the limit named in the summary, instead of spending more on it. Claude Code runs its commands in its sandbox, which the workflow sets up with bubblewrap and socat; without the sandbox its Bash tool does not start, and it could not even stage a resolved file.
 
@@ -1435,13 +1435,15 @@ Merge only new commits into the existing branch: a rebased pull request would be
 
 </option>
 
-## One npm workspace for all packages
+## One pnpm workspace for all packages
 
-The plugin is the package `packages/plugin/` of an npm workspace, so further packages can be added next to it. Asked for by the user.
+The plugin is the package `packages/plugin/` of a pnpm workspace, so further packages can be added next to it. Both were asked for by the user.
 
 - motivated_by:: [[constraints#Manifest at the repository root]] {weight: secondary, note: "why the manifest is not in the package"}
 
 `manifest.json` and `versions.json` stay at the root. The build copies the manifest next to `main.js` and `styles.css`, so `packages/plugin/` is a complete plugin folder that can be linked into a vault, and the release and build artifacts are taken from there. The import tool in `tools/` is not part of the plugin and stays where its spec says it is run.
+
+pnpm replaced npm: it installs in under a second instead of about five, and a package only finds the packages its own `package.json` lists. `packageManager` in the root `package.json` sets the version. No dependency may run an install script; `allowBuilds` in `pnpm-workspace.yaml` lists those that have one.
 
 Every package is a composite TypeScript project, which the root project's references require. Exported values must therefore have types that can be named, see `i18n` in `packages/i18n/src/index.ts`.
 
@@ -1453,11 +1455,11 @@ A committed manifest in the package and a second one at the root: two copies to 
 
 ## Build steps at the same time, with TypeScript 7
 
-`npm run build` runs one `tsc -b` for the plain packages, `svelte-check` for those with Svelte components and the bundlers at the same time, with the native compiler of TypeScript 7. A faster build was asked for by the user.
+`pnpm build` runs one `tsc -b` for the plain packages, `svelte-check` for those with Svelte components and the bundlers at the same time, with the native compiler of TypeScript 7. A faster build was asked for by the user.
 
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every package was checked on its own, one after the other"}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: primary, note: "every package was checked on its own, one after the other"}
 
-`tools/build.mjs` reads the scripts `check` and `bundle` of every package, so a new package needs no entry of its own. It starts the commands without npm. All packages whose `check` starts with `tsc -b` share one run, because two would write the same declarations. A failed check does not stop the bundlers, but the build still fails.
+`pnpm build` is the pipeline `build` in `pnpm-workspace.yaml`: the scripts `check:types`, `check:svelte` and `bundle` of every package that has them, so a new package needs no entry of its own. `check:types` is `tsc -b` and runs after that of the packages it uses, because two at once would write the same declarations. The other two wait for nothing, and start first because the plugin's take longest. A failed check does not stop the bundlers, but the build still fails.
 
 With project references, `tsc -b` reads each package once and passes its declarations on to the packages that use it; it skips a package that has not changed. The packages still export their TypeScript source, so nothing has to be built before the editor, the tests or a bundler can use them. No package is published to npm.
 
@@ -1481,11 +1483,35 @@ TypeScript 7 no longer includes every `@types` package by itself, so each `tscon
 
 </consequence>
 
+<option outcome="rejected">
+
+A script of our own, `tools/build.mjs`, that started all steps and one `tsc -b` for all packages: about a second faster when everything has to run, but without a cache, and more code to look after.
+
+</option>
+
+## Unchanged build steps from a cache
+
+`pnpm build` and `pnpm check` restore a step whose files have not changed from a cache, with `pnpm pipeline`. Without changes, a build takes under a second instead of about four.
+
+- motivated_by:: [[decisions#Build steps at the same time, with TypeScript 7]] {weight: primary, note: "a repeated build still ran every check and bundler"}
+
+A step is restored when its `inputs` in `pnpm-workspace.yaml`, the lockfile and its script are the same as in an earlier run. The packages import each other's TypeScript source, so `check:svelte` and `bundle` count the source of all packages as input, even of those a package does not use: a step that runs too often is slow, one that runs too rarely gives a wrong build. A step that reads a new file outside its package needs it in `inputs`.
+
+`inputs` cannot name a path outside the repository. The packages in `packages/` and `packages/integrations/` share one list, so a file for both may be at most two folders up, which is why `tsconfig.base.json` is in `packages/`.
+
+The release is built with `--no-cache`. `pnpm build:offline` runs the same steps without installing and without the cache; the `v2-staging` workflow uses it where Claude Code repairs a build, because its sandbox can write neither to pnpm's store nor to the cache.
+
+<consequence kind="risk">
+
+pnpm calls `pnpm pipeline` experimental. The version of pnpm is fixed in `package.json`, so a change to it only arrives with an update.
+
+</consequence>
+
 ## Apps outside Obsidian in packages/integrations
 
 The packages of apps for programs outside Obsidian, such as Chrome, Thunderbird and GNOME, are in `packages/integrations/`, apart from the plugin and the packages it is built from. Asked for by the user.
 
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every app is a package of the workspace"}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: primary, note: "every app is a package of the workspace"}
 
 A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. What the apps share stays in `packages/`: `packages/app-client/`, because the plugin uses it too, and `packages/webextension-client/`, because it is no app.
 
@@ -1549,7 +1575,7 @@ Naming the section with `aria-labelledby` pointing at its header: it avoids the 
 
 Icon-only buttons whose tooltip comes from `{@attach tooltip(...)}` carry `<!-- svelte-ignore a11y_consider_explicit_label -->`, since the compiler can't see the `aria-label` that the attachment sets at runtime.
 
-`npm run build` fails on every warning, and the warning would otherwise fire on each icon-only button. The ignore comments are temporary: the deferred change `openspec/changes/explicit-tooltip-attributes` proposes writing `aria-label` and the `data-tooltip-*` attributes out in the markup again, which the compiler can check.
+`pnpm build` fails on every warning, and the warning would otherwise fire on each icon-only button. The ignore comments are temporary: the deferred change `openspec/changes/explicit-tooltip-attributes` proposes writing `aria-label` and the `data-tooltip-*` attributes out in the markup again, which the compiler can check.
 
 - motivated_by:: [[decisions#Tooltip placement by position]]
 
@@ -2025,7 +2051,7 @@ The parser must therefore not flatten (`(a b) c` stays nested), and a word escap
 
 Code that needs neither the view nor the plugin is in packages of its own, in layers: a package only imports packages below it. Asked for by the user.
 
-It builds on [[decisions#One npm workspace for all packages]]. The boundaries follow the dependencies between the source files, measured with dependency-cruiser. A dependency in the wrong direction then fails to compile instead of being noticed in a review. Each package runs its tests alone.
+It builds on [[decisions#One pnpm workspace for all packages]]. The boundaries follow the dependencies between the source files, measured with dependency-cruiser. A dependency in the wrong direction then fails to compile instead of being noticed in a review. Each package runs its tests alone.
 
 Date arithmetic and the wording of dates are apart for this reason: `@quiet-tasks/utilities` knows no language, and [[packages/task-views/src/dateLabels.ts]] writes "Tomorrow" or "Monthly" in the language of the interface. For the same reason `@quiet-tasks/task-parser` lists the words quick add knows, and the settings describe them.
 
@@ -2042,7 +2068,7 @@ Folders with lint rules for what may be imported: the rules would have to be kep
 Buttons, switches, pills and the attachments behind them are in `packages/ui-controls/`, which depends on nothing but Svelte. Controls that need Obsidian or the interface texts belong in another `ui-*` package above it. Asked for by the user.
 
 - motivated_by:: [[decisions#Packages without Obsidian below the plugin]] {weight: primary}
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: secondary}
 
 A control that takes its texts as props can be used by any part of the interface and by programs outside Obsidian, and its tests need no stub of Obsidian. Controls that looked and behaved nearly alike are one component each; those that differ on purpose, in their keys, roles or focus, stay apart.
 
@@ -2079,7 +2105,7 @@ Shipping the icons with the package: the plugin uses the icons Obsidian has, so 
 Shared interface code goes into the lowest package that has what it needs: `ui-controls` with Svelte only, `ui-obsidian` with Obsidian and the interface texts, and the plugin with the task store and its views.
 
 - motivated_by:: [[decisions#Controls in a package without dependencies]] {weight: primary}
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: secondary}
 
 A package may import those below it, never one above. What a lower package needs to know from above is passed in: the plugin hands `ui-obsidian` the choice for "Keep suggestion popups in place" and the full id of a command, so the package knows neither the settings nor the plugin's id.
 
@@ -2089,7 +2115,7 @@ Imports from other folders of a package are written `#<package>/<path in src>`: 
 
 Files next to or below the importing one keep `./`.
 
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every package has its own source folder"}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: primary, note: "every package has its own source folder"}
 
 The aliases are the `imports` field of each `package.json`, so they mean the same to TypeScript, svelte-check, esbuild and Vitest without settings of their own. Svelte components and JSON files are written with their extension, and a rune module `x.svelte.ts` as `x.svelte.js`.
 
@@ -2152,7 +2178,7 @@ The package `packages/query-parser/` reads the core syntax of a query without kn
 An operator definition has a name and two flags: whether it accepts a query in parentheses (`name:(…)`) and whether it accepts a single value (`name:word`, `name:"a phrase"`). A form that it does not accept is still read, and marked, so the caller decides what to report. Names that are not in the list are text, so `10:30` and `https://example.com` need no rule of their own.
 
 - motivated_by:: [[decisions#Search query modeled after Obsidian]] {weight: secondary}
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: secondary}
 
 Parentheses around a single value count as the value (`list:(Work)` is `list:Work`), because `(a)` means `a` everywhere.
 
@@ -5001,7 +5027,7 @@ A save forgets the placeholder of an attribute that has a value ([[packages/task
 The package `packages/expression-parser/` reads and evaluates the text inside a placeholder `{{…}}`. The syntax tree, the parser and the evaluator are in separate folders, and it knows nothing about tasks or Obsidian. Asked for by the user.
 
 - motivated_by:: [[decisions#Placeholders are kept beside the values]] {weight: primary}
-- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: secondary}
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: secondary}
 
 Evaluation is pure. An expression sees its surroundings only through the accessor `fields.get(name)`, so even the current date has to be passed as a field, and the first day of the week as an option. The same input always gives the same value.
 

@@ -16,24 +16,25 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "check": "tsc -b",
-    "build": "npm run check",
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
     "test": "vitest run"
   },
   "dependencies": {
-    "@quiet-tasks/expression-parser": "*",
-    "@quiet-tasks/i18n": "*",
-    "@quiet-tasks/task-parser": "*",
-    "@quiet-tasks/task-store": "*",
-    "@quiet-tasks/utilities": "*"
+    "@quiet-tasks/expression-parser": "workspace:*",
+    "@quiet-tasks/i18n": "workspace:*",
+    "@quiet-tasks/task-parser": "workspace:*",
+    "@quiet-tasks/task-store": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22",
+    "moment": "^2.31.0",
     "obsidian": "latest",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "obsidian": "latest"
+    "obsidian": "*"
   }
 }
