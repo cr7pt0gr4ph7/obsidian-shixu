@@ -30,13 +30,13 @@ function fakeRoot(width: number, header: HTMLElement, padding = 0) {
   return root;
 }
 
-const STEPS = ["qx-cmp-btns", "qx-cmp-span"];
-// The breakpoints of a header needing 1000 pixels, each step saving 50 and the ⋯ step 100
-const BREAKPOINTS = [1000, 950, 900, 800];
+const STEPS = ["qx-cmp-btns", "qx-cmp-span", "qx-cmp-exit"];
+// The breakpoints of a header needing 1000 pixels, in batch mode, each step saving 50 and the ⋯ step 100
+const BREAKPOINTS = [1000, 950, 900, 850, 750];
 
 describe("measureHeader", () => {
   it("measures the width the header needs on one line at each step before the phone header", () => {
-    const el = fakeHeader(1000, [50, 50, 100]);
+    const el = fakeHeader(1000, [50, 50, 50, 100]);
     el.classList.add("qx-cmp-btns");
     expect(measureHeader(el)).toEqual(BREAKPOINTS);
     // The classes it had are back, and nothing else
@@ -60,19 +60,27 @@ describe("headerLevel", () => {
     expect(headerLevel(BREAKPOINTS, 920)).toBe(2);
   });
 
+  // @tg: verifies:: [[openspec:main-view#Header stays on one line#Exit batch keeps its label]]
+  it("collapses Exit batch after shortening the day spans, and skips that step outside batch mode", () => {
+    expect(headerLevel(BREAKPOINTS, 870)).toBe(3);
+    // Without "Exit batch" the step saves nothing, so its breakpoint equals the one before
+    expect(headerLevel([1000, 950, 900, 900, 800], 900)).toBe(2);
+    expect(headerLevel([1000, 950, 900, 900, 800], 899)).toBe(4);
+  });
+
   // @tg: verifies:: [[openspec:main-view#Header stays on one line#Menu button before the phone header]]
-  it("moves the other controls into the ⋯ menu after shortening the day spans", () => {
-    expect(headerLevel(BREAKPOINTS, 850)).toBe(3);
+  it("moves the other controls into the ⋯ menu after all labels are collapsed", () => {
+    expect(headerLevel(BREAKPOINTS, 800)).toBe(4);
   });
 
   // @tg: verifies:: [[openspec:main-view#Header stays on one line#Phone header when nothing else helps]]
   it("switches to the phone header when it doesn't fit even with all other steps", () => {
-    expect(headerLevel(BREAKPOINTS, 700)).toBe(4);
+    expect(headerLevel(BREAKPOINTS, 700)).toBe(5);
   });
 
   // @tg: verifies:: [[openspec:main-view#Header stays on one line#Wider pane]]
   it("undoes the steps once there is room again", () => {
-    const el = fakeHeader(1000, [50, 50, 100]);
+    const el = fakeHeader(1000, [50, 50, 50, 100]);
     applyHeaderLevel(el, headerLevel(BREAKPOINTS, 700));
     expect([...el.classList]).toEqual([...STEPS, "qx-cmp-more", "qx-cmp-phone"]);
     applyHeaderLevel(el, headerLevel(BREAKPOINTS, 960));
@@ -85,7 +93,7 @@ describe("fitLayout", () => {
   it("always uses the phone header and the drawer in a phone window", () => {
     const header = fakeHeader(100, []);
     const root = fakeRoot(400, header);
-    expect(fitLayout(root, header, [100, 100, 100, 100], 196, true)).toEqual({ level: 4, drawer: true });
+    expect(fitLayout(root, header, [100, 100, 100, 100, 100], 196, true)).toEqual({ level: 5, drawer: true });
     expect(root.classList).toContain("qx-rail-drawer");
     expect(header.classList).toContain("qx-cmp-phone");
   });
@@ -94,7 +102,7 @@ describe("fitLayout", () => {
   it("turns the sidebar into a drawer when the view is at most 760 pixels wide and the header is the phone header", () => {
     const header = fakeHeader(1000, []);
     const root = fakeRoot(700, header);
-    expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 4, drawer: true });
+    expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 5, drawer: true });
     expect(root.classList).toContain("qx-rail-drawer");
   });
 
@@ -102,10 +110,10 @@ describe("fitLayout", () => {
   it("keeps the sidebar beside the phone header in a view wider than 760 pixels", () => {
     const header = fakeHeader(1000, []);
     const root = fakeRoot(1000, header);
-    expect(fitLayout(root, header, [1200, 1100, 1000, 900], 196, false)).toEqual({ level: 4, drawer: false });
+    expect(fitLayout(root, header, [1200, 1100, 1000, 950, 900], 196, false)).toEqual({ level: 5, drawer: false });
     expect(root.classList).not.toContain("qx-rail-drawer");
     // ... and beside a header that fits with the ⋯ step
-    expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 3, drawer: false });
+    expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 4, drawer: false });
     expect([...header.classList].filter((c) => c !== SEARCH_TIGHT_CLASS)).toEqual([...STEPS, "qx-cmp-more"]);
   });
 
@@ -113,16 +121,16 @@ describe("fitLayout", () => {
   it("keeps the sidebar while the header and the board fit beside it", () => {
     const header = fakeHeader(300, []);
     const root = fakeRoot(700, header);
-    expect(fitLayout(root, header, [300, 300, 300, 300], 196, false)).toEqual({ level: 0, drawer: false });
+    expect(fitLayout(root, header, [300, 300, 300, 300, 300], 196, false)).toEqual({ level: 0, drawer: false });
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#Board too narrow beside the sidebar]]
   it("turns the sidebar into a drawer when the board would get less than 360 pixels, though the header fits", () => {
     const header = fakeHeader(300, []);
-    const bp = [300, 300, 300, 300];
+    const bp = [300, 300, 300, 300, 300];
     expect(fitLayout(fakeRoot(556, header), header, bp, 196, false)).toEqual({ level: 0, drawer: false });
     const root = fakeRoot(555, header);
-    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 4, drawer: true });
+    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 5, drawer: true });
     expect(root.classList).toContain("qx-rail-drawer");
     expect(header.classList).toContain("qx-cmp-phone");
     // A wide sidebar narrows the board as well, but in a view wider than 760 pixels it stays
@@ -135,11 +143,11 @@ describe("fitLayout", () => {
     // 504 pixels beside the sidebar: too narrow for a header needing 600, with or without the drawer
     const header = fakeHeader(600, []);
     const root = fakeRoot(700, header);
-    const bp = [600, 600, 600, 600];
-    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 4, drawer: true });
-    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 4, drawer: true });
+    const bp = [600, 600, 600, 600, 600];
+    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 5, drawer: true });
+    expect(fitLayout(root, header, bp, 196, false)).toEqual({ level: 5, drawer: true });
     // Once it fits beside the sidebar, both switch back
-    expect(fitLayout(root, header, [480, 480, 480, 480], 196, false)).toEqual({ level: 0, drawer: false });
+    expect(fitLayout(root, header, [480, 480, 480, 480, 480], 196, false)).toEqual({ level: 0, drawer: false });
     expect(root.classList).not.toContain("qx-rail-drawer");
   });
 
@@ -148,8 +156,8 @@ describe("fitLayout", () => {
     // A 732 pixel view with 16 pixels of padding on either side has 550 pixels beside a 150 pixel sidebar
     const header = fakeHeader(560, []);
     const root = fakeRoot(732, header, 16);
-    expect(fitLayout(root, header, [560, 560, 560, 560], 150, false)).toEqual({ level: 4, drawer: true });
-    expect(fitLayout(root, header, [550, 550, 550, 550], 150, false)).toEqual({ level: 0, drawer: false });
+    expect(fitLayout(root, header, [560, 560, 560, 560, 560], 150, false)).toEqual({ level: 5, drawer: true });
+    expect(fitLayout(root, header, [550, 550, 550, 550, 550], 150, false)).toEqual({ level: 0, drawer: false });
   });
 
   // @tg: verifies:: [[openspec:main-view#Focused search box#No room for the wider box]]
@@ -164,8 +172,9 @@ describe("fitLayout", () => {
     expect(tight(1000)).toEqual([0, true]);
     expect(tight(950 + SEARCH_GROWTH)).toEqual([1, false]);
     expect(tight(950)).toEqual([1, true]);
-    expect(tight(800)).toEqual([3, true]);
-    expect(tight(790)).toEqual([4, false]);
+    expect(tight(850)).toEqual([3, true]);
+    expect(tight(750)).toEqual([4, true]);
+    expect(tight(740)).toEqual([5, false]);
   });
 });
 
@@ -175,15 +184,15 @@ describe("currentRailWidth", () => {
     // A 1556 pixel view with a 196 pixel sidebar (saved) leaves 1360 pixels: too narrow for a 1380 pixel header
     const header = fakeHeader(1380, []);
     const root = fakeRoot(1556, header);
-    const bp = [1380, 1330, 1280, 1180];
+    const bp = [1380, 1330, 1280, 1280, 1180];
     const rail = document.createElement("div");
     expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(1);
     // Dragged to its narrowest: 1406 pixels beside it, so the full header fits, though 196 is still saved
     rail.style.setProperty("--qx-rail-width", "150px");
     expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(0);
-    // Dragged wider: 1256 pixels beside it, so it takes three steps instead of wrapping
+    // Dragged wider: 1256 pixels beside it, so it takes the ⋯ step instead of wrapping
     rail.style.setProperty("--qx-rail-width", "300px");
-    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(3);
+    expect(fitLayout(root, header, bp, currentRailWidth(rail, 196), false).level).toBe(4);
   });
 
   it("falls back to the saved width while the variable isn't set", () => {

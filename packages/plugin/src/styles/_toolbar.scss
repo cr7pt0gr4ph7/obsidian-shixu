@@ -718,7 +718,10 @@
       }
     }
   }
-  &.qx-cmp-btns .qx-collapsible {
+  // "Exit batch" keeps its label one step longer than the day spans, so the way out of batch mode stays readable
+  // @tg: implements:: [[decisions#Exit batch keeps its label longest]]
+  &.qx-cmp-btns .qx-collapsible:not(.qx-exit-batch-btn),
+  &.qx-cmp-exit .qx-exit-batch-btn {
     padding: 0 8px;
     .qx-btn-label {
       display: none;

@@ -1312,6 +1312,21 @@ Fixed breakpoints in CSS: the header's width depends on the section, the list's 
 - motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
 - motivated_by:: [[view#Phone layout]]
 
+## Exit batch keeps its label longest
+
+In batch mode the "Exit batch" button keeps its label while the header's other buttons collapse, and shows only its icon in a step of its own: after the day spans are shortened, before the `⋯` menu takes the button over.
+
+The user asked for it on 2026-12-30. The step is the class `qx-cmp-exit` in [[packages/plugin/src/view/header/fit.ts#HEADER_COMPACT_CLASSES]]. Outside batch mode it saves no width, so its breakpoint equals the one before and it is never the step chosen; "Batch" itself collapses with the other buttons.
+
+<option outcome="rejected">
+
+Collapsing "Exit batch" before the day spans: the label would go while another button group still shows its full text.
+
+</option>
+
+- motivated_by:: [[decisions#Header steps at measured breakpoints]]
+- motivated_by:: [[decisions#Only the user ends batch mode]]
+
 ## Focused search box replaces the row toggles
 
 Where the header has no room for the wider focused search box, the row toggles next to it are hidden while it is focused, and the box fills their place. With enough room it just gets wider.
