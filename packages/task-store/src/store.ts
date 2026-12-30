@@ -1470,6 +1470,14 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return hits;
   }
 
+  /** The ids among `ids` of the tasks that automatic postponing would move to today now */
+  // @tg: implements:: [[openspec:usage-hints#Auto-postpone hint]] {confidence: partial}
+  autoPostponable(ids: readonly string[]): string[] {
+    return this.overdueHits()
+      .filter((h) => ids.includes(h.task.id) && !this.onHold(h.task))
+      .map((h) => h.task.id);
+  }
+
   /** Move overdue tasks to today, adding `daysSince` their date to their postponed counts; returns their log entries */
   private postponeToToday(hits: TaskHit[], daysSince: (due: string) => number): LogDraft["tasks"] {
     const now = today();

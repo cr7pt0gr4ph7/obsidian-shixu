@@ -2,7 +2,7 @@
 // triggered hint becomes a card in one of the places (hosts) that can show it.
 
 import type { Detector, HintParams } from "./detectors";
-import type { HintAction, HintDefinition, HintEnv, HintPlacement } from "./definitions";
+import type { HintAction, HintButton, HintConfirmation, HintDefinition, HintEnv, HintPlacement } from "./definitions";
 import { HintEvents, type HintEvent } from "./events";
 import type { HintSettings, SavedHintState } from "./state";
 
@@ -19,7 +19,9 @@ export interface HintCardData {
   /** `data-hint-target` of the elements "Show me" highlights; none: no "Show me" */
   target?: string;
   /** Buttons of the hint's own; none: only the usual ones */
-  actions?: { action: HintAction; label: string }[];
+  actions?: { action: HintAction; label: string; icon?: string }[];
+  /** The card's second step, which says what a button did: no "Tip:" and no "Don't show again" */
+  confirmation?: boolean;
 }
 
 /** A place that shows cards: the Quiet Tasks view, or an open "New task" dialog */
@@ -44,7 +46,13 @@ export interface HintStatus {
 interface Showing {
   def: HintDefinition;
   host: HintHost;
+  /** The card's first step, which "Revert" goes back to */
+  card: HintCardData;
+  /** The card's second step, once a button that has one was clicked */
+  confirmation?: HintConfirmation;
 }
+
+const buttons = (actions: HintButton[]) => actions.map((a) => ({ action: a.action, label: a.label(), ...(a.icon && { icon: a.icon }) }));
 
 // @tg: implements:: [[openspec:usage-hints#Hint statuses]]
 // @tg: implements:: [[openspec:usage-hints#Hint pacing]]
@@ -104,9 +112,31 @@ export class HintManager {
     };
   }
 
-  /** A click on a button of the shown card of hint `id`. The card closes once the feature it turned on is reported */
+  /**
+   * A click on a button of the shown card of hint `id`. The card closes once the feature it turned on is reported,
+   * shows the button's confirmation in its place, or goes back from there to the hint itself
+   */
+  // @tg: implements:: [[decisions#The auto-postpone hint confirms in its card]]
   act(id: string, action: HintAction) {
-    if (this.current?.def.id === id) this.runAction(action);
+    const cur = this.current;
+    if (!cur || cur.def.id !== id) return;
+    const button = (cur.confirmation ?? cur.def).actions?.find((a) => a.action === action);
+    if (button?.back) {
+      // Cleared first: the event of the change must not close the card
+      cur.confirmation = undefined;
+      this.runAction(action);
+      // The feature is off again and the hint open, as before the first click: only its buttons decide what is next
+      const state = this.entry(id);
+      if (state.disabled === "known") delete state.disabled;
+      void this.save();
+      if (this.current === cur) cur.host.show(cur.card);
+      return;
+    }
+    const confirmation = button?.confirmation;
+    // Set first: the event of the change must not close the card
+    if (confirmation) cur.confirmation = confirmation;
+    this.runAction(action);
+    if (confirmation && this.current === cur) cur.host.show({ id, text: confirmation.text(), actions: buttons(confirmation.actions), confirmation: true });
   }
 
   /** Close the card of hint `id`; "never" turns the hint off for good ("Don't show again") */
@@ -155,6 +185,7 @@ export class HintManager {
 
   private handle(ev: HintEvent) {
     const enabled = this.settings().enabled;
+    if (this.current?.confirmation?.endsOn(ev)) this.close(this.current.def.id, "known");
     for (const def of this.defs) {
       if (this.disabled(def.id)) continue;
       const d = this.detectors.get(def.id)!;
@@ -162,7 +193,7 @@ export class HintManager {
       if (d.known?.feed(ev)) {
         this.entry(def.id).disabled = "known";
         this.due.delete(def.id);
-        if (this.current?.def.id === def.id) this.close(def.id, "known");
+        if (this.current?.def.id === def.id && !this.current.confirmation) this.close(def.id, "known");
         else void this.save();
         continue;
       }
@@ -196,8 +227,9 @@ export class HintManager {
       state.shownCount = (state.shownCount ?? 0) + 1;
       state.lastShown = new Date(this.now()).toISOString();
       void this.save();
-      this.current = { def, host };
-      host.show({ id: def.id, text: def.text(params, host.env()), target: def.target, ...(def.actions && { actions: def.actions.map((a) => ({ action: a.action, label: a.label() })) }) });
+      const card: HintCardData = { id: def.id, text: def.text(params, host.env()), target: def.target, ...(def.actions && { actions: buttons(def.actions) }) };
+      this.current = { def, host, card };
+      host.show(card);
       return;
     }
   }

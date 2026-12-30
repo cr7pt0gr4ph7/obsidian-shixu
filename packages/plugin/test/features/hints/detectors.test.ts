@@ -209,6 +209,11 @@ describe("countWithin", () => {
   it("counts a repeated value once", () => {
     expect(feed(d(), [circle("a", 0), circle("a", 1), circle("b", 2)])).toEqual([]);
   });
+
+  it("starts over after an event of resetOn", () => {
+    const r = countWithin({ match: (e) => e.name === "row.circleCompleted", count: 2, within: 600_000, resetOn: (e) => e.name === "undo.done" });
+    expect(feed(r, [circle("a", 0), ev("undo.done", {}, 1), circle("b", 2), circle("c", 3)])).toEqual([3]);
+  });
 });
 
 describe("swipe hint", () => {

@@ -3,6 +3,7 @@
 // or, with the "batchClickSelectsOnly" setting, selects only the clicked row as in Nautilus
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 import { hintEvents } from "#obsidian-plugin/features/hints/index";
+import { overdueTasks, reportOverdueToToday } from "#obsidian-plugin/view/hints/report";
 import type { TaskChange } from "#obsidian-plugin/features/hints/events";
 import { Notice, Platform } from "obsidian";
 import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
@@ -232,6 +233,7 @@ export async function runBatchOn(
 ) {
   if (!ids.length) return;
   if (action) hintEvents.trigger("batch.action", { ...action, count: ids.length });
+  if (action?.action === "reschedule" && action.value === "today") reportOverdueToToday(ctx.store, overdueTasks(ctx.store, ids));
   // The batch bar's and the task menu's actions (they name `action`) get the undo notice on touch devices, which then
   // says what `msg` would
   let n = 0;

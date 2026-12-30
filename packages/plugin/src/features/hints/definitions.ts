@@ -16,7 +16,29 @@ export interface HintEnv {
 }
 
 /** What a button of a hint can do; the plugin runs it (`runHintAction` in main.ts) */
-export type HintAction = "enable-tab-indents";
+export type HintAction = "enable-tab-indents" | "enable-auto-postpone" | "disable-auto-postpone";
+
+/** A button of a hint's own */
+export interface HintButton {
+  action: HintAction;
+  label: () => string;
+  /** Icon before the label */
+  icon?: string;
+  /** In a confirmation: takes back what the button before did, so the card shows the hint itself again */
+  back?: boolean;
+  /** What the card says after a click instead of closing */
+  confirmation?: HintConfirmation;
+}
+
+/** The second step of a card, in the same place: says what a button did and offers to take it back */
+export interface HintConfirmation {
+  /** The text in the interface language (plain text) */
+  text: () => string;
+  /** Buttons before "Got it" */
+  actions: HintButton[];
+  /** The events after which the text is no longer true: they close the card */
+  endsOn: (ev: HintEvent) => boolean;
+}
 
 export interface HintDefinition {
   /** Saved in the settings: never rename one */
@@ -27,7 +49,7 @@ export interface HintDefinition {
   /** `data-hint-target` of the elements "Show me" highlights; none: no "Show me" */
   target?: string;
   /** Buttons of its own, before "Don't show again" */
-  actions?: { action: HintAction; label: () => string }[];
+  actions?: HintButton[];
   /** False where the hint doesn't apply now (disabled by the system, not saved) */
   available?: () => boolean;
   /** A fresh detector for the pattern that triggers the hint */
@@ -193,5 +215,35 @@ const typingKeys: HintDefinition = {
   known: () => once((ev) => eventOf(ev, "keys.tabIndents")?.data.on === true),
 };
 
+// @tg: implements:: [[openspec:usage-hints#Auto-postpone hint]]
+// @tg: implements:: [[decisions#The auto-postpone hint confirms in its card]]
+const autoPostpone: HintDefinition = {
+  id: "auto-postpone",
+  placement: "view",
+  text: () => tr("hints.autoPostpone", { setting: tr("settings.autoPostponeOverdueTasks") }),
+  actions: [
+    {
+      action: "enable-auto-postpone",
+      label: () => tr("hints.enableAutoPostpone"),
+      confirmation: {
+        text: () => tr("hints.autoPostponeOn", { setting: tr("settings.autoPostponeOverdueTasks"), group: tr("settings.general") }),
+        actions: [{ action: "disable-auto-postpone", label: () => tr("activity.revert"), icon: "undo-2", back: true }],
+        endsOn: (ev) => eventOf(ev, "autoPostpone.changed")?.data.on === false,
+      },
+    },
+  ],
+  trigger: () =>
+    countWithin({
+      match: (ev) => eventOf(ev, "overdue.movedToToday")?.data.autoPostpone === false,
+      distinct: (ev) => eventOf(ev, "overdue.movedToToday")!.data.taskId,
+      count: 3,
+      within: 10 * 60_000,
+      // Undo can give the task it restores a new id, so a task moved, undone and moved again would count twice
+      resetOn: (ev) => ev.name === "undo.done",
+    }),
+  // Not "on when the settings were loaded": the setting is on by default, so that would retire the hint for everyone
+  known: () => once((ev) => eventOf(ev, "autoPostpone.changed")?.data.on === true),
+};
+
 /** Every hint, in the order they are considered when several are due at once */
-export const HINTS: HintDefinition[] = [batchActions, keepOpen, pinFavorites, swipeRows, typingKeys];
+export const HINTS: HintDefinition[] = [autoPostpone, batchActions, keepOpen, pinFavorites, swipeRows, typingKeys];

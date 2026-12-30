@@ -588,6 +588,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
 
   /** A button of a usage hint that does what the hint is about */
   // @tg: implements:: [[openspec:usage-hints#Keys while typing hint]]
+  // @tg: implements:: [[openspec:usage-hints#Auto-postpone hint]]
   private runHintAction(action: HintAction) {
     switch (action) {
       case "enable-tab-indents":
@@ -597,6 +598,16 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         void this.saveSettings();
         this.settingTab?.refreshIfShown();
         new Notice(tr("hints.tabIndentsOn"));
+        break;
+      case "enable-auto-postpone":
+      case "disable-auto-postpone": {
+        // As in the settings: overdue tasks move the next time automatic postponing runs, not right away
+        const on = action === "enable-auto-postpone";
+        this.settings.autoPostpone = on;
+        this.hints.events.trigger("autoPostpone.changed", { on });
+        void this.saveSettings();
+        this.settingTab?.refreshIfShown();
+      }
     }
   }
 

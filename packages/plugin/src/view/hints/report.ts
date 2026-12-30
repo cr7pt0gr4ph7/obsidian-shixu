@@ -28,8 +28,23 @@ export function reportToggle(store: TaskStore, taskId: string, via: ChangeVia, f
   reportChange(taskId, !open ? "reopen" : fail ? "fail" : "complete", via);
 }
 
-export function reportReschedule(store: TaskStore, taskId: string, date: string, via: ChangeVia) {
+/** `overdue`: the task was overdue (see `overdueTasks`); given by callers that report after the change */
+export function reportReschedule(store: TaskStore, taskId: string, date: string, via: ChangeVia, overdue = overdueTasks(store, [taskId]).length > 0) {
+  // First, so that of the two hints that can follow, the more specific one shows
+  if (overdue && date === today()) reportOverdueToToday(store, [taskId]);
   reportChange(taskId, "reschedule", via, rescheduleValue(date));
+}
+
+/** Those of the tasks `ids` that automatic postponing would move to today; read before a change */
+export function overdueTasks(store: TaskStore, ids: string[]): string[] {
+  return store.autoPostponable(ids);
+}
+
+/** Moving the overdue tasks `ids` to today, one or a batch */
+// @tg: implements:: [[openspec:usage-hints#Auto-postpone hint]]
+export function reportOverdueToToday(store: TaskStore, ids: string[]) {
+  const autoPostpone = store.getSettings().autoPostpone !== false;
+  for (const taskId of ids) hintEvents.trigger("overdue.movedToToday", { taskId, autoPostpone });
 }
 
 /** Moving a task to another list; a move within its own list (reordering) is not a change of list */

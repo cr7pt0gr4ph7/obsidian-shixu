@@ -171,8 +171,9 @@ export class QxSettingTab extends PluginSettingTab {
     swipeActions: () => this.plugin.store.trigger("update"),
     // The description of "Refresh calendars" names the interval
     calendarRefreshInterval: () => this.refresh(),
-    // The usage hint about it is not needed any more
+    // The usage hints about them are not needed any more
     tabIndents: () => this.plugin.hints.events.trigger("keys.tabIndents", { on: tabIndentsHere(this.plugin.settings) }),
+    autoPostpone: (on) => this.plugin.hints.events.trigger("autoPostpone.changed", { on: on as boolean }),
   };
 
   getControlValue(key: string): unknown {
