@@ -1290,23 +1290,24 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 ### Requirement: Streak settings
 
-The page "Planning, focus & motivation" SHALL end with the group "Streak", with a description of what a streak is, which offers, each with a description: "Rest days", one
-toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
+The page "Planning, focus & motivation" SHALL end with the group "Streak", with a description of what a streak is. It offers, each with a
+description: "Rest days", a link to a page with one toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
 with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Evening streak reminder" (on by default).
-The description of "Rest days" SHALL say that the streak, also of past days, follows the current
-choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
+The link "Rest days" SHALL show the names of the chosen weekdays, or "None", and its page SHALL start with the link's
+description, which SHALL say that the streak, also of past days, follows the current choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
 that is not a tag by Obsidian's rules SHALL be rejected with a notice and the old value restored;
 an empty value SHALL mean that no task is a day-off task. Changes SHALL be saved immediately, apply
 to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Streak" has a description and offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
+- **THEN** "Streak" has a description and offers "Rest days", which shows "None" and whose page has seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
 
 #### Scenario: Choose the weekend
 - **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
 - **WHEN** the user turns on Saturday and Sunday under "Rest days"
 - **THEN** the streak card shows 3 days without reopening the view, and both are still on after a restart
+- **AND** the link "Rest days" shows "Saturday, Sunday"
 
 #### Scenario: Set the day-off tag
 - **WHEN** the user enters `#off` under "Day-off tag" and leaves the field

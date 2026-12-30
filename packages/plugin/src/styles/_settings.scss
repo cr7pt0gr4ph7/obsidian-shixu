@@ -177,18 +177,6 @@
   }
 }
 
-// "Rest days": a row of toggles, each after its label
-.qx-rest-days .setting-item-control {
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-
-.qx-toggle-pair {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 // "List figures in all lists": the three buttons go below the text where they would squeeze it
 .qx-list-figures-actions {
   flex-wrap: wrap;
@@ -200,11 +188,6 @@
     flex: 0 1 auto;
     flex-wrap: wrap;
   }
-}
-
-.qx-toggle-pair-label {
-  font-size: var(--font-ui-smaller);
-  color: var(--text-muted);
 }
 
 // "Task statuses": one row per status, its symbol and name with the buttons beside them, the inputs on a line of their

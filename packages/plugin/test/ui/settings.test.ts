@@ -2445,7 +2445,9 @@ describe("settings: motivation", () => {
   const REMIND = "Evening streak reminder";
   const GOAL = "Show daily goal";
   const MON = "2026-12-21T10:00";
-  const restToggles = (t: ReturnType<typeof settingsTab>) => [...t.setting(REST).querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  const PAGE = "Planning, focus & motivation";
+  const restToggles = (h: Harness) => [...settingsTab(h, PAGE, REST).el.querySelectorAll<HTMLInputElement>(".setting-item input[type=checkbox]")];
+  const restDays = (h: Harness) => text(settingsTab(h, PAGE).setting(REST).querySelector(".qx-settings-page-value"));
   const streakVal = (h: Harness) => text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-val"));
 
   describe("motivation settings", () => {
@@ -2495,10 +2497,13 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Streak settings#Defaults]]
     it("offers the streak settings with their defaults", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
-      const t = settingsTab(h, "Planning, focus & motivation");
-      const days = restToggles(t);
-      expect(days.map((d) => d.getAttribute("aria-label"))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+      expect(restDays(h)).toBe("None");
+      const page = settingsTab(h, PAGE, REST);
+      expect(page.el.textContent).toContain("Also applies to past days.");
+      const days = restToggles(h);
+      expect(days.map((d) => text(d.closest(".setting-item")!.querySelector(".setting-item-name")))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
       expect(days.map((d) => d.checked)).toEqual([false, false, false, false, false, false, false]);
+      const t = settingsTab(h, "Planning, focus & motivation");
       expect(t.toggle(MISSED).checked).toBe(false);
       expect(t.input(TAG).value).toBe("");
       expect(t.toggle(REMIND).checked).toBe(true);
@@ -2512,13 +2517,13 @@ describe("settings: motivation", () => {
       const md = ["17", "18", "21"].map((d) => `- [x] t${d} ✅ 2026-12-${d}`).join("\n");
       const h = await setup({ files: { Home: md }, now: MON, settings: { defaultSection: "stats" } });
       expect(streakVal(h)).toBe("1 day");
-      const t = settingsTab(h, "Planning, focus & motivation");
-      await h.toggle(restToggles(t)[5]);
-      await h.toggle(restToggles(t)[6]);
+      await h.toggle(restToggles(h)[5]);
+      await h.toggle(restToggles(h)[6]);
       expect(streakVal(h)).toBe("3 days");
       expect(h.saved.restDays).toEqual([0, 6]);
+      expect(restDays(h)).toBe("Saturday, Sunday");
       await h.restart();
-      expect(restToggles(settingsTab(h, "Planning, focus & motivation")).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
+      expect(restToggles(h).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
       expect(streakVal(h)).toBe("3 days");
     });
 

@@ -1561,8 +1561,6 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Streak settings]]
   // @tg: implements:: [[openspec:settings#Daily goal setting]]
   private motivationDefinitions(): SettingDefinitionGroup[] {
-    const weekdays = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
-    const short = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
     return [
       {
         type: "group",
@@ -1598,30 +1596,10 @@ export class QxSettingTab extends PluginSettingTab {
       {
         type: "group",
         heading: tr("settings.streakHeading"),
+        cls: "qx-wrapped-values",
         items: [
           groupDescription(tr("settings.streakDesc")),
-          {
-            id: "restDays",
-            name: tr("settings.restDays"),
-            desc: tr("settings.restDaysDesc"),
-            // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
-            render: (setting) => {
-              setting.setClass("qx-rest-days");
-              weekdays.forEach((name, i) => {
-                const day = (i + 1) % 7;
-                // One element per day, so that a line never ends between a name and its toggle
-                const dayEl = setting.controlEl.createSpan({ cls: "qx-toggle-pair" });
-                dayEl.createSpan({ cls: "qx-toggle-pair-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
-                setting.addToggle((toggle) => {
-                  toggle
-                    .setValue((this.plugin.settings.restDays || []).includes(day))
-                    .setTooltip(name)
-                    .onChange((on) => void this.setRestDay(day, on));
-                  dayEl.appendChild(toggle.toggleEl);
-                });
-              });
-            },
-          },
+          this.restDaysPage(),
           {
             id: "dayOffTag",
             name: tr("settings.dayOffTag"),
@@ -1655,10 +1633,45 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
+  /** "Rest days": the link names the chosen weekdays; the page has one toggle per weekday, Monday to Sunday */
+  // @tg: implements:: [[openspec:settings#Streak settings]]
+  private restDaysPage(): SettingDefinitionPage {
+    const names = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
+    const days = names.map((name, i) => ({ name, day: (i + 1) % 7 }));
+    const isOn = (day: number) => this.plugin.settings.restDays.includes(day);
+    const desc = tr("settings.restDaysDesc");
+    return {
+      type: "page",
+      id: "restDays",
+      name: tr("settings.restDays"),
+      desc,
+      displayValue: () =>
+        days
+          .filter(({ day }) => isOn(day))
+          .map(({ name }) => name)
+          .join(tr("common.listSeparator")) || tr("settings.noneChosen"),
+      items: [
+        {
+          type: "group",
+          items: [
+            groupDescription(desc),
+            ...days.map(
+              ({ name, day }): SettingDefinition => ({
+                id: `restDay${day}`,
+                name,
+                render: (setting) => void setting.addToggle((toggle) => toggle.setValue(isOn(day)).onChange((on) => void this.setRestDay(day, on))),
+              })
+            ),
+          ],
+        },
+      ],
+    };
+  }
+
   /** Turn a weekday (0 = Sunday) on or off under "Rest days" */
   // @tg: implements:: [[openspec:settings#Streak settings]]
   private async setRestDay(day: number, on: boolean) {
-    const set = new Set(this.plugin.settings.restDays || []);
+    const set = new Set(this.plugin.settings.restDays);
     if (on) set.add(day);
     else set.delete(day);
     this.plugin.settings.restDays = toRestDays([...set]);
