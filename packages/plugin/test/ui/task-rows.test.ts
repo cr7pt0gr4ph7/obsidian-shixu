@@ -997,6 +997,66 @@ describe("task rows", () => {
     });
   });
 
+  describe("tag menu", () => {
+    const chip = (h: Harness, title: string, i = 0) => h.$$(".qx-task-tag", h.row(title))[i];
+
+    // @tg: verifies:: [[openspec:task-rows#Tag menu]]
+    // @tg: verifies:: [[openspec:task-rows#Tag menu#Entries of the tag menu]]
+    it("opens a menu about the tag on a right-click on it", async () => {
+      const h = await setup({ files: { Work: "- [ ] a #work/office 📅 2026-12-05" } });
+      await h.contextmenu(chip(h, "a"));
+      expect(h.menu.layout()).toEqual(["#work/office", "---", "Modify filter", "Show tasks with this tag", "Hide tasks with this tag", "---", "Remove tag"]);
+      expect(h.menu.items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["#work/office", "Modify filter"]);
+      expect(["Show tasks with this tag", "Hide tasks with this tag", "Remove tag"].map((t) => h.menuItem(t).icon)).toEqual(["funnel-plus", "funnel-minus", "trash-2"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag menu#Show and hide a tag]]
+    it("adds the tag to the active filters, replacing its opposite, and removes an active one", async () => {
+      const h = await setup({ files: { Work: "- [ ] a #x 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });
+      const work = { kind: "list", value: "Work", negated: false };
+      h.ctx.filters = [work as never];
+      await settle();
+      await h.contextmenu(chip(h, "a"));
+      await h.chooseMenu("Show tasks with this tag");
+      expect(h.ctx.filters).toEqual([work, { kind: "tag", value: "x", negated: false }]);
+      await h.contextmenu(chip(h, "a"));
+      expect(h.menuItem("Show tasks with this tag").checked).toBe(true);
+      await h.chooseMenu("Show tasks with this tag");
+      expect(h.ctx.filters).toEqual([work]);
+      await h.contextmenu(chip(h, "a"));
+      await h.chooseMenu("Hide tasks with this tag");
+      expect(h.ctx.filters).toEqual([work, { kind: "tag", value: "x", negated: true }]);
+      expect(h.titles()).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag menu#Remove a tag from the task]]
+    it("removes the tag from this task only", async () => {
+      const h = await setup({ files: { Work: "- [ ] a #x #y 📅 2026-12-05\n- [ ] b #x #y 📅 2026-12-05" } });
+      await h.contextmenu(chip(h, "a"));
+      await h.chooseMenu("Remove tag");
+      await settle();
+      expect(h.store.list("Work")!.tasks.map((t) => t.tags)).toEqual([["y"], ["x", "y"]]);
+      expect(h.$$(".qx-task-tag", h.row("a")).map(text)).toEqual(["#y"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag menu#Tag menu in batch mode]]
+    it("offers no Remove tag in batch mode", async () => {
+      const h = await setup({ files: { Work: "- [ ] a #x 📅 2026-12-05" } });
+      h.ctx.batchMode = true;
+      await settle();
+      await h.contextmenu(chip(h, "a"));
+      expect(h.menu.layout()).toEqual(["#x", "---", "Modify filter", "Show tasks with this tag", "Hide tasks with this tag"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Tag menu#Long-press on a tag]]
+    it("opens the tag's menu, not the task menu, on a long-press on it", async () => {
+      const h = await setup({ files: { Work: "- [ ] a #x 📅 2026-12-05" }, coarse: true });
+      chip(h, "a").dispatchEvent(Object.assign(new Event("touchstart", { bubbles: true }), { touches: [{ clientX: 10, clientY: 10 }] }));
+      await vi.advanceTimersByTimeAsync(600);
+      expect(h.menu.titles()[0]).toBe("#x");
+    });
+  });
+
   describe("dragging", () => {
     // @tg: verifies:: [[openspec:task-rows#Dragging tasks#Touch device]]
     it("makes rows non-draggable on touch devices, where long-press opens the menu", async () => {

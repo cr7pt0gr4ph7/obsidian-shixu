@@ -137,7 +137,7 @@ open the task menu with a right-click, the `⋯` button or, on touch devices, a 
 menu SHALL have the entries it has in "My day", including "Move to shelf"; "Edit details" SHALL open
 the task's details (see "Task details from the panel"). The list name SHALL have its menu (task-rows "List name menu")
 without the filter entries. "Open list" SHALL open the list in the Quiet Tasks view, and an open Quiet Tasks view SHALL
-follow a list renamed with "Edit list".
+follow a list renamed with "Edit list". A tag SHALL have its menu (task-rows "Tag menu") without the filter entries.
 
 The panel SHALL NOT offer batch mode, dragging of tasks, or filtering by a click on a tag or list
 name: Shift+click and Ctrl+click select nothing and tags and list names in its rows are not clickable. The
@@ -177,6 +177,10 @@ Alt with the arrow keys, and Tab while it is set to indent tasks, act only in it
 - **GIVEN** the row of `a` in the panel shows the tag `#work`
 - **WHEN** the user clicks `#work`
 - **THEN** no filter is set in the Quiet Tasks view and the panel shows the same tasks
+
+#### Scenario: Tag menu in the panel
+- **WHEN** the user right-clicks the tag `#work` in a row of the panel
+- **THEN** the menu shows `#work` and offers only "Remove tag"
 
 #### Scenario: No batch mode
 - **WHEN** the user Shift+clicks or Ctrl+clicks a row in the panel

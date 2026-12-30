@@ -357,6 +357,16 @@ describe("today panel", () => {
       expect(text(h.row("a", h.panelRoot).querySelector(".qx-task-list"))).toBe("Job");
     });
 
+    // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Tag menu in the panel]]
+    it("offers only Remove tag in the menu of a tag", async () => {
+      const h = await panel({ files: { Work: "- [ ] a #work 📅 2026-12-21" } });
+      await h.contextmenu(h.row("a", h.panelRoot).querySelector(".qx-task-tag")!);
+      expect(h.menu.layout()).toEqual(["#work", "---", "Remove tag"]);
+      await h.chooseMenu("Remove tag");
+      await settle();
+      expect(h.row("a", h.panelRoot).querySelector(".qx-task-tag")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#Move to tomorrow]]
     it("drops a task moved to tomorrow from Today only", async () => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });

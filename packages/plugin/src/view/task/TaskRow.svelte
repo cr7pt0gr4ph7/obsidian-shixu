@@ -24,6 +24,7 @@
   import { openStatusMenu, statusMark } from "./statusMenu";
   import { openTaskMenu, taskMeta } from "./row";
   import { openListNameMenu } from "./listNameMenu";
+  import { openTagChipMenu } from "./tagMenu";
   import { goalChips } from "#obsidian-plugin/view/goalChips";
   import { isPopping, toggleFromCircle } from "./checkPop";
   import TaskRow from "./TaskRow.svelte";
@@ -222,6 +223,13 @@
     ev.preventDefault();
     ev.stopPropagation();
     openListNameMenu(ctx, ev, task, list, contextDate);
+  }
+
+  // @tg: implements:: [[openspec:task-rows#Tag menu]]
+  function openTagMenu(ev: MouseEvent, tag: string) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    openTagChipMenu(ctx, ev, task, tag);
   }
 
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:60624bb9ea8c"}
@@ -513,7 +521,9 @@
               {@attach filters && tooltip(tr(ctx.negating() ? "view.filterByNotTagTip" : "view.filterByTagTip", { tag: tg }))}
               onmouseenter={filters ? trackNegate : undefined}
               onmousedown={filters ? onFilterMouseDown : undefined}
-              onclick={filters ? (ev) => filterBy(ev, "tag", tg) : undefined}>#{tg}</span
+              onclick={filters ? (ev) => filterBy(ev, "tag", tg) : undefined}
+              oncontextmenu={(ev) => openTagMenu(ev, tg)}
+              {@attach longPress((pos) => openTagChipMenu(ctx, pos, task, tg))}>#{tg}</span
             >{/each}{@render goalChipList()}{#if showList}<span
               class="qx-task-list"
               class:is-static={!filters}

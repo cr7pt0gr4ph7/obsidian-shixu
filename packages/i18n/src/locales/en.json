@@ -1368,6 +1368,8 @@
     "modifyFilter": "Modify filter",
     "showTasksFromList": "Show tasks from this list",
     "hideTasksFromList": "Hide tasks from this list",
+    "showTasksWithTag": "Show tasks with this tag",
+    "hideTasksWithTag": "Hide tasks with this tag",
     "listName": "Name",
     "listNeedsName": "Give the list a name",
     "renameMemo": "Rename memo",
