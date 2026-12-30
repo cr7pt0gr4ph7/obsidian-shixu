@@ -61,9 +61,9 @@ One file per task with properties in frontmatter: richer metadata, but hundreds 
 
 ## Tasks plugin emoji syntax with inline fields
 
-Dates, time, repeat and status dates use the Tasks plugin's emoji markers; flags without an emoji (important, urgent, shelved, postponed, order) use Dataview-style `[key::value]` fields.
+Dates, time, repeat and status dates use the Tasks plugin's emoji markers; attributes without one (postponed, order) use Dataview-style `[key::value]` fields.
 
-Users can switch priorities and the shelved flag to `⏫`/`🔺`/`📑` shorthands and the date to `⏳`, so files can match a vault already using the Tasks plugin. Both forms are always read.
+Priorities, the shelved flag, goals, blockers and links have both forms, `⏫` and `[important::yes]`, and both are always read. [[decisions#Emoji shorthands on by default]] says which one is written. Users can switch the date to `⏳`, so files can match a vault already using the Tasks plugin.
 
 <option outcome="chosen">
 
@@ -3294,6 +3294,21 @@ Lines get longer, and a task counts once for every goal it names.
 - motivated_by:: [[constraints#Inline field syntax]]
 - motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
 - motivated_by:: [[decisions#Read leniently, write canonically]]
+
+## Emoji shorthands on by default
+
+A new installation writes `⏫`, `🔺`, `📑`, `🎯`, `⛔`, `🔗` and `↪️` instead of fields such as `[important::yes]`. The user decided this on 2026-12-30.
+
+`emojiShorthands` is true unless the saved settings say false. The plugin saves all settings at once, so vaults that already use it have a saved false and keep writing fields, whether or not the user chose that: the two cases look the same in `data.json`.
+
+<option outcome="rejected">
+
+Turning the setting on in existing vaults too: it would override those who turned it off on purpose, and change the form of their lists with the next save.
+
+</option>
+
+- motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
+- motivated_by:: [[constraints#Tasks plugin task format]]
 
 ## Goal emoji shorthand 🎯
 

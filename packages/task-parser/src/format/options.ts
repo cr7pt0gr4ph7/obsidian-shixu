@@ -107,7 +107,7 @@ export const EMOJI_SHELVED = "📑";
 export const EMOJI_GOAL = "🎯";
 export const EMOJI_GOAL_RE = /\u{1F3AF}\uFE0F?\s*\[\[([^[\]]+)\]\]/gu;
 export const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu, shelved: /\s*\u{1F4D1}\uFE0F?/gu };
-export let emojiShorthands = false;
+export let emojiShorthands = true;
 
 /**
  * When enabled, "important", "urgent" and "shelved" are written as ⏫ / 🔺 / 📑, otherwise as fields. Both forms are always recognized when reading,

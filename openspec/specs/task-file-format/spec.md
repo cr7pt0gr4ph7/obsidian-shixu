@@ -718,8 +718,10 @@ saved.
 ### Requirement: Emoji shorthands for priority
 
 With the setting "Emoji shorthands" on, the plugin SHALL write important as `⏫` and urgent as
-`🔺`; with it off (the default) it SHALL write the `[important::yes]` / `[urgent::yes]` fields. Both
-forms SHALL always be recognized when reading (the emojis with or without the variation selector
+`🔺`; with it off it SHALL write the `[important::yes]` / `[urgent::yes]` fields. The setting SHALL be
+on by default; a saved choice SHALL be kept. Scenarios of all capabilities that show a written line with
+fields such as `[important::yes]` or `[goal::[[Ship v2]]]` have the setting off, unless they say
+otherwise. Both forms SHALL always be recognized when reading (the emojis with or without the variation selector
 U+FE0F). The postponed count SHALL always be written as a field.
 
 #### Scenario: Switching the form
@@ -727,10 +729,15 @@ U+FE0F). The postponed count SHALL always be written as a field.
 - **WHEN** the user turns emoji shorthands on and the list is saved again
 - **THEN** the line becomes `- [ ] a ⏫`
 
-#### Scenario: Off by default
+#### Scenario: On by default
 - **GIVEN** a new installation
 - **WHEN** an important and urgent task `a` is written
-- **THEN** the line is `- [ ] a [important::yes] [urgent::yes]`
+- **THEN** the line is `- [ ] a ⏫ 🔺`
+
+#### Scenario: Saved choice is kept
+- **GIVEN** the saved settings of an earlier version have "Emoji shorthands" off
+- **WHEN** Obsidian starts and an important task `a` is written
+- **THEN** the setting is still off and the line is `- [ ] a [important::yes]`
 
 #### Scenario: Variation selector
 - **WHEN** the plugin reads `- [ ] a ⏫️ 🔺️` (with U+FE0F after each emoji)

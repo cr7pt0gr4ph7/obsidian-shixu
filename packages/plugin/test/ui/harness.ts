@@ -65,6 +65,8 @@ export const BASE_SETTINGS: Partial<QxSettings> = {
   batchClickSelectsOnly: "off",
   // The expected list files indent subtasks by two spaces, the default before this setting existed
   subtaskIndent: "2-spaces",
+  // The expected list files write fields such as `[important::yes]`, the default before emoji shorthands were on by default
+  emojiShorthands: false,
   focusLogFile: "Projects/Focus log.md",
   incomingTaskList: "Inbox",
 };
