@@ -120,7 +120,7 @@ not have the focus. It SHALL NOT complete the task.
 ### Requirement: Breaks
 
 After a countdown that ended at its time the plugin SHALL run a break: a long break after every Nth
-completed countdown of the day on this device ("Long break after", 4 by default), a short break
+completed countdown of the day on this device ("Long break after N countdowns", 4 by default), a short break
 otherwise. With "Start breaks automatically" off the break SHALL start only when the user chooses
 "Start break". A break SHALL be shown like a session, labelled "Break", and SHALL offer "Skip break".
 When it ends the plugin SHALL show the notice "Break over", play the sound if it is on, and start no
@@ -135,7 +135,7 @@ the previous session if that task is still open.
 - **THEN** a break of 05:00 runs
 
 #### Scenario: Long break after four sessions
-- **GIVEN** "Long break after" is 4, the long break is 15 minutes and three countdowns were completed today
+- **GIVEN** "Long break after N countdowns" is 4, the long break is 15 minutes and three countdowns were completed today
 - **WHEN** the fourth countdown ends at its time
 - **THEN** a break of 15:00 runs
 

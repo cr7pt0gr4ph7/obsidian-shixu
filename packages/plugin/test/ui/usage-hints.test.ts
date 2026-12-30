@@ -697,7 +697,7 @@ describe("usage hints", () => {
       expect([...card(h)!.querySelectorAll("button")].map(text)).toEqual(["Use Tab and Shift+Tab", "Don't show again", "Got it", ""]);
       await h.click(h.button("Use Tab and Shift+Tab", card(h)!));
       expect(card(h)).toBeNull();
-      expect(h.saved.tabIndents).toBe(true);
+      expect(h.saved.tabIndents).toBe("on");
       expect(document.activeElement).toBe(field);
       expect(h.notices.at(-1)).toContain("Accessibility");
       await h.restart();
@@ -707,7 +707,7 @@ describe("usage hints", () => {
 
     // @tg: verifies:: [[openspec:usage-hints#Keys while typing hint#Tab turned on already]]
     it("is not shown while Tab is on", async () => {
-      const on = await setup({ files: FILES, settings: { ...ALL, tabIndents: true } });
+      const on = await setup({ files: FILES, settings: { ...ALL, tabIndents: "on" } });
       await addSubtask(on, "t");
       expect(card(on)).toBeNull();
     });

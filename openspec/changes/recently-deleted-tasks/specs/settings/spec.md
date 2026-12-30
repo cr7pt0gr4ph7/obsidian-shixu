@@ -5,7 +5,7 @@
 The settings page "History & backups" SHALL offer under "History": "Keep deleted tasks", a dropdown with "7 days",
 "30 days" (the default), "90 days", "∞" and "Off" (see recently-deleted "Retention period"), and
 "Deleted tasks file", a path input whose placeholder shows the default path (see recently-deleted
-"Deleted tasks file"). In a Chinese interface the choice "∞" SHALL be shown as "永久". The path
+"Deleted tasks file"), which is also offered under "Special files" on the page "Folders & files". In a Chinese interface the choice "∞" SHALL be shown as "永久". The path
 input SHALL save only when it is left or Enter is pressed; an empty input SHALL mean the default
 path, and `.md` SHALL be appended to a path without that extension. A description at the
 start of "History" SHALL say that the default is the plugin's folder, which is deleted when the plugin is

@@ -217,7 +217,7 @@ single click on the title SHALL therefore open the details only after a short wa
 as soon as the pointer is pressed elsewhere. Clicks on the rest of the row SHALL open them at once, and so SHALL a tap
 on a touchscreen, also on the title: touch never edits a title in place, while a mouse connected to a phone does.
 Shift+click and clicks in batch mode SHALL act at once and never edit. On devices where the setting
-"Edit titles by double-click" is off (see settings, "Working with tasks"), a click on the title SHALL open the details at once
+"Edit task titles by double-click" is off (see settings, "Working with tasks"), a click on the title SHALL open the details at once
 and a double-click SHALL NOT edit the title.
 
 #### Scenario: Double-click edits without opening the details
@@ -237,15 +237,15 @@ and a double-click SHALL NOT edit the title.
 - **THEN** the details of `a` open at once, and a second tap does not edit the title
 
 #### Scenario: Double-click editing off
-- **GIVEN** "Edit titles by double-click" is off on this device
+- **GIVEN** "Edit task titles by double-click" is off on this device
 - **WHEN** the user double-clicks the title of `a`
 - **THEN** the details of `a` open at the first click and the title is not edited
 
 ### Requirement: Opening details by double-click
 
-On devices where the setting "Open details by double-click" is on (off by default, see settings "Working with tasks"), a
+On devices where the setting "Open task details by double-click" is on (off by default, see settings "Working with tasks"), a
 click or tap on a task row of the Quiet Tasks view SHALL only select the task, at once, and a double-click or double tap
-SHALL open its details. A double-click on the title SHALL edit the title where "Edit titles by double-click" does so, and
+SHALL open its details. A double-click on the title SHALL edit the title where "Edit task titles by double-click" does so, and
 otherwise open the details like one on the rest of the row. `↑`, `↓` and pasting SHALL also only select a
 task, unless details are open: then those of the newly selected task are shown. Enter SHALL open the details of the selected
 task, except on a focused button or link. The task SHALL stay selected when its details close; Escape then clears the selection.
@@ -265,7 +265,7 @@ tasks and other matches SHALL keep their clicks. "Edit details" SHALL always ope
 - **GIVEN** the setting is on
 - **WHEN** the user double-clicks the title of b
 - **THEN** the title is edited in its row and the details stay closed
-- **WHEN** "Edit titles by double-click" is off and the user double-clicks the title of b
+- **WHEN** "Edit task titles by double-click" is off and the user double-clicks the title of b
 - **THEN** the details of b open
 
 #### Scenario: Double tap
@@ -830,7 +830,7 @@ drag is cancelled.
 
 The header's "Batch" button (or the mobile menu) SHALL toggle batch mode. In batch mode rows
 SHALL show checkboxes instead of circles, clicking a row SHALL toggle its selection or, where the setting
-"Click selects a single task" is on for the device, select only that row (see "Batch range selection"), the detail
+"Click selects a single task in batch mode" is on for the device, select only that row (see "Batch range selection"), the detail
 drawer SHALL be closed (only "Edit details" opens it in batch mode, see "Edit details in batch mode"), and a bar SHALL show "n selected" with the batch actions (see
 task-operations). Leaving batch mode SHALL clear the selection, in every view (see "Batch selection per view"). Shown subtasks SHALL get checkboxes too
 (see "Batch selection of subtasks"). Views without rows to select ("Memos", "Goals", "Statistics", the
@@ -840,7 +840,7 @@ have its task's list color (gray for a failed task), as the circle it replaces h
 fill while it is checked. This SHALL NOT depend on a setting: a choice saved by an earlier version SHALL have no effect.
 
 #### Scenario: Select by clicking rows
-- **GIVEN** batch mode is on, and "Click selects a single task" is off
+- **GIVEN** batch mode is on, and "Click selects a single task in batch mode" is off
 - **WHEN** the user clicks two rows
 - **THEN** both are checked and the bar shows "2 selected"
 
@@ -850,7 +850,7 @@ fill while it is checked. This SHALL NOT depend on a setting: a choice saved by 
 - **THEN** the drawer closes and the rows show checkboxes instead of circles
 
 #### Scenario: Deselect a row
-- **GIVEN** batch mode is on with two rows selected, and "Click selects a single task" is off
+- **GIVEN** batch mode is on with two rows selected, and "Click selects a single task in batch mode" is off
 - **WHEN** the user clicks one of them again
 - **THEN** it is unchecked and the bar shows "1 selected"
 
@@ -934,7 +934,7 @@ selection, not because their task is open in the drawer.
 
 In batch mode a subtask's row SHALL be selected like a top-level row: Ctrl+clicking it or
 clicking its checkbox SHALL toggle it and make it the anchor, and a plain click SHALL toggle it or select only it, depending
-on the setting "Click selects a single task", all as described in "Batch range selection" and
+on the setting "Click selects a single task in batch mode", all as described in "Batch range selection" and
 without toggling its parent. Which rows a Shift+click or Ctrl+Shift+click range takes in SHALL depend on
 its ends (the anchor and the clicked row): only the top-level rows between them when both are top-level
 rows, only the shown subtasks between them when both are subtasks, and every shown row between them, top-level
@@ -1238,7 +1238,7 @@ too (see task-operations "Dropping a task among subtasks").
 
 Selection in batch mode SHALL follow the Nautilus file manager. Ctrl+clicking a top-level row, or clicking
 its checkbox, SHALL toggle that row and make it the anchor. A plain click on a row SHALL do the same
-where the setting "Click selects a single task" (see settings) is off for the device; where it is on, the
+where the setting "Click selects a single task in batch mode" (see settings) is off for the device; where it is on, the
 default on desktop, it SHALL instead select only that row, deselect all others and make it the anchor. Shift+clicking a row SHALL select
 every row from the anchor to that row, in display order, and deselect all other rows. Ctrl+Shift+clicking
 a row SHALL give every row from the anchor to that row the anchor's current state (all selected if the
@@ -1296,12 +1296,12 @@ as a click on the checkbox, so it toggles the row even where a plain click selec
 - **THEN** only c is checked
 
 #### Scenario: Click selects only one task
-- **GIVEN** "Click selects a single task" is on and batch mode is on with rows a to e and a and b selected
+- **GIVEN** "Click selects a single task in batch mode" is on and batch mode is on with rows a to e and a and b selected
 - **WHEN** the user clicks d
 - **THEN** only d is checked, and Ctrl+clicking b or ticking the checkbox of b then adds b
 
 #### Scenario: Click beside the checkbox
-- **GIVEN** "Click selects a single task" is on and batch mode is on with rows a to e and a selected
+- **GIVEN** "Click selects a single task in batch mode" is on and batch mode is on with rows a to e and a selected
 - **WHEN** the user clicks between the checkbox of c and its title, or on the first 20 px of the title
 - **THEN** a and c are checked
 
@@ -1427,20 +1427,20 @@ The meta of an open task with a deadline SHALL show a deadline mark after its da
 by the deadline as a relative date (e.g. "Due today", "Due Fri", "Due 12/31 Thu"), with the full
 date as its tooltip. A deadline-only task SHALL show the mark in place of a date. The mark SHALL be
 highlighted as a warning when the deadline is today or at most N days ahead, N being the setting
-"Warn before a deadline", or when the task's date is after its deadline. When the deadline is
+"Warn N days before deadline", or when the task's date is after its deadline. When the deadline is
 before today, the mark SHALL read "Overdue N days" and be highlighted like an overdue date. Rows of
 completed tasks SHALL show no deadline mark.
 
 #### Scenario: Deadline far ahead
-- **GIVEN** the interface is English, today is Saturday 2026-12-05, "Warn before a deadline" is 2 and the task `- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11`
+- **GIVEN** the interface is English, today is Saturday 2026-12-05, "Warn N days before deadline" is 2 and the task `- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11`
 - **THEN** its row shows "Tue" and the mark "Due Fri", not highlighted
 
 #### Scenario: Deadline close
-- **GIVEN** today is 2026-12-09, "Warn before a deadline" is 2 and the task `- [ ] Report 📅 2026-12-09 🗓️ 2026-12-11`
+- **GIVEN** today is 2026-12-09, "Warn N days before deadline" is 2 and the task `- [ ] Report 📅 2026-12-09 🗓️ 2026-12-11`
 - **THEN** the mark "Due Fri" is highlighted as a warning
 
 #### Scenario: Warning turned off
-- **GIVEN** today is 2026-12-11, "Warn before a deadline" is 0 and the task `- [ ] Report 📅 2026-12-11 🗓️ 2026-12-11`
+- **GIVEN** today is 2026-12-11, "Warn N days before deadline" is 0 and the task `- [ ] Report 📅 2026-12-11 🗓️ 2026-12-11`
 - **THEN** the mark "Due today" is not highlighted
 
 #### Scenario: Deadline passed
@@ -1448,7 +1448,7 @@ completed tasks SHALL show no deadline mark.
 - **THEN** its row shows "Postponed 6 days" and the highlighted mark "Overdue 3 days"
 
 #### Scenario: Planned after the deadline
-- **GIVEN** today is 2026-12-05, "Warn before a deadline" is 2 and the task `- [ ] Report 📅 2026-12-20 🗓️ 2026-12-18`
+- **GIVEN** today is 2026-12-05, "Warn N days before deadline" is 2 and the task `- [ ] Report 📅 2026-12-20 🗓️ 2026-12-18`
 - **THEN** the mark "Due 12/18 Fri" is highlighted as a warning
 
 #### Scenario: Deadline-only task

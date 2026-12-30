@@ -793,7 +793,7 @@ export class QxViewContext extends TaskHost {
   // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:3fd30a8ba6b0"}
   rowClick(id: string, rowEl: HTMLElement, ev: MouseEvent) {
     // In batch mode a click in the square area around the checkbox counts as a click on the checkbox: it always
-    // toggles, even with the "Click selects a single task" setting
+    // toggles, even with the "Click selects a single task in batch mode" setting
     if (this.batchMode) {
       const lineEl = rowEl.querySelector<HTMLElement>(":scope > .qx-task-line");
       const box = lineEl?.querySelector<HTMLElement>(":scope > .qx-batch-chk");

@@ -129,9 +129,14 @@
   }
 }
 
-// The link "Folders & files" shows one folder per line, each shortened on its own when it is too long.
+// The links "Folders & files" and "History & backups" show one value per line, each shortened on its own when it is too long.
 .setting-group.qx-page-links .setting-item-value {
   white-space: pre;
+}
+
+// Links that name what is turned on, such as "Quick add languages": Obsidian would cut the names off after one line
+.setting-group.qx-wrapped-values .setting-item-value {
+  white-space: pre-line;
 }
 
 // Before Obsidian 1.13, a settings page (the field names) is drawn by the plugin: a row that links to it, showing its
@@ -155,7 +160,8 @@
     color: var(--text-muted);
     font-size: var(--font-ui-small);
     text-align: end;
-    white-space: pre;
+    // One value per line; a long one, such as the chosen date chips, wraps
+    white-space: pre-wrap;
   }
   .qx-settings-page-header {
     justify-content: flex-start;
@@ -171,19 +177,6 @@
   }
 }
 
-// "Rest days" and the two "Date chips" settings: a row of toggles, each after its label
-.qx-rest-days .setting-item-control,
-.qx-date-chip-toggles .setting-item-control {
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-
-.qx-toggle-pair {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
 // "List figures in all lists": the three buttons go below the text where they would squeeze it
 .qx-list-figures-actions {
   flex-wrap: wrap;
@@ -195,11 +188,6 @@
     flex: 0 1 auto;
     flex-wrap: wrap;
   }
-}
-
-.qx-toggle-pair-label {
-  font-size: var(--font-ui-smaller);
-  color: var(--text-muted);
 }
 
 // "Task statuses": one row per status, its symbol and name with the buttons beside them, the inputs on a line of their

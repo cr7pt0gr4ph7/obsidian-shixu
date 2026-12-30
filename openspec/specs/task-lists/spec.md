@@ -211,7 +211,7 @@ the section it shows.
 - **WHEN** the user deletes the list `Old`, undoes it and opens "Activity"
 - **THEN** it shows the entry `Undone: delete list "Old"`, and clicking it opens the list `Old`
 
-### Requirement: List for tasks from outside
+### Requirement: Default list for incoming tasks
 
 New tasks from external apps, `obsidian://quiet-tasks` links and the plugin API that name neither a list nor a
 parent SHALL go to one list chosen in the settings, `Inbox` by default, the same on all synced devices (see settings
@@ -226,24 +226,24 @@ A task added there SHALL NOT change which list new tasks in the view and tasks c
 the list of the user's previous new task.
 
 #### Scenario: Created with the first task
-- **GIVEN** the only list is `Work`, and "List for tasks from outside" is `Inbox`
+- **GIVEN** the only list is `Work`, and "Default list for incoming tasks" is `Inbox`
 - **WHEN** a link adds `Call Anna` without asking
 - **THEN** `Inbox.md` is created with `- [ ] Call Anna`
 
 #### Scenario: Dialog cancelled
-- **GIVEN** the only list is `Work`, and "List for tasks from outside" is `Inbox`
+- **GIVEN** the only list is `Work`, and "Default list for incoming tasks" is `Inbox`
 - **WHEN** a link opens the "New task" dialog
 - **THEN** `Inbox` is selected
 - **WHEN** the user closes the dialog
 - **THEN** no file is created
 
 #### Scenario: Two tasks at once
-- **GIVEN** the only list is `Work`, and "List for tasks from outside" is `Inbox`
+- **GIVEN** the only list is `Work`, and "Default list for incoming tasks" is `Inbox`
 - **WHEN** a script adds two tasks without waiting in between
 - **THEN** both are in `Inbox`
 
 #### Scenario: List renamed
-- **GIVEN** "List for tasks from outside" is `Inbox`
+- **GIVEN** "Default list for incoming tasks" is `Inbox`
 - **WHEN** the user renames `Inbox` to `Unsorted`
 - **THEN** the setting is `Unsorted`
 
@@ -253,7 +253,7 @@ The user SHALL be able to rename a list from its menu ("Rename list"). The file 
 the new name's path (creating folders as needed) and its first heading line SHALL be replaced with
 the new name. The list's color, icon, position in the list order and favorite pin SHALL carry over,
 and contexts with it as their default list SHALL keep it (see contexts "Default list of a context"),
-as SHALL "List for tasks from outside".
+as SHALL "Default list for incoming tasks".
 Renaming SHALL be refused if the target file exists.
 
 #### Scenario: Rename keeps appearance

@@ -540,7 +540,7 @@ Past goals SHALL refuse a dragged task.
 An active goal whose period has started (or that has no start) SHALL be marked as neglected when it
 has no open work item, with the text "No open task", or when its last completed work item is more
 than N days old, with the text "Nothing completed for D days" (or weeks or months, by the steps of
-"Time left"). N is the setting "Mark goals as neglected after" (see settings "Neglected goals
+"Time left"). N is the setting "Mark goals as neglected after N days" (see settings "Neglected goals
 setting"); 0 SHALL turn both marks off. For a goal without a completed work item the days SHALL be
 counted from the start of its period, or from the creation of its note if it has no start.
 

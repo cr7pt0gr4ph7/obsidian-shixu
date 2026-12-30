@@ -1,4 +1,4 @@
-import { App, ButtonComponent, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
+import { App, ButtonComponent, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion, setTooltip } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { quickAddLanguageDesc } from "./quickAddHelp";
@@ -32,9 +32,11 @@ import {
 import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
 import { MAX_SETTINGS_BACKUPS, toBackupCount } from "./backups";
 import { groupDescription, renderSettingPages } from "./compat";
-import { dateChipDefinitions } from "./chips";
+import { dateChipPages } from "./chips";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { html } from "#obsidian-plugin/utilities/html-fragments";
+import { CALENDAR_REFRESH_INTERVALS, refreshIntervalLabel, refreshIntervalMs } from "#obsidian-plugin/calendar/refreshInterval";
+import { tabIndentsHere } from "#obsidian-plugin/view/inlineKeys";
 import {
   BREAK_MINUTES_RANGE,
   DEFAULT_BREAK_MINUTES,
@@ -47,7 +49,7 @@ import {
 } from "#obsidian-plugin/features/planning/planning";
 import { WEEKDAYS } from "@quiet-tasks/expression-parser";
 import type QxPlugin from "#obsidian-plugin/main";
-import { normalizeFilePath, type Retention } from "@quiet-tasks/task-store/history/file";
+import { normalizeFilePath, retentionDays, type Retention } from "@quiet-tasks/task-store/history/file";
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
@@ -121,7 +123,7 @@ export class QxSettingTab extends PluginSettingTab {
     search.inputEl.addEventListener("change", save);
   }
 
-  /** The list input of "List for tasks from outside": empty means the default, a list that does not exist yet stays shown */
+  /** The list input of "Default list for incoming tasks": empty means the default, a list that does not exist yet stays shown */
   // @tg: implements:: [[openspec:settings#Capture settings]]
   private bindIncomingTaskList(text: TextComponent) {
     const { store } = this.plugin;
@@ -167,8 +169,10 @@ export class QxSettingTab extends PluginSettingTab {
     whatNowManualOrder: () => this.plugin.store.trigger("update"),
     // Open views attach or drop their row swipes when they see the change (see `Body.svelte`)
     swipeActions: () => this.plugin.store.trigger("update"),
+    // The description of "Refresh calendars" names the interval
+    calendarRefreshInterval: () => this.refresh(),
     // The usage hint about it is not needed any more
-    tabIndents: (on) => this.plugin.hints.events.trigger("keys.tabIndents", { on: on as boolean }),
+    tabIndents: () => this.plugin.hints.events.trigger("keys.tabIndents", { on: tabIndentsHere(this.plugin.settings) }),
   };
 
   getControlValue(key: string): unknown {
@@ -326,6 +330,7 @@ export class QxSettingTab extends PluginSettingTab {
       {
         type: "group",
         heading: tr("settings.general"),
+        cls: "qx-wrapped-values",
         items: [
           {
             name: tr("settings.language"),
@@ -340,6 +345,7 @@ export class QxSettingTab extends PluginSettingTab {
               },
             },
           },
+          this.quickAddLanguagesPage(),
           {
             name: tr("settings.defaultView"),
             desc: tr("settings.defaultViewDesc"),
@@ -364,17 +370,6 @@ export class QxSettingTab extends PluginSettingTab {
             },
           },
           {
-            name: tr("settings.autoPostponeOverdueTasks"),
-            desc: tr("settings.autoPostponeDesc"),
-            control: { type: "toggle", key: "autoPostpone" },
-          },
-          {
-            id: "deadlineWarnDays",
-            name: tr("settings.deadlineWarnDays"),
-            desc: tr("settings.deadlineWarnDaysDesc"),
-            render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
-          },
-          {
             name: tr("settings.weekStartsOn"),
             desc: trHtml("settings.weekStartsOnDesc"),
             control: {
@@ -384,12 +379,16 @@ export class QxSettingTab extends PluginSettingTab {
               options: Object.fromEntries(WEEKDAYS.map((day, i) => [day, tr("settings.weekdays", { returnObjects: true })[i]])),
             },
           },
+          {
+            name: tr("settings.autoPostponeOverdueTasks"),
+            desc: tr("settings.autoPostponeDesc"),
+            control: { type: "toggle", key: "autoPostpone" },
+          },
           this.dialogsPage(),
           this.hintDefinition(),
         ],
       },
       this.pageLinks(),
-      this.todayDefinitions(),
       this.quirkDefinitions(),
       {
         type: "group",
@@ -439,13 +438,14 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.filesPage"),
           desc: tr("settings.filesPageDesc"),
           displayValue: () => this.folderSummary(),
-          items: [this.folderDefinitions(), ...this.fieldDefinitions()],
+          items: [this.folderDefinitions(), this.specialFileDefinitions(), ...this.fieldDefinitions()],
         },
         {
           type: "page",
           id: "history",
           name: tr("settings.historyPage"),
           desc: tr("settings.historyPageDesc"),
+          displayValue: () => this.historySummary(),
           items: [this.historyDefinitions(), this.backupDefinitions()],
         },
         {
@@ -453,14 +453,14 @@ export class QxSettingTab extends PluginSettingTab {
           id: "tasks",
           name: tr("settings.tasksPage"),
           desc: tr("settings.tasksPageDesc"),
-          items: [this.keywordDefinitions(), this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
+          items: [this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
         },
         {
           type: "page",
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
-          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions()],
+          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions(), this.statusBarDefinitions()],
         },
         {
           type: "page",
@@ -472,25 +472,22 @@ export class QxSettingTab extends PluginSettingTab {
         // On computers only
         ...(this.plugin.externalApps
           ? [
-              {
-                type: "page" as const,
-                id: "external-apps",
-                name: tr("externalApps.heading"),
-                desc: tr("settings.externalAppsPageDesc"),
-                displayValue: () => tr(this.plugin.externalApps?.apps.enabled ? "settings.platformOn" : "settings.platformOff"),
-                items: this.externalAppsDefinitions(),
-              },
-            ]
+            {
+              type: "page" as const,
+              id: "external-apps",
+              name: tr("externalApps.heading"),
+              desc: tr("settings.externalAppsPageDesc"),
+              displayValue: () => this.externalAppsSummary(),
+              items: this.externalAppsDefinitions(),
+            },
+          ]
           : []),
         {
           type: "page",
           id: "calendars",
           name: tr("calendar.heading"),
           desc: tr("settings.calendarsPageDesc"),
-          displayValue: () => {
-            const count = this.plugin.settings.calendarFeeds.length;
-            return count ? tr("calendar.feedCount", { count }) : "";
-          },
+          displayValue: () => tr("calendar.feedCount", { count: this.plugin.settings.calendarFeeds.length }),
           items: this.calendarDefinitions(),
         },
       ],
@@ -536,6 +533,101 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
+  /**
+   * "Special files", after "Folders": the paths of the files the plugin writes itself, first the one kept among the
+   * notes, then those in the plugin's folder by default. Each is also offered with the settings of its area
+   */
+  // @tg: implements:: [[openspec:settings#Special files]]
+  // @tg: implements:: [[decisions#Paths of special files are shown twice]]
+  private specialFileDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.specialFilesHeading"),
+      items: [
+        groupDescription(tr("settings.specialFilesDesc")),
+        this.focusLogFileSetting(),
+        this.activityLogFileSetting(),
+        this.deletedTasksFileSetting(),
+      ],
+    };
+  }
+
+  private focusLogFileSetting(): SettingDefinition {
+    return this.fileSetting(
+      "focusLogFile",
+      tr("settings.focusLogFile"),
+      trHtml("settings.focusLogFileDesc"),
+      () => this.initialFocusLogFile(),
+      (v) => this.focusLogPath(v)
+    );
+  }
+
+  private activityLogFileSetting(): SettingDefinition {
+    return this.fileSetting(
+      "activityLogFile",
+      tr("settings.activityLogFile"),
+      tr("settings.activityLogFileDesc"),
+      () => this.plugin.store.activity.defaultPath,
+      normalizeFilePath
+    );
+  }
+
+  private deletedTasksFileSetting(): SettingDefinition {
+    return this.fileSetting(
+      "deletedTasksFile",
+      tr("settings.deletedTasksFile"),
+      tr("settings.deletedTasksFileDesc"),
+      () => this.plugin.store.deleted.defaultPath,
+      normalizeFilePath
+    );
+  }
+
+  /**
+   * A row with the path of a file. The path is saved only when the input is left or Enter is pressed; `clean` turns what
+   * was typed into the path to save
+   */
+  private fileSetting(
+    key: "focusLogFile" | "activityLogFile" | "deletedTasksFile",
+    name: string,
+    desc: string | DocumentFragment,
+    placeholder: () => string,
+    clean: (input: string) => string
+  ): SettingDefinition {
+    return {
+      id: key,
+      name,
+      desc,
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
+          // The tooltip shows the whole path, which is often wider than the input. It sets `aria-label`, so the input is
+          // named by its row instead
+          setting.nameEl.id = `qx-setting-${key}`;
+          text.inputEl.setAttribute("aria-labelledby", setting.nameEl.id);
+          const showPath = () => setTooltip(text.inputEl, text.getValue() || placeholder());
+          showPath();
+          text.inputEl.addEventListener("input", showPath);
+          const save = () => {
+            const value = clean(text.getValue());
+            text.setValue(value);
+            showPath();
+            if (value === this.plugin.settings[key]) return;
+            this.plugin.settings[key] = value;
+            void (async () => {
+              await this.plugin.saveSettings();
+              // The old file may have been a list or a memo, the new one no longer is: read the lists again
+              await this.plugin.store.load();
+              this.plugin.store.trigger("update");
+            })();
+          };
+          text.inputEl.addEventListener("change", save);
+          text.inputEl.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") save();
+          });
+        }),
+    };
+  }
+
   /** The task, memo, goal and template folder, one per line, for the link to "Folders & files" */
   // @tg: implements:: [[openspec:settings#Folder settings]]
   private folderSummary(): string {
@@ -544,7 +636,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The groups after "Folders" on the page "Folders & files": links to the pages with the statuses and the field names,
+   * The groups after "Special files" on the page "Folders & files": links to the pages with the statuses and the field names,
    * then how task lines are written and what is kept in list files
    */
   private fieldDefinitions(): SettingDefinitionGroup[] {
@@ -1084,7 +1176,7 @@ export class QxSettingTab extends PluginSettingTab {
 
   /**
    * A field for a whole number of days from 0 to `max`, saved on leaving it; other input is reset with a notice
-   * ("Warn before a deadline", "Mark goals as neglected after")
+   * ("Warn N days before deadline", "Mark goals as neglected after N days")
    */
   // @tg: implements:: [[openspec:settings#Deadline warning setting]]
   // @tg: implements:: [[openspec:settings#Neglected goals setting]]
@@ -1147,9 +1239,9 @@ export class QxSettingTab extends PluginSettingTab {
     });
   }
 
-  /** The status bar item; phones have no status bar, so there the group says so and both settings are disabled */
+  /** "Status bar", last on its page: the status bar item; phones have no status bar, so there the group says so and both settings are disabled */
   // @tg: implements:: [[openspec:settings#Status bar settings]]
-  private todayDefinitions(): SettingDefinitionGroup {
+  private statusBarDefinitions(): SettingDefinitionGroup {
     const mobile = Platform.isMobile;
     return {
       type: "group",
@@ -1170,6 +1262,23 @@ export class QxSettingTab extends PluginSettingTab {
             options: { panel: tr("settings.statusBarClickPanel"), day: tr("settings.statusBarClickDay") },
             disabled: mobile,
           },
+        },
+      ],
+    };
+  }
+
+  /** "Reminders", first on its page: from how many days before it a deadline is highlighted */
+  // @tg: implements:: [[openspec:settings#Deadline warning setting]]
+  private reminderDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.remindersHeading"),
+      items: [
+        {
+          id: "deadlineWarnDays",
+          name: tr("settings.deadlineWarnDays"),
+          desc: tr("settings.deadlineWarnDaysDesc"),
+          render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
         },
       ],
     };
@@ -1254,9 +1363,9 @@ export class QxSettingTab extends PluginSettingTab {
   private interactionSetting(key: "tabIndents" | "swipeActions" | "doubleClickOpensDetails" | "doubleClickEditsTitle" | "checkingAnimation" | "batchClickSelectsOnly"): SettingDefinition {
     return {
       name: tr(`settings.${key}`),
-      desc: html`${tr(`settings.${key}Desc`)} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>`,
+      desc: tr(`settings.${key}Note`, { defaultValue: ""}) ? html`${html.fragment(trHtml(`settings.${key}Desc`))} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>` : trHtml(`settings.${key}Desc`),
       control:
-        key === "tabIndents" || key === "swipeActions"
+        key === "swipeActions"
           ? { type: "toggle", key }
           : { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: platformChoiceOptions() },
     };
@@ -1265,8 +1374,9 @@ export class QxSettingTab extends PluginSettingTab {
   /** "Accessibility": the settings of other pages that can get in the way of screen readers or of the keyboard */
   // @tg: implements:: [[openspec:settings#Accessibility page]]
   // @tg: implements:: [[decisions#Accessibility settings are shown twice]]
-  private accessibilityDefinitions(): SettingDefinitionGroup[] {
+  private accessibilityDefinitions(): SettingDefinitionItem[] {
     return [
+      groupDescription(tr("settings.accessibilityPageDesc")),
       { type: "group", heading: tr("settings.keyboardHeading"), items: [this.interactionSetting("tabIndents")] },
       { type: "group", heading: tr("settings.motionHeading"), items: [this.interactionSetting("checkingAnimation")] },
       {
@@ -1282,13 +1392,13 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Date chips": the date chips of "New task" and of the task details */
+  /** "Date chips": the links to the pages with the date chips of "New task" and of the task details */
   // @tg: implements:: [[openspec:settings#Date chip settings]]
   private dateChipDefinitions(): SettingDefinitionGroup {
-    return { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) };
+    return { type: "group", heading: tr("settings.dateChipsHeading"), cls: "qx-wrapped-values", items: dateChipPages(this.plugin) };
   }
 
-  /** "Task rows", "Keyboard", "Drag and drop" and "Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */
+  /** "Task rows", "Task rows: Drag and drop" and "Task rows: Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */
   // @tg: implements:: [[openspec:settings#Working with tasks]] {reviewed: "fp:be5d80d24e70"}
   private interactionDefinitions(): SettingDefinitionGroup[] {
     return [
@@ -1299,13 +1409,9 @@ export class QxSettingTab extends PluginSettingTab {
           this.interactionSetting("swipeActions"),
           this.interactionSetting("doubleClickOpensDetails"),
           this.interactionSetting("doubleClickEditsTitle"),
+          this.interactionSetting("tabIndents"),
           this.interactionSetting("checkingAnimation"),
         ],
-      },
-      {
-        type: "group",
-        heading: tr("settings.keyboardHeading"),
-        items: [this.interactionSetting("tabIndents")],
       },
       {
         type: "group",
@@ -1349,7 +1455,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Focus": the mode and lengths of focus sessions and breaks, the sound and notification, the status bar item and the
+   * "Focus timer": the mode and lengths of focus sessions and breaks, the sound and notification, the status bar item and the
    * focus log file. Numbers are checked against their ranges when the input is left. Changes apply to the next session.
    */
   // @tg: implements:: [[openspec:settings#Focus settings]]
@@ -1368,6 +1474,7 @@ export class QxSettingTab extends PluginSettingTab {
         }),
     });
     const items: SettingDefinition[] = [
+      groupDescription(tr("settings.focusDesc")),
       {
         name: tr("settings.focusMode"),
         desc: tr("settings.focusModeDesc"),
@@ -1392,16 +1499,7 @@ export class QxSettingTab extends PluginSettingTab {
         { name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } }
       );
     }
-    items.push({
-      id: "focusLogFile",
-      name: tr("settings.focusLogFile"),
-      desc: trHtml("settings.focusLogFileDesc"),
-      render: (setting) =>
-        void setting.addText((text) => {
-          text.setPlaceholder(this.initialFocusLogFile()).setValue(this.plugin.settings.focusLogFile);
-          text.inputEl.addEventListener("change", () => void this.commitFocusLogFile(text.inputEl));
-        }),
-    });
+    items.push(this.focusLogFileSetting());
     return { type: "group", heading: tr("settings.focusHeading"), items };
   }
 
@@ -1483,6 +1581,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.whatNowHeading"),
         items: [
+          groupDescription(tr("settings.whatNowDesc")),
           {
             name: tr("settings.whatNowManualOrder"),
             desc: trHtml("settings.whatNowManualOrderDesc"),
@@ -1493,7 +1592,12 @@ export class QxSettingTab extends PluginSettingTab {
               options: { tie: tr("settings.whatNowManualOrderTie"), first: tr("settings.whatNowManualOrderFirst") },
             },
           },
-          { id: "durationTags", name: tr("settings.durationTags"), desc: tr("settings.durationTagsDesc"), render: (setting) => this.addRowButton(setting, tr("settings.durationTagAdd"), addTag) },
+          {
+            id: "durationTags",
+            name: tr("settings.durationTags"),
+            desc: tr("settings.durationTagsDesc"),
+            render: (setting) => this.addRowButton(setting, tr("settings.durationTagAdd"), addTag),
+          },
         ],
       },
       {
@@ -1526,23 +1630,17 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The focus log file: cleaned like a list name, with `.md` added if it has no extension; empty restores the initial
-   * path. The old file is neither moved nor changed; statistics read the new one.
+   * The focus log file typed in the settings: cleaned like a list name, with `.md` added if it has no extension; empty
+   * restores the initial path. The old file is neither moved nor changed; statistics read the new one.
    */
   // @tg: implements:: [[openspec:settings#Focus log file setting]]
-  private async commitFocusLogFile(input: HTMLInputElement) {
-    const segments = input.value
+  private focusLogPath(input: string): string {
+    const segments = input
       .split("/")
       .map((seg) => seg.trim().replace(/[\\:*?"<>|]/g, "_"))
       .filter((seg) => seg && seg !== "." && seg !== "..");
-    let value = segments.length ? normalizePath(segments.join("/")) : this.initialFocusLogFile();
-    if (!/\.[^/.]+$/.test(value)) value += ".md";
-    input.value = value;
-    if (value === this.plugin.settings.focusLogFile) return;
-    this.plugin.settings.focusLogFile = value;
-    await this.plugin.saveSettings();
-    await this.plugin.store.load();
-    this.plugin.store.trigger("update");
+    const value = segments.length ? normalizePath(segments.join("/")) : this.initialFocusLogFile();
+    return /\.[^/.]+$/.test(value) ? value : `${value}.md`;
   }
 
   /**
@@ -1553,8 +1651,6 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Streak settings]]
   // @tg: implements:: [[openspec:settings#Daily goal setting]]
   private motivationDefinitions(): SettingDefinitionGroup[] {
-    const weekdays = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
-    const short = tr("date.weekdaysMin", { returnObjects: true }) as unknown as string[];
     return [
       {
         type: "group",
@@ -1590,29 +1686,10 @@ export class QxSettingTab extends PluginSettingTab {
       {
         type: "group",
         heading: tr("settings.streakHeading"),
+        cls: "qx-wrapped-values",
         items: [
-          {
-            id: "restDays",
-            name: tr("settings.restDays"),
-            desc: tr("settings.restDaysDesc"),
-            // One toggle per weekday, Monday to Sunday, each with the weekday's short name in front of it
-            render: (setting) => {
-              setting.setClass("qx-rest-days");
-              weekdays.forEach((name, i) => {
-                const day = (i + 1) % 7;
-                // One element per day, so that a line never ends between a name and its toggle
-                const dayEl = setting.controlEl.createSpan({ cls: "qx-toggle-pair" });
-                dayEl.createSpan({ cls: "qx-toggle-pair-label", text: short[i] ?? name, attr: { "aria-hidden": "true" } });
-                setting.addToggle((toggle) => {
-                  toggle
-                    .setValue((this.plugin.settings.restDays || []).includes(day))
-                    .setTooltip(name)
-                    .onChange((on) => void this.setRestDay(day, on));
-                  dayEl.appendChild(toggle.toggleEl);
-                });
-              });
-            },
-          },
+          groupDescription(tr("settings.streakDesc")),
+          this.restDaysPage(),
           {
             id: "dayOffTag",
             name: tr("settings.dayOffTag"),
@@ -1646,10 +1723,45 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
+  /** "Rest days": the link names the chosen weekdays; the page has one toggle per weekday, Monday to Sunday */
+  // @tg: implements:: [[openspec:settings#Streak settings]]
+  private restDaysPage(): SettingDefinitionPage {
+    const names = tr("settings.weekdays", { returnObjects: true }) as unknown as string[];
+    const days = names.map((name, i) => ({ name, day: (i + 1) % 7 }));
+    const isOn = (day: number) => this.plugin.settings.restDays.includes(day);
+    const desc = tr("settings.restDaysDesc");
+    return {
+      type: "page",
+      id: "restDays",
+      name: tr("settings.restDays"),
+      desc,
+      displayValue: () =>
+        days
+          .filter(({ day }) => isOn(day))
+          .map(({ name }) => name)
+          .join(tr("common.listSeparator")) || tr("settings.noneChosen"),
+      items: [
+        {
+          type: "group",
+          items: [
+            groupDescription(desc),
+            ...days.map(
+              ({ name, day }): SettingDefinition => ({
+                id: `restDay${day}`,
+                name,
+                render: (setting) => void setting.addToggle((toggle) => toggle.setValue(isOn(day)).onChange((on) => void this.setRestDay(day, on))),
+              })
+            ),
+          ],
+        },
+      ],
+    };
+  }
+
   /** Turn a weekday (0 = Sunday) on or off under "Rest days" */
   // @tg: implements:: [[openspec:settings#Streak settings]]
   private async setRestDay(day: number, on: boolean) {
-    const set = new Set(this.plugin.settings.restDays || []);
+    const set = new Set(this.plugin.settings.restDays);
     if (on) set.add(day);
     else set.delete(day);
     this.plugin.settings.restDays = toRestDays([...set]);
@@ -1943,6 +2055,12 @@ export class QxSettingTab extends PluginSettingTab {
       },
     });
 
+    const interval = this.plugin.settings.calendarRefreshInterval;
+    const refreshDesc =
+      refreshIntervalMs(interval) !== null
+        ? trHtml("settings.calendarRefreshEvery", { interval: refreshIntervalLabel(interval) })
+        : trHtml(interval === "manual" ? "settings.calendarRefreshManual" : "settings.calendarRefreshStartup");
+
     return [
       {
         type: "group",
@@ -1985,9 +2103,24 @@ export class QxSettingTab extends PluginSettingTab {
           {
             id: "refreshCalendars",
             name: tr("calendar.refreshName"),
-            desc: tr("calendar.refreshDesc"),
+            desc: refreshDesc,
             render: (setting) =>
-              void setting.addButton((button) => button.setButtonText(tr("calendar.refresh")).onClick(() => void this.plugin.refreshCalendars(true))),
+              void setting.addButton((button) =>
+                button
+                  .setIcon("refresh-cw")
+                  .setTooltip(tr("calendar.refresh"))
+                  .onClick(() => void this.plugin.refreshCalendars(true))
+              ),
+          },
+          {
+            name: tr("calendar.intervalName"),
+            desc: trHtml("settings.calendarIntervalDesc"),
+            control: {
+              type: "dropdown",
+              key: "calendarRefreshInterval",
+              defaultValue: DEFAULT_SETTINGS.calendarRefreshInterval,
+              options: Object.fromEntries(CALENDAR_REFRESH_INTERVALS.map((i) => [i, refreshIntervalLabel(i)])),
+            },
           },
           {
             id: "storeFeedUrlsAsSecrets",
@@ -2013,28 +2146,48 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */
+  /** The names of the quick add languages turned on, and on a second line how many more there are, for the link to their page */
+  // @tg: implements:: [[openspec:settings#Quick add settings and help]]
+  private quickAddLanguagesSummary(): string {
+    const on = QUICK_ADD_LANGS.filter((l) => this.plugin.settings.quickAddLanguages.includes(l));
+    const names = on.map((l) => tr(`settings.quickAddLang.${l}`)).join(tr("common.listSeparator")) || tr("settings.noneChosen");
+    const more = QUICK_ADD_LANGS.length - on.length;
+    return more ? `${names}\n${tr("settings.quickAddMoreLanguages", { count: more })}` : names;
+  }
+
+  /**
+   * The page "Quick add languages", linked from "General" with the names of the languages turned on: one toggle per
+   * language; the description lists that language's recognized keywords and forms
+   */
   // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]] {reviewed: "fp:8bb9ac1b393f"}
   // @tg: implements:: [[openspec:settings#Quick add settings and help]] {reviewed: "fp:8bb9ac1b393f"}
-  private keywordDefinitions(): SettingDefinitionGroup {
+  private quickAddLanguagesPage(): SettingDefinitionPage {
     return {
-      type: "group",
-      heading: tr("settings.quickAddHeading"),
+      type: "page",
+      id: "quick-add-languages",
+      name: tr("settings.quickAddLanguages"),
+      desc: tr("settings.quickAddLanguagesDesc"),
+      displayValue: () => this.quickAddLanguagesSummary(),
       items: [
-        groupDescription(trHtml("settings.quickAddDesc")),
-        ...QUICK_ADD_LANGS.map(
-          (l): SettingDefinition => ({
-            name: tr(`settings.quickAddLang.${l}`),
-            desc: quickAddLanguageDesc(l),
-            control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
-          })
-        ),
+        {
+          type: "group",
+          items: [
+            groupDescription(trHtml("settings.quickAddDesc")),
+            ...QUICK_ADD_LANGS.map(
+              (l): SettingDefinition => ({
+                name: tr(`settings.quickAddLang.${l}`),
+                desc: quickAddLanguageDesc(l),
+                control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
+              })
+            ),
+          ],
+        },
       ],
     };
   }
 
   /**
-   * "From links and notes": the list for tasks from outside, adding tasks from `obsidian://quiet-tasks` links without the
+   * "Adding tasks from the outside": the list for tasks from outside, adding tasks from `obsidian://quiet-tasks` links without the
    * dialog, and "Replace selection with link"
    */
   // @tg: implements:: [[openspec:settings#Capture settings]]
@@ -2061,6 +2214,14 @@ export class QxSettingTab extends PluginSettingTab {
         },
       ],
     };
+  }
+
+  /** Whether external apps are allowed, and on a second line how many are connected, for the link to "External apps" */
+  // @tg: implements:: [[openspec:settings#External apps settings]]
+  private externalAppsSummary(): string {
+    const apps = this.plugin.externalApps?.apps;
+    const count = apps?.list.length ?? 0;
+    return `${tr(apps?.enabled ? "settings.platformOn" : "settings.platformOff")}\n${count ? tr("externalApps.connectedCount", { count }) : tr("externalApps.noneConnected")}`;
   }
 
   /** The page "External apps" (computers only): the switch of the local server with its state, and the connected apps */
@@ -2184,10 +2345,28 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
-  /**
-   * "History": how long deleted tasks and the activity log are kept, and their files. A path is saved only when its
-   * input is left or Enter is pressed; empty means the default file in the plugin's folder
-   */
+  /** How long deleted tasks and the activity log are kept and how many backups, one per line, for the link to "History & backups" */
+  // @tg: implements:: [[openspec:settings#Settings pages]]
+  private historySummary(): string {
+    const { keepDeletedTasks, keepActivityLog, settingsBackups } = this.plugin.settings;
+    const deletedDays = retentionDays(keepDeletedTasks);
+    const logDays = retentionDays(keepActivityLog);
+    return [
+      keepDeletedTasks === "off"
+        ? tr("settings.historySummary.deletedOff")
+        : deletedDays === null
+          ? tr("settings.historySummary.deletedForever")
+          : tr("settings.historySummary.deletedDays", { days: deletedDays }),
+      keepActivityLog === "off"
+        ? tr("settings.historySummary.logOff")
+        : logDays === null
+          ? tr("settings.historySummary.logForever")
+          : tr("settings.historySummary.logDays", { days: logDays }),
+      settingsBackups ? tr("settings.historySummary.backups", { count: settingsBackups }) : tr("settings.historySummary.backupsOff"),
+    ].join("\n");
+  }
+
+  /** "History": how long deleted tasks and the activity log are kept, and their files, which are also under "Special files" */
   // @tg: implements:: [[openspec:settings#History settings]]
   private historyDefinitions(): SettingDefinitionGroup {
     const retention = (key: "keepDeletedTasks" | "keepActivityLog", name: string, desc: string): SettingDefinition => ({
@@ -2195,40 +2374,15 @@ export class QxSettingTab extends PluginSettingTab {
       desc,
       control: { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: retentionOptions() },
     });
-    const path = (key: "deletedTasksFile" | "activityLogFile", name: string, desc: string, placeholder: () => string): SettingDefinition => ({
-      id: key,
-      name,
-      desc,
-      render: (setting) =>
-        void setting.addText((text) => {
-          text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
-          const save = () => {
-            const value = normalizeFilePath(text.getValue());
-            text.setValue(value);
-            if (value === this.plugin.settings[key]) return;
-            this.plugin.settings[key] = value;
-            void (async () => {
-              await this.plugin.saveSettings();
-              // The old file may have been a list or a memo, the new one no longer is: read the lists again
-              await this.plugin.store.load();
-              this.plugin.store.trigger("update");
-            })();
-          };
-          text.inputEl.addEventListener("change", save);
-          text.inputEl.addEventListener("keydown", (ev) => {
-            if (ev.key === "Enter") save();
-          });
-        }),
-    });
     return {
       type: "group",
       heading: tr("settings.history"),
       items: [
         groupDescription(tr("settings.historyDesc")),
         retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc")),
-        path("deletedTasksFile", tr("settings.deletedTasksFile"), tr("settings.deletedTasksFileDesc"), () => this.plugin.store.deleted.defaultPath),
+        this.deletedTasksFileSetting(),
         retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),
-        path("activityLogFile", tr("settings.activityLogFile"), tr("settings.activityLogFileDesc"), () => this.plugin.store.activity.defaultPath),
+        this.activityLogFileSetting(),
       ],
     };
   }

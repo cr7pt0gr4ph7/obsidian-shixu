@@ -42,6 +42,7 @@ import { DAY_EMOJIS, setDayEmoji, setEmojiShorthands, setInsertSpaceAfterDateEmo
 import { readUseTab } from "./editorIndent";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { QxSettingTab } from "./settings/view";
+import { tabIndentsHere } from "./view/inlineKeys";
 import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
 import { statusBarText, todaySummary } from "@quiet-tasks/task-views/today";
@@ -60,7 +61,8 @@ import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, capt
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
 import { handleQxLink, type LinkHost } from "./features/obsidian-links/uri";
 import type { CaptureHost } from "./features/capture/captureUi";
-import { CalendarStore, REFRESH_INTERVAL, type CacheEntry } from "./calendar/store";
+import { CalendarStore, type CacheEntry } from "./calendar/store";
+import { REFRESH_CHECK_INTERVAL, refreshIntervalMs, toCalendarRefreshInterval } from "./calendar/refreshInterval";
 import { normalizeFeeds, sourceKind } from "@quiet-tasks/calendar/feeds";
 import { normalizeFilePath, pluginFolder, toRetention } from "@quiet-tasks/task-store/history/file";
 import { migrateFromShixu } from "./features/migration/shixu";
@@ -121,7 +123,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings(), (action) => this.runHintAction(action));
     setActiveHints(this.hints);
     this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
-    this.hints.events.trigger("keys.tabIndents", { on: this.settings.tabIndents });
+    this.hints.events.trigger("keys.tabIndents", { on: tabIndentsHere(this.settings) });
 
     this.store = new TaskStore(this.app, () => this.settings, pluginFolder(this.app, this.manifest));
     this.store.saveSettings = () => this.saveSettings();
@@ -252,7 +254,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         this.focus.restore();
         this.updateStatusBar();
         // Calendars after the tasks, so a board is shown before the feeds are read
-        void this.calendar.loadCache().then(() => this.refreshCalendars(false));
+        void this.calendar.loadCache().then(() => {
+          if (this.settings.calendarRefreshInterval !== "manual") void this.refreshCalendars(false);
+        });
       });
       void this.adoptOpenViews();
     });
@@ -262,9 +266,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       window.setInterval(() => {
         void this.checkDayRollover();
         this.updateStatusBar();
-        this.refreshCalendarsIfDue(true);
       }, 60000)
     );
+    this.registerInterval(window.setInterval(() => this.refreshCalendarsIfDue(true), REFRESH_CHECK_INTERVAL));
   }
 
   /**
@@ -344,7 +348,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       },
       secrets: () => this.secretStorage(),
     });
-    // Back in the foreground (also the phone app): refresh when the last refresh is more than 30 minutes old
+    // Back in the foreground (also the phone app): refresh when the last refresh is older than "Refresh interval"
     this.registerDomEvent(document, "visibilitychange", () => {
       if (document.visibilityState === "visible") this.refreshCalendarsIfDue(false);
     });
@@ -358,11 +362,13 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     return { get: (name) => storage.getSecret(name), set: (name, value) => storage.setSecret(name, value) };
   }
 
-  /** Refresh the feeds when the last refresh is 30 minutes old; with `viewOnly`, only while a Quiet Tasks view is open */
+  /** Refresh the feeds when the last refresh is as old as "Refresh interval", if it is a time; with `viewOnly`, only while a Quiet Tasks view is open */
+  // @tg: implements:: [[openspec:calendar-events#Refresh interval]]
   private refreshCalendarsIfDue(viewOnly: boolean) {
+    const interval = refreshIntervalMs(this.settings.calendarRefreshInterval);
+    if (interval === null || this.calendar.refreshing || Date.now() - this.calendar.lastRefresh < interval) return;
     if (this.firstLoad === null || !this.settings.calendarFeeds.some((f) => f.enabled)) return;
     if (viewOnly && this.app.workspace.getLeavesOfType(VIEW_TYPE_QX).length === 0) return;
-    if (Date.now() - this.calendar.lastRefresh < REFRESH_INTERVAL) return;
     void this.refreshCalendars(false);
   }
 
@@ -585,7 +591,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   private runHintAction(action: HintAction) {
     switch (action) {
       case "enable-tab-indents":
-        this.settings.tabIndents = true;
+        this.settings.tabIndents = "on";
         // Closes the card: its feature is known now
         this.hints.events.trigger("keys.tabIndents", { on: true });
         void this.saveSettings();
@@ -633,13 +639,13 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.listLayouts = Object.assign({}, loaded.listLayouts || {});
     settings.pinnedLists = Array.isArray(loaded.pinnedLists) ? [...loaded.pinnedLists] : [];
     settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
-    // Was a toggle before it could be limited to desktop or mobile devices
+    // Some of these were toggles before they could be limited to desktop or mobile devices
     settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
     settings.batchSelectionScope = loaded.batchSelectionScope === "global" ? "global" : "view";
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
-    settings.tabIndents = loaded.tabIndents === true;
+    settings.tabIndents = toPlatformChoice(loaded.tabIndents, DEFAULT_SETTINGS.tabIndents);
     settings.doubleClickEditsTitle = toPlatformChoice(loaded.doubleClickEditsTitle, DEFAULT_SETTINGS.doubleClickEditsTitle);
     settings.doubleClickOpensDetails = toPlatformChoice(loaded.doubleClickOpensDetails, DEFAULT_SETTINGS.doubleClickOpensDetails);
     settings.newTaskDateChips = toDateChips(loaded.newTaskDateChips, DEFAULT_NEW_TASK_DATE_CHIPS);
@@ -677,6 +683,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       settings[key] = Number.isInteger(v) && v >= min && v <= max ? v : DEFAULT_SETTINGS[key];
     }
     for (const key of ["autoStartBreaks", "focusSound", "focusNotification", "focusStatusBar"] as const) settings[key] = loaded[key] !== false;
+    settings.calendarRefreshInterval = toCalendarRefreshInterval(loaded.calendarRefreshInterval);
     settings.addFromLinksWithoutAsking = loaded.addFromLinksWithoutAsking === true;
     settings.replaceSelectionWithLink = loaded.replaceSelectionWithLink === true;
     settings.dialogs = toDialogAnswers(loaded.dialogs);

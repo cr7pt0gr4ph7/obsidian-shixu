@@ -340,10 +340,10 @@ devices with a fine pointer the hint SHALL never be shown.
 ### Requirement: Keys while typing hint
 
 When the user adds a subtask in an "Add subtask" field (see inline-add-row) while "Tab and Shift+Tab indent tasks" is
-off, the plugin SHALL show a hint in the Quiet Tasks view that names Alt+→ and Alt+← (one level down or up) and Alt+↑ and Alt+↓ (to
+off on the device, the plugin SHALL show a hint in the Quiet Tasks view that names Alt+→ and Alt+← (one level down or up) and Alt+↑ and Alt+↓ (to
 the previous or next task) and says that Tab and Shift+Tab can change the level too, but then no longer move the focus. Its
-button "Use Tab and Shift+Tab" SHALL turn the setting on, with a notice that says where to change it. Turning the
-setting on, here or in the settings, SHALL count as knowing the feature. On touch devices the hint SHALL never be shown.
+button "Use Tab and Shift+Tab" SHALL set it to "On", with a notice that says where to change it. Turning the
+setting on for the device, here or in the settings, SHALL count as knowing the feature. On touch devices the hint SHALL never be shown.
 
 #### Scenario: Turning Tab on from the hint
 - **GIVEN** the user added a subtask in an "Add subtask" field and the hint is shown

@@ -1,7 +1,10 @@
 // The keys that move what is typed in place: Alt with the arrow keys (→ and ← also as Tab and Shift+Tab, if the setting is on) in a row's title field move the edited task, in an "Add task" or
 // "Add subtask" field the place of the new task. The views' Scopes claim them before Obsidian's keymap runs a hotkey; the
 // fields handle them themselves while a suggestion list has the keymap.
+import { Platform } from "obsidian";
 import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
+import { platformChoiceApplies } from "@quiet-tasks/ui-obsidian/platform";
+import type { QxSettings } from "#obsidian-plugin/settings/index";
 import type { TaskHost } from "./host.svelte";
 
 /** In: one level down; out: one level up; up and down: among what is on the same level */
@@ -9,10 +12,15 @@ export type InlineMove = "in" | "out" | "up" | "down";
 
 const ARROWS: Record<string, InlineMove> = { ArrowRight: "in", ArrowLeft: "out", ArrowUp: "up", ArrowDown: "down" };
 
-/** Tab as Alt+→ and Shift+Tab as Alt+←, while the setting is on; null: another key, or the setting is off */
+/** Whether Tab and Shift+Tab indent tasks on this device */
+export function tabIndentsHere(settings: Pick<QxSettings, "tabIndents">): boolean {
+  return platformChoiceApplies(settings.tabIndents, Platform.isMobile);
+}
+
+/** Tab as Alt+→ and Shift+Tab as Alt+←, where the setting is on; null: another key, or the setting is off on this device */
 // @tg: implements:: [[openspec:task-operations#Tab as an indent key]]
 export function tabMoveOf(ctx: TaskHost, ev: KeyboardEvent): "in" | "out" | null {
-  if (ev.key !== "Tab" || isImeEvent(ev) || ev.ctrlKey || ev.metaKey || ev.altKey || !ctx.store.getSettings().tabIndents) return null;
+  if (ev.key !== "Tab" || isImeEvent(ev) || ev.ctrlKey || ev.metaKey || ev.altKey || !tabIndentsHere(ctx.store.getSettings())) return null;
   return ev.shiftKey ? "out" : "in";
 }
 

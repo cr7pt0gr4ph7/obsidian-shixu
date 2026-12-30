@@ -42,15 +42,14 @@ export interface FeedState {
   missingAddress: boolean;
 }
 
-/** Feeds are refreshed again after this long while a view is open, or when the window becomes visible after it */
-export const REFRESH_INTERVAL = 30 * 60 * 1000;
-
 export class CalendarStore extends Events {
   private states = new Map<string, FeedState>();
   /** Expanded events by range, reset on every change */
   private ranges = new Map<string, Map<string, DayEvent[]>>();
   /** Time of the last refresh of all feeds (0: none yet) */
   lastRefresh = 0;
+  /** Whether `refreshAll` is still waiting for a feed */
+  refreshing = false;
   /** Bumped on every change, so views can tell */
   rev = 0;
 
@@ -170,10 +169,15 @@ export class CalendarStore extends Events {
   // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
   async refreshAll(): Promise<string[]> {
     this.lastRefresh = Date.now();
+    this.refreshing = true;
     const failed: string[] = [];
-    for (const feed of this.host.feeds()) {
-      if (!feed.enabled) continue;
-      if (!(await this.refreshFeed(feed, false))) failed.push(feed.name || tr("calendar.unnamed"));
+    try {
+      for (const feed of this.host.feeds()) {
+        if (!feed.enabled) continue;
+        if (!(await this.refreshFeed(feed, false))) failed.push(feed.name || tr("calendar.unnamed"));
+      }
+    } finally {
+      this.refreshing = false;
     }
     this.changed();
     return failed;

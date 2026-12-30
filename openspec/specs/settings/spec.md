@@ -11,9 +11,9 @@ interface language.
 ### Requirement: General settings
 
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
-"Default view" (the section shown when the view opens),
-"Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
-on" (see "Week start setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
+"Quick add languages" (see "Quick add settings and help"),
+"Default view" (the section shown when the view opens), "Week starts on" (see "Week start setting"),
+"Move overdue tasks to today" (on by default), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
 sort order SHALL NOT be offered here, since the view's header offers it (see main-view, "Sort mode").
 
 #### Scenario: Change the default view
@@ -22,7 +22,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints"
+- **THEN** "General" offers "Language", "Quick add languages", "Default view", "Week starts on", "Move overdue tasks to today", "One-time questions" and "Usage hints"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
@@ -34,7 +34,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 ### Requirement: Settings pages
 
-The settings tab SHALL show "General", "Status bar" and "Quirks & workarounds" itself and hold the
+The settings tab SHALL show "General" and "Quirks & workarounds" itself and hold the
 settings of each other area on a page of its own, linked from the group "More settings" after "General". A link SHALL show the name of the page and one line on
 what it holds. A page SHALL open in place of the tab and offer a way back, one page at a time where a page is linked from
 another page. A page with one group SHALL NOT repeat its name as the group's heading. Adding, moving or deleting an entry of a list, and any other change that
@@ -42,17 +42,23 @@ shows the settings anew, SHALL leave the page open. Obsidian's settings search (
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Accessibility" (see "Accessibility page")
-- "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
-- "History & backups" (see "History settings" and "Settings backups")
-- "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
-- "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
+- "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Special files", "Focus log file setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
+- "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
+- "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
+- "Planning, focus & motivation" (see "Deadline warning setting", "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting", "Streak settings" and "Status bar settings")
 - "Task groups" (see "Grouping rule settings")
-- "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
+- "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off" and below it how many apps are connected
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** "More settings" after "General" links to the pages in this order, each link with a description
+
+#### Scenario: Link to History & backups
+- **GIVEN** "Keep deleted tasks" is "∞", "Keep activity log" is "30 days" and "Backups of the settings file" is 2
+- **THEN** the link shows "Keep deleted tasks forever", "Keep activity log for 30 days" and "Keep 2 backups of settings file"
+- **WHEN** the user sets all three to "Off"
+- **THEN** the link shows "Do not keep deleted tasks", "Do not keep an activity log" and "Do not backup the settings file"
 
 #### Scenario: Back through nested pages
 - **GIVEN** the user opened "Task statuses" from "Folders & files"
@@ -68,7 +74,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 ### Requirement: Week start setting
 
-"General" SHALL offer, before "One-time questions", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
+"General" SHALL offer, after "Default view", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
 "Monday" is the default. The chosen day SHALL be the first day of the week for `startofweek` and `endofweek` in template
 expressions (see template-expressions "Start and end functions"). The description SHALL say that boards and statistics
 always show weeks from Monday to Sunday, which the setting does not change. A saved value that is no weekday SHALL be read
@@ -127,9 +133,9 @@ does not know SHALL be treated like an unset "Default view".
 
 ### Requirement: Day planning settings
 
-The page "Planning, focus & motivation" SHALL start with the group "Day planning": "Working hours" (one or
+The page "Planning, focus & motivation" SHALL have, after "Reminders", the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
-"Task length" (minutes, 5 to 240, default 30) and "Break between tasks" (minutes, 0 to 60, default 10).
+"Default task length in minutes" (5 to 240, default 30) and "Break duration between tasks in minutes" (0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
 or whose periods end before they start or overlap, and numbers outside their range, SHALL be
 rejected with a notice and the previous value restored; empty SHALL mean the default. Changing
@@ -137,7 +143,7 @@ these settings SHALL NOT change any list file.
 
 #### Scenario: Day planning section
 - **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on a new installation
-- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Task length" with 30 and "Break between tasks" with 10
+- **THEN** "Day planning" comes after "Reminders" and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length in minutes" with 30 and "Break duration between tasks in minutes" with 10
 
 #### Scenario: Change the working hours
 - **WHEN** the user sets "Working hours" to `8:00-16:00` and leaves the input
@@ -153,12 +159,12 @@ these settings SHALL NOT change any list file.
 - **THEN** the setting is `09:00-12:30, 14:00-18:00`
 
 #### Scenario: Length out of range
-- **GIVEN** "Task length" is 30
+- **GIVEN** "Default task length in minutes" is 30
 - **WHEN** the user enters `0` and leaves the input
 - **THEN** a notice names the range and the setting stays 30
 
 #### Scenario: No break
-- **GIVEN** "Break between tasks" is 0 and a free working day from 09:00
+- **GIVEN** "Break duration between tasks in minutes" is 0 and a free working day from 09:00
 - **WHEN** two 30-minute tasks are proposed
 - **THEN** they are proposed for 09:00–09:30 and 09:30–10:00
 
@@ -173,7 +179,7 @@ The page "Folders & files" SHALL start with the group "Folders", which SHALL off
 (see "Goal folder setting") and "Template folder" (see "Template folder setting"). The link to the page SHALL show these
 four folders in this order, one per line, so that they can be read without opening it, and SHALL follow a change. The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
 input is left, Enter is pressed or a suggestion is picked, so that no half-typed folder is used. An
-empty input SHALL mean the default folder; `/` SHALL mean the vault root. A description at the start of "Folders" SHALL say what `/` means and that
+empty input SHALL mean the default folder; `/` SHALL mean the vault root. A description at the start of "Folders" SHALL say that tasks and other items are stored there, what `/` means and that
 changing a folder does not move its files. After a change, the lists
 SHALL be re-read from the new folder. Folders SHALL only be created when content is written there.
 
@@ -255,9 +261,33 @@ open view.
 - **WHEN** the user types `Work` as match
 - **THEN** the field and the row's hint ("Match a tag, such as #Work …") are marked, and the fields and buttons stay where they were
 
+### Requirement: Special files
+
+The page "Folders & files" SHALL have, after "Folders", the group "Special files" with the paths of the files that the
+plugin writes itself: "Focus log file" (see "Focus log file setting"), "Activity log file" and "Deleted tasks file" (see
+"History settings"), in this order: first the file kept among the notes, then the two in the plugin's folder by default. Each SHALL
+also be offered with the settings of its area, "Focus log file" under "Focus timer" and the other two under "History"; both places SHALL show and change the same setting. A description at
+its start SHALL say that these files are never shown as lists, that changing a path does not move the old file, and that the
+plugin's folder is deleted when the plugin is uninstalled and not synced by every sync tool. The tooltip of each input SHALL show the whole path in it, or its default path
+while it is empty, since a path can be wider than the input; the input's accessible name SHALL stay the name of the setting.
+
+#### Scenario: Special files section
+- **WHEN** the user opens "Folders & files"
+- **THEN** "Special files" after "Folders" has a description and offers "Focus log file", "Activity log file" and "Deleted tasks file"
+
+#### Scenario: Same setting in both places
+- **WHEN** the user sets "Activity log file" under "Special files" to `Projects/Log`
+- **THEN** "Activity log file" under "History" shows `Projects/Log.md`
+- **WHEN** the user sets "Focus log file" under "Focus timer" to `Journal/Focus`
+- **THEN** "Focus log file" under "Special files" shows `Journal/Focus.md`
+
+#### Scenario: Path of the focus log in the tooltip
+- **GIVEN** "Focus log file" is `Projects/Focus log.md`
+- **THEN** the tooltip of its input shows `Projects/Focus log.md`
+
 ### Requirement: Markdown field settings
 
-The page "Folders & files" SHALL have, after "Folders", the group "Markdown format" with the entries "Task statuses" (see task-statuses "Task statuses
+The page "Folders & files" SHALL have, after "Special files", the group "Markdown format" with the entries "Task statuses" (see task-statuses "Task statuses
 page") and "Field names". "Field names" opens a page of its own (see
 "Settings pages"), the way Obsidian's "Excluded files" does. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
@@ -385,8 +415,9 @@ task-file-format "Created date").
 
 ### Requirement: Quick add settings and help
 
-The page "Adding & editing tasks" SHALL start with the group "Quick add keywords" with one toggle per language (Chinese,
-English, German) as described in quick-add-parsing. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
+"Quick add languages", in "General" right after "Language", SHALL open a page with one toggle per language (Chinese,
+English, German) as described in quick-add-parsing. The link SHALL show the names of the languages turned on, or "None",
+and on a second line how many more are available, unless all are turned on. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Turn off Chinese
@@ -394,8 +425,16 @@ search, mouse/touch actions and keyboard shortcuts.
 - **THEN** new tasks no longer recognize Chinese keywords
 
 #### Scenario: Language toggles
-- **WHEN** the user opens "Adding & editing tasks"
-- **THEN** "Quick add keywords" has one toggle each for Chinese, English and German, each describing the keywords of its language
+- **WHEN** the user opens "Quick add languages"
+- **THEN** the page has one toggle each for Chinese, English and German, each describing the keywords of its language
+
+#### Scenario: Languages on the link
+- **GIVEN** Chinese and English are turned on
+- **THEN** the link "Quick add languages" shows "Chinese (中文), English" and below it "1 more available"
+- **WHEN** the user turns off both
+- **THEN** the link shows "None" and "3 more available"
+- **WHEN** the user turns on all three
+- **THEN** the link shows only their names
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab
@@ -407,7 +446,7 @@ Before "Help & quick syntax", the settings tab SHALL have a "Quirks & workaround
 section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
 suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
 "Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
-"Click selects a single task", taking effect for the next popup without reopening the view.
+"Click selects a single task in batch mode", taking effect for the next popup without reopening the view.
 
 #### Scenario: Quirks section
 - **WHEN** the user opens the settings tab
@@ -459,40 +498,43 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 The settings SHALL have the page "Accessibility", the first of the linked pages, with the settings that can get in
 the way of screen readers or of using the keyboard alone. Each of them SHALL also stay on the page of its area, with the same
 value and description on both pages, and its description SHALL end with a paragraph of its own on that effect. The
-page SHALL have these groups:
+page SHALL start with the description that its link also shows, followed by these groups:
 
 - "Keyboard": "Tab and Shift+Tab indent tasks"
 - "Motion": "Animate completing a task"
-- "Touch and mouse": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Click selects a single task"
+- "Touch and mouse": "Swipe actions", "Open task details by double-click", "Edit task titles by double-click" and "Click selects a single task in batch mode"
+
+#### Scenario: Description on the page
+- **WHEN** the user opens the page "Accessibility"
+- **THEN** it starts with the description "Settings that can get in the way of screen readers or of using the keyboard alone. Each is also on the page of its area."
 
 #### Scenario: Same settings on both pages
-- **WHEN** the user turns on "Tab and Shift+Tab indent tasks" on the page "Accessibility"
-- **THEN** it is also on on the page "Adding & editing tasks", where its description has the same second paragraph
+- **WHEN** the user sets "Tab and Shift+Tab indent tasks" to "On" on the page "Accessibility"
+- **THEN** it is also "On" on the page "Adding & editing tasks", where its description has the same second paragraph
 
 ### Requirement: Working with tasks
 
 The page "Adding & editing tasks" SHALL end with the settings for how the view responds to touch, mouse and keyboard input. They
 SHALL have these groups, in this order, each setting with a description:
 
-- "Task rows": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Animate completing a task"
-- "Keyboard": "Tab and Shift+Tab indent tasks"
-- "Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
-- "Batch mode": "Click selects a single task" and "Batch selection"
+- "Task rows": "Swipe actions", "Open task details by double-click", "Edit task titles by double-click", "Tab and Shift+Tab indent tasks" and "Animate completing a task"
+- "Task rows: Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
+- "Task rows: Batch mode": "Click selects a single task in batch mode" and "Batch selection"
 
 "Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
 right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
 
-"Tab and Shift+Tab indent tasks" SHALL be a toggle (off by default). Where it is on, Tab and Shift+Tab act as Alt+→ and
+Where "Tab and Shift+Tab indent tasks" is on, Tab and Shift+Tab act as Alt+→ and
 Alt+← on tasks (see task-operations, "Tab as an indent key").
 
-"Open details by double-click", "Edit titles by double-click", "Animate completing a task",
-"Drop on the right half to make a subtask" and "Click selects a single task" SHALL be
+"Open task details by double-click", "Edit task titles by double-click", "Tab and Shift+Tab indent tasks", "Animate completing a task",
+"Drop on the right half to make a subtask" and "Click selects a single task in batch mode" SHALL be
 selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
 every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only".
-"Click selects a single task" SHALL be "Desktop only" by default, "Open details by double-click" "Off", the others "On".
+"Click selects a single task in batch mode" SHALL be "Desktop only" by default, "Open task details by double-click" and "Tab and Shift+Tab indent tasks" "Off", the others "On".
 
-Where "Open details by double-click" is on, a click on a task row only selects the task and a double-click opens its
-details (see task-rows, "Opening details by double-click"). Where "Edit titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
+Where "Open task details by double-click" is on, a click on a task row only selects the task and a double-click opens its
+details (see task-rows, "Opening details by double-click"). Where "Edit task titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
 on the title opens the task's details at once (see task-rows, "Editing a title by double-click"). Where
 "Animate completing a task" is off, a task checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
 animation").
@@ -505,9 +547,9 @@ hints"); elsewhere the whole line reorders or moves a top-level task and nests a
 would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do not ask in the
 future" turns it off.
 
-Where "Click selects a single task" is on, a plain click on a task in batch mode selects only that task, as
+Where "Click selects a single task in batch mode" is on, a plain click on a task in batch mode selects only that task, as
 in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or removes the task like Ctrl+Click. A
-saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`). "Batch selection" SHALL be
+saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`), as SHALL one of "Tab and Shift+Tab indent tasks". "Batch selection" SHALL be
 a selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether each
 view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and "Global batch
 selection").
@@ -516,18 +558,17 @@ Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Groups for working with tasks
 - **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
-- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open details by double-click" with the same choices and "Off" chosen
-- **AND** "Keyboard" offers "Tab and Shift+Tab indent tasks", which is off
-- **AND** "Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
-- **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
+- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit task titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open task details by double-click" and "Tab and Shift+Tab indent tasks" with the same choices and "Off" chosen
+- **AND** "Task rows: Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
+- **AND** "Task rows: Batch mode" offers "Click selects a single task in batch mode" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
-- **WHEN** the user sets "Click selects a single task" to "On" and clicks a third task
+- **WHEN** the user sets "Click selects a single task in batch mode" to "On" and clicks a third task
 - **THEN** only the third task is selected, and the setting is still "On" after a restart
 
 #### Scenario: Single selection by click on some devices
-- **GIVEN** "Click selects a single task" is "Desktop only"
+- **GIVEN** "Click selects a single task in batch mode" is "Desktop only"
 - **WHEN** the user clicks two tasks in batch mode in the desktop app
 - **THEN** only the second task is selected
 - **WHEN** the user does the same in Obsidian's mobile app
@@ -555,14 +596,14 @@ Changes SHALL be saved immediately and apply to an open view.
 - **THEN** it is placed before that task and stays a top-level task, and the setting is still "Mobile only" after a restart
 
 #### Scenario: Title editing on some devices
-- **GIVEN** "Edit titles by double-click" is "Mobile only"
+- **GIVEN** "Edit task titles by double-click" is "Mobile only"
 - **WHEN** the user double-clicks a task's title in the desktop app
 - **THEN** the task's details open at the first click and the title is not edited, and the setting is still "Mobile only" after a restart
 - **WHEN** the user does the same with a mouse in Obsidian's mobile app
 - **THEN** the title is edited in place
 
 #### Scenario: Saved value of the former toggle
-- **GIVEN** the settings file saves "Click selects a single task" as `true` or `false`
+- **GIVEN** the settings file saves "Click selects a single task in batch mode" or "Tab and Shift+Tab indent tasks" as `true` or `false`
 - **WHEN** the plugin starts
 - **THEN** the setting is "On" or "Off"
 
@@ -579,7 +620,7 @@ Changes SHALL be saved immediately and apply to an open view.
 ### Requirement: Initial values of unsaved settings
 
 A setting has no saved value when the settings file does not exist, cannot be read, or does not
-contain that setting. When the plugin starts and "Task folder", "Memo folder", "List for tasks from outside"
+contain that setting. When the plugin starts and "Task folder", "Memo folder", "Default list for incoming tasks"
 (`Inbox`, in Chinese `收件箱`), a Markdown field name or the quick-add languages have no saved value, the plugin SHALL choose an initial value as the
 following requirements describe and save it right away. Saved values SHALL NOT be changed, and later changes of Obsidian's language SHALL
 NOT change them.
@@ -948,15 +989,15 @@ be replaced by a backup.
 
 ### Requirement: Status bar settings
 
-The settings tab SHALL offer a group "Status bar" with
+The page "Planning, focus & motivation" SHALL end with the group "Status bar" with
 "Show today's progress" (a toggle, on by default) and "Clicking the status bar item opens" (a dropdown with "Today
 panel", the default, and "My day"). Both SHALL be saved immediately and take effect without a
 restart. On phones, which have no status bar, the group SHALL say so and both settings SHALL be
 disabled. The day span chosen in the Today panel SHALL be saved as a view preference of its own.
 
-#### Scenario: Group in the settings tab
-- **WHEN** the user opens the plugin's settings tab on the desktop
-- **THEN** "Status bar" offers the toggle "Show today's progress", turned on, and the dropdown "Clicking the status bar item opens" with "Today panel" selected and "My day" as the other choice
+#### Scenario: Group on the page
+- **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on the desktop
+- **THEN** "Status bar" comes last and offers the toggle "Show today's progress", turned on, and the dropdown "Clicking the status bar item opens" with "Today panel" selected and "My day" as the other choice
 
 #### Scenario: Click action saved
 - **WHEN** the user sets "Clicking the status bar item opens" to "My day" and restarts Obsidian
@@ -968,7 +1009,7 @@ disabled. The day span chosen in the Today panel SHALL be saved as a view prefer
 - **THEN** the Today panel shows 3 days
 
 #### Scenario: Phones
-- **WHEN** the user opens the plugin's settings tab on a phone
+- **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on a phone
 - **THEN** both settings are disabled and a note says that phones have no status bar
 
 ### Requirement: Usage hint settings
@@ -1126,22 +1167,22 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 
 ### Requirement: Neglected goals setting
 
-The group "Goals" (see "Motivation settings") SHALL offer, after 'Show "Day complete"', "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
+The group "Goals" (see "Motivation settings") SHALL offer, after 'Show "Day complete" line', "Mark goals as neglected after N days", a whole number of days from 0 to 365, 14 by
 default; 0 turns the mark off. A change SHALL be saved when the input is left and update an open
 view; a value that is not such a number SHALL be rejected with a notice and the previous value
 restored.
 
 #### Scenario: Default
 - **GIVEN** a new installation
-- **THEN** "Mark goals as neglected after" is 14
+- **THEN** "Mark goals as neglected after N days" is 14
 
 #### Scenario: Change the number
 - **GIVEN** "Goals" is open and a goal's last work item was completed 10 days ago
-- **WHEN** the user sets "Mark goals as neglected after" to 7 and leaves the input
+- **WHEN** the user sets "Mark goals as neglected after N days" to 7 and leaves the input
 - **THEN** the goal is marked as neglected without reopening the view
 
 #### Scenario: Turn off
-- **WHEN** the user sets "Mark goals as neglected after" to 0
+- **WHEN** the user sets "Mark goals as neglected after N days" to 0
 - **THEN** no goal is marked as neglected
 
 #### Scenario: Invalid value
@@ -1168,36 +1209,36 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with: "Timer mode" ("Countdown" or "Stopwatch",
-initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
-initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
+The page "Planning, focus & motivation" SHALL have a group "Focus timer", after "What now?", with a description of the focus timer and: "Focus timer mode" ("Countdown" or "Stopwatch",
+initially "Countdown"); "Focus timer length in minutes" (1 to 180, initially 25); "Short break duration in minutes" (1 to 60,
+initially 5); "Long break duration in minutes" (1 to 120, initially 15); "Long break after N countdowns" (2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
 (initially on; shown on desktop only); "Show timer in status bar" (initially on; shown on desktop
-only); and "Focus log file". A number outside its range SHALL be rejected with a notice and the
+only); and "Focus log file" (see "Focus log file setting"). A number outside its range SHALL be rejected with a notice and the
 previous value restored. Changes SHALL apply to the next session or break, not to a running one, and
 SHALL rewrite no file.
 
 #### Scenario: Change the focus length
 - **GIVEN** a countdown of 25 minutes is running
-- **WHEN** the user sets "Focus length" to 50
+- **WHEN** the user sets "Focus timer length in minutes" to 50
 - **THEN** the running countdown is unchanged and the next one starts at 50:00
 
 #### Scenario: Value out of range
-- **WHEN** the user sets "Focus length" to 0 and leaves the input
+- **WHEN** the user sets "Focus timer length in minutes" to 0 and leaves the input
 - **THEN** a notice names the range and the value is 25 again
 
 #### Scenario: Estimates keep their meaning
 - **GIVEN** a list file contains `- [ ] a [estimate::1h15m]`, entered as `3 pomodoros`
-- **WHEN** the user sets "Focus length" to 50
+- **WHEN** the user sets "Focus timer length in minutes" to 50
 - **THEN** the file is unchanged and the estimate is still 1h15m
 
 #### Scenario: Desktop-only settings
 - **WHEN** the user opens "Planning, focus & motivation" in the settings on a phone
-- **THEN** "Focus" has no "System notification" and no "Show timer in status bar"
+- **THEN** "Focus timer" has no "System notification" and no "Show timer in status bar"
 
 ### Requirement: Focus log file setting
 
-"Focus log file" SHALL be the vault path of the focus log, committed when the input is left. Its
+"Focus log file", under "Special files" and under "Focus timer", SHALL be the vault path of the focus log, committed when the input is left or Enter is pressed. Its
 initial value SHALL be chosen and saved on first launch like the folders: `时序/专注记录.md` where
 the older Chinese folder `时序/事项` is used, otherwise the default of the interface language
 (`Projects/Focus log.md` in English, `项目/专注记录.md` in Chinese). A path SHALL be cleaned like a list
@@ -1219,29 +1260,29 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 
 ### Requirement: Motivation settings
 
-The page "Planning, focus & motivation" SHALL have the group "Goals", with a description, after "Focus", for optional encouragement in the view. It SHALL offer the toggle
-'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
+The page "Planning, focus & motivation" SHALL have the group "Goals", with a description, after "Focus timer", for optional encouragement in the view. It SHALL offer the toggle
+'Show "Day complete" line' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
 and apply to an open view.
 
 #### Scenario: Goals group
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Goals" has a description and offers 'Show "Day complete"', which has a description and is on
+- **THEN** "Goals" has a description and offers 'Show "Day complete" line', which has a description and is on
 
 #### Scenario: Turning the line off
 - **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
-- **WHEN** the user turns 'Show "Day complete"' off
+- **WHEN** the user turns 'Show "Day complete" line' off
 - **THEN** the line is no longer shown, and the toggle is still off after a restart
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the page is named "规划、专注与激励" and the toggle "显示「今日已完成」"
+- **THEN** the page is named "规划、专注与激励" and the toggle "显示「今日已完成」一行"
 
 ### Requirement: Date chip settings
 
-The page "Adding & editing tasks" SHALL have the group "Date chips" after "From links and notes", which offers "Date chips in "New task"" and "Date chips
-in the task details", each with a description and one toggle per date chip, in the order in which the
-chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
+The page "Adding & editing tasks" SHALL have the group "Date chips" after "Adding tasks from the outside", which links to the pages "Date chips in "New task"" and "Date chips
+in the task details". Each link SHALL have a description and show the names of the chips turned on, or "None". Each page SHALL
+start with that description and have one toggle per date chip, in the order in which the chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
 the details "Today", "Tomorrow", "Weekend", "Next week", "Next month" and "No date", where "No date" is the
 button "Clear". The two choices SHALL be independent of each other, saved immediately (as `newTaskDateChips`
@@ -1249,41 +1290,48 @@ and `detailDateChips`) and apply to open details at once and to the "New task" d
 opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL be ignored.
 
 #### Scenario: Defaults of the date chips
-- **WHEN** the user opens "Adding & editing tasks" on a new installation
-- **THEN** both rows have the eight toggles, and those of the chips each dialog shows by default are on
+- **WHEN** the user opens each of the two pages on a new installation
+- **THEN** both have the eight toggles, and those of the chips each dialog shows by default are on
+
+#### Scenario: Chips on the links
+- **GIVEN** a new installation
+- **THEN** the link "Date chips in "New task"" shows "Today, Tomorrow, In 2 days, Next Monday, No date"
+- **WHEN** the user turns every toggle on its page off
+- **THEN** the link shows "None"
 
 #### Scenario: Chips chosen for each dialog
-- **WHEN** the user turns "Weekend" on and "In 2 days" off under "Date chips in "New task"" and "Next month" off under "Date chips in the task details"
+- **WHEN** the user turns "Weekend" on and "In 2 days" off on the page "Date chips in "New task"" and "Next month" off on the page "Date chips in the task details"
 - **THEN** "New task" shows "Today", "Tomorrow", "Weekend", "Next Monday" and "No date", the details of a task with a date show "Today", "Tomorrow", "Weekend", "Next week" and "Clear", and both choices are kept after a restart
 
 #### Scenario: Open details follow
 - **GIVEN** the details of an open task are shown
-- **WHEN** the user turns "In 2 days" on under "Date chips in the task details"
+- **WHEN** the user turns "In 2 days" on on the page "Date chips in the task details"
 - **THEN** the details show "In 2 days" after "Tomorrow"
 
 #### Scenario: No chips
-- **WHEN** the user turns every toggle of "Date chips in "New task"" off
+- **WHEN** the user turns every toggle on the page "Date chips in "New task"" off
 - **THEN** the dialog shows no date chips, also after a restart, and its date inputs still work
 
 ### Requirement: Streak settings
 
-The page "Planning, focus & motivation" SHALL end with the group "Streak", which offers, each with a description: "Rest days", one
-toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
+The page "Planning, focus & motivation" SHALL have, after "Goals", the group "Streak", with a description of what a streak is. It offers, each with a
+description: "Rest days", a link to a page with one toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
 with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Evening streak reminder" (on by default).
-The description of "Rest days" SHALL say that the streak, also of past days, follows the current
-choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
+The link "Rest days" SHALL show the names of the chosen weekdays, or "None", and its page SHALL start with the link's
+description, which SHALL say that the streak, also of past days, follows the current choice. "Day-off tag" SHALL accept a tag with or without a leading `#` and save it without; a value
 that is not a tag by Obsidian's rules SHALL be rejected with a notice and the old value restored;
 an empty value SHALL mean that no task is a day-off task. Changes SHALL be saved immediately, apply
 to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Streak" offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
+- **THEN** "Streak" has a description and offers "Rest days", which shows "None" and whose page has seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
 
 #### Scenario: Choose the weekend
 - **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
 - **WHEN** the user turns on Saturday and Sunday under "Rest days"
 - **THEN** the streak card shows 3 days without reopening the view, and both are still on after a restart
+- **AND** the link "Rest days" shows "Saturday, Sunday"
 
 #### Scenario: Set the day-off tag
 - **WHEN** the user enters `#off` under "Day-off tag" and leaves the field
@@ -1310,7 +1358,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 ### Requirement: Daily goal setting
 
-The group "Goals" (see "Motivation settings") SHALL offer first "Daily goal", with a description, as a
+The group "Goals" (see "Motivation settings") SHALL offer first "Show daily goal", with a description, as a
 selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
 day". The description SHALL say that top-level tasks count on the day they are completed and that
 past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
@@ -1318,42 +1366,42 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 
 #### Scenario: Off by default
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Daily goal" has a description and "Off" is chosen
+- **THEN** "Show daily goal" has a description and "Off" is chosen
 
 #### Scenario: Set a goal
 - **GIVEN** the Quiet Tasks view is open on "My day" and 1 task was completed today
-- **WHEN** the user sets "Daily goal" to "3 tasks a day"
+- **WHEN** the user sets "Show daily goal" to "3 tasks a day"
 - **THEN** today's card shows the ring with "Daily goal: 1 of 3 done" without reopening the view, and the goal is still 3 after a restart
 
 #### Scenario: Turn the goal off
 - **GIVEN** the daily goal is 3
-- **WHEN** the user sets "Daily goal" to "Off"
+- **WHEN** the user sets "Show daily goal" to "Off"
 - **THEN** the ring, the heatmap markers and the goal streak line are no longer shown
 
 #### Scenario: Unreadable saved value
 - **GIVEN** the settings file saves the daily goal as `50` or `"many"`
 - **WHEN** the plugin starts
-- **THEN** "Daily goal" is "Off"
+- **THEN** "Show daily goal" is "Off"
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the setting is named "每日目标" with the choices "关闭" and "每天完成 1 项" … "每天完成 10 项"
+- **THEN** the setting is named "显示每日目标" with the choices "关闭" and "每天完成 1 项" … "每天完成 10 项"
 
 ### Requirement: Deadline warning setting
 
-"General" SHALL offer, after "Move overdue tasks to today", the number setting "Warn before a
-deadline" with the description "Highlight a task's deadline this many days before it. 0 turns the
+The page "Planning, focus & motivation" SHALL start with the group "Reminders", which SHALL offer the number setting
+"Warn N days before deadline" with the description "Highlight a task's deadline this many days before it. 0 turns the
 warning off." It SHALL accept whole numbers from 0 to 30, default 2; other input SHALL be reset to the previous
 value with the notice "Enter a whole number of days from 0 to 30".
 A change SHALL be saved immediately and update an open view.
 
 #### Scenario: Default
 - **GIVEN** a new installation
-- **THEN** "Warn before a deadline" is 2
+- **THEN** "Reminders" comes first on the page "Planning, focus & motivation" and "Warn N days before deadline" is 2
 
 #### Scenario: Change the warning
 - **GIVEN** today is 2026-12-05 and the task `- [ ] Report 📅 2026-12-05 🗓️ 2026-12-10` is shown
-- **WHEN** the user sets "Warn before a deadline" to 5
+- **WHEN** the user sets "Warn N days before deadline" to 5
 - **THEN** the task's deadline mark is highlighted as a warning in the open view
 
 #### Scenario: Invalid input
@@ -1373,7 +1421,7 @@ also use the Tasks plugin.
 
 ### Requirement: What now settings
 
-The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with: "Manual order", a
+The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with a description of the screen and: "Manual order", a
 choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
 of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
 field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
@@ -1407,10 +1455,10 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding & editing tasks" SHALL have a group "From links and notes" after "Quick add keywords". Its first
-setting, "List for tasks from outside", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
-also while that list does not exist; clearing it SHALL choose the default again (see task-lists "List for tasks from
-outside"). It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
+The page "Adding & editing tasks" SHALL start with the group "Adding tasks from the outside". Its first
+setting, "Default list for incoming tasks", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
+also while that list does not exist; clearing it SHALL choose the default again (see task-lists "Default list for incoming tasks").
+It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
 from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
 description says that any app or web page can open such links, and "Replace selection with link" (off
 by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
@@ -1419,15 +1467,15 @@ name changes too. Changes SHALL be saved immediately.
 #### Scenario: Capture group
 - **GIVEN** a new installation
 - **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
-- **THEN** "From links and notes" offers "List for tasks from outside" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
+- **THEN** "Adding tasks from the outside" offers "Default list for incoming tasks" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
 
 #### Scenario: Choose the list for tasks from outside
 - **GIVEN** the lists `Inbox` and `Work`
-- **WHEN** the user enters `Work` in "List for tasks from outside"
+- **WHEN** the user enters `Work` in "Default list for incoming tasks"
 - **THEN** `Work` is saved, and new tasks from apps, links and scripts that name no list go to `Work`
 
 #### Scenario: Clear the list for tasks from outside
-- **GIVEN** "List for tasks from outside" is `Work`
+- **GIVEN** "Default list for incoming tasks" is `Work`
 - **WHEN** the user empties the input
 - **THEN** it shows `Inbox`, and `Inbox` is saved
 
@@ -1523,7 +1571,8 @@ language or of "Template folder" SHALL NOT change the saved subfolder names.
 
 ### Requirement: External apps settings
 
-On computers the settings SHALL have the page "External apps", whose link shows "On" or "Off". Its toggle "Allow
+On computers the settings SHALL have the page "External apps", whose link shows "On" or "Off" and on a second line how many apps
+are connected, or "No apps connected". Its toggle "Allow
 external apps", off by default, SHALL be described with "Programs on this computer can
 read, complete and add tasks while Obsidian is running, after you approve each one. Web pages and other
 computers have no access. Applies to this device only." and SHALL start and
@@ -1545,6 +1594,12 @@ offered on phones and tablets.
 - **GIVEN** the app `Chrome` is connected
 - **WHEN** the user clicks "Disconnect" next to it
 - **THEN** `Chrome` leaves the page and its token is no longer valid
+
+#### Scenario: Connected apps on the link
+- **GIVEN** "Allow external apps" is on and the app `Chrome` is connected
+- **THEN** the link "External apps" shows "On" and below it "1 app connected"
+- **WHEN** the user disconnects `Chrome` and goes back
+- **THEN** the link shows "On" and "No apps connected"
 
 #### Scenario: Another device
 - **GIVEN** the settings are synced between two computers

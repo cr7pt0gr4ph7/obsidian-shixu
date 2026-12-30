@@ -141,7 +141,7 @@ Obsidian.
 - **Obsidian is busy or refused the connection:** wait a minute, then connect again.
 - **Tasks are missing:** if you chose a context in Obsidian, the apps show only its tasks. They name the context.
 - **New tasks go to your Inbox** unless you choose a list in the app. To use another list, change **Settings → Quiet Tasks
-  → Adding & editing tasks → List for tasks from outside** in Obsidian.
+  → Adding & editing tasks → Default list for incoming tasks** in Obsidian.
 - **Overdue tasks are listed under Today:** Quiet Tasks dates them today, unless you turn off
   **Move overdue tasks to today** in its settings.
 - **Statuses:** tasks in progress and waiting ones are marked in every app. Failed tasks are listed only in Chrome, under

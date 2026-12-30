@@ -914,7 +914,7 @@ The two Obsidian lines show the grouping rules differently (drag handle against 
 
 The settings tab keeps the general settings and links to a page for each other area under "More settings", because one tab with every setting took many screens to scroll through.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; after "Accessibility" come the pages on where and how data is kept, then those on working with tasks, then those on other programs, an order asked for by the user. "General", "Status bar" and "Quirks & workarounds" stay on the tab; the link "Folders & files" shows the folders, so they can still be read there. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
+[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; after "Accessibility" come the pages on where and how data is kept, then those on working with tasks, then those on other programs, an order asked for by the user. "General" and "Quirks & workarounds" stay on the tab; the link "Folders & files" shows the folders, so they can still be read there. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
 
 <option outcome="rejected">
 
@@ -937,6 +937,14 @@ The page "Accessibility" comes first under "More settings" and repeats settings 
 Someone who relies on a screen reader finds all of them in one place, others where they expect them. Both pages are built from the same definition, so name, description and value can't differ. A new setting with such an effect belongs on this page too, with a paragraph on the effect.
 
 - motivated_by:: [[decisions#One page per settings area]] {weight: primary}
+
+## Paths of special files are shown twice
+
+The paths of the focus log, the activity log and the deleted tasks file are under "Special files" on "Folders & files" and also with the settings of their area. Asked for by the user.
+
+"Special files" answers where the plugin writes, "Focus timer" and "History" belong to the feature. Both places build their row from the same definition ([[packages/plugin/src/settings/view.ts#QxSettingTab]]), so they always show and change the same setting.
+
+- motivated_by:: [[decisions#One page per settings area]]
 
 ## Shelved tasks stay in Schedule
 
@@ -2624,6 +2632,8 @@ Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on k
 ## Tab indents only when turned on
 
 Tab and Shift+Tab act as Alt+→ and Alt+← only while "Tab and Shift+Tab indent tasks" is on; it is off by default. The user decided this on 2026-12-29.
+
+The setting is a `PlatformChoice` since 2026-12-30, so Tab can indent on computers and still move the focus on a phone or tablet with a keyboard, or the other way round.
 
 People who use the keyboard alone or a screen reader need Tab to move the focus, so nobody loses it unasked. A usage hint after the first inline subtask names the Alt keys and offers to turn Tab on. While the details are open, Tab leads into them and through them, also from the selected row: their fields can't be reached otherwise. A click usually opens the details, so a selected task is indented with Tab mostly where [[decisions#Selecting without opening the details]] applies. Escape leaves a field or the selected task, after which Tab moves the focus again.
 
@@ -4675,7 +4685,7 @@ Moving the date to the completion date on completing: one place without a new ru
 
 The deadline appears as a mark in the task's row ("Due Fri", "Overdue 3 days"), highlighted a settable number of days before it; the task appears once, on its date, with no second entry on the deadline's day.
 
-The warning period is "Warn before a deadline" (2 days, 0 turns it off). A date after the deadline is highlighted too, since the plan already misses it. [[packages/plugin/src/view/task/row.ts#deadlineMark]] computes the mark.
+The warning period is "Warn N days before deadline" (2 days, 0 turns it off). A date after the deadline is highlighted too, since the plan already misses it. [[packages/plugin/src/view/task/row.ts#deadlineMark]] computes the mark.
 
 <option outcome="chosen">
 
@@ -5026,7 +5036,7 @@ The estimate is the plugin's field for a planned length and is already entered i
 
 <option outcome="rejected">
 
-"Task length" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
+"Default task length in minutes" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
 
 </option>
 
@@ -5277,10 +5287,12 @@ ical.js treats an unregistered zone as floating, so the plugin converts named zo
 
 ## Refresh without background work
 
-Feeds refresh at start, every 30 minutes while a Quiet Tasks view is open, when the window becomes visible after more than 30 minutes, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
+Feeds refresh at start, at the chosen interval while a Quiet Tasks view is open or on return to the window, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
 
 - motivated_by:: [[constraints#No background execution on phones]] {weight: primary}
 - motivated_by:: [[constraints#Obsidian notices are short-lived]] {weight: secondary}
+
+The interval is a setting since 2026-12-30, asked for by the user: 30 minutes by default, 30 seconds to 24 hours, or no refresh except at start or by hand. A check every 5 seconds compares the age of the last refresh with the setting, so a changed or synced setting needs no new timer, and no refresh starts while a slow one is running. Vault files are read on every change with any choice, since that needs no network.
 
 ## Swipes follow the pointer, not the width
 

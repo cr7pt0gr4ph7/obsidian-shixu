@@ -66,13 +66,13 @@ Dragging does the same in both directions. Text from a note dropped on the view 
 - defines:: [[openspec:obsidian-links#First link that adds a task]]
 - defines:: [[openspec:obsidian-links#Text from links]]
 
-### List for tasks from outside
+### Default list for incoming tasks
 
 Tasks from external apps, links and the plugin API that name no list go to the one list chosen in the settings (`incomingTaskList`), "Inbox" at first. Its file is created with the first such task.
 
 [[packages/task-store/src/store.ts#TaskStore#incomingList]] reads the setting, [[packages/task-store/src/store.ts#TaskStore#ensureList]] creates the list once even for tasks arriving together, and [[packages/plugin/src/entry.ts#outsideList]] decides between it and a named list. The "New task" dialog shows a list that does not exist yet and creates it on "Create task" only. Reasons: [[decisions#One fixed list for tasks from outside]].
 
-- defines:: [[openspec:task-lists#List for tasks from outside]]
+- defines:: [[openspec:task-lists#Default list for incoming tasks]]
 
 ### Quick add
 
@@ -110,7 +110,7 @@ An estimate (`est 2h`, `预计2小时`), people (`waiting for Alice`), blockers 
 
 The values a new task starts with, taken from where it was created: the shown day, list, quadrant, hour slot, repeat column or active tag, otherwise the list used for the previous new task.
 
-Tasks from outside the plugin's own views start with [[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]] instead.
+Tasks from outside the plugin's own views start with [[task-lifecycle#Task lifecycle#Creating a task#Default list for incoming tasks]] instead.
 
 In the timeline, an empty hour gives its day and hour, the empty part of a day's "All day" strip its day without a time.
 
@@ -264,7 +264,7 @@ The same keys move the task whose title is edited in its row, and in an "Add tas
 
 [[packages/plugin/src/view/inlineKeys.ts#onInlineMoveKey]] decides which of the two a key is for; the Scopes of the Quiet Tasks view and the Today panel and the fields themselves call it. [[packages/plugin/src/view/host.svelte.ts#TaskHost#moveTitleEdit]] moves the edited task and puts the field back ([[decisions#The edited title belongs to the host]]), [[packages/plugin/src/view/host.svelte.ts#TaskHost#carryAddRow]] finds the next add field from the shown rows ([[decisions#Carrying the add field]]).
 
-While "Tab and Shift+Tab indent tasks" is on, Tab and Shift+Tab act as Alt+→ and Alt+← here and on selected tasks ([[packages/plugin/src/view/inlineKeys.ts#tabMoveOf]], [[packages/plugin/src/view/keyboard.ts#onTabKey]]; see [[decisions#Tab indents only when turned on]]).
+Where "Tab and Shift+Tab indent tasks" is on for the device, Tab and Shift+Tab act as Alt+→ and Alt+← here and on selected tasks ([[packages/plugin/src/view/inlineKeys.ts#tabMoveOf]], [[packages/plugin/src/view/keyboard.ts#onTabKey]]; see [[decisions#Tab indents only when turned on]]).
 
 - defines:: [[openspec:task-operations#Tab as an indent key]]
 - defines:: [[openspec:task-operations#Moving a task while its title is edited]]
@@ -377,7 +377,7 @@ Outside batch mode, Shift+Click on a row, top-level task or subtask, turns batch
 
 - defines:: [[openspec:task-rows#Enter batch mode with Shift+click]]
 
-Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. A plain Click toggles like Ctrl+Click (the default on phones), so single rows can be picked without a modifier key; the setting "Click selects a single task" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle, and so do clicks in the area around it (from the row's left edge to 20 px past the left edge of the title text, [[packages/plugin/src/view/task/batchSelect.ts#inCheckboxArea]]), so a click that just misses the small checkbox doesn't select only that row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[packages/plugin/src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
+Ctrl+Shift+Click gives that range the anchor's state and leaves the other rows alone, so it adds a range when the anchor is selected and removes one when it isn't. Range clicks keep the anchor, Cmd stands in for Ctrl on macOS, and a range click without an anchor on the board is a plain toggle. A plain Click toggles like Ctrl+Click (the default on phones), so single rows can be picked without a modifier key; the setting "Click selects a single task in batch mode" ([[settings#Settings and language#Settings]]), where it is on for the device (by default on desktop), makes it select only the clicked row, as in Nautilus. Clicks on a row's checkbox always toggle, and so do clicks in the area around it (from the row's left edge to 20 px past the left edge of the title text, [[packages/plugin/src/view/task/batchSelect.ts#inCheckboxArea]]), so a click that just misses the small checkbox doesn't select only that row. The anchor lives in `ctx.batchRange`; rows are taken from the DOM, so a range follows whatever the board shows. See [[packages/plugin/src/view/task/batchSelect.ts#batchClick]], called from `TaskRow.svelte`.
 
 ### Subtasks in a selection
 

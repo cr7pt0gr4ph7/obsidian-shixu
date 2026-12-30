@@ -191,7 +191,7 @@ The day a task must be done by, written `🗓️ YYYY-MM-DD` after the date. Onl
 
 A task with a deadline but neither a date nor a start date is a deadline-only task. It is placed, sorted, filtered and counted by its deadline ([[packages/task-parser/src/taskDates.ts#planDate]], [[decisions#Deadline-only tasks sit on their deadline]]), is never auto-postponed and gets a date, without a postponement, as soon as it is moved to a day. For any other task the deadline places nothing.
 
-Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn before a deadline" days before it or when the date is after it, and reading "Overdue N days" once it has passed ([[decisions#Deadline shown as a row mark only]]). A repeating task's next occurrence keeps the distance between date and deadline ([[decisions#Repeats keep the distance to the deadline]]).
+Open rows show the deadline as a mark ("Due Fri"), highlighted "Warn N days before deadline" days before it or when the date is after it, and reading "Overdue N days" once it has passed ([[decisions#Deadline shown as a row mark only]]). A repeating task's next occurrence keeps the distance between date and deadline ([[decisions#Repeats keep the distance to the deadline]]).
 
 With `⏳` selected, a `📅` next to the `⏳` date is read as the deadline, since the Tasks plugin writes the deadline that way ([[decisions#Due emoji beside the scheduled emoji is the deadline]]).
 

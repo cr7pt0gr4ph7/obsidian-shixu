@@ -10,13 +10,16 @@ const NEW_TASK = 'Date chips in "New task"';
 const DETAILS = "Date chips in the task details";
 const ALL = { defaultSection: "all" };
 
-/** The toggles of a chip row on the settings page "Adding & editing tasks", by the chip's name */
-function toggles(h: Harness, row: string) {
-  const setting = settingRow(openSettings(h, "Adding & editing tasks"), row);
-  return [...setting.querySelectorAll<HTMLElement>(".qx-toggle-pair")].map((p) => ({ name: text(p.querySelector(".qx-toggle-pair-label")), box: p.querySelector<HTMLInputElement>("input")! }));
+/** The toggles on the settings page `page` of one of the two dialogs, by the chip's name */
+function toggles(h: Harness, page: string) {
+  return [...openSettings(h, "Adding & editing tasks", page).querySelectorAll<HTMLElement>(".setting-item")]
+    .filter((row) => row.querySelector("input"))
+    .map((row) => ({ name: text(row.querySelector(".setting-item-name")), box: row.querySelector<HTMLInputElement>("input")! }));
 }
-const flip = (h: Harness, row: string, name: string) => h.toggle(toggles(h, row).find((x) => x.name === name)!.box);
-const on = (h: Harness, row: string) => toggles(h, row).filter((x) => x.box.checked).map((x) => x.name);
+/** The names of the chosen chips on the link to `page` */
+const shown = (h: Harness, page: string) => text(settingRow(openSettings(h, "Adding & editing tasks"), page).querySelector(".qx-settings-page-value"));
+const flip = (h: Harness, page: string, name: string) => h.toggle(toggles(h, page).find((x) => x.name === name)!.box);
+const on = (h: Harness, page: string) => toggles(h, page).filter((x) => x.box.checked).map((x) => x.name);
 
 const modal = (h: Harness) => h.modal.contentEl as HTMLElement;
 const pills = (h: Harness) => [...modal(h).querySelectorAll<HTMLElement>(".qx-prop-date .qx-add-pill")];
@@ -36,6 +39,15 @@ describe("date chips", () => {
     expect(toggles(h, DETAILS).map((x) => x.name)).toEqual(names);
     expect(on(h, NEW_TASK)).toEqual(["Today", "Tomorrow", "In 2 days", "Next Monday", "No date"]);
     expect(on(h, DETAILS)).toEqual(["Today", "Tomorrow", "Weekend", "Next week", "Next month", "No date"]);
+  });
+
+  // @tg: verifies:: [[openspec:settings#Date chip settings#Chips on the links]]
+  it("names the chosen chips on the links to both pages", async () => {
+    const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
+    expect(shown(h, NEW_TASK)).toBe("Today, Tomorrow, In 2 days, Next Monday, No date");
+    expect(shown(h, DETAILS)).toBe("Today, Tomorrow, Weekend, Next week, Next month, No date");
+    for (const name of on(h, NEW_TASK)) await flip(h, NEW_TASK, name);
+    expect(shown(h, NEW_TASK)).toBe("None");
   });
 
   // @tg: verifies:: [[openspec:settings#Date chip settings#Chips chosen for each dialog]]

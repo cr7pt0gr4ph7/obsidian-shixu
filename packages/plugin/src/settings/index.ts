@@ -7,6 +7,7 @@ import type { TaskViewSettings } from "@quiet-tasks/task-views/settings";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/features/hints/state";
 import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import type { CalendarFeed } from "@quiet-tasks/calendar/feeds";
+import { DEFAULT_CALENDAR_REFRESH_INTERVAL, type CalendarRefreshInterval } from "#obsidian-plugin/calendar/refreshInterval";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "#obsidian-plugin/features/planning/planning";
 import type { Retention } from "@quiet-tasks/task-store/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
@@ -49,13 +50,13 @@ export function isValidPropertyName(name: string): boolean {
   return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
 }
 
-/** A saved "Mark goals as neglected after" value: a whole number of days from 0 to 365, else the default */
+/** A saved "Mark goals as neglected after N days" value: a whole number of days from 0 to 365, else the default */
 // @tg: implements:: [[openspec:settings#Neglected goals setting]]
 export function validNeglectDays(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 365 ? value : 14;
 }
 
-/** A saved "Warn before a deadline" value: a whole number of days from 0 to 30, else the default */
+/** A saved "Warn N days before deadline" value: a whole number of days from 0 to 30, else the default */
 // @tg: implements:: [[openspec:settings#Deadline warning setting]]
 export function validDeadlineWarnDays(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 30 ? value : 2;
@@ -127,8 +128,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   confirmSubtasksToTopLevel: boolean;
   /** On which devices a top-level task dropped on the right half of another top-level task's line becomes its last subtask (elsewhere: the whole line reorders or moves it) */
   dropRightHalfNests: PlatformChoice;
-  /** Tab and Shift+Tab act as Alt+→ and Alt+← on tasks and in the fields of the board, instead of moving the focus */
-  tabIndents: boolean;
+  /** On which devices Tab and Shift+Tab act as Alt+→ and Alt+← on tasks and in the fields of the board (elsewhere: they move the focus) */
+  tabIndents: PlatformChoice;
   /** On which devices a double-click on a task's title edits it in place (elsewhere: every click opens the details at once) */
   doubleClickEditsTitle: PlatformChoice;
   /** On which devices a click on a task row only selects the task, and a double-click opens its details (elsewhere: a click opens them) */
@@ -198,6 +199,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   streakReminder: boolean;
   /** Calendar feeds whose events the planning boards show (page "External calendars") */
   calendarFeeds: CalendarFeed[];
+  /** When the feeds are refreshed without the user asking for it */
+  calendarRefreshInterval: CalendarRefreshInterval;
   /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
   storeFeedUrlsAsSecrets: boolean;
   /** Number of backups kept of this settings file (1 to 9); 0 for none */
@@ -229,7 +232,7 @@ export const STATUS_BAR_CLICKS: readonly StatusBarClick[] = ["panel", "day"];
 /** How a focus session runs: down from the focus length, or up until it is stopped */
 export type FocusMode = "countdown" | "stopwatch";
 
-/** The settings of the "Focus" group, with their ranges (minutes or sessions) */
+/** The settings of the "Focus timer" group, with their ranges (minutes or sessions) */
 export const FOCUS_RANGES = {
   focusLength: [1, 180],
   shortBreak: [1, 60],
@@ -342,7 +345,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   dropRightHalfNests: "on",
   doubleClickEditsTitle: "on",
   doubleClickOpensDetails: "off",
-  tabIndents: false,
+  tabIndents: "off",
   get newTaskDateChips() {
     return [...DEFAULT_NEW_TASK_DATE_CHIPS];
   },
@@ -405,6 +408,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   keepActivityLog: "30",
   activityLogFile: "",
   calendarFeeds: [],
+  calendarRefreshInterval: DEFAULT_CALENDAR_REFRESH_INTERVAL,
   storeFeedUrlsAsSecrets: false,
   settingsBackups: DEFAULT_SETTINGS_BACKUPS,
   showEvents: true,

@@ -77,7 +77,7 @@ describe("status bar", () => {
     });
 
     // @tg: verifies:: [[openspec:status-bar#Today's progress in the status bar#Turned off]]
-    // @tg: verifies:: [[openspec:settings#Status bar settings#Group in the settings tab]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Group on the page]]
     it("disappears at once when the setting is turned off, and comes back when it is turned on", async () => {
       const h = await boot({ Home: EIGHT });
       const tab = h.app.__settingTabs[0] as unknown as { setControlValue(k: string, v: unknown): Promise<void>; getControlValue(k: string): unknown };

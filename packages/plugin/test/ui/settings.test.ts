@@ -103,10 +103,10 @@ describe("settings", () => {
       expect(t.headings()[0]).toBe("General");
       expect(section(t.el, "General")).toEqual([
         "Language",
+        "Quick add languages",
         "Default view",
-        "Move overdue tasks to today",
-        "Warn before a deadline",
         "Week starts on",
+        "Move overdue tasks to today",
         "One-time questions",
         "Usage hints",
       ]);
@@ -427,11 +427,11 @@ describe("settings", () => {
     it("starts Planning, focus & motivation with the working hours, the task length and the break", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.headings()).toEqual(["Planning, focus & motivation", "Day planning", "What now?", "Focus", "Goals", "Streak"]);
-      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Task length", "Break between tasks"]);
+      expect(t.headings()).toEqual(["Planning, focus & motivation", "Reminders", "Day planning", "What now?", "Focus timer", "Goals", "Streak", "Status bar"]);
+      expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length in minutes", "Break duration between tasks in minutes"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
-      expect(t.input("Task length").value).toBe("30");
-      expect(t.input("Break between tasks").value).toBe("10");
+      expect(t.input("Default task length in minutes").value).toBe("30");
+      expect(t.input("Break duration between tasks in minutes").value).toBe("10");
     });
 
     // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
@@ -466,15 +466,15 @@ describe("settings", () => {
     it("rejects a task length out of range with a notice naming the range", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Task length"), "0");
+      await h.change(t.input("Default task length in minutes"), "0");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 5 to 240");
-      expect(t.input("Task length").value).toBe("30");
+      expect(t.input("Default task length in minutes").value).toBe("30");
       expect(h.settings.defaultTaskMinutes).toBe(30);
-      await h.change(t.input("Task length"), "45");
+      await h.change(t.input("Default task length in minutes"), "45");
       expect(h.saved.defaultTaskMinutes).toBe(45);
-      await h.change(t.input("Break between tasks"), "61");
+      await h.change(t.input("Break duration between tasks in minutes"), "61");
       expect(h.notices.at(-1)).toBe("Enter whole minutes from 0 to 60");
-      await h.change(t.input("Break between tasks"), "0");
+      await h.change(t.input("Break duration between tasks in minutes"), "0");
       expect(h.saved.breakMinutes).toBe(0);
     });
 
@@ -484,7 +484,7 @@ describe("settings", () => {
       const before = h.file("Home");
       const t = settingsTab(h, "Planning, focus & motivation");
       await h.change(t.input("Working hours"), "13:00-17:00");
-      await h.change(t.input("Task length"), "60");
+      await h.change(t.input("Default task length in minutes"), "60");
       expect(h.saved.workingHours).toBe("13:00-17:00");
       expect(h.file("Home")).toBe(before);
     });
@@ -559,7 +559,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Folders & files");
       expect(section(t.el, "Markdown format")).toEqual(["Task statuses", "Field names"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("Default");
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Custom names on the link]]
@@ -578,7 +578,7 @@ describe("settings", () => {
       expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("1 custom name");
     });
 
@@ -1033,7 +1033,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Turn off Chinese]]
     it("stops recognizing Chinese keywords after turning Chinese off", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Adding & editing tasks");
+      const t = settingsTab(h, "Quick add languages");
       await h.toggle(t.toggle("Chinese (中文)"));
       expect(h.saved.quickAddLanguages).toEqual(["en"]);
       await h.click(h.$(".qx-header-add")!);
@@ -1043,14 +1043,29 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Language toggles]]
-    it("has a toggle for Chinese, English and German under Quick add parsing, each describing its keywords", async () => {
+    it("has a toggle for Chinese, English and German on the page Quick add languages, each describing its keywords", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Adding & editing tasks");
-      expect(section(t.el, "Quick add keywords")).toEqual(["Chinese (中文)", "English", "German (Deutsch)"]);
+      const t = settingsTab(h, "Quick add languages");
+      expect(t.headings()).toEqual(["Quick add languages"]);
+      for (const name of ["Chinese (中文)", "English", "German (Deutsch)"]) expect(t.toggle(name)).toBeTruthy();
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       expect(desc("Chinese (中文)")).toContain("明天");
       expect(desc("English")).toContain("tomorrow");
       expect(desc("German (Deutsch)")).toContain("morgen");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Quick add settings and help#Languages on the link]]
+    it("names the languages turned on on the link to Quick add languages", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { quickAddLanguages: ["zh", "en"] } });
+      const value = () => settingsTab(h).setting("Quick add languages").querySelector(".qx-settings-page-value")!.textContent;
+      expect(value()).toBe("Chinese (中文), English\n1 more available");
+      const page = settingsTab(h, "Quick add languages");
+      await h.toggle(page.toggle("Chinese (中文)"));
+      await h.toggle(page.toggle("English"));
+      expect(value()).toBe("None\n3 more available");
+      const all = settingsTab(h, "Quick add languages");
+      for (const name of ["Chinese (中文)", "English", "German (Deutsch)"]) await h.toggle(all.toggle(name));
+      expect(value()).toBe("Chinese (中文), English, German (Deutsch)");
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help section]]
@@ -1067,7 +1082,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help]]
     it("has one toggle per language and a help section", async () => {
       const h = await setup({ files: { Home: "" } });
-      const page = settingsTab(h, "Adding & editing tasks");
+      const page = settingsTab(h, "Quick add languages");
       expect(page.toggle("Chinese (中文)").checked).toBe(true);
       expect(page.toggle("English").checked).toBe(true);
       const t = settingsTab(h);
@@ -1147,14 +1162,24 @@ describe("settings", () => {
   });
 
   describe("working with tasks", () => {
-    const NAME = "Click selects a single task";
+    const NAME = "Click selects a single task in batch mode";
     const SCOPE = "Batch selection";
     const ANIMATION = "Animate completing a task";
     const ASK = "Ask before subtasks become top-level tasks";
     const NEST = "Drop on the right half to make a subtask";
-    const EDIT = "Edit titles by double-click";
+    const EDIT = "Edit task titles by double-click";
     const TAB = "Tab and Shift+Tab indent tasks";
-    const OPEN = "Open details by double-click";
+    const OPEN = "Open task details by double-click";
+
+    // @tg: verifies:: [[openspec:settings#Accessibility page#Description on the page]]
+    it("starts the page Accessibility with its description", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const rows = [...settingsTab(h, "Accessibility").el.querySelectorAll(".setting-item")];
+      expect(text(rows[1].querySelector(".setting-item-description"))).toBe(
+        "Settings that can get in the way of screen readers or of using the keyboard alone. Each is also on the page of its area."
+      );
+      expect(text(rows[2].querySelector(".setting-item-name"))).toBe("Keyboard");
+    });
 
     // @tg: verifies:: [[openspec:settings#Accessibility page#Same settings on both pages]]
     it("shows the settings that affect accessibility on a page of their own too, with a note each", async () => {
@@ -1166,11 +1191,11 @@ describe("settings", () => {
       const note = (page: ReturnType<typeof settingsTab>, name: string) => text(page.setting(name).querySelector(".qx-setting-note"));
       expect(note(t, ANIMATION)).toBe("Motion; the row slides away after completing.");
       const notes = [TAB, ANIMATION, "Swipe actions", OPEN, EDIT, NAME].map((name) => [name, note(t, name)] as const);
-      await h.toggle(t.toggle(TAB));
-      expect(h.saved.tabIndents).toBe(true);
+      await h.change(t.select(TAB), "on");
+      expect(h.saved.tabIndents).toBe("on");
       await h.change(t.select(ANIMATION), "off");
       const tasks = settingsTab(h, "Adding & editing tasks");
-      expect(tasks.toggle(TAB).checked).toBe(true);
+      expect(tasks.select(TAB).value).toBe("on");
       expect(tasks.select(ANIMATION).value).toBe("off");
       for (const [name, value] of notes) {
         expect(value).not.toBe("");
@@ -1183,12 +1208,12 @@ describe("settings", () => {
       const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h, "Adding & editing tasks");
-      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", OPEN, EDIT, ANIMATION]);
+      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", OPEN, EDIT, TAB, ANIMATION]);
       expect(t.select(OPEN).value).toBe("off");
-      expect(section(t.el, "Keyboard")).toEqual([TAB]);
-      expect(t.toggle(TAB).checked).toBe(false);
-      expect(section(t.el, "Drag and drop")).toEqual([NEST, ASK]);
-      expect(section(t.el, "Batch mode")).toEqual([NAME, SCOPE]);
+      expect(t.select(TAB).value).toBe("off");
+      expect([...t.select(TAB).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
+      expect(section(t.el, "Task rows: Drag and drop")).toEqual([NEST, ASK]);
+      expect(section(t.el, "Task rows: Batch mode")).toEqual([NAME, SCOPE]);
       expect(section(t.el, "Date chips")).toEqual(['Date chips in "New task"', "Date chips in the task details"]);
       expect([...t.select(SCOPE).options].map((o) => [o.value, o.text])).toEqual([
         ["view", "Per view"],
@@ -1326,8 +1351,9 @@ describe("settings", () => {
       [true, "on"],
       [false, "off"],
     ] as const)("reads the former toggle's saved %s as %s", async (saved, choice) => {
-      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved } });
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved, tabIndents: saved } });
       expect(h.settings.batchClickSelectsOnly).toBe(choice);
+      expect(h.settings.tabIndents).toBe(choice);
       expect(settingsTab(h, "Adding & editing tasks").select(NAME).value).toBe(choice);
     });
 
@@ -1674,13 +1700,13 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#All languages turned off]]
     it("keeps both languages off after a restart", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Adding & editing tasks");
+      const t = settingsTab(h, "Quick add languages");
       await h.toggle(t.toggle("Chinese (中文)"));
       await h.toggle(t.toggle("English"));
       expect(h.saved.quickAddLanguages).toEqual([]);
       await h.restart();
       expect(h.saved.quickAddLanguages).toEqual([]);
-      expect(settingsTab(h, "Adding & editing tasks").toggle("Chinese (中文)").checked).toBe(false);
+      expect(settingsTab(h, "Quick add languages").toggle("Chinese (中文)").checked).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#Unsupported value dropped]]
@@ -1698,7 +1724,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages]]
     it("starts with German turned off and saves it when turned on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: {} });
-      const t = settingsTab(h, "Adding & editing tasks");
+      const t = settingsTab(h, "Quick add languages");
       expect(t.toggle("German (Deutsch)").checked).toBe(false);
       await h.toggle(t.toggle("German (Deutsch)"));
       expect(h.saved.quickAddLanguages).toEqual(["zh", "en", "de"]);
@@ -1874,6 +1900,23 @@ describe("settings", () => {
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
+    // @tg: verifies:: [[openspec:settings#Settings pages#Link to History & backups]]
+    it("shows on the link to History & backups what is kept", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { keepDeletedTasks: "forever", keepActivityLog: "30", settingsBackups: 2 } });
+      const value = () => settingsTab(h).setting("History & backups").querySelector(".qx-settings-page-value")!.textContent!.split("\n");
+      expect(value()).toEqual(["Keep deleted tasks forever", "Keep activity log for 30 days", "Keep 2 backups of settings file"]);
+      const page = settingsTab(h, "History & backups");
+      await h.change(page.select("Keep deleted tasks"), "7");
+      await h.change(page.select("Keep activity log"), "forever");
+      await h.change(page.select("Backups of the settings file"), "1");
+      expect(value()).toEqual(["Keep deleted tasks for 7 days", "Keep activity log forever", "Keep 1 backup of settings file"]);
+      const again = settingsTab(h, "History & backups");
+      await h.change(again.select("Keep deleted tasks"), "off");
+      await h.change(again.select("Keep activity log"), "off");
+      await h.change(again.select("Backups of the settings file"), "0");
+      expect(value()).toEqual(["Do not keep deleted tasks", "Do not keep an activity log", "Do not backup the settings file"]);
+    });
+
     // @tg: verifies:: [[openspec:settings#Settings pages#Back through nested pages]]
     it("leads from a page within a page back one page at a time, to the link of the page left", async () => {
       const h = await setup({ files: { Home: "" } });
@@ -1882,7 +1925,7 @@ describe("settings", () => {
       expect(t.headings()[0]).toBe("Task statuses");
       expect(document.activeElement).toBe(back());
       await h.click(back());
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
       expect(document.activeElement).toBe(t.button("Task statuses"));
       await h.click(back());
       expect(t.headings()[0]).toBe("General");
@@ -1909,7 +1952,6 @@ describe("settings", () => {
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
         "group:More settings",
-        "group:Status bar",
         "group:Quirks & workarounds",
         "group:Help & quick syntax",
       ]);
@@ -1925,8 +1967,9 @@ describe("settings", () => {
       check(defs);
       expect(list(h).items).toHaveLength(2);
       const adding = page(h, "tasks");
-      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add keywords", "From links and notes", "Date chips", "Task rows", "Keyboard", "Drag and drop", "Batch mode"]);
-      expect(adding.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
+      expect(adding.items!.map((d) => d.heading)).toEqual(["Adding tasks from the outside", "Date chips", "Task rows", "Task rows: Drag and drop", "Task rows: Batch mode"]);
+      const languages = defs[0].items!.find((d) => d.id === "quick-add-languages")!;
+      expect(languages.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
 
     it("reads and saves control values through the tab, with the side effects of each setting", async () => {
@@ -2048,7 +2091,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { subtaskIndent: "tab" } });
       const t = settingsTab(h, "Folders & files");
       await changeExternally(h, { subtaskIndent: "2-spaces" });
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
       expect(t.select("Subtask indentation").value).toBe("2-spaces");
       apiVersion.current = "1.13.0";
       const el = openNativePage(h, "files");
@@ -2296,7 +2339,7 @@ describe("settings", () => {
     it("is 14 in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined, open: false });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.input("Mark goals as neglected after").value).toBe("14");
+      expect(t.input("Mark goals as neglected after N days").value).toBe("14");
     });
 
     // @tg: verifies:: [[openspec:settings#Neglected goals setting#Change the number]]
@@ -2305,7 +2348,7 @@ describe("settings", () => {
       await h.click(h.railItem("Goals"));
       expect(neglected(h)).toBeNull();
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Mark goals as neglected after"), "7");
+      await h.change(t.input("Mark goals as neglected after N days"), "7");
       expect(h.saved.goalNeglectDays).toBe(7);
       expect(text(neglected(h))).toBe("Nothing completed for 10 days");
     });
@@ -2316,7 +2359,7 @@ describe("settings", () => {
       await h.click(h.railItem("Goals"));
       expect(text(neglected(h))).toBe("No open task");
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Mark goals as neglected after"), "0");
+      await h.change(t.input("Mark goals as neglected after N days"), "0");
       expect(neglected(h)).toBeNull();
     });
 
@@ -2324,9 +2367,9 @@ describe("settings", () => {
     it("rejects a value that is not a whole number of days", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Mark goals as neglected after"), "-3");
+      await h.change(t.input("Mark goals as neglected after N days"), "-3");
       expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 365");
-      expect(t.input("Mark goals as neglected after").value).toBe("14");
+      expect(t.input("Mark goals as neglected after N days").value).toBe("14");
     });
   });
 
@@ -2353,10 +2396,10 @@ describe("settings", () => {
     });
   });
   describe("status bar", () => {
-    // @tg: verifies:: [[openspec:settings#Status bar settings#Group in the settings tab]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Group on the page]]
     it("offers the status bar toggle, on, and the click action, Today panel or My day", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning, focus & motivation");
       expect(section(t.el, "Status bar")).toEqual(["Show today's progress", "Clicking the status bar item opens"]);
       expect(t.toggle("Show today's progress").checked).toBe(true);
       const select = t.select("Clicking the status bar item opens");
@@ -2381,7 +2424,7 @@ describe("settings", () => {
       Platform.isMobile = true;
       try {
         const h = await setup({ files: { Home: "" } });
-        const t = settingsTab(h);
+        const t = settingsTab(h, "Planning, focus & motivation");
         expect(t.el.textContent).toContain("Phones and tablets have no status bar");
         expect(t.toggle("Show today's progress").disabled).toBe(true);
         expect(t.select("Clicking the status bar item opens").disabled).toBe(true);
@@ -2393,14 +2436,16 @@ describe("settings", () => {
 });
 
 describe("settings: motivation", () => {
-  const SHOW = 'Show "Day complete"';
+  const SHOW = 'Show "Day complete" line';
   const REST = "Rest days";
   const MISSED = "Allow one missed day a week";
   const TAG = "Day-off tag";
   const REMIND = "Evening streak reminder";
-  const GOAL = "Daily goal";
+  const GOAL = "Show daily goal";
   const MON = "2026-12-21T10:00";
-  const restToggles = (t: ReturnType<typeof settingsTab>) => [...t.setting(REST).querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  const PAGE = "Planning, focus & motivation";
+  const restToggles = (h: Harness) => [...settingsTab(h, PAGE, REST).el.querySelectorAll<HTMLInputElement>(".setting-item input[type=checkbox]")];
+  const restDays = (h: Harness) => text(settingsTab(h, PAGE).setting(REST).querySelector(".qx-settings-page-value"));
   const streakVal = (h: Harness) => text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-val"));
 
   describe("motivation settings", () => {
@@ -2408,8 +2453,16 @@ describe("settings: motivation", () => {
     it("has a described Goals group, with the toggle on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.el.textContent).toContain("Optional encouragement, worked out from your task lists.");
-      expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after"]);
+      for (const [heading, desc] of [
+        ["What now?", "Suggests one task to do now"],
+        ["Focus timer", "Work on one task at a time with a timer"],
+        ["Goals", "Optional encouragement, worked out from your task lists."],
+        ["Streak", "How many days in a row you completed a task"],
+      ]) {
+        const row = [...t.el.querySelectorAll(".setting-item-heading")].find((el) => text(el.querySelector(".setting-item-name")) === heading);
+        expect(text(row!.querySelector(".setting-item-description"))).toContain(desc);
+      }
+      expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after N days"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
       expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
       expect(t.toggle(SHOW).checked).toBe(true);
@@ -2429,11 +2482,11 @@ describe("settings: motivation", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
-    it("names the page 规划、专注与激励 and the toggle 显示「今日已完成」 in Chinese", async () => {
+    it("names the page 规划、专注与激励 and the toggle 显示「今日已完成」一行 in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
         const t = settingsTab(h, "规划、专注与激励");
         expect(t.headings()).toContain("规划、专注与激励");
-        expect(t.toggle("显示「今日已完成」")).not.toBeNull();
+        expect(t.toggle("显示「今日已完成」一行")).not.toBeNull();
       });
     });
   });
@@ -2442,10 +2495,13 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Streak settings#Defaults]]
     it("offers the streak settings with their defaults", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
-      const t = settingsTab(h, "Planning, focus & motivation");
-      const days = restToggles(t);
-      expect(days.map((d) => d.getAttribute("aria-label"))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+      expect(restDays(h)).toBe("None");
+      const page = settingsTab(h, PAGE, REST);
+      expect(page.el.textContent).toContain("Also applies to past days.");
+      const days = restToggles(h);
+      expect(days.map((d) => text(d.closest(".setting-item")!.querySelector(".setting-item-name")))).toEqual(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
       expect(days.map((d) => d.checked)).toEqual([false, false, false, false, false, false, false]);
+      const t = settingsTab(h, "Planning, focus & motivation");
       expect(t.toggle(MISSED).checked).toBe(false);
       expect(t.input(TAG).value).toBe("");
       expect(t.toggle(REMIND).checked).toBe(true);
@@ -2459,13 +2515,13 @@ describe("settings: motivation", () => {
       const md = ["17", "18", "21"].map((d) => `- [x] t${d} ✅ 2026-12-${d}`).join("\n");
       const h = await setup({ files: { Home: md }, now: MON, settings: { defaultSection: "stats" } });
       expect(streakVal(h)).toBe("1 day");
-      const t = settingsTab(h, "Planning, focus & motivation");
-      await h.toggle(restToggles(t)[5]);
-      await h.toggle(restToggles(t)[6]);
+      await h.toggle(restToggles(h)[5]);
+      await h.toggle(restToggles(h)[6]);
       expect(streakVal(h)).toBe("3 days");
       expect(h.saved.restDays).toEqual([0, 6]);
+      expect(restDays(h)).toBe("Saturday, Sunday");
       await h.restart();
-      expect(restToggles(settingsTab(h, "Planning, focus & motivation")).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
+      expect(restToggles(h).map((d) => d.checked)).toEqual([false, false, false, false, false, true, true]);
       expect(streakVal(h)).toBe("3 days");
     });
 
@@ -2569,7 +2625,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Daily goal setting#Chinese interface]]
     it("names the setting and its choices in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
-        const options = [...settingsTab(h, "规划、专注与激励").select("每日目标").options].map((o) => o.text);
+        const options = [...settingsTab(h, "规划、专注与激励").select("显示每日目标").options].map((o) => o.text);
         expect(options[0]).toBe("关闭");
         expect(options[1]).toBe("每天完成 1 项");
         expect(options.at(-1)).toBe("每天完成 10 项");
@@ -2597,16 +2653,36 @@ describe("history settings", () => {
     expect(text(t.el)).toMatch(/by default in the plugin's folder\. Uninstalling the plugin deletes that folder and not every sync tool syncs it/);
   });
 
+  // @tg: verifies:: [[openspec:settings#Special files#Special files section]]
+  // @tg: verifies:: [[openspec:settings#Special files#Path of the focus log in the tooltip]]
+  it("offers the files the plugin writes under Special files, the focus log first", async () => {
+    const h = await setup({ settings: { focusLogFile: "Projects/Focus log.md" } });
+    const t = settingsTab(h, "Folders & files");
+    expect(section(t.el, "Special files")).toEqual(["Focus log file", "Activity log file", "Deleted tasks file"]);
+    expect(text(t.el)).toContain("The plugin's folder is deleted when you uninstall the plugin, and not every sync tool syncs it.");
+    expect(t.input("Focus log file").getAttribute("aria-label")).toBe("Projects/Focus log.md");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Special files#Same setting in both places]]
+  it("shows the paths of Special files also under Focus timer and History", async () => {
+    const h = await setup();
+    await h.change(settingsTab(h, "Folders & files").input("Activity log file"), "Projects/Log");
+    expect(settingsTab(h, "History & backups").input("Activity log file").value).toBe("Projects/Log.md");
+    await h.change(settingsTab(h, "Planning, focus & motivation").input("Focus log file"), "Journal/Focus");
+    expect(settingsTab(h, "Folders & files").input("Focus log file").value).toBe("Journal/Focus.md");
+  });
+
   // @tg: verifies:: [[openspec:settings#History settings#Defaults]]
   it("keeps 30 days with empty paths and the default paths as placeholders in a new installation", async () => {
     const h = await setup({ rawData: undefined });
     const t = settingsTab(h, "History & backups");
     expect(t.select("Keep deleted tasks").value).toBe("30");
     expect(t.select("Keep activity log").value).toBe("30");
-    expect(t.input("Deleted tasks file").value).toBe("");
-    expect(t.input("Deleted tasks file").placeholder).toBe(DEFAULT_DELETED);
-    expect(t.input("Activity log file").value).toBe("");
-    expect(t.input("Activity log file").placeholder).toBe(DEFAULT_LOG);
+    const files = settingsTab(h, "Folders & files");
+    expect(files.input("Deleted tasks file").value).toBe("");
+    expect(files.input("Deleted tasks file").placeholder).toBe(DEFAULT_DELETED);
+    expect(files.input("Activity log file").value).toBe("");
+    expect(files.input("Activity log file").placeholder).toBe(DEFAULT_LOG);
   });
 
   // @tg: verifies:: [[openspec:settings#History settings#Chinese label for forever]]
@@ -2621,16 +2697,33 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Path without extension]]
   it("appends .md to a path without it", async () => {
     const h = await setup();
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Deleted tasks file"), "Projects/Deleted");
     expect(h.saved.deletedTasksFile).toBe("Projects/Deleted.md");
     expect(t.input("Deleted tasks file").value).toBe("Projects/Deleted.md");
   });
 
+  // @tg: verifies:: [[openspec:settings#History settings#Path in the tooltip]]
+  it("shows the whole path or the default path in the tooltip of each path input", async () => {
+    const h = await setup({ settings: { activityLogFile: "Projects/Log.md" } });
+    const t = settingsTab(h, "Folders & files");
+    const deleted = t.input("Deleted tasks file");
+    // Obsidian's tooltips come from aria-label
+    expect(deleted.getAttribute("aria-label")).toBe(DEFAULT_DELETED);
+    expect(t.input("Activity log file").getAttribute("aria-label")).toBe("Projects/Log.md");
+    expect(text(document.getElementById(deleted.getAttribute("aria-labelledby")!))).toBe("Deleted tasks file");
+    await h.type(deleted, "Projects/Archive/Deleted");
+    expect(deleted.getAttribute("aria-label")).toBe("Projects/Archive/Deleted");
+    await h.change(deleted, "Projects/Archive/Deleted");
+    expect(deleted.getAttribute("aria-label")).toBe("Projects/Archive/Deleted.md");
+    await h.change(deleted, "");
+    expect(deleted.getAttribute("aria-label")).toBe(DEFAULT_DELETED);
+  });
+
   // @tg: verifies:: [[openspec:settings#History settings#Half-typed path is not used]]
   it("keeps using the previous file while a path is being typed", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.type(t.input("Deleted tasks file"), "Projects/Del");
     await deleteTask(h, "a");
     expect(h.settings.deletedTasksFile).toBe("");
@@ -2641,7 +2734,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Empty means the default]]
   it("uses the default file again after clearing the path", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", deletedTasksFile: "Projects/Deleted.md" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Deleted tasks file"), "");
     expect(h.saved.deletedTasksFile).toBe("");
     await deleteTask(h, "a");
@@ -2660,7 +2753,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Log file in the vault]]
   it("saves Projects/Log as Projects/Log.md and logs there", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Activity log file"), "Projects/Log");
     expect(h.saved.activityLogFile).toBe("Projects/Log.md");
     await h.store.toggle(h.store.lists[0].tasks[0].id);
@@ -2673,9 +2766,9 @@ describe("deadline settings", () => {
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Default]]
   it("warns 2 days before a deadline in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined, open: false });
-    const t = settingsTab(h);
-    expect(t.input("Warn before a deadline").value).toBe("2");
-    expect(section(t.el, "General")).toContain("Warn before a deadline");
+    const t = settingsTab(h, "Planning, focus & motivation");
+    expect(t.input("Warn N days before deadline").value).toBe("2");
+    expect(section(t.el, "Reminders")).toEqual(["Warn N days before deadline"]);
   });
 
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Change the warning]]
@@ -2683,8 +2776,8 @@ describe("deadline settings", () => {
     const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-05 🗓️ 2026-12-10" }, settings: { defaultSection: "all" } });
     const mark = () => h.$(".qx-meta-deadline", h.row("Report"))!;
     expect(mark().classList).not.toContain("is-warn");
-    const t = settingsTab(h);
-    await h.change(t.input("Warn before a deadline"), "5");
+    const t = settingsTab(h, "Planning, focus & motivation");
+    await h.change(t.input("Warn N days before deadline"), "5");
     expect(h.saved.deadlineWarnDays).toBe(5);
     expect(mark().classList).toContain("is-warn");
   });
@@ -2692,10 +2785,10 @@ describe("deadline settings", () => {
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Invalid input]]
   it("resets input that is not a whole number from 0 to 30 with a notice", async () => {
     const h = await setup({ files: { Home: "" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "Planning, focus & motivation");
     for (const v of ["-1", "abc", "31", "1.5"]) {
-      await h.change(t.input("Warn before a deadline"), v);
-      expect(t.input("Warn before a deadline").value).toBe("2");
+      await h.change(t.input("Warn N days before deadline"), v);
+      expect(t.input("Warn N days before deadline").value).toBe("2");
       expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 30");
       h.notices.length = 0;
     }
@@ -2714,11 +2807,11 @@ describe("deadline settings", () => {
 
 describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Capture group]]
-  it("offers both capture settings under From links and notes, off in a new installation", async () => {
+  it("offers both capture settings under Adding tasks from the outside, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding & editing tasks");
-    expect(section(t.el, "From links and notes")).toEqual(["List for tasks from outside", "Add tasks from links without asking", "Replace selection with link"]);
-    expect(t.input("List for tasks from outside").value).toBe("Inbox");
+    expect(section(t.el, "Adding tasks from the outside")).toEqual(["Default list for incoming tasks", "Add tasks from links without asking", "Replace selection with link"]);
+    expect(t.input("Default list for incoming tasks").value).toBe("Inbox");
     expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
   });
@@ -2727,7 +2820,7 @@ describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Clear the list for tasks from outside]]
   it("saves the list for tasks from outside, and Inbox when it is cleared", async () => {
     const h = await setup({ open: false, files: { Work: "" } });
-    const input = settingsTab(h, "Adding & editing tasks").input("List for tasks from outside");
+    const input = settingsTab(h, "Adding & editing tasks").input("Default list for incoming tasks");
     await h.advance(30);
     await h.change(input, "work");
     expect([input.value, h.saved.incomingTaskList]).toEqual(["Work", "Work"]);
@@ -2738,7 +2831,7 @@ describe("capture settings", () => {
     expect(h.file("Inbox")).toBeUndefined();
   });
 
-  // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#List renamed]]
+  // @tg: verifies:: [[openspec:task-lists#Default list for incoming tasks#List renamed]]
   it("keeps the list for tasks from outside when it is renamed", async () => {
     const h = await setup({ files: { Inbox: "", Work: "" } });
     await h.store.renameList("Work", "Job");

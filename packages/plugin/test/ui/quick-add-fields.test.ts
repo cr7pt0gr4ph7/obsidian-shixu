@@ -102,7 +102,7 @@ describe("estimate, people, blockers and links in quick add", () => {
   // @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Keyword help of the fields]]
   it("lists examples in each language's keyword help", async () => {
     const h = await boot({ Home: "" });
-    const el = openSettings(h, "Adding & editing tasks");
+    const el = openSettings(h, "Quick add languages");
     const desc = (name: string) => text(settingRow(el, name).querySelector(".setting-item-description"));
     for (const x of ["est 2h", "waiting for Alice", "blocked by [[Task]]", "link: [[Note]]"]) expect(desc("English")).toContain(x);
     for (const x of ["预计2小时", "等待 张三", "受阻于[[事项]]", "链接：[[笔记]]"]) expect(desc("Chinese (中文)")).toContain(x);

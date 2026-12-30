@@ -71,7 +71,7 @@ Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Quiet
 
 ### 🗓️ Dates and Deadlines
 
-The date (`📅`) is the day you plan to work on a task; it moves when you reschedule the task or when it is postponed automatically. The **deadline (`🗓️`)** is the day the task must be done by, and only you change it. A row marks the deadline ("Due Fri") and highlights it as it comes near (**Settings → General → Warn before a deadline**). A task with only a deadline appears on that day in the planning views.
+The date (`📅`) is the day you plan to work on a task; it moves when you reschedule the task or when it is postponed automatically. The **deadline (`🗓️`)** is the day the task must be done by, and only you change it. A row marks the deadline ("Due Fri") and highlights it as it comes near (**Settings → Planning, focus & motivation → Warn N days before deadline**). A task with only a deadline appears on that day in the planning views.
 
 ### 🌱 Gentle Motivation (no points, no badges)
 
@@ -204,7 +204,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
 | `Alt + ↑` / `↓` / `→` / `←` | While a title is edited in its row: move that task and go on typing. In an **Add task** or **Add subtask** field: take the text to the previous or next task or card, one level down or one level up |
 | `Tab` / `Shift + Tab` | The same as `Alt + →` / `Alt + ←`, if you turn on **Settings → Accessibility → Tab and Shift+Tab indent tasks** (off by default: `Tab` moves the focus). While the details of a task are open, `Tab` moves into them |
-| `Enter` | Open the details of the selected task, if you turn on **Settings → Adding & editing tasks → Open details by double-click**: a click and `↑` / `↓` then only select a task |
+| `Enter` | Open the details of the selected task, if you turn on **Settings → Adding & editing tasks → Open task details by double-click**: a click and `↑` / `↓` then only select a task |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
@@ -239,7 +239,7 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `version` | `2`. Raised only when a documented call changes its behavior. Version 2 names statuses by their ID (`"completed"` instead of version 1's `"done"`). |
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
-| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding & editing tasks → List for tasks from outside**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
+| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding & editing tasks → Default list for incoming tasks**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
 | `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles) and the [deadline, times and links](#deadline-times-and-links) below. |
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
@@ -413,19 +413,19 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 * **Move Overdue Tasks to Today**: Unfinished tasks of past days move to today when Obsidian starts and at midnight. A time proposed by **Fit my day** is removed when its task is moved; a time you chose stays.
 
-* **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/quiet-tasks/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Deleted tasks file** and **Activity log file** move them, e.g. into the vault. The log repeats task titles until its entries expire or it is cleared.
+* **History**: **Keep deleted tasks** and **Keep activity log** (`7 days`, `30 days` by default, `90 days`, `∞` or `Off`) set how long **Recently Deleted** and **Activity** keep their entries. Both are readable Markdown files, by default `deleted-tasks.md` and `activity-log.md` in the plugin's folder (`.obsidian/plugins/quiet-tasks/`), which is not part of your notes, is removed when the plugin is uninstalled and is not synced by every sync tool. **Activity log file** and **Deleted tasks file** move them, e.g. into the vault; both are also under **Settings → Folders & files → Special files**. The log repeats task titles until its entries expire or it is cleared.
 
 * **Backups**: **Backups of the settings file** sets how many copies of the plugin's settings (`data.json`) are kept next to it in the plugin's folder (`2` by default, up to `9`, or `Off`): `data.json.backup1` is the newest, `data.json.backup2` the one before. A new one is made at most every 3 hours, when settings are saved. If `data.json` is missing or damaged when the plugin starts, the newest readable backup is restored and a notice tells you. To reset all settings, delete the backups together with `data.json`. Your tasks are not part of these backups; they are in your notes.
 
 * **What now?**: **Manual order** (only as a tie-breaker, the default, or always first) and the **Duration tags** that give tasks without an estimate a length for the time chips. Skipped tasks are kept in the plugin's settings file until the day ends.
 
-* **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Task length** (30 minutes) and **Break between tasks** (10 minutes) for **Fit my day**. Changing them does not touch your files.
+* **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length in minutes** (30) and **Break duration between tasks in minutes** (10) for **Fit my day**. Changing them does not touch your files.
 
 * **External Apps** (desktop only): **Allow external apps** lets programs on this computer, such as browser and mail extensions, show today's tasks, complete them and add new ones while Obsidian is running. It is off by default and applies to this vault on this device only. Each app has to be allowed once: Obsidian shows a dialog with the code that the app shows, and **Disconnect** takes the access back. Web pages and other computers have no access. [Tasks in Chrome, Thunderbird and GNOME](docs/external-apps.md) describes the companion apps: installing, connecting and using them. To write an app of your own, see [the reference](docs/external-apps-api.md).
 
 ### 🌐 Interface Language
 
-Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Adding & editing tasks → Quick add keywords** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
+Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → General → Quick add languages** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
 
 Translations are managed with [i18next](https://www.i18next.com/) and live in `packages/i18n/src/locales/en.json` and `packages/i18n/src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
 

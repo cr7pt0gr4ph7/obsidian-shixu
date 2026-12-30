@@ -2,6 +2,7 @@
 // UI tests for the keys that move what is typed in place (openspec/specs/task-operations/spec.md "Moving a task while its title
 // is edited" and openspec/specs/inline-add-row/spec.md "Moving the field with the keyboard")
 import { describe, expect, it } from "vitest";
+import { Platform } from "obsidian";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 
@@ -171,7 +172,7 @@ describe("moving the add field", () => {
 });
 
 describe("Tab as an indent key", () => {
-  const ON = { ...ALL, tabIndents: true, doubleClickOpensDetails: "on" } as const;
+  const ON = { ...ALL, tabIndents: "on", doubleClickOpensDetails: "on" } as const;
   const FILES = { Home: "- [ ] a\n- [ ] b\n- [ ] c" };
   const select = (h: Harness, task: string) => h.click(h.$(":scope > .qx-task-line", h.row(task))!);
   const tab = (h: Harness, shift = false) => h.press("Tab", { shift });
@@ -216,6 +217,22 @@ describe("Tab as an indent key", () => {
     await tab(h);
     expect(owner(h)).toBeNull();
     expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#On some devices]]
+  it("indents only on the chosen devices", async () => {
+    const h = await setup({ files: FILES, settings: { ...ON, tabIndents: "desktop" } });
+    await select(h, "b");
+    await tab(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] b", "- [ ] c"]);
+    const was = Platform.isMobile;
+    Platform.isMobile = true;
+    try {
+      await tab(h, true);
+      expect(h.lines("Home")).toEqual(["- [ ] a", "  - [ ] b", "- [ ] c"]);
+    } finally {
+      Platform.isMobile = was;
+    }
   });
 
   // @tg: verifies:: [[openspec:task-operations#Tab as an indent key#Where Tab keeps moving the focus]]
