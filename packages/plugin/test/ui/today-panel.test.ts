@@ -590,10 +590,10 @@ describe("today panel", () => {
       expect(todayRows(h)).not.toEqual(["b", "a", "c"]);
     });
 
-    it("follows the Groups toggle", async () => {
+    it("follows the Groups button", async () => {
       const h = await panel({ files: { Home: "- [ ] a #w 📅 2026-12-21" }, settings: { groupingRules: [{ enabled: true, header: "W", match: "#w" }] } });
       expect(h.$(".qx-task-group-head", h.panelRoot)).toBeNull();
-      h.settings.groupTasks = true;
+      h.settings.groupTasks = "rules";
       await h.plugin.saveSettings();
       await settle();
       expect(text(h.$(".qx-task-group-head", h.panelRoot))).toBe("W");

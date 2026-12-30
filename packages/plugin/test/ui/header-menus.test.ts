@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
+import { openNativePage, openSettings } from "./settings-page";
 
 const ALL: SetupOptions = { files: { Home: "- [ ] a #x\n- [ ] b\n- [ ] c" }, settings: { defaultSection: "all", sortMode: "manual" } };
 
@@ -39,7 +40,6 @@ describe("menus of the header buttons", () => {
   it.each([
     ["all", ".qx-hide-done-btn", "Show completed", "Hide completed"],
     ["all", ".qx-row-dates-btn", "Show dates", "Hide dates"],
-    ["all", ".qx-groups-btn", "Show groups", "Hide groups"],
     ["day", ".qx-row-lists-btn", "Show lists", "Hide lists"],
     ["day", ".qx-events-btn", "Show events", "Hide events"],
     ["unscheduled", ".qx-deadline-only-btn", "Show deadline-only tasks", "Hide deadline-only tasks"],
@@ -54,6 +54,44 @@ describe("menus of the header buttons", () => {
     await h.chooseMenu(other);
     await h.contextmenu(btn(h, sel));
     expect(menuChoices(h).checked).toEqual([other]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header mode menus#Hold the Groups button]]
+  it("offers the groupings of the Groups button, each with its own icon", async () => {
+    const h = await setup(ALL);
+    await h.contextmenu(btn(h, ".qx-groups-btn"));
+    expect(menuChoices(h)).toEqual({ titles: ["No grouping", "Group by context", "Group by list", "Group by grouping rules", "Edit rules"], checked: ["No grouping"] });
+    expect(h.menu.layout()).toEqual(["No grouping", "---", "Group by context", "Group by list", "Group by grouping rules", "---", "Edit rules"]);
+    expect(new Set(h.menu.items.filter((i) => !i.isSeparator).map((i) => i.icon)).size).toBe(5);
+    await h.chooseMenu("Group by list");
+    expect(h.saved.groupTasks).toBe("list");
+    await h.contextmenu(btn(h, ".qx-groups-btn"));
+    expect(menuChoices(h).checked).toEqual(["Group by list"]);
+  });
+
+  describe("Edit rules in the menu of the Groups button", () => {
+    // @tg: verifies:: [[openspec:main-view#Header mode menus#Edit the grouping rules]]
+    it("opens the settings page Task groups", async () => {
+      const h = await setup(ALL);
+      const opened: [string, string[]][] = [];
+      h.app.setting.openPagePath = (id, path) => void opened.push([id, path]);
+      await h.contextmenu(btn(h, ".qx-groups-btn"));
+      await h.chooseMenu("Edit rules");
+      expect(h.app.setting.opened).toBe(true);
+      expect(opened).toEqual([["quiet-tasks", ["task-groups"]]]);
+      // The id leads to the page
+      expect(text(openNativePage(h, "task-groups"))).toContain("Add group");
+      expect(btn(h, ".qx-groups-btn").classList.contains("is-active-btn")).toBe(false);
+    });
+
+    it("shows the page in the tab before Obsidian 1.13", async () => {
+      const h = await setup(ALL);
+      const el = openSettings(h);
+      await h.contextmenu(btn(h, ".qx-groups-btn"));
+      await h.chooseMenu("Edit rules");
+      expect(h.app.setting.tabId).toBe("quiet-tasks");
+      expect(text(el.querySelector(".qx-settings-page-header .setting-item-name"))).toBe("Task groups");
+    });
   });
 
   it("opens the menu on a hold, without the button's click", async () => {

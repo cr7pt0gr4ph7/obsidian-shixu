@@ -165,7 +165,7 @@ The first two buttons, and the commands "Update list figures" and "Create list d
 
 The settings page "Task groups": an ordered list of rules, each a header, a match expression (`#tag` for now) and an "Enabled" switch, saved as `groupingRules`.
 
-The match field suggests the tasks' tags and their parent tags while typing. Rules can be added with "Add group" above them, and moved and deleted (in Obsidian 1.13 and later with the list's drag handle and delete button, before that with buttons; see [[decisions#Settings tab from setting definitions]]); a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" is on in its header. See [[view#Section#List boards#Group headers]].
+The match field suggests the tasks' tags and their parent tags while typing. Rules can be added with "Add group" above them, and moved and deleted (in Obsidian 1.13 and later with the list's drag handle and delete button, before that with buttons; see [[decisions#Settings tab from setting definitions]]); a match that is not a tag is marked by turning the field and the row's hint red, which leaves the row's layout as it was. The view applies them only while "Groups" in its header is set to "Group by grouping rules"; "Edit rules" in that button's menu opens this page. See [[view#Section#List boards#Group headers]].
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
@@ -213,7 +213,7 @@ The settings also keep automatic list colors, and colors and icons saved by earl
 
 The layouts of "My day" and "My week" are `dayLayout` and `weekLayout` (list or board), each on its own and independent of the "All" layout.
 
-The "Groups" toggle of the list boards is saved the same way, and so are the header's tags, lists, dates and events buttons (`showRowTags`, `showRowLists`, `showRowDates`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
+The grouping chosen with the "Groups" button is saved the same way (`groupTasks`: `none`, `context`, `list` or `rules`; the on/off value of earlier versions is read by [[packages/task-views/src/grouping.ts#toTaskGrouping]]), and so are the header's tags, lists, dates and events buttons (`showRowTags`, `showRowLists`, `showRowDates`, `showEvents`), one value each for all boards, and the toggle "Show deadline-only tasks" of "Unscheduled" (`showDeadlineOnly`).
 
 The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `name` or `count`; `manual` at first) and `tagSort` (`name` or `count`; `count` at first). A value the group doesn't offer loads as its initial order ([[packages/task-views/src/sidebarSort.ts#validSort]]). Sorting never changes `listOrder`.
 

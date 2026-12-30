@@ -551,6 +551,8 @@ export class FakeApp {
     openTabById: (id: string) => {
       this.setting.tabId = id;
     },
+    /** Opens a page of a tab; tests set it for an Obsidian that has settings pages */
+    openPagePath: undefined as ((id: string, path: string[]) => void) | undefined,
   };
 
   /** Obsidian's hotkey manager (not public API); tests set it to null for an Obsidian that has none */

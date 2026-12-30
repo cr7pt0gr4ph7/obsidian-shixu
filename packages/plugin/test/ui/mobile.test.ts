@@ -270,7 +270,10 @@ describe("mobile", () => {
         "Hide tags",
         "Hide lists",
         "Hide dates",
-        "Show groups",
+        "No grouping",
+        "Group by context",
+        "Group by list",
+        "Group by grouping rules",
         "Paste tasks from clipboard",
       ]);
       await h.chooseMenu("Show completed");
@@ -333,8 +336,8 @@ describe("mobile", () => {
       expect(titles).toContain("List layout");
       expect(titles).not.toContain("Board layout");
       expect(titles).not.toContain("Batch edit");
-      expect(titles).not.toContain("Show groups");
-      expect(titles).not.toContain("Hide groups");
+      expect(titles).not.toContain("No grouping");
+      expect(titles).not.toContain("Group by list");
       await h.chooseMenu("List layout");
       expect(h.$(".qx-tlb")).toBeNull();
       expect(cards(h)).toHaveLength(7);
@@ -408,7 +411,7 @@ describe("mobile", () => {
       expect(h.$(".qx-col")).not.toBeNull();
       expect(h.saved.boardLayout).toBe("kanban");
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Board", "By list"]);
+      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Board", "By list", "No grouping"]);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Fit my day from the menu]]
@@ -444,9 +447,9 @@ describe("mobile", () => {
         await h.click(h.$(".qx-mobile-more-btn")!);
         return h.menu.items.filter((i) => i.checked).map((i) => i.title);
       };
-      expect(await checked()).toEqual(["3 days"]);
+      expect(await checked()).toEqual(["3 days", "No grouping"]);
       await h.chooseMenu("7 days");
-      expect(await checked()).toEqual(["7 days"]);
+      expect(await checked()).toEqual(["7 days", "No grouping"]);
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Menu in My month]]
@@ -476,7 +479,10 @@ describe("mobile", () => {
         "Hide tags",
         "Hide lists",
         "Hide dates",
-        "Show groups",
+        "No grouping",
+        "Group by context",
+        "Group by list",
+        "Group by grouping rules",
         "Paste tasks from clipboard",
       ]);
       await h.chooseMenu("Next day");
@@ -497,7 +503,7 @@ describe("mobile", () => {
       expect(h.menu.titles().filter(Boolean)).toEqual(expect.arrayContaining(["Previous month", "Back to this month", "Next month", "Completed only", "Copy monthly report"]));
       await h.chooseMenu("Completed only");
       await h.click(h.$(".qx-mobile-more-btn")!);
-      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Completed only"]);
+      expect(h.menu.items.filter((i) => i.checked).map((i) => i.title)).toEqual(["Completed only", "No grouping"]);
     });
   });
 

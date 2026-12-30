@@ -118,7 +118,7 @@ describe("moving tasks with the keyboard", () => {
         files: { Home: "- [ ] a #x\n- [ ] b #x\n- [ ] c #y" },
         settings: {
           ...ALL,
-          groupTasks: true,
+          groupTasks: "rules",
           groupingRules: [{ id: "tags", enabled: true, kind: "tags", tags: ["x", "y"] }] as never,
         },
       });

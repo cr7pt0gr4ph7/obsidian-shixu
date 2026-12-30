@@ -47,7 +47,7 @@ Each card SHALL show the date with "Today", "Tomorrow" or "In 2 days" where it a
 of its open tasks and its open tasks as task rows. A card SHALL hold the tasks that the card of the
 same day holds in "My day" (planning-boards "Tasks on a day": overdue open tasks on today, shelved
 tasks on no card), in the same order (the current sort mode, the shared day order in "Manual"),
-with group headers while "Groups" is on. Cards after the first SHALL be collapsible. Completed and
+with the group headers chosen with "Groups". Cards after the first SHALL be collapsible. Completed and
 failed tasks SHALL NOT be shown in the cards. The panel SHALL NOT show the "Shelved tasks" card.
 
 While a context is chosen in the Quiet Tasks view, the panel SHALL show only that context's tasks. The
@@ -246,7 +246,7 @@ panel's field, and the tooltip of the panel's line SHALL be "Add task", without 
 
 The panel SHALL show every change to the tasks at once, whether it was made in the panel, in the
 Quiet Tasks view, in a dialog or in a list file changed outside the plugin, and a change made in the
-panel SHALL show in an open Quiet Tasks view at once. It SHALL follow the sort mode, the "Groups" toggle,
+panel SHALL show in an open Quiet Tasks view at once. It SHALL follow the sort mode, the grouping chosen with "Groups",
 the grouping rules, the row visibility toggles for tags and lists, the chosen context and the
 interface language as the Quiet Tasks view does. On a new day (main-view "Day rollover") the panel SHALL
 show the new day within a minute. Redrawing SHALL keep the panel's scroll position and the focus of

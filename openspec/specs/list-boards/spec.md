@@ -405,14 +405,14 @@ header.
 
 ### Requirement: Group headers in a task group
 
-While the "Groups" toggle is on, a group of task rows (in "All", a single list, "Unscheduled" and
+Unless the "Groups" button is set to "No grouping", a group of task rows (in "All", a single list, "Unscheduled" and
 "Recurring") SHALL show a group header before every row whose group differs from the group of the row
-before it, among the open tasks and among the shown completed tasks. Rows that match no rule SHALL get
+before it, among the open tasks and among the shown completed tasks. Rows that match no grouping rule SHALL get
 no header at the start, and an "Other" header after rows of a group. Grouping SHALL NOT change the
 order of the tasks, so the same header can appear more than once.
 
 #### Scenario: Headers between runs of tasks
-- **GIVEN** the rules "Header 1" (`#one`) and "Header 2" (`#two`), the "Groups" toggle on, and the list `Home` with the tasks `Task 1`, `Task 2`, `Task 3` tagged `#one` and `Task 4` tagged `#two`, in this order
+- **GIVEN** the rules "Header 1" (`#one`) and "Header 2" (`#two`), "Group by grouping rules" chosen, and the list `Home` with the tasks `Task 1`, `Task 2`, `Task 3` tagged `#one` and `Task 4` tagged `#two`, in this order
 - **THEN** the `Home` section shows "Header 1", `Task 1`, `Task 2`, `Task 3`, "Header 2", `Task 4`
 
 #### Scenario: Moving a task does not regroup
@@ -426,21 +426,57 @@ order of the tasks, so the same header can appear more than once.
 - **GIVEN** instead the order `c`, `a`, `b`
 - **THEN** the section shows `c`, "Work", `a`, `b`
 
-#### Scenario: No headers while the toggle is off
-- **GIVEN** the rule "Work" (`#Work`) and the "Groups" toggle off
+#### Scenario: No headers without grouping
+- **GIVEN** the rule "Work" (`#Work`) and "No grouping"
 - **THEN** no group headers are shown
 
-### Requirement: Groups toggle
+### Requirement: Grouping by context or list
+
+With "Group by context", the group of a task SHALL be the first context it belongs to (see contexts), in the manual
+order of "My contexts", with the context's name as header. Tasks in no context SHALL get no header at the start, and the
+header "Unassigned" after rows of a context. Without contexts, no headers SHALL be shown. With "Group by list", the group
+of a task SHALL be its list, with the list's name as header. Cards that hold the tasks of one list only (the list
+sections and list columns of "All" and "Unscheduled", and the page of a list) SHALL then show no headers. The headers
+SHALL be placed as described in "Group headers in a task group", without changing the order of the tasks.
+
+#### Scenario: By context
+- **GIVEN** the contexts "Job" (`#Work`) and "Private" (`#home`), in this order, "Group by context", and the list `Home` in manual order with `a` tagged `#home #Work`, `b`, `c` tagged `#home` and `d` with a subtask tagged `#Work`
+- **THEN** the `Home` section shows "Job", `a`, "Unassigned", `b`, "Private", `c`, "Job", `d`
+
+#### Scenario: By list
+- **GIVEN** "Group by list", and `a1` and `a2` of the list `A` and `b1` of the list `B`, all repeated every day and planned for today, in this order
+- **THEN** today's card in "My day" and the "Daily" column of "Recurring" show "A", `a1`, `a2`, "B", `b1`
+
+#### Scenario: Cards of one list
+- **GIVEN** "Group by list" and tasks in the lists `A` and `B`
+- **THEN** the sections of "All" and the page of `A` show no group headers
+- **WHEN** the user groups "All" by status
+- **THEN** its "To do" section shows the headers "A" and "B"
+
+### Requirement: Groups button
 
 The header SHALL show a "Groups" button in "All", single lists, "Unscheduled" and "Recurring", and
 in the planning boards "My day", "My week" and "My month" (see the planning-boards spec), with
-Lucide's `group` icon. It SHALL turn the group headers on and off, show whether they are on, and the choice SHALL be saved
-(`groupTasks`). The mobile "⋯" menu SHALL offer the same as "Show groups" / "Hide groups".
+Lucide's `group` icon in every mode. A click SHALL go to the next of the modes "No grouping", "Group by context", "Group
+by list" and "Group by grouping rules", and from the last back to the first. The button SHALL be shown as active unless
+"No grouping" is chosen, and its tooltip SHALL name the mode. Its menu (see main-view "Header mode menus") and the mobile
+"⋯" menu SHALL offer the four modes, each with an icon of its own and the current one ticked; the button's menu also has
+"Edit rules". The choice SHALL apply to all
+boards and be saved (`groupTasks`: `none`, `context`, `list` or `rules`); "No grouping" is the default. The on/off choice
+saved by earlier versions SHALL be read as "Group by grouping rules" (on) or "No grouping" (off).
 
-#### Scenario: Turn groups on
-- **GIVEN** the rule "Work" (`#Work`) and a task tagged `#Work` in "All"
+#### Scenario: Cycle through the groupings
+- **GIVEN** the context "Job" (`#Work`), the rule "Work" (`#Work`), a task tagged `#Work` in "All", and "No grouping"
 - **WHEN** the user clicks "Groups"
-- **THEN** the header "Work" is shown above the task, the button is shown as active, and groups stay on after a restart
+- **THEN** the header "Job" is shown above the task and the button is shown as active
+- **WHEN** the user clicks "Groups" two more times
+- **THEN** the header "Work" is shown above the task, also after a restart
+- **WHEN** the user clicks "Groups" once more
+- **THEN** no group headers are shown and the button is not shown as active
+
+#### Scenario: Choice of an earlier version
+- **GIVEN** the settings saved by an earlier version hold `groupTasks: true`
+- **THEN** "Group by grouping rules" is chosen
 
 #### Scenario: In the planning boards
 - **WHEN** "My day", "My week" or "My month" is shown

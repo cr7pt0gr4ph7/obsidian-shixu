@@ -1,7 +1,7 @@
 // Plugin settings: settings shape and defaults, inline field names, first-launch initialization
 import { tr, type LanguageChoice } from "@quiet-tasks/i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "@quiet-tasks/task-parser/quickAdd/quickAddLangs";
-import type { GroupingRule } from "@quiet-tasks/task-views/grouping";
+import type { GroupingRule, TaskGrouping } from "@quiet-tasks/task-views/grouping";
 import type { ContextSort, TaskContext } from "@quiet-tasks/task-views/contexts";
 import type { TaskViewSettings } from "@quiet-tasks/task-views/settings";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/features/hints/state";
@@ -20,6 +20,9 @@ import { DEFAULT_STORE_SETTINGS, ENGLISH_GOAL_NAMES, CHINESE_GOAL_NAMES, GOAL_PR
 export type { Grouping, ListLayoutChoice };
 import { defaultTaskStatuses, type TaskStatusDef } from "#obsidian-plugin/statuses";
 import { DEFAULT_SETTINGS_BACKUPS } from "./backups";
+
+/** Id of the settings page "Task groups", which edits the grouping rules */
+export const TASK_GROUPS_PAGE = "task-groups";
 
 /** Batch mode: whether each view keeps a selection of its own or all views share one */
 export type BatchSelectionScope = "view" | "global";
@@ -138,8 +141,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   newTaskDateChips: DateChip[];
   /** The date chips of the task details */
   detailDateChips: DateChip[];
-  /** Show group headers in the task groups of the list boards and the day cards of the planning boards (header toggle "Groups") */
-  groupTasks: boolean;
+  /** Which group headers the task groups of the list boards and the day cards of the planning boards show (header button "Groups") */
+  groupTasks: TaskGrouping;
   /** Show the tags of open tasks in task rows (header button "Hide tags" / "Show tags") */
   showRowTags: boolean;
   /** Show the list name in the task rows of the planning boards (header button "Hide lists" / "Show lists") */
@@ -354,7 +357,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   },
   pinnedLists: [],
   pinnedTags: [],
-  groupTasks: false,
+  groupTasks: "none",
   showRowTags: true,
   showRowLists: true,
   showRowDates: true,

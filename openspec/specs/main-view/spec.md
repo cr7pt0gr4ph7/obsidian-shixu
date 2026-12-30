@@ -117,8 +117,8 @@ The header SHALL show the section's title (for a single list: its icon, which op
 details", and its name and a `⋯` button with the list's menu, see task-lists "List menu"; for "My month": the month and year) and, depending on the section:
 date navigation (see the boards) whose ‹ and › buttons are named by the period they go to ("Previous
 day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
-"My week", "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
-"My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
+"My week", "My month"), the sort button (not in "Schedule"), the "Groups" button ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+"My month"; see list-boards "Groups button"), the "Undo" button (while undo is possible), with its icon
 (`undo-2`) and label, and last the "Batch" button (in every section with task rows). In every section
 the header SHALL also show the "What now?" button (see what-now "Opening What now"): right before `+`
 in the sections with tasks, right before "New goal" in "Goals", and last in the other sections. In the board layout of
@@ -171,9 +171,9 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 - **THEN** the layout switch reads "List" and "Batch" and "Groups" are no longer shown
 
 #### Scenario: Groups choice is kept
-- **GIVEN** "Groups" is on in the list layout of "My week"
+- **GIVEN** a grouping is chosen with "Groups" in the list layout of "My week"
 - **WHEN** the user switches to the board layout and back
-- **THEN** "Groups" is still on
+- **THEN** the grouping is still chosen
 
 #### Scenario: What now button
 - **WHEN** "My day" or "Matrix" is shown
@@ -1267,12 +1267,15 @@ one second SHALL show nothing. The text SHALL be announced to screen readers.
 
 ### Requirement: Header mode menus
 
-The header buttons that cycle through modes (the layout button, the grouping button and the sort
-button) SHALL go to the next mode on a click and SHALL offer all their modes in a menu, with the
+The header buttons that cycle through modes (the layout button, the grouping button, the sort
+button and "Groups") SHALL go to the next mode on a click and SHALL offer all their modes in a menu, with the
 current one ticked, when the mouse button is held on them for half a second, on a long press on a
 touch device and on a right-click. Choosing a mode in the menu SHALL switch to it directly; the
-click that ends a long press SHALL NOT cycle. The tooltip of the layout and the grouping button
-SHALL name the current mode and say so.
+click that ends a long press SHALL NOT cycle. The tooltip of the layout button, the grouping button and
+"Groups" SHALL name the current mode and say so. The menu of "Groups" SHALL have a
+separator after "No grouping" and SHALL end with a separator and "Edit rules", which
+opens the page "Task groups" of the plugin's settings (see settings "Grouping rule settings"); an Obsidian that can't open
+a settings page directly SHALL show the plugin's settings tab.
 
 #### Scenario: Hold the layout button
 - **GIVEN** "All" is shown in the List layout
@@ -1285,13 +1288,24 @@ SHALL name the current mode and say so.
 - **WHEN** the user holds the grouping button of "All", the sort button and the layout button of "My week"
 - **THEN** they offer "By status" and "By list", "Priority first", "Date first" and "Manual", and "List" and "Board"
 
+#### Scenario: Hold the Groups button
+- **GIVEN** "All" is shown with "No grouping"
+- **WHEN** the user holds the mouse button on "Groups"
+- **THEN** a menu offers "No grouping", "Group by context", "Group by list" and "Group by grouping rules", each with its own icon, with "No grouping" ticked and followed by a separator, then a separator and "Edit rules"
+- **WHEN** the user chooses "Group by list"
+- **THEN** "Group by list" is chosen
+
+#### Scenario: Edit the grouping rules
+- **WHEN** the user opens the menu of "Groups" and chooses "Edit rules"
+- **THEN** Obsidian's settings open on the page "Task groups" of the plugin, and the grouping stays as it was
+
 ### Requirement: Header button menus
 
 The header's other icon buttons SHALL keep their click and SHALL open a menu below them on the same gestures as the mode
 buttons (see "Header mode menus"): holding the mouse button for half a second, a long press on a touch device and a
 right-click. The click that ends a hold or long press SHALL do nothing else.
 
-- "Hide completed", tags, lists, dates, "Show deadline-only tasks", events and "Groups": the button's two states ("Show …"
+- "Hide completed", tags, lists, dates, "Show deadline-only tasks" and events: the button's two states ("Show …"
   and "Hide …"), with the current one ticked. Choosing the ticked one SHALL change nothing.
 - "Report": "Copy daily report", "Copy weekly report" and "Copy monthly report". The report of the shown board SHALL cover
   the period the board shows, the others today, the current week or the current month.

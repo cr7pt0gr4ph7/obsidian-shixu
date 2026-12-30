@@ -2,6 +2,7 @@ import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, 
 import { normalizeTaskStatuses, setTaskStatuses } from "./statuses";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "@quiet-tasks/task-views/contexts";
+import { toTaskGrouping } from "@quiet-tasks/task-views/grouping";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "@quiet-tasks/task-views/sidebarSort";
 import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
@@ -170,7 +171,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.registerView(
       VIEW_TYPE_QX,
       (leaf) => {
-        const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), () => this.openSettings(), this.focus);
+        const view = new QxView(leaf, this.store, () => this.loadTasks(), () => this.saveSettings(), (page) => this.openSettings(page), this.focus);
         view.ctx.calendar = this.calendar;
         view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
         return view;
@@ -672,7 +673,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.showDeadlineOnly = loaded.showDeadlineOnly === true;
     settings.emojiShorthands = loaded.emojiShorthands === true;
     settings.sidebarHidden = loaded.sidebarHidden === true;
-    settings.groupTasks = loaded.groupTasks === true;
+    settings.groupTasks = toTaskGrouping(loaded.groupTasks);
     settings.groupingRules = Array.isArray(loaded.groupingRules)
       ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
       : [];
@@ -864,12 +865,21 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     }, 250);
   }
 
-  /** Open Obsidian's settings window on this plugin's tab. `app.setting` is not part of the public API. */
-  openSettings() {
-    const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): unknown } }).setting;
+  /**
+   * Open Obsidian's settings window on this plugin's tab, or on the page of the tab with the id `page`. `app.setting` is
+   * not part of the public API; an Obsidian with settings pages but without `openPagePath` shows the tab's main page
+   */
+  // @tg: implements:: [[openspec:main-view#Header mode menus]]
+  openSettings(page?: string) {
+    const setting = (this.app as unknown as { setting?: { open(): void; openTabById(id: string): unknown; openPagePath?(id: string, path: string[]): unknown } }).setting;
     if (!setting) return;
     setting.open();
+    if (page && setting.openPagePath) {
+      setting.openPagePath(this.manifest.id, [page]);
+      return;
+    }
     setting.openTabById(this.manifest.id);
+    if (page) this.settingTab?.showCompatPage(page);
   }
 
   /**

@@ -897,7 +897,7 @@ Collect each group's tasks under a single header: the list would no longer show 
 
 <consequence kind="good">
 
-Sort mode, manual order and drag and drop work the same with groups on or off; the headers come from one pure function, [[packages/task-views/src/grouping.ts#groupRows]], tested without a view.
+Sort mode, manual order and drag and drop work the same with or without group headers; the headers come from one pure function, [[packages/task-views/src/grouping.ts#groupRows]], tested without a view.
 
 </consequence>
 
@@ -6387,16 +6387,27 @@ The List layouts start by list, as before this change. The Board of "All" starts
 
 ## Hold a mode button for its menu
 
-The header buttons that cycle modes (layout, grouping, sort) go to the next mode on a click and offer all modes in a menu when held for half a second, long-pressed on touch or right-clicked.
+The header buttons that cycle modes (layout, grouping, sort, "Groups") go to the next mode on a click and offer all modes in a menu when held for half a second, long-pressed on touch or right-clicked.
 
 - motivated_by:: [[decisions#One layout control for every section]]
 - motivated_by:: [[constraints#Touch devices and small screens]]
 
 A click stays a single step for the common case of two modes, and with three or more the menu reaches any mode at once. The click that ends a hold does not cycle. The user asked for this on 2026-12-24. Code: [[packages/ui-controls/src/attach.ts#holdMenu]], [[packages/plugin/src/view/header/actions.ts#openModeMenu]].
 
+## Groups button cycles through groupings
+
+The header button "Groups" goes through "No grouping", "Group by context", "Group by list" and "Group by grouping rules" instead of only turning the rules on and off. One choice applies to all boards.
+
+- motivated_by:: [[decisions#Hold a mode button for its menu]]
+- motivated_by:: [[decisions#Group headers follow the row order]]
+
+Headers by context and by list follow the row order too, so a header can repeat. The button keeps its icon and label; the modes have icons of their own in the menus, different from those of "By status" and "By list" beside them in the phone's `⋯` menu. The setting keeps its key `groupTasks`, so an earlier version reads the new values as off. The user asked for the four modes on 2026-12-30.
+
+The button's menu has a separator after "No grouping" and ends with "Edit rules", also asked for by the user, which opens the settings page "Task groups" through Obsidian's undocumented `openPagePath`; without it, the plugin's settings tab opens. The phone's `⋯` menu leaves it out, where "Edit rules" would not say which rules. Code: [[packages/plugin/src/main.ts#QxPlugin#openSettings]], [[packages/plugin/src/view/header/actions.ts#fillGroupsMenu]], [[packages/plugin/src/view/header/actions.ts#cycleTaskGrouping]], [[packages/task-views/src/grouping.ts#groupByContext]].
+
 ## Menus on the other header buttons
 
-The show/hide buttons, "Groups", "Report", "Batch", "What now?" and "Undo" in the header open a menu when held, long-pressed or right-clicked, like the mode buttons. Each menu is only about its own button.
+The show/hide buttons, "Report", "Batch", "What now?" and "Undo" in the header open a menu when held, long-pressed or right-clicked, like the mode buttons. Each menu is only about its own button.
 
 - motivated_by:: [[decisions#Hold a mode button for its menu]] {weight: primary}
 - motivated_by:: [[constraints#Touch devices and small screens]]
