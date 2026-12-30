@@ -32,7 +32,7 @@
 
 <!-- No ⋯ button: every entry of the menu is also a button of the heading -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed} {oncontextmenu} {@attach onMenu && longPress(onMenu)}>
+<div class="qx-rail-group qx-rail-group-row" class:is-collapsed={collapsed} data-rail-group={key} {oncontextmenu} {@attach onMenu && longPress(onMenu)}>
   <CollapseToggle
     class="qx-rail-group-toggle"
     chevronClass="qx-rail-group-chevron"

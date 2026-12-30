@@ -8,6 +8,7 @@
   import { icon, swipeClose } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { applyRailAnchor, isRailGroupCollapsed, isRailTree, RAIL_SORTS, railSort, sectionCount, setRailSort, toggleRailTree } from "./rail";
+  import { holdToggle } from "./holdToggle";
   import { railKeys } from "./keys";
   import { openRailGroupMenu, promptNewList } from "./menus";
   import { myDayDrop } from "./railDrag";
@@ -94,7 +95,7 @@
   }
 </script>
 
-<div class="qx-rail" class:is-mobile-open={ctx.mobileNavOpen} bind:this={railEl} {@attach ctx.mobileNavOpen && swipeClose("left", closeDrawer)} {@attach railKeys(ctx)}>
+<div class="qx-rail" class:is-mobile-open={ctx.mobileNavOpen} bind:this={railEl} {@attach ctx.mobileNavOpen && swipeClose("left", closeDrawer)} {@attach railKeys(ctx)} {@attach holdToggle(ctx)}>
   <div class="qx-logo">
     <span class="qx-logo-icon" {@attach icon("calendar-check")}></span>
     <span class="qx-logo-text">{tr("common.pluginName")}</span>
