@@ -180,7 +180,7 @@ it for the session. Without tree display the full list names SHALL be shown in o
 
 ### Requirement: Tags group
 
-"Tags" SHALL list every tag used by any task (at any depth) with the number of open tasks that have
+"Tags" SHALL list every tag used by any task (at any depth), except hidden ones (see "Hidden tags"), with the number of open tasks that have
 it (hidden when zero), in the chosen order (see "List and tag sort order"), at first by that number,
 highest first, and then by name, alphabetically; with no tags it SHALL show a hint on
 how to add one. Each tag SHALL have a pin button and a `⋯` menu ("Pin to favorites" / "Unpin from
@@ -205,6 +205,34 @@ favorites").
 #### Scenario: Pin a tag
 - **WHEN** the user clicks the pin button of `#work`, or chooses "Pin to favorites" in its `⋯` menu
 - **THEN** `work` is shown in "My favorites", and the menu then offers "Unpin from favorites"
+
+### Requirement: Hidden tags
+
+"Tags" SHALL leave out the tags hidden in the settings (see settings "Hidden tag settings"), in the flat and the tree display
+and in its search. A hidden tag hides the tags nested below it only with "Include sub-tags"; case is ignored. The number of a
+group row SHALL NOT count tasks for their hidden tags. When all tags are hidden, "Tags" SHALL say so. Hiding a tag changes no
+task, and the tag SHALL stay in "My favorites", in the filter bar, in tag suggestions and in what filters and the search find.
+
+#### Scenario: Tag hidden with its sub-tags
+- **GIVEN** the tags `Work`, `Work/calls`, `worker` and `home`, and `#work` is hidden with "Include sub-tags" on
+- **THEN** "Tags" lists `home` and `worker`
+
+#### Scenario: Tag hidden without its sub-tags
+- **GIVEN** the same tags, and `#work` is hidden with "Include sub-tags" off
+- **THEN** "Tags" lists `home`, `Work/calls` and `worker`
+
+#### Scenario: Number of a group with hidden tags
+- **GIVEN** `#project/a` and `#project/b` each have one open task, and `#project/b` is hidden
+- **WHEN** tree display is on
+- **THEN** the group `project` shows 1 and only `a` below it
+
+#### Scenario: All tags hidden
+- **GIVEN** `#work` is the only tag, and it is hidden
+- **THEN** "Tags" shows "All tags are hidden"
+
+#### Scenario: Hidden favorite
+- **GIVEN** `#work` is pinned to "My favorites" and hidden
+- **THEN** "My favorites" shows it and "Tags" does not
 
 ### Requirement: Tag tree display
 

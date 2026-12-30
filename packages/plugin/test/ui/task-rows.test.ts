@@ -164,6 +164,14 @@ describe("task rows", () => {
     const tagsBtn = (h: Harness) => h.$(".qx-header .qx-row-tags-btn") as HTMLButtonElement;
     const listsBtn = (h: Harness) => h.$(".qx-header .qx-row-lists-btn") as HTMLButtonElement;
 
+    // @tg: verifies:: [[openspec:task-rows#Hidden tags on rows#Hidden tag on a row]]
+    it("shows no chip of a hidden tag, but keeps it in the details", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work/calls #home 📅 2026-12-05" }, settings: { hiddenTags: [{ tag: "work", includeSubtags: true }] } });
+      expect(h.$$(".qx-task-tag", h.row("a")).map(text)).toEqual(["#home"]);
+      await h.click(h.row("a"));
+      expect(text(h.$(".qx-detail .qx-detail-tags"))).toContain("#work/calls");
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Tag and list visibility#Hide tags]]
     it("hides the tag chips of every board from the tags button", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work 📅 2026-12-05" } });

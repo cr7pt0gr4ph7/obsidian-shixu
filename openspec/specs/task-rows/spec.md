@@ -120,6 +120,15 @@ or search.
 - **WHEN** Obsidian restarts
 - **THEN** task rows still show no tags and no list names
 
+### Requirement: Hidden tags on rows
+
+Task rows SHALL show no chip for the tags hidden in the settings (see settings "Hidden tag settings"), in every board and in
+the Today panel, whatever the header's tags button says. The task details and the task's line keep showing all tags.
+
+#### Scenario: Hidden tag on a row
+- **GIVEN** `#work` is hidden with its sub-tags, and the task `- [ ] a #work/calls #home` exists
+- **THEN** its row shows only the chip `#home`, and its details list `#work/calls` too
+
 ### Requirement: Date visibility
 
 The header's dates button SHALL hide or show what the rows of open tasks say about when a task is planned or due: its

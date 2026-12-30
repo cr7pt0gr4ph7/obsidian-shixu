@@ -471,6 +471,38 @@ describe("sidebar", () => {
       expect(text(h.$(".qx-rail-tags"))).toBe("No tags yet (type #tag in a task)");
     });
 
+    // @tg: verifies:: [[openspec:sidebar#Hidden tags#Tag hidden with its sub-tags]]
+    // @tg: verifies:: [[openspec:sidebar#Hidden tags#Tag hidden without its sub-tags]]
+    it.each([
+      [true, ["home", "worker"]],
+      [false, ["home", "Work/calls", "worker"]],
+    ])("leaves out a hidden tag (including its sub-tags: %s)", async (includeSubtags, shown) => {
+      const h = await setup({ files: { Home: "- [ ] a #Work #Work/calls #home #worker" }, settings: { hiddenTags: [{ tag: "work", includeSubtags }] } });
+      expect(tags(h)).toEqual(shown);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Hidden tags#Number of a group with hidden tags]]
+    it("counts no task of a hidden tag on the group row above it", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] one #project/a\n- [ ] two #project/b" },
+        settings: { tagTreeView: true, hiddenTags: [{ tag: "project/b", includeSubtags: true }] },
+      });
+      expect(h.$$(".qx-rail-tags .qx-rail-item").map((r) => [label(r), badge(r)])).toEqual([["project", "1"], ["a", "1"]]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Hidden tags#All tags hidden]]
+    it("says so when every tag is hidden", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work" }, settings: { hiddenTags: [{ tag: "work", includeSubtags: true }] } });
+      expect(text(h.$(".qx-rail-tags"))).toBe("All tags are hidden");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Hidden tags#Hidden favorite]]
+    it("keeps a hidden tag in My favorites", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work #home" }, settings: { pinnedTags: ["work"], hiddenTags: [{ tag: "work", includeSubtags: true }] } });
+      expect(tags(h)).toEqual(["home"]);
+      expect(h.$$(".qx-rail-tag-item .qx-rail-label").map(text)).toEqual(["work", "home"]);
+    });
+
     // @tg: verifies:: [[openspec:sidebar#Tags group#Pin a tag]]
     it("pins a tag with its pin button or its ⋯ menu and then offers Unpin from favorites", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work #home" } });

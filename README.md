@@ -105,6 +105,8 @@ The search box understands a query language modeled after Obsidian's search: `"p
 * Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly. Expand a task and click **Add subtask** below them to add more without opening the details.
 
 * The always-visible **Tags (`标签`)** sidebar section lists every tag with live counts and filters across views (recursively matching subtask tags as well).
+  Tags you don't want to see there or on task rows can be hidden in the settings under "Hidden tags".
+
 * While dragging, hold the pointer over the heading of a sidebar section (such as **My lists** or **Tags**) to expand it, or a little longer to collapse it.
 
 ## 📝 Pure Markdown Syntax

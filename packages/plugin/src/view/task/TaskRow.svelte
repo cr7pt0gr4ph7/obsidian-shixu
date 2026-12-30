@@ -124,7 +124,8 @@
     void ctx.rev;
     return depth === 0 && ctx.showListName();
   });
-  const tags = $derived(showTags ? t.tags : []);
+  // @tg: implements:: [[openspec:task-rows#Hidden tags on rows]]
+  const tags = $derived(showTags ? ctx.withoutHiddenTags(t.tags, (tag) => tag) : []);
   /** Whether a click on a tag or list name sets a filter (not in the Today panel) */
   const filters = $derived(ctx.tagsClickable());
   // The lock of a blocked task with the titles of its open blockers, and the hourglass of a waiting task

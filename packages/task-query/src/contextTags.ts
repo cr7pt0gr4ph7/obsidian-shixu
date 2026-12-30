@@ -17,8 +17,8 @@ export interface TaggedTask {
   children: TaggedTask[];
 }
 
-/** Whether a tag of a task matches a tag of a context; case is ignored, as in Obsidian */
-function tagMatches(have: string, want: ContextTag): boolean {
+/** Whether a tag of a task matches a tag of a context (or a hidden tag); case is ignored, as in Obsidian */
+export function tagMatches(have: string, want: ContextTag): boolean {
   const h = have.toLowerCase();
   const w = want.tag.toLowerCase();
   return h === w || (want.includeSubtags && h.startsWith(w + "/"));

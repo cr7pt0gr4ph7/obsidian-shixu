@@ -47,6 +47,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Deadline warning setting", "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting", "Streak settings" and "Status bar settings")
 - "Task groups" (see "Grouping rule settings")
+- "Hidden tags" (see "Hidden tag settings"), whose link shows how many tags are hidden
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off" and below it how many apps are connected
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 
@@ -260,6 +261,39 @@ open view.
 #### Scenario: Unsupported match
 - **WHEN** the user types `Work` as match
 - **THEN** the field and the row's hint ("Match a tag, such as #Work …") are marked, and the fields and buttons stay where they were
+
+### Requirement: Hidden tag settings
+
+The settings SHALL have the page "Hidden tags" that edits the tags left out of the sidebar's "Tags" and of task rows (see
+sidebar "Hidden tags" and task-rows "Hidden tags on rows"): one row per tag with a field for the tag, the toggle "Include
+sub-tags" (on for a new row), which also hides the tags nested below it, and a delete button. The description above the rows
+SHALL have a button "Add tag", which adds a row at the end and focuses its field. The field SHALL suggest the tags of the
+tasks and their parent tags, as a grouping rule's "Match" does; the tag may be typed with or without `#`. A row with an
+invalid tag, or with the tag of an earlier row (case ignored), SHALL be marked with the reason and hide nothing; an empty
+row hides nothing either. Changes SHALL be saved immediately and SHALL update an open view. No tag is hidden at first.
+
+The link to the page SHALL show how many tags are hidden, not counting rows that hide nothing: "0 hidden tags", "1 hidden
+tag", "2 hidden tags".
+
+#### Scenario: Hide a tag
+- **WHEN** the user clicks "Add tag" and types `#work`
+- **THEN** the setting `hiddenTags` is `[{ tag: "work", includeSubtags: true }]` and an open view shows neither `#work` nor `#work/calls` in "Tags" and on task rows
+- **WHEN** the user turns "Include sub-tags" off
+- **THEN** `#work/calls` is shown again
+- **WHEN** the user deletes the row
+- **THEN** `#work` is shown again as well
+
+#### Scenario: Number on the link
+- **GIVEN** no tag is hidden
+- **THEN** the link "Hidden tags" shows "0 hidden tags"
+- **WHEN** the user hides one tag, then a second one
+- **THEN** it shows "1 hidden tag", then "2 hidden tags"
+
+#### Scenario: Invalid or repeated tag
+- **GIVEN** the rows `#work`, `#Work` and an empty one
+- **THEN** only the second row is marked, as a repeat
+- **WHEN** the user changes the first row to `#123`
+- **THEN** the first row is marked as not a valid tag, and the second one no longer is
 
 ### Requirement: Special files
 
