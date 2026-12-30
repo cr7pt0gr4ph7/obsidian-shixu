@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { today } from "@quiet-tasks/utilities/dates";
 import AddTask from "#obsidian-plugin/view/modals/AddTask.svelte";
 import ListAppearance from "#obsidian-plugin/view/modals/ListAppearance.svelte";
@@ -28,6 +28,95 @@ describe("ListAppearance", () => {
     await fireEvent.click(container.querySelector(".qx-btn-primary")!);
     expect(applied).toEqual([["Work", { color, icon: icons[2].getAttribute("data-icon") }]]);
     expect(closed).toBe(1);
+  });
+
+  describe("palettes", () => {
+    /** The dialog of a list with the given color and icon, laid out in 8 columns */
+    const open = (color: string, icon: string) => {
+      const { store } = makeContext({ Work: "" }, { listColors: { Work: color }, listIcons: { Work: icon } });
+      const { container } = render(ListAppearance, { props: { store, listName: "Work", rename: async () => "Work", close: () => {} } });
+      const all = (s: string) => [...container.querySelectorAll<HTMLElement>(s)];
+      const layOut = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        const i = all(this.matches(".qx-appear-swatch") ? ".qx-appear-swatch" : ".qx-appear-icon-btn").indexOf(this);
+        return new DOMRect((i % 8) * 40, Math.floor(i / 8) * 40, 36, 36);
+      });
+      onTestFinished(() => layOut.mockRestore());
+      return {
+        icons: () => all(".qx-appear-icon-btn").map((b) => b.dataset.icon),
+        chosen: () => container.querySelector<HTMLElement>(".qx-appear-badge")!.dataset.icon,
+        color: () => all(".qx-appear-swatch.is-on")[0].className.match(/c-(\S+)/)?.[1],
+        focused: () => document.activeElement as HTMLElement,
+        tabStops: (s: string) => all(s).filter((b) => b.tabIndex === 0),
+        page: (dir: "previous" | "next") => fireEvent.click(all(".qx-appear-page")[dir === "previous" ? 0 : 1]),
+        press: async (key: string) => {
+          await fireEvent.keyDown(document.activeElement!, { key });
+          await tick();
+        },
+      };
+    };
+
+    // @tg: verifies:: [[openspec:task-lists#Pages of icons#Turn the page]]
+    // @tg: verifies:: [[openspec:task-lists#Pages of icons#Last page]]
+    it("turns the pages with the chevrons and keeps the icon", async () => {
+      const d = open("blue", "rocket");
+      await d.page("previous");
+      expect(d.icons()[0]).toBe("folder");
+      await d.page("next");
+      expect(d.icons()[0]).toBe("car-front");
+      expect(d.tabStops(".qx-appear-icon-btn")[0].dataset.icon).toBe("car-front");
+      await d.page("next");
+      await d.page("next");
+      expect(d.icons()[0]).toBe("basketball");
+      expect(d.chosen()).toBe("rocket");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Pages of icons#Opens with the chosen icon]]
+    it("opens with the page of the chosen icon", () => {
+      const d = open("blue", "ship");
+      expect(d.icons()[0]).toBe("basketball");
+      expect(d.tabStops(".qx-appear-icon-btn").map((b) => b.dataset.icon)).toEqual(["ship"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Keyboard in the color and icon palettes#Move in the colors]]
+    it("moves through the colors with the arrow keys", async () => {
+      const d = open("green", "star");
+      d.tabStops(".qx-appear-swatch")[0].focus();
+      await d.press("ArrowRight");
+      expect(d.color()).toBe("purple");
+      await d.press("ArrowDown");
+      expect(d.color()).toBe("emerald");
+      expect(d.focused().classList).toContain("c-emerald");
+      // The empty custom swatch takes the focus, but there is no color to choose yet
+      await d.press("ArrowRight");
+      await d.press("ArrowRight");
+      expect(d.focused().classList).toContain("qx-appear-custom");
+      expect(d.color()).toBe("slate");
+      await d.press("ArrowUp");
+      expect(d.color()).toBe("teal");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Keyboard in the color and icon palettes#Next page at the right edge]]
+    // @tg: verifies:: [[openspec:task-lists#Keyboard in the color and icon palettes#Previous page at the left edge]]
+    it("turns the page at the edges of the icons and goes on in the same row", async () => {
+      const d = open("blue", "layers");
+      d.tabStops(".qx-appear-icon-btn")[0].focus();
+      await d.press("ArrowRight");
+      expect(d.chosen()).toBe("palette");
+      expect(d.focused().dataset.icon).toBe("palette");
+      await d.press("ArrowLeft");
+      expect(d.chosen()).toBe("layers");
+      expect(d.focused().dataset.icon).toBe("layers");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Keyboard in the color and icon palettes#No page to turn to]]
+    it("stops at the outer edges", async () => {
+      const d = open("blue", "folder");
+      d.tabStops(".qx-appear-icon-btn")[0].focus();
+      await d.press("ArrowLeft");
+      await d.press("ArrowUp");
+      expect(d.chosen()).toBe("folder");
+      expect(d.focused().dataset.icon).toBe("folder");
+    });
   });
 });
 

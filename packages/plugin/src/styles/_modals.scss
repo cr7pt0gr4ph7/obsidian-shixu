@@ -224,8 +224,49 @@
   pointer-events: none;
 }
 
+// The chevrons that turn the pages of icons, over the last column. They hang over the line of the title, so that it
+// stays as low as the other titles
+.qx-appear-icon-head {
+  position: relative;
+}
+
+.qx-appear-pages {
+  position: absolute;
+  top: 50%;
+  // The last icon's right edge, less the space around a chevron
+  right: calc((100% - 56px) / 8 - 36px - 8px);
+  display: flex;
+  transform: translateY(-50%);
+  @include phone {
+    right: 0;
+  }
+}
+
+.qx-modal .qx-appear-pages button.qx-appear-page {
+  width: 30px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  color: var(--text-muted);
+  @include phone {
+    width: 44px;
+    height: 34px;
+  }
+  &[aria-disabled="true"] {
+    opacity: 0.35;
+    background: none;
+    cursor: default;
+  }
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .qx-appear-icons {
   display: grid;
+  // Sideways swipes turn the page (see `pageSwipes`); up and down scrolls the dialog
+  touch-action: pan-y;
   grid-template-columns: repeat(8, 1fr);
   gap: 8px;
   @include phone {

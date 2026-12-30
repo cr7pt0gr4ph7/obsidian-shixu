@@ -32,7 +32,7 @@ import { formatLogEntry, logRecords, type LogEntry } from "./history/log";
 import { localStamp } from "./history/file";
 import { entriesAfter, followRenames, isDeletionOf, type LogPlace } from "./history/renames";
 import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/describe";
-import { LIST_ICONS, listColorValue, PALETTE } from "./lists/appearance";
+import { defaultListIcon, LIST_ICONS, listColorValue, PALETTE } from "./lists/appearance";
 import { dayOffDates, isDayOffTask, isDeadlineOnly, isOnDate, postponedDays } from "@quiet-tasks/task-parser/taskDates";
 import { applyPatch, copyForDuplicate, countPostponed, dropAtHour, dropOnDate, dropProposedTime, FAKE_REPEAT_NAMES, rescheduleTask } from "./tasks/edit";
 import { cleanListName, isInFolder, isRootFolder, listTitle, ROOT_FOLDER } from "./lists/folders";
@@ -894,7 +894,6 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
 
   // @tg: implements:: [[openspec:task-lists#List color and icon]]
   // @tg: implements:: [[openspec:task-lists#List appearance in the frontmatter]]
-  // @tg: implements:: [[openspec:task-lists#Default list icon]] {reviewed: "fp:a7d948dc10d4"}
   iconOf(name: string): string {
     const fromFile = this.listProperty(name, this.listPropertyNames().icon);
     if (typeof fromFile === "string") {
@@ -903,15 +902,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     }
     const s = this.getSettings();
     if (s.listIcons && s.listIcons[name]) return s.listIcons[name];
-    // Pick a natural default icon from common Chinese/English list names
-    if (/项目|工程|调试|project/i.test(name)) return "rocket";
-    if (/事业|工作|办公|work|job|career|office/i.test(name)) return "briefcase";
-    if (/学习|精进|阅读|书|study|learn|read|book/i.test(name)) return "book-open";
-    if (/家庭|生活|家|home|family|life/i.test(name)) return "home";
-    if (/投资|理财|财务|股|invest|financ|money|stock/i.test(name)) return "trending-up";
-    if (/passion|热爱|兴趣|hobby|hobbies/i.test(name)) return "flame";
-    if (/健康|运动|健身|health|fitness|sport|workout/i.test(name)) return "heart";
-    return "folder";
+    return defaultListIcon(name);
   }
 
   /**

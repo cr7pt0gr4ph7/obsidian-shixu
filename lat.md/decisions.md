@@ -640,6 +640,26 @@ When the list is switched in the dialog, it takes out the date and tags it fille
 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary, note: "a line read from a file is never rewritten"}
 
+## Pages of icons instead of a taller dialog
+
+The 48 list icons are shown on three pages of 16, turned with two chevrons in the "Icon" heading, so the picker takes the space it had with 16 icons. Asked for by the user.
+
+Existing icons stay together on the first page. The chevrons hang over the heading's line instead of making it taller. The dialog opens with the page of the chosen icon, so the choice is never hidden at first.
+
+The arrow keys choose while they move, like in the date pills of the same dialog, and turn the page at the left and right edge. The number of columns is read from the layout, since phones show 4 and wider windows 8 ([[packages/plugin/src/view/modals/palette.ts#paletteColumns]]).
+
+Swipes over the icons turn the page too. They follow the rules of the swipes on task rows, including the guard at the screen edges, but not the "Swipe actions" setting: turning a page changes no task. See [[packages/plugin/src/view/modals/palette.ts#pageSwipes]].
+
+The last three rows are mixed on purpose, not sorted by theme: dense and light icons alternate, and similar shapes don't touch. Asked for by the user. If a list name has keywords of several new icons, the one that comes first in the palette counts.
+
+The new icons are also defaults for keywords in list names, checked after the older keywords, so only lists that showed the folder change. Their English keywords count only as whole words: short ones like "car" and "art" are in many others.
+
+<option outcome="rejected">
+
+All icons in one grid: six rows, twelve on phones, push the other fields of the dialog out of sight.
+
+</option>
+
 ## Native color picker
 
 The "Custom color" swatch opens the platform's own picker through a hidden `<input type="color">`. No color-picker library is added, and there is no separate text field for hex values.

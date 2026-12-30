@@ -350,7 +350,7 @@ deletion").
 
 ### Requirement: List color and icon
 
-Each list SHALL have a color and one of 16 icons. A color SHALL be one of 12 theme colors (blue,
+Each list SHALL have a color and one of 48 icons. A color SHALL be one of 12 theme colors (blue,
 green, purple, orange, teal, rose, indigo, amber, pink, sky, emerald, slate) or a custom hex color
 (`#rgb` or `#rrggbb`), shown everywhere the list's color is used. Color and icon SHALL be resolved independently:
 from the list file's frontmatter (see "List appearance in the frontmatter") while settings "Storing
@@ -374,16 +374,20 @@ in the file.
 - **WHEN** the plugin assigns it a color
 - **THEN** the list keeps that color after another list is deleted and Obsidian restarts
 
-#### Scenario: Sixteen icons
+#### Scenario: Colors and icons offered
 - **WHEN** the user opens "Edit list"
-- **THEN** it offers 12 colors and 16 icons
+- **THEN** it offers 12 colors and, on three pages, 48 icons
 
 ### Requirement: Default list icon
 
 A list without a saved icon SHALL get an icon from its name: rocket for project names,
 briefcase for work, book-open for study and reading, home for home and family, trending-up for
-investing, flame for passions and hobbies, heart for health and fitness, and folder otherwise
-(English and Chinese keywords).
+investing, flame for passions and hobbies, and heart for health and fitness (English and Chinese
+keywords, also inside a word). A name with none of these SHALL get award for competitions, tournaments
+and awards, or else the icon of the second and third
+page of the icon palette (see "Pages of icons") that has a keyword in it, such as plane for trips,
+shopping-cart for shopping or eighth-notes for music. An English keyword of these SHALL count only as
+a whole word. Any other name SHALL get folder.
 
 #### Scenario: Default icon from the name
 - **WHEN** a list is named `Fitness`
@@ -391,6 +395,12 @@ investing, flame for passions and hobbies, heart for health and fitness, and fol
 
 #### Scenario: Icons from English names
 - **THEN** `Side project` shows the rocket icon, `Work` the briefcase, `Reading` book-open, `Family` home, `Investing` trending-up, `Hobbies` flame and `Misc` folder
+
+#### Scenario: Icons of the later pages from names
+- **THEN** `Travel 2027` shows the plane, `Groceries` the shopping cart, `Car` the car, `Chess tournament` the award, `音乐` the notes and `Work trip` the briefcase
+
+#### Scenario: Keyword inside a word
+- **THEN** `Cards` and `Startup` show the folder icon, not those for `car` and `art`
 
 #### Scenario: Icons from Chinese names
 - **THEN** `项目` shows the rocket icon, `工作` the briefcase, `学习` book-open, `家庭` home, `理财` trending-up, `兴趣` flame and `健身` heart
@@ -430,6 +440,74 @@ settings only; changed defaults are written into the list file (see "Writing the
 #### Scenario: Apply without changes
 - **WHEN** the user opens the dialog and clicks "Apply" without changing anything
 - **THEN** neither the list file nor the saved colors and icons change
+
+### Requirement: Pages of icons
+
+The dialogs with a color and icon picker ("Edit list" and the context dialog) SHALL show the icons on
+pages of 16, in the space one page takes. Two chevrons at the right end of the "Icon" heading, "Previous
+icons" and "More icons", SHALL turn the page without changing the chosen icon. On the first page the
+left one and on the last page the right one SHALL be dimmed and do nothing. The dialog SHALL open with
+the page that holds the chosen icon.
+
+#### Scenario: Turn the page
+- **GIVEN** "Edit list" of a list with the rocket icon
+- **WHEN** the user clicks the right chevron
+- **THEN** the second page is shown, starting with the car, and the preview still shows the rocket
+
+#### Scenario: Last page
+- **WHEN** the user clicks the right chevron on the third page
+- **THEN** the third page stays
+
+#### Scenario: Opens with the chosen icon
+- **GIVEN** a list with the ship icon
+- **WHEN** the user opens "Edit list"
+- **THEN** the third page is shown with the ship selected
+
+### Requirement: Swipes on the icons
+
+On touch screens a swipe to the left over the icons SHALL turn to the next page and one to the right to
+the previous page, when it is released at least 40 pixels from its start. On the last and the first page
+such a swipe SHALL do nothing. What counts as a swipe SHALL be decided as on task rows (see mobile
+"Swipe recognition"). A swipe SHALL NOT change the chosen icon.
+
+#### Scenario: Swipe to the next page and back
+- **GIVEN** the first page of icons on a touch screen
+- **WHEN** the user swipes 80 pixels to the left over the icons
+- **THEN** the second page is shown and the chosen icon stays the same
+- **AND** a swipe of 80 pixels to the right shows the first page again
+
+#### Scenario: Scroll, short swipe or no page
+- **GIVEN** the first page of icons on a touch screen
+- **WHEN** the user swipes 80 pixels to the right, 30 pixels to the left, or scrolls down over the icons
+- **THEN** the first page stays
+
+### Requirement: Keyboard in the color and icon palettes
+
+The colors and the icons in these dialogs SHALL each be one Tab stop: the chosen one, or the first icon
+of the page if the chosen one is on another. The arrow keys SHALL move to the neighbor in their
+direction and choose it, with the number of columns shown. Down SHALL lead from above the gap of a
+shorter last row to its last color. At the left edge of the icons Left SHALL turn to the previous page
+and at the right edge Right to the next one, each going on in the same row from the other side. At any
+other edge the keys SHALL do nothing. The "Custom color" swatch SHALL only take the focus while there
+is no custom color; Enter or Space opens the system's picker.
+
+#### Scenario: Move in the colors
+- **GIVEN** green, the second color, is chosen and has the focus
+- **WHEN** the user presses Right and then Down
+- **THEN** first purple is chosen, then the color below it, emerald
+
+#### Scenario: Next page at the right edge
+- **GIVEN** the last icon in the second row of the first page has the focus
+- **WHEN** the user presses Right
+- **THEN** the second page is shown, and the first icon of its second row is chosen and has the focus
+
+#### Scenario: Previous page at the left edge
+- **WHEN** the user then presses Left
+- **THEN** the first page is shown again with the last icon of its second row chosen
+
+#### Scenario: No page to turn to
+- **WHEN** the user presses Left on the first icon of the first page
+- **THEN** nothing changes
 
 ### Requirement: List menu
 
