@@ -735,17 +735,19 @@ A right-click or long press on the list name of a task row opens a menu about th
 
 The name already filters by a click, but nothing led from a row to its list: opening, editing or adding to it took a way through the sidebar. The filter entries add to the active filters like a Shift+click, since "Modify filter" promises to keep the others, and they carry a check mark so the menu also shows and undoes what is set. "Add task" presets what the `+` of the row's card would, plus the row's list.
 
+Tags have a menu of the same kind, with the filter entries and "Remove tag". In batch mode "Remove tag" is left out, since it could be read as meaning the whole selection.
+
 The Today panel has no filters, so its menu leaves them out, and "Open list" goes to the Quiet Tasks view.
 
 <consequence kind="bad">
 
-A right-click that hits the list name no longer opens the task menu. The rest of the row and its `⋯` button still do.
+A right-click that hits the list name or a tag no longer opens the task menu. The rest of the row and its `⋯` button still do.
 
 </consequence>
 
 <option outcome="rejected">
 
-A second `⋯` beside the list name: two of them in one row with different menus could not be told apart, and the meta line has no room to spare.
+A second `⋯` beside the list name or a tag: two of them in one row with different menus could not be told apart, and the meta line has no room to spare.
 
 </option>
 

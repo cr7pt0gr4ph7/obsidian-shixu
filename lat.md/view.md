@@ -409,6 +409,8 @@ On hover or focus a `⋯` button over the row's right end opens the task menu, a
 
 A right-click or long press on the list name opens a menu about the list instead ([[packages/plugin/src/view/task/listNameMenu.ts#openListNameMenu]]): a new task beside the row's, filters that show or hide the list, and the list's details, page and file. See [[decisions#A menu of its own for the list name]].
 
+A tag has such a menu too ([[packages/plugin/src/view/task/tagMenu.ts#openTagChipMenu]]), with the same two filter entries and "Remove tag", which takes the tag off this task and is left out in batch mode.
+
 A cut row is dimmed with a dashed frame (class `is-cut`, from `ctx.cutIds`) until the cut ends; the class costs no listener ([[decisions#Cheap setup per task row]]).
 
 A blocked task shows a lock at the start of its meta, with "Blocked by" and the titles of its open blockers as tooltip; a waiting task shows an hourglass with the people and the days waited ("Alice · 9 d"). Both come from the index of blocked tasks, computed once per update rather than per row.
@@ -422,6 +424,7 @@ A blocked task shows a lock at the start of its meta, with "Blocked by" and the 
 - defines:: [[openspec:task-rows#Tag and list visibility]]
 - defines:: [[openspec:task-rows#Row actions]]
 - defines:: [[openspec:task-rows#List name menu]]
+- defines:: [[openspec:task-rows#Tag menu]]
 - defines:: [[openspec:task-rows#Editing a title by double-click]]
 - defines:: [[openspec:task-rows#Opening details by double-click]]
 - defines:: [[openspec:task-rows#Quick add in a row's title field]]

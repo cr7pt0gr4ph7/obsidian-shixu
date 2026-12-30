@@ -3,8 +3,8 @@ import { Menu } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { showMenu } from "@quiet-tasks/ui-obsidian/menu";
-import type { ViewFilter } from "#obsidian-plugin/view/filters";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import { addFilterItems } from "./filterItems";
 
 /** `contextDate`: the day of the card the row is in, if any */
 // @tg: implements:: [[openspec:task-rows#List name menu]]
@@ -18,21 +18,7 @@ export function openListNameMenu(ctx: TaskHost, at: MouseEvent | { x: number; y:
       .setIcon("plus")
       .onClick(() => ctx.openAddModal({ ...ctx.newTaskPreset(t), ...(contextDate && { dateStr: contextDate }), defaultList: list.name }))
   );
-  // The Today panel has no filters
-  if (ctx.tagsClickable()) {
-    menu.addSeparator();
-    menu.addItem((m) => m.setTitle(tr("view.modifyFilter")).setIsLabel(true));
-    for (const negated of [false, true]) {
-      const f: ViewFilter = { kind: "list", value: list.name, negated };
-      menu.addItem((m) =>
-        m
-          .setTitle(tr(negated ? "view.hideTasksFromList" : "view.showTasksFromList"))
-          .setIcon(negated ? "funnel-minus" : "funnel-plus")
-          .setChecked(ctx.hasFilter(f))
-          .onClick(() => ctx.toggleFilter(f))
-      );
-    }
-  }
+  addFilterItems(ctx, menu, "list", list.name);
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editList")).setIcon("pencil").onClick(() => ctx.editList(list.name)));
   menu.addItem((m) => m.setTitle(tr("view.openList")).setIcon("list").onClick(() => ctx.showList(list.name)));

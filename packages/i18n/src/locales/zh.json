@@ -1304,6 +1304,8 @@
     "modifyFilter": "修改筛选",
     "showTasksFromList": "显示此清单的任务",
     "hideTasksFromList": "隐藏此清单的任务",
+    "showTasksWithTag": "显示带此标签的任务",
+    "hideTasksWithTag": "隐藏带此标签的任务",
     "listName": "名称",
     "listNeedsName": "请为清单命名",
     "renameMemo": "重命名备忘录",

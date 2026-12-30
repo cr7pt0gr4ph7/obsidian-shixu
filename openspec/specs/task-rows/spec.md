@@ -260,6 +260,37 @@ remove the filter. "Edit list" SHALL open the "Edit list" dialog (see task-lists
 - **WHEN** the user holds a finger on the list name `Work` for 500 ms on a touch device
 - **THEN** the menu of the list name opens, and the task menu does not
 
+### Requirement: Tag menu
+
+A right-click on a tag of a task row, or a long-press on a touch device, SHALL open a menu about that tag in place of the
+task menu. It SHALL hold, in this order: the full name of the tag with its `#`, as a label; a separator; the label "Modify
+filter" with "Show tasks with this tag" and "Hide tasks with this tag", which work on the tag filter as the entries of the
+list name do on the list filter (see "List name menu"); a separator; and "Remove tag", which SHALL remove the tag from
+this task only. In batch mode "Remove tag" SHALL NOT be offered.
+
+#### Scenario: Entries of the tag menu
+- **WHEN** the user right-clicks the tag `#work/office` in a row
+- **THEN** a menu opens with the label `#work/office`, the label "Modify filter", "Show tasks with this tag", "Hide tasks with this tag" and "Remove tag", and the task menu does not open
+
+#### Scenario: Show and hide a tag
+- **GIVEN** "My day" is filtered to the list `Work`
+- **WHEN** the user chooses "Hide tasks with this tag" in the menu of `#x`
+- **THEN** the filters `Work` and `-#x` are active
+
+#### Scenario: Remove a tag from the task
+- **GIVEN** the tasks `a` and `b` both have the tags `#x` and `#y`
+- **WHEN** the user chooses "Remove tag" in the menu of `#x` in the row of `a`
+- **THEN** `a` keeps only `#y`, and `b` keeps both tags
+
+#### Scenario: Tag menu in batch mode
+- **GIVEN** batch mode is on
+- **WHEN** the user right-clicks a tag in a row
+- **THEN** the menu has no entry "Remove tag"
+
+#### Scenario: Long-press on a tag
+- **WHEN** the user holds a finger on a tag for 500 ms on a touch device
+- **THEN** the menu of the tag opens, and the task menu does not
+
 ### Requirement: Editing a title by double-click
 
 A double-click with a mouse or pen on a task row's title SHALL edit the title in place (see "Row actions") without
