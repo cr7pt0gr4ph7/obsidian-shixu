@@ -1,20 +1,21 @@
-// The menu of a tag in a task row: the tag filter, and removing the tag from the task
+// The menu of a tag in a task row and of a tag's pill in the filter bar: the tag filter and, in a row, removing the tag from the task
 import { Menu } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
-import { showMenu } from "@quiet-tasks/ui-obsidian/menu";
+import { makeLabel, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { addFilterItems } from "./filterItems";
 
-/** `tag`: without `#` */
+/** `tag`: without `#`; `t`: the task of the row the tag is in, if any */
 // @tg: implements:: [[openspec:task-rows#Tag menu]]
+// @tg: implements:: [[openspec:main-view#Tag pill menu]]
 // @tg: implements:: [[decisions#A menu of its own for the list name]]
-export function openTagChipMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: number }, t: TaskNode, tag: string) {
+export function openTagChipMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: number }, tag: string, t?: TaskNode) {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(`#${tag}`).setIsLabel(true));
+  menu.addItem((m) => makeLabel(m, `#${tag}`));
   addFilterItems(ctx, menu, "tag", tag);
   // In batch mode it would be unclear whether the entry means this task or the selection
-  if (!ctx.isBatchMode()) {
+  if (t && !ctx.isBatchMode()) {
     menu.addSeparator();
     menu.addItem((m) =>
       m

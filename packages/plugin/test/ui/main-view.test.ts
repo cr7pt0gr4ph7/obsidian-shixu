@@ -1384,13 +1384,57 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#List pill menu#Pill of a missing list]]
-    it("opens no menu for a missing list or another kind of filter", async () => {
+    it("opens no menu for a missing list or a goal", async () => {
       const h = await setup({ files });
-      h.ctx.filters = [x, { ...work(), value: "Gone" }];
+      h.ctx.filters = [{ kind: "goal", value: "G", negated: false }, { ...work(), value: "Gone" }];
       await settle();
       await h.contextmenu(pill(h, "Gone ×"));
-      await h.contextmenu(pill(h, "#x ×"));
+      await h.contextmenu(pill(h, "◎ G ×"));
       expect(Menu.last).toBeNull();
+    });
+  });
+
+  describe("tag pill menu", () => {
+    const x = (negated = false) => ({ kind: "tag", value: "x", negated }) as const;
+    const work = { kind: "list", value: "Work", negated: false } as const;
+    const files = { Home: "- [ ] a 📅 2026-12-05", Work: "- [ ] c #x 📅 2026-12-05\n- [ ] d 📅 2026-12-05" };
+    const entries = ["#x", "---", "Modify filter", "Show tasks with this tag", "Hide tasks with this tag"];
+    const pill = (h: Awaited<ReturnType<typeof setup>>, label: string) => h.byText(".qx-filterbar .qx-filter-pill", label);
+
+    // @tg: verifies:: [[openspec:main-view#Tag pill menu#Entries of the tag pill menu]]
+    it("opens a menu about the tag on a right-click", async () => {
+      const h = await setup({ files });
+      h.ctx.filters = [x(true)];
+      await settle();
+      await h.contextmenu(pill(h, "-#x ×"));
+      expect(h.menu.layout()).toEqual(entries);
+      expect(h.menu.items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["#x", "Modify filter"]);
+      expect(h.menuItem("Hide tasks with this tag").checked).toBe(true);
+      expect(h.ctx.filters).toEqual([x(true)]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Tag pill menu#Hide a most used tag]]
+    it("opens on the pills of the most used tags and keeps the other filters", async () => {
+      const h = await setup({ files, settings: { defaultSection: "all" } });
+      h.ctx.filters = [work];
+      await settle();
+      await h.contextmenu(pill(h, "#x"));
+      expect(h.menu.layout()).toEqual(entries);
+      expect(h.ctx.filters).toEqual([work]);
+      await h.chooseMenu("Hide tasks with this tag");
+      expect(h.ctx.filters).toEqual([work, x(true)]);
+      expect(h.titles()).toEqual(["d"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Tag pill menu#Long-press on a tag pill]]
+    it.each([["day", "#x ×"], ["all", "#x"]])("opens on a long-press in %s and keeps the filter", async (defaultSection, label) => {
+      const h = await setup({ files, coarse: true, settings: { defaultSection } });
+      h.ctx.filters = [x()];
+      await settle();
+      pill(h, label).dispatchEvent(Object.assign(new Event("touchstart", { bubbles: true }), { touches: [{ clientX: 10, clientY: 10 }] }));
+      await vi.advanceTimersByTimeAsync(600);
+      expect(h.menu.layout()).toEqual(entries);
+      expect(h.ctx.filters).toEqual([x()]);
     });
   });
 

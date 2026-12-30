@@ -18,6 +18,7 @@
   import type { ContextChoice } from "@quiet-tasks/task-views/contexts";
   import { isHistorySection } from "#obsidian-plugin/view/sections";
   import { openListNameMenu } from "#obsidian-plugin/view/task/listNameMenu";
+  import { openTagChipMenu } from "#obsidian-plugin/view/task/tagMenu";
 
   let { ctx }: { ctx: QxViewContext } = $props();
 
@@ -102,13 +103,15 @@
     ctx.render();
   }
 
-  /** The menu of a list's pill, as on the list name of a task row; none for a list that is gone */
+  /** The menu of a list's or tag's pill, as on the list name or tag of a task row; none for a goal or a list that is gone */
   // @tg: implements:: [[openspec:main-view#List pill menu]]
-  function openPillMenu(f: ViewFilter, at: MouseEvent | { x: number; y: number }) {
-    const list = f.kind === "list" ? ctx.store.list(f.value) : undefined;
-    if (!list) return;
+  // @tg: implements:: [[openspec:main-view#Tag pill menu]]
+  function openPillMenu(kind: ViewFilter["kind"], value: string, at: MouseEvent | { x: number; y: number }) {
+    const list = kind === "list" ? ctx.store.list(value) : undefined;
+    if (!list && kind !== "tag") return;
     if ("preventDefault" in at) at.preventDefault();
-    openListNameMenu(ctx, at, list);
+    if (list) openListNameMenu(ctx, at, list);
+    else openTagChipMenu(ctx, at, value);
   }
 
   const active = $derived(anyFilterActive(ctx));
@@ -140,6 +143,8 @@
           class="qx-filter-pill qx-filter-tag"
           class:is-active={hasFilter(ctx, { kind: "tag", value: item.tag, negated: false })}
           {@attach tooltip(hasFilter(ctx, { kind: "tag", value: item.tag, negated: false }) ? tr("view.removeFilterTip", { filter: `#${item.tag}` }) : undefined)}
+          {@attach longPress((pos) => openPillMenu("tag", item.tag, pos))}
+          oncontextmenu={(ev) => openPillMenu("tag", item.tag, ev)}
           onclick={() => toggleTag(item.tag)}
         >
           #{item.tag}
@@ -194,8 +199,8 @@
       class:qx-filter-goal={f.kind === "goal"}
       class:is-negated={f.negated}
       {@attach tooltip(tr("view.removeFilterTip", { filter: filterLabel(f) }))}
-      {@attach f.kind === "list" && longPress((pos) => openPillMenu(f, pos))}
-      oncontextmenu={(ev) => openPillMenu(f, ev)}
+      {@attach f.kind !== "goal" && longPress((pos) => openPillMenu(f.kind, f.value, pos))}
+      oncontextmenu={(ev) => openPillMenu(f.kind, f.value, ev)}
       onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
     >
   {/each}
