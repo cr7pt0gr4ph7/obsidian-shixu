@@ -304,6 +304,20 @@ describe("connected apps", () => {
     expect(t.text()).toContain(NO_APPS);
   });
 
+  // @tg: verifies:: [[openspec:settings#External apps settings#Connected apps on the link]]
+  it("are counted on the link in the settings", async () => {
+    const { h, app } = await withApp();
+    const value = () => settingRow(openSettings(h), "External apps").querySelector(".qx-settings-page-value")!.textContent;
+    expect(value()).toBe("On\n1 app connected");
+    h.plugin.externalApps!.apps.add("Thunderbird");
+    expect(value()).toBe("On\n2 apps connected");
+    for (const { id } of [...h.plugin.externalApps!.apps.list]) h.plugin.externalApps!.revoke(id);
+    await vi.waitFor(async () => expect((await app.get("/info")).status).toBe(401));
+    expect(value()).toBe("On\nNo apps connected");
+    await h.plugin.externalApps!.setEnabled(false);
+    expect(value()).toBe("Off\nNo apps connected");
+  });
+
   // @tg: verifies:: [[openspec:external-apps#Connected apps#Synced settings]]
   // @tg: verifies:: [[openspec:settings#External apps settings#Another device]]
   it("and the setting stay on the device", async () => {
@@ -333,9 +347,9 @@ describe("settings", () => {
   it("say on the link whether external apps are allowed", async () => {
     const h = await setup({ open: false });
     const value = () => text(settingRow(openSettings(h), "External apps").querySelector(".qx-settings-page-value"));
-    expect(value()).toBe("Off");
+    expect(value()).toBe("Off No apps connected");
     await h.plugin.externalApps!.setEnabled(true);
-    expect(value()).toBe("On");
+    expect(value()).toBe("On No apps connected");
   });
 
   it("are read again by Obsidian 1.13 after each change, also while they are closed", async () => {

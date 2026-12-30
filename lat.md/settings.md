@@ -179,7 +179,7 @@ A new or changed source is fetched once and the row shows "42 events · Updated 
 
 ### External apps
 
-The page "External apps", on desktop only, whose link shows "On" or "Off": the switch "Allow external apps" with the server's address or why it does not run, and below it the connected apps with "Disconnect".
+The page "External apps", on desktop only, whose link shows "On" or "Off" and the number of connected apps: the switch "Allow external apps" with the server's address or why it does not run, and below it the connected apps with "Disconnect".
 
 - defines:: [[openspec:settings#External apps settings]]
 

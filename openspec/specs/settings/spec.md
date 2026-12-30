@@ -47,7 +47,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
-- "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
+- "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off" and below it how many apps are connected
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 
 #### Scenario: Links to the pages
@@ -1546,7 +1546,8 @@ language or of "Template folder" SHALL NOT change the saved subfolder names.
 
 ### Requirement: External apps settings
 
-On computers the settings SHALL have the page "External apps", whose link shows "On" or "Off". Its toggle "Allow
+On computers the settings SHALL have the page "External apps", whose link shows "On" or "Off" and on a second line how many apps
+are connected, or "No apps connected". Its toggle "Allow
 external apps", off by default, SHALL be described with "Programs on this computer can
 read, complete and add tasks while Obsidian is running, after you approve each one. Web pages and other
 computers have no access. Applies to this device only." and SHALL start and
@@ -1568,6 +1569,12 @@ offered on phones and tablets.
 - **GIVEN** the app `Chrome` is connected
 - **WHEN** the user clicks "Disconnect" next to it
 - **THEN** `Chrome` leaves the page and its token is no longer valid
+
+#### Scenario: Connected apps on the link
+- **GIVEN** "Allow external apps" is on and the app `Chrome` is connected
+- **THEN** the link "External apps" shows "On" and below it "1 app connected"
+- **WHEN** the user disconnects `Chrome` and goes back
+- **THEN** the link shows "On" and "No apps connected"
 
 #### Scenario: Another device
 - **GIVEN** the settings are synced between two computers

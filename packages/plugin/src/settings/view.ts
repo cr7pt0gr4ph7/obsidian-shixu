@@ -481,7 +481,7 @@ export class QxSettingTab extends PluginSettingTab {
               id: "external-apps",
               name: tr("externalApps.heading"),
               desc: tr("settings.externalAppsPageDesc"),
-              displayValue: () => tr(this.plugin.externalApps?.apps.enabled ? "settings.platformOn" : "settings.platformOff"),
+              displayValue: () => this.externalAppsSummary(),
               items: this.externalAppsDefinitions(),
             },
           ]
@@ -2092,6 +2092,14 @@ export class QxSettingTab extends PluginSettingTab {
         },
       ],
     };
+  }
+
+  /** Whether external apps are allowed, and on a second line how many are connected, for the link to "External apps" */
+  // @tg: implements:: [[openspec:settings#External apps settings]]
+  private externalAppsSummary(): string {
+    const apps = this.plugin.externalApps?.apps;
+    const count = apps?.list.length ?? 0;
+    return `${tr(apps?.enabled ? "settings.platformOn" : "settings.platformOff")}\n${count ? tr("externalApps.connectedCount", { count }) : tr("externalApps.noneConnected")}`;
   }
 
   /** The page "External apps" (computers only): the switch of the local server with its state, and the connected apps */

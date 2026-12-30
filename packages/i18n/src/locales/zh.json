@@ -1893,6 +1893,8 @@
     "portsTaken": "外部应用无法连接：端口 27184 至 27193 均已被占用。",
     "failed": "外部应用无法连接：服务器无法启动，详情见开发者控制台。",
     "listHint": "应用未指定清单时，新事项放入“{{list}}”。可在「{{page}}」页的「{{setting}}」中更改。",
+    "connectedCount_other": "已连接 {{count}} 个应用",
+    "noneConnected": "未连接应用",
     "empty": "尚未连接任何应用，请在应用中开始连接。",
     "appDesc": "连接日期：{{connected}} · 上次使用：{{used}}",
     "never": "从未",
