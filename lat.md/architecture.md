@@ -220,7 +220,7 @@ The memo editor and the detail drawer each leave a function on the context that 
 
 The new task, list appearance and context dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
 
-Code: [[packages/ui-obsidian/src/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "List details"), [[packages/ui-obsidian/src/modals/confirm.ts#ConfirmModal]], [[packages/ui-obsidian/src/modals/prompt.ts#TextPromptModal]].
+Code: [[packages/ui-obsidian/src/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "Edit list"), [[packages/ui-obsidian/src/modals/confirm.ts#ConfirmModal]], [[packages/ui-obsidian/src/modals/prompt.ts#TextPromptModal]].
 
 ### Statistics and reports
 

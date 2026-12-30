@@ -30,7 +30,7 @@ describe("unscheduled board", () => {
     expect(text(home.querySelector(".qx-col-count"))).toBe("2");
     expect(h.titles(home)).toEqual(["h1", "h2"]);
     await h.contextmenu(home.querySelector(".qx-list-sec-head")!);
-    expect(h.menu.titles()).toContain("Rename list");
+    expect(h.menu.titles()).toContain("Edit list");
 
     await h.type(h.$(".qx-search") as HTMLInputElement, "meeting");
     expect(sections(h)).toEqual(["Work"]);
@@ -65,7 +65,7 @@ describe("unscheduled board", () => {
     const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1\n- [ ] w2" }, settings: UNDATED });
     const work = h.$$(".qx-list-section").find((s) => text(s.querySelector(".qx-col-name")) === "Work")!;
     await h.contextmenu(work.querySelector(".qx-list-sec-head")!);
-    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
+    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Edit list", "Delete list"]));
     await h.chooseMenu("Delete list");
     expect(text(h.modal.contentEl)).toContain("Work");
     expect(text(h.modal.contentEl)).not.toContain("Inbox");
@@ -76,7 +76,7 @@ describe("unscheduled board", () => {
     const h = await setup({ files: { Inbox: "- [ ] i", Work: "- [ ] w1" }, settings: UNDATED });
     const work = h.$$(".qx-list-section").find((s) => text(s.querySelector(".qx-col-name")) === "Work")!;
     await h.click(work.querySelector(".qx-list-sec-head .qx-sec-more-btn")!);
-    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Rename list", "Delete list"]));
+    expect(h.menu.titles()).toEqual(expect.arrayContaining(["Edit list", "Delete list"]));
   });
 
   const group = (h: Harness, name: string) => h.$$(".qx-list-section").find((s) => text(s.querySelector(".qx-col-name")) === name)!;
@@ -96,10 +96,10 @@ describe("unscheduled board", () => {
   });
 
   // @tg: verifies:: [[openspec:unscheduled-board#Unscheduled board#Appearance from the icon of a group]]
-  it("opens List details from the icon of a group", async () => {
+  it("opens Edit list from the icon of a group", async () => {
     const h = await setup({ files: LISTS, settings: UNDATED });
     await h.click(group(h, "Work").querySelector(".qx-list-ic")!);
-    expect(text(h.modal.titleEl)).toContain("List details");
+    expect(text(h.modal.titleEl)).toContain("Edit list");
     expect(h.titles(group(h, "Work"))).toEqual(["w1", "w2"]);
   });
 

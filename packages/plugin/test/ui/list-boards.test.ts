@@ -71,12 +71,12 @@ describe("list boards", () => {
       expect(h.$$(".qx-list-sec-head .qx-col-count").map(text)).toEqual(["2", "1", "1"]);
     });
 
-    // @tg: verifies:: [[openspec:list-boards#List layout#Section icon opens List details]]
-    it("opens List details from the section icon without collapsing the section", async () => {
+    // @tg: verifies:: [[openspec:list-boards#List layout#Section icon opens Edit list]]
+    it("opens Edit list from the section icon without collapsing the section", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
       await h.click(h.$(".qx-list-ic", head(h, "Work"))!);
       expect(h.modals).toHaveLength(1);
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
       expect(text(h.modal.contentEl.querySelector(".qx-appear-name"))).toBe("Work");
       h.modal.close();
       expect(h.queryRow("w")).not.toBeNull();
@@ -94,12 +94,12 @@ describe("list boards", () => {
     it("opens the list menu from ⋯ and from a right-click on the header", async () => {
       const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
       await h.click(h.$(".qx-sec-more-btn", head(h, "Home"))!);
-      await h.chooseMenu("Rename list");
+      await h.chooseMenu("Edit list");
       expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("Home");
       h.modal.close();
 
       await h.contextmenu(head(h, "Home"));
-      await h.chooseMenu("Rename list");
+      await h.chooseMenu("Edit list");
       expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("Home");
     });
 
@@ -209,9 +209,9 @@ describe("list boards", () => {
       const head = h.$(".qx-col[data-list='Work'] .qx-col-head")!;
       await h.contextmenu(head);
       expect(h.menu.titles()[0]).toBe("New task");
-      expect(h.menu.titles()).toContain("Rename list");
+      expect(h.menu.titles()).toContain("Edit list");
       await h.click(h.$(".qx-sec-more-btn", head)!);
-      expect(h.menu.titles()).toContain("Rename list");
+      expect(h.menu.titles()).toContain("Edit list");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Kanban layout#New list column]]

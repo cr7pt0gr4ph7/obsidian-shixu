@@ -790,7 +790,7 @@ rejected with a notice and the previous value restored.
 "Folders & files" SHALL end with the group "List files", whose first setting is the toggle "Store list appearance in
 frontmatter", off by default, right before "Write list figures to frontmatter".
 While it is on, the plugin SHALL read list colors and icons from the list files' frontmatter and
-write the ones applied in "List details" there (see task-lists "List appearance in the
+write the ones applied in "Edit list" there (see task-lists "List appearance in the
 frontmatter" and "Writing the list appearance"). It SHALL also read and write the layout and the columns of a list there (see task-lists "Layout and
 columns in the frontmatter"), and its description SHALL say so. While it is off, "Apply" SHALL save the color and
 icon in the settings only, list files SHALL NOT be changed for them, and the icon and color

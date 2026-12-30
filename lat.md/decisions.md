@@ -482,7 +482,7 @@ Copying, renaming or moving a list file outside the plugin lost its color and ic
 
 ## List appearance in the frontmatter
 
-A color and icon the user applies in "List details" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
+A color and icon the user applies in "Edit list" are written into the list file's frontmatter (`icon: star`, `color: "#2563eb"`) and read from there before the settings.
 
 Automatic colors and name-based icons stay in the settings, so no file changes without a user action.
 
@@ -595,6 +595,24 @@ Write color and icon together on every "Apply", as before: setting only a defaul
 
 - motivated_by:: [[decisions#Plain Markdown as the only data store]] {weight: primary, note: "no file changes without a user action"}
 - motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: secondary, note: "its Apply wrote both color and icon; now each property only when changed", since: "openspec change list-defaults-for-new-tasks"}
+
+## One dialog for everything about a list
+
+The list menu has a single entry "Edit list" for the list's name, color, icon, goals and defaults for new tasks, like "Edit context" for a context. "Icon & color", "Edit defaults" and "Rename list" are gone. Asked for by the user.
+
+Two of the three entries opened the same dialog, and the third a prompt for one more property of the same list. The name is now the dialog's first field, focused with its text selected, so renaming takes no more steps than with the prompt.
+
+"Apply" renames first ([[packages/plugin/src/view/rail/menus.ts#openListDialog]]): a refused name then leaves the list as it was and the dialog open, and the undo step of changed goals holds the file under its new path. Renaming itself is still not undoable.
+
+A list without a saved icon shows one derived from its name. If the new name derives another, the icon shown in the dialog is saved, since "Apply" must not change something the user saw and left alone.
+
+<option outcome="rejected">
+
+Keep "Rename list" as an entry of its own: a second place to edit the same list, and the dialog would show a name that can't be changed there.
+
+</option>
+
+- motivated_by:: [[decisions#Apply writes only changed list properties]]
 
 ## List defaults act once at creation
 
@@ -6268,7 +6286,7 @@ While "Store list appearance in frontmatter" is on, a list's layout and grouping
 - motivated_by:: [[decisions#List appearance in the frontmatter]] {weight: primary}
 - motivated_by:: [[decisions#Settings never rewrite list files]]
 
-This amends [[decisions#List appearance in the frontmatter]], where only "Apply" in "List details" wrote to the frontmatter: switching is the user's action on that list, and a separate "Apply" for a header button would be odd. Only the property that changed is written, the rest of the frontmatter stays, and turning the setting on or off still moves no value. The choice of "All" belongs to no file and stays in the settings. Code: [[packages/task-store/src/store.ts#TaskStore#setListLayout]].
+This amends [[decisions#List appearance in the frontmatter]], where only "Apply" in "Edit list" wrote to the frontmatter: switching is the user's action on that list, and a separate "Apply" for a header button would be odd. Only the property that changed is written, the rest of the frontmatter stays, and turning the setting on or off still moves no value. The choice of "All" belongs to no file and stays in the settings. Code: [[packages/task-store/src/store.ts#TaskStore#setListLayout]].
 
 ## Done ignores Hide completed
 

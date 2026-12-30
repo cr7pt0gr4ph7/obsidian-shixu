@@ -6,7 +6,7 @@ import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
 import { deleteContext, moveContext } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
-import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
+import { cleanListName } from "@quiet-tasks/task-store/lists/folders";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
@@ -50,9 +50,7 @@ function addPinItem(ctx: QxViewContext, menu: Menu, railRow: HTMLElement | null,
 /** The entries of a list's menu that change the list itself; `railRow`: the sidebar entry the menu belongs to, if any */
 // @tg: implements:: [[openspec:task-lists#List menu]]
 export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, railRow: HTMLElement | null = null) {
-  menu.addItem((m) => m.setTitle(tr("common.iconColor")).setIcon("palette").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()));
-  menu.addItem((m) => m.setTitle(tr("view.editDefaults")).setIcon("sliders-horizontal").onClick(() => new ListAppearanceModal(ctx.app, ctx.store, l.name, "defaults").open()));
-  menu.addItem((m) => m.setTitle(tr("view.renameList")).setIcon("pencil").onClick(() => promptRenameList(ctx, l.name)));
+  menu.addItem((m) => m.setTitle(tr("view.editList")).setIcon("pencil").onClick(() => openListDialog(ctx, l.name)));
   menu.addItem((m) => m.setTitle(tr("view.moveUpLeft")).setIcon("arrow-up").onClick(() => ctx.store.moveList(l.name, -1)));
   menu.addItem((m) => m.setTitle(tr("view.moveDownRight")).setIcon("arrow-down").onClick(() => ctx.store.moveList(l.name, 1)));
   const pinned = ctx.store.isListPinned(l.name);
@@ -89,25 +87,34 @@ export function promptNewList(ctx: QxViewContext) {
 /** Whether the list's own page is shown */
 const showsList = (ctx: QxViewContext, name: string) => ctx.section === "single-list" && ctx.activeListName === name;
 
+/** Open the "Edit list" dialog of the list named `name` */
+export function openListDialog(ctx: QxViewContext, name: string) {
+  new ListAppearanceModal(ctx.app, ctx.store, name, (to) => renameShownList(ctx, name, to)).open();
+}
+
+/**
+ * Rename a list and let the view follow: its filters, the open page and the list new tasks go to. `input` is the name as
+ * typed; returns the name the list has now, or null, after a notice, if it can't have that name
+ */
 // @tg: implements:: [[openspec:task-lists#Renaming lists]]
-function promptRenameList(ctx: QxViewContext, oldName: string) {
-  new TextPromptModal(ctx.app, {
-    title: tr("view.renameTitle", { oldName }),
-    initial: oldName,
-    onSubmit: async (name) => {
-      if (name === oldName) return;
-      if (ctx.store.list(name)) {
-        new Notice(tr("common.aListNamedAlreadyExists", { name }));
-        return;
-      }
-      // Asked before: once the old name is gone, the board of a single list turns to the first list
-      const shown = ctx.activeListName === oldName;
-      if (await ctx.store.renameList(oldName, name)) followListInFilters(ctx, oldName, name);
-      if (shown) ctx.activeListName = name;
-      if (ctx.lastAddList === oldName) ctx.lastAddList = name;
-      new Notice(tr("view.renamedTo", { name }));
-    },
-  }).open();
+async function renameShownList(ctx: QxViewContext, oldName: string, input: string): Promise<string | null> {
+  const name = cleanListName(input);
+  if (!name) {
+    new Notice(tr("view.listNeedsName"));
+    return null;
+  }
+  if (name === oldName) return name;
+  // Asked before: once the old name is gone, the board of a single list turns to the first list
+  const shown = ctx.activeListName === oldName;
+  if (ctx.store.list(name) || !(await ctx.store.renameList(oldName, name))) {
+    new Notice(tr("common.aListNamedAlreadyExists", { name }));
+    return null;
+  }
+  followListInFilters(ctx, oldName, name);
+  if (shown) ctx.activeListName = name;
+  if (ctx.lastAddList === oldName) ctx.lastAddList = name;
+  new Notice(tr("view.renamedTo", { name }));
+  return name;
 }
 
 export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {

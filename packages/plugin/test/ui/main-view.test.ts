@@ -316,18 +316,18 @@ describe("main view", () => {
       expect(h.$(".qx-title")?.textContent).toBe("Home");
       expect(h.$(".qx-title-wrap .qx-list-ic")?.dataset.icon).toBe("home");
       await h.click(h.$(".qx-title-wrap .qx-list-ic")!);
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of a single list]]
-    it("shows the icon and name of a single list, and opens List details from the icon", async () => {
+    it("shows the icon and name of a single list, and opens Edit list from the icon", async () => {
       const h = await setup({ files: { Home: "- [ ] a" } });
       await h.click(h.railItem("Home"));
       expect(h.$(".qx-title-wrap .qx-title")?.textContent).toBe("Home");
       const icon = h.$(".qx-title-wrap .qx-list-ic")!;
       expect(icon.dataset.icon).toBe("home");
       await h.click(icon);
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
       expect(text(h.modal.contentEl.querySelector(".qx-appear-name"))).toBe("Home");
     });
 
@@ -2336,8 +2336,7 @@ describe("main view", () => {
       const entry = (name: string) => h.$(`.qx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
       const titles = () => [...h.modal.contentEl.querySelectorAll<HTMLButtonElement>(".qx-modal-btns button")].map((b) => b.getAttribute("aria-label"));
 
-      await h.contextmenu(entry("Work"));
-      await h.chooseMenu("Rename list");
+      await h.click(h.$(".qx-rail-plus[aria-label='New list']")!);
       expect(titles()).toEqual(["Cancel (Esc)", "OK (Enter)"]);
       h.modal.close();
 
@@ -2347,8 +2346,8 @@ describe("main view", () => {
       h.modal.close();
 
       await h.click(h.$(".qx-list-ic", h.$$(".qx-list-section > .qx-list-sec-head").find((e) => text(e).includes("Work")))!);
-      expect(h.modal.titleEl.textContent).toBe("List details");
-      expect(titles()).toEqual(["Cancel (Esc)", null]);
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
+      expect(titles()).toEqual(["Cancel (Esc)", "Apply (Enter)"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Shortcuts in tooltips#Cmd on macOS]]

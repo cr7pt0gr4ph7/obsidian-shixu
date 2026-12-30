@@ -4,7 +4,6 @@
   import { Notice } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "#obsidian-plugin/view/task/dragDrop";
-  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
@@ -12,7 +11,7 @@
   import { cutOffTooltip, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
-  import { openListMenu } from "./menus";
+  import { openListDialog, openListMenu } from "./menus";
   import { favoriteDrag } from "./railDrag";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { reportMove, reportNav } from "#obsidian-plugin/view/hints/report";
@@ -101,9 +100,9 @@
     ctx.render();
   }
 
-  function openAppearance(ev: MouseEvent) {
+  function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
-    new ListAppearanceModal(ctx.app, ctx.store, list.name).open();
+    openListDialog(ctx, list.name);
   }
 
   // @tg: implements:: [[openspec:main-view#Menu buttons for context menus]]
@@ -147,7 +146,7 @@
   {@attach group === "favorites" && favoriteDrag(ctx, "list", list.name)}
 >
   <div class="qx-rail-left" style:--qx-depth={String(depth)}>
-    <span class="qx-list-ic qx-list-ic-xs {listColorClass(info.color)}" style:--qx-c={listColorVar(info.color)} {@attach tooltip(tr("common.iconColor"), { placement: "top" })} onclick={openAppearance} {@attach icon(info.icon)}></span>
+    <span class="qx-list-ic qx-list-ic-xs {listColorClass(info.color)}" style:--qx-c={listColorVar(info.color)} {@attach tooltip(tr("view.editList"), { placement: "top" })} onclick={openEdit} {@attach icon(info.icon)}></span>
     <span class="qx-rail-label" id={uid}>{label}</span>
   </div>
   <span class="qx-rail-trail">
