@@ -1170,7 +1170,7 @@ Outside batch mode, Shift+clicking or Ctrl+clicking (Cmd on macOS) the header of
 or expanding the card and without selecting text. The detail drawer SHALL close as when batch mode is turned on from the
 header of the view. No row SHALL become the anchor of later ranges. Clicks on the header's buttons, links and list icon SHALL keep
 their own meaning, and on a card without rows the click SHALL act as one without the key. In batch mode a click on the
-header SHALL act the same with and without these keys.
+header SHALL act the same with and without these keys, and so SHALL a click on the shelf's header in the timeline, which has no batch mode.
 
 #### Scenario: Ctrl+click on a list section's header
 - **GIVEN** batch mode is off, the list section `Home` has the open tasks `a` and `b`, `Work` has `w`, and `w` is open in the detail drawer
@@ -1191,6 +1191,11 @@ header SHALL act the same with and without these keys.
 - **GIVEN** batch mode is off and the day card of tomorrow has no tasks
 - **WHEN** the user Shift+clicks its header
 - **THEN** the card collapses and batch mode stays off
+
+#### Scenario: Shelf in the timeline
+- **GIVEN** the timeline of "My day" shows the shelf with one task
+- **WHEN** the user Ctrl+clicks the shelf's header
+- **THEN** the shelf collapses and batch mode stays off
 
 ### Requirement: Dragging a batch selection
 

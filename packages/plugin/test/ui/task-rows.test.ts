@@ -2678,6 +2678,14 @@ describe("task rows", () => {
         expect(h.$(".qx-day-card-body", dayCard(h, /^Tomorrow/))).toBeNull();
       });
 
+      // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header#Shelf in the timeline]]
+      it("only collapses the shelf of the timeline, which has no batch mode", async () => {
+        const h = await setup({ files: { Home: "- [ ] s 📑" }, settings: { defaultSection: "day", dayLayout: "board" } });
+        await h.click(h.$(".qx-shelf-card .qx-day-card-head")!, { ctrlKey: true });
+        expect(h.ctx.batchMode).toBe(false);
+        expect(h.$(".qx-shelf-card .qx-day-card-body")).toBeNull();
+      });
+
       // @tg: verifies:: [[openspec:task-rows#Enter batch mode from a card header]]
       it.each([
         ["day cards", { defaultSection: "day" }, ".qx-day-card-head"],

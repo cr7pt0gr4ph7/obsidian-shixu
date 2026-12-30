@@ -36,6 +36,19 @@ export function anyOf(...detectors: Detector[]): Detector {
   };
 }
 
+/** Every `count`th match of `detector`, however far apart the matches are */
+export function times(count: number, detector: Detector): Detector {
+  let hits = 0;
+  return {
+    feed(ev) {
+      const hit = detector.feed(ev);
+      if (!hit || ++hits < count) return null;
+      hits = 0;
+      return hit;
+    },
+  };
+}
+
 export interface StreakOptions {
   /** Events that count for the streak */
   match: Pred;

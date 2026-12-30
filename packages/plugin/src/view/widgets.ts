@@ -67,10 +67,10 @@ export function openCardMenu(ctx: QxViewContext, ev: MouseEvent, { onAdd, onPast
 
 /**
  * "Select all" for the rows `ids` of a card, "Deselect all" once all of them are selected; disabled without rows.
- * Outside batch mode it turns batch mode on
+ * Outside batch mode it turns batch mode on. `title`: the rows are those of a list's page, not of one card
  */
 // @tg: implements:: [[openspec:task-rows#Select all from a card's menu]]
-export function addSelectAllItem(ctx: QxViewContext, menu: Menu, ids: string[]) {
+export function addSelectAllItem(ctx: QxViewContext, menu: Menu, ids: string[], title = false) {
   const all = ctx.batchMode && allSelected(ctx, ids);
   menu.addItem((m) =>
     m
@@ -80,7 +80,7 @@ export function addSelectAllItem(ctx: QxViewContext, menu: Menu, ids: string[]) 
       .onClick(() => {
         if (!ids.length) return;
         if (!ctx.batchMode) setBatchMode(ctx, true);
-        toggleAll(ctx, ids);
+        toggleAll(ctx, ids, title ? undefined : "menu");
         ctx.render();
       })
   );

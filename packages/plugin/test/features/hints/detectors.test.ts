@@ -1,6 +1,6 @@
 // Detectors of the usage hints (src/features/hints/detectors.ts) and the patterns of the first hints (src/features/hints/definitions.ts)
 import { describe, expect, it } from "vitest";
-import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector } from "#obsidian-plugin/features/hints/detectors";
+import { anyOf, countWithin, frequentSet, once, sequence, streak, times, type Detector } from "#obsidian-plugin/features/hints/detectors";
 import { HINTS } from "#obsidian-plugin/features/hints/definitions";
 import type { HintEvent, HintEventMap, HintEventName } from "#obsidian-plugin/features/hints/events";
 import { setLang } from "@quiet-tasks/i18n";
@@ -213,6 +213,13 @@ describe("countWithin", () => {
   it("starts over after an event of resetOn", () => {
     const r = countWithin({ match: (e) => e.name === "row.circleCompleted", count: 2, within: 600_000, resetOn: (e) => e.name === "undo.done" });
     expect(feed(r, [circle("a", 0), ev("undo.done", {}, 1), circle("b", 2), circle("c", 3)])).toEqual([3]);
+  });
+});
+
+describe("times", () => {
+  it("matches every nth match of its detector and starts over", () => {
+    const d = times(2, once((e) => e.name === "undo.done"));
+    expect(feed(d, [0, 1, 2, 3, 4].map((t) => ev("undo.done", {}, t * 1e9)))).toEqual([1, 3]);
   });
 });
 

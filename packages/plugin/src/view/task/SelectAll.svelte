@@ -30,6 +30,6 @@
     disabled={!ids.length}
     {@attach tooltip(tr("view.selectAllInSection"))}
     onclick={(ev) => ev.stopPropagation()}
-    onchange={() => toggleAll(ctx, ids)}
+    onchange={() => toggleAll(ctx, ids, "checkbox")}
   />
 {/if}

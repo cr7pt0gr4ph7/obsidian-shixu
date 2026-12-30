@@ -133,10 +133,14 @@ export function allSelected(ctx: QxViewContext, ids: readonly string[]): boolean
   return ids.length > 0 && ids.every((id) => ctx.batchIds.has(id));
 }
 
-/** Select all of a card's rows `ids`, or deselect them if all are selected; other rows keep their state */
+/**
+ * Select all of a card's rows `ids`, or deselect them if all are selected; other rows keep their state. `via`: how the
+ * user did it, reported to the usage hints; left out for rows that aren't those of one card
+ */
 // @tg: implements:: [[openspec:task-rows#Select all tasks of a card]]
-export function toggleAll(ctx: QxViewContext, ids: readonly string[]) {
+export function toggleAll(ctx: QxViewContext, ids: readonly string[], via?: "checkbox" | "menu") {
   const all = allSelected(ctx, ids);
+  if (!all && via) hintEvents.trigger("card.allSelected", { via });
   const sel = ctx.batchSelectionForEdit();
   for (const id of ids) {
     if (all) sel.delete(id);
@@ -237,6 +241,7 @@ export function batchHead(ctx: QxViewContext, ids: () => string[]): Attachment<H
       ev.stopPropagation();
       setBatchMode(ctx, true);
       setSelection(ctx, new Set(rows));
+      hintEvents.trigger("card.allSelected", { via: "header" });
       ctx.render();
     };
     head.addEventListener("mousedown", onMouseDown);
