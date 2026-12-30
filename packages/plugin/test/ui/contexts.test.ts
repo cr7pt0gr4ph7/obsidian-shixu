@@ -554,6 +554,67 @@ describe("contexts", () => {
     });
   });
 
+  describe("pill of the chosen context", () => {
+    const pills = (h: Harness) => h.$$(".qx-filterbar .qx-filter-pill.is-active");
+    const contextPills = (h: Harness) => h.$$(".qx-filterbar .qx-filter-context").map(text);
+
+    // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#Pill on a planning board]]
+    it("shows the context on My day and clears it with a click", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work 📅 2026-12-05\n- [ ] b 📅 2026-12-05" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      expect(h.ctx.section).toBe("day");
+      expect(pills(h).map(text)).toEqual(["Work ×"]);
+      expect(h.titles()).toEqual(["a"]);
+      await h.click(pills(h)[0]);
+      expect(h.saved.activeContext).toBeNull();
+      expect(h.titles()).toEqual(["a", "b"]);
+      expect(h.$(".qx-filterbar")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#Pill next to other filters]]
+    it("comes before the filter pills and leaves them alone", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work #urgent 📅 2026-12-05" }, settings: { contexts: [WORK], activeContext: "Work", defaultSection: "week" } });
+      h.ctx.activeTag = "urgent";
+      await settle();
+      expect(pills(h).map(text)).toEqual(["Work ×", "#urgent ×"]);
+      await h.click(pills(h)[0]);
+      expect(h.saved.activeContext).toBeNull();
+      expect(pills(h).map(text)).toEqual(["#urgent ×"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#Pill for Unassigned]]
+    it("names Unassigned", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a" }, settings: { contexts: [WORK], activeContext: { kind: "unassigned" }, defaultSection: "month" } });
+      expect(contextPills(h)).toEqual(["Unassigned ×"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#Pill in a single list, the matrix and Statistics]]
+    it("shows only the chosen context in a single list, the matrix and Statistics", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], activeContext: "Work", defaultSection: "all" } });
+      await h.click(h.$('.qx-rail-lists [data-rail-key="lists:list:Inbox"]')!);
+      expect(h.ctx.section).toBe("single-list");
+      expect(contextPills(h)).toEqual(["Work ×"]);
+      for (const section of ["Matrix", "Statistics"]) {
+        await h.click(h.railItem(section));
+        expect(contextPills(h), section).toEqual(["Work ×"]);
+      }
+      await h.click(h.railItem("All"));
+      expect(contextPills(h)).toEqual(["Work", "Home", "Unassigned"]);
+      const matrix = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], activeContext: "Work", defaultSection: "all", boardLayout: "matrix" } });
+      expect(matrix.ctx.matrixShown()).toBe(true);
+      expect(contextPills(matrix)).toEqual(["Work ×"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#No pill on boards the context does not narrow]]
+    it("shows no pill on Memos, Goals and Activity", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK], activeContext: "Work" } });
+      for (const section of ["memos", "goals", "activity"] as const) {
+        h.ctx.section = section;
+        await settle();
+        expect(contextPills(h), section).toEqual([]);
+      }
+    });
+  });
+
   describe("counts in a chosen context", () => {
     // @tg: verifies:: [[openspec:contexts#Counts in a chosen context#Section and list counts]]
     it("counts only tasks of the context in the sections and lists", async () => {
