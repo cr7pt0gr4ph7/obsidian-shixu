@@ -9,7 +9,7 @@ Defines the calendar feeds a user adds in the settings (iCalendar addresses or `
 ### Requirement: Calendar feeds
 
 The settings SHALL have the page "External calendars", with a description. Its link SHALL show how many
-calendars there are, and nothing without calendars. The page SHALL list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
+calendars there are, also without any ("0 calendars"). The page SHALL list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
 and a control to delete the feed. The page's description SHALL have a button "Add calendar"; the feeds SHALL follow it in the
 same box, and after them "Refresh calendars" and "Keep addresses out of the settings file". A feed's color SHALL be chosen with
 the same color picker as a list's color; a new feed SHALL get a color no other feed uses. The description
@@ -37,6 +37,8 @@ open view. Deleting a feed SHALL ask for confirmation and SHALL remove its event
 - **GIVEN** two calendar feeds
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** the link "External calendars" shows "2 calendars"
+- **WHEN** the user deletes both and goes back
+- **THEN** the link shows "0 calendars"
 
 ### Requirement: Feed sources
 

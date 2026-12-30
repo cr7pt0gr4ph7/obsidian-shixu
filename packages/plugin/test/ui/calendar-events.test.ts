@@ -396,7 +396,7 @@ describe("calendar events", () => {
       expect(t.rows()).toHaveLength(1);
       expect(value(h)).toBe("1 calendar");
       h.settings.calendarFeeds = [];
-      expect(value(h)).toBe("");
+      expect(value(h)).toBe("0 calendars");
     });
 
     // In Obsidian 1.13 and later, the rows of an open page are not in the tab's `containerEl`

@@ -491,10 +491,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "calendars",
           name: tr("calendar.heading"),
           desc: tr("settings.calendarsPageDesc"),
-          displayValue: () => {
-            const count = this.plugin.settings.calendarFeeds.length;
-            return count ? tr("calendar.feedCount", { count }) : "";
-          },
+          displayValue: () => tr("calendar.feedCount", { count: this.plugin.settings.calendarFeeds.length }),
           items: this.calendarDefinitions(),
         },
       ],
