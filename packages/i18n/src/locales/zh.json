@@ -1412,7 +1412,6 @@
     "clearContext": "显示全部任务（清除情境）",
     "noContextsYet": "暂无情境（点 + 按标签归组任务，如「工作」「家庭」）",
     "contextName": "名称",
-    "contextTag": "标签",
     "includeSubtags": "包含子标签",
     "removeContextTag": "移除标签",
     "addContextTag": "添加标签",

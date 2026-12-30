@@ -1990,6 +1990,29 @@ They describe how the user wants to look at tasks, not the tasks, like grouping 
 - motivated_by:: [[decisions#Settings never rewrite list files]]
 - motivated_by:: [[settings#Settings#Contexts]]
 
+## Context tags as badges
+
+The context dialog shows its tags as badges like "Modify tags" instead of a row per tag, with an "Include sub-tags" toggle inside each badge. Asked for by the user.
+
+`packages/plugin/src/view/modals/ContextTags.svelte` shares the look and the suggestions with `BatchSet.svelte`, not the component: that one collects additions and removals for several tasks, while a context has one plain list. A removed badge therefore disappears at once, without a struck-through state; "Cancel" discards everything.
+
+A badge that includes its sub-tags ends in `/…`, so the difference shows without reading the icon.
+
+- motivated_by:: [[decisions#Contexts stored in the settings]]
+- motivated_by:: [[decisions#Tags dialog in the task menu]]
+
+<option id="context-tags-one-switch" outcome="rejected">
+
+One "Include sub-tags" switch for all tags: contexts that mix both could no longer be expressed.
+
+</option>
+
+<option id="context-tags-menu" outcome="rejected">
+
+A menu on the badge: one more click, and harder to discover.
+
+</option>
+
 ## One drop mark, on the innermost target
 
 While a task, list or memo is dragged, exactly one place is marked: the innermost drop target under the pointer. Cards and columns show it as an inset outline in the accent color.

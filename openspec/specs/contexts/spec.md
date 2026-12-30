@@ -45,13 +45,18 @@ be saved like the other sidebar groups.
 ### Requirement: Context dialog
 
 The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
-(see "Context color and icon"), a list of tag rows and the default list (see "Default list of a
-context"). Each tag row SHALL have a tag field with tag suggestions (parent paths of nested tags included), an
-"Include sub-tags" switch (on for new rows) and a remove button. "Add tag" SHALL add an empty row.
-A leading `#` in a tag field SHALL be ignored, and empty rows and repeated tags SHALL be dropped.
+(see "Context color and icon"), the tags and the default list (see "Default list of a context").
+The tags SHALL be shown as badges like in "Modify tags" (see task-detail), followed by an input with
+tag suggestions (parent paths of nested tags included, the context's own tags left out). Picking a
+suggestion, or Enter with a typed tag, SHALL add a badge and empty the input. Each badge SHALL have an
+"Include sub-tags" toggle (on for added tags) and a remove button; with sub-tags included the badge
+SHALL end in `/…`. Removing a tag SHALL take its badge away at once. Nothing SHALL change before "Save",
+which SHALL also take over a tag still in the input. A leading `#` SHALL be ignored, and a tag the
+context already has (case ignored) SHALL not be added again.
 "Save" SHALL be refused with a notice when the name is empty, another context has the same name
 (case ignored), or a tag is not a valid tag. Saving SHALL keep a context's position; renaming the
-chosen context SHALL keep it chosen. Enter in a field SHALL save, Escape SHALL cancel.
+chosen context SHALL keep it chosen. Enter in a field, in the tag input only without text, SHALL save;
+Escape SHALL cancel.
 
 #### Scenario: Create a context
 - **WHEN** the user opens "New context", types the name `Work`, adds the tags `#work` (sub-tags on) and `office` (sub-tags off) and clicks "Save"
@@ -77,17 +82,36 @@ chosen context SHALL keep it chosen. Enter in a field SHALL save, Escape SHALL c
 - **THEN** a notice asks for a name and the dialog stays open
 
 #### Scenario: Invalid tag
-- **WHEN** the user saves a context with the tag `#123`
-- **THEN** a notice says `123` is not a valid tag and the dialog stays open
+- **WHEN** the user types the tag `#123` and presses Enter or clicks "Save"
+- **THEN** a notice says `123` is not a valid tag, the dialog stays open and the text stays in the input
 
-#### Scenario: Empty and repeated rows
-- **WHEN** the user saves the context `Work` with the tag rows `work`, an empty row and `#Work`
-- **THEN** the context contains only the tag `work`
+#### Scenario: Repeated tag
+- **GIVEN** the dialog shows the badge `#work` with sub-tags off
+- **WHEN** the user enters `#Work`
+- **THEN** the only badge is still `#work`, with sub-tags off
 
 #### Scenario: Pick a suggestion for the typed tag
-- **GIVEN** a task has the tag `#home`
-- **WHEN** the user types `#home` in a tag field, picks the suggestion `#home` with Enter and saves
-- **THEN** the field shows `#home` after the pick, and the context contains the tag `home`
+- **GIVEN** a task has the tag `#home/laundry`
+- **WHEN** the user types `#home` in the tag input and picks the suggestion `#home` with Enter
+- **THEN** the badge `#home` is added, the input is empty, the dialog stays open and `#home` is not suggested again
+
+#### Scenario: Enter in the tag input
+- **WHEN** the user types `work` in the tag input and presses Enter twice
+- **THEN** the first Enter adds the badge `#work` and the second saves the context
+
+#### Scenario: Include sub-tags of a badge
+- **GIVEN** the context `Work` with the tag `work` and its sub-tags
+- **WHEN** the user clicks "Include sub-tags" in the badge `#work/…`
+- **THEN** the badge shows `#work`, and saving leaves the sub-tags out of the context
+
+#### Scenario: Remove a tag
+- **GIVEN** the context `Work` with the tags `work` and `office`
+- **WHEN** the user clicks the remove button of `#work`
+- **THEN** only the badge `#office` is left; "Save" removes the tag from the context, "Cancel" keeps it
+
+#### Scenario: Save with a typed tag
+- **WHEN** the user types `#work` in the tag input and saves without pressing Enter there
+- **THEN** the context contains the tag `work` with sub-tags
 
 ### Requirement: Context color and icon
 

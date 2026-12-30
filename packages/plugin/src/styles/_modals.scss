@@ -561,30 +561,21 @@
   color: #a78bfa;
 }
 
-// Context dialog: the name, then one row per tag with "Include sub-tags" and a remove button
-.qx-context-tags {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.qx-context-tag-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  .qx-context-tag {
-    flex: 1 1 auto;
-    min-width: 0;
+// Context dialog: a tag badge ends in "/…" and has its toggle lit while it includes the sub-tags
+.modal .qx-context-modal {
+  .qx-context-tag-sub {
+    flex: none;
+    margin-inline-start: -4px;
+    opacity: 0.7;
   }
-}
-
-.qx-context-subtags {
-  flex: 0 0 auto;
-  font-size: 13px;
-}
-
-.qx-context-add-tag {
-  align-self: flex-start;
+  button.qx-context-subtags {
+    opacity: 0.55;
+    &.is-on {
+      color: var(--qx-primary);
+      background: color-mix(in srgb, var(--qx-primary) 20%, transparent);
+      opacity: 1;
+    }
+  }
 }
 
 .qx-context-list-row {
