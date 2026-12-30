@@ -152,6 +152,7 @@ a {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
+  gap: 10px;
   min-height: 44px;
   font: 500 17px/1.2 var(--sans);
 }
