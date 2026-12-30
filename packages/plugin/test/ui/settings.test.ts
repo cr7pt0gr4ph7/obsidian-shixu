@@ -1841,6 +1841,25 @@ describe("settings", () => {
       expect(h.saved.groupingRules).toEqual([{ enabled: false, header: "B", match: "#b" }]);
     });
 
+    // @tg: verifies:: [[openspec:settings#Grouping rule settings#Number of task groups on the link]]
+    it("says on the link how many task groups there are", async () => {
+      const h = await setup({
+        files: { Home: "" },
+        settings: {
+          groupingRules: [
+            { enabled: true, header: "A", match: "#a" },
+            { enabled: false, header: "B", match: "#b" },
+          ],
+        },
+      });
+      const value = () => text(settingsTab(h).setting("Task groups").querySelector(".qx-settings-page-value"));
+      expect(value()).toBe("2 task groups");
+      await h.click(ruleRows(settingsTab(h, "Task groups").el)[0].button("Delete"));
+      expect(value()).toBe("1 task group");
+      await h.click(ruleRows(settingsTab(h, "Task groups").el)[0].button("Delete"));
+      expect(value()).toBe("0 task groups");
+    });
+
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Tag suggestions for the match]]
     it("suggests the tasks' tags and their parents in the match field and fills in the picked one", async () => {
       const h = await setup({
