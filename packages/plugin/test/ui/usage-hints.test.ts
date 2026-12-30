@@ -772,22 +772,31 @@ describe("usage hints", () => {
       expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(
         "Overdue tasks now move to today when Obsidian starts and at midnight. To turn this off later, switch off “Move overdue tasks to today” in the plugin's settings under “General”."
       );
-      expect(buttons(h)).toEqual(["Undo", "Got it", ""]);
+      expect(buttons(h)).toEqual(["Revert", "Got it", ""]);
       await h.click(h.button("Got it", card(h)!));
       expect(card(h)).toBeNull();
       expect(h.saved.autoPostpone).toBe(true);
       expect(h.saved.hints.state["auto-postpone"].disabled).toBe("known");
     });
 
-    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Undo turning it on]]
-    it("turns the setting off again with Undo", async () => {
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Reverting it]]
+    it("turns the setting off again with Revert and goes back to the hint", async () => {
       const h = await turnedOn();
-      await h.click(h.button("Undo", card(h)!));
-      expect(card(h)).toBeNull();
+      await h.click(h.button("Revert", card(h)!));
+      expect(buttons(h)).toEqual(["Turn on", "Don't show again", "Got it", ""]);
+      expect(text(card(h)!.querySelector(".qx-hint-tip"))).toBe("Tip:");
       expect(h.saved.autoPostpone).toBe(false);
       // The moved tasks are not part of it
       expect(h.file("Home")).not.toMatch(/2026-12-0[234]/);
-      expect(h.plugin.hints.status("auto-postpone").disabledBy).toBe("system");
+      expect(h.plugin.hints.status("auto-postpone").enabled).toBe(true);
+      // The hint works as before: it can be turned on again, reverted and closed
+      await h.click(h.button("Turn on", card(h)!));
+      expect(h.saved.autoPostpone).toBe(true);
+      await h.click(h.button("Revert", card(h)!));
+      await h.click(h.button("Got it", card(h)!));
+      expect(card(h)).toBeNull();
+      expect(h.saved.autoPostpone).toBe(false);
+      expect(h.saved.hints.state["auto-postpone"].disabled).toBeUndefined();
     });
 
     // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Turned off in the settings while the confirmation is shown]]

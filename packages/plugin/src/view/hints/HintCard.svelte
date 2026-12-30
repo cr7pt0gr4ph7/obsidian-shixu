@@ -31,9 +31,11 @@
       {#if card.target}
         <button class="qx-btn qx-btn-xs qx-hint-show" onclick={onShowMe}>{tr("hints.showMe")}</button>
       {/if}
-      {#each card.actions ?? [] as { action, label } (action)}
+      {#each card.actions ?? [] as { action, label, icon: name } (action)}
         <!-- The focus stays in the field the user is typing in -->
-        <button class="qx-btn qx-btn-xs qx-hint-action" onmousedown={(ev) => ev.preventDefault()} onclick={() => onAction(action)}>{label}</button>
+        <button class="qx-btn qx-btn-xs qx-hint-action" onmousedown={(ev) => ev.preventDefault()} onclick={() => onAction(action)}
+          >{#if name}<span class="qx-btn-ic" {@attach icon(name)}></span>{/if}{label}</button
+        >
       {/each}
       {#if !card.confirmation}
         <button class="qx-btn qx-btn-xs qx-hint-never" onclick={onNever}>{tr("hints.dontShowAgain")}</button>

@@ -22,6 +22,10 @@ export type HintAction = "enable-tab-indents" | "enable-auto-postpone" | "disabl
 export interface HintButton {
   action: HintAction;
   label: () => string;
+  /** Icon before the label */
+  icon?: string;
+  /** In a confirmation: takes back what the button before did, so the card shows the hint itself again */
+  back?: boolean;
   /** What the card says after a click instead of closing */
   confirmation?: HintConfirmation;
 }
@@ -223,7 +227,7 @@ const autoPostpone: HintDefinition = {
       label: () => tr("hints.enableAutoPostpone"),
       confirmation: {
         text: () => tr("hints.autoPostponeOn", { setting: tr("settings.autoPostponeOverdueTasks"), group: tr("settings.general") }),
-        actions: [{ action: "disable-auto-postpone", label: () => tr("view.undo") }],
+        actions: [{ action: "disable-auto-postpone", label: () => tr("activity.revert"), icon: "undo-2", back: true }],
         endsOn: (ev) => eventOf(ev, "autoPostpone.changed")?.data.on === false,
       },
     },

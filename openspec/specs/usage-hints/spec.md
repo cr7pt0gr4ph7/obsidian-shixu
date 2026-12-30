@@ -12,7 +12,7 @@ The plugin SHALL show a usage hint as a card that doesn't block the view or dial
 lightbulb icon, the hint text after a bold "Tip:", a close button and the buttons "Got it" and "Don't show again", and
 "Show me" when the hint is about a button. A hint MAY add a button that turns on what it is about; a click on it SHALL
 leave the focus where it is and close the card, as the feature is known then, or replace the card with a confirmation in the
-same place: a check mark, a text that says what was turned on and where to turn it off, a button "Undo", "Got it" and the close button. "Got it" and the close button SHALL close the card.
+same place: a check mark, a text that says what was turned on and where to turn it off, a button "Revert" with the icon `undo-2`, "Got it" and the close button. "Got it" and the close button SHALL close the card.
 "Don't show again" SHALL close it and keep the hint from ever showing again (until "Reset hints").
 "Show me" SHALL briefly highlight the button the hint is about, each time it is clicked, and keep the card open. A card SHALL
 stay until it is closed, until its view or dialog closes, or until the user uses the feature it is
@@ -367,9 +367,10 @@ actions hint is due at the same time, this hint SHALL show first.
 
 Its button "Turn on" SHALL turn the setting on and replace the card with its confirmation, which names the setting and the
 settings group it is in. As with the toggle in the settings, tasks that are still overdue SHALL move the next time automatic
-postponing runs. "Undo" SHALL turn the setting off again and close the card, and so SHALL turning the setting off elsewhere;
-"Got it" SHALL only close it. Turning the setting on, here or in the settings, SHALL count as knowing the feature, also after
-"Undo"; the setting being on by default SHALL NOT.
+postponing runs. "Revert" SHALL turn the setting off again and go back to the hint with its buttons, as it was before "Turn on".
+Turning the setting off elsewhere SHALL close the confirmation;
+"Got it" SHALL only close it. Turning the setting on, here or in the settings, SHALL count as knowing the feature, unless
+it is taken back with "Revert"; the setting being on by default SHALL NOT.
 
 #### Scenario: Three overdue tasks moved one by one
 - **GIVEN** "Move overdue tasks to today" is off and three tasks are overdue
@@ -389,14 +390,16 @@ postponing runs. "Undo" SHALL turn the setting off again and close the card, and
 #### Scenario: Turning it on from the hint
 - **GIVEN** the hint is shown
 - **WHEN** the user clicks "Turn on"
-- **THEN** the setting is on, and the card says in the same place that overdue tasks now move to today and where to turn it off, with the buttons "Undo" and "Got it"
+- **THEN** the setting is on, and the card says in the same place that overdue tasks now move to today and where to turn it off, with the buttons "Revert" and "Got it"
 - **WHEN** the user clicks "Got it"
 - **THEN** the card closes, the setting stays on and the hint is not shown again, also after a restart
 
-#### Scenario: Undo turning it on
+#### Scenario: Reverting it
 - **GIVEN** the user clicked "Turn on" in the hint
-- **WHEN** the user clicks "Undo"
-- **THEN** the card closes and the setting is off, and the hint is not shown again
+- **WHEN** the user clicks "Revert"
+- **THEN** the setting is off, and the card shows the hint again with "Turn on", "Don't show again" and "Got it"
+- **WHEN** the user clicks "Got it"
+- **THEN** the card closes, and the hint can be shown again in a later session
 
 #### Scenario: Turned off in the settings while the confirmation is shown
 - **GIVEN** the user clicked "Turn on" in the hint

@@ -787,7 +787,7 @@ The hosts are `HintHost.svelte`, mounted at the bottom of the view's main column
 
 The card puts each text into the locale string `hints.tip` ("Tip: {{text}}", "提示：{{text}}") and shows the part before the text in bold; the hint texts themselves stay plain, since locale strings outside settings carry no markup.
 
-A hint can bring buttons of its own (`actions`): the manager hands a click to the plugin, whose `runHintAction` in `main.ts` turns the setting on; the event of that change retires the hint, which closes the card. An action can have a `confirmation` instead: the card then shows a second step in the same place, with "Undo" and "Got it" ([[decisions#The auto-postpone hint confirms in its card]]).
+A hint can bring buttons of its own (`actions`): the manager hands a click to the plugin, whose `runHintAction` in `main.ts` turns the setting on; the event of that change retires the hint, which closes the card. An action can have a `confirmation` instead: the card then shows a second step in the same place, with "Revert", which goes back to the first (`back`), and "Got it" ([[decisions#The auto-postpone hint confirms in its card]]).
 
 - defines:: [[openspec:usage-hints#Hint card]]
 - defines:: [[openspec:usage-hints#Hint statuses]]

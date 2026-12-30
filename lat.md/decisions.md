@@ -6327,14 +6327,14 @@ A default hotkey on "Search tasks": it would act everywhere in Obsidian, clash w
 
 ## The auto-postpone hint confirms in its card
 
-After three overdue tasks moved to today by hand, a usage hint offers to turn on "Move overdue tasks to today". A click on "Turn on" shows a second step in the same card, with "Undo" and "Got it".
+After three overdue tasks moved to today by hand, a usage hint offers to turn on "Move overdue tasks to today". A click on "Turn on" shows a second step in the same card, with "Revert" and "Got it".
 
 - motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary}
 - motivated_by:: [[decisions#Features report events, hints interpret them]]
 
 The setting acts later, at the next start or midnight, so the click itself changes nothing the user could see. The card says what will happen and where to turn it off; the user asked for this second step.
 
-"Undo" turns off only the setting. The tasks moved by hand before are the user's own changes and stay in the undo history. The hint does not come back after "Undo": the user knows the setting then.
+"Revert" turns off only the setting and goes back to the hint, as if "Turn on" had not been clicked: its buttons then decide whether the hint may show in a later session. The tasks moved by hand before are the user's own changes and stay in the undo history. The button is not named "Undo", which in this view means the last change to the tasks. Name and way back were asked for by the user.
 
 Only tasks that automatic postponing would move count, so the hint never promises more than the setting does. The setting is on by default, so "on when loaded" does not retire the hint, unlike the setting of the typing hint; that would retire it for everyone before they turn the setting off.
 
