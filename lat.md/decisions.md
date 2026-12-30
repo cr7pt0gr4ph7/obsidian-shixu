@@ -6455,6 +6455,14 @@ Headers by context and by list follow the row order too, so a header can repeat.
 
 The button's menu has a separator after "No grouping" and ends with "Edit rules", also asked for by the user, which opens the settings page "Task groups" through Obsidian's undocumented `openPagePath`; without it, the plugin's settings tab opens. The phone's `⋯` menu leaves it out, where "Edit rules" would not say which rules. Code: [[packages/plugin/src/main.ts#QxPlugin#openSettings]], [[packages/plugin/src/view/header/actions.ts#fillGroupsMenu]], [[packages/plugin/src/view/header/actions.ts#cycleTaskGrouping]], [[packages/task-views/src/grouping.ts#groupByContext]].
 
+## Notice names the grouping after a click
+
+A click on "Groups" shows a notice with the new mode, such as "Switched to 'No grouping'". The next click replaces it, and a choice in a menu shows none.
+
+- motivated_by:: [[decisions#Groups button cycles through groupings]] {weight: primary}
+
+The button keeps its icon and label in every mode, and two modes can look the same on a board, for example when no rule matches, so a click could seem to do nothing. In a menu the user has just read the mode's name. The layout, grouping and sort buttons show their mode themselves and need no notice. The user asked for the notice on 2026-12-30. Code: [[packages/plugin/src/view/header/actions.ts#cycleTaskGrouping]].
+
 ## Menus on the other header buttons
 
 The show/hide buttons, "Report", "Batch", "What now?" and "Undo" in the header open a menu when held, long-pressed or right-clicked, like the mode buttons. Each menu is only about its own button.

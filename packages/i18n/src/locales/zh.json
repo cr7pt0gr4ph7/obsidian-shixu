@@ -1215,6 +1215,7 @@
     "from": "{{date}}起",
     "groups": "分组",
     "groupsTip": "分组：{{mode}}。点击切换到下一种，长按选择",
+    "switchedToGrouping": "已切换到“{{mode}}”",
     "noGrouping": "不分组",
     "groupRowsByContext": "按情境分组",
     "groupRowsByList": "按清单分组",

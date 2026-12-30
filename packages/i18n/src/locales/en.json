@@ -1272,6 +1272,7 @@
     "from": "From {{date}}",
     "groups": "Groups",
     "groupsTip": "Groups: {{mode}}. Click for the next mode, hold to choose one",
+    "switchedToGrouping": "Switched to '{{mode}}'",
     "noGrouping": "No grouping",
     "groupRowsByContext": "Group by context",
     "groupRowsByList": "Group by list",
